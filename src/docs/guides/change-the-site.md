@@ -20,18 +20,20 @@ here are words, and a new shape or a new look is built in the framework first.
 ## Run it
 
 ```bash
-docker compose -f src/site/docker/docker-compose.yml up -d --build      # http://127.0.0.1:5080, the review copy
+pwsh src/site/docker/up.ps1 up -d --build      # http://127.0.0.1:5080, the review copy
 dotnet run --project src/site/LouisAgent.SiteApi                      # http://127.0.0.1:5083
 ```
 
 Its settings are in the host's `appsettings.json` and the environment's file beside it, and its keys in its user
 secrets, the store `louis-agent-site` ([what each file holds](../../site/config/README.md)). Set `Api:ApiKey`, or the
-host refuses to start, and `Llm:Profiles:anthropic:ApiKey`, or the guide can't answer:
+host refuses to start, and `Llm:Profiles:anthropic:ApiKey`, or the guide can't answer. For the review copy, copy
+`src/site/config/.env.example` to `.env` and set `SITE_SECRETS_FOLDER` to a folder of your own outside every
+repository: `settings.ps1` writes the sites' secrets there, and `up.ps1` hands it to compose.
 
 ```bash
 dotnet user-secrets set "Api:ApiKey" "a key of your own" --id louis-agent-site
 dotnet user-secrets set "Llm:Profiles:anthropic:ApiKey" "your key" --id louis-agent-site
-pwsh src/site/docker/settings.ps1      # for the review copy: writes secrets/secrets.site.env from the store
+pwsh src/site/docker/settings.ps1      # for the review copy: writes secrets.site.env into SITE_SECRETS_FOLDER
 ```
 
 After a change to the site, rebuild the image or restart the run.

@@ -62,7 +62,7 @@ Any other value stops start-up with an error that names the two it takes (`McpTr
 ![Checking it with a client: start the server over HTTP and see a call without the key refused, or add it to a client over stdio and list its tools](diagrams/change-the-mcp-server-flow.svg)
 
 ```bash
-MCP_TRANSPORT=http docker compose -f demos/louis-agent/docker/docker-compose.yml --env-file demos/louis-agent/config/.env up -d --build mcp-server
+MCP_TRANSPORT=http pwsh demos/louis-agent/docker/up.ps1 up -d --build mcp-server
 curl -s -o /dev/null -w "%{http_code}\n" -X POST http://127.0.0.1:5090/                             # 401 without the key
 ```
 

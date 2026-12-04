@@ -25,6 +25,7 @@ using LouisAgent.Orchestrator.Messages;
 using LouisAgent.Orchestrator.Messages.Holes.Comms;
 using LouisAgent.Orchestrator.Messages.Holes.Events;
 using LouisAgent.Orchestrator.Messages.Holes.Startup;
+using LouisAgent.Orchestrator.Startup;
 using LouisAgent.Orchestrator.Tools;
 using LouisAgent.Orchestrator.Triage;
 using LouisAgent.Packs.Triage.Feed;
@@ -81,6 +82,16 @@ ExchangeRates rates = ExchangeRatesLoader.Load(agentOptions, prices.Currency, co
 DisplayCurrency display = DisplayCurrency.Resolve(agentOptions, prices.Currency, rates);
 var currency = new CostsShownInHoles(display);
 Log(OrchestratorLogMessage.CostsShownIn, currency);
+
+// Root writes its records in the state folder and the comms log's, so the start stops if the runner could write
+// there too, or once could, and left a link root would write through.
+foreach (string rootsFolder in options.FoldersRootWritesIn)
+{
+    Directory.CreateDirectory(rootsFolder);
+    StateFolderGuard.Check(rootsFolder, agentOptions.Scripts.Account,
+        folder => StateFolderGuard.AskTheRunner(folder, agentOptions.Scripts.Account));
+    StateFolderGuard.CheckNoLinks(rootsFolder);
+}
 
 var comms = new CommsLog(options.CommsLogPath, display);
 var tools = new ServiceTools(options, agentOptions.Scripts.Account, feed, louisAgent, methods, comms);

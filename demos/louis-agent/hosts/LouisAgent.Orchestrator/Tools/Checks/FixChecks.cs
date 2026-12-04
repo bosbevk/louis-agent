@@ -35,6 +35,10 @@ internal sealed class FixChecks(
     /// <summary>How much of a replay's output the model reads when it printed no status line.</summary>
     private const int ResponseTail = 2000;
 
+    /// <summary>What a replayed request is started with: the service's error log pointed at the replay's own.</summary>
+    public static Dictionary<string, string> ReplayEnvironment(OrchestratorOptions options) =>
+        new() { ["ERROR_LOG_PATH"] = options.ReplayErrorsLogPath };
+
     /// <summary>How much of the test run's output the model reads, enough for its summary.</summary>
     private const int TestsTail = 2500;
 
@@ -92,9 +96,8 @@ internal sealed class FixChecks(
         string order = orderId.ToString(CultureInfo.InvariantCulture);
         var replaying = new ReplayingHoles(method, order);
         Info(OrchestratorLogMessage.Replaying, replaying);
-        Directory.CreateDirectory(options.StateDirectory);
-        var replayLog = Path.Combine(options.StateDirectory, "replay-errors.jsonl");
-        var replayEnvironment = new Dictionary<string, string> { ["ERROR_LOG_PATH"] = replayLog };
+        Directory.CreateDirectory(options.ReplayErrorsDirectory);
+        var replayEnvironment = ReplayEnvironment(options);
         var run = ProcessRunner.Run("dotnet", ["run", "--project", options.ServiceProject, "--", method, order],
             options.ServiceRoot, DotNetTimeout, account, environment: replayEnvironment);
         string response = LastLine(run.Output, "200 ", "500 ") ?? ProcessRunner.Tail(run.Output, ResponseTail);

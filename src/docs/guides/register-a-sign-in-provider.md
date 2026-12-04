@@ -25,7 +25,7 @@ both places, add both addresses.
    them in a settings, compose or YAML file. For a site in Azure, `deploy.ps1 secrets` carries them from the store to
    the vault.
 3. **Recreate the stack**: run the stack's `docker/settings.ps1`, which writes its secrets file from the store, then
-   `docker compose … up -d`.
+   its `docker/up.ps1 up -d`.
 4. **Open `/login`.** The provider's button is there.
 
 | Provider | Where | What to make | Callback | Settings |

@@ -22,7 +22,8 @@ The site's API must keep runs and recordings. Its container's settings file, `ap
 `Evals:DataFolder` to `/data`, which is `src/site/data/` on this PC, and `Agent:ReplayDirectory` to `/data/recordings`.
 Without a data folder a start is refused, and without recordings a live start is too. Start the container as
 [Change the site](change-the-site.md) says, with the model's key in the site's user secrets (`louis-agent-site`) and
-`src/site/secrets/secrets.site.env` written from them by `src/site/docker/settings.ps1`.
+`secrets.site.env` written from them by `src/site/docker/settings.ps1` into the folder the sites' `config/.env` names
+as `SITE_SECRETS_FOLDER`.
 
 A conversation may name a page, as the guide's does with `"page": "/"`. Its first ask then carries that page as a
 visitor's message would, read from the site's own `GET /v1/site/page?address=`, so the host must serve the site.
@@ -148,11 +149,13 @@ in `demos/louis-agent/data/evals/runs/` and its recordings in `demos/louis-agent
 `TriageEvalReplayTests` reads the first repeats kept in `demos/louis-agent/recordings/evals/triage/`; copy a new live
 run's there the way the guide's are copied.
 
-The demo's container takes its admin key from `demos/louis-agent/secrets/secrets.env`, as `Api__Admin__Key`, so read
-it from there into your shell without printing it:
+The demo's container takes its admin key from `secrets.env`, as `Api__Admin__Key`. That file sits in the folder the
+demo's `config/.env` names as `SECRETS_FOLDER`, outside the repository, so read the key from there into your shell
+without printing it:
 
 ```bash
-KEY=$(grep -E '^Api__Admin__Key=' demos/louis-agent/secrets/secrets.env | cut -d= -f2- | tr -d '"')
+FOLDER=$(sed -n 's/^SECRETS_FOLDER=//p' demos/louis-agent/config/.env | tr -d '\r"')
+KEY=$(grep -E '^Api__Admin__Key=' "$FOLDER/secrets.env" | cut -d= -f2- | tr -d '\r"')
 ```
 
 Before you keep a run, read why each miss missed, not only the score. The triage agent asks its investigator over

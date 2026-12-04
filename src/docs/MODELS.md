@@ -79,7 +79,7 @@ Run models on your own machine; nothing leaves it. Run the `ollama` profile (`Ll
 the model compose names (`OLLAMA_MODEL`, `llama3.1` by default) on first start:
 
 ```bash
-docker compose -f demos/louis-agent/docker/docker-compose.yml --env-file demos/louis-agent/config/.env --profile ollama up -d ollama
+pwsh demos/louis-agent/docker/up.ps1 --profile ollama up -d ollama
 ```
 
 The profiles' endpoint, `http://host.docker.internal:11434`, reaches the published port 11434 both from the host
@@ -91,8 +91,8 @@ setting. With Ollama installed natively and no Docker Desktop, set the profile's
 models volume):
 
 ```bash
-docker compose -f demos/louis-agent/docker/docker-compose.yml --env-file demos/louis-agent/config/.env --profile ollama-nvidia up -d ollama-nvidia
-docker compose -f demos/louis-agent/docker/docker-compose.yml --env-file demos/louis-agent/config/.env --profile ollama-amd up -d ollama-amd
+pwsh demos/louis-agent/docker/up.ps1 --profile ollama-nvidia up -d ollama-nvidia
+pwsh demos/louis-agent/docker/up.ps1 --profile ollama-amd up -d ollama-amd
 ```
 
 The NVIDIA one reserves the GPU in compose. It needs an NVIDIA driver, and Docker Desktop's WSL 2 backend passes the
@@ -183,7 +183,7 @@ Completions API. Tool calling depends on the server and model.
    containers).
 2. Restart what you use:
    - Rider: start a **New Chat** (each chat starts a fresh container with the new settings).
-   - Web app / API: `docker compose -f demos/louis-agent/docker/docker-compose.yml --env-file demos/louis-agent/config/.env up -d api`
+   - Web app / API: `pwsh demos/louis-agent/docker/up.ps1 up -d api`
    - CLI: just run it again.
 3. Check the startup line in the logs (`logs/agent-*.log`):
    `[INFO] LLM: anthropic:claude-haiku-5-5 (...); tools=on; thinking=medium`

@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.Extensions.Configuration;
 
 namespace LouisAgent.Coding.Tests.Host;
@@ -19,12 +20,11 @@ public class StackChildrenTests
     /// <summary>The start of each line that tells git a tree is to be trusted for every user.</summary>
     private const string Trust = "git config --system --add safe.directory";
 
+    /// <summary>The line that stops a build whose git can't read a trust line ending in /*.</summary>
+    private const string GitAtLeast = "RUN dpkg --compare-versions \"$(git --version | cut -d' ' -f3)\" ge 2.46";
+
     /// <summary>The venv the runner's scripts install into, in its own home.</summary>
     private const string RunnersVenv = "/home/skill-runner/python-venv";
-
-    /// <summary>The folders that hold a stack's secrets inside the mounted repository.</summary>
-    private static readonly string[] SecretFolders =
-        ["/workspace/demos/louis-agent/secrets", "/workspace/src/site/secrets"];
 
     /// <summary>A file's lines, each trimmed.</summary>
     private static string[] Lines(string path) =>
@@ -51,11 +51,26 @@ public class StackChildrenTests
     }
 
     /// <summary>
+    /// Each image stops its build when its git is older than 2.46, the first that reads the trust line's
+    /// <c>/repositories/*</c> as every repository under it, so a base image that moved back fails the build, not git.
+    /// </summary>
+    [TestCase("api")]
+    [TestCase("mcp-server")]
+    [TestCase("acp-server")]
+    [TestCase("agent")]
+    public void EachImage_RefusesAGitTooOldForItsTrustLine(string image)
+    {
+        var lines = Lines($"demos/louis-agent/docker/images/Dockerfile.{image}");
+
+        Assert.That(lines, Does.Contain(GitAtLeast));
+    }
+
+    /// <summary>
     /// The orchestrator's image makes the same runner, trusts only the service it watches, mounted at /service, and
-    /// gives the runner the state folder, where the request it replays writes its errors.
+    /// gives the runner a folder of its own for the replay's errors, never the state folder root writes in.
     /// </summary>
     [Test]
-    public void TheOrchestratorsImage_MakesTheRunner_TrustsOnlyTheService_AndGivesItTheState()
+    public void TheOrchestratorsImage_MakesTheRunner_TrustsOnlyTheService_AndGivesItOnlyTheReplayFolder()
     {
         var lines = Lines("demos/louis-agent/docker/images/Dockerfile.orchestrator");
 
@@ -64,7 +79,9 @@ public class StackChildrenTests
             AssertMakesTheRunner(lines);
             Assert.That(lines, Does.Contain($"RUN {Trust} /service"));
             Assert.That(lines, Has.None.Contains($"{Trust} '*'"), "git's check stays on for every other tree");
-            Assert.That(lines, Does.Contain($"RUN mkdir -p /state && chown {Runner}: /state"));
+            Assert.That(lines, Does.Contain($"RUN mkdir -p /replay && chown {Runner}: /replay"));
+            Assert.That(lines.Where(line => line.Contains("chown")), Has.None.Contains("/state"),
+                "root writes its records in /state, so the runner owns no part of it");
             Assert.That(lines, Does.Contain("ENV DOTNET_ENVIRONMENT=Docker"), "no compose file sets it");
         });
     }
@@ -83,6 +100,7 @@ public class StackChildrenTests
             Assert.That(settings["Agent:Scripts:RunAs"], Is.EqualTo(Runner));
             Assert.That(settings["Orchestrator:ServiceRoot"], Is.EqualTo("/service"));
             Assert.That(settings["Orchestrator:StateDirectory"], Is.EqualTo("/state"));
+            Assert.That(settings["Orchestrator:ReplayErrorsDirectory"], Is.EqualTo("/replay"));
         });
     }
 
@@ -149,51 +167,94 @@ public class StackChildrenTests
     [Test]
     public void NothingNamesASecretsFileInConfig()
     {
-        string[] kinds = [".sh", ".ps1", ".yml", ".example", ".md"];
-        string[] records = ["src/docs/fixes/", "src/docs/learning/", "src/docs/plans/"];
-        string[] roots = ["src", "demos", "packs"];
-        var naming = roots
-            .SelectMany(root => Directory.EnumerateFiles(Path.Combine(TestPaths.RepoRoot, root), "*",
-                SearchOption.AllDirectories))
-            .Select(file => Path.GetRelativePath(TestPaths.RepoRoot, file).Replace('\\', '/'))
-            .Where(file => kinds.Contains(Path.GetExtension(file)))
-            .Where(file => !file.Contains("/bin/") && !file.Contains("/obj/") && !file.Contains("/node_modules/"))
-            .Where(file => !records.Any(file.StartsWith))
+        var naming = FilesOfKinds(".sh", ".ps1", ".yml", ".example", ".md")
             .Where(file => File.ReadAllText(Path.Combine(TestPaths.RepoRoot, file)).Contains("config/secrets"));
 
         Assert.That(naming, Is.Empty);
     }
 
     /// <summary>
-    /// A folder laid over empty holds nothing but secrets, so no file the repository tracks is hidden from the agent,
-    /// whose git would read it as deleted.
+    /// Nothing that runs starts a stack's compose but its up.ps1, which checks where the secrets are first: no line of
+    /// a script, example or page hands docker compose a stack's file, and no template hands it to docker at all.
     /// </summary>
     [Test]
-    public void EachFolderLaidOverEmpty_HoldsOnlySecrets()
+    public void NothingStartsAStacksCompose_ButItsUpScript()
     {
-        var held = SecretFolders
-            .Select(folder => Path.Combine(TestPaths.RepoRoot, folder["/workspace/".Length..]))
-            .Where(Directory.Exists)
-            .SelectMany(folder => Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories));
+        string[] composeFiles = ["louis-agent/docker/docker-compose.yml", "site/docker/docker-compose.yml"];
+        var starting = FilesOfKinds(RunningKinds).Where(file =>
+        {
+            string text = ReadWithSlashes(file);
+            if (Path.GetExtension(file) == ".json") return composeFiles.Any(text.Contains);
+            return text.Split('\n').Any(line => line.Contains("compose -f") && composeFiles.Any(line.Contains));
+        });
 
-        Assert.That(held.Where(file => Path.GetExtension(file) != ".env"), Is.Empty);
+        Assert.That(starting, Is.Empty);
     }
 
     /// <summary>
-    /// Every service that mounts the repository lays an empty folder over each that holds secrets, so neither the
-    /// agent's file tools nor a child reads them there.
+    /// Nothing that runs sends anyone to the folders the secrets lived in inside the repository, now that each stack's
+    /// secrets live in a folder outside it; the ignore files, which keep an old file out of git and the build, aside.
     /// </summary>
     [Test]
-    public void EveryServiceThatMountsTheRepository_FindsTheSecretsFoldersEmpty()
+    public void NothingNamesTheOldSecretsFolders()
+    {
+        string[] oldFolders = ["louis-agent/secrets", "site/secrets", "secrets/secrets."];
+        var naming = FilesOfKinds(RunningKinds)
+            .Where(file => oldFolders.Any(ReadWithSlashes(file).Contains));
+
+        Assert.That(naming, Is.Empty);
+    }
+
+    /// <summary>Each of Rider's templates is JSON Rider can read, so a copy of one loads as it is.</summary>
+    [TestCase("rider-acp.example.json")]
+    [TestCase("rider-mcp-servers.example.json")]
+    public void EachRiderTemplate_IsJson(string template)
+    {
+        string path = Path.Combine(TestPaths.RepoRoot, "demos/louis-agent/config/rider", template);
+
+        Assert.DoesNotThrow(() => JsonDocument.Parse(File.ReadAllText(path)).Dispose());
+    }
+
+    /// <summary>The kinds of file that run or are run from: scripts, templates, examples and the pages' code.</summary>
+    private static readonly string[] RunningKinds = [".sh", ".ps1", ".json", ".example", ".cs"];
+
+    /// <summary>
+    /// The repository's files of these kinds under src, demos and packs, as paths from its root: build output, the
+    /// tests, which read these files on purpose, recorded answers, runs' data and the fixes' records, which tell what
+    /// was, aside.
+    /// </summary>
+    private static IEnumerable<string> FilesOfKinds(params string[] kinds)
+    {
+        string[] records = ["src/docs/fixes/", "src/docs/learning/", "src/docs/plans/"];
+        string[] skipped = ["/bin/", "/obj/", "/node_modules/", "/tests/", "/recordings/evals/", "/data/"];
+        string[] roots = ["src", "demos", "packs"];
+        return roots
+            .SelectMany(root => Directory.EnumerateFiles(Path.Combine(TestPaths.RepoRoot, root), "*",
+                SearchOption.AllDirectories))
+            .Select(file => Path.GetRelativePath(TestPaths.RepoRoot, file).Replace('\\', '/'))
+            .Where(file => kinds.Contains(Path.GetExtension(file)))
+            .Where(file => !skipped.Any(file.Contains) && !records.Any(file.StartsWith));
+    }
+
+    /// <summary>A file's text with Windows' path separators, doubled in JSON too, read as forward slashes.</summary>
+    private static string ReadWithSlashes(string file) =>
+        File.ReadAllText(Path.Combine(TestPaths.RepoRoot, file)).Replace("\\\\", "/").Replace('\\', '/');
+
+    /// <summary>
+    /// No service lays anything over a folder of the repository to hide secrets: the secrets live outside every
+    /// repository, and up.ps1 refuses to start while a file named like one lies where the agent can read it.
+    /// </summary>
+    [Test]
+    public void NoServiceHidesAFolderOfTheRepository()
     {
         var compose = Lines("demos/louis-agent/docker/docker-compose.yml");
-        int mounts = compose.Count(line => line == "- ../../../:/workspace");
 
         Assert.Multiple(() =>
         {
-            Assert.That(mounts, Is.EqualTo(4), "the services that mount the repository");
-            foreach (string folder in SecretFolders)
-                Assert.That(compose.Count(line => line == $"target: {folder}"), Is.EqualTo(mounts), folder);
+            Assert.That(compose.Count(line => line == "- ../../../:/workspace"), Is.EqualTo(4),
+                "the services that mount the repository");
+            Assert.That(compose.Where(line => line.StartsWith("target: /workspace")), Is.Empty);
+            Assert.That(compose, Has.None.EqualTo("- type: tmpfs"));
         });
     }
 }

@@ -18,13 +18,17 @@ The last one is how the terminal, Rider's agent and the MCP server reach the ski
 owns them, in `louis-agent-data/skills` beside your clone of the repository, outside every program's workspace, and
 the other three ask it at its local address with this key, so give it the same value as the API's own.
 
-This folder holds what the programs read as files, and what compose reads. The containers' secrets are not here:
-`../docker/settings.ps1` writes them from your store into `../secrets/secrets.env`, a folder git ignores and every
-container that mounts the repo finds empty.
+This folder holds what the programs read as files, and what compose reads. The containers' secrets are not here, and
+not anywhere in the repository. `../docker/settings.ps1` writes them from your store into `secrets.env`, in the folder
+your `.env` names as `SECRETS_FOLDER`. That folder must be an absolute path outside this clone, outside
+`REPOSITORIES_PATH` and outside any git work tree, since the agent's containers mount the repo and the repositories
+and can read whatever lies there; the script refuses any other, and makes the folder when it's missing (on Linux, for
+you alone). Start the stack with `../docker/up.ps1`, which checks the folder the same way, hands it to compose, and
+refuses to start while a file named like a secret (`.env.secrets`, say) lies where the agent could read it.
 
 | File | In git | What it is |
 |---|---|---|
-| `.env.example` → `.env` | template / yours | What compose fills into its file when it starts the stack: the repositories folder, the model profile, the ports |
+| `.env.example` → `.env` | template / yours | What compose fills into its file when it starts the stack: the secrets folder, the repositories folder, the model profile, the ports |
 | `prices.json`, `rates.json` | tracked | The model price table (dated by `as_of`) and the fallback exchange rates |
 | `departments.yaml` | tracked | The triage team's departments |
 | `rider/` | tracked | Templates for Rider's agent-server (ACP) and MCP-client entries; replace `C:\path\to` |

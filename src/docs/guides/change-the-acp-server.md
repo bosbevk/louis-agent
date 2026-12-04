@@ -19,12 +19,12 @@ stderr ([Messages and logging](../../engine/LouisAgent.Core/CLAUDE.md#messages-a
 1. **Add the agent server** in Rider's AI Assistant settings, from
    `demos/louis-agent/config/rider/rider-acp.example.json` with your paths
    ([Quick start](../../../demos/louis-agent/docs/QUICK_START_AGENT.md)). It starts
-   `docker compose run --rm -T acp-server`, one container per chat.
+   `pwsh demos/louis-agent/docker/up.ps1 run --rm -T acp-server`, one container per chat.
 2. **After a change, rebuild the image and start a New Chat.** A chat keeps its container, and so its old build,
    until then:
 
    ```bash
-   docker compose -f demos/louis-agent/docker/docker-compose.yml --env-file demos/louis-agent/config/.env build acp-server
+   pwsh demos/louis-agent/docker/up.ps1 build acp-server
    ```
 
 3. **To debug without Docker**, use the coding demo's run profile, in

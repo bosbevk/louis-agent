@@ -17,15 +17,31 @@ This doc walks a first run, then running from Rider, then the few settings only 
 ## Files
 
 The demo's `config/` folder holds what the programs read as files, and what compose reads. [Its README](../config/README.md)
-says what each one is. The containers' secrets sit apart, in `secrets/secrets.env`, which `docker/settings.ps1` writes
-from your user secrets and git ignores. It has a folder of its own so that every container that mounts the repo can
-be given that folder empty, and the agent never reads a key there. For the same reason `config/` holds only what git
-holds, plus your `.env`, which compose reads and which names no secret. The script deletes the `secrets.env` it wrote
-there before, by that name and no other, and stops, naming the file, while anything else git doesn't hold is there,
-an older `.env.secrets` or `.env.mongo` say. Move `.env.secrets` into your store with `settings.ps1 -Import`, which
+says what each one is. The containers' secrets sit apart, in `secrets.env`, which `docker/settings.ps1` writes from
+your user secrets into the folder your `.env` names as `SECRETS_FOLDER`. That folder is outside the repository,
+outside `REPOSITORIES_PATH` and outside any git work tree, since the containers mount the repo and your repositories,
+and the agent must never read a key there; the script refuses any other folder. For the same reason `config/` holds
+only what git holds, plus your `.env`, which compose reads. The script deletes the `secrets.env` it wrote there
+before, by that name and no other, and stops, naming the file, while anything else git doesn't hold is there, an
+older `.env.secrets` or `.env.mongo` say. Move `.env.secrets` into your store with `settings.ps1 -Import`, which
 deletes it once every value is in, set any other secret in the store by hand and delete its file, and add to git a
-file that holds none. Your `.env` stays because compose reads it, and a child of the agent can read it too, so it
-holds settings only, never a secret: a name in it that says key, secret, token or password stops the script.
+file that holds none.
+
+Your `.env` stays because compose reads it, and a child of the agent can read it too, so it holds only
+`SECRETS_FOLDER` and what the compose file reads, the names `docker compose config --variables` lists. Any other
+name stops the script and the stack's start, named, its value never shown: a secret, a connection string such as
+`MONGO_URL`, a salt, or an old setting a program now reads from its own `appsettings`. A setting goes in the
+program's `appsettings`, and a secret in your store.
+
+The script also asks Docker what the running containers mount, and refuses a `SECRETS_FOLDER` under any of those
+folders, whatever `.env` says `REPOSITORIES_PATH` is, since a running container could read the file the moment it
+lands. It takes the folder only as a plain path, `C:\…` on Windows or `/…` elsewhere, never a device path such as
+`\\?\C:\…` or a share such as `\\localhost\C$\…`, which could name a mounted folder another way.
+
+You start the stack through `docker/up.ps1`, never `docker compose` straight. It checks the folder the same way and
+hands it to compose as `STACK_SECRETS_FOLDER`, a name no file sets, so compose started any other way stops. While a
+file named like a secret lies in the clone or under `REPOSITORIES_PATH` it names each and lets only commands that
+start nothing through, `build` among them. Its [README](../docker/README.md) has the list.
 
 | File | In git | Purpose |
 |---|---|---|
@@ -33,8 +49,8 @@ holds settings only, never a secret: a name in it that says key, secret, token o
 | `.env.example` | ✅ tracked | Template for `.env`, with explanations |
 | `prices.json`, `rates.json` | ✅ tracked | Model prices and fallback exchange rates; the site keeps a copy, held equal by a test |
 | `departments.yaml` | ✅ tracked | The triage workflow's departments: each its repository, its error log and where its people read a case |
-| `rider/rider-acp.example.json` | ✅ tracked | Rider agent-server entry for the ACP server (replace `C:\path\to`) |
-| `rider/rider-mcp-servers.example.json` | ✅ tracked | MCP client entry for the MCP server (replace `C:\path\to`) |
+| `rider/rider-acp.example.json` | ✅ tracked | Rider agent-server entry for the ACP server, started by `pwsh` through `docker/up.ps1` (replace `C:\path\to`) |
+| `rider/rider-mcp-servers.example.json` | ✅ tracked | MCP client entry for the MCP server, started by `pwsh` through `docker/up.ps1` (replace `C:\path\to`) |
 
 ## First run
 
@@ -47,14 +63,16 @@ dotnet user-secrets set "Api:ApiKey" "a key of your own" --id louis-agent
 dotnet user-secrets set "Agent:SkillAuthorityApiKey" "the same key as Api:ApiKey" --id louis-agent
 ```
 
-Then copy compose's values, and point `REPOSITORIES_PATH` in `.env` at the folder that holds your repositories (for
-example `C:\Users\you\RiderProjects`). Compose mounts it at `/repositories`, and hands the ACP server the same pair as
-`Acp:MountMappings`, so Rider's paths resolve in the container. Pick the model profile with `LLM_PROFILE` too.
+Then copy compose's values, set `SECRETS_FOLDER` in `.env` to a folder of your own outside every repository (for
+example `C:\Users\you\.louis-agent\code-review-secrets`), and point `REPOSITORIES_PATH` at the folder that holds your
+repositories (for example `C:\Users\you\RiderProjects`). Compose mounts it at `/repositories`, and hands the ACP
+server the same pair as `Acp:MountMappings`, so Rider's paths resolve in the container. Pick the model profile with
+`LLM_PROFILE` too.
 
 ```bash
 cp demos/louis-agent/config/.env.example demos/louis-agent/config/.env
-pwsh demos/louis-agent/docker/settings.ps1     # writes secrets/secrets.env from your store
-docker compose -f demos/louis-agent/docker/docker-compose.yml --env-file demos/louis-agent/config/.env up -d --build api
+pwsh demos/louis-agent/docker/settings.ps1     # writes secrets.env into SECRETS_FOLDER from your store
+pwsh demos/louis-agent/docker/up.ps1 up -d --build api
 ```
 
 Run `settings.ps1` again after any change to the store, and recreate the container with `up -d`: `restart` keeps the
@@ -77,6 +95,7 @@ turns each into the setting a program binds.
 
 | Value | Meaning |
 |---|---|
+| `SECRETS_FOLDER` | Absolute host folder `settings.ps1` writes `secrets.env` into and compose reads it from; outside the clone, `REPOSITORIES_PATH` and any git work tree |
 | `REPOSITORIES_PATH` | Host folder mounted at `/repositories` in the containers, and the ACP server's mount mapping |
 | `LLM_PROFILE` | The model profile each program runs, `Llm:Profile`: `anthropic` (the default), `ollama` or `ollama-triage` |
 | `API_PORT` | Host port for the API and web app (default `5082`, always bound to `127.0.0.1`; the framework's site has 5080) |

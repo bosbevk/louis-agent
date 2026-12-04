@@ -16,10 +16,11 @@ RUN test "$RUNNER_UID" -ne 0 && test "$RUNNER_GID" -ne 0 \
  && if taken=$(getent passwd "$RUNNER_UID"); then userdel --remove "${taken%%:*}"; fi \
  && if ! getent group "$RUNNER_GID" >/dev/null; then groupadd --gid "$RUNNER_GID" skill-runner; fi \
  && useradd --uid "$RUNNER_UID" --gid "$RUNNER_GID" --create-home --shell /usr/sbin/nologin skill-runner
-# The service it watches is mounted at /service, which git trusts for the runner, and its state at /state: the runner
-# owns that folder, so a named volume over it takes the runner as owner and the request it replays can log there.
+# The service it watches is mounted at /service, which git trusts for the runner. Its state, at /state, is root's: the
+# orchestrator writes its records there and refuses to start if the runner could. The request it replays logs its
+# errors in /replay, the runner's own folder, which no volume is laid over and nothing reads back.
 RUN git config --system --add safe.directory /service
-RUN mkdir -p /state && chown skill-runner: /state
+RUN mkdir -p /replay && chown skill-runner: /replay
 # No compose file starts it, so the image itself picks appsettings.Docker.json.
 ENV DOTNET_ENVIRONMENT=Docker
 WORKDIR /app

@@ -9,10 +9,12 @@
 ## Security
 
 A program's settings live in its `appsettings.json`, every one at its default, and no secret is ever in a file of the
-repository. On a developer's machine the keys are in the user secrets, outside the repository; a container is given
-them through a git-ignored `.env` file in a `secrets/` folder of its own (the demo's `demos/louis-agent/secrets/`, the
-sites' `src/site/secrets/`) that the stack's `docker/settings.ps1` writes from them; in
-Azure they come from the vault. `LlmOptions.ToString()` never prints the key, and no `.env` file but the templates is
+repository. On a developer's machine the keys are in the user secrets, outside the repository. A container is given
+them through an `.env` file the stack's `docker/settings.ps1` writes from them into a folder outside every repository,
+the one its `config/.env` names (`SECRETS_FOLDER` for the demo, `SITE_SECRETS_FOLDER` for the sites), since the
+agent's containers mount the repo and can read whatever lies in it. The stack starts only through its
+`docker/up.ps1`, which refuses while a file named like a secret lies where the agent reads. In Azure they come from
+the vault. `LlmOptions.ToString()` never prints the key, and no `.env` file but the templates is
 copied into an image (the root `.dockerignore` sees to that).
 
 A path the agent uses must be relative and stay inside the workspace, and symbolic links aren't followed. Secret files
