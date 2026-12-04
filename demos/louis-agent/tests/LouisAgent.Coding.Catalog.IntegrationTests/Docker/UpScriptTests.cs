@@ -137,6 +137,28 @@ public class UpScriptTests
     }
 
     /// <summary>
+    /// The command is the first word that is no option and no option's value, so a profile named like a command
+    /// that starts nothing doesn't let a start through, and one named like a start doesn't stop a teardown.
+    /// </summary>
+    [TestCase("up", "--profile", "down", "up", "-d")]
+    [TestCase("run", "-p", "stop", "--project-directory", "ps", "run", "api")]
+    [TestCase("down", "--profile", "up", "down")]
+    public void WhileOneIsFound_AnOptionsValue_IsNotTheCommand(string command, params string[] arguments)
+    {
+        Plant("other/.env.secrets");
+
+        var run = _clone.RunScript(Script, arguments);
+
+        bool refused = command != "down";
+        Assert.Multiple(() =>
+        {
+            Assert.That(run.ExitCode, refused ? Is.Not.Zero : Is.EqualTo(ComposesExit), run.Error);
+            Assert.That(_clone.DockerArgs, refused ? Is.Empty : Does.Contain(command));
+            Assert.That(run.Said, refused ? Does.Contain($"before '{command}'") : Does.Not.Contain("before '"));
+        });
+    }
+
+    /// <summary>
     /// What is not a kept secret passes: the stack's own .env when it names none, an example, and a file git holds.
     /// </summary>
     [Test]

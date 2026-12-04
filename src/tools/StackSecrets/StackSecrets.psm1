@@ -24,6 +24,10 @@ $SkippedFolders = '[\\/](\.git|node_modules)[\\/]'
 # The compose commands that start nothing, so they may run while a file named like a secret is still found.
 $WhileFound = @('down', 'stop', 'build', 'config', 'ps', 'logs', 'images')
 
+# Compose's own options that take a value as the next word, as docker compose --help lists them.
+$TakesAValue = @('--ansi', '--env-file', '-f', '--file', '--parallel', '--profile', '--progress',
+    '--project-directory', '-p', '--project-name')
+
 function Read-OldValue([string]$Text) {
     # A value as compose reads an old .env line: a quoted one without its quotes, a bare one up to a ' #' comment.
     $value = $Text.Trim()
@@ -190,6 +194,16 @@ function Find-StraySecret([string[]]$Roots) {
     return $found.ToArray()
 }
 
+function Find-ComposeCommand([string[]]$Arguments) {
+    # The command is the first word that is neither one of compose's options nor the value one of them takes.
+    for ($at = 0; $at -lt $Arguments.Count; $at++) {
+        $word = $Arguments[$at]
+        if ($TakesAValue -ccontains $word) { $at++; continue }
+        if (-not $word.StartsWith('-')) { return $word }
+    }
+    return ''
+}
+
 function Assert-MayRun([string[]]$Found, [string]$Command) {
     # While a file named like a secret is found, each is named on stderr and only a command that starts nothing
     # runs; any other, or one not known, is refused.
@@ -205,4 +219,4 @@ function Assert-MayRun([string[]]$Found, [string]$Command) {
 
 Export-ModuleMember -Function Read-OldValue, Assert-Plain, Read-Store, Read-EnvSetting, Find-SecretName,
     Resolve-RealPath, Test-Within, Test-InGitTree, Assert-SecretsFolder, New-SecretsFolder, Write-SecretsFile,
-    Find-StraySecret, Assert-MayRun
+    Find-StraySecret, Find-ComposeCommand, Assert-MayRun

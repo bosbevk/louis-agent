@@ -26,8 +26,7 @@ $EnvFile = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../config/.env'))
 $SecretsFolder = Assert-SecretsFolder 'SITE_SECRETS_FOLDER' (Read-EnvSetting $EnvFile 'SITE_SECRETS_FOLDER') `
     $Clone $null
 $found = @(Find-StraySecret @($Clone))
-$command = @($args | Where-Object { -not "$_".StartsWith('-') } | Select-Object -First 1)
-Assert-MayRun $found "$command"
+Assert-MayRun $found (Find-ComposeCommand ([string[]]$args))
 
 # Compose reads the folder from its own environment, set here over anything the shell held.
 $env:SITE_SECRETS_FOLDER = $SecretsFolder

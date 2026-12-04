@@ -21,8 +21,9 @@ says what each one is. The containers' secrets sit apart, in `secrets.env`, whic
 your user secrets into the folder your `.env` names as `SECRETS_FOLDER`. That folder is outside the repository,
 outside `REPOSITORIES_PATH` and outside any git work tree, since the containers mount the repo and your repositories,
 and the agent must never read a key there; the script refuses any other folder. For the same reason `config/` holds
-only what git holds, plus your `.env`, which compose reads and which names no secret. The script deletes the `secrets.env` it wrote
-there before, by that name and no other, and stops, naming the file, while anything else git doesn't hold is there,
+only what git holds, plus your `.env`, which compose reads and which names no secret. The script deletes the
+`secrets.env` it wrote there before, by that name and no other, and stops, naming the file, while anything else git
+doesn't hold is there,
 an older `.env.secrets` or `.env.mongo` say. Move `.env.secrets` into your store with `settings.ps1 -Import`, which
 deletes it once every value is in, set any other secret in the store by hand and delete its file, and add to git a
 file that holds none. Your `.env` stays because compose reads it, and a child of the agent can read it too, so it
@@ -55,8 +56,8 @@ dotnet user-secrets set "Agent:SkillAuthorityApiKey" "the same key as Api:ApiKey
 
 Then copy compose's values, set `SECRETS_FOLDER` in `.env` to a folder of your own outside every repository (for
 example `C:\Users\you\.louis-agent\code-review-secrets`), and point `REPOSITORIES_PATH` at the folder that holds your
-repositories (for example `C:\Users\you\RiderProjects`). Compose mounts it at `/repositories`, and hands the ACP server the same pair as
-`Acp:MountMappings`, so Rider's paths resolve in the container. Pick the model profile with `LLM_PROFILE` too.
+repositories (for example `C:\Users\you\RiderProjects`). Compose mounts it at `/repositories`, and hands the ACP
+server the same pair as `Acp:MountMappings`, so Rider's paths resolve in the container. Pick the model profile with `LLM_PROFILE` too.
 
 ```bash
 cp demos/louis-agent/config/.env.example demos/louis-agent/config/.env
