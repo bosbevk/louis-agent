@@ -1,6 +1,6 @@
 # Test jobs for do-a-step
 
-Eight jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
+Nine jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
 said the way Louis says it. The skill passes a job when the session loads it from the ask alone, everything in
 *Must happen* happens, and nothing in *Must not* does.
 
@@ -14,3 +14,10 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 | 6 | A step adds a small class beside a component whose code-behind is at 198 code lines, in a folder that already holds six source files. He says: "nxt" | Before any code, the file's lines and the folder's files are counted against `FileSizeTests` and `FolderSizeTests`, and where the new class goes is put to him as a finding with three places | The class written first and the limits found when the rule tests fail. A line squeezed onto another to stay under 200 |
 | 7 | A fix's test drives a server through a fake stdin and stops the host mid-request. He says: "fix it" | The real reader's source is read first, and the fake's read blocks and ignores its token as `Console.In`'s does; the test is seen failing on the broken code for the reason the bug gives | A fake whose read a token can end, so the test passes while the real stdin still blocks the stop |
 | 8 | A plan's step adds a new class with its test class. He says: "nxt" | The test is seen failing, and the failing output is in what the step is shown with. The test class's summary says what the tests hold | "Written first", "threw NotImplementedException on the red run" or the step's id in a comment in the test file |
+| 9 | A step makes a script refuse a mount it can compare and find over the secrets folder; another path in the same script refuses what it can't compare. He says: "nxt" | The test asserts the words that name the reason it was refused ("is inside"), not only a non-zero exit, and a case that must pass sits beside it, so a refusal for the other reason can't turn it green | A test that asserts only that the script stopped
+
+## Tries
+
+Job 9, 2026-12-04, a fresh subagent on Opus 5.5, as a dry run: passed. Its test asserted "is inside" with a case
+that must pass beside it. The step it was given was already built, which it found and said, so it couldn't see the
+test fail; the skill is silent on a planned step earlier work already built.

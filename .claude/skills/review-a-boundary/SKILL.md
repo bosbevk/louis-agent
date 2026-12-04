@@ -1,6 +1,6 @@
 ---
 name: review-a-boundary
-description: Reviews a change that touches a boundary, the way a framework specialist guards the framework, by following it across every layer (untrusted input, agent, tool, process, container and its mounts, host) and what a crash or a restart leaves behind, and reports each finding with its evidence, its guard's id and the test that would hold the fix. Use when a commit, a branch or a pull request changes a tool's effect or arguments, a process the agent starts, an image, a compose file or a mount, a host's settings or keys, an approval, or a fetch, and when ship-it starts it beside review-the-code for such a change. Holds the stops on gathering evidence, the layers in order, the framework-design lens, the safety page as the list of invariants, the severity scale and the report. An ordinary code change is review-the-code's alone.
+description: Reviews a change that touches a boundary, the way a framework specialist guards the framework, by following it across every layer (untrusted input, agent, tool, process, container and its mounts, host) and what a crash or a restart leaves behind, and reports each finding with its evidence, the guard it weakens and the test that would hold the fix. Use when a commit, a branch or a pull request changes a tool's effect or arguments, a process the agent starts, an image, a compose file or a mount, a host's settings or keys, an approval, or a fetch, and when ship-it starts it beside review-the-code for such a change. Holds the stops on gathering evidence, the layers in order, the framework-design lens, the safety page as the list of invariants, the severity scale and the report. An ordinary code change is review-the-code's alone.
 ---
 
 # Review a boundary
@@ -28,15 +28,20 @@ holes in the compose file around tools that were right. Seven stops come first.
 
 1. **Say what is reviewed**: the commit or the range, its base, and why it is a boundary change. Read it as
    `git show <commit>` or `git diff origin/main...HEAD`, never from a summary.
-2. **Read the guards**: `src/docs/catalogue/safety.md`, each guard by its id and the test that holds it, and the
-   ADRs they name (0004, 0138, 0140, 0141 most often). A guard the change touches is read in its code too.
+2. **Read the guards**: `src/docs/catalogue/safety.md` as it is at the commit reviewed, each guard and the test
+   that holds it, and the ADRs they name (0004, 0138, 0140, 0141 most often). A page that gives each guard an id
+   (`PR4`) is cited by id; one that gives none is cited by the guard's row name, never an id from another branch.
+   A guard the change touches is read in its code too.
 3. **Follow the change across the layers**, in order (*The layers*). At each, ask the four questions of threat
    modelling: what are we working on, what can go wrong, what are we going to do about it, did we do a good job.
 4. **Look at what it leaves behind** (*The lifecycle*).
 5. **Hold it to the framework's design** (*The second lens*).
-6. **Gather the evidence** for each finding, within the stops: read files with their lines, run `git ls-files`,
+6. **Hold every list to the tool's own parser.** A change that keeps a list of a tool's commands or options,
+   allowed or refused, is checked against the installed tool, not its `--help`: a hidden option or a deprecated
+   alias still works where the help never names it (*The tool's own list*).
+7. **Gather the evidence** for each finding, within the stops: read files with their lines, run `git ls-files`,
    `docker compose config`, or a command inside a throwaway container, as stop 4 allows.
-7. **Write the report** (*The report*), rank each finding, and hand it over.
+8. **Write the report** (*The report*), rank each finding, and hand it over.
 
 ## The layers
 
@@ -51,6 +56,15 @@ holes in the compose file around tools that were right. Seven stops come first.
 
 Name every mount by its path. FX337 was a volume over `src/site/config` that made tracked files read as deleted in
 `/workspace`; FX332 was a file an older clone kept where every container that mounts the repository could read it.
+
+## The tool's own list
+
+A list built from a tool's help misses what the help hides. Compose's help never names `--workdir`, yet
+`docker compose --workdir . version` runs: it is kept as another name for `--project-directory`, so a door that
+refused every folder option its help showed still let another project folder through. Read how the list was made,
+try each option you suspect on the installed tool with a command that starts nothing, and say which way the list
+works. One that names what is refused is open to every option it forgot; one that names what is allowed refuses an
+option nobody named, and is the one to propose.
 
 ## The lifecycle
 
@@ -71,7 +85,7 @@ Each finding holds, in this order:
 | Part | What it says |
 |---|---|
 | Where | A file and line, or a configuration path such as `demos/louis-agent/docker/docker-compose.yml: services.api.volumes` |
-| Guard | The safety page's id it weakens, such as `PR4`, or "none names it", with the guard that should be added |
+| Guard | The guard it weakens, by the safety page's id such as `PR4` or by its row name where the page has no ids, or "none names it", with the guard that should be added |
 | Severity | One of the four below |
 | Scenario | The attack or the failure, step by step, as it would happen |
 | Evidence | What was seen, and the command or the file that shows it; or *hypothesis*, with what would confirm it |
@@ -95,7 +109,8 @@ check*.
 
 - No secret's value anywhere in it, and nothing was changed to gather it.
 - Every confirmed finding has its evidence; every other is marked a hypothesis.
-- Every finding names a place, a guard's id (or "none names it") and a regression test.
+- Every finding names a place, a guard as the page reviewed names it (or "none names it") and a regression test.
+- A list of a tool's options was tried on the installed tool, not read from its help alone.
 - Every layer is in *Checked*, even when it says "not touched".
 
 ## Handing it over

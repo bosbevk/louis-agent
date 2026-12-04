@@ -49,6 +49,11 @@ A step that changes behaviour starts with its test (ADR 0014).
 3. **Write the code until it passes.** Then run the project's whole suite, not only the filter, and tidy with
    everything green.
 
+A test of a refusal asserts the words that name its reason, not only that it stopped. A non-zero exit or a thrown
+error is what every refusal gives, so a check that refuses for another reason turns the test green with the code
+broken: FX350's volume tests asserted an exit code alone until they asserted "is inside", and a case that must
+pass beside each one proves the comparison was made.
+
 A fake fails the way the real thing does, at the point the test is about, so read the real one's source before you
 write it. A fake stdin's read blocks and ignores its token, as .NET's `Console.In` does, and a fake model takes its
 time when slowness is what is tested. Otherwise the test passes on broken code. FX281's first tests used readers a
