@@ -157,6 +157,29 @@ public class SettingsScriptTests
     }
 
     /// <summary>
+    /// A container that mounts a folder in a form the check can't compare, a WSL share here, stops the script, naming
+    /// the form, since whether the folder lies under it is unknown.
+    /// </summary>
+    [Test]
+    public void AMountInAFormTheCheckCantRead_StopsTheScript()
+    {
+        string folder = Path.Combine(_clone.Elsewhere, "secrets");
+        const string share = @"\\wsl.localhost\Ubuntu\home";
+        _clone.FakeDocker(0, mounted: share);
+        WriteEnv($"SECRETS_FOLDER={folder}");
+        WriteStore(TwoSecrets);
+
+        var run = RunSettings();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(run.ExitCode, Is.Not.Zero);
+            Assert.That(run.Said, Does.Contain(share));
+            Assert.That(Directory.Exists(folder), Is.False, "nothing written");
+        });
+    }
+
+    /// <summary>
     /// A container that mounts a whole drive, which Docker Desktop shows by the path its own Linux machine reaches
     /// the drive by, mounts the folder too, so it stops the script.
     /// </summary>

@@ -17,8 +17,8 @@ public static class StandInDocker
     ];
 
     /// <summary>
-    /// The script's lines, with one running container that mounts this folder when one is given; asking for the
-    /// running containers, or describing them, ends with the exit code given for it.
+    /// The script's lines, with one stopped container that mounts this folder when one is given, listed only when
+    /// every container is asked for; asking for the containers, or describing them, ends with the exit code given.
     /// </summary>
     public static string[] Script(int exitCode, string? mounted, int listExit = 0, int describeExit = 0)
     {
@@ -29,7 +29,8 @@ public static class StandInDocker
         string running = mounted is null || listExit != 0 ? "" : "'c0ffee'; ";
         return
         [
-            $"if ($args[0] -eq 'ps') {{ {running}exit {listExit} }}",
+            $"if ($args[0] -eq 'ps' -and $args -ccontains '-aq') {{ {running}exit {listExit} }}",
+            $"if ($args[0] -eq 'ps') {{ exit {listExit} }}",
             $"if ($args[0] -eq 'inspect') {{ {containersJson}; exit {describeExit} }}",
             $"if ($args -contains '--variables') {{ {variablesJson}; exit 0 }}",
             "$args | Set-Content -LiteralPath (Join-Path $PSScriptRoot 'docker-args.txt')",

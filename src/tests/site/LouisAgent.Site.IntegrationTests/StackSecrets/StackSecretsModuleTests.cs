@@ -80,7 +80,9 @@ public class StackSecretsModuleTests
             Is.EqualTo("secrets_folder,SECRETS_FOLDER_2,api_port,STACK_SECRETS_FOLDER,MONGO_URL"), run.Error);
     }
 
-    /// <summary>A setting is read as compose reads it: quotes taken off, a comment cut, a missing one nothing.</summary>
+    /// <summary>
+    /// A setting is read as compose reads it: quotes taken off, a comment cut, a missing one nothing.
+    /// </summary>
     [TestCase("FOLDER=\"/x y\"", "/x y")]
     [TestCase("FOLDER=/x # where", "/x")]
     [TestCase("OTHER=/x", "")]
