@@ -37,7 +37,7 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 
 | Id | What | Phase |
 |---|---|---|
-| F42 | Safety and audit, a parent with nine children: the framework specialist skill, one untrusted frame, the audit record, rate limits, the browser's egress proxy, output guardrails, a sandbox for agent-written skills, repository protection and the injection suite | Now, before F39; F42.1 done |
+| F42 | Safety and audit, a parent with nine children: the framework specialist skill, one untrusted frame, the audit record, rate limits, the browser's egress proxy, output guardrails, a sandbox for agent-written skills, repository protection and the injection suite | Now, before F39; F42.1 done, and `/review-a-boundary` reviews F42.2's plan first |
 | F39 | Orchestration, Part A: delegation, typed results, a decision in code, hand-off, one policy | Now, after F42 |
 | F189 | The optimal way to organise agents, measured: the bench, responsibilities and authority, escalation, the message contract, the organisation, the third design run and written up; six children | Now, a learning goal Louis named; starts after F41.3 |
 | F106 | The framework's track, before the agents | Now |
@@ -165,8 +165,8 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 
 | Id | When | What |
 |---|---|---|
-| F41 | 2026-12-02 | Drafts and approvals: each tool's effect declared, approval per effect in the chat bound to its exact call, and the skill the agent makes a typed draft checked whole and approved by the version the person read; ADR 0138, ADR 0140 |
 | F42.1 | 2026-12-04 | `/review-a-boundary`: a skill that follows a change across its boundaries, the safety page's guards each with an id and the test that holds them (`SafetyPageTests`), tried on five jobs in fresh sessions on Opus, Fable and Sonnet |
+| F41 | 2026-12-02 | Drafts and approvals: each tool's effect declared, approval per effect in the chat bound to its exact call, and the skill the agent makes a typed draft checked whole and approved by the version the person read; ADR 0138, ADR 0140 |
 | F41.3 | 2026-12-02 | Typed drafts: the shared contracts made small first (F41.3.1), then the skill the agent makes as the first typed draft (F41.3.2) |
 | F41.3.2 | 2026-12-02 | The skill as a typed draft: `SkillDraft` as CreateSkill's one parameter, checked in stages that each list every problem, proved aside and published whole; the person's decision bound to the draft's hash by the card and by `/approve <name> <hash>`, `/skills <name>` showing the whole draft; the trap eval from 7 calls to a clean draft to 5.3 |
 | F41.3.1 | 2026-12-02 | The shared contracts hold only what a pack and the engine share: `LouisAgent.Composition` renamed `LouisAgent.Abstractions`, the web contracts it doesn't name in `LouisAgent.Core.Web.Abstractions`, `PartWords` to the web, `AgentAddress` to Core, and an allow-list of what a pack may reference |

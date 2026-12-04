@@ -49,7 +49,7 @@ can't tell whether a test truly holds its guard, which stays a person's review.
 
 | Id | Feature | What it does | Status | Where it lives | Held by |
 |---|---|---|---|---|---|
-| PR1 | No shell | Every program a tool or skill starts goes through `ProcessRunner`, its arguments passed as data, never joined into a command line ([ADR 0004](../adr/0004-arguments-as-data.md)) | Built | `LouisAgent.Abstractions/Tools/ProcessRunner.cs` | `GitToolsTests.AValueWithSpaces_ArrivesAsOneArgument` |
+| PR1 | No shell | Every program a tool or skill starts goes through `ProcessRunner`, its arguments passed as data, never joined into a command line ([ADR 0004](../adr/0004-arguments-as-data.md)) | Built | `LouisAgent.Abstractions/Tools/ProcessRunner.cs` | `ArchitectureTests.NoFileInCore_BuildsAProcessCommandLineAsOneString`, `GitToolsTests.AValueWithSpaces_ArrivesAsOneArgument` |
 | PR2 | A time limit | A run past its time is killed, with every process it started | Built | `ProcessRunner.cs` | `BashToolsIntegrationTests.BashRun_KillsScriptAfterTimeout` |
 | PR3 | Output kept short | What a run printed is cut before the model reads it (12,000 characters by default) | Built | `ProcessRunner.cs` | gap |
 | PR4 | Another account, no secrets | Every child runs as `Agent:Scripts:RunAs`, with the host's keys taken out of its environment ([ADR 0141](../adr/0141-one-process-owns-the-skills.md)) | Built | `ProcessRunner.cs` | `ProcessRunnerTests.AChild_SeesNoHostSetting_AndWhatItsCallerGives` |

@@ -119,7 +119,7 @@ human in the loop, where an audit line records who approved what.
 
 ## Approved during the build
 
-- **The investigation lives in F42.1's plan** (2026-12-03). `investigations/framework-guard-2026-12-03.md` was never
+- **The investigation lives in skill 15's write-up** (2026-12-03, moved there when F42.1 closed). `investigations/framework-guard-2026-12-03.md` was never
   saved as a file; the research was a project thread, which Louis pasted. Read every mention of that file here as
   [skill 15's write-up, F42.1's section](../learning/15-safety-and-security.md#a-reviewer-that-follows-a-change-across-its-boundaries-f421-2026-12-04).
 

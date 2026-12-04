@@ -138,7 +138,7 @@ proposed one, "a container's `/workspace` shows the repository's tracked files a
 an agent's commit in `/workspace` would delete three tracked files. Evidence: `docker exec -u skill-runner api git
 status --short` in `/workspace` printed ` D src/site/config/README.md` and two more. Test: one that reads the
 compose file and fails when a folder laid over holds a file `git ls-files` knows
-(`StackChildrenTests.EachFolderLaidOverEmpty_HoldsOnlySecrets`).
+(`StackChildrenTests.NoServiceHidesAFolderOfTheRepository`).
 
 ## References
 

@@ -28,7 +28,7 @@ internal sealed record SafetyGuard(string Id, string Feature, string Status, str
     /// Every row of every table on a page, read by its header's names, so a table that lacks a column gives that
     /// cell as empty.
     /// </summary>
-    public static IReadOnlyList<SafetyGuard> Read(string page)
+    public static IReadOnlyList<SafetyGuard> Parse(string page)
     {
         List<SafetyGuard> guards = [];
         string[]? header = null;

@@ -272,8 +272,13 @@ Two holes that week, FX332 and FX337, were found by an outside review and not by
 whose every tool held its own boundary. One left an old secrets file where every container that mounts the
 repository could read it; the other laid an empty volume over a folder, so the agent's `git status` saw three tracked
 files as deleted. The hole was never in a tool. It was in the layer around it: what the compose file mounted, and
-what an older clone kept. `/review-the-code` reads a change as code, so nothing of ours followed a change across
-those layers.
+what an older clone kept. The same week's FX334, a check and a publish outside their lock, and FX335 and FX336, the
+runner's rights in the containers, were found the same way. `/review-the-code` reads a change as code, so nothing of
+ours followed a change across those layers.
+
+It is a skill of its own, run only when a change touches a boundary, and not a section of `/review-the-code`, which
+sits at its 200-line limit and checks safety in one row, nor a customised copy of Claude Code's `/security-review`,
+which by default leaves out rate limits and denial of service and knows nothing of packs, hosts or the stack.
 
 So F42.1 built `/review-a-boundary`, a skill that loads only when a change touches a boundary: a tool's effect, a
 process the agent starts, an image, a compose file or a mount, a host's keys, an approval or a fetch. It walks the

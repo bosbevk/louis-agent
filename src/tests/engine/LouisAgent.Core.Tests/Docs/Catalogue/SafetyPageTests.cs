@@ -24,17 +24,21 @@ public partial class SafetyPageTests
     /// <summary>The attributes that make a method a test NUnit runs.</summary>
     private static readonly HashSet<string> TestMarks = ["Test", "TestCase", "TestCaseSource"];
 
-    /// <summary>The folders that hold the repo's tests: the framework's, the packs' and each demo's.</summary>
-    private static readonly string[] TestRoots = ["src/tests", "packs/tests", "demos"];
+    /// <summary>
+    /// The folders that hold the repo's tests: the framework's, the packs' and each demo's, never what a run left.
+    /// </summary>
+    private static readonly string[] TestRoots =
+        ["src/tests", "packs/tests", "demos/louis-agent/tests", "demos/starter/tests"];
 
     /// <summary>A section's two letters and a number: <c>AP1</c>, <c>HK12</c>, never <c>A1</c> or <c>ap1</c>.</summary>
     [GeneratedRegex("^[A-Z]{2}[0-9]+$")]
     private static partial Regex IdShape();
 
+    /// <summary>Each guard on the page can be named by an id of its own.</summary>
     [Test]
     public void EveryGuard_HasItsOwnId()
     {
-        var guards = SafetyGuard.Read(File.ReadAllText(SafetyGuard.PagePath));
+        var guards = SafetyGuard.Parse(File.ReadAllText(SafetyGuard.PagePath));
 
         var withoutId = guards.Where(guard => !IdShape().IsMatch(guard.Id)).Select(guard => guard.Feature);
         var repeated = guards.GroupBy(guard => guard.Id).Where(ids => ids.Count() > 1).Select(ids => ids.Key);
@@ -47,10 +51,11 @@ public partial class SafetyPageTests
         });
     }
 
+    /// <summary>Each guard names a real test that holds it, or is on the list of gaps, which only shrinks.</summary>
     [Test]
     public void EveryGuard_NamesTheTestThatHoldsIt_OrIsAKnownGap()
     {
-        var guards = SafetyGuard.Read(File.ReadAllText(SafetyGuard.PagePath));
+        var guards = SafetyGuard.Parse(File.ReadAllText(SafetyGuard.PagePath));
         var tests = TestMethods();
 
         var unread = guards.Where(Unread).Select(guard => $"{guard.Id}: '{guard.HeldBy}'");
@@ -69,11 +74,12 @@ public partial class SafetyPageTests
         });
     }
 
+    /// <summary>A guard's cells are read by their columns' names, and a missing column reads empty.</summary>
     [TestCase("| Id | Feature | Status | Held by |\n|---|---|---|---|\n| AP1 | A | Built | `T.M` |", "AP1", "`T.M`")]
     [TestCase("| Feature | Status |\n|---|---|\n| A | Built |", "", "")]
-    public void AGuard_IsReadByItsColumnsNames(string page, string id, string heldBy)
+    public void AGuard_IsReadByItsColumnNames(string page, string id, string heldBy)
     {
-        var guard = SafetyGuard.Read(page).Single();
+        var guard = SafetyGuard.Parse(page).Single();
 
         Assert.That((guard.Id, guard.HeldBy), Is.EqualTo((id, heldBy)));
     }
