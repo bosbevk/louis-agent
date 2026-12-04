@@ -168,7 +168,9 @@ public class StateFolderLinksTests
         }
         finally
         {
-            Directory.Delete(linked);
+            // A junction is a folder to Windows; a symbolic link that leads nowhere is a file to Linux.
+            if (OperatingSystem.IsWindows()) Directory.Delete(linked);
+            else File.Delete(linked);
         }
     }
 
