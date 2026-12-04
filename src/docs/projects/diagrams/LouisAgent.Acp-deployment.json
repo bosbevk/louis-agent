@@ -56,7 +56,7 @@
       {
         "from": "rider",
         "to": "program",
-        "word": "docker compose run --rm -T acp-server"
+        "word": "up.ps1 run --rm -T acp-server"
       },
       {
         "from": "program",

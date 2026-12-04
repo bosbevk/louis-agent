@@ -37,6 +37,7 @@ reach a host at all. A path is under `src/engine/` unless it names another folde
 | A boundary | Every path a tool or route takes is relative to the workspace's root and must stay inside it; `..` out of it is refused | Built | `LouisAgent.Abstractions/Guardrails/Workspace/WorkspaceBoundary.cs` |
 | No links followed | A path through a symbolic link or another reparse point is refused, and walks skip them | Built | `WorkspaceBoundary.cs`, `LouisAgent.Abstractions/Tools/Listing/WorkspaceFilter.cs` |
 | Secrets left alone | `.env` files, keys, certificates and credential files are never read, shown, searched or diffed, by a tool or by the web app; a template such as `.env.example` is not a secret | Built | `LouisAgent.Abstractions/Guardrails/Workspace/SensitiveFiles.cs` |
+| Stack secrets outside every repository | Each stack's secrets file lives in a folder its `config/.env` names, outside the clone, the repositories and any git work tree; its `up.ps1` is the one way to start it, and refuses to start while a file named like a secret lies where the agent reads | Built | `src/tools/StackSecrets/StackSecrets.psm1`, each stack's `docker/up.ps1` and `docker/settings.ps1` |
 | One rule for tools and routes | The file, docs, .NET and shell tools and the API's workspace and git routes share the same boundary and list | Built | `LouisAgent.Abstractions/Guardrails/` |
 
 ## Processes

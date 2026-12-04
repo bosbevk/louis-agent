@@ -14,7 +14,7 @@ in `Sessions/`. Behaviour that every host needs belongs in core.
 ## Run it
 
 ```bash
-docker compose -f demos/louis-agent/docker/docker-compose.yml --env-file demos/louis-agent/config/.env up -d --build api   # http://127.0.0.1:5082
+pwsh demos/louis-agent/docker/up.ps1 up -d --build api   # http://127.0.0.1:5082
 ```
 
 Every route is under `/v1` except `/health` ([ADR 0039](../adr/0039-api-routes-under-v1.md)). Every `/v1` call needs

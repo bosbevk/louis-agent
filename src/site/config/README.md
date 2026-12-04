@@ -13,15 +13,21 @@ what compose reads for the secrets.
 
 | File | In git | What it holds |
 |---|---|---|
+| `.env.example` → `.env` | template / yours | What compose fills into its file when it starts the sites: the secrets folder |
 | `prices.json`, `rates.json` | yes | The sites' own price and rate tables for their usage ledgers; the images carry them |
 
-The secrets each site's compose service is given are not here. `../docker/settings.ps1` writes them from each site's
-store into `../secrets/secrets.site.env` and `../secrets/secrets.framework.env`, a folder git ignores. They sit apart
-so that the coding agent's containers, which mount the whole repo, can be given that folder empty, while this one,
-with the tables the images copy, stays as it is. So this folder holds only what git holds: the script deletes the
-`secrets.site.env` and `secrets.framework.env` it wrote here before, by those names and no other, and stops, naming
-the file, while anything else git doesn't hold is here, an old `.env.secrets` or `.env.secrets.framework` say.
-`settings.ps1 -Import` moves those two into the sites' stores and deletes each once every value is in.
+The secrets each site's compose service is given are not here, and not anywhere in the repository, since the coding
+agent's containers mount the whole repo and can read whatever lies in it. `../docker/settings.ps1` writes them from
+each site's store into `secrets.site.env` and `secrets.framework.env`, in the folder your `.env` names as
+`SITE_SECRETS_FOLDER`. Copy `.env.example` to `.env` and set it to an absolute path outside this clone and outside any
+git work tree; the script refuses any other, and makes the folder when it's missing (on Linux, for you alone). Start
+the sites with `../docker/up.ps1`, which checks the folder the same way and hands it to compose, and refuses to start
+while a file named like a secret lies in the clone.
+
+So this folder holds only what git holds, and your `.env`: the script deletes the `secrets.site.env` and
+`secrets.framework.env` it wrote here before, by those names and no other, and stops, naming the file, while anything
+else git doesn't hold is here, an old `.env.secrets` or `.env.secrets.framework` say. `settings.ps1 -Import` moves
+those two into the sites' stores and deletes each once every value is in.
 
 The guide answers only with the model's key set, `Llm:Profiles:anthropic:ApiKey`, and a host starts only with
 `Api:ApiKey`. `Packs:Leads:ApiKey` sends the guide's lead mail; without it the lead goes to the log, and the guide

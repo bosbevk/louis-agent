@@ -48,15 +48,17 @@ You need the .NET 11 SDK. Everything below runs from the repo's root folder.
 
 ## Run the Docker stacks
 
-The coding agent's web app and API answer on `http://127.0.0.1:5082`. Compose reads two files the demo keeps out of git:
-`config/.env`, copied from `.env.example`, with what compose fills in (the folder of your repositories,
-`REPOSITORIES_PATH`, and the model profile), and `secrets/secrets.env`, which `settings.ps1` writes from your
-store:
+The coding agent's web app and API answer on `http://127.0.0.1:5082`. Compose reads two files the demo keeps out of
+git. The first is `config/.env`, copied from `.env.example`, with what compose fills in: the folder of your
+secrets, `SECRETS_FOLDER`, the folder of your repositories, `REPOSITORIES_PATH`, and the model profile. The second is
+`secrets.env`, which `settings.ps1` writes from your store into that secrets folder, an absolute path you pick outside
+every repository, since the agent's containers can read whatever lies in one. The stack starts through `up.ps1`,
+which checks that folder and hands it to compose:
 
 ```bash
 cp demos/louis-agent/config/.env.example demos/louis-agent/config/.env
 pwsh demos/louis-agent/docker/settings.ps1
-docker compose -f demos/louis-agent/docker/docker-compose.yml --env-file demos/louis-agent/config/.env up -d --build api
+pwsh demos/louis-agent/docker/up.ps1 up -d --build api
 ```
 
 Always pass `--env-file demos/{demo}/config/.env`, because compose needs it for `REPOSITORIES_PATH`. When you change a

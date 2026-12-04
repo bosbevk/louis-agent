@@ -48,7 +48,7 @@ public class RunItPageTests
     {
         Assert.Multiple(() =>
         {
-            foreach (var stack in RunIt.Stacks)
+            foreach (var stack in RunIt.Stacks.InOrder)
             {
                 string path = Path.Combine(TestPaths.RepoRoot, stack.File);
                 Assert.That(File.Exists(path), stack.File);
@@ -59,14 +59,23 @@ public class RunItPageTests
         });
     }
 
-    /// <summary>Each command on the page names a compose file that is in the repo.</summary>
+    /// <summary>
+    /// A stack that reads secrets starts through the up.ps1 beside its compose file, which checks where they are
+    /// first; the dashboard, which reads none, is started by its compose file itself.
+    /// </summary>
     [Test]
-    public void EveryCommand_NamesAFileInTheRepo()
+    public void EveryCommand_StartsThroughTheStacksDoor_WhereItHasOne()
     {
         Assert.Multiple(() =>
         {
-            foreach (var stack in RunIt.Stacks)
-                Assert.That(stack.Command, Does.Contain(stack.File), $"{stack.File}'s command");
+            foreach (var stack in RunIt.Stacks.InOrder)
+            {
+                string door = $"{Path.GetDirectoryName(stack.File)!.Replace('\\', '/')}/up.ps1";
+                bool hasDoor = Path.GetFileName(stack.File) == "docker-compose.yml";
+                Assert.That(!hasDoor || File.Exists(Path.Combine(TestPaths.RepoRoot, door)), door);
+                string expected = hasDoor ? $"pwsh {door} " : $"docker compose -f {stack.File} ";
+                Assert.That(stack.Command, Does.StartWith(expected), $"{stack.File}'s command");
+            }
         });
     }
 

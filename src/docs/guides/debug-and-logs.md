@@ -77,7 +77,7 @@ After changing the web app or the API, rebuild the `api` image. After changing c
 Rider chat keeps its container until you start a **New Chat**.
 
 After changing a key in your user secrets, run the stack's `docker/settings.ps1` to write its secrets file again,
-then recreate the containers with `docker compose … up -d`. A `restart` keeps the old
+then recreate the containers with the stack's `docker/up.ps1 up -d`. A `restart` keeps the old
 environment, so the new key never arrives. A changed prompt is a change to whatever project embeds it, so rebuild the
 images that use it.
 

@@ -214,6 +214,13 @@ stub API that opens a session and streams the recorded turn.
 The starter has its own (`LouisAgent.Starter.Tests`), and `LouisAgent.Starter.IntegrationTests` spawns a site the
 way `dotnet new louis-site` does.
 
+The stacks' PowerShell scripts are tested by running them with `pwsh`, which is why they are integration tests.
+`LouisAgent.Site.IntegrationTests`, in `src/tests/site/`, runs the shared module `src/tools/StackSecrets/` and the
+sites' `settings.ps1` and `up.ps1`, and `LouisAgent.Coding.Catalog.IntegrationTests`, in the demo's `tests/`, runs
+the coding stack's two. Each test works on a copy of the scripts in a temporary folder, with a fake user-secrets store
+in a temporary home and a stand-in `docker` first on the `PATH` that writes down what it was handed, so no real store,
+container or repository is touched. `StackClone`, in `LouisAgent.Testing`, builds that copy for both.
+
 The framework as a product installs it is tested from outside the repository. `LouisAgent.Packages.IntegrationTests`,
 in `src/tests/packages/`, packs the framework's packages into a folder at a version of its own, checks that a package names its
 framework dependencies at the versions it was packed with, and writes a console project in a temporary folder that

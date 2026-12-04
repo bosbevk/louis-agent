@@ -11,8 +11,16 @@ namespace LouisAgent.Orchestrator.Tests.Settings;
 /// </summary>
 public class OrchestratorSettingsTests
 {
-    /// <summary>The options from these keys of the section, and the program's arguments.</summary>
-    private static OrchestratorOptions With(string[] args, params (string Key, string Value)[] settings)
+    /// <summary>The replay errors' folder the tests give when the folder isn't what they are about.</summary>
+    private static readonly (string Key, string Value) Replay =
+        ("ReplayErrorsDirectory", Path.Combine(Path.GetTempPath(), "replay"));
+
+    /// <summary>The options from these keys, a replay folder among them, and the program's arguments.</summary>
+    private static OrchestratorOptions With(string[] args, params (string Key, string Value)[] settings) =>
+        Given(args, [Replay, .. settings]);
+
+    /// <summary>The options from exactly these keys of the section, and the program's arguments.</summary>
+    private static OrchestratorOptions Given(string[] args, params (string Key, string Value)[] settings)
     {
         var configuration = new ConfigurationBuilder()
             .AddInMemoryCollection(settings.Select(s =>
@@ -47,6 +55,40 @@ public class OrchestratorSettingsTests
                 options.StateDirectory, options.Once),
             Is.EqualTo(("billing", new Uri("http://api:8080"), (string?)null, TimeSpan.FromMinutes(1),
                 Path.GetFullPath(root), true)));
+    }
+
+    /// <summary>A replay logs its errors in the folder given for them, as replay-errors.jsonl.</summary>
+    [Test]
+    public void AReplaysErrors_GoToTheirFolder()
+    {
+        string root = Path.GetTempPath();
+
+        var options = Given([], ("ServiceRoot", root), ("ReplayErrorsDirectory", Path.Combine(root, "replay")));
+
+        Assert.That(options.ReplayErrorsLogPath,
+            Is.EqualTo(Path.Combine(Path.GetFullPath(Path.Combine(root, "replay")), "replay-errors.jsonl")));
+    }
+
+    /// <summary>
+    /// Without a folder for a replay's errors the start stops, naming the key: the replay runs as the runner, and a
+    /// state folder it could write is one root's records could be swapped in.
+    /// </summary>
+    [Test]
+    public void WithoutAReplayFolder_TheStartStops_NamingTheKey() =>
+        Assert.That(() => Given([], ("ServiceRoot", Path.GetTempPath())),
+            Throws.InvalidOperationException.With.Message.Contains("Orchestrator:ReplayErrorsDirectory"));
+
+    /// <summary>The folders root writes in are the state folder and the comms log's, each guarded.</summary>
+    [Test]
+    public void TheFoldersRootWritesIn_AreTheStateAndTheCommsLogs()
+    {
+        string root = Path.GetTempPath();
+
+        var options = With([], ("ServiceRoot", root), ("StateDirectory", Path.Combine(root, "state")),
+            ("CommsLog", Path.Combine(root, "comms", "comms.md")));
+
+        Assert.That(options.FoldersRootWritesIn,
+            Is.EqualTo(new[] { Path.Combine(root, "state"), Path.Combine(root, "comms") }.Select(Path.GetFullPath)));
     }
 
     /// <summary>

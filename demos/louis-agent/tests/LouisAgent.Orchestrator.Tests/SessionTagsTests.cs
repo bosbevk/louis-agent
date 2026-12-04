@@ -113,6 +113,7 @@ public class SessionTagsTests
         {
             ServiceRoot = _dir,
             StateDirectory = Path.Combine(_dir, "state"),
+            ReplayErrorsDirectory = Path.Combine(_dir, "replay"),
             SkillsDirectory = Path.Combine(_dir, "Skills"),
         };
         var client = new LouisAgentClient(new HttpClient { BaseAddress = new Uri("http://127.0.0.1:1") }, null);

@@ -54,7 +54,7 @@ progress to completed or failed with a preview of its output.
 Files you attach in Rider arrive as `resource_link` blocks, and the server reads them into the prompt. Windows paths
 are mapped into the container with `Acp:MountMappings`. A file that's only open in the editor isn't sent. Embedded
 `resource` blocks are put inline too, and attachments are cut at the host's `Acp:Limits:AttachmentCharacters`, 100,000 characters by default. Each Rider chat starts its
-own container (`docker compose run --rm -T acp-server`).
+own container (`pwsh demos/louis-agent/docker/up.ps1 run --rm -T acp-server`).
 
 ### HTTP API and web app
 
