@@ -24,7 +24,9 @@ first.
    stacked on each other.
 7. **After the push, the review starts by itself, once.** Louis, 2026-12-02: "no you must do it always after a
    push auto", and "only 1 review then merge". Don't ask him and don't hand it over: start `/review-the-code` on
-   the pull request's push; its fixes are pushed and merged unreviewed (*The merge, and after*).
+   the pull request's push, and `/review-a-boundary` beside it on the same push when the change touches a boundary
+   (a tool's effect or arguments, a process, an image, a compose file or a mount, a host's settings or keys, an
+   approval, a fetch); their fixes are pushed and merged unreviewed (*The merge, and after*).
 
 ## The branch
 
@@ -102,7 +104,9 @@ the unit tests, then the integration tests. A push to a branch with no pull requ
   must run before each merge, and the findings must be resolved, then merged"). Once the pull request is pushed,
   a docs-only one too, `/review-the-code` starts without asking him (stop 7), on Opus 5.5 at high effort. It
   runs once: the push of its fixes gets no second review, only its checks, then the merge. The reviewer only
-  reports. A finding is resolved when the thread that built the work fixed it, or when he said to leave it.
+  reports. A finding is resolved when the thread that built the work fixed it, or when he said to leave it. A
+  change that touches a boundary also gets `/review-a-boundary` on that push, and its Critical and High findings
+  are resolved the same way before the merge.
 - **Code is reviewed by a thread that didn't write it** (Louis, 2026-11-29: "add that line to ship-it"). So the
   thread that built a branch with code starts the review as a fresh subagent on that pair, told the pull request,
   its last push and the plans it answers to, and that it changes nothing. This thread fixes what it reports. A
