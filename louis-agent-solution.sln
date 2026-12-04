@@ -308,6 +308,12 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "check-a-product-idea", "che
 		.claude\skills\check-a-product-idea\tests.md = .claude\skills\check-a-product-idea\tests.md
 	EndProjectSection
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "make-a-product-video", "make-a-product-video", "{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C83}"
+	ProjectSection(SolutionItems) = preProject
+		.claude\skills\make-a-product-video\SKILL.md = .claude\skills\make-a-product-video\SKILL.md
+		.claude\skills\make-a-product-video\tests.md = .claude\skills\make-a-product-video\tests.md
+	EndProjectSection
+EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "buy-the-hardware", "buy-the-hardware", "{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C80}"
 	ProjectSection(SolutionItems) = preProject
 		.claude\skills\buy-the-hardware\SKILL.md = .claude\skills\buy-the-hardware\SKILL.md
@@ -2665,6 +2671,7 @@ Global
 		{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C7B} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C65}
 		{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C7C} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C65}
 		{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C80} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C65}
+		{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C83} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C65}
 		{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C81} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C65}
 		{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0100} = {DCC1CE0E-F809-478D-B076-F2C64A71CDFB}
 		{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0101} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0100}
