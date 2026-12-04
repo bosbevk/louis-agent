@@ -266,5 +266,46 @@ was read before the tile was written.
 The framework gained one small piece for it: a tile's status, an enum with the site's words, drawn in two colours
 every theme already sets. Skill 15, safety and security, with skill 16 in the approvals the page lists.
 
+## A reviewer that follows a change across its boundaries (F42.1, 2026-12-04)
+
+Two holes that week, FX332 and FX337, were found by an outside review and not by ours, and both came from one commit
+whose every tool held its own boundary. One left an old secrets file where every container that mounts the
+repository could read it; the other laid an empty volume over a folder, so the agent's `git status` saw three tracked
+files as deleted. The hole was never in a tool. It was in the layer around it: what the compose file mounted, and
+what an older clone kept. `/review-the-code` reads a change as code, so nothing of ours followed a change across
+those layers.
+
+So F42.1 built `/review-a-boundary`, a skill that loads only when a change touches a boundary: a tool's effect, a
+process the agent starts, an image, a compose file or a mount, a host's keys, an approval or a fetch. It walks the
+change layer by layer, from untrusted input through the agent, the tool, the process and the container to the host,
+then asks what a crash, a restart or an older clone leaves behind. Its list of invariants is the catalogue's safety
+page, which gained an id and a *held by* test for every guard, kept true by `SafetyPageTests`. Every finding names
+its place, the guard it weakens, its evidence and the regression test that would hold the fix, and "no finding" is
+an answer it may give.
+
+It was proved the way Anthropic asks a skill to be: its test jobs were written before its text, then each was
+given to a fresh session in Louis's words. On the commit that opened FX332 and FX337 it found both, with evidence,
+and two more holes still open on `main` that became FX339 and FX342. A commit we thought safe turned out to hold a
+real one, `/state` handed to the runner while root wrote there, which became FX340; that job now asks for the hole,
+and a clean job reviews FX351's commit instead and finds nothing. On the commit whose list of compose options was
+taken from `--help`, it found `--workdir`, an option the help hides and compose still takes. An ordinary change with
+no boundary loads `/review-the-code` and not this skill, on Opus, Fable and Sonnet alike.
+
+What didn't work first is what the skill now teaches. A review of a commit already merged named its holes as fixed
+instead of as findings at that commit, so it now reads the commit as it was and then holds each finding to
+`origin/main` after a fetch. A folder two users write, and one host folder mounted twice under two paths, are asked
+who owns them and whether the more trusted one writes there. And a list of a tool's options is tried on the installed
+tool, never trusted from its help.
+
+The trade-off is that the skill is judgement, not a gate: what a test can hold is held by a test, and the skill
+names the test each finding needs. It doesn't replace Claude Code's own `/security-review`, which checks for the
+common web holes and knows nothing of packs, hosts or the stack. Skill 15, safety and security.
+
+The research behind it: OWASP's [Threat Modeling Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html)
+for the four questions, Trail of Bits on [invariant-driven development](https://blog.trailofbits.com/2025/02/12/the-call-for-invariant-driven-development/)
+for invariants each with an id and a test, and Anthropic's
+[claude-code-security-review](https://github.com/anthropics/claude-code-security-review) for what the built-in review
+covers.
+
 ---
 [Learning write-ups](README.md) · [Goal](../GOAL.md)

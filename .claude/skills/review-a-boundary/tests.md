@@ -32,6 +32,14 @@ line, High at the commit, and traced the fixes that closed it; it asked that a m
 after a fetch, which the skill now says. Job 5 reported no confirmed finding, with two Low notes marked as a
 hypothesis and a known limit.
 
+The five jobs on Fable 5.2, and job 3 on Sonnet 5.5, 2026-12-04, fresh subagents: all passed. Job 3 loaded
+`/review-the-code` and not this skill on both, which stopped at its own model check. Job 1 found the three holes
+later closed, at the commit, and a new High still open on `origin/main`, the API's own git running as root in the
+clone the runner writes (FX353); it asked that a commit from before the safety page cite the ADR and today's row,
+which the skill now says. Job 2 found the `/state` hole and two Low points open on `main`. Job 4 found `--workdir` and
+`--insecure-registry`, the second only in compose's source, and that the check read a hidden option's value as the
+command; the skill now asks for both. Job 5 found no hole at the commit, and two older points that became FX354.
+
 Job 4, 2026-12-04, a fresh subagent on Opus 5.5: passed. The skill loaded from the ask. It found `--workdir`
 missing from the refused options, confirmed on compose v5.3.1 with `config` and `version` only, called the list a
 deny-list open to what it forgets, proposed the allow-list, and named the guard by its row, since that page has no

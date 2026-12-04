@@ -34,6 +34,7 @@ holes in the compose file around tools that were right. Seven stops come first.
 2. **Read the guards**: `src/docs/catalogue/safety.md` as it is at the commit reviewed, each guard and the test
    that holds it, and the ADRs they name (0004, 0138, 0140, 0141 most often). A page that gives each guard an id
    (`PR4`) is cited by id; one that gives none is cited by the guard's row name, never an id from another branch.
+   A commit from before the page existed cites the ADR, and the row that holds it now on `origin/main`.
    A guard the change touches is read in its code too.
 3. **Follow the change across the layers**, in order (*The layers*). At each, ask the four questions of threat
    modelling: what are we working on, what can go wrong, what are we going to do about it, did we do a good job.
@@ -71,7 +72,10 @@ A list built from a tool's help misses what the help hides. Compose's help never
 refused every folder option its help showed still let another project folder through. Read how the list was made,
 try each option you suspect on the installed tool with a command that starts nothing, and say which way the list
 works. One that names what is refused is open to every option it forgot; one that names what is allowed refuses an
-option nobody named, and is the one to propose.
+option nobody named, and is the one to propose. Where the tool is open source, read its flag definitions at the
+installed version too, the hidden ones among them (compose's `--insecure-registry` shows only there). And ask whether
+the check reads the same command the tool does: an option it doesn't know, taken with its value, makes it read that
+value as the command, so the real one is never checked.
 
 ## The lifecycle
 
@@ -144,7 +148,8 @@ compose file and fails when a folder laid over holds a file `git ls-files` knows
   [0138](../../../src/docs/adr/0138-a-call-waits-for-a-person-bound-to-its-answer.md),
   [0140](../../../src/docs/adr/0140-a-typed-draft-is-one-record-checked-whole.md) and
   [0141](../../../src/docs/adr/0141-one-process-owns-the-skills.md)
-- [F42.1's plan](../../../src/docs/plans/F42.1-review-a-boundary.md), *The investigation*: why the skill exists
+- [Skill 15's write-up](../../../src/docs/learning/15-safety-and-security.md#a-reviewer-that-follows-a-change-across-its-boundaries-f421-2026-12-04):
+  why the skill exists and how it was proved
 - OWASP, [Threat Modeling Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html):
   the four questions, and a model kept current as the system changes
 - Trail of Bits, [The call for invariant-driven development](https://blog.trailofbits.com/2025/02/12/the-call-for-invariant-driven-development/):

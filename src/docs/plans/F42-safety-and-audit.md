@@ -121,7 +121,7 @@ human in the loop, where an audit line records who approved what.
 
 - **The investigation lives in F42.1's plan** (2026-12-03). `investigations/framework-guard-2026-12-03.md` was never
   saved as a file; the research was a project thread, which Louis pasted. Read every mention of that file here as
-  [F42.1's *The investigation*](F42.1-review-a-boundary.md#the-investigation).
+  [skill 15's write-up, F42.1's section](../learning/15-safety-and-security.md#a-reviewer-that-follows-a-change-across-its-boundaries-f421-2026-12-04).
 
 ---
 [Plans](README.md) · Related: [the safety page](../catalogue/safety.md), [Phase 7's draft](phase-7-checked-and-guarded.md),
