@@ -33,26 +33,31 @@ internal static class StateFolderGuard
     }
 
     /// <summary>
-    /// Stops the start when the folder holds a link anywhere, from a time the runner could write there, naming each;
-    /// a link is never followed, so the walk stays inside the folder.
+    /// Stops the start when the folder is a link or holds one anywhere, from a time the runner could write there,
+    /// naming it; a link is never followed, so the walk stays inside the folder.
     /// </summary>
     public static void CheckNoLinks(string folder)
     {
-        var links = FindLinks(folder);
+        // Root writes through the folder it is handed as much as through one inside, so that is asked first; one
+        // that isn't there is left to the walk, which stops the start on it.
+        var root = new DirectoryInfo(folder);
+        if (root.Exists && IsLink(root))
+        {
+            var linked = new StateFolderIsALinkHoles(folder);
+            string refused = MessageText.Format(OrchestratorErrorMessage.StateFolderIsALink, linked);
+            throw new InvalidOperationException(refused);
+        }
+
+        var links = FindLinks(root);
         if (links.Count == 0) return;
 
         var found = new StateFolderLinksHoles(folder, string.Join(", ", links));
         throw new InvalidOperationException(MessageText.Format(OrchestratorErrorMessage.StateFolderLinks, found));
     }
 
-    /// <summary>The folder itself when it is a link, else every link under it, never going into one.</summary>
-    private static List<string> FindLinks(string folder)
+    /// <summary>Every link under the folder, found one folder at a time, never going into one.</summary>
+    private static List<string> FindLinks(DirectoryInfo root)
     {
-        // Root writes through the folder it is handed as much as through one inside, so that is asked first; one
-        // that isn't there is left to the walk, which stops the start on it.
-        var root = new DirectoryInfo(folder);
-        if (root.Exists && IsLink(root)) return [root.FullName];
-
         var links = new List<string>();
         var folders = new Stack<DirectoryInfo>([root]);
         // One folder's entries at a time, links included, so the walk itself decides never to go into one.

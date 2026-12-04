@@ -61,8 +61,9 @@ docker build -f demos/louis-agent/docker/images/Dockerfile.orchestrator -t louis
 docker run --rm -v <the service>:/service -v orchestrator-state:/state louis-agent-orchestrator --once
 ```
 
-The state volume is root's, and the orchestrator won't start if its runner could write it, or while a link lies in
-it. A volume made by an older image may be the runner's, and may hold a link the runner left. To repair it without
+The state volume is root's, and the orchestrator won't start if its runner could write it, if the folder is itself a
+link, or while a link lies in it. A folder that is a link is repaired by pointing the setting at a real folder, never
+by the command below, which would delete the link and leave the records where it led. A volume made by an older image may be the runner's, and may hold a link the runner left. To repair it without
 losing its records, take the links out and give it back to root from a throwaway container:
 
 ```bash

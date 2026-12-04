@@ -137,7 +137,8 @@ public class StateFolderLinksTests
             Link(linked, real);
 
             Assert.That(() => StateFolderGuard.CheckNoLinks(linked),
-                Throws.InvalidOperationException.With.Message.Contains(linked));
+                Throws.InvalidOperationException.With.Message.Contains($"{linked} is itself a link")
+                    .And.Message.Not.Contains("find "));
         }
         finally
         {
@@ -156,7 +157,7 @@ public class StateFolderLinksTests
         string path = Path.Combine(_state, "records", "s");
         // The socket stays open, since .NET removes the file it bound when the socket is let go.
         using var socket = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
-        socket.Bind(new UnixDomainSocketEndPoint(path));
+        Outside.Tool(TryBind(socket, path), "This machine can't make a Unix socket's file there");
         var entry = new FileInfo(path);
         Assert.That(entry.Exists, Is.True, "the socket's file is there");
         bool isLink = StateFolderGuard.IsLink(entry);
@@ -190,6 +191,23 @@ public class StateFolderLinksTests
         finally
         {
             File.SetUnixFileMode(closed, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        }
+    }
+
+    /// <summary>
+    /// Binds the socket to its file, or says it can't: an older Windows has no Unix sockets, and a path past the
+    /// system's length for one is refused.
+    /// </summary>
+    private static bool TryBind(Socket socket, string path)
+    {
+        try
+        {
+            socket.Bind(new UnixDomainSocketEndPoint(path));
+            return true;
+        }
+        catch (Exception ex) when (ex is SocketException or ArgumentException or PlatformNotSupportedException)
+        {
+            return false;
         }
     }
 
