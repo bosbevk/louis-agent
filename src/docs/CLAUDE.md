@@ -170,6 +170,8 @@ A skill is a procedure that loads for its job. Use the one that fits. They are g
 | Sell | A product idea is checked for whether it is worth building, or buyers' answers about one come back | `/check-a-product-idea` |
 | Sell | How a product is sold, advertised or launched is planned, or a campaign's numbers come back | `/plan-the-marketing` |
 | Sell | A customer or a prospect sent a message, on Facebook, WhatsApp, a comment or a mail, and a reply is drafted | `/answer-a-message` |
+| Hardware | A build's parts are listed and priced at South African shops, or a part's price, stock or fit is asked | `/buy-the-hardware` |
+| Hardware | A housing, a bracket or a mount is designed to be 3D printed, or a printed part does not fit | `/design-a-printed-part` |
 | Maintain | A skill is written or changed | `/write-a-skill` |
 
 ## Where the rest is
