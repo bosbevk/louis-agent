@@ -284,20 +284,26 @@ public class DeployFilesTests
 
     /// <summary>
     /// Each site's compose service reads its secrets from the file settings.ps1 writes from that site's user secrets,
-    /// in a folder of their own that git ignores and the agents' containers find empty, and the script leaves no old
-    /// secrets file in config/, which those containers can read.
+    /// in the folder up.ps1 hands compose, outside every repository, and stops when either is missing; the script
+    /// leaves no old secrets file in config/, which the agents' containers can read.
     /// </summary>
     [TestCase("secrets.site.env", "louis-agent-site")]
     [TestCase("secrets.framework.env", "louis-agent-framework")]
     public void EachSitesSecrets_AreTheFileItsScriptWrites_KeptOutOfGit(string file, string store)
     {
         string docker = Path.Combine(TestPaths.RepoRoot, "src/site/docker");
-        var compose = File.ReadAllLines(Path.Combine(docker, "docker-compose.yml")).Select(line => line.Trim());
+        var compose = File.ReadAllLines(Path.Combine(docker, "docker-compose.yml")).Select(line => line.Trim())
+            .ToArray();
         string script = File.ReadAllText(Path.Combine(docker, "settings.ps1"));
+        string secretsFile =
+            $"- path: ${{SITE_SECRETS_FOLDER:?start the sites with pwsh src/site/docker/up.ps1}}/{file}";
+        int at = Array.IndexOf(compose, secretsFile);
 
         Assert.Multiple(() =>
         {
-            Assert.That(compose, Does.Contain($"- path: ../secrets/{file}"));
+            Assert.That(at, Is.GreaterThanOrEqualTo(0), secretsFile);
+            Assert.That(compose.ElementAtOrDefault(at + 1), Is.EqualTo("required: true"),
+                "a missing file stops compose");
             Assert.That(script, Does.Contain($"@{{ Store = '{store}'; Target = '{file}'"));
             var lines = script.Split('\n').Select(line => line.Trim()).ToArray();
             Assert.That(lines, Does.Contain("$Written = @('secrets.site.env', 'secrets.framework.env')"));

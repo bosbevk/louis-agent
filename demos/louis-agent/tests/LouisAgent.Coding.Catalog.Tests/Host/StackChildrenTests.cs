@@ -25,10 +25,6 @@ public class StackChildrenTests
     /// <summary>The venv the runner's scripts install into, in its own home.</summary>
     private const string RunnersVenv = "/home/skill-runner/python-venv";
 
-    /// <summary>The folders that hold a stack's secrets inside the mounted repository.</summary>
-    private static readonly string[] SecretFolders =
-        ["/workspace/demos/louis-agent/secrets", "/workspace/src/site/secrets"];
-
     /// <summary>A file's lines, each trimmed.</summary>
     private static string[] Lines(string path) =>
         File.ReadAllLines(Path.Combine(TestPaths.RepoRoot, path)).Select(line => line.Trim()).ToArray();
@@ -234,35 +230,20 @@ public class StackChildrenTests
         File.ReadAllText(Path.Combine(TestPaths.RepoRoot, file)).Replace("\\\\", "/").Replace('\\', '/');
 
     /// <summary>
-    /// A folder laid over empty holds nothing but secrets, so no file the repository tracks is hidden from the agent,
-    /// whose git would read it as deleted.
+    /// No service lays anything over a folder of the repository to hide secrets: the secrets live outside every
+    /// repository, and up.ps1 refuses to start while a file named like one lies where the agent can read it.
     /// </summary>
     [Test]
-    public void EachFolderLaidOverEmpty_HoldsOnlySecrets()
-    {
-        var held = SecretFolders
-            .Select(folder => Path.Combine(TestPaths.RepoRoot, folder["/workspace/".Length..]))
-            .Where(Directory.Exists)
-            .SelectMany(folder => Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories));
-
-        Assert.That(held.Where(file => Path.GetExtension(file) != ".env"), Is.Empty);
-    }
-
-    /// <summary>
-    /// Every service that mounts the repository lays an empty folder over each that holds secrets, so neither the
-    /// agent's file tools nor a child reads them there.
-    /// </summary>
-    [Test]
-    public void EveryServiceThatMountsTheRepository_FindsTheSecretsFoldersEmpty()
+    public void NoServiceHidesAFolderOfTheRepository()
     {
         var compose = Lines("demos/louis-agent/docker/docker-compose.yml");
-        int mounts = compose.Count(line => line == "- ../../../:/workspace");
 
         Assert.Multiple(() =>
         {
-            Assert.That(mounts, Is.EqualTo(4), "the services that mount the repository");
-            foreach (string folder in SecretFolders)
-                Assert.That(compose.Count(line => line == $"target: {folder}"), Is.EqualTo(mounts), folder);
+            Assert.That(compose.Count(line => line == "- ../../../:/workspace"), Is.EqualTo(4),
+                "the services that mount the repository");
+            Assert.That(compose.Where(line => line.StartsWith("target: /workspace")), Is.Empty);
+            Assert.That(compose, Has.None.EqualTo("- type: tmpfs"));
         });
     }
 }

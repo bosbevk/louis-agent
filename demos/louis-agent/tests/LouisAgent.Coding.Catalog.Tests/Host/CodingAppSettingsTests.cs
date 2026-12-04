@@ -124,19 +124,26 @@ public class CodingAppSettingsTests
     }
 
     /// <summary>
-    /// Each compose service reads its secrets from the file settings.ps1 writes from the user secrets, and git
-    /// ignores that file, so a secret never reaches the repository.
+    /// Each compose service reads its secrets from the file settings.ps1 writes from the user secrets, in the folder
+    /// up.ps1 hands compose, and stops when either is missing; git ignores the old folder, so a file left there is
+    /// never committed.
     /// </summary>
     [Test]
     public void TheStacksSecrets_AreTheFileItsScriptWrites_KeptOutOfGit()
     {
         string docker = Path.Combine(TestPaths.RepoRoot, "demos/louis-agent/docker");
-        var compose = File.ReadAllLines(Path.Combine(docker, "docker-compose.yml")).Select(line => line.Trim());
+        var compose = File.ReadAllLines(Path.Combine(docker, "docker-compose.yml")).Select(line => line.Trim())
+            .ToArray();
         string script = File.ReadAllText(Path.Combine(docker, "settings.ps1"));
+        const string secretsFile =
+            "- path: ${SECRETS_FOLDER:?start the stack with pwsh demos/louis-agent/docker/up.ps1}/secrets.env";
+        var reading = compose.Select((line, at) => (line, at)).Where(pair => pair.line == secretsFile).ToArray();
 
         Assert.Multiple(() =>
         {
-            Assert.That(compose.Count(line => line == "- path: ../secrets/secrets.env"), Is.EqualTo(4), "each service");
+            Assert.That(reading, Has.Length.EqualTo(4), "each service");
+            Assert.That(reading.Select(pair => compose[pair.at + 1]), Is.All.EqualTo("required: true"),
+                "a missing file stops compose");
             Assert.That(NamesSpelledTwoWays(script), Is.Empty, "a name set in two spellings is one variable");
             Assert.That(script, Does.Contain("$Target = Join-Path $SecretsFolder 'secrets.env'")
                 .And.Contain($"$Store = '{DeveloperSecrets.Id}'"));
