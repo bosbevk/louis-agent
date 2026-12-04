@@ -1,5 +1,7 @@
+using System.Runtime.Versioning;
 using LouisAgent.Orchestrator.Startup;
 using LouisAgent.Testing;
+using LouisAgent.Testing.Secrets;
 
 namespace LouisAgent.Orchestrator.IntegrationTests;
 
@@ -45,20 +47,76 @@ public class StateFolderLinksTests
             Throws.InvalidOperationException.With.Message.Contains(link));
     }
 
-    /// <summary>Makes the link, or skips the test where this machine can't.</summary>
-    private static void Link(string link, string target)
+    /// <summary>
+    /// A folder link that leads back up to the state folder is named and the check ends, since the walk never goes
+    /// into a link; nothing under it is named, as nothing under it is gone through.
+    /// </summary>
+    [Test]
+    public void AFolderLinkBackUp_IsNamed_AndNeverGoneInto()
     {
-        bool made;
+        string link = Path.Combine(_state, "records", "loop");
+        Link(link, _state);
+
+        var check = Task.Run(() => StateFolderGuard.CheckNoLinks(_state));
+        bool ended = Task.WaitAny([check], TimeSpan.FromSeconds(10)) == 0;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(ended, Is.True, "the check ends");
+            var error = check.Exception?.InnerException;
+            Assert.That(error, Is.InstanceOf<InvalidOperationException>());
+            Assert.That(error?.Message, Does.Contain(link).And.Not.Contain(Path.Combine(link, "records")));
+        });
+    }
+
+    /// <summary>
+    /// A folder link two folders down, to a folder outside, is named, and what it leads to isn't walked.
+    /// </summary>
+    [Test]
+    public void AFolderLinkDeepDown_IsNamed_AndWhatItLeadsToIsntWalked()
+    {
+        string outside = Path.Combine(Path.GetTempPath(), $"state-outside-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(Path.Combine(outside, "inner"));
+        string deep = Path.Combine(_state, "records", "day");
+        Directory.CreateDirectory(deep);
+        string link = Path.Combine(deep, "elsewhere");
+
         try
         {
-            Directory.CreateSymbolicLink(link, target);
-            made = true;
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            made = false;
-        }
+            Link(link, outside);
+            Link(Path.Combine(outside, "inner", "another"), outside);
 
-        Outside.Tool(made, "This machine can't make a symbolic link (Windows needs Developer Mode for one)");
+            Assert.That(() => StateFolderGuard.CheckNoLinks(_state),
+                Throws.InvalidOperationException.With.Message.Contains(link)
+                    .And.Message.Not.Contains("another"));
+        }
+        finally
+        {
+            Directory.Delete(outside, recursive: true);
+        }
     }
+
+    /// <summary>A folder in it the check can't read stops the start, since a link could lie inside unseen.</summary>
+    [Test]
+    [UnsupportedOSPlatform("windows")]
+    public void AFolderItCantRead_StopsTheStart()
+    {
+        Outside.Tool(!OperatingSystem.IsWindows(), "A folder no one may read is made with a Unix mode");
+        Outside.Tool(Environment.UserName != "root", "root reads every folder, so none is closed to it");
+        string closed = Path.Combine(_state, "records", "closed");
+        Directory.CreateDirectory(closed);
+        File.SetUnixFileMode(closed, UnixFileMode.None);
+
+        try
+        {
+            Assert.That(() => StateFolderGuard.CheckNoLinks(_state), Throws.InstanceOf<UnauthorizedAccessException>());
+        }
+        finally
+        {
+            File.SetUnixFileMode(closed, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        }
+    }
+
+    /// <summary>A folder link: a junction on Windows, which needs no rights, else a symbolic link.</summary>
+    private static void Link(string link, string target) => FolderLink.Make(link, target);
 }

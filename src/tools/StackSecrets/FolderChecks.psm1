@@ -1,8 +1,7 @@
 <#
 .SYNOPSIS
-What every stack's settings and start scripts share about where its secrets live: the folder outside every repository
-the agent can reach, the store a file is written from, and the .env compose reads, which names no secret.
-Nothing here writes to stdout, so a script that starts a stack keeps stdout for compose alone.
+Where a stack's secrets live: the folder outside every repository the agent can reach, checked and made, the
+store a file is written from, and the .env compose reads, which names no secret.
 #>
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -10,21 +9,6 @@ $ErrorActionPreference = 'Stop'
 # The folders compose reads the secrets from, which only a stack's door hands it, from the checked folder; a .env that
 # set one would let compose start without the door.
 $DoorOnly = @('STACK_SECRETS_FOLDER', 'SITE_STACK_SECRETS_FOLDER')
-
-# A file named as secrets are kept: a .env of any kind, a secrets file, a key or a certificate; and the examples,
-# which hold none.
-$SecretFileName = '^(\.env(\..+)?|secrets.*|.+\.(pem|key|pfx))$'
-$ExampleName = '\.(example|sample)$'
-
-# The folders a scan never goes into: git's own, and packages restored from the web, Node's and Python's.
-$SkippedFolders = @('.git', 'node_modules', 'site-packages')
-
-# The compose commands that start nothing, so they may run while a file named like a secret is still found.
-$WhileFound = @('down', 'stop', 'build', 'config', 'ps', 'logs', 'images')
-
-# Compose's own options that take a value as the next word, as docker compose --help lists them.
-$TakesAValue = @('--ansi', '--env-file', '-f', '--file', '--parallel', '--profile', '--progress',
-    '--project-directory', '-p', '--project-name')
 
 function Read-OldValue([string]$Text) {
     # A value as compose reads an old .env line: a quoted one without its quotes, a bare one up to a ' #' comment.
@@ -104,73 +88,42 @@ function Assert-KnownName([string]$EnvFile, [string]$ComposeFile, [string]$Folde
     throw "$what Take each out: $where."
 }
 
-function Resolve-RealPath([string]$Path) {
-    # The path a folder really is: made whole, each part that exists followed through its link or junction, so a
-    # name that leads into a repository by another way is caught; the parts that don't exist yet are kept as given.
-    $full = [IO.Path]::GetFullPath($Path)
-    $root = [IO.Path]::GetPathRoot($full)
-    $current = $root
-    foreach ($part in $full.Substring($root.Length).Split([IO.Path]::DirectorySeparatorChar,
-            [StringSplitOptions]::RemoveEmptyEntries)) {
-        $next = Join-Path $current $part
-        if (Test-Path -LiteralPath $next) {
-            $item = Get-Item -LiteralPath $next -Force
-            if ($item.LinkTarget) { $next = Resolve-RealPath $item.ResolveLinkTarget($true).FullName }
-        }
-        $current = $next
-    }
-    return $current
-}
-
-function Test-Within([string]$Path, [string]$Folder) {
-    # Whether a real path is the folder or under it; Windows and macOS ignore case in a path, Linux doesn't.
-    $comparison = if ($IsLinux) { [StringComparison]::Ordinal } else { [StringComparison]::OrdinalIgnoreCase }
-    $separator = [IO.Path]::DirectorySeparatorChar
-    $inner = $Path.TrimEnd($separator) + $separator
-    $outer = $Folder.TrimEnd($separator) + $separator
-    return $inner.StartsWith($outer, $comparison)
-}
-
-function Test-InGitTree([string]$Path) {
-    # Whether the nearest folder of the path that exists is inside a git work tree or a repository's .git.
-    $nearest = $Path
-    while ($nearest -and -not (Test-Path -LiteralPath $nearest)) { $nearest = Split-Path $nearest -Parent }
-    if (-not $nearest) { return $false }
-    $answers = @(& git -C $nearest rev-parse --is-inside-work-tree --is-inside-git-dir 2>$null)
-    return $LASTEXITCODE -eq 0 -and $answers -contains 'true'
-}
-
-function Test-PlainPath([string]$Path) {
-    # A path written the one plain way, a drive on Windows and a root elsewhere: a device path (\\?\, \\.\) or a
-    # share (\\host\C$) can name a folder no comparison of names would know for the same one.
-    if ($IsWindows) { return $Path -match '^[A-Za-z]:[\\/]' }
-    return $Path.StartsWith('/')
-}
-
 function Get-MountedFolder {
-    # The host folders the running containers mount, as Docker itself says; with no Docker running, none.
-    if (-not (Get-Command docker -ErrorAction SilentlyContinue)) { return @() }
-    $running = @(& docker ps -q 2>$null)
-    if ($LASTEXITCODE -ne 0 -or $running.Count -eq 0) { return @() }
-    $described = & docker inspect @running 2>$null
-    if ($LASTEXITCODE -ne 0) { throw 'docker could not describe the running containers, so their mounts are unknown.' }
+    # The host folders the containers mount, stopped ones too, since a restart policy may start one again, as
+    # Docker itself says. Only Docker listing no container means none; no docker, or one that can't answer, stops
+    # the check, since what runs is unknown then.
+    if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
+        throw 'docker isn''t on the PATH, so whether a container mounts the folder is unknown: install it.'
+    }
+    $containers = @(& docker ps -aq 2>$null)
+    if ($LASTEXITCODE -ne 0) {
+        throw 'docker could not list the containers, so what they mount is unknown: start Docker and try again.'
+    }
+    if ($containers.Count -eq 0) { return @() }
+    $described = & docker inspect @containers 2>$null
+    if ($LASTEXITCODE -ne 0) { throw 'docker could not describe the containers, so their mounts are unknown.' }
     $sources = @(($described | Out-String | ConvertFrom-Json) | ForEach-Object { $_.Mounts } |
         Where-Object { $_.Type -eq 'bind' -and $_.Source } | ForEach-Object { $_.Source })
     # Docker Desktop may show a Windows folder as the path its own Linux machine reaches it by.
     return @($sources | ForEach-Object {
-        if ($_ -notmatch '^/(run/desktop/mnt/host|host_mnt)/([a-z])(/.*)?$') { return $_ }
-        "$($Matches[2]):$($Matches[3])"
+        if ($_ -inotmatch '^/(run/desktop/mnt/host|host_mnt)/([a-z])(/.*)?$') { return $_ }
+        # A whole drive has no path after its letter, and is the drive's root.
+        $under = if ($Matches[3]) { $Matches[3] } else { '/' }
+        "$($Matches[2]):$under"
     })
 }
 
 function Assert-NotMounted([string]$Name, [string]$Folder) {
-    # The secrets folder is under no folder a running container mounts, whatever any file the agent can write says,
-    # since the container could read a file the moment it lands.
+    # The secrets folder is under no folder a container mounts, whatever any file the agent can write says, since
+    # the container could read a file the moment it lands; a mount in a form no name comparison can read stops it.
     $real = Resolve-RealPath $Folder
     foreach ($source in @(Get-MountedFolder)) {
-        if (-not (Test-PlainPath $source)) { continue }
+        if (-not (Test-PlainPath $source)) {
+            throw "A container mounts $source, a form whose folder can't be compared with $Name's: remove that " +
+                'container, then run this again.'
+        }
         if (Test-Within $real (Resolve-RealPath $source)) {
-            throw "$Name, $Folder, is inside $source, which a running container mounts: pick a folder none mounts."
+            throw "$Name, $Folder, is inside $source, which a container mounts: pick a folder none mounts."
         }
     }
 }
@@ -239,66 +192,6 @@ function Write-SecretsFile([string]$Path, [string]$Text) {
     }
 }
 
-function Test-Tracked([string]$File) {
-    # Whether git holds the file in its repository, which makes it a file the repository shares, not a secret kept.
-    & git -C (Split-Path $File -Parent) ls-files --error-unmatch -- (Split-Path $File -Leaf) 2>$null | Out-Null
-    return $LASTEXITCODE -eq 0
-}
-
-function Find-StraySecret([string[]]$Roots, [scriptblock]$IsOwnEnv) {
-    # Every file under the folders named as secrets are kept that git doesn't hold, in a repository or loose, an
-    # example aside, and a .env the door says is a stack's own aside: each path, its content never read. A folder
-    # of git's own or of restored packages is never gone into, nor a link, which may lead anywhere.
-    $found = [Collections.Generic.List[string]]::new()
-    $folders = [Collections.Generic.Stack[IO.DirectoryInfo]]::new()
-    foreach ($root in @($Roots | Where-Object { $_ -and (Test-Path -LiteralPath $_) })) {
-        $folders.Push([IO.DirectoryInfo]::new([IO.Path]::GetFullPath($root)))
-    }
-    while ($folders.Count -gt 0) {
-        $folder = $folders.Pop()
-        try { $entries = @($folder.EnumerateFileSystemInfos()) } catch [UnauthorizedAccessException] { continue }
-        foreach ($entry in $entries) {
-            if ($entry.Attributes -band [IO.FileAttributes]::ReparsePoint) { continue }
-            if ($entry -is [IO.DirectoryInfo]) {
-                if ($SkippedFolders -notcontains $entry.Name) { $folders.Push($entry) }
-                continue
-            }
-            $file = $entry.FullName
-            if ($found.Contains($file) -or $entry.Name -notmatch $SecretFileName -or $entry.Name -match $ExampleName) {
-                continue
-            }
-            if ($IsOwnEnv -and (& $IsOwnEnv $file)) { continue }
-            if (Test-Tracked $file) { continue }
-            $found.Add($file)
-        }
-    }
-    return $found.ToArray()
-}
-
-function Find-ComposeCommand([string[]]$Arguments) {
-    # The command is the first word that is neither one of compose's options nor the value one of them takes.
-    for ($at = 0; $at -lt $Arguments.Count; $at++) {
-        $word = $Arguments[$at]
-        if ($TakesAValue -ccontains $word) { $at++; continue }
-        if (-not $word.StartsWith('-')) { return $word }
-    }
-    return ''
-}
-
-function Assert-MayRun([string[]]$Found, [string]$Command) {
-    # While a file named like a secret is found, each is named on stderr and only a command that starts nothing
-    # runs; any other, or one not known, is refused.
-    if ($Found.Count -eq 0) { return }
-    foreach ($path in $Found) {
-        [Console]::Error.WriteLine("A file named like a secret, which the agent's containers can read: $path")
-    }
-    if ($WhileFound -ccontains $Command) { return }
-    $allowed = $WhileFound -join ', '
-    throw "Move each file above out of every repository the agent can reach, or delete it, before '$Command'. " +
-        "Only $allowed run while one is there."
-}
-
 Export-ModuleMember -Function Read-OldValue, Assert-Plain, Read-Store, Read-EnvSetting, Get-ComposeVariable,
-    Find-UnknownName, Assert-KnownName, Resolve-RealPath, Test-Within, Test-InGitTree, Test-PlainPath,
-    Get-MountedFolder, Assert-NotMounted, Assert-RepositoriesPath, Assert-SecretsFolder, New-SecretsFolder,
-    Write-SecretsFile, Find-StraySecret, Find-ComposeCommand, Assert-MayRun
+    Find-UnknownName, Assert-KnownName, Get-MountedFolder, Assert-NotMounted, Assert-RepositoriesPath,
+    Assert-SecretsFolder, New-SecretsFolder, Write-SecretsFile

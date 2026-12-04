@@ -26,7 +26,7 @@ public class BuildContextTests
     {
         get
         {
-            string path = Path.Combine(TestPaths.RepoRoot, "src/tools/StackSecrets/StackSecrets.psm1");
+            string path = Path.Combine(TestPaths.RepoRoot, "src/tools/StackSecrets/StrayScan.psm1");
             string module = File.ReadAllText(path);
             const string setting = "$SecretFileName = '";
             int start = module.IndexOf(setting, StringComparison.Ordinal) + setting.Length;
@@ -95,6 +95,22 @@ public class BuildContextTests
             Assert.That(DoorsSecretName.IsMatch(Path.GetFileName(path)), Is.True, "the doors name it");
             Assert.That(RootIgnore.LeavesOut(path), Is.True, "the build leaves it out");
             Assert.That(SensitiveFiles.IsSensitive(path), Is.True, "the file tools never read it");
+        });
+    }
+
+    /// <summary>
+    /// A secret's name in another case is one Docker's ignore rules can't leave out, since they match case exactly,
+    /// so the doors name it, and refuse a build while it lies in the clone.
+    /// </summary>
+    [TestCase("demos/x/.ENV")]
+    [TestCase("certs/server.KEY")]
+    [TestCase("a/Secrets.env")]
+    public void ASecretsNameInAnotherCase_IsTheDoorsToHold(string path)
+    {
+        Assert.Multiple(() =>
+        {
+            Assert.That(DoorsSecretName.IsMatch(Path.GetFileName(path)), Is.True, "the doors name it");
+            Assert.That(RootIgnore.LeavesOut(path), Is.False, "Docker matches case exactly");
         });
     }
 

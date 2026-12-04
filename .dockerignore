@@ -10,8 +10,9 @@ demos/*/data
 demos/*/skills/drafts
 **/bin
 **/obj
-# Every file the stacks' doors name as a secret (StackSecrets.psm1's $SecretFileName), wherever it lies, and the old
-# secrets folders, so none reaches a layer or the build cache; an example holds none, and goes in.
+# Every file the stacks' doors name as a secret ($SecretFileName in src/tools/StackSecrets/StrayScan.psm1), wherever
+# it lies, and the old secrets folders, so none reaches a layer or the build cache; an example holds none, and goes
+# in.
 **/secrets/
 **/secrets*
 **/.env

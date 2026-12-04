@@ -12,7 +12,7 @@ public class SiteSettingsScriptTests
 {
     private const string Script = "src/site/docker/settings.ps1";
 
-    private const string Module = "src/tools/StackSecrets/StackSecrets.psm1";
+    private const string Module = "src/tools/StackSecrets";
 
     /// <summary>The .env compose reads, which names the folder.</summary>
     private const string EnvFile = "src/site/config/.env";
@@ -146,6 +146,27 @@ public class SiteSettingsScriptTests
         {
             Assert.That(run.ExitCode, Is.Not.Zero);
             Assert.That(run.Said, Does.Contain("mount"));
+            Assert.That(Directory.Exists(folder), Is.False, "nothing written");
+        });
+    }
+
+    /// <summary>
+    /// A docker that can't say which containers run stops the script before anything is written, since a running
+    /// one could mount the folder.
+    /// </summary>
+    [Test]
+    public void ADockerThatCantSayWhatRuns_StopsTheScript()
+    {
+        string folder = Path.Combine(_clone.Elsewhere, "site-secrets");
+        _clone.FakeDocker(0, listExit: 1);
+        _clone.WriteLines(EnvFile, $"SITE_SECRETS_FOLDER={folder}");
+
+        var run = _clone.RunScript(Script);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(run.ExitCode, Is.Not.Zero);
+            Assert.That(run.Said, Does.Contain("docker"));
             Assert.That(Directory.Exists(folder), Is.False, "nothing written");
         });
     }

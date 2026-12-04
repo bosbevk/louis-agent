@@ -10,7 +10,7 @@ namespace LouisAgent.Site.IntegrationTests.StackSecrets;
 [Category("Integration")]
 public class StackSecretsModuleTests
 {
-    private const string Module = "src/tools/StackSecrets/StackSecrets.psm1";
+    private const string Module = "src/tools/StackSecrets";
 
     /// <summary>The script each test writes, which imports the module and calls it with the test's arguments.</summary>
     private const string Probe = "probe.ps1";
@@ -80,7 +80,9 @@ public class StackSecretsModuleTests
             Is.EqualTo("secrets_folder,SECRETS_FOLDER_2,api_port,STACK_SECRETS_FOLDER,MONGO_URL"), run.Error);
     }
 
-    /// <summary>A setting is read as compose reads it: quotes taken off, a comment cut, a missing one nothing.</summary>
+    /// <summary>
+    /// A setting is read as compose reads it: quotes taken off, a comment cut, a missing one nothing.
+    /// </summary>
     [TestCase("FOLDER=\"/x y\"", "/x y")]
     [TestCase("FOLDER=/x # where", "/x")]
     [TestCase("OTHER=/x", "")]
@@ -109,6 +111,69 @@ public class StackSecretsModuleTests
         {
             Assert.That(run.ExitCode, Is.Zero, run.Error);
             Assert.That(run.Output, Is.Empty);
+        });
+    }
+
+    /// <summary>Docker listing no running container is the one answer that says nothing is mounted.</summary>
+    [Test]
+    public void NoRunningContainer_MountsNothing()
+    {
+        var run = Call("param($Unused) @(Get-MountedFolder).Count", "");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(run.ExitCode, Is.Zero, run.Error);
+            Assert.That(run.Output.Trim(), Is.EqualTo("0"));
+        });
+    }
+
+    /// <summary>
+    /// A docker that can't list the running containers, or can't describe them, stops the check, naming docker,
+    /// since what they mount is unknown then.
+    /// </summary>
+    [TestCase(1, 0)]
+    [TestCase(0, 1)]
+    public void ADockerThatCantAnswer_StopsTheCheck(int listExit, int describeExit)
+    {
+        _clone.FakeDocker(0, mounted: _clone.Elsewhere, listExit: listExit, describeExit: describeExit);
+
+        var run = Call("param($Unused) Get-MountedFolder | Out-Null", "");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(run.ExitCode, Is.Not.Zero);
+            Assert.That(run.Said, Does.Contain("docker"));
+        });
+    }
+
+    /// <summary>No docker to ask stops the check too, naming docker, rather than reading as nothing running.</summary>
+    [Test]
+    public void NoDocker_StopsTheCheck()
+    {
+        var run = Call("param($Unused) $env:PATH = ''; Get-MountedFolder | Out-Null", "");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(run.ExitCode, Is.Not.Zero);
+            Assert.That(run.Said, Does.Contain("docker"));
+        });
+    }
+
+    /// <summary>
+    /// A link that leads nowhere this machine can follow, as one made inside a Linux container looks on Windows, is
+    /// named as one the scan can't follow, so the walk never goes into it.
+    /// </summary>
+    [Test]
+    public void ALinkWithNoTarget_IsNamedAsOneTheScanCantFollow()
+    {
+        string link = "[pscustomobject]@{ Name = 'dirlink'; FullName = '/x/dirlink'; LinkTarget = $null }";
+
+        var run = Call($"param($Unused) Find-LinkSecret ({link}) @('/x')", "");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(run.ExitCode, Is.Zero, run.Error);
+            Assert.That(run.Output, Does.Contain("can't follow"));
         });
     }
 
