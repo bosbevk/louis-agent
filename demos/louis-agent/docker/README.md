@@ -21,11 +21,20 @@ your arguments, and every port binds to `127.0.0.1`:
 pwsh demos/louis-agent/docker/up.ps1 up -d --build api
 ```
 
-The door owns which files compose reads, so it refuses `-f`, `--file`, `--env-file` and `--project-directory` in any
-form you write them: another compose file could mount any folder of your PC. For the same reason `run` and `exec`
-take only the options a start needs, `--rm`, `-T`, `-i`, `-d`, `--no-deps`, `--build`, `-e` and `-w`, up to the
-service's name, and `cp`, which copies a host file into a container, never runs. Whatever follows the service is the
-container's own command, and the door leaves it alone.
+The door owns which files compose reads, so before the command it takes only `--profile`, `-p` (`--project-name`),
+`--ansi`, `--progress`, `--parallel`, `--dry-run`, `--compatibility` and `--all-resources`. Anything else there is
+refused, `-f`, `--env-file` and `--project-directory` among them, and compose's hidden `--workdir`, which does what
+`--project-directory` does: another compose file or project folder could mount any folder of your PC.
+
+It runs only the commands a stack needs: `up`, `down`, `stop`, `start`, `restart`, `build`, `pull`, `ps`, `logs`,
+`images`, `config`, `run` and `exec`. Each takes only the options its own `docker compose <command> --help` lists
+that reach nothing of yours, and `src/tools/StackSecrets/ComposeDoor.psm1` holds the list. So `cp`, `export`,
+`publish`, `bridge` and the rest never run, and neither do `config -o` or `--environment`, `up --watch` or
+`build --ssh`: each would copy a host file in, write one out, watch one, forward your SSH agent or print your shell's
+environment. `run` and `exec` take theirs only up to the service's name, `--rm`, `-T`, `-i`, `-d`, `--no-deps`,
+`--build`, `-e` and `-w` among them. Whatever follows the service is the container's own command, and the door leaves
+it alone. `config` always reaches compose with `--no-env-resolution`, so what it prints names the secrets file but
+holds none of its values.
 
 Then it checks three things. `config/.env` may name only `SECRETS_FOLDER` and what the compose file reads, as
 `docker compose config --variables` lists it, so no secret, connection string or salt sits where the containers can
@@ -39,9 +48,10 @@ Last, it looks through the clone and everything under `REPOSITORIES_PATH` for a 
 any kind, `secrets*`, a `.pem`, `.key` or `.pfx`, in any case. Only templates (`.example`, `.sample`) are left alone,
 and this clone's two stacks' `config/.env`, the sites' one while it names only what the sites' compose file reads; a
 file git holds is named like any other, since being tracked doesn't make it empty. It names a link too when it is
-named like a secret or leads to a file that is, and a folder link that leads out of what it scans, since nothing
-behind it was looked at. It never goes into a link, `.git`, `node_modules` or `site-packages`, and a folder it can't
-read stops every command, since what lies in it is unknown. While anything is found it names each on stderr, never
+named like a secret or leads to a file that is, any link, a file's or a folder's, that leads out of what it scans,
+since nothing behind it was looked at, and a link it can't follow, as one made inside a Linux container looks on
+Windows. It never goes into a link, `.git`, `node_modules` or `site-packages`, and it names a folder it can't read,
+since what lies in it is unknown. While anything is found it names each on stderr, never
 reading it, and lets only `down`, `stop`, `config`, `ps`, `logs` and `images` through, and `build` while none of it
 lies in this clone: the build sends the clone to Docker, whose `.dockerignore` matches a name's case exactly. Move each
 file it names out of every repository, or delete it, and start again.

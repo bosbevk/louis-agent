@@ -88,7 +88,7 @@ if ($strays.Count -gt 0) {
 Assert-KnownName $composeFile (Join-Path $PSScriptRoot 'docker-compose.yml') 'SITE_SECRETS_FOLDER'
 
 # The folder the files go in, checked before anything is read from the stores or written: outside this repository,
-# and under no folder a running container mounts, the coding stack's repositories too, so it needs nothing of the
+# and under no folder a container mounts, the coding stack's repositories too, so it needs nothing of the
 # demos.
 $SecretsFolder = Assert-SecretsFolder 'SITE_SECRETS_FOLDER' (Read-EnvSetting $composeFile 'SITE_SECRETS_FOLDER') `
     $Clone $null

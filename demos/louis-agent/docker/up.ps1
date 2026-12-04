@@ -1,16 +1,15 @@
 <#
 .SYNOPSIS
 Runs docker compose for the code-review stack, the one way a repository workflow starts it: compose gets this
-stack's file and config/.env by their full paths, then your arguments, once none names another compose file, .env
-or project folder, run and exec take only the options it knows, and cp is never asked for.
+stack's file and config/.env by their full paths, then your arguments, once every option before the command, the
+command and each of its options is one it knows, so none reaches a host file, a host folder or the environment.
 It checks SECRETS_FOLDER as settings.ps1 does and hands compose that folder as STACK_SECRETS_FOLDER, which only
 this script sets. While a file named like a secret (.env of any kind, secrets*, *.pem, *.key, *.pfx; examples and
 this clone's two stacks' config/.env aside, while each names only what its compose file reads), tracked by git or
-not, or a link that could lead to one, lies anywhere under this repository or REPOSITORIES_PATH, which the agent's
-containers mount, it names each on stderr, never reading it, and runs only down, stop, build, config, ps, logs and
-images, build only while none lies in this repository, which the build sends to Docker. A folder there it can't
-read stops every command. What compose prints and its exit
-code pass through; this script prints nothing of its own on stdout.
+not, a link that could lead to one, or a folder it can't read, lies anywhere under this repository or
+REPOSITORIES_PATH, which the agent's containers mount, it names each on stderr, never reading it, and runs only
+down, stop, build, config, ps, logs and images, build only while none lies in this repository, which the build sends
+to Docker. What compose prints and its exit code pass through; this script prints nothing of its own on stdout.
 
 .DESCRIPTION
   up.ps1 up -d                          starts the stack
