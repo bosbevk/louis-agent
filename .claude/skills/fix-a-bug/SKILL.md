@@ -29,7 +29,7 @@ Four stops come first.
 
 Louis, 2026-11-08: "can we start bundling small fixes". A batch of small fixes shares one branch, such as
 `fix/FX94-96-site-touches`, and one pull request. Inside it every fix keeps its own commit, its own FX id, its own
-row in the fixes table and in the work log, and its own test.
+rows in the work log and, once done, in the fixes table, and its own test.
 
 A fix goes alone when it changes behaviour people depend on, or when it needs its own deploy to check.
 
@@ -37,27 +37,32 @@ A fix goes alone when it changes behaviour people depend on, or when it needs it
 
 1. **Its id** is `FXn`, the next number, in the order the problem was found. Fetch first, since `main` may have
    taken a number. The fixes table in `src/docs/fixes/README.md` and the work log show the ones taken.
-2. **Its row in the fixes table**, with *Status* open, and the symptom as it was seen: the exact error, where there
-   was one, so a search for the error lands on the row.
+2. **An open fix has one row, in the work log's open table**, with the open count, and nowhere else: the fixes
+   table holds only done fixes. A fix that removes a known limitation names it. Keep the symptom as it was seen,
+   the exact error, for the fixes table's row when it is done.
 3. **Its doc**, `src/docs/fixes/FXnn-short-name.md`, with *Symptom* (what was seen, with the exact error), *Cause*
    (proved, and how it was found), *Fix* (what changed and why this way), *Tests*, *Confirmed* (the real run that
    shows it works). A fix that is found and finished in one pull request is folded at once, by step 5 of the list
    below, so its row is what is left.
-4. **An open fix has its row in the work log's open table**, with the counts. A fix that
-   removes a known limitation names it.
-5. **A plan**, only when the fix takes more than one step. Use `/plan-a-feature`.
+4. **A plan**, only when the fix takes more than one step. Use `/plan-a-feature`.
 
 ## Building it
 
 Each step is built with `/do-a-step` and finished with `/finish-a-step`. Its commits are
 `fix(fx14): what changed`.
 
+**A failure seen only on CI is reproduced where it broke** before it is fixed. A scratch container from the SDK's
+image is not the runner: it lacks what a real host has, such as Docker's own root-only `/var/lib/docker`. Lay in
+what the failure touches (`docker run --tmpfs /var/lib/docker:mode=0700,uid=0 …`) and see the test fail there on
+CI's own error. A fix is never pushed only to see whether CI turns green.
+
 ## Finishing a fix
 
 In the commit that fixes it, or the one right after:
 
-1. **The fixes folder** (`src/docs/fixes/`): *Status* to **done** in its README's table and in the doc; fill in *Fix*, *Tests* (the test that reproduced the bug,
-   written and seen failing before the fix) and *Confirmed*; add the commit.
+1. **The fixes folder** (`src/docs/fixes/`): its row in the README's table, *Status* **done**, with the symptom as
+   it was seen, the cause, its tests (the test that reproduced the bug, written and seen failing before the fix)
+   and the commit; in its doc, if it has one, fill in *Fix*, *Tests* and *Confirmed*.
 2. **The work log:** remove its open row, and add its done row (id, date, what in a few words) under *Fixes*
    in the [work log](../../../src/docs/work-log.md), newest first, with the count above (`WorkLogTests` holds the counts and that
    every fix in the fixes table has a row).

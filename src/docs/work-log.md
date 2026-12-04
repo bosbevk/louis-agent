@@ -16,13 +16,13 @@
 
 | Kind | Done | Open |
 |---|---|---|
-| Features (`F`) | 196 | 79 |
-| Fixes (`FX`) | 335 | 8 |
+| Features (`F`) | 197 | 79 |
+| Fixes (`FX`) | 335 | 11 |
 | Cleanups (`CL`) | 62 | 33 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
 
-## Open (120)
+## Open (123)
 
 The open rows are in build order. The focus is the framework, getting it ready for the bill checker, its first app,
 as [the roadmap](../../ROADMAP.md) says, and Puls is sidelined until further notice. So the framework's track and
@@ -37,7 +37,7 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 
 | Id | What | Phase |
 |---|---|---|
-| F42 | Safety and audit, opened by a framework specialist skill that reviews a change across its boundaries; its audit line the one record of what an agent did | Now, after F41, before F39 |
+| F42 | Safety and audit, a parent with nine children: the framework specialist skill, one untrusted frame, the audit record, rate limits, the browser's egress proxy, output guardrails, a sandbox for agent-written skills, repository protection and the injection suite | Now, before F39; F42.1 done, and `/review-a-boundary` reviews F42.2's plan first |
 | F39 | Orchestration, Part A: delegation, typed results, a decision in code, hand-off, one policy | Now, after F42 |
 | F189 | The optimal way to organise agents, measured: the bench, responsibilities and authority, escalation, the message contract, the organisation, the third design run and written up; six children | Now, a learning goal Louis named; starts after F41.3 |
 | F106 | The framework's track, before the agents | Now |
@@ -96,6 +96,9 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | FX324 | A peer sub-session's create is sent with the turn's token, so a stop that lands while the peer answers loses the child's id and only the peer's idle timeout ends it (`PeerSession`), as the evals' open did before CL87 | Later |
 | FX323 | `APackInstallsAsAPackageTests` packs at a fixed 1.0.0, so a stale 1.0.0 in the machine's NuGet cache builds its program against old code; it fails locally while CI, with an empty cache, passes | Later |
 | FX348 | The agent's containers can write what the host runs: `/workspace` is the clone, read-write, with each stack's `config/.env`, `up.ps1`, its module, the compose files, `.git`'s hooks and config, and `.claude` | Now, with F42; its fix needs an ADR |
+| FX352 | The runner can write what the root service writes: `../logs:/logs` is the clone's `logs/`, root 777 on Docker Desktop and the runner's on Linux, so it can edit the usage ledger the cost pages, the budgets and the spend count read, or lay a link where root appends next (probed); the pick is a root-owned named volume and a start-up guard like `/state`'s, which waits on FX348's ADR | Now, with FX348 |
+| FX353 | The API's own git (`GitRunner`) runs as the API's user, root in the stack, with every key in its environment, in the clone the runner can write: a `core.fsmonitor` or a hook the runner plants in `/workspace/.git` runs as root when a person opens the changes page (probed: an fsmonitor, an external diff and four hooks ran as root and saw the key); the pick is to run it as the runner with the cleaned environment and read the git pack's way, which waits on an ADR 0141 card | Now, next |
+| FX354 | The orchestrator's state walk: the folder it is handed is never asked whether it is itself a link (a junction passes), and no test holds that the walk uses `IsLink`, since the Windows test asks `IsLink` alone; a Unix socket, a reparse point with no target, proves the walk | Now, after FX353 |
 | FX61 | A site whose host has no `ACCOUNTS_SQL_URL` still calls `/account/me` and `/account/providers`, gets `index.html` back and dies on the JSON (the starter's login and chat pages show Blazor's error bar); the client should take a host without accounts as "nobody signed in" (found in CL58) | Fixes |
 | FX252 | The coding agent's chat page lost its Stop button during a ten-minute turn and took messages the server refused as "still answering"; logged since 2026-11-27, waiting for evidence | Waiting for evidence |
 | F90 | WhatsApp as a host | Later |
@@ -158,10 +161,11 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | CL85 | The labels a tool builds in C# made message members (ADR 0009): a file's details, Python's and bash's info, the shell and dotnet tools' `--- output ---` and `Executable:` lines, the repository overview | Later |
 | CL86 | The shared chat's words, `ChatText`, made a `PartWords` dictionary factory (ADR 0132), so each word has its key and a site's copy is one map | Later |
 
-## Features (196 done)
+## Features (197 done)
 
 | Id | When | What |
 |---|---|---|
+| F42.1 | 2026-12-04 | `/review-a-boundary`: a skill that follows a change across its boundaries, the safety page's guards each with an id and the test that holds them (`SafetyPageTests`), tried on five jobs in fresh sessions on Opus, Fable and Sonnet |
 | F41 | 2026-12-02 | Drafts and approvals: each tool's effect declared, approval per effect in the chat bound to its exact call, and the skill the agent makes a typed draft checked whole and approved by the version the person read; ADR 0138, ADR 0140 |
 | F41.3 | 2026-12-02 | Typed drafts: the shared contracts made small first (F41.3.1), then the skill the agent makes as the first typed draft (F41.3.2) |
 | F41.3.2 | 2026-12-02 | The skill as a typed draft: `SkillDraft` as CreateSkill's one parameter, checked in stages that each list every problem, proved aside and published whole; the person's decision bound to the draft's hash by the card and by `/approve <name> <hash>`, `/skills <name>` showing the whole draft; the trap eval from 7 calls to a clean draft to 5.3 |

@@ -36,7 +36,9 @@ come first.
    process sees (a mount, a user's rights, a folder laid over empty), look there too, free and by hand: `docker
    exec -u <the user the code runs as> <container> sh -c 'id; git status --short; ls -A <folder>'`, never a paid
    call. FX337 was found that way: inside the API's container, `git status` showed three tracked files deleted
-   that no test had caught.
+   that no test had caught. A probe that needs a container or a volume of its own is a throwaway named for the
+   finding (`fx350-probe`), removed when done, and checked gone with `docker ps -a --filter name=fx350` and
+   `docker volume ls --filter name=fx350` before the answer is handed back.
 3. **Read our own rules.** The design rules (`.claude/rules/design-rules.md`) for the ADRs the options touch, then
    those ADRs themselves; the plan and its *Approved during the build*, so an option doesn't undo an earlier pick;
    the project's design doc. Name each rule an option would keep or break.
@@ -67,7 +69,8 @@ A recommendation that rests on one layer only is half an answer. When the layers
   line.
 - Every outside source is linked and was read that day. Nothing is from memory.
 - The ADRs an option would break are named.
-- The paste block stands on its own.
+- The paste block stands on its own, one for each finding.
+- No probe container or volume is left.
 - No code changed.
 
 ## Handing it over
@@ -83,6 +86,11 @@ its pro and its con, the paste block, the sources. The session that asked carrie
 Louis said so (2026-12-02, of unattended work: "when you are stuck or have an finding delegate it to investigate
 finding then pick the one it chooses"), names it in the commit and the plan's *Approved during the build*, and
 otherwise posts the card itself. A paid run, a new ADR or a new package it recommends still goes to Louis on a card.
+
+**Several findings at once**, from one review or one brief, are answered one by one, each under its own heading
+with its own claims checked, its three options, its pick and its own paste block, so the session that asked can act
+on one and leave another. Two that share a cause say so, and each still gets its pick. In a thread each gets its
+own card, one at a time, as `/put-a-finding` holds.
 
 ## An example
 
