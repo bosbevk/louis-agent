@@ -96,6 +96,30 @@ public class StateFolderLinksTests
         }
     }
 
+    /// <summary>
+    /// A reparse point .NET gives no target for, as Windows' app aliases are and as a link made inside a Linux
+    /// container is, is a link to the check too, so the walk never goes into one it can't follow.
+    /// </summary>
+    [Test]
+    [Platform(Include = "Win", Reason = "An app alias is a Windows reparse point.")]
+    [SupportedOSPlatform("windows")]
+    public void AReparsePointWithNoTarget_IsALink()
+    {
+        string aliases = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "Microsoft", "WindowsApps");
+        var alias = Directory.Exists(aliases)
+            ? new DirectoryInfo(aliases).EnumerateFiles("*.exe").FirstOrDefault()
+            : null;
+        Outside.Tool(alias is not null, "This Windows has no app alias to hand the check");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(alias!.Attributes.HasFlag(FileAttributes.ReparsePoint), Is.True);
+            Assert.That(alias.LinkTarget, Is.Null, "a point .NET gives no target for");
+            Assert.That(StateFolderGuard.IsLink(alias), Is.True);
+        });
+    }
+
     /// <summary>A folder in it the check can't read stops the start, since a link could lie inside unseen.</summary>
     [Test]
     [UnsupportedOSPlatform("windows")]

@@ -94,13 +94,15 @@ for its ids. Git trusts only `/service` for that user.
 `/state` stays root's. The orchestrator writes its records there as root, and a user who can write a folder can swap any
 file in it for a link that root would then write through. So at start, when it has a runner account, it asks that
 account `test -w /state` and refuses to start on any answer but "can't write", naming the folder and how to repair it.
-It walks the folder too, one folder at a time, never going into a link, so a link back up can't send it round in a
-loop, and refuses to start while any entry in it is a link, naming each, since one left from a time the runner could
-write there would lead root's write anywhere. A folder in it the walk can't read stops the start as well, since a link
-could lie inside unseen. The comms log's folder, which root writes as well, goes through both checks. The request a
-check replays still runs as the runner and logs its errors somewhere of its own: `/replay`, the folder the image gives
-the runner (`ReplayErrorsDirectory`). No volume lies over it and nothing reads it back, so it starts empty each run. On a Linux host the mounted service must be the runner's to
-write, which `RUNNER_UID` and `RUNNER_GID` set to your own ids give.
+It walks the folder too, one folder at a time, never going into a link, so a link back up can't send it round in a loop,
+and refuses to start while any entry in it is a link, naming each, since one left from a time the runner could write
+there would lead root's write anywhere. Any reparse point counts as a link, one .NET can't name a target for too, such
+as a link made inside a Linux container seen from Windows. A folder in it the walk can't read stops the start as well,
+since a link could lie inside unseen. The comms log's folder, which root writes as well, goes through both checks. The
+request a check replays still runs as the runner and logs its errors somewhere of its own: `/replay`, the folder the
+image gives the runner (`ReplayErrorsDirectory`). No volume lies over it and nothing reads it back, so it starts empty
+each run. On a Linux host the mounted service must be the runner's to write, which `RUNNER_UID` and `RUNNER_GID` set to
+your own ids give.
 
 ![Where the orchestrator runs: beside the watched service, polling its error log, asking louis-agent's API for a fix and writing its records](diagrams/LouisAgent.Orchestrator-deployment.svg)
 

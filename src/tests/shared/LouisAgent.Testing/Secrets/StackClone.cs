@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using LouisAgent.Testing.Secrets.StandIns;
 using NUnit.Framework;
 
 namespace LouisAgent.Testing.Secrets;
@@ -81,6 +82,18 @@ public sealed class StackClone : IDisposable
     {
         Directory.CreateDirectory(StandIns);
         string[] script = StandInDocker.Script(exitCode, mounted, listExit, describeExit);
+        File.WriteAllLines(Path.Combine(StandIns, "docker.ps1"), script);
+    }
+
+    /// <summary>
+    /// Puts a stand-in docker first on the PATH, with a stopped container that holds these mounts and these volumes
+    /// to describe, each question ending with the exit code its answers give.
+    /// </summary>
+    public void FakeDocker(IReadOnlyList<StandInMount> mounts, IReadOnlyList<StandInVolume> volumes,
+        StandInAnswers? answers = null)
+    {
+        Directory.CreateDirectory(StandIns);
+        string[] script = StandInDocker.Script(0, mounts, volumes, answers ?? new StandInAnswers());
         File.WriteAllLines(Path.Combine(StandIns, "docker.ps1"), script);
     }
 
