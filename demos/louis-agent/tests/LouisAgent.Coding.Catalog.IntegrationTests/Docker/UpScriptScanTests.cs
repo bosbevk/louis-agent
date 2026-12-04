@@ -13,7 +13,7 @@ public class UpScriptScanTests
 {
     private const string Script = "demos/louis-agent/docker/up.ps1";
 
-    private const string Module = "src/tools/StackSecrets/StackSecrets.psm1";
+    private const string Module = "src/tools/StackSecrets";
 
     private const string EnvFile = "demos/louis-agent/config/.env";
 

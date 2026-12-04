@@ -20,7 +20,7 @@ A key under Deploy: is the release's alone (deploy.ps1), never a container's, so
 [CmdletBinding()]
 param([switch]$Import)
 $ErrorActionPreference = 'Stop'
-Import-Module (Join-Path $PSScriptRoot '../../tools/StackSecrets/StackSecrets.psm1') -Force
+Import-Module (Join-Path $PSScriptRoot '../../tools/StackSecrets/StackSecrets.psd1') -Force
 
 # This repository, and its config folder, whose .env names where the files go.
 $Clone = Join-Path $PSScriptRoot '../../..'

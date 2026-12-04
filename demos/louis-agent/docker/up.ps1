@@ -19,7 +19,7 @@ code pass through; this script prints nothing of its own on stdout.
 #>
 #Requires -Version 7
 $ErrorActionPreference = 'Stop'
-Import-Module (Join-Path $PSScriptRoot '../../../src/tools/StackSecrets/StackSecrets.psm1') -Force
+Import-Module (Join-Path $PSScriptRoot '../../../src/tools/StackSecrets/StackSecrets.psd1') -Force
 
 # What compose is asked for, refused when it names a file or a folder of its own or reaches a host one.
 [string[]]$arguments = $args

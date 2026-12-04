@@ -26,7 +26,7 @@ public class BuildContextTests
     {
         get
         {
-            string path = Path.Combine(TestPaths.RepoRoot, "src/tools/StackSecrets/StackSecrets.psm1");
+            string path = Path.Combine(TestPaths.RepoRoot, "src/tools/StackSecrets/StrayScan.psm1");
             string module = File.ReadAllText(path);
             const string setting = "$SecretFileName = '";
             int start = module.IndexOf(setting, StringComparison.Ordinal) + setting.Length;

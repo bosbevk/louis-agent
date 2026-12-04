@@ -18,7 +18,7 @@ Set a secret with: dotnet user-secrets set "Llm:Profiles:anthropic:ApiKey" "your
 [CmdletBinding()]
 param([switch]$Import)
 $ErrorActionPreference = 'Stop'
-Import-Module (Join-Path $PSScriptRoot '../../../src/tools/StackSecrets/StackSecrets.psm1') -Force
+Import-Module (Join-Path $PSScriptRoot '../../../src/tools/StackSecrets/StackSecrets.psd1') -Force
 
 # The store the coding programs share, this repository, and its config folder, whose .env names where the file goes.
 $Store = 'louis-agent'

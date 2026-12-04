@@ -46,7 +46,12 @@ public sealed class StackClone : IDisposable
             Outside.Tool(IsOnPath(tool), $"{tool} isn't installed");
 
         var clone = new StackClone(Path.Combine(Path.GetTempPath(), $"stack-clone-{Guid.NewGuid():N}"));
-        foreach (string file in copied)
+        // A folder is copied with every file in it, as a module of several files is.
+        var files = copied.SelectMany(path => Directory.Exists(Path.Combine(TestPaths.RepoRoot, path))
+            ? Directory.GetFiles(Path.Combine(TestPaths.RepoRoot, path))
+                .Select(file => Path.Combine(path, Path.GetFileName(file)))
+            : [path]);
+        foreach (string file in files)
         {
             string target = Path.Combine(clone.Clone, file);
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);

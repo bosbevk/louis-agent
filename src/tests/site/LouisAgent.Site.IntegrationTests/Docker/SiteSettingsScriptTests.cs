@@ -12,7 +12,7 @@ public class SiteSettingsScriptTests
 {
     private const string Script = "src/site/docker/settings.ps1";
 
-    private const string Module = "src/tools/StackSecrets/StackSecrets.psm1";
+    private const string Module = "src/tools/StackSecrets";
 
     /// <summary>The .env compose reads, which names the folder.</summary>
     private const string EnvFile = "src/site/config/.env";

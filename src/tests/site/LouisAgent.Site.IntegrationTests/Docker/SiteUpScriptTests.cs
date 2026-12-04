@@ -12,7 +12,7 @@ public class SiteUpScriptTests
 {
     private const string Script = "src/site/docker/up.ps1";
 
-    private const string Module = "src/tools/StackSecrets/StackSecrets.psm1";
+    private const string Module = "src/tools/StackSecrets";
 
     private const string EnvFile = "src/site/config/.env";
 

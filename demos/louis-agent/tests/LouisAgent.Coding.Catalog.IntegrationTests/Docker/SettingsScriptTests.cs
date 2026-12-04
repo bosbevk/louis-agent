@@ -17,7 +17,7 @@ public class SettingsScriptTests
     /// <summary>The script under test, and the module it imports.</summary>
     private const string Script = "demos/louis-agent/docker/settings.ps1";
 
-    private const string Module = "src/tools/StackSecrets/StackSecrets.psm1";
+    private const string Module = "src/tools/StackSecrets";
 
     /// <summary>The .env compose reads, which names the folder.</summary>
     private const string EnvFile = "demos/louis-agent/config/.env";
@@ -33,7 +33,9 @@ public class SettingsScriptTests
     [TearDown]
     public void TearDown() => _clone.Dispose();
 
-    /// <summary>A folder outside gets the file, each key as compose passes it, and nothing lands in the clone.</summary>
+    /// <summary>
+    /// A folder outside gets the file, each key as compose passes it, and nothing lands in the clone.
+    /// </summary>
     [Test]
     public void AFolderOutsideEveryRepository_GetsTheFile_AndTheCloneNone()
     {

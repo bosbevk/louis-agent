@@ -10,7 +10,7 @@ namespace LouisAgent.Site.IntegrationTests.StackSecrets;
 [Category("Integration")]
 public class StackSecretsModuleTests
 {
-    private const string Module = "src/tools/StackSecrets/StackSecrets.psm1";
+    private const string Module = "src/tools/StackSecrets";
 
     /// <summary>The script each test writes, which imports the module and calls it with the test's arguments.</summary>
     private const string Probe = "probe.ps1";
