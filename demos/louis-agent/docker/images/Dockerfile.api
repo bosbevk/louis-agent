@@ -16,6 +16,8 @@ RUN test "$RUNNER_UID" -ne 0 && test "$RUNNER_GID" -ne 0 \
  && if taken=$(getent passwd "$RUNNER_UID"); then userdel --remove "${taken%%:*}"; fi \
  && if ! getent group "$RUNNER_GID" >/dev/null; then groupadd --gid "$RUNNER_GID" skill-runner; fi \
  && useradd --uid "$RUNNER_UID" --gid "$RUNNER_GID" --create-home --shell /usr/sbin/nologin skill-runner
+# Git reads a trust line ending in /* as every repository under it only from 2.46, so an older one stops the build.
+RUN dpkg --compare-versions "$(git --version | cut -d' ' -f3)" ge 2.46
 RUN git config --system --add safe.directory /workspace && git config --system --add safe.directory '/repositories/*'
 # The runner can read the skills volume but never write it: /skills is made here, root's, so the empty named volume
 # mounted over it takes its owner and its mode.

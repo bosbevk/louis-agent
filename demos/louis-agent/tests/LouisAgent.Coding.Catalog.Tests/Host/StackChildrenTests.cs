@@ -19,6 +19,9 @@ public class StackChildrenTests
     /// <summary>The start of each line that tells git a tree is to be trusted for every user.</summary>
     private const string Trust = "git config --system --add safe.directory";
 
+    /// <summary>The line that stops a build whose git can't read a trust line ending in /*.</summary>
+    private const string GitAtLeast = "RUN dpkg --compare-versions \"$(git --version | cut -d' ' -f3)\" ge 2.46";
+
     /// <summary>The venv the runner's scripts install into, in its own home.</summary>
     private const string RunnersVenv = "/home/skill-runner/python-venv";
 
@@ -48,6 +51,21 @@ public class StackChildrenTests
             AssertMakesTheRunner(lines);
             Assert.That(lines, Does.Contain(trustsTheTrees));
         });
+    }
+
+    /// <summary>
+    /// Each image stops its build when its git is older than 2.46, the first that reads the trust line's
+    /// <c>/repositories/*</c> as every repository under it, so a base image that moved back fails the build, not git.
+    /// </summary>
+    [TestCase("api")]
+    [TestCase("mcp-server")]
+    [TestCase("acp-server")]
+    [TestCase("agent")]
+    public void EachImage_RefusesAGitTooOldForItsTrustLine(string image)
+    {
+        var lines = Lines($"demos/louis-agent/docker/images/Dockerfile.{image}");
+
+        Assert.That(lines, Does.Contain(GitAtLeast));
     }
 
     /// <summary>
