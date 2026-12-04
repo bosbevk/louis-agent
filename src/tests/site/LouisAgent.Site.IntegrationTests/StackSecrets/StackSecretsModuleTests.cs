@@ -180,33 +180,48 @@ public class StackSecretsModuleTests
 
     /// <summary>
     /// A volume backed by a host folder is a host folder mounted, so one over the secrets folder stops the check,
-    /// naming the volume, whatever else its mount options say.
+    /// naming the volume, whatever else its options say: a bind ignores the type it is given.
     /// </summary>
-    [TestCase("bind")]
-    [TestCase("rbind")]
-    [TestCase("bind,ro")]
-    [TestCase("ro,rbind")]
-    public void AVolumeBoundOverTheFolder_StopsTheCheck(string o)
+    [TestCase("bind", "none")]
+    [TestCase("rbind", "none")]
+    [TestCase("bind,ro", "none")]
+    [TestCase("ro,rbind", "none")]
+    [TestCase("bind", "tmpfs")]
+    public void AVolumeBoundOverTheFolder_StopsTheCheck(string o, string type)
     {
-        _clone.FakeDocker([StandInMount.Of("named")], [StandInVolume.BoundTo("named", _clone.Elsewhere, o)]);
+        var volume = StandInVolume.BoundTo("named", _clone.Elsewhere, o, type);
+        _clone.FakeDocker([StandInMount.Of("named")], [volume]);
 
         var run = CheckMounts();
 
         Assert.Multiple(() =>
         {
             Assert.That(run.ExitCode, Is.Not.Zero);
-            Assert.That(run.Said, Does.Contain("named"));
+            Assert.That(run.Said, Does.Contain("is inside").And.Contain("named"));
         });
     }
 
+    /// <summary>A volume bound to a folder that doesn't hold the secrets folder lets the check through.</summary>
+    [TestCase("bind")]
+    [TestCase("rbind")]
+    [TestCase("bind,ro")]
+    [TestCase("ro,rbind")]
+    public void AVolumeBoundElsewhere_LetsTheCheckThrough(string o)
+    {
+        _clone.FakeDocker([StandInMount.Of("v")], [StandInVolume.BoundTo("v", _clone.Home, o)]);
+
+        var run = CheckMounts();
+
+        Assert.That(run.ExitCode, Is.Zero, run.Error);
+    }
+
     /// <summary>
-    /// A volume with no host folder behind it, a plain one, one only given a size or one kept in memory, and a
-    /// volume bound to a folder elsewhere, let the check through.
+    /// A volume with no host folder of yours behind it, a plain one, one only given a size or one kept in memory,
+    /// lets the check through.
     /// </summary>
     [TestCase("plain")]
     [TestCase("size")]
     [TestCase("tmpfs")]
-    [TestCase("elsewhere")]
     public void AVolumeThatHoldsNoneOfTheFolder_LetsTheCheckThrough(string kind)
     {
         var volume = kind switch
@@ -218,7 +233,7 @@ public class StackSecretsModuleTests
                 ["type"] = "tmpfs",
                 ["device"] = "tmpfs"
             }),
-            _ => StandInVolume.BoundTo("v", _clone.Home)
+            _ => new StandInVolume("v", null)
         };
         _clone.FakeDocker([StandInMount.Of("v")], [volume]);
 
@@ -240,7 +255,7 @@ public class StackSecretsModuleTests
     {
         var volume = kind switch
         {
-            "share" => StandInVolume.BoundTo("odd", @"\host\share\x"),
+            "share" => StandInVolume.BoundTo("odd", @"\\host\share\x"),
             "relative" => StandInVolume.BoundTo("odd", "relative/x"),
             "nfs" => new StandInVolume("odd", new Dictionary<string, string>
             {
@@ -306,21 +321,28 @@ public class StackSecretsModuleTests
     }
 
     /// <summary>
-    /// Docker Desktop's forms for a Windows drive, a volume's device too, are the drive itself, so a volume bound
-    /// to the drive the folder is on stops the check.
+    /// Docker Desktop's forms for a Windows folder, a volume's device too, are read as that folder: the whole drive
+    /// the secrets folder is on stops the check, and another folder of that drive lets it through.
     /// </summary>
-    [TestCase("/run/desktop/mnt/host/")]
-    [TestCase("/host_mnt/")]
-    [TestCase("/mnt/host/")]
-    [Platform(Exclude = "Linux", Reason = "Docker Desktop's paths for a Windows drive are Windows'.")]
-    public void AVolumeBoundToTheDrive_InDesktopsForm_StopsTheCheck(string form)
+    [TestCase("/run/desktop/mnt/host/", "", false)]
+    [TestCase("/host_mnt/", "", false)]
+    [TestCase("/mnt/host/", "", false)]
+    [TestCase("/run/desktop/mnt/host/", "/no-secrets-here", true)]
+    [TestCase("/host_mnt/", "/no-secrets-here", true)]
+    [TestCase("/mnt/host/", "/no-secrets-here", true)]
+    [Platform(Include = "Win", Reason = "Docker Desktop's paths for a Windows drive are Windows'.")]
+    public void AVolumeBoundInDesktopsForm_IsReadAsTheWindowsFolder(string form, string under, bool passes)
     {
         string drive = char.ToLowerInvariant(Path.GetPathRoot(_clone.Elsewhere)![0]).ToString();
-        _clone.FakeDocker([StandInMount.Of("drive")], [StandInVolume.BoundTo("drive", $"{form}{drive}")]);
+        _clone.FakeDocker([StandInMount.Of("drive")], [StandInVolume.BoundTo("drive", $"{form}{drive}{under}")]);
 
         var run = CheckMounts();
 
-        Assert.That(run.ExitCode, Is.Not.Zero);
+        Assert.Multiple(() =>
+        {
+            Assert.That(run.ExitCode, passes ? Is.Zero : Is.Not.Zero, run.Error);
+            if (!passes) Assert.That(run.Said, Does.Contain("is inside"));
+        });
     }
 
     /// <summary>
@@ -336,7 +358,11 @@ public class StackSecretsModuleTests
 
         var run = CheckMounts();
 
-        Assert.That(run.ExitCode, Is.Not.Zero);
+        Assert.Multiple(() =>
+        {
+            Assert.That(run.ExitCode, Is.Not.Zero);
+            Assert.That(run.Said, Does.Contain("is inside"));
+        });
     }
 
     /// <summary>The mount check of a secrets folder under the test's own folder elsewhere.</summary>

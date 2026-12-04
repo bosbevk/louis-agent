@@ -40,11 +40,11 @@ the `PATH`, or one that can't list its containers, the script stops rather than 
 container mounts is a bind's source, and the folder behind a volume when one backs it: compose's named bind mount, a
 `local` volume made with `o: bind` and a `device`, mounts that folder as surely as a bind does. A volume Docker keeps
 for itself, one kept in memory and an image mount have no folder of yours behind them, so they pass; on a Linux host a
-plain volume's own folder is compared too. Anything the script can't compare, a WSL share or the Docker socket, a
-volume of another driver or of a disk or a network share, a pipe, stops it, naming what it found: remove that
-container, then run the script again. It takes the folder only as a plain path,
-`C:\…` on Windows or `/…` elsewhere, never a device path such as `\\?\C:\…` or a share such as
-`\\localhost\C$\…`, which could name a mounted folder another way.
+plain volume's own folder is compared too. Anything the script can't compare, a volume of another driver or of a
+disk or a network share, a pipe, and on Windows a WSL share or the Docker socket's Linux path, stops it, naming what
+it found: remove that container, then run the script again. It takes the folder only as a plain path, `C:\…` on
+Windows or `/…` elsewhere, never a device path such as `\\?\C:\…` or a share such as `\\localhost\C$\…`, which could
+name a mounted folder another way.
 
 You start the stack through `docker/up.ps1`, never `docker compose` straight. It checks the folder the same way and
 hands it to compose as `STACK_SECRETS_FOLDER`, a name no file sets, so compose started any other way stops. It takes

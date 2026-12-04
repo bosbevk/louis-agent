@@ -11,8 +11,9 @@ $ErrorActionPreference = 'Stop'
 $NoHostFolder = @('tmpfs', 'image')
 
 function ConvertFrom-DesktopPath([string]$Path) {
-    # Docker Desktop may show a Windows folder as a path its own Linux machine reaches it by; a whole drive has no
-    # path after its letter, and is the drive's root.
+    # Docker Desktop on Windows may show a Windows folder as a path its own Linux machine reaches it by; a whole
+    # drive has no path after its letter, and is the drive's root. On a Linux host such a path is a folder as named.
+    if (-not $IsWindows) { return $Path }
     if ($Path -inotmatch '^/(run/desktop/mnt/host|host_mnt|mnt/host)/([a-z])(/.*)?$') { return $Path }
     $under = if ($Matches[3]) { $Matches[3] } else { '/' }
     return "$($Matches[2]):$under"
@@ -20,16 +21,17 @@ function ConvertFrom-DesktopPath([string]$Path) {
 
 function Get-VolumeOption($Volume, [string]$Name) {
     # One of the options a volume was made with, or nothing, a plain volume having none at all.
-    if (-not $Volume.Options) { return '' }
-    $option = $Volume.Options.PSObject.Properties[$Name]
+    $options = $Volume.PSObject.Properties['Options']
+    if (-not $options -or -not $options.Value) { return '' }
+    $option = $options.Value.PSObject.Properties[$Name]
     if ($option) { return [string]$option.Value }
     return ''
 }
 
 function Get-VolumeFolder($Volume) {
     # The host folder a local volume shows its containers, or nothing when none backs it: a folder bound in, as
-    # compose's named bind mount makes one; on a Linux host, a plain volume's own folder. A device of any other
-    # kind, a share or a disk, can't be compared, so it stops the check.
+    # compose's named bind mount makes one, whatever type it names, since a bind ignores it; on a Linux host, a
+    # plain volume's own folder. A device of any other kind, a share or a disk, can't be compared, so it stops.
     $name = $Volume.Name
     $device = Get-VolumeOption $Volume 'device'
     $type = Get-VolumeOption $Volume 'type'
@@ -37,14 +39,15 @@ function Get-VolumeFolder($Volume) {
         if ($IsWindows -or -not $Volume.Mountpoint) { return $null }
         return [pscustomobject]@{ Folder = $Volume.Mountpoint; Named = "the volume $name, at $($Volume.Mountpoint)" }
     }
-    if ($type -ceq 'tmpfs') { return $null }
     $flags = @((Get-VolumeOption $Volume 'o') -split ',' | ForEach-Object { $_.Trim() })
     if ($flags -ccontains 'bind' -or $flags -ccontains 'rbind') {
         $folder = ConvertFrom-DesktopPath $device
         return [pscustomobject]@{ Folder = $folder; Named = "the volume $name, bound to $device" }
     }
-    throw "A container mounts the volume $name, a '$type' volume of $device, whose folder can't be compared with " +
-        'the secrets folder: remove that container, then run this again.'
+    if ($type -ceq 'tmpfs') { return $null }
+    $kind = if ($type) { "a '$type' volume" } else { 'a volume of no type' }
+    throw "A container mounts the volume $name, $kind of $device, whose folder can't be compared with the " +
+        'secrets folder: remove that container, then run this again.'
 }
 
 function Get-MountedFolder {
