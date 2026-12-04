@@ -77,6 +77,12 @@ demos/louis-agent/docker/up.ps1 build`. Compose hands them to each image, which 
 the base image already has at that uid, such as its `ubuntu` at 1000, gives it up, and a build with 0, root, stops. This
 holds for Docker as it usually runs on Linux, as root. Rootless Docker and a daemon with user-namespace remapping map a
 container's ids onto other host ids, so there the runner's ids no longer match yours, and that setup isn't supported.
+
+The API's own git runs as the runner too, so the Changes and Branches tabs stage and commit as you. A stack that ran
+before this was so let the API's git write as root, and on a Linux host that leaves folders under `.git` that are
+root's, so a later commit fails with git's "insufficient permission for adding an object to repository database". Hand
+them back once, while the stack is down: `sudo chown -R "$(id -u):$(id -g)" .git` in the repo, and the same in each
+repository under the repositories folder. On Docker Desktop for Windows nothing is needed.
 `/skills` stays the API's named volume, root's, and the runner never writes it, whatever its ids. To start
 the skills again from the seed, remove the volume, `docker volume rm louis-agent_skills`, while the stack is down. To
 take in a newer seed and keep the skills there, ask the API's `POST /v1/skills/seed` for its version.

@@ -223,6 +223,34 @@ public class CodeFileTests
     }
 
     /// <summary>
+    /// A file that makes a ProcessStartInfo, or starts a program by its name, builds its own process start; one that
+    /// starts what <c>ProcessRunner</c> built, or names the type only, doesn't.
+    /// </summary>
+    [TestCase("var start = new ProcessStartInfo(\"git\");", true)]
+    [TestCase("ProcessStartInfo start = new() { FileName = \"git\" };", true)]
+    [TestCase("using var process = Process.Start(\"git\", \"status\");", true)]
+    [TestCase("using var process = Process.Start(ProcessRunner.CreateStartInfo(\"git\", [], \".\", account));", false)]
+    [TestCase("ProcessStartInfo? start = null;", false)]
+    [TestCase("using var process = new Process { StartInfo = { FileName = \"git\" } };", true)]
+    [TestCase("var process = new Process(); process.StartInfo.FileName = \"git\";", true)]
+    [TestCase("using var process = System.Diagnostics.Process.Start(\"git\");", true)]
+    [TestCase("using var process = new Process { StartInfo = ProcessRunner.CreateStartInfo(\"git\", [], \".\", account) };",
+        false)]
+    public void BuildingAProcessStart_IsFound(string statement, bool builds)
+    {
+        var file = CodeFile.Parse($$"""
+            namespace LouisAgent.Api.Git;
+
+            public static class Runner
+            {
+                public static void Run(ChildAccount account) { {{statement}} }
+            }
+            """, "Git/Runner.cs");
+
+        Assert.That(file.BuildsAProcessStart, Is.EqualTo(builds));
+    }
+
+    /// <summary>
     /// The reader's contract for namespaces: every namespace that holds a member counts, in full as the compiler names
     /// it, each once. A block that holds only other namespaces is no namespace of the file's own, and none counts when
     /// code sits outside every namespace or the file declares none.

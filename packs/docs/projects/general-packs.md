@@ -67,14 +67,18 @@ with no optional lock (a status never rewrites the index, so no `post-index-chan
 `log.showSignature` off, and with every driver program blanked. Attributes come from four places,
 `.git/info/attributes`, a `.gitattributes`, the file `core.attributesFile` names and the system's, but an attribute
 only names a driver: the program always comes from configuration, under exactly five key families, `filter.*.clean`,
-`filter.*.smudge`, `filter.*.process`, `diff.*.textconv` and `diff.*.command` (`GitRunner.DriverProgramKeys`).
-Before each read, git lists every one of them that is set, and each is passed empty as its own argument, so whatever
-source names a driver, it has nothing to run, while the repository's other attributes, its line endings among them,
-still apply. A merge driver runs only on a write, so it stays out. When git can't list its configuration the read
-doesn't run and says so. The reads shaped like a diff add `--no-ext-diff --no-textconv`. So the reads are read-only,
-idempotent and closed-world, a new read goes through `Read` and never `Run`, and `GitReadsRunNoCodeTests` plants all
-five families in each of three attribute sources, with the monitor and the external diff, on real git, and holds that
-each read gives its usual answer and runs none of them.
+`filter.*.smudge`, `filter.*.process`, `diff.*.textconv` and `diff.*.command` (`GitReads.DriverProgramKeys`, in
+`LouisAgent.Abstractions`, which the API's own git reads ask too).
+Before each read, git lists every one of them that is set, and each is passed empty through `--config-env`, which git
+splits at its last `=`, so a driver whose name holds one has nothing to run either, whatever source names it, while
+the repository's other attributes, its line endings among them, still apply. A merge driver runs only on a write, so
+it stays out. When git can't list its configuration the read doesn't run and says so. The reads shaped like a diff
+add `--no-ext-diff --no-textconv`, and they and the status add `--ignore-submodules=dirty`, with `diff.submodule`
+held at `short`: a submodule keeps its own configuration, which the list never sees, so a read never looks inside its
+files, and a submodule that moved still shows by its commits. So the reads are read-only, idempotent and
+closed-world, a new read goes through `Read` and never `Run`, and `GitReadsRunNoCodeTests` plants all five families
+in each of four attribute sources, one of them named with an `=`, with the monitor, the external diff and a
+submodule's own drivers, on real git, and holds that each read gives its usual answer and runs none of them.
 
 The .NET and shell packs start processes, and a process can do more than its description says: a build or a test runs
 the project's own code, a restore reaches package feeds, and a script can do anything its interpreter can. So every

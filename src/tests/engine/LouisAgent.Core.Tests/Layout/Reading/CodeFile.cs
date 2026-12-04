@@ -40,6 +40,12 @@ public sealed record CodeFile(
     /// </summary>
     public IReadOnlyList<string> CodeTypes { get; init; } = [];
 
+    /// <summary>
+    /// Whether it makes a <c>ProcessStartInfo</c> or starts a program by its name, rather than starting what
+    /// <c>ProcessRunner</c> built.
+    /// </summary>
+    public bool BuildsAProcessStart { get; init; }
+
     /// <summary>The first name of every namespace of ours, which a name written out in code starts with.</summary>
     private const string OurRoot = "LouisAgent";
 
@@ -55,6 +61,7 @@ public sealed record CodeFile(
             reads.Any(read => read.SetsProcessArguments))
         {
             CodeTypes = [.. reads.SelectMany(read => read.CodeTypes).Distinct()],
+            BuildsAProcessStart = reads.Any(read => read.BuildsAProcessStart),
         };
     }
 
@@ -80,6 +87,7 @@ public sealed record CodeFile(
         return new CodeFile(where, declared, types, [.. usings, .. written], SetsArguments(root))
         {
             CodeTypes = codeTypes,
+            BuildsAProcessStart = BuildsStart(root),
         };
     }
 
@@ -145,6 +153,46 @@ public sealed record CodeFile(
             .Any(identifier => identifier.Identifier.Text == "ProcessStartInfo")
         && root.DescendantNodes().OfType<AssignmentExpressionSyntax>()
             .Any(set => set.IsKind(SyntaxKind.SimpleAssignmentExpression) && SetName(set.Left) == "Arguments");
+
+    /// <summary>
+    /// A <c>ProcessStartInfo</c> made here, by its name or by a bare <c>new()</c> its declaration names; a process's
+    /// <c>StartInfo</c> set here, other than to what <c>ProcessRunner</c> built; or a program started by its name.
+    /// </summary>
+    private static bool BuildsStart(CompilationUnitSyntax root) =>
+        root.DescendantNodes().Any(node => node switch
+        {
+            ObjectCreationExpressionSyntax made => IsStartInfo(made.Type),
+            ImplicitObjectCreationExpressionSyntax { Parent.Parent.Parent: VariableDeclarationSyntax declared } =>
+                IsStartInfo(declared.Type),
+            AssignmentExpressionSyntax set => SetsStartInfo(set),
+            InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax access } call =>
+                IsProcessStart(access) && StartsByName(call.ArgumentList.Arguments),
+            _ => false,
+        });
+
+    /// <summary>
+    /// A set of a process's <c>StartInfo</c>, or of anything inside one; setting it whole to what
+    /// <c>ProcessRunner</c> built is no start of the file's own.
+    /// </summary>
+    private static bool SetsStartInfo(AssignmentExpressionSyntax set) => set.Left switch
+    {
+        IdentifierNameSyntax { Identifier.Text: "StartInfo" } => !Plain(set.Right).StartsWith("ProcessRunner."),
+        MemberAccessExpressionSyntax access => access.Expression.DescendantNodesAndSelf().OfType<IdentifierNameSyntax>()
+            .Any(name => name.Identifier.Text == "StartInfo"),
+        _ => false,
+    };
+
+    /// <summary><c>Start</c> called on <c>Process</c>, plain or in full.</summary>
+    private static bool IsProcessStart(MemberAccessExpressionSyntax access) =>
+        access.Name.Identifier.Text == "Start" && Plain(access.Expression).Split('.')[^1] == "Process";
+
+    /// <summary>The type written is <c>ProcessStartInfo</c>, plain or in full.</summary>
+    private static bool IsStartInfo(TypeSyntax type) => Plain(type).Split('.')[^1] == "ProcessStartInfo";
+
+    /// <summary><c>Process.Start</c> given a program's name in a string, or more than one argument.</summary>
+    private static bool StartsByName(SeparatedSyntaxList<ArgumentSyntax> arguments) =>
+        arguments.Count > 1 || arguments.FirstOrDefault()?.Expression is LiteralExpressionSyntax
+            or InterpolatedStringExpressionSyntax;
 
     /// <summary>The name of what an assignment sets: a property in an initializer, or a member of an object.</summary>
     private static string? SetName(ExpressionSyntax left) => left switch

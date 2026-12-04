@@ -1,5 +1,6 @@
 
 using System.ComponentModel;
+using LouisAgent.Abstractions.Tools.Git;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Tools;
 using LouisAgent.Packs.Git.Messages;
@@ -20,7 +21,7 @@ public sealed class GitChangeTools(GitRunner git)
     [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string GetStatus()
     {
-        return git.Read(["status", "--short"]);
+        return git.Read(["status", "--short", .. GitReads.NoSubmoduleWorkTrees]);
     }
 
     /// <summary>Whether anything is left uncommitted, and which files if so.</summary>
@@ -29,7 +30,8 @@ public sealed class GitChangeTools(GitRunner git)
     [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string HasUncommittedChanges()
     {
-        string status = git.Read(["status", "--porcelain"], whenEmpty: GitToolMessage.NoUncommittedChanges);
+        string status = git.Read(["status", "--porcelain", .. GitReads.NoSubmoduleWorkTrees],
+            whenEmpty: GitToolMessage.NoUncommittedChanges);
         var changed = new UncommittedChangesHoles(status);
         return status == MessageText.Format(GitToolMessage.NoUncommittedChanges)
             ? status

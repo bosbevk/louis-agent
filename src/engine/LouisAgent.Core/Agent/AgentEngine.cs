@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using LouisAgent.Abstractions.Logging;
+using LouisAgent.Abstractions.Tools;
 using LouisAgent.Core.Agent.Approvals;
 using LouisAgent.Core.Agent.Approvals.Answers;
 using LouisAgent.SessionStream.Wire.Replies.Approvals;
@@ -81,6 +82,11 @@ public sealed class AgentEngine
     /// <summary>The folder the agent's file and git tools work in.</summary>
     public string WorkspaceRoot { get; }
 
+    /// <summary>
+    /// The account every process the agent starts runs as, and the host's own process on the workspace with it.
+    /// </summary>
+    public ChildAccount ChildAccount { get; }
+
     /// <summary>Whether the model takes tools; without, it gets none and is told so.</summary>
     public bool SupportsTools { get; }
 
@@ -151,6 +157,7 @@ public sealed class AgentEngine
         SupportsTools = parts.SupportsTools;
         RecordsUsage = parts.UsageSink is not null;
         WorkspaceRoot = Path.GetFullPath(options.WorkspaceRoot);
+        ChildAccount = options.Scripts.Account;
         SkillDocumentation = Normalise(skillProvider.Documentation);
 
         var search = new ToolSearchSetup(parts.ToolSearch, options.ToolSearch, parts.Kept);

@@ -1,6 +1,7 @@
 using System.Diagnostics;
-using System.Text;
 using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Tools;
+using LouisAgent.Abstractions.Tools.Git;
 using LouisAgent.Api.Config.Limits;
 using LouisAgent.Api.Contracts;
 using LouisAgent.Api.Endpoints.Git.Output;
@@ -20,6 +21,7 @@ namespace LouisAgent.Api.Endpoints.Git;
 /// once and the handlers ask it, rather than every call passing the limits along.
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0004-arguments-as-data.md">ADR 0004: arguments as data</seealso>
+/// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0141-one-process-owns-the-skills.md">ADR 0141: one process owns the skills</seealso>
 /// <seealso href="https://refactoring.com/catalog/combineFunctionsIntoClass.html">Combine Functions into Class</seealso>
 /// <param name="limits">The API's limits: how long git may run and how much of a diff is sent.</param>
 internal sealed class GitRunner(ApiLimits limits)
@@ -40,29 +42,34 @@ internal sealed class GitRunner(ApiLimits limits)
     }
 
     /// <summary>
-    /// Runs git in the workspace and hands back its exit code and what it printed; a run that takes longer than the
-    /// host's wait is stopped and says so.
+    /// Runs a git read that runs no program the repository's configuration names; when git can't list them, the read
+    /// doesn't run and says why.
     /// </summary>
-    internal async Task<GitResult> RunAsync(AgentEngine engine, IEnumerable<string> args)
+    internal async Task<GitResult> ReadAsync(AgentEngine engine, IEnumerable<string> args)
     {
+        var listed = await RunAsync(engine, GitReads.DriverProgramListing, GitReads.Environment);
+        var unlisted = new GitConfigUnlistedHoles(listed.Error.Trim());
+        if (!GitReads.ListedEveryKey(listed.ExitCode, listed.Output))
+            return new GitResult(-1, "", MessageText.Format(ApiGitText.GitConfigUnlisted, unlisted));
+
+        return await RunAsync(engine, [.. GitReads.Switches, .. GitReads.BlankEach(listed.Output), .. args],
+            GitReads.Environment);
+    }
+
+    /// <summary>
+    /// Runs git in the workspace and hands back its exit code and what it printed; a run that takes longer than the
+    /// host's wait is stopped and says so. A read goes through <see cref="ReadAsync"/>.
+    /// </summary>
+    internal async Task<GitResult> RunAsync(AgentEngine engine, IEnumerable<string> args,
+        IReadOnlyDictionary<string, string>? environment = null)
+    {
+        // As the account the agent's children run as, with no host setting: the workspace is theirs to write, so a
+        // hook or a program it names runs with no more rights than they have. Non-ASCII paths are reported as-is.
         // stdout and stderr are kept apart: git prints warnings (e.g. about line endings) on stderr that would corrupt
         // the porcelain and diff output.
-        var psi = new ProcessStartInfo("git")
-        {
-            WorkingDirectory = engine.WorkspaceRoot,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            UseShellExecute = false,
-            CreateNoWindow = true,
-            StandardOutputEncoding = Encoding.UTF8,
-            StandardErrorEncoding = Encoding.UTF8,
-        };
-        // Report non-ASCII paths as-is instead of octal-escaped.
-        psi.ArgumentList.Add("-c");
-        psi.ArgumentList.Add("core.quotepath=false");
-        foreach (string arg in args) psi.ArgumentList.Add(arg);
-
-        using var process = Process.Start(psi)!;
+        using var process = Process.Start(StartFor(engine, args, environment))!;
+        // Git reads nothing from the host: a hook that asks for input finds it already ended.
+        process.StandardInput.Close();
         var output = process.StandardOutput.ReadToEndAsync();
         var error = process.StandardError.ReadToEndAsync();
         using var timeout = new CancellationTokenSource(limits.GitTimeout);
@@ -79,6 +86,19 @@ internal sealed class GitRunner(ApiLimits limits)
         }
 
         return new GitResult(process.ExitCode, await output, await error);
+    }
+
+    /// <summary>
+    /// Git's start in the engine's workspace: as the account the engine's children run as, with no host setting and
+    /// no input of the host's.
+    /// </summary>
+    internal ProcessStartInfo StartFor(AgentEngine engine, IEnumerable<string> args,
+        IReadOnlyDictionary<string, string>? environment = null)
+    {
+        var start = ProcessRunner.CreateStartInfo("git", ["-c", "core.quotepath=false", .. args], engine.WorkspaceRoot,
+            engine.ChildAccount, environment);
+        start.RedirectStandardInput = true;
+        return start;
     }
 
     /// <summary>How a git run ended: its exit code, and what it printed on each stream.</summary>

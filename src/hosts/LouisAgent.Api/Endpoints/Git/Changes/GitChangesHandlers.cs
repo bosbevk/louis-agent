@@ -1,3 +1,4 @@
+using LouisAgent.Abstractions.Tools.Git;
 using LouisAgent.Abstractions.Guardrails.Workspace;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Api.Contracts;
@@ -47,8 +48,8 @@ internal sealed class GitChangesHandlers(GitRunner git)
         if (SensitiveFiles.IsSensitive(path))
             return ApiErrors.Forbidden(MessageText.Format(ApiGitText.SecretDiffHidden));
 
-        var status = await git.RunAsync(engine,
-            ["status", "--porcelain=v1", "-z", "--untracked-files=all", "--", path]);
+        var status = await git.ReadAsync(engine,
+            ["status", .. GitReads.NoSubmoduleWorkTrees, "--porcelain=v1", "-z", "--untracked-files=all", "--", path]);
         bool untracked = status.Output.StartsWith("??", StringComparison.Ordinal);
         var diff = await DiffAsync(engine, path, staged == true, untracked);
         // git diff --no-index exits 1 when the files differ, which is the expected case here.
@@ -86,9 +87,10 @@ internal sealed class GitChangesHandlers(GitRunner git)
     private Task<GitResult> DiffAsync(AgentEngine engine, string path, bool staged, bool untracked)
     {
         // Untracked files have no history, so they are shown as entirely added.
-        if (untracked) return git.RunAsync(engine, ["diff", "--no-index", "--", "/dev/null", path]);
-        if (staged) return git.RunAsync(engine, ["diff", "--cached", "-M", "--", path]);
-        return git.RunAsync(engine, ["diff", "-M", "--", path]);
+        if (untracked)
+            return git.ReadAsync(engine, ["diff", .. GitReads.NoDiffPrograms, "--no-index", "--", "/dev/null", path]);
+        if (staged) return git.ReadAsync(engine, ["diff", .. GitReads.NoDiffPrograms, "--cached", "-M", "--", path]);
+        return git.ReadAsync(engine, ["diff", .. GitReads.NoDiffPrograms, "-M", "--", path]);
     }
 
     /// <summary>Checks the paths, runs the change on them, and answers with the status after it.</summary>
@@ -109,7 +111,8 @@ internal sealed class GitChangesHandlers(GitRunner git)
     /// </summary>
     private async Task<GitResult> DiscardAsync(AgentEngine engine, WorkspaceBoundary workspace, List<string> paths)
     {
-        var porcelain = await git.RunAsync(engine, ["status", "--porcelain=v1", "-z", "--untracked-files=all"]);
+        var porcelain = await git.ReadAsync(engine,
+            ["status", .. GitReads.NoSubmoduleWorkTrees, "--porcelain=v1", "-z", "--untracked-files=all"]);
         var untracked = ParseStatus(porcelain.Output).Where(f => f.Untracked).Select(f => f.Path).ToHashSet();
         foreach (string path in paths.Where(untracked.Contains))
             File.Delete(workspace.Resolve(path));

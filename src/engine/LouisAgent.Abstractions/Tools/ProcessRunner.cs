@@ -49,6 +49,40 @@ public static class ProcessRunner
     }
 
     /// <summary>
+    /// The start of a program as its account's user, without the host's secrets and with what its caller hands it,
+    /// for a caller that must read the program's two outputs apart.
+    /// </summary>
+    public static ProcessStartInfo CreateStartInfo(
+        string fileName,
+        IEnumerable<string> args,
+        string workingDirectory,
+        ChildAccount account,
+        IReadOnlyDictionary<string, string>? environment = null)
+    {
+        var psi = new ProcessStartInfo
+        {
+            FileName = fileName,
+            WorkingDirectory = workingDirectory,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            StandardOutputEncoding = Encoding.UTF8,
+            StandardErrorEncoding = Encoding.UTF8,
+        };
+        foreach (var arg in args) psi.ArgumentList.Add(arg);
+        if (account.RunAs is { } user) psi.UserName = user;
+
+        // The child starts from the host's environment less what it must never see, then gets its caller's own.
+        ChildEnvironment.Clean(psi.Environment);
+        // Another user writes under their own home, as su - would give it, never under the host's.
+        if (account.Home is { } home) psi.Environment["HOME"] = home;
+        if (environment is not null)
+            foreach (var (key, value) in environment) psi.Environment[key] = value;
+        return psi;
+    }
+
+    /// <summary>
     /// Runs a program with these arguments, as its account's user and without the host's secrets, and brings back
     /// its exit code and output; a run past its time is killed with every process it started.
     /// </summary>
@@ -70,27 +104,8 @@ public static class ProcessRunner
     {
         try
         {
-            var psi = new ProcessStartInfo
-            {
-                FileName = fileName,
-                WorkingDirectory = workingDirectory,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                RedirectStandardInput = true,
-                UseShellExecute = false,
-                CreateNoWindow = true,
-                StandardOutputEncoding = Encoding.UTF8,
-                StandardErrorEncoding = Encoding.UTF8,
-            };
-            foreach (var arg in args) psi.ArgumentList.Add(arg);
-            if (account.RunAs is { } user) psi.UserName = user;
-
-            // The child starts from the host's environment less what it must never see, then gets its caller's own.
-            ChildEnvironment.Clean(psi.Environment);
-            // Another user writes under their own home, as su - would give it, never under the host's.
-            if (account.Home is { } home) psi.Environment["HOME"] = home;
-            if (environment is not null)
-                foreach (var (key, value) in environment) psi.Environment[key] = value;
+            var psi = CreateStartInfo(fileName, args, workingDirectory, account, environment);
+            psi.RedirectStandardInput = true;
 
             using var process = new Process { StartInfo = psi };
             var output = new StringBuilder();

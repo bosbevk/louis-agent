@@ -15,7 +15,7 @@ namespace LouisAgent.Packs.Git.IntegrationTests;
 public class GitReadsRunNoCodeTests
 {
     /// <summary>Where attributes come from, each naming the drivers of its own file.</summary>
-    private static readonly string[] Sources = ["tracked", "info", "global"];
+    private static readonly string[] Sources = ["tracked", "info", "global", "a=b"];
 
     /// <summary>The program keys of a filter driver and of a diff driver.</summary>
     private static readonly string[] DriverKeys =
@@ -54,7 +54,8 @@ public class GitReadsRunNoCodeTests
 
         // The other two sources, each naming its own file's drivers.
         Directory.CreateDirectory(Path.Combine(_repo, ".git", "info"));
-        File.WriteAllText(Path.Combine(_repo, ".git", "info", "attributes"), "info.txt filter=info diff=info\n");
+        File.WriteAllText(Path.Combine(_repo, ".git", "info", "attributes"),
+            "info.txt filter=info diff=info\na=b.txt filter=a=b diff=a=b\n");
         string global = Path.Combine(_root, "global-attributes");
         File.WriteAllText(global, "global.txt filter=global diff=global\n");
         Git("config", "core.attributesFile", global.Replace('\\', '/'));
@@ -144,6 +145,52 @@ public class GitReadsRunNoCodeTests
         });
     }
 
+    /// <summary>
+    /// A submodule keeps its own configuration, which the superproject's list of driver programs never sees, and the
+    /// superproject's can ask for a submodule's diff in full: no read runs the submodule's programs, and a moved
+    /// submodule still shows.
+    /// </summary>
+    [Test]
+    public void ASubmodulesOwnPrograms_RunOnNoRead()
+    {
+        string source = Path.Combine(_root, "sub-source");
+        Directory.CreateDirectory(source);
+        GitIn(source, "init", "-q", "-b", "main");
+        SetIdentity(source);
+        File.WriteAllText(Path.Combine(source, "inside.txt"), "one\n");
+        GitIn(source, "add", ".");
+        GitIn(source, "commit", "-q", "-m", "Inside");
+        Git("-c", "protocol.file.allow=always", "submodule", "add", "-q", source.Replace('\\', '/'), "sub");
+        Git("commit", "-q", "-m", "Sub");
+
+        // The submodule's own drivers, a commit that moves it, and a change to read through its filter.
+        string sub = Path.Combine(_repo, "sub");
+        SetIdentity(sub);
+        GitIn(sub, "config", "filter.inner.clean", Script("sub-clean"));
+        GitIn(sub, "config", "diff.inner.textconv", Script("sub-textconv"));
+        File.WriteAllText(Path.Combine(sub, ".gitattributes"), "* filter=inner diff=inner\n");
+        GitIn(sub, "add", ".");
+        GitIn(sub, "commit", "-q", "-m", "Moved");
+        File.WriteAllText(Path.Combine(sub, "inside.txt"), "two\n");
+        Git("config", "diff.submodule", "diff");
+        File.Delete(_marks);
+
+        string status = _changes.GetStatus();
+        string[] others =
+        [
+            _changes.HasUncommittedChanges(), _changes.DiffUnstaged(), _changes.DiffStaged(),
+            _history.ShowCommit("HEAD"), _history.GetRepositoryInfo(),
+        ];
+
+        string ran = File.Exists(_marks) ? File.ReadAllText(_marks).Trim() : "";
+        Assert.Multiple(() =>
+        {
+            Assert.That(ran, Is.Empty, "a read ran the submodule's own programs");
+            Assert.That(status, Does.Contain("sub"), "the moved submodule didn't show");
+            Assert.That(others, Has.Length.EqualTo(5));
+        });
+    }
+
     /// <summary>The read asked for, with the arguments that reach every planted route.</summary>
     private string Read(string read) => read switch
     {
@@ -173,6 +220,17 @@ public class GitReadsRunNoCodeTests
 
     /// <summary>A file of the repository, written as given.</summary>
     private void Write(string file, string content) => File.WriteAllText(Path.Combine(_repo, file), content);
+
+    /// <summary>Git run in another folder, for the test's own set-up.</summary>
+    private static void GitIn(string folder, params string[] args) =>
+        ProcessRunner.Run("git", args, folder, TimeSpan.FromSeconds(30), ChildAccount.Host);
+
+    /// <summary>A name and an address to commit with, in a repository of the test's own.</summary>
+    private static void SetIdentity(string folder)
+    {
+        GitIn(folder, "config", "user.email", "test@example.com");
+        GitIn(folder, "config", "user.name", "Test");
+    }
 
     /// <summary>Git run in the repository, for the test's own set-up.</summary>
     private ProcessRunner.Result Git(params string[] args) =>

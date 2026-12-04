@@ -1,3 +1,4 @@
+using LouisAgent.Abstractions.Tools;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Config;
@@ -45,6 +46,22 @@ public class AgentEngineBuilderTests
                     (constructed.SupportsTools, constructed.RecordsUsage, constructed.Name, constructed.Thinking)));
             Assert.That(built.Tools.Select(t => t.Name), Is.EqualTo(constructed.Tools.Select(t => t.Name)));
         });
+    }
+
+    /// <summary>
+    /// The engine names the account its children run as, the one its settings name, so a host's own process on the
+    /// workspace can run as it too.
+    /// </summary>
+    [Test]
+    public void AnEngine_NamesTheAccountItsChildrenRunAs()
+    {
+        var options = new AgentOptions { WorkspaceRoot = Environment.CurrentDirectory };
+        options.Scripts.RunAs = "skill-runner";
+
+        var engine = AgentEngine
+            .CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(), options, new EngineLimits()).Build();
+
+        Assert.That(engine.ChildAccount, Is.EqualTo(new ChildAccount("skill-runner")));
     }
 
     /// <summary>An engine given no name takes the host's service name, as the constructor's does.</summary>

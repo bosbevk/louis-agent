@@ -20,7 +20,7 @@
         { "id": "seed", "icon": "box", "title": "Seeded once",
           "text": "The repository's skills are planted into an empty folder once; a newer seed goes in only by its version." },
         { "id": "runas", "icon": "users", "title": "A child can't write them", "code": "Agent:Scripts:RunAs",
-          "text": "Every process an agent starts runs as a user with no write on the skills, its environment holding no key." }
+          "text": "Every process an agent starts, and the API's own git in the workspace, runs as a user with no write on the skills, its environment holding no key." }
       ] }
     ],
     "links": [

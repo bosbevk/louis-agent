@@ -51,7 +51,8 @@ key, the API refuses to start, unless `Api:Auth` set to `off` says you mean it
    `ApiRouteRuleTests` checks the rule on the real table.
 6. **Keep the guards.** A path from a client goes through `WorkspaceBoundary`; a git call through
    the endpoint's `GitRunner`, which keeps to the host's limits, with its arguments as a list, never a shell line
-   ([ADR 0004](../adr/0004-arguments-as-data.md)).
+   ([ADR 0004](../adr/0004-arguments-as-data.md)), and a read through its `ReadAsync`, so it runs nothing the
+   repository names. Never a process of the host's own: `HostProcessStartsTests` fails on one.
 7. **Errors and texts.** An error is `ApiErrors.Body(type, message)`, the shape Claude's API uses; every text is a
    member of `Messages/ApiUserText` (what a client sees), `ApiGitText` (what the git tabs see), `ApiApprovalText`
    (what a person approving sees), `ApiLogMessage` (a log line) or `ApiErrorMessage` (an exception's text)

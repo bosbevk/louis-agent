@@ -19,9 +19,9 @@ internal sealed record GitBranchList(string? Current, List<GitBranchInfo> Items,
     /// <summary>Asks git for the checked-out branch and every local branch.</summary>
     public static async Task<GitBranchList> ReadAsync(GitRunner git, AgentEngine engine)
     {
-        var head = await git.RunAsync(engine, ["rev-parse", "--abbrev-ref", "HEAD"]);
+        var head = await git.ReadAsync(engine, ["rev-parse", "--abbrev-ref", "HEAD"]);
         string? current = head.ExitCode == 0 ? head.Output.Trim() : null;
-        var refs = await git.RunAsync(engine, [
+        var refs = await git.ReadAsync(engine, [
             "for-each-ref", "refs/heads", "--sort=-committerdate",
             "--format=%(refname:short)%1f%(objectname:short)%1f%(subject)%1f%(authorname)%1f%(committerdate:iso-strict)"
         ]);
@@ -50,7 +50,7 @@ internal sealed record GitBranchList(string? Current, List<GitBranchInfo> Items,
     {
         if (isCurrent || current is null) return (0, 0);
         // "<behind>\t<ahead>": commits only on HEAD, then commits only on the branch.
-        var counts = (await git.RunAsync(engine, ["rev-list", "--left-right", "--count", $"HEAD...refs/heads/{name}"]))
+        var counts = (await git.ReadAsync(engine, ["rev-list", "--left-right", "--count", $"HEAD...refs/heads/{name}"]))
             .Output.Split('\t');
         if (counts.Length != 2) return (0, 0);
 

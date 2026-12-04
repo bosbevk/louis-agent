@@ -1,3 +1,4 @@
+using LouisAgent.Abstractions.Tools.Git;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Api.Contracts;
 using LouisAgent.Api.Contracts.Git.Output;
@@ -46,10 +47,10 @@ internal sealed class GitBranchesHandlers(GitRunner git)
         if (branches.Find(name) is not { } branch) return NoBranch(name);
 
         string reference = $"refs/heads/{branch.Name}";
-        var log = await git.RunAsync(engine, ["log", $"--format={CommitFormat}{Record}", $"HEAD..{reference}"]);
+        var log = await git.ReadAsync(engine, ["log", $"--format={CommitFormat}{Record}", $"HEAD..{reference}"]);
         if (log.ExitCode != 0) return GitError(log);
         // Three dots: what the branch changed since it split off, which is what merging it would bring in.
-        var patch = await git.RunAsync(engine, ["diff", "-M", $"HEAD...{reference}"]);
+        var patch = await git.ReadAsync(engine, ["diff", .. GitReads.NoDiffPrograms, "-M", $"HEAD...{reference}"]);
         if (patch.ExitCode != 0) return GitError(patch);
 
         var (diff, truncated) = git.SafeDiff(patch.Output);
@@ -79,7 +80,9 @@ internal sealed class GitBranchesHandlers(GitRunner git)
         }
 
         // A merge on top of uncommitted work would mix the two; untracked files are fine.
-        var dirty = await git.RunAsync(engine, ["status", "--porcelain", "--untracked-files=no"]);
+        var dirty = await git.ReadAsync(engine,
+            ["status", "--porcelain", .. GitReads.NoSubmoduleWorkTrees, "--untracked-files=no"]);
+        if (dirty.ExitCode != 0) return GitError(dirty);
         if (dirty.Output.Trim().Length > 0)
         {
             var uncommitted = new MergeUncommittedChangesHoles(branches.Current);
@@ -92,7 +95,7 @@ internal sealed class GitBranchesHandlers(GitRunner git)
             ["merge", "--no-ff", "--no-edit", "-m", message, $"refs/heads/{branch.Name}"]);
         if (merge.ExitCode != 0) return await MergeFailedAsync(engine, branch, merge);
 
-        var head = await git.RunAsync(engine, ["log", "-1", "--format=%h %s"]);
+        var head = await git.ReadAsync(engine, ["log", "-1", "--format=%h %s"]);
         var done = new MergedHoles(branch.Name, branches.Current, head.Output.Trim());
         return await BranchesAsync(engine, MessageText.Format(ApiGitText.Merged, done));
     }
@@ -131,7 +134,9 @@ internal sealed class GitBranchesHandlers(GitRunner git)
     private async Task<JsonHttpResult<ApiError>> MergeFailedAsync(AgentEngine engine, GitBranchInfo branch,
         GitResult merge)
     {
-        var conflicts = (await git.RunAsync(engine, ["diff", "--name-only", "--diff-filter=U"])).Output
+        var unmerged = await git.ReadAsync(engine,
+            ["diff", .. GitReads.NoDiffPrograms, "--name-only", "--diff-filter=U"]);
+        var conflicts = unmerged.Output
             .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         await git.RunAsync(engine, ["merge", "--abort"]);
 

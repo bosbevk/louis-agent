@@ -72,6 +72,38 @@ public class ProcessRunnerTests
         }
     }
 
+    /// <summary>
+    /// A start made for an account runs as its user, keeps no host setting, and carries what its caller hands it, so a
+    /// host that runs its own process reads it the way the runner would.
+    /// </summary>
+    [Test]
+    public void AStartForAnAccount_NamesItsUser_AndKeepsNoHostSetting()
+    {
+        const string setting = "ProcessRunnerTests__Start";
+        Environment.SetEnvironmentVariable(setting, "the-hosts-secret");
+        try
+        {
+            var given = new Dictionary<string, string> { ["PROCESS_RUNNER_TESTS_GIVEN"] = "on-purpose" };
+            var runner = new ChildAccount("skill-runner");
+
+            var start = ProcessRunner.CreateStartInfo("git", ["status", "--porcelain"], Path.GetTempPath(), runner,
+                given);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(start.UserName, Is.EqualTo("skill-runner"));
+                Assert.That(start.ArgumentList, Is.EqualTo(new[] { "status", "--porcelain" }));
+                Assert.That(start.Environment.ContainsKey(setting), Is.False);
+                Assert.That(start.Environment["PROCESS_RUNNER_TESTS_GIVEN"], Is.EqualTo("on-purpose"));
+                Assert.That(start.UseShellExecute, Is.False);
+            });
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(setting, null);
+        }
+    }
+
     /// <summary>A program that prints its environment, on Windows and elsewhere.</summary>
     private static (string Program, string[] Arguments) EnvironmentPrinter() =>
         OperatingSystem.IsWindows() ? ("cmd", ["/c", "set"]) : ("env", []);
