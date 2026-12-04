@@ -82,6 +82,7 @@ own: its test jobs in `tests.md`, or detail it reads only when needed, as `answe
 | Sell | `check-a-product-idea` | A product idea is checked for whether it is worth building, or buyers' answers about one come back |
 | Sell | `plan-the-marketing` | How a product is sold, advertised or launched is planned, or a campaign's numbers come back |
 | Sell | `answer-a-message` | A customer or a prospect sent a message, and a reply is drafted |
+| Sell | `make-a-product-video` | A product video is made, redone or given sound |
 | Hardware | `buy-the-hardware` | A build's parts are listed and priced at South African shops, or a part's price, stock or fit is asked |
 | Hardware | `design-a-printed-part` | A housing, a bracket or a mount is designed to be 3D printed, or a printed part does not fit |
 | Maintain | `write-a-skill` | A skill is written or changed |
