@@ -17,14 +17,13 @@ public static class RunIt
     /// <summary>The coding agent's stack: its API and web app, Rider's two servers and the agent in a terminal.</summary>
     public static readonly ComposeStack Coding = new("demos/louis-agent/docker/docker-compose.yml",
         ["api", "acp-server", "mcp-server", "local-agent"],
-        "docker compose -f demos/louis-agent/docker/docker-compose.yml " +
-        "--env-file demos/louis-agent/config/.env up -d --build api",
+        "pwsh demos/louis-agent/docker/up.ps1 up -d --build api",
         "The coding agent's API with its code-review app on port 5082, Rider's ACP and MCP servers, and the agent in a " +
         "terminal. A local model through Ollama joins under the `ollama`, `ollama-nvidia` or `ollama-amd` profile.");
 
     /// <summary>The framework's two websites, as they run in Azure.</summary>
     public static readonly ComposeStack Sites = new("src/site/docker/docker-compose.yml", ["site", "framework"],
-        "docker compose -f src/site/docker/docker-compose.yml up -d --build",
+        "pwsh src/site/docker/up.ps1 up -d --build",
         "louis-agent.dev on port 5080 and this site on 5084, from the same images that run in Azure.");
 
     /// <summary>The dashboard every stack and Rider send their logs and traces to.</summary>

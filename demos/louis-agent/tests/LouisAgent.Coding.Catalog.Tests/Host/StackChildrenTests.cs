@@ -170,20 +170,68 @@ public class StackChildrenTests
     [Test]
     public void NothingNamesASecretsFileInConfig()
     {
-        string[] kinds = [".sh", ".ps1", ".yml", ".example", ".md"];
-        string[] records = ["src/docs/fixes/", "src/docs/learning/", "src/docs/plans/"];
-        string[] roots = ["src", "demos", "packs"];
-        var naming = roots
-            .SelectMany(root => Directory.EnumerateFiles(Path.Combine(TestPaths.RepoRoot, root), "*",
-                SearchOption.AllDirectories))
-            .Select(file => Path.GetRelativePath(TestPaths.RepoRoot, file).Replace('\\', '/'))
-            .Where(file => kinds.Contains(Path.GetExtension(file)))
-            .Where(file => !file.Contains("/bin/") && !file.Contains("/obj/") && !file.Contains("/node_modules/"))
-            .Where(file => !records.Any(file.StartsWith))
+        var naming = FilesOfKinds(".sh", ".ps1", ".yml", ".example", ".md")
             .Where(file => File.ReadAllText(Path.Combine(TestPaths.RepoRoot, file)).Contains("config/secrets"));
 
         Assert.That(naming, Is.Empty);
     }
+
+    /// <summary>
+    /// Nothing that runs starts a stack's compose but its up.ps1, which checks where the secrets are first: no line of
+    /// a script, example or page hands docker compose a stack's file, and no template hands it to docker at all.
+    /// </summary>
+    [Test]
+    public void NothingStartsAStacksCompose_ButItsUpScript()
+    {
+        string[] composeFiles = ["louis-agent/docker/docker-compose.yml", "site/docker/docker-compose.yml"];
+        var starting = FilesOfKinds(RunningKinds).Where(file =>
+        {
+            string text = ReadWithSlashes(file);
+            if (Path.GetExtension(file) == ".json") return composeFiles.Any(text.Contains);
+            return text.Split('\n').Any(line => line.Contains("compose -f") && composeFiles.Any(line.Contains));
+        });
+
+        Assert.That(starting, Is.Empty);
+    }
+
+    /// <summary>
+    /// Nothing that runs sends anyone to the folders the secrets lived in inside the repository, now that each stack's
+    /// secrets live in a folder outside it; the ignore files, which keep an old file out of git and the build, aside.
+    /// </summary>
+    [Test]
+    public void NothingNamesTheOldSecretsFolders()
+    {
+        string[] oldFolders = ["louis-agent/secrets", "site/secrets", "secrets/secrets."];
+        var naming = FilesOfKinds(RunningKinds)
+            .Where(file => oldFolders.Any(ReadWithSlashes(file).Contains));
+
+        Assert.That(naming, Is.Empty);
+    }
+
+    /// <summary>The kinds of file that run or are run from: scripts, templates, examples and the pages' code.</summary>
+    private static readonly string[] RunningKinds = [".sh", ".ps1", ".json", ".example", ".cs"];
+
+    /// <summary>
+    /// The repository's files of these kinds under src, demos and packs, as paths from its root: build output, the
+    /// tests, which read these files on purpose, recorded answers, runs' data and the fixes' records, which tell what
+    /// was, aside.
+    /// </summary>
+    private static IEnumerable<string> FilesOfKinds(params string[] kinds)
+    {
+        string[] records = ["src/docs/fixes/", "src/docs/learning/", "src/docs/plans/"];
+        string[] skipped = ["/bin/", "/obj/", "/node_modules/", "/tests/", "/recordings/evals/", "/data/"];
+        string[] roots = ["src", "demos", "packs"];
+        return roots
+            .SelectMany(root => Directory.EnumerateFiles(Path.Combine(TestPaths.RepoRoot, root), "*",
+                SearchOption.AllDirectories))
+            .Select(file => Path.GetRelativePath(TestPaths.RepoRoot, file).Replace('\\', '/'))
+            .Where(file => kinds.Contains(Path.GetExtension(file)))
+            .Where(file => !skipped.Any(file.Contains) && !records.Any(file.StartsWith));
+    }
+
+    /// <summary>A file's text with Windows' path separators, doubled in JSON too, read as forward slashes.</summary>
+    private static string ReadWithSlashes(string file) =>
+        File.ReadAllText(Path.Combine(TestPaths.RepoRoot, file)).Replace("\\\\", "/").Replace('\\', '/');
 
     /// <summary>
     /// A folder laid over empty holds nothing but secrets, so no file the repository tracks is hidden from the agent,

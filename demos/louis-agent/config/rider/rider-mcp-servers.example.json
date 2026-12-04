@@ -1,19 +1,17 @@
 {
   "mcpServers": {
     "louis-skills": {
-      "command": "C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe",
+      "command": "pwsh",
       "args": [
-        "compose",
-        "-f",
-        "C:\\path\\to\\louis-agent-solution\\demos\\louis-agent\\docker\\docker-compose.yml",
-        "--env-file",
-        "C:\\path\\to\\louis-agent-solution\\demos\\louis-agent\\config\\.env",
+        "-NoProfile",
+        "-File",
+        "C:\path\to\louis-agent-solution\demos\louis-agent\docker\up.ps1",
         "run",
         "--rm",
         "-T",
         "mcp-server"
       ],
-      "cwd": "C:\\path\\to\\louis-agent-solution"
+      "cwd": "C:\path\to\louis-agent-solution"
     }
   }
 }

@@ -2,7 +2,7 @@
 # Records the showroom's three conversations for the site's demo pages: a restaurant, a law practice and a
 # guesthouse, each a few turns with its made-up business's agent. A few cents a business on the site's model. Run from
 # the repo root, with the site's image built and its secrets file written:
-#   docker compose -f src/site/docker/docker-compose.yml build
+#   pwsh src/site/docker/up.ps1 build
 #   pwsh src/site/docker/settings.ps1
 #   bash src/site/recordings/record-showroom.sh            # a dry run: no mail goes out, nothing is saved
 #   SEND_MAIL=1 bash src/site/recordings/record-showroom.sh  # the recording: each booking mails Packs:Leads:To, once
@@ -14,7 +14,13 @@ set -euo pipefail
 
 port="${RECORD_PORT:-5079}"
 out="src/site/LouisAgent.Site/wwwroot/recordings/showroom"
-secrets="src/site/secrets/secrets.site.env"
+# The site's secrets file, in the folder the sites' config/.env names, outside every repository.
+folder=$(sed -n 's/^SITE_SECRETS_FOLDER=//p' src/site/config/.env 2>/dev/null | tr -d '\r"')
+[ -n "$folder" ] || {
+  echo "Set SITE_SECRETS_FOLDER in src/site/config/.env, then run pwsh src/site/docker/settings.ps1." >&2
+  exit 1
+}
+secrets="$folder/secrets.site.env"
 
 # A dry run sends no mail (the lead goes to the log) and keeps what it heard in a scratch folder.
 mail=(-e Packs__Leads__ApiKey=)
