@@ -22,12 +22,11 @@ $SkippedFolders = @('.git', 'node_modules', 'site-packages')
 # The compose commands that start nothing, so they may run while a file named like a secret is still found.
 $WhileFound = @('down', 'stop', 'build', 'config', 'ps', 'logs', 'images')
 
-# Compose's own options that take a value as the next word, as docker compose --help lists them.
+# The options a caller may give compose before its command, as docker compose --help lists them, the last six
+# taking a value; any other, a compose file, an env file or a project folder among them, hidden aliases too, is the
+# door's own or one it doesn't know, since another compose file could mount any host folder.
+$RootFlags = @('--all-resources', '--compatibility', '--dry-run')
 $TakesAValue = @('--ansi', '--parallel', '--profile', '--progress', '-p', '--project-name')
-
-# Compose's options that name another compose file, env file or project folder, which the door alone gives, since
-# another compose file could mount any host folder.
-$DoorsOwn = @('-f', '--file', '--env-file', '--project-directory')
 
 # A command that copies a host file into a container, which no check of the door's covers.
 $NeverRun = @('cp')
@@ -176,7 +175,9 @@ function Get-MountedFolder {
     # Docker Desktop may show a Windows folder as the path its own Linux machine reaches it by.
     return @($sources | ForEach-Object {
         if ($_ -notmatch '^/(run/desktop/mnt/host|host_mnt)/([a-z])(/.*)?$') { return $_ }
-        "$($Matches[2]):$($Matches[3])"
+        # A whole drive has no path after its letter, and is the drive's root.
+        $under = if ($Matches[3]) { $Matches[3] } else { '/' }
+        "$($Matches[2]):$under"
     })
 }
 
@@ -261,21 +262,24 @@ function Test-SecretName([string]$Name) {
     return $Name -match $SecretFileName -and $Name -notmatch $ExampleName
 }
 
+function New-Finding([string]$Path, [string]$Note) {
+    # One thing found where the agent's containers can read: its path, and what makes it one when its name doesn't.
+    return [pscustomobject]@{ Path = $Path; Note = $Note }
+}
+
 function Find-LinkSecret([IO.FileSystemInfo]$Link, [string[]]$Scanned) {
     # Why a link could reach a secret the walk never sees, or nothing: a link named like a secret, a file link to a
     # file that is, and a folder link that leads out of what is scanned, or to where nothing resolves.
-    if (Test-SecretName $Link.Name) { return "$($Link.FullName), a link named like a secret" }
+    if (Test-SecretName $Link.Name) { return ', a link named like a secret' }
     $target = $Link.ResolveLinkTarget($true)
-    if (-not $target -or -not $target.Exists) {
-        return "$($Link.FullName), a link to $($Link.LinkTarget), which isn't there"
-    }
+    if (-not $target -or -not $target.Exists) { return ", a link to $($Link.LinkTarget), which isn't there" }
     if ($Link -isnot [IO.DirectoryInfo]) {
-        if (Test-SecretName $target.Name) { return "$($Link.FullName), a link to $($target.FullName)" }
+        if (Test-SecretName $target.Name) { return ", a link to $($target.FullName)" }
         return $null
     }
     $real = Resolve-RealPath $target.FullName
     foreach ($root in $Scanned) { if (Test-Within $real $root) { return $null } }
-    return "$($Link.FullName), a link to $($target.FullName), which isn't scanned"
+    return ", a link to $($target.FullName), which isn't scanned"
 }
 
 function Find-StraySecret([string[]]$Roots, [scriptblock]$IsOwnEnv) {
@@ -283,7 +287,7 @@ function Find-StraySecret([string[]]$Roots, [scriptblock]$IsOwnEnv) {
     # template aside, and a .env the door says is a stack's own aside: each path, its content never read. A link
     # that could reach one the walk never sees is named too; a folder of git's own or of restored packages is never
     # gone into, and a folder that can't be read stops the scan, since what lies in it is unknown.
-    $found = [Collections.Generic.List[string]]::new()
+    $found = [Collections.Generic.List[object]]::new()
     $folders = [Collections.Generic.Stack[IO.DirectoryInfo]]::new()
     $scanned = @($Roots | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | ForEach-Object { Resolve-RealPath $_ })
     foreach ($root in $scanned) { $folders.Push([IO.DirectoryInfo]::new($root)) }
@@ -297,7 +301,7 @@ function Find-StraySecret([string[]]$Roots, [scriptblock]$IsOwnEnv) {
         foreach ($entry in $entries) {
             if ($entry.LinkTarget) {
                 $why = Find-LinkSecret $entry $scanned
-                if ($why -and -not $found.Contains($why)) { $found.Add($why) }
+                if ($why) { $found.Add((New-Finding $entry.FullName $why)) }
                 continue
             }
             if ($entry -is [IO.DirectoryInfo]) {
@@ -305,9 +309,9 @@ function Find-StraySecret([string[]]$Roots, [scriptblock]$IsOwnEnv) {
                 continue
             }
             $file = $entry.FullName
-            if ($found.Contains($file) -or -not (Test-SecretName $entry.Name)) { continue }
+            if (-not (Test-SecretName $entry.Name)) { continue }
             if ($IsOwnEnv -and (& $IsOwnEnv $file)) { continue }
-            $found.Add($file)
+            $found.Add((New-Finding $file ''))
         }
     }
     return $found.ToArray()
@@ -337,16 +341,18 @@ function Assert-RunOptions([string]$Command, [string[]]$Options) {
 }
 
 function Assert-ComposeArguments([string[]]$Arguments) {
-    # The command compose is asked for, once every option before it names nothing of the door's own, and once a run's
-    # or an exec's options are ones the door knows; cp never runs.
+    # The command compose is asked for, once every option before it is one the door knows, and once a run's or an
+    # exec's options are too; cp never runs.
     $at = 0
     for (; $at -lt $Arguments.Count; $at++) {
         $word = $Arguments[$at]
         if (-not $word.StartsWith('-')) { break }
-        if ($DoorsOwn -ccontains (Get-OptionName $word)) {
+        if ($RootFlags -ccontains $word) { continue }
+        $name = Get-OptionName $word
+        if ($TakesAValue -cnotcontains $name) {
             throw "up.ps1 hands compose its own compose file, .env and project folder, so '$word' isn't taken."
         }
-        if ($TakesAValue -ccontains $word) { $at++ }
+        if ($word -ceq $name) { $at++ }
     }
     if ($at -ge $Arguments.Count) { return '' }
     $command = $Arguments[$at]
@@ -359,15 +365,16 @@ function Assert-ComposeArguments([string[]]$Arguments) {
     return $command
 }
 
-function Assert-MayRun([string[]]$Found, [string]$Command, [string]$Clone) {
+function Assert-MayRun([object[]]$Found, [string]$Command, [string]$Clone) {
     # While a file named like a secret is found, each is named on stderr and only a command that starts nothing
     # runs; any other, or one not known, is refused. A build is refused too while one lies in the clone, which every
     # image is built from, since Docker's ignore rules match a name's case exactly and the scan doesn't.
     if ($Found.Count -eq 0) { return }
-    foreach ($path in $Found) {
-        [Console]::Error.WriteLine("A file named like a secret, which the agent's containers can read: $path")
+    foreach ($finding in $Found) {
+        $what = "$($finding.Path)$($finding.Note)"
+        [Console]::Error.WriteLine("A file named like a secret, which the agent's containers can read: $what")
     }
-    $inClone = @($Found | Where-Object { Test-Within ($_ -split ', ', 2)[0] $Clone })
+    $inClone = @($Found | Where-Object { Test-Within $_.Path $Clone })
     if ($Command -ceq 'build' -and $inClone.Count -gt 0) {
         throw "Move each file above that lies in $Clone out of it, or delete it, before 'build': " +
             'the build sends this repository to Docker.'
@@ -381,4 +388,4 @@ function Assert-MayRun([string[]]$Found, [string]$Command, [string]$Clone) {
 Export-ModuleMember -Function Read-OldValue, Assert-Plain, Read-Store, Read-EnvSetting, Get-ComposeVariable,
     Find-UnknownName, Assert-KnownName, Resolve-RealPath, Test-Within, Test-InGitTree, Test-PlainPath,
     Get-MountedFolder, Assert-NotMounted, Assert-RepositoriesPath, Assert-SecretsFolder, New-SecretsFolder,
-    Write-SecretsFile, Find-StraySecret, Assert-ComposeArguments, Assert-MayRun
+    Write-SecretsFile, New-Finding, Find-StraySecret, Assert-ComposeArguments, Assert-MayRun

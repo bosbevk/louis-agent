@@ -157,6 +157,30 @@ public class SettingsScriptTests
     }
 
     /// <summary>
+    /// A container that mounts a whole drive, which Docker Desktop shows by the path its own Linux machine reaches
+    /// the drive by, mounts the folder too, so it stops the script.
+    /// </summary>
+    [Test]
+    [Platform(Exclude = "Linux", Reason = "Docker Desktop's paths for a Windows drive are Windows'.")]
+    public void AContainerThatMountsTheWholeDrive_StopsTheScript()
+    {
+        string folder = Path.Combine(_clone.Elsewhere, "secrets");
+        string drive = char.ToLowerInvariant(Path.GetPathRoot(folder)![0]).ToString();
+        _clone.FakeDocker(0, mounted: $"/run/desktop/mnt/host/{drive}");
+        WriteEnv($"SECRETS_FOLDER={folder}");
+        WriteStore(TwoSecrets);
+
+        var run = RunSettings();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(run.ExitCode, Is.Not.Zero);
+            Assert.That(run.Said, Does.Contain("mount"));
+            Assert.That(Directory.Exists(folder), Is.False, "nothing written");
+        });
+    }
+
+    /// <summary>
     /// A docker that can't say which containers run stops the script before anything is written, since a running
     /// one could mount the folder.
     /// </summary>

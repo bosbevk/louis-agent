@@ -144,6 +144,29 @@ public class UpScriptScanTests
     }
 
     /// <summary>
+    /// A clone started through a folder link is checked as the folder it really is: its own .env is still its own,
+    /// and a secret found in it still stops a build.
+    /// </summary>
+    [Test]
+    public void ACloneReachedThroughALink_IsCheckedAsItReallyIs()
+    {
+        string through = Path.Combine(_clone.Elsewhere, "through");
+        _clone.MakeLink(through, _clone.Clone);
+        string[] script = ["-NoProfile", "-NonInteractive", "-File", Path.Combine(through, Script)];
+
+        var start = _clone.Run("pwsh", [.. script, "up", "-d"]);
+        string file = _clone.Plant("clone/demos/x/.ENV");
+        var build = _clone.Run("pwsh", [.. script, "build"]);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(start.ExitCode, Is.EqualTo(ComposesExit), start.Error);
+            Assert.That(build.ExitCode, Is.Not.Zero, "the build is refused");
+            Assert.That(build.Said, Does.Contain(".ENV"));
+        });
+    }
+
+    /// <summary>
     /// The sites' .env in another case is no stack's own, whatever it holds, since only the name the build leaves
     /// out is.
     /// </summary>
@@ -182,7 +205,7 @@ public class UpScriptScanTests
             Assert.Multiple(() =>
             {
                 Assert.That(run.ExitCode, Is.Not.Zero);
-                Assert.That(run.Said, Does.Contain(closed));
+                Assert.That(run.Said, Does.Contain(closed).And.Contain("can't be read"));
                 Assert.That(_clone.DockerArgs, Is.Empty, "compose never ran");
             });
         }

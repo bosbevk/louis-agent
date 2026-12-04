@@ -22,12 +22,14 @@ $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path $PSScriptRoot '../../../src/tools/StackSecrets/StackSecrets.psm1') -Force
 
 # What compose is asked for, refused when it names a file or a folder of its own or reaches a host one.
-$command = Assert-ComposeArguments ([string[]]$args)
+$arguments = [string[]]$args
+$command = Assert-ComposeArguments $arguments
 
-# This repository, and the stack's compose file and .env, by their full paths so any folder may start it.
-$Clone = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../..'))
-$ComposeFile = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot 'docker-compose.yml'))
-$EnvFile = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../config/.env'))
+# This repository as it really is, through any link it was reached by, and the stack's compose file and .env in it
+# by their full paths, so any folder may start it and every path is compared as the scan finds it.
+$Clone = Resolve-RealPath ([IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../..')))
+$ComposeFile = [IO.Path]::GetFullPath((Join-Path $Clone 'demos/louis-agent/docker/docker-compose.yml'))
+$EnvFile = [IO.Path]::GetFullPath((Join-Path $Clone 'demos/louis-agent/config/.env'))
 
 # This clone's sites' .env, which the agent's containers can read as well, held to what the sites' compose reads.
 $SitesEnvFile = [IO.Path]::GetFullPath((Join-Path $Clone 'src/site/config/.env'))
@@ -40,15 +42,18 @@ $SecretsFolder = Assert-SecretsFolder 'SECRETS_FOLDER' (Read-EnvSetting $EnvFile
 
 # What lies where the containers can read: every file named like a secret, the two stacks' own .env files of this
 # clone aside, and the sites' one too once it names what its compose file doesn't read.
-$ownEnv = { param($File) $File -ceq $EnvFile -or $File -ceq $SitesEnvFile }
+$ownEnv = {
+    param($File)
+    (Split-Path $File -Leaf) -ceq '.env' -and ((Test-Within $File $EnvFile) -or (Test-Within $File $SitesEnvFile))
+}
 $found = @(Find-StraySecret @($Clone, $Repositories) $ownEnv)
 $sitesUnknown = @(Find-UnknownName $SitesEnvFile $SitesComposeFile 'SITE_SECRETS_FOLDER')
-if ($sitesUnknown.Count -gt 0) { $found += "$SitesEnvFile, which names $($sitesUnknown -join ', ')" }
+if ($sitesUnknown.Count -gt 0) { $found += New-Finding $SitesEnvFile ", which names $($sitesUnknown -join ', ')" }
 Assert-MayRun $found $command $Clone
 
 # Compose reads the secrets from a folder only this script hands it, from the checked one, so compose started any
 # other way stops; and it mounts the repositories that were scanned, set here over anything the shell held.
 $env:STACK_SECRETS_FOLDER = $SecretsFolder
 $env:REPOSITORIES_PATH = $Repositories
-& docker compose -f $ComposeFile --env-file $EnvFile @args
+& docker compose -f $ComposeFile --env-file $EnvFile @arguments
 exit $LASTEXITCODE

@@ -37,8 +37,8 @@ public class UpScriptArgumentTests
     public void TearDown() => _clone.Dispose();
 
     /// <summary>
-    /// A compose file, an env file or a project folder of the caller's, in any way compose reads one, stops the door
-    /// before compose runs, naming the option.
+    /// A compose file, an env file or a project folder of the caller's, in any way compose reads one, a hidden alias
+    /// too, and any option before the command the door doesn't know, stops the door before compose runs, naming it.
     /// </summary>
     [TestCase("-f", "override.yml", "up", "-d")]
     [TestCase("-foverride.yml", "up", "-d")]
@@ -49,6 +49,9 @@ public class UpScriptArgumentTests
     [TestCase("--env-file=other.env", "up", "-d")]
     [TestCase("--project-directory", "/elsewhere", "up", "-d")]
     [TestCase("--project-directory=/elsewhere", "up", "-d")]
+    [TestCase("--workdir", "/", "up", "-d")]
+    [TestCase("--workdir=/", "up", "-d")]
+    [TestCase("--no-such-option", "up", "-d")]
     public void AFileOrAFolderOfTheCallers_StopsTheDoor(params string[] arguments)
     {
         var run = _clone.RunScript(Script, arguments);
@@ -75,13 +78,15 @@ public class UpScriptArgumentTests
     [TestCase("cp", "/outside/key.pem", "api:/tmp/key.pem")]
     public void AnOptionThatReachesTheHost_StopsTheDoor(params string[] arguments)
     {
+        string refused = arguments[0] == "cp" ? "cp" : arguments[1].Split('=')[0];
+
         var run = _clone.RunScript(Script, arguments);
 
         Assert.Multiple(() =>
         {
             Assert.That(run.ExitCode, Is.Not.Zero.And.Not.EqualTo(ComposesExit));
             Assert.That(_clone.DockerArgs, Is.Empty, "compose never ran");
-            Assert.That(run.Said, Does.Contain($"'{arguments[0]}'"));
+            Assert.That(run.Said, Does.Contain($"'{refused}"));
         });
     }
 

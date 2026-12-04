@@ -20,12 +20,14 @@ $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path $PSScriptRoot '../../tools/StackSecrets/StackSecrets.psm1') -Force
 
 # What compose is asked for, refused when it names a file or a folder of its own or reaches a host one.
-$command = Assert-ComposeArguments ([string[]]$args)
+$arguments = [string[]]$args
+$command = Assert-ComposeArguments $arguments
 
-# This repository, and the sites' compose file and .env, by their full paths so any folder may start them.
-$Clone = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../..'))
-$ComposeFile = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot 'docker-compose.yml'))
-$EnvFile = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../config/.env'))
+# This repository as it really is, through any link it was reached by, and the sites' compose file and .env in it
+# by their full paths, so any folder may start them and every path is compared as the scan finds it.
+$Clone = Resolve-RealPath ([IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../..')))
+$ComposeFile = [IO.Path]::GetFullPath((Join-Path $Clone 'src/site/docker/docker-compose.yml'))
+$EnvFile = [IO.Path]::GetFullPath((Join-Path $Clone 'src/site/config/.env'))
 
 # The folder the secrets are read from, checked, and what lies in this repository.
 Assert-KnownName $EnvFile $ComposeFile 'SITE_SECRETS_FOLDER'
@@ -43,5 +45,5 @@ Assert-MayRun $found $command $Clone
 # Compose reads the secrets from a folder only this script hands it, from the checked one, so compose started any
 # other way stops.
 $env:SITE_STACK_SECRETS_FOLDER = $SecretsFolder
-& docker compose -f $ComposeFile --env-file $EnvFile @args
+& docker compose -f $ComposeFile --env-file $EnvFile @arguments
 exit $LASTEXITCODE

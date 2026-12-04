@@ -51,7 +51,13 @@ internal static class StateFolderGuard
         var links = new List<string>();
         var folders = new Stack<DirectoryInfo>([new DirectoryInfo(folder)]);
         // One folder's entries at a time, links included, so the walk itself decides never to go into one.
-        var oneFolder = new EnumerationOptions { RecurseSubdirectories = false, AttributesToSkip = 0 };
+        // A folder that can't be read throws rather than being passed over, since a link could lie inside unseen.
+        var oneFolder = new EnumerationOptions
+        {
+            RecurseSubdirectories = false,
+            AttributesToSkip = 0,
+            IgnoreInaccessible = false
+        };
         while (folders.TryPop(out var current))
         {
             foreach (var entry in current.EnumerateFileSystemInfos("*", oneFolder))

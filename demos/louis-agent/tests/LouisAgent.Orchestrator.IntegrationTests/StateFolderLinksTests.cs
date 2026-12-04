@@ -1,5 +1,7 @@
+using System.Runtime.Versioning;
 using LouisAgent.Orchestrator.Startup;
 using LouisAgent.Testing;
+using LouisAgent.Testing.Secrets;
 
 namespace LouisAgent.Orchestrator.IntegrationTests;
 
@@ -94,30 +96,27 @@ public class StateFolderLinksTests
         }
     }
 
-    /// <summary>Makes the link, or skips the test where this machine can't.</summary>
-    private static void Link(string link, string target)
+    /// <summary>A folder in it the check can't read stops the start, since a link could lie inside unseen.</summary>
+    [Test]
+    [UnsupportedOSPlatform("windows")]
+    public void AFolderItCantRead_StopsTheStart()
     {
-        bool made;
+        Outside.Tool(!OperatingSystem.IsWindows(), "A folder no one may read is made with a Unix mode");
+        Outside.Tool(Environment.UserName != "root", "root reads every folder, so none is closed to it");
+        string closed = Path.Combine(_state, "records", "closed");
+        Directory.CreateDirectory(closed);
+        File.SetUnixFileMode(closed, UnixFileMode.None);
+
         try
         {
-            Directory.CreateSymbolicLink(link, target);
-            made = true;
+            Assert.That(() => StateFolderGuard.CheckNoLinks(_state), Throws.InstanceOf<UnauthorizedAccessException>());
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        finally
         {
-            made = OperatingSystem.IsWindows() && MakeJunction(link, target);
+            File.SetUnixFileMode(closed, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
         }
-
-        Outside.Tool(made, "This machine can make neither a symbolic link nor a junction");
     }
 
-    /// <summary>A junction, the folder link Windows makes without Developer Mode.</summary>
-    private static bool MakeJunction(string link, string target)
-    {
-        var start = new System.Diagnostics.ProcessStartInfo("cmd") { RedirectStandardOutput = true };
-        foreach (string arg in new[] { "/c", "mklink", "/J", link, target }) start.ArgumentList.Add(arg);
-        using var process = System.Diagnostics.Process.Start(start)!;
-        process.WaitForExit();
-        return process.ExitCode == 0;
-    }
+    /// <summary>A folder link: a junction on Windows, which needs no rights, else a symbolic link.</summary>
+    private static void Link(string link, string target) => FolderLink.Make(link, target);
 }

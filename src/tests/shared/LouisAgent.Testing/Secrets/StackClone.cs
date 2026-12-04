@@ -170,17 +170,7 @@ public sealed class StackClone : IDisposable
     }
 
     /// <summary>A folder that leads to another: on Windows a junction, which needs no rights, else a link.</summary>
-    public void MakeLink(string link, string target)
-    {
-        if (!OperatingSystem.IsWindows())
-        {
-            Directory.CreateSymbolicLink(link, target);
-            return;
-        }
-
-        var made = Run("cmd", ["/c", "mklink", "/J", link, target]);
-        Assert.That(made.ExitCode, Is.Zero, made.Error);
-    }
+    public void MakeLink(string link, string target) => FolderLink.Make(link, target);
 
     /// <summary>Removes the clone and all it holds.</summary>
     public void Dispose()
