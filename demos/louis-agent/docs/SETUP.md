@@ -57,7 +57,8 @@ dotnet user-secrets set "Agent:SkillAuthorityApiKey" "the same key as Api:ApiKey
 Then copy compose's values, set `SECRETS_FOLDER` in `.env` to a folder of your own outside every repository (for
 example `C:\Users\you\.louis-agent\code-review-secrets`), and point `REPOSITORIES_PATH` at the folder that holds your
 repositories (for example `C:\Users\you\RiderProjects`). Compose mounts it at `/repositories`, and hands the ACP
-server the same pair as `Acp:MountMappings`, so Rider's paths resolve in the container. Pick the model profile with `LLM_PROFILE` too.
+server the same pair as `Acp:MountMappings`, so Rider's paths resolve in the container. Pick the model profile with
+`LLM_PROFILE` too.
 
 ```bash
 cp demos/louis-agent/config/.env.example demos/louis-agent/config/.env

@@ -17,12 +17,12 @@
 | Kind | Done | Open |
 |---|---|---|
 | Features (`F`) | 196 | 79 |
-| Fixes (`FX`) | 323 | 11 |
+| Fixes (`FX`) | 327 | 7 |
 | Cleanups (`CL`) | 62 | 33 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
 
-## Open (123)
+## Open (119)
 
 The open rows are in build order. The focus is the framework, getting it ready for the bill checker, its first app,
 as [the roadmap](../../ROADMAP.md) says, and Puls is sidelined until further notice. So the framework's track and
@@ -37,10 +37,6 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 
 | Id | What | Phase |
 |---|---|---|
-| FX339 | Both stacks' secrets out of every repository the agent can reach, behind a start script | Now, before F42.1 |
-| FX340 | The orchestrator's runner owns no part of `/state` | Now, before F42.1 |
-| FX341 | A replay writes its log whatever the state volume's age | Now, before F42.1 |
-| FX342 | Git 2.46 or later in the images, so the runner's git reads `/repositories` | Now, before F42.1 |
 | F42 | Safety and audit, opened by a framework specialist skill that reviews a change across its boundaries; its audit line the one record of what an agent did | Now, after F41, before F39 |
 | F39 | Orchestration, Part A: delegation, typed results, a decision in code, hand-off, one policy | Now, after F42 |
 | F189 | The optimal way to organise agents, measured: the bench, responsibilities and authority, escalation, the message contract, the organisation, the third design run and written up; six children | Now, a learning goal Louis named; starts after F41.3 |
@@ -362,10 +358,14 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (323 done)
+## Fixes (327 done)
 
 | Id | When | What |
 |---|---|---|
+| FX342 | 2026-12-04 | Each image refuses to build with a git older than 2.46, so the runner's git always reads `/repositories` |
+| FX341 | 2026-12-04 | A replay writes its log under `/replay`, the runner's, whatever the state volume's age |
+| FX340 | 2026-12-04 | The orchestrator's runner owns no part of `/state`, and the orchestrator refuses to start when it could write it |
+| FX339 | 2026-12-04 | Both stacks' secrets live in a folder outside every repository the agent can reach, and each stack starts only through its `up.ps1`, which refuses while a stray secret lies in reach |
 | FX338 | 2026-12-03 | A golden's element reference reads `ID` whether Blazor had given it its GUID yet or not, so the chat page's golden no longer fails on a fast render |
 | FX336 | 2026-12-03 | The orchestrator's image runs its git and dotnet as the runner, in a service mounted at `/service` and git trusts that alone, with a `/state` the runner owns so a replayed request can log there |
 | FX335 | 2026-12-03 | The stack's runner takes the person's ids from compose's `.env` as build arguments, so on a Linux host it can write the repo and the repositories; a base-image user at that uid gives it up, and root is refused |
