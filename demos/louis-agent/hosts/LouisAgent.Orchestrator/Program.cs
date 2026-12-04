@@ -87,6 +87,8 @@ Log(OrchestratorLogMessage.CostsShownIn, currency);
 // there too, or once could, and left a link root would write through.
 foreach (string rootsFolder in options.FoldersRootWritesIn)
 {
+    // Asked before the folder is made, since a link that leads nowhere would stop that with no word of why.
+    StateFolderGuard.CheckNotALink(rootsFolder);
     Directory.CreateDirectory(rootsFolder);
     StateFolderGuard.Check(rootsFolder, agentOptions.Scripts.Account,
         folder => StateFolderGuard.AskTheRunner(folder, agentOptions.Scripts.Account));

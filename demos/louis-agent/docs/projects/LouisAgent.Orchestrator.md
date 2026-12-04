@@ -94,7 +94,9 @@ for its ids. Git trusts only `/service` for that user.
 `/state` stays root's. The orchestrator writes its records there as root, and a user who can write a folder can swap any
 file in it for a link that root would then write through. So at start, when it has a runner account, it asks that
 account `test -w /state` and refuses to start on any answer but "can't write", naming the folder and how to repair it.
-It walks the folder too, one folder at a time, never going into a link, so a link back up can't send it round in a loop,
+A state folder that is itself a link, one that leads nowhere too, is refused before it is made or read, since root
+would write through it to wherever it leads, and the message says to point the setting at a real folder. It walks the
+folder too, one folder at a time, never going into a link, so a link back up can't send it round in a loop,
 and refuses to start while any entry in it is a link, naming each, since one left from a time the runner could write
 there would lead root's write anywhere. Any reparse point counts as a link, one .NET can't name a target for too, such
 as a link made inside a Linux container seen from Windows. A folder in it the walk can't read stops the start as well,

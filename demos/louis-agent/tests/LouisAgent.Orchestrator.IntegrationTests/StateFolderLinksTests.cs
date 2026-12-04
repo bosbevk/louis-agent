@@ -1,3 +1,4 @@
+using System.Net.Sockets;
 using System.Runtime.Versioning;
 using LouisAgent.Orchestrator.Startup;
 using LouisAgent.Testing;
@@ -120,6 +121,85 @@ public class StateFolderLinksTests
         });
     }
 
+    /// <summary>
+    /// A state folder that is itself a link stops the start, naming it: root would write through it to wherever it
+    /// leads, though nothing inside is a link.
+    /// </summary>
+    [Test]
+    public void AStateFolderThatIsALink_StopsTheStart_NamingIt()
+    {
+        string real = Path.Combine(Path.GetTempPath(), $"state-real-{Guid.NewGuid():N}");
+        string linked = Path.Combine(Path.GetTempPath(), $"state-linked-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(Path.Combine(real, "records"));
+
+        try
+        {
+            Link(linked, real);
+
+            Assert.That(() => StateFolderGuard.CheckNoLinks(linked),
+                Throws.InvalidOperationException.With.Message.Contains($"{linked} is itself a link")
+                    .And.Message.Not.Contains("find "));
+        }
+        finally
+        {
+            Directory.Delete(linked);
+            Directory.Delete(real, recursive: true);
+        }
+    }
+
+    /// <summary>
+    /// A state folder that is a link leading nowhere is refused, named, before anything would make the folder there:
+    /// it isn't a folder, so a check that asked for one first would pass it by.
+    /// </summary>
+    [Test]
+    public void AStateFolderThatIsALinkToNowhere_StopsTheStart_NamingIt()
+    {
+        string gone = Path.Combine(Path.GetTempPath(), $"state-gone-{Guid.NewGuid():N}");
+        string linked = Path.Combine(Path.GetTempPath(), $"state-dangling-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(gone);
+
+        try
+        {
+            Link(linked, gone);
+            Directory.Delete(gone);
+
+            Assert.That(() => StateFolderGuard.CheckNotALink(linked),
+                Throws.InvalidOperationException.With.Message.Contains($"{linked} is itself a link"));
+        }
+        finally
+        {
+            // A junction is a folder to Windows; a symbolic link that leads nowhere is a file to Linux.
+            if (OperatingSystem.IsWindows()) Directory.Delete(linked);
+            else File.Delete(linked);
+        }
+    }
+
+    /// <summary>
+    /// The walk names an entry exactly when <c>IsLink</c> says it is one, a socket's file too: on Windows that is a
+    /// reparse point .NET gives no target for, so a walk that asked for a target would pass it by.
+    /// </summary>
+    [Test]
+    public void ASocketInIt_IsNamedExactlyWhenIsLinkSaysSo()
+    {
+        string path = Path.Combine(_state, "records", "s");
+        // The socket stays open, since .NET removes the file it bound when the socket is let go.
+        using var socket = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
+        Outside.Tool(TryBind(socket, path), "This machine can't make a Unix socket's file there");
+        var entry = new FileInfo(path);
+        Assert.That(entry.Exists, Is.True, "the socket's file is there");
+        bool isLink = StateFolderGuard.IsLink(entry);
+
+        var check = () => StateFolderGuard.CheckNoLinks(_state);
+
+        Assert.Multiple(() =>
+        {
+            if (OperatingSystem.IsWindows())
+                Assert.That((isLink, entry.LinkTarget), Is.EqualTo((true, (string?)null)), "a point with no target");
+            if (isLink) Assert.That(check, Throws.InvalidOperationException.With.Message.Contains(path));
+            else Assert.That(check, Throws.Nothing);
+        });
+    }
+
     /// <summary>A folder in it the check can't read stops the start, since a link could lie inside unseen.</summary>
     [Test]
     [UnsupportedOSPlatform("windows")]
@@ -138,6 +218,23 @@ public class StateFolderLinksTests
         finally
         {
             File.SetUnixFileMode(closed, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        }
+    }
+
+    /// <summary>
+    /// Binds the socket to its file, or says it can't: an older Windows has no Unix sockets, and a path past the
+    /// system's length for one is refused.
+    /// </summary>
+    private static bool TryBind(Socket socket, string path)
+    {
+        try
+        {
+            socket.Bind(new UnixDomainSocketEndPoint(path));
+            return true;
+        }
+        catch (Exception ex) when (ex is SocketException or ArgumentException or PlatformNotSupportedException)
+        {
+            return false;
         }
     }
 

@@ -31,4 +31,10 @@ public enum OrchestratorErrorMessage
         """)]
     [Holes(typeof(StateFolderLinksHoles))]
     StateFolderLinks,
+
+    [Description("""
+        The state folder {Folder} is itself a link, which root would write through to wherever it leads. Point the setting at a real folder, or put the folder the link leads to in its place, give it to root (chown -R root: and chmod -R go-w), then start again.
+        """)]
+    [Holes(typeof(StateFolderIsALinkHoles))]
+    StateFolderIsALink,
 }
