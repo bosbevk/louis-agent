@@ -1,6 +1,6 @@
 using System.Diagnostics;
-using System.Text;
 using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Tools;
 using LouisAgent.Api.Config.Limits;
 using LouisAgent.Api.Contracts;
 using LouisAgent.Api.Endpoints.Git.Output;
@@ -20,6 +20,7 @@ namespace LouisAgent.Api.Endpoints.Git;
 /// once and the handlers ask it, rather than every call passing the limits along.
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0004-arguments-as-data.md">ADR 0004: arguments as data</seealso>
+/// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0141-one-process-owns-the-skills.md">ADR 0141: one process owns the skills</seealso>
 /// <seealso href="https://refactoring.com/catalog/combineFunctionsIntoClass.html">Combine Functions into Class</seealso>
 /// <param name="limits">The API's limits: how long git may run and how much of a diff is sent.</param>
 internal sealed class GitRunner(ApiLimits limits)
@@ -45,22 +46,12 @@ internal sealed class GitRunner(ApiLimits limits)
     /// </summary>
     internal async Task<GitResult> RunAsync(AgentEngine engine, IEnumerable<string> args)
     {
+        // As the account the agent's children run as, with no host setting: the workspace is theirs to write, so a
+        // hook or a program it names runs with no more rights than they have. Non-ASCII paths are reported as-is.
         // stdout and stderr are kept apart: git prints warnings (e.g. about line endings) on stderr that would corrupt
         // the porcelain and diff output.
-        var psi = new ProcessStartInfo("git")
-        {
-            WorkingDirectory = engine.WorkspaceRoot,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            UseShellExecute = false,
-            CreateNoWindow = true,
-            StandardOutputEncoding = Encoding.UTF8,
-            StandardErrorEncoding = Encoding.UTF8,
-        };
-        // Report non-ASCII paths as-is instead of octal-escaped.
-        psi.ArgumentList.Add("-c");
-        psi.ArgumentList.Add("core.quotepath=false");
-        foreach (string arg in args) psi.ArgumentList.Add(arg);
+        var psi = ProcessRunner.CreateStartInfo("git", ["-c", "core.quotepath=false", .. args], engine.WorkspaceRoot,
+            engine.ChildAccount);
 
         using var process = Process.Start(psi)!;
         var output = process.StandardOutput.ReadToEndAsync();
