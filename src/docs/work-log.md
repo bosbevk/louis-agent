@@ -17,12 +17,12 @@
 | Kind | Done | Open |
 |---|---|---|
 | Features (`F`) | 196 | 79 |
-| Fixes (`FX`) | 323 | 7 |
+| Fixes (`FX`) | 323 | 11 |
 | Cleanups (`CL`) | 62 | 33 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
 
-## Open (119)
+## Open (123)
 
 The open rows are in build order. The focus is the framework, getting it ready for the bill checker, its first app,
 as [the roadmap](../../ROADMAP.md) says, and Puls is sidelined until further notice. So the framework's track and
@@ -37,6 +37,10 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 
 | Id | What | Phase |
 |---|---|---|
+| FX339 | Both stacks' secrets out of every repository the agent can reach, behind a start script | Now, before F42.1 |
+| FX340 | The orchestrator's runner owns no part of `/state` | Now, before F42.1 |
+| FX341 | A replay writes its log whatever the state volume's age | Now, before F42.1 |
+| FX342 | Git 2.46 or later in the images, so the runner's git reads `/repositories` | Now, before F42.1 |
 | F42 | Safety and audit, opened by a framework specialist skill that reviews a change across its boundaries; its audit line the one record of what an agent did | Now, after F41, before F39 |
 | F39 | Orchestration, Part A: delegation, typed results, a decision in code, hand-off, one policy | Now, after F42 |
 | F189 | The optimal way to organise agents, measured: the bench, responsibilities and authority, escalation, the message contract, the organisation, the third design run and written up; six children | Now, a learning goal Louis named; starts after F41.3 |
