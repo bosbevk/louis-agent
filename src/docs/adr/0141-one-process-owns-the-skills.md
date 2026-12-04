@@ -2,7 +2,8 @@
 
 **Status:** Accepted · **Date:** 2026-12-02 · **Recorded:** 2026-12-03 (FX329, Louis's "One process owns the
 folder… A correctness requirement, not a deployment limitation", and his picks on the cards of 2026-12-02: a new
-ADR, the skills in a volume only the API mounts, the run-as rule and a child's clean environment)
+ADR, the skills in a volume only the API mounts, the run-as rule and a child's clean environment) · **Amended:**
+2026-12-04 (FX353, Louis's pick "Amend 0141": a host's own process on what the agent can write runs as the runner)
 
 ![0141 at a glance: the API alone owns the skills folder; every other host asks it over HTTP and runs only a snapshot of the version a hash names; an owner that can't be reached refuses; the seed is planted once and upgraded only by its version; and every child an agent starts runs as a user that can't write the skills or read a key](diagrams/0141-one-process-owns-the-skills.svg)
 
@@ -45,6 +46,10 @@ write the folder and read the API's keys from its environment.
 - **Every child process an agent starts runs as a user that can't write the skills.** That user is
   `Agent:Scripts:RunAs`. A `RunAs` that names no user on the machine stops the start, naming the key. It is empty
   on Windows and in development, where a process can't change its user, and the child runs as the host's own.
+- **A host's own process that acts on anything the agent can write runs as that user too**, with the same cleaned
+  environment. The API's git works in the agent's workspace, so it starts as `Agent:Scripts:RunAs`: a hook or a
+  program a child plants in the repository's configuration then runs with no more rights and no key, and a read
+  turns those programs off as well.
 - **A child's environment holds no key and no secret.** Every host setting (a name with `__`), the cloud's own
   secrets and any name that says it holds a key, a secret or a token are taken out before the child starts.
 
