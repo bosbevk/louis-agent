@@ -8,14 +8,16 @@ $ErrorActionPreference = 'Stop'
 
 function Resolve-RealPath([string]$Path) {
     # The path a folder really is: made whole, each part that exists followed through its link or junction, so a
-    # name that leads into a repository by another way is caught; the parts that don't exist yet are kept as given.
+    # name that leads into a repository by another way is caught. A part that doesn't exist yet, or that you may
+    # not look into, is kept as given, since a folder you can't reach can't hold yours and only root links there.
     $full = [IO.Path]::GetFullPath($Path)
     $root = [IO.Path]::GetPathRoot($full)
     $current = $root
     foreach ($part in $full.Substring($root.Length).Split([IO.Path]::DirectorySeparatorChar,
             [StringSplitOptions]::RemoveEmptyEntries)) {
         $next = Join-Path $current $part
-        if (Test-Path -LiteralPath $next) {
+        try { $seen = Test-Path -LiteralPath $next } catch [UnauthorizedAccessException] { $seen = $false }
+        if ($seen) {
             $item = Get-Item -LiteralPath $next -Force
             if ($item.LinkTarget) { $next = Resolve-RealPath $item.ResolveLinkTarget($true).FullName }
         }

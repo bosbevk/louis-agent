@@ -17,7 +17,7 @@
 | Kind | Done | Open |
 |---|---|---|
 | Features (`F`) | 196 | 79 |
-| Fixes (`FX`) | 332 | 8 |
+| Fixes (`FX`) | 335 | 8 |
 | Cleanups (`CL`) | 62 | 33 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
@@ -359,10 +359,13 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (332 done)
+## Fixes (335 done)
 
 | Id | When | What |
 |---|---|---|
+| FX351 | 2026-12-04 | The state folder's walk counts every reparse point as a link |
+| FX350 | 2026-12-04 | The mount check compares the host folder behind a volume, and refuses a mount it can't compare |
+| FX349 | 2026-12-04 | The file-link test of the door's scan makes its link's folder first |
 | FX347 | 2026-12-04 | The orchestrator's link check walks `/state` one folder at a time and never goes into a link |
 | FX346 | 2026-12-04 | The mount check sees every container, stopped ones too, refuses a mount it can't compare, and stops `settings.ps1` when Docker is missing or can't list its containers |
 | FX345 | 2026-12-04 | No build while a found secret lies in the clone, whatever its name's case |

@@ -62,13 +62,19 @@ internal static class StateFolderGuard
         {
             foreach (var entry in current.EnumerateFileSystemInfos("*", oneFolder))
             {
-                if (entry.LinkTarget is not null) links.Add(entry.FullName);
+                if (IsLink(entry)) links.Add(entry.FullName);
                 else if (entry is DirectoryInfo inner) folders.Push(inner);
             }
         }
 
         return links;
     }
+
+    /// <summary>
+    /// Any reparse point is a link the walk never goes into, one .NET can't name a target for too, such as a link
+    /// made inside a Linux container seen from Windows.
+    /// </summary>
+    internal static bool IsLink(FileSystemInfo entry) => entry.Attributes.HasFlag(FileAttributes.ReparsePoint);
 
     /// <summary>The runner's own <c>test -w</c> of a folder, its arguments as data.</summary>
     public static ProcessRunner.Result AskTheRunner(string folder, ChildAccount account) =>
