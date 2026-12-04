@@ -17,7 +17,7 @@ public class SettingsScriptTests
     /// <summary>The script under test, and the module it imports.</summary>
     private const string Script = "demos/louis-agent/docker/settings.ps1";
 
-    private const string Module = "src/tools/StackSecrets/StackSecrets.psm1";
+    private const string Module = "src/tools/StackSecrets";
 
     /// <summary>The .env compose reads, which names the folder.</summary>
     private const string EnvFile = "demos/louis-agent/config/.env";
@@ -33,7 +33,9 @@ public class SettingsScriptTests
     [TearDown]
     public void TearDown() => _clone.Dispose();
 
-    /// <summary>A folder outside gets the file, each key as compose passes it, and nothing lands in the clone.</summary>
+    /// <summary>
+    /// A folder outside gets the file, each key as compose passes it, and nothing lands in the clone.
+    /// </summary>
     [Test]
     public void AFolderOutsideEveryRepository_GetsTheFile_AndTheCloneNone()
     {
@@ -152,6 +154,75 @@ public class SettingsScriptTests
         {
             Assert.That(run.ExitCode, Is.Not.Zero);
             Assert.That(run.Said, Does.Contain("mount"));
+            Assert.That(Directory.Exists(folder), Is.False, "nothing written");
+        });
+    }
+
+    /// <summary>
+    /// A container that mounts a folder in a form the check can't compare, a WSL share here, stops the script, naming
+    /// the form, since whether the folder lies under it is unknown.
+    /// </summary>
+    [Test]
+    public void AMountInAFormTheCheckCantRead_StopsTheScript()
+    {
+        string folder = Path.Combine(_clone.Elsewhere, "secrets");
+        const string share = @"\\wsl.localhost\Ubuntu\home";
+        _clone.FakeDocker(0, mounted: share);
+        WriteEnv($"SECRETS_FOLDER={folder}");
+        WriteStore(TwoSecrets);
+
+        var run = RunSettings();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(run.ExitCode, Is.Not.Zero);
+            Assert.That(run.Said, Does.Contain(share));
+            Assert.That(Directory.Exists(folder), Is.False, "nothing written");
+        });
+    }
+
+    /// <summary>
+    /// A container that mounts a whole drive, which Docker Desktop shows by the path its own Linux machine reaches
+    /// the drive by, mounts the folder too, so it stops the script.
+    /// </summary>
+    [Test]
+    [Platform(Exclude = "Linux", Reason = "Docker Desktop's paths for a Windows drive are Windows'.")]
+    public void AContainerThatMountsTheWholeDrive_StopsTheScript()
+    {
+        string folder = Path.Combine(_clone.Elsewhere, "secrets");
+        string drive = char.ToLowerInvariant(Path.GetPathRoot(folder)![0]).ToString();
+        _clone.FakeDocker(0, mounted: $"/run/desktop/mnt/host/{drive}");
+        WriteEnv($"SECRETS_FOLDER={folder}");
+        WriteStore(TwoSecrets);
+
+        var run = RunSettings();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(run.ExitCode, Is.Not.Zero);
+            Assert.That(run.Said, Does.Contain("mount"));
+            Assert.That(Directory.Exists(folder), Is.False, "nothing written");
+        });
+    }
+
+    /// <summary>
+    /// A docker that can't say which containers run stops the script before anything is written, since a running
+    /// one could mount the folder.
+    /// </summary>
+    [Test]
+    public void ADockerThatCantSayWhatRuns_StopsTheScript()
+    {
+        string folder = Path.Combine(_clone.Elsewhere, "secrets");
+        _clone.FakeDocker(0, listExit: 1);
+        WriteEnv($"SECRETS_FOLDER={folder}");
+        WriteStore(TwoSecrets);
+
+        var run = RunSettings();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(run.ExitCode, Is.Not.Zero);
+            Assert.That(run.Said, Does.Contain("docker"));
             Assert.That(Directory.Exists(folder), Is.False, "nothing written");
         });
     }

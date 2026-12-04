@@ -20,7 +20,7 @@ A key under Deploy: is the release's alone (deploy.ps1), never a container's, so
 [CmdletBinding()]
 param([switch]$Import)
 $ErrorActionPreference = 'Stop'
-Import-Module (Join-Path $PSScriptRoot '../../tools/StackSecrets/StackSecrets.psm1') -Force
+Import-Module (Join-Path $PSScriptRoot '../../tools/StackSecrets/StackSecrets.psd1') -Force
 
 # This repository, and its config folder, whose .env names where the files go.
 $Clone = Join-Path $PSScriptRoot '../../..'
@@ -88,7 +88,7 @@ if ($strays.Count -gt 0) {
 Assert-KnownName $composeFile (Join-Path $PSScriptRoot 'docker-compose.yml') 'SITE_SECRETS_FOLDER'
 
 # The folder the files go in, checked before anything is read from the stores or written: outside this repository,
-# and under no folder a running container mounts, the coding stack's repositories too, so it needs nothing of the
+# and under no folder a container mounts, the coding stack's repositories too, so it needs nothing of the
 # demos.
 $SecretsFolder = Assert-SecretsFolder 'SITE_SECRETS_FOLDER' (Read-EnvSetting $composeFile 'SITE_SECRETS_FOLDER') `
     $Clone $null

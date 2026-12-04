@@ -17,12 +17,12 @@
 | Kind | Done | Open |
 |---|---|---|
 | Features (`F`) | 196 | 79 |
-| Fixes (`FX`) | 327 | 7 |
+| Fixes (`FX`) | 332 | 8 |
 | Cleanups (`CL`) | 62 | 33 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
 
-## Open (119)
+## Open (120)
 
 The open rows are in build order. The focus is the framework, getting it ready for the bill checker, its first app,
 as [the roadmap](../../ROADMAP.md) says, and Puls is sidelined until further notice. So the framework's track and
@@ -95,6 +95,7 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | CL88 | Review .NET 11's Blazor analyzer warnings, BL0012 (4 calls) and BL0016 (15 calls), each by its callers, with both rules kept on | Later |
 | FX324 | A peer sub-session's create is sent with the turn's token, so a stop that lands while the peer answers loses the child's id and only the peer's idle timeout ends it (`PeerSession`), as the evals' open did before CL87 | Later |
 | FX323 | `APackInstallsAsAPackageTests` packs at a fixed 1.0.0, so a stale 1.0.0 in the machine's NuGet cache builds its program against old code; it fails locally while CI, with an empty cache, passes | Later |
+| FX348 | The agent's containers can write what the host runs: `/workspace` is the clone, read-write, with each stack's `config/.env`, `up.ps1`, its module, the compose files, `.git`'s hooks and config, and `.claude` | Now, with F42; its fix needs an ADR |
 | FX61 | A site whose host has no `ACCOUNTS_SQL_URL` still calls `/account/me` and `/account/providers`, gets `index.html` back and dies on the JSON (the starter's login and chat pages show Blazor's error bar); the client should take a host without accounts as "nobody signed in" (found in CL58) | Fixes |
 | FX252 | The coding agent's chat page lost its Stop button during a ten-minute turn and took messages the server refused as "still answering"; logged since 2026-11-27, waiting for evidence | Waiting for evidence |
 | F90 | WhatsApp as a host | Later |
@@ -358,10 +359,15 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (327 done)
+## Fixes (332 done)
 
 | Id | When | What |
 |---|---|---|
+| FX347 | 2026-12-04 | The orchestrator's link check walks `/state` one folder at a time and never goes into a link |
+| FX346 | 2026-12-04 | The mount check sees every container, stopped ones too, refuses a mount it can't compare, and stops `settings.ps1` when Docker is missing or can't list its containers |
+| FX345 | 2026-12-04 | No build while a found secret lies in the clone, whatever its name's case |
+| FX344 | 2026-12-04 | The door's scan names a secret-named link, a file link to a secret, any link out of the scan, a link it can't follow and a folder it can't read, and lets only a template pass |
+| FX343 | 2026-12-04 | The door takes only the options it knows before compose's command, runs only the commands it knows, each with only the options it knows, and runs `config` with its env files unread |
 | FX342 | 2026-12-04 | Each image refuses to build with a git older than 2.46, so the runner's git always reads `/repositories` |
 | FX341 | 2026-12-04 | A replay writes its log under `/replay`, the runner's, whatever the state volume's age |
 | FX340 | 2026-12-04 | The orchestrator's runner owns no part of `/state`, and the orchestrator refuses to start when it could write it |
@@ -824,6 +830,10 @@ here. When work removes one, delete it here, as *Finishing a feature* in the
     what it lacks.
 15. **The settings scripts are proved by their text and by hand**, not by a test that runs them; and the runner's ids
     from a Linux host's `.env` are proved in a built image, not yet on a Linux host itself.
+16. **The host runs what the agent's containers can write.** Every coding service mounts the clone read-write at
+    `/workspace`, so an agent could change a stack's `config/.env`, its `up.ps1` or the shared module, the compose
+    files, git's hooks or `.claude`, and the next start or commit on the host would run it; checking those files
+    against git's `HEAD` doesn't hold, since the agent can commit too. → **FX348**.
 
 ---
 [Docs index](README.md) · Related: [Fixes](fixes/README.md) · [Roadmap](../../ROADMAP.md)

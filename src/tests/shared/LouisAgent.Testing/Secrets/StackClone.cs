@@ -46,7 +46,12 @@ public sealed class StackClone : IDisposable
             Outside.Tool(IsOnPath(tool), $"{tool} isn't installed");
 
         var clone = new StackClone(Path.Combine(Path.GetTempPath(), $"stack-clone-{Guid.NewGuid():N}"));
-        foreach (string file in copied)
+        // A folder is copied with every file in it, as a module of several files is.
+        var files = copied.SelectMany(path => Directory.Exists(Path.Combine(TestPaths.RepoRoot, path))
+            ? Directory.GetFiles(Path.Combine(TestPaths.RepoRoot, path))
+                .Select(file => Path.Combine(path, Path.GetFileName(file)))
+            : [path]);
+        foreach (string file in files)
         {
             string target = Path.Combine(clone.Clone, file);
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);
@@ -69,12 +74,14 @@ public sealed class StackClone : IDisposable
 
     /// <summary>
     /// Puts a stand-in docker first on the PATH (<see cref="StandInDocker"/>), ending a compose run with this exit
-    /// code, with a running container that mounts this folder when one is given.
+    /// code, with a running container that mounts this folder when one is given; listing or describing the running
+    /// containers ends with the exit code given for it.
     /// </summary>
-    public void FakeDocker(int exitCode, string? mounted = null)
+    public void FakeDocker(int exitCode, string? mounted = null, int listExit = 0, int describeExit = 0)
     {
         Directory.CreateDirectory(StandIns);
-        File.WriteAllLines(Path.Combine(StandIns, "docker.ps1"), StandInDocker.Script(exitCode, mounted));
+        string[] script = StandInDocker.Script(exitCode, mounted, listExit, describeExit);
+        File.WriteAllLines(Path.Combine(StandIns, "docker.ps1"), script);
     }
 
     /// <summary>The arguments the stand-in docker was started with, or none when it wasn't.</summary>
@@ -153,18 +160,22 @@ public sealed class StackClone : IDisposable
         return new ScriptRun(process.ExitCode, output.Result, error.Result);
     }
 
-    /// <summary>A folder that leads to another: on Windows a junction, which needs no rights, else a link.</summary>
-    public void MakeLink(string link, string target)
+    /// <summary>
+    /// A file under the repositories holding a planted value, in a repository of its own when its folder is named
+    /// "other".
+    /// </summary>
+    public string Plant(string under)
     {
-        if (!OperatingSystem.IsWindows())
-        {
-            Directory.CreateSymbolicLink(link, target);
-            return;
-        }
-
-        var made = Run("cmd", ["/c", "mklink", "/J", link, target]);
-        Assert.That(made.ExitCode, Is.Zero, made.Error);
+        string file = Path.GetFullPath(Path.Combine(Repositories, under));
+        Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+        if (under.StartsWith("other/", StringComparison.Ordinal))
+            Run("git", ["init", "--quiet", Path.Combine(Repositories, "other")]);
+        File.WriteAllText(file, "KEY=planted-value\n");
+        return file;
     }
+
+    /// <summary>A folder that leads to another: on Windows a junction, which needs no rights, else a link.</summary>
+    public void MakeLink(string link, string target) => FolderLink.Make(link, target);
 
     /// <summary>Removes the clone and all it holds.</summary>
     public void Dispose()

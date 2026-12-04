@@ -33,15 +33,22 @@ name stops the script and the stack's start, named, its value never shown: a sec
 `MONGO_URL`, a salt, or an old setting a program now reads from its own `appsettings`. A setting goes in the
 program's `appsettings`, and a secret in your store.
 
-The script also asks Docker what the running containers mount, and refuses a `SECRETS_FOLDER` under any of those
-folders, whatever `.env` says `REPOSITORIES_PATH` is, since a running container could read the file the moment it
-lands. It takes the folder only as a plain path, `C:\…` on Windows or `/…` elsewhere, never a device path such as
-`\\?\C:\…` or a share such as `\\localhost\C$\…`, which could name a mounted folder another way.
+The script also asks Docker what every container mounts, a stopped one too, since a restart policy can start it
+again, and refuses a `SECRETS_FOLDER` under any of those folders, whatever `.env` says `REPOSITORIES_PATH` is, since
+the container could read the file the moment it lands. So Docker must be running when you run it: with no `docker` on
+the `PATH`, or one that can't list its containers, the script stops rather than guess that nothing runs. A container
+that mounts something it can't compare with a plain path, a WSL share or the Docker socket among them, stops it too,
+naming what it mounts: remove that container, then run the script again. It takes the folder only as a plain path,
+`C:\…` on Windows or `/…` elsewhere, never a device path such as `\\?\C:\…` or a share such as
+`\\localhost\C$\…`, which could name a mounted folder another way.
 
 You start the stack through `docker/up.ps1`, never `docker compose` straight. It checks the folder the same way and
-hands it to compose as `STACK_SECRETS_FOLDER`, a name no file sets, so compose started any other way stops. While a
-file named like a secret lies in the clone or under `REPOSITORIES_PATH` it names each and lets only commands that
-start nothing through, `build` among them. Its [README](../docker/README.md) has the list.
+hands it to compose as `STACK_SECRETS_FOLDER`, a name no file sets, so compose started any other way stops. It takes
+no compose file, env file or project folder of yours, and runs only the commands a stack needs, each with only the
+options that reach nothing of yours. While a file named like a secret lies in the clone or under `REPOSITORIES_PATH`,
+a file git holds, a link to one or a folder it can't read too, it names each and lets only commands that start
+nothing through, `build` among them while none of it is in the clone. Its [README](../docker/README.md) has the
+lists.
 
 | File | In git | Purpose |
 |---|---|---|
