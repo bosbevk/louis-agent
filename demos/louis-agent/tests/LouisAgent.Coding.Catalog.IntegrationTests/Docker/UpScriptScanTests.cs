@@ -73,6 +73,7 @@ public class UpScriptScanTests
         Directory.CreateDirectory(Path.GetDirectoryName(outside)!);
         File.WriteAllText(outside, "nothing\n");
         string link = Path.Combine(_clone.Repositories, "other", "notes.txt");
+        Directory.CreateDirectory(Path.GetDirectoryName(link)!);
         LinkFile(link, outside);
 
         var start = _clone.RunScript(Script, "up", "-d");
