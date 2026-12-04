@@ -444,6 +444,16 @@ counts.
 Every path goes through core's `WorkspaceBoundary` and `SensitiveFiles` (`Guardrails/`). So the API keeps to the same
 boundary and secret-file rules as the agent itself. Git runs without a shell, with a 30-second timeout.
 
+The workspace is the agent's to write, so git there runs with no more rights than a child of the agent has. Every git
+call starts from `ProcessRunner.CreateStartInfo`, as the account the engine names for its children
+(`engine.ChildAccount`, which `Agent:Scripts:RunAs` sets) and with every host setting taken out of its environment. A
+hook or a program a child plants in the repository's configuration then runs as that account, with no key. A read
+goes further and runs none of them: `GitRunner.ReadAsync` lists the driver programs the configuration names and
+passes each empty, and turns off the file monitor, the signature check and the optional lock, with no external diff
+or textconv on a diff, from the same `GitReads` the git pack uses. When the programs can't be listed, the read
+doesn't run, and says why. The writes, staging, committing, merging and deleting a branch, keep their hooks, which run
+as the runner ([ADR 0141](../adr/0141-one-process-owns-the-skills.md)).
+
 For history and merging (`GitCommitsEndpoints`, `GitBranchesEndpoints`), you get branches with their ahead and behind
 counts, the log across branches, and commit and branch diffs, with secret files' content removed. Merges are
 `--no-ff` and abort cleanly on a conflict, and merged branches can be deleted. A branch name is only accepted if the
@@ -569,7 +579,7 @@ written in the sessions API's snake case.
 | `Endpoints/Git/Changes/GitChangesEndpoints.cs` | `GET /v1/git/status`, `GET /v1/git/diff`, `POST /v1/git/stage` · `unstage` · `discard`: the working tree and the index |
 | `Endpoints/Git/Commits/GitCommitsEndpoints.cs` | `POST /v1/git/commits` (`201` with `Location`), `GET /v1/git/commits?count=` (the log across branches), `GET /v1/git/commits/{sha}` |
 | `Endpoints/Git/Branches/GitBranchesEndpoints.cs` | `GET /v1/git/branches`, `GET` and `DELETE /v1/git/branches/{name}`, `POST /v1/git/merge` |
-| `Endpoints/Git/GitRunner.cs`, `Output/` | The git runner, built by each git endpoint with the API's limits: no shell, stopped after `Api:Limits:GitTimeout` (30 seconds by default), a diff with secret files' content dropped and cut at `Api:Limits:DiffCharacters` (500,000 by default); git's output parsed (`GitOutputParser` and its records) |
+| `Endpoints/Git/GitRunner.cs`, `Output/` | The git runner, built by each git endpoint with the API's limits: as the engine's `ChildAccount` with the cleaned environment, every read through `ReadAsync` (`GitReads`), no shell, stopped after `Api:Limits:GitTimeout` (30 seconds by default), a diff with secret files' content dropped and cut at `Api:Limits:DiffCharacters` (500,000 by default); git's output parsed (`GitOutputParser` and its records) |
 | `Endpoints/Routing/` | `ApiMap` (the services and every route, the `/v1` group, the JSON 404, and `MapHostGroup`, the same group handed to a host for routes of its own through `MapLouisAgentHostGroup`, F142), `RouteAccess` and `WithAccess` (who may call a route), `AgentKeyGate` (the key check) |
 | `Endpoints/Routing/OpenDoor.cs`, `SessionHolding.cs`, `Config/OpenDoorOptions.cs` | The open door (part 16): who it lets in without a key, counted per address per day, what it learns of a session it didn't let in, and its two settings |
 | `Endpoints/Answers/CreatedJson.cs` | A `201` with its `Location` and its JSON body |

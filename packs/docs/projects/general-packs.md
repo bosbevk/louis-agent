@@ -67,7 +67,8 @@ with no optional lock (a status never rewrites the index, so no `post-index-chan
 `log.showSignature` off, and with every driver program blanked. Attributes come from four places,
 `.git/info/attributes`, a `.gitattributes`, the file `core.attributesFile` names and the system's, but an attribute
 only names a driver: the program always comes from configuration, under exactly five key families, `filter.*.clean`,
-`filter.*.smudge`, `filter.*.process`, `diff.*.textconv` and `diff.*.command` (`GitRunner.DriverProgramKeys`).
+`filter.*.smudge`, `filter.*.process`, `diff.*.textconv` and `diff.*.command` (`GitReads.DriverProgramKeys`, in
+`LouisAgent.Abstractions`, which the API's own git reads ask too).
 Before each read, git lists every one of them that is set, and each is passed empty as its own argument, so whatever
 source names a driver, it has nothing to run, while the repository's other attributes, its line endings among them,
 still apply. A merge driver runs only on a write, so it stays out. When git can't list its configuration the read

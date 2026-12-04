@@ -15,7 +15,6 @@ built or comes next, and every plan as it was is at the tag
 | [F40-sales-playground.md](F40-sales-playground.md) | Draft: *F40 The sales playground* (Phase 4) | not yet | Moved whole out of the old platform plan on 2026-11-07 (CL56); rewritten into the plan Louis approves when it starts |
 | [F39-orchestration.md](F39-orchestration.md) | Draft: *F39 Orchestration* (Phase 6) | not yet | The same |
 | [F42-safety-and-audit.md](F42-safety-and-audit.md) | *F42 Safety and audit* (a parent with nine children) | 2026-12-03 | Louis's picks 2026-12-03: all eight pieces and repository protection as a ninth, the frame and the audit line first since F39 reads both; each child its own plan |
-| [FX353-api-git-as-the-runner.md](FX353-api-git-as-the-runner.md) | *FX353 The API's git as the runner* | 2026-12-04 | Louis's pick on a card, "Amend 0141"; seven steps |
 | [phase-7-checked-and-guarded.md](phase-7-checked-and-guarded.md) | Draft: *FX4, F41, F42* (Phase 7) | not yet | The same; one plan per id when each starts |
 | [F36-mcp-packs.md](F36-mcp-packs.md) | Draft: *F36 MCP servers as packs* (Phase 8) | not yet | The same |
 | [phase-9-what-a-sale-needs.md](phase-9-what-a-sale-needs.md) | Draft: *F43, F8, F15, F44, F51* (Phase 9) | not yet | The same; F61 took the accounts and the hosting |

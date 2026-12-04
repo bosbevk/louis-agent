@@ -69,8 +69,10 @@ Some rules must hold the same wherever they are asked, so they live here, once. 
 inside the workspace: relative only, never above the root, never through a symbolic link. `SensitiveFiles` names the
 secret files no tool reads. `ProcessRunner` is the one way to start a process: arguments passed as data, no shell,
 output captured and bounded, and the whole process tree killed on a timeout
-([ADR 0004](../adr/0004-arguments-as-data.md)). The file, script and dotnet packs use them, and so do the API's
-workspace and git endpoints.
+([ADR 0004](../adr/0004-arguments-as-data.md)). Its `CreateStartInfo` builds the start alone, as an account's user
+with the host's settings taken out, for a caller that reads a program's two outputs apart, as the API's git does.
+`GitReads`, in `Tools/Git/`, holds what keeps a git read to a read, which the git pack and the API both ask. The file,
+script and dotnet packs use them, and so do the API's workspace and git endpoints.
 
 ### 5. The small parts everyone uses
 
@@ -109,7 +111,7 @@ The place to look a file up. Paths are from `src/engine/LouisAgent.Abstractions/
 | `Messages/` | `MessageText`, `ToolMessage`, `ScreenMessage`, `TextErrorMessage`, `HolesAttribute`, and their holes |
 | `Logging/` | `MessageLogging`, `LogContent` and `LogContentMode`, `PackLog` |
 | `Guardrails/` | `WorkspaceBoundary`, `SensitiveFiles`, and their messages |
-| `Tools/` | `ProcessRunner` and the script runners, `ScriptInterpreters`, `ToolEffectAttribute`, `EndsTurnAttribute`, and `Listing/` (the workspace's walk and tree) |
+| `Tools/` | `ProcessRunner` and the script runners, `ScriptInterpreters`, `ToolEffectAttribute`, `EndsTurnAttribute`, `Listing/` (the workspace's walk and tree) and `Git/` (`GitReads`, what keeps a git read to a read) |
 | `Prompts/` | `PromptFolder`, `PromptFileName` |
 | `Sessions/` | `TurnIdentity` |
 | `Drafts/` | `DraftProblem` |

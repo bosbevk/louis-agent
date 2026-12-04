@@ -17,12 +17,12 @@
 | Kind | Done | Open |
 |---|---|---|
 | Features (`F`) | 197 | 79 |
-| Fixes (`FX`) | 335 | 11 |
+| Fixes (`FX`) | 336 | 10 |
 | Cleanups (`CL`) | 62 | 33 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
 
-## Open (123)
+## Open (122)
 
 The open rows are in build order. The focus is the framework, getting it ready for the bill checker, its first app,
 as [the roadmap](../../ROADMAP.md) says, and Puls is sidelined until further notice. So the framework's track and
@@ -97,7 +97,6 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | FX323 | `APackInstallsAsAPackageTests` packs at a fixed 1.0.0, so a stale 1.0.0 in the machine's NuGet cache builds its program against old code; it fails locally while CI, with an empty cache, passes | Later |
 | FX348 | The agent's containers can write what the host runs: `/workspace` is the clone, read-write, with each stack's `config/.env`, `up.ps1`, its module, the compose files, `.git`'s hooks and config, and `.claude` | Now, with F42; its fix needs an ADR |
 | FX352 | The runner can write what the root service writes: `../logs:/logs` is the clone's `logs/`, root 777 on Docker Desktop and the runner's on Linux, so it can edit the usage ledger the cost pages, the budgets and the spend count read, or lay a link where root appends next (probed); the pick is a root-owned named volume and a start-up guard like `/state`'s, which waits on FX348's ADR | Now, with FX348 |
-| FX353 | The API's own git (`GitRunner`) runs as the API's user, root in the stack, with every key in its environment, in the clone the runner can write: a `core.fsmonitor` or a hook the runner plants in `/workspace/.git` runs as root when a person opens the changes page (probed: an fsmonitor, an external diff and four hooks ran as root and saw the key); the pick is to run it as the runner with the cleaned environment and read the git pack's way, which is building on ADR 0141, amended | Now, building |
 | FX354 | The orchestrator's state walk: the folder it is handed is never asked whether it is itself a link (a junction passes), and no test holds that the walk uses `IsLink`, since the Windows test asks `IsLink` alone; a Unix socket, a reparse point with no target, proves the walk | Now, after FX353 |
 | FX61 | A site whose host has no `ACCOUNTS_SQL_URL` still calls `/account/me` and `/account/providers`, gets `index.html` back and dies on the JSON (the starter's login and chat pages show Blazor's error bar); the client should take a host without accounts as "nobody signed in" (found in CL58) | Fixes |
 | FX252 | The coding agent's chat page lost its Stop button during a ten-minute turn and took messages the server refused as "still answering"; logged since 2026-11-27, waiting for evidence | Waiting for evidence |
@@ -363,10 +362,11 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (335 done)
+## Fixes (336 done)
 
 | Id | When | What |
 |---|---|---|
+| FX353 | 2026-12-04 | The API's own git runs as the runner with the cleaned environment, and its reads run nothing the repository names (ADR 0141 amended) |
 | FX351 | 2026-12-04 | The state folder's walk counts every reparse point as a link |
 | FX350 | 2026-12-04 | The mount check compares the host folder behind a volume, and refuses a mount it can't compare |
 | FX349 | 2026-12-04 | The file-link test of the door's scan makes its link's folder first |
