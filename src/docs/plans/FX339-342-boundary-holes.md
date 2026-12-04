@@ -212,5 +212,10 @@ as places holes hide.
   `REPOSITORIES_PATH`, and also every file there that sits in no repository. Its test covers a loose
   `secrets.site.env` under `REPOSITORIES_PATH`. This replaces the Context's "(read from the coding stack's `.env`)"
   and step 4's matching words.
+- **Two projects hold the scripts' tests** (2026-12-04, `/investigate-a-finding`'s pick, taken under the same word).
+  `demos/louis-agent/tests/LouisAgent.Coding.Catalog.IntegrationTests` tests the coding stack's two scripts, and
+  `src/tests/site/LouisAgent.Site.IntegrationTests` tests the module and the sites' two scripts, each the sibling of
+  the unit project that already reads those files, so a test sits on the side it proves (ADR 0074). The plan's "the
+  coding catalogue's integration tests" is the first of the two.
 - **PowerShell 7 is installed on Louis's PC** (2026-12-04, his pick "You install pwsh 7"), so steps 3 to 8 are
   built test-first here, and CI's Ubuntu runs the same tests.
