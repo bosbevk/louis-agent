@@ -24,7 +24,7 @@ stderr ([Messages and logging](../../engine/LouisAgent.Core/CLAUDE.md#messages-a
    until then:
 
    ```bash
-   docker compose -f demos/louis-agent/docker/docker-compose.yml --env-file demos/louis-agent/config/.env build acp-server
+   pwsh demos/louis-agent/docker/up.ps1 build acp-server
    ```
 
 3. **To debug without Docker**, use the coding demo's run profile, in

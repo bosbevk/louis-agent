@@ -165,7 +165,7 @@ cp demos/louis-agent/config/.env.example demos/louis-agent/config/.env
 # in demos/louis-agent/config/.env, set REPOSITORIES_PATH to the folder that holds your repos
 pwsh demos/louis-agent/docker/settings.ps1   # writes the containers' secrets file from your user secrets
 
-docker compose -f demos/louis-agent/docker/docker-compose.yml --env-file demos/louis-agent/config/.env up -d --build api   # web app + API
+pwsh demos/louis-agent/docker/up.ps1 up -d --build api   # web app + API
 ```
 
 Open **http://127.0.0.1:5082**. Everything listens on `127.0.0.1` only.

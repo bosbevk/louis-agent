@@ -34,14 +34,16 @@ Every agent service mounts the repo at `/workspace`, its `logs/` at `/logs` and 
 `/skills`. The API plants the demo's `skills/` into it once from a copy in its image, and the other three services
 ask the API for every skill over `/v1/skills`, with the API's own key ([ADR 0141](../adr/0141-one-process-owns-the-skills.md)).
 Whatever the agent starts in any of the four services, a script, git or a build, runs as `skill-runner`, a user each
-image makes with a home of its own, which can read the volume but not write it. Every service that mounts the repo
-finds the folders that hold the stacks' secrets empty, since compose lays an empty folder over each. Compose runs each program as `Docker`, so it reads its `appsettings.json` and
-then its `appsettings.Docker.json`, with the model profile `LLM_PROFILE` picks as its `Llm:Profile`. Its secrets come
-from `secrets/secrets.env`, which `docker/settings.ps1` writes from the developer's user secrets. Git is told
-`core.autocrlf=true`, because the repo is a Windows checkout. Always pass compose's own values file:
+image makes with a home of its own, which can read the volume but not write it. No secrets file lies in what a
+service mounts. Compose runs each program as `Docker`, so it reads its `appsettings.json` and then its
+`appsettings.Docker.json`, with the model profile `LLM_PROFILE` picks as its `Llm:Profile`. Its secrets come from
+`secrets.env`, which `docker/settings.ps1` writes from the developer's user secrets into the folder `config/.env`
+names as `SECRETS_FOLDER`, outside every repository. Git is told `core.autocrlf=true`, because the repo is a Windows
+checkout. Always start the stack through its `up.ps1`, which checks that folder, refuses to start while a file named
+like a secret lies in the clone or under `REPOSITORIES_PATH`, and hands compose its own values file:
 
 ```bash
-docker compose -f demos/louis-agent/docker/docker-compose.yml --env-file demos/louis-agent/config/.env up -d --build api
+pwsh demos/louis-agent/docker/up.ps1 up -d --build api
 ```
 
 The API opens the guide to visitors without a sign-in (`Api:Door:Identities`), up to 50 sessions a day. It refuses

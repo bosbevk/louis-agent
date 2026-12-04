@@ -173,7 +173,7 @@ services:
     profiles:
       - ollama  # Only starts with: docker-compose --profile ollama up
     # Then start the programs with LLM_PROFILE=ollama:
-    # docker compose -f demos/louis-agent/docker/docker-compose.yml --profile ollama up -d ollama
+    # pwsh demos/louis-agent/docker/up.ps1 --profile ollama up -d ollama
 
   # The same Ollama on a GPU, sized for a 4 GB card (32k-token context, see their Dockerfiles). Run one of
   # ollama, ollama-nvidia and ollama-amd at a time: they share the port and the models volume.
@@ -200,7 +200,7 @@ services:
       - default
     profiles:
       - ollama-nvidia
-    # docker compose -f demos/louis-agent/docker/docker-compose.yml --profile ollama-nvidia up -d ollama-nvidia
+    # pwsh demos/louis-agent/docker/up.ps1 --profile ollama-nvidia up -d ollama-nvidia
 
   ollama-amd:
     build:
@@ -224,7 +224,7 @@ services:
       - default
     profiles:
       - ollama-amd
-    # docker compose -f demos/louis-agent/docker/docker-compose.yml --profile ollama-amd up -d ollama-amd
+    # pwsh demos/louis-agent/docker/up.ps1 --profile ollama-amd up -d ollama-amd
 
 volumes:
   ollama_data:

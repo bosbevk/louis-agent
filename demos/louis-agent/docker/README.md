@@ -9,14 +9,26 @@
 |---|---|
 | `docker-compose.yml` | The code-review app and Rider's servers: `api` (5082; the framework's site, `src/site/docker`, is on 5080), `acp-server`, `mcp-server`, `local-agent`; Ollama under the `ollama`, `ollama-nvidia` and `ollama-amd` profiles |
 | `docker-compose.observability.yml` | The dashboard both stacks and Rider send their logs and traces to (F52): the standalone Aspire dashboard, its page on 18888 and OTLP over gRPC on 4317, kept in memory only. Started once with `docker compose -f demos/louis-agent/docker/docker-compose.observability.yml up -d`, the one command that takes no `--env-file` |
+| `up.ps1` | The one way to run this stack's compose: it checks the secrets folder and looks for stray secrets first, then runs `docker compose` with your arguments (below) |
+| `settings.ps1` | Writes `secrets.env` into the folder `config/.env` names as `SECRETS_FOLDER`, from your user secrets (`louis-agent`) |
 | `images/Dockerfile.*` | One per host: `api`, `acp-server`, `mcp-server`, `agent` (the CLI), `orchestrator`, `site`. All build from the repo root |
 | `images/ollama/` | Ollama with its model pulled on first start: CPU, NVIDIA and AMD variants, and their entrypoint |
 
-Every compose command takes `--env-file demos/louis-agent/config/.env`, and every port binds to `127.0.0.1`:
+Every compose command goes through `up.ps1`, which hands compose this file and `config/.env` by their full paths, then
+your arguments as you gave them, and every port binds to `127.0.0.1`:
 
 ```bash
-docker compose -f demos/louis-agent/docker/docker-compose.yml --env-file demos/louis-agent/config/.env up -d --build api
+pwsh demos/louis-agent/docker/up.ps1 up -d --build api
 ```
+
+The door checks two things first. The folder `config/.env` names as `SECRETS_FOLDER` must be an absolute path
+outside this clone, outside `REPOSITORIES_PATH` and outside any git work tree, and it hands that folder to compose,
+whose services read `secrets.env` from it and stop when the folder or the file is missing. Then it looks through the
+clone and everything under `REPOSITORIES_PATH` for a file named like a secret: a `.env` of any kind, `secrets*`, a
+`.pem`, `.key` or `.pfx`. Templates, a stack's `config/.env` that names no secret, and files git holds are left
+alone. While one is found it names each on stderr, never reading it, and lets only `down`, `stop`, `build`,
+`config`, `ps`, `logs` and `images` through, so nothing starts where the agent could read a secret. Move each file it
+names out of every repository, or delete it, and start again.
 
 The skills belong to the `api` service alone. They live in the named volume `skills`, which only `api` mounts, at
 `/skills`, and which outlives a rebuild. The first time the API needs them it plants the demo's `skills/` into the
@@ -28,9 +40,8 @@ investigator, and only that peer is sent it. In all four services, whatever the 
 starts, a script, git or a dotnet build, runs as `skill-runner`, the user each image makes, named by
 `Agent:Scripts:RunAs` in each program's `appsettings.Docker.json`. It can read the volume but not write it. It has a
 home of its own, `/home/skill-runner`, where git, dotnet and Python keep their files and where its Python venv lives,
-and git trusts `/workspace` and every repository under `/repositories` for it. Every service that mounts the repo
-finds `demos/louis-agent/secrets/` and `src/site/secrets/` empty, since compose lays an empty folder over each, so
-neither the agent's file tools nor a child reads a secrets file there.
+and git trusts `/workspace` and every repository under `/repositories` for it. No secrets file lies in what the
+services mount, so neither the agent's file tools nor a child can read one there.
 
 `skill-runner` must be able to write the repo and the repositories it works on, since git commits and builds there as
 that user. On Docker Desktop for Windows a bind mount is open to every user, so nothing is needed, and the runner keeps

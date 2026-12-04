@@ -18,7 +18,7 @@ the files and git packs' views under `packs/web/`, opened as admin screens.
 ## Run it
 
 ```bash
-docker compose -f demos/louis-agent/docker/docker-compose.yml --env-file demos/louis-agent/config/.env up -d --build api      # http://127.0.0.1:5082
+pwsh demos/louis-agent/docker/up.ps1 up -d --build api      # http://127.0.0.1:5082
 dotnet run --project demos/louis-agent/hosts/LouisAgent.CodingApi                             # http://127.0.0.1:5081
 ```
 
