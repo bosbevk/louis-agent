@@ -110,10 +110,10 @@ jobs:
           path: ${{ runner.temp }}/TestResults
 
   acp-stop-on-windows:
-    # The ACP server stopped mid-prompt on Windows (FX281, Louis's pick): the job above proves it with SIGTERM on
-    # Linux, and this one with Ctrl+Break, Windows' own stop, so neither platform is assumed. It builds and runs only
-    # the one test project that starts the server as a process; INTEGRATION_REQUIRED makes a console the test can't
-    # use fail the job rather than skip it.
+    # What only Windows can prove. The ACP server stopped mid-prompt on Windows (FX281, Louis's pick): the job above
+    # proves it with SIGTERM on Linux, and this one with Ctrl+Break, Windows' own stop, so neither platform is assumed;
+    # INTEGRATION_REQUIRED makes a console the test can't use fail the job rather than skip it. It builds and runs only
+    # the test projects that need Windows, each step filtered to the tests that do.
     runs-on: windows-latest
     env:
       DOTNET_NOLOGO: true
@@ -128,6 +128,15 @@ jobs:
 
       - name: The ACP server stopped with Ctrl+Break
         run: dotnet test src/tests/hosts/LouisAgent.Acp.IntegrationTests --filter "FullyQualifiedName~AcpStopTests"
+
+      # Only Windows makes a reparse point .NET gives no target for, so only here can the orchestrator's state-folder
+      # walk be proved to ask IsLink. A runner with no app alias may skip that one test, saying why.
+      - name: The state folder's walk asks IsLink
+        env:
+          INTEGRATION_REQUIRED: 0
+        run: >-
+          dotnet test demos/louis-agent/tests/LouisAgent.Orchestrator.IntegrationTests
+          --filter "FullyQualifiedName~StateFolderLinksTests"
 
   bicep:
     # The framework's own Bicep file for what the two sites stand on (F170), built and linted on every pull request.

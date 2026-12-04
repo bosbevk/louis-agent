@@ -148,6 +148,31 @@ public class StateFolderLinksTests
     }
 
     /// <summary>
+    /// A state folder that is a link leading nowhere is refused, named, before anything would make the folder there:
+    /// it isn't a folder, so a check that asked for one first would pass it by.
+    /// </summary>
+    [Test]
+    public void AStateFolderThatIsALinkToNowhere_StopsTheStart_NamingIt()
+    {
+        string gone = Path.Combine(Path.GetTempPath(), $"state-gone-{Guid.NewGuid():N}");
+        string linked = Path.Combine(Path.GetTempPath(), $"state-dangling-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(gone);
+
+        try
+        {
+            Link(linked, gone);
+            Directory.Delete(gone);
+
+            Assert.That(() => StateFolderGuard.CheckNotALink(linked),
+                Throws.InvalidOperationException.With.Message.Contains($"{linked} is itself a link"));
+        }
+        finally
+        {
+            Directory.Delete(linked);
+        }
+    }
+
+    /// <summary>
     /// The walk names an entry exactly when <c>IsLink</c> says it is one, a socket's file too: on Windows that is a
     /// reparse point .NET gives no target for, so a walk that asked for a target would pass it by.
     /// </summary>

@@ -38,21 +38,31 @@ internal static class StateFolderGuard
     /// </summary>
     public static void CheckNoLinks(string folder)
     {
-        // Root writes through the folder it is handed as much as through one inside, so that is asked first; one
-        // that isn't there is left to the walk, which stops the start on it.
-        var root = new DirectoryInfo(folder);
-        if (root.Exists && IsLink(root))
-        {
-            var linked = new StateFolderIsALinkHoles(folder);
-            string refused = MessageText.Format(OrchestratorErrorMessage.StateFolderIsALink, linked);
-            throw new InvalidOperationException(refused);
-        }
+        // Root writes through the folder it is handed as much as through one inside, so that is asked first.
+        CheckNotALink(folder);
 
-        var links = FindLinks(root);
+        var links = FindLinks(new DirectoryInfo(folder));
         if (links.Count == 0) return;
 
         var found = new StateFolderLinksHoles(folder, string.Join(", ", links));
         throw new InvalidOperationException(MessageText.Format(OrchestratorErrorMessage.StateFolderLinks, found));
+    }
+
+    /// <summary>
+    /// Stops the start when the folder itself is a link, one leading nowhere too, which is why it is asked before the
+    /// folder is made. Its parents aren't asked: in the image the state folder's only parent is root's.
+    /// </summary>
+    public static void CheckNotALink(string folder)
+    {
+        // A link that leads nowhere names its target but isn't there, and a missing folder reads as every attribute
+        // at once, so IsLink is asked only of one that is.
+        var root = new DirectoryInfo(folder);
+        bool isALink = root.LinkTarget is not null || (root.Exists && IsLink(root));
+        if (!isALink) return;
+
+        var linked = new StateFolderIsALinkHoles(folder);
+        string refused = MessageText.Format(OrchestratorErrorMessage.StateFolderIsALink, linked);
+        throw new InvalidOperationException(refused);
     }
 
     /// <summary>Every link under the folder, found one folder at a time, never going into one.</summary>
