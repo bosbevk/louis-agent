@@ -10,6 +10,8 @@ demos/*/data
 demos/*/skills/drafts
 **/bin
 **/obj
+# The stacks' old secrets folders, so a file still in one never reaches a layer or the build cache.
+**/secrets/
 **/config/.env
 **/config/.env.*
 !**/config/.env.example
