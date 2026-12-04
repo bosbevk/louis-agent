@@ -98,6 +98,22 @@ public class BuildContextTests
         });
     }
 
+    /// <summary>
+    /// A secret's name in another case is one Docker's ignore rules can't leave out, since they match case exactly,
+    /// so the doors name it, and refuse a build while it lies in the clone.
+    /// </summary>
+    [TestCase("demos/x/.ENV")]
+    [TestCase("certs/server.KEY")]
+    [TestCase("a/Secrets.env")]
+    public void ASecretsNameInAnotherCase_IsTheDoorsToHold(string path)
+    {
+        Assert.Multiple(() =>
+        {
+            Assert.That(DoorsSecretName.IsMatch(Path.GetFileName(path)), Is.True, "the doors name it");
+            Assert.That(RootIgnore.LeavesOut(path), Is.False, "Docker matches case exactly");
+        });
+    }
+
     /// <summary>An example holds no secret, so the build keeps it and the doors don't name it.</summary>
     [TestCase("demos/louis-agent/config/.env.example")]
     [TestCase("src/site/config/.env.example")]

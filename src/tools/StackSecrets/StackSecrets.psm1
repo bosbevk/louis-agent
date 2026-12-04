@@ -353,12 +353,18 @@ function Assert-ComposeArguments([string[]]$Arguments) {
     return $command
 }
 
-function Assert-MayRun([string[]]$Found, [string]$Command) {
+function Assert-MayRun([string[]]$Found, [string]$Command, [string]$Clone) {
     # While a file named like a secret is found, each is named on stderr and only a command that starts nothing
-    # runs; any other, or one not known, is refused.
+    # runs; any other, or one not known, is refused. A build is refused too while one lies in the clone, which every
+    # image is built from, since Docker's ignore rules match a name's case exactly and the scan doesn't.
     if ($Found.Count -eq 0) { return }
     foreach ($path in $Found) {
         [Console]::Error.WriteLine("A file named like a secret, which the agent's containers can read: $path")
+    }
+    $inClone = @($Found | Where-Object { Test-Within ($_ -split ', ', 2)[0] $Clone })
+    if ($Command -ceq 'build' -and $inClone.Count -gt 0) {
+        throw "Move each file above that lies in $Clone out of it, or delete it, before 'build': " +
+            'the build sends this repository to Docker.'
     }
     if ($WhileFound -ccontains $Command) { return }
     $allowed = $WhileFound -join ', '

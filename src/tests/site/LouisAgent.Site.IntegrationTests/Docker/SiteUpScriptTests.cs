@@ -100,6 +100,28 @@ public class SiteUpScriptTests
     }
 
     /// <summary>
+    /// A secret found in this repository stops a build too, whatever its name's case, since the build sends this
+    /// repository to Docker and Docker's ignore rules match case exactly; a stack's config/.env in another case is
+    /// no stack's own.
+    /// </summary>
+    [TestCase("src/site/secrets/secrets.site.env")]
+    [TestCase("src/x/.ENV")]
+    [TestCase("src/x/config/.ENV")]
+    public void ASecretHere_StopsABuild(string path)
+    {
+        _clone.WriteLines(path, "KEY=planted-value");
+
+        var run = _clone.RunScript(Script, "build");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(run.ExitCode, Is.Not.Zero);
+            Assert.That(run.Said, Does.Contain("build"));
+            Assert.That(_clone.DockerArgs, Is.Empty, "compose never ran");
+        });
+    }
+
+    /// <summary>
     /// A compose file, an env file or a project folder of the caller's, a bind mount on a run and a copy into a
     /// container stop the door before compose runs, since each reaches a host folder the door never checked.
     /// </summary>

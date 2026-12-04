@@ -121,6 +121,48 @@ public class UpScriptScanTests
     }
 
     /// <summary>
+    /// A secret found in this clone, the images' build context, stops a build too, whatever its name's case, since
+    /// Docker's ignore rules match case exactly; one found only in another repository never reaches a build, so a
+    /// build still runs.
+    /// </summary>
+    [TestCase("clone/demos/x/.ENV", false)]
+    [TestCase("clone/tls/server.KEY", false)]
+    [TestCase("clone/demos/x/.env.local", false)]
+    [TestCase("other/.ENV", true)]
+    public void ABuild_RunsOnlyWhileNothingFoundLiesInTheClone(string under, bool builds)
+    {
+        string file = _clone.Plant(under);
+
+        var run = _clone.RunScript(Script, "build");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(run.Said, Does.Contain(file));
+            Assert.That(run.ExitCode, builds ? Is.EqualTo(ComposesExit) : Is.Not.Zero, run.Error);
+            Assert.That(_clone.DockerArgs, builds ? Is.Not.Empty : Is.Empty, "whether compose ran");
+        });
+    }
+
+    /// <summary>
+    /// The sites' .env in another case is no stack's own, whatever it holds, since only the name the build leaves
+    /// out is.
+    /// </summary>
+    [Test]
+    public void TheSitesEnvInAnotherCase_StopsABuild()
+    {
+        string file = _clone.Plant("clone/src/site/config/.ENV");
+        File.WriteAllText(file, "SITE_SECRETS_FOLDER=/elsewhere/site-secrets\n");
+
+        var run = _clone.RunScript(Script, "build");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(run.ExitCode, Is.Not.Zero, run.Error);
+            Assert.That(_clone.DockerArgs, Is.Empty, "compose never ran");
+        });
+    }
+
+    /// <summary>
     /// A folder the scan can't read stops every command, named, since what lies in it is unknown.
     /// </summary>
     [Test]

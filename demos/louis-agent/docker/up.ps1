@@ -8,7 +8,8 @@ this script sets. While a file named like a secret (.env of any kind, secrets*, 
 this clone's two stacks' config/.env aside, while each names only what its compose file reads), tracked by git or
 not, or a link that could lead to one, lies anywhere under this repository or REPOSITORIES_PATH, which the agent's
 containers mount, it names each on stderr, never reading it, and runs only down, stop, build, config, ps, logs and
-images. A folder there it can't read stops every command. What compose prints and its exit
+images, build only while none lies in this repository, which the build sends to Docker. A folder there it can't
+read stops every command. What compose prints and its exit
 code pass through; this script prints nothing of its own on stdout.
 
 .DESCRIPTION
@@ -39,11 +40,11 @@ $SecretsFolder = Assert-SecretsFolder 'SECRETS_FOLDER' (Read-EnvSetting $EnvFile
 
 # What lies where the containers can read: every file named like a secret, the two stacks' own .env files of this
 # clone aside, and the sites' one too once it names what its compose file doesn't read.
-$ownEnv = { param($File) $File -eq $EnvFile -or $File -eq $SitesEnvFile }
+$ownEnv = { param($File) $File -ceq $EnvFile -or $File -ceq $SitesEnvFile }
 $found = @(Find-StraySecret @($Clone, $Repositories) $ownEnv)
 $sitesUnknown = @(Find-UnknownName $SitesEnvFile $SitesComposeFile 'SITE_SECRETS_FOLDER')
 if ($sitesUnknown.Count -gt 0) { $found += "$SitesEnvFile, which names $($sitesUnknown -join ', ')" }
-Assert-MayRun $found $command
+Assert-MayRun $found $command $Clone
 
 # Compose reads the secrets from a folder only this script hands it, from the checked one, so compose started any
 # other way stops; and it mounts the repositories that were scanned, set here over anything the shell held.
