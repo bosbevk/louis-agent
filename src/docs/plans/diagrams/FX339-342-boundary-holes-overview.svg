@@ -237,9 +237,9 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <rect class="mrq-pill" x="18" y="308" width="54" height="22" rx="11" />
       <text class="mrq-code" x="28" y="323" text-anchor="start">FX339</text>
       <text class="pic-text" x="18" y="354" text-anchor="start">SECRETS_FOLDER and SITE_SECRETS_FOLDER</text>
-      <text class="pic-text" x="18" y="372" text-anchor="start">outside every repository, and up.ps1</text>
-      <text class="pic-text" x="18" y="390" text-anchor="start">refuses while an old file is still</text>
-      <text class="pic-text" x="18" y="408" text-anchor="start">inside.</text>
+      <text class="pic-text" x="18" y="372" text-anchor="start">outside every repository; up.ps1 is each</text>
+      <text class="pic-text" x="18" y="390" text-anchor="start">stack's one door, and refuses while an</text>
+      <text class="pic-text" x="18" y="408" text-anchor="start">old file is inside.</text>
       <rect class="mrq-glass" x="306" y="222" width="284" height="206" rx="14" />
       <rect class="mrq-edge" x="334" y="221.5" width="228" height="1.6" rx="0" />
       <rect class="crd-tint" x="324" y="240" width="34" height="34" rx="10" />
@@ -253,8 +253,9 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <rect class="mrq-pill" x="324" y="280" width="101.6" height="22" rx="11" />
       <text class="mrq-code" x="334" y="295" text-anchor="start">FX340, FX341</text>
       <text class="pic-text" x="324" y="326" text-anchor="start">The runner writes its replay log under</text>
-      <text class="pic-text" x="324" y="344" text-anchor="start">/replay, and /state stays root's, older</text>
-      <text class="pic-text" x="324" y="362" text-anchor="start">volumes too.</text>
+      <text class="pic-text" x="324" y="344" text-anchor="start">/replay, /state stays root's, and the</text>
+      <text class="pic-text" x="324" y="362" text-anchor="start">orchestrator refuses a state folder its</text>
+      <text class="pic-text" x="324" y="380" text-anchor="start">runner owns.</text>
       <rect class="mrq-glass" x="612" y="222" width="284" height="206" rx="14" />
       <rect class="mrq-edge" x="640" y="221.5" width="228" height="1.6" rx="0" />
       <rect class="crd-tint" x="630" y="240" width="34" height="34" rx="10" />
@@ -269,9 +270,9 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <text class="crd-name" x="630" y="298" text-anchor="start">A git that trusts the tree</text>
       <rect class="mrq-pill" x="630" y="308" width="54" height="22" rx="11" />
       <text class="mrq-code" x="640" y="323" text-anchor="start">FX342</text>
-      <text class="pic-text" x="630" y="354" text-anchor="start">Git 2.46 or later in the four images, so</text>
-      <text class="pic-text" x="630" y="372" text-anchor="start">the runner's git reads the repositories</text>
-      <text class="pic-text" x="630" y="390" text-anchor="start">under /repositories.</text>
+      <text class="pic-text" x="630" y="354" text-anchor="start">The four images are rebuilt and each</text>
+      <text class="pic-text" x="630" y="372" text-anchor="start">fails its build under git 2.46, so the</text>
+      <text class="pic-text" x="630" y="390" text-anchor="start">runner's git reads /repositories.</text>
     </g>
     <rect class="mrq-rule" x="0" y="492" width="896" height="1" rx="0" />
     <g class="pic-brand" transform="translate(0 0)">
@@ -285,9 +286,9 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
     <path d="M11 12h1v4h1" />
   </g>
   <text class="notes" x="38" y="564">
-    <tspan class="note-rest">Both stacks' secrets move out of every repository behind a start script, the replay's log moves off the state volume,</tspan>
+    <tspan class="note-rest">Both stacks' secrets move out of every repository behind one start script per stack, the replay's log moves off the</tspan>
   </text>
   <text class="notes" x="38" y="581">
-    <tspan class="note-rest">and the images get a git that reads the repositories' trust line.</tspan>
+    <tspan class="note-rest">state volume, and each image refuses a git too old for the repositories' trust line.</tspan>
   </text>
 </svg>

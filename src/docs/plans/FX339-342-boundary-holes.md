@@ -1,9 +1,10 @@
 # FX339 to FX342: four holes a boundary review found
 
-![FX339 to FX342: both stacks' secrets move out of every repository behind a start script, the replay's log moves off the state volume, and the images get a git that reads the repositories' trust line](diagrams/FX339-342-boundary-holes-overview.svg)
+![FX339 to FX342: both stacks' secrets move out of every repository behind one start script per stack, the replay's log moves off the state volume, and each image refuses a git too old for the repositories' trust line](diagrams/FX339-342-boundary-holes-overview.svg)
 
-> **Plan for a bundle of four fixes, one branch and one pull request, waiting for Louis's approval.** Each fix keeps
-> its own id, rows and tests. **Branch:** `fix/FX339-342-boundary-holes`, off `main` at `fb5f17a43`.
+> **Plan for a bundle of four fixes, one branch and one pull request, approved by Louis on 2026-12-04 ("finish unattended").** Each fix keeps
+> its own id, rows and tests. **Branch:** `fix/FX339-342-boundary-holes`, off `main` at `fb5f17a43`. Reviewed
+> twice on 2026-12-04, by an outside review and by `/review-a-plan` in a fresh thread; both are worked in below.
 
 ## Context
 
@@ -13,118 +14,186 @@ container and checked again in the code:
 
 | Id | What is wrong | Where |
 |---|---|---|
-| FX339 | Every process the coding stack starts can read both stacks' secrets: `${REPOSITORIES_PATH}` holds this clone, and every service mounts it at `/repositories` with no cover. The empty volumes only cover `/workspace` | `demos/louis-agent/docker/docker-compose.yml`, the `volumes` of all four services |
+| FX339 | Every process the coding stack starts can read both stacks' secrets: `${REPOSITORIES_PATH}` holds this clone, and every service mounts it at `/repositories` with no cover. The empty volumes only cover `/workspace`. And every image's build stage copies the whole repository, `secrets/` folders too, into the local build cache | `demos/louis-agent/docker/docker-compose.yml`, the `volumes` of all four services; `.dockerignore` |
 | FX340 | The orchestrator runs as root and writes its records into `/state`, which the image gives to the runner, so code the runner runs can swap a record for a link and root writes through it | `Dockerfile.orchestrator:22` |
 | FX341 | A state volume made before FX336 stays root's, so a replay, run as the runner, can't write its log | The same line, and the guide's `-v orchestrator-state:/state` |
-| FX342 | `safe.directory '/repositories/*'` matches only from git 2.46, and the images ship git 2.43, so git as the runner refuses every repository under `/repositories` | The four images' `safe.directory` line |
+| FX342 | Git as the runner refuses every repository under `/repositories` | The acp and mcp images on Louis's PC, built 2026-11-05 on the old Ubuntu 24.04 base with git 2.43 |
 
-Git's [2.46.0 release notes](https://chromium.googlesource.com/external/gitster/git-htmldocs/+/4e52e762bc7809ce2cd375fcce650ca39efcf4e8/RelNotes/2.46.0.adoc)
-say the knob was "updated to optionally allow leading path matches". Compose reads an `env_file` path relative to
-the compose file and fills `${…}` from the shell or the `--env-file`
-([interpolation](https://docs.docker.com/reference/compose-file/interpolation/)), and `${VAR:?message}` stops with
-the message when the variable is missing.
+**What was looked up.** `mcr.microsoft.com/dotnet/sdk:11.0` is Ubuntu 26.04 with git 2.53 (a throwaway container,
+2026-12-04, and dotnet-docker's [README.sdk.md](https://github.com/dotnet/dotnet-docker/blob/main/README.sdk.md)).
+Git's [safe.adoc](https://raw.githubusercontent.com/git/git/master/Documentation/config/safe.adoc) says a
+`safe.directory` ending in `/*` trusts every repository under it, from 2.46
+([release notes](https://raw.githubusercontent.com/git/git/master/Documentation/RelNotes/2.46.0.adoc)). So FX342 is
+stale local images, not `main`: images built from `main` already honour the line. Compose fills `${…}` first from the
+shell, then from the `--env-file`, and `${VAR:?message}` stops with the message when the variable is missing
+([interpolation](https://docs.docker.com/reference/compose-file/interpolation/),
+[how-to](https://docs.docker.com/compose/how-tos/environment-variables/variable-interpolation/)); an `env_file` path
+is read relative to the compose file. A `.dockerignore` takes `**` for any depth, and a Dockerfile-specific ignore
+file wins over the context's own ([build context](https://docs.docker.com/build/concepts/context/)). Rider's two
+templates in `demos/louis-agent/config/rider/` start the coding containers with `docker compose … run` directly.
 
-**Louis's picks, 2026-12-04, on cards.**
+**Louis's picks, 2026-12-04, on cards, the reviews' included.**
 
 - **One invariant for both stacks:** "No stack's secrets file may live inside any repository accessible to the
-  agent." The coding stack's and the sites' secrets both move.
+  agent." The coding stack's and the sites' secrets both move, and both `secrets/` folders stay out of every build.
 - **A folder per stack, named in its `config/.env`:** `SECRETS_FOLDER` for the coding stack, `SITE_SECRETS_FOLDER`
-  for the sites. Each is an absolute path that resolves outside both this clone and `REPOSITORIES_PATH`, and compose
-  refuses to start without it. "The repository knows where the secrets are, but never owns the secrets themselves."
-  The file names inside stay as today.
-- **The settings scripts** write the new files from the store, atomically, never empty or half written when the
-  store can't be read, and create the folder safely, without moving or overwriting anything else.
-- **An old file in the repository is never moved or deleted by a script.** A new start script per stack, `up.ps1`,
-  names it (its path, never its contents) and refuses to start the stack until Louis deletes it. The settings
-  script still writes the new file, so the move can be finished: "populate the external file, inspect it, delete
-  the old file yourself, then start the stack". The guides start each stack with `up.ps1`.
-- **The empty volumes over both secrets folders go**, since nothing secret is there any more.
-- **The replay's log moves off the volume** to `/replay`, made by the image and owned by the runner, with no volume
-  over it. `/state` stays root's. Nothing reads the log, so losing it on a restart costs nothing, and an older state
-  volume is no longer in the replay's way. `/replay`'s owner must be the account `Agent:Scripts:RunAs` names.
-- **A newer git in the images**, 2.46 or later, from the git-core PPA. That pick approves the PPA as a package source.
+  for the sites, which gain a `config/.env` of their own. Each is an absolute path that resolves outside this clone
+  and `REPOSITORIES_PATH` (read from the coding stack's `.env`). "The repository knows where the secrets are, but
+  never owns the secrets themselves." The names pass the secret-name guard by an exact allow-list.
+- **The settings scripts** write each file from the store atomically, never empty or half written when the store
+  can't be read, the sites' two files both read before either is replaced. On Linux the folder is 0700 and the files
+  0600, and a folder others can write is refused. They need PowerShell 7.
+- **No repository workflow runs compose directly.** Each stack's `up.ps1` is its one door (Facade): it scans every
+  repository the agent can reach, checks its folder, sets that folder in compose's own environment so an inherited
+  one can't override it, passes `--env-file`, and passes the rest of its arguments to compose, returning compose's
+  exit code. Its compose file and `.env` come from `$PSScriptRoot`, so it works from any folder. Nothing is written to
+  stdout of its own, so ACP and MCP over stdio stay clean. Rider's templates, the guides and the showroom script
+  call it.
+- **The scan covers every repository under `REPOSITORIES_PATH`,** not only this clone: the git-ignored files of each
+  one, refused when named like a secrets file (`.env` and `.env.*`, `secrets*`, `*.pem`, `*.key`, `*.pfx`, an
+  example allowed), each path named and never read. A stack's own `config/.env` passes when its names pass the
+  secret-name guard, which reads names, never values. On 2026-12-04 an older clone there, `louis-agent-solution`,
+  held two such files.
+- **While anything is found, the door is an allow-list:** teardown and read-only commands pass (`down`, `stop`,
+  `build`, `config`, `ps`, `logs`, `images`), and everything else, `up`, `run`, `start`, `restart`, `exec`, `create`
+  and any it doesn't know, is refused. With nothing found, every command passes.
+- **An old file in the repository is never moved or deleted by a script:** "populate the external file, inspect it,
+  delete the old file yourself, then start the stack".
+- **A missing secrets file stops compose** (`required: true`), and the empty volumes over both secrets folders go,
+  last, once the door and its tests are in.
+- **Every place that names the old folders changes,** and a ratchet test keeps them from coming back.
+- **The replay's log moves off the volume** to `/replay`, made by the image and owned by the runner, under a setting
+  named `Orchestrator:ReplayErrorsDirectory`. `/state` stays root's, and the orchestrator refuses to start when its
+  runner can write the state folder, or when the check can't show it can't, naming the folder. The guide says how an
+  older volume is repaired without losing its records.
+- **`.dockerignore` comes first,** before the door lets any `build` through.
+- **FX342: no PPA.** The pick of the git-core PPA rested on git 2.43 in the base, which the code showed wrong, so it
+  is withdrawn: the four images are rebuilt, and each fails its build when its git is under 2.46.
+- **The scripts' behaviour is proved by running them,** with `pwsh`, in integration tests.
 - **All four in one bundle**, then F42.1 resumes.
-
-**Not confirmed yet.** That `mcr.microsoft.com/dotnet/sdk:11.0` is Ubuntu 24.04 and the PPA serves it a git of 2.46
-or later: step 8 proves it first, and stops there if it doesn't hold.
 
 ## Design
 
-**Both stacks' secrets (FX339).** Each compose file reads `${SECRETS_FOLDER:?…}/secrets.env` (the sites'
-`${SITE_SECRETS_FOLDER:?…}/secrets.site.env` and `secrets.framework.env`), and the empty volumes over
-`demos/louis-agent/secrets` and `src/site/secrets` go. Each settings script reads its folder from its stack's
-`config/.env`, refuses one that is relative or resolves inside this clone or `REPOSITORIES_PATH`, makes it when it
-is missing, and writes each file to a temporary name in that folder before moving it over the old one. Each `up.ps1`
-makes the same checks, refuses while an old in-repository file exists, naming it, and then runs `docker compose up`
-with the arguments it was given. `.gitignore` keeps both old folders ignored, so an old file not yet deleted is never
-committed.
+**The door (FX339).** `demos/louis-agent/docker/up.ps1` and `src/site/docker/up.ps1` are the only way a repository
+workflow starts a stack. Each one reads its stack's `config/.env`, checks the folder, scans every repository under
+`REPOSITORIES_PATH` (this clone's two old secrets folders among them), and runs
+`docker compose -f <its compose file> --env-file <its .env>`, both absolute from `$PSScriptRoot`, with the folder
+set in compose's environment and the rest of its own arguments after, the allow-list deciding while anything is
+found. Rider's templates become `pwsh -NoProfile -File …/up.ps1 run --rm -T acp-server`.
 
-**The replay's log (FX340, FX341).** The orchestrator gets a setting, `Orchestrator:ReplayDirectory`, whose default
-in `appsettings.json` keeps today's local behaviour and whose `appsettings.Docker.json` value is `/replay`.
-`FixChecks.ReplayRequest` writes `ERROR_LOG_PATH` there. The image makes `/replay` for the runner and no longer
-gives it `/state`.
+**The folders (FX339).** Each compose file reads `${SECRETS_FOLDER:?…}/secrets.env` (the sites'
+`${SITE_SECRETS_FOLDER:?…}/secrets.site.env` and `secrets.framework.env`) with `required: true`. Each settings script
+reads its folder, resolves it (case, `..`, a junction or a link) and refuses it inside the clone or
+`REPOSITORIES_PATH`, makes it when missing, and writes each file to a temporary name in that folder before moving
+it over the old one with `File.Move(…, true)`. `.dockerignore` gains `**/secrets/`. `.gitignore` keeps both old
+folders ignored, so an old file not yet deleted is never committed.
 
-**The images' git (FX342).** The four images add the git-core PPA and install its git, and the `safe.directory` lines
-stay as they are.
+**The replay's log (FX340, FX341).** `OrchestratorOptions` gains `ReplayErrorsDirectory`, read from
+`Orchestrator:ReplayErrorsDirectory`, beside `ErrorLogPath` and `CommsLogPath`; `appsettings.Docker.json` sets
+`/replay`. `FixChecks.ReplayRequest` writes `ERROR_LOG_PATH` there. The image makes `/replay` for the runner, before
+`ReplayRequest`'s `Directory.CreateDirectory` ever runs, and no longer gives it `/state`. At start, with a runner
+account set, the orchestrator runs `test -w <state folder>` as that account through `ProcessRunner`, its arguments
+as data, and refuses to start on any answer but "can't write", which holds owner, group and ACL alike.
 
-**Pictures.** Only the overview is drawn: no type, host or call changes shape. The plan adds one setting and two
-scripts, and changes what four images install and two compose files mount.
+**The images' git (FX342).** Each of the four images ends its git setup with a line that fails the build when
+`git --version` is under 2.46. The `safe.directory` lines stay.
+
+**Pictures.** Only the overview is drawn: no type, host or call changes shape. The plan adds one setting and four
+scripts, and changes what five images check and two compose files mount.
 
 | What | Folder | Namespace or kind | Step |
 |---|---|---|---|
-| `docker-compose.yml`, `settings.ps1`, `up.ps1` (coding) | `demos/louis-agent/docker/` | Compose, PowerShell | 2, 3, 4 |
-| `docker-compose.yml`, `settings.ps1`, `up.ps1` (sites) | `src/site/docker/` | Compose, PowerShell | 5 |
-| `OrchestratorSettings`, `OrchestratorOptions`: `ReplayDirectory` | `demos/louis-agent/hosts/LouisAgent.Orchestrator/` | `LouisAgent.Orchestrator` | 7 |
-| `FixChecks.ReplayRequest` | `…/Tools/Checks/` | `LouisAgent.Orchestrator.Tools.Checks` | 7 |
-| `Dockerfile.orchestrator` and the other three images | `demos/louis-agent/docker/images/` | Docker | 7, 8 |
-| `CodingAppSettingsTests`, `StackChildrenTests` | `demos/louis-agent/tests/LouisAgent.Coding.Catalog.Tests/Host/` | Tests | 2, 3, 4, 7, 8 |
-| `DeployFilesTests` | `src/tests/site/LouisAgent.Site.Tests/Deploy/` | Tests | 5 |
-| `FixChecksTests` (new) | `demos/louis-agent/tests/LouisAgent.Orchestrator.Tests/Tools/Checks/` | Tests | 7 |
+| `settings.ps1` (coding), `settings.ps1`, `config/.env.example` (sites) | `demos/louis-agent/docker/`, `src/site/docker/`, `src/site/config/` | PowerShell | 3, 4 |
+| `up.ps1` (both stacks) | `demos/louis-agent/docker/`, `src/site/docker/` | PowerShell | 5 |
+| Rider's templates, `record-showroom.sh`, `run-an-eval.md`'s command | `demos/louis-agent/config/rider/`, `src/site/recordings/`, `src/docs/guides/` | JSON, shell | 6 |
+| `.dockerignore` | the root | Docker | 2 |
+| Both `docker-compose.yml` | `demos/louis-agent/docker/`, `src/site/docker/` | Compose | 7 |
+| `OrchestratorSettings`, `OrchestratorOptions`: `ReplayErrorsDirectory`; the start's write check | `demos/louis-agent/hosts/LouisAgent.Orchestrator/` | `LouisAgent.Orchestrator` | 9 |
+| `FixChecks.ReplayRequest` | `…/Tools/Checks/` | `LouisAgent.Orchestrator.Tools.Checks` | 9 |
+| `Dockerfile.orchestrator` and the other three images | `demos/louis-agent/docker/images/` | Docker | 9, 10 |
+| The scripts' behaviour tests (new) | the coding catalogue's integration tests | Tests | 3, 4, 5 |
+| `CodingAppSettingsTests`, `StackChildrenTests`, `DeployFilesTests`, `OrchestratorAppSettingsTests`, `OrchestratorSettingsTests` | their projects | Tests | 2 to 10 |
 
-**What is reused.** The settings scripts' store reading and value checks, read by the same tests that read the
-scripts today. `ProcessRunner`, `ChildAccount` and `RunAs` as they are.
+**What is reused.** The settings scripts' store reading and value checks. The integration projects' way of skipping
+a test whose tool is missing, as `Outside.Tool`'s tests do. `StackChildrenTests.NothingNamesASecretsFileInConfig`'s
+ratchet, grown. `ProcessRunner`, `ChildAccount` and `RunAs` as they are, and `StackChildrenTests.Runner` as the one
+name of the runner.
+
+## Alternatives considered
+
+Keeping the empty volumes and adding one over each copy under `/repositories` was the smallest change, but every new
+clone would need its own line, the trap FX337 already fell into. Refusing a `REPOSITORIES_PATH` that holds the clone
+would break Louis's own layout. A guard inside compose can't say "outside the repository" or "this other file is
+gone". Checks inside the programs would teach host code a demo's layout, and the sites' containers don't mount the
+repository at all. The git-core PPA would add an untrusted package source for a hole the base had already closed.
 
 ## Steps
 
-1. **The records.** This plan, its overview, its row in the plans' index, and the four open rows
-   in the work log's open table, with the counts. Docs only.
-2. **FX339, the coding stack's compose.** Test first: the compose file reads `secrets.env` from
-   `${SECRETS_FOLDER:?…}` in each of its four services, and lays no empty volume over a secrets folder.
-3. **FX339, the coding stack's settings script.** Test first: it reads `SECRETS_FOLDER`, refuses a relative path
-   and one inside the clone or `REPOSITORIES_PATH`, writes to a temporary file and moves it, and deletes nothing in
-   the old folder.
-4. **FX339, the coding stack's `up.ps1`.** Test first: it refuses while `demos/louis-agent/secrets/secrets.env`
-   exists, naming its path and reading nothing in it, makes the folder checks, and passes its arguments to
-   `docker compose up`.
-5. **FX339, the sites' stack.** Steps 2 to 4 for `src/site/docker/`, with `SITE_SECRETS_FOLDER` and its two files,
-   test first in `DeployFilesTests`.
-6. **FX339, the docs.** Both `.env.example` files, both stacks' guides and READMEs, `SensitiveFiles`' summary if it
-   names the old place, and the safety catalogue's row. Docs only.
-7. **FX340 and FX341, the replay's log.** Test first: the orchestrator's image gives the runner `/replay` and chowns
-   no `/state`, naming the same user `appsettings.Docker.json`'s `RunAs` names, and `ReplayRequest`'s
-   `ERROR_LOG_PATH` is under the replay directory, not the state directory.
-8. **FX342, the images' git.** First a throwaway container on the SDK image proves the base and the PPA's git
-   version; the plan stops here if either doesn't hold. Then test first: each of the four images installs git from
-   the PPA. By hand: git as the runner in a built image reads a root-owned repository under `/repositories`.
-9. **Close.** The four fixes' rows in the fixes table, done, with their symptoms and causes from *Context*, their
-   done rows in the work log, the orchestrator's and the stacks' docs checked against the code, this plan deleted.
+1. **The records.** This plan, its overview, its row in the plans' index, and the four open rows in the work log's
+   open table, with the counts. Docs only. Done at `803589bff`, and this revision.
+2. **FX339, the build context.** Test first: no build context either stack's compose names holds a file under
+   `demos/louis-agent/secrets/` or `src/site/secrets/`, read by Docker's own pattern rules from the root
+   `.dockerignore`, and no Dockerfile-specific ignore file exists. Then `**/secrets/` goes in.
+3. **FX339, the coding stack's settings script.** Test first, run with `pwsh` on a temporary folder and a fake store:
+   it refuses a relative folder and one that resolves inside the clone or `REPOSITORIES_PATH` (another case, `..`, a
+   junction, a parent inside), lets `SECRETS_FOLDER` past the secret-name guard and nothing else, leaves the old file
+   whole when the store can't be read, writes its temporary file in the folder, and makes the folder 0700 and the
+   file 0600 on Linux. `CodingAppSettingsTests`' two script tests change with it.
+4. **FX339, the sites' settings script and `.env`.** The same, for `SITE_SECRETS_FOLDER`, with `config/.env.example`,
+   `.env` allowed in `$MayStay`, `REPOSITORIES_PATH` read from the coding stack's `.env`, and both files read before
+   either is replaced.
+5. **FX339, both `up.ps1`.** Test first, with `pwsh`, temporary repositories and a stand-in for `docker` that
+   records its arguments: a secrets-named ignored file in any repository under `REPOSITORIES_PATH` is named and never
+   read, in both scripts; a `config/.env` whose names pass the guard is allowed; while anything is found, `down`,
+   `stop`, `build`, `config`, `ps`, `logs` and `images` pass and `up`, `run`, `start`, `restart`, `exec`, `create`
+   and an unknown command are refused; an inherited folder inside a repository is overridden by the checked one; run
+   from an unrelated folder it still finds its compose file and `.env`; the arguments and the exit code pass
+   through; and nothing of the script's own reaches stdout.
+6. **FX339, every caller.** Rider's two templates, the showroom script and `run-an-eval.md`'s command go through
+   `up.ps1` or the new folder. Test first: the grown ratchet fails on any file that names the old folders as where
+   secrets live, or starts a stack's compose other than through `up.ps1` (the `.gitignore` lines, `.dockerignore`'s
+   and `up.ps1`'s own allowed).
+7. **FX339, both compose files.** Test first: each service reads its file from `${…:?}` with `required: true`, and no
+   empty volume lies over a secrets folder. `StackChildrenTests.SecretFolders`,
+   `EachFolderLaidOverEmpty_HoldsOnlySecrets`, `EveryServiceThatMountsTheRepository_FindsTheSecretsFoldersEmpty`,
+   `CodingAppSettingsTests.TheStacksSecrets_AreTheFileItsScriptWrites_KeptOutOfGit` and `DeployFilesTests`' secrets
+   lines change with it. The covers go here, once the door, its tests and Rider's change are in.
+8. **FX339, the docs.** Both `config/` READMEs and `.env.example`s, both stacks' guides and READMEs, `SETUP.md`
+   (both), `QUICK_START_AGENT.md`, `get-started.md`, `change-the-site.md`, architecture pages 07 and 08, the
+   `LouisAgent.Site` and `LouisAgent.SiteFramework` project docs, both compose headers and script synopses, and the
+   safety catalogue's row. Docs only.
+9. **FX340 and FX341, the replay's log and the state folder.** Test first: `OrchestratorSettingsTests` reads
+   `ReplayErrorsDirectory`; `OrchestratorAppSettingsTests` finds it in `appsettings.json`; the orchestrator's image
+   gives the runner `/replay` and no `/state`, by `StackChildrenTests.Runner`, the name `RunAs` holds
+   (`TheOrchestratorsImage_MakesTheRunner_TrustsOnlyTheService_AndGivesItTheState` changes with it); and the start
+   refuses when the runner's write check says it can write, fails or gives no answer. The orchestrator's guide says
+   how an older volume is repaired without losing its records.
+10. **FX342, the images' git.** Test first: each of the four images fails its build under git 2.46.
+11. **Close.** The four fixes' rows in the fixes table, done, with their symptoms and causes from *Context*, their
+    done rows in the work log, the orchestrator's and the stacks' docs checked against the code, this plan deleted.
 
 ## Verification
 
 The tests of what each step touches while it is built. Before the pull request, `main` merged in and the full suite
-of unit tests. By hand, at step 8 and after the merge with Louis: `up.ps1` refuses with the old file, then starts
-the stack once it is deleted, and a child as the runner finds no secrets file under `/workspace` or
-`/repositories` (`test -r`, never printing it).
+of unit tests. By hand, with Louis, after step 10: `docker compose build` for all four coding images through `up.ps1`;
+git as the runner reads a root-owned repository under `/repositories` in each; `up.ps1` refuses with an old file,
+then starts the stack once Louis has deleted it; a child as the runner finds no secrets file under `/workspace` or
+`/repositories` (`test -r`, never printing it); `docker compose config` without the env-file stops on the missing
+folder; and `docker buildx prune --all` on each builder `docker buildx ls` lists clears what the caches held, since a
+plain `docker builder prune` leaves unused cache that isn't dangling.
 
-**Done when:** both stacks read their secrets from a folder outside every repository, and refuse to start without
-it or with an old file still inside; no image gives the runner `/state`; the replay writes under `/replay`; git as
-the runner reads a repository under `/repositories`; and each fix's row is done.
+**Done when:** both stacks read their secrets from a folder outside every repository and start only through `up.ps1`,
+which refuses while any repository under `REPOSITORIES_PATH` holds a secrets file; no build context holds a `secrets/`
+folder; no image gives the runner `/state`, and the orchestrator refuses a state folder its runner can write; the replay
+writes under `/replay`; each image refuses a git under 2.46 and git as the runner reads a repository under
+`/repositories`; and each fix's row is done.
 
 ## Concepts
 
 Defence in depth and the threat model's trust boundaries (*Skill 12, safety and guardrails*): a secret is kept out of
-reach by where it lives, not by a cover laid over it. The lifecycle lens, an older volume, an older clone, as a
-place holes hide.
+reach by where it lives, not by a cover laid over it, and one door in front of a stack means a check can't be
+skipped by the way it is started. The lifecycle lens, an older volume, an older clone, a stale image, a build cache,
+as places holes hide.
 
 ## Approved during the build
 
