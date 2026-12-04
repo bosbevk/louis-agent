@@ -74,18 +74,15 @@ if ($strays.Count -gt 0) {
     throw "Files in config/ git doesn't hold, which the containers can read: $($strays -join ', '). Move a secret into the store (.env.secrets with -Import) and delete its file, or add a file that holds none to git."
 }
 
-# The .env that stays is compose's settings, which a child of the agent can read too, so it names no secret: a name
-# in it that says key, secret, token or password stops the script, named, its value never read out; SECRETS_FOLDER,
-# which says only where the secrets are, passes by its exact name.
-$secretNames = Find-SecretName $composeFile
-if ($secretNames.Count -gt 0) {
-    throw "config/.env names a secret, which the containers can read: $($secretNames -join ', '). Set it in the store, from which this script writes secrets.env, and take it out of .env."
-}
+# The .env that stays is compose's settings, which a child of the agent can read too, so it names only SECRETS_FOLDER
+# and what the compose file reads: any other name stops the script, named, its value never read out.
+Assert-KnownName $composeFile (Join-Path $PSScriptRoot 'docker-compose.yml') 'SECRETS_FOLDER'
 
 # The folder the file goes in, checked before anything is read from the store or written.
 $Repositories = Assert-RepositoriesPath (Read-EnvSetting $composeFile 'REPOSITORIES_PATH')
 $SecretsFolder = Assert-SecretsFolder 'SECRETS_FOLDER' (Read-EnvSetting $composeFile 'SECRETS_FOLDER') $Clone `
     $Repositories
+Assert-NotMounted 'SECRETS_FOLDER' $SecretsFolder
 $Target = Join-Path $SecretsFolder 'secrets.env'
 
 # Each key as compose passes it to a container, one KEY=value line each, in UTF-8 with no byte-order mark.

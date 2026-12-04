@@ -60,20 +60,24 @@ public class StackSecretsModuleTests
         });
     }
 
-    /// <summary>Only the folders' exact names pass the guard; any other name that says secret is found.</summary>
+    /// <summary>
+    /// Only the stack's folder and what its compose file reads pass the guard, by their exact names; the folder only
+    /// the door hands compose is found, though compose reads it.
+    /// </summary>
     [Test]
-    public void OnlyTheFoldersExactNames_PassTheGuard()
+    public void OnlyTheFolderAndWhatComposeReads_PassTheGuard()
     {
         string env = Path.Combine(_clone.Elsewhere, ".env");
         File.WriteAllLines(env,
         [
-            "SECRETS_FOLDER=/a", "SITE_SECRETS_FOLDER=/b", "secrets_folder=/c", "SECRETS_FOLDER_2=/d",
-            "API_KEY=x", "# TOKEN=commented", "PORT=80"
+            "SECRETS_FOLDER=/a", "secrets_folder=/c", "SECRETS_FOLDER_2=/d", "API_PORT=5082", "api_port=1",
+            "STACK_SECRETS_FOLDER=/e", "MONGO_URL=x", "# TOKEN=commented"
         ]);
 
-        var run = Call("param($File) (Find-SecretName $File) -join ','", env);
+        var run = Call("param($File) (Find-UnknownName $File 'compose.yml' 'SECRETS_FOLDER') -join ','", env);
 
-        Assert.That(run.Output.Trim(), Is.EqualTo("secrets_folder,SECRETS_FOLDER_2,API_KEY"), run.Error);
+        Assert.That(run.Output.Trim(),
+            Is.EqualTo("secrets_folder,SECRETS_FOLDER_2,api_port,STACK_SECRETS_FOLDER,MONGO_URL"), run.Error);
     }
 
     /// <summary>A setting is read as compose reads it: quotes taken off, a comment cut, a missing one nothing.</summary>

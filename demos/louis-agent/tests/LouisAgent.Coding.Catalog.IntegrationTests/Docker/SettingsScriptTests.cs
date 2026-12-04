@@ -67,7 +67,7 @@ public class SettingsScriptTests
     public void AFolderThatIsntSafe_StopsTheScript_AndNothingIsWritten(string where)
     {
         string? folder = FolderFor(where);
-        WriteEnv(folder is null ? "OTHER=1" : $"SECRETS_FOLDER={folder}",
+        WriteEnv(folder is null ? "LLM_PROFILE=anthropic" : $"SECRETS_FOLDER={folder}",
             $"REPOSITORIES_PATH={_clone.Repositories}");
         WriteStore(TwoSecrets);
 
@@ -109,13 +109,17 @@ public class SettingsScriptTests
     }
 
     /// <summary>
-    /// The .env compose reads names no secret: the folder's own name passes the guard by its exact name, and any
-    /// other name that says secret, key, token or password stops the script, named, its value never shown.
+    /// The .env compose reads names only the folder and what the compose file reads: any other name, one like the
+    /// folder's, a connection string, a salt, or the folder only the door hands compose, stops the script, named, its
+    /// value never shown.
     /// </summary>
     [TestCase("MY_SECRETS_FOLDER")]
     [TestCase("API_KEY")]
     [TestCase("secrets_folder")]
-    public void AnyOtherSecretName_InTheEnv_StopsTheScript(string name)
+    [TestCase("MONGO_URL")]
+    [TestCase("VISITOR_SALT")]
+    [TestCase("STACK_SECRETS_FOLDER")]
+    public void AnyOtherName_InTheEnv_StopsTheScript(string name)
     {
         WriteEnv($"SECRETS_FOLDER={Path.Combine(_clone.Elsewhere, "secrets")}", $"{name}=hidden-value");
         WriteStore(TwoSecrets);
@@ -126,6 +130,53 @@ public class SettingsScriptTests
         {
             Assert.That(run.ExitCode, Is.Not.Zero);
             Assert.That(run.Said, Does.Contain(name).And.Not.Contain("hidden-value"));
+        });
+    }
+
+    /// <summary>
+    /// A folder a running container mounts stops the script before anything is written, whatever config/.env says
+    /// REPOSITORIES_PATH is, since the container could read the file the moment it lands.
+    /// </summary>
+    [Test]
+    public void AFolderARunningContainerMounts_StopsTheScript()
+    {
+        string mounted = Path.Combine(_clone.Elsewhere, "mounted");
+        string folder = Path.Combine(mounted, "secrets");
+        _clone.FakeDocker(0, mounted: mounted);
+        WriteEnv($"SECRETS_FOLDER={folder}");
+        WriteStore(TwoSecrets);
+
+        var run = RunSettings();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(run.ExitCode, Is.Not.Zero);
+            Assert.That(run.Said, Does.Contain("mount"));
+            Assert.That(Directory.Exists(folder), Is.False, "nothing written");
+        });
+    }
+
+    /// <summary>
+    /// A path that names a folder another way than a plain drive path, a device or a share, stops the script, since
+    /// it could reach a mounted folder no comparison of names would catch.
+    /// </summary>
+    [TestCase(@"\\?\")]
+    [TestCase(@"\\localhost\")]
+    [Platform(Exclude = "Linux", Reason = "Device and share paths are Windows'.")]
+    public void AFolderNamedAnotherWay_StopsTheScript(string prefix)
+    {
+        string plain = Path.Combine(_clone.Elsewhere, "secrets");
+        string other = prefix == @"\\?\" ? $@"\\?\{plain}" : $@"\\localhost\{plain[0]}${plain[2..]}";
+        WriteEnv($"SECRETS_FOLDER={other}");
+        WriteStore(TwoSecrets);
+
+        var run = RunSettings();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(run.ExitCode, Is.Not.Zero);
+            Assert.That(run.Said, Does.Contain("plain"));
+            Assert.That(Directory.Exists(plain), Is.False, "nothing written");
         });
     }
 

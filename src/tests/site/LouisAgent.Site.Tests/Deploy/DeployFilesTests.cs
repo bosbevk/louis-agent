@@ -296,7 +296,7 @@ public class DeployFilesTests
             .ToArray();
         string script = File.ReadAllText(Path.Combine(docker, "settings.ps1"));
         string secretsFile =
-            $"- path: ${{SITE_SECRETS_FOLDER:?start the sites with pwsh src/site/docker/up.ps1}}/{file}";
+            $"- path: ${{SITE_STACK_SECRETS_FOLDER:?start the sites with pwsh src/site/docker/up.ps1}}/{file}";
         int at = Array.IndexOf(compose, secretsFile);
 
         Assert.Multiple(() =>

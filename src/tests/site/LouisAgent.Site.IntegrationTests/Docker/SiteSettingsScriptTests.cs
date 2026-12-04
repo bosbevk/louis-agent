@@ -72,7 +72,7 @@ public class SiteSettingsScriptTests
     public void AFolderThatIsntSafe_StopsTheScript_AndNothingIsWritten(string where)
     {
         string? folder = FolderFor(where);
-        _clone.WriteLines(EnvFile, folder is null ? "OTHER=1" : $"SITE_SECRETS_FOLDER={folder}");
+        _clone.WriteLines(EnvFile, folder is null ? "SITE_PORT=5080" : $"SITE_SECRETS_FOLDER={folder}");
 
         var run = _clone.RunScript(Script);
 
@@ -107,19 +107,46 @@ public class SiteSettingsScriptTests
         });
     }
 
-    /// <summary>The sites' .env may stay in config/, and names no secret but its folder's own name.</summary>
-    [Test]
-    public void AnotherSecretName_InTheEnv_StopsTheScript()
+    /// <summary>
+    /// The sites' .env may stay in config/, and names only its folder and what the sites' compose file reads: any
+    /// other name, a connection string or a salt too, or the folder only the door hands compose, stops the script.
+    /// </summary>
+    [TestCase("API_KEY")]
+    [TestCase("MONGO_URL")]
+    [TestCase("VISITOR_SALT")]
+    [TestCase("SITE_STACK_SECRETS_FOLDER")]
+    public void ANameComposeDoesntRead_InTheEnv_StopsTheScript(string name)
     {
-        _clone.WriteLines(EnvFile, $"SITE_SECRETS_FOLDER={Path.Combine(_clone.Elsewhere, "s")}", "API_KEY=hidden");
+        _clone.WriteLines(EnvFile, $"SITE_SECRETS_FOLDER={Path.Combine(_clone.Elsewhere, "s")}", $"{name}=hidden");
 
         var run = _clone.RunScript(Script);
 
         Assert.Multiple(() =>
         {
             Assert.That(run.ExitCode, Is.Not.Zero);
-            Assert.That(run.Said, Does.Contain("API_KEY").And.Not.Contain("hidden"));
+            Assert.That(run.Said, Does.Contain(name).And.Not.Contain("hidden"));
             Assert.That(run.Said, Does.Not.Contain("git doesn't hold"), "the .env itself may stay");
+        });
+    }
+
+    /// <summary>
+    /// A folder a running container mounts, the coding stack's repositories say, stops the script before anything
+    /// is written, since the container could read the files the moment they land.
+    /// </summary>
+    [Test]
+    public void AFolderARunningContainerMounts_StopsTheScript()
+    {
+        string folder = Path.Combine(_clone.Elsewhere, "mounted", "site-secrets");
+        _clone.FakeDocker(0, mounted: Path.Combine(_clone.Elsewhere, "mounted"));
+        _clone.WriteLines(EnvFile, $"SITE_SECRETS_FOLDER={folder}");
+
+        var run = _clone.RunScript(Script);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(run.ExitCode, Is.Not.Zero);
+            Assert.That(run.Said, Does.Contain("mount"));
+            Assert.That(Directory.Exists(folder), Is.False, "nothing written");
         });
     }
 

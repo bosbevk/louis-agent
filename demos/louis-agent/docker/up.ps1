@@ -2,11 +2,12 @@
 .SYNOPSIS
 Runs docker compose for the code-review stack, the one way a repository workflow starts it: compose gets this
 stack's file and config/.env by their full paths, then your arguments as you gave them.
-It checks SECRETS_FOLDER as settings.ps1 does and hands compose that folder, whatever your shell holds. While a file
-named like a secret (.env of any kind, secrets*, *.pem, *.key, *.pfx; examples, a stack's config/.env that names no
-secret and files git holds aside) lies anywhere under this repository or REPOSITORIES_PATH, which the agent's
-containers mount, it names each on stderr, never reading it, and runs only down, stop, build, config, ps, logs and
-images. What compose prints and its exit code pass through; this script prints nothing of its own on stdout.
+It checks SECRETS_FOLDER as settings.ps1 does and hands compose that folder as STACK_SECRETS_FOLDER, which only
+this script sets. While a file named like a secret (.env of any kind, secrets*, *.pem, *.key, *.pfx; examples, files
+git holds and this clone's two stacks' config/.env aside, while each names only what its compose file reads) lies
+anywhere under this repository or REPOSITORIES_PATH, which the agent's containers mount, it names each on stderr,
+never reading it, and runs only down, stop, build, config, ps, logs and images. What compose prints and its exit
+code pass through; this script prints nothing of its own on stdout.
 
 .DESCRIPTION
   up.ps1 up -d                          starts the stack
@@ -22,15 +23,26 @@ $Clone = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../..'))
 $ComposeFile = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot 'docker-compose.yml'))
 $EnvFile = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../config/.env'))
 
-# The folder the secrets are read from, checked, and what lies where the containers can read.
+# This clone's sites' .env, which the agent's containers can read as well, held to what the sites' compose reads.
+$SitesEnvFile = [IO.Path]::GetFullPath((Join-Path $Clone 'src/site/config/.env'))
+$SitesComposeFile = [IO.Path]::GetFullPath((Join-Path $Clone 'src/site/docker/docker-compose.yml'))
+
+# The .env names only what compose reads, and the folders are checked.
+Assert-KnownName $EnvFile $ComposeFile 'SECRETS_FOLDER'
 $Repositories = Assert-RepositoriesPath (Read-EnvSetting $EnvFile 'REPOSITORIES_PATH')
 $SecretsFolder = Assert-SecretsFolder 'SECRETS_FOLDER' (Read-EnvSetting $EnvFile 'SECRETS_FOLDER') $Clone $Repositories
-$found = @(Find-StraySecret @($Clone, $Repositories))
+
+# What lies where the containers can read: every file named like a secret, the two stacks' own .env files of this
+# clone aside, and the sites' one too once it names what its compose file doesn't read.
+$ownEnv = { param($File) $File -eq $EnvFile -or $File -eq $SitesEnvFile }
+$found = @(Find-StraySecret @($Clone, $Repositories) $ownEnv)
+$sitesUnknown = @(Find-UnknownName $SitesEnvFile $SitesComposeFile 'SITE_SECRETS_FOLDER')
+if ($sitesUnknown.Count -gt 0) { $found += "$SitesEnvFile, which names $($sitesUnknown -join ', ')" }
 Assert-MayRun $found (Find-ComposeCommand ([string[]]$args))
 
-# Compose reads both folders from its own environment, set here over anything the shell held, so it mounts the
-# repositories that were scanned and reads the secrets from the folder that was checked.
-$env:SECRETS_FOLDER = $SecretsFolder
+# Compose reads the secrets from a folder only this script hands it, from the checked one, so compose started any
+# other way stops; and it mounts the repositories that were scanned, set here over anything the shell held.
+$env:STACK_SECRETS_FOLDER = $SecretsFolder
 $env:REPOSITORIES_PATH = $Repositories
 & docker compose -f $ComposeFile --env-file $EnvFile @args
 exit $LASTEXITCODE

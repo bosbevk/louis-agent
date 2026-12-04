@@ -65,7 +65,7 @@ public class UpScriptTests
     [Test]
     public void AFolderTheShellSet_IsReplacedByTheCheckedOne()
     {
-        _clone.Inherited["SECRETS_FOLDER"] = _clone.InClone("demos/louis-agent/secrets");
+        _clone.Inherited["STACK_SECRETS_FOLDER"] = _clone.InClone("demos/louis-agent/secrets");
 
         _clone.RunScript(Script, "up", "-d");
 
@@ -212,6 +212,82 @@ public class UpScriptTests
         var run = _clone.RunScript(Script, "up", "-d");
 
         Assert.That(run.ExitCode, Is.EqualTo(ComposesExit), run.Error);
+    }
+
+    /// <summary>
+    /// Another repository's config/.env is no stack's own, so it is named and stops a start whatever it holds, a
+    /// connection string that names no word of a secret too.
+    /// </summary>
+    [Test]
+    public void AnotherRepositorysConfigEnv_IsNamed_AndStopsAStart()
+    {
+        string file = Plant("other/config/.env");
+        File.WriteAllText(file, "DATABASE_URL=postgres://planted-value@host/db\n");
+
+        var run = _clone.RunScript(Script, "up", "-d");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(run.ExitCode, Is.Not.Zero);
+            Assert.That(run.Said, Does.Contain(file).And.Not.Contain("planted-value"));
+            Assert.That(_clone.DockerArgs, Is.Empty);
+        });
+    }
+
+    /// <summary>
+    /// A package restored into a Python environment is not a kept secret, so its certificates don't stop a start;
+    /// the walk never goes into such a folder.
+    /// </summary>
+    [Test]
+    public void APackagesCertificate_DoesNotStopAStart()
+    {
+        Plant("other/.venv/Lib/site-packages/certifi/cacert.pem");
+
+        var run = _clone.RunScript(Script, "up", "-d");
+
+        Assert.That(run.ExitCode, Is.EqualTo(ComposesExit), run.Error);
+    }
+
+    /// <summary>
+    /// The stack's .env names only its folder and what its compose file reads; any other name, or the folder only
+    /// the door hands compose, stops every command, named, its value never shown.
+    /// </summary>
+    [TestCase("MONGO_URL")]
+    [TestCase("VISITOR_SALT")]
+    [TestCase("STACK_SECRETS_FOLDER")]
+    public void ANameComposeDoesntRead_InTheEnv_StopsIt(string name)
+    {
+        _clone.WriteLines(EnvFile, $"SECRETS_FOLDER={_folder}", $"REPOSITORIES_PATH={_clone.Repositories}",
+            $"{name}=hidden-value");
+
+        var run = _clone.RunScript(Script, "ps");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(run.ExitCode, Is.Not.Zero);
+            Assert.That(run.Said, Does.Contain(name).And.Not.Contain("hidden-value"));
+            Assert.That(_clone.DockerArgs, Is.Empty);
+        });
+    }
+
+    /// <summary>
+    /// This clone's sites' .env, which the agent's containers can read too, passes while it names only what the
+    /// sites' compose file reads, and stops a start once it names anything else.
+    /// </summary>
+    [TestCase("SITE_SECRETS_FOLDER=/elsewhere/site-secrets", true)]
+    [TestCase("MONGO_URL=mongodb://planted-value@host", false)]
+    public void TheSitesEnvInThisClone_IsHeldToWhatItsComposeReads(string line, bool passes)
+    {
+        _clone.WriteLines("src/site/config/.env", line);
+
+        var run = _clone.RunScript(Script, "up", "-d");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(run.ExitCode, Is.Not.Zero, run.Error);
+            Assert.That(_clone.DockerArgs, passes ? Is.Not.Empty : Is.Empty, "whether compose ran");
+            Assert.That(run.Said, passes ? Is.Empty : Does.Contain("MONGO_URL").And.Not.Contain("planted-value"));
+        });
     }
 
     /// <summary>A file under the repositories, in a repository of its own when its folder is named "other".</summary>

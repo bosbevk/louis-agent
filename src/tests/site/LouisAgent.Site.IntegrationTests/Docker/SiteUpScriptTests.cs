@@ -47,7 +47,7 @@ public class SiteUpScriptTests
     [Test]
     public void WithNothingFound_ComposeRuns_AsGiven_WithTheCheckedFolder()
     {
-        _clone.Inherited["SITE_SECRETS_FOLDER"] = _clone.InClone("src/site/secrets");
+        _clone.Inherited["SITE_STACK_SECRETS_FOLDER"] = _clone.InClone("src/site/secrets");
 
         var run = _clone.RunScript(Script, "up", "-d", "--build");
 

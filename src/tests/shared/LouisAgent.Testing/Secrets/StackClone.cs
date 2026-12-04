@@ -56,6 +56,8 @@ public sealed class StackClone : IDisposable
         Directory.CreateDirectory(clone.Home);
         Directory.CreateDirectory(clone.Elsewhere);
         clone.Run("git", ["init", "--quiet", clone.Clone]);
+        // A stand-in docker from the start, so no script ever asks the real one, and no container is running.
+        clone.FakeDocker(0);
         return clone;
     }
 
@@ -66,30 +68,22 @@ public sealed class StackClone : IDisposable
     private string StandIns => Path.Combine(Root, "stand-ins");
 
     /// <summary>
-    /// Puts a stand-in docker first on the PATH: it prints one line, keeps its arguments, the secrets folders and the
-    /// repositories folder it was handed, and ends with this exit code.
+    /// Puts a stand-in docker first on the PATH (<see cref="StandInDocker"/>), ending a compose run with this exit
+    /// code, with a running container that mounts this folder when one is given.
     /// </summary>
-    public void FakeDocker(int exitCode)
+    public void FakeDocker(int exitCode, string? mounted = null)
     {
         Directory.CreateDirectory(StandIns);
-        string[] script =
-        [
-            "$args | Set-Content -LiteralPath (Join-Path $PSScriptRoot 'docker-args.txt')",
-            "\"$env:SECRETS_FOLDER|$env:SITE_SECRETS_FOLDER\" | Set-Content (Join-Path $PSScriptRoot 'docker-env.txt')",
-            "\"$env:REPOSITORIES_PATH\" | Set-Content (Join-Path $PSScriptRoot 'docker-repositories.txt')",
-            "'compose says hello'",
-            $"exit {exitCode}"
-        ];
-        File.WriteAllLines(Path.Combine(StandIns, "docker.ps1"), script);
+        File.WriteAllLines(Path.Combine(StandIns, "docker.ps1"), StandInDocker.Script(exitCode, mounted));
     }
 
     /// <summary>The arguments the stand-in docker was started with, or none when it wasn't.</summary>
     public string[] DockerArgs => ReadStandIn("docker-args.txt");
 
-    /// <summary>The secrets folders the stand-in docker was handed, coding's then the sites', with a bar.</summary>
+    /// <summary>The secrets folders a door handed the stand-in docker, coding's then the sites', with a bar.</summary>
     public string DockerFolders => string.Join("", ReadStandIn("docker-env.txt"));
 
-    /// <summary>The repositories folder the stand-in docker was handed, which compose mounts at /repositories.</summary>
+    /// <summary>The repositories folder the stand-in docker was handed, mounted at /repositories.</summary>
     public string DockerRepositories => string.Join("", ReadStandIn("docker-repositories.txt"));
 
     /// <summary>The full path of a file or folder of the clone, given as the repository names it.</summary>

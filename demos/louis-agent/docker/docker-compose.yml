@@ -4,8 +4,8 @@
 # from your shell: the model profile (LLM_PROFILE), the MCP transport (MCP_TRANSPORT) and the peer the API asks
 # (AGENT_PEER_SELF). The secrets are in secrets.env, in the folder config/.env names as SECRETS_FOLDER, outside every
 # repository, which settings.ps1 writes from your user secrets (dotnet user-secrets, id louis-agent). Start the stack
-# with pwsh demos/louis-agent/docker/up.ps1, which checks that folder and hands it to compose; without it, or without
-# the file, compose stops.
+# with pwsh demos/louis-agent/docker/up.ps1, which checks that folder and hands it to compose as STACK_SECRETS_FOLDER,
+# a name no file sets; started any other way, or without the file, compose stops.
 name: louis-agent
 
 services:
@@ -18,7 +18,7 @@ services:
         RUNNER_GID: ${RUNNER_GID:-10001}
     container_name: rider_mcp_server
     env_file:
-      - path: ${SECRETS_FOLDER:?start the stack with pwsh demos/louis-agent/docker/up.ps1}/secrets.env
+      - path: ${STACK_SECRETS_FOLDER:?start the stack with pwsh demos/louis-agent/docker/up.ps1}/secrets.env
         required: true
     environment:
       # The program reads appsettings.Docker.json; both names, since the transport decides which host it builds.
@@ -61,7 +61,7 @@ services:
         RUNNER_GID: ${RUNNER_GID:-10001}
     image: louis-agent-acp:latest
     env_file:
-      - path: ${SECRETS_FOLDER:?start the stack with pwsh demos/louis-agent/docker/up.ps1}/secrets.env
+      - path: ${STACK_SECRETS_FOLDER:?start the stack with pwsh demos/louis-agent/docker/up.ps1}/secrets.env
         required: true
     environment:
       DOTNET_ENVIRONMENT: Docker
@@ -95,7 +95,7 @@ services:
     image: louis-agent-api:latest
     container_name: louis_agent_api
     env_file:
-      - path: ${SECRETS_FOLDER:?start the stack with pwsh demos/louis-agent/docker/up.ps1}/secrets.env
+      - path: ${STACK_SECRETS_FOLDER:?start the stack with pwsh demos/louis-agent/docker/up.ps1}/secrets.env
         required: true
     environment:
       DOTNET_ENVIRONMENT: Docker
@@ -132,7 +132,7 @@ services:
         RUNNER_GID: ${RUNNER_GID:-10001}
     container_name: rider_csharp_agent
     env_file:
-      - path: ${SECRETS_FOLDER:?start the stack with pwsh demos/louis-agent/docker/up.ps1}/secrets.env
+      - path: ${STACK_SECRETS_FOLDER:?start the stack with pwsh demos/louis-agent/docker/up.ps1}/secrets.env
         required: true
     environment:
       DOTNET_ENVIRONMENT: Docker

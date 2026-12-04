@@ -7,19 +7,17 @@ Nothing here writes to stdout, so a script that starts a stack keeps stdout for 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-# The settings whose names say secret but hold only where the secrets are: the one name of each stack's folder.
-$NotSecret = @('SECRETS_FOLDER', 'SITE_SECRETS_FOLDER')
-
-# A name in a .env that says it holds a secret.
-$SecretWords = 'KEY|SECRET|TOKEN|PASSWORD'
+# The folders compose reads the secrets from, which only a stack's door hands it, from the checked folder; a .env that
+# set one would let compose start without the door.
+$DoorOnly = @('STACK_SECRETS_FOLDER', 'SITE_STACK_SECRETS_FOLDER')
 
 # A file named as secrets are kept: a .env of any kind, a secrets file, a key or a certificate; and the examples,
 # which hold none.
 $SecretFileName = '^(\.env(\..+)?|secrets.*|.+\.(pem|key|pfx))$'
 $ExampleName = '\.(example|sample)$'
 
-# The folders a scan never walks: git's own, and packages restored from the web.
-$SkippedFolders = '[\\/](\.git|node_modules)[\\/]'
+# The folders a scan never goes into: git's own, and packages restored from the web, Node's and Python's.
+$SkippedFolders = @('.git', 'node_modules', 'site-packages')
 
 # The compose commands that start nothing, so they may run while a file named like a secret is still found.
 $WhileFound = @('down', 'stop', 'build', 'config', 'ps', 'logs', 'images')
@@ -78,12 +76,32 @@ function Read-EnvSetting([string]$EnvFile, [string]$Name) {
     return $null
 }
 
-function Find-SecretName([string]$EnvFile) {
-    # The names in a .env that say key, secret, token or password, save the exact names of the secrets' folders;
-    # their values are never read out.
+function Get-ComposeVariable([string]$ComposeFile) {
+    # The variables a compose file reads, as compose itself lists them; no answer stops the script, since without
+    # it no .env can be held to them.
+    $listed = & docker compose -f $ComposeFile config --variables --format json 2>$null
+    if ($LASTEXITCODE -ne 0) { throw "docker compose could not list the variables $ComposeFile reads." }
+    return @(($listed | Out-String | ConvertFrom-Json).PSObject.Properties.Name)
+}
+
+function Find-UnknownName([string]$EnvFile, [string]$ComposeFile, [string]$FolderName) {
+    # The names a stack's .env sets that are neither its folder nor what its compose file reads, or the folder only
+    # the door hands compose; their values are never read out.
     if (-not (Test-Path -LiteralPath $EnvFile)) { return @() }
+    $known = @(@(Get-ComposeVariable $ComposeFile) + $FolderName | Where-Object { $DoorOnly -cnotcontains $_ })
     return @(Get-Content -LiteralPath $EnvFile | ForEach-Object { ($_ -split '=', 2)[0].Trim() } |
-        Where-Object { $_ -and -not $_.StartsWith('#') -and $_ -match $SecretWords -and $NotSecret -cnotcontains $_ })
+        Where-Object { $_ -and -not $_.StartsWith('#') -and $known -cnotcontains $_ })
+}
+
+function Assert-KnownName([string]$EnvFile, [string]$ComposeFile, [string]$FolderName) {
+    # A .env the agent's containers can read names only the stack's folder and what its compose file reads; any
+    # other name is refused, so a secret, a connection string or a salt never lands there.
+    $unknown = @(Find-UnknownName $EnvFile $ComposeFile $FolderName)
+    if ($unknown.Count -eq 0) { return }
+    $names = $unknown -join ', '
+    $where = 'a secret goes in the store settings.ps1 writes from, a program''s setting in its appsettings'
+    $what = "$EnvFile names what its stack's compose file doesn't read, which the agent's containers can read: $names."
+    throw "$what Take each out: $where."
 }
 
 function Resolve-RealPath([string]$Path) {
@@ -122,10 +140,47 @@ function Test-InGitTree([string]$Path) {
     return $LASTEXITCODE -eq 0 -and $answers -contains 'true'
 }
 
+function Test-PlainPath([string]$Path) {
+    # A path written the one plain way, a drive on Windows and a root elsewhere: a device path (\\?\, \\.\) or a
+    # share (\\host\C$) can name a folder no comparison of names would know for the same one.
+    if ($IsWindows) { return $Path -match '^[A-Za-z]:[\\/]' }
+    return $Path.StartsWith('/')
+}
+
+function Get-MountedFolder {
+    # The host folders the running containers mount, as Docker itself says; with no Docker running, none.
+    if (-not (Get-Command docker -ErrorAction SilentlyContinue)) { return @() }
+    $running = @(& docker ps -q 2>$null)
+    if ($LASTEXITCODE -ne 0 -or $running.Count -eq 0) { return @() }
+    $described = & docker inspect @running 2>$null
+    if ($LASTEXITCODE -ne 0) { throw 'docker could not describe the running containers, so their mounts are unknown.' }
+    $sources = @(($described | Out-String | ConvertFrom-Json) | ForEach-Object { $_.Mounts } |
+        Where-Object { $_.Type -eq 'bind' -and $_.Source } | ForEach-Object { $_.Source })
+    # Docker Desktop may show a Windows folder as the path its own Linux machine reaches it by.
+    return @($sources | ForEach-Object {
+        if ($_ -notmatch '^/(run/desktop/mnt/host|host_mnt)/([a-z])(/.*)?$') { return $_ }
+        "$($Matches[2]):$($Matches[3])"
+    })
+}
+
+function Assert-NotMounted([string]$Name, [string]$Folder) {
+    # The secrets folder is under no folder a running container mounts, whatever any file the agent can write says,
+    # since the container could read a file the moment it lands.
+    $real = Resolve-RealPath $Folder
+    foreach ($source in @(Get-MountedFolder)) {
+        if (-not (Test-PlainPath $source)) { continue }
+        if (Test-Within $real (Resolve-RealPath $source)) {
+            throw "$Name, $Folder, is inside $source, which a running container mounts: pick a folder none mounts."
+        }
+    }
+}
+
 function Assert-RepositoriesPath([string]$Folder) {
     # The repositories folder the coding stack mounts, checked: given and absolute, since compose would resolve a
     # relative one from its own folder, and as it really resolves, so the door hands compose the folder it scanned.
-    if (-not $Folder) { throw 'REPOSITORIES_PATH isn''t set in config/.env: set it to the folder of your repositories.' }
+    if (-not $Folder) {
+        throw 'REPOSITORIES_PATH isn''t set in config/.env: set it to the folder of your repositories.'
+    }
     if (-not [IO.Path]::IsPathFullyQualified($Folder)) {
         throw "REPOSITORIES_PATH must be an absolute path, not $Folder."
     }
@@ -137,6 +192,9 @@ function Assert-SecretsFolder([string]$Name, [string]$Folder, [string]$Clone, [s
     # resolves, outside this clone, outside the repositories the agent mounts and outside any git work tree.
     if (-not $Folder) { throw "$Name isn't set in config/.env: set it to a folder outside every repository." }
     if (-not [IO.Path]::IsPathFullyQualified($Folder)) { throw "$Name must be an absolute path, not $Folder." }
+    if (-not (Test-PlainPath $Folder)) {
+        throw "$Name, $Folder, must be a plain path (C:\… on Windows, /… elsewhere), never a device or a share."
+    }
     $real = Resolve-RealPath $Folder
     if (Test-Within $real (Resolve-RealPath $Clone)) { throw "$Name, $Folder, is inside this repository." }
     if ($RepositoriesPath -and (Test-Within $real (Resolve-RealPath $RepositoriesPath))) {
@@ -187,21 +245,29 @@ function Test-Tracked([string]$File) {
     return $LASTEXITCODE -eq 0
 }
 
-function Find-StraySecret([string[]]$Roots) {
+function Find-StraySecret([string[]]$Roots, [scriptblock]$IsOwnEnv) {
     # Every file under the folders named as secrets are kept that git doesn't hold, in a repository or loose, an
-    # example aside, and a stack's config/.env aside when it names no secret: each path, its content never read.
-    $options = [IO.EnumerationOptions]::new()
-    $options.RecurseSubdirectories = $true
-    $options.IgnoreInaccessible = $true
-    $options.AttributesToSkip = [IO.FileAttributes]::ReparsePoint
+    # example aside, and a .env the door says is a stack's own aside: each path, its content never read. A folder
+    # of git's own or of restored packages is never gone into, nor a link, which may lead anywhere.
     $found = [Collections.Generic.List[string]]::new()
+    $folders = [Collections.Generic.Stack[IO.DirectoryInfo]]::new()
     foreach ($root in @($Roots | Where-Object { $_ -and (Test-Path -LiteralPath $_) })) {
-        foreach ($file in [IO.Directory]::EnumerateFiles([IO.Path]::GetFullPath($root), '*', $options)) {
-            if ($file -match $SkippedFolders -or $found.Contains($file)) { continue }
-            $name = [IO.Path]::GetFileName($file)
-            if ($name -notmatch $SecretFileName -or $name -match $ExampleName) { continue }
-            $inConfig = (Split-Path (Split-Path $file -Parent) -Leaf) -eq 'config'
-            if ($name -eq '.env' -and $inConfig -and @(Find-SecretName $file).Count -eq 0) { continue }
+        $folders.Push([IO.DirectoryInfo]::new([IO.Path]::GetFullPath($root)))
+    }
+    while ($folders.Count -gt 0) {
+        $folder = $folders.Pop()
+        try { $entries = @($folder.EnumerateFileSystemInfos()) } catch [UnauthorizedAccessException] { continue }
+        foreach ($entry in $entries) {
+            if ($entry.Attributes -band [IO.FileAttributes]::ReparsePoint) { continue }
+            if ($entry -is [IO.DirectoryInfo]) {
+                if ($SkippedFolders -notcontains $entry.Name) { $folders.Push($entry) }
+                continue
+            }
+            $file = $entry.FullName
+            if ($found.Contains($file) -or $entry.Name -notmatch $SecretFileName -or $entry.Name -match $ExampleName) {
+                continue
+            }
+            if ($IsOwnEnv -and (& $IsOwnEnv $file)) { continue }
             if (Test-Tracked $file) { continue }
             $found.Add($file)
         }
@@ -232,6 +298,7 @@ function Assert-MayRun([string[]]$Found, [string]$Command) {
         "Only $allowed run while one is there."
 }
 
-Export-ModuleMember -Function Read-OldValue, Assert-Plain, Read-Store, Read-EnvSetting, Find-SecretName,
-    Resolve-RealPath, Test-Within, Test-InGitTree, Assert-RepositoriesPath, Assert-SecretsFolder, New-SecretsFolder, Write-SecretsFile,
-    Find-StraySecret, Find-ComposeCommand, Assert-MayRun
+Export-ModuleMember -Function Read-OldValue, Assert-Plain, Read-Store, Read-EnvSetting, Get-ComposeVariable,
+    Find-UnknownName, Assert-KnownName, Resolve-RealPath, Test-Within, Test-InGitTree, Test-PlainPath,
+    Get-MountedFolder, Assert-NotMounted, Assert-RepositoriesPath, Assert-SecretsFolder, New-SecretsFolder,
+    Write-SecretsFile, Find-StraySecret, Find-ComposeCommand, Assert-MayRun
