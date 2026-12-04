@@ -83,8 +83,9 @@ if ($secretNames.Count -gt 0) {
 }
 
 # The folder the file goes in, checked before anything is read from the store or written.
+$Repositories = Assert-RepositoriesPath (Read-EnvSetting $composeFile 'REPOSITORIES_PATH')
 $SecretsFolder = Assert-SecretsFolder 'SECRETS_FOLDER' (Read-EnvSetting $composeFile 'SECRETS_FOLDER') $Clone `
-    (Read-EnvSetting $composeFile 'REPOSITORIES_PATH')
+    $Repositories
 $Target = Join-Path $SecretsFolder 'secrets.env'
 
 # Each key as compose passes it to a container, one KEY=value line each, in UTF-8 with no byte-order mark.

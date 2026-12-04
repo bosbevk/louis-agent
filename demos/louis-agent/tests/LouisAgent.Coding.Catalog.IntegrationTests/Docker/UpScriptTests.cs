@@ -73,6 +73,47 @@ public class UpScriptTests
     }
 
     /// <summary>
+    /// A repositories folder the shell already set is replaced by the one the door scanned, so compose mounts the
+    /// folder that was looked through, never another.
+    /// </summary>
+    [Test]
+    public void ARepositoriesFolderTheShellSet_IsReplacedByTheScannedOne()
+    {
+        string unscanned = Path.Combine(_clone.Elsewhere, "unscanned");
+        Directory.CreateDirectory(unscanned);
+        _clone.Inherited["REPOSITORIES_PATH"] = unscanned;
+
+        var run = _clone.RunScript(Script, "up", "-d");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(run.ExitCode, Is.EqualTo(ComposesExit), run.Error);
+            Assert.That(_clone.DockerRepositories, Is.EqualTo(_clone.Repositories));
+        });
+    }
+
+    /// <summary>
+    /// A repositories folder the .env names relatively, or in a line the door can't read, stops it before compose
+    /// runs: compose would resolve or read it otherwise than the door, and mount a folder nobody scanned.
+    /// </summary>
+    [TestCase("REPOSITORIES_PATH=../../repositories")]
+    [TestCase("export REPOSITORIES_PATH=/somewhere")]
+    [TestCase("REPOSITORIES_PATH: /somewhere")]
+    public void ARepositoriesFolderTheDoorCantPin_StopsIt(string line)
+    {
+        _clone.WriteLines(EnvFile, $"SECRETS_FOLDER={_folder}", line);
+
+        var run = _clone.RunScript(Script, "up", "-d");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(run.ExitCode, Is.Not.Zero);
+            Assert.That(_clone.DockerArgs, Is.Empty);
+            Assert.That(run.Said, Does.Contain("REPOSITORIES_PATH"));
+        });
+    }
+
+    /// <summary>
     /// A file named like a secret, in another repository, loose under the repositories or in this clone's old folder,
     /// is named, never read, and stops a start before compose runs.
     /// </summary>

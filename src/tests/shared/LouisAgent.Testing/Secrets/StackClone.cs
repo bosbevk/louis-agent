@@ -66,8 +66,8 @@ public sealed class StackClone : IDisposable
     private string StandIns => Path.Combine(Root, "stand-ins");
 
     /// <summary>
-    /// Puts a stand-in docker first on the PATH: it prints one line, keeps its arguments and the secrets folders it
-    /// was handed, and ends with this exit code.
+    /// Puts a stand-in docker first on the PATH: it prints one line, keeps its arguments, the secrets folders and the
+    /// repositories folder it was handed, and ends with this exit code.
     /// </summary>
     public void FakeDocker(int exitCode)
     {
@@ -76,6 +76,7 @@ public sealed class StackClone : IDisposable
         [
             "$args | Set-Content -LiteralPath (Join-Path $PSScriptRoot 'docker-args.txt')",
             "\"$env:SECRETS_FOLDER|$env:SITE_SECRETS_FOLDER\" | Set-Content (Join-Path $PSScriptRoot 'docker-env.txt')",
+            "\"$env:REPOSITORIES_PATH\" | Set-Content (Join-Path $PSScriptRoot 'docker-repositories.txt')",
             "'compose says hello'",
             $"exit {exitCode}"
         ];
@@ -87,6 +88,9 @@ public sealed class StackClone : IDisposable
 
     /// <summary>The secrets folders the stand-in docker was handed, coding's then the sites', with a bar.</summary>
     public string DockerFolders => string.Join("", ReadStandIn("docker-env.txt"));
+
+    /// <summary>The repositories folder the stand-in docker was handed, which compose mounts at /repositories.</summary>
+    public string DockerRepositories => string.Join("", ReadStandIn("docker-repositories.txt"));
 
     /// <summary>The full path of a file or folder of the clone, given as the repository names it.</summary>
     public string InClone(string path) => Path.GetFullPath(Path.Combine(Clone, path));

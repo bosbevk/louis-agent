@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.Extensions.Configuration;
 
 namespace LouisAgent.Coding.Tests.Host;
@@ -202,6 +203,16 @@ public class StackChildrenTests
             .Where(file => oldFolders.Any(ReadWithSlashes(file).Contains));
 
         Assert.That(naming, Is.Empty);
+    }
+
+    /// <summary>Each of Rider's templates is JSON Rider can read, so a copy of one loads as it is.</summary>
+    [TestCase("rider-acp.example.json")]
+    [TestCase("rider-mcp-servers.example.json")]
+    public void EachRiderTemplate_IsJson(string template)
+    {
+        string path = Path.Combine(TestPaths.RepoRoot, "demos/louis-agent/config/rider", template);
+
+        Assert.DoesNotThrow(() => JsonDocument.Parse(File.ReadAllText(path)).Dispose());
     }
 
     /// <summary>The kinds of file that run or are run from: scripts, templates, examples and the pages' code.</summary>

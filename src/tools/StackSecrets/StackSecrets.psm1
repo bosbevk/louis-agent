@@ -64,6 +64,11 @@ function Read-EnvSetting([string]$EnvFile, [string]$Name) {
     # One setting of a .env as compose reads it, or nothing when the file or the line isn't there or it is empty.
     if (-not (Test-Path -LiteralPath $EnvFile)) { return $null }
     foreach ($line in Get-Content -LiteralPath $EnvFile) {
+        # compose also reads "export NAME=" and "NAME: value"; such a line would be read here as no setting at all.
+        $bare = $line.Trim()
+        if ($bare.StartsWith("export $Name") -or $bare.StartsWith("${Name}:") -or $bare.StartsWith("$Name :")) {
+            throw "config/.env names $Name in a form this script doesn't read: write it as $Name=value."
+        }
         $at = $line.IndexOf('=')
         if ($line.TrimStart().StartsWith('#') -or $at -le 0) { continue }
         if ($line.Substring(0, $at).Trim() -ne $Name) { continue }
@@ -115,6 +120,16 @@ function Test-InGitTree([string]$Path) {
     if (-not $nearest) { return $false }
     $answers = @(& git -C $nearest rev-parse --is-inside-work-tree --is-inside-git-dir 2>$null)
     return $LASTEXITCODE -eq 0 -and $answers -contains 'true'
+}
+
+function Assert-RepositoriesPath([string]$Folder) {
+    # The repositories folder the coding stack mounts, checked: given and absolute, since compose would resolve a
+    # relative one from its own folder, and as it really resolves, so the door hands compose the folder it scanned.
+    if (-not $Folder) { throw 'REPOSITORIES_PATH isn''t set in config/.env: set it to the folder of your repositories.' }
+    if (-not [IO.Path]::IsPathFullyQualified($Folder)) {
+        throw "REPOSITORIES_PATH must be an absolute path, not $Folder."
+    }
+    return Resolve-RealPath $Folder
 }
 
 function Assert-SecretsFolder([string]$Name, [string]$Folder, [string]$Clone, [string]$RepositoriesPath) {
@@ -218,5 +233,5 @@ function Assert-MayRun([string[]]$Found, [string]$Command) {
 }
 
 Export-ModuleMember -Function Read-OldValue, Assert-Plain, Read-Store, Read-EnvSetting, Find-SecretName,
-    Resolve-RealPath, Test-Within, Test-InGitTree, Assert-SecretsFolder, New-SecretsFolder, Write-SecretsFile,
+    Resolve-RealPath, Test-Within, Test-InGitTree, Assert-RepositoriesPath, Assert-SecretsFolder, New-SecretsFolder, Write-SecretsFile,
     Find-StraySecret, Find-ComposeCommand, Assert-MayRun

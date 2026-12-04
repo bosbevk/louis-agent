@@ -1,3 +1,4 @@
+using System.Runtime.Versioning;
 using LouisAgent.Testing.Secrets;
 
 namespace LouisAgent.Coding.Catalog.IntegrationTests.Docker;
@@ -152,6 +153,7 @@ public class SettingsScriptTests
     /// <summary>On Linux the folder it makes is its owner's alone, and so is the file.</summary>
     [Test]
     [Platform(Exclude = "Win", Reason = "Windows has no Unix file modes.")]
+    [UnsupportedOSPlatform("windows")]
     public void OnLinux_TheFolderAndTheFile_AreTheOwnersAlone()
     {
         string folder = Path.Combine(_clone.Elsewhere, "secrets");
@@ -173,6 +175,7 @@ public class SettingsScriptTests
     /// <summary>On Linux a folder others can write is refused, since they could swap the file for their own.</summary>
     [Test]
     [Platform(Exclude = "Win", Reason = "Windows has no Unix file modes.")]
+    [UnsupportedOSPlatform("windows")]
     public void OnLinux_AFolderOthersCanWrite_StopsTheScript()
     {
         string folder = Path.Combine(_clone.Elsewhere, "secrets");
@@ -217,7 +220,12 @@ public class SettingsScriptTests
     }
 
     /// <summary>Writes the stack's config/.env, one line each.</summary>
-    private void WriteEnv(params string[] lines) => _clone.WriteLines(EnvFile, lines);
+    private void WriteEnv(params string[] lines)
+    {
+        // The stack can't run without its repositories folder, so a test that names none gets the clone's.
+        bool named = lines.Any(line => line.StartsWith("REPOSITORIES_PATH"));
+        _clone.WriteLines(EnvFile, named ? lines : [.. lines, $"REPOSITORIES_PATH={_clone.Repositories}"]);
+    }
 
     /// <summary>Keeps these secrets in the coding programs' store.</summary>
     private void WriteStore(string json) => _clone.WriteStore(DeveloperSecrets.Id, json);

@@ -5,13 +5,13 @@
       "args": [
         "-NoProfile",
         "-File",
-        "C:\path\to\louis-agent-solution\demos\louis-agent\docker\up.ps1",
+        "C:\\path\\to\\louis-agent-solution\\demos\\louis-agent\\docker\\up.ps1",
         "run",
         "--rm",
         "-T",
         "mcp-server"
       ],
-      "cwd": "C:\path\to\louis-agent-solution"
+      "cwd": "C:\\path\\to\\louis-agent-solution"
     }
   }
 }

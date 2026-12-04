@@ -23,12 +23,14 @@ $ComposeFile = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot 'docker-compose.y
 $EnvFile = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../config/.env'))
 
 # The folder the secrets are read from, checked, and what lies where the containers can read.
-$Repositories = Read-EnvSetting $EnvFile 'REPOSITORIES_PATH'
+$Repositories = Assert-RepositoriesPath (Read-EnvSetting $EnvFile 'REPOSITORIES_PATH')
 $SecretsFolder = Assert-SecretsFolder 'SECRETS_FOLDER' (Read-EnvSetting $EnvFile 'SECRETS_FOLDER') $Clone $Repositories
 $found = @(Find-StraySecret @($Clone, $Repositories))
 Assert-MayRun $found (Find-ComposeCommand ([string[]]$args))
 
-# Compose reads the folder from its own environment, set here over anything the shell held.
+# Compose reads both folders from its own environment, set here over anything the shell held, so it mounts the
+# repositories that were scanned and reads the secrets from the folder that was checked.
 $env:SECRETS_FOLDER = $SecretsFolder
+$env:REPOSITORIES_PATH = $Repositories
 & docker compose -f $ComposeFile --env-file $EnvFile @args
 exit $LASTEXITCODE
