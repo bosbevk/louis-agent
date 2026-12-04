@@ -197,4 +197,10 @@ as places holes hide.
 
 ## Approved during the build
 
-Nothing yet.
+- **One script module for the four scripts** (2026-12-04, `/investigate-a-finding`'s pick, taken under Louis's
+  "findings goes to investigate"). The shared PowerShell, the folder checks, the atomic write and the scan, is one
+  module, `src/tools/StackSecrets/StackSecrets.psm1`, which all four scripts import from `$PSScriptRoot`. It sets
+  its own `$ErrorActionPreference` and strict mode, exports an explicit list, and writes nothing to stdout.
+- **Steps 9 and 10 before 3 to 5** (2026-12-04). PowerShell 7 isn't installed on Louis's PC, so the scripts' tests
+  can't be seen failing there; installing it is his to decide. The orchestrator's and the images' steps need no
+  `pwsh`, so they go first.

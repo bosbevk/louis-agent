@@ -52,10 +52,10 @@ public class StackChildrenTests
 
     /// <summary>
     /// The orchestrator's image makes the same runner, trusts only the service it watches, mounted at /service, and
-    /// gives the runner the state folder, where the request it replays writes its errors.
+    /// gives the runner a folder of its own for the replay's errors, never the state folder root writes in.
     /// </summary>
     [Test]
-    public void TheOrchestratorsImage_MakesTheRunner_TrustsOnlyTheService_AndGivesItTheState()
+    public void TheOrchestratorsImage_MakesTheRunner_TrustsOnlyTheService_AndGivesItOnlyTheReplayFolder()
     {
         var lines = Lines("demos/louis-agent/docker/images/Dockerfile.orchestrator");
 
@@ -64,7 +64,9 @@ public class StackChildrenTests
             AssertMakesTheRunner(lines);
             Assert.That(lines, Does.Contain($"RUN {Trust} /service"));
             Assert.That(lines, Has.None.Contains($"{Trust} '*'"), "git's check stays on for every other tree");
-            Assert.That(lines, Does.Contain($"RUN mkdir -p /state && chown {Runner}: /state"));
+            Assert.That(lines, Does.Contain($"RUN mkdir -p /replay && chown {Runner}: /replay"));
+            Assert.That(lines.Where(line => line.Contains("chown")), Has.None.Contains("/state"),
+                "root writes its records in /state, so the runner owns no part of it");
             Assert.That(lines, Does.Contain("ENV DOTNET_ENVIRONMENT=Docker"), "no compose file sets it");
         });
     }
@@ -83,6 +85,7 @@ public class StackChildrenTests
             Assert.That(settings["Agent:Scripts:RunAs"], Is.EqualTo(Runner));
             Assert.That(settings["Orchestrator:ServiceRoot"], Is.EqualTo("/service"));
             Assert.That(settings["Orchestrator:StateDirectory"], Is.EqualTo("/state"));
+            Assert.That(settings["Orchestrator:ReplayErrorsDirectory"], Is.EqualTo("/replay"));
         });
     }
 

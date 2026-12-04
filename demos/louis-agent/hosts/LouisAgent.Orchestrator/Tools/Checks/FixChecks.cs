@@ -92,9 +92,8 @@ internal sealed class FixChecks(
         string order = orderId.ToString(CultureInfo.InvariantCulture);
         var replaying = new ReplayingHoles(method, order);
         Info(OrchestratorLogMessage.Replaying, replaying);
-        Directory.CreateDirectory(options.StateDirectory);
-        var replayLog = Path.Combine(options.StateDirectory, "replay-errors.jsonl");
-        var replayEnvironment = new Dictionary<string, string> { ["ERROR_LOG_PATH"] = replayLog };
+        Directory.CreateDirectory(options.ReplayErrorsDirectory);
+        var replayEnvironment = new Dictionary<string, string> { ["ERROR_LOG_PATH"] = options.ReplayErrorsLogPath };
         var run = ProcessRunner.Run("dotnet", ["run", "--project", options.ServiceProject, "--", method, order],
             options.ServiceRoot, DotNetTimeout, account, environment: replayEnvironment);
         string response = LastLine(run.Output, "200 ", "500 ") ?? ProcessRunner.Tail(run.Output, ResponseTail);

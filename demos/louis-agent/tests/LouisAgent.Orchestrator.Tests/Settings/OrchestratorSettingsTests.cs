@@ -50,6 +50,26 @@ public class OrchestratorSettingsTests
     }
 
     /// <summary>
+    /// A replay logs its errors in the folder given for them, as replay-errors.jsonl; with none given, in the state
+    /// folder, as on a machine where the replay runs as the same user.
+    /// </summary>
+    [TestCase(null, "state")]
+    [TestCase("replay", "replay")]
+    public void AReplaysErrors_GoToTheirFolder_OrTheState(string? given, string folder)
+    {
+        string root = Path.GetTempPath();
+        var state = ("StateDirectory", Path.Combine(root, "state"));
+        (string Key, string Value)[] settings = given is null
+            ? [("ServiceRoot", root), state]
+            : [("ServiceRoot", root), state, ("ReplayErrorsDirectory", Path.Combine(root, given))];
+
+        var options = With([], settings);
+
+        Assert.That(options.ReplayErrorsLogPath,
+            Is.EqualTo(Path.Combine(Path.GetFullPath(Path.Combine(root, folder)), "replay-errors.jsonl")));
+    }
+
+    /// <summary>
     /// A wait between looks of no time, or less, stops the start naming it: none would turn the watch into a loop that
     /// never rests, and less would end it with an exception.
     /// </summary>

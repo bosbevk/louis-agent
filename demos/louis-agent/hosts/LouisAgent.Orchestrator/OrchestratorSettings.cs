@@ -44,6 +44,13 @@ public sealed class OrchestratorSettings
         set => field = SettingText.Given(value);
     }
 
+    /// <summary>Where a replayed request writes its errors, one the runner can write; none, the state folder.</summary>
+    public string? ReplayErrorsDirectory
+    {
+        get;
+        set => field = SettingText.Given(value);
+    }
+
     /// <summary>The Markdown log of what the agents said; none, agent-comms.md in the state folder.</summary>
     public string? CommsLog
     {

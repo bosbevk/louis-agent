@@ -89,14 +89,21 @@ In its container, `Dockerfile.orchestrator`'s image, the service is mounted at `
 at `/state`. The image sets `DOTNET_ENVIRONMENT` to `Docker` itself, since no compose file starts it, so its
 `appsettings.Docker.json` names those two folders and the user its children run as. Every `git` and every `dotnet run`
 or `dotnet test` it starts runs as `skill-runner`, the same user the stack's images make, with the same build arguments
-for its ids. Git trusts only `/service` for that user. The runner owns `/state`, because the request a check replays
-writes its errors there, and a new named volume mounted on it takes the runner as owner. On a Linux host the mounted
-service must be the runner's to write, which `RUNNER_UID` and `RUNNER_GID` set to your own ids give.
+for its ids. Git trusts only `/service` for that user.
+
+`/state` stays root's. The orchestrator writes its records there as root, and a user who can write a folder can swap
+any file in it for a link that root would then write through. So at start, when it has a runner account, it asks
+that account `test -w /state` and refuses to start on any answer but "can't write", naming the folder and how to
+repair it. The request a check replays still runs as the runner and logs its errors somewhere of its own: `/replay`,
+the folder the image gives the runner (`ReplayErrorsDirectory`). No volume lies over it and nothing reads it back, so
+it starts empty each run. On a Linux host the mounted service must be the runner's to write, which `RUNNER_UID` and
+`RUNNER_GID` set to your own ids give.
 
 ![Where the orchestrator runs: beside the watched service, polling its error log, asking louis-agent's API for a fix and writing its records](diagrams/LouisAgent.Orchestrator-deployment.svg)
 
 Its settings are its `Orchestrator` section: `ServiceRoot` (required), `Service`, `ServiceProject`, `LouisAgentUrl`,
-`LouisAgentApiKey` (a secret, from the `louis-agent` user secrets; none sends none), `StateDirectory`, `CommsLog` and
+`LouisAgentApiKey` (a secret, from the `louis-agent` user secrets; none sends none), `StateDirectory`,
+`ReplayErrorsDirectory` (none is the state folder, as on the PC, where the replay runs as the same user), `CommsLog` and
 `PollInterval` (15 seconds by default, a second to a day, checked at start as core's limits are); the model from the
 usual `Llm` profile. Its `appsettings.json` names every one
 of them at its default, with core's `Agent`, `Llm` and `Limits` sections, and is copied beside the program, which
