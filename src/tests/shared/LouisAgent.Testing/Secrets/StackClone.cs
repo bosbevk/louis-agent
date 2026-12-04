@@ -153,6 +153,20 @@ public sealed class StackClone : IDisposable
         return new ScriptRun(process.ExitCode, output.Result, error.Result);
     }
 
+    /// <summary>
+    /// A file under the repositories holding a planted value, in a repository of its own when its folder is named
+    /// "other".
+    /// </summary>
+    public string Plant(string under)
+    {
+        string file = Path.GetFullPath(Path.Combine(Repositories, under));
+        Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+        if (under.StartsWith("other/", StringComparison.Ordinal))
+            Run("git", ["init", "--quiet", Path.Combine(Repositories, "other")]);
+        File.WriteAllText(file, "KEY=planted-value\n");
+        return file;
+    }
+
     /// <summary>A folder that leads to another: on Windows a junction, which needs no rights, else a link.</summary>
     public void MakeLink(string link, string target)
     {

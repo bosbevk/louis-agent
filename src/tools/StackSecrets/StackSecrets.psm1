@@ -250,36 +250,57 @@ function Write-SecretsFile([string]$Path, [string]$Text) {
     }
 }
 
-function Test-Tracked([string]$File) {
-    # Whether git holds the file in its repository, which makes it a file the repository shares, not a secret kept.
-    & git -C (Split-Path $File -Parent) ls-files --error-unmatch -- (Split-Path $File -Leaf) 2>$null | Out-Null
-    return $LASTEXITCODE -eq 0
+function Test-SecretName([string]$Name) {
+    # Whether a file's name is one secrets are kept under, and no template's.
+    return $Name -match $SecretFileName -and $Name -notmatch $ExampleName
+}
+
+function Find-LinkSecret([IO.FileSystemInfo]$Link, [string[]]$Scanned) {
+    # Why a link could reach a secret the walk never sees, or nothing: a link named like a secret, a file link to a
+    # file that is, and a folder link that leads out of what is scanned, or to where nothing resolves.
+    if (Test-SecretName $Link.Name) { return "$($Link.FullName), a link named like a secret" }
+    $target = $Link.ResolveLinkTarget($true)
+    if (-not $target -or -not $target.Exists) {
+        return "$($Link.FullName), a link to $($Link.LinkTarget), which isn't there"
+    }
+    if ($Link -isnot [IO.DirectoryInfo]) {
+        if (Test-SecretName $target.Name) { return "$($Link.FullName), a link to $($target.FullName)" }
+        return $null
+    }
+    $real = Resolve-RealPath $target.FullName
+    foreach ($root in $Scanned) { if (Test-Within $real $root) { return $null } }
+    return "$($Link.FullName), a link to $($target.FullName), which isn't scanned"
 }
 
 function Find-StraySecret([string[]]$Roots, [scriptblock]$IsOwnEnv) {
-    # Every file under the folders named as secrets are kept that git doesn't hold, in a repository or loose, an
-    # example aside, and a .env the door says is a stack's own aside: each path, its content never read. A folder
-    # of git's own or of restored packages is never gone into, nor a link, which may lead anywhere.
+    # Every file under the folders named as secrets are kept, in a repository or loose, tracked by git or not, a
+    # template aside, and a .env the door says is a stack's own aside: each path, its content never read. A link
+    # that could reach one the walk never sees is named too; a folder of git's own or of restored packages is never
+    # gone into, and a folder that can't be read stops the scan, since what lies in it is unknown.
     $found = [Collections.Generic.List[string]]::new()
     $folders = [Collections.Generic.Stack[IO.DirectoryInfo]]::new()
-    foreach ($root in @($Roots | Where-Object { $_ -and (Test-Path -LiteralPath $_) })) {
-        $folders.Push([IO.DirectoryInfo]::new([IO.Path]::GetFullPath($root)))
-    }
+    $scanned = @($Roots | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | ForEach-Object { Resolve-RealPath $_ })
+    foreach ($root in $scanned) { $folders.Push([IO.DirectoryInfo]::new($root)) }
     while ($folders.Count -gt 0) {
         $folder = $folders.Pop()
-        try { $entries = @($folder.EnumerateFileSystemInfos()) } catch [UnauthorizedAccessException] { continue }
+        try { $entries = @($folder.EnumerateFileSystemInfos()) }
+        catch [UnauthorizedAccessException], [IO.IOException] {
+            $unknown = "$($folder.FullName) can't be read, so whether a secret lies in it is unknown"
+            throw "${unknown}: open it to yourself, or move it out of every repository the agent can reach."
+        }
         foreach ($entry in $entries) {
-            if ($entry.Attributes -band [IO.FileAttributes]::ReparsePoint) { continue }
+            if ($entry.LinkTarget) {
+                $why = Find-LinkSecret $entry $scanned
+                if ($why -and -not $found.Contains($why)) { $found.Add($why) }
+                continue
+            }
             if ($entry -is [IO.DirectoryInfo]) {
                 if ($SkippedFolders -notcontains $entry.Name) { $folders.Push($entry) }
                 continue
             }
             $file = $entry.FullName
-            if ($found.Contains($file) -or $entry.Name -notmatch $SecretFileName -or $entry.Name -match $ExampleName) {
-                continue
-            }
+            if ($found.Contains($file) -or -not (Test-SecretName $entry.Name)) { continue }
             if ($IsOwnEnv -and (& $IsOwnEnv $file)) { continue }
-            if (Test-Tracked $file) { continue }
             $found.Add($file)
         }
     }

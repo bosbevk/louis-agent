@@ -123,7 +123,7 @@ public class UpScriptTests
     [TestCase("other/certs/server.pem")]
     public void AFileNamedLikeASecret_IsNamed_AndStopsAStart(string under)
     {
-        string file = Plant(under);
+        string file = _clone.Plant(under);
 
         var run = _clone.RunScript(Script, "up", "-d");
 
@@ -145,7 +145,7 @@ public class UpScriptTests
     [TestCase("images")]
     public void WhileOneIsFound_ACommandThatStartsNothing_Runs(string command)
     {
-        Plant("other/.env.secrets");
+        _clone.Plant("other/.env.secrets");
 
         var run = _clone.RunScript(Script, command);
 
@@ -166,7 +166,7 @@ public class UpScriptTests
     [TestCase("frobnicate")]
     public void WhileOneIsFound_ACommandThatStarts_IsRefused(string command)
     {
-        Plant("other/.env.secrets");
+        _clone.Plant("other/.env.secrets");
 
         var run = _clone.RunScript(Script, command);
 
@@ -186,7 +186,7 @@ public class UpScriptTests
     [TestCase("down", "--profile", "up", "down")]
     public void WhileOneIsFound_AnOptionsValue_IsNotTheCommand(string command, params string[] arguments)
     {
-        Plant("other/.env.secrets");
+        _clone.Plant("other/.env.secrets");
 
         var run = _clone.RunScript(Script, arguments);
 
@@ -200,14 +200,14 @@ public class UpScriptTests
     }
 
     /// <summary>
-    /// What is not a kept secret passes: the stack's own .env when it names none, an example, and a file git holds.
+    /// What is not a kept secret passes: an example, tracked or not.
     /// </summary>
     [Test]
-    public void WhatHoldsNoKeptSecret_Passes()
+    public void AnExample_Passes()
     {
-        Plant("other/config/.env.example");
-        Plant("other/secrets.json");
-        _clone.Run("git", ["-C", Path.Combine(_clone.Repositories, "other"), "add", "secrets.json"]);
+        _clone.Plant("other/config/.env.example");
+        _clone.Plant("other/.env.sample");
+        _clone.Run("git", ["-C", Path.Combine(_clone.Repositories, "other"), "add", "config/.env.example"]);
 
         var run = _clone.RunScript(Script, "up", "-d");
 
@@ -221,7 +221,7 @@ public class UpScriptTests
     [Test]
     public void AnotherRepositorysConfigEnv_IsNamed_AndStopsAStart()
     {
-        string file = Plant("other/config/.env");
+        string file = _clone.Plant("other/config/.env");
         File.WriteAllText(file, "DATABASE_URL=postgres://planted-value@host/db\n");
 
         var run = _clone.RunScript(Script, "up", "-d");
@@ -241,7 +241,7 @@ public class UpScriptTests
     [Test]
     public void APackagesCertificate_DoesNotStopAStart()
     {
-        Plant("other/.venv/Lib/site-packages/certifi/cacert.pem");
+        _clone.Plant("other/.venv/Lib/site-packages/certifi/cacert.pem");
 
         var run = _clone.RunScript(Script, "up", "-d");
 
@@ -288,16 +288,5 @@ public class UpScriptTests
             Assert.That(_clone.DockerArgs, passes ? Is.Not.Empty : Is.Empty, "whether compose ran");
             Assert.That(run.Said, passes ? Is.Empty : Does.Contain("MONGO_URL").And.Not.Contain("planted-value"));
         });
-    }
-
-    /// <summary>A file under the repositories, in a repository of its own when its folder is named "other".</summary>
-    private string Plant(string under)
-    {
-        string file = Path.GetFullPath(Path.Combine(_clone.Repositories, under));
-        Directory.CreateDirectory(Path.GetDirectoryName(file)!);
-        if (under.StartsWith("other/", StringComparison.Ordinal))
-            _clone.Run("git", ["init", "--quiet", Path.Combine(_clone.Repositories, "other")]);
-        File.WriteAllText(file, "KEY=planted-value\n");
-        return file;
     }
 }
