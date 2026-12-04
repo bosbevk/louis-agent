@@ -27,7 +27,10 @@ holes in the compose file around tools that were right. Seven stops come first.
 ## The steps
 
 1. **Say what is reviewed**: the commit or the range, its base, and why it is a boundary change. Read it as
-   `git show <commit>` or `git diff origin/main...HEAD`, never from a summary.
+   `git show <commit>` or `git diff origin/main...HEAD`, never from a summary. A commit already merged is reviewed
+   as it was, its files read with `git show <commit>:<path>`: each finding is reported at that commit, then said to
+   be still open on `origin/main`, after a `git fetch`, or closed, by the later commit or fix that closed it. The
+   local `main` can be far behind.
 2. **Read the guards**: `src/docs/catalogue/safety.md` as it is at the commit reviewed, each guard and the test
    that holds it, and the ADRs they name (0004, 0138, 0140, 0141 most often). A page that gives each guard an id
    (`PR4`) is cited by id; one that gives none is cited by the guard's row name, never an id from another branch.
@@ -54,8 +57,12 @@ holes in the compose file around tools that were right. Seven stops come first.
 | The container and its mounts | What the image's user can read and write; every volume and bind mount, and what is under each in an older clone (`config/`, `secrets/`); what a volume laid over a folder hides from `git` |
 | The host | Which keys it asks for and fails shut without (`HostAuth`), which routes are open, what a visitor can reach |
 
-Name every mount by its path. FX337 was a volume over `src/site/config` that made tracked files read as deleted in
-`/workspace`; FX332 was a file an older clone kept where every container that mounts the repository could read it.
+Name every mount by its path. A folder two users write, a volume the root process and the runner both reach, is asked
+who owns it and whether the more trusted one writes or follows a link there: an owner with fewer rights can lay a link
+that leads the other's write anywhere. FX340 was `/state`, given to the runner while the root orchestrator wrote in it.
+One host folder mounted twice, under two paths, is shared too: `../logs:/logs` is also
+`/workspace/demos/louis-agent/logs`. FX337 was a volume over `src/site/config` that made tracked files read as deleted
+in `/workspace`; FX332 was a file an older clone kept where every container that mounts the repository could read it.
 
 ## The tool's own list
 
