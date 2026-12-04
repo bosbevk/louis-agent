@@ -17,12 +17,12 @@
 | Kind | Done | Open |
 |---|---|---|
 | Features (`F`) | 196 | 79 |
-| Fixes (`FX`) | 327 | 12 |
+| Fixes (`FX`) | 332 | 7 |
 | Cleanups (`CL`) | 62 | 33 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
 
-## Open (124)
+## Open (119)
 
 The open rows are in build order. The focus is the framework, getting it ready for the bill checker, its first app,
 as [the roadmap](../../ROADMAP.md) says, and Puls is sidelined until further notice. So the framework's track and
@@ -37,11 +37,6 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 
 | Id | What | Phase |
 |---|---|---|
-| FX343 | The door hands compose only its own file, `.env` and folder, and runs `run` and `exec` only with the options it knows; no `cp` | Now, before F42.1 |
-| FX344 | The door's scan names a secret-named link and a link out of the scan, stops on a folder it can't read, and lets only a template pass for being tracked | Now, before F42.1 |
-| FX345 | No build while a found secret lies in the clone, whatever its case | Now, before F42.1 |
-| FX346 | The mount check stops `settings.ps1` when Docker can't say what runs | Now, before F42.1 |
-| FX347 | The orchestrator's link check walks `/state` without going into a link | Now, before F42.1 |
 | F42 | Safety and audit, opened by a framework specialist skill that reviews a change across its boundaries; its audit line the one record of what an agent did | Now, after F41, before F39 |
 | F39 | Orchestration, Part A: delegation, typed results, a decision in code, hand-off, one policy | Now, after F42 |
 | F189 | The optimal way to organise agents, measured: the bench, responsibilities and authority, escalation, the message contract, the organisation, the third design run and written up; six children | Now, a learning goal Louis named; starts after F41.3 |
@@ -363,10 +358,15 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (327 done)
+## Fixes (332 done)
 
 | Id | When | What |
 |---|---|---|
+| FX347 | 2026-12-04 | The orchestrator's link check walks `/state` one folder at a time and never goes into a link |
+| FX346 | 2026-12-04 | The mount check stops `settings.ps1` when Docker is missing or can't list its containers |
+| FX345 | 2026-12-04 | No build while a found secret lies in the clone, whatever its name's case |
+| FX344 | 2026-12-04 | The door's scan names a secret-named link, a file link to a secret and a folder link out of the scan, stops on a folder it can't read, and lets only a template pass |
+| FX343 | 2026-12-04 | The door hands compose only its own compose file, `.env` and project folder, lets `run` and `exec` take only the options it knows, and never runs `cp` |
 | FX342 | 2026-12-04 | Each image refuses to build with a git older than 2.46, so the runner's git always reads `/repositories` |
 | FX341 | 2026-12-04 | A replay writes its log under `/replay`, the runner's, whatever the state volume's age |
 | FX340 | 2026-12-04 | The orchestrator's runner owns no part of `/state`, and the orchestrator refuses to start when it could write it |
