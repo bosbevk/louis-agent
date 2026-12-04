@@ -76,9 +76,20 @@ public class UpScriptArgumentTests
     [TestCase("exec", "-u", "0", "api", "sh")]
     [TestCase("exec", "--privileged", "api", "sh")]
     [TestCase("cp", "/outside/key.pem", "api:/tmp/key.pem")]
+    [TestCase("config", "-o", "/repositories/leak.yml")]
+    [TestCase("config", "--output=/repositories/leak.yml")]
+    [TestCase("config", "--environment")]
+    [TestCase("export", "-o", "/repositories/api.tar", "api")]
+    [TestCase("publish", "registry/stack")]
+    [TestCase("bridge", "convert")]
+    [TestCase("build", "--ssh", "default")]
+    [TestCase("up", "--watch")]
+    [TestCase("up", "-w")]
+    [TestCase("create", "api")]
     public void AnOptionThatReachesTheHost_StopsTheDoor(params string[] arguments)
     {
-        string refused = arguments[0] == "cp" ? "cp" : arguments[1].Split('=')[0];
+        string[] neverRun = ["cp", "export", "publish", "bridge", "create"];
+        string refused = neverRun.Contains(arguments[0]) ? arguments[0] : arguments[1].Split('=')[0];
 
         var run = _clone.RunScript(Script, arguments);
 
@@ -101,6 +112,10 @@ public class UpScriptArgumentTests
     [TestCase("up", "-d", "--build", "api")]
     [TestCase("logs", "-f", "api")]
     [TestCase("-p", "other", "ps")]
+    [TestCase("--profile", "ollama", "up", "-d", "ollama")]
+    [TestCase("logs", "-t", "--tail", "50", "api")]
+    [TestCase("down", "-v", "--remove-orphans")]
+    [TestCase("build", "--no-cache", "acp-server")]
     public void TheOptionsTheDoorKnows_ReachCompose(params string[] arguments)
     {
         var run = _clone.RunScript(Script, arguments);
@@ -109,6 +124,22 @@ public class UpScriptArgumentTests
         {
             Assert.That(run.ExitCode, Is.EqualTo(ComposesExit), run.Error);
             Assert.That(_clone.DockerArgs.Skip(5), Is.EqualTo(arguments));
+        });
+    }
+
+    /// <summary>
+    /// Config reaches compose with its env files left unread, so what it prints, or writes, never holds a secret's
+    /// value.
+    /// </summary>
+    [Test]
+    public void Config_LeavesTheEnvFilesUnread()
+    {
+        var run = _clone.RunScript(Script, "config", "--quiet");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(run.ExitCode, Is.EqualTo(ComposesExit), run.Error);
+            Assert.That(_clone.DockerArgs.Skip(5), Is.EqualTo(new[] { "config", "--quiet", "--no-env-resolution" }));
         });
     }
 }

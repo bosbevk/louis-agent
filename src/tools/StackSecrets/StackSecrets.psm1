@@ -28,13 +28,56 @@ $WhileFound = @('down', 'stop', 'build', 'config', 'ps', 'logs', 'images')
 $RootFlags = @('--all-resources', '--compatibility', '--dry-run')
 $TakesAValue = @('--ansi', '--parallel', '--profile', '--progress', '-p', '--project-name')
 
-# A command that copies a host file into a container, which no check of the door's covers.
-$NeverRun = @('cp')
-
-# What run and exec may take through the door: nothing that mounts, reads a host file, or changes the user or the
-# entrypoint; the last four take a value.
-$RunOptions = @('--rm', '-T', '--no-tty', '-i', '--interactive', '-d', '--detach', '--no-deps', '--build')
-$RunValueOptions = @('-e', '--env', '-w', '--workdir')
+# The commands the door runs, each with the options it may take, as its docker compose help lists them, a flag
+# apart from one that takes a value; any other command or option is refused, since one could copy a host file in,
+# write one out, mount a host folder, watch one, forward the host's SSH agent or send the environment away. Run and
+# exec take theirs only up to the service, after which the container's own command follows.
+$Commands = @{
+    up = @{
+        Flags = @('-d', '--detach', '--build', '--no-build', '--force-recreate', '--no-recreate', '--no-deps',
+            '--remove-orphans', '--wait', '--quiet-pull', '--quiet-build', '--no-color', '--no-log-prefix',
+            '--timestamps', '--abort-on-container-exit', '--abort-on-container-failure', '--always-recreate-deps',
+            '--attach-dependencies', '--no-start', '-V', '--renew-anon-volumes', '-y', '--yes')
+        Values = @('--pull', '--scale', '-t', '--timeout', '--wait-timeout', '--exit-code-from', '--attach',
+            '--no-attach')
+    }
+    down = @{ Flags = @('--remove-orphans', '-v', '--volumes'); Values = @('--rmi', '-t', '--timeout') }
+    stop = @{ Flags = @(); Values = @('-t', '--timeout') }
+    start = @{ Flags = @('--wait'); Values = @('--wait-timeout') }
+    restart = @{ Flags = @('--no-deps'); Values = @('-t', '--timeout') }
+    build = @{
+        Flags = @('--no-cache', '--pull', '-q', '--quiet', '--with-dependencies', '--check')
+        Values = @('--build-arg')
+    }
+    pull = @{
+        Flags = @('-q', '--quiet', '--ignore-pull-failures', '--include-deps', '--ignore-buildable')
+        Values = @('--policy')
+    }
+    ps = @{
+        Flags = @('-a', '--all', '-q', '--quiet', '--services', '--no-trunc', '--orphans')
+        Values = @('--format', '--filter', '--status')
+    }
+    logs = @{
+        Flags = @('-f', '--follow', '--no-color', '--no-log-prefix', '-t', '--timestamps')
+        Values = @('--since', '--until', '-n', '--tail', '--index')
+    }
+    images = @{ Flags = @('-q', '--quiet'); Values = @('--format') }
+    config = @{
+        Flags = @('-q', '--quiet', '--services', '--variables', '--profiles', '--images', '--volumes', '--networks',
+            '--no-interpolate', '--no-env-resolution')
+        Values = @('--format', '--hash')
+    }
+    run = @{
+        Flags = @('--rm', '-T', '--no-tty', '-i', '--interactive', '-d', '--detach', '--no-deps', '--build')
+        Values = @('-e', '--env', '-w', '--workdir')
+        UpToTheService = $true
+    }
+    exec = @{
+        Flags = @('-T', '--no-tty', '-d', '--detach')
+        Values = @('-e', '--env', '-w', '--workdir')
+        UpToTheService = $true
+    }
+}
 
 function Read-OldValue([string]$Text) {
     # A value as compose reads an old .env line: a quoted one without its quotes, a bare one up to a ' #' comment.
@@ -323,26 +366,28 @@ function Get-OptionName([string]$Word) {
     return $Word.Substring(0, [Math]::Min(2, $Word.Length))
 }
 
-function Assert-RunOptions([string]$Command, [string[]]$Options) {
-    # The options of a run or an exec, up to its service, each one the door knows; what follows the service is the
-    # container's own command.
+function Assert-CommandOptions([string]$Command, [string[]]$Options) {
+    # Each option of the command one the door knows for it; a run's or an exec's up to its service only.
+    $known = $Commands[$Command]
     for ($at = 0; $at -lt $Options.Count; $at++) {
         $word = $Options[$at]
-        if (-not $word.StartsWith('-')) { return }
-        if ($RunOptions -ccontains $word) { continue }
-        $name = Get-OptionName $word
-        if ($RunValueOptions -ccontains $name) {
-            if ($word -ceq $name) { $at++ }
+        if (-not $word.StartsWith('-')) {
+            if ($known.ContainsKey('UpToTheService')) { return }
             continue
         }
-        $known = ($RunOptions + $RunValueOptions) -join ', '
-        throw "'$Command' takes only $known through up.ps1, not '$word', which could reach a host folder."
+        if ($known.Flags -ccontains $word) { continue }
+        $name = Get-OptionName $word
+        if ($known.Values -cnotcontains $name) {
+            throw "'$Command' takes only the options up.ps1 knows for it, not '$word', which could reach a host " +
+                'folder, a host file or the environment.'
+        }
+        if ($word -ceq $name) { $at++ }
     }
 }
 
 function Assert-ComposeArguments([string[]]$Arguments) {
-    # The command compose is asked for, once every option before it is one the door knows, and once a run's or an
-    # exec's options are too; cp never runs.
+    # The command compose is asked for, once every option before it, the command and each of its options are ones
+    # the door knows.
     $at = 0
     for (; $at -lt $Arguments.Count; $at++) {
         $word = $Arguments[$at]
@@ -356,13 +401,21 @@ function Assert-ComposeArguments([string[]]$Arguments) {
     }
     if ($at -ge $Arguments.Count) { return '' }
     $command = $Arguments[$at]
-    if ($NeverRun -ccontains $command) {
-        throw "'$command' isn't run through up.ps1: it copies a host file, which no check of the door's covers."
+    # A hashtable's keys match any case, and compose's commands don't.
+    if ($command -cnotin @($Commands.Keys)) {
+        $allowed = ($Commands.Keys | Sort-Object) -join ', '
+        throw "'$command' isn't run through up.ps1, which runs only ${allowed}: another could copy a host file in " +
+            'or out, or send the environment away.'
     }
-    if (@('run', 'exec') -ccontains $command) {
-        Assert-RunOptions $command ([string[]]@($Arguments | Select-Object -Skip ($at + 1)))
-    }
+    Assert-CommandOptions $command ([string[]]@($Arguments | Select-Object -Skip ($at + 1)))
     return $command
+}
+
+function Add-ComposeDefault([string[]]$Arguments, [string]$Command) {
+    # The arguments compose gets: config always with its env files unread, so what it prints never holds a
+    # secret's value.
+    if ($Command -cne 'config' -or $Arguments -ccontains '--no-env-resolution') { return $Arguments }
+    return [string[]]($Arguments + '--no-env-resolution')
 }
 
 function Assert-MayRun([object[]]$Found, [string]$Command, [string]$Clone) {
@@ -388,4 +441,5 @@ function Assert-MayRun([object[]]$Found, [string]$Command, [string]$Clone) {
 Export-ModuleMember -Function Read-OldValue, Assert-Plain, Read-Store, Read-EnvSetting, Get-ComposeVariable,
     Find-UnknownName, Assert-KnownName, Resolve-RealPath, Test-Within, Test-InGitTree, Test-PlainPath,
     Get-MountedFolder, Assert-NotMounted, Assert-RepositoriesPath, Assert-SecretsFolder, New-SecretsFolder,
-    Write-SecretsFile, New-Finding, Find-StraySecret, Assert-ComposeArguments, Assert-MayRun
+    Write-SecretsFile, New-Finding, Find-StraySecret, Assert-ComposeArguments, Add-ComposeDefault,
+    Assert-MayRun

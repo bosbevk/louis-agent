@@ -22,7 +22,7 @@ $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path $PSScriptRoot '../../../src/tools/StackSecrets/StackSecrets.psm1') -Force
 
 # What compose is asked for, refused when it names a file or a folder of its own or reaches a host one.
-$arguments = [string[]]$args
+[string[]]$arguments = $args
 $command = Assert-ComposeArguments $arguments
 
 # This repository as it really is, through any link it was reached by, and the stack's compose file and .env in it
@@ -55,5 +55,6 @@ Assert-MayRun $found $command $Clone
 # other way stops; and it mounts the repositories that were scanned, set here over anything the shell held.
 $env:STACK_SECRETS_FOLDER = $SecretsFolder
 $env:REPOSITORIES_PATH = $Repositories
+[string[]]$arguments = Add-ComposeDefault $arguments $command
 & docker compose -f $ComposeFile --env-file $EnvFile @arguments
 exit $LASTEXITCODE
