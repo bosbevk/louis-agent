@@ -9,7 +9,7 @@ A build needs parts, and Louis needs to know what to order, where, and what it c
 a shopping list he can order from without opening a second tab to check it. Six stops come first.
 
 1. **Claude never orders.** No cart is checked out, no account is opened, and his card or login is never asked
-   for. The list is handed over and Louis buys. Spending money is his hard stop in `src/docs/CLAUDE.md`.
+   for. The list is handed over and Louis buys. An order spends real money, a hard stop in `src/docs/CLAUDE.md`.
 2. **Nothing from memory, and a snippet is not a reading.** A price, a stock state and what a part needs are
    read on the page itself that day, and linked (Louis, 2026-11-23: "do not guess anything"). A price in project
    memory is yesterday's and is read again. A line in a search result is only a pointer to the page.
@@ -126,8 +126,8 @@ next thread reads the pages again and not the whole search.
 
 ## An example
 
-The Nagwag night camera and door unit, 2026-12-04, priced before this skill was written. The parts were read
-at PiShop that day, including VAT: a Pi Zero 2 W at R315.91, a 1-channel 5 V relay at R41.91, an 8 ohm 5 W
+The Nagwag night camera and door unit, 2026-12-04, priced before this skill was written. Among the prices
+read at PiShop that day, including VAT: a Pi Zero 2 W at R315.91, a 1-channel 5 V relay at R41.91, an 8 ohm 5 W
 speaker at R79.90, a kit of ten 940 nm infrared LEDs at R30.69. The totals told to Louis were R1 672.02 for the
 night camera and R1 641.33 for the door unit, and both said what they left out: a power supply, an outdoor
 light and a microphone. The notes said the speaker "needs an amplifier, not priced", and that no microphone and

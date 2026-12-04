@@ -67,8 +67,8 @@ For a filament printer. Each number is a place to start, and the fit-test piece 
 | A flat span over air sags "unless the bridge is less than 5mm" | Hubs |
 | Holes standing upright print undersized. Add the gap, and prove it on the fit-test piece | Hubs |
 | A hole lying on its side gets a pointed top, a teardrop, and needs no support | UF |
-| Every edge on the bed gets a 45° chamfer, since the first layer spreads | Hubs |
-| A pin thinner than 5 mm gets a fillet at its base, or it snaps there | Hubs |
+| Every edge that touches the bed gets a 45° chamfer or a radius | Hubs |
+| A pin thinner than 5 mm gets a small fillet at its base | Hubs |
 | The gap between two printed pieces: about 0.30 to 0.40 mm loose, 0.20 to 0.25 sliding, 0.15 to 0.20 snug | UF |
 | A part is weaker across its layers. Lie it so a clip or a post is not pulled layer from layer | Hubs |
 | Large flat faces warp. Round the corners, add ribs | Hubs |
@@ -76,8 +76,9 @@ For a filament printer. Each number is a place to start, and the fit-test piece 
 | No printed thread under M5. Use a heat-set insert or a nut in a pocket, 0.2 mm wider than the nut | Hubs |
 | A self-tapping screw's pilot hole gives 75% to 80% thread engagement | Hubs |
 
-UF's gaps were measured on two Prusa printers, and the page lists them in that order beside their labels.
-Another printer may want more, which is one more reason for stop 4.
+UF's gaps are for two Prusa printers. Which gap goes with which label was read from the order the page gives
+them in, loose to snug, so look at the page before leaning on one number. Another printer may want more, which
+is one more reason for stop 4.
 
 ## The material
 
