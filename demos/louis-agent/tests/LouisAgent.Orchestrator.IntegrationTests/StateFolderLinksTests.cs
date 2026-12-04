@@ -1,3 +1,4 @@
+using System.Net.Sockets;
 using System.Runtime.Versioning;
 using LouisAgent.Orchestrator.Startup;
 using LouisAgent.Testing;
@@ -117,6 +118,57 @@ public class StateFolderLinksTests
             Assert.That(alias!.Attributes.HasFlag(FileAttributes.ReparsePoint), Is.True);
             Assert.That(alias.LinkTarget, Is.Null, "a point .NET gives no target for");
             Assert.That(StateFolderGuard.IsLink(alias), Is.True);
+        });
+    }
+
+    /// <summary>
+    /// A state folder that is itself a link stops the start, naming it: root would write through it to wherever it
+    /// leads, though nothing inside is a link.
+    /// </summary>
+    [Test]
+    public void AStateFolderThatIsALink_StopsTheStart_NamingIt()
+    {
+        string real = Path.Combine(Path.GetTempPath(), $"state-real-{Guid.NewGuid():N}");
+        string linked = Path.Combine(Path.GetTempPath(), $"state-linked-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(Path.Combine(real, "records"));
+
+        try
+        {
+            Link(linked, real);
+
+            Assert.That(() => StateFolderGuard.CheckNoLinks(linked),
+                Throws.InvalidOperationException.With.Message.Contains(linked));
+        }
+        finally
+        {
+            Directory.Delete(linked);
+            Directory.Delete(real, recursive: true);
+        }
+    }
+
+    /// <summary>
+    /// The walk names an entry exactly when <c>IsLink</c> says it is one, a socket's file too: on Windows that is a
+    /// reparse point .NET gives no target for, so a walk that asked for a target would pass it by.
+    /// </summary>
+    [Test]
+    public void ASocketInIt_IsNamedExactlyWhenIsLinkSaysSo()
+    {
+        string path = Path.Combine(_state, "records", "s");
+        // The socket stays open, since .NET removes the file it bound when the socket is let go.
+        using var socket = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
+        socket.Bind(new UnixDomainSocketEndPoint(path));
+        var entry = new FileInfo(path);
+        Assert.That(entry.Exists, Is.True, "the socket's file is there");
+        bool isLink = StateFolderGuard.IsLink(entry);
+
+        var check = () => StateFolderGuard.CheckNoLinks(_state);
+
+        Assert.Multiple(() =>
+        {
+            if (OperatingSystem.IsWindows())
+                Assert.That((isLink, entry.LinkTarget), Is.EqualTo((true, (string?)null)), "a point with no target");
+            if (isLink) Assert.That(check, Throws.InvalidOperationException.With.Message.Contains(path));
+            else Assert.That(check, Throws.Nothing);
         });
     }
 

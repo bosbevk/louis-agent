@@ -45,11 +45,16 @@ internal static class StateFolderGuard
         throw new InvalidOperationException(MessageText.Format(OrchestratorErrorMessage.StateFolderLinks, found));
     }
 
-    /// <summary>Every link under the folder, found one folder at a time, never going into one.</summary>
+    /// <summary>The folder itself when it is a link, else every link under it, never going into one.</summary>
     private static List<string> FindLinks(string folder)
     {
+        // Root writes through the folder it is handed as much as through one inside, so that is asked first; one
+        // that isn't there is left to the walk, which stops the start on it.
+        var root = new DirectoryInfo(folder);
+        if (root.Exists && IsLink(root)) return [root.FullName];
+
         var links = new List<string>();
-        var folders = new Stack<DirectoryInfo>([new DirectoryInfo(folder)]);
+        var folders = new Stack<DirectoryInfo>([root]);
         // One folder's entries at a time, links included, so the walk itself decides never to go into one.
         // A folder that can't be read throws rather than being passed over, since a link could lie inside unseen.
         var oneFolder = new EnumerationOptions
