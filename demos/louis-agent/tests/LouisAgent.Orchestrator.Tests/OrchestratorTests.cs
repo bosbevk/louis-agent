@@ -121,6 +121,18 @@ public class OrchestratorTests
     public void ReplayRequest_RejectsMethodsWithoutARunbook() =>
         Assert.That(Checks().ReplayRequest("delete-everything", 1), Does.StartWith("Error: unknown method"));
 
+    /// <summary>
+    /// A replayed request logs its errors in the replay folder, never the service's own log, which the orchestrator
+    /// watches: the replay hands the service that file and nothing else.
+    /// </summary>
+    [Test]
+    public void AReplay_HandsTheServiceTheReplayLog_AndNothingElse() =>
+        Assert.That(FixChecks.ReplayEnvironment(Options()),
+            Is.EqualTo(new Dictionary<string, string>
+            {
+                ["ERROR_LOG_PATH"] = Path.Combine(_dir, "replay", "replay-errors.jsonl")
+            }));
+
     /// <summary>A tool logs to stderr with the orchestrator's tag, and never writes to stdout.</summary>
     [Test]
     public void ATool_LogsToStderr_WithTheOrchestratorTag_NeverToStdout()

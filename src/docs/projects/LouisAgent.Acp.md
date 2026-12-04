@@ -39,8 +39,8 @@ with JSON-RPC's Invalid Request, -32600, with no id, and the server reads on.
 ### 2. Sessions
 
 A session (`AcpSession`) is a working directory plus a history. Sessions live in memory for as long as the container
-does. Rider starts a new container for each new chat (`docker compose run --rm -T acp-server`), so a chat and its
-container begin and end together.
+does. Rider starts a new container for each new chat (`pwsh demos/louis-agent/docker/up.ps1 run --rm -T acp-server`),
+so a chat and its container begin and end together.
 
 ### 3. Building the prompt
 

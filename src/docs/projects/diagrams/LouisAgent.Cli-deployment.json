@@ -8,7 +8,7 @@
     "nodes": [
       {
         "id": "you",
-        "label": "You, in a terminal\ndocker compose run local-agent",
+        "label": "You, in a terminal\nup.ps1 run local-agent",
         "icon": "user",
         "tone": "blue"
       },

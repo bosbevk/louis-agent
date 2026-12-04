@@ -21,18 +21,27 @@ says what each one is. The containers' secrets sit apart, in `secrets.env`, whic
 your user secrets into the folder your `.env` names as `SECRETS_FOLDER`. That folder is outside the repository,
 outside `REPOSITORIES_PATH` and outside any git work tree, since the containers mount the repo and your repositories,
 and the agent must never read a key there; the script refuses any other folder. For the same reason `config/` holds
-only what git holds, plus your `.env`, which compose reads and which names no secret. The script deletes the
-`secrets.env` it wrote there before, by that name and no other, and stops, naming the file, while anything else git
-doesn't hold is there,
-an older `.env.secrets` or `.env.mongo` say. Move `.env.secrets` into your store with `settings.ps1 -Import`, which
+only what git holds, plus your `.env`, which compose reads. The script deletes the `secrets.env` it wrote there
+before, by that name and no other, and stops, naming the file, while anything else git doesn't hold is there, an
+older `.env.secrets` or `.env.mongo` say. Move `.env.secrets` into your store with `settings.ps1 -Import`, which
 deletes it once every value is in, set any other secret in the store by hand and delete its file, and add to git a
-file that holds none. Your `.env` stays because compose reads it, and a child of the agent can read it too, so it
-holds settings only, never a secret: a name in it that says key, secret, token or password stops the script, save
-`SECRETS_FOLDER` itself.
+file that holds none.
+
+Your `.env` stays because compose reads it, and a child of the agent can read it too, so it holds only
+`SECRETS_FOLDER` and what the compose file reads, the names `docker compose config --variables` lists. Any other
+name stops the script and the stack's start, named, its value never shown: a secret, a connection string such as
+`MONGO_URL`, a salt, or an old setting a program now reads from its own `appsettings`. A setting goes in the
+program's `appsettings`, and a secret in your store.
+
+The script also asks Docker what the running containers mount, and refuses a `SECRETS_FOLDER` under any of those
+folders, whatever `.env` says `REPOSITORIES_PATH` is, since a running container could read the file the moment it
+lands. It takes the folder only as a plain path, `C:\…` on Windows or `/…` elsewhere, never a device path such as
+`\\?\C:\…` or a share such as `\\localhost\C$\…`, which could name a mounted folder another way.
 
 You start the stack through `docker/up.ps1`, never `docker compose` straight. It checks the folder the same way and
-hands it to compose, and while a file named like a secret lies in the clone or under `REPOSITORIES_PATH` it names
-each and lets only teardown and read-only commands through. Its [README](../docker/README.md) has the list.
+hands it to compose as `STACK_SECRETS_FOLDER`, a name no file sets, so compose started any other way stops. While a
+file named like a secret lies in the clone or under `REPOSITORIES_PATH` it names each and lets only commands that
+start nothing through, `build` among them. Its [README](../docker/README.md) has the list.
 
 | File | In git | Purpose |
 |---|---|---|

@@ -181,8 +181,8 @@ container, run the stack's `docker/settings.ps1` and recreate the container with
 a console program outside its folder, or a published web program from another folder. Start it from the program's
 own folder, as Rider does.
 
-**A container doesn't see a new secret.** `docker compose restart` keeps the container's old environment: run
-`docker/settings.ps1`, then recreate it with `up -d`.
+**A container doesn't see a new secret.** A `restart` keeps the container's old environment: run
+`docker/settings.ps1`, then recreate it with the stack's `docker/up.ps1 up -d`.
 
 **"must include the anthropic-workspace-id header"**. Set the profile's `WorkspaceId` in the user secrets.
 

@@ -91,8 +91,8 @@ sessions on the API, all over HTTP and SSE.
 |---|---|---|
 | core | (library) | — |
 | cli | `dotnet run` in `demos/louis-agent/hosts/LouisAgent.CodingCli` | `local-agent` |
-| acp-server | Rider starts it per chat | `acp-server` (`docker compose run --rm -T acp-server`) |
-| api + web | `docker compose … up -d api` → http://127.0.0.1:5082 (`API_PORT`) | `api` |
+| acp-server | Rider starts it per chat | `acp-server` (`up.ps1 run --rm -T acp-server`) |
+| api + web | `up.ps1 up -d api` → http://127.0.0.1:5082 (`API_PORT`) | `api` |
 | mcp-server | an MCP client starts it (stdio), or HTTP with `Mcp:Transport` set to `http` | `mcp-server` |
 | orchestrator | `dotnet run --project demos/louis-agent/hosts/LouisAgent.Orchestrator` | — |
 

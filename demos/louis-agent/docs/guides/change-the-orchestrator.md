@@ -61,11 +61,12 @@ docker build -f demos/louis-agent/docker/images/Dockerfile.orchestrator -t louis
 docker run --rm -v <the service>:/service -v orchestrator-state:/state louis-agent-orchestrator --once
 ```
 
-The state volume is root's, and the orchestrator won't start if its runner could write it. A volume made by an older
-image may be the runner's. To repair it without losing its records, give it back to root from a throwaway container:
+The state volume is root's, and the orchestrator won't start if its runner could write it, or while a link lies in
+it. A volume made by an older image may be the runner's, and may hold a link the runner left. To repair it without
+losing its records, take the links out and give it back to root from a throwaway container:
 
 ```bash
-docker run --rm -v orchestrator-state:/state mcr.microsoft.com/dotnet/sdk:11.0 sh -c "chown -hR root: /state && chmod -R go-w /state"
+docker run --rm -v orchestrator-state:/state mcr.microsoft.com/dotnet/sdk:11.0 sh -c "find /state -type l -print -delete && chown -R root: /state && chmod -R go-w /state"
 ```
 
 ## Before you ask for a review

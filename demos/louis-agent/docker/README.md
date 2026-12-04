@@ -21,14 +21,18 @@ your arguments as you gave them, and every port binds to `127.0.0.1`:
 pwsh demos/louis-agent/docker/up.ps1 up -d --build api
 ```
 
-The door checks two things first. The folder `config/.env` names as `SECRETS_FOLDER` must be an absolute path
-outside this clone, outside `REPOSITORIES_PATH` and outside any git work tree, and it hands that folder to compose,
-whose services read `secrets.env` from it and stop when the folder or the file is missing. Then it looks through the
-clone and everything under `REPOSITORIES_PATH` for a file named like a secret: a `.env` of any kind, `secrets*`, a
-`.pem`, `.key` or `.pfx`. Templates, a stack's `config/.env` that names no secret, and files git holds are left
-alone. While one is found it names each on stderr, never reading it, and lets only `down`, `stop`, `build`,
-`config`, `ps`, `logs` and `images` through, so nothing starts where the agent could read a secret. Move each file it
-names out of every repository, or delete it, and start again.
+The door checks three things first. `config/.env` may name only `SECRETS_FOLDER` and what the compose file reads, as
+`docker compose config --variables` lists it, so no secret, connection string or salt sits where the containers can read
+it. The folder it names as `SECRETS_FOLDER` must be a plain absolute path outside this clone, outside
+`REPOSITORIES_PATH` and outside any git work tree. The door hands that folder to compose as `STACK_SECRETS_FOLDER`, a
+name no file sets, and `REPOSITORIES_PATH` as it read and scanned it, over anything your shell holds; the services read
+`secrets.env` from that folder and stop when it, the file or the name is missing, so compose started any other way
+stops. Then it looks through the clone and everything under `REPOSITORIES_PATH` for a file named like a secret: a `.env`
+of any kind, `secrets*`, a `.pem`, `.key` or `.pfx`. It never goes into `.git`, `node_modules` or `site-packages`.
+Templates and files git holds are left alone, and so are this clone's two stacks' `config/.env`, the sites' one while it
+names only what the sites' compose file reads. While one is found it names each on stderr, never reading it, and lets
+only `down`, `stop`, `build`, `config`, `ps`, `logs` and `images` through, so nothing starts where the agent could read
+a secret. Move each file it names out of every repository, or delete it, and start again.
 
 The skills belong to the `api` service alone. They live in the named volume `skills`, which only `api` mounts, at
 `/skills`, and which outlives a rebuild. The first time the API needs them it plants the demo's `skills/` into the
@@ -46,10 +50,10 @@ services mount, so neither the agent's file tools nor a child can read one there
 `skill-runner` must be able to write the repo and the repositories it works on, since git commits and builds there as
 that user. On Docker Desktop for Windows a bind mount is open to every user, so nothing is needed, and the runner keeps
 its default ids, 10001. On a Linux host a mount keeps the host's owner and mode, so the runner must be you: set
-`RUNNER_UID` and `RUNNER_GID` in `config/.env` to what `id -u` and `id -g` print, and build the images again with
-`docker compose build`. Compose hands them to each image, which makes the runner with those ids; a user the base image
-already has at that uid, such as its `ubuntu` at 1000, gives it up, and a build with 0, root, stops. This holds for
-Docker as it usually runs on Linux, as root. Rootless Docker and a daemon with user-namespace remapping map a
+`RUNNER_UID` and `RUNNER_GID` in `config/.env` to what `id -u` and `id -g` print, and build the images again with `pwsh
+demos/louis-agent/docker/up.ps1 build`. Compose hands them to each image, which makes the runner with those ids; a user
+the base image already has at that uid, such as its `ubuntu` at 1000, gives it up, and a build with 0, root, stops. This
+holds for Docker as it usually runs on Linux, as root. Rootless Docker and a daemon with user-namespace remapping map a
 container's ids onto other host ids, so there the runner's ids no longer match yours, and that setup isn't supported.
 `/skills` stays the API's named volume, root's, and the runner never writes it, whatever its ids. To start
 the skills again from the seed, remove the volume, `docker volume rm louis-agent_skills`, while the stack is down. To
