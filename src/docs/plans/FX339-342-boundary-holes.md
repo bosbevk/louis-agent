@@ -204,3 +204,13 @@ as places holes hide.
 - **Steps 9 and 10 before 3 to 5** (2026-12-04). PowerShell 7 isn't installed on Louis's PC, so the scripts' tests
   can't be seen failing there; installing it is his to decide. The orchestrator's and the images' steps need no
   `pwsh`, so they go first.
+- **The sites' scripts read nothing from `demos/`** (2026-12-04, `/investigate-a-finding`'s pick, taken under the
+  same word). Reading the coding stack's `.env` from `src/site/` would break the framework split (ADR 0074). So
+  `src/site/docker/settings.ps1` refuses a `SITE_SECRETS_FOLDER` inside this clone or inside any git work tree, and
+  the sites' `up.ps1` scans only its own clone. The coding stack is the only one that mounts `/repositories`, so its
+  `up.ps1` holds the invariant for every stack. It scans the ignored files of every repository under
+  `REPOSITORIES_PATH`, and also every file there that sits in no repository. Its test covers a loose
+  `secrets.site.env` under `REPOSITORIES_PATH`. This replaces the Context's "(read from the coding stack's `.env`)"
+  and step 4's matching words.
+- **PowerShell 7 is installed on Louis's PC** (2026-12-04, his pick "You install pwsh 7"), so steps 3 to 8 are
+  built test-first here, and CI's Ubuntu runs the same tests.
