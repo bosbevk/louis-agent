@@ -13,13 +13,15 @@ asks about waits for a person. A path stays inside the workspace. A program runs
 host's secrets. A fetch reaches only the public internet. And a host on the network answers only to a key.
 
 The tables go from the call outwards: approvals, then the workspace, processes and the network, and last who may
-reach a host at all. A path is under `src/engine/` unless it names another folder.
+reach a host at all. A path is under `src/engine/` unless it starts at `src/`, `packs/` or `demos/`, and a bare file
+name, such as `ProcessRunner.cs`, is the one file of that name in the repo, written in full in its row or the row
+above.
 
 Each guard has an id, such as `AP1`, so a review can say which one a change weakens, and its last column names the
 test that holds it. A guard no test holds yet says `gap`, and one not built yet says `planned`. `SafetyPageTests`
 checks that every id is there once and every test named is a real test, and keeps the list of gaps from growing. It
-also checks that every file or folder a guard says it lives in, written in code font, is still in the repo, so a
-guard whose code moves takes its row along. It can't tell whether a test truly holds its guard, or whether the code
+also checks that every file or folder a guard says it lives in, written in code font, is in the repo exactly where
+that rule puts it, not anywhere a path happens to end the same way, so a guard whose code moves takes its row along. It can't tell whether a test truly holds its guard, or whether the code
 named is really the guard, which stays a person's review.
 
 ## Approvals
@@ -32,7 +34,7 @@ named is really the guard, which stays a person's review.
 | AP4 | Bound to its exact call | An approval reaches only the call it was asked for, once or for this chat; an answer to anything but a request that waits is refused | Built | `LouisAgent.Core/Agent/Approvals/Answers/` | `ApprovalAnswerTests.AnAnswerToAnUnknownRequest_IsRefused_AndRunsNothing`, `ApprovedForThisChatTests.OtherArguments_AreAskedAgain` |
 | AP5 | A set settled whole | When one turn asks several calls, they are answered together; a new message before the set is whole rejects every one of them, and the stream says so with `approvals_written_over` | Built | `LouisAgent.Core/Agent/Approvals/ApprovalsWrittenOverContent.cs` | `ApprovalAnswerTests.ASetWrittenOver_IsDone_EveryRequestWrittenOver` |
 | AP6 | A visitor approves nothing | On a site, a visitor can't approve a call; only the owner's key can | Built | `LouisAgent.Api` | `VisitorApprovalTests.AnAskInAVisitorsTurn_IsRefused_AndLeavesNothingWaiting` |
-| AP7 | Every host asks its own way | The web chat shows a card, the CLI asks a question, Rider shows its permission request, all through the same engine operations | Built | `LouisAgent.Web`, `src/hosts/LouisAgent.Cli/ConsoleAsk.cs`, `LouisAgent.Acp/Protocol/Permissions/` | `ConsoleAskTests.ThePersonIsAsked_AndTheCallRunsOnlyOnAYes`, `PermissionAskTests.RiderIsAsked_AndTheCallRunsOnlyOnAnAllow` |
+| AP7 | Every host asks its own way | The web chat shows a card, the CLI asks a question, Rider shows its permission request, all through the same engine operations | Built | `LouisAgent.Web`, `src/hosts/LouisAgent.Cli/ConsoleAsk.cs`, `src/hosts/LouisAgent.Acp/Protocol/Permissions/` | `ConsoleAskTests.ThePersonIsAsked_AndTheCallRunsOnlyOnAYes`, `PermissionAskTests.RiderIsAsked_AndTheCallRunsOnlyOnAnAllow` |
 | AP8 | A skill the agent makes | A skill the agent writes is asked about at once, and approved by the hash of the version read | Built | see [the engine](engine.md#skills) | `SkillCommandsTests.Approve_WithTheWrongHash_IsRefused`, `OneOwnerTests.AnOldHash_CantApproveAReplacement` |
 | AP9 | Effects over MCP | The MCP server publishes each tool's effect as MCP's hints, and leaves approving to the client | Built | `src/hosts/LouisAgent.Mcp/Tools/EngineToolSync.cs` | `EngineToolSyncTests.ADeclaredRead_IsPublishedWithItsFourHints` |
 | AP10 | An audit line | One record of everything an agent did | Planned (F42) | | planned |
@@ -45,7 +47,7 @@ named is really the guard, which stays a person's review.
 | WS2 | No links followed | A path through a symbolic link or another reparse point is refused, and walks skip them | Built | `WorkspaceBoundary.cs`, `LouisAgent.Abstractions/Tools/Listing/WorkspaceFilter.cs` | `WorkspaceWalkLinkTests.AWalk_DoesNotFollowALink_OutOfTheWorkspace` |
 | WS3 | Secrets left alone | `.env` files, keys, certificates and credential files are never read, shown, searched or diffed, by a tool or by the web app; a template such as `.env.example` is not a secret | Built | `LouisAgent.Abstractions/Guardrails/Workspace/SensitiveFiles.cs` | `SensitiveFilesTests.IsSensitive` |
 | WS4 | One rule for tools and routes | The file, docs, .NET and shell tools and the API's workspace and git routes share the same boundary and list | Built | `LouisAgent.Abstractions/Guardrails/` | gap |
-| WS5 | Stack secrets outside every repository | Each stack's secrets file lives in a folder its `config/.env` names, outside the clone, the repositories, any git work tree and any container's mount; its `up.ps1` is the one way to start it, hands compose only its own compose file, `.env` and folder, runs only the commands it knows, each with only the options it knows, and refuses to start while a file named like a secret, tracked or not, a link to one or a folder it can't read lies where the agent reads, or to build while one lies in the clone | Built | `src/tools/StackSecrets/`, each stack's `docker/up.ps1` and `docker/settings.ps1` | `UpScriptTests.AFileNamedLikeASecret_IsNamed_AndStopsAStart`, `SettingsScriptTests.AFolderARunningContainerMounts_StopsTheScript` |
+| WS5 | Stack secrets outside every repository | Each stack's secrets file lives in a folder its `config/.env` names, outside the clone, the repositories, any git work tree and any container's mount; its `up.ps1` is the one way to start it, hands compose only its own compose file, `.env` and folder, runs only the commands it knows, each with only the options it knows, and refuses to start while a file named like a secret, tracked or not, a link to one or a folder it can't read lies where the agent reads, or to build while one lies in the clone | Built | `src/tools/StackSecrets/`, each stack's up and settings scripts, `demos/louis-agent/docker/up.ps1`, `demos/louis-agent/docker/settings.ps1`, `src/site/docker/up.ps1`, `src/site/docker/settings.ps1` | `UpScriptTests.AFileNamedLikeASecret_IsNamed_AndStopsAStart`, `SettingsScriptTests.AFolderARunningContainerMounts_StopsTheScript` |
 
 ## Processes
 

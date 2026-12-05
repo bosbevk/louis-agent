@@ -33,6 +33,9 @@ public partial class SafetyPageTests
     /// <summary>The folders the code a guard lives in sits under.</summary>
     private static readonly string[] SourceRoots = ["src", "packs", "demos"];
 
+    /// <summary>Where a path on the page is read from when it names none of the source roots.</summary>
+    private const string EngineFolder = "src/engine";
+
     /// <summary>The folders a build writes, which hold copies, not the code.</summary>
     private static readonly HashSet<string> BuildFolders = ["bin", "obj", "node_modules"];
 
@@ -62,9 +65,9 @@ public partial class SafetyPageTests
     public void EveryGuard_NamesTheTestThatHoldsIt_OrIsAKnownGap()
     {
         var guards = SafetyGuard.Parse(File.ReadAllText(SafetyGuard.PagePath));
-        var tests = TestMethods();
+        var tests = FindTestMethods();
 
-        var unread = guards.Where(Unread).Select(guard => $"{guard.Id}: '{guard.HeldBy}'");
+        var unread = guards.Where(IsUnread).Select(guard => $"{guard.Id}: '{guard.HeldBy}'");
         var missing = guards.SelectMany(guard => guard.Tests.Where(test => !tests.Contains(test))
             .Select(test => $"{guard.Id}: {test}"));
         var gaps = guards.Where(guard => guard.HeldBy == SafetyGuard.Gap).Select(guard => guard.Id).ToHashSet();
@@ -97,27 +100,42 @@ public partial class SafetyPageTests
     public void EveryGuard_LivesWhereItsPathsSay()
     {
         var guards = SafetyGuard.Parse(File.ReadAllText(SafetyGuard.PagePath));
-        var repoPaths = RepoPaths();
+        var repoPaths = ListRepoPaths();
 
-        var missing = guards.SelectMany(guard => Missing(guard, repoPaths));
+        var missing = guards.SelectMany(guard => FindMissing(guard, repoPaths));
 
-        Assert.That(missing, Is.Empty, "a path in Where it lives is no file or folder in the repo");
+        Assert.That(missing, Is.Empty,
+            "a path in Where it lives is no file or folder of src, packs or demos where the page's rule puts it");
     }
 
-    /// <summary>A path the repo doesn't hold is named, and one it holds, from any folder down, is not.</summary>
+    /// <summary>
+    /// A path is found only where the page's rule puts it: from the repo's root, or under src/engine. A bare file
+    /// name is the one file of that name, never one that only ends the same way.
+    /// </summary>
     [Test]
-    public void AMissingPath_IsNamed()
+    public void APathIsFound_OnlyWhereThePagesRulePutsIt()
     {
         const string page = """
                             | Id | Feature | Status | Where it lives | Held by |
                             |---|---|---|---|---|
-                            | AP1 | A | Built | `LouisAgent.Core/Agent/ToolGate.cs`, `Gone.cs` | gap |
+                            | AP1 | A | Built | `LouisAgent.Core/Agent/ToolGate.cs`, `LouisAgent.Core/Agent/` | gap |
+                            | AP2 | B | Built | `LouisAgent.Acp/Permissions/` | gap |
+                            | AP3 | C | Built | `src/hosts/LouisAgent.Acp/Permissions/`, `ToolGate.cs` | gap |
+                            | AP4 | D | Built | `Twice.cs`, `Gate.cs`, `Gone.cs` | gap |
                             """;
-        HashSet<string> repoPaths = ["src/engine/LouisAgent.Core/Agent/ToolGate.cs", "src/engine/LouisAgent.Core"];
+        HashSet<string> repoPaths =
+        [
+            "src/engine/LouisAgent.Core/Agent", "src/engine/LouisAgent.Core/Agent/ToolGate.cs",
+            "src/hosts/LouisAgent.Acp/Permissions", "src/a/Twice.cs", "src/b/Twice.cs"
+        ];
 
-        var missing = Missing(SafetyGuard.Parse(page).Single(), repoPaths);
+        var missing = SafetyGuard.Parse(page).SelectMany(guard => FindMissing(guard, repoPaths));
 
-        Assert.That(missing, Is.EqualTo(new[] { "AP1: Gone.cs" }));
+        Assert.That(missing,
+            Is.EqualTo(new[]
+            {
+                "AP2: LouisAgent.Acp/Permissions/", "AP4: Twice.cs names 2 files", "AP4: Gate.cs", "AP4: Gone.cs"
+            }));
     }
 
     /// <summary>
@@ -134,17 +152,40 @@ public partial class SafetyPageTests
         Assert.That(string.Join('|', guard.Paths), Is.EqualTo(paths));
     }
 
-    /// <summary>The paths a guard names that no file or folder in the repo ends with.</summary>
-    private static IEnumerable<string> Missing(SafetyGuard guard, IReadOnlySet<string> repoPaths) =>
-        guard.Paths.Where(path => !repoPaths.Any(held => EndsWithPath(held, path.TrimEnd('/'))))
-            .Select(path => $"{guard.Id}: {path}");
+    /// <summary>The paths a guard names that aren't where the page's rule puts them, each with why.</summary>
+    private static IEnumerable<string> FindMissing(SafetyGuard guard, IReadOnlySet<string> repoPaths) =>
+        guard.Paths.Select(path => WhyMissing(path, repoPaths))
+            .OfType<string>()
+            .Select(why => $"{guard.Id}: {why}");
 
-    /// <summary>Whether a repo path is the named one, or ends with it at a folder's edge.</summary>
-    private static bool EndsWithPath(string held, string path) =>
-        held == path || held.EndsWith($"/{path}", StringComparison.Ordinal);
+    /// <summary>
+    /// Nothing when the path is where the page says, else the path, and how many files a bare name matched when it
+    /// wasn't one.
+    /// </summary>
+    private static string? WhyMissing(string path, IReadOnlySet<string> repoPaths)
+    {
+        string exact = path.TrimEnd('/');
+        if (!exact.Contains('/'))
+        {
+            int held = repoPaths.Count(held => held.EndsWith($"/{exact}", StringComparison.Ordinal));
+            return held switch
+            {
+                1 => null,
+                0 => path,
+                _ => $"{path} names {held} files"
+            };
+        }
 
-    /// <summary>Every file and folder under the source roots, from the repo's root, never what a build left.</summary>
-    private static HashSet<string> RepoPaths()
+        // The page's rule: a path is under src/engine unless it names another of the roots.
+        bool fromTheRoot = SourceRoots.Any(root => exact.StartsWith($"{root}/", StringComparison.Ordinal));
+        return repoPaths.Contains(fromTheRoot ? exact : $"{EngineFolder}/{exact}") ? null : path;
+    }
+
+    /// <summary>
+    /// Every file and folder under the source roots, from the repo's root, never what a build left, a link, or a
+    /// clone kept inside the repo.
+    /// </summary>
+    private static HashSet<string> ListRepoPaths()
     {
         HashSet<string> paths = [];
         Stack<string> folders = new(SourceRoots.Select(root => Path.Combine(TestPaths.RepoRoot, root)));
@@ -155,17 +196,19 @@ public partial class SafetyPageTests
             foreach (string file in Directory.EnumerateFiles(folder))
                 paths.Add(Path.GetRelativePath(TestPaths.RepoRoot, file).Replace('\\', '/'));
 
-            // A build's output repeats the source's names, so bin and obj are never walked.
-            foreach (string child in Directory.EnumerateDirectories(folder)
-                         .Where(child => !BuildFolders.Contains(Path.GetFileName(child))))
-                folders.Push(child);
+            // A build's folders repeat the source's names, a link may loop, and a clone's own .git marks files
+            // that aren't the repo's.
+            foreach (var child in new DirectoryInfo(folder).EnumerateDirectories()
+                         .Where(child => !BuildFolders.Contains(child.Name) && child.LinkTarget is null &&
+                                         !Directory.Exists(Path.Combine(child.FullName, ".git"))))
+                folders.Push(child.FullName);
         }
 
         return paths;
     }
 
     /// <summary>A cell that is no test, no gap and no planned mark, or says planned of a built guard.</summary>
-    private static bool Unread(SafetyGuard guard) =>
+    private static bool IsUnread(SafetyGuard guard) =>
         guard.HeldBy switch
         {
             SafetyGuard.Gap => false,
@@ -174,7 +217,7 @@ public partial class SafetyPageTests
         };
 
     /// <summary>Every method the repo's tests mark as a test, as <c>Class.Method</c>.</summary>
-    private static HashSet<string> TestMethods() =>
+    private static HashSet<string> FindTestMethods() =>
     [
         .. TestRoots.Select(root => Path.Combine(TestPaths.RepoRoot, root))
             .SelectMany(root => Directory.EnumerateFiles(root, "*Tests.cs", SearchOption.AllDirectories))

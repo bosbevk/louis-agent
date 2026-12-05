@@ -26,19 +26,18 @@ internal sealed record SafetyGuard(string Id, string Feature, string Status, str
 
     /// <summary>
     /// The files and folders its <i>Where it lives</i> cell names in code font, each as written: from the repo's
-    /// root, from a project's folder, or a bare file name. A type or a project's name is no path.
+    /// root, from src/engine, or a bare file name. A type or a project's name is no path.
     /// </summary>
     public IReadOnlyList<string> Paths =>
     [
         .. WhereItLives.Split('`').Where((_, index) => index % 2 == 1).Where(IsPath)
     ];
 
-    /// <summary>
-    /// A slash, or a file's extension, which is lower case, as <c>.cs</c>; a member's or a project's name part,
-    /// as <c>.Api</c>, starts upper case.
-    /// </summary>
+    /// <summary>Whether a code span names a file or a folder, not a type, a member or a project.</summary>
     private static bool IsPath(string span)
     {
+        // A file's extension is lower case, as .cs; the part after a dot in a member's or a project's name, as .Api,
+        // starts upper case.
         string extension = Path.GetExtension(span);
         return span.Contains('/') ||
                (extension.Length > 1 && extension[1..].All(c => char.IsAsciiLetterLower(c) || char.IsAsciiDigit(c)));
