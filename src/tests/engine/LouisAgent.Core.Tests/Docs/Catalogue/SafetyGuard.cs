@@ -2,9 +2,9 @@ namespace LouisAgent.Core.Tests.Docs.Catalogue;
 
 /// <summary>
 /// One guard on the catalogue's safety page: its id, its status, and what its <i>Held by</i> cell says, the tests
-/// that hold it, <c>gap</c> or <c>planned</c>.
+/// that hold it, <c>gap</c> or <c>planned</c>, and where in the code it lives.
 /// </summary>
-internal sealed record SafetyGuard(string Id, string Feature, string Status, string HeldBy)
+internal sealed record SafetyGuard(string Id, string Feature, string Status, string HeldBy, string WhereItLives)
 {
     /// <summary>What a guard no test holds yet says in its <i>Held by</i> cell.</summary>
     public const string Gap = "gap";
@@ -23,6 +23,26 @@ internal sealed record SafetyGuard(string Id, string Feature, string Status, str
     [
         .. HeldBy.Split('`').Where((_, index) => index % 2 == 1)
     ];
+
+    /// <summary>
+    /// The files and folders its <i>Where it lives</i> cell names in code font, each as written: from the repo's
+    /// root, from a project's folder, or a bare file name. A type or a project's name is no path.
+    /// </summary>
+    public IReadOnlyList<string> Paths =>
+    [
+        .. WhereItLives.Split('`').Where((_, index) => index % 2 == 1).Where(IsPath)
+    ];
+
+    /// <summary>
+    /// A slash, or a file's extension, which is lower case, as <c>.cs</c>; a member's or a project's name part,
+    /// as <c>.Api</c>, starts upper case.
+    /// </summary>
+    private static bool IsPath(string span)
+    {
+        string extension = Path.GetExtension(span);
+        return span.Contains('/') ||
+               (extension.Length > 1 && extension[1..].All(c => char.IsAsciiLetterLower(c) || char.IsAsciiDigit(c)));
+    }
 
     /// <summary>
     /// Every row of every table on a page, read by its header's names, so a table that lacks a column gives that
@@ -50,7 +70,7 @@ internal sealed record SafetyGuard(string Id, string Feature, string Status, str
             if (cells[0].StartsWith("---", StringComparison.Ordinal)) continue;
 
             guards.Add(new SafetyGuard(Cell(header, cells, "Id"), Cell(header, cells, "Feature"),
-                Cell(header, cells, "Status"), Cell(header, cells, "Held by")));
+                Cell(header, cells, "Status"), Cell(header, cells, "Held by"), Cell(header, cells, "Where it lives")));
         }
 
         return guards;

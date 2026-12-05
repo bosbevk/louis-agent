@@ -30,6 +30,12 @@ public partial class SafetyPageTests
     private static readonly string[] TestRoots =
         ["src/tests", "packs/tests", "demos/louis-agent/tests", "demos/starter/tests"];
 
+    /// <summary>The folders the code a guard lives in sits under.</summary>
+    private static readonly string[] SourceRoots = ["src", "packs", "demos"];
+
+    /// <summary>The folders a build writes, which hold copies, not the code.</summary>
+    private static readonly HashSet<string> BuildFolders = ["bin", "obj", "node_modules"];
+
     /// <summary>A section's two letters and a number: <c>AP1</c>, <c>HK12</c>, never <c>A1</c> or <c>ap1</c>.</summary>
     [GeneratedRegex("^[A-Z]{2}[0-9]+$")]
     private static partial Regex IdShape();
@@ -82,6 +88,80 @@ public partial class SafetyPageTests
         var guard = SafetyGuard.Parse(page).Single();
 
         Assert.That((guard.Id, guard.HeldBy), Is.EqualTo((id, heldBy)));
+    }
+
+    /// <summary>
+    /// Each file or folder a guard says it lives in is still there, so the page can't point at moved code.
+    /// </summary>
+    [Test]
+    public void EveryGuard_LivesWhereItsPathsSay()
+    {
+        var guards = SafetyGuard.Parse(File.ReadAllText(SafetyGuard.PagePath));
+        var repoPaths = RepoPaths();
+
+        var missing = guards.SelectMany(guard => Missing(guard, repoPaths));
+
+        Assert.That(missing, Is.Empty, "a path in Where it lives is no file or folder in the repo");
+    }
+
+    /// <summary>A path the repo doesn't hold is named, and one it holds, from any folder down, is not.</summary>
+    [Test]
+    public void AMissingPath_IsNamed()
+    {
+        const string page = """
+                            | Id | Feature | Status | Where it lives | Held by |
+                            |---|---|---|---|---|
+                            | AP1 | A | Built | `LouisAgent.Core/Agent/ToolGate.cs`, `Gone.cs` | gap |
+                            """;
+        HashSet<string> repoPaths = ["src/engine/LouisAgent.Core/Agent/ToolGate.cs", "src/engine/LouisAgent.Core"];
+
+        var missing = Missing(SafetyGuard.Parse(page).Single(), repoPaths);
+
+        Assert.That(missing, Is.EqualTo(new[] { "AP1: Gone.cs" }));
+    }
+
+    /// <summary>
+    /// A path is a code span with a slash or a file's extension; a type's or a project's name is not.
+    /// </summary>
+    [TestCase("`LouisAgent.Core/Agent/Approvals/`, `ToolGate.cs`", "LouisAgent.Core/Agent/Approvals/|ToolGate.cs")]
+    [TestCase("each stack's `docker/up.ps1`, the API's `GitRunner`", "docker/up.ps1")]
+    [TestCase("`LouisAgent.Api`, `ProcessRunner.CreateStartInfo`", "")]
+    [TestCase("see [the engine](engine.md#skills)", "")]
+    public void AGuard_NamesItsPathsInCodeFont(string whereItLives, string paths)
+    {
+        var guard = new SafetyGuard("AP1", "A", "Built", "gap", whereItLives);
+
+        Assert.That(string.Join('|', guard.Paths), Is.EqualTo(paths));
+    }
+
+    /// <summary>The paths a guard names that no file or folder in the repo ends with.</summary>
+    private static IEnumerable<string> Missing(SafetyGuard guard, IReadOnlySet<string> repoPaths) =>
+        guard.Paths.Where(path => !repoPaths.Any(held => EndsWithPath(held, path.TrimEnd('/'))))
+            .Select(path => $"{guard.Id}: {path}");
+
+    /// <summary>Whether a repo path is the named one, or ends with it at a folder's edge.</summary>
+    private static bool EndsWithPath(string held, string path) =>
+        held == path || held.EndsWith($"/{path}", StringComparison.Ordinal);
+
+    /// <summary>Every file and folder under the source roots, from the repo's root, never what a build left.</summary>
+    private static HashSet<string> RepoPaths()
+    {
+        HashSet<string> paths = [];
+        Stack<string> folders = new(SourceRoots.Select(root => Path.Combine(TestPaths.RepoRoot, root)));
+        while (folders.Count > 0)
+        {
+            string folder = folders.Pop();
+            paths.Add(Path.GetRelativePath(TestPaths.RepoRoot, folder).Replace('\\', '/'));
+            foreach (string file in Directory.EnumerateFiles(folder))
+                paths.Add(Path.GetRelativePath(TestPaths.RepoRoot, file).Replace('\\', '/'));
+
+            // A build's output repeats the source's names, so bin and obj are never walked.
+            foreach (string child in Directory.EnumerateDirectories(folder)
+                         .Where(child => !BuildFolders.Contains(Path.GetFileName(child))))
+                folders.Push(child);
+        }
+
+        return paths;
     }
 
     /// <summary>A cell that is no test, no gap and no planned mark, or says planned of a built guard.</summary>

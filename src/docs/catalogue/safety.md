@@ -17,8 +17,10 @@ reach a host at all. A path is under `src/engine/` unless it names another folde
 
 Each guard has an id, such as `AP1`, so a review can say which one a change weakens, and its last column names the
 test that holds it. A guard no test holds yet says `gap`, and one not built yet says `planned`. `SafetyPageTests`
-checks that every id is there once and every test named is a real test, and keeps the list of gaps from growing; it
-can't tell whether a test truly holds its guard, which stays a person's review.
+checks that every id is there once and every test named is a real test, and keeps the list of gaps from growing. It
+also checks that every file or folder a guard says it lives in, written in code font, is still in the repo, so a
+guard whose code moves takes its row along. It can't tell whether a test truly holds its guard, or whether the code
+named is really the guard, which stays a person's review.
 
 ## Approvals
 
