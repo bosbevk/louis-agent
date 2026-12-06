@@ -378,6 +378,29 @@ framework's three judged misses are the criteria that already spread before this
 code, explaining only the listing's lines, and the question about a Unity plugin. The nine live runs, agent and
 judge together, cost about $0.28.
 
+The review of the pull request found two things the frame had leaned on that weren't safe to lean on. The first was
+how the engine gets a turn's closing call. When an answer owes a tool, such as the guide's offer of what to see next,
+the engine forced that tool with Anthropic's `tool_choice`. Anthropic's docs say the newer Claude models, Opus and
+Sonnet 5.5 and Fable 5.2 among them, refuse a forced tool with a 400 error, so the same engine on a better model would
+have failed every such turn. The fix (FX360) makes the ask a strategy each provider chooses per model: Haiku 5.5 and
+the older models are still forced, and the rest are asked with the turn's tools left to choose, the owed tool marked
+strict so its call can't come back malformed, and the guards running only that tool while it is owed. The tool list
+and the thinking stay as they were, since narrowing either mid-chat would break the prompt cache's prefix. An answer
+that still won't call it after `Limits:Turns:EndingAsks` asks, two by default, fails the turn with its own error the
+chat shows in plain words, instead of ending in a way the visitor can't act on. The second was the summary of an
+oversized result. The summary model was handed the visitor's whole message as "User's request", and in one live run
+it answered that request, writing the visitor a program out of a long doc. Now (FX361) the summary is a typed record,
+one line on what the tool returned and the facts its output holds, asked for through the response format every
+provider maps, and code checks it before the agent reads it. A record with no facts, or one that greets, says yes,
+says "you" first or "I" anywhere, is refused, and the agent gets the framed cut. That check reads words, so it can
+refuse a good summary that happens to open with "Here"; the cut it falls back to is the safe side. Offer's and
+AskFor's descriptions also said, for the first time, that a call with no words before it is refused, which changed
+the bytes of every guide and framework request, so both were recorded again live. Every fact was met in both, 49 of
+49 and 59 of 59; the judge passed eleven of the guide's twelve conversations, the miss a colon in a greeting, and ten
+of the framework's twelve, its two misses the criteria that already varied. The two runs cost $0.069. Neither run
+holds a summary ask or a strict tool, since Haiku keeps the forced path, so the new path on a refusing model is held
+by its tests and the wire test that shows `strict` on the ending tool alone, not yet by a live run.
+
 The research behind it: Anthropic's [Mitigate jailbreaks and prompt injections](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks)
 for outside content in tool results, its source named and the policy in the system prompt; OWASP's
 [LLM01:2025](https://genai.owasp.org/llmrisk/llm01-prompt-injection/) for "separate and clearly denote untrusted
