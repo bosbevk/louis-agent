@@ -16,13 +16,13 @@
 
 | Kind | Done | Open |
 |---|---|---|
-| Features (`F`) | 198 | 80 |
+| Features (`F`) | 198 | 82 |
 | Fixes (`FX`) | 342 | 9 |
 | Cleanups (`CL`) | 64 | 33 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
 
-## Open (122)
+## Open (124)
 
 The open rows are in build order. The focus is the framework, getting it ready for the bill checker, its first app,
 as [the roadmap](../../ROADMAP.md) says, and Puls is sidelined until further notice. So the framework's track and
@@ -86,9 +86,11 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | F46 | Localisation | Next |
 | F40 | The sales playground | Next |
 | F36 | MCP servers as packs | Next |
-| F15 | Model limits and local models | Next |
+| F15 | Model limits and local models, and one capability record per model the provider supplies: tools and forced tool choice, strict schemas and structured output, reasoning, context and output limits, prompt caching, and history and thinking-block compatibility; Fable 5.2 priced (Louis, 2026-12-06) | Next |
+| F192 | Switching an open session's model at a turn boundary, its history, tool calls and usage kept, on F15's capability record (Louis, 2026-12-06) | Next, after F15 |
 | F108 | The admin portal is a role of a signed-in person, not a key: ADMIN_API_KEY goes once an account can carry the admin role (Louis, 2026-11-08: "should this not be a role?") | Next |
 | F51 | Hosting for public traffic | Next |
+| F193 | Our own guidance leaves the tool results for the principles and instructions, so a tool result holds only what the tool found (Louis, 2026-12-06) | Later |
 | FX59 | binary attachments sent as files, not text | Later |
 | FX60 | a continued specialist's ledger rows name the turn that continued it | Later |
 | FX322 | `DotNetListProjects` and the docs pack's `SearchDocs` walk with `SearchOption.AllDirectories`, so a link inside the folder they walk is followed; both could take `WorkspaceWalk` as FX319's searches do | Later |
