@@ -6,6 +6,7 @@ using LouisAgent.Core.Delegation.Addresses.Peers;
 using LouisAgent.Core.Delegation.Agents;
 using LouisAgent.Core.Delegation.Messages;
 using LouisAgent.Core.Delegation.Messages.Holes.Asks;
+using LouisAgent.Core.Delegation.Messages.Holes.Sequences.Rules;
 using LouisAgent.Core.Delegation.SubSessions;
 using LouisAgent.Core.Delegation.SubSessions.Peers;
 using LouisAgent.Core.Sessions;
@@ -30,6 +31,7 @@ namespace LouisAgent.Core.Delegation.Sequences;
 public sealed class SequenceRunner
 {
     private readonly IReadOnlyList<IAgentIdentity> _identities;
+    private readonly DelegationLimits _limits;
     private readonly StepAsk _steps;
 
     /// <summary>
@@ -46,6 +48,7 @@ public sealed class SequenceRunner
         IReadOnlyDictionary<string, string>? peerKeys = null)
     {
         _identities = identities;
+        _limits = limits;
         var client = http ?? PeerHttp.Shared;
         var clock = time ?? TimeProvider.System;
         var keys = PeerHttp.KeysByPeer(peers, peerKeys ?? new Dictionary<string, string>());
@@ -58,14 +61,22 @@ public sealed class SequenceRunner
     /// answer its model reads.
     /// </summary>
     /// <remarks>
-    /// Guard clauses (Fowler): an identity to run it for, a sequence that keeps the rules, a chain it isn't in
-    /// already, then the steps.
+    /// Guard clauses (Fowler): an identity to run it for, a sequence that keeps the rules, a first message a step can
+    /// hold, a chain it isn't in already, then the steps.
     /// </remarks>
     public async Task<string> RunAsync(AgentSequence sequence, string message,
         CancellationToken cancellationToken = default, List<AttachmentRequest>? attachments = null)
     {
         if (AgentAsks.AskerOf(_identities) is not { } owner) return MessageText.Format(SubSessionToolMessage.AskerNone);
         if (IdentitySequences.Of(owner).RefusalOf(sequence) is { } broken) return broken;
+        // The first message is the asker's task, so it is never cut: too long for a step, no step is asked.
+        if (message.Length > _limits.SequenceStepInputCharacters)
+        {
+            var tooLong = new SequenceFirstMessageTooLongHoles(sequence.Name, message.Length,
+                _limits.SequenceStepInputCharacters);
+            return MessageText.Format(SequenceToolMessage.SequenceFirstMessageTooLong, tooLong);
+        }
+
         string key = $"{owner.Name}.{sequence.Name}";
         if (TurnChain.Current.Contains(key))
         {
@@ -78,7 +89,7 @@ public sealed class SequenceRunner
         for (int index = 0; index < sequence.Steps.Count; index++)
         {
             int number = index + 1;
-            string step = sequence.Steps[index], input = StepMessage.For(sequence.Input, message, done);
+            string step = sequence.Steps[index], input = StepMessage.For(_limits, sequence.Input, message, done);
             var outcome = await AskAsync(sequence.Failure,
                 () => _steps.AskAsync(owner, number, step, input, chain, attachments ?? [], cancellationToken));
             // A step left out is kept, so the answer's line names it; any other failure ends the sequence here.

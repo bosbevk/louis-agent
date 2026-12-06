@@ -116,7 +116,7 @@ apart, and rolls its cost into the parent's ([ADR 0031](../adr/0031-orchestratio
 | Who may ask whom | An identity names the addresses it may ask; anything else is refused | Built | `Delegation/Addresses/` |
 | Depth and loops | Asks nest at most `MaxDepth` (4) deep, an agent can't ask itself round in a circle, and a turn asks at most `AsksPerTurn` (3) | Built | `Delegation/CallSlots.cs` |
 | Sub-session budget | A child's prompt may hold at most `SubSessionPromptBudget` (80,000) tokens | Built | `Delegation/SubSessions/` |
-| Sequences | An identity names a fixed order of agents; the engine runs it in code, each step sent what its `StepInput` says (the first message, the previous answer, or both); a failed step stops the sequence unless the identity says to retry it once or skip it | Built | `Delegation/Sequences/` |
+| Sequences | An identity names a fixed order of agents; the engine runs it in code, each step sent what its `StepInput` says (the first message, the previous answer, or both), each answer framed and the whole held to `SequenceStepInputCharacters` (50,000); a failed step stops the sequence unless the identity says to retry it once or skip it | Built | `Delegation/Sequences/` |
 | The child's work shown | A child's events stream live inside the parent's, nested, so a host can show what it is doing | Built | `Sessions/SubSessions/` |
 | Child cost in the parent | A child's usage is rolled into its parent's totals | Built | `Usage/Sessions/` |
 

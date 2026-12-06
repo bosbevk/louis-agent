@@ -463,7 +463,17 @@ starts every step fresh.
 What each step is given is the sequence's choice (`StepInput`). By default a step gets the first message with the
 answer of the step before under it. `WholeConversation` gives it the first message and every answer so far, each
 under the step that gave it, and `PreviousAnswer` gives it only the answer before, as it came back. The first step
-always gets the first message.
+always gets the first message. Each answer handed on sits inside an `<outside-text kind="sequence-step">` frame
+named by the step's address, so the next step's model reads it as another agent's words, not as part of its task.
+
+A step's whole input is held to `Limits:Delegation:SequenceStepInputCharacters`, 50,000 characters by default:
+about a quarter of the asked agent's 80,000-token prompt budget, and as much as any tool result may hold before the
+guard summarises it. The first message is the asker's task, so it is never cut. If it alone is over the limit, the
+sequence is refused before step 1 and no step is paid for: `Error: the sequence fix-an-error can't run: its first
+message is … characters, more than the … a step's input may hold`. In `WholeConversation` the oldest answers are left
+out whole until the rest fit, with a line that counts them. If the newest answer still doesn't fit, in any mode, its
+text is cut from its end before it is framed, so its frame still closes, and a line after the frame says how many of
+its characters were kept. A step is never refused halfway, since the steps before it are already paid for.
 
 What a failed step does is the sequence's choice too (`StepFailure`). A step fails when its address is refused, its
 server can't be reached, it runs out of time, or it answers nothing. By default the sequence stops there and says so:
@@ -473,8 +483,8 @@ sequence stops as above if it fails again. With `Skip` the step is left out and 
 it. A skipped step is always named in the answer, so it never goes unnoticed, and when every step is left out the
 answer says no step answered.
 
-The answer the asker's model gets is built in code: the last step's answer with a line under it that names each
-step and what it did, in the style of one ask's line,
+The answer the asker's model gets is built in code: the last step's answer, framed the same way, with a line under
+it that names each step and what it did, in the style of one ask's line,
 `[Answered by the sequence fix-an-error, in this order: (1) triage.reader did: no tools; (2) triage.fixer was
 skipped: …; (3) partner:shop did: SendLead: Sent]`. Another server needs nothing new to use a sequence: it asks an
 identity here, and that identity's own asks run its sequences.

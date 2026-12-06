@@ -59,4 +59,11 @@ public sealed class DelegationLimits
     /// <summary>The most of an asked agent's work one read hands back, the latest part kept, in characters.</summary>
     [SettingRange(1, int.MaxValue)]
     public int ReadAgentWorkCharacters { get; set; } = 12_000;
+
+    /// <summary>
+    /// The most one step of a sequence is sent, in characters: a quarter of the sub-session budget at about 2.5
+    /// characters a token, and as much as any tool result may hold before it is summarised.
+    /// </summary>
+    [SettingRange(1, int.MaxValue)]
+    public int SequenceStepInputCharacters { get; set; } = 50_000;
 }

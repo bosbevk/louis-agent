@@ -148,8 +148,6 @@ src/engine/LouisAgent.Core/Delegation/Addresses/Peers/PeerIdentities.cs
 src/engine/LouisAgent.Core/Delegation/AgentTools.cs
 src/engine/LouisAgent.Core/Delegation/Agents/DidLine.cs
 src/engine/LouisAgent.Core/Delegation/CallSlots.cs
-src/engine/LouisAgent.Core/Delegation/Messages/SequenceToolMessage.cs
-src/engine/LouisAgent.Core/Delegation/Sequences/SequenceAnswer.cs
 src/engine/LouisAgent.Core/Delegation/SubSessions/Peers/PeerSession.cs
 src/engine/LouisAgent.Core/Delegation/SubSessions/Streams/SubSessionMessenger.cs
 src/engine/LouisAgent.Core/Delegation/SubSessions/Streams/SubSessionStream.cs

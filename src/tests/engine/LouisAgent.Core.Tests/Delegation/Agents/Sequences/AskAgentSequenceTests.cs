@@ -53,7 +53,8 @@ public class AskAgentSequenceTests
         {
             Assert.That(peer.Opened,
                 Is.EqualTo(new[] { "self testprod", "self testprod.researcher", "partner shop" }));
-            Assert.That(answer, Does.StartWith("Answer 3\n\n[Answered by the sequence fix-an-error, in this order: "));
+            string last = SequencePeer.Framed("partner:shop", "Answer 3");
+            Assert.That(answer, Does.StartWith($"{last}\n\n[Answered by the sequence fix-an-error, in this order: "));
         });
     }
 

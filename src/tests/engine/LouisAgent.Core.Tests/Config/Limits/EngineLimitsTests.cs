@@ -1,4 +1,5 @@
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Llm;
@@ -67,6 +68,7 @@ public class EngineLimitsTests
     /// <summary>A limit of zero, or below, stops the start and names the limit.</summary>
     [TestCase("Turns:ToolRounds", "0", "ToolRounds")]
     [TestCase("Delegation:AsksPerTurn", "-1", "AsksPerTurn")]
+    [TestCase("Delegation:SequenceStepInputCharacters", "0", "SequenceStepInputCharacters")]
     [TestCase("Host:SkillScriptTimeout", "00:00:00", "SkillScriptTimeout")]
     [TestCase("Web:PageBytes", "0", "PageBytes")]
     [TestCase("Web:FetchTimeout", "00:00:00", "FetchTimeout")]
@@ -82,6 +84,14 @@ public class EngineLimitsTests
     [TestCase("four")]
     public void ADepthThatCantBeRight_StopsTheStart(string value) =>
         Assert.That(() => BoundSettings.Limits(("Delegation:MaxDepth", value)), Throws.InstanceOf<Exception>());
+
+    /// <summary>A sequence step's input holds 50,000 characters unless the host says otherwise.</summary>
+    [Test]
+    public void ASequenceStepsInput_IsReadFromSettings_FiftyThousandByDefault() =>
+        Assert.That((new DelegationLimits().SequenceStepInputCharacters,
+                BoundSettings.Limits(("Delegation:SequenceStepInputCharacters", "20000")).Delegation
+                    .SequenceStepInputCharacters),
+            Is.EqualTo((50_000, 20_000)));
 
     /// <summary>The sub-session budget's 0 is its way of being off, so it is taken.</summary>
     [Test]

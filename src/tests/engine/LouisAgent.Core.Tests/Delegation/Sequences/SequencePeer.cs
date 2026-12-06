@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text;
 using System.Text.Json;
+using LouisAgent.Abstractions.Guardrails.Frames;
 using static LouisAgent.Core.Tests.Delegation.FakePeer;
 
 namespace LouisAgent.Core.Tests.Delegation.Sequences;
@@ -62,6 +63,10 @@ internal sealed class SequencePeer
             Content = new StringContent(stream, Encoding.UTF8, "text/event-stream")
         };
     }
+
+    /// <summary>A step's answer as the next step and the asker read it: framed, named by the step's address.</summary>
+    public static string Framed(string address, string answer) =>
+        new OutsideText(new OutsideSource(OutsideSourceKind.SequenceStep, address), answer).Framed();
 
     /// <summary>The agent a session was opened as: its identity, and its role when it has one.</summary>
     private static string AgentOf(string body)

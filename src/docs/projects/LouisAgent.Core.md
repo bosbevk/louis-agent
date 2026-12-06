@@ -338,7 +338,10 @@ runs every step in turn and hands back one answer, and that counts as one of the
 its own is refused, with the address to ask instead. Each step is held to the same fences as one ask. By default a
 step gets the first message with the answer of the step before, and a step that fails stops the sequence with its
 reason. A sequence can choose otherwise: the whole conversation so far or only the answer before, and asking a failed
-step once more or leaving it out. The whole path is in
+step once more or leaving it out. Each answer a step hands on is framed as that step's, and a step's whole input is
+held to `Limits:Delegation:SequenceStepInputCharacters`, 50,000 characters by default: a first message over it is
+refused before any step, the oldest answers are left out whole, and the newest is cut inside its frame. The whole
+path is in
 [How the agents talk](../AGENT_COMMUNICATION.md#a-fixed-order-sequences).
 
 *Decided in:* F5, [ADR 0006](../adr/0006-toolsets-per-session.md), F127.3.1,

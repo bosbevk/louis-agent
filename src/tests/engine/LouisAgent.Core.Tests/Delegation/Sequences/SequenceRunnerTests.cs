@@ -4,6 +4,7 @@ using LouisAgent.Abstractions.Sessions;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Delegation.Sequences;
 using LouisAgent.Core.Sessions;
+using static LouisAgent.Core.Tests.Delegation.Sequences.SequencePeer;
 
 namespace LouisAgent.Core.Tests.Delegation.Sequences;
 
@@ -51,7 +52,9 @@ public class SequenceRunnerTests
         {
             Assert.That(peer.Opened,
                 Is.EqualTo(new[] { "self testprod", "self testprod.researcher", "partner shop" }));
-            Assert.That(answer, Does.StartWith("Answer 3\n\n[Answered by the sequence fix-an-error, in this order: "));
+            Assert.That(answer, Does.StartWith("<outside-text kind=\"sequence-step\" name=\"partner:shop\" ")
+                .And.Contain("\">\nAnswer 3\n</outside-text boundary=\""));
+            Assert.That(answer, Does.Contain("\">\n\n[Answered by the sequence fix-an-error, in this order: "));
             Assert.That(answer, Does.Contain(
                 "(1) testprod did: no tools; (2) testprod.researcher did: no tools; (3) partner:shop did: no tools]"));
         });
@@ -67,13 +70,14 @@ public class SequenceRunnerTests
 
         await RunAsync(peer, new AgentSequence("fix-an-error", ThreeSteps));
 
+        string first = Framed("testprod", "Answer 1"), second = Framed("testprod.researcher", "Answer 2");
         Assert.Multiple(() =>
         {
             Assert.That(peer.Sent[0], Is.EqualTo("The build fails on main."));
-            Assert.That(peer.Sent[1], Is.EqualTo(
-                "The build fails on main.\n\nThe step before you, testprod, answered:\n\nAnswer 1"));
+            Assert.That(peer.Sent[1],
+                Is.EqualTo($"The build fails on main.\n\nThe step before you, testprod, answered:\n\n{first}"));
             Assert.That(peer.Sent[2], Is.EqualTo(
-                "The build fails on main.\n\nThe step before you, testprod.researcher, answered:\n\nAnswer 2"));
+                $"The build fails on main.\n\nThe step before you, testprod.researcher, answered:\n\n{second}"));
         });
     }
 

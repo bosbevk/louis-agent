@@ -11,7 +11,8 @@ namespace LouisAgent.Core.Delegation.Sequences;
 /// </summary>
 /// <remarks>
 /// The line follows the footer under one asked agent's answer (<c>[Answered by …, did: …]</c>), so a model that
-/// reads one reads the other. It names what each step did, never what it used, so a replay still matches (FX27).
+/// reads one reads the other. It names what each step did, never what it used, so a replay still matches. The
+/// last answer is framed as its step's, as each step's answer is when it is handed on.
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0117-one-address-for-every-agent-call.md">ADR 0117: one address for every agent call</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0009-message-text-as-enum-templates.md">ADR 0009: message text as enum templates</seealso>
@@ -30,7 +31,7 @@ internal static class SequenceAnswer
             return MessageText.Format(SequenceToolMessage.SequenceNoStepAnswered, none);
         }
 
-        var answer = new SequenceAnswerHoles(last.Answer, sequence.Name, Steps(done));
+        var answer = new SequenceAnswerHoles(StepMessage.Framed(last, last.Answer), sequence.Name, Steps(done));
         return MessageText.Format(SequenceToolMessage.SequenceAnswer, answer);
     }
 
