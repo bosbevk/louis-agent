@@ -1,4 +1,4 @@
 namespace LouisAgent.Packs.Git.Messages.Holes;
 
-/// <summary>The parameter whose value starts with a dash, and the value git would have read as an option.</summary>
+/// <summary>The parameter whose value was refused before git ran, and that value.</summary>
 public sealed record GitValueRefusedHoles(string Parameter, string Value);

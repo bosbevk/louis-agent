@@ -67,7 +67,8 @@ given: by default a hash and a length, never the value itself.
 
 Some rules must hold the same wherever they are asked, so they live here, once. `WorkspaceBoundary` keeps a path
 inside the workspace: relative only, never above the root, never through a symbolic link. `SensitiveFiles` names the
-secret files no tool reads. `ProcessRunner` is the one way to start a process: arguments passed as data, no shell,
+secret files no tool reads, and `SecretDiffs` takes their content out of a patch of several files, so a diff lists
+a secret file and shows none of it. `ProcessRunner` is the one way to start a process: arguments passed as data, no shell,
 output captured and bounded, and the whole process tree killed on a timeout
 ([ADR 0004](../adr/0004-arguments-as-data.md)). Its `CreateStartInfo` builds the start alone, as an account's user
 with the host's settings taken out, for a caller that reads a program's two outputs apart, as the API's git does.
@@ -110,7 +111,7 @@ The place to look a file up. Paths are from `src/engine/LouisAgent.Abstractions/
 | `Web/` | The four interfaces the pack context names, and the records they carry |
 | `Messages/` | `MessageText`, `ToolMessage`, `ScreenMessage`, `TextErrorMessage`, `HolesAttribute`, and their holes |
 | `Logging/` | `MessageLogging`, `LogContent` and `LogContentMode`, `PackLog` |
-| `Guardrails/` | `WorkspaceBoundary`, `SensitiveFiles`, and their messages |
+| `Guardrails/` | `WorkspaceBoundary`, `SensitiveFiles`, `SecretDiffs`, and their messages |
 | `Tools/` | `ProcessRunner` and the script runners, `ScriptInterpreters`, `ToolEffectAttribute`, `EndsTurnAttribute`, `Listing/` (the workspace's walk and tree) and `Git/` (`GitReads`, what keeps a git read to a read) |
 | `Prompts/` | `PromptFolder`, `PromptFileName` |
 | `Sessions/` | `TurnIdentity` |

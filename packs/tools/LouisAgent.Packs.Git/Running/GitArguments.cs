@@ -1,4 +1,5 @@
 
+using LouisAgent.Abstractions.Guardrails.Workspace;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Tools.Git;
 using LouisAgent.Packs.Git.Messages;
@@ -28,6 +29,22 @@ internal static class GitArguments
         var refused = new GitValueRefusedHoles(parameter, value);
         return value.TrimStart().StartsWith('-') ? MessageText.Format(GitToolMessage.GitValueRefused, refused) : null;
     }
+
+    /// <summary>
+    /// The refusal for a path that names a secret file, which no tool reads or shows. Null when the file is no
+    /// secret.
+    /// </summary>
+    public static string? RefusedSecret(string parameter, string path)
+    {
+        var secret = new GitValueRefusedHoles(parameter, path);
+        return SensitiveFiles.IsSensitive(path)
+            ? MessageText.Format(GitToolMessage.GitSecretFileRefused, secret)
+            : null;
+    }
+
+    /// <summary>What a diff printed, with each secret file listed and none of its content shown.</summary>
+    public static string WithoutSecrets(string patch) =>
+        SecretDiffs.Hide(patch, MessageText.Format(GitToolMessage.GitSecretDiffHidden));
 
     /// <summary>
     /// The refusal for a branch that is really a refspec: neither marker sees one, yet <c>+main</c> forces the push

@@ -1,4 +1,3 @@
-using System.Text;
 using System.Text.RegularExpressions;
 using LouisAgent.Abstractions.Guardrails.Workspace;
 using LouisAgent.Abstractions.Messages;
@@ -58,53 +57,8 @@ internal static partial class GitOutputParser
     /// Drops the content of secret files from a multi-file patch, keeping each one's "diff --git" line so the file is
     /// still listed.
     /// </summary>
-    internal static string Scrub(string patch)
-    {
-        var result = new StringBuilder();
-        foreach (string section in Sections(patch))
-        {
-            var header = DiffHeader().Match(section);
-            if (!header.Success || !SensitiveFiles.IsSensitive(header.Groups[1].Value))
-            {
-                result.Append(section);
-                continue;
-            }
-
-            // Keep the "diff --git" line so the file is still listed, but none of its content.
-            int end = section.IndexOf('\n');
-            result.Append(end < 0 ? $"{section}\n" : section[..(end + 1)])
-                .Append(MessageText.Format(ApiGitText.SecretDiffBinary));
-        }
-
-        return result.ToString();
-    }
-
-    /// <summary>
-    /// A patch cut into one section per file, each starting at its "diff --git" line; put back together, the
-    /// sections are the patch again.
-    /// </summary>
-    private static IEnumerable<string> Sections(string patch)
-    {
-        const string nextFile = "\ndiff --git ";
-        int start = 0;
-        int at = patch.IndexOf(nextFile, StringComparison.Ordinal);
-        while (at >= 0)
-        {
-            // The section ends with the line break; the next starts on the "diff --git" line.
-            yield return patch[start..(at + 1)];
-            start = at + 1;
-            at = patch.IndexOf(nextFile, start, StringComparison.Ordinal);
-        }
-
-        yield return patch[start..];
-    }
-
-    /// <summary>
-    /// A patch's "diff --git" line, with the file's new path: <c>diff --git a/src/a.cs b/src/a.cs</c> matches, with
-    /// <c>src/a.cs</c>; <c>+diff --git a/x b/x</c>, a line of content, does not.
-    /// </summary>
-    [GeneratedRegex("^diff --git a/.+? b/(.+)$", RegexOptions.Multiline)]
-    private static partial Regex DiffHeader();
+    internal static string Scrub(string patch) =>
+        SecretDiffs.Hide(patch, MessageText.Format(ApiGitText.SecretDiffBinary));
 
     /// <summary>A commit's sha, short or whole: <c>abc1234</c> matches, <c>abc123</c> and <c>xyz1234</c> don't.</summary>
     [GeneratedRegex("^[0-9a-fA-F]{7,40}$")]
