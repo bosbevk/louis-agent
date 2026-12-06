@@ -74,9 +74,9 @@ Never without Louis's word, each time. His yes for one is not a yes for the next
   only on green checks; one that changes only docs may merge once the Docs tests pass locally (his pick,
   2026-11-21, in `/ship-it`).
 - **A merge without its code review.** Louis, 2026-11-29: "this code review skill must run before each merge,
-  and the findings must be resolved, then merged". Before every merge, a docs-only one too, he is asked whether
-  `/review-the-code` runs on its last push, and asked again before any second review of the fixes (his pick
-  "Both", 2026-11-30). On his yes each finding is fixed or has his word to leave it. The reviewer only reports,
+  and the findings must be resolved, then merged". Once a pull request is pushed, a docs-only one too,
+  `/review-the-code` starts on that push by itself, once (Louis, 2026-12-02: "always after a push auto"); its
+  fixes get no second review. Each finding is fixed or has his word to leave it. The reviewer only reports,
   and the thread that built the work fixes (Louis, 2026-11-29). A change that touches a boundary is reviewed by
   `/review-a-boundary` too, on the same push, and its findings are resolved the same way (F42.1, 2026-12-03).
 - **A run that spends real money.** A test call of the guide or an agent is the exception: Louis, 2026-11-09, "I have
