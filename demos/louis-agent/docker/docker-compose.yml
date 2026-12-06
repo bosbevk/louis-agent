@@ -1,9 +1,10 @@
 # The code-review stack. To see its logs and traces, start the dashboard first:
 #   docker compose -f demos/louis-agent/docker/docker-compose.observability.yml up -d
 # Each program reads its own appsettings.Docker.json, in its image. Only what you pick when you start it is set here,
-# from your shell: the model profile (LLM_PROFILE), the API's anthropic model (ANTHROPIC_MODEL), the MCP transport
-# (MCP_TRANSPORT) and the peer the API asks (AGENT_PEER_SELF). The secrets are in secrets.env, in the folder config/.env names as SECRETS_FOLDER, outside every
-# repository, which settings.ps1 writes from your user secrets (dotnet user-secrets, id louis-agent). Start the stack
+# from your shell: the model profile (LLM_PROFILE), the API's anthropic model (ANTHROPIC_MODEL) and how hard it
+# thinks (ANTHROPIC_THINKING), the MCP transport (MCP_TRANSPORT) and the peer the API asks (AGENT_PEER_SELF). The
+# secrets are in secrets.env, in the folder config/.env names as SECRETS_FOLDER, outside every repository, which
+# settings.ps1 writes from your user secrets (dotnet user-secrets, id louis-agent). Start the stack
 # with pwsh demos/louis-agent/docker/up.ps1, which checks that folder and hands it to compose as STACK_SECRETS_FOLDER,
 # a name no file sets; started any other way, or without the file, compose stops.
 name: louis-agent
@@ -109,6 +110,8 @@ services:
       # The anthropic profile's model, from the shell for a run on another, such as claude-opus-5-5. The triage roles
       # it asks run in this same container, so they move with it.
       Llm__Profiles__anthropic__Model: ${ANTHROPIC_MODEL:-claude-haiku-5-5}
+      # How hard it thinks, from the shell for a run at another effort (low, medium, high or off); empty is medium.
+      Llm__Profiles__anthropic__Thinking: ${ANTHROPIC_THINKING:-}
       # The peer AskAgent asks: itself by default, so the triage manager asks its roles on this host. Who may ask whom
       # is each identity's calls, so the manager's reach its three roles and never the coder.
       Agent__AgentPeers__self: ${AGENT_PEER_SELF:-http://localhost:8080}
