@@ -1287,7 +1287,6 @@ src/web/LouisAgent.Web/Chats/Block.cs
 src/web/LouisAgent.Web/Chats/Calls/Answers/CardAnswer.cs
 src/web/LouisAgent.Web/Chats/Calls/Answers/OfferWriting.cs
 src/web/LouisAgent.Web/Chats/Calls/CardCall.cs
-src/web/LouisAgent.Web/Chats/Calls/CardsLast.cs
 src/web/LouisAgent.Web/Chats/Calls/Forms/AskForCall.cs
 src/web/LouisAgent.Web/Chats/Calls/Forms/FormAlone.cs
 src/web/LouisAgent.Web/Chats/Calls/OfferCall.cs

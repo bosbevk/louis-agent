@@ -11,7 +11,11 @@ namespace LouisAgent.Web.Tests.Controls.Widget.Bar.Caption;
 public class CaptionedTests
 {
     /// <summary>A line the guide said.</summary>
-    private static Block Said(string words) => new() { Kind = BlockKind.Text, Text = words };
+    private static Block Said(string words) => new()
+    {
+        Kind = BlockKind.Text,
+        Text = words
+    };
 
     /// <summary>A finished call of a tool with its input.</summary>
     private static Block Call(string tool, string input) => new()
@@ -23,7 +27,11 @@ public class CaptionedTests
     };
 
     /// <summary>An answer of these blocks.</summary>
-    private static Turn Answer(params Block[] blocks) => new() { UserText = "Hi", Blocks = [.. blocks] };
+    private static Turn Answer(params Block[] blocks) => new()
+    {
+        UserText = "Hi",
+        Blocks = [.. blocks]
+    };
 
     /// <summary>Words alone are a caption, with or without a place shown.</summary>
     [Test]
@@ -34,13 +42,29 @@ public class CaptionedTests
         Assert.That((caption?.Words, caption?.Offer), Is.EqualTo(("Hello.", (Offered?)null)));
     }
 
+    /// <summary>The answer an Offer carries is the caption's words, with its question over the choices.</summary>
+    [Test]
+    public void AnOffersAnswer_IsTheCaptionsWords()
+    {
+        var offer = Call("Offer",
+            """{"answer":"Two ways in.","question":"Where to?","choices":[{"label":"A"},{"label":"B"}]}""");
+
+        var caption = Captioned.Of(Answer(offer));
+
+        Assert.That((caption?.Words, caption?.Question), Is.EqualTo(("Two ways in.", "Where to?")));
+    }
+
     /// <summary>
     /// An answer still coming in, with no words and no choices yet, is no caption: the orb says the guide is at work.
     /// </summary>
     [Test]
     public void WithNothingToSayYet_ThereIsNoCaption()
     {
-        var thinking = new Block { Kind = BlockKind.Thinking, Text = "…" };
+        var thinking = new Block
+        {
+            Kind = BlockKind.Thinking,
+            Text = "…"
+        };
 
         Assert.That((Captioned.Of(null), Captioned.Of(Answer(thinking))),
             Is.EqualTo(((Captioned?)null, (Captioned?)null)));
@@ -80,7 +104,12 @@ public class CaptionedTests
     [Test]
     public void AnAnswerThatWentWrong_NeedsTheTalk()
     {
-        var turn = new Turn { UserText = "Hi", Blocks = [Said("I was saying")], Error = "The API went away." };
+        var turn = new Turn
+        {
+            UserText = "Hi",
+            Blocks = [Said("I was saying")],
+            Error = "The API went away."
+        };
 
         Assert.That((Captioned.Of(turn), Captioned.NeedsTheTalk(turn)), Is.EqualTo(((Captioned?)null, true)));
     }

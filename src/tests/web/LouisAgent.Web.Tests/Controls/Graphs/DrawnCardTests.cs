@@ -94,8 +94,8 @@ public class DrawnCardTests
     }
 
     /// <summary>
-    /// The cards show under the words (Louis's pick on the phone check): the model called the card first, then wrote,
-    /// then offered, and the chat still reads words, card, choices, so "the card below" is always true.
+    /// The cards show under the words: the model drew the card first, then offered with its answer, and the chat
+    /// still reads words, card, choices, so "the card below" is always true.
     /// </summary>
     [Test]
     public void TheCards_ShowUnderTheWords()
@@ -105,19 +105,20 @@ public class DrawnCardTests
         Block[] blocks =
         [
             Call(Booking),
-            new()
-            {
-                Kind = BlockKind.Text,
-                Text = "Here is your request."
-            },
-            Call("""{ "question": "Send it?", "choices": [ { "label": "Book it" }, { "label": "Not now" } ] }""",
-                tool: OfferCall.Tool)
+            Call("""
+                 { "answer": "Here is your request.", "question": "Send it?",
+                   "choices": [ { "label": "Book it" }, { "label": "Not now" } ] }
+                 """, tool: OfferCall.Tool)
         ];
 
         var cut = ctx.Render<BlocksView>(p => p.Add(x => x.Blocks, [.. blocks]).Add(x => x.ShowWork, false));
 
-        Assert.That(cut.FindAll(".markdown, .drawn-card, .offer").Select(element => element.ClassList[0]),
-            Is.EqualTo(new[] { "markdown", "drawn-card", "offer" }));
+        Assert.Multiple(() =>
+        {
+            Assert.That(cut.FindAll(".markdown, .drawn-card, .offer").Select(element => element.ClassList[0]),
+                Is.EqualTo(new[] { "markdown", "drawn-card", "offer" }));
+            Assert.That(cut.Find(".markdown").TextContent.Trim(), Is.EqualTo("Here is your request."));
+        });
     }
 
     /// <summary>The drawn card matches its golden file.</summary>

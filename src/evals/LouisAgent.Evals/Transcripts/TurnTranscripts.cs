@@ -1,12 +1,14 @@
 using System.Text.Json;
+using LouisAgent.Abstractions.Tools;
 using LouisAgent.Evals.Contracts.Transcripts;
 using LouisAgent.SessionStream;
 
 namespace LouisAgent.Evals.Transcripts;
 
 /// <summary>
-/// Writes down what happened in a turn from its stream: the answer as the agent sent it, each tool call with its
-/// result as the agent got it, the turn's error, and what it cost. That is all the facts and the judge read.
+/// Writes down what happened in a turn from its stream: the answer as the person read it, its text and the answer a
+/// call that asks them carries, each tool call with its result as the agent got it, the turn's error, and what it
+/// cost. That is all the facts and the judge read.
 /// </summary>
 /// <remarks>
 /// It reads only this turn's own events. An asked agent's events come nested under the call that asked it
@@ -35,7 +37,10 @@ public static class TurnTranscripts
             .Select(call => CallOf(call, results[call.GetProperty("id").GetString() ?? ""].LastOrDefault()))
             .ToList();
 
-        string answer = string.Concat(events.OfType<ContentBlockDelta>().Select(TextOf));
+        // The person reads the text, then the answer a call that asks them carries, as the chat draws it.
+        string text = string.Concat(events.OfType<ContentBlockDelta>().Select(TextOf));
+        var carried = calls.Where(call => !call.Failed).Select(CarriedOf).Where(words => words.Length > 0);
+        string answer = string.Join("\n\n", carried.Prepend(text).Where(words => words.Length > 0));
         string? error = events.OfType<ErrorReported>().Select(MessageOf).LastOrDefault();
         return new TurnTranscript(ask, answer, calls, took, error);
     }
@@ -69,6 +74,15 @@ public static class TurnTranscripts
 
         return new ToolCallTranscript(tool, input, result.GetProperty("content").GetString() ?? "",
             result.GetProperty("is_error").GetBoolean());
+    }
+
+    /// <summary>The answer a call that asks the person carries in its input; none for any other call.</summary>
+    private static string CarriedOf(ToolCallTranscript call)
+    {
+        using var input = JsonDocument.Parse(call.Input);
+        if (input.RootElement.ValueKind != JsonValueKind.Object) return "";
+        if (!input.RootElement.TryGetProperty(EndsTurnAttribute.Answer, out var answer)) return "";
+        return answer.ValueKind == JsonValueKind.String ? answer.GetString()?.Trim() ?? "" : "";
     }
 
     /// <summary>The piece of the answer a delta carries; thinking is never part of the answer.</summary>

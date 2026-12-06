@@ -29,7 +29,7 @@ the look follow, and last the areas a site opts into. A path is under `src/web/`
 | Markdown made safe | One Markdig pipeline: raw HTML shown as text, links only `http(s)` and `mailto`, images only from known hosts or a tool's own image, so a model can't send the chat's data elsewhere | Built | `LouisAgent.Web/Text/` |
 | Approvals in the chat | A call waiting on the person is a card to approve, for this chat or once, or refuse | Built | `LouisAgent.Web/Controls/Turns/Approvals/ApprovalCard.razor`, `Chats/Approvals/` |
 | A skill's draft | The draft the agent made, shown whole, with its approve and reject bound to its hash | Built | `LouisAgent.Web/Controls/Turns/Approvals/SkillCard.razor` |
-| Answers with more than words | The Site pack's `ShowCard` and `Offer` are drawn as a card and as buttons, a choice sent as the visitor's message | Built | `LouisAgent.Web/Chats/` |
+| Answers with more than words | The Site pack's `ShowCard` and `Offer` are drawn as a card and as buttons, a choice sent as the visitor's message; the answer an `Offer` or an `AskFor` carries is drawn as the answer's words | Built | `LouisAgent.Web/Chats/` |
 | A subagent's work | What an asked agent did, folded under the call; or shown in a window on the page, where the visitor carries on with that agent | Built | `LouisAgent.Web/Chats/`, `Components/` |
 | Cost on every turn | A turn's tokens and cost, in the currency the browser picked, from the API's rates | Built | `LouisAgent.Web/Usage/`, `Components/CurrencySwitcher.razor` |
 | Kept in the browser | Chats and their secrets stay in the browser's `localStorage`; nothing about a visitor's chat list is kept on the server | Built | `LouisAgent.Web/Storage/` |

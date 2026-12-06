@@ -16,6 +16,9 @@ public class AskForTests
 {
     private readonly CardTools _tools = new();
 
+    /// <summary>The words the visitor reads over the form.</summary>
+    private const string Answer = "I can pass this on to the guesthouse.";
+
     /// <summary>The guesthouse's form before it sends a booking: a name and a way to reach the guest.</summary>
     private static readonly FormField[] Contact = [new("Name", FieldKind.Name), new("Phone or email", FieldKind.Text)];
 
@@ -23,7 +26,7 @@ public class AskForTests
     [Test]
     public void AGoodForm_IsAsked()
     {
-        string answer = _tools.AskFor("Who shall I put the request under?", Contact);
+        string answer = _tools.AskFor(Answer, "Who shall I put the request under?", Contact);
 
         Assert.Multiple(() =>
         {
@@ -48,7 +51,10 @@ public class AskForTests
         var function = AgentCatalog.FunctionOf(typeof(CardTools).GetMethod(nameof(CardTools.AskFor))!,
             _ => new CardTools());
         using var input = JsonDocument.Parse(
-            """{"question":"What is the job?","fields":[{"label":"The job","kind":"LongText"}]}""");
+            """
+            {"answer":"Tell me what you need done.","question":"What is the job?",
+             "fields":[{"label":"The job","kind":"LongText"}]}
+            """);
         var arguments = new AIFunctionArguments(
             input.RootElement.EnumerateObject().ToDictionary(p => p.Name, object? (p) => p.Value.Clone()));
 
@@ -72,13 +78,14 @@ public class AskForTests
     {
         var fields = Enumerable.Range(1, count).Select(n => new FormField($"Field {n}", FieldKind.Text)).ToArray();
 
-        Assert.That(_tools.AskFor("What?", fields), Does.StartWith("Error: not asked.").And.Contain("one to four"));
+        Assert.That(_tools.AskFor(Answer, "What?", fields),
+            Does.StartWith("Error: not asked.").And.Contain("one to four"));
     }
 
     /// <summary>A question is needed: the form says what it asks.</summary>
     [Test]
     public void AnEmptyQuestion_IsRefused() =>
-        Assert.That(_tools.AskFor(" ", Contact), Does.StartWith("Error: not asked.").And.Contain("question"));
+        Assert.That(_tools.AskFor(Answer, " ", Contact), Does.StartWith("Error: not asked.").And.Contain("question"));
 
     /// <summary>A label sits over its box: an empty one or one over 30 characters is refused, naming it.</summary>
     [TestCase("")]
@@ -87,7 +94,7 @@ public class AskForTests
     {
         FormField[] fields = [new(label, FieldKind.Name), new("Phone", FieldKind.Phone)];
 
-        Assert.That(_tools.AskFor("Who?", fields),
+        Assert.That(_tools.AskFor(Answer, "Who?", fields),
             Does.StartWith("Error: not asked.").And.Contain("Field 1").And.Contain("30"));
     }
 
@@ -97,16 +104,41 @@ public class AskForTests
     {
         FormField[] fields = [new("Name", FieldKind.Name), new("name", FieldKind.Text)];
 
-        Assert.That(_tools.AskFor("Who?", fields), Does.StartWith("Error: not asked.").And.Contain("same"));
+        Assert.That(_tools.AskFor(Answer, "Who?", fields), Does.StartWith("Error: not asked.").And.Contain("same"));
     }
 
-    /// <summary>A kind the form can't draw (a number the model made up) is refused, naming the kinds there are.</summary>
+    /// <summary>
+    /// A kind the form can't draw (a number the model made up) is refused, naming the kinds there are.
+    /// </summary>
     [Test]
     public void AnUnknownKind_IsRefused()
     {
         FormField[] fields = [new("Name", (FieldKind)42)];
 
-        Assert.That(_tools.AskFor("Who?", fields),
+        Assert.That(_tools.AskFor(Answer, "Who?", fields),
             Does.StartWith("Error: not asked.").And.Contain("LongText"));
+    }
+
+    /// <summary>The answer's words travel in the call itself, its first part, named as the engine reads it.</summary>
+    [Test]
+    public void TheAnswer_IsTheCallsFirstPart_NamedAsTheEngineReadsIt() =>
+        Assert.That(typeof(CardTools).GetMethod(nameof(CardTools.AskFor))!.GetParameters()[0].Name,
+            Is.EqualTo(EndsTurnAttribute.Answer));
+
+    /// <summary>A form with no answer over it is refused, saying the answer is missing.</summary>
+    [Test]
+    public void AFormWithoutItsAnswer_IsRefused() =>
+        Assert.That(_tools.AskFor("", "Who?", Contact), Does.StartWith("Error: not asked.").And.Contain("answer"));
+
+    /// <summary>The tool tells the model its whole answer goes in the call, and nothing outside it.</summary>
+    [Test]
+    public void TheTool_SaysTheWholeAnswerGoesInIt()
+    {
+        string described = typeof(CardTools).GetMethod(nameof(CardTools.AskFor))!
+            .GetCustomAttributes(typeof(System.ComponentModel.DescriptionAttribute), false)
+            .Cast<System.ComponentModel.DescriptionAttribute>().Single().Description;
+
+        Assert.That(described,
+            Does.Contain("your whole answer").And.Not.Contain("write your words to the visitor first"));
     }
 }

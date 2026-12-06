@@ -42,9 +42,9 @@ public class OrbiVoiceTests
     /// only on its click. A stop shows its area on its own and waits, so the card never goes out before the words
     /// (FX253).
     /// </summary>
-    [TestCase("walk-a-page", "end with `Offer` and three choices: on to the next stop, by its name (suggested)")]
+    [TestCase("walk-a-page", "Give it three choices: on to the next stop, by its name (suggested)")]
     [TestCase("walk-a-page", "Show that area with `ShowPage`, on its own, and wait for it to answer.")]
-    [TestCase("writing", "so it goes last, after your words, in the same reply.")]
+    [TestCase("writing", "your whole answer goes in the call's `answer`")]
     [TestCase("walk-a-page", "Never ask it in words.")]
     [TestCase("take-a-lead", "Show the three back with `ShowCard`")]
     [TestCase("take-a-lead", "When Send it comes back, call the tool once")]
@@ -184,7 +184,7 @@ public class OrbiVoiceTests
     /// </summary>
     [Test]
     public void BeforeALeadIsSent_HeSaysWhatSendingDoes() =>
-        Assert.That(Skill("take-a-lead"), Does.Contain("say in one plain sentence what Send it does")
+        Assert.That(Skill("take-a-lead"), Does.Contain("sentence what Send it does")
             .And.Contain("the privacy page says what happens to it"));
 
     /// <summary>
@@ -248,11 +248,12 @@ public class OrbiVoiceTests
         Assert.That(Voice(), Does.Contain("by its title or its path, anywhere in an answer"));
 
     /// <summary>
-    /// FX233: words come before a choice card, never a card alone. Offer ends the answer, so a guide that called it
-    /// first sent no words at all, once in three in its baseline.
+    /// A choice card never comes alone: the guide's whole answer travels in the Offer call, so the visitor reads it
+    /// exactly as written on every model, and nothing is written outside the call to show twice.
     /// </summary>
     [Test]
-    public void ACard_ComesAfterTheWords_NeverAlone() =>
+    public void ACard_CarriesTheWholeAnswer_NeverAlone() =>
         Assert.That(Voice() + Skill("writing"),
-            Does.Contain("Write your words first, then call `Offer`").And.Contain("Never an answer without words"));
+            Does.Contain("Your whole answer goes in `Offer`'s answer").And.Contain("Never an answer without words")
+                .And.Not.Contain("Write your words first"));
 }

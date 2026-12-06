@@ -47,17 +47,24 @@ serves none hands over a Null Object, and the tool then says there's no site to 
 ### 2. Cards, choices and forms
 
 `Tools/CardTools.ShowCard(kicker, title, rows, subtitle?, status?, note?)` shows a read-only ticket: one to six rows,
-each an icon by name, a label and a value, and a status in a tone. `Offer(question, choices)` offers two to four
-choices, each with a label of up to 40 characters and a why of up to 80, with one suggested at most. Both check what
-the agent wrote (`Tools/Cards/CardCheck`, `OfferCheck`) and answer *shown* or *offered*. A refusal starts with
-"Error", so the stream marks the call failed, the widget draws nothing, and the model fixes what the reason names.
+each an icon by name, a label and a value, and a status in a tone. `Offer(answer, question, choices)` gives the
+visitor the agent's whole answer with two to four choices under it, each with a label of up to 40 characters and a
+why of up to 80, with one suggested at most. Both check what the agent wrote (`Tools/Cards/CardCheck`, `OfferCheck`)
+and answer *shown* or *offered*. A refusal starts with "Error", so the stream marks the call failed, the widget draws
+nothing, and the model fixes what the reason names.
 
-`AskFor(question, fields)` asks with a form of one to four fields, each with a label of up to 30 characters (no label
-twice) and a kind from `Tools/Forms/FieldKind`: Name, Phone, Email, Text for one line, or LongText for a box that
-grows. `FormCheck` checks it. `Offer` and `AskFor` are marked `[EndsTurn]`: once one works, the engine ends the turn,
-so the agent waits for the pick or the form, and an answer that ended that way owes nothing to the guide's closing
-choices. The engine runs either only after the agent has written words in that turn, so a visitor never gets the
-cards or the form with nothing said. Each message's holes are a record in `Messages/Holes/`, named by `[Holes]`.
+`AskFor(answer, question, fields)` gives the whole answer with a form of one to four fields under it, each with a
+label of up to 30 characters (no label twice) and a kind from `Tools/Forms/FieldKind`: Name, Phone, Email, Text for
+one line, or LongText for a box that grows. `FormCheck` checks it. `Offer` and `AskFor` are marked `[EndsTurn]`: once
+one works, the engine ends the turn, so the agent waits for the pick or the form, and an answer that ended that way
+owes nothing to the guide's closing choices.
+
+Both carry the answer itself, in their first parameter, `answer`, which is the name `EndsTurnAttribute.Answer` gives
+it. The agent writes nothing outside the call, and the visitor reads that answer over the cards or the form, exactly
+as it was written. That holds on every model, which text written before a tool call doesn't: Anthropic's Sonnet 5.5,
+Opus 5.5 and Fable models send a longer note before a call back as a thinking block, empty or summarised. So both
+checks refuse an empty answer first, and the call ends nothing until it has one. Each message's holes are a record in
+`Messages/Holes/`, named by `[Holes]`, the offer's refusals in `Holes/Offers/`.
 
 The checks are a tested duplicate. The diagrams library under `src/web/` reads and draws the ticket, and a pack
 references no web, so `CardCheck` holds the library's rules (the icons, the tones, the rows) and `CardCheckTests`
@@ -81,9 +88,9 @@ the area into view and gives it the class `area-shown` for a few seconds, which 
 fades. A site may restyle it.
 
 `CardCall` reads a ShowCard call into the library's ticket (through `TicketCard.FromCall`), and `DrawnCard` puts its
-SVG in the chat. `OfferCall` reads an Offer call, and `OfferCards` draws the buttons. Both draw even with the work
-hidden, under the answer's words. A click sends the label as the visitor's message, and once answered the cards fold
-to the one chosen.
+SVG in the chat. `OfferCall` reads an Offer call, its answer among it, and `OfferCards` draws the buttons. Both draw
+even with the work hidden, under the answer's words, which the chat draws from the call's own answer. A click sends
+the label as the visitor's message, and once answered the cards fold to the one chosen.
 
 `AskForCall` reads an AskFor call into the web's own `AskedKind`, a tested duplicate of `FieldKind` with both sides'
 tests holding the same names. `FormCard` draws a box per field, suited to its kind, with Send ready once each is
@@ -128,9 +135,10 @@ is checked, never run; the browser only ever receives a path of its own site.
 `packs/tests/LouisAgent.Packs.Site.Tests`: the pack's shape and guide, a site path shown, a path with an area shown,
 another host, a scheme, a climb out, a space, an empty path and a bad area refused with the reason; a card shown, an
 unknown icon or tone and a card without rows refused (`ShowCardTests`); the card rules held equal to the library's
-(`CardCheckTests`); good choices offered, and too few, too many, a long label or why, two suggested and the same label
-twice refused (`OfferTests`); a good form asked, ending the turn, a kind bound by name, and no field, five, a long or
-repeated label and an unknown kind refused (`AskForTests`); every message's holes record equal to its template
+(`CardCheckTests`); good choices offered, and no answer, too few, too many, a long label or why, two suggested and the
+same label twice refused (`OfferTests`); a good form asked, ending the turn, a kind bound by name, and no answer, no
+field, five, a long or repeated label and an unknown kind refused (`AskForTests`); the answer each takes first, under
+the engine's name, and a description that asks for the whole answer in the call (both); every message's holes record equal to its template
 (`SitePackTests`). The widget's side is in `LouisAgent.Web.Tests` (`ChatRunnerTests`, `ChatWidgetTests`,
 `DrawnCardTests`, `OfferCardsTests`, `FormCardTests`, `FormAnswerTests`).
 

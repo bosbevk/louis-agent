@@ -112,26 +112,22 @@ public class EndsEachAnswerTests
     }
 
     /// <summary>
-    /// An answer that only thought gets the owed tool required, but a required call can carry no words, so it is
-    /// refused; the next request lets the model choose again, and its words with the tool end the turn.
+    /// An answer that only thought gets the owed tool required, and the required call, which carries its own words,
+    /// runs and ends the turn: nothing more is asked of the model.
     /// </summary>
     [Test]
-    public async Task AnAnswerThatOnlyThought_GetsWordsBeforeItsTool()
+    public async Task AnAnswerThatOnlyThought_IsClosedByItsRequiredTool()
     {
         var thought = new ChatResponse(new ChatMessage(ChatRole.Assistant, [new TextReasoningContent("Hm.")]));
-        var client = new FakeChatClient(_ => thought, _ => CallsAsk(words: null), _ => CallsAsk(id: "call_2"),
-            _ => Says("Never asked."));
+        var client = new FakeChatClient(_ => thought, _ => CallsAsk(words: null), _ => Says("Never asked."));
 
         await RunTurnAsync(client, endsWith: nameof(AskingTools.Ask));
 
-        var refused = client.Requests[2].Messages.SelectMany(message => message.Contents)
-            .OfType<FunctionResultContent>().Single().Result?.ToString();
         Assert.Multiple(() =>
         {
-            Assert.That(client.Requests, Has.Count.EqualTo(3));
-            Assert.That(refused, Does.StartWith("Error:"));
-            Assert.That(client.Requests[2].Options!.ToolMode,
-                Is.Not.EqualTo(ChatToolMode.RequireSpecific(nameof(AskingTools.Ask))));
+            Assert.That(client.Requests, Has.Count.EqualTo(2));
+            Assert.That(client.Requests[1].Options!.ToolMode,
+                Is.EqualTo(ChatToolMode.RequireSpecific(nameof(AskingTools.Ask))));
         });
     }
 

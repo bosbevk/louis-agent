@@ -96,6 +96,36 @@ public class BlocksViewTests
         Assert.That(done.Find("summary").TextContent, Is.EqualTo("Thought for 3s"));
     }
 
+    /// <summary>
+    /// The answer an Offer or an AskFor call carries is drawn once, as the answer's words, over its cards or its form.
+    /// </summary>
+    [TestCase("Offer", """{"answer":"Two ways in.","question":"Next?","choices":[{"label":"A"},{"label":"B"}]}""",
+        "class=\"offer\"")]
+    [TestCase("AskFor", """{"answer":"Two ways in.","question":"Who?","fields":[{"label":"Name","kind":"Name"}]}""",
+        "class=\"form-ask\"")]
+    public void AnEndingCallsAnswer_IsDrawnOnce_OverItsCards(string tool, string input, string cards)
+    {
+        using var ctx = new BunitContext();
+        ctx.Services.AddSingleton(new ChatText());
+        var call = new Block
+        {
+            Kind = BlockKind.Tool,
+            ToolName = tool,
+            ToolInput = input,
+            ToolResult = "Done."
+        };
+
+        var cut = ctx.Render<BlocksView>(p => p.Add(x => x.Blocks, [call]).Add(x => x.ShowWork, false));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(cut.FindAll(".markdown").Select(words => words.TextContent.Trim()),
+                Is.EqualTo(new[] { "Two ways in." }));
+            Assert.That(cut.Markup.IndexOf("Two ways in.", StringComparison.Ordinal),
+                Is.LessThan(cut.Markup.IndexOf(cards, StringComparison.Ordinal)));
+        });
+    }
+
     /// <summary>A failed tool is marked failed, with its result.</summary>
     [Test]
     public void AFailedTool_IsMarkedFailed_WithItsResult()

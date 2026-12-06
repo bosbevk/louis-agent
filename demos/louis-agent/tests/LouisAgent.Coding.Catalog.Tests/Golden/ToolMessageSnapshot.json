@@ -38,8 +38,9 @@
   "AskSameLabel": "Two fields say the same, '<Label>': each needs its own label.",
   "AskTooDeep": "Error: asking <Address> would open an agent deeper than this instance allows (<Max> levels, Limits:Delegation:MaxDepth). Answer with what you have.",
   "AskUnknownKind": "Field <Number>'s kind isn't one the form draws; use one of <Kinds>.",
+  "AskWithoutAnswer": "The form needs your answer: everything you say to the visitor this time, which they read over the\nform.",
   "AskWithoutQuestion": "The form needs its question: what it asks for.",
-  "Asked": "Asked: the visitor sees the form under your words, <Count> to fill in; what they send comes back as their next message, each field by its label. The form ends this answer: write nothing more, and wait for it.",
+  "Asked": "Asked: the visitor reads your answer with the form under it, <Count> to fill in; what they send comes\nback as their next message, each field by its label. The form ends this answer: write nothing more,\nand wait for it.",
   "AskerNone": "Error: this chat speaks for no agent, so it may ask none.",
   "AttachmentUnknown": "No attachment named '<Name>' in this conversation. Attached: <Attached>.",
   "BadDepartment": "'<Name>' in <File> is not a department name, or repeats one: letters, digits, dashes and underscores, each once.",
@@ -177,8 +178,9 @@
   "OfferRefused": "Error: not offered. <Reason> Fix the choices and call Offer again.",
   "OfferSameLabel": "Two choices say the same, '<Label>': each needs its own words.",
   "OfferSuggestedTwice": "Mark one suggested choice at most; <Count> are.",
+  "OfferWithoutAnswer": "The cards need your answer: everything you say to the visitor this time, which they read over the\nchoices.",
   "OfferWithoutQuestion": "The cards need their question: what the choices answer.",
-  "Offered": "Offered: the visitor sees <Count> choices as cards under your words; their click comes back as their next message. The cards end this answer: write nothing more, and wait for it.",
+  "Offered": "Offered: the visitor reads your answer with <Count> choices as cards under it; their click comes back\nas their next message. The cards end this answer: write nothing more, and wait for it.",
   "OnDemandHeading": "# Skills you read when you need them",
   "OnDemandIntro": "These are yours, but not in this prompt. When a question needs one, read it first with ReadSkill and its name; the line after each name says when.",
   "OnDemandSkill": "- `<Name>`: <Description>",
@@ -333,6 +335,5 @@
   "VenvNotCreated": "Error: could not create the virtual environment at <Directory> (on Debian/Ubuntu install the 'python3-venv' package).\n<Output>",
   "VenvNotCreatedYet": "not created yet; PythonInstallPackages creates it",
   "WebAccessNotSetUp": "Error: web access isn't set up on this host: it runs core alone, without the web library. Nothing on the web can be searched, fetched or read here.",
-  "WordsBeforeEnding": "Error: <Tool> was NOT run: it ends your answer, and the person has read no words from you yet. Write your answer to them first, then call <Tool> again in the same reply.",
   "WorkspaceSearchQueryEmpty": "Search query cannot be empty."
 }

@@ -52,8 +52,8 @@ internal sealed class ToolCallGuards(ToolRegistry registry, IChatClient summaryC
     internal OversizedResults Oversized { get; } = new(summaryClient, limits.Turns);
 
     /// <summary>
-    /// Runs one tool call the loop asks for: logs it, refuses a cut-off call, one missing an argument or an ending with
-    /// no words before it, ends the turn when the tool says so, and hands an oversized result to the summary.
+    /// Runs one tool call the loop asks for: logs it, refuses a cut-off call, one missing an argument or one the
+    /// answer doesn't owe, ends the turn when the tool says so, and hands an oversized result to the summary.
     /// </summary>
     public async ValueTask<object?> InvokeAsync(FunctionInvocationContext context, CancellationToken cancellationToken)
     {
@@ -88,18 +88,6 @@ internal sealed class ToolCallGuards(ToolRegistry registry, IChatClient summaryC
             var refusedOther = new ToolCallFailedHoles(tool, nameof(AgentToolMessage.OnlyOwedTool), onlyOwed);
             Log.Log(LogLevel.Information, AgentLogMessage.ToolCallFailed, refusedOther, tag: Tag);
             return onlyOwed;
-        }
-
-        // A tool that ends the answer, such as a choice of cards, waits for words in this turn, so a turn never ends
-        // as cards alone; a required call can carry no words, and the refusal lets the next request choose again.
-        if (TurnEnding.EndsTurn(context.Function) && TurnTools.Current is { } turn &&
-            !TurnEnding.HasSaid(context.Messages, turn.Start))
-        {
-            var wordless = new WordsBeforeEndingHoles(tool);
-            string firstWords = MessageText.Format(AgentToolMessage.WordsBeforeEnding, wordless);
-            var refusedEnding = new ToolCallFailedHoles(tool, nameof(AgentToolMessage.WordsBeforeEnding), firstWords);
-            Log.Log(LogLevel.Information, AgentLogMessage.ToolCallFailed, refusedEnding, tag: Tag);
-            return firstWords;
         }
 
         object? result;

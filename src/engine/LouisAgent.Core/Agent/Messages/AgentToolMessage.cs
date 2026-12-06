@@ -51,13 +51,6 @@ public enum AgentToolMessage
     OnlyOwedTool,
 
     [Description(
-        """
-        Error: {Tool} was NOT run: it ends your answer, and the person has read no words from you yet. Write your answer to them first, then call {Tool} again in the same reply.
-        """)]
-    [Holes(typeof(WordsBeforeEndingHoles))]
-    WordsBeforeEnding,
-
-    [Description(
         "Error: this tool call was cut off by the output limit before its arguments were complete, so it was NOT " +
         "run. Retrying the same call will fail the same way. Split large content into chunks of at most ~300 lines: " +
         "WriteWorkspaceFile with the first chunk, then AppendToFile for each following chunk, one call at a time, " +

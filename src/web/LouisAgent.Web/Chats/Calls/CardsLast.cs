@@ -3,24 +3,41 @@ using LouisAgent.Web.Chats.Calls.Forms;
 namespace LouisAgent.Web.Chats.Calls;
 
 /// <summary>
-/// An answer's blocks in the order the chat draws them (F127.4.1): its words and work as they came, then the cards it
-/// drew and the choices it offered, in their own order, so the cards always sit under the words that explain them.
+/// An answer's blocks in the order the chat draws them: its words and work as they came, then the cards it drew and
+/// the choices it offered, in their own order, so the cards always sit under the words that explain them. The answer
+/// an Offer or an AskFor call carries is words, drawn at the call's place among them.
 /// </summary>
 /// <remarks>
-/// Louis's pick on the phone check, of three (keep the model's order and trust the prompt; put the words in the Offer
-/// call): a small model sometimes draws the card before it writes, and the chat should read right whatever it does.
-/// Only the drawing moves: the turn's blocks, and the history the model reads, keep the order they were made in.
+/// A model sometimes draws a card before it writes, and the chat should read right whatever it does. The words of a
+/// choice or a form travel in its call (ADR 0105), so they are drawn from its input, never from text a model wrote
+/// before it. Only the drawing moves: the turn's blocks, and the history the model reads, keep the order they were
+/// made in.
 /// </remarks>
+/// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0105-the-guide-acts-on-the-page-through-a-tool-the-widget-hears.md">ADR 0105: the guide acts on the page through a tool the widget hears</seealso>
 public static class CardsLast
 {
-    /// <summary>The blocks with the cards and the choices moved under everything else.</summary>
+    /// <summary>The blocks with the cards and the choices moved under the rest, their words kept in place.</summary>
     public static IEnumerable<Block> Of(IEnumerable<Block> blocks)
     {
         var all = blocks.ToList();
-        return all.Where(block => !IsCard(block)).Concat(all.Where(IsCard));
+        return all.SelectMany(WordsOrWork).Concat(all.Where(IsCard));
     }
 
-    /// <summary>A call the chat draws as a card: a ShowCard, an Offer or (F127.4.3) an AskFor.</summary>
+    /// <summary>A block that isn't a card as it is, and a card's own answer as words, if it carries one.</summary>
+    private static IEnumerable<Block> WordsOrWork(Block block)
+    {
+        if (!IsCard(block)) return [block];
+        string words = CallWords.Of(block);
+        if (words.Length == 0) return [];
+        var said = new Block
+        {
+            Kind = BlockKind.Text,
+            Text = words
+        };
+        return [said];
+    }
+
+    /// <summary>A call the chat draws as a card: a ShowCard, an Offer or an AskFor.</summary>
     private static bool IsCard(Block block) =>
         block.Kind == BlockKind.Tool && block.ToolName is CardCall.Tool or OfferCall.Tool or AskForCall.Tool;
 }

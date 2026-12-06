@@ -383,8 +383,8 @@ how the engine gets a turn's closing call. When an answer owes a tool, such as t
 the engine forced that tool with Anthropic's `tool_choice`. Anthropic's docs say the newer Claude models, Opus and
 Sonnet 5.5 and Fable 5.2 among them, refuse a forced tool with a 400 error, so the same engine on a better model would
 have failed every such turn. The fix (FX360) makes the ask a strategy each provider chooses per model: Haiku 5.5 and
-the older models are still forced, and the rest are asked with the turn's tools left to choose, the owed tool marked
-strict so its call can't come back malformed, and the guards running only that tool while it is owed. The tool list
+the older models are still forced, and the rest are asked with the turn's tools left to choose, with the guards
+running only that tool while it is owed. The tool list
 and the thinking stay as they were, since narrowing either mid-chat would break the prompt cache's prefix. An answer
 that still won't call it after `Limits:Turns:EndingAsks` asks, two by default, fails the turn with its own error the
 chat shows in plain words, instead of ending in a way the visitor can't act on. The second was the summary of an
@@ -397,9 +397,23 @@ refuse a good summary that happens to open with "Here"; the cut it falls back to
 AskFor's descriptions also said, for the first time, that a call with no words before it is refused, which changed
 the bytes of every guide and framework request, so both were recorded again live. Every fact was met in both, 49 of
 49 and 59 of 59; the judge passed eleven of the guide's twelve conversations, the miss a colon in a greeting, and ten
-of the framework's twelve, its two misses the criteria that already varied. The two runs cost $0.069. Neither run
-holds a summary ask or a strict tool, since Haiku keeps the forced path, so the new path on a refusing model is held
-by its tests and the wire test that shows `strict` on the ending tool alone, not yet by a live run.
+of the framework's twelve, its two misses the criteria that already varied. The two runs cost $0.069.
+
+Those runs were on Haiku, which keeps the forced path, so the guide's eval was then run live on Sonnet 5.5 and Opus
+5.5, and they taught two more things. The first: the ending tool had first been sent `strict`, to hold its call to its
+schema. Anthropic compiles every strict schema into a grammar, and that grammar refuses a choice that may also be
+null, which the kind of box a choice may hold is, so every request on Sonnet failed with a 400 before the model said a word. Strict
+only shapes a call the model has already decided to make, and the guards already catch a call that's missing a part,
+so no tool is sent strict now. The second went deeper. The guide wrote its words and then called `Offer`, and on
+these models a note longer than a sentence or two written before a tool call comes back as a progress update: a
+thinking block that is empty by default and otherwise only a summary. So the visitor never got the guide's own words.
+The guard that refused an ending with no words before it then refused `Offer` 37 times on Sonnet and 25 on Opus, and
+two conversations lost their cards. Every fact was still met, 49 of 49 on both, and the judge passed ten of twelve,
+for $0.67 on Sonnet and $1.44 on Opus. Anthropic's prompting guide names the way out, a tool that carries exact text
+for the user, and Louis picked it: `Offer` and `AskFor` now carry the whole answer in their own `answer`, the chat
+draws it from the call, and the guard is gone (FX362, ADR 0105 amended). The answer now arrives whole instead of word
+by word, which Louis weighed and took, since "a visitor getting the guide's actual answer is more important than the
+appearance of streaming".
 
 The research behind it: Anthropic's [Mitigate jailbreaks and prompt injections](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks)
 for outside content in tool results, its source named and the policy in the system prompt; OWASP's

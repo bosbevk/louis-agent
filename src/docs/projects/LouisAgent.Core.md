@@ -103,11 +103,13 @@ result.
 When the turn is done, the whole turn is added to the history in one piece.
 
 Some tools end a turn on purpose. A tool marked `[EndsTurn]`, such as one that offers the person a choice or a
-form, ends the turn once it has worked. A refused call ends nothing, since the model will ask again. Such a tool runs
-only once the model has written words in this turn: a bare call gets an error that asks for the answer first, so the
-person never gets cards with nothing said. Thinking doesn't count as words, and neither do earlier turns. This also
-covers the forced call below, since a model made to call one tool can't write words beside it; the refusal lets the
-next request choose freely again, as the framework's tool loop does after a required call. And an identity
+form, ends the turn once it has worked. A refused call ends nothing, since the model will ask again. Such a tool
+carries the person's words itself: its parameter named `EndsTurnAttribute.Answer` (`answer`) holds the whole answer
+they read, and a client draws it from the call's input. That is what lets the answer reach them exactly as written on
+every model, since some of Anthropic's models turn text written before a tool call into a thinking block that comes
+back empty or as a summary. So the engine never asks whether text came before the call: the tool checks its own
+answer and refuses an empty one, and the engine refuses a call that leaves it out, as it does any missing argument.
+A forced call, below, carries its answer too. And an identity
 may say every answer ends with one tool, as the guide always ends with its offer of choices. When an answer ends
 without it, the engine asks the model for it again, starting from the turn's own options, and while it waits only
 that tool runs: any other call gets an error that names the tool still owed. How the model is asked depends on the
@@ -786,7 +788,7 @@ This part is for looking things up: every folder and file of core, and what's in
 | `Agent/Tools/FrozenTool.cs` | A tool as a conversation first sent it (a Decorator on `DelegatingAIFunction`): its name, description and schema kept, and a call to one the engine no longer offers, after a `/reject`, answered rather than run |
 | `Agent/Tools/ToolsFingerprint.cs` | A tool list's mark: each tool's name, description and schema in order, hashed, so a resumed chat knows whether its tools changed |
 | `Agent/Tools/ToolDeferral.cs` | F97.3: which of an engine's tools wait to be found, decided once they are registered: every tool but the ones its toolsets keep loaded and the engine's own, when the provider can search and `Agent:ToolSearch` says so (on, off, auto past ten) |
-| `Agent/Turns/Guards/` | Around each call. `ToolCallGuards`: logging, a call missing an argument never run, cut-off calls never run, a tool that ends the turn ending it, and refused while the turn has no words yet, only the owed tool run while an answer is asked for it, tools kept on the final request, and a sub-session's prompt budget (past `Limits:Delegation:SubSessionPromptBudget` the next request answers without tools). `OversizedResults`: a result over 50,000 characters condensed by a tool-less model call into a `ToolOutputSummary` record, checked in code (`SummaryFault` says why one isn't used), or cut short when that fails. `MissingArguments`: what a call left out, in the tool's own words (FX108) |
+| `Agent/Turns/Guards/` | Around each call. `ToolCallGuards`: logging, a call missing an argument never run, cut-off calls never run, a tool that ends the turn ending it, only the owed tool run while an answer is asked for it, tools kept on the final request, and a sub-session's prompt budget (past `Limits:Delegation:SubSessionPromptBudget` the next request answers without tools). `OversizedResults`: a result over 50,000 characters condensed by a tool-less model call into a `ToolOutputSummary` record, checked in code (`SummaryFault` says why one isn't used), or cut short when that fails. `MissingArguments`: what a call left out, in the tool's own words (FX108) |
 | `Agent/Toolsets/ToolsetCatalog.cs`, `ToolsetDefinition.cs`, `ToolsetContext.cs` | Every toolset a session can load (F5): name, description, the settings it needs, its tool class and guide; resolves a session's list (`ToolsetException` for an unknown or unavailable one); `SitePlacesSlot`, where a host puts its site's places once it maps the site, so a pack's tool can find them (F127.7) |
 | `Agent/Catalog/AgentCatalog.cs` | The catalogue the composition root builds from the contracts an identity or a pack implements (`IAgentIdentity`, `IAgentPack`, `IDataFeed`; CL15, ADR 0027; they live in `LouisAgent.Abstractions`' `Packs/`): core's toolsets then each pack's, every tool name, the packs' read-only feeds (ADR 0070), their data uploads (`Imports/`: `IDataImport` and its records, ADR 0071), the start-up checks (a name nothing provides, a name twice, a `Requires` cycle), refused with `AgentCatalogException` before the host listens |
 | `LouisAgent.Abstractions`' `Packs/Files/` | F171.1: what a pack may ask about a chat's files. `ISessionFiles` (`Find` a file by its name, `Forget` one), `SessionFile` (its name, kind and bytes), `FileMediaType` (the five kinds a model reads, by their wire names: `image/jpeg`, `image/png`, `image/gif`, `image/webp`, `application/pdf`) and `NoSessionFiles` (a host that keeps none); `IPackContext.Files` defaults to it, as `Places` defaults to `NoSitePlaces` |

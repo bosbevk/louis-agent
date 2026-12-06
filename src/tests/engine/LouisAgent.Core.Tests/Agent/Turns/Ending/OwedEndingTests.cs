@@ -125,21 +125,21 @@ public class OwedEndingTests
     }
 
     /// <summary>
-    /// An answer that only thought, on a model left to choose: its bare call is refused for want of words, and its
-    /// words with the tool end the turn, with no tool ever required.
+    /// An answer that only thought, on a model left to choose: its call with no text before it, which carries its own
+    /// words, ends the turn, with no tool ever required.
     /// </summary>
     [Test]
-    public async Task AnAnswerThatOnlyThought_OnAModelLeftToChoose_GetsWordsBeforeItsTool()
+    public async Task AnAnswerThatOnlyThought_OnAModelLeftToChoose_IsClosedByItsCall()
     {
         var thought = new ChatResponse(new ChatMessage(ChatRole.Assistant, [new TextReasoningContent("Hm.")]));
         var client = new FakeChatClient(_ => thought, _ => Calls(nameof(AskingTools.Ask), words: null),
-            _ => Calls(nameof(AskingTools.Ask), id: "call_2"), _ => Says("Never asked."));
+            _ => Says("Never asked."));
 
         await RunTurnAsync(client, AutoToolChoice.Instance, new AskingTools());
 
         Assert.Multiple(() =>
         {
-            Assert.That(client.Requests, Has.Count.EqualTo(3));
+            Assert.That(client.Requests, Has.Count.EqualTo(2));
             Assert.That(client.Requests.Select(request => request.Options!.ToolMode),
                 Has.None.EqualTo(ChatToolMode.RequireSpecific(nameof(AskingTools.Ask))));
         });

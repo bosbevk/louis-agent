@@ -27,7 +27,6 @@ internal sealed class TurnTools : IDisposable
     {
         Tools = tools;
         Chat = chat;
-        Start = chat.Messages.Count;
         _outer = outer;
     }
 
@@ -42,12 +41,6 @@ internal sealed class TurnTools : IDisposable
     /// chat's drafts and no other's, and notes a skill it makes as this chat's.
     /// </summary>
     public Conversation Chat { get; }
-
-    /// <summary>
-    /// Where this turn's replies begin in the chat's messages: the turn opened its messages before its scope, so what
-    /// comes after them is the model's.
-    /// </summary>
-    public int Start { get; }
 
     /// <summary>
     /// The tool the turn's answer owes while the model is asked for it; while it is set, no other tool runs.

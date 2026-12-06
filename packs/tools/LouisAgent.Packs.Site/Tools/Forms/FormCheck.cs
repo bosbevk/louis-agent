@@ -5,8 +5,9 @@ using LouisAgent.Packs.Site.Messages.Holes.Forms;
 namespace LouisAgent.Packs.Site.Tools.Forms;
 
 /// <summary>
-/// What makes a good form: a question it asks, one to four fields, each with a short label of its own over a box the
-/// form can draw. The first thing wrong, in words the model can act on; nothing when the form is good.
+/// What makes a good form: the answer the visitor reads over it, a question it asks, one to four fields, each with a
+/// short label of its own over a box the form can draw. The first thing wrong, in words the model can act on;
+/// nothing when the form is good.
 /// </summary>
 /// <remarks>
 /// The same guard clauses as <c>OfferCheck</c>, one per rule from the top, so a refusal names one thing to fix and the
@@ -18,9 +19,10 @@ public static class FormCheck
     /// <summary>The longest label, the words over a box.</summary>
     public const int LabelLength = 30;
 
-    /// <summary>What's wrong with the form, or nothing when it is good.</summary>
-    public static string? Problem(string question, IReadOnlyList<FormField> fields)
+    /// <summary>What's wrong with the answer and its form, or nothing when they are good.</summary>
+    public static string? Problem(string answer, string question, IReadOnlyList<FormField> fields)
     {
+        if (string.IsNullOrWhiteSpace(answer)) return MessageText.Format(SiteToolMessage.AskWithoutAnswer);
         if (string.IsNullOrWhiteSpace(question)) return MessageText.Format(SiteToolMessage.AskWithoutQuestion);
         if (fields.Count is < 1 or > 4)
         {

@@ -2,6 +2,7 @@ using System.ComponentModel;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Packs.Site.Messages.Holes.Cards;
 using LouisAgent.Packs.Site.Messages.Holes.Forms;
+using LouisAgent.Packs.Site.Messages.Holes.Offers;
 using LouisAgent.Packs.Site.Messages.Holes.Pages;
 
 namespace LouisAgent.Packs.Site.Messages;
@@ -42,9 +43,10 @@ public enum SiteToolMessage
     [Description("The status's tone '{Tone}' isn't one there is; use one of {Tones}.")]
     CardUnknownTone,
 
-    [Description(
-        "Offered: the visitor sees {Count} choices as cards under your words; their click comes back as their next " +
-        "message. The cards end this answer: write nothing more, and wait for it.")]
+    [Description("""
+                 Offered: the visitor reads your answer with {Count} choices as cards under it; their click comes back
+                 as their next message. The cards end this answer: write nothing more, and wait for it.
+                 """)]
     [Holes(typeof(OfferedHoles))]
     Offered,
 
@@ -52,33 +54,52 @@ public enum SiteToolMessage
     [Holes(typeof(OfferRefusedHoles))]
     OfferRefused,
 
+    [Description("""
+                 The cards need your answer: everything you say to the visitor this time, which they read over the
+                 choices.
+                 """)]
+    OfferWithoutAnswer,
+
     [Description("The cards need their question: what the choices answer.")]
     OfferWithoutQuestion,
 
     [Description("Offer two to four choices; this has {Count}.")]
+    [Holes(typeof(OfferCountHoles))]
     OfferCount,
 
     [Description("Choice {Number} needs a label of 1 to {Most} characters, a button's words; '{Label}' has {Length}.")]
+    [Holes(typeof(OfferBadLabelHoles))]
     OfferBadLabel,
 
     [Description("Choice {Number}'s why runs one line, {Most} characters at most; it has {Length}.")]
+    [Holes(typeof(OfferLongWhyHoles))]
     OfferLongWhy,
 
     [Description("Mark one suggested choice at most; {Count} are.")]
+    [Holes(typeof(OfferSuggestedTwiceHoles))]
     OfferSuggestedTwice,
 
     [Description("Two choices say the same, '{Label}': each needs its own words.")]
+    [Holes(typeof(OfferSameLabelHoles))]
     OfferSameLabel,
 
-    [Description(
-        "Asked: the visitor sees the form under your words, {Count} to fill in; what they send comes back as their " +
-        "next message, each field by its label. The form ends this answer: write nothing more, and wait for it.")]
+    [Description("""
+                 Asked: the visitor reads your answer with the form under it, {Count} to fill in; what they send comes
+                 back as their next message, each field by its label. The form ends this answer: write nothing more,
+                 and wait for it.
+                 """)]
     [Holes(typeof(AskedHoles))]
     Asked,
 
     [Description("Error: not asked. {Reason} Fix the form and call AskFor again.")]
     [Holes(typeof(AskRefusedHoles))]
     AskRefused,
+
+    [Description("""
+                 The form needs your answer: everything you say to the visitor this time, which they read over the
+                 form.
+                 """)]
+    AskWithoutAnswer,
 
     [Description("The form needs its question: what it asks for.")]
     AskWithoutQuestion,

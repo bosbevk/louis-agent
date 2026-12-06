@@ -17,13 +17,12 @@ A walkthrough goes one section per answer, in the page's order. One section is t
 ## Steps
 
 1. Show that section with `ShowPage`, on its own, and wait for it to answer.
-2. Then explain that section alone in two short sentences, as one developer to another, and end with the doc it was
-   written from. What later sections show waits for their own stop, so a stop never runs on into the next one.
-3. After those words, end with `Offer` and three choices: on to the next section, by its name (suggested), explain
-   another section, or Stop here.
+2. Then end with `Offer`. Its answer explains that section alone in two short sentences, as one developer to
+   another, and ends with the doc it was written from. What later sections show waits for their own stop, so a stop
+   never runs on into the next one.
+3. Give it three choices: on to the next section, by its name (suggested), explain another section, or Stop here.
 
-A stop is two replies, because `Offer` ends your answer: the first shows the section, the second says it and
-offers the choices. Called in the same reply as `ShowPage`, it would send the card before any words.
+A stop is two replies: the first shows the section, the second gives your words and the choices with `Offer`.
 4. When they say Stop here, say goodbye in a line and offer nothing.
 
 ## Coming back to it

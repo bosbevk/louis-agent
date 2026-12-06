@@ -21,6 +21,7 @@ public class OfferCardsTests
     private const string Booking =
         """
         {
+          "answer": "Your request is ready.",
           "question": "Shall I send it to the guesthouse?",
           "choices": [
             { "label": "Book it", "why": "Sends this request to Seemeeu Guesthouse.", "suggested": true },

@@ -45,6 +45,25 @@ public class TurnTranscriptsTests
         Assert.That(transcript.Calls, Is.EqualTo(new[] { expected }));
     }
 
+    /// <summary>
+    /// The answer a call that ends the turn carries is part of the answer, after any text: the person reads it, so
+    /// the facts and the judge do too. A refused call's answer was never shown, so it isn't.
+    /// </summary>
+    [Test]
+    public void AnEndingCallsAnswer_IsPartOfTheAnswer_UnlessItWasRefused()
+    {
+        SessionEvent[] events =
+        [
+            Started(), Text("Hi."), ToolUse("t1", "Offer", """{"answer":"Not this.","question":"Q?"}"""),
+            ToolResult("t1", "Error: not offered.", failed: true),
+            ToolUse("t2", "Offer", """{"answer":"Two ways in.","question":"Q?"}"""), ToolResult("t2", "Offered.")
+        ];
+
+        var transcript = TurnTranscripts.Of(Ask, events, Took);
+
+        Assert.That(transcript.Answer, Is.EqualTo("Hi.\n\nTwo ways in."));
+    }
+
     /// <summary>A result the stream marks as an error is a failed call.</summary>
     [Test]
     public void AResultThatFailed_IsMarkedFailed()

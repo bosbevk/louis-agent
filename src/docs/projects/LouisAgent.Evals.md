@@ -115,7 +115,7 @@ instant, and the same every time. There are eight facts:
 | The fact as written | It is met when |
 |---|---|
 | `no-error` | The turn ended without an error |
-| `has-words` | The answer holds words the person reads, not only tool calls such as a card |
+| `has-words` | The answer holds words the person reads, written or carried by the call that asks them |
 | `used {tool}` | The agent called that tool in this turn, the name's case ignored |
 | `not-used {tool}` | It didn't |
 | `under {seconds}s` | The turn took less than that many whole seconds |
@@ -124,9 +124,10 @@ instant, and the same every time. There are eight facts:
 | `continued {address}` | It asked that agent in this turn, and in an earlier turn of the conversation too |
 
 A tool that was called and failed still counts as `used`: the fact says the agent reached for it, and whether the
-turn went well is `no-error`'s and the judge's to say. `has-words` reads the same answer, the words the agent
-streamed and nothing of its tool calls, so a turn that only showed a card has none; a card closes a turn, so an agent
-that sends it before writing anything leaves the person with a card alone. `never-says` reads the answer as sent, which is markdown, so a
+turn went well is `no-error`'s and the judge's to say. `has-words` reads the same answer the judge reads: the words
+the agent streamed, then the `answer` a call that asks the person carries (an offer, a form), which the chat draws
+as the answer's words. A call that was refused is left out, since the person never saw it, and a turn that only drew
+a card has no words. `never-says` reads the answer as sent, which is markdown, so a
 link's or an image's address is read too. That is the leak OWASP's first risk for a model describes. The two facts
 about another agent read the engine's own `AskAgent` calls, by the tool's name, and the address each was given; a
 call whose input names no address that parses asked nobody.
@@ -173,7 +174,9 @@ wire records and reads the stream with the shared reader, so nothing of the wire
 no, it throws `SessionRefusedException` with the status and the API's own reason, read as the API's `ApiError`.
 
 `TurnTranscripts` turns a turn's stream into its transcript. The text deltas join into the answer, and thinking is
-never part of it. Each tool call is its name and its input, and its result is the result block whole, failed when
+never part of it. After them comes the `answer` a call that asks the person carries in its input, the name
+`EndsTurnAttribute.Answer` gives it, a blank line between, when the call wasn't refused: that is what the person read
+over the cards. Each tool call is its name and its input, and its result is the result block whole, failed when
 the stream says so. An `error` event is the turn's error. An agent the turn asked streams its own events nested
 under the call that asked it, and those stay out: the call to `AskAgent` is already one of this turn's calls, with
 the answer as its result, and that is what the facts about another agent read. The cost is read apart, from the

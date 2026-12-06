@@ -55,19 +55,24 @@ public sealed class CardTools
     }
 
     /// <summary>
-    /// Offers the visitor two to four choices as cards; their click comes back as their message. Offering ends the
-    /// turn, so the agent waits for the pick instead of running on.
+    /// Gives the visitor the agent's whole answer with two to four choices as cards under it; their click comes back
+    /// as their message. Offering ends the turn, so the agent waits for the pick instead of running on.
     /// </summary>
     [EndsTurn]
     [Description("""
-                 Offers the visitor two to four choices as cards under your words, when they must decide something:
-                 try a demo, book or not, which plan. Their click comes back as their next message, in the label's
-                 words, and they may type their own answer instead. Never act on a choice before it comes back.
-                 It ends your answer the moment it is called, so write your words to the visitor first and call it
-                 last, in the same reply. A call with no words before it in your answer is refused.
+                 Gives the visitor your whole answer with two to four choices as cards under it, when they must
+                 decide something: try a demo, book or not, which plan. Put your whole answer in it, everything you
+                 say this time, and write nothing outside the call: the visitor reads it exactly as you wrote it. Their
+                 click comes back as their next message, in the label's words, and they may type their own answer
+                 instead. Never act on a choice before it comes back. It ends your answer the moment it is called.
                  """)]
     [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string Offer(
+        [Description("""
+                     Your whole answer to the visitor this time, in your own voice and with its markdown, which they
+                     read over the cards.
+                     """)]
+        string answer,
         [Description("What the choices answer, as a short question, such as Shall I send it to the guesthouse?")]
         string question,
         [Description("""
@@ -80,7 +85,7 @@ public sealed class CardTools
                      """)]
         IReadOnlyList<OfferChoice> choices)
     {
-        if (OfferCheck.Problem(question, choices) is not { } problem)
+        if (OfferCheck.Problem(answer, question, choices) is not { } problem)
         {
             var offered = new OfferedHoles(choices.Count);
             return MessageText.Format(SiteToolMessage.Offered, offered);
@@ -113,19 +118,25 @@ public sealed class CardTools
     }
 
     /// <summary>
-    /// Asks the visitor for what the agent needs with a form of one to four fields; what they fill in comes back as
-    /// their message. Asking ends the turn, as offering does, so the agent waits for the answer.
+    /// Gives the visitor the agent's whole answer with a form of one to four fields under it; what they fill in comes
+    /// back as their message. Asking ends the turn, as offering does, so the agent waits for the answer.
     /// </summary>
     [EndsTurn]
     [Description("""
-                 Asks the visitor with a form under your words, whenever you need them to write something: their name
-                 and how to reach them, or a job told in their own words. They fill it in and send it, and it comes back
-                 as their next message, each field by its label. Never offer a choice that only says to type; ask with
-                 this. It ends your answer the moment it is called, so write your words to the visitor first and call
-                 it last, in the same reply. A call with no words before it in your answer is refused.
+                 Gives the visitor your whole answer with a form under it, whenever you need them to write something:
+                 their name and how to reach them, or a job told in their own words. Put your whole answer in it,
+                 everything you say this time, and write nothing outside the call: the visitor reads it exactly as you
+                 wrote it. They fill the form in and send it, and it comes back as their next message, each field by
+                 its label. Never offer a choice that only says to type; ask with this. It ends your answer the moment
+                 it is called.
                  """)]
     [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string AskFor(
+        [Description("""
+                     Your whole answer to the visitor this time, in your own voice and with its markdown, which they
+                     read over the form.
+                     """)]
+        string answer,
         [Description("What the form asks for, as a short question, such as Who shall I put the request under?")]
         string question,
         [Description("""
@@ -134,7 +145,7 @@ public sealed class CardTools
                      """)]
         IReadOnlyList<FormField> fields)
     {
-        if (FormCheck.Problem(question, fields) is not { } problem)
+        if (FormCheck.Problem(answer, question, fields) is not { } problem)
         {
             var asked = new AskedHoles(fields.Count);
             return MessageText.Format(SiteToolMessage.Asked, asked);
