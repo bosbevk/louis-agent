@@ -4,12 +4,14 @@ using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Anthropic.Failures;
 using LouisAgent.Core.Anthropic.Messages;
 using LouisAgent.Core.Anthropic.Thinking;
+using LouisAgent.Core.Anthropic.ToolChoice;
 using LouisAgent.Core.Anthropic.ToolSearch;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Llm.Caching;
 using LouisAgent.Core.Llm.Failures;
 using LouisAgent.Core.Llm.Providers;
 using LouisAgent.Core.Llm.Thinking;
+using LouisAgent.Core.Llm.ToolChoice;
 using LouisAgent.Core.Llm.ToolSearch;
 using LouisAgent.Core.Llm.UsageMapping;
 using Microsoft.Extensions.AI;
@@ -75,6 +77,12 @@ public sealed class AnthropicProvider : ILlmProvider
 
     /// <summary>Claude's failures named: what is worth asking again, and the three account limits.</summary>
     public IModelFailures CreateFailures(LlmOptions options) => new AnthropicFailures();
+
+    /// <summary>
+    /// The models Anthropic lists as taking a forced tool are made to call one; every other is left to choose, its
+    /// ending tools strict.
+    /// </summary>
+    public IOwedToolChoice CreateOwedToolChoice(LlmOptions options) => AnthropicOwedToolChoice.For(options.Model);
 
     /// <summary>Anthropic's tool search, with the engine's own FindTool.</summary>
     public IToolSearch CreateToolSearch(LlmOptions options) => new AnthropicToolSearch();
