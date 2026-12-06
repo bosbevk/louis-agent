@@ -4,10 +4,11 @@
 
 ### Carried into the rewrite, from F42.2's review (2026-12-06)
 
-Three outside reviews of [F42.2's plan](F42.2-one-untrusted-frame.md), read beside a camera device built on the
-framework, found six things this draft must hold when it is rewritten. Each was researched that day; where they
-disagree with the body below, they win. The camera's resource protocol is planned, not built (its plans pull request
-is open), so F36 is designed against the planned protocol.
+Four outside reviews of [F42.2's plan](F42.2-one-untrusted-frame.md), read beside a camera device built on the
+framework, found seven things this draft must hold when it is rewritten. Each was researched that day; where they
+disagree with the body below, they win. The camera's resource protocol is planned, not built (its plans are merged,
+its tools are not), so F36 is designed against the planned protocol, and the framework holds its own limits and trust
+rules without counting on the device's.
 
 **Every shape a result can take enters with its source.** The SDK's `McpClientTool` hands back an image or audio block
 as `DataContent`, and an embedded resource (`type: resource`) as `DataContent` or `TextContent`, each straight to the
@@ -33,30 +34,54 @@ structured result each arrive framed or as a line, never raw.
 **A resource is read only from the server that named it, and only by a tool of ours.** The guard never follows a
 `resource_link`. Each imported server gets one read tool, `{prefix}_ReadResource`, which reads, through that server's
 `resources/read`, only a URI one of that server's tools returned in this session, as a link or an embedded resource,
-matched exactly and kept per server and per session. It never reads from `resources/list`, a template or another
+matched exactly and kept per server and per session. That list is bounded, so a server can't grow it for as long as a
+session lasts: at most `Mcp:ResourceLinks` URIs a server (default 64, more than the camera's 20 frames), the oldest
+dropped first, and each forgotten after `Mcp:ResourceLinkMinutes` (default 15). A dropped or expired URI is refused
+like one never returned. It never reads from `resources/list`, a template or another
 server, and never fetches an `https` URI itself, so the model can't turn a URI it wrote into a read. The camera's
 frames are left out of its `resources/list` on purpose, so listing would only widen what can be read. A read has the
 guard's timeout per call, and its size is capped on the way in (below). Text is framed within `ToolResultCharacters`; a blob is kept as above within the core
 file-size setting; any other type is refused, the type named. Tests: a URI no tool returned, one from another server,
-an oversized blob and an unknown type are each refused; a link read back is kept as a file.
+an oversized blob and an unknown type are each refused; a link read back is kept as a file; a URI pushed out by newer
+ones, and one older than its minutes, is refused.
 
 **Every inbound message is capped before it is read whole.** A check once a read has returned is too late: a
 compromised server's 500 MB answer is already in memory, and the site's hosts run in 1 GiB (`louis-agent-app.yaml`),
 so one bad server would take the host down for every user. ModelContextProtocol 2.4.1 has no size limit of its own:
 stdio reads a line with no cap (`StreamClientSessionTransport`), and HTTP sends with `ResponseHeadersRead` and then
 reads the whole reply with `ReadAsStringAsync`, so `HttpClient.MaxResponseContentBufferSize` never applies. So F36 caps
-the bytes at the transport, under one host setting, `Mcp:MaxMessageBytes`, checked at start to hold at least the core
-file-size setting plus base64's four-thirds, a value too small naming the key. Over HTTP the pack hands
-`HttpClientTransport` its own `HttpClient`, whose handler wraps each reply's body in a counting stream that fails past
-the cap, as `RecordedFetchHandler` already caps inside a handler. Over stdio the pack starts the server itself through
-`ProcessRunner.CreateStartInfo`, as `Agent:Scripts:RunAs` with no keys in its environment, which ADR 0141 asks of every
-child the agent starts and the SDK's own stdio transport can't do (it has no user and inherits the environment), and
-hands `StreamClientTransport` the child's stdout in a stream that fails once the cap passes without a line end. The pack
-then owns the child's stderr and kills its process tree when it is disposed. A message over the cap fails the call
-with its reason (ADR 0005); on stdio it ends that server's connection. The check after the read stays as a second
-line. Tests: a 1 MB line over a 64 KB cap fails before the line is returned; an HTTP reply and an SSE reply over the
-cap each fail; a message under it passes; the stdio child starts without the host's keys. Not confirmed: whether a
+each message at the transport, under one host setting, `Mcp:MaxMessageBytes`, checked at start to hold at least the
+core file-size setting plus base64's four-thirds, a value too small naming the key. The cap is per message, never per
+connection: the count starts again at every message's end, so a healthy stream that carries many small messages over
+its life is never cut for its total.
+
+Over HTTP the pack hands `HttpClientTransport` its own `HttpClient`, whose handler wraps each reply's body in a
+counting stream, as `RecordedFetchHandler` already caps inside a handler: a JSON reply is one message, and an SSE reply
+counts each event apart, starting again at each event's end (its blank line). The standalone GET stream for messages
+the server sends unasked is turned off (`EnableStandaloneGetStream = false`; the SDK turns it on by default): F36 asks
+nothing of a server that it doesn't answer, and ignores `tools/list_changed` until a restart (below). A reply to a
+request still streams, with each of its events capped.
+
+Over stdio the pack starts the server itself through `ProcessRunner.CreateStartInfo`, with no keys in its environment,
+and hands `StreamClientTransport` the child's stdout in a stream that fails once one line passes the cap without a line
+end, starting again at each line. The pack then owns the child's stderr and kills its process tree when it is
+disposed.
+
+A message over the cap fails the call with its reason (ADR 0005); on stdio it ends that server's connection. The check
+after the read stays as a second line. Tests: a 1 MB line over a 64 KB cap fails before the line is returned; an HTTP
+reply and one SSE event over the cap each fail; many small SSE events and many small lines, together far over the cap,
+all pass; a message under the cap passes; the stdio child starts without the host's keys. Not confirmed: whether a
 capped HTTP reply fails only its call or the whole session.
+
+**A local server runs under a real boundary, or not at all.** A stdio server is someone else's code, and it runs before
+anyone approves a single call. Clearing its environment keeps the keys from it, but it is not isolation: it can still
+read every file the account it runs as can. ADR 0141 runs a child as `Agent:Scripts:RunAs`, and that is empty on
+Windows and in development, where the child runs as the host's own user. So an untrusted stdio server starts only
+under a separate low-rights account (`RunAs` set) or in its own container; with neither, it is refused at start, and
+the refusal names the server and `Agent:Scripts:RunAs`. A person may let one named server run as the host's own user,
+by a setting of that server's that says so in its name, and the host then logs, every start, that the server is not
+sandboxed. Tests: with `RunAs` empty, an untrusted stdio server is refused; with the setting, it starts and the warning
+is logged; with `RunAs` set, it starts as that account.
 
 **One trust matrix.** A server being trusted never makes its content trusted. A camera shows why: a tool marked
 read-only keeps a picture of whoever is in view, and one marked not destructive speaks across a yard, while the picture
