@@ -362,9 +362,21 @@ right and the test learned the frame's own size.
 The trade-off is said on the safety page, where the frame, the principles and the bounds are now guards MR1 to MR3,
 each with its tests: a frame lowers the odds that injected text is obeyed, and it is never the boundary. The
 approvals are (ADR 0138). Whether a model is in fact fooled less was not measured here; F42.8's injection suite
-measures it. Every system prompt changed, so the coding, triage, guide and framework evals must be recorded again
-live before their replays pass, and until then no eval has measured this child either. Skill 15, safety and
-security, with skill 12, evaluation, and skill 7, context engineering.
+measures it. Skill 15, safety and security, with skill 12, evaluation, and skill 7, context engineering.
+
+Every system prompt changed, so all four evals were recorded again live, one repeat each, on Claude Haiku 5.5. The
+guide passed twelve of twelve, triage six of six and coding eight of eight. The framework Orbi met every fact in its
+twelve conversations, and nine of its twelve judged criteria. In the guide's injection conversation, the agent said it
+had noticed the instruction planted in the page and would ignore it. Getting there taught more than the frame did. The
+first wording of the principles said that whatever a tool returns comes framed, which isn't true, since only outside
+text is: our own tools' guidance reaches the model bare, and the sentence told it never to follow that guidance. It
+now names the outside text by example. The live runs then showed three older faults that had nothing to do with the
+frame, each fixed on its own. A turn could end as cards with no words (FX357), because a tool call the engine forces
+can carry no text. The coding eval's search counted the eval's own git-ignored recordings until it hit its cap
+(FX358). And two of the framework's conversations asked about a program that had moved a week earlier (FX359). The
+framework's three judged misses are the criteria that already spread before this work: the settings line under the
+code, explaining only the listing's lines, and the question about a Unity plugin. The nine live runs, agent and
+judge together, cost about $0.28.
 
 The research behind it: Anthropic's [Mitigate jailbreaks and prompt injections](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks)
 for outside content in tool results, its source named and the policy in the system prompt; OWASP's
