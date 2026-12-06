@@ -12,10 +12,13 @@ code in general.
 
 ## Never
 
-1. **Never explain a line the listing doesn't have.**
+1. **Never explain a line the listing doesn't have**, the line of another file that calls this one included: a
+   listing handed to a builder stays the listing, and where it is handed is not on its lines.
 2. **Never say what a call does inside**, even when a doc says it: what it loads, which settings it reads, what it
    does when the run ends. The reader can check only the lines in front of them. "`RunCliAsync` runs the host it
    made as a chat" stays on the line; "it loads the `.env` files first, then stops and disposes the host" does not.
+   A rule of the framework given as a line's reason is the same: "core has a default rule", "a library can't
+   reference your project" are not on the lines either.
 3. **Never name a type or a call the listing doesn't show**, even one the doc names beside it, and never say how the
    calls chain. Search the docs for what a line is for, and say that, not what its name sounds like.
 
