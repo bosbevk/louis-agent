@@ -135,7 +135,7 @@ one or more tools.
 
 **4. Tools run.** `FunctionInvokingChatClient` runs each call through `ToolCallGuards.InvokeAsync`, which logs it,
 runs it, and guards the result. A result over 50,000 characters is summarised by a separate model call instead of
-filling the context. A call cut off by the output limit isn't run, and the model is told to write large content in
+filling the context, as a typed record of its facts that code checks before the model reads it. A call cut off by the output limit isn't run, and the model is told to write large content in
 chunks. And an exception goes back to the model with its message, so it can correct itself.
 
 The result is added to the conversation and the model continues — up to 10 tool rounds per message.

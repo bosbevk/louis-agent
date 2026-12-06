@@ -1,4 +1,6 @@
 using System.Globalization;
+using System.Text.Json;
+using LouisAgent.Choices;
 using LouisAgent.Abstractions.Guardrails.Frames;
 using LouisAgent.Abstractions.Logging;
 using LouisAgent.Abstractions.Logging.Content;
@@ -16,8 +18,9 @@ using Microsoft.Extensions.Logging;
 namespace LouisAgent.Core.Agent.Turns.Guards;
 
 /// <summary>
-/// A tool result too big to send: condensed by a separate, tool-less model call so the chat's context isn't blown,
-/// or cut short when that call fails, framed as the tool's either way. Both are recorded, so an oversized result can
+/// A tool result too big to send: condensed by a separate, tool-less model call into a typed report of its facts, so
+/// the chat's context isn't blown, or cut short when that call fails or its answer isn't a report, framed as the
+/// tool's either way. Both are recorded, so an oversized result can
 /// be found again.
 /// </summary>
 /// <remarks>
@@ -67,14 +70,15 @@ internal sealed class OversizedResults(IChatClient summaryClient, TurnLimits tur
                 new(ChatRole.System, MessageText.Format(AgentToolMessage.SummarySystemPrompt)),
                 new(ChatRole.User, MessageText.Format(AgentToolMessage.SummaryRequest, asked)),
             };
-            ChatResponse response;
-            // Its own scope: recorded as "summary", numbered apart from the turn's rounds.
+            ChatResponse<ToolOutputSummary> response;
+            // Its own scope: recorded as "summary", numbered apart from the turn's rounds. The answer is asked for as
+            // the record, so the model reports the output rather than writing to anyone.
             using (UsageScope.Begin(UsagePurpose.Summary))
-                response = await summaryClient.GetResponseAsync(
-                    messages, new ChatOptions { MaxOutputTokens = turns.OutputTokens }, cancellationToken);
-            if (!string.IsNullOrWhiteSpace(response.Text))
+                response = await summaryClient.GetResponseAsync<ToolOutputSummary>(messages,
+                    new ChatOptions { MaxOutputTokens = turns.OutputTokens }, cancellationToken: cancellationToken);
+            if (Fit(toolName, response) is { } fit)
             {
-                var summarised = new SummarisedResultHoles(note, new OutsideText(source, response.Text).Framed());
+                var summarised = new SummarisedResultHoles(note, new OutsideText(source, fit.Text()).Framed());
                 string summary = MessageText.Format(AgentToolMessage.SummarisedResult, summarised);
                 ToolCallRecords.OversizedToolResult(toolName, arguments, output.Length, userRequest, "summarised",
                     summary.Length);
@@ -93,6 +97,33 @@ internal sealed class OversizedResults(IChatClient summaryClient, TurnLimits tur
         ToolCallRecords.OversizedToolResult(toolName, arguments, output.Length, userRequest, "truncated",
             truncated.Length);
         return truncated;
+    }
+
+    /// <summary>
+    /// The summary the model answered, when it is the record and fit to pass on; none, with why logged, when not.
+    /// </summary>
+    private static ToolOutputSummary? Fit(string toolName, ChatResponse<ToolOutputSummary> response)
+    {
+        var summary = Read(response);
+        if ((summary is null ? SummaryFault.NotARecord : summary.Fault()) is not { } fault) return summary;
+
+        var failed = new SummaryFailedHoles(toolName, fault.Wire());
+        Log.Log(LogLevel.Warning, AgentLogMessage.SummaryFailed, failed);
+        return null;
+    }
+
+    /// <summary>The typed summary, or none when the model's text isn't the record.</summary>
+    private static ToolOutputSummary? Read(ChatResponse<ToolOutputSummary> response)
+    {
+        try
+        {
+            return response.TryGetResult(out var summary) ? summary : null;
+        }
+        catch (JsonException)
+        {
+            // Text that isn't the record's JSON is a summary that can't be used, said as such by the caller.
+            return null;
+        }
     }
 
     /// <summary>

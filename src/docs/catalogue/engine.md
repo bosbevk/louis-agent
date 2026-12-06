@@ -55,7 +55,7 @@ function with a JSON schema, so the model's arguments arrive as typed parameters
 | Unique names, fixed order | Two tools with one name stop the start; the tools are always sent in the same order, which keeps the prompt cache warm | Built | `Agent/Tools/ToolRegistry.cs` |
 | Failures as results | A tool that throws hands the model its reason as the result, so the model can try another way ([ADR 0005](../adr/0005-guard-the-context.md)) | Built | `Agent/Turns/Guards/` |
 | Missing arguments named | A call missing a required argument is not run, and the model is told which one | Built | `Agent/Turns/Guards/` |
-| Oversized results summarised | A result over `ToolResultCharacters` (50,000) is summarised by the model before it enters the chat, reading at most `SummaryInputCharacters` (200,000) | Built | `Agent/Turns/Guards/` |
+| Oversized results summarised | A result over `ToolResultCharacters` (50,000) is summarised by the model before it enters the chat, reading at most `SummaryInputCharacters` (200,000), as a typed record of its facts checked in code, and cut instead when it isn't one | Built | `Agent/Turns/Guards/` |
 | The engine's own tools | `GetToday` (the date and time where the user is), and the skill tools below | Built | `Agent/EngineTools/` |
 | Tools found from Rider | The ACP host asks Rider's MCP server for its tools and logs each one; they can't be called yet | Partial: found and logged, not callable (F36) | `Agent/Tools/ToolRegistry.cs` (`RegisterDiscovered`), `LouisAgent.Acp/Rider/` |
 

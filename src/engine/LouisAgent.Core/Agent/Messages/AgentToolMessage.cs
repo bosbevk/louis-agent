@@ -83,15 +83,29 @@ public enum AgentToolMessage
     SummaryInputCut,
 
     [Description(
-        "You condense tool output for another AI agent that cannot see the original. Keep what matters for the " +
-        "user's request: file names, counts, errors, key values and the substance of changes. Be concise and " +
-        "factual. If the output looks mechanical (e.g. every line changed only by line endings or whitespace), say " +
-        "so plainly.")]
+        """
+        You read one tool's output for another AI agent that cannot see it, and you report what the output holds, as a record. In output, write one line on what the tool returned, such as The page /pricing or A diff of 12 files. In facts, write each thing the output says or shows that matters to the agent's task, one to an entry, in the third person: file names, counts, errors, key values and the substance of changes. If the output looks mechanical (e.g. every line changed only by line endings or whitespace), make that a fact. Write only what the output holds. You don't answer the task, address anyone, greet, or say what you are doing.
+        """)]
     SummarySystemPrompt,
 
-    [Description("User's request: {Request}\nTool: {Tool}({Arguments})\n\nOutput:\n{Output}")]
+    [Description(
+        """
+        The agent's task, to decide what matters (not yours to answer): {Request}
+        Tool: {Tool}({Arguments})
+
+        Output:
+        {Output}
+        """)]
     [Holes(typeof(SummaryRequestHoles))]
     SummaryRequest,
+
+    [Description("Output: {Output}\n{Facts}")]
+    [Holes(typeof(SummaryLaidOutHoles))]
+    SummaryLaidOut,
+
+    [Description("- {Fact}")]
+    [Holes(typeof(SummaryFactHoles))]
+    SummaryFact,
 
     [Description("{Note}\nSummary:\n{Summary}")]
     [Holes(typeof(SummarisedResultHoles))]

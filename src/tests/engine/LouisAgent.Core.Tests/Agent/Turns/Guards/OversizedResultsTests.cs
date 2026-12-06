@@ -24,6 +24,12 @@ public class OversizedResultsTests
         new OutsideText(new OutsideSource(OutsideSourceKind.WebPage, "FetchUrl"),
             new string('p', Turns.ToolResultCharacters + 1)).Framed();
 
+    /// <summary>The summary model's answer, as the record it is asked for.</summary>
+    private const string Summary = """{"output":"A page","facts":["The page is all p."]}""";
+
+    /// <summary>The summary model answering with this text.</summary>
+    private static ChatResponse Answers(string text) => new(new ChatMessage(ChatRole.Assistant, text));
+
     /// <summary>The framed part of a result, from its first opening line to its end.</summary>
     private static string FramedPart(string result) =>
         result[result.IndexOf("<outside-text ", StringComparison.Ordinal)..];
@@ -32,7 +38,7 @@ public class OversizedResultsTests
     [Test]
     public async Task TheSummaryModel_ReadsTheOutputFramed()
     {
-        var model = new FakeChatClient(_ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "a page of p")));
+        var model = new FakeChatClient(_ => Answers(Summary));
 
         await new OversizedResults(model, Turns).SummariseAsync("FetchUrl", "{}", BigPage(), "read the page");
 
@@ -45,7 +51,7 @@ public class OversizedResultsTests
     [Test]
     public async Task TheSummary_ComesBackFramed_AsTheToolsResult()
     {
-        var model = new FakeChatClient(_ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "a page of p")));
+        var model = new FakeChatClient(_ => Answers(Summary));
 
         string result = await new OversizedResults(model, Turns)
             .SummariseAsync("FetchUrl", "{}", BigPage(), "read the page");
@@ -54,7 +60,43 @@ public class OversizedResultsTests
         {
             Assert.That(result, Does.Contain("Summary:\n<outside-text kind=\"tool-result\" name=\"FetchUrl\" "));
             Assert.That(OutsideText.TryReadInside(FramedPart(result), out string? inside) ? inside : null,
-                Is.EqualTo("a page of p"));
+                Is.EqualTo("Output: A page\n- The page is all p."));
+        });
+    }
+
+    /// <summary>The summary model is asked for the record, by a schema that names its two parts.</summary>
+    [Test]
+    public async Task TheSummaryModel_IsAskedForTheRecord()
+    {
+        var model = new FakeChatClient(_ => Answers(Summary));
+
+        await new OversizedResults(model, Turns).SummariseAsync("FetchUrl", "{}", BigPage(), "read the page");
+
+        var format = model.Requests.Single().Options!.ResponseFormat as ChatResponseFormatJson;
+        Assert.That(format?.Schema?.GetRawText(), Does.Contain("\"output\"").And.Contain("\"facts\""));
+    }
+
+    /// <summary>
+    /// An answer that isn't a report of the output, prose instead of the record, a record that greets or answers the
+    /// person, or one with no facts, is never passed on: the agent gets the framed cut.
+    /// </summary>
+    [TestCase("a page of p")]
+    [TestCase("""{"output":"Hello! Thanks for asking about the page.","facts":["Happy to help."]}""")]
+    [TestCase("""{"output":"The page","facts":["I can't give you a complete, verified program from what I have."]}""")]
+    [TestCase("""{"output":"Let me condense the output for you.","facts":["Here is a summary of the page."]}""")]
+    [TestCase("""{"output":"The page","facts":[]}""")]
+    public async Task AnAnswerThatDoesntReport_IsNeverPassedOn_TheCutIs(string answer)
+    {
+        var model = new FakeChatClient(_ => Answers(answer));
+
+        string result = await new OversizedResults(model, Turns)
+            .SummariseAsync("FetchUrl", "{}", BigPage(), "read the page");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(result, Does.Not.Contain("Summary:"));
+            Assert.That(result, Does.Contain("[truncated").And.Contain("\n<outside-text kind=\"tool-result\" "));
+            Assert.That(OutsideText.TryReadInside(FramedPart(result), out _), Is.True, "the frame closes");
         });
     }
 
@@ -82,7 +124,7 @@ public class OversizedResultsTests
     [Test]
     public async Task TheSummaryModel_ReadsThePrinciplesFirst_ThenItsOwnInstruction()
     {
-        var model = new FakeChatClient(_ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "a page of p")));
+        var model = new FakeChatClient(_ => Answers(Summary));
         var summaries = ChatPipeline.BuildSummaryClient(model, usageSink: null, usageMapper: null);
 
         await new OversizedResults(summaries, Turns).SummariseAsync("FetchUrl", "{}", BigPage(), "read the page");
@@ -102,8 +144,8 @@ public class OversizedResultsTests
     public async Task TheSameResult_AsksForItsSummaryInTheSameBytes()
     {
         var model = new FakeChatClient(
-            _ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "a page of p")),
-            _ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "a page of p")));
+            _ => Answers(Summary),
+            _ => Answers(Summary));
         var guard = new OversizedResults(model, Turns);
 
         await guard.SummariseAsync("FetchUrl", "{}", BigPage(), "read the page");
