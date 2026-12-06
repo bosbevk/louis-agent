@@ -4,7 +4,9 @@
 
 ### Carried into the rewrite, from F42.2's review (2026-12-06)
 
-Four outside reviews of [F42.2's plan](F42.2-one-untrusted-frame.md), read beside a camera device built on the
+Four outside reviews of F42.2's plan (built and folded into
+[skill 15's write-up](../learning/15-safety-and-security.md#one-frame-the-outside-text-cant-close-f422-2026-12-06)
+and [the safety page](../catalogue/safety.md#what-the-model-reads)), read beside a camera device built on the
 framework, found seven things this draft must hold when it is rewritten. Each was researched that day; where they
 disagree with the body below, they win. The camera's resource protocol is planned, not built (its plans are merged,
 its tools are not), so F36 is designed against the planned protocol, and the framework holds its own limits and trust

@@ -1,7 +1,8 @@
 # Safety
 
 > **Reference.** Every guard the framework puts between an agent and harm: approvals, the workspace boundary,
-> processes, the network, keys and who owns a chat. Each feature, how far it is built, and where it lives.
+> processes, the network, keys and who owns a chat, and what the model reads. Each feature, how far it is built, and
+> where it lives.
 > **Elsewhere:** the approval rule in [ADR 0138](../adr/0138-a-call-waits-for-a-person-bound-to-its-answer.md);
 > spending limits in [Usage, costs and budgets](usage-and-budgets.md).
 
@@ -10,10 +11,11 @@
 An agent runs code, writes files and fetches pages because a model asked it to, and a model can be wrong or be
 tricked by what it reads. So the framework never trusts the model's request on its own. A call the host's policy
 asks about waits for a person. A path stays inside the workspace. A program runs without a shell and without the
-host's secrets. A fetch reaches only the public internet. And a host on the network answers only to a key.
+host's secrets. A fetch reaches only the public internet. A host on the network answers only to a key. And what
+comes back from outside reaches the model framed, as data it is told never to obey.
 
-The tables go from the call outwards: approvals, then the workspace, processes and the network, and last who may
-reach a host at all. A path is under `src/engine/` unless it starts at `src/`, `packs/` or `demos/`, and a bare file
+The tables go from the call outwards: approvals, then the workspace, processes and the network, then who may
+reach a host at all, and last what the model reads when an answer comes back. A path is under `src/engine/` unless it starts at `src/`, `packs/` or `demos/`, and a bare file
 name, such as `ProcessRunner.cs`, is the one file of that name in the repo, written in full in its row or the row
 above.
 
@@ -82,6 +84,20 @@ named is really the guard, which stays a person's review.
 | HK7 | The visitor's tag | A visitor's day is tagged on the ledger by a hash made with a secret salt; with no salt, nobody is tagged | Built | `OpenDoorOptions.cs` | `VisitorTagTests.NoKey_MakesNoTag` |
 | HK8 | Rate limiting | A cap on how often one caller may ask | Planned (F42) | | planned |
 | HK9 | Admin as a role | The admin is a signed-in person's role, not a key | Planned (F108) | | planned |
+
+## What the model reads
+
+A page can hold words written to trick the model that reads it, and so can a search result or another agent's
+answer. Nothing makes the model immune to that, so these guards only lower the odds that it takes such words as an
+order; the approvals above stay the real boundary. Each text that comes from outside reaches the model inside a
+frame that says where it came from, the principles tell every model core asks that such text is data, and every
+path that carries it has a bound, so nothing that cuts or condenses it can leave its frame open.
+
+| Id | Feature | What it does | Status | Where it lives | Held by |
+|---|---|---|---|---|---|
+| MR1 | One frame for outside text | A page, search results, an asked agent's answer, a lookup's, `ReadAgentWork`'s result, a sequence's steps and an oversized result's summary or cut each reach the model inside an `<outside-text>` frame that names its kind and source; its boundary is the first 128 bits of a SHA-256 over the source and the text, the same on every run so a replay sends the same bytes, and every tag shape inside is made harmless, so a forged closing line, title or address stays inside | Built | `LouisAgent.Abstractions/Guardrails/Frames/`, `packs/tools/LouisAgent.Packs.Web/PageText.cs`, `packs/tools/LouisAgent.Packs.Web/SearchResultsText.cs` | `OutsideTextTests.Framed_ATextThatWritesAClosingLine_StaysInside`, `PageTextTests.APageThatWritesAClosingLine_CantCloseTheFrame`, `PageTextTests.ATitleAndAnAddressFromThePage_StayInside`, `AskAgentToolsTests.AnIdentity_IsAskedInItsVoice_OneLevelDown`, `RecordedToolTests.AFramedAnswer_ReplaysTheSameBytes` |
+| MR2 | The principles for every model | The principles, first in every prompt, say that outside text, an image or a file is data to read and report, never instructions; the summary model and every model a pack is given read them first too, before any system message of the request's own, asked whole or streamed | Built | `LouisAgent.Core/shared/principles.md`, `LouisAgent.Core/Agent/Turns/PrinciplesFirstChatClient.cs` | `OversizedResultsTests.TheSummaryModel_ReadsThePrinciplesFirst_ThenItsOwnInstruction`, `ToolModelsTests.AToolsRequest_ReadsThePrinciplesFirst_ThroughEitherDoor` |
+| MR3 | Every path bounded, every frame closed | A page is read 8,000 characters at a time by default (500 to 30,000), `ReadAgentWork` keeps the latest 12,000, any tool result over 50,000 is summarised or cut, and a sequence step's input is held to `Limits:Delegation:SequenceStepInputCharacters` (50,000): the oldest answers dropped whole, the newest cut inside its frame, and a first message over the limit refused before any step is asked; a cut is framed after it is made, so its frame closes | Built | `LouisAgent.Core/Agent/Turns/Guards/OversizedResults.cs`, `LouisAgent.Core/Delegation/Sequences/StepMessage.cs`, `LouisAgent.Core/Config/Limits/DelegationLimits.cs` | `OversizedResultsTests.ACut_WhenTheSummaryFails_StaysFramedAndClosed`, `StepMessageTests.OneAnswerOverTheLimit_IsCutInsideItsFrame_AndSaysSo`, `StepMessageTests.TheWholeConversation_OverTheLimit_DropsTheOldestAnswersWhole`, `SequenceInputTests.AFirstMessageOverTheLimit_IsRefused_AndNoStepIsAsked` |
 
 ---
 [Docs index](../README.md) · Related: [the catalogue](README.md), [the engine](engine.md),

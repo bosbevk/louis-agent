@@ -16,13 +16,13 @@
 
 | Kind | Done | Open |
 |---|---|---|
-| Features (`F`) | 197 | 79 |
+| Features (`F`) | 198 | 80 |
 | Fixes (`FX`) | 339 | 9 |
 | Cleanups (`CL`) | 64 | 33 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
 
-## Open (121)
+## Open (122)
 
 The open rows are in build order. The focus is the framework, getting it ready for the bill checker, its first app,
 as [the roadmap](../../ROADMAP.md) says, and Puls is sidelined until further notice. So the framework's track and
@@ -37,7 +37,7 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 
 | Id | What | Phase |
 |---|---|---|
-| F42 | Safety and audit, a parent with nine children: the framework specialist skill, one untrusted frame, the audit record, rate limits, the browser's egress proxy, output guardrails, a sandbox for agent-written skills, repository protection and the injection suite | Now, before F39; F42.1 done, F42.2's plan approved |
+| F42 | Safety and audit, a parent with nine children: the framework specialist skill, one untrusted frame, the audit record, rate limits, the browser's egress proxy, output guardrails, a sandbox for agent-written skills, repository protection and the injection suite | Now, before F39; F42.1 and F42.2 done |
 | F39 | Orchestration, Part A: delegation, typed results, a decision in code, hand-off, one policy | Now, after F42 |
 | F189 | The optimal way to organise agents, measured: the bench, responsibilities and authority, escalation, the message contract, the organisation, the third design run and written up; six children | Now, a learning goal Louis named; starts after F41.3 |
 | F106 | The framework's track, before the agents | Now |
@@ -127,6 +127,7 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | F179 | The coding agent sees an image or a PDF you attach | Next, after F97.1 |
 | F182 | The evals, improved: what the old-against-new comparison found the new evals lack, in one feature | Later |
 | F186 | The engine owns its tool loop, in place of `FunctionInvokingChatClient` | Later, after F41 |
+| F191 | The outside text F42.2 left unframed, each weighed against F42.8's injection suite: what the files, git and shell tools return, the triage feed, a person's attachments, and the eval judge, which reads raw tool results with no principles | Later, after F42.8 |
 | F187 | The guide explains /now: a tool tells a busy item's detail from the same cached round | Next, after milestone 1 |
 | CL34 | The work email out of git history | Cleanups |
 | CL35 | `Web/Browsing/RedirectBodies` goes when a PuppeteerSharp release awaits its own redirect body ta… | Cleanups |
@@ -159,10 +160,11 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | CL85 | The labels a tool builds in C# made message members (ADR 0009): a file's details, Python's and bash's info, the shell and dotnet tools' `--- output ---` and `Executable:` lines, the repository overview | Later |
 | CL86 | The shared chat's words, `ChatText`, made a `PartWords` dictionary factory (ADR 0132), so each word has its key and a site's copy is one map | Later |
 
-## Features (197 done)
+## Features (198 done)
 
 | Id | When | What |
 |---|---|---|
+| F42.2 | 2026-12-06 | One untrusted frame: pages, search results, an asked agent's answer, a lookup's, `ReadAgentWork`'s result, a sequence's steps and the guard's summary and cut reach the model inside a frame they can't close, its boundary made from the text; the principles say outside text is data and every model core hands out reads them first; a sequence step's input bounded (`Limits:Delegation:SequenceStepInputCharacters`) |
 | F42.1 | 2026-12-04 | `/review-a-boundary`: a skill that follows a change across its boundaries, the safety page's guards each with an id and the test that holds them (`SafetyPageTests`), tried on five jobs in fresh sessions on Opus, Fable and Sonnet |
 | F41 | 2026-12-02 | Drafts and approvals: each tool's effect declared, approval per effect in the chat bound to its exact call, and the skill the agent makes a typed draft checked whole and approved by the version the person read; ADR 0138, ADR 0140 |
 | F41.3 | 2026-12-02 | Typed drafts: the shared contracts made small first (F41.3.1), then the skill the agent makes as the first typed draft (F41.3.2) |

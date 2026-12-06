@@ -360,8 +360,8 @@ road to the releases above says which come first.
 
 **Checked and guarded** ([draft plan](src/docs/plans/phase-7-checked-and-guarded.md)). F41 makes each tool's
 declared effect the thing a host's policy reads, to run a call, ask a person first or refuse it, and turns what an
-agent proposes into a typed draft code checks. F42 then adds the untrusted-content frame, the audit log, rate
-limits and the injection simulations as the red-team suite. F42's audit line is the one record of what an agent
+agent proposes into a typed draft code checks. F42 then adds the untrusted-content frame, built in F42.2, the
+audit log, rate limits and the injection simulations as the red-team suite. F42's audit line is the one record of what an agent
 did, so nothing else keeps a log of its own (Louis, 2026-11-30); its controls for a service with many customers
 belong to the hosted platform.
 
