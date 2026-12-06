@@ -4,7 +4,7 @@ namespace LouisAgent.Core.Anthropic.ToolChoice;
 
 /// <summary>
 /// How a Claude model is asked for the tool its answer owes: made to call it on the models Anthropic lists as taking
-/// that, and left to choose on every other, its ending tools sent strict.
+/// that, and left to choose on every other, with the tools sent as they are.
 /// </summary>
 /// <remarks>
 /// A list of the models that may be forced, not of those that refuse: a model it doesn't name, a new one too, is
@@ -22,7 +22,7 @@ public static class AnthropicOwedToolChoice
     public static IOwedToolChoice For(string? model) =>
         model is not null && Forceable.Any(id => Names(model, id))
             ? ForcedToolChoice.Instance
-            : StrictToolChoice.Instance;
+            : AutoToolChoice.Instance;
 
     /// <summary>
     /// Whether the model is this one, by its id alone or dated; <c>claude-opus-5-5</c> is not <c>claude-opus-5</c>.

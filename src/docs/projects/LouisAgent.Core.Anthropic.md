@@ -111,11 +111,12 @@ Sonnet 5.5 answer such a request with an error, so they are left to choose. That
 gives every model it doesn't list, a new one too. Anything it doesn't name is left to choose, which every model takes,
 so the worst a missing name costs is one more request.
 
-A model left to choose is asked with the very same tools the chat always sent, since Claude checks its thinking
-against them. For the same reason, its tools that end a turn go `strict` from the chat's very first request, not only
-on the ask, so the call that comes is held to the tool's schema. `StrictEndingChatClient` does that on a copy of each
-request's options, wrapping each such tool in a `StrictFunction`, the same tool with the one key the SDK's adapter
-reads to send `strict`. Like the tool search's client, it sits below the replay, so the recordings never see it.
+A model left to choose gets core's `AutoToolChoice`: it is asked with the very same tools the chat always sent, its
+thinking kept, since Claude checks its thinking against them. No tool is sent `strict`. Strict only holds a call's
+arguments to its schema once the model makes the call; it never makes the model call. And it compiles every strict
+schema into a grammar with limits of its own, so one schema the grammar refuses, such as a choice that may be left
+empty, fails every request of the chat with a 400. What strict would catch, core's guards already catch: a call
+missing an argument is refused with words the model can act on, and while the tool is owed only it runs.
 
 ### 8. Its failures, named
 
@@ -155,7 +156,7 @@ src/engine/LouisAgent.Core.Anthropic/
 ├── Thinking/ThinkingBudget.cs      # the budget swap for Claude models before 4.6
 ├── Thinking/AnthropicDropBlock.cs  # a resumed chat's thinking: the API asked to drop the blocks that fail
 ├── ToolSearch/                 # tool search (F97.3): AnthropicToolSearch, its client, DeferredFunction, ToolReferences
-├── ToolChoice/                 # an owed tool: AnthropicOwedToolChoice (which models are forced), StrictToolChoice, its client, StrictFunction
+├── ToolChoice/                 # an owed tool: AnthropicOwedToolChoice (which models are forced, and which are left to choose)
 ├── Failures/AnthropicFailures.cs  # a failure named (F8): an overload in a stream, the three account limits
 └── Messages/AnthropicErrorMessage.cs
 src/tests/engine/LouisAgent.Core.Anthropic.Tests/   # the provider, the budget and drop_block, the markers on the wire, the mapper, the lifetimes
@@ -175,8 +176,8 @@ The tests are in `src/tests/engine/LouisAgent.Core.Anthropic.Tests`, and they ne
 provider answers to its setting's name, refuses without a key, and gives its own mapper and its markers with the
 lifetime named, or no markers when caching is off. They check the thinking-budget swap and which models get it.
 And on a stub handler, they check the markers as they go over the wire and the cache-write lifetimes. They check
-which models are made to call an owed tool and which are left to choose, and that on the latter every request sends the
-tools that end a turn with `strict` and the others without it.
+which models are made to call an owed tool and which are left to choose, and that on the latter the ask sends no
+forced `tool_choice` and no tool `strict`.
 
 ## Limits and plans
 

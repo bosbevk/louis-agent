@@ -19,10 +19,4 @@ public interface IOwedToolChoice
     /// <param name="turn">The options the turn's answer was asked with; left as they are.</param>
     /// <param name="tool">The name of the tool the answer owes.</param>
     ChatOptions Ask(ChatOptions turn, string tool);
-
-    /// <summary>
-    /// The client a chat's requests go through on this model, below the replay; the provider's own unless asking
-    /// needs something sent on every request.
-    /// </summary>
-    IChatClient Around(IChatClient inner) => inner;
 }

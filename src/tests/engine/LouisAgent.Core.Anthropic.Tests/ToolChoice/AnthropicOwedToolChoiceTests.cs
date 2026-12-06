@@ -11,7 +11,7 @@ namespace LouisAgent.Core.Anthropic.Tests.ToolChoice;
 
 /// <summary>
 /// Which Claude models may be made to call the tool an answer owes, and how the others are asked: left to choose,
-/// with the tools that end a turn sent strict on every request, so the call that comes is checked against its schema.
+/// with the tools sent as they are, since a model that refuses a forced tool takes any request that leaves it free.
 /// </summary>
 public class AnthropicOwedToolChoiceTests
 {
@@ -45,15 +45,15 @@ public class AnthropicOwedToolChoiceTests
     {
         var choice = AnthropicOwedToolChoice.For(model);
 
-        Assert.That(choice is ForcedToolChoice, Is.EqualTo(forced));
+        Assert.That(choice, forced ? Is.SameAs(ForcedToolChoice.Instance) : Is.SameAs(AutoToolChoice.Instance));
     }
 
     /// <summary>
-    /// On a model left to choose, every request sends the tools that end a turn strict and the others as they are,
-    /// and the chat's own options are never changed.
+    /// On a model that refuses a forced tool, the ask for the owed tool leaves the model free and sends every tool as
+    /// it is, so no schema has to pass a strict grammar for the chat to go on.
     /// </summary>
     [Test]
-    public async Task OnAModelLeftToChoose_TheEndingToolsGoStrict_OnEveryRequest()
+    public async Task OnAModelLeftToChoose_TheAskSendsNoForcedChoice_AndNoToolStrict()
     {
         var handler = new StubHandler(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
@@ -64,24 +64,20 @@ public class AnthropicOwedToolChoiceTests
             ApiKey = "test",
             HttpClient = new HttpClient(handler)
         });
-        var client = AnthropicOwedToolChoice.For("claude-opus-5-5")
-            .Around(anthropic.AsIChatClient("claude-opus-5-5", 1024));
-        var options = new ChatOptions
+        var turn = new ChatOptions
         {
             Tools = [AIFunctionFactory.Create(Offer), AIFunctionFactory.Create(ReadDoc)]
         };
+        var asked = AnthropicOwedToolChoice.For("claude-sonnet-5-5").Ask(turn, nameof(Offer));
 
-        await client.GetResponseAsync("Walk me through", options);
+        await anthropic.AsIChatClient("claude-sonnet-5-5", 1024).GetResponseAsync("Walk me through", asked);
 
-        var tools = JsonNode.Parse(handler.Requests.Single().Body!)!["tools"]!.AsArray();
-        var strict = tools.ToDictionary(tool => tool!["name"]!.GetValue<string>(),
-            tool => tool!["strict"]?.GetValue<bool>() == true);
+        var sent = JsonNode.Parse(handler.Requests.Single().Body!)!;
+        string? choice = sent["tool_choice"]?["type"]?.GetValue<string>();
         Assert.Multiple(() =>
         {
-            Assert.That(strict[nameof(Offer)], Is.True);
-            Assert.That(strict[nameof(ReadDoc)], Is.False);
-            Assert.That(options.Tools.OfType<AIFunction>().Any(tool => tool.AdditionalProperties.ContainsKey("Strict")),
-                Is.False, "the chat's own tools are left as they were");
+            Assert.That(choice, Is.Null.Or.EqualTo("auto"));
+            Assert.That(sent["tools"]!.AsArray().Select(tool => tool!["strict"]), Has.All.Null);
         });
     }
 }

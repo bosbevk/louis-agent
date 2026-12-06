@@ -165,7 +165,6 @@ public sealed class AgentEngine
         // Below the replay, so what the provider marks never reaches the history or the recordings' keys.
         chatClient = search.Around(chatClient);
         var owedChoice = parts.OwedToolChoice ?? ForcedToolChoice.Instance;
-        chatClient = owedChoice.Around(chatClient);
         _staleThinking = parts.StaleThinking ?? StripStaleThinking.Instance;
         _registry = new ToolRegistry(SupportsTools, parts.Replay);
         var library = parts.SharedSkills ??
