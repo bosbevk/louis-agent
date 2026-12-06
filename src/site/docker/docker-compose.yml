@@ -5,7 +5,8 @@
 # secrets.framework.env, in the folder config/.env names as SITE_SECRETS_FOLDER, outside every repository, which
 # settings.ps1 writes from each site's user secrets (dotnet user-secrets, ids louis-agent-site and
 # louis-agent-framework). up.ps1 checks that folder and hands it to compose as SITE_STACK_SECRETS_FOLDER, a name no file
-# sets; started any other way, or without a file, compose stops. The guide answers only with the model's key. To
+# sets; started any other way, or without a file, compose stops. The guide answers only with the model's key, or on
+# the Ollama on this PC with LLM_PROFILE=ollama set in the shell first. To
 # see their logs and traces, start the dashboard first (demos/louis-agent/docker/docker-compose.observability.yml).
 services:
   site:
@@ -22,6 +23,8 @@ services:
       DOTNET_ENVIRONMENT: Docker
       OTEL_EXPORTER_OTLP_ENDPOINT: http://host.docker.internal:4317
       OTEL_SERVICE_NAME: louis-agent-site
+      # The model profile from the shell: anthropic, or ollama for the Ollama on this PC.
+      Llm__Profile: ${LLM_PROFILE:-anthropic}
     depends_on:
       - sessions-mongo
     # Localhost only: the review copy. Api:ApiKey, from secrets.site.env, is required, or the host refuses to start.
@@ -57,6 +60,8 @@ services:
       DOTNET_ENVIRONMENT: Docker
       OTEL_EXPORTER_OTLP_ENDPOINT: http://host.docker.internal:4317
       OTEL_SERVICE_NAME: louis-agent-site-framework
+      # The model profile from the shell: anthropic, or ollama for the Ollama on this PC.
+      Llm__Profile: ${LLM_PROFILE:-anthropic}
     depends_on:
       - sessions-mongo
     # Localhost only: the review copy. Api:ApiKey, from secrets.framework.env, is required, or the host refuses to

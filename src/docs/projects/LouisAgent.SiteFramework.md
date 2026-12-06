@@ -98,7 +98,7 @@ layout, the door, the code listing's Ask and the search work is in [LouisAgent.W
 ```csharp
 var builder = WebApplication.CreateBuilder(args);
 builder.AddLouisAgent(agent => agent
-    .Anthropic().Web().Telemetry()
+    .Anthropic().Ollama().Web().Telemetry()
     .Api().Evals().Budgets()
     .Site<LouisAgent.SiteFramework.App>(FrameworkPageServices.Register,
         home: LouisAgent.SiteFramework.FrameworkAreas.Home)
@@ -116,6 +116,11 @@ key check, the site's files, its pages, then the routes ([LouisAgent.Api](LouisA
 `/admin` is the framework's admin frame with this site's name, from its own `Layout/AdminLayout.razor`, and holds the
 framework's eval pages, which `FrameworkAreas` names with `.Admin(typeof(AdminLayout)).Evals()`. A run is started and
 read there or over the API, and kept in the host's data folder.
+
+It runs on Anthropic's model, the `anthropic` profile. It composes Ollama's provider too, so a local run with
+`Llm:Profile` set to `ollama` tries the Orbi on `qwen3:4b-instruct-2507-q4_K_M` on the developer's own machine, with
+no key, logged as Ollama's and priced at nothing. In the review copy, `LLM_PROFILE=ollama` set in the shell before
+`up.ps1 up -d` picks it, and the container reaches the PC's Ollama at `http://host.docker.internal:11434`.
 
 It is the framework's API and the site's files. What it runs is one agent, the framework Orbi, added with one line,
 `AddFrameworkOrbi()`, from its own package, `LouisAgent.Agents.Framework`. That method brings the Orbi's identity and

@@ -15,7 +15,9 @@
         <!-- The framework's API and the engine's web and telemetry; this program says what it loads. -->
         <ProjectReference Include="..\..\engine\LouisAgent.Core.Web\LouisAgent.Core.Web.csproj" />
         <ProjectReference Include="..\..\engine\LouisAgent.Core.Telemetry\LouisAgent.Core.Telemetry.csproj" />
+        <!-- The framework Orbi's model: Anthropic's on the site, Ollama's for a local model on a developer's machine. -->
         <ProjectReference Include="..\..\engine\LouisAgent.Core.Anthropic\LouisAgent.Core.Anthropic.csproj" />
+        <ProjectReference Include="..\..\engine\LouisAgent.Core.Ollama\LouisAgent.Core.Ollama.csproj" />
         <ProjectReference Include="..\..\hosts\LouisAgent.Api\LouisAgent.Api.csproj" />
         <!-- The evals of its agent (F126.5.2), as louis-agent.dev's host takes them. -->
         <ProjectReference Include="..\..\hosts\LouisAgent.Api.Evals\LouisAgent.Api.Evals.csproj" />

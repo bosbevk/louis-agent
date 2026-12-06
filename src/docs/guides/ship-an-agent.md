@@ -100,7 +100,7 @@ The host's program adds each agent with one line. From louis-agent.dev's:
 ```csharp
 builder.AddLouisAgent(agent =>
 {
-    agent.Anthropic().Web().Telemetry()
+    agent.Anthropic().Ollama().Web().Telemetry()
         .Api().Evals().Budgets()
         .AddGuide()
         .AddWheatfieldKitchen().AddKoringlandAttorneys().AddSeemeeuGuesthouse();

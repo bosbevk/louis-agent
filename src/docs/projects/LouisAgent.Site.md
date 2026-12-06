@@ -2,7 +2,7 @@
 
 > **Kind:** web app (Blazor WebAssembly), and its host `LouisAgent.SiteApi` · **Path:** `src/site/` · **References:**
 > `LouisAgent.Web`, `LouisAgent.Web.Themes`, `LouisAgent.Web.Places`, the guide (`LouisAgent.Identities.Guide`); the
-> host also the framework's API, core's web, telemetry and Anthropic, `LouisAgent.SiteNow`, the showroom's identities
+> host also the framework's API, core's web, telemetry, Anthropic and Ollama, `LouisAgent.SiteNow`, the showroom's identities
 > (`LouisAgent.Identities.Showroom`), and the docs, leads and site packs · **Runs:** louis-agent.dev, the review copy
 > on 127.0.0.1:5080, and Rider's run profile on 127.0.0.1:5083
 > **Also shows:** `component`, `sequence`
@@ -592,7 +592,17 @@ guide can answer, come from its user-secrets store `louis-agent-site`: read dire
 | `Agent:HostTimeZone`, `Agent:HostCulture` | Africa/Johannesburg and en-ZA in compose and Azure, so costs show in rand |
 | `Packs:Docs:Root` | Where the docs the guide reads are: the repo in a local run, `/app/docs`, the image's copy, in compose and Azure |
 | `SITE_PORT` | The review copy's port, 5080 by default, a value compose fills in |
+| `LLM_PROFILE` | The profile both sites' containers run, `Llm:Profile`, from the shell: `anthropic` by default, or `ollama` for the Ollama on the PC |
 | `Now:GitHubToken` | Optional, a secret: a read-only GitHub token the host sends only when it lists the commits for `/now`; without it, GitHub is read as anyone reads it |
+
+The site runs on Anthropic's model, the `anthropic` profile, and Azure runs nothing else. The host composes Ollama's
+provider too, so a developer can try the guide and the businesses on a model on their own machine: `Llm:Profile` set
+to `ollama` picks the second profile, `qwen3:4b-instruct-2507-q4_K_M` on Ollama at `http://127.0.0.1:11434`, which
+needs no key. The review copy takes it from the shell: `LLM_PROFILE=ollama` set before `up.ps1 up -d` gives both
+sites' containers `Llm__Profile`, and their `appsettings.Docker.json` points the profile at
+`http://host.docker.internal:11434`, the Ollama on the PC. The run is then logged as Ollama's and priced at nothing,
+since the price table lists the local models at 0. The settings tests hold that every profile the file lists names a
+provider the host composes, and that the containers take the profile from the shell.
 
 ## Extending it
 

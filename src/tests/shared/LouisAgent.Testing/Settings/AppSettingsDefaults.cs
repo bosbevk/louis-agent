@@ -73,6 +73,14 @@ public static class AppSettingsDefaults
         return listed.Count == 0 ? chosen.Length == 0 : listed.Contains(chosen, StringComparer.OrdinalIgnoreCase);
     }
 
+    /// <summary>The provider each of the file's <c>Llm:Profiles</c> names, to ask whether the host has it.</summary>
+    public static IReadOnlyList<string> ListedProviders(string file)
+    {
+        var profiles = Find(At(Parse(file), "Llm"), "Profiles") as JsonObject;
+        return profiles?.Select(entry => Find(entry.Value as JsonObject, "Provider")?.GetValue<string>() ?? "")
+            .ToList() ?? [];
+    }
+
     /// <summary>The committed file's settings, or none when there is no file yet.</summary>
     private static JsonObject? Parse(string file) =>
         file.Length == 0 ? null : JsonNode.Parse(file, documentOptions: Reading) as JsonObject;

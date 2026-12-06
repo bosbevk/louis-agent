@@ -1,3 +1,4 @@
+using LouisAgent.Core.Hosting.Builder;
 using LouisAgent.SiteApi;
 using LouisAgent.Testing.Containers;
 using LouisAgent.Testing.Secrets;
@@ -63,6 +64,45 @@ public class SiteAppSettingsTests
         {
             Assert.That(kept, Is.EqualTo(rendered));
             Assert.That(AppSettingsDefaults.RunsAListedProfile(kept), Is.True, "Llm:Profile names a listed profile");
+        });
+    }
+
+    /// <summary>
+    /// Every profile the file lists can be run, its provider composed by the host: Anthropic's for the site, Ollama's
+    /// for a local model.
+    /// </summary>
+    [Test]
+    public void EveryProfile_NamesAProviderTheHostComposes()
+    {
+        var agent = new LouisAgentBuilder();
+        SiteApiComposition.Compose(agent);
+
+        var composed = agent.BuildServices().Providers?.Select(provider => provider.Name) ?? [];
+        var listed = AppSettingsDefaults.ListedProviders(System.IO.File.ReadAllText(File));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(listed, Does.Contain("ollama"), "a local model has its own profile");
+            Assert.That(listed, Is.SubsetOf(composed));
+        });
+    }
+
+    /// <summary>
+    /// The review copy runs the profile the shell names in LLM_PROFILE, Anthropic's when it names none, and its ollama
+    /// profile reaches the Ollama on the PC from inside the container.
+    /// </summary>
+    [Test]
+    public void ItsContainer_RunsTheShellsProfile_AndReachesThePcsOllama()
+    {
+        string compose =
+            System.IO.File.ReadAllText(Path.Combine(TestPaths.RepoRoot, "src/site/docker/docker-compose.yml"));
+        string docker = System.IO.File.ReadAllText(Path.Combine(Folder, "appsettings.Docker.json"));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(compose.Split('\n').Count(line => line.Trim() == "Llm__Profile: ${LLM_PROFILE:-anthropic}"),
+                Is.EqualTo(2), "both sites");
+            Assert.That(docker, Does.Contain("\"Endpoint\": \"http://host.docker.internal:11434\""));
         });
     }
 

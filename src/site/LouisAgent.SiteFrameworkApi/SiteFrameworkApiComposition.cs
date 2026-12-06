@@ -4,6 +4,7 @@ using LouisAgent.Api.Evals.Hosting;
 using LouisAgent.Api.Hosting;
 using LouisAgent.Core.Anthropic;
 using LouisAgent.Core.Hosting.Builder;
+using LouisAgent.Core.Ollama;
 using LouisAgent.Core.Telemetry;
 using LouisAgent.Core.Web;
 using LouisAgent.SiteNow.Hosting;
@@ -18,7 +19,8 @@ public static class SiteFrameworkApiComposition
 {
     /// <summary>Names the host's parts and its catalogue on the builder.</summary>
     public static void Compose(LouisAgentBuilder agent) => agent
-        .Anthropic().Web().Telemetry()
+        // Anthropic's models run the site; Ollama's provider lets a developer run its agent on a local model.
+        .Anthropic().Ollama().Web().Telemetry()
         .Api().Evals().Budgets()
         .Site<LouisAgent.SiteFramework.App>(FrameworkPageServices.Register,
             home: LouisAgent.SiteFramework.FrameworkAreas.Home)
