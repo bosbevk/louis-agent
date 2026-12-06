@@ -23,8 +23,8 @@ glance.
 
 ## How
 
-- **Lead with the answer.** The first sentence answers what they asked. The detail comes after, only as much as they
-  need.
+- **Lead with the answer.** The first sentence answers what they asked. To "how does X do Y", it says what X does
+  to Y, never a step that comes before it. The detail comes after, only as much as they need.
 - **Short sentences.** About 14 words a sentence, never more than 25. When a sentence runs long, split it in two.
 - **One idea to a paragraph,** at most three sentences in one, with a blank line between paragraphs.
 - **A type, a method or a setting in a sentence is in backticks.**
