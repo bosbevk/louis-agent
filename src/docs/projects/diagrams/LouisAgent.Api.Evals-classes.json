@@ -52,11 +52,12 @@
       {
         "id": "options",
         "name": "EvalsOptions",
-        "kind": "record",
+        "kind": "class",
         "members": [
-          "string? DataFolder, JudgeModel, ApiKey",
-          "Uri? ApiUrl",
-          "string? RunsFolder"
+          "string? DataFolder, JudgeProfile, JudgeModel",
+          "TimeSpan TurnTime",
+          "string? RunsFolder",
+          "JudgeLlm(LlmSettings)"
         ]
       },
       {

@@ -1,6 +1,7 @@
 using LouisAgent.Api.Config;
 using LouisAgent.Api.Evals.Config;
 using LouisAgent.Api.Hosting;
+using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Hosting.Builder;
@@ -33,9 +34,10 @@ public static class EvalsPart
         return agent;
     }
 
-    /// <summary>The judge's client, on the host's provider and its ledger.</summary>
+    /// <summary>The judge's client, on its profile and the host's ledger.</summary>
     private static IChatClient Judge(IServiceProvider provider) =>
         EvalsStartup.JudgeClient(provider.GetRequiredService<AgentHostContext>(),
+            provider.GetRequiredService<IOptions<LlmSettings>>().Value,
             provider.GetRequiredService<HostServices>().ClientFactory(), provider.GetRequiredService<EvalsOptions>());
 
     /// <summary>The evals' routes on the API's group, behind the admin key the API read.</summary>

@@ -123,7 +123,10 @@ as a visitor does, its own toolsets and nothing the body asks for, but keeps its
 counted against the day's cap, and isn't tagged as a visitor's in the ledger
 ([LouisAgent.Api](LouisAgent.Api.md)).
 
-The judge's client is `EvalsStartup.JudgeClient`: the host's provider on the judge's model, then the judge's replay
+The judge's client is `EvalsStartup.JudgeClient`. It runs on the profile `Evals:JudgeProfile` names, with that
+profile's provider and key, on the judge's model, and every request reasons at the profile's thinking: the programs name
+Anthropic's profile and Opus 5.5, which thinks at medium. So every run is judged alike, whether the agent ran on
+Haiku, Opus or a model on Ollama. Then comes the judge's replay
 when the host keeps recordings, then the host's usage ledger, so a live mark is priced under the grading purpose and
 a replayed one is a known 0. Its rows carry the run's id and the conversation's task, as the agent's do, so the ledger
 alone can say what judging one run cost.
@@ -187,7 +190,8 @@ neither is a setting of theirs.
 | Setting | What it does | Without it |
 |---|---|---|
 | `Evals:DataFolder` | The folder the evals' runs are kept in, in `evals/runs/` under it | A start is refused: nowhere to keep a run |
-| `Evals:JudgeModel` | The judge's model, on the host's provider | The host's own model |
+| `Evals:JudgeProfile` | The profile in `Llm:Profiles` the judge runs on, its provider, key and thinking, whatever the agent runs on; a name the host doesn't list is refused, naming the setting, when the judge's client is made | The host's own profile |
+| `Evals:JudgeModel` | The judge's model, on the judge's profile | That profile's own model |
 | `Evals:TurnTime` | How long the agent may take over one turn before its answer starts | 10 minutes |
 
 A live run also needs the engine's replay folder, `Agent:ReplayDirectory`, so every live run can be replayed; the

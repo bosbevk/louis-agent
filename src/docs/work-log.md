@@ -17,7 +17,7 @@
 | Kind | Done | Open |
 |---|---|---|
 | Features (`F`) | 198 | 82 |
-| Fixes (`FX`) | 347 | 9 |
+| Fixes (`FX`) | 348 | 9 |
 | Cleanups (`CL`) | 64 | 33 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
@@ -365,7 +365,7 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (347 done)
+## Fixes (348 done)
 
 | Id | When | What |
 |---|---|---|
@@ -373,6 +373,7 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | FX359 | 2026-12-06 | The framework Orbi's eval asks about the coding agent's program as it is today, and the CLI's docs show its real `Program.cs` |
 | FX360 | 2026-12-06 | An answer that owes its identity's ending tool is asked for it the way its model takes: made to call it, or, where a model refuses that, left to choose with only that tool running; after `EndingAsks` asks the turn fails with `ending_missing_error` |
 | FX361 | 2026-12-06 | An oversized result's summary is asked for as a typed record of its facts and checked in code; one that greets, answers the person or talks about itself is never passed on, and the agent gets the framed cut |
+| FX365 | 2026-12-07 | Every eval run is judged on one model, its own profile's: Anthropic's, Opus 5.5 thinking at medium, whatever model or provider the agent ran on |
 | FX364 | 2026-12-07 | The guide names the right next stop and asks nothing in words; the framework Orbi says what the docs don't mention, writes code only from listings (`write-code`) and explains only what a listing shows |
 | FX363 | 2026-12-07 | An answer an ending call carries is read once: the chat, its caption and the evals' transcript read the answer a model also wrote beside the call once, and keep text that says more |
 | FX362 | 2026-12-06 | `Offer` and `AskFor` carry the visitor's whole answer in a required `answer`, drawn by the chat from the call, so it reaches them as written on every model; the engine's refusal of an ending with no text before it is gone (ADR 0105 amended) |

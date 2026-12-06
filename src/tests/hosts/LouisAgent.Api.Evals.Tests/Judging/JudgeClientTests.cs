@@ -36,8 +36,15 @@ public class JudgeClientTests
 
     /// <summary>The judge's client over a host whose ledger is this running total.</summary>
     private static IChatClient JudgeOver(FakeChatClient model, SpendTally spending) =>
-        EvalsStartup.JudgeClient(ApiTestHost.BareHost() with { Spending = spending }, new OneModel(model),
-            new EvalsOptions());
+        EvalsStartup.JudgeClient(ApiTestHost.BareHost() with { Spending = spending }, Anthropic(),
+            new OneModel(model), new EvalsOptions { JudgeProfile = "anthropic" });
+
+    /// <summary>A host whose one profile is Anthropic's, its thinking left to the provider's own.</summary>
+    private static LlmSettings Anthropic() => new()
+    {
+        Profile = "anthropic",
+        Profiles = new Dictionary<string, LlmOptions> { ["anthropic"] = new() }
+    };
 
     /// <summary>At a budget the judge's request is never sent.</summary>
     [Test]
@@ -64,5 +71,18 @@ public class JudgeClientTests
 
         Assert.That(ledger.Records.Select(record => (record.Purpose, record.Run)),
             Is.EqualTo(new[] { (UsagePurpose.Grading, "run-1") }));
+    }
+
+    /// <summary>The judge thinks as its profile says: on Anthropic's, with none named, at medium effort.</summary>
+    [Test]
+    public async Task TheJudge_ThinksAsItsProfileSays()
+    {
+        var model = new FakeChatClient(_ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "met")));
+        var judge = JudgeOver(model, new SpendTally(new ListUsageSink(), TimeProvider.System));
+        using var grading = UsageScope.Begin(UsagePurpose.Grading);
+
+        await judge.GetResponseAsync(Mark);
+
+        Assert.That(model.Requests.Single().Options?.Reasoning?.Effort, Is.EqualTo(ReasoningEffort.Medium));
     }
 }

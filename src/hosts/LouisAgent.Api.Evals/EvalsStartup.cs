@@ -1,6 +1,7 @@
 using LouisAgent.Api.Config;
 using LouisAgent.Api.Endpoints.Admin;
 using LouisAgent.Api.Evals.Config;
+using LouisAgent.Core.Config;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Llm;
 using LouisAgent.Core.Llm.UsageMapping;
@@ -102,17 +103,26 @@ public static class EvalsStartup
     }
 
     /// <summary>
-    /// The judge's client: the host's provider on the judge's model, recorded and replayed with the agent's answers,
-    /// its cost on the host's own ledger and running total when the host keeps one, under the grading purpose the
-    /// judge sets; a replayed answer is a known 0. Each request asks the site's budgets first.
+    /// The judge's client: the judge's profile and model, thinking as that profile says, recorded and replayed with the
+    /// agent's answers, its cost on the host's own ledger and running total when the host keeps one, under the grading
+    /// purpose the judge sets; a replayed answer is a known 0. Each request asks the site's budgets first.
     /// </summary>
-    public static IChatClient JudgeClient(AgentHostContext host, ILlmClientFactory clients, EvalsOptions options)
+    public static IChatClient JudgeClient(AgentHostContext host, LlmSettings profiles, ILlmClientFactory clients,
+        EvalsOptions options)
     {
-        var llm = options.JudgeLlm(host.Llm);
+        var llm = options.JudgeLlm(profiles);
+        // Every request the judge makes reasons at the profile's effort.
+        var effort = llm.ResolveThinking();
+        var thinking = new ChatClientBuilder(clients.Create(llm))
+            .ConfigureOptions(request => request.Reasoning = effort is null ? null : new ReasoningOptions
+            {
+                Effort = effort
+            })
+            .Build();
         // Its answers are kept in each play's trial and replayed from it, when the host keeps recordings.
         var client = ReplayStore.From(host.Agent) is { } recordings
-            ? new JudgeReplay(clients.Create(llm), recordings)
-            : clients.Create(llm);
+            ? new JudgeReplay(thinking, recordings)
+            : thinking;
         // The host's own ledger, never a second one, so the running total a run's budget reads counts the judge too.
         var recorded = host.Spending is { } ledger
             ? new UsageRecordingChatClient(client, ledger, llm.Model, clients.CreateUsageMapper(llm))

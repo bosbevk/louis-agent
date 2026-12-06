@@ -73,5 +73,9 @@ public enum EvalsApiMessage
 
     [Description("The run {Id} failed: {Reason}")]
     [Holes(typeof(RunFailedHoles))]
-    RunFailed
+    RunFailed,
+
+    [Description("{Setting} names '{Name}', which is no profile in Llm:Profiles ({Available}).")]
+    [Holes(typeof(JudgeProfileUnknownHoles))]
+    JudgeProfileUnknown
 }

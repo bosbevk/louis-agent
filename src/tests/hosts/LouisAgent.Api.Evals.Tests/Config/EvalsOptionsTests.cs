@@ -1,6 +1,7 @@
 using LouisAgent.Api.Config;
 using LouisAgent.Api.Evals.Config;
 using LouisAgent.Api.Evals.Hosting;
+using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Hosting.Builder;
 using LouisAgent.Testing.Settings;
@@ -49,6 +50,73 @@ public class EvalsOptionsTests
 
         Assert.That((evals.DataFolder, evals.RunsFolder, evals.TurnTime),
             Is.EqualTo(((string?)null, (string?)null, TimeSpan.FromMinutes(10))));
+    }
+
+    /// <summary>
+    /// The judge runs on its own profile, whatever the host runs: a host on Ollama is still judged on Anthropic's
+    /// profile with its key, on the judge's model when one is named, else the profile's own.
+    /// </summary>
+    [TestCase("claude-opus-5-5", "claude-opus-5-5")]
+    [TestCase(null, "claude-haiku-5-5")]
+    public void TheJudge_RunsOnItsOwnProfile_NotTheHosts(string? judgeModel, string judgedOn)
+    {
+        var llm = OllamaHostBesideAnthropic();
+        var evals = new EvalsOptions
+        {
+            JudgeProfile = "anthropic",
+            JudgeModel = judgeModel
+        };
+
+        var judge = evals.JudgeLlm(llm);
+
+        Assert.That((judge.Provider, judge.Model, judge.ApiKey, judge.Endpoint),
+            Is.EqualTo(("anthropic", judgedOn, "the-key", (string?)null)));
+    }
+
+    /// <summary>With no profile named, the judge runs on the host's own, on its model unless one is named.</summary>
+    [Test]
+    public void NoJudgeProfile_JudgesOnTheHostsOwn()
+    {
+        var judge = new EvalsOptions().JudgeLlm(OllamaHostBesideAnthropic());
+
+        Assert.That((judge.Provider, judge.Model), Is.EqualTo(("ollama", "qwen3:4b")));
+    }
+
+    /// <summary>A judge's profile the host doesn't list is refused, naming the setting and the ones it lists.</summary>
+    [Test]
+    public void AJudgeProfileNotListed_IsRefused_NamingIt()
+    {
+        var evals = new EvalsOptions { JudgeProfile = "antropic" };
+
+        Assert.That(() => evals.JudgeLlm(OllamaHostBesideAnthropic()),
+            Throws.InvalidOperationException.With.Message.Contains("Evals:JudgeProfile")
+                .And.Message.Contains("antropic").And.Message.Contains("anthropic, ollama"));
+    }
+
+    /// <summary>A host that runs Ollama and lists Anthropic's profile beside it, with its key.</summary>
+    private static LlmSettings OllamaHostBesideAnthropic()
+    {
+        var anthropic = new LlmOptions
+        {
+            Provider = "anthropic",
+            Model = "claude-haiku-5-5",
+            ApiKey = "the-key"
+        };
+        var ollama = new LlmOptions
+        {
+            Provider = "ollama",
+            Model = "qwen3:4b",
+            Endpoint = "http://127.0.0.1:11434"
+        };
+        return new LlmSettings
+        {
+            Profile = "ollama",
+            Profiles = new Dictionary<string, LlmOptions>
+            {
+                ["anthropic"] = anthropic,
+                ["ollama"] = ollama
+            }
+        };
     }
 
     /// <summary>A turn time out of its range stops the start, naming its key.</summary>

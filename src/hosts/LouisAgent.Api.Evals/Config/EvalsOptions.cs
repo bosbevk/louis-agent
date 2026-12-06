@@ -1,4 +1,7 @@
 using LouisAgent.Abstractions.Settings;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Api.Evals.Messages;
+using LouisAgent.Api.Evals.Messages.Holes;
 using LouisAgent.Core.Config;
 // The data annotations' Range, the one the options validator reads.
 using SettingRange = System.ComponentModel.DataAnnotations.RangeAttribute;
@@ -30,7 +33,20 @@ public sealed class EvalsOptions
         set => field = SettingText.Given(value);
     }
 
-    /// <summary>The judge's model, on the host's provider; unset, the host's own model.</summary>
+    /// <summary>The setting the judge's profile comes from, named when it isn't one the host lists.</summary>
+    public const string JudgeProfileSetting = $"{Section}:{nameof(JudgeProfile)}";
+
+    /// <summary>
+    /// The profile in <c>Llm:Profiles</c> the judge runs on, so every run is judged alike whatever the agent runs on;
+    /// unset, the host's own.
+    /// </summary>
+    public string? JudgeProfile
+    {
+        get;
+        set => field = SettingText.Given(value);
+    }
+
+    /// <summary>The judge's model, on the judge's profile; unset, that profile's own model.</summary>
     public string? JudgeModel
     {
         get;
@@ -46,13 +62,30 @@ public sealed class EvalsOptions
     /// <summary>The folder a run is kept in, under the data folder; none without one.</summary>
     public string? RunsFolder => DataFolder is null ? null : Path.Combine(DataFolder, "evals", "runs");
 
-    /// <summary>The judge's LLM: the host's own provider and keys, on the judge's model when one is named.</summary>
-    public LlmOptions JudgeLlm(LlmOptions host) => new()
+    /// <summary>
+    /// The judge's LLM: its profile's provider and keys, or the host's own when none is named, on the judge's model
+    /// when one is. A profile the host doesn't list is refused, naming the setting.
+    /// </summary>
+    public LlmOptions JudgeLlm(LlmSettings llm)
     {
-        Provider = host.Provider,
-        Model = JudgeModel ?? host.Model,
-        Endpoint = host.Endpoint,
-        ApiKey = host.ApiKey,
-        WorkspaceId = host.WorkspaceId
-    };
+        var profile = JudgeProfile is null ? llm.HostProfile() : Listed(JudgeProfile, llm);
+        return new LlmOptions
+        {
+            Provider = profile.Provider,
+            Model = JudgeModel ?? profile.Model,
+            Endpoint = profile.Endpoint,
+            ApiKey = profile.ApiKey,
+            WorkspaceId = profile.WorkspaceId
+        };
+    }
+
+    /// <summary>The profile the host lists by this name.</summary>
+    private static LlmOptions Listed(string name, LlmSettings llm)
+    {
+        if (llm.Profiles.TryGetValue(name, out var profile)) return profile;
+
+        string available = llm.Profiles.Count == 0 ? "none" : string.Join(", ", llm.Profiles.Keys);
+        var unknown = new JudgeProfileUnknownHoles(JudgeProfileSetting, name, available);
+        throw new InvalidOperationException(MessageText.Format(EvalsApiMessage.JudgeProfileUnknown, unknown));
+    }
 }
