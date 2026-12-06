@@ -1,6 +1,6 @@
 ---
 name: open-a-pull-request
-description: Writes a pull request's title and body, and opens it. Use when a branch is ready for a pull request, when Louis says "PR" or "open the PR", or when a pull request's body is written or changed. Holds what is checked first, the title's shape, the body's sections in their order, and what is never in it.
+description: Writes a pull request's title and body, and opens it. Use when a branch is ready for a pull request, when Louis says "PR", "open the PR" or "update the PR", or when a pull request's body is written or changed. Holds what is checked first, the title's shape, the body's sections in their order, and what is never in it.
 ---
 
 # Open a pull request
@@ -41,14 +41,17 @@ a heading. Leave out a section that has nothing to say, never write "n/a".
 3. **Why this design.** Louis's pick of the three options, in his own words, the pattern by its plain name and
    its source, and the ADR. What was weighed and left out.
 4. **What was wrong.** A fix only: what was seen, and its proven cause.
-5. **What to look at closely.** The one or two places a review should slow down: a rule bent, a choice made on
+5. **Boundary.** Only when the change touches one: a tool's effect or arguments, a process, an image, a compose
+   file or a mount, a host's settings or keys, an approval, a fetch. It says which, and that `/review-a-boundary`
+   runs on the same push as the code review (`/ship-it`).
+6. **What to look at closely.** The one or two places a review should slow down: a rule bent, a choice made on
    the way, a risk.
-6. **Tests.** Which were seen failing first and for what reason, then passing. The full suite after merging
+7. **Tests.** Which were seen failing first and for what reason, then passing. The full suite after merging
    `main`, and any test that fails on this machine only, by name. What was checked by eye, and where (`:5080`,
    390 px).
-7. **Not checked.** What could not be checked, and why, plainly. Never left out to look done.
-8. **Skill.** The GOAL.md skill it moves, by number and name, such as *Skill 18, testing and shipping*.
-9. **Done when.** On a feature's last pull request only: the plan's done-when, each line with what met it.
+8. **Not checked.** What could not be checked, and why, plainly. Never left out to look done.
+9. **Skill.** The GOAL.md skill it moves, by number and name, such as *Skill 18, testing and shipping*.
+10. **Done when.** On a feature's last pull request only: the plan's done-when, each line with what met it.
 
 The template GitHub shows, `.github/pull_request_template.md`, has the same sections.
 
@@ -76,6 +79,13 @@ if he wants to. The commits carry no such line.
 - **The checks run** on the push (`/ship-it` says which). A red check is fixed on the branch, never skipped.
 - **The body changes with the branch.** A commit pushed after review gets its line in *What changed* and *Tests*.
 - **Louis merges**, unless he says "merge". `/ship-it` says when a pull request may merge against its checks.
+
+## Checks before it is shown
+
+- The title has its type and its scope in lowercase, and is under about 80 letters.
+- The sections are in order, each opened in bold, and none says "n/a".
+- *Boundary* is there when the change touches one.
+- No line names Claude, read back from GitHub once it is open.
 
 ## An example
 
