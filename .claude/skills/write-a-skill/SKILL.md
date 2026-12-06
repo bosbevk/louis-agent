@@ -27,6 +27,7 @@ Where a piece of guidance goes decides when Claude sees it. Pick by the question
 | It answers | It goes in |
 |---|---|
 | What must hold on every turn | `src/docs/CLAUDE.md` |
+| What must be refused, whatever Claude reads | A permission rule or a hook in `.claude/settings.json`, on Louis's word |
 | How one kind of file is written | Its rules file in `.claude/rules/`, loaded by `paths` |
 | How to do one job, in order | **A skill** |
 | How a tool or a project is used, for a person too | A guide in `src/docs/guides/`, which the skill points at |

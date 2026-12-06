@@ -45,7 +45,8 @@ come first.
    those ADRs themselves; the plan and its *Approved during the build*, so an option doesn't undo an earlier pick;
    the project's design doc. Name each rule an option would keep or break.
 4. **Read the best practice for this kind of thing.** The tool's own docs first (Microsoft Learn for .NET, a
-   package's own docs and repository); then how the platform itself solves it (.NET's builders, an SDK's samples);
+   package's own docs and repository, Claude Code's own docs for a finding about Claude's
+   instructions); then how the platform itself solves it (.NET's builders, an SDK's samples);
    then the pattern catalogues for the shape (Refactoring.Guru, Fowler, Microsoft's .NET design guidelines). Note
    where the field's advice and our rules differ, and why ours win here when they do.
 5. **Check each option's claims** against what steps 2 to 4 found. If the finding is already built, say so first,

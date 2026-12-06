@@ -516,5 +516,13 @@ needs all three changed in one commit.
 The lesson is that your own instructions are tested best by someone who doesn't share your habits. A fresh
 session is the cheap form of that, and a second repository is the thorough one.
 
+The tries paid twice. Each fresh session was asked at the end what the skill left unclear, and five of those
+answers were real gaps: an old feature doc read as if it were current, a page too long to check in one go, a
+rule that must be refused and not only read, a test class a plan speaks of that isn't there, and a finding about
+Claude's own instructions with no source named for it. CL93 closed the five the same way, a job first and then
+the line, and tried each again. One of its own jobs failed its first try, and the fault was the job: its words
+never asked for a skill, so another skill loaded. A test job is text a model reads too, and it can be wrong in
+the same ways as the skill it tests.
+
 ---
 [Learning write-ups](README.md) · [Goal](../GOAL.md)
