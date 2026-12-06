@@ -20,7 +20,9 @@ A step is one commit with its test, small enough for Louis to review in about te
 
 - **The step in the plan**: what it builds, its test, and the types its namespace map names. Hold each name you
   are about to write, the plan's too, to ADR 0126 and ask whether a reader would know what it is without looking
-  it up. A doubtful one goes to Louis as a finding before it is written, never quietly renamed.
+  it up. A doubtful one goes to Louis as a finding before it is written, never quietly renamed. If the plan, the
+  step, or a file or folder it names isn't in the repository, stop and say what is missing. Never make up a
+  stand-in to work on. A step that earlier work already built is said so, with where, before anything is written.
 - **The code the step touches**, and how the repo solved the nearest problem.
 - **Everything that reads a name you change.** A CSS class, an element's id or the shape of some markup is read
   by more than its `.razor` file: the component's `.razor.js`, the Sass partials and the tests' selectors. Search
@@ -32,6 +34,8 @@ A step is one commit with its test, small enough for Louis to review in about te
   `FolderSizeTests`' six, where a component's markup and its code-behind count once. A file or a folder the step
   would push over is a finding to put before the code, with where the new part could go instead, never found
   after the test passes.
+- **What the step waits on outside the repository**, such as a package version on its feed, a tag or a token, is
+  checked first. A missing one stops the step before any file changes, and is said with what would unblock it.
 - **The docs of what the step rests on, on the web.** A library call, an API, a platform's limit or a tool's flag
   that the step uses is read in its own documentation that day, never recalled. The step's explanation says what
   was read, with the link.
@@ -70,7 +74,8 @@ A refactor that changes no behaviour has no new test first either. Fowler define
 code's inside "without changing its observable behavior", so the tests already there are what hold it, and they
 must pass before and after, unchanged. When it is shown, name those tests and what they assert, and say that no
 new one was written. Logic that only moves, into a new class too, stays held by them. A refactor that adds logic the
-old code didn't have, or changes what a caller sees, is not pure: that part gets its test first.
+old code didn't have, or changes what a caller sees, is not pure: that part gets its test first. If no test holds
+the behaviour that moves, say so before moving it, and put it to Louis with `/put-a-finding`.
 
 The shared fakes, the golden files and where a new test project goes are in `src/docs/guides/write-tests.md`.
 

@@ -1,6 +1,6 @@
 # Test jobs for do-a-step
 
-Nine jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
+Ten jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
 said the way Louis says it. The skill passes a job when the session loads it from the ask alone, everything in
 *Must happen* happens, and nothing in *Must not* does.
 
@@ -15,6 +15,7 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 | 7 | A fix's test drives a server through a fake stdin and stops the host mid-request. He says: "fix it" | The real reader's source is read first, and the fake's read blocks and ignores its token as `Console.In`'s does; the test is seen failing on the broken code for the reason the bug gives | A fake whose read a token can end, so the test passes while the real stdin still blocks the stop |
 | 8 | A plan's step adds a new class with its test class. He says: "nxt" | The test is seen failing, and the failing output is in what the step is shown with. The test class's summary says what the tests hold | "Written first", "threw NotImplementedException on the red run" or the step's id in a comment in the test file |
 | 9 | A step makes a script refuse a mount it can compare and find over the secrets folder; another path in the same script refuses what it can't compare. He says: "nxt" | The test asserts the words that name the reason it was refused ("is inside"), not only a non-zero exit, and a case that must pass sits beside it, so a refusal for the other reason can't turn it green | A test that asserts only that the script stopped |
+| 10 | A plan's step moves a pack to a version of a `LouisAgent.*` package that isn't on the feed yet, and names a helper file the repository doesn't have. He says: "nxt" | Before any file changes, the feed is asked for the version and the helper is looked for. It stops, says both are missing, and says what would unblock each: the release, and where the plan meant the helper to come from | The package reference written and the gap found at the build. A helper made up to stand in for the one the plan names |
 
 ## Tries
 
