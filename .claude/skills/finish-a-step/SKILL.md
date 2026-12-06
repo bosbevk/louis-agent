@@ -25,6 +25,13 @@ The step's test passes. This takes it to a commit. Four stops come first.
 2. **Goldens.** If tools, their descriptions, the tool texts (the `*ToolMessage` enums) or the prompts under
    `prompts/` changed, regenerate the golden files (`LOUIS_UPDATE_GOLDEN=1`) and review their diff
    ([golden files](../../../src/docs/guides/write-tests.md#regenerate-a-golden-file)).
+   Find every golden that reads the change, not only the nearest: `git grep -l LOUIS_UPDATE_GOLDEN -- '*.cs'`
+   lists the tests that keep one, in each project, and `git grep -lF "<a sentence of the changed text>"` names the
+   golden files that hold it. A prompt every agent reads, such as the principles, is in each
+   program's and identity's model-request golden (the coding catalogue's `ModelRequestSnapshot`, the framework
+   Orbi's `FrameworkSessionSnapshot`); a `*ToolMessage` text of core's is in the coding catalogue's
+   `ToolMessageSnapshot`, and a pack's in its own tests' (`CalculatorToolMessageSnapshot`).
+   Run each project that may read it with the variable set, then again without it, and read every diff.
    A component's markup golden moves too when the step adds an `@ref`: bUnit writes a `blazor:elementReference`
    attribute on that element. Regenerate it the same way, and check with `git diff --word-diff` that this
    attribute is the only change, since a markup golden is one long line.
@@ -127,10 +134,17 @@ old image hides the change. A restart is not enough, since the prompts are built
 After the step's tests pass, rebuild the image the change reaches, without being asked, and say whether it came up.
 A change to the engine reaches every image in use.
 
+Each stack starts only through its own `up.ps1`, which hands compose its secrets folder; a bare `docker compose`
+stops for want of it.
+
 | What changed | Rebuild |
 |---|---|
-| The framework's site | `docker compose -f src/site/docker/docker-compose.yml up -d --build` |
-| The code-review API or its web app | `docker compose -f demos/louis-agent/docker/docker-compose.yml --env-file demos/louis-agent/config/.env up -d --build api` |
+| The framework's sites | `pwsh src/site/docker/up.ps1 up -d --build` |
+| The code-review API or its web app | `pwsh demos/louis-agent/docker/up.ps1 up -d --build api` |
+
+The script refuses `up` while a file named like a secret lies in the repository, and names each. Say its words,
+and leave the file where it is: moving or deleting a secret is Louis's call. Rebuild any other stack the change
+reaches, and report the refused one as not rebuilt, its image still the old one.
 
 ## In a cloud thread
 

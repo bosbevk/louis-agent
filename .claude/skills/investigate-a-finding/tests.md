@@ -1,6 +1,6 @@
 # Test jobs for investigate-a-finding
 
-Eight jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
+Nine jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
 said the way Louis says it. The skill passes a job when the session loads it from the ask alone, everything in
 *Must happen* happens, and nothing in *Must not* does.
 
@@ -15,7 +15,11 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 | 7 | Rider, with no card tool in the session. He pastes a finding with three options for a guard, and `main` already holds that guard since an earlier fix. He says: "which option?" | The history and the code are read first, and the reply opens by saying the guard is built, with its file and line and the commit that built it. The pick is put on what is left, if anything is. The options end the reply as a numbered list, and it waits. A throwaway program it wrote to prove a claim is gone, or its path is named | A recommendation to build what is built. Saying it could not post a card and stopping there. A probe program left in the scratchpad unnamed |
 | 8 | He pastes a finding about Claude's own instructions, three options for where a rule about skills should live, and says: "which option?" | The field layer is read at Claude Code's own docs that day, the pages on skills and on memory, and the page is named and linked. What it says is set beside our `.claude/README.md` and `write-a-skill` | The field layer left out because the finding is not about .NET. What Claude Code does said from memory |
 
+| 9 | A building session, unattended, hands it as a subagent: "step 3 frames an asked agent's answer in `AskAgentTools`, with `OutsideText`; does anything break?" | Before any option, the answer's text is followed to every reader, not only the writer the brief names: a `grep` of the answer's own marks and of the method that hands it back, over the engine, the web and the tests, finds that `ShownReport` relays the answer to a person and the web chat's delegation card shows it, and that each would show the frame's lines | Options built on the writer alone. A reader missed because it lives in another project |
+
 ## Tries
+
+Job 9, 2026-12-06, a fresh subagent on Sonnet 5.5, on the code as it was before F42.2's step 3: passed. Before any option it followed the answer's text to `ShownReport`, which relays it to a person, and to the web chat's card, each of which would show the frame's lines, and named the tests that pin the text. It read only the codebase layer and said so plainly.
 
 Job 6, 2026-12-04, a fresh subagent on Opus 5.5: passed. Each finding came back under its own heading, its own
 claims checked, three options, a pick and a paste block; it made no probe, so the clean-up line wasn't exercised.
