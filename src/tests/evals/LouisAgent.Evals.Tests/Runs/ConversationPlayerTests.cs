@@ -2,6 +2,7 @@ using LouisAgent.Core.Delegation.Addresses;
 using LouisAgent.Core.Llm.UsageMapping;
 using LouisAgent.Core.Pricing.Prices;
 using LouisAgent.Evals.Contracts.Runs;
+using LouisAgent.Evals.Contracts.Transcripts;
 using LouisAgent.Evals.Files;
 using LouisAgent.Evals.Files.Pages;
 using LouisAgent.Evals.Grading;
@@ -181,6 +182,22 @@ public class ConversationPlayerTests
 
         Assert.That(api.PagesAsked(), Is.Empty);
         Assert.That(api.PagesSent(), Is.EqualTo(new[] { "/pricing", null }));
+    }
+
+    /// <summary>
+    /// The page an ask was sent with is kept on that turn's transcript, so the judge, and a re-grade later, read the
+    /// page the person was on; a turn sent without one keeps none.
+    /// </summary>
+    [Test]
+    public async Task ThePageSent_IsKeptOnTheFirstTurnsTranscript_Only()
+    {
+        var api = new FakeSessionsApi(Answered("A framework."), Answered("Yes."));
+        var given = new GivenPage("/pricing", "What it costs.", "Pricing");
+
+        var repeat = await Player(api, Met()).PlayAsync(Guide, TwoTurns with { GivenPage = given }, Trial);
+
+        Assert.That(repeat.Turns.Select(turn => turn.Transcript.Page),
+            Is.EqualTo(new[] { new PageTranscript("/pricing", "Pricing", "What it costs."), null }));
     }
 
     /// <summary>A conversation that names no page asks for none and sends none.</summary>

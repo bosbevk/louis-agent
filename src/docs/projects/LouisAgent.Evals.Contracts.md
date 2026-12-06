@@ -24,7 +24,8 @@ record travels from its file to a page.
 
 A turn as the agent did it is a `TurnTranscript`: what was asked, the answer as the agent sent it, each tool call as
 a `ToolCallTranscript` with its input and its result as the agent got it, whether that call failed, how long the
-turn took, and its error if it had one. Each fact and each criterion ends as a `Mark`: its words, met or not, and one
+turn took, its error if it had one, and, on the turn an ask was sent with a page, that page as a `PageTranscript`
+of its address, title and words. Each fact and each criterion ends as a `Mark`: its words, met or not, and one
 plain line of why. A `TurnRun` puts them together: the transcript, a mark for each fact and each criterion in the
 file's order, what the agent's turn cost with its currency, and what judging its criteria cost. A run has two
 bills, the agent's and the judge's, and a turn keeps both apart, so a page can say what each one spent. A cost
@@ -129,7 +130,7 @@ the store does: an unknown field, a missing one or a wrong null is refused.
 ```
 src/evals/LouisAgent.Evals.Contracts/
 ├── Grading/        # Mark: a fact's or a criterion's mark; Flip: a person's correction of it
-├── Transcripts/    # TurnTranscript and ToolCallTranscript: what happened in a turn
+├── Transcripts/    # TurnTranscript, ToolCallTranscript and PageTranscript: what happened in a turn
 ├── Runs/           # EvalRun, ConversationRun, RepeatRun, TurnRun; RunKind and RunStatus
 │   ├── Answers/    # MarkCount, Miss, MarkKind, KnownCost, RunChange, CriterionChange: what a page asks of a run
 │   └── Json/       # RunJson: the options every reader and writer of a run uses

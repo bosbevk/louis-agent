@@ -2,6 +2,7 @@ using System.Text.Json;
 using LouisAgent.Abstractions.Tools;
 using LouisAgent.Evals.Contracts.Transcripts;
 using LouisAgent.SessionStream;
+using LouisAgent.SessionStream.Wire.Requests;
 
 namespace LouisAgent.Evals.Transcripts;
 
@@ -26,8 +27,12 @@ public static class TurnTranscripts
     private const string TextDelta = "text_delta";
     private const string Usage = "usage";
 
-    /// <summary>The turn written down: what was asked, its stream's events, and how long it took.</summary>
-    public static TurnTranscript Of(string ask, IReadOnlyList<SessionEvent> events, TimeSpan took)
+    /// <summary>
+    /// The turn written down: what was asked, its stream's events, how long it took, and the page it was asked on when
+    /// it carried one.
+    /// </summary>
+    public static TurnTranscript Of(string ask, IReadOnlyList<SessionEvent> events, TimeSpan took,
+        PageRequest? page = null)
     {
         var blocks = events.OfType<ContentBlockStarted>().Select(start => start.Data.GetProperty(ContentBlock))
             .ToList();
@@ -41,7 +46,8 @@ public static class TurnTranscripts
         var carried = calls.Select(call => call.Failed ? "" : CarriedOf(call)).ToList();
         string answer = AnswerOf(WrittenAfterCalls(events).ToList(), carried);
         string? error = events.OfType<ErrorReported>().Select(MessageOf).LastOrDefault();
-        return new TurnTranscript(ask, answer, calls, took, error);
+        var shown = page is null ? null : new PageTranscript(page.Url, page.Title, page.Text);
+        return new TurnTranscript(ask, answer, calls, took, error, shown);
     }
 
     /// <summary>

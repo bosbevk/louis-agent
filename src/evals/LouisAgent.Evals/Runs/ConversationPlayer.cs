@@ -138,7 +138,7 @@ public sealed class ConversationPlayer(
             .FirstOrDefault(error => error.Kind is StreamErrorKind.Budget or StreamErrorKind.BudgetAsk);
         if (budget is not null) throw new AgentBudgetReachedException(TurnTranscripts.MessageOf(budget) ?? "");
 
-        var transcript = TurnTranscripts.Of(ask, events, _clock.GetElapsedTime(started));
+        var transcript = TurnTranscripts.Of(ask, events, _clock.GetElapsedTime(started), page);
         return new AskedTurn(transcript, TurnTranscripts.CostOf(events));
     }
 

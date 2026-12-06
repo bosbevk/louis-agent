@@ -174,13 +174,15 @@ public class RunAnswersTests
 
     /// <summary>
     /// A run's file holds only the fields declared: its JSON's names are exactly these, a turn's judge cost the one
-    /// F126.3.4 added, and a mark's flip, with its time and note, and a re-grade's run, the ones F126.4 added.
+    /// F126.3.4 added, a mark's flip, with its time and note, and a re-grade's run, the ones F126.4 added, and the page
+    /// a turn was asked on, with its address, title and words.
     /// </summary>
     [Test]
     public void ARunsFile_HoldsNoNewField()
     {
         var call = new ToolCallTranscript("ReadDoc", "{}", "# Docs", Failed: true);
-        var transcript = new TurnTranscript("Ask?", "Answer.", [call], TimeSpan.FromSeconds(3), "An error.");
+        var page = new PageTranscript("/", "Home", "Its words.");
+        var transcript = new TurnTranscript("Ask?", "Answer.", [call], TimeSpan.FromSeconds(3), "An error.", page);
         var flipped = new Mark("c", true, "Why.") { Flip = new Flip(Started, "Why not.") };
         var turn = new TurnRun(transcript, [new Mark("no-error", false, "Why.")], [flipped], 0.001m, "USD");
         var run = Run(new ConversationRun("a", 1, [new RepeatRun(1, [turn])])) with
@@ -221,6 +223,7 @@ public class RunAnswersTests
             "met",
             "note",
             "number",
+            "page",
             "pageSent",
             "passed",
             "reason",
@@ -233,9 +236,11 @@ public class RunAnswersTests
             "stoppedBecause",
             "text",
             "took",
+            "title",
             "tool",
             "transcript",
-            "turns"
+            "turns",
+            "url"
         }));
     }
 

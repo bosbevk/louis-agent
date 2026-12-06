@@ -59,7 +59,8 @@
           "string Ask, Answer",
           "IReadOnlyList<ToolCallTranscript> Calls",
           "TimeSpan Took",
-          "string? Error"
+          "string? Error",
+          "PageTranscript? Page"
         ]
       },
       {
