@@ -11,9 +11,8 @@ namespace LouisAgent.Packs.Web;
 /// readable text and title, plain text, JSON or XML as it came, and anything else refused by its kind.
 /// </summary>
 /// <remarks>
-/// Fowler's <i>Extract Class</i>, as <see cref="PageText"/> was taken out of <see cref="WebTools"/> (CL15): the
-/// reading of a body by its kind is one job apart from fetching it, and keeps <see cref="WebTools"/> within its size
-/// (CL69).
+/// Fowler's <i>Extract Class</i>, as <see cref="PageText"/> is: the reading of a body by its kind is one job apart
+/// from fetching it, and keeps <see cref="WebTools"/> within its size.
 /// </remarks>
 internal static class FetchedBody
 {
@@ -30,7 +29,7 @@ internal static class FetchedBody
                                                finalUri.AbsolutePath.EndsWith(".pdf",
                                                    StringComparison.OrdinalIgnoreCase)))
         {
-            // A PDF on the web reads as text with page markers, like ReadDocument (F22).
+            // A PDF on the web reads as text with page markers, like ReadDocument.
             await using var pdf = await response.Content.ReadAsStreamAsync(cancellationToken);
             try
             {
@@ -43,7 +42,7 @@ internal static class FetchedBody
                 return MessageText.Format(ToolMessage.DocumentUnreadable, unreadable);
             }
 
-            return PageText.Frame(finalUri.ToString(), null, text, startIndex, maxChars, nameof(WebTools.FetchUrl));
+            return PageText.Frame(finalUri, null, text, startIndex, maxChars, nameof(WebTools.FetchUrl));
         }
 
         string body = await response.Content.ReadAsStringAsync(cancellationToken);
@@ -57,6 +56,6 @@ internal static class FetchedBody
             return MessageText.Format(WebToolMessage.FetchNotText, notText);
         }
 
-        return PageText.Frame(finalUri.ToString(), title, text, startIndex, maxChars, nameof(WebTools.FetchUrl));
+        return PageText.Frame(finalUri, title, text, startIndex, maxChars, nameof(WebTools.FetchUrl));
     }
 }

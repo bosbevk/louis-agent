@@ -2,6 +2,7 @@ using System.ComponentModel;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Web.Abstractions.Messages.Holes.Fetch;
 using LouisAgent.Core.Web.Abstractions.Messages.Holes.Google;
+using LouisAgent.Core.Web.Abstractions.Messages.Holes.Pages;
 using LouisAgent.Core.Web.Abstractions.Messages.Holes.Quotes;
 using LouisAgent.Core.Web.Abstractions.Messages.Holes.Redirects;
 using LouisAgent.Core.Web.Abstractions.Messages.Holes.Rendering;
@@ -177,6 +178,14 @@ public enum WebToolMessage
     SearchResults,
 
     [Description("(no readable text)")] NoReadableText,
+
+    [Description("Address: {Address}")]
+    [Holes(typeof(PageAddressHoles))]
+    PageAddress,
+
+    [Description("Title: {Title}")]
+    [Holes(typeof(PageTitleHoles))]
+    PageTitle,
 
     [Description("\n[Showing characters {Start}-{End} of {Length}. Call {Tool} with startIndex={End} to continue.]")]
     [Holes(typeof(PageContinuesHoles))]

@@ -61,7 +61,6 @@ packs/tests/LouisAgent.Packs.Triage.Tests/Feed/JsonLinesErrorFeedTests.cs
 packs/tests/LouisAgent.Packs.Triage.Tests/Runs/FileTriageRecorderTests.cs
 packs/tests/LouisAgent.Packs.Triage.Tests/Tools/TriageToolsTests.cs
 packs/tests/LouisAgent.Packs.Web.Tests/Currency/CurrencyToolsTests.cs
-packs/tests/LouisAgent.Packs.Web.Tests/Fetching/PageTextTests.cs
 packs/tests/LouisAgent.Packs.Web.Tests/Quotes/QuoteMatchTests.cs
 packs/tools/LouisAgent.Packs.Docs/DocsPack.cs
 packs/tools/LouisAgent.Packs.Files/Documents/DocumentText.cs
@@ -78,8 +77,6 @@ packs/tools/LouisAgent.Packs.Triage/Feed/JsonLinesErrorFeed.cs
 packs/tools/LouisAgent.Packs.Triage/Feed/ServiceError.cs
 packs/tools/LouisAgent.Packs.Triage/Runs/ITriageRecorder.cs
 packs/tools/LouisAgent.Packs.Triage/TriagePack.cs
-packs/tools/LouisAgent.Packs.Web/FetchedBody.cs
-packs/tools/LouisAgent.Packs.Web/PageText.cs
 packs/tools/LouisAgent.Packs.Web/Quotes/QuoteMatch.cs
 packs/web/LouisAgent.Packs.Files.Web/Views/FileViewer.razor.cs
 src/engine/LouisAgent.Choices/WireExtensions.cs

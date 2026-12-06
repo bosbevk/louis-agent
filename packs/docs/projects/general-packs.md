@@ -38,6 +38,14 @@ system, and lists at most 500. A text search stops as soon as it has the lines i
 so a pack can't reach an internal address or skip a site's `robots.txt`. It keeps its own small PDF reader, because a pack
 references no other pack.
 
+**What a page says reaches the model inside a frame.** `FetchUrl` and `ReadRenderedPage` hand back a page as outside
+text of the kind *web page*, named for the tool that read it: an opening line with a boundary, then the page's address
+(written whole and still escaped) and its title, then the part of its text asked for, then a closing line with the same
+boundary. Everything the page wrote, its title too, sits inside, and a closing line the page writes itself can't end the
+frame, so the line that says how to read on, by calling the tool again with a `startIndex`, comes after the frame and
+is ours. `WebSearch` frames its results the same way, as *search results*, with the query in the heading inside. How
+the frame is built is in [the abstractions' design](../../../src/docs/projects/LouisAgent.Abstractions.md#4-the-shared-rules).
+
 **Each tool declares what it does to the world**, MCP's four hints in a `[ToolEffect]` on its method, so the
 approval policy and the MCP server read the same thing ([Build a pack](../../../src/docs/guides/build-a-pack.md)). The
 web pack only reads. `WebSearch`, `FetchUrl`, `ReadRenderedPage` and `VerifyQuote` fetch pages from the internet and

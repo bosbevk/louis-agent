@@ -58,7 +58,7 @@ public class RecordedFetchHandlerTests
 
         var (recorded, replayed) = await RecordThenReplayAsync(_ => Html(ArticleHtml), folder, t => t.FetchUrl(Page));
 
-        Assert.That(recorded, Does.Contain("Install").And.Contain("untrusted web content"));
+        Assert.That(recorded, Does.Contain("Install").And.StartWith("<outside-text kind=\"web-page\""));
         Assert.That(replayed, Is.EqualTo(recorded));
     }
 
