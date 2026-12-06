@@ -14,7 +14,7 @@ using static LouisAgent.Core.Tests.Delegation.FakePeer;
 namespace LouisAgent.Core.Tests.Delegation.Agents;
 
 /// <summary>
-/// The path every ask takes to its peer (F127.3.1 step 11d, from the subagent tool's tests): the answer read to the
+/// The path every ask takes to its peer: the answer read to the
 /// end and the child deleted outside a chat, an empty answer asked for once more, what goes with the message (the
 /// files, the user's place, the replay, the parent turn), and every failure an answer the model can act on.
 /// </summary>
@@ -47,7 +47,7 @@ public class AskAgentPeerTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(answer, Does.StartWith("Fixed the null check; 14/14 tests pass."));
+            Assert.That(answer, Does.Contain("\">\nFixed the null check; 14/14 tests pass.\n</outside-text"));
             Assert.That(Calls(handler),
                 Is.EqualTo(new[]
                 {
@@ -57,8 +57,7 @@ public class AskAgentPeerTests
     }
 
     /// <summary>
-    /// An agent that used its tool rounds and gave no text is asked once more for its answer, in the same session
-    /// (FX11).
+    /// An agent that used its tool rounds and gave no text is asked once more for its answer, in the same session.
     /// </summary>
     [Test]
     public async Task AnEmptyAnswer_IsAskedForOnce_InTheSameSession()
@@ -70,7 +69,7 @@ public class AskAgentPeerTests
         using var again = JsonDocument.Parse(handler.Requests[2].Body!);
         Assert.Multiple(() =>
         {
-            Assert.That(answer, Does.StartWith("Fixed the null check; 14/14 tests pass."));
+            Assert.That(answer, Does.Contain("\">\nFixed the null check; 14/14 tests pass.\n</outside-text"));
             Assert.That(Calls(handler).Count(call => call.EndsWith("/messages")), Is.EqualTo(2));
             Assert.That(again.RootElement.GetProperty("message").GetString(),
                 Does.Contain("answer the task now from what you found"));
@@ -93,7 +92,7 @@ public class AskAgentPeerTests
     }
 
     /// <summary>
-    /// The files the model names go with the message, only those, their content from the session (F22).
+    /// The files the model names go with the message, only those, their content from the session.
     /// </summary>
     [Test]
     public async Task NamedAttachments_GoWithTheMessage()
@@ -132,7 +131,7 @@ public class AskAgentPeerTests
 
     /// <summary>
     /// The user's place, the eval's replay and the turn that asked go with the opening, so the agent's time and "near
-    /// me" are the user's, its pages share the recording (F18), and its usage links to the turn.
+    /// me" are the user's, its pages share the recording, and its usage links to the turn.
     /// </summary>
     [Test]
     public async Task ThePlace_TheReplay_AndTheParentTurn_GoWithTheOpening()

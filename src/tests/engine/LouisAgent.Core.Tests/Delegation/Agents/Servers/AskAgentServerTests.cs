@@ -9,7 +9,7 @@ using static LouisAgent.Core.Tests.Delegation.FakePeer;
 namespace LouisAgent.Core.Tests.Delegation.Agents.Servers;
 
 /// <summary>
-/// An ask to an agent on another server (F127.3.2): an address that names its server goes there, with that server's
+/// An ask to an agent on another server: an address that names its server goes there, with that server's
 /// own key, once the server's identities list the agent; one that names none stays on this instance; an unknown
 /// server or an agent it doesn't list is a reason, and nothing is opened.
 /// </summary>
@@ -79,7 +79,7 @@ public class AskAgentServerTests
         using var opening = JsonDocument.Parse(handler.Requests.Single(r => r.Url.EndsWith("/v1/sessions")).Body!);
         Assert.Multiple(() =>
         {
-            Assert.That(answer, Does.StartWith("Fixed the null check; 14/14 tests pass."));
+            Assert.That(answer, Does.Contain("\">\nFixed the null check; 14/14 tests pass.\n</outside-text"));
             Assert.That(arrived.Select(a => a.Url), Has.All.StartWith("http://partner.test/"));
             Assert.That(arrived[0].Url, Is.EqualTo("http://partner.test/v1/identities"));
             Assert.That(arrived.Select(a => a.Key), Has.All.EqualTo("partner-key"));
@@ -97,7 +97,7 @@ public class AskAgentServerTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(answer, Does.StartWith("Fixed the null check; 14/14 tests pass."));
+            Assert.That(answer, Does.Contain("\">\nFixed the null check; 14/14 tests pass.\n</outside-text"));
             Assert.That(arrived.Select(a => a.Url), Does.Contain("http://self.test/v1/sessions"));
             Assert.That(arrived.Select(a => a.Url), Has.All.StartWith("http://self.test/"));
             Assert.That(arrived.Select(a => a.Key), Has.All.EqualTo("own-key"));

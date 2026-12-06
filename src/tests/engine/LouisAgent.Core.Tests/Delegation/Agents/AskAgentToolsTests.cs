@@ -14,7 +14,7 @@ using static LouisAgent.Core.Tests.Delegation.FakePeer;
 namespace LouisAgent.Core.Tests.Delegation.Agents;
 
 /// <summary>
-/// <c>AskAgent</c> starts a conversation with another agent by its address (F127.3.1 step 7), on the tests' own
+/// <c>AskAgent</c> starts a conversation with another agent by its address, on the tests' own
 /// prompts: the guide may ask <c>testprod</c> in its voice and its subagent; the peer is a stub, so nothing goes
 /// over the network. Every check is in code, before anything is sent.
 /// </summary>
@@ -62,14 +62,15 @@ public class AskAgentToolsTests
             Assert.That(opening.GetProperty("depth").GetInt32(), Is.EqualTo(1));
             Assert.That(opening.GetProperty("toolsets").ValueKind, Is.EqualTo(JsonValueKind.Null));
             Assert.That(opening.GetProperty("task").GetString(), Is.EqualTo("agent:testprod"));
-            Assert.That(answer, Does.StartWith("Fixed the null check; 14/14 tests pass.")
-                .And.EndWith("[Answered by testprod, did: no tools]"));
+            Assert.That(answer, Does.StartWith("<outside-text kind=\"agent-answer\" name=\"testprod\" boundary=\"")
+                .And.Contain("\">\nFixed the null check; 14/14 tests pass.\n</outside-text boundary=\"")
+                .And.EndWith("\">\n\n[Answered by testprod, did: no tools]"));
         });
     }
 
     /// <summary>
-    /// Each ask opens one level down from the turn that asks (F127.5, Louis's pick: "any address, depth decides"): a
-    /// subagent's ask, at depth 1, opens at depth 2.
+    /// Each ask opens one level down from the turn that asks, whatever the address: a subagent's ask, at depth 1,
+    /// opens at depth 2.
     /// </summary>
     [Test]
     public async Task AnAsk_OpensOneLevelDownFromTheAsker()
@@ -83,9 +84,8 @@ public class AskAgentToolsTests
     }
 
     /// <summary>
-    /// FX134, from Louis on louis-agent.dev: the guide asked the guesthouse "can he show me" and it answered that it
-    /// had no page to point to, though its own window, tried by hand, could. The page of the business's window on the
-    /// visitor's screen goes with the ask, so it knows its website from its first answer; another agent gets none.
+    /// The page of the business's window on the visitor's screen goes with the ask, so the business knows its website
+    /// from its first answer and can point to it; another agent gets none.
     /// </summary>
     [Test]
     public async Task AnAgentWhoseWindowIsOnScreen_IsSentItsPage_WithTheAsk()

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using LouisAgent.Abstractions.Guardrails.Frames;
 using LouisAgent.Core.Delegation.Agents;
 using Microsoft.Extensions.AI;
 
@@ -11,7 +12,7 @@ namespace LouisAgent.Core.Delegation;
 /// </summary>
 internal static class ShownReport
 {
-    /// <summary>Where the line under an asked agent's answer starts (F127.3.1).</summary>
+    /// <summary>Where the line under an asked agent's answer starts.</summary>
     private const string AnsweredBy = "\n\n[Answered by ";
 
     /// <summary>The tool whose answer can be the report: an ask.</summary>
@@ -41,10 +42,14 @@ internal static class ShownReport
             ? text.GetString() ?? ""
             : result?.ToString() ?? "";
 
-    /// <summary>The answer alone: the line under it names who answered and what it did, which is the model's.</summary>
+    /// <summary>
+    /// The answer alone, as the agent wrote it: the line under it, which names who answered and what it did, and the
+    /// frame around it are the model's.
+    /// </summary>
     private static string WithoutFooter(string answer)
     {
         int footer = answer.LastIndexOf(AnsweredBy, StringComparison.Ordinal);
-        return footer < 0 ? answer : answer[..footer];
+        string framed = footer < 0 ? answer : answer[..footer];
+        return OutsideText.TryReadInside(framed, out string? inside) ? inside : framed;
     }
 }

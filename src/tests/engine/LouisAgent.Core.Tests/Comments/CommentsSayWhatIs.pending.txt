@@ -150,7 +150,6 @@ src/engine/LouisAgent.Core/Delegation/Agents/DidLine.cs
 src/engine/LouisAgent.Core/Delegation/CallSlots.cs
 src/engine/LouisAgent.Core/Delegation/Messages/SequenceToolMessage.cs
 src/engine/LouisAgent.Core/Delegation/Sequences/SequenceAnswer.cs
-src/engine/LouisAgent.Core/Delegation/ShownReport.cs
 src/engine/LouisAgent.Core/Delegation/SubSessions/Peers/PeerSession.cs
 src/engine/LouisAgent.Core/Delegation/SubSessions/Streams/SubSessionMessenger.cs
 src/engine/LouisAgent.Core/Delegation/SubSessions/Streams/SubSessionStream.cs
@@ -454,7 +453,6 @@ src/tests/engine/LouisAgent.Core.Tests/Agent/Catalog/ToolFunctionTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Agent/EngineTools/SkillReloadTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Agent/EngineTools/Skills/SkillReadToolsTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Agent/EngineTools/ToolSearch/FindToolTests.cs
-src/tests/engine/LouisAgent.Core.Tests/Agent/Replay/RecordedToolTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Agent/Tools/ToolDeferralTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Agent/Tools/ToolRegistryKeepOnlyTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Agent/Tools/ToolRegistryReplayTests.cs
@@ -473,11 +471,7 @@ src/tests/engine/LouisAgent.Core.Tests/Abstractions/Sites/SiteFocusesTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Delegation/Addresses/AgentAddressesTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Delegation/Addresses/AgentCallsTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Delegation/Addresses/Peers/PeerIdentitiesTests.cs
-src/tests/engine/LouisAgent.Core.Tests/Delegation/Agents/AskAgentFollowUpTests.cs
-src/tests/engine/LouisAgent.Core.Tests/Delegation/Agents/AskAgentPeerTests.cs
-src/tests/engine/LouisAgent.Core.Tests/Delegation/Agents/AskAgentToolsTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Delegation/Agents/DidLineTests.cs
-src/tests/engine/LouisAgent.Core.Tests/Delegation/Agents/Servers/AskAgentServerTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Delegation/CallSlotsTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Delegation/FakePeer.cs
 src/tests/engine/LouisAgent.Core.Tests/Delegation/SubSessions/Peers/PeerKeysTests.cs
@@ -632,7 +626,6 @@ src/tests/hosts/LouisAgent.Api.Tests/Sessions/SessionWorkTests.cs
 src/tests/hosts/LouisAgent.Api.Tests/Sessions/Store/SessionsSavedTests.cs
 src/tests/hosts/LouisAgent.Api.Tests/Sessions/StreamFormatChoiceTests.cs
 src/tests/hosts/LouisAgent.Api.Tests/Sessions/StreamPacedTests.cs
-src/tests/hosts/LouisAgent.Api.Tests/Sessions/TwoServersTests.cs
 src/tests/hosts/LouisAgent.Api.Tests/Sessions/WindowPagesTests.cs
 src/tests/hosts/LouisAgent.Api.Tests/Site/Cards/PageCardsTests.cs
 src/tests/hosts/LouisAgent.Api.Tests/Site/PagePrerendererTests.cs
@@ -891,7 +884,6 @@ src/tests/web/LouisAgent.Web.Tests/Chats/Asks/BudgetAskWatchTests.cs
 src/tests/web/LouisAgent.Web.Tests/Chats/Asks/ChatRunnerAskTests.cs
 src/tests/web/LouisAgent.Web.Tests/Chats/Calls/Forms/FormAnswerTests.cs
 src/tests/web/LouisAgent.Web.Tests/Chats/ChatRunnerTests.cs
-src/tests/web/LouisAgent.Web.Tests/Chats/DelegationTests.cs
 src/tests/web/LouisAgent.Web.Tests/Chats/RedrawThrottleTests.cs
 src/tests/web/LouisAgent.Web.Tests/Chats/Replay/RecordingPaceTests.cs
 src/tests/web/LouisAgent.Web.Tests/Chats/Replay/TurnReplayTests.cs
@@ -1308,7 +1300,6 @@ src/web/LouisAgent.Web/Chats/Calls/Forms/AskForCall.cs
 src/web/LouisAgent.Web/Chats/Calls/Forms/FormAlone.cs
 src/web/LouisAgent.Web/Chats/Calls/OfferCall.cs
 src/web/LouisAgent.Web/Chats/Calls/OfferChoice.cs
-src/web/LouisAgent.Web/Chats/Delegation.cs
 src/web/LouisAgent.Web/Chats/ImageSources.cs
 src/web/LouisAgent.Web/Chats/Page.cs
 src/web/LouisAgent.Web/Chats/PageArea.cs

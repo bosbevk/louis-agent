@@ -397,8 +397,10 @@ never the asker. It sends the message with the attachments the model named, and 
 through the model's output.
 
 It reads the asked agent's stream to the end, passing each event on as `sub_session`. If the answer comes back empty,
-because the agent used all its tool rounds, it asks once more in the same session. Last, it returns the answer with a
-line under it, built in code from the agent's own tool calls, each with the first line of what that tool gave back:
+because the agent used all its tool rounds, it asks once more in the same session. Last, it returns the answer inside
+an `<outside-text kind="agent-answer" name="{address}">` frame, so the asker's model reads it as another agent's
+words rather than an order, with a line under it, built in code from the agent's own tool calls, each with the first
+line of what that tool gave back:
 `[Answered by acme, did: ShowPlace: Shown; SendLead: Sent]`. It says `no tools` when the agent only answered, and
 `failed:` after a call that failed.
 
@@ -427,7 +429,8 @@ Any agent but a lookup agent may ask further, the ones its `Calls` allow: a look
 its chain of asks is refused, so the cook can't ask the cook nor the voice that asked it; and no session opens deeper
 than `Limits:Delegation:MaxDepth` (default 4). A turn may make at most 3 asks (first asks and follow-ups alike, lookup agents apart),
 each stops after 5 minutes, and an asked agent's prompt has a budget (`Limits:Delegation:SubSessionPromptBudget`). Its usage records carry `parent`, so a ledger can total a chat with the agents it asked. An asker that relays
-answers whole (`IAgentIdentity.RelaysAnswersWhole`, Puls) shows the answer as it is and ends its turn there
+answers whole (`IAgentIdentity.RelaysAnswersWhole`, Puls) shows the answer as the agent wrote it, without its frame
+or the line under it, and ends its turn there
 ([ADR 0079](adr/0079-show-a-specialists-report.md)). Measured against one agent answering everything:
 [the delegation check](https://github.com/bosbevk/louis-agent/blob/pre-cl10/samples/sample-output-puls-check-repeat/README.md).
 

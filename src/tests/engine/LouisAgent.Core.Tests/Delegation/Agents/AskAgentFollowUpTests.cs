@@ -12,7 +12,7 @@ using static LouisAgent.Core.Tests.Delegation.FakePeer;
 namespace LouisAgent.Core.Tests.Delegation.Agents;
 
 /// <summary>
-/// Asking the same agent again in a chat carries on the conversation it already has (F127.3.1 step 8): the chat keeps
+/// Asking the same agent again in a chat carries on the conversation it already has: the chat keeps
 /// one child per address, a busy one stays open and the model is told to wait, and one the peer dropped is started
 /// again in the same call.
 /// </summary>
@@ -123,7 +123,7 @@ public class AskAgentFollowUpTests
         Assert.Multiple(() =>
         {
             Assert.That(answers[0], Does.EndWith("[Answered by testprod, did: no tools]"));
-            Assert.That(answers[1], Does.StartWith("Booked for Friday.").And.EndWith("did: SendLead: Sent.]"));
+            Assert.That(answers[1], Does.Contain("\">\nBooked for Friday.").And.EndWith("did: SendLead: Sent.]"));
             Assert.That(work.Calls().Select(call => call.Name), Is.EqualTo(new[] { "SendLead" }));
             Assert.That(work.Events.Count(e => e.Type == "message_stop"), Is.EqualTo(2), "both replies");
         });

@@ -2,6 +2,7 @@ using System.Globalization;
 using LouisAgent.Core.Delegation.Messages.Holes.Asks;
 using LouisAgent.Core.Delegation.Messages.Holes.Addresses;
 using System.ComponentModel;
+using LouisAgent.Abstractions.Guardrails.Frames;
 using LouisAgent.Abstractions.Measures;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Packs;
@@ -259,12 +260,16 @@ public sealed class AskAgentTools(
     private IAgentIdentity? Asker() => AgentAsks.AskerOf(identities);
 
     /// <summary>
-    /// The answer under the line that names who gave it and what this reply did; never what it used.
+    /// The answer framed as the agent's, under the line that names who gave it and what this reply did; never what it
+    /// used.
     /// </summary>
     private static string Answer(SubSessionToolMessage footer, string address,
-        SubSessionMessenger.SubSessionReply reply) =>
-        MessageText.Format(footer,
-            new AgentAnswerHoles(reply.Text, address, DidLine.Of(new AgentWork(reply.Events).Calls())));
+        SubSessionMessenger.SubSessionReply reply)
+    {
+        string framed = new OutsideText(new OutsideSource(OutsideSourceKind.AgentAnswer, address), reply.Text).Framed();
+        var answered = new AgentAnswerHoles(framed, address, DidLine.Of(new AgentWork(reply.Events).Calls()));
+        return MessageText.Format(footer, answered);
+    }
 
     /// <summary>
     /// One ask as it was checked: who answers, what is sent, the turn it belongs to, and whether the asker relays the

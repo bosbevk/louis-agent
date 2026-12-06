@@ -1,18 +1,19 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using LouisAgent.Abstractions.Guardrails.Frames;
 
 namespace LouisAgent.Web.Chats;
 
 /// <summary>
 /// An asked agent's or a lookup agent's call as its card shows it: who it went to, its toolsets and task, and once it
-/// returned, the answer and what the line under it says about the child (<c>[Answered by acme, did: …]</c> for an
-/// <c>AskAgent</c>, <c>[Lookup {role} on {llm} with {tool}]</c> for a lookup agent). What the child cost isn't
-/// read here: the card takes it from the child's own events (<see cref="Block.SubTurn"/>), never back out of the
-/// model's text (FX27).
+/// returned, the answer as the agent wrote it, without the frame the model reads it in, and what the line under it says
+/// about the child (<c>[Answered by acme, did: …]</c> for an <c>AskAgent</c>, <c>[Lookup {role} on {llm} with
+/// {tool}]</c> for a lookup agent). What the child cost isn't read here: the card takes it from the child's own events
+/// (<see cref="Block.SubTurn"/>), never back out of the model's text.
 /// </summary>
 /// <param name="Role">A lookup agent's address; none for an ask, whose address says who it is.</param>
 /// <param name="ResultAgent">The address the line under an ask's answer names: who actually answered.</param>
-/// <param name="Lookup">True for an ask that hands a tool (F30, F127.5): an agent handing one page and one of its
+/// <param name="Lookup">True for an ask that hands a tool: an agent handing one page and one of its
 /// tools to a lookup agent. <paramref name="Toolsets"/> then holds that one tool, <paramref name="Role"/> the lookup
 /// agent's address and <paramref name="Llm"/> the model it ran on.</param>
 public sealed partial record Delegation(
@@ -26,7 +27,7 @@ public sealed partial record Delegation(
     bool Lookup = false,
     string? Llm = null)
 {
-    /// <summary>The tool that asks another agent, or a lookup agent, by its address (F127.3.1, F127.5).</summary>
+    /// <summary>The tool that asks another agent, or a lookup agent, by its address.</summary>
     public const string AskToolName = "AskAgent";
 
     /// <summary>
@@ -64,7 +65,7 @@ public sealed partial record Delegation(
     }
 
     /// <summary>
-    /// A lookup agent's ask (F30, F127.5): its address, the one tool and the task, and once it returned, its answer and
+    /// A lookup agent's ask: its address, the one tool and the task, and once it returned, its answer and
     /// the model the footer names.
     /// </summary>
     private static Delegation FromLookup(Block block)
@@ -87,7 +88,7 @@ public sealed partial record Delegation(
         bool failed = block.ToolResult?.StartsWith("Error:", StringComparison.Ordinal) == true;
         if (block.ToolResult is { } result && !failed && LookupFooter().Match(result) is { Success: true } match)
         {
-            answer = result[..match.Index].TrimEnd();
+            answer = Inside(result[..match.Index].TrimEnd());
             llm = Blank(match.Groups["llm"].Value);
             role ??= Blank(match.Groups["role"].Value);
             tool ??= Blank(match.Groups["tool"].Value);
@@ -98,7 +99,7 @@ public sealed partial record Delegation(
     }
 
     /// <summary>
-    /// An ask (F127.3.1): the address and the message from the call; once it returned, the answer without the line
+    /// An ask: the address and the message from the call; once it returned, the answer without the line
     /// under it, and who that line says answered. What the child loaded comes from its own stream.
     /// </summary>
     private static Delegation FromAsk(Block block)
@@ -123,7 +124,7 @@ public sealed partial record Delegation(
         int line = block.ToolResult?.LastIndexOf(AnsweredBy, StringComparison.Ordinal) ?? -1;
         if (!failed && line >= 0)
         {
-            answer = block.ToolResult![..line].TrimEnd();
+            answer = Inside(block.ToolResult![..line].TrimEnd());
             // "seemeeu-guesthouse, did: SendLead]": the address is what comes before the comma.
             string named = block.ToolResult[(line + AnsweredBy.Length)..];
             resultAgent = Blank(named[..Math.Max(named.IndexOf(','), 0)]);
@@ -137,6 +138,10 @@ public sealed partial record Delegation(
 
     /// <summary>The text, trimmed, or none when it's empty.</summary>
     private static string? Blank(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
+    /// <summary>The answer as the agent wrote it: inside its frame, when the model read it in one.</summary>
+    private static string Inside(string answer) =>
+        OutsideText.TryReadInside(answer, out string? inside) ? inside : answer;
 
     /// <summary>
     /// A lookup agent's footer at the end of its answer: matches <c>[Lookup acme.lookup on ollama with WebSearch]</c>,

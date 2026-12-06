@@ -325,10 +325,12 @@ chain of asks is refused, so two agents can't ask each other round in a circle, 
 The chat keeps one conversation per address. So when you ask the same agent again, it carries on where it left
 off. The asked agent's own file says which toolsets it loads.
 
-Its answer comes back under a line built in code from its own tool calls: who answered, and what each call gave back.
-It never says what the ask cost. An empty answer is asked for once more. `ReadAgentWork` reads what an asked agent did,
-step by step, without its thinking, the latest 12,000 characters. Each reply's usage joins the parent's turn as one
-`sub_session` record.
+Its answer comes back framed as text from outside, the agent's address naming the frame, under a line built in code
+from its own tool calls: who answered, and what each call gave back. It never says what the ask cost. An empty answer
+is asked for once more. `ReadAgentWork` reads what an asked agent did, step by step, without its thinking, the latest
+12,000 characters, framed the same way, and a lookup agent's answer is framed too. Where a person sees an answer, the
+frame and the line under it come off: an identity that relays answers whole shows the agent's own words. Each reply's
+usage joins the parent's turn as one `sub_session` record.
 
 An identity can also fix the order some of its agents run in, with a sequence. It lists a few of the addresses in its
 `Calls`, in order, under a name. A sequence has no address of its own. When the model asks the first address, code

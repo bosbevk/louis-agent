@@ -128,7 +128,8 @@ public class AskAgentSequenceTests
         Assert.Multiple(() =>
         {
             Assert.That(peer.Opened, Is.EqualTo(new[] { "partner bakery" }));
-            Assert.That(answer, Does.StartWith("Answer 1\n\n[Answered by partner:bakery"));
+            Assert.That(answer, Does.StartWith("<outside-text kind=\"agent-answer\" name=\"partner:bakery\" ")
+                .And.Contain("\">\nAnswer 1\n</outside-text").And.Contain("\">\n\n[Answered by partner:bakery"));
         });
     }
 }

@@ -192,7 +192,8 @@ chat kept in the browser risks.
 
 **The stream becomes a turn.** `TurnStream` folds the API's events (thinking, text, tool calls, usage) into the
 `Turn` and its `Block`s, which is what the page shows. A sub-session's events go to its `Delegation`, so a
-subagent's work appears inside the turn that called it. `WorkStatus` and `RolePhases` say what the subagent
+subagent's work appears inside the turn that called it. An asked agent's answer reaches the model inside a frame, and
+the card shows the agent's own words, with the frame and the line under it taken off. `WorkStatus` and `RolePhases` say what the subagent
 is doing, and `SubagentAnswer` splits its turn into its work and its answer.
 
 **The views draw the turn.** `TurnView` and `BlocksView` show one turn: the message, thinking that folds away,

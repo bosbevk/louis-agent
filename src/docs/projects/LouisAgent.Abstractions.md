@@ -90,6 +90,13 @@ inside can open or close a frame. The frame lowers the odds that outside text is
 anything is allowed or refused, which stays with the approvals
 ([ADR 0138](../adr/0138-a-call-waits-for-a-person-bound-to-its-answer.md)).
 
+The frame is for the model, so where a person is shown the same text, the frame comes off again.
+`OutsideText.TryReadInside` takes a framed text and gives back what is inside: it holds only when the first line is an
+opening line, the last is a closing line, and both carry the same 32-character boundary. It doesn't work the boundary
+out again, since the frame holds the text with its tag shapes made harmless while the boundary was made from the text
+as it came, and that same change already means nothing inside can end the frame early. A `‹` it put in stays in what
+is shown. Text that isn't a whole frame is not read, and its caller shows it as it is.
+
 ### 5. The small parts everyone uses
 
 The rest are small, and each is here because more than one side reads it. `PromptFolder` and `PromptFileName` say

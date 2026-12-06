@@ -1,6 +1,7 @@
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Delegation.Addresses;
 using System.Collections.Concurrent;
+using LouisAgent.Abstractions.Guardrails.Frames;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Delegation.Agents;
 using LouisAgent.Core.Sessions;
@@ -95,11 +96,13 @@ public sealed class LookupAsk
             var named = new AddressHoles(lookup.Address.ToString());
             return MessageText.Format(SubSessionToolMessage.LookupNeedsTool, named);
         }
+
         if (NeverHandedDown.Contains(tool))
         {
             var neverHanded = new LookupToolNeverHandedDownHoles(tool);
             return MessageText.Format(SubSessionToolMessage.LookupToolNeverHandedDown, neverHanded);
         }
+
         var mine = AgentTools.Current;
         if (!mine.Contains(tool))
         {
@@ -107,6 +110,7 @@ public sealed class LookupAsk
             var notMine = new LookupToolNotMineHoles(tool, held);
             return MessageText.Format(SubSessionToolMessage.LookupToolNotMine, notMine);
         }
+
         if (ModelFor(role, stronger, out string? llm) is { } noModel) return noModel;
 
         UsageScope? scope = UsageScope.Current;
@@ -120,10 +124,15 @@ public sealed class LookupAsk
             Replay: SessionReplay.ForSubSession());
         string model = llm ?? InstanceLlm;
 
-        // The footer names the lookup agent, never what it used: those numbers differ on a replay.
-        string Answer(SubSessionMessenger.SubSessionReply reply) =>
-            MessageText.Format(SubSessionToolMessage.LookupAnswer,
-                new LookupAnswerHoles(reply.Text, role, model, tool));
+        // The answer framed as the lookup agent's, and the footer after it, which names the lookup agent, never what
+        // it used: those numbers differ on a replay.
+        var source = new OutsideSource(OutsideSourceKind.AgentAnswer, lookup.Address.ToString());
+
+        string Answer(SubSessionMessenger.SubSessionReply reply)
+        {
+            var answered = new LookupAnswerHoles(new OutsideText(source, reply.Text).Framed(), role, model, tool);
+            return MessageText.Format(SubSessionToolMessage.LookupAnswer, answered);
+        }
 
         var kind = new SubSessionKind(Kind, role, $"lookup:{role}", (_, reply) => Answer(reply), Answer, Llm: model);
         // Never kept: a chat keeps only a few children, and kept lookup agents would evict its subagents.
@@ -143,12 +152,14 @@ public sealed class LookupAsk
             var noModel = new LookupNoLlmHoles(role);
             return MessageText.Format(SubSessionToolMessage.LookupNoLlm, noModel);
         }
+
         int index = stronger ? 1 : 0;
         if (index >= cascade.Count)
         {
             var noStronger = new LookupNoStrongerHoles(role, string.Join(" > ", cascade));
             return MessageText.Format(SubSessionToolMessage.LookupNoStronger, noStronger);
         }
+
         llm = cascade[index] == InstanceLlm ? null : cascade[index];
         return null;
     }

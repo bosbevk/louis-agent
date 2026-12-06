@@ -1,9 +1,10 @@
+using LouisAgent.Abstractions.Guardrails.Frames;
 using LouisAgent.Web.Chats;
 
 namespace LouisAgent.Web.Tests.Chats;
 
 /// <summary>
-/// What a delegation card reads from its block (F5, F26, F30): the states it goes through, from the call that opened
+/// What a delegation card reads from its block: the states it goes through, from the call that opened
 /// it to the footer the tool appends when it returns.
 /// </summary>
 public class DelegationTests
@@ -20,7 +21,7 @@ public class DelegationTests
         };
 
     /// <summary>
-    /// An ask learns what its child loaded from the start of the child's own stream (F34), since the call sends none.
+    /// An ask learns what its child loaded from the start of the child's own stream, since the call sends none.
     /// </summary>
     [Test]
     public void AnAsk_LearnsItsToolsets_FromItsStreamsStart()
@@ -32,7 +33,7 @@ public class DelegationTests
     }
 
     /// <summary>
-    /// An ask that hands a tool is a lookup agent's (F127.5: AskAgent asks lookup agents too): its card reads the
+    /// An ask that hands a tool is a lookup agent's, since AskAgent asks lookup agents too: its card reads the
     /// address, the tool and the task from the call, and the model it ran on from the footer.
     /// </summary>
     [Test]
@@ -88,13 +89,13 @@ public class DelegationTests
             Kind = BlockKind.Text,
             Text = "AskAgent"
         }), Is.Null);
-        Assert.That(Delegation.IsDelegationTool("StartMinion"), Is.False, "F127.5: AskAgent alone");
+        Assert.That(Delegation.IsDelegationTool("StartMinion"), Is.False, "AskAgent alone");
         Assert.That(Delegation.IsDelegationTool("ContinueMinion"), Is.False);
         Assert.That(Delegation.IsDelegationTool("FetchUrl"), Is.False);
     }
 
     /// <summary>
-    /// An ask (F127.3.1) is a delegation too: while it runs, the card shows the address it went to and the message.
+    /// An ask is a delegation too: while it runs, the card shows the address it went to and the message.
     /// </summary>
     [Test]
     public void AnAsk_StillRunning_ReadsTheAddressAndTheMessage()
@@ -130,6 +131,35 @@ public class DelegationTests
             Assert.That(delegation.ResultAgent, Is.EqualTo("seemeeu-guesthouse"));
             Assert.That(delegation.Failed, Is.False);
         });
+    }
+
+    /// <summary>A framed answer shows the agent's words alone: the frame is for the model, not for the card.</summary>
+    [Test]
+    public void AFramedAnswer_ShowsWithoutItsFrame()
+    {
+        var agent = new OutsideSource(OutsideSourceKind.AgentAnswer, "seemeeu-guesthouse");
+        string framed = new OutsideText(agent, "Booked for Friday.\nA dog is welcome.").Framed();
+
+        var delegation = Delegation.From(Call(Delegation.AskToolName,
+            """{"address":"seemeeu-guesthouse","message":"Book it."}""",
+            $"{framed}\n\n[Answered by seemeeu-guesthouse, did: SendLead]"))!;
+
+        Assert.That((delegation.Answer, delegation.ResultAgent),
+            Is.EqualTo(("Booked for Friday.\nA dog is welcome.", "seemeeu-guesthouse")));
+    }
+
+    /// <summary>A lookup agent's framed answer shows its words alone too.</summary>
+    [Test]
+    public void ALookupAgentsFramedAnswer_ShowsWithoutItsFrame()
+    {
+        string framed = new OutsideText(new OutsideSource(OutsideSourceKind.AgentAnswer, "sample.lookup"), "R24,99")
+            .Framed();
+
+        var delegation = Delegation.From(Call(Delegation.AskToolName,
+            """{"address":"sample.lookup","message":"Prys van rys","tool":"WebSearch"}""",
+            SampleRole.Fill($"{framed}\n\n[Lookup <RoleZeta> on ollama-puls with WebSearch]")))!;
+
+        Assert.That(delegation.Answer, Is.EqualTo("R24,99"));
     }
 
     /// <summary>An ask that was refused shows the refusal as its answer, marked failed.</summary>
@@ -169,7 +199,7 @@ public class DelegationTests
 
     /// <summary>
     /// The recorded Puls turn asked the cook: its card has the address and the answer, and what the cook cost comes
-    /// from the cook's own events, not from the line under its answer (FX27). It names no toolsets: it was recorded
+    /// from the cook's own events, not from the line under its answer. It names no toolsets: it was recorded
     /// before a child's stream named what it loaded, and an ask's line names none.
     /// </summary>
     [Test]
