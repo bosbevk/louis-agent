@@ -481,5 +481,40 @@ skill is how each sentence is built.
 The lesson is that a new offer on a page is also new context for the agent. The band and the voice change in the
 same step, or the button opens a chat with an agent that has never heard of the offer.
 
+## A second repository tries the first one's skills (CL92, 2026-12-06)
+
+A skill is an instruction that loads only for its job, so a fault in one shows only on the day that job comes up.
+Nagwag, a second repository, started from copies of fifteen of our skills. It rewrote each for itself and then
+ran them, first in a trial of 24 jobs in fresh sessions and then in its own real work. Each time one failed, the
+fix went into Nagwag's copy. Many of those faults were ours too, because its text had begun as our text.
+
+CL92 read the two sets side by side and sorted every difference into three piles. What any repository needs came
+back. What is Nagwag's alone stayed there, such as its bench, its siren and its own rule for who starts a code
+review. What ours already did better was left alone. Twelve of our skills changed, one commit each, and each
+commit began with a job in the skill's `tests.md`, since a step that changes only words has no failing test to
+start from and the job stands in for it.
+
+Two of the faults show the kind. `finish-a-step` listed a commit's files with `git diff --name-only`, which leaves
+out new files, so a step that only added files would have been formatted and checked on nothing. And
+`review-a-plan` said to post the review while its own test job said never to put every gap to Louis at once. Both
+lines were in our files, unnoticed, until a session that had none of our habits followed them to the letter.
+
+Then each new job was tried here the way the trial taught: alone, in a fresh session, given only its setup and
+Louis's words. A skill stays loaded once it is loaded, so the session that wrote it can't tell whether another
+would find it from the ask alone. Twelve fresh subagents ran on Sonnet 5.5. Ten passed as written. Two showed a
+gap, and the fix went back in before the pull request: one kept the second pass of a plan review short because
+Louis had said only "proofread", and one didn't know whether `dotnet format` may still run when Rider's formatter
+is refused. No eval measured any of this, and the count is the measure there is: twelve jobs, ten passes, two
+fixes. One job could not be tried whole, since the work its setup named has a plan by now.
+
+The trade-off was what not to bring back. Nagwag asks before a review and tries a changed skill in real work.
+Both were said about Nagwag, so both stayed there, and "never not tried" still holds here. What did not work was
+the guide itself: it still said Louis is asked before a review, four days after his words made the review start
+by itself, because that change had reached the two skills and never the guide. A rule written in three places
+needs all three changed in one commit.
+
+The lesson is that your own instructions are tested best by someone who doesn't share your habits. A fresh
+session is the cheap form of that, and a second repository is the thorough one.
+
 ---
 [Learning write-ups](README.md) · [Goal](../GOAL.md)

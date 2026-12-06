@@ -23,6 +23,10 @@ clashes with the brief. A layout or naming question. A test that can't be writte
 
 **No:** a mechanical call, such as a local variable's name or a test's wording.
 
+**Already picked:** when an ADR or the plan already names the answer, say so first, with its link, and build that.
+A package still waits for his yes: the one he picked goes first, marked as his earlier pick, and each other option
+says which ADR it would change.
+
 **Not this skill's:** a finding Louis brings to be checked, such as Rider's options pasted into a thread. That is
 `/investigate-a-finding`'s, which researches the code, our rules and the field before it recommends.
 
@@ -32,6 +36,8 @@ The order matters. The research comes before anything is said, so the recommenda
 
 1. **Research first.** Before you write a word to Louis:
    - Read the code for what is there already, and how the repo solved the nearest problem.
+   - Read the design rules (`.claude/rules/design-rules.md`) and each ADR the choice touches, so no option breaks
+     a decision already made without saying so.
    - Look up the patterns that fit, on the web that day: Refactoring.Guru, the Gang of Four, Fowler, Microsoft's
      .NET guidance. Never the first pattern that comes to mind.
    - For a package, read its own page and its repository that day: its licence (MIT, Apache or BSD preferred),
@@ -39,7 +45,9 @@ The order matters. The research comes before anything is said, so the recommenda
    - For anything else outside the repo, such as a platform's rule, a price or how others do it, read the source
      itself that day.
 
-   Nothing in a finding comes from memory. What you could not find out, say so.
+   Nothing in a finding comes from memory. What you could not find out, say so. A page that refuses is not asked
+   again: try another source, and say which page could not be read. A value that came only from a search result
+   is written with that source, never as settled.
 2. **Say what you found**, in plain words: what it means first, then what in the code makes it a choice.
 3. **Give three options, and explain each one.** An option is not a label. For each, say:
    - what it is, with its pattern named in plain words
@@ -82,3 +90,5 @@ Louis's rule that the form comes first, with nothing before it.
   [catalog of patterns](https://martinfowler.com/eaaCatalog/), and Microsoft's
   [.NET design guidelines](https://learn.microsoft.com/dotnet/standard/design-guidelines/)
 - [ADR 0050: summaries like a person](../../../src/docs/adr/0050-summaries-like-a-person.md), where a pick is named
+- [The design rules](../../rules/design-rules.md), read before the options, and
+  [ADR 0030](../../../src/docs/adr/0030-build-or-adopt.md), use what exists before building

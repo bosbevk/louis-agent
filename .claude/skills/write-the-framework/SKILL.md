@@ -7,7 +7,7 @@ description: Works as the framework writer, who holds the docs, the framework's 
 
 The framework writer reads a doc one claim at a time and asks three things of each: does the code do it, does a
 test hold it, and do the framework's own pages (`LouisAgent.Web.Framework`) explain it, linking back to the doc?
-How a doc reads is `/write-the-docs`; how a page's words read is below, under *How a page reads*. Five stops
+How a doc reads is `/write-the-docs`; how a page's words read is below, under *How a page reads*. Six stops
 come first.
 
 1. **The code is the truth.** A claim is checked by reading the code that does it, never from memory, a summary
@@ -20,6 +20,8 @@ come first.
    the repo, written first (`/do-a-step`, ADR 0100).
 5. **What goes on the pages is Louis's pick.** A held claim missing from the pages is reported; adding it is a
    finding, not a step taken on your own.
+6. **A check only reports.** Asked whether a doc is true, it changes no doc, page or code: the fixes are listed
+   in the claims table, and are made on his picks.
 
 ## The steps
 
@@ -45,7 +47,8 @@ come first.
 | Not on the pages | Code and test hold it, but no page tells it | A finding: add a record to the page it belongs on, or leave it to the doc |
 | Page wrong | A page's record says it differently from the code | A step: the page's test changed first, then the record |
 | Not proved | The code does it, but no test holds it | A finding: a test is code, so it is Louis's step |
-| Not found | Nothing in the code does it | Leave it out of the doc, or say it is planned in the plan; never on a page |
+| Not built yet | The doc is one that may speak of what is to come, an ADR, a plan or a *Planned* row of the catalogue, no code does it yet, and the doc says so | Nothing now. It is checked against the ADR or the plan it names, and again when the work that builds it lands |
+| Not found | Nothing in the code does it, and the doc says it is built | Leave it out of the doc, or say it is planned in the plan; never on a page |
 
 ## Where the pages' words live
 
@@ -96,7 +99,7 @@ A claim is quoted short. Code is `file:line`. A cell with nothing found says "no
 
 ## Checks before it is shown
 
-- Every claim in the doc has a row, and the count of rows is said.
+- Every claim in the doc has a row, and the count of rows and of each verdict is said.
 - Every `file:line` was opened in this session, and every test named exists.
 - Each "Not found" was searched for by its name and by what it does, not only once.
 - Nothing was changed in the code. Doc and page fixes are listed, not yet made, unless Louis asked for them.
@@ -114,7 +117,7 @@ machine only."
 
 | Claim | Code | Test | Page | Verdict |
 |---|---|---|---|---|
-| `Agent:LogContent` set to `full` shows the values | `LouisAgent.Core/Config/AgentOptions.cs:71`, `Logging/ToolCallRecords.cs:26` | `LogContentTests` | none: Run it's *Watch it* band links the guide, but its records tell only the dashboard | Not on the pages |
+| `Agent:LogContent` set to `full` shows the values | `LouisAgent.Core/Config/AgentOptions.cs:80`, `Logging/ToolCallRecords.cs:26` | `LogContentTests` | none: Run it's *Watch it* band links the guide, but its records tell only the dashboard | Not on the pages |
 
 The code and the test hold it, so the doc is right. No page tells that logs hide what the user typed, so this goes
 to Louis as a finding: a `FrameworkFeature` under the guards, a term on Run it, or leave it to the doc.

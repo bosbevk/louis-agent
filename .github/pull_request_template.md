@@ -7,6 +7,8 @@
 
 **What was wrong.** <!-- A fix only: what was seen, and its cause. Delete otherwise. -->
 
+**Boundary.** <!-- Only when it touches a tool, a process, an image, a mount, a host's keys, an approval or a fetch: which, and that /review-a-boundary runs on the same push. Delete otherwise. -->
+
 **What to look at closely.** <!-- The one or two places a review should slow down. -->
 
 **Tests.** <!-- Seen failing first, then passing; the full suite after merging main; checked by eye. -->

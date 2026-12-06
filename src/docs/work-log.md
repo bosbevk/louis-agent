@@ -18,7 +18,7 @@
 |---|---|---|
 | Features (`F`) | 197 | 79 |
 | Fixes (`FX`) | 338 | 9 |
-| Cleanups (`CL`) | 62 | 33 |
+| Cleanups (`CL`) | 63 | 33 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
 
@@ -704,10 +704,11 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | FX2 | 2026-10-10 | The usage probe says which model to pull on an Ollama 404 |
 | FX1 | 2026-10-10 | Keep the tools on the request after the 10-round limit |
 
-## Cleanups (62 done)
+## Cleanups (63 done)
 
 | Id | When | What |
 |---|---|---|
+| CL92 | 2026-12-06 | The framework's skills take what Nagwag's copies learned in their trial and first work: twelve skills, each with a test job for its change, tried alone in a fresh session, and the guide's hard stop on the code review says what its two skills say |
 | CL91 | 2026-12-03 | The fixes' lessons go: a fix's record is its row in the fixes table, and `WriteUpsTests`, `/fix-a-bug` and the docs rule ask for no lesson |
 | CL90 | 2026-12-03 | The feature catalogue kept true: `CatalogueTests` fails on a pack, tool, package or route it doesn't name, the routes read from the hosts' route snapshots, and the lists a feature and a fix finish by name it |
 | CL87 | 2026-12-02 | Onto .NET 11: the framework named once in `Directory.Build.props`, the Microsoft packages at 11.0, the images on 11.0's Ubuntu 26.04, CI on the 11.0 SDK |

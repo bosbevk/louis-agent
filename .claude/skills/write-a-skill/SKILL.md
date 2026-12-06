@@ -47,8 +47,9 @@ once, or when getting it wrong costs a lot.
      cites GOV.UK and NN/g and `write-the-docs` cites Diátaxis and Google. A skill's rules come from somewhere a
      reader can check.
 2. **Write its three test jobs first**, in `tests.md` beside the skill, as `ship-it` has. Each is an ask in
-   Louis's own words, what must happen, and what must not. Anthropic's guide asks for them before the skill's
-   text, so the text is written to pass them. A skill that is changed gets a job for what the change is for.
+   Louis's own words with the setup it needs, what must happen, and what must not. Anthropic's guide asks for
+   them before the skill's text, so the text is written to pass them. A skill that is changed gets a job for
+   what the change is for.
 3. **Name it** as a verb and what it acts on, lowercase with hyphens, as the others are: `fix-a-bug`,
    `draw-a-diagram`. At most 64 characters, never `claude` or `anthropic` in it, and never a vague word such as
    `helper` or `tools`. The folder and the `name` are the same (`SkillFilesTests`).
@@ -79,10 +80,13 @@ once, or when getting it wrong costs a lot.
    - Every file of the skill in the solution's `.claude\skills` folder, as the others are
      (`SolutionLayoutTests`).
    - A rules file or a guide that should send Claude to it gets one line with the link.
-7. **Try it.** In a fresh session, which knows nothing of this one, give it each job in `tests.md`, said as it
-   is written there. Watch two things: does the skill load from its description alone, and does the work follow
-   its steps? Each miss goes back into the file, then try again. In Rider that is a new session. A cloud thread
-   asks for a fresh thread to run them, and passes on what it found.
+7. **Try it.** Give each job in `tests.md` its own fresh session, which knows nothing of this one and is given
+   only the job's setup and its words: a loaded skill stays loaded, so loading is judged only there. Watch two
+   things: does the skill load from its description alone, and does the work follow its steps? Each miss goes
+   back into the file, then try again, and what happened goes under *Tries* in `tests.md`. In Rider that is a
+   new session or a fresh subagent. A cloud thread asks for a fresh thread, and passes on what it found. Where
+   the session has Anthropic's `skill-creator`, use it beside this skill: it runs the jobs as evals and tunes
+   the description, and this skill keeps our rules.
 8. **Run the tests** of what it touched:
    `dotnet test src/tests/engine/LouisAgent.Core.Tests --filter "FullyQualifiedName~Docs"`.
 
@@ -152,10 +156,8 @@ What makes it good, by Anthropic's guide:
   one is "Helps with tests". It doesn't say which tests, or when to load it.
 - **The stops come first**, two of them, each with its reason.
 - **The steps are short and exact.** A command is written out in full, because it must run one way.
-- **Only what Claude doesn't know.** It doesn't explain what a test is. It holds our variable, our paths, and the
-  trap of leaving the variable set.
-- **It is short.** Anthropic asks for a body under 500 lines. Ours are at most 200 (`ClaudeMdSizeTests`), and most
-  are under 100.
+- **Only what Claude doesn't know, and short.** It holds our variable, our paths and the trap of leaving the
+  variable set. Anthropic asks for under 500 lines, and ours are at most 200 (`ClaudeMdSizeTests`).
 
 ## The header's fields
 
@@ -172,7 +174,8 @@ Claude Code reads more fields than `name` and `description`. Use one only when t
 - The description, read alone, says what it does and when. Would Claude pick it for the jobs it was tried on,
   and not for a nearby job another skill owns?
 - The stops are at the top, and none of them is a hard stop that belongs in `CLAUDE.md`.
-- Every command in it was run once, and every path in it exists.
+- Every command in it was run once, and every path, test and `file:line` it names, its example's too, was opened
+  that day. One that moved is corrected, never copied from the old text.
 - Every rule names where it comes from: Louis's words, an ADR, a test, or a source on the web.
 - It has `## An example` from real work, and `## References` with every source linked.
 - It has its three jobs in `tests.md`, and each was run in a fresh session, with what happened written down.
@@ -182,7 +185,9 @@ Claude Code reads more fields than `name` and `description`. Use one only when t
 
 Show Louis the whole file, the research it rests on with links, and the jobs it was tried on with what happened.
 A choice the research doesn't settle, such as which of two skills a job belongs to, goes to him through
-`/put-a-finding`. On his word it is committed on its own through `/ship-it`.
+`/put-a-finding`. When the job turns out not to be a new skill, because it is a hard stop or another skill covers
+it, hand that over the same way, with the draft text for where it does go. On his word it is committed on its own
+through `/ship-it`.
 
 ## References
 
