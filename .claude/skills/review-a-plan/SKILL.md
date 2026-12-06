@@ -25,7 +25,7 @@ the code is, and says what is wrong and what is missing. Five stops come first.
 1. **Read what the plan answers to.** The plan as it stands in git (its commit) or in the project's files, its
    pictures, Louis's words in its *Context* and every pick he made since (the thread, the cards), its open row,
    and `/plan-a-feature` for the shape a plan must have.
-2. **Pass one, proofread.** Every ask runs both passes, "proofread" alone too. Read it top to bottom and list
+2. **Pass one, proofread.** Every ask runs both passes in full, "proofread" alone too. Read it top to bottom and list
    what is untrue or out of step (*What pass one checks*).
 3. **Check the names in the code.** Every type, file, project, test and setting the plan says exists today, opened
    in `origin/main` after `git fetch origin main`. Finding that a path exists is not opening it: read the part of

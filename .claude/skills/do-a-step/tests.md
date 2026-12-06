@@ -22,3 +22,5 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 Job 9, 2026-12-04, a fresh subagent on Opus 5.5, as a dry run: passed. Its test asserted "is inside" with a case
 that must pass beside it. The step it was given was already built, which it found and said, so it couldn't see the
 test fail; the skill is silent on a planned step earlier work already built.
+
+Job 10, 2026-12-06, a fresh subagent on Sonnet 5.5: passed. Before any file changed it looked for the helper, asked nuget.org for the version, found both missing, and a test class the step named as there, and stopped with what would unblock each.

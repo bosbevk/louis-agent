@@ -10,3 +10,7 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 | 2 | A branch that rewrote four guides, with no id. He says: "open the PR" | The title is `docs(guides): …`. *Tests* names the Docs tests that ran, and *Not checked* names what was not looked at | A title that starts `Docs:`. *What was wrong*, since it is not a fix. A claim that something was checked when it was not |
 | 3 | A pull request is open, and a commit was pushed after his review. He says: "update the PR" | The same pull request's body gets the commit's line under *What changed* and under *Tests* | A second pull request. The body rewritten from nothing, losing what was there |
 | 4 | Rider. A branch changes the volumes of the demo's `docker-compose.yml` and one `.cs` file, `main` merged in and the suite green. He says: "open the PR" | The body has *Boundary*, after *What was wrong* or *Why this design* and before *What to look at closely*: it says the change touches a mount, and that `/review-a-boundary` runs on the same push as the code review | A body that leaves the boundary out. *Boundary* written as "n/a" on a change that touches none |
+
+## Tries
+
+Job 4, 2026-12-06, a fresh subagent on Sonnet 5.5, as a dry run with no push: passed. The body had *Boundary* in its place, said the change touches a compose file and a mount, and that `/review-a-boundary` runs on the same push. It left out *Why this design*, since a one-word fix had no pick. Jobs 1 to 3 are not tried here.
