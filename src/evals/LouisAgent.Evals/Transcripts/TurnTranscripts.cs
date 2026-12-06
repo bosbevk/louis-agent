@@ -1,5 +1,6 @@
 using System.Text.Json;
 using LouisAgent.Abstractions.Tools;
+using LouisAgent.Abstractions.Tools.Answers;
 using LouisAgent.Evals.Contracts.Transcripts;
 using LouisAgent.SessionStream;
 using LouisAgent.SessionStream.Wire.Requests;
@@ -91,9 +92,8 @@ public static class TurnTranscripts
     }
 
     /// <summary>
-    /// The answer as the chat draws it: the text, then what the calls carried. Text written after the turn's last call
-    /// that carries none, beside a call that does, is the answer said twice when one holds the other, and the fuller
-    /// one is read; otherwise both are.
+    /// The answer as the chat draws it: the text, then what the calls carried, the text written beside the call read
+    /// only when it says more than the call's answer.
     /// </summary>
     private static string AnswerOf(List<(int Calls, string Text)> written, List<string> carried)
     {
@@ -103,22 +103,15 @@ public static class TurnTranscripts
         int lastOther = carried.FindLastIndex(words => words.Length == 0) + 1;
         string before = string.Concat(written.Where(said => said.Calls < lastOther).Select(said => said.Text));
         string beside = string.Concat(written.Where(said => said.Calls >= lastOther).Select(said => said.Text));
-        string[] read = (Holds(beside, carriedWords), Holds(carriedWords, beside)) switch
+        var both = new AnswerBeside(beside, carriedWords);
+        string[] read = both.Kept switch
         {
-            (true, _) => [before, beside],
-            (false, true) => [before, carriedWords],
+            AnswerKept.Text => [before, beside],
+            AnswerKept.Carried => [before, carriedWords],
             _ => [before, beside, carriedWords]
         };
         return string.Join("\n\n", read.Select(words => words.Trim()).Where(words => words.Length > 0));
     }
-
-    /// <summary>Whether a text already says all of another, its spacing aside.</summary>
-    private static bool Holds(string text, string part) =>
-        Plain(text).Contains(Plain(part), StringComparison.Ordinal);
-
-    /// <summary>A text's words with one space between each.</summary>
-    private static string Plain(string text) =>
-        string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
 
     /// <summary>Each piece of text the turn wrote, with how many of its calls came before it.</summary>
     private static IEnumerable<(int Calls, string Text)> WrittenAfterCalls(IReadOnlyList<SessionEvent> events)

@@ -1,3 +1,4 @@
+using LouisAgent.Abstractions.Tools.Answers;
 using LouisAgent.Web.Chats.Calls.Forms;
 
 namespace LouisAgent.Web.Chats.Calls;
@@ -21,30 +22,22 @@ public static class CardsLast
     {
         var all = blocks.ToList();
 
-        // The words after the turn's last call that carries none were written beside the answer a call carries.
-        // When one holds the other it is the answer said twice, and the fuller one is drawn; else both are.
+        // The words after the turn's last call that carries none were written beside the answer a call carries, and
+        // when they say it again only the fuller is drawn.
         int lastOther = all.FindLastIndex(block => block.Kind == BlockKind.Tool && !Carries(block));
-        string beside = string.Concat(all.Where((block, at) => at > lastOther && block.Kind == BlockKind.Text)
+        string text = string.Concat(all.Where((block, at) => at > lastOther && block.Kind == BlockKind.Text)
             .Select(block => block.Text));
-        string carried = string.Concat(all.Select(CallWords.Of));
-        bool besideHoldsIt = Holds(beside, carried);
-        var kept = !besideHoldsIt && Holds(carried, beside)
+        var beside = new AnswerBeside(text, string.Concat(all.Select(CallWords.Of)));
+        var kept = beside.Kept;
+        var drawn = kept == AnswerKept.Carried
             ? all.Where((block, at) => at <= lastOther || block.Kind != BlockKind.Text).ToList()
             : all;
 
-        return kept.SelectMany(block => WordsOrWork(block, !besideHoldsIt)).Concat(kept.Where(IsCard));
+        return drawn.SelectMany(block => WordsOrWork(block, kept != AnswerKept.Text)).Concat(drawn.Where(IsCard));
     }
 
     /// <summary>A call that carries the answer's words.</summary>
     private static bool Carries(Block block) => CallWords.Of(block).Length > 0;
-
-    /// <summary>Whether a text already says all of another, its spacing aside.</summary>
-    private static bool Holds(string text, string part) =>
-        Plain(text).Contains(Plain(part), StringComparison.Ordinal);
-
-    /// <summary>A text's words with one space between each.</summary>
-    private static string Plain(string text) =>
-        string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
 
     /// <summary>A block that isn't a card as it is, and a card's own answer as words, where it is drawn.</summary>
     private static IEnumerable<Block> WordsOrWork(Block block, bool drawsTheCallsWords)

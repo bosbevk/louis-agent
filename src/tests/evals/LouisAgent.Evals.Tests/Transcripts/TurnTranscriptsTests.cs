@@ -91,6 +91,9 @@ public class TurnTranscriptsTests
         "The page is about a bakery's morning. Here are ways on.")]
     [TestCase("The page is about a bakery's morning.", "Here are ways on.",
         "The page is about a bakery's morning.\n\nHere are ways on.")]
+    [TestCase("The hosts are the terminal, a web app and an API, each on one engine, so it runs anywhere.",
+        "The hosts it names are the terminal, a web app and an API, each on one engine.",
+        "The hosts are the terminal, a web app and an API, each on one engine, so it runs anywhere.")]
     public void WordsBesideTheCallThatSayMore_AreNeverLost(string written, string carried, string read)
     {
         SessionEvent[] events =

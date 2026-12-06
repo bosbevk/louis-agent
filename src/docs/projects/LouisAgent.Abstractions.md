@@ -75,6 +75,14 @@ with the host's settings taken out, for a caller that reads a program's two outp
 `GitReads`, in `Tools/Git/`, holds what keeps a git read to a read, which the git pack and the API both ask. The file,
 script and dotnet packs use them, and so do the API's workspace and git endpoints.
 
+A tool that ends the turn, such as the site's `Offer`, carries the person's answer in its `answer`, and a model
+sometimes writes that answer as text beside the call too, often in other words. `AnswerBeside`, in `Tools/Answers/`,
+says what the person reads of the two. It counts each one's distinct words, and when at least six in ten
+(`SaidTwiceShare`) of the shorter one's words are in the other, the two are one answer said twice: the one with more
+words is kept, the call's on a tie. Otherwise both are kept, the text first, as when the text is the whole answer
+and the call carries only a closing line. The chat's drawing and the evals' transcript both ask it, so the person
+and the judge read the same answer.
+
 One more shared rule is about what the model reads rather than what a tool may touch. A page, a search's results,
 another agent's answer or a tool's result is text from outside, and `OutsideText` frames it: an opening line that
 names where it came from, the text, and a closing line, both lines carrying the same boundary. The source is an
@@ -134,7 +142,7 @@ The place to look a file up. Paths are from `src/engine/LouisAgent.Abstractions/
 | `Messages/` | `MessageText`, `ToolMessage`, `ScreenMessage`, `TextErrorMessage`, `HolesAttribute`, and their holes |
 | `Logging/` | `MessageLogging`, `LogContent` and `LogContentMode`, `PackLog` |
 | `Guardrails/` | `Workspace/` (`WorkspaceBoundary`, `SensitiveFiles`, `SecretDiffs`), `Frames/` (`OutsideText`, `OutsideSource`, `OutsideSourceKind`), and `Messages/` with their holes |
-| `Tools/` | `ProcessRunner` and the script runners, `ScriptInterpreters`, `ToolEffectAttribute`, `EndsTurnAttribute` (with `Answer`, the name of the parameter that carries the person's words), `Listing/` (the workspace's walk and tree) and `Git/` (`GitReads`, what keeps a git read to a read) |
+| `Tools/` | `ProcessRunner` and the script runners, `ScriptInterpreters`, `ToolEffectAttribute`, `EndsTurnAttribute` (with `Answer`, the name of the parameter that carries the person's words), `Listing/` (the workspace's walk and tree), `Git/` (`GitReads`, what keeps a git read to a read) and `Answers/` (`AnswerBeside` and `AnswerKept`, what the person reads of an answer said beside its call) |
 | `Prompts/` | `PromptFolder`, `PromptFileName` |
 | `Sessions/` | `TurnIdentity` |
 | `Drafts/` | `DraftProblem` |

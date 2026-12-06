@@ -182,8 +182,8 @@ no, it throws `SessionRefusedException` with the status and the API's own reason
 never part of it. After them comes the `answer` a call that asks the person carries in its input, the name
 `EndsTurnAttribute.Answer` gives it, a blank line between, when the call wasn't refused: that is what the person read
 over the cards. Text written after the turn's last call that carries no answer may be that same answer said
-beside the call. When one of the two holds all of the other, only the fuller is read; when each says something the
-other doesn't, both are, the text first. That is how the chat draws it. Each tool call is its name and its input, and its result is the result block whole, failed when
+beside the call, often in other words. `AnswerBeside` decides, as it does for the chat: when at least six in ten of
+the shorter one's words are in the other, only the one with more words is read; otherwise both are, the text first. Each tool call is its name and its input, and its result is the result block whole, failed when
 the stream says so. An `error` event is the turn's error. An agent the turn asked streams its own events nested
 under the call that asked it, and those stay out: the call to `AskAgent` is already one of this turn's calls, with
 the answer as its result, and that is what the facts about another agent read. The cost is read apart, from the

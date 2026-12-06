@@ -73,6 +73,9 @@ public class CaptionedTests
     [TestCase("The page is about a bakery. Here are ways on.", "Here are ways on.",
         "The page is about a bakery. Here are ways on.")]
     [TestCase("The page is about a bakery.", "Here are ways on.", "The page is about a bakery.\n\nHere are ways on.")]
+    [TestCase("The hosts are the terminal, a web app and an API, each on one engine, so it runs anywhere.",
+        "The hosts it names are the terminal, a web app and an API, each on one engine.",
+        "The hosts are the terminal, a web app and an API, each on one engine, so it runs anywhere.")]
     public void WordsBesideAnOfferThatSayMore_AreNeverLost(string written, string carried, string read)
     {
         var offer = Call("Offer",

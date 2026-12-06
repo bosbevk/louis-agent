@@ -238,9 +238,10 @@ the theme's surface, and its own style follows the page's Dark and Light switch.
 answer's cards go under its words, whatever order they were called in. An offer and a form carry the answer's words
 in their own call, its `answer`, and the chat draws those words at the call's place among the answer's text, so they
 read first and the cards follow them. A model sometimes writes that answer as text too, beside the call: the text after
-the turn's last call that carries none. When one of the two holds all of the other, it is the answer said twice, and
-only the fuller is drawn, so the visitor reads it once. When each says something the other doesn't, both are drawn,
-the text first, so nothing the model wrote is lost. The guide's caption reads the same words, so its bar says what the offer said.
+the turn's last call that carries none, often in other words. When at least six in ten of the shorter one's words are
+in the other, it is the answer said twice, and only the one with more words is drawn, the call's on a tie, so the
+visitor reads it once. Otherwise both are drawn, the text first, so nothing the model wrote is lost. The rule is
+`AnswerBeside`'s, in Abstractions, which the evals' transcript asks too. The guide's caption reads the same words, so its bar says what the offer said.
 
 A click on a choice goes up to the chat that owns the runner, which sends the choice's label as the visitor's
 message. Each turn is handed the next one's words as its answer, and a finished turn draws again when it gets one.
