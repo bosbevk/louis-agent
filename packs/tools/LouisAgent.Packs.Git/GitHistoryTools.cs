@@ -83,6 +83,8 @@ public sealed class GitHistoryTools(GitRunner git)
         [Description("Last line (default: the whole file)")]
         int endLine = 0)
     {
+        if (RefusedSecret(nameof(relativePath), relativePath) is { } secret) return secret;
+
         var args = new List<string>
         {
             "blame",

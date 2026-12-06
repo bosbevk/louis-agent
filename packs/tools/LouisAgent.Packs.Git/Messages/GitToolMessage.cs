@@ -22,6 +22,14 @@ public enum GitToolMessage
     GitValueRefused,
 
     [Description(
+        "{Parameter} '{Value}' is a secret file (a .env file, a key, a certificate or credentials), so git did not read it. Its content is never shown.")]
+    [Holes(typeof(GitValueRefusedHoles))]
+    GitSecretFileRefused,
+
+    [Description("(a secret file: its changes are not shown)\n")]
+    GitSecretDiffHidden,
+
+    [Description(
         "SetConfig sets only {Allowed}; '{Key}' was not set. Other keys (core.fsmonitor, core.sshCommand, core.hooksPath, alias.*) can make git run commands. GetConfig can read any key.")]
     [Holes(typeof(GitConfigKeyRefusedHoles))]
     GitConfigKeyRefused,
