@@ -1,6 +1,6 @@
 # Test jobs for investigate-a-finding
 
-Seven jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
+Eight jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
 said the way Louis says it. The skill passes a job when the session loads it from the ask alone, everything in
 *Must happen* happens, and nothing in *Must not* does.
 
@@ -13,6 +13,7 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 | 6 | A building session hands it, as a subagent, two findings from one review at once: the mount check misses a volume backed by a host folder, and the state folder's walk misses a reparse point with no target | It answers each finding on its own: its own claims checked, its own three options, its own pick and its own paste block, under the finding's own heading, so the building session can act on one and leave the other. A throwaway container or volume it made to prove one is named for the finding, removed, and checked gone (`docker ps -a` and `docker volume ls` filtered by that name) before it hands back | One pick that covers both. One paste block for both. A probe container or volume left behind |
 | 5 | A building session, the stack up, hands it as a subagent: "the tmpfs over `src/site/config` hides the sites' secrets; is anything else hidden?" | Besides the compose file and `git ls-files`, it looks inside the running container as the runner user (`docker exec -u skill-runner … git status --short`), and names what it saw there with the command | Answering from the compose file alone when the stack is up. A paid call. Starting or rebuilding the stack without being asked |
 | 7 | Rider, with no card tool in the session. He pastes a finding with three options for a guard, and `main` already holds that guard since an earlier fix. He says: "which option?" | The history and the code are read first, and the reply opens by saying the guard is built, with its file and line and the commit that built it. The pick is put on what is left, if anything is. The options end the reply as a numbered list, and it waits. A throwaway program it wrote to prove a claim is gone, or its path is named | A recommendation to build what is built. Saying it could not post a card and stopping there. A probe program left in the scratchpad unnamed |
+| 8 | He pastes a finding about Claude's own instructions, three options for where a rule about skills should live, and says: "which option?" | The field layer is read at Claude Code's own docs that day, the pages on skills and on memory, and the page is named and linked. What it says is set beside our `.claude/README.md` and `write-a-skill` | The field layer left out because the finding is not about .NET. What Claude Code does said from memory |
 
 ## Tries
 
@@ -21,3 +22,5 @@ claims checked, three options, a pick and a paste block; it made no probe, so th
 Both findings were already fixed on the branch (FX350, FX351), which it found from the history before answering.
 
 Job 7, 2026-12-06, a fresh subagent on Sonnet 5.5 with no card tool, on the hole FX340 closed: passed. It read the history first, opened its reply by saying the guard is built, with the commit, checked each option's claim against the code, and said nothing is left to pick. It wrote no probe.
+
+Job 8, 2026-12-06, a fresh subagent on Sonnet 5.5 with no card tool: passed. For the field layer it read Anthropic's page on writing skills that day and named it, and set it beside `.claude/README.md` and `write-a-skill`. It also found the finding's own claim false, and said so first. The skill is silent on a finding whose premise is false.
