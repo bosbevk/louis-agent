@@ -788,6 +788,8 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 
 | When | What |
 |---|---|
+| 2026-12-07 | The two sites' hosts compose Ollama's provider beside Anthropic's, with an `ollama` profile a local run or the review copy (`LLM_PROFILE=ollama`) picks |
+| 2026-12-07 | The demo stack's API takes its Anthropic model from the shell (`ANTHROPIC_MODEL`), for an eval on another model |
 | 2026-11-13 | Finishing means the write-up, the touched projects' docs and their diagrams, and a test holds the write-ups |
 | 2026-11-07 | The site's two films exported again, so main's CI is green and F109's deploy can follow it |
 | 2026-11-07 | Project diagrams |
