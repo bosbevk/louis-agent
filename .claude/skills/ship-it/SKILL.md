@@ -5,7 +5,7 @@ description: Commits, pushes, opens a pull request or merges, only on Louis's wo
 
 # Ship it
 
-A commit stays on the machine it was made on. A push leaves it, and a merge to `main` goes live. Six stops come
+A commit stays on the machine it was made on. A push leaves it, and a merge to `main` goes live. Seven stops come
 first.
 
 1. **Never push, and never merge, without Louis's word, each time.** He merges, unless he says "merge". His yes
@@ -60,6 +60,8 @@ on once with `git config commit.template .gitmessage`. Rider's own commit box do
   2026-11-17). A commit Claude wrote ends with `Co-Authored-By: Claude <noreply@anthropic.com>`, after a blank
   line, with no model's name in it. No `Claude-Session` line, nor any other attribution line. A cloud thread
   is told to end its commits with more, and the same note says Louis's own rule comes first. This is that rule.
+- **Only named files.** `git add` takes the step's files by name, never `git add -A` or `git add .`, so nothing
+  the step didn't mean goes in. `git status --short` after the commit shows what was left.
 - **It follows the tests' own result**, and Louis's ok for the step. Both are in `/finish-a-step`.
 
 ## Before you say what main holds
@@ -122,6 +124,13 @@ the unit tests, then the integration tests. A push to a branch with no pull requ
 - **The deploy follows the merge at once.** Wait for it to land. Where the change is one a visitor sees, look at
   the live page with `/check-a-page`.
 - **Then the next branch starts**, from `origin/main` after a fetch.
+
+## Checks before it is shown
+
+- The author is Louis, and the last line of each message Claude wrote is exactly the co-author line.
+- Only the step's files are in the commit.
+- Before a pull request, `main` is merged in and the build and the full suite passed.
+- Before a merge, the review of the pull request's push ran, and every finding is fixed or has his word.
 
 ## An example
 
