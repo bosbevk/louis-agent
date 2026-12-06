@@ -68,6 +68,9 @@ built or comes next, and every plan as it was is at the tag
 - **Sections:** *Context* (why now, what the doc says), *Design* (what changes from the doc, and why), *Steps* (one
   commit each, with its test, written and seen failing first; the review stop after each), *Verification* (tests, free manual checks, and any paid run,
   which needs approval first), and the *Concepts* each step teaches, with their skill in the [goal](../GOAL.md).
+  Under the steps a table, *Which model does which work*, names the model and the effort for each kind of work.
+  Then *Waiting for you* (what must be settled before step 1), *Your answers* (each pick Louis made while it was
+  drafted) and *Approved during the build*.
 - **Four diagrams, each when it fits** (Louis, 2026-10-16; the third 2026-10-17, F32; the fourth 2026-10-18; his pick,
   2026-11-30: the overview always, each of these four when the plan changes what it shows, and one left out named
   in a line that says why), in the *Design*: an

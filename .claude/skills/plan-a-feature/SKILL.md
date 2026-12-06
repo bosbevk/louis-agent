@@ -15,7 +15,8 @@ Nothing is built before its plan is approved. Five stops come first.
    build*, with the date and his words. Everything else the build learns goes in the commit.
 4. **At most about ten steps.** Bigger work is a parent with dotted children (`F49.1`, `F49.2`). Each child has its
    own plan, branch, pull request to `main`, done-when and write-up. A parent's plan is written when the parent
-   starts, and a child's when the child starts.
+   starts, and a child's when the child starts. Where the draft doesn't already group its steps, where to cut is
+   a finding for `/put-a-finding`.
 5. **Read the code before you draw it.** The interface picture and the namespace map are written from the real
    signatures, never from memory.
 
@@ -30,6 +31,8 @@ Do this first, and write the plan from what you found.
   each new or grown folder will hold against `FolderSizeTests`' six, and for a new project ask what the docs' rules
   want of it and when (`ProjectDocsTests`, `EveryProjectWithComponents_ShowsOne`): a Razor project needs its design
   doc from its first component, not at the close.
+- **Which model and effort each kind of work takes.** Every plan names them, so the work is not all done on
+  whatever the session happens to be set to.
 - **The patterns that fit**, read on the web that day: Refactoring.Guru, the Gang of Four, Fowler, Microsoft's
   .NET guidance. Where there is a choice among them, it goes to Louis with `/put-a-finding` before the plan is
   written.
@@ -51,8 +54,10 @@ will confirm it.
 One file in `src/docs/plans/`, named for what it plans: `Fnn-name.md` for a feature, `FXnn-name.md` for a fix,
 `CLn-name.md` for a cleanup. A one-step fix has no plan.
 
-Its id is the next free number of its kind. Take it from `src/docs/work-log.md` on `origin/main`,
-after `git fetch origin main`, since another branch may have taken one since this clone was made. A plan drafted
+Work that already has a row in the work log keeps that id, as a draft's `F36` does. Only new work takes the next
+free number of its kind, and a number a plan names with no row yet is not free. Take it from
+`src/docs/work-log.md` on `origin/main`, after `git fetch origin main`, since another branch may have taken one
+since this clone was made. A plan drafted
 in the project's files takes its id the same way, so two plans never share one.
 
 Its branch is off `main` and carries the plan's id. The names are in `/ship-it`.
@@ -63,7 +68,8 @@ The plan is saved and committed on that branch before step 1, so it is in the sa
 
 In this order.
 
-1. **Context.** Why now, and what Louis asked for, in his own words.
+1. **Context.** Why now, and what Louis asked for, in his own words. Under it, *What was looked up*, with each
+   source, and *Not confirmed*, with the step that will confirm each.
 2. **Design.** What changes and why. It always has these:
    - **An overview, and the pictures that fit** (Louis's pick, 2026-11-30), each a JSON in `diagrams/` beside
      the plan, drawn by our tool. Use `/draw-a-diagram`. No doc holds Mermaid. A picture too big to read is split
@@ -85,11 +91,14 @@ In this order.
    - **Folder trees**, when the plan adds or splits projects or folders: the tree today and the tree after.
    - **What is reused.** For each piece, the existing component or the package it uses. A new package is put to
      Louis first, with `/put-a-finding`.
-3. **Steps.** One commit each, with its test, written first and seen failing. A review stop after each.
+3. **Steps.** One commit each, with its test, written first and seen failing. A review stop after each. Under
+   them, *Which model does which work*: a table of each kind of work, its model and effort, and why.
 4. **Verification.** The tests, the free checks by hand, any paid run, which needs his approval first, and the
    **Done when**: what must be true before `/finish-a-feature` closes the work.
 5. **Concepts.** What each step teaches, and its skill in `src/docs/GOAL.md`.
-6. **Approved during the build.** Empty at first.
+6. **Waiting for you.** What must be settled before step 1, or "Nothing waits".
+7. **Your answers.** Each pick Louis made while the plan was drafted, in his words, with its date.
+8. **Approved during the build.** Empty at first.
 
 A design choice the plan would have to make is put to Louis before the plan is written, with `/put-a-finding`.
 

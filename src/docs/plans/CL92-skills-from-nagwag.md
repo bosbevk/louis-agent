@@ -165,7 +165,22 @@ pick is written under *Approved during the build* when it comes back, before the
 
 ## Approved during the build
 
-Nothing yet.
+The three open choices came back from `/investigate-a-finding` on 2026-12-06, and each pick is taken, as Louis
+said for unattended work on 2026-12-02: "delegate it to investigate finding then pick the one it chooses".
+
+- **Who starts a code review here: the framework's way stays.** It starts by itself after a pull request's push,
+  once, on Opus 5.5 high or Fable 5.2 medium. Only the hard stop's sentence in `src/docs/CLAUDE.md` changes, since
+  it still says he is asked, where his words of 2026-12-02 ("no you must do it always after a push auto") reached
+  `ship-it` and `review-the-code` and never the guide. That is a step of its own, before the close. Nagwag's
+  "asked first" and "Opus only" don't come back: its own plan says Fable is out of "Nagwag's table".
+- **How a changed skill is tried: ours stays.** "Never not tried" holds, so each skill's new job is run in a fresh
+  subagent before the pull request, and what happened goes under *Tries* in its `tests.md`. From Nagwag comes only
+  that each job runs alone, given its setup and its words. "Tried in real work" doesn't come back.
+- **Where the model-and-effort rule lives:** in `plan-a-feature`, in `review-a-plan`'s pass one, and in the
+  sections line of the plans' README. `src/docs/CLAUDE.md`'s rule 3 is not touched. It is written as part of a
+  plan's shape, with no date of Louis's, since his words of 5 December were about Nagwag.
+
+So the steps are fourteen: the guide's sentence is step 13, and the close step 14.
 
 ---
 [Docs index](../README.md) · [Plans](README.md) · Related: [the work log](../work-log.md)
