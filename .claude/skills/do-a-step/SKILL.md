@@ -21,7 +21,8 @@ A step is one commit with its test, small enough for Louis to review in about te
 - **The step in the plan**: what it builds, its test, and the types its namespace map names. Hold each name you
   are about to write, the plan's too, to ADR 0126 and ask whether a reader would know what it is without looking
   it up. A doubtful one goes to Louis as a finding before it is written, never quietly renamed. If the plan, the
-  step, or a file or folder it names isn't in the repository, stop and say what is missing. Never make up a
+  step, or a file, a folder or a class it speaks of as there isn't in the repository,
+  stop and say what is missing. Never make up a
   stand-in to work on. A step that earlier work already built is said so, with where, before anything is written.
 - **The code the step touches**, and how the repo solved the nearest problem.
 - **Everything that reads a name you change.** A CSS class, an element's id or the shape of some markup is read
