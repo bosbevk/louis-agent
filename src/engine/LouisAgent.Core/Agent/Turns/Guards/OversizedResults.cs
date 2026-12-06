@@ -1,4 +1,5 @@
 using System.Globalization;
+using LouisAgent.Abstractions.Guardrails.Frames;
 using LouisAgent.Abstractions.Logging;
 using LouisAgent.Abstractions.Logging.Content;
 using LouisAgent.Abstractions.Messages;
@@ -16,7 +17,8 @@ namespace LouisAgent.Core.Agent.Turns.Guards;
 
 /// <summary>
 /// A tool result too big to send: condensed by a separate, tool-less model call so the chat's context isn't blown,
-/// or cut short when that call fails. Both are recorded, so an oversized result can be found again.
+/// or cut short when that call fails, framed as the tool's either way. Both are recorded, so an oversized result can
+/// be found again.
 /// </summary>
 /// <remarks>
 /// Extract Class (Fowler), out of <see cref="ToolCallGuards"/>: the summary is its own job, with its own client, limits
@@ -49,7 +51,11 @@ internal sealed class OversizedResults(IChatClient summaryClient, TurnLimits tur
         string chars = output.Length.ToString("N0", CultureInfo.InvariantCulture);
         var size = new OversizedResultNoteHoles(toolName, chars);
         string note = MessageText.Format(AgentToolMessage.OversizedResultNote, size);
-        string input = output.Length <= turns.SummaryInputCharacters ? output : Cut(output);
+        // What the tool gave back is outside text, as is the summary written from it: each goes framed as the tool's.
+        var source = new OutsideSource(OutsideSourceKind.ToolResult, toolName);
+        string input = output.Length <= turns.SummaryInputCharacters
+            ? new OutsideText(source, output).Framed()
+            : Cut(source, output);
 
         try
         {
@@ -68,7 +74,7 @@ internal sealed class OversizedResults(IChatClient summaryClient, TurnLimits tur
                     messages, new ChatOptions { MaxOutputTokens = turns.OutputTokens }, cancellationToken);
             if (!string.IsNullOrWhiteSpace(response.Text))
             {
-                var summarised = new SummarisedResultHoles(note, response.Text);
+                var summarised = new SummarisedResultHoles(note, new OutsideText(source, response.Text).Framed());
                 string summary = MessageText.Format(AgentToolMessage.SummarisedResult, summarised);
                 ToolCallRecords.OversizedToolResult(toolName, arguments, output.Length, userRequest, "summarised",
                     summary.Length);
@@ -81,18 +87,24 @@ internal sealed class OversizedResults(IChatClient summaryClient, TurnLimits tur
             Log.Log(LogLevel.Warning, AgentLogMessage.SummaryFailed, failed);
         }
 
-        string truncated = $"{note}\n{ProcessRunner.Truncate(output, turns.ToolResultCharacters)}";
+        // The cut is framed after it is made, so the frame closes whatever was cut away.
+        string kept = ProcessRunner.Truncate(output, turns.ToolResultCharacters);
+        string truncated = $"{note}\n{new OutsideText(source, kept).Framed()}";
         ToolCallRecords.OversizedToolResult(toolName, arguments, output.Length, userRequest, "truncated",
             truncated.Length);
         return truncated;
     }
 
-    /// <summary>The start of an output too big even to summarise, and how much of it the summary won't see.</summary>
-    private string Cut(string output)
+    /// <summary>
+    /// The start of an output too big even to summarise, framed, and after the frame how much of it the summary won't
+    /// see.
+    /// </summary>
+    private string Cut(OutsideSource source, string output)
     {
         int kept = turns.SummaryInputCharacters;
         string unseen = (output.Length - kept).ToString("N0", CultureInfo.InvariantCulture);
         var cut = new SummaryInputCutHoles(unseen);
-        return $"{output[..kept]}{MessageText.Format(AgentToolMessage.SummaryInputCut, cut)}";
+        string framed = new OutsideText(source, output[..kept]).Framed();
+        return $"{framed}{MessageText.Format(AgentToolMessage.SummaryInputCut, cut)}";
     }
 }

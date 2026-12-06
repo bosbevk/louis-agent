@@ -166,7 +166,12 @@ page that leaves its own pacing off, and the other way round.
 A tool call can go wrong in a few ways, and each one has a guard.
 
 A tool can hand back far too much. If a result is over 50,000 characters, a separate model call, with no tools,
-summarises it first, so the model's context doesn't fill up with one page.
+summarises it first, so the model's context doesn't fill up with one page. What it hands the summary model is the
+result inside an outside-text frame named by the tool, and the summary comes back inside one too. If the summary
+fails, the result is cut to 50,000 characters and then framed, so the frame closes whatever was cut away. A frame
+already in the result, a page's, sits inside the tool's frame with its lines made harmless, so there is only ever one
+frame the model can read as open or closed. The frame's boundary is made from the text, so a replay sends the summary
+model the same bytes and finds its recorded answer.
 
 The model can also get cut off by its output limit halfway through writing a call. A half-written call is never
 run. When the turn is streaming, the model is asked to carry on instead, up to 3 times.
@@ -470,8 +475,11 @@ different roads.
 
 The model comes at start-up. The host wraps the instance's own model, and one for each profile
 `Llm:Profiles` lists, into `ToolModels`: `Instance`, and `Named("haiku")` for a profile by its name. Each is
-wrapped once, the way the summaries' model is. It is traced, it answers from the eval's recordings when a trial
-replays, and each request writes one ledger row whose purpose is `tool`, inside the turn it ran in, so the turn's
+wrapped once, the way the summaries' model is. Its outermost layer, `PrinciplesFirstChatClient`, puts the
+principles first on every request, before any system message of the pack's own, whether the pack asks for the answer
+whole or streamed, so a model reading a photo or a file a person sent is held to the same principles as the agent.
+It is traced, it answers from the eval's recordings when a trial replays, and each request writes one ledger row
+whose purpose is `tool`, inside the turn it ran in, so the turn's
 cost includes the reading and the ledger still tells it apart from the turn's own requests. A name that isn't a
 profile throws at start-up, naming the profiles there are, so a typo never waits for a user's first upload. The
 program's catalogue function gets these models and builds each pack with the one it picks, in code. The pack only
@@ -744,7 +752,7 @@ This part is for looking things up: every folder and file of core, and what's in
 | `Agent/AgentEngineBuilder.cs` | The one way to make an engine (the Gang of Four's Builder): `AgentEngine.CreateBuilder(skills, model, options, limits)`, then a `WithX` call for each part that differs from its default, then `Build()`; the host's `AgentEngineFactory` builds every engine this way |
 | `Agent/AgentEngineParts.cs` | Everything an engine is made of besides its skills, its model and its settings, one record that takes the engine's limits and holds each other part's default (Fowler's Introduce Parameter Object): the builder fills it, the constructor reads it |
 | `Agent/EngineTools/EngineSkills.cs` | The engine's own skills set up in one place: the script runners, the skills folder's library the host's engines share, read when first used, the door, drafting, reload and the commands a person types |
-| `Agent/Turns/` | `TurnRunner` (one turn: the conversation started and added to, its tools and system prompt as they were at its start, the reply whole or streamed, a cut-off reply continued; it opens the turn's span (F52), made current again after every `yield` of the streamed form), `ChatPipeline` (the middleware in its order, and the summaries' client; every model request traced (OpenTelemetry, no content)), `ToolCallText` (a call's arguments on one line for the CLI and Rider), `TurnEnding` (when a tool ends the turn, and whether the person said stop), `TurnTools` (the running turn's conversation's tools, an ambient scope the guards read for the loop's final request) |
+| `Agent/Turns/` | `TurnRunner` (one turn: the conversation started and added to, its tools and system prompt as they were at its start, the reply whole or streamed, a cut-off reply continued; it opens the turn's span (F52), made current again after every `yield` of the streamed form), `ChatPipeline` (the middleware in its order, and the summaries' client; every model request traced (OpenTelemetry, no content)), `PrinciplesFirstChatClient` (the principles first on every request of the summaries' and the tools' models), `ToolCallText` (a call's arguments on one line for the CLI and Rider), `TurnEnding` (when a tool ends the turn, and whether the person said stop), `TurnTools` (the running turn's conversation's tools, an ambient scope the guards read for the loop's final request) |
 | `Agent/Turns/Pacing/` | `PacedStream` (the stream operator `turn.Paced(clock)`: a turn's text handed out at `WordPace`'s pace in whole words, everything else in the turn's order, when `Agent:StreamPace` is on), `WaitingText` (the text not yet handed out, cut on a whole word) |
 | `Agent/EngineTools/Skills/SkillReadTools.cs` | `ReadSkill`: one of the identity's on-demand skills by its name (F129), only that identity's |
 | `Agent/EngineTools/OwnTools.cs` | The tools an engine registers itself: the clock in every session, the toolsets' objects, and the self-extension tools as the `skills` toolset, the door to the skills the agent keeps among them (F97.1) |

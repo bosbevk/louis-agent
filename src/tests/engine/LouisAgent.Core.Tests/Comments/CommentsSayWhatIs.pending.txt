@@ -487,7 +487,6 @@ src/tests/engine/LouisAgent.Core.Tests/Hosting/Catalogue/ReadSampleTools.cs
 src/tests/engine/LouisAgent.Core.Tests/Hosting/Prompts/SkillLoaderHeadersTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Hosting/Prompts/SkillLoaderSkillsTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Hosting/Prompts/SkillLoaderTests.cs
-src/tests/engine/LouisAgent.Core.Tests/Hosting/SessionLlms/ToolModelsTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Layout/EngineAsksItsTypesTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Layout/PagesHoldNoHtmlTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Llm/Caching/PromptCachingChatClientTests.cs
