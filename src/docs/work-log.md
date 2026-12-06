@@ -17,7 +17,7 @@
 | Kind | Done | Open |
 |---|---|---|
 | Features (`F`) | 198 | 80 |
-| Fixes (`FX`) | 341 | 9 |
+| Fixes (`FX`) | 342 | 9 |
 | Cleanups (`CL`) | 64 | 33 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
@@ -363,10 +363,11 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (341 done)
+## Fixes (342 done)
 
 | Id | When | What |
 |---|---|---|
+| FX358 | 2026-12-06 | In a git repository, a text search skips what its `.gitignore` leaves out, unless the model asks for it with `includeIgnored` |
 | FX359 | 2026-12-06 | The framework Orbi's eval asks about the coding agent's program as it is today, and the CLI's docs show its real `Program.cs` |
 | FX357 | 2026-12-06 | A turn never ends as cards with no words: a tool that ends the turn is refused until the model has written something in it |
 | FX356 | 2026-12-06 | The git tools leave a secret file's content alone: a diff lists it and shows none of it, and a blame of one never runs |

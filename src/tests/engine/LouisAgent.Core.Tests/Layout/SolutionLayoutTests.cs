@@ -67,7 +67,8 @@ public class SolutionLayoutTests
         "LouisAgent.Orchestrator.Tests", "LouisAgent.Orchestrator.IntegrationTests",
         "LouisAgent.Coding.Catalog.IntegrationTests")]
     [TestCase("packs/tests", "LouisAgent.Packs.Web.Tests", "LouisAgent.Packs.Shell.Tests",
-        "LouisAgent.Packs.Shell.IntegrationTests", "LouisAgent.Packs.Files.Tests", "LouisAgent.Packs.Git.Tests",
+        "LouisAgent.Packs.Shell.IntegrationTests", "LouisAgent.Packs.Files.Tests",
+        "LouisAgent.Packs.Files.IntegrationTests", "LouisAgent.Packs.Git.Tests",
         "LouisAgent.Packs.Git.IntegrationTests", "LouisAgent.Packs.DotNet.Tests",
         "LouisAgent.Packs.DotNet.IntegrationTests", "LouisAgent.Packs.Calculator.Tests", "LouisAgent.Packs.Docs.Tests",
         "LouisAgent.Packs.Triage.Tests",

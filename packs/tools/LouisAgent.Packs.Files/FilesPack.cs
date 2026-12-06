@@ -32,7 +32,7 @@ public sealed class FilesPack : IAgentPack
                 return
                 [
                     new WorkspaceFileTools(root), new WorkspaceOrganiseTools(root), new WorkspaceBrowseTools(root),
-                    new WorkspaceSearchTools(root), new DocumentTools(root),
+                    new WorkspaceSearchTools(root, context.Scripts.Account), new DocumentTools(root),
                 ];
             }),
     ];

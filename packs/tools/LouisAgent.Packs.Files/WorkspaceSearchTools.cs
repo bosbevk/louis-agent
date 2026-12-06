@@ -5,6 +5,7 @@ using LouisAgent.Abstractions.Guardrails.Workspace;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Tools;
 using LouisAgent.Abstractions.Tools.Listing;
+using LouisAgent.Packs.Files.Listing;
 using LouisAgent.Packs.Files.Messages;
 using LouisAgent.Packs.Files.Messages.Holes.Directories;
 using LouisAgent.Packs.Files.Messages.Holes.Search;
@@ -32,11 +33,17 @@ public sealed class WorkspaceSearchTools
     /// <summary>The workspace's root, which hits are named from.</summary>
     private readonly string _root;
 
-    /// <summary>The tools over the workspace at <paramref name="root"/>.</summary>
-    public WorkspaceSearchTools(string root)
+    /// <summary>Who git runs as, when a search asks it which files a repository ignores.</summary>
+    private readonly ChildAccount _account;
+
+    /// <summary>
+    /// The tools over the workspace at <paramref name="root"/>, git run as <paramref name="account"/>.
+    /// </summary>
+    public WorkspaceSearchTools(string root, ChildAccount account)
     {
         _boundary = new WorkspaceBoundary(root);
         _root = _boundary.Root;
+        _account = account;
     }
 
     /// <summary>
@@ -49,7 +56,8 @@ public sealed class WorkspaceSearchTools
         text match, returning each hit as path:line: text; a line longer than 200 characters shows the part around
         the match, marked as cut, and ReadWorkspaceFile reads it whole. Only a fixed set of extensions is searched
         (code, config, markdown, etc.), and sensitive files, files over 1 MB, and excluded directories (.git,
-        node_modules, bin, obj, etc.) are skipped. Results stop at maxResults (1-100, default 30) even if more matches
+        node_modules, bin, obj, etc.) are skipped. Inside a git repository, files its .gitignore leaves out are
+        skipped too, unless includeIgnored is true. Results stop at maxResults (1-100, default 30) even if more matches
         exist, so a "no matches" result does not prove the term is absent from excluded files. Use FindFiles instead
         when you're matching file names rather than file content.
         """)]
@@ -59,18 +67,26 @@ public sealed class WorkspaceSearchTools
         [Description("Maximum number of matching lines to return (1-100).")]
         int maxResults = 30,
         [Description("Workspace-relative folder to search in, such as the repository you were given; '.' for all.")]
-        string searchPath = ".")
+        string searchPath = ".",
+        [Description("Also search the files the repository's .gitignore leaves out, such as logs and local data.")]
+        bool includeIgnored = false)
     {
         if (string.IsNullOrWhiteSpace(query)) return MessageText.Format(WorkspaceToolMessage.WorkspaceSearchQueryEmpty);
 
         maxResults = Math.Clamp(maxResults, 1, MostMatches);
         var matches = new List<string>();
+        string folder = _boundary.Resolve(searchPath);
+
+        // In a repository, only the files git shows, unless the model asked for the ignored ones too.
+        IReadOnlySet<string> shown = new HashSet<string>();
+        bool listed = !includeIgnored && RepositoryFiles.TryList(folder, _root, _account, out shown);
 
         // From the folder asked for, held inside the workspace, until enough lines are found; hits keep their paths
         // from the workspace's root.
-        foreach (string path in WorkspaceWalk.EnumerateFiles(_boundary.Resolve(searchPath)))
+        foreach (string path in WorkspaceWalk.EnumerateFiles(folder))
         {
             if (matches.Count == maxResults) break;
+            if (listed && !shown.Contains(path)) continue;
             if (!IsSearched(path)) continue;
             AddMatches(path, query, maxResults, matches);
         }

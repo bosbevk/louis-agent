@@ -1632,7 +1632,7 @@
     },
     {
       "Name": "SearchWorkspace",
-      "Description": "Recursively search source and documentation files under the workspace root for a case-insensitive literal\ntext match, returning each hit as path:line: text; a line longer than 200 characters shows the part around\nthe match, marked as cut, and ReadWorkspaceFile reads it whole. Only a fixed set of extensions is searched\n(code, config, markdown, etc.), and sensitive files, files over 1 MB, and excluded directories (.git,\nnode_modules, bin, obj, etc.) are skipped. Results stop at maxResults (1-100, default 30) even if more matches\nexist, so a \"no matches\" result does not prove the term is absent from excluded files. Use FindFiles instead\nwhen you're matching file names rather than file content.",
+      "Description": "Recursively search source and documentation files under the workspace root for a case-insensitive literal\ntext match, returning each hit as path:line: text; a line longer than 200 characters shows the part around\nthe match, marked as cut, and ReadWorkspaceFile reads it whole. Only a fixed set of extensions is searched\n(code, config, markdown, etc.), and sensitive files, files over 1 MB, and excluded directories (.git,\nnode_modules, bin, obj, etc.) are skipped. Inside a git repository, files its .gitignore leaves out are\nskipped too, unless includeIgnored is true. Results stop at maxResults (1-100, default 30) even if more matches\nexist, so a \"no matches\" result does not prove the term is absent from excluded files. Use FindFiles instead\nwhen you're matching file names rather than file content.",
       "Schema": {
         "type": "object",
         "properties": {
@@ -1649,6 +1649,11 @@
             "description": "Workspace-relative folder to search in, such as the repository you were given; '.' for all.",
             "type": "string",
             "default": "."
+          },
+          "includeIgnored": {
+            "description": "Also search the files the repository's .gitignore leaves out, such as logs and local data.",
+            "type": "boolean",
+            "default": false
           }
         },
         "required": [
