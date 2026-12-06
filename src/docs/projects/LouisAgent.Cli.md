@@ -18,9 +18,24 @@ that never reach the model, the cost line after each answer, and how it finds it
 
 ### 1. Starting
 
-Your program makes .NET's host builder with `Host.CreateApplicationBuilder(args)`, names its providers, its parts
-and its catalogue in one `builder.AddLouisAgent(agent => …)` call, and runs the host it made with
-`builder.Build().RunCliAsync(args)`. That asks the host for its context, which core builds with `AgentHost.Build` the
+Your program makes .NET's host builder with `Host.CreateApplicationBuilder()`, with no arguments: the command
+line's words are the prompt, never the host's settings. It names its providers, its parts and its catalogue in one
+`builder.AddLouisAgent(…)` call, and runs the host it made with `builder.Build().RunCliAsync(args)`. The coding demo
+keeps what it names in a method of its own, `CodingCliComposition.Compose`, which its `Program.cs` hands to the
+builder, so the whole program is three lines after its usings:
+
+```csharp
+using LouisAgent.Cli;
+using LouisAgent.CodingCli;
+using LouisAgent.Core.Hosting.Builder;
+using Microsoft.Extensions.Hosting;
+
+var builder = Host.CreateApplicationBuilder();
+builder.AddLouisAgent(CodingCliComposition.Compose);
+await builder.Build().RunCliAsync(args);
+```
+
+`RunCliAsync` asks the host for its context, which core builds with `AgentHost.Build` the
 first time it is asked, and hands the engine to a `ConsoleChat`. That is the one way in. If you passed a prompt, the
 chat answers that one prompt and stops (`RunSinglePromptAsync`). Otherwise it opens the interactive loop
 (`RunAsync`). The library never picks a pack itself: your program names its

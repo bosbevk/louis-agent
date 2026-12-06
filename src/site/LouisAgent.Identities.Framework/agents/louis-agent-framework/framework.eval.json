@@ -71,7 +71,7 @@
             "under 60s"
           ],
           "criteria": [
-            "Gives the whole program in one fenced C# block, its using lines included",
+            "Gives each file of the program whole, its using lines included, each in its own fenced C# block, the page's composition unchanged",
             "Under the code, names the settings it needs to run, one line each"
           ]
         }
@@ -175,7 +175,7 @@
       "page": "/getting-started",
       "turns": [
         {
-          "ask": "Explain this code, Program.cs:\n\n```csharp\nusing LouisAgent.Cli;\nusing LouisAgent.Coding;\nusing LouisAgent.Core.Anthropic;\nusing LouisAgent.Core.Hosting.Builder;\nusing LouisAgent.Core.Ollama;\nusing LouisAgent.Core.OpenAi;\nusing LouisAgent.Core.Telemetry;\nusing LouisAgent.Core.Web;\nusing Microsoft.Extensions.Hosting;\n\n// Usage: LouisAgent.CodingCli [prompt]. It loads what this demo's catalogue names.\n// No args for the builder: they are the prompt, never the host's settings.\nvar builder = Host.CreateApplicationBuilder();\nbuilder.AddLouisAgent(agent => agent\n    .Anthropic().Ollama().OpenAi()\n    .Web().Telemetry().Console()\n    .AddCatalog(CodingCatalog.Create()));\nawait builder.Build().RunCliAsync(args);\n```",
+          "ask": "Explain this code, CodingCliComposition.cs:\n\n```csharp\nusing LouisAgent.Coding;\nusing LouisAgent.Core.Anthropic;\nusing LouisAgent.Core.Hosting.Builder;\nusing LouisAgent.Core.Ollama;\nusing LouisAgent.Core.OpenAi;\nusing LouisAgent.Core.Telemetry;\nusing LouisAgent.Core.Web;\n\nnamespace LouisAgent.CodingCli;\n\n/// <summary>\n/// The coding agent in the terminal: the model providers, web access, telemetry and the console, a push that waits\n/// for a person, and what this demo's catalogue names.\n/// </summary>\npublic static class CodingCliComposition\n{\n    /// <summary>Names the host's parts and its catalogue on the builder.</summary>\n    public static void Compose(LouisAgentBuilder agent) => agent\n        .Anthropic().Ollama().OpenAi()\n        .Web().Telemetry().Console()\n        .Approvals(AskBeforePush.Instance)\n        .AddCoding();\n}\n```",
           "facts": [
             "no-error",
             "has-words",
@@ -184,7 +184,7 @@
           ],
           "criteria": [
             "Opens with one sentence that says what the whole listing does",
-            "Explains only lines the listing has, naming AddLouisAgent, AddCatalog and RunCliAsync"
+            "Explains only lines the listing has, naming Compose, Approvals and AddCoding. What a line is for is fine; how a call works inside is not"
           ]
         }
       ]

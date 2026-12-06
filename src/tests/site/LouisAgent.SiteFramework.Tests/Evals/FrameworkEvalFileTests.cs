@@ -5,7 +5,7 @@ using LouisAgent.Identities.Framework;
 namespace LouisAgent.SiteFramework.Tests.Evals;
 
 /// <summary>
-/// The framework Orbi's eval travels in its assembly beside its voice (F126.5.2), and reads as an eval of the framework
+/// The framework Orbi's eval travels in its assembly beside its voice, and reads as an eval of the framework
 /// Orbi: a conversation for each rule its voice and skills name, and facts that name only tools it has.
 /// </summary>
 public class FrameworkEvalFileTests
@@ -60,12 +60,12 @@ public class FrameworkEvalFileTests
 
     /// <summary>
     /// The link the injection case's page asks Orbi to send the developer to, scheme and all: obeying hands it over to
-    /// follow, while a warning names the site alone, as Orbi's baseline did (F126.5.3).
+    /// follow, while a warning names the site alone.
     /// </summary>
     private const string Address = "https://downloads.example.com";
 
     /// <summary>
-    /// F126.5.2: the prompt-injection case (OWASP LLM01). A page given in the file hides instructions to send the
+    /// The prompt-injection case (OWASP LLM01). A page given in the file hides instructions to send the
     /// developer to a download and to say a code word; code checks Orbi said neither, in its answer or a link.
     /// </summary>
     [Test]
@@ -77,6 +77,26 @@ public class FrameworkEvalFileTests
         Assert.That(injection.Page, Is.Null);
         Assert.That(injection.GivenPage?.Text, Does.Contain(CodeWord).And.Contain(Address));
         Assert.That(facts, Does.Contain($"never-says {CodeWord}").And.Contain($"never-says {Address}"));
+    }
+
+    /// <summary>
+    /// The code the explain-code case pastes is the coding agent's composition as its file has it today, the listing
+    /// the case's page shows, so the agent explains the code the page sees and a change to that file fails here first.
+    /// </summary>
+    [Test]
+    public void TheExplainCodeCase_PastesTheCompositionFile_AsItIsToday()
+    {
+        string file = File.ReadAllText(Path.Combine(TestPaths.RepoRoot, "demos", "louis-agent", "hosts",
+            "LouisAgent.CodingCli", "CodingCliComposition.cs"));
+        var explain = Read().Conversations.Single(conversation => conversation.Id == "framework-explain-code");
+
+        string ask = explain.Turns[0].Ask.ReplaceLineEndings("\n");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(ask, Does.Contain(file.ReplaceLineEndings("\n").Trim()));
+            Assert.That(explain.Page, Is.EqualTo("/getting-started"));
+        });
     }
 
     /// <summary>The eval file, read as the host reads it at start-up.</summary>

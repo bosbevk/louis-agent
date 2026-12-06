@@ -710,7 +710,6 @@ src/tests/site/LouisAgent.Site.Tests/Showroom/ShowroomPagesTests.cs
 src/tests/site/LouisAgent.Site.Tests/Showroom/ShowroomRecordingsTests.cs
 src/tests/site/LouisAgent.Site.Tests/Styles/StylesheetTests.cs
 src/tests/site/LouisAgent.SiteFramework.Tests/Admin/FrameworkAdminTests.cs
-src/tests/site/LouisAgent.SiteFramework.Tests/Evals/FrameworkEvalFileTests.cs
 src/tests/site/LouisAgent.SiteFramework.Tests/Host/FrameworkEvalRoutesTests.cs
 src/tests/site/LouisAgent.SiteFramework.Tests/Host/FrameworkSiteTests.cs
 src/tests/site/LouisAgent.SiteFramework.Tests/Layout/FrameworkLayoutTests.cs
