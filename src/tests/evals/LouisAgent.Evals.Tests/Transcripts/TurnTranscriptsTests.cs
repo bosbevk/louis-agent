@@ -64,6 +64,25 @@ public class TurnTranscriptsTests
         Assert.That(transcript.Answer, Is.EqualTo("Hi.\n\nTwo ways in."));
     }
 
+    /// <summary>
+    /// Words written beside the call that carries the answer, after the turn's last other call, are the answer said
+    /// twice: the person reads the call's own, once. Words before that other call stay.
+    /// </summary>
+    [Test]
+    public void WordsWrittenBesideTheCallThatCarriesThem_AreReadOnce()
+    {
+        SessionEvent[] events =
+        [
+            Started(), Text("Let me look."), ToolUse("t1", "ShowPage", "{}"), ToolResult("t1", "Shown."),
+            Text("Two ways in."), ToolUse("t2", "Offer", """{"answer":"Two ways in.","question":"Q?"}"""),
+            ToolResult("t2", "Offered.")
+        ];
+
+        var transcript = TurnTranscripts.Of(Ask, events, Took);
+
+        Assert.That(transcript.Answer, Is.EqualTo("Let me look.\n\nTwo ways in."));
+    }
+
     /// <summary>A result the stream marks as an error is a failed call.</summary>
     [Test]
     public void AResultThatFailed_IsMarkedFailed()

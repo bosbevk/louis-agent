@@ -126,6 +126,35 @@ public class BlocksViewTests
         });
     }
 
+    /// <summary>
+    /// Words written beside the call that carries the answer, after the turn's last other call, are drawn from the
+    /// call alone, once; words before that other call stay.
+    /// </summary>
+    [Test]
+    public void WordsWrittenBesideTheCallThatCarriesThem_AreDrawnOnce()
+    {
+        using var ctx = new BunitContext();
+        ctx.Services.AddSingleton(new ChatText());
+        Block[] blocks =
+        [
+            new() { Kind = BlockKind.Text, Text = "Let me look." },
+            new() { Kind = BlockKind.Tool, ToolName = "ShowPage", ToolInput = "{}", ToolResult = "Shown." },
+            new() { Kind = BlockKind.Text, Text = "Two ways in." },
+            new()
+            {
+                Kind = BlockKind.Tool,
+                ToolName = "Offer",
+                ToolInput = """{"answer":"Two ways in.","question":"Next?","choices":[{"label":"A"},{"label":"B"}]}""",
+                ToolResult = "Offered."
+            }
+        ];
+
+        var cut = ctx.Render<BlocksView>(p => p.Add(x => x.Blocks, [.. blocks]).Add(x => x.ShowWork, false));
+
+        Assert.That(cut.FindAll(".markdown").Select(words => words.TextContent.Trim()),
+            Is.EqualTo(new[] { "Let me look.", "Two ways in." }));
+    }
+
     /// <summary>A failed tool is marked failed, with its result.</summary>
     [Test]
     public void AFailedTool_IsMarkedFailed_WithItsResult()

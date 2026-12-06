@@ -19,9 +19,24 @@ public static class CardsLast
     /// <summary>The blocks with the cards and the choices moved under the rest, their words kept in place.</summary>
     public static IEnumerable<Block> Of(IEnumerable<Block> blocks)
     {
-        var all = blocks.ToList();
+        var all = WithoutWordsSaidAgain(blocks.ToList());
         return all.SelectMany(WordsOrWork).Concat(all.Where(IsCard));
     }
+
+    /// <summary>
+    /// The blocks without the words a model also wrote beside the call that carries them, so they are read once.
+    /// </summary>
+    private static List<Block> WithoutWordsSaidAgain(List<Block> all)
+    {
+        if (!all.Any(Carries)) return all;
+
+        // The words after the turn's last call that carries none were written beside the answer the call carries.
+        int lastOther = all.FindLastIndex(block => block.Kind == BlockKind.Tool && !Carries(block));
+        return all.Where((block, at) => block.Kind != BlockKind.Text || at < lastOther).ToList();
+    }
+
+    /// <summary>A call that carries the answer's words.</summary>
+    private static bool Carries(Block block) => CallWords.Of(block).Length > 0;
 
     /// <summary>A block that isn't a card as it is, and a card's own answer as words, if it carries one.</summary>
     private static IEnumerable<Block> WordsOrWork(Block block)

@@ -176,7 +176,8 @@ no, it throws `SessionRefusedException` with the status and the API's own reason
 `TurnTranscripts` turns a turn's stream into its transcript. The text deltas join into the answer, and thinking is
 never part of it. After them comes the `answer` a call that asks the person carries in its input, the name
 `EndsTurnAttribute.Answer` gives it, a blank line between, when the call wasn't refused: that is what the person read
-over the cards. Each tool call is its name and its input, and its result is the result block whole, failed when
+over the cards. Text written after the turn's last call that carries no answer is that same answer said beside the
+call, so when a call carries one, that text is left out, as the chat leaves it out. Each tool call is its name and its input, and its result is the result block whole, failed when
 the stream says so. An `error` event is the turn's error. An agent the turn asked streams its own events nested
 under the call that asked it, and those stay out: the call to `AskAgent` is already one of this turn's calls, with
 the answer as its result, and that is what the facts about another agent read. The cost is read apart, from the

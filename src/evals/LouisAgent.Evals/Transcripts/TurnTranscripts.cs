@@ -37,9 +37,13 @@ public static class TurnTranscripts
             .Select(call => CallOf(call, results[call.GetProperty("id").GetString() ?? ""].LastOrDefault()))
             .ToList();
 
-        // The person reads the text, then the answer a call that asks them carries, as the chat draws it.
-        string text = string.Concat(events.OfType<ContentBlockDelta>().Select(TextOf));
-        var carried = calls.Where(call => !call.Failed).Select(CarriedOf).Where(words => words.Length > 0);
+        // The person reads the text, then the answer a call that asks them carries, as the chat draws it: words
+        // written after the turn's last call that carries none were that answer said beside it, so they go.
+        var carried = calls.Select(call => call.Failed ? "" : CarriedOf(call)).ToList();
+        int lastOther = carried.Any(words => words.Length > 0) ? carried.FindLastIndex(words => words.Length == 0) + 1
+            : calls.Count + 1;
+        string text = string.Concat(WrittenAfterCalls(events).Where(said => said.Calls < lastOther)
+            .Select(said => said.Text));
         string answer = string.Join("\n\n", carried.Prepend(text).Where(words => words.Length > 0));
         string? error = events.OfType<ErrorReported>().Select(MessageOf).LastOrDefault();
         return new TurnTranscript(ask, answer, calls, took, error);
@@ -83,6 +87,17 @@ public static class TurnTranscripts
         if (input.RootElement.ValueKind != JsonValueKind.Object) return "";
         if (!input.RootElement.TryGetProperty(EndsTurnAttribute.Answer, out var answer)) return "";
         return answer.ValueKind == JsonValueKind.String ? answer.GetString()?.Trim() ?? "" : "";
+    }
+
+    /// <summary>Each piece of text the turn wrote, with how many of its calls came before it.</summary>
+    private static IEnumerable<(int Calls, string Text)> WrittenAfterCalls(IReadOnlyList<SessionEvent> events)
+    {
+        int calls = 0;
+        foreach (var e in events)
+        {
+            if (e is ContentBlockStarted start && TypeOf(start.Data.GetProperty(ContentBlock)) == ToolUse) calls++;
+            if (e is ContentBlockDelta delta) yield return (calls, TextOf(delta));
+        }
     }
 
     /// <summary>The piece of the answer a delta carries; thinking is never part of the answer.</summary>

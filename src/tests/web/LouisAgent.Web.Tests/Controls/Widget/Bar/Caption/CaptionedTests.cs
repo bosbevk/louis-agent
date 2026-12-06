@@ -54,6 +54,18 @@ public class CaptionedTests
         Assert.That((caption?.Words, caption?.Question), Is.EqualTo(("Two ways in.", "Where to?")));
     }
 
+    /// <summary>The answer an Offer carries, also written beside it, is the caption's words once.</summary>
+    [Test]
+    public void AnOffersAnswerWrittenBesideIt_IsTheCaptionsWordsOnce()
+    {
+        var offer = Call("Offer",
+            """{"answer":"Two ways in.","question":"Where to?","choices":[{"label":"A"},{"label":"B"}]}""");
+
+        var caption = Captioned.Of(Answer(Said("Two ways in."), offer));
+
+        Assert.That(caption?.Words, Is.EqualTo("Two ways in."));
+    }
+
     /// <summary>
     /// An answer still coming in, with no words and no choices yet, is no caption: the orb says the guide is at work.
     /// </summary>

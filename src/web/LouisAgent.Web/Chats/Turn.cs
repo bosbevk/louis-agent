@@ -80,11 +80,9 @@ public sealed class Turn
     public bool ShowedAPlace => Blocks.Any(block => ShowPageCall.PathOf(block) is not null);
 
     /// <summary>
-    /// What the agent said in this turn, in order, a blank line between: its text, and the answer its choices or its
-    /// form carried.
+    /// What the agent said in this turn, in order, a blank line between, as the chat draws it: its text, and the answer
+    /// its choices or its form carried.
     /// </summary>
-    public string Words => string.Join("\n\n", Blocks.Select(Said).Where(words => words.Length > 0));
-
-    /// <summary>The words one block says: a text's own, an offer's or a form's answer, and nothing else.</summary>
-    private static string Said(Block block) => block.Kind == BlockKind.Text ? block.Text : CallWords.Of(block);
+    public string Words => string.Join("\n\n", CardsLast.Of(Blocks)
+        .Where(block => block.Kind == BlockKind.Text && block.Text.Length > 0).Select(block => block.Text));
 }
