@@ -56,7 +56,8 @@ the agent wrote (`Tools/Cards/CardCheck`, `OfferCheck`) and answer *shown* or *o
 twice) and a kind from `Tools/Forms/FieldKind`: Name, Phone, Email, Text for one line, or LongText for a box that
 grows. `FormCheck` checks it. `Offer` and `AskFor` are marked `[EndsTurn]`: once one works, the engine ends the turn,
 so the agent waits for the pick or the form, and an answer that ended that way owes nothing to the guide's closing
-choices. Each message's holes are a record in `Messages/Holes/`, named by `[Holes]`.
+choices. The engine runs either only after the agent has written words in that turn, so a visitor never gets the
+cards or the form with nothing said. Each message's holes are a record in `Messages/Holes/`, named by `[Holes]`.
 
 The checks are a tested duplicate. The diagrams library under `src/web/` reads and draws the ticket, and a pack
 references no web, so `CardCheck` holds the library's rules (the icons, the tones, the rows) and `CardCheckTests`

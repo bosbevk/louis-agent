@@ -30,20 +30,27 @@ public class EndsEachAnswerTests
             good ? "Asked: 2 to fill in." : "Error: not asked. The form needs its question.";
     }
 
-    /// <summary>A model reply that asks with a form, a good one or a refused one.</summary>
+    /// <summary>A model reply that asks with a form, a good one or a refused one, after its words.</summary>
     private static ChatResponse CallsForm(bool good)
     {
         var formArguments = new Dictionary<string, object?> { ["good"] = good };
         return new ChatResponse(new ChatMessage(ChatRole.Assistant,
-            [new FunctionCallContent("call_f", nameof(AskingTools.Form), formArguments)]));
+        [
+            new TextContent("A few details."),
+            new FunctionCallContent("call_f", nameof(AskingTools.Form), formArguments)
+        ]));
     }
 
     /// <summary>A model reply that only talks.</summary>
     private static ChatResponse Says(string text) => new(new ChatMessage(ChatRole.Assistant, text));
 
-    /// <summary>A model reply that calls Ask.</summary>
-    private static ChatResponse CallsAsk() => new(new ChatMessage(ChatRole.Assistant,
-        [new FunctionCallContent("call_1", nameof(AskingTools.Ask), new Dictionary<string, object?>())]));
+    /// <summary>A model reply that calls Ask, after its words when it has any.</summary>
+    private static ChatResponse CallsAsk(string? words = "Pick one.", string id = "call_1")
+    {
+        var call = new FunctionCallContent(id, nameof(AskingTools.Ask), new Dictionary<string, object?>());
+        IList<AIContent> contents = words is null ? [call] : [new TextContent(words), call];
+        return new ChatResponse(new ChatMessage(ChatRole.Assistant, contents));
+    }
 
     /// <summary>The guide's stop, as its identity names it.</summary>
     private static readonly string[] Stops = ["Stop here"];
@@ -101,6 +108,30 @@ public class EndsEachAnswerTests
                 Has.Property(nameof(ChatMessage.Role)).EqualTo(ChatRole.User)
                     .And.Property(nameof(ChatMessage.Text)).Contains(nameof(AskingTools.Ask)),
                 "a request ends with the person's message: Anthropic refuses an assistant prefill");
+        });
+    }
+
+    /// <summary>
+    /// An answer that only thought gets the owed tool required, but a required call can carry no words, so it is
+    /// refused; the next request lets the model choose again, and its words with the tool end the turn.
+    /// </summary>
+    [Test]
+    public async Task AnAnswerThatOnlyThought_GetsWordsBeforeItsTool()
+    {
+        var thought = new ChatResponse(new ChatMessage(ChatRole.Assistant, [new TextReasoningContent("Hm.")]));
+        var client = new FakeChatClient(_ => thought, _ => CallsAsk(words: null), _ => CallsAsk(id: "call_2"),
+            _ => Says("Never asked."));
+
+        await RunTurnAsync(client, endsWith: nameof(AskingTools.Ask));
+
+        var refused = client.Requests[2].Messages.SelectMany(message => message.Contents)
+            .OfType<FunctionResultContent>().Single().Result?.ToString();
+        Assert.Multiple(() =>
+        {
+            Assert.That(client.Requests, Has.Count.EqualTo(3));
+            Assert.That(refused, Does.StartWith("Error:"));
+            Assert.That(client.Requests[2].Options!.ToolMode,
+                Is.Not.EqualTo(ChatToolMode.RequireSpecific(nameof(AskingTools.Ask))));
         });
     }
 

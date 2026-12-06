@@ -8,18 +8,32 @@ namespace LouisAgent.Core.Agent.Turns;
 /// choice or a form) and it worked. A refused call ended nothing, since the model will ask again.
 /// </summary>
 /// <remarks>
-/// Extract Function (Fowler), shared: the tool-call guard stops the turn by this rule (FX138), and the turn runner
-/// counts an answer closed by it (F127.4.3), so a form owes no choices beside it. One rule in one place means the turn
-/// that stopped and the answer that counts as closed can't drift apart.
+/// Extract Function (Fowler), shared: the tool-call guard stops the turn by this rule and refuses an ending with no
+/// words before it, and the turn runner counts an answer closed by it, so a form owes no choices beside it. One rule
+/// in one place means the turn that stopped and the answer that counts as closed can't drift apart.
 /// </remarks>
 public static class TurnEnding
 {
     /// <summary>Whether this tool's result ends the turn.</summary>
     public static bool Ends(AIFunction function, string result) =>
-        function.UnderlyingMethod?.IsDefined(typeof(EndsTurnAttribute), inherit: true) == true &&
-        !result.StartsWith("Error:", StringComparison.Ordinal);
+        EndsTurn(function) && !result.StartsWith("Error:", StringComparison.Ordinal);
 
-    /// <summary>Whether an answer ended the turn with one of the turn's tools: a call made, and its result one that ends.</summary>
+    /// <summary>Whether this is a tool that ends the turn when it works.</summary>
+    public static bool EndsTurn(AIFunction function) =>
+        function.UnderlyingMethod?.IsDefined(typeof(EndsTurnAttribute), inherit: true) == true;
+
+    /// <summary>
+    /// Whether the model has written words to the person in this turn, in the messages from where the turn's replies
+    /// begin: thinking is not words.
+    /// </summary>
+    public static bool HasSaid(IEnumerable<ChatMessage> messages, int start) =>
+        messages.Skip(start).Where(message => message.Role == ChatRole.Assistant)
+            .SelectMany(message => message.Contents).OfType<TextContent>()
+            .Any(text => !string.IsNullOrWhiteSpace(text.Text));
+
+    /// <summary>
+    /// Whether an answer ended the turn with one of the turn's tools: a call made, and its result one that ends.
+    /// </summary>
     public static bool Ended(IReadOnlyList<AIContent> answer, IEnumerable<AITool>? tools)
     {
         var functions = tools?.OfType<AIFunction>().ToList() ?? [];
@@ -40,7 +54,9 @@ public static class TurnEnding
         return stops.Any(stop => string.Equals(stop.Trim(), words, StringComparison.OrdinalIgnoreCase));
     }
 
-    /// <summary>Whether this one call ended the turn: its tool is one that ends, and its result says it worked.</summary>
+    /// <summary>
+    /// Whether this one call ended the turn: its tool is one that ends, and its result says it worked.
+    /// </summary>
     private static bool EndedBy(FunctionCallContent call, List<AIFunction> functions,
         List<FunctionResultContent> results)
     {

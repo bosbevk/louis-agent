@@ -329,5 +329,6 @@
   "VenvNotCreated": "Error: could not create the virtual environment at <Directory> (on Debian/Ubuntu install the 'python3-venv' package).\n<Output>",
   "VenvNotCreatedYet": "not created yet; PythonInstallPackages creates it",
   "WebAccessNotSetUp": "Error: web access isn't set up on this host: it runs core alone, without the web library. Nothing on the web can be searched, fetched or read here.",
+  "WordsBeforeEnding": "Error: <Tool> was NOT run: it ends your answer, and the person has read no words from you yet. Write your answer to them first, then call <Tool> again in the same reply.",
   "WorkspaceSearchQueryEmpty": "Search query cannot be empty."
 }

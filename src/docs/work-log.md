@@ -17,7 +17,7 @@
 | Kind | Done | Open |
 |---|---|---|
 | Features (`F`) | 198 | 80 |
-| Fixes (`FX`) | 339 | 9 |
+| Fixes (`FX`) | 340 | 9 |
 | Cleanups (`CL`) | 64 | 33 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
@@ -363,10 +363,11 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (339 done)
+## Fixes (340 done)
 
 | Id | When | What |
 |---|---|---|
+| FX357 | 2026-12-06 | A turn never ends as cards with no words: a tool that ends the turn is refused until the model has written something in it |
 | FX356 | 2026-12-06 | The git tools leave a secret file's content alone: a diff lists it and shows none of it, and a blame of one never runs |
 | FX355 | 2026-12-05 | The safety page's *Where it lives* paths are checked to be in the repo, so a guard's moved code can't leave its row pointing nowhere |
 | FX354 | 2026-12-04 | The orchestrator's state folder is refused when it is itself a link, and a socket's file proves the walk asks `IsLink` |
