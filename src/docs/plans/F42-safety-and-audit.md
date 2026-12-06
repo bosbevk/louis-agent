@@ -122,6 +122,15 @@ human in the loop, where an audit line records who approved what.
 - **The investigation lives in skill 15's write-up** (2026-12-03, moved there when F42.1 closed). `investigations/framework-guard-2026-12-03.md` was never
   saved as a file; the research was a project thread, which Louis pasted. Read every mention of that file here as
   [skill 15's write-up, F42.1's section](../learning/15-safety-and-security.md#a-reviewer-that-follows-a-change-across-its-boundaries-f421-2026-12-04).
+- **F42.2's boundary is made from the text, not drawn at random** (2026-12-06, Louis: "last fixes then merge and
+  approve plan", approving [F42.2's plan](F42.2-one-untrusted-frame.md)). It replaces "a random boundary per call" in
+  F42.2's row: 128 bits of SHA-256 over a fixed tag and the length-prefixed source and text, so a replay sends the same
+  bytes where the oversized-result guard frames again after the recording, and a forged closing line is
+  computationally hard to make.
+- **F42.2's frame has no cap of its own** (2026-12-06, the same words). It replaces "and a length cap" in F42.2's row:
+  every path a framed text takes has its bound stated and tested, the missing one, a sequence step's input, is added
+  as `Delegation:SequenceStepInputCharacters` (default 50,000), and whatever cuts or condenses a framed text keeps it
+  closed.
 
 ---
 [Plans](README.md) · Related: [the safety page](../catalogue/safety.md), [Phase 7's draft](phase-7-checked-and-guarded.md),
