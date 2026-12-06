@@ -43,7 +43,7 @@
       {
         "id": "oversized",
         "name": "OversizedResults",
-        "kind": "core's guard, step 5: the principles open its prompt",
+        "kind": "core's guard, step 5: frames what it reads and makes",
         "tone": "violet"
       },
       {
@@ -51,15 +51,57 @@
         "name": "RecordedTool",
         "kind": "unchanged: records and replays what a tool answered",
         "tone": "violet"
+      },
+      {
+        "id": "principles",
+        "name": "PrinciplesFirstChatClient",
+        "kind": "new in step 5: the principles first on every model core hands out",
+        "tone": "violet"
       }
     ],
     "relations": [
-      { "from": "outside", "to": "message", "kind": "uses", "word": "its lines" },
-      { "from": "page", "to": "outside", "kind": "creates", "word": "a page, results" },
-      { "from": "ask", "to": "outside", "kind": "creates", "word": "an answer" },
-      { "from": "sequence", "to": "outside", "kind": "creates", "word": "a step's answers" },
-      { "from": "oversized", "to": "outside", "kind": "creates", "word": "a summary, a cut" },
-      { "from": "recorded", "to": "ask", "kind": "holds", "word": "wraps the tool" }
+      {
+        "from": "outside",
+        "to": "message",
+        "kind": "uses",
+        "word": "its lines"
+      },
+      {
+        "from": "page",
+        "to": "outside",
+        "kind": "creates",
+        "word": "a page, results"
+      },
+      {
+        "from": "ask",
+        "to": "outside",
+        "kind": "creates",
+        "word": "an answer"
+      },
+      {
+        "from": "sequence",
+        "to": "outside",
+        "kind": "creates",
+        "word": "a step's answers"
+      },
+      {
+        "from": "oversized",
+        "to": "outside",
+        "kind": "creates",
+        "word": "a summary, a cut"
+      },
+      {
+        "from": "recorded",
+        "to": "ask",
+        "kind": "holds",
+        "word": "wraps the tool"
+      },
+      {
+        "from": "oversized",
+        "to": "principles",
+        "kind": "uses",
+        "word": "its model"
+      }
     ]
   }
 }
