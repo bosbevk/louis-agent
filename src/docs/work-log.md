@@ -18,11 +18,11 @@
 |---|---|---|
 | Features (`F`) | 197 | 79 |
 | Fixes (`FX`) | 338 | 9 |
-| Cleanups (`CL`) | 62 | 34 |
+| Cleanups (`CL`) | 63 | 33 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
 
-## Open (122)
+## Open (121)
 
 The open rows are in build order. The focus is the framework, getting it ready for the bill checker, its first app,
 as [the roadmap](../../ROADMAP.md) says, and Puls is sidelined until further notice. So the framework's track and
@@ -155,7 +155,6 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | CL76 | Split `FrameworkFeatures` by area before 200 lines | Cleanups |
 | CL83 | Less to read: one record, a sentence a row and a lesson, a short page per skill; six children | Cleanups |
 | CL89 | The tool-call approval card (`ApprovalCard`) pinned to a markup golden, as the skill card is | Cleanups |
-| CL92 | The framework's skills take what Nagwag's copies learned in their trial and first work: twelve skills, a test job for each change | Cleanups |
 | CL84 | Split `DotNetTools` by what its tools do, so it leaves the file-size list (315 lines of code where 200 is the limit) | Later |
 | CL85 | The labels a tool builds in C# made message members (ADR 0009): a file's details, Python's and bash's info, the shell and dotnet tools' `--- output ---` and `Executable:` lines, the repository overview | Later |
 | CL86 | The shared chat's words, `ChatText`, made a `PartWords` dictionary factory (ADR 0132), so each word has its key and a site's copy is one map | Later |
@@ -705,10 +704,11 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | FX2 | 2026-10-10 | The usage probe says which model to pull on an Ollama 404 |
 | FX1 | 2026-10-10 | Keep the tools on the request after the 10-round limit |
 
-## Cleanups (62 done)
+## Cleanups (63 done)
 
 | Id | When | What |
 |---|---|---|
+| CL92 | 2026-12-06 | The framework's skills take what Nagwag's copies learned in their trial and first work: twelve skills, each with a test job for its change, tried alone in a fresh session, and the guide's hard stop on the code review says what its two skills say |
 | CL91 | 2026-12-03 | The fixes' lessons go: a fix's record is its row in the fixes table, and `WriteUpsTests`, `/fix-a-bug` and the docs rule ask for no lesson |
 | CL90 | 2026-12-03 | The feature catalogue kept true: `CatalogueTests` fails on a pack, tool, package or route it doesn't name, the routes read from the hosts' route snapshots, and the lists a feature and a fix finish by name it |
 | CL87 | 2026-12-02 | Onto .NET 11: the framework named once in `Directory.Build.props`, the Microsoft packages at 11.0, the images on 11.0's Ubuntu 26.04, CI on the 11.0 SDK |
