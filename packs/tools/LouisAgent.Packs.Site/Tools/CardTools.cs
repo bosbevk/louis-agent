@@ -63,8 +63,8 @@ public sealed class CardTools
                  Offers the visitor two to four choices as cards under your words, when they must decide something:
                  try a demo, book or not, which plan. Their click comes back as their next message, in the label's
                  words, and they may type their own answer instead. Never act on a choice before it comes back.
-                 It ends your answer the moment it is called, so call it last, after your words in the same reply. A
-                 reply with no words before it sends the visitor a card and nothing else.
+                 It ends your answer the moment it is called, so write your words to the visitor first and call it
+                 last, in the same reply. A call with no words before it in your answer is refused.
                  """)]
     [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string Offer(
@@ -121,7 +121,8 @@ public sealed class CardTools
                  Asks the visitor with a form under your words, whenever you need them to write something: their name
                  and how to reach them, or a job told in their own words. They fill it in and send it, and it comes back
                  as their next message, each field by its label. Never offer a choice that only says to type; ask with
-                 this. It ends your answer the moment it is called, so call it last, after your words in the same reply.
+                 this. It ends your answer the moment it is called, so write your words to the visitor first and call
+                 it last, in the same reply. A call with no words before it in your answer is refused.
                  """)]
     [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string AskFor(

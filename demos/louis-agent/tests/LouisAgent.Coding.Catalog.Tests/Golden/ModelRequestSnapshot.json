@@ -125,7 +125,7 @@
     },
     {
       "Name": "AskFor",
-      "Description": "Asks the visitor with a form under your words, whenever you need them to write something: their name\nand how to reach them, or a job told in their own words. They fill it in and send it, and it comes back\nas their next message, each field by its label. Never offer a choice that only says to type; ask with\nthis. It ends your answer the moment it is called, so call it last, after your words in the same reply.",
+      "Description": "Asks the visitor with a form under your words, whenever you need them to write something: their name\nand how to reach them, or a job told in their own words. They fill it in and send it, and it comes back\nas their next message, each field by its label. Never offer a choice that only says to type; ask with\nthis. It ends your answer the moment it is called, so write your words to the visitor first and call\nit last, in the same reply. A call with no words before it in your answer is refused.",
       "Schema": {
         "type": "object",
         "properties": {
@@ -1061,7 +1061,7 @@
     },
     {
       "Name": "Offer",
-      "Description": "Offers the visitor two to four choices as cards under your words, when they must decide something:\ntry a demo, book or not, which plan. Their click comes back as their next message, in the label's\nwords, and they may type their own answer instead. Never act on a choice before it comes back.\nIt ends your answer the moment it is called, so call it last, after your words in the same reply. A\nreply with no words before it sends the visitor a card and nothing else.",
+      "Description": "Offers the visitor two to four choices as cards under your words, when they must decide something:\ntry a demo, book or not, which plan. Their click comes back as their next message, in the label's\nwords, and they may type their own answer instead. Never act on a choice before it comes back.\nIt ends your answer the moment it is called, so write your words to the visitor first and call it\nlast, in the same reply. A call with no words before it in your answer is refused.",
       "Schema": {
         "type": "object",
         "properties": {
