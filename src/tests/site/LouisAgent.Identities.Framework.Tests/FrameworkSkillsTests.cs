@@ -97,13 +97,31 @@ public class FrameworkSkillsTests
     }
 
     /// <summary>
-    /// FX236: under the code, every setting the program needs, one line each, not one of them; Orbi's baseline named
-    /// only the model key.
+    /// Under the code, every setting the program needs, one line each, not one of them; Orbi's baseline named only the
+    /// model key.
     /// </summary>
     [Test]
     public void UnderTheCode_ItNamesEverySettingItNeeds() =>
-        Assert.That(Read("voice.md"),
-            Does.Contain("every setting it needs to run").And.Contain("a second fenced block"));
+        Assert.That(Skill("write-code"),
+            Does.Contain("every setting it needs to run").And.Contain("a fenced block of its own"));
+
+    /// <summary>
+    /// Code comes whole from a listing, each file in its own block, the page's unchanged: Orbi once made up a program's
+    /// calls and changed the page's composition.
+    /// </summary>
+    [Test]
+    public void Code_ComesWholeFromAListing_ThePagesUnchanged()
+    {
+        string skill = Skill("write-code");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(skill, Does.Contain("Never write a line no listing has"));
+            Assert.That(skill, Does.Contain("Never change the page's listing"));
+            Assert.That(skill, Does.Contain("src/docs/projects/LouisAgent.Cli.md"));
+            Assert.That(Read("voice.md"), Does.Contain("`louis-agent-framework/write-code`"));
+        });
+    }
 
     /// <summary>
     /// FX237: never an answer without words, a page shown or a choice card alone; once in three Orbi answered a

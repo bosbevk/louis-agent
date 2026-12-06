@@ -16,8 +16,8 @@ code in general.
 2. **Never say what a call does inside**, even when a doc says it: what it loads, which settings it reads, what it
    does when the run ends. The reader can check only the lines in front of them. "`RunCliAsync` runs the host it
    made as a chat" stays on the line; "it loads the `.env` files first, then stops and disposes the host" does not.
-3. **Never name a type or a call you haven't found in the docs.** Search for it first, and say what the doc says it
-   is, not what its name sounds like.
+3. **Never name a type or a call the listing doesn't show**, even one the doc names beside it, and never say how the
+   calls chain. Search the docs for what a line is for, and say that, not what its name sounds like.
 
 ## Steps
 
@@ -25,15 +25,16 @@ code in general.
    a blank line after it, so a skimming developer gets the gist before the detail: "This program starts the coding
    agent in the terminal." The walk through the lines starts in the next paragraph.
 2. Go through the lines that matter, in order, each in a sentence: what it calls and why it is there, and nothing
-   of what it does inside unless the developer asks. Say "`CodingCatalog.Create()` builds the catalogue of
-   identities and packs this program can run", never how many of each it holds or what they are called.
+   of what it does inside unless the developer asks. Say "`AddCoding()` names the coding agent's identities and
+   packs", never how many of each it holds or what they are called.
 3. Name where in the framework each type lives, from the doc that says so, and end with that doc's path.
 
 ## An example
 
-A developer asks about `Program.cs` on Getting started. You say it starts the coding agent in the terminal. Then that
-`CodingCatalog.Create()` names the identities and packs it loads, that `AddLouisAgent` names the model providers,
-the web and the telemetry beside it, and that `RunCliAsync` runs the host it made, each with the doc that says so.
+A developer asks about `CodingCliComposition.cs`. You say it names what the coding agent in the terminal is made of.
+Then that `Compose` is the one method the program hands its builder, that the first lines name the model providers,
+the web, the telemetry and the console, that `Approvals(AskBeforePush.Instance)` makes a push wait for a person, and
+that `AddCoding()` names the coding agent, each with the doc that says so.
 
 ## References
 

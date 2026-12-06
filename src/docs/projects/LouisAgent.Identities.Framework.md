@@ -88,10 +88,13 @@ the evals only what their redesign plans, never how they work today. `writing` s
 first, sentences of about 14 words and never more than 25, at most three sentences to a paragraph, code only in a
 fenced block, and lists only for steps and choices.
 
-Three it reads with `ReadSkill` when their job comes up. `walk-a-page` walks a page one section per answer, in the
+Four it reads with `ReadSkill` when their job comes up. `walk-a-page` walks a page one section per answer, in the
 page's order, each stop shown and explained in two sentences and ending with three choices: the next section, another
-section, or Stop here. `explain-code` explains a listing a question carries, its lines in order, each type named
-from the doc that says where it lives. `docs-map` says where each kind of doc sits in the docs root, so a why goes
+section, or Stop here. `explain-code` explains a listing a question carries, its lines in order, naming only what
+the listing shows and saying what each line is for, never how a call works inside. `write-code` writes code a
+developer asks for only from listings: the page's own, whole and unchanged, then every other file whole from the doc
+that lists it, such as the terminal's `Program.cs` from `LouisAgent.Cli.md`, each in its own block, and the settings
+under them. `docs-map` says where each kind of doc sits in the docs root, so a why goes
 to an ADR, a how it works to a project doc and a how-to to a guide.
 
 ### 5. Where its knowledge comes from
@@ -127,7 +130,7 @@ The place to look a file up.
 |---|---|
 | `FrameworkIdentity.cs` | The identity, and its two enums: `FrameworkIdentityName` and `FrameworkPack` |
 | `agents/louis-agent-framework/voice.md` | Who it is, its six rules, how it answers, and its skills' table |
-| `agents/louis-agent-framework/skills/` | `site-pages` and `writing`, always; `walk-a-page`, `explain-code` and `docs-map`, on demand |
+| `agents/louis-agent-framework/skills/` | `site-pages` and `writing`, always; `walk-a-page`, `explain-code`, `write-code` and `docs-map`, on demand |
 | `agents/louis-agent-framework/framework.eval.json` | Its eval: a conversation per rule, and the injection case |
 
 ## Tests
