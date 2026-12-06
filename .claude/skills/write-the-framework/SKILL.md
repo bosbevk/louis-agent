@@ -43,7 +43,7 @@ come first.
 | Verdict | It means | What follows |
 |---|---|---|
 | Held | The code does it, a test holds it, and a page tells it and links the doc (or it has no place on the pages) | Nothing |
-| Doc wrong | The code does something else, or no longer exists | Rewrite the sentence with `/write-the-docs`, keeping every other fact |
+| Doc wrong | The code does something else, does less than the sentence says, or no longer exists | Rewrite the sentence with `/write-the-docs`, keeping every other fact |
 | Not on the pages | Code and test hold it, but no page tells it | A finding: add a record to the page it belongs on, or leave it to the doc |
 | Page wrong | A page's record says it differently from the code | A step: the page's test changed first, then the record |
 | Not proved | The code does it, but no test holds it | A finding: a test is code, so it is Louis's step |
@@ -99,7 +99,8 @@ A claim is quoted short. Code is `file:line`. A cell with nothing found says "no
 
 ## Checks before it is shown
 
-- Every claim in the doc has a row, and the count of rows and of each verdict is said.
+- Every claim in the doc has a row, and the count of rows and of each verdict is said. A doc too long for one
+  go says so: the rows left are counted and named, never passed over.
 - Every `file:line` was opened in this session, and every test named exists.
 - Each "Not found" was searched for by its name and by what it does, not only once.
 - Nothing was changed in the code. Doc and page fixes are listed, not yet made, unless Louis asked for them.
