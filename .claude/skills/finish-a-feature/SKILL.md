@@ -42,7 +42,8 @@ A cleanup (`CL`) finishes by the same list, and so does each child of a parent (
    structure in the [development guide](../../rules/repo-map.md). Last, the
    [feature catalogue](../../../src/docs/catalogue/README.md): the feature's row on its area's page says what it
    does, how far it is built and where it lives, a Planned row it builds becomes Built or Partial, and each new
-   pack, tool, package or route is named there (`CatalogueTests` fails on one it doesn't name).
+   pack, tool, package or route is named there (`CatalogueTests` fails on one it doesn't name). Then search
+   `src/docs/` and `.claude/` for the feature's id, and fix every sentence that still speaks of it as coming.
 7. **Decisions:** if the feature made a lasting decision, its [ADR](../../../src/docs/adr/README.md) is in the same PR; a decision it
    changed is superseded, not edited.
 8. **Goal map:** in [docs/GOAL.md](../../../src/docs/GOAL.md#what-im-learning-the-whole-agent-architecture), move what the feature
@@ -56,8 +57,9 @@ A cleanup (`CL`) finishes by the same list, and so does each child of a parent (
 10. **Fold and delete** (Louis, 2026-10-28): move what lasts in the feature's plan, and in its doc if it has one (how
     it works, its settings, its limits, its open items), into its project's design doc in
     [docs/projects/](../../../src/docs/projects/README.md), its numbers and lessons into the write-up, and any open item into the
-    work log's open table; then delete the plan and the doc, and take the doc's row out of that folder's table. The
-    work log's row (step 1) is what stays.
+    work log's open table; then delete the plan, its pictures and the doc with `git rm`, and take the plan's row
+    out of the plans' index and the doc's out of that folder's table. If the session refuses `git rm`, stop and
+    give Louis the command; the commit waits until they are gone. The work log's row (step 1) is what stays.
 
 ## Then
 
