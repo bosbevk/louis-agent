@@ -83,7 +83,6 @@ packs/tools/LouisAgent.Packs.Web/PageText.cs
 packs/tools/LouisAgent.Packs.Web/Quotes/QuoteMatch.cs
 packs/web/LouisAgent.Packs.Files.Web/Views/FileViewer.razor.cs
 src/engine/LouisAgent.Choices/WireExtensions.cs
-src/engine/LouisAgent.Abstractions/Guardrails/Messages/GuardrailToolMessage.cs
 src/engine/LouisAgent.Abstractions/Messages/ToolMessage.cs
 src/engine/LouisAgent.Abstractions/Packs/EmbeddedPrompts.cs
 src/engine/LouisAgent.Abstractions/Packs/Files/FileMediaType.cs

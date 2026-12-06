@@ -43,8 +43,8 @@
             "id": "guards",
             "icon": "shield",
             "title": "The shared rules",
-            "code": "WorkspaceBoundary, ProcessRunner",
-            "text": "The workspace's edge, the secret files, and the one way to start a process."
+            "code": "WorkspaceBoundary, ProcessRunner, OutsideText",
+            "text": "The workspace's edge, the secret files, the one way to start a process, and the frame around outside text."
           }
         ]
       },

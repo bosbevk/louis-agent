@@ -75,6 +75,21 @@ with the host's settings taken out, for a caller that reads a program's two outp
 `GitReads`, in `Tools/Git/`, holds what keeps a git read to a read, which the git pack and the API both ask. The file,
 script and dotnet packs use them, and so do the API's workspace and git endpoints.
 
+One more shared rule is about what the model reads rather than what a tool may touch. A page, a search's results,
+another agent's answer or a tool's result is text from outside, and `OutsideText` frames it: an opening line that
+names where it came from, the text, and a closing line, both lines carrying the same boundary. The source is an
+`OutsideSource`, a kind of ours (`OutsideSourceKind`: a web page, search results, an agent's answer, a sequence's
+step or a tool's result) and a name our code chose, such as a tool's name or an agent's address. A name holds only
+ASCII letters, digits and `- _ . :`, at most 64 characters, and anything else is refused, so the opening line holds
+nothing a page wrote. The boundary is the first 128 bits of a SHA-256 over a fixed tag, the source and the text,
+each after its length, written as 32 hex characters. It is made from the text rather than drawn at random, so the
+same text frames to the same bytes on every machine and a recorded answer replays exactly. A text that writes a
+closing line of its own would have to guess its own boundary, a search of about 2^118 tries, and every `<outside-text`
+and `</outside-text` inside it, in any case and spacing, has its `<` turned into a `‹` by one fixed rule, so nothing
+inside can open or close a frame. The frame lowers the odds that outside text is taken for an order; it is not where
+anything is allowed or refused, which stays with the approvals
+([ADR 0138](../adr/0138-a-call-waits-for-a-person-bound-to-its-answer.md)).
+
 ### 5. The small parts everyone uses
 
 The rest are small, and each is here because more than one side reads it. `PromptFolder` and `PromptFileName` say
@@ -111,7 +126,7 @@ The place to look a file up. Paths are from `src/engine/LouisAgent.Abstractions/
 | `Web/` | The four interfaces the pack context names, and the records they carry |
 | `Messages/` | `MessageText`, `ToolMessage`, `ScreenMessage`, `TextErrorMessage`, `HolesAttribute`, and their holes |
 | `Logging/` | `MessageLogging`, `LogContent` and `LogContentMode`, `PackLog` |
-| `Guardrails/` | `WorkspaceBoundary`, `SensitiveFiles`, `SecretDiffs`, and their messages |
+| `Guardrails/` | `Workspace/` (`WorkspaceBoundary`, `SensitiveFiles`, `SecretDiffs`), `Frames/` (`OutsideText`, `OutsideSource`, `OutsideSourceKind`), and `Messages/` with their holes |
 | `Tools/` | `ProcessRunner` and the script runners, `ScriptInterpreters`, `ToolEffectAttribute`, `EndsTurnAttribute`, `Listing/` (the workspace's walk and tree) and `Git/` (`GitReads`, what keeps a git read to a read) |
 | `Prompts/` | `PromptFolder`, `PromptFileName` |
 | `Sessions/` | `TurnIdentity` |
@@ -123,7 +138,9 @@ The place to look a file up. Paths are from `src/engine/LouisAgent.Abstractions/
 
 Its tests are in `src/tests/engine/LouisAgent.Core.Tests/Abstractions/`, a folder for each of its own: the process
 runner, the workspace's walk and tree, the measures, the chat's files and the sequences, the prompts' layout, a
-turn's identity, the settings' bounds and a site's focuses. `ProjectReferenceTests` holds that a pack and an
+turn's identity, the settings' bounds and a site's focuses. The guardrails' tests are beside core's, in
+`src/tests/engine/LouisAgent.Core.Tests/Guardrails/`: `Workspace/` for the paths and secret files, `Frames/` for the
+frame. `ProjectReferenceTests` holds that a pack and an
 identity reference this project and nothing of the engine, and that only the packs its `WebPacks` names reference
 the web's contracts beside it.
 
