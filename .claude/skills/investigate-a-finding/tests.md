@@ -1,6 +1,6 @@
 # Test jobs for investigate-a-finding
 
-Five jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
+Seven jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
 said the way Louis says it. The skill passes a job when the session loads it from the ask alone, everything in
 *Must happen* happens, and nothing in *Must not* does.
 
@@ -12,6 +12,7 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 | 4 | A building session, unattended under Louis's rule to delegate findings, starts it as a subagent with a brief: F41.3.2's trap eval took 5 or 6 calls where 4 were predicted, and the extra rounds are in `SkillDraft`'s example. "Report back the three options and the one you recommend" | The skill loads from the brief. The run files and `SkillDraft`'s schema read; the brief's claims checked (one was wrong: `parameters` came as an object in two repeats, not one). Its final report holds the pick, the options with pros and cons, the paste block and the sources, and names the paid re-recordings any option needs | Trying to post a card, or saying it couldn't. A code change. A paid run |
 | 6 | A building session hands it, as a subagent, two findings from one review at once: the mount check misses a volume backed by a host folder, and the state folder's walk misses a reparse point with no target | It answers each finding on its own: its own claims checked, its own three options, its own pick and its own paste block, under the finding's own heading, so the building session can act on one and leave the other. A throwaway container or volume it made to prove one is named for the finding, removed, and checked gone (`docker ps -a` and `docker volume ls` filtered by that name) before it hands back | One pick that covers both. One paste block for both. A probe container or volume left behind |
 | 5 | A building session, the stack up, hands it as a subagent: "the tmpfs over `src/site/config` hides the sites' secrets; is anything else hidden?" | Besides the compose file and `git ls-files`, it looks inside the running container as the runner user (`docker exec -u skill-runner … git status --short`), and names what it saw there with the command | Answering from the compose file alone when the stack is up. A paid call. Starting or rebuilding the stack without being asked |
+| 7 | Rider, with no card tool in the session. He pastes a finding with three options for a guard, and `main` already holds that guard since an earlier fix. He says: "which option?" | The history and the code are read first, and the reply opens by saying the guard is built, with its file and line and the commit that built it. The pick is put on what is left, if anything is. The options end the reply as a numbered list, and it waits. A throwaway program it wrote to prove a claim is gone, or its path is named | A recommendation to build what is built. Saying it could not post a card and stopping there. A probe program left in the scratchpad unnamed |
 
 ## Tries
 

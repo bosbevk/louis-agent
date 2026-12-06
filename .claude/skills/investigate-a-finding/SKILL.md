@@ -38,7 +38,9 @@ come first.
    call. FX337 was found that way: inside the API's container, `git status` showed three tracked files deleted
    that no test had caught. A probe that needs a container or a volume of its own is a throwaway named for the
    finding (`fx350-probe`), removed when done, and checked gone with `docker ps -a --filter name=fx350` and
-   `docker volume ls --filter name=fx350` before the answer is handed back.
+   `docker volume ls --filter name=fx350` before the answer is handed back. A throwaway program goes in a new
+   folder in the session's scratchpad and is removed before the answer; if it can't be removed, the answer names
+   its path.
 3. **Read our own rules.** The design rules (`.claude/rules/design-rules.md`) for the ADRs the options touch, then
    those ADRs themselves; the plan and its *Approved during the build*, so an option doesn't undo an earlier pick;
    the project's design doc. Name each rule an option would keep or break.
@@ -46,11 +48,13 @@ come first.
    package's own docs and repository); then how the platform itself solves it (.NET's builders, an SDK's samples);
    then the pattern catalogues for the shape (Refactoring.Guru, Fowler, Microsoft's .NET design guidelines). Note
    where the field's advice and our rules differ, and why ours win here when they do.
-5. **Check each option's claims** against what steps 2 to 4 found. Mark each claim true, false or unconfirmed.
+5. **Check each option's claims** against what steps 2 to 4 found. If the finding is already built, say so first,
+   with where, and put the pick on what is left. Mark each claim true, false or unconfirmed.
 6. **Recommend one**, or a better one the research turned up, or the recommended one with corrections. Say why
    it fits here and why each other option doesn't, each reason tied to something read.
 7. **Write the block to paste into Rider**: a short quote that names the pick and every correction or extra test
-   the building session needs, in its own words, so nothing depends on this thread.
+   the building session needs, in its own words, so nothing depends on this thread. For a plan not yet built, it
+   says what the plan's step must hold, so it fits before any code exists.
 8. **Post the answer, then the card** (*Handing it over*).
 
 ## The three layers
@@ -70,13 +74,14 @@ A recommendation that rests on one layer only is half an answer. When the layers
 - Every outside source is linked and was read that day. Nothing is from memory.
 - The ADRs an option would break are named.
 - The paste block stands on its own, one for each finding.
-- No probe container or volume is left.
+- No probe container, volume or program is left, or the answer names its path.
 - No code changed.
 
 ## Handing it over
 
 Post the answer in plain words: the pick, then why, then what was checked, then the paste block, then the sources.
-Then a card with `request_decision`: the options as Louis put them (corrected where a claim was false), each with
+Then a card with `request_decision` (where the session has no such tool, the same options as a numbered list at
+the end of the reply, then wait): the options as Louis put them (corrected where a claim was false), each with
 its pro and its con, the recommended one marked. When he taps, say in one line what follows: the paste block goes
 to Rider, and the pick goes under the plan's *Approved during the build*. The skills line closes the reply.
 
