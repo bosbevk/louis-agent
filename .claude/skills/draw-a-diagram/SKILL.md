@@ -16,7 +16,9 @@ Three things are never done. Read them first.
 The guide has every field and a whole example of each kind of picture: `src/docs/guides/draw-a-diagram.md`. Read it
 before writing a kind you have not written in this session.
 
-1. **Write the JSON** in the `diagrams/` folder beside the doc, named for what it shows. Every file has a `kind`
+1. **Write the JSON** in the `diagrams/` folder beside the doc, named for what it shows. First look in that folder
+   and the doc for a picture of the same thing: one that is there is changed, never drawn a second time. Every
+   file has a `kind`
    (`cards`, `flow`, `sequence`, `classes`, `nested`, `composite` or `ticket`), a `title`, a `caption`,
    and the kind's own part. A `flow` also says its `type`, straight after its `kind`: `component` for parts,
    `activity` for the steps of a procedure, `object` for instances in memory, `package` for sets of projects,
@@ -28,7 +30,8 @@ before writing a kind you have not written in this session.
 ## The names an icon and a tone take
 
 The tool reads `icon` and `tone` as enums, so a name it doesn't hold stops the picture from being drawn ("can't be
-drawn: The JSON value could not be converted"). Pick from these, never from memory: `lock`, `orange`, `tool`,
+drawn: The diagram's file can't be read: The JSON value could not be converted to …DiagramIcon", with the path and
+the line). Pick from these, never from memory: `lock`, `orange`, `tool`,
 `check` and `list` look right and are refused.
 
 | Field | The names |
@@ -84,6 +87,18 @@ every box, pin and neighbour is one the code has.
 A class worth opening up gets a `composite` picture: one class, the parts its constructor builds, a port for
 each thing asked of it and each thing it is handed. Name it `{project}-{class}`. Read the class's fields, its
 constructor and its public methods first: every part, port and connector is one the code has.
+
+## Checks
+
+- Every `icon` and `tone` is in the table above, and every box and arrow is one the code, the ADR or the plan has.
+- The JSON and its SVG are both in the commit, and `dotnet run --project src/tools/LouisAgent.DocDiagrams -- --check`
+  ends "0 stale, 0 that can't be drawn".
+- The doc links the SVG with alt text, beside the part it explains, and no picture it had was lost or doubled.
+
+## Handing it over
+
+Show Louis the JSON, the SVG looked at, and the `--check` line, with the step that changed it. A picture that draws
+wrong, or a kind or a field the tool refuses, goes to him as a finding, never worked round in the SVG.
 
 ## An example
 
