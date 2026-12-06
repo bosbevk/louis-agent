@@ -37,7 +37,7 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 
 | Id | What | Phase |
 |---|---|---|
-| F42 | Safety and audit, a parent with nine children: the framework specialist skill, one untrusted frame, the audit record, rate limits, the browser's egress proxy, output guardrails, a sandbox for agent-written skills, repository protection and the injection suite | Now, before F39; F42.1 done, and `/review-a-boundary` reviews F42.2's plan first |
+| F42 | Safety and audit, a parent with nine children: the framework specialist skill, one untrusted frame, the audit record, rate limits, the browser's egress proxy, output guardrails, a sandbox for agent-written skills, repository protection and the injection suite | Now, before F39; F42.1 done, F42.2 planned, and `/review-a-boundary` reviews its plan first |
 | F39 | Orchestration, Part A: delegation, typed results, a decision in code, hand-off, one policy | Now, after F42 |
 | F189 | The optimal way to organise agents, measured: the bench, responsibilities and authority, escalation, the message contract, the organisation, the third design run and written up; six children | Now, a learning goal Louis named; starts after F41.3 |
 | F106 | The framework's track, before the agents | Now |
