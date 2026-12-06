@@ -373,7 +373,7 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | FX359 | 2026-12-06 | The framework Orbi's eval asks about the coding agent's program as it is today, and the CLI's docs show its real `Program.cs` |
 | FX360 | 2026-12-06 | An answer that owes its identity's ending tool is asked for it the way its model takes: made to call it, or, where a model refuses that, left to choose with only that tool running; after `EndingAsks` asks the turn fails with `ending_missing_error` |
 | FX361 | 2026-12-06 | An oversized result's summary is asked for as a typed record of its facts and checked in code; one that greets, answers the person or talks about itself is never passed on, and the agent gets the framed cut |
-| FX367 | 2026-12-07 | The triage agent's reply quotes the runbook's rule that decided, not only which table sent the case |
+| FX367 | 2026-12-07 | The triage agent's reply quotes the runbook's rule, and it briefs the investigator when it decides to investigate |
 | FX366 | 2026-12-07 | The eval judge reads the page the person was on: a turn's transcript keeps the page its ask was sent with |
 | FX365 | 2026-12-07 | Every eval run is judged on one model, its own profile's: Anthropic's, Opus 5.5 thinking at medium, whatever model or provider the agent ran on |
 | FX364 | 2026-12-07 | The guide names the right next stop and asks nothing in words; the framework Orbi says what the docs don't mention, writes code only from listings (`write-code`) and explains only what a listing shows |

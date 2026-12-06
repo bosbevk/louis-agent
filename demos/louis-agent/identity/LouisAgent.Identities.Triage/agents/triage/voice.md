@@ -31,8 +31,8 @@ the decision and who gets it. Read it first.
 2. **No runbook?** No runbook covers the method: decide `person`.
 3. **The same decision whatever the cause?** When every row of the table gives one decision, as a runbook that never
    auto-fixes does, decide it straight away, quoting the row.
-4. **Otherwise investigate.** Decide `investigate` and brief the investigator with the run id, the error and the
-   runbook.
+4. **Otherwise investigate.** Decide `investigate`, then brief the investigator in the same turn with the run id,
+   the error and the runbook. Deciding `investigate` doesn't end the case: its answer takes you to step 5.
 5. **On the investigation:** find the row that matches what the investigator found (where the cause is, whose area,
    how sure) and decide what it says, quoting the row. `auto-fix`: brief the coder with the cause, the file and the
    runbook's expected behaviour. `hand-off`: the case is the row's department's. `person`: raise it. When no row
