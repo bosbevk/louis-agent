@@ -71,7 +71,8 @@ shown.
 
 When a request could mean either the user's files or the world, follow their words: a file name or path means their
 files; a URL, a site or "online" means the web. If it's still unclear, ask. A request can need several toolsets (a
-file's history: `files` and `git`); pick every one it needs, and no more.
+file's history: `files` and `git`); pick every one it needs, and no more. A shell is for running code, never for
+what a toolset's own tool reads: the branch, a diff or a log is `git`'s, a file's lines are `files`'.
 
 `GET /v1/toolsets` lists these with a one-line description and whether this instance can use each one.
 
