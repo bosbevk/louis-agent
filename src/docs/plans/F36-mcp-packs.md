@@ -2,6 +2,37 @@
 
 > **Plan draft, not yet approved.** Moved whole out of the old platform plan on 2026-11-07 (CL56), lines 3215 to 3400 of `platform.md` at the tag `pre-roadmap`; the body below is as it was. When the work starts, this is rewritten into the plan Louis approves (the development guide, rule 3) and its TODO row names it. The sub-feature split of 2026-10-28 is the TODO's rows.
 
+### Carried into the rewrite, from F42.2's review (2026-12-06)
+
+An outside review of [F42.2's plan](F42.2-one-untrusted-frame.md), read beside a camera device built on the
+framework, found three things this draft must hold when it is rewritten. Each was researched that day; where they
+disagree with the body below, they win.
+
+**Every shape a result can take enters with its source.** The SDK's `McpClientTool` hands back an image or audio block
+as `DataContent`, which goes straight to the model, and a structured, error or resource-link result as the whole
+`CallToolResult` in JSON (csharp-sdk v2.4.1, `McpClientTool.InvokeCoreAsync`; `AIContentExtensions` has no case for a
+`resource_link`). So `McpToolGuard` frames the text and the JSON with F42.2's `OutsideText`, kind `ToolResult`, the
+server's prefix and the tool's name as its name. An image or audio never enters the conversation: it is kept as a
+session file, and the model reads one framed line with its name, kind and size, as F171.1's attachments do, and a
+tool reads it with the `IChatClient` it was handed (ADR 0028). The guard never follows a `resource_link`;
+`resources/read` runs only through a tool of ours, its result handled the same way. Tests: an image result, a resource
+link and a structured result each arrive framed or as a line, never raw.
+
+**A trusted server's results stay framed, and its hints only tighten.** An imported tool's `ToolEffect` is MCP's
+default, destructive and open-world, whatever its annotations say (the MCP specification, 2025-11-25: clients "MUST
+consider tool annotations to be untrusted unless they come from trusted servers"). "Trusted" is a person's setting
+that may relax only read-only approval, and never drops the frame, which replaces *unless the pack is marked trusted*
+below. A camera's server shows why: a tool marked read-only keeps a picture of whoever is in view, and one marked not
+destructive speaks across a yard. Test: a trusted server's result still arrives framed.
+
+**The client is ModelContextProtocol 2.4.1 or later.** 2.2.0 to 2.3.x never send `notifications/cancelled`
+([#1917](https://github.com/modelcontextprotocol/csharp-sdk/pull/1917), in 2.4.0), and 2.4.0 broke annotated content,
+fixed in [2.4.1](https://github.com/modelcontextprotocol/csharp-sdk/releases/tag/v2.4.1). Over Streamable HTTP a
+cancel is still open upstream ([#1365](https://github.com/modelcontextprotocol/csharp-sdk/issues/1365)), so an HTTP
+pack's timeout per call must not rely on the server stopping. This repository pins 2.2.0 today (`LouisAgent.Mcp.csproj`,
+`LouisAgent.Testing.csproj`); moving it is a package decision for Louis, and the 2.2.0 source readings below are read
+again at the version chosen.
+
 ### Phase 8 · F36 Their systems, no code: MCP servers as packs
 
 Planned to the feature here: before its first step, its own plan, `docs/plans/F36-mcp-packs.md` on

@@ -10,9 +10,10 @@
         "kind": "record, new in step 1",
         "tone": "teal",
         "members": [
-          "Source, Text",
+          "Source: OutsideSource, a kind and a checked name",
+          "Text",
           "Framed()",
-          "Boundary: from the source and the text"
+          "Boundary: 128 bits of SHA-256, from the source and the text"
         ]
       },
       {
@@ -42,7 +43,7 @@
       {
         "id": "oversized",
         "name": "OversizedResults",
-        "kind": "core's guard, step 5",
+        "kind": "core's guard, step 5: the principles open its prompt",
         "tone": "violet"
       },
       {

@@ -229,7 +229,7 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <text class="crd-headline" x="448" y="92" text-anchor="middle">One untrusted frame</text>
       <rect class="mrq-pill" x="419" y="108" width="58" height="24" rx="12" />
       <text class="mrq-code" x="448" y="124" text-anchor="middle">F42.2</text>
-      <text class="crd-summary" x="448" y="160" text-anchor="middle">One shared type frames outside text with its source and a boundary the text can't hold.</text>
+      <text class="crd-summary" x="448" y="160" text-anchor="middle">One shared type frames outside text with a source of ours and a boundary the text can't forge.</text>
       <rect class="mrq-glass" x="0" y="222" width="207.5" height="227" rx="14" />
       <rect class="mrq-edge" x="28" y="221.5" width="151.5" height="1.6" rx="0" />
       <rect class="crd-tint" x="18" y="240" width="34" height="34" rx="10" />
@@ -244,8 +244,9 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <rect class="mrq-pill" x="18" y="280" width="60.8" height="22" rx="11" />
       <text class="mrq-code" x="28" y="295" text-anchor="start">step 2</text>
       <text class="pic-text" x="18" y="326" text-anchor="start">A fetched or rendered page,</text>
-      <text class="pic-text" x="18" y="344" text-anchor="start">its title inside the frame,</text>
-      <text class="pic-text" x="18" y="362" text-anchor="start">and search results.</text>
+      <text class="pic-text" x="18" y="344" text-anchor="start">its address and title inside</text>
+      <text class="pic-text" x="18" y="362" text-anchor="start">the frame, and search</text>
+      <text class="pic-text" x="18" y="380" text-anchor="start">results.</text>
       <rect class="mrq-glass" x="229.5" y="222" width="207.5" height="227" rx="14" />
       <rect class="mrq-edge" x="257.5" y="221.5" width="151.5" height="1.6" rx="0" />
       <rect class="crd-tint" x="247.5" y="240" width="34" height="34" rx="10" />
@@ -261,7 +262,7 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <text class="pic-text" x="247.5" y="354" text-anchor="start">An asked agent's answer, a</text>
       <text class="pic-text" x="247.5" y="372" text-anchor="start">lookup's, its work read</text>
       <text class="pic-text" x="247.5" y="390" text-anchor="start">back, and each step of a</text>
-      <text class="pic-text" x="247.5" y="408" text-anchor="start">sequence.</text>
+      <text class="pic-text" x="247.5" y="408" text-anchor="start">sequence, now bounded.</text>
       <rect class="mrq-glass" x="459" y="222" width="207.5" height="227" rx="14" />
       <rect class="mrq-edge" x="487" y="221.5" width="151.5" height="1.6" rx="0" />
       <rect class="crd-tint" x="477" y="240" width="34" height="34" rx="10" />
@@ -275,8 +276,8 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <text class="mrq-code" x="487" y="344" text-anchor="start">step 5</text>
       <text class="pic-text" x="477" y="375" text-anchor="start">A summarised or cut result</text>
       <text class="pic-text" x="477" y="393" text-anchor="start">stays framed, and the</text>
-      <text class="pic-text" x="477" y="411" text-anchor="start">summary model reads it</text>
-      <text class="pic-text" x="477" y="429" text-anchor="start">framed.</text>
+      <text class="pic-text" x="477" y="411" text-anchor="start">summary model reads the</text>
+      <text class="pic-text" x="477" y="429" text-anchor="start">principles too.</text>
       <rect class="mrq-glass" x="688.5" y="222" width="207.5" height="227" rx="14" />
       <rect class="mrq-edge" x="716.5" y="221.5" width="151.5" height="1.6" rx="0" />
       <rect class="crd-tint" x="706.5" y="240" width="34" height="34" rx="10" />
@@ -317,6 +318,6 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
     <tspan class="note-rest">Text the agent did not write and the person did not type reaches the model inside one frame whose closing line the</tspan>
   </text>
   <text class="notes" x="38" y="702">
-    <tspan class="note-rest">text can't hold, and the principles say it is data.</tspan>
+    <tspan class="note-rest">text can't forge, and every model the framework asks reads that it is data.</tspan>
   </text>
 </svg>
