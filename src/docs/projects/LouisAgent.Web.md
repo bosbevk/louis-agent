@@ -237,9 +237,10 @@ colours, the pane's fill for its paper, the hairline, the words' colour and the 
 the theme's surface, and its own style follows the page's Dark and Light switch. An offer's choices are drawn as buttons. An
 answer's cards go under its words, whatever order they were called in. An offer and a form carry the answer's words
 in their own call, its `answer`, and the chat draws those words at the call's place among the answer's text, so they
-read first and the cards follow them. A model sometimes writes that answer as text too, beside the call. So when a
-call carries the answer, the text after the turn's last call that carries none is left out, and the visitor reads
-the answer once. The guide's caption reads the same words, so its bar says what the offer said.
+read first and the cards follow them. A model sometimes writes that answer as text too, beside the call: the text after
+the turn's last call that carries none. When one of the two holds all of the other, it is the answer said twice, and
+only the fuller is drawn, so the visitor reads it once. When each says something the other doesn't, both are drawn,
+the text first, so nothing the model wrote is lost. The guide's caption reads the same words, so its bar says what the offer said.
 
 A click on a choice goes up to the chat that owns the runner, which sends the choice's label as the visitor's
 message. Each turn is handed the next one's words as its answer, and a finished turn draws again when it gets one.

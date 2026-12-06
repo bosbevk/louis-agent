@@ -83,6 +83,27 @@ public class TurnTranscriptsTests
         Assert.That(transcript.Answer, Is.EqualTo("Let me look.\n\nTwo ways in."));
     }
 
+    /// <summary>
+    /// Words beside the call that say more than its answer are the answer the person needs, so nothing is lost: a
+    /// call's answer the words already hold is read once, inside them, and words the answer doesn't hold stay.
+    /// </summary>
+    [TestCase("The page is about a bakery's morning. Here are ways on.", "Here are ways on.",
+        "The page is about a bakery's morning. Here are ways on.")]
+    [TestCase("The page is about a bakery's morning.", "Here are ways on.",
+        "The page is about a bakery's morning.\n\nHere are ways on.")]
+    public void WordsBesideTheCallThatSayMore_AreNeverLost(string written, string carried, string read)
+    {
+        SessionEvent[] events =
+        [
+            Started(), Text(written),
+            ToolUse("t1", "Offer", $$"""{"answer":"{{carried}}","question":"Q?"}"""), ToolResult("t1", "Offered.")
+        ];
+
+        var transcript = TurnTranscripts.Of(Ask, events, Took);
+
+        Assert.That(transcript.Answer, Is.EqualTo(read));
+    }
+
     /// <summary>A result the stream marks as an error is a failed call.</summary>
     [Test]
     public void AResultThatFailed_IsMarkedFailed()

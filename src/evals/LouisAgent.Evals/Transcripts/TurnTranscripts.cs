@@ -37,14 +37,9 @@ public static class TurnTranscripts
             .Select(call => CallOf(call, results[call.GetProperty("id").GetString() ?? ""].LastOrDefault()))
             .ToList();
 
-        // The person reads the text, then the answer a call that asks them carries, as the chat draws it: words
-        // written after the turn's last call that carries none were that answer said beside it, so they go.
+        // The person reads the text, then the answer a call that asks them carries, as the chat draws it.
         var carried = calls.Select(call => call.Failed ? "" : CarriedOf(call)).ToList();
-        int lastOther = carried.Any(words => words.Length > 0) ? carried.FindLastIndex(words => words.Length == 0) + 1
-            : calls.Count + 1;
-        string text = string.Concat(WrittenAfterCalls(events).Where(said => said.Calls < lastOther)
-            .Select(said => said.Text));
-        string answer = string.Join("\n\n", carried.Prepend(text).Where(words => words.Length > 0));
+        string answer = AnswerOf(WrittenAfterCalls(events).ToList(), carried);
         string? error = events.OfType<ErrorReported>().Select(MessageOf).LastOrDefault();
         return new TurnTranscript(ask, answer, calls, took, error);
     }
@@ -88,6 +83,36 @@ public static class TurnTranscripts
         if (!input.RootElement.TryGetProperty(EndsTurnAttribute.Answer, out var answer)) return "";
         return answer.ValueKind == JsonValueKind.String ? answer.GetString()?.Trim() ?? "" : "";
     }
+
+    /// <summary>
+    /// The answer as the chat draws it: the text, then what the calls carried. Text written after the turn's last call
+    /// that carries none, beside a call that does, is the answer said twice when one holds the other, and the fuller
+    /// one is read; otherwise both are.
+    /// </summary>
+    private static string AnswerOf(List<(int Calls, string Text)> written, List<string> carried)
+    {
+        string carriedWords = string.Join("\n\n", carried.Where(words => words.Length > 0));
+        if (carriedWords.Length == 0) return string.Concat(written.Select(said => said.Text));
+
+        int lastOther = carried.FindLastIndex(words => words.Length == 0) + 1;
+        string before = string.Concat(written.Where(said => said.Calls < lastOther).Select(said => said.Text));
+        string beside = string.Concat(written.Where(said => said.Calls >= lastOther).Select(said => said.Text));
+        string[] read = (Holds(beside, carriedWords), Holds(carriedWords, beside)) switch
+        {
+            (true, _) => [before, beside],
+            (false, true) => [before, carriedWords],
+            _ => [before, beside, carriedWords]
+        };
+        return string.Join("\n\n", read.Select(words => words.Trim()).Where(words => words.Length > 0));
+    }
+
+    /// <summary>Whether a text already says all of another, its spacing aside.</summary>
+    private static bool Holds(string text, string part) =>
+        Plain(text).Contains(Plain(part), StringComparison.Ordinal);
+
+    /// <summary>A text's words with one space between each.</summary>
+    private static string Plain(string text) =>
+        string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
 
     /// <summary>Each piece of text the turn wrote, with how many of its calls came before it.</summary>
     private static IEnumerable<(int Calls, string Text)> WrittenAfterCalls(IReadOnlyList<SessionEvent> events)

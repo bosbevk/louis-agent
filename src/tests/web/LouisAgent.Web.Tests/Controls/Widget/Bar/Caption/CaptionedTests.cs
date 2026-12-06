@@ -67,6 +67,23 @@ public class CaptionedTests
     }
 
     /// <summary>
+    /// Words beside an Offer that say more than its answer are never lost: an answer the words already hold is read
+    /// once inside them, and words it doesn't hold stay before it.
+    /// </summary>
+    [TestCase("The page is about a bakery. Here are ways on.", "Here are ways on.",
+        "The page is about a bakery. Here are ways on.")]
+    [TestCase("The page is about a bakery.", "Here are ways on.", "The page is about a bakery.\n\nHere are ways on.")]
+    public void WordsBesideAnOfferThatSayMore_AreNeverLost(string written, string carried, string read)
+    {
+        var offer = Call("Offer",
+            $$"""{"answer":"{{carried}}","question":"Where to?","choices":[{"label":"A"},{"label":"B"}]}""");
+
+        var caption = Captioned.Of(Answer(Said(written), offer));
+
+        Assert.That(caption?.Words, Is.EqualTo(read));
+    }
+
+    /// <summary>
     /// An answer still coming in, with no words and no choices yet, is no caption: the orb says the guide is at work.
     /// </summary>
     [Test]
