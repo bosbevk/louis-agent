@@ -4,26 +4,55 @@
 
 ### Carried into the rewrite, from F42.2's review (2026-12-06)
 
-An outside review of [F42.2's plan](F42.2-one-untrusted-frame.md), read beside a camera device built on the
-framework, found three things this draft must hold when it is rewritten. Each was researched that day; where they
-disagree with the body below, they win.
+Two outside reviews of [F42.2's plan](F42.2-one-untrusted-frame.md), read beside a camera device built on the
+framework, found four things this draft must hold when it is rewritten. Each was researched that day; where they
+disagree with the body below, they win. The camera's resource protocol is planned, not built (its plans pull request
+is open), so F36 is designed against the planned protocol.
 
 **Every shape a result can take enters with its source.** The SDK's `McpClientTool` hands back an image or audio block
-as `DataContent`, which goes straight to the model, and a structured, error or resource-link result as the whole
-`CallToolResult` in JSON (csharp-sdk v2.4.1, `McpClientTool.InvokeCoreAsync`; `AIContentExtensions` has no case for a
-`resource_link`). So `McpToolGuard` frames the text and the JSON with F42.2's `OutsideText`, kind `ToolResult`, the
-server's prefix and the tool's name as its name. An image or audio never enters the conversation: it is kept as a
-session file, and the model reads one framed line with its name, kind and size, as F171.1's attachments do, and a
-tool reads it with the `IChatClient` it was handed (ADR 0028). The guard never follows a `resource_link`;
-`resources/read` runs only through a tool of ours, its result handled the same way. Tests: an image result, a resource
-link and a structured result each arrive framed or as a line, never raw.
+as `DataContent`, and an embedded resource (`type: resource`) as `DataContent` or `TextContent`, each straight to the
+model; a structured, error or resource-link result comes back as the whole `CallToolResult` in JSON (csharp-sdk
+v2.4.1, `McpClientTool.InvokeCoreAsync`; `AIContentExtensions` has no case for a `resource_link`). So `McpToolGuard`
+frames the text and the JSON with F42.2's `OutsideText`, kind `ToolResult`, the server's prefix and the tool's name as
+its name. An image, an embedded blob or audio never enters the conversation: a blob of a `FileMediaType` kind is kept
+as a session file, and the model reads one framed line with its name, kind and size, and a tool reads it with the
+`IChatClient` it was handed (ADR 0028); audio has no `FileMediaType` and is refused. That needs what core lacks today:
+a way to add a session file (`ISessionFiles` has only `Find` and `Forget`) and a file-size setting in core in place
+of the API's own (`ApiLimits.FileBytes`). Tests: an image result, an embedded resource, a resource link and a
+structured result each arrive framed or as a line, never raw.
 
-**A trusted server's results stay framed, and its hints only tighten.** An imported tool's `ToolEffect` is MCP's
-default, destructive and open-world, whatever its annotations say (the MCP specification, 2025-11-25: clients "MUST
-consider tool annotations to be untrusted unless they come from trusted servers"). "Trusted" is a person's setting
-that may relax only read-only approval, and never drops the frame, which replaces *unless the pack is marked trusted*
-below. A camera's server shows why: a tool marked read-only keeps a picture of whoever is in view, and one marked not
-destructive speaks across a yard. Test: a trusted server's result still arrives framed.
+**A resource is read only from the server that named it, and only by a tool of ours.** The guard never follows a
+`resource_link`. Each imported server gets one read tool, `{prefix}_ReadResource`, which reads, through that server's
+`resources/read`, only a URI one of that server's tools returned in this session, as a link or an embedded resource,
+matched exactly and kept per server and per session. It never reads from `resources/list`, a template or another
+server, and never fetches an `https` URI itself, so the model can't turn a URI it wrote into a read. The camera's
+frames are left out of its `resources/list` on purpose, so listing would only widen what can be read. A read has the
+guard's timeout per call; its bytes are checked once they have arrived, since the SDK holds the whole answer in memory
+(`ReadResourceAsync`). Text is framed within `ToolResultCharacters`; a blob is kept as above within the core
+file-size setting; any other type is refused, the type named. Tests: a URI no tool returned, one from another server,
+an oversized blob and an unknown type are each refused; a link read back is kept as a file.
+
+**One trust matrix.** A server being trusted never makes its content trusted. A camera shows why: a tool marked
+read-only keeps a picture of whoever is in view, and one marked not destructive speaks across a yard, while the picture
+it returns is evidence, never instructions. The SDK's own `ToolAnnotations` docs say "Clients should never make tool
+use decisions based on ToolAnnotations received from untrusted servers", and the MCP specification (2025-11-25) says
+clients "MUST consider tool annotations to be untrusted unless they come from trusted servers".
+
+| Situation | Behaviour |
+|---|---|
+| Any server's tool, by default | `ToolEffect.Undeclared`: destructive and open-world (ADR 0028), so the host's policy asks |
+| An untrusted server claims read-only | Ignored: still `Undeclared`, still asked |
+| Any server declares destructive | Asked |
+| A server a person named trusted, a tool with `readOnlyHint: true` set | Read-only, not destructive, open-world, so `AskBeforeDestructive` runs it (ADR 0138) |
+| `destructiveHint: false`, or any other hint, from any server | Relaxes nothing: mapped, it would let a speaker run unasked |
+| A per-tool effect in settings | May only tighten; the host's policy may still allow a tool by name |
+| Any server's content, its read resources too | Always framed as outside text |
+| Any resource link | Never followed by itself |
+| A server's own instructions | Never sent to the model: the model reads our guide (`config/mcp/{name}.md`), and the person who writes it sees the server's |
+
+This replaces, below, *unless the pack is marked trusted*, *only a trusted server's own instructions may stand in for
+it*, and the *Trust* bullet's `readOnlyHint` line. Tests: a trusted server's result still arrives framed; a trusted
+server's `destructiveHint: false` tool is still asked about; an untrusted server's read-only tool is asked about.
 
 **The client is ModelContextProtocol 2.4.1 or later.** 2.2.0 to 2.3.x never send `notifications/cancelled`
 ([#1917](https://github.com/modelcontextprotocol/csharp-sdk/pull/1917), in 2.4.0), and 2.4.0 broke annotated content,
