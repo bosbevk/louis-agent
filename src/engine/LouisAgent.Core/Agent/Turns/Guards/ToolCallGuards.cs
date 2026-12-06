@@ -80,6 +80,16 @@ internal sealed class ToolCallGuards(ToolRegistry registry, IChatClient summaryC
             return missing;
         }
 
+        // While the answer owes its ending tool, that tool alone runs, so a model left to choose can't wander off.
+        if (TurnTools.Current?.Owed is { } owed && owed != tool)
+        {
+            var notOwed = new OnlyOwedToolHoles(tool, owed);
+            string onlyOwed = MessageText.Format(AgentToolMessage.OnlyOwedTool, notOwed);
+            var refusedOther = new ToolCallFailedHoles(tool, nameof(AgentToolMessage.OnlyOwedTool), onlyOwed);
+            Log.Log(LogLevel.Information, AgentLogMessage.ToolCallFailed, refusedOther, tag: Tag);
+            return onlyOwed;
+        }
+
         // A tool that ends the answer, such as a choice of cards, waits for words in this turn, so a turn never ends
         // as cards alone; a required call can carry no words, and the refusal lets the next request choose again.
         if (TurnEnding.EndsTurn(context.Function) && TurnTools.Current is { } turn &&

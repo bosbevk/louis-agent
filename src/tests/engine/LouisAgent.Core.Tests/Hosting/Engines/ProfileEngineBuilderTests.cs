@@ -3,6 +3,7 @@ using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent.Approvals;
 using LouisAgent.Core.Agent.Toolsets;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Llm.ToolChoice;
 using LouisAgent.Core.Hosting.Engines;
 using LouisAgent.Core.Hosting.SessionLlms;
 using LouisAgent.Core.Llm.Thinking;
@@ -83,6 +84,20 @@ public class ProfileEngineBuilderTests
             Assert.That(parts.Display, Is.EqualTo(Defaults.Display));
             Assert.That(parts.Approvals, Is.SameAs(Defaults.Approvals));
         });
+    }
+
+    /// <summary>
+    /// A session on a model that refuses to be made to call a tool is asked its own way, even on an instance whose
+    /// model takes it.
+    /// </summary>
+    [Test]
+    public void OnASessionsModel_TheOwedToolIsAskedForItsWay()
+    {
+        var opus = new SessionLlm("opus", new FakeChatClient(), OwedToolChoice: AutoToolChoice.Instance);
+
+        var parts = Builder().PartsFor(opus);
+
+        Assert.That(parts.OwedToolChoice, Is.SameAs(AutoToolChoice.Instance));
     }
 
     /// <summary>A profile's copy carries the host's objects by reference, and leaves the defaults alone.</summary>

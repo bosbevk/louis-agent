@@ -1,3 +1,4 @@
+using LouisAgent.Core.Llm.ToolChoice;
 using System.Runtime.CompilerServices;
 using LouisAgent.Abstractions.Logging;
 using LouisAgent.Abstractions.Tools;
@@ -163,6 +164,8 @@ public sealed class AgentEngine
         var search = new ToolSearchSetup(parts.ToolSearch, options.ToolSearch, parts.Kept);
         // Below the replay, so what the provider marks never reaches the history or the recordings' keys.
         chatClient = search.Around(chatClient);
+        var owedChoice = parts.OwedToolChoice ?? ForcedToolChoice.Instance;
+        chatClient = owedChoice.Around(chatClient);
         _staleThinking = parts.StaleThinking ?? StripStaleThinking.Instance;
         _registry = new ToolRegistry(SupportsTools, parts.Replay);
         var library = parts.SharedSkills ??
@@ -178,7 +181,8 @@ public sealed class AgentEngine
         _turns = new TurnRunner(
             ChatPipeline.Build(chatClient, _guards, parts.UsageSink, parts.UsageMapper, parts.ConcurrentToolCalls,
                 Limits.Turns.ToolRounds, parts.Replay), _registry,
-            SkillDocumentation, Thinking, SupportsTools, Name, _staleThinking, parts.Approvals, Limits.Turns);
+            SkillDocumentation, Thinking, SupportsTools, Name, _staleThinking, parts.Approvals, Limits.Turns,
+            owedChoice);
 
         if (!SupportsTools)
         {

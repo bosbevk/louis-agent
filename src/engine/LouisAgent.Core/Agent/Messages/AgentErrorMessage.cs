@@ -1,3 +1,4 @@
+using LouisAgent.Core.Agent.Messages.Holes;
 using LouisAgent.Core.Agent.Messages.Holes.Approvals;
 using LouisAgent.Core.Agent.Messages.Holes.Catalog;
 using LouisAgent.Core.Agent.Messages.Holes.Replay;
@@ -12,6 +13,10 @@ namespace LouisAgent.Core.Agent.Messages;
 /// <summary>Exception texts for the agent area: what is wrong and how to fix it.</summary>
 public enum AgentErrorMessage
 {
+    [Description("The answer never called {Tool}, which ends each of its answers, though it was asked {Asks} times.")]
+    [Holes(typeof(OwedToolMissingHoles))]
+    OwedToolMissing,
+
     [Description("Two tools are named '{Name}'; tool names must be unique across all toolsets.")]
     [Holes(typeof(DuplicateToolNameHoles))]
     DuplicateToolName,

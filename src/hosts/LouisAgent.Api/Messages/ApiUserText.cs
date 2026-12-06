@@ -171,6 +171,9 @@ public enum ApiUserText
                  """)]
     TurnFailed,
 
+    [Description("Sorry, this answer stopped before it could give you your next choices. Please ask again.")]
+    EndingMissing,
+
     [Description("This agent has reached its usage limit and can't answer until {Resumes}. Please come back then.")]
     [Holes(typeof(AccountLimitUntilHoles))]
     AccountLimitUntil,

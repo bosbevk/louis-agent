@@ -1,3 +1,4 @@
+using LouisAgent.Core.Llm.ToolChoice;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Llm.Caching;
@@ -52,6 +53,10 @@ public sealed class LlmClientFactory : ILlmClientFactory
 
     /// <summary>The provider's own way with a resumed chat's thinking once its tools moved.</summary>
     public IStaleThinking CreateStaleThinking(LlmOptions options) => Provider(options).CreateStaleThinking(options);
+
+    /// <summary>The provider's own way of asking this model for a tool its answer owes.</summary>
+    public IOwedToolChoice CreateOwedToolChoice(LlmOptions options) =>
+        Provider(options).CreateOwedToolChoice(options);
 
     /// <summary>The provider's own way of letting a chat's tools wait to be found.</summary>
     public IToolSearch CreateToolSearch(LlmOptions options) => Provider(options).CreateToolSearch(options);

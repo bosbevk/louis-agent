@@ -103,8 +103,8 @@ A chat answers one message at a time; a second while it is busy is refused. The 
 event format: `message_start`, `content_block_start`, `content_block_delta`, `content_block_stop`, `message_delta`
 and `message_stop`. Beside them come events of ours: `sub_session`, which nests a subagent's event inside the
 parent's, and `approval_request`, `approvals_written_over`, `skill_drafted` and `budget_warning`. A failed turn's
-`error` names its kind: `api_error`, `replay_miss_error`, `account_limit_error`, `budget_error` or
-`budget_ask_error`. The shared reader is `src/engine/LouisAgent.SessionStream`.
+`error` names its kind: `api_error`, `replay_miss_error`, `account_limit_error`, `budget_error`,
+`budget_ask_error` or `ending_missing_error`. The shared reader is `src/engine/LouisAgent.SessionStream`.
 
 ### What the host offers
 

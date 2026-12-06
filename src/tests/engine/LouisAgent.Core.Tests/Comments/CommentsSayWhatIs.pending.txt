@@ -230,7 +230,6 @@ src/engine/LouisAgent.Core/Usage/Sinks/SpendTally.cs
 src/engine/LouisAgent.Core/Web/IWebAccess.cs
 src/engine/LouisAgent.Core/Web/WebSetup.cs
 src/engine/LouisAgent.SessionStream/Pacing/WordPace.cs
-src/engine/LouisAgent.SessionStream/StreamErrorKind.cs
 src/engine/LouisAgent.SessionStream/Wire/Replies/SessionJson.cs
 src/engine/LouisAgent.SessionStream/Wire/Replies/Work/SessionWorkReply.cs
 src/engine/LouisAgent.SessionStream/Wire/Replies/Work/WorkStepKind.cs
@@ -328,7 +327,6 @@ src/hosts/LouisAgent.Api/Sessions/Store/Mongo/TurnDocument.cs
 src/hosts/LouisAgent.Api/Sessions/Store/SavedSession.cs
 src/hosts/LouisAgent.Api/Sessions/Store/StoredSession.cs
 src/hosts/LouisAgent.Api/Sessions/Store/StoredTurn.cs
-src/hosts/LouisAgent.Api/Sessions/Streaming/StreamErrorKinds.cs
 src/hosts/LouisAgent.Api/Sessions/Streaming/StreamFormat.cs
 src/hosts/LouisAgent.Api/Sessions/Streaming/StreamFormats.cs
 src/hosts/LouisAgent.Api/Sessions/Streaming/TurnAmbience.cs

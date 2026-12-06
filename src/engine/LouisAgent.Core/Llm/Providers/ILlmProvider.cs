@@ -1,3 +1,4 @@
+using LouisAgent.Core.Llm.ToolChoice;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Llm.Caching;
 using LouisAgent.Core.Llm.Thinking;
@@ -41,6 +42,11 @@ public interface ILlmProvider
     /// unless this one can do better.
     /// </summary>
     IStaleThinking CreateStaleThinking(LlmOptions options) => StripStaleThinking.Instance;
+
+    /// <summary>
+    /// How this model is asked for a tool its answer owes; made to call it, unless the model refuses that.
+    /// </summary>
+    IOwedToolChoice CreateOwedToolChoice(LlmOptions options) => ForcedToolChoice.Instance;
 
     /// <summary>
     /// How a chat's tools wait to be found on this provider; none unless it can load a tool on demand.

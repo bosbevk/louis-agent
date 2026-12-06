@@ -1,7 +1,6 @@
 using LouisAgent.Core.Agent.Approvals;
 using LouisAgent.Core.Agent.Approvals.Answers;
 using LouisAgent.Core.Delegation;
-using LouisAgent.Core.Delegation.Agents;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using LouisAgent.Abstractions.Logging;
@@ -10,6 +9,8 @@ using LouisAgent.Abstractions.Sessions;
 using LouisAgent.Core.Agent.Messages;
 using LouisAgent.Core.Agent.Messages.Holes;
 using LouisAgent.Core.Agent.Tools;
+using LouisAgent.Core.Agent.Turns.Ending;
+using LouisAgent.Core.Llm.ToolChoice;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Llm.Thinking;
 using LouisAgent.Core.Logging;
@@ -35,7 +36,10 @@ namespace LouisAgent.Core.Agent.Turns;
 /// </param>
 /// <param name="turns">
 /// The turn's limits: the answer's length, room for a sizeable file in one tool call, larger ones written in chunks;
-/// and how often a cut-off answer is carried on before the turn gives up.
+/// and how often a cut-off answer is carried on, or an answer asked for its ending tool, before the turn gives up.
+/// </param>
+/// <param name="owedChoice">
+/// How this model is asked for the tool its answer owes: made to call it, or left to choose.
 /// </param>
 internal sealed class TurnRunner(
     IChatClient chatClient,
@@ -46,7 +50,8 @@ internal sealed class TurnRunner(
     string agentName,
     IStaleThinking staleThinking,
     IApprovalPolicy? approvals,
-    TurnLimits turns)
+    TurnLimits turns,
+    IOwedToolChoice owedChoice)
 {
     /// <summary>The turn's own lines: a reply cut off by the output limit.</summary>
     private static readonly ILogger Log = AgentLogging.For<TurnRunner>();
@@ -154,9 +159,10 @@ internal sealed class TurnRunner(
         [EnumeratorCancellation] CancellationToken cancellationToken)
     {
         using var span = TurnSpans.Start(agentName);
-        ChatOptions chatOptions = Begin(conversation, opening());
+        ChatOptions turnOptions = Begin(conversation, opening());
+        ChatOptions chatOptions = turnOptions;
         using var tools = TurnTools.Begin(conversation.Tools ?? [], conversation);
-        bool owedAsked = false;
+        var ending = new OwedEnding(owedChoice, tools, turns.EndingAsks, span);
         for (int continuation = 0; ; continuation++)
         {
             var updates = new List<ChatResponseUpdate>();
@@ -186,19 +192,14 @@ internal sealed class TurnRunner(
             // When streaming, a tool call cut off by the output limit is dropped entirely, so the turn would just stop.
             bool cutOff = updates.LastOrDefault(u => u.FinishReason is not null)?.FinishReason ==
                           ChatFinishReason.Length;
-            // An identity whose answers end with a tool (the guide's choices) gets it once, if missing. A whole answer
-            // that owes none ends the turn.
-            string? owed = cutOff || owedAsked ? null : OwedTool(updates, chatOptions, userInput);
+            // An identity whose answers end with a tool (the guide's choices) is asked for it while it is missing, and
+            // the turn fails once the asks are spent. A whole answer that owes none ends the turn.
+            string? owed = cutOff ? null : OwedEnding.Owed(updates, chatOptions, userInput);
             if (!cutOff && owed is null) yield break;
 
             if (owed is not null)
             {
-                owedAsked = true;
-                // A request must end with the user's message (no prefill), so a notice asks for it, as after a cut-off.
-                var owedTool = new EndWithToolHoles(owed);
-                conversation.Add(new ChatMessage(ChatRole.User,
-                    MessageText.Format(AgentToolMessage.EndWithTool, owedTool)));
-                chatOptions = Requiring(chatOptions, owed);
+                chatOptions = ending.Ask(conversation, turnOptions, owed);
                 continue;
             }
 
@@ -211,37 +212,6 @@ internal sealed class TurnRunner(
             // The rest of this turn's requests exist only because of the cut-off; the host's scope says so.
             if (UsageScope.Current is { } scope) scope.Purpose = UsagePurpose.Continue;
         }
-    }
-
-    /// <summary>
-    /// The tool the running identity ends each answer with, when this answer didn't call it and the turn has it; none
-    /// otherwise.
-    /// </summary>
-    private static string? OwedTool(List<ChatResponseUpdate> updates, ChatOptions options, string userInput)
-    {
-        if (TurnIdentity.Current?.EndsEachAnswerWith is not { } tool) return null;
-        // The person said stop: the answer says goodbye and owes nothing.
-        if (TurnEnding.Stopped(userInput, TurnIdentity.Current.StopsOn)) return null;
-        var answer = updates.SelectMany(u => u.Contents).ToList();
-        var calls = answer.OfType<FunctionCallContent>().ToList();
-        if (calls.Any(call => call.Name == tool)) return null;
-        // An answer that ended the turn with another tool, such as a form, is closed: nothing beside it.
-        if (TurnEnding.Ended(answer, options.Tools)) return null;
-        // An answer that asked another agent owes nothing: that agent may be waiting for the person.
-        if (calls.Any(call => call.Name == nameof(AskAgentTools.AskAgent))) return null;
-        return options.Tools?.Any(t => t.Name == tool) == true ? tool : null;
-    }
-
-    /// <summary>
-    /// The turn's options with the owed tool required and thinking off, since a model can't think and be made to call
-    /// one tool in the same request; the tool ends the turn.
-    /// </summary>
-    private static ChatOptions Requiring(ChatOptions options, string tool)
-    {
-        var required = options.Clone();
-        required.ToolMode = ChatToolMode.RequireSpecific(tool);
-        required.Reasoning = null;
-        return required;
     }
 
     /// <summary>

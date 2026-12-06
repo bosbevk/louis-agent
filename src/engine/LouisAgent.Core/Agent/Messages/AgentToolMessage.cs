@@ -38,6 +38,20 @@ public enum AgentToolMessage
 
     [Description(
         """
+        [automatic notice] Your answer still hasn't called {Tool}, and it must end with it. If the person has read no words from you in this answer, write them first; then call {Tool} with their next choices. No other tool runs until it is called.
+        """)]
+    [Holes(typeof(EndWithToolHoles))]
+    EndWithToolAgain,
+
+    [Description(
+        """
+        Error: {Called} was NOT run: your answer owes {Tool}, and no other tool runs until it is called. Call {Tool} now.
+        """)]
+    [Holes(typeof(OnlyOwedToolHoles))]
+    OnlyOwedTool,
+
+    [Description(
+        """
         Error: {Tool} was NOT run: it ends your answer, and the person has read no words from you yet. Write your answer to them first, then call {Tool} again in the same reply.
         """)]
     [Holes(typeof(WordsBeforeEndingHoles))]

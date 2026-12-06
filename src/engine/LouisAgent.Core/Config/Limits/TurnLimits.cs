@@ -20,6 +20,12 @@ public sealed class TurnLimits
     [SettingRange(1, int.MaxValue)]
     public int CutOffContinuations { get; set; } = 3;
 
+    /// <summary>
+    /// How many times an answer that still owes its identity's ending tool is asked for it before the turn fails.
+    /// </summary>
+    [SettingRange(1, int.MaxValue)]
+    public int EndingAsks { get; set; } = 2;
+
     /// <summary>A tool's result longer than this many characters reaches the model as a summary.</summary>
     [SettingRange(1, int.MaxValue)]
     public int ToolResultCharacters { get; set; } = 50_000;
