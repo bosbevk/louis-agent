@@ -30,16 +30,17 @@ public class TurnTranscriptsTests
 
     /// <summary>
     /// Text written in two blocks, before a call and after it, reads as two paragraphs, as the chat draws each block
-    /// on its own: the last word of one never runs into the first of the next.
+    /// on its own: the last word of one never runs into the first of the next. The pieces one block streams in join
+    /// with nothing between them, since they are one paragraph.
     /// </summary>
     [Test]
     public void TextInTwoBlocks_ReadsAsTwoParagraphs()
     {
         SessionEvent[] events =
         [
-            Started(), TextOpened(0), Text("I'm deciding now."), Closed(0),
+            Started(), TextOpened(0), Text("I'm decid"), Text("ing now."), Closed(0),
             ToolUse("t1", "DecideCase", """{"decision":"person"}"""), ToolResult("t1", "Decided."),
-            TextOpened(3), Text("I decided this case goes to a person."), Closed(3)
+            TextOpened(3), Text("I decided this case "), Text("goes to a person."), Closed(3)
         ];
 
         var transcript = TurnTranscripts.Of(Ask, events, Took);
