@@ -24,8 +24,10 @@ public class BetterOrWorseTests
     private const string Eval = "guide";
     private const string NowId = "20261123-131900-guide";
     private const string BeforeId = "20261122-101500-guide";
-    private static readonly ResolvedModel OnHaiku = new("anthropic", "claude-haiku-5-5", "medium");
     private const string StoppedId = "20261123-090000-guide";
+    private const string NewBaseline = "Judged by another judge — this run establishes a new baseline";
+    private static readonly ResolvedModel OnHaiku = new("anthropic", "claude-haiku-5-5", "medium");
+    private static readonly ResolvedModel OnOpus = new("anthropic", "claude-opus-5-5", "high");
 
     private static readonly DateTimeOffset Now = new(2026, 11, 23, 13, 19, 0, TimeSpan.Zero);
     private static readonly DateTimeOffset Before = new(2026, 11, 22, 10, 15, 0, TimeSpan.Zero);
@@ -46,6 +48,45 @@ public class BetterOrWorseTests
             Is.EqualTo(EvalAddress.RunPageOf(Eval, BeforeId)));
         Assert.That(page.FindAll("[data-part=conversation-now-passes]").Select(tag => tag.TextContent),
             Is.EqualTo(new[] { "now passes" }));
+    }
+
+    /// <summary>
+    /// Under another judge the head still links the run before, but says this run starts a new baseline instead of
+    /// more or fewer, and no conversation is tagged as now passing or failing.
+    /// </summary>
+    [Test]
+    public void UnderAnotherJudge_TheHeadLinksTheRunBefore_AndSaysANewBaseline()
+    {
+        using var ctx = new BunitContext();
+        var before = BeforeRun() with { JudgeModel = OnOpus };
+        var page = new EvalPagesHost(NowRun(), runs: [RunRow.Of(NowRun()), RunRow.Of(before)]).Keeps(before)
+            .Render(ctx, Eval, NowId);
+
+        var head = page.Find("[data-part=run-change]");
+
+        Assert.That(head.TextContent, Does.Contain(NewBaseline).And.Not.Contain("more than"));
+        Assert.That(page.Find("[data-part=run-change] a").GetAttribute("href"),
+            Is.EqualTo(EvalAddress.RunPageOf(Eval, BeforeId)));
+        Assert.That(page.FindAll("[data-part=conversation-now-passes]"), Is.Empty);
+    }
+
+    /// <summary>
+    /// The evals' card says no change against a run before marked by another judge, but that a new baseline starts.
+    /// </summary>
+    [Test]
+    public void TheEvalsCard_UnderAnotherJudge_SaysANewBaseline()
+    {
+        using var ctx = new BunitContext();
+        var row = new EvalRow(Eval, "louis-agent-guide", 7, RunRow.Of(NowRun()))
+        {
+            RunBefore = RunRow.Of(BeforeRun() with { JudgeModel = OnOpus })
+        };
+        ctx.Services.AddSingleton(Api());
+
+        var card = ctx.Render<EvalCard>(parameters => parameters.Add(p => p.Row, row));
+
+        Assert.That(card.FindAll("[data-part=eval-card-change]"), Is.Empty);
+        Assert.That(card.Find("[data-part=eval-card-baseline]").TextContent, Is.EqualTo(NewBaseline));
     }
 
     /// <summary>A run with no run before says nothing of one.</summary>
@@ -89,16 +130,21 @@ public class BetterOrWorseTests
         {
             RunBefore = RunRow.Of(BeforeRun()) with { Passed = 5 }
         };
-        var api = new AgentApi(
-            new HttpClient(new StubHandler(_ => new HttpResponseMessage()))
-            {
-                BaseAddress = new Uri("http://localhost/")
-            }, new ChatSettings());
-        ctx.Services.AddSingleton(new EvalsApi(api));
+        ctx.Services.AddSingleton(Api());
 
         var card = ctx.Render<EvalCard>(parameters => parameters.Add(p => p.Row, row));
 
         Assert.That(card.Find("[data-part=eval-card-change]").TextContent, Is.EqualTo(said));
+    }
+
+    /// <summary>The evals' API over a handler that answers nothing, for a card that only draws.</summary>
+    private static EvalsApi Api()
+    {
+        var http = new HttpClient(new StubHandler(_ => new HttpResponseMessage()))
+        {
+            BaseAddress = new Uri("http://localhost/")
+        };
+        return new EvalsApi(new AgentApi(http, new ChatSettings()));
     }
 
     /// <summary>

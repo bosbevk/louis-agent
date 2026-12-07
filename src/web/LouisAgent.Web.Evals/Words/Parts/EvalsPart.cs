@@ -366,6 +366,12 @@ public enum EvalsPart
     /// <summary>A run that passed as many.</summary>
     ChangeSame,
 
+    /// <summary>A run marked by another judge than the run before, which is not compared with it.</summary>
+    NewBaseline,
+
+    /// <summary>The judge a run in a list was marked by.</summary>
+    JudgedBy,
+
     /// <summary>The conversations that now pass, named.</summary>
     NowPasses,
 

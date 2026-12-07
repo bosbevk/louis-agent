@@ -1,4 +1,5 @@
 using System.Globalization;
+using LouisAgent.Evals.Contracts.Runs.Models;
 using LouisAgent.Web.Evals.Words.Parts;
 using LouisAgent.Web.Words;
 
@@ -140,6 +141,8 @@ public static class EvalsWords
         EvalsPart.ChangeMore => "▲ {0} more than the run before",
         EvalsPart.ChangeFewer => "▼ {0} fewer than the run before",
         EvalsPart.ChangeSame => "the same as the run before",
+        EvalsPart.NewBaseline => "Judged by another judge — this run establishes a new baseline",
+        EvalsPart.JudgedBy => "judged by {0}",
         EvalsPart.NowPasses => "{0} now passes",
         EvalsPart.NowFails => "{0} now fails",
         EvalsPart.NowPassesTag => "now passes",
@@ -174,6 +177,14 @@ public static class EvalsWords
         < 0 => Fill(EvalsPart.ChangeFewer, -change),
         _ => Words[EvalsPart.ChangeSame]
     };
+
+    /// <summary>
+    /// A model as a run recorded it, "anthropic · claude-haiku-5-5 · thinking medium", or none for a run no judge
+    /// marked.
+    /// </summary>
+    public static string SayModel(ResolvedModel? model) => model is null
+        ? Words[EvalsPart.NoJudge]
+        : Fill(EvalsPart.ModelLine, model.Provider, model.Model, model.Thinking);
 
     /// <summary>A part's words with its holes filled, in order, the same in every culture.</summary>
     public static string Fill(EvalsPart part, params object[] holes) =>

@@ -126,6 +126,9 @@ public sealed record EvalRun(
     /// <summary>This run against the run before it.</summary>
     public RunChange CompareWith(EvalRun before) => RunChange.Of(this, before);
 
+    /// <summary>Whether another run was marked by the same judge, so their numbers are one measure.</summary>
+    public bool SharesJudgeWith(EvalRun other) => JudgeModel == other.JudgeModel;
+
     /// <summary>
     /// Each criterion it missed, as its answer counts, or a person flipped, by its words, once however many repeats
     /// did: 1 or 0 for each.

@@ -1,16 +1,19 @@
 using LouisAgent.Evals.Contracts.Api;
 using LouisAgent.Evals.Contracts.Runs;
+using LouisAgent.Evals.Contracts.Runs.Models;
 
 namespace LouisAgent.Evals.Tests.Runs.Comparison;
 
 /// <summary>
-/// F126.4: which run is "the run before", asked of an eval's run list as the rows have it. A re-grade's is the run it
+/// Which run is "the run before", asked of an eval's run list as the rows have it. A re-grade's is the run it
 /// re-graded; a live run's or a replay's the newest earlier run of any kind that finished; a run that didn't finish
 /// has none and is never one. The last eight finished runs, oldest first, and the criteria they missed most.
 /// </summary>
 public class RunHistoryTests
 {
     private static readonly DateTimeOffset Day = new(2026, 11, 15, 9, 0, 0, TimeSpan.Zero);
+    private static readonly ResolvedModel OnSonnet = new("anthropic", "claude-sonnet-5-5", "high");
+    private static readonly ResolvedModel OnOpus = new("anthropic", "claude-opus-5-5", "high");
 
     /// <summary>A live run's run before is the newest earlier one that finished, of any kind.</summary>
     [Test]
@@ -88,6 +91,25 @@ public class RunHistoryTests
 
         Assert.That(row.CountChange(), Is.EqualTo(1));
         Assert.That((row with { RunBefore = null }).CountChange(), Is.Null);
+    }
+
+    /// <summary>
+    /// Under another judge an eval's row still names its run before, but counts no change: its last run starts a new
+    /// baseline, since two judges' marks are not one measure.
+    /// </summary>
+    [Test]
+    public void AnEvalsRow_UnderAnotherJudge_KeepsItsRunBefore_ButCountsNoChange()
+    {
+        var sameJudge = new EvalRow("guide", "louis-agent-guide", 7, Row(2) with { Passed = 6, JudgeModel = OnSonnet })
+        {
+            RunBefore = Row(1) with { Passed = 5, JudgeModel = OnSonnet }
+        };
+
+        var anotherJudge = sameJudge with { LastRun = sameJudge.LastRun! with { JudgeModel = OnOpus } };
+
+        Assert.That((sameJudge.CountChange(), sameJudge.StartsNewBaseline()), Is.EqualTo((1, false)));
+        Assert.That((anotherJudge.CountChange(), anotherJudge.StartsNewBaseline()), Is.EqualTo(((int?)null, true)));
+        Assert.That(anotherJudge.RunBefore, Is.Not.Null);
     }
 
     /// <summary>A run's row from this day of November, live and finished unless a test says otherwise.</summary>

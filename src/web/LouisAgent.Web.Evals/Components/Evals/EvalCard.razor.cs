@@ -49,6 +49,8 @@ public partial class EvalCard
 
     private static string NotRunYet => EvalsWords.Words[EvalsPart.NotRunYet];
 
+    private static string NewBaseline => EvalsWords.Words[EvalsPart.NewBaseline];
+
     private static string CouldNotFinish => EvalsWords.Words[EvalsPart.CouldNotFinish];
 
     private static string Stopped => EvalsWords.Words[EvalsPart.Stopped];

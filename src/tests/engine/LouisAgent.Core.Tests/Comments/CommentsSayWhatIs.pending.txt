@@ -240,7 +240,6 @@ src/engine/LouisAgent.SessionStream/Wire/Requests/PageRequest.cs
 src/engine/LouisAgent.SessionStream/Wire/Requests/SendMessageRequest.cs
 src/engine/LouisAgent.SessionStream/Wire/Requests/Windows/WindowPageRequest.cs
 src/evals/LouisAgent.Evals.Contracts/Api/EvalRow.cs
-src/evals/LouisAgent.Evals.Contracts/Api/RunRow.cs
 src/evals/LouisAgent.Evals.Contracts/Runs/ConversationRun.cs
 src/evals/LouisAgent.Evals.Contracts/Runs/RunStatus.cs
 src/evals/LouisAgent.Evals.Contracts/Transcripts/TurnTranscript.cs
@@ -557,7 +556,6 @@ src/tests/evals/LouisAgent.Evals.Tests/Grading/JudgeCostTests.cs
 src/tests/evals/LouisAgent.Evals.Tests/Grading/JudgeTests.cs
 src/tests/evals/LouisAgent.Evals.Tests/Grading/OneTurnGradedTests.cs
 src/tests/evals/LouisAgent.Evals.Tests/Grading/Turns/MarkReuseTests.cs
-src/tests/evals/LouisAgent.Evals.Tests/Runs/Comparison/RunHistoryTests.cs
 src/tests/evals/LouisAgent.Evals.Tests/Runs/ConversationPlayerTests.cs
 src/tests/evals/LouisAgent.Evals.Tests/Runs/EvalRunnerTests.cs
 src/tests/evals/LouisAgent.Evals.Tests/Runs/FakeSessionsApi.cs

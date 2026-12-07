@@ -60,7 +60,9 @@ nothing polls. Each eval is an `EvalCard`: its name, its agent's address, how ma
 last run with the number first, "5 of 7 passed", then when it started in the browser's own time, its kind and its
 repeats. A last run that could not finish says so, with how many conversations it graded, and one a person stopped
 says "Stopped". A line says how the last run went against the run before, "▲ 1 more than the run before", from the
-eval's row (`EvalRow.CountChange`). An eval never run says "Not run yet." and has no link; every other card links its last run's page.
+eval's row (`EvalRow.CountChange`). When another judge marked the run before, the line says "Judged by another
+judge — this run establishes a new baseline" instead (`EvalRow.StartsNewBaseline`), since two judges' marks are not
+one measure. An eval never run says "Not run yet." and has no link; every other card links its last run's page.
 
 A host with no eval shows one card, `NoEvalsCard`, that says where an eval file goes. It links the guide on running
 an eval through the site's own docs address when the site names one, and names it in words when it doesn't. A
@@ -119,7 +121,8 @@ failed first and on what, in that repeat's first miss's own words: "Repeat 2, no
 "now fails" against the run before.
 
 Under the conversations, `RunRows` lists the eval's runs as the API sends them, newest first. Each is a link with
-when it started, its kind, its repeats and how many conversations passed, and the open run is marked for the eye
+when it started, its kind, its repeats, the judge that marked it and how many conversations passed, so a change of
+judge shows down the list, and the open run is marked for the eye
 and, with `aria-current`, for a screen reader. That list is where the run before is found.
 
 A page says plainly what it could not show. A run that didn't finish puts a card first, `RunEnding`. One that
@@ -155,6 +158,12 @@ finished. The run answers the comparison itself (`EvalRun.CompareWith`), and `Ru
 heading: "▲ 1 more than the run before" in the theme's green (`--web-ok`), "▼ 1 fewer" in its red (`--bs-danger`),
 or "the same", then the run before's time, linked, and which conversations now pass and now fail. A run with no
 run before says nothing of one.
+
+A comparison holds only under one judge, because a judge is part of how a run is measured. When the run before was
+marked by another judge (`EvalRun.SharesJudgeWith`), the page counts no change and tags no conversation as now
+passing or failing. The line says "Judged by another judge — this run establishes a new baseline" and still links
+the run before's time, so a reader can open what it was measured against. The run page's figures name both runs'
+judges ([ADR 0143](../adr/0143-a-run-records-what-it-was-measured-on.md)).
 
 Under the conversations, `RunTrend` draws the last eight finished runs, a bar each as tall as its share of passed
 conversations, this run's filled and every bar a link to its run, then the criteria those runs missed most, with

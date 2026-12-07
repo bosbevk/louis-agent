@@ -2,7 +2,9 @@
 
 **Status:** Accepted · **Date:** 2026-12-07 · **Recorded:** 2026-12-07 (FX371, Louis's review of #690: "the judge
 should be fixed within an evaluation comparison or baseline, not permanently fixed for all future evaluation work")
-· Amends [0134](0134-an-eval-is-one-file-of-conversations.md)
+· **Changed before merge:** 2026-12-07, by Louis's second review of #690: FX373, a replay records the models of the
+live run it plays back, and FX374, "Link, no delta", no change counted across judges · Amends
+[0134](0134-an-eval-is-one-file-of-conversations.md)
 
 ![0143 at a glance: every run records the agent's and the judge's model as the host resolved them, a re-grade keeps the agent's and names its own judge, and a re-grade under another judge asks every criterion again](diagrams/0143-a-run-records-what-it-was-measured-on.svg)
 
@@ -42,9 +44,11 @@ provider, the model's own id and how hard it reasoned, never a profile's name.
 Each run page shows the agent's model and the judge's, so a reader sees at once when two runs were measured
 differently. A deliberate change of judge costs one judge call per criterion of the re-graded run, and only then. Run
 files written before this are refused and must be moved out of a host's data folder; the five kept as the record in
-`demos/louis-agent/recordings/evals/skill-traps/runs/` are read by no code and stay in their older shape. The eval
-page's change against the run before still compares the newest run with the one before it whatever its judge; the run
-page's two figures are what show a change of judge there.
+`demos/louis-agent/recordings/evals/skill-traps/runs/` are read by no code and stay in their older shape. A run is
+compared with the run before only when the same judge marked both. Under another judge the pages still link the run
+before, so a reader can trace what it was measured against, but count no change and tag no conversation as now
+passing or failing. They say "Judged by another judge — this run establishes a new baseline" instead, and every run
+in a list names its judge.
 
 ## Links
 

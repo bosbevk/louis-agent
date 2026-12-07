@@ -17,7 +17,7 @@
 | Kind | Done | Open |
 |---|---|---|
 | Features (`F`) | 198 | 82 |
-| Fixes (`FX`) | 356 | 9 |
+| Fixes (`FX`) | 357 | 9 |
 | Cleanups (`CL`) | 64 | 33 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
@@ -365,7 +365,7 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (356 done)
+## Fixes (357 done)
 
 | Id | When | What |
 |---|---|---|
@@ -380,6 +380,7 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | FX370 | 2026-12-07 | A refused call of an answer's ending tool still owes the tool, so the model is asked again and the turn fails clearly if none works |
 | FX372 | 2026-12-07 | An eval's transcript reads each block of text as its own paragraph, as the chat draws it, so words written before a tool call and after it no longer run together |
 | FX373 | 2026-12-07 | A replay records the models of the live run it plays back, the agent's and the judge's, not the host's: its answers and its marks are theirs |
+| FX374 | 2026-12-07 | A run is compared only under one judge: under another the pages link the run before but count no change and say a new baseline starts, and every run in a list names its judge |
 | FX366 | 2026-12-07 | The eval judge reads the page the person was on: a turn's transcript keeps the page its ask was sent with |
 | FX365 | 2026-12-07 | Every eval run is judged on one model at one effort, its own: Anthropic's Sonnet 5.5 thinking high, whatever model, provider or effort the agent ran on |
 | FX364 | 2026-12-07 | The guide names the right next stop and asks nothing in words; the framework Orbi says what the docs don't mention, writes code only from listings (`write-code`) and explains only what a listing shows |

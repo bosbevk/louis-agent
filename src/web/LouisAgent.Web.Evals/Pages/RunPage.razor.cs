@@ -3,7 +3,6 @@ using LouisAgent.Choices;
 using LouisAgent.Evals.Contracts.Api;
 using LouisAgent.Evals.Contracts.Runs;
 using LouisAgent.Evals.Contracts.Runs.Answers;
-using LouisAgent.Evals.Contracts.Runs.Models;
 using LouisAgent.Web.Api;
 using LouisAgent.Web.Evals.Client;
 using LouisAgent.Web.Evals.Words;
@@ -57,8 +56,12 @@ public partial class RunPage
 
     private int Passed => _run?.Passed ?? 0;
 
-    /// <summary>The run against the run before, asked of the run; none with no run before.</summary>
-    private RunChange? Change => _run is { } run && _before is { } before ? run.CompareWith(before) : null;
+    /// <summary>
+    /// The run against the run before, asked of the run; none with no run before, and none when another judge marked
+    /// it, since that run starts a new baseline.
+    /// </summary>
+    private RunChange? Change =>
+        _run is { } run && _before is { } before && run.SharesJudgeWith(before) ? run.CompareWith(before) : null;
 
     /// <summary>How many conversations the run has graded.</summary>
     private int Graded => _run?.Conversations.Count ?? 0;
@@ -140,10 +143,6 @@ public partial class RunPage
     /// <summary>What the agent's turns cost, or unknown when none was priced, never 0 (ADR 0007).</summary>
     private string Cost => _run?.SumCost() is { } cost ? UsageFormat.Money(cost, _run.FindCurrency()) : Unknown;
 
-    /// <summary>A model as the run recorded it, or none for a run no judge marked.</summary>
-    private static string ModelOf(ResolvedModel? model) => model is null
-        ? EvalsWords.Words[EvalsPart.NoJudge]
-        : EvalsWords.Fill(EvalsPart.ModelLine, model.Provider, model.Model, model.Thinking);
 
     /// <summary>A figure no one knows yet, never 0.</summary>
     private static string Unknown => EvalsWords.Words[EvalsPart.Unknown];
@@ -182,7 +181,7 @@ public partial class RunPage
         }
 
         // The tick comes off the render thread, so the read and the redraw go through the renderer.
-        _timer ??= Clock.CreateTimer(_ => _ = InvokeAsync(ReadAgainAsync), null, Every, Every);
+        _timer ??= Clock.CreateTimer(state => _ = InvokeAsync(ReadAgainAsync), null, Every, Every);
     }
 
     /// <summary>One tick: the run read again, drawn, and followed on only while it still goes.</summary>
@@ -216,8 +215,8 @@ public partial class RunPage
     /// </summary>
     private async Task<EvalRun?> ReadBeforeAsync()
     {
-        if (_runs.FirstOrDefault(row => row.Id == Run) is not { } row) return null;
-        if (new RunHistory(_runs).FindBefore(row) is not { } before) return null;
+        if (_runs.FirstOrDefault(listed => listed.Id == Run) is not { } shown) return null;
+        if (new RunHistory(_runs).FindBefore(shown) is not { } before) return null;
 
         return await Api.FindRunAsync(before.Id);
     }

@@ -78,8 +78,10 @@ else if (_run is { } run)
                 <Figure Name="@TimeName" Value="@Time"/>
                 <Figure Part="run-cost" Name="@AgentCostName" Value="@Cost"/>
                 <Figure Part="run-judge-cost" Name="@JudgeCostName" Value="@JudgeCost"/>
-                <Figure Part="run-agent-model" Name="@Word(EvalsPart.AgentModelName)" Value="@ModelOf(run.AgentModel)"/>
-                <Figure Part="run-judge-model" Name="@Word(EvalsPart.JudgeModelName)" Value="@ModelOf(run.JudgeModel)"/>
+                <Figure Part="run-agent-model" Name="@Word(EvalsPart.AgentModelName)"
+                        Value="@EvalsWords.SayModel(run.AgentModel)"/>
+                <Figure Part="run-judge-model" Name="@Word(EvalsPart.JudgeModelName)"
+                        Value="@EvalsWords.SayModel(run.JudgeModel)"/>
                 <Figure Name="@Word(EvalsPart.FactsMet)" Value="@MetOf(run.CountFacts())"/>
                 <Figure Name="@Word(EvalsPart.CriteriaMet)" Value="@MetOf(run.CountCriteria())"/>
             </Figures>
