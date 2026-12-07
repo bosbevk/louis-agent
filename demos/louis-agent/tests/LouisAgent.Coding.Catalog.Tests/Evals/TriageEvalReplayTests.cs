@@ -42,6 +42,7 @@ public class TriageEvalReplayTests
             Path.Combine(TestPaths.RepoRoot, "demos", "louis-agent", "config", "departments.yaml"),
         ["Api:Door:Identities:0"] = "louis-agent-guide",
         ["Agent:AgentPeers:self"] = "http://localhost:8080",
+        ["Agent:PeerKeys:self"] = "replay-only-never-sent",
         ["OPEN_SESSIONS_PER_DAY"] = "50",
         ["Agent:PricesFile"] = Path.Combine(TestPaths.RepoRoot, "demos", "louis-agent", "config", "prices.json"),
         ["Agent:RatesFile"] = Path.Combine(TestPaths.RepoRoot, "demos", "louis-agent", "config", "rates.json")

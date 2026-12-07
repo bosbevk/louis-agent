@@ -48,6 +48,7 @@ public class GuideEvalReplayTests
         ["Api:Door:Identities:3"] = "koringland-attorneys",
         ["Api:Door:SessionsPerDay"] = "50",
         ["Agent:AgentPeers:self"] = "http://localhost:8080",
+        ["Agent:PeerKeys:self"] = "replay-only-never-sent",
         ["Packs:Docs:Root"] = NoDocs.Value,
         ["Agent:PricesFile"] = Path.Combine(TestPaths.RepoRoot, "src", "site", "config", "prices.json"),
         ["Agent:RatesFile"] = Path.Combine(TestPaths.RepoRoot, "src", "site", "config", "rates.json")

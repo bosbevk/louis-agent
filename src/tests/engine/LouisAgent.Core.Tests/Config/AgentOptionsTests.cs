@@ -108,8 +108,8 @@ public class AgentOptionsTests
     [Test]
     public void Peers_AreNamedAddresses_LowerCasedWithATrailingSlash()
     {
-        var peers = With(("AgentPeers:Coder", "http://coder:8080"), ("AgentPeers:writer", "https://w.example/api"))
-            .AgentPeers;
+        var peers = With(("AgentPeers:Coder", "http://coder:8080"), ("AgentPeers:writer", "https://w.example/api"),
+            ("DefaultPeerApiKey", "k")).AgentPeers;
 
         Assert.Multiple(() =>
         {
@@ -129,6 +129,40 @@ public class AgentOptionsTests
     public void APeerThatIsntHttp_StopsTheStart_NamingIt(string peer, string address) =>
         Assert.That(() => With(($"AgentPeers:{peer}", address)),
             Throws.TypeOf<OptionsValidationException>().With.Message.Contains($"AgentPeers:{peer}"));
+
+    /// <summary>
+    /// A peer this host has no key for, neither its own nor the default, stops the host at start, naming the peer and
+    /// its own key's setting: every louis-agent API asks for a key, so each ask would be refused.
+    /// </summary>
+    [Test]
+    public void APeerWithNoKey_StopsTheStart_NamingThePeerAndItsKey() =>
+        Assert.That(() => With(("AgentPeers:self", "http://localhost:8080")),
+            Throws.TypeOf<OptionsValidationException>()
+                .With.Message.Contains("Agent:AgentPeers:self")
+                .And.Message.Contains("Agent:PeerKeys:self"));
+
+    /// <summary>
+    /// Each peer is checked by its own name: a key for one leaves another without, and that one is named.
+    /// </summary>
+    [Test]
+    public void APeersKey_CoversOnlyThatPeer() =>
+        Assert.That(() => With(("AgentPeers:self", "http://localhost:8080"), ("AgentPeers:partner", "https://p.test"),
+                ("PeerKeys:self", "k")),
+            Throws.TypeOf<OptionsValidationException>()
+                .With.Message.Contains("Agent:PeerKeys:partner")
+                .And.Message.Not.Contains("Agent:PeerKeys:self"));
+
+    /// <summary>A peer starts with a key of its own, or with the default one, and no peer needs no key.</summary>
+    [Test]
+    public void APeerWithAKey_OrNoPeer_Starts() =>
+        Assert.Multiple(() =>
+        {
+            Assert.That(() => With(("AgentPeers:self", "http://localhost:8080"), ("DefaultPeerApiKey", "k")),
+                Throws.Nothing);
+            Assert.That(() => With(("AgentPeers:Self", "http://localhost:8080"), ("PeerKeys:self", "k")),
+                Throws.Nothing);
+            Assert.That(() => With(), Throws.Nothing);
+        });
 
     /// <summary>Each peer's own key is read by its peer's name, lower-cased, the key kept whole.</summary>
     [Test]

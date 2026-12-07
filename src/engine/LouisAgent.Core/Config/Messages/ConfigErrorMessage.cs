@@ -43,6 +43,12 @@ public enum ConfigErrorMessage
     [Holes(typeof(PeerNotHttpHoles))]
     PeerNotHttp,
 
+    [Description("""
+                 Agent:AgentPeers:{Name} has no key to send it: set Agent:PeerKeys:{Name}, its own, or Agent:DefaultPeerApiKey, sent to every peer with none.
+                 """)]
+    [Holes(typeof(PeerWithoutKeyHoles))]
+    PeerWithoutKey,
+
     [Description("Agent:SkillAuthority '{Address}' isn't an http or https address.")]
     [Holes(typeof(SkillAuthorityNotHttpHoles))]
     SkillAuthorityNotHttp,

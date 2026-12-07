@@ -39,7 +39,8 @@ public class SiteSettingsScriptTests
 
     /// <summary>
     /// A folder outside gets each site's file from its own store, the release's keys left out, and nothing lands in
-    /// the clone.
+    /// the clone. The site asks itself as its peer self, so that peer alone is sent its API's key; the framework's
+    /// site asks no peer.
     /// </summary>
     [Test]
     public void AFolderOutsideEveryRepository_GetsBothFiles_AndTheCloneNone()
@@ -53,7 +54,7 @@ public class SiteSettingsScriptTests
         {
             Assert.That(run.ExitCode, Is.Zero, run.Error);
             Assert.That(File.ReadAllText(Path.Combine(folder, "secrets.site.env")),
-                Is.EqualTo("Api__ApiKey=site-key\n"));
+                Is.EqualTo("Api__ApiKey=site-key\nAgent__PeerKeys__self=site-key\n"));
             Assert.That(File.ReadAllText(Path.Combine(folder, "secrets.framework.env")),
                 Is.EqualTo("Api__ApiKey=framework-key\n"));
             Assert.That(_clone.InClone("src/site/secrets"), Does.Not.Exist);

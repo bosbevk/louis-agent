@@ -31,6 +31,7 @@ public class CodingEvalReplayTests
         ["Agent:WorkspaceRoot"] = TestPaths.RepoRoot,
         ["Packs:Docs:Root"] = TestPaths.RepoRoot,
         ["Agent:AgentPeers:self"] = "http://localhost:8080",
+        ["Agent:PeerKeys:self"] = "replay-only-never-sent",
         ["Agent:PricesFile"] = Path.Combine(TestPaths.RepoRoot, "demos", "louis-agent", "config", "prices.json"),
         ["Agent:RatesFile"] = Path.Combine(TestPaths.RepoRoot, "demos", "louis-agent", "config", "rates.json")
     };
