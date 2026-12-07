@@ -1,4 +1,4 @@
-<svg viewBox="-24 -24 1692 767" width="1692" height="767" role="img" aria-label="LouisAgent.Api.Evals: its classes" xmlns="http://www.w3.org/2000/svg">
+<svg viewBox="-24 -24 1664 767" width="1664" height="767" role="img" aria-label="LouisAgent.Api.Evals: its classes" xmlns="http://www.w3.org/2000/svg">
   <title>LouisAgent.Api.Evals: its classes</title>
   <style>svg {
   --ground: #ffffff; --line: #d9dce0; --text: #15171a; --quiet: #5f656d; --chip: #eceef1; --accent: #3b6fc4; --blue-fill: #e3ecfa; --blue-line: #3b78e7; --blue-ink: #1d4ea6; --green-fill: #e2f3e7; --green-line: #2fa354; --green-ink: #17703a; --violet-fill: #e2dfff; --violet-line: #6b4dff; --violet-ink: #3a22c4; --teal-fill: #def2ef; --teal-line: #22a596; --teal-ink: #116f64; --red-fill: #f9e1e6; --red-line: #e2456c; --red-ink: #a51d42; --amber-fill: #fbeedd; --amber-line: #ef9a2d; --amber-ink: #a35d0c;
@@ -201,144 +201,161 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <stop class="mrq-glass-1" offset="1" />
     </linearGradient>
   </defs>
-  <rect class="ground" x="-24" y="-24" width="1692" height="767" rx="14" />
+  <rect class="ground" x="-24" y="-24" width="1664" height="767" rx="14" />
   <g class="drawing" transform="translate(0 0)">
-    <path class="mrq-light" d="M-24 74a846 190 0 1 0 1692 0a846 190 0 1 0 -1692 0Z" />
+    <path class="mrq-light" d="M-24 74a832 190 0 1 0 1664 0a832 190 0 1 0 -1664 0Z" />
     <text class="mrq-title" x="16" y="14" text-anchor="start">LouisAgent.Api.Evals: its classes</text>
-    <text class="pic-group" x="1628" y="14" text-anchor="end">Class diagram</text>
-    <rect class="mrq-rule" x="0" y="26" width="1644" height="1" rx="0" />
+    <text class="pic-group" x="1600" y="14" text-anchor="end">Class diagram</text>
+    <rect class="mrq-rule" x="0" y="26" width="1616" height="1" rx="0" />
     <g class="cls-drawing" transform="translate(0 44)">
-      <path class="cls-line uses" d="M357 267L453 267" marker-end="url(#open)" />
-      <path class="cls-line creates" d="M357 267L369 267Q381 267 381 255L381 107Q381 83 405 83L453 83" marker-end="url(#arrow-blue)" />
-      <path class="pic-march" d="M357 267L369 267Q381 267 381 255L381 107Q381 83 405 83L453 83" />
-      <path class="cls-line creates" d="M357 267L369 267Q381 267 381 279L381 436Q381 460 405 460L453 460L894 460L974 460" marker-end="url(#arrow-blue)" />
-      <path class="pic-march" d="M357 267L369 267Q381 267 381 279L381 436Q381 460 405 460L453 460L894 460L974 460" />
-      <path class="cls-line creates" d="M1289 83L1385 83" marker-end="url(#arrow-blue)" />
-      <path class="pic-march" d="M1289 83L1385 83" />
-      <path class="cls-line holds" d="M894 83L926 83Q950 83 950 107L950 430Q950 442 962 442L974 442" marker-start="url(#diamond-violet)" marker-end="url(#arrow-violet)" />
-      <path class="pic-march" d="M894 83L926 83Q950 83 950 107L950 430Q950 442 962 442L974 442" />
-      <path class="cls-line holds" d="M894 83L974 83" marker-start="url(#diamond-violet)" marker-end="url(#arrow-violet)" />
-      <path class="pic-march" d="M894 83L974 83" />
-      <path class="cls-line holds" d="M894 83L926 83Q950 83 950 107L950 255Q950 267 962 267L974 267" marker-start="url(#diamond-violet)" marker-end="url(#arrow-violet)" />
-      <path class="pic-march" d="M894 83L926 83Q950 83 950 107L950 255Q950 267 962 267L974 267" />
-      <path class="cls-line holds" d="M1289 83L1301 83Q1313 83 1313 95L1313 243Q1313 267 1337 267L1385 267" marker-start="url(#diamond-violet)" marker-end="url(#arrow-violet)" />
-      <path class="pic-march" d="M1289 83L1301 83Q1313 83 1313 95L1313 243Q1313 267 1337 267L1385 267" />
-      <rect class="pic-pill cls-chip creates" x="388.5" y="74" width="57" height="18" rx="9" />
-      <text class="pic-pill-word cls-word" x="417" y="86" text-anchor="middle">creates</text>
-      <rect class="pic-pill cls-chip uses" x="399" y="258" width="36" height="18" rx="9" />
-      <text class="pic-pill-word cls-word quiet" x="417" y="270" text-anchor="middle">uses</text>
-      <rect class="pic-pill cls-chip holds" x="912" y="74" width="43" height="18" rx="9" />
-      <text class="pic-pill-word cls-word" x="933.5" y="86" text-anchor="middle">holds</text>
-      <rect class="pic-pill cls-chip creates" x="1320.5" y="74" width="57" height="18" rx="9" />
-      <text class="pic-pill-word cls-word" x="1349" y="86" text-anchor="middle">creates</text>
-      <rect class="pic-pill cls-chip holds" x="1327.5" y="258" width="43" height="18" rx="9" />
-      <text class="pic-pill-word cls-word" x="1349" y="270" text-anchor="middle">holds</text>
-      <rect class="cls-cover" x="0" y="191" width="357" height="152" rx="14" />
-      <rect class="mrq-glass" x="0" y="191" width="357" height="152" rx="14" />
+      <path class="cls-line uses" d="M329 267L425 267" marker-end="url(#open)" />
+      <path class="cls-line creates" d="M329 267L341 267Q353 267 353 255L353 107Q353 83 377 83L425 83" marker-end="url(#arrow-blue)" />
+      <path class="pic-march" d="M329 267L341 267Q353 267 353 255L353 107Q353 83 377 83L425 83" />
+      <path class="cls-line creates" d="M329 267L341 267Q353 267 353 279L353 436Q353 460 377 460L425 460L866 460L946 460" marker-end="url(#arrow-blue)" />
+      <path class="pic-march" d="M329 267L341 267Q353 267 353 279L353 436Q353 460 377 460L425 460L866 460L946 460" />
+      <path class="cls-line creates" d="M1261 83L1273 83Q1285 83 1285 95L1285 243Q1285 267 1309 267L1357 267" marker-end="url(#arrow-blue)" />
+      <path class="pic-march" d="M1261 83L1273 83Q1285 83 1285 95L1285 243Q1285 267 1309 267L1357 267" />
+      <path class="cls-line holds" d="M866 83L898 83Q922 83 922 107L922 430Q922 442 934 442L946 442" marker-start="url(#diamond-violet)" marker-end="url(#arrow-violet)" />
+      <path class="pic-march" d="M866 83L898 83Q922 83 922 107L922 430Q922 442 934 442L946 442" />
+      <path class="cls-line holds" d="M866 83L946 83" marker-start="url(#diamond-violet)" marker-end="url(#arrow-violet)" />
+      <path class="pic-march" d="M866 83L946 83" />
+      <path class="cls-line holds" d="M866 83L898 83Q922 83 922 107L922 255Q922 267 934 267L946 267" marker-start="url(#diamond-violet)" marker-end="url(#arrow-violet)" />
+      <path class="pic-march" d="M866 83L898 83Q922 83 922 107L922 255Q922 267 934 267L946 267" />
+      <path class="cls-line holds" d="M1261 83L1273 83Q1285 83 1285 95L1285 427Q1285 451 1309 451L1357 451" marker-start="url(#diamond-violet)" marker-end="url(#arrow-violet)" />
+      <path class="pic-march" d="M1261 83L1273 83Q1285 83 1285 95L1285 427Q1285 451 1309 451L1357 451" />
+      <path class="cls-line holds" d="M1261 83L1357 83" marker-start="url(#diamond-violet)" marker-end="url(#arrow-violet)" />
+      <path class="pic-march" d="M1261 83L1357 83" />
+      <rect class="pic-pill cls-chip creates" x="360.5" y="74" width="57" height="18" rx="9" />
+      <text class="pic-pill-word cls-word" x="389" y="86" text-anchor="middle">creates</text>
+      <rect class="pic-pill cls-chip uses" x="371" y="258" width="36" height="18" rx="9" />
+      <text class="pic-pill-word cls-word quiet" x="389" y="270" text-anchor="middle">uses</text>
+      <rect class="pic-pill cls-chip holds" x="884" y="74" width="43" height="18" rx="9" />
+      <text class="pic-pill-word cls-word" x="905.5" y="86" text-anchor="middle">holds</text>
+      <rect class="pic-pill cls-chip creates" x="1292.5" y="258" width="57" height="18" rx="9" />
+      <text class="pic-pill-word cls-word" x="1321" y="270" text-anchor="middle">creates</text>
+      <rect class="pic-pill cls-chip holds" x="1299.5" y="442" width="43" height="18" rx="9" />
+      <text class="pic-pill-word cls-word" x="1321" y="454" text-anchor="middle">holds</text>
+      <rect class="cls-cover" x="0" y="191" width="329" height="152" rx="14" />
+      <rect class="mrq-glass" x="0" y="191" width="329" height="152" rx="14" />
       <rect class="cls-badge tone-green" x="14" y="209" width="28" height="28" rx="9" />
       <text class="cls-mark" x="28" y="227.5" text-anchor="middle">S</text>
       <text class="pic-name" x="52" y="219" text-anchor="start">EvalsStartup</text>
       <text class="pic-note" x="52" y="235" text-anchor="start">static</text>
-      <path class="cls-divide" d="M14 255H343" />
+      <path class="cls-divide" d="M14 255H315" />
       <text class="cls-member" x="14" y="273" text-anchor="start">Evals(LouisAgentBuilder)</text>
       <text class="cls-member" x="14" y="287" text-anchor="start">AddEvals(services, judgeModel,</text>
-      <text class="cls-member" x="14" y="301" text-anchor="start">options, agentApi)</text>
+      <text class="cls-member" x="14" y="301" text-anchor="start">judge, agentApi)</text>
       <text class="cls-member" x="14" y="315" text-anchor="start">MapLouisAgentEvals(v1, adminKey)</text>
-      <text class="cls-member" x="14" y="329" text-anchor="start">IChatClient JudgeClient(host, clients, options)</text>
-      <rect class="cls-cover" x="453" y="0" width="441" height="166" rx="14" />
-      <rect class="mrq-glass" x="453" y="0" width="441" height="166" rx="14" />
-      <rect class="cls-badge tone-green" x="467" y="18" width="28" height="28" rx="9" />
-      <text class="cls-mark" x="481" y="36.5" text-anchor="middle">C</text>
-      <text class="pic-name" x="505" y="28" text-anchor="start">EvalHandlers</text>
-      <text class="pic-note" x="505" y="44" text-anchor="start">class</text>
-      <path class="cls-divide" d="M467 64H880" />
-      <text class="cls-member" x="467" y="82" text-anchor="start">List()</text>
-      <text class="cls-member" x="467" y="96" text-anchor="start">StartAsync(name, body)</text>
-      <text class="cls-member" x="467" y="110" text-anchor="start">Find(id)</text>
-      <text class="cls-member" x="467" y="124" text-anchor="start">Stop(id)</text>
-      <text class="cls-member" x="467" y="138" text-anchor="start">Regrade(id)</text>
-      <text class="cls-member" x="467" y="152" text-anchor="start">RunsOf(name)</text>
-      <rect class="cls-cover" x="453" y="198" width="441" height="138" rx="14" />
-      <rect class="mrq-glass" x="453" y="198" width="441" height="138" rx="14" />
-      <rect class="cls-badge tone-green" x="467" y="216" width="28" height="28" rx="9" />
-      <text class="cls-mark" x="481" y="234.5" text-anchor="middle">C</text>
-      <text class="pic-name" x="505" y="226" text-anchor="start">EvalsOptions</text>
-      <text class="pic-note" x="505" y="242" text-anchor="start">class</text>
-      <path class="cls-divide" d="M467 262H880" />
-      <text class="cls-member" x="467" y="280" text-anchor="start">string? DataFolder, JudgeProfile, JudgeModel, JudgeThinking</text>
-      <text class="cls-member" x="467" y="294" text-anchor="start">TimeSpan TurnTime</text>
-      <text class="cls-member" x="467" y="308" text-anchor="start">string? RunsFolder</text>
-      <text class="cls-member" x="467" y="322" text-anchor="start">JudgeLlm(LlmSettings)</text>
-      <rect class="cls-cover" x="974" y="28" width="315" height="110" rx="14" />
-      <rect class="mrq-glass" x="974" y="28" width="315" height="110" rx="14" />
-      <rect class="cls-badge tone-green" x="988" y="46" width="28" height="28" rx="9" />
-      <text class="cls-mark" x="1002" y="64.5" text-anchor="middle">C</text>
-      <text class="pic-name" x="1026" y="56" text-anchor="start">RunWork</text>
-      <text class="pic-note" x="1026" y="72" text-anchor="start">class</text>
-      <path class="cls-divide" d="M988 92H1275" />
-      <text class="cls-member" x="988" y="110" text-anchor="start">RunStore Store</text>
-      <text class="cls-member" x="988" y="124" text-anchor="start">Func&lt;RunSignals, Task&gt; For(started, file)</text>
-      <rect class="cls-cover" x="974" y="219" width="315" height="96" rx="14" />
-      <rect class="mrq-glass" x="974" y="219" width="315" height="96" rx="14" />
-      <rect class="cls-badge tone-violet" x="988" y="237" width="28" height="28" rx="9" />
-      <text class="cls-mark" x="1002" y="255.5" text-anchor="middle">C</text>
-      <text class="pic-name" x="1026" y="247" text-anchor="start">EvalCatalog</text>
-      <text class="pic-note" x="1026" y="263" text-anchor="start">LouisAgent.Evals</text>
-      <path class="cls-divide" d="M988 283H1275" />
-      <text class="cls-member" x="988" y="301" text-anchor="start">Find(name), Names</text>
-      <rect class="cls-cover" x="974" y="382" width="315" height="138" rx="14" />
-      <rect class="mrq-glass" x="974" y="382" width="315" height="138" rx="14" />
-      <rect class="cls-badge tone-green" x="988" y="400" width="28" height="28" rx="9" />
-      <text class="cls-mark" x="1002" y="418.5" text-anchor="middle">C</text>
-      <text class="pic-name" x="1026" y="410" text-anchor="start">RunDesk</text>
-      <text class="pic-note" x="1026" y="426" text-anchor="start">BackgroundService</text>
-      <path class="cls-divide" d="M988 446H1275" />
-      <text class="cls-member" x="988" y="464" text-anchor="start">EvalRun? Current</text>
-      <text class="cls-member" x="988" y="478" text-anchor="start">bool TryStart(started, work)</text>
-      <text class="cls-member" x="988" y="492" text-anchor="start">bool TryStop(id)</text>
-      <text class="cls-member" x="988" y="506" text-anchor="start">EvalRun Read(stored)</text>
-      <rect class="cls-cover" x="1385" y="35" width="259" height="96" rx="14" />
-      <rect class="mrq-glass" x="1385" y="35" width="259" height="96" rx="14" />
-      <rect class="cls-badge tone-violet" x="1399" y="53" width="28" height="28" rx="9" />
-      <text class="cls-mark" x="1413" y="71.5" text-anchor="middle">C</text>
-      <text class="pic-name" x="1437" y="63" text-anchor="start">EvalRunner</text>
-      <text class="pic-note" x="1437" y="79" text-anchor="start">LouisAgent.Evals</text>
-      <path class="cls-divide" d="M1399 99H1630" />
-      <text class="cls-member" x="1399" y="117" text-anchor="start">RunAsync(started, file, kept, ct)</text>
-      <rect class="cls-cover" x="1385" y="219" width="259" height="96" rx="14" />
-      <rect class="mrq-glass" x="1385" y="219" width="259" height="96" rx="14" />
-      <rect class="cls-badge tone-violet" x="1399" y="237" width="28" height="28" rx="9" />
-      <text class="cls-mark" x="1413" y="255.5" text-anchor="middle">C</text>
-      <text class="pic-name" x="1437" y="247" text-anchor="start">RunStore</text>
-      <text class="pic-note" x="1437" y="263" text-anchor="start">LouisAgent.Evals</text>
-      <path class="cls-divide" d="M1399 283H1630" />
-      <text class="cls-member" x="1399" y="301" text-anchor="start">Save, Find, Of</text>
+      <text class="cls-member" x="14" y="329" text-anchor="start">IChatClient JudgeClient(host, llm, clients)</text>
+      <rect class="cls-cover" x="425" y="0" width="441" height="166" rx="14" />
+      <rect class="mrq-glass" x="425" y="0" width="441" height="166" rx="14" />
+      <rect class="cls-badge tone-green" x="439" y="18" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="453" y="36.5" text-anchor="middle">C</text>
+      <text class="pic-name" x="477" y="28" text-anchor="start">EvalHandlers</text>
+      <text class="pic-note" x="477" y="44" text-anchor="start">class</text>
+      <path class="cls-divide" d="M439 64H852" />
+      <text class="cls-member" x="439" y="82" text-anchor="start">List()</text>
+      <text class="cls-member" x="439" y="96" text-anchor="start">StartAsync(name, body)</text>
+      <text class="cls-member" x="439" y="110" text-anchor="start">Find(id)</text>
+      <text class="cls-member" x="439" y="124" text-anchor="start">Stop(id)</text>
+      <text class="cls-member" x="439" y="138" text-anchor="start">Regrade(id)</text>
+      <text class="cls-member" x="439" y="152" text-anchor="start">RunsOf(name)</text>
+      <rect class="cls-cover" x="425" y="198" width="441" height="138" rx="14" />
+      <rect class="mrq-glass" x="425" y="198" width="441" height="138" rx="14" />
+      <rect class="cls-badge tone-green" x="439" y="216" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="453" y="234.5" text-anchor="middle">C</text>
+      <text class="pic-name" x="477" y="226" text-anchor="start">EvalsOptions</text>
+      <text class="pic-note" x="477" y="242" text-anchor="start">class</text>
+      <path class="cls-divide" d="M439 262H852" />
+      <text class="cls-member" x="439" y="280" text-anchor="start">string? DataFolder, JudgeProfile, JudgeModel, JudgeThinking</text>
+      <text class="cls-member" x="439" y="294" text-anchor="start">TimeSpan TurnTime</text>
+      <text class="cls-member" x="439" y="308" text-anchor="start">string? RunsFolder</text>
+      <text class="cls-member" x="439" y="322" text-anchor="start">JudgeLlm(LlmSettings)</text>
+      <rect class="cls-cover" x="946" y="21" width="315" height="124" rx="14" />
+      <rect class="mrq-glass" x="946" y="21" width="315" height="124" rx="14" />
+      <rect class="cls-badge tone-green" x="960" y="39" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="974" y="57.5" text-anchor="middle">C</text>
+      <text class="pic-name" x="998" y="49" text-anchor="start">RunWork</text>
+      <text class="pic-note" x="998" y="65" text-anchor="start">class</text>
+      <path class="cls-divide" d="M960 85H1247" />
+      <text class="cls-member" x="960" y="103" text-anchor="start">RunStore Store</text>
+      <text class="cls-member" x="960" y="117" text-anchor="start">RunModels Models</text>
+      <text class="cls-member" x="960" y="131" text-anchor="start">Func&lt;RunSignals, Task&gt; For(started, file)</text>
+      <rect class="cls-cover" x="946" y="219" width="315" height="96" rx="14" />
+      <rect class="mrq-glass" x="946" y="219" width="315" height="96" rx="14" />
+      <rect class="cls-badge tone-violet" x="960" y="237" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="974" y="255.5" text-anchor="middle">C</text>
+      <text class="pic-name" x="998" y="247" text-anchor="start">EvalCatalog</text>
+      <text class="pic-note" x="998" y="263" text-anchor="start">LouisAgent.Evals</text>
+      <path class="cls-divide" d="M960 283H1247" />
+      <text class="cls-member" x="960" y="301" text-anchor="start">Find(name), Names</text>
+      <rect class="cls-cover" x="946" y="382" width="315" height="138" rx="14" />
+      <rect class="mrq-glass" x="946" y="382" width="315" height="138" rx="14" />
+      <rect class="cls-badge tone-green" x="960" y="400" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="974" y="418.5" text-anchor="middle">C</text>
+      <text class="pic-name" x="998" y="410" text-anchor="start">RunDesk</text>
+      <text class="pic-note" x="998" y="426" text-anchor="start">BackgroundService</text>
+      <path class="cls-divide" d="M960 446H1247" />
+      <text class="cls-member" x="960" y="464" text-anchor="start">EvalRun? Current</text>
+      <text class="cls-member" x="960" y="478" text-anchor="start">bool TryStart(started, work)</text>
+      <text class="cls-member" x="960" y="492" text-anchor="start">bool TryStop(id)</text>
+      <text class="cls-member" x="960" y="506" text-anchor="start">EvalRun Read(stored)</text>
+      <rect class="cls-cover" x="1357" y="35" width="259" height="96" rx="14" />
+      <rect class="mrq-glass" x="1357" y="35" width="259" height="96" rx="14" />
+      <rect class="mrq-edge" x="1381" y="34.5" width="211" height="1.6" rx="0" />
+      <rect class="cls-badge tone-teal" x="1371" y="53" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="1385" y="71.5" text-anchor="middle">R</text>
+      <text class="pic-name" x="1409" y="63" text-anchor="start">RunModels</text>
+      <text class="pic-note" x="1409" y="79" text-anchor="start">record</text>
+      <path class="cls-divide" d="M1371 99H1602" />
+      <text class="cls-member" x="1371" y="117" text-anchor="start">ResolvedModel Agent, Judge</text>
+      <rect class="cls-cover" x="1357" y="219" width="259" height="96" rx="14" />
+      <rect class="mrq-glass" x="1357" y="219" width="259" height="96" rx="14" />
+      <rect class="cls-badge tone-violet" x="1371" y="237" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="1385" y="255.5" text-anchor="middle">C</text>
+      <text class="pic-name" x="1409" y="247" text-anchor="start">EvalRunner</text>
+      <text class="pic-note" x="1409" y="263" text-anchor="start">LouisAgent.Evals</text>
+      <path class="cls-divide" d="M1371 283H1602" />
+      <text class="cls-member" x="1371" y="301" text-anchor="start">RunAsync(started, file, kept, ct)</text>
+      <rect class="cls-cover" x="1357" y="403" width="259" height="96" rx="14" />
+      <rect class="mrq-glass" x="1357" y="403" width="259" height="96" rx="14" />
+      <rect class="cls-badge tone-violet" x="1371" y="421" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="1385" y="439.5" text-anchor="middle">C</text>
+      <text class="pic-name" x="1409" y="431" text-anchor="start">RunStore</text>
+      <text class="pic-note" x="1409" y="447" text-anchor="start">LouisAgent.Evals</text>
+      <path class="cls-divide" d="M1371 467H1602" />
+      <text class="cls-member" x="1371" y="485" text-anchor="start">Save, Find, Of</text>
     </g>
     <g class="cls-legend" transform="translate(0 604)">
-      <rect class="mrq-rule" x="0" y="0" width="1644" height="1" rx="0" />
+      <rect class="mrq-rule" x="0" y="0" width="1616" height="1" rx="0" />
       <text class="pic-group" x="0" y="22" text-anchor="start">How to read it</text>
       <rect class="cls-badge tone-green" x="0" y="39" width="18" height="18" rx="6" />
       <text class="pic-means" x="28" y="52.5" text-anchor="start">this project</text>
       <rect class="cls-badge tone-violet" x="137.2" y="39" width="18" height="18" rx="6" />
       <text class="pic-means" x="165.2" y="52.5" text-anchor="start">the framework</text>
-      <rect class="cls-key-mark" x="281" y="38" width="20" height="20" rx="6" />
-      <text class="cls-key-letter" x="291" y="52" text-anchor="middle">S</text>
-      <text class="pic-means" x="311" y="52.5" text-anchor="start">static</text>
-      <rect class="cls-key-mark" x="380.6" y="38" width="20" height="20" rx="6" />
-      <text class="cls-key-letter" x="390.6" y="52" text-anchor="middle">C</text>
-      <text class="pic-means" x="410.6" y="52.5" text-anchor="start">a class</text>
-      <path class="cls-line holds" d="M486.8 48H536.8" marker-start="url(#diamond-violet)" marker-end="url(#arrow-violet)" />
-      <text class="pic-means" x="546.8" y="52.5" text-anchor="start">holds</text>
-      <path class="cls-line creates" d="M609.8 48H659.8" marker-end="url(#arrow-blue)" />
-      <text class="pic-means" x="669.8" y="52.5" text-anchor="start">creates</text>
-      <path class="cls-line uses" d="M746 48H796" marker-end="url(#open)" />
-      <text class="pic-means" x="806" y="52.5" text-anchor="start">uses</text>
+      <rect class="cls-badge tone-teal" x="281" y="39" width="18" height="18" rx="6" />
+      <text class="pic-means" x="309" y="52.5" text-anchor="start">contracts and state</text>
+      <rect class="cls-key-mark" x="464.4" y="38" width="20" height="20" rx="6" />
+      <text class="cls-key-letter" x="474.4" y="52" text-anchor="middle">R</text>
+      <text class="pic-means" x="494.4" y="52.5" text-anchor="start">a record</text>
+      <rect class="cls-key-mark" x="577.2" y="38" width="20" height="20" rx="6" />
+      <text class="cls-key-letter" x="587.2" y="52" text-anchor="middle">S</text>
+      <text class="pic-means" x="607.2" y="52.5" text-anchor="start">static</text>
+      <rect class="cls-key-mark" x="676.8" y="38" width="20" height="20" rx="6" />
+      <text class="cls-key-letter" x="686.8" y="52" text-anchor="middle">C</text>
+      <text class="pic-means" x="706.8" y="52.5" text-anchor="start">a class</text>
+      <path class="cls-line holds" d="M783 48H833" marker-start="url(#diamond-violet)" marker-end="url(#arrow-violet)" />
+      <text class="pic-means" x="843" y="52.5" text-anchor="start">holds</text>
+      <path class="cls-line creates" d="M906 48H956" marker-end="url(#arrow-blue)" />
+      <text class="pic-means" x="966" y="52.5" text-anchor="start">creates</text>
+      <path class="cls-line uses" d="M1042.2 48H1092.2" marker-end="url(#open)" />
+      <text class="pic-means" x="1102.2" y="52.5" text-anchor="start">uses</text>
     </g>
     <g class="pic-brand" transform="translate(0 0)">
-      <text class="pic-name" x="1628" y="626" text-anchor="end" aria-label="louis-agent">l<tspan class="pic-mark" dy="1.5">•</tspan><tspan dy="-1.5">uis-agent</tspan></text>
+      <text class="pic-name" x="1600" y="626" text-anchor="end" aria-label="louis-agent">l<tspan class="pic-mark" dy="1.5">•</tspan><tspan dy="-1.5">uis-agent</tspan></text>
     </g>
   </g>
-  <rect class="notebar" x="0" y="682" width="1644" height="37" rx="8" />
+  <rect class="notebar" x="0" y="682" width="1616" height="37" rx="8" />
   <g class="note-icon" transform="translate(12 692) scale(0.6667)">
     <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" />
     <path d="M12 9h.01" />

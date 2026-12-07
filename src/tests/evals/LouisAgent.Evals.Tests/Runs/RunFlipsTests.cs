@@ -1,16 +1,18 @@
 using LouisAgent.Evals.Contracts.Grading;
 using LouisAgent.Evals.Contracts.Runs;
+using LouisAgent.Evals.Contracts.Runs.Models;
 using LouisAgent.Evals.Contracts.Transcripts;
 
 namespace LouisAgent.Evals.Tests.Runs;
 
 /// <summary>
-/// F126.4: a person's flip, kept on the mark it corrects. Every sum of the run then counts the answer that counts,
+/// A person's flip, kept on the mark it corrects. Every sum of the run then counts the answer that counts,
 /// the flipped one where there is a flip, and a run can say which of its conversations passed only after one.
 /// </summary>
 public class RunFlipsTests
 {
     private static readonly DateTimeOffset Started = new(2026, 11, 23, 4, 30, 12, TimeSpan.Zero);
+    private static readonly ResolvedModel OnHaiku = new("anthropic", "claude-haiku-5-5", "medium");
     private static readonly Flip Flipped = new(Started.AddHours(2), "It does say so, in other words.");
 
     /// <summary>With no flip a mark counts as the judge said; flipped, the other way, both ways round.</summary>
@@ -119,5 +121,6 @@ public class RunFlipsTests
     private static RepeatRun Repeat(int number, params TurnRun[] turns) => new(number, turns);
 
     private static EvalRun Run(params ConversationRun[] conversations) =>
-        new("20261123-043012-guide", "guide", "louis-agent-guide", RunKind.Live, 1, Started, conversations);
+        new("20261123-043012-guide", "guide", "louis-agent-guide", OnHaiku, OnHaiku, RunKind.Live, 1, Started,
+            conversations);
 }

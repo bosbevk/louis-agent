@@ -42,8 +42,9 @@ public class JudgeClientTests
             JudgeProfile = "anthropic",
             JudgeThinking = thinking
         };
-        return EvalsStartup.JudgeClient(ApiTestHost.BareHost() with { Spending = spending }, Anthropic(),
-            new OneModel(model), evals);
+        var judge = evals.JudgeLlm(Anthropic());
+        return EvalsStartup.JudgeClient(ApiTestHost.BareHost() with { Spending = spending }, judge,
+            new OneModel(model));
     }
 
     /// <summary>A host whose one profile is Anthropic's, its thinking left to the provider's own.</summary>

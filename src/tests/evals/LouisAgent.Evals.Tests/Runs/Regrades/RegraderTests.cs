@@ -5,6 +5,7 @@ using LouisAgent.Core.Pricing.Prices;
 using LouisAgent.Core.Sessions.Replay.Store;
 using LouisAgent.Evals.Contracts.Grading;
 using LouisAgent.Evals.Contracts.Runs;
+using LouisAgent.Evals.Contracts.Runs.Models;
 using LouisAgent.Evals.Contracts.Transcripts;
 using LouisAgent.Evals.Files;
 using LouisAgent.Evals.Grading;
@@ -16,7 +17,7 @@ using Microsoft.Extensions.Time.Testing;
 namespace LouisAgent.Evals.Tests.Runs.Regrades;
 
 /// <summary>
-/// F126.4: a re-grade grades a run's stored answers again against the eval file as it is now, with no agent asked.
+/// A re-grade grades a run's stored answers again against the eval file as it is now, with no agent asked.
 /// Facts are told again in code; a mark is kept wherever its turn and its criterion's words are the same; the judge is
 /// asked only for a criterion that is new or reworded, and its answers are recorded beside the live run's own, so a
 /// replay of that live run finds them.
@@ -29,6 +30,8 @@ public class RegraderTests
 
     private static readonly DateTimeOffset Started = new(2026, 11, 23, 16, 0, 0, TimeSpan.Zero);
     private static readonly Flip Flipped = new(Started.AddHours(-1), "It does.");
+    private static readonly ResolvedModel Agent = new("anthropic", "claude-haiku-5-5", "medium");
+    private static readonly ResolvedModel TheJudge = new("anthropic", Model, "high");
 
     private static readonly TurnTranscript Said =
         new("What is louis-agent?", "A framework.", [], TimeSpan.FromSeconds(4));
@@ -97,6 +100,24 @@ public class RegraderTests
         Assert.That(criteria, Is.EqualTo(new[] { "Says it plainly, in one line", "Names the framework" }));
     }
 
+    /// <summary>
+    /// Under another judge than the run's, every criterion is asked again, so each mark is the judge's the re-grade
+    /// names, and a person's flip carries only where the new judge's answer is the one it flipped.
+    /// </summary>
+    [Test]
+    public async Task UnderAnotherJudge_EveryCriterionIsAskedAgain_AndAFlipCarriesOnlyOnTheSameAnswer()
+    {
+        var graded = Live(repeats: 2);
+        var another = TheJudge with { Thinking = "low" };
+
+        var run = await Regrade(graded, File([Plainly]), judge: another);
+
+        var marks = run.Conversations[0].Repeats.SelectMany(repeat => repeat.Turns).Select(turn => turn.Criteria[0]);
+        Assert.That(_judgeCalls, Is.EqualTo(2), "one criterion, two repeats");
+        Assert.That(marks, Has.All.Matches<Mark>(mark => mark is { Met: true, Flip: null }));
+        Assert.That((run.AgentModel, run.JudgeModel), Is.EqualTo((Agent, another)));
+    }
+
     /// <summary>A conversation the run lacks, or whose asks changed, is left out: no answer to it is stored.</summary>
     [Test]
     public async Task AConversationTheRunLacks_OrWhoseAsksChanged_IsLeftOut()
@@ -116,7 +137,7 @@ public class RegraderTests
 
     /// <summary>
     /// An ask that writes {trial} was sent to each repeat with its own id, so the stored answers are kept against the
-    /// file's ask filled for each repeat, and nothing is asked of the judge (FX257).
+    /// file's ask filled for each repeat, and nothing is asked of the judge.
     /// </summary>
     [Test]
     public async Task AnAskThatWritesTheTrial_IsKept_ForEachRepeatsOwnId()
@@ -211,11 +232,15 @@ public class RegraderTests
         Assert.That(run.Conversations.Select(c => c.Id), Is.EqualTo(new[] { "guide-what-is" }));
     }
 
-    /// <summary>The run re-graded against this file, kept nowhere, with a judge that fails if asked to.</summary>
-    private async Task<EvalRun> Regrade(EvalRun graded, EvalFile file, bool failing = false)
+    /// <summary>
+    /// The run re-graded against this file, kept nowhere, with a judge that fails if asked to, on the run's own judge
+    /// unless another is named.
+    /// </summary>
+    private async Task<EvalRun> Regrade(EvalRun graded, EvalFile file, bool failing = false,
+        ResolvedModel? judge = null)
     {
-        var started = new EvalRun("20261123-160000-guide", "guide", "louis-agent-guide", RunKind.Regrade,
-            graded.Repeats, Started, [])
+        var started = new EvalRun("20261123-160000-guide", "guide", "louis-agent-guide", graded.AgentModel,
+            judge ?? TheJudge, RunKind.Regrade, graded.Repeats, Started, [])
         {
             RegradeOf = graded.Id,
             ReplayOf = LiveId
@@ -270,7 +295,7 @@ public class RegraderTests
     /// flipped to met by a person, so it passed.
     /// </summary>
     private static EvalRun Live(int repeats) =>
-        new(LiveId, "guide", "louis-agent-guide", RunKind.Live, repeats, Started.AddHours(-2),
+        new(LiveId, "guide", "louis-agent-guide", Agent, TheJudge, RunKind.Live, repeats, Started.AddHours(-2),
             [Conversation("guide-what-is", repeats)])
         {
             Status = RunStatus.Finished,

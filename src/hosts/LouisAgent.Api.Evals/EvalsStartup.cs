@@ -1,6 +1,7 @@
 using LouisAgent.Api.Config;
 using LouisAgent.Api.Endpoints.Admin;
 using LouisAgent.Api.Evals.Config;
+using LouisAgent.Evals.Contracts.Runs.Models;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Llm;
@@ -38,14 +39,16 @@ public static class EvalsStartup
 
     /// <summary>
     /// The evals' services on the settings given: the host's eval files, the desk that runs one run at a time in the
-    /// background, and the routes' handlers. A test gives its own client of the API; a program leaves it to the host.
+    /// background, and the routes' handlers, with the judge's client and the model it resolved to. A test gives its
+    /// own client of the API; a program leaves it to the host.
     /// </summary>
     public static WebApplicationBuilder AddLouisAgentEvals(this WebApplicationBuilder builder, AgentHostContext host,
-        IChatClient judgeModel, EvalsOptions options, Func<IServiceProvider, HttpClient>? agentApi = null)
+        IChatClient judgeModel, ResolvedModel judge, EvalsOptions options,
+        Func<IServiceProvider, HttpClient>? agentApi = null)
     {
         builder.Services.TryAddSingleton(host);
         builder.Services.TryAddSingleton(options);
-        builder.Services.AddEvals(_ => judgeModel, agentApi);
+        builder.Services.AddEvals(_ => judgeModel, _ => judge, agentApi);
         return builder;
     }
 
@@ -55,7 +58,8 @@ public static class EvalsStartup
     /// routes are mapped.
     /// </summary>
     public static IServiceCollection AddEvals(this IServiceCollection services,
-        Func<IServiceProvider, IChatClient> judgeModel, Func<IServiceProvider, HttpClient>? agentApi = null)
+        Func<IServiceProvider, IChatClient> judgeModel, Func<IServiceProvider, ResolvedModel> judge,
+        Func<IServiceProvider, HttpClient>? agentApi = null)
     {
         var api = agentApi ?? OwnApi;
 
@@ -66,9 +70,11 @@ public static class EvalsStartup
         services.AddSingleton(provider =>
         {
             var host = provider.GetRequiredService<AgentHostContext>();
+            // An eval's sessions name no model, so its agent answers on the host's own, as the host resolved it.
+            var models = new RunModels(ResolvedModels.From(host.Llm), judge(provider));
             // The site's budgets, when it takes them, are asked before each of the judge's requests too.
             var work = provider.GetRequiredService<EvalsOptions>().RunsFolder is { } folder
-                ? new RunWork(new RunStore(folder), judgeModel(provider), () => api(provider),
+                ? new RunWork(new RunStore(folder), judgeModel(provider), models, () => api(provider),
                     ReplayStore.From(host.Agent), TimeProvider.System, provider.GetService<IBudgetCheck>())
                 : null;
             return new EvalHandlers(provider.GetRequiredService<EvalCatalog>(), provider.GetRequiredService<RunDesk>(),
@@ -107,10 +113,8 @@ public static class EvalsStartup
     /// agent's answers, its cost on the host's own ledger and running total when the host keeps one, under the grading
     /// purpose the judge sets; a replayed answer is a known 0. Each request asks the site's budgets first.
     /// </summary>
-    public static IChatClient JudgeClient(AgentHostContext host, LlmSettings profiles, ILlmClientFactory clients,
-        EvalsOptions options)
+    public static IChatClient JudgeClient(AgentHostContext host, LlmOptions llm, ILlmClientFactory clients)
     {
-        var llm = options.JudgeLlm(profiles);
         // Every request the judge makes reasons at the profile's effort.
         var effort = llm.ResolveThinking();
         var thinking = new ChatClientBuilder(clients.Create(llm))

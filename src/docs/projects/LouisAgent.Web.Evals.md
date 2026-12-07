@@ -100,8 +100,10 @@ eval's line in the host's list and the eval's runs beside it. A run that is goin
 next part tells. A way back to
 the evals sits above its heading, which names the eval and when the run started. The number comes first, "0 of 1
 passed", in the monospace face. Beside it, `RunFigures` lays out the run's other figures, each a `RunFigure` with
-its name over its value: the kind, the repeats, how long it took, the agent's cost, the judge's cost, and the facts
-and criteria met.
+its name over its value: the kind, the repeats, how long it took, the agent's cost, the judge's cost, the agent's
+model and the judge, each as its provider, model and thinking (`anthropic · claude-haiku-5-5 · thinking medium`, or
+none for a run no judge marked), and the facts and criteria met. The two models are there so a reader sees at once
+when two runs were measured differently.
 A line under them says which agent was asked, and whether its message carried the page a visitor would be on.
 
 Every one of those figures is the run's own answer, asked of its records: the counts are `CountFacts` and

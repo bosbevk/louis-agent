@@ -2,6 +2,7 @@ using System.Net;
 using System.Text;
 using LouisAgent.Core.Delegation.Addresses;
 using LouisAgent.Evals.Contracts.Runs;
+using LouisAgent.Evals.Contracts.Runs.Models;
 using LouisAgent.Evals.Files;
 using LouisAgent.Evals.Runs.Store;
 
@@ -16,6 +17,8 @@ namespace LouisAgent.Api.Evals.Tests.Runs;
 public class RunWorkCutTests
 {
     private static readonly DateTimeOffset Started = new(2026, 11, 28, 21, 49, 33, TimeSpan.Zero);
+    private static readonly ResolvedModel OnHaiku = new("anthropic", "claude-haiku-5-5", "medium");
+    private static readonly RunModels Models = new(OnHaiku, OnHaiku);
 
     private string _folder = null!;
 
@@ -54,9 +57,10 @@ public class RunWorkCutTests
     private async Task<EvalRun> PlayedUnderAsync(Stream answer, RunSignals signals)
     {
         var store = new RunStore(_folder);
-        var work = new RunWork(store, new FakeChatClient([]), () => SessionsApi(answer), recordings: null,
+        var work = new RunWork(store, new FakeChatClient([]), Models, () => SessionsApi(answer), recordings: null,
             TimeProvider.System);
-        var started = new EvalRun("20261128-214933-greets", "greets", "an-eval-agent", RunKind.Live, 1, Started, []);
+        var started = new EvalRun("20261128-214933-greets", "greets", "an-eval-agent", OnHaiku, OnHaiku, RunKind.Live,
+            1, Started, []);
         var file = new EvalFile(new AgentAddress("an-eval-agent", null),
             [new Conversation("greets", [new Turn("Hello")])]);
 
@@ -112,12 +116,13 @@ public class RunWorkCutTests
     {
         var store = new RunStore(_folder);
         var keptAtTheEnd = new List<RunStatus>();
-        var graded = new EvalRun("20261128-214933-greets", "greets", "an-eval-agent", RunKind.Live, 1, Started, [])
+        var graded = new EvalRun("20261128-214933-greets", "greets", "an-eval-agent", OnHaiku, OnHaiku, RunKind.Live,
+            1, Started, [])
         {
             Status = RunStatus.Finished
         };
-        var regrade = new EvalRun("20261128-215000-greets", "greets", "an-eval-agent", RunKind.Regrade, 1, Started,
-            [])
+        var regrade = new EvalRun("20261128-215000-greets", "greets", "an-eval-agent", OnHaiku, OnHaiku,
+            RunKind.Regrade, 1, Started, [])
         { RegradeOf = graded.Id };
         var signals = new RunSignals(CancellationToken.None, CancellationToken.None)
         {
@@ -127,8 +132,8 @@ public class RunWorkCutTests
                 keptAtTheEnd.Add(store.Find(regrade.Id)!.Status);
             }
         };
-        var work = new RunWork(store, new FakeChatClient([]), () => SessionsApi(Stream.Null), recordings: null,
-            TimeProvider.System);
+        var work = new RunWork(store, new FakeChatClient([]), Models, () => SessionsApi(Stream.Null),
+            recordings: null, TimeProvider.System);
 
         await work.ForRegrade(regrade, graded, Greets())(signals);
 

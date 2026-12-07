@@ -45,6 +45,10 @@ public static class EvalsWords
         EvalsPart.Took => "Took",
         EvalsPart.AgentCostName => "The agent's cost",
         EvalsPart.JudgeCostName => "The judge's cost",
+        EvalsPart.AgentModelName => "The agent's model",
+        EvalsPart.JudgeModelName => "The judge",
+        EvalsPart.ModelLine => "{0} · {1} · thinking {2}",
+        EvalsPart.NoJudge => "none",
         EvalsPart.StopTheRun => "Stop the run",
         EvalsPart.RunGoingHead =>
             "The run is going. {0} of {1} conversations are graded so far, and this page reads it again every few " +
@@ -161,7 +165,7 @@ public static class EvalsWords
 
     /// <summary>
     /// A change against the run before in words, by its sign: "▲ 1 more than the run before", "▼ 2 fewer…", or "the
-    /// same as the run before" (F126.4).
+    /// same as the run before".
     /// </summary>
     /// <remarks>A switch on the change's sign, one arm a case, read as a table (ADR 0051).</remarks>
     public static string SayChange(int change) => change switch

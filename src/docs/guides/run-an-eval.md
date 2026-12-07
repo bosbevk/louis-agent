@@ -61,7 +61,9 @@ already gave it.
    **Undo the flip** puts the judge's answer back.
 8. To grade a run again after you changed the eval file, press **Re-grade** on its page. No agent is asked: facts
    are checked again, unchanged marks are kept with your flips, and the judge is asked only for a criterion that is
-   new or reworded. The new run's page says what changed and what it cost.
+   new or reworded. The new run's page says what changed and what it cost. If the host's judge is no longer the one
+   that marked the run, because `Evals:JudgeModel` or `Evals:JudgeThinking` changed, every criterion is asked again
+   and only the flips on answers the new judge gave the same way carry over, so the re-grade is a new baseline.
 9. To turn a conversation into a test case, press **Copy as conversation** on its page, paste the block into the
    eval file's `conversations`, and change it.
 
@@ -91,7 +93,8 @@ The same runs, with `curl`, from a terminal or a script.
    curl -s http://127.0.0.1:5080/v1/admin/evals/runs/20261123-063633-guide -H "x-api-key: $KEY"
    ```
 
-4. Read the run's file, the same record: `src/site/data/evals/runs/{id}.json`. Each conversation has its repeats,
+4. Read the run's file, the same record: `src/site/data/evals/runs/{id}.json`. Its `agentModel` and `judgeModel`
+   say what it was measured on, each a provider, a model and its thinking. Each conversation has its repeats,
    each repeat its turns, and each turn what was asked, the answer, every tool call, what it cost the agent and the
    judge, and a mark with its reason for each fact and each criterion. `passed` on a conversation is true only when every repeat passed.
 

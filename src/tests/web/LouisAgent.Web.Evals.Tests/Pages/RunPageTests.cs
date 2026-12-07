@@ -1,5 +1,6 @@
 using LouisAgent.Evals.Contracts.Grading;
 using LouisAgent.Evals.Contracts.Runs;
+using LouisAgent.Evals.Contracts.Runs.Models;
 using LouisAgent.Evals.Contracts.Transcripts;
 using LouisAgent.Web.Evals.Client;
 using LouisAgent.Web.Evals.Pages;
@@ -15,6 +16,8 @@ public class RunPageTests
     private const string Eval = "guide";
 
     private static readonly DateTimeOffset Started = new(2026, 11, 23, 6, 19, 0, TimeSpan.Zero);
+    private static readonly ResolvedModel OnHaiku = new("anthropic", "claude-haiku-5-5", "medium");
+    private static readonly ResolvedModel JudgeOnSonnet = new("anthropic", "claude-sonnet-5-5", "high");
 
     /// <summary>A finished run shows passed of conversations, its kind, repeats, time, cost and marks met.</summary>
     [Test]
@@ -31,7 +34,7 @@ public class RunPageTests
     }
 
     /// <summary>
-    /// F126.3.4: a running run's figures say how long it has gone so far by the page's clock, and what it has cost
+    /// A running run's figures say how long it has gone so far by the page's clock, and what it has cost
     /// the agent and the judge so far.
     /// </summary>
     [Test]
@@ -67,6 +70,25 @@ public class RunPageTests
 
         Assert.That(figures, Does.Contain("Took").And.Contain("The judge's cost"));
         Assert.That(page.Find("[data-part=run-judge-cost] .figure-value").TextContent.Trim(), Is.EqualTo("unknown"));
+    }
+
+    /// <summary>
+    /// A run says which model its agent answered on and which judged it, each by provider, model and thinking, so two
+    /// runs are only read side by side when they were measured the same way; a run with no judge says none.
+    /// </summary>
+    [Test]
+    public void ARun_ShowsItsAgentsModel_AndItsJudge_ANoneJudgeAsNone()
+    {
+        using var ctx = new BunitContext();
+        var page = Render(ctx, Run());
+        using var noJudgeCtx = new BunitContext();
+        var noJudge = Render(noJudgeCtx, Run() with { JudgeModel = null });
+
+        Assert.That(page.Find("[data-part=run-agent-model]").TextContent,
+            Does.Contain("The agent's model").And.Contain("anthropic · claude-haiku-5-5 · thinking medium"));
+        Assert.That(page.Find("[data-part=run-judge-model]").TextContent,
+            Does.Contain("The judge").And.Contain("anthropic · claude-sonnet-5-5 · thinking high"));
+        Assert.That(noJudge.Find("[data-part=run-judge-model] .figure-value").TextContent.Trim(), Is.EqualTo("none"));
     }
 
     /// <summary>A run whose every priced turn cost the judge what it cost the agent.</summary>
@@ -172,7 +194,7 @@ public class RunPageTests
     /// guide-pricing, asked once, failed on a fact. It took 6 min 12 s.
     /// </summary>
     private static EvalRun Run(decimal? cost = 0.001m) =>
-        new("20261123-061900-guide", Eval, "louis-agent-guide", RunKind.Live, 3, Started,
+        new("20261123-061900-guide", Eval, "louis-agent-guide", OnHaiku, JudgeOnSonnet, RunKind.Live, 3, Started,
         [
             new ConversationRun("guide-what-is", 3,
             [

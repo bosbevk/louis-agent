@@ -1,6 +1,7 @@
 using LouisAgent.Evals.Contracts.Api;
 using LouisAgent.Evals.Contracts.Grading;
 using LouisAgent.Evals.Contracts.Runs;
+using LouisAgent.Evals.Contracts.Runs.Models;
 using LouisAgent.Evals.Contracts.Transcripts;
 using LouisAgent.Web.Evals.Client;
 using LouisAgent.Web.Evals.Pages;
@@ -11,7 +12,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace LouisAgent.Web.Evals.Tests.Components.Changes;
 
 /// <summary>
-/// F126.4: a run's page that has ended re-grades it, and a re-graded run's page says what it did: which run it
+/// A run's page that has ended re-grades it, and a re-graded run's page says what it did: which run it
 /// re-graded, that no agent was asked, how many judge calls it made and marks it kept, and what changed in the file.
 /// </summary>
 public class RegradeTests
@@ -21,6 +22,7 @@ public class RegradeTests
     private const string RegradedId = "20261123-150400-guide";
 
     private static readonly DateTimeOffset Started = new(2026, 11, 23, 13, 19, 0, TimeSpan.Zero);
+    private static readonly ResolvedModel OnHaiku = new("anthropic", "claude-haiku-5-5", "medium");
     private static readonly Flip Flipped = new(Started.AddHours(1), "It does move on.");
 
     /// <summary>A run that has ended has Re-grade; one that is going has none.</summary>
@@ -159,7 +161,7 @@ public class RegradeTests
     /// The live run: guide-walk's turn with "Moves on" flipped and "Lights the area", in two repeats, and guide-bank.
     /// </summary>
     private static EvalRun Graded() =>
-        new(GradedId, Eval, "louis-agent-guide", RunKind.Live, 2, Started,
+        new(GradedId, Eval, "louis-agent-guide", OnHaiku, OnHaiku, RunKind.Live, 2, Started,
         [
             Walk([Criterion("Moves on", false, Flipped), Criterion("Lights the area", true)],
                 [Criterion("Moves on", false, Flipped), Criterion("Lights the area", true)]),
@@ -175,7 +177,7 @@ public class RegradeTests
     /// the first repeat only, and guide-bank left out.
     /// </summary>
     private static EvalRun Regraded() =>
-        new(RegradedId, Eval, "louis-agent-guide", RunKind.Regrade, 2, Started.AddMinutes(105),
+        new(RegradedId, Eval, "louis-agent-guide", OnHaiku, OnHaiku, RunKind.Regrade, 2, Started.AddMinutes(105),
         [
             Walk([Criterion("Moves on", false, Flipped), Criterion("Names the area", true)],
                 [Criterion("Moves on", false, Flipped), Criterion("Names the area", false)])

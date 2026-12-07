@@ -6,6 +6,7 @@ using LouisAgent.Core.Sessions.Replay.Store;
 using LouisAgent.Evals.Contracts.Api;
 using LouisAgent.Evals.Contracts.Runs;
 using LouisAgent.Evals.Contracts.Runs.Json;
+using LouisAgent.Evals.Contracts.Runs.Models;
 using LouisAgent.Evals.Runs;
 using LouisAgent.Evals.Runs.Store;
 using Microsoft.AspNetCore.Builder;
@@ -31,6 +32,12 @@ internal sealed class EvalsTestHost : IAsyncDisposable
 
     /// <summary>The eval's name, its file's name.</summary>
     public const string Eval = "greets";
+
+    /// <summary>The judge the host's settings resolve to, which every run it grades records.</summary>
+    public static readonly ResolvedModel JudgeModel = new("anthropic", "judge-model", "high");
+
+    /// <summary>The model the test host's agent runs on: the settings' defaults, resolved.</summary>
+    public static readonly ResolvedModel HostModel = new("anthropic", "claude-haiku-5-5", "medium");
 
     private readonly WebApplication _app;
     private readonly bool _ownsFolders;
@@ -71,7 +78,7 @@ internal sealed class EvalsTestHost : IAsyncDisposable
             : new JudgeReplay(judge, new ReplayStore(folders.Recordings));
         var options = new EvalsOptions { DataFolder = folders.Data };
         var app = ApiTestHost.Build(adminKey: AdminKey, model: agentModel, moreIdentities: [Identity(criterion, page)],
-            services: (builder, host) => builder.AddLouisAgentEvals(host, replaying, options,
+            services: (builder, host) => builder.AddLouisAgentEvals(host, replaying, JudgeModel, options,
                 services => ((TestServer)services.GetRequiredService<IServer>()).CreateClient()),
             routes: api => api.MapLouisAgentEvals(AdminKey), replayDirectory: folders.Recordings);
         // A conversation that names a page needs a site to read it from: this assembly's pages.

@@ -1,15 +1,17 @@
 using LouisAgent.Evals.Contracts.Runs;
+using LouisAgent.Evals.Contracts.Runs.Models;
 using LouisAgent.Web.Evals.Components.Runs;
 
 namespace LouisAgent.Web.Evals.Tests.Components.Runs;
 
 /// <summary>
-/// F126.3.4: how a run that didn't finish ended, said first on its page: a person's stop in the page's own colours,
+/// How a run that didn't finish ended, said first on its page: a person's stop in the page's own colours,
 /// and the harness failing as the error it is, with the run's own reason.
 /// </summary>
 public class RunEndingTests
 {
     private static readonly DateTimeOffset Started = new(2026, 11, 23, 14, 10, 0, TimeSpan.Zero);
+    private static readonly ResolvedModel OnHaiku = new("anthropic", "claude-haiku-5-5", "medium");
 
     /// <summary>A stopped run's box says a person stopped it, what is kept and how many did not run.</summary>
     [Test]
@@ -51,7 +53,7 @@ public class RunEndingTests
 
     /// <summary>A run of the guide's eval that ended this way.</summary>
     private static EvalRun Ended(RunStatus status) =>
-        new("20261123-141000-guide", "guide", "louis-agent-guide", RunKind.Live, 3, Started, [])
+        new("20261123-141000-guide", "guide", "louis-agent-guide", OnHaiku, OnHaiku, RunKind.Live, 3, Started, [])
         {
             Status = status,
             EndedAt = Started.AddSeconds(158)

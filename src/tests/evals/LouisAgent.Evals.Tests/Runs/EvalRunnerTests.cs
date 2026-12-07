@@ -5,6 +5,7 @@ using LouisAgent.Core.Usage.Budgets;
 using LouisAgent.Core.Usage.Records;
 using LouisAgent.Evals.Contracts.Grading;
 using LouisAgent.Evals.Contracts.Runs;
+using LouisAgent.Evals.Contracts.Runs.Models;
 using LouisAgent.Evals.Contracts.Transcripts;
 using LouisAgent.Evals.Files;
 using LouisAgent.Evals.Files.Pages;
@@ -24,6 +25,7 @@ public class EvalRunnerTests
 {
     private static readonly DateTimeOffset Started = new(2026, 11, 23, 4, 30, 12, TimeSpan.Zero);
     private static readonly DateTimeOffset Ended = Started.AddMinutes(2);
+    private static readonly ResolvedModel OnHaiku = new("anthropic", "claude-haiku-5-5", "medium");
 
     /// <summary>The guide's eval of two conversations, one turn each, checked by a fact alone.</summary>
     private static readonly EvalFile TwoConversations = new(new AgentAddress("louis-agent-guide", null),
@@ -240,7 +242,7 @@ public class EvalRunnerTests
             Runner(api).RunAsync(StartedRun(1), TwoConversations, Kept([]), cancellationToken: cancelled.Token));
     }
 
-    /// <summary>F126.3.3: three repeats ask for a conversation's page under three trials, kept in each.</summary>
+    /// <summary>Three repeats ask for a conversation's page under three trials, kept in each.</summary>
     [Test]
     public async Task ThreeRepeats_AskForThePage_UnderThreeTrials()
     {
@@ -317,7 +319,7 @@ public class EvalRunnerTests
     }
 
     /// <summary>
-    /// F126.4: a replay handed the live run it plays keeps that run's flips where its answers are the same; a run
+    /// A replay handed the live run it plays keeps that run's flips where its answers are the same; a run
     /// handed none, as a live run is, keeps the judge's marks as they are.
     /// </summary>
     [Test]
@@ -366,7 +368,8 @@ public class EvalRunnerTests
 
     /// <summary>A run of the guide's eval as it starts, asking for this many repeats.</summary>
     private static EvalRun StartedRun(int repeats) =>
-        new("20261123-043012-guide", "guide", "louis-agent-guide", RunKind.Live, repeats, Started, []);
+        new("20261123-043012-guide", "guide", "louis-agent-guide", OnHaiku, OnHaiku, RunKind.Live, repeats, Started,
+            []);
 
     /// <summary>Keeps each run it is handed in this list.</summary>
     private static Func<EvalRun, Task> Kept(List<EvalRun> kept) => run =>

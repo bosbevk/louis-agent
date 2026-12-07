@@ -48,6 +48,13 @@ A `RepeatRun` is one play of a conversation, in a session of its own: its number
 holds. An `EvalRun` is the run itself: its id, the eval's name, the agent's address, its kind, how many repeats it
 asks, when it started, its conversations, where it is, when it ended, why it couldn't finish, which live run it
 replays, the run a re-grade graded again (`RegradeOf`), and whether the visitor's page was sent with each ask.
+
+A run also says what it was measured on, since its numbers mean nothing without it. `AgentModel` is the model the
+agent answered on and `JudgeModel` the model that marked its criteria, each a `ResolvedModel`: the provider, the
+model's own id and how hard it reasoned, by its wire name or `off`, as the host resolved them and never a profile's
+name. Both are required, so a run's file without them is refused rather than read as a run on no model. The judge is
+none only for a run played with no judge at all
+([ADR 0143](../adr/0143-a-run-records-what-it-was-measured-on.md)).
 Dates are UTC
 ([ADR 0046](../adr/0046-dates-are-utc.md)).
 
@@ -133,7 +140,8 @@ src/evals/LouisAgent.Evals.Contracts/
 ├── Transcripts/    # TurnTranscript, ToolCallTranscript and PageTranscript: what happened in a turn
 ├── Runs/           # EvalRun, ConversationRun, RepeatRun, TurnRun; RunKind and RunStatus
 │   ├── Answers/    # MarkCount, Miss, MarkKind, KnownCost, RunChange, CriterionChange: what a page asks of a run
-│   └── Json/       # RunJson: the options every reader and writer of a run uses
+│   ├── Json/       # RunJson: the options every reader and writer of a run uses
+│   └── Models/     # ResolvedModel: the provider, model and thinking a run's agent or judge ran on
 └── Api/            # EvalRow, RunRow, RunHistory, CriterionTally, EvalsReply, StartRunRequest: what the eval
                     # routes send and read, and an eval's runs asked which is the run before
 ```

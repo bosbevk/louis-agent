@@ -1,6 +1,7 @@
 using LouisAgent.Evals.Contracts.Api;
 using LouisAgent.Evals.Contracts.Grading;
 using LouisAgent.Evals.Contracts.Runs.Answers;
+using LouisAgent.Evals.Contracts.Runs.Models;
 
 namespace LouisAgent.Evals.Contracts.Runs;
 
@@ -11,11 +12,16 @@ namespace LouisAgent.Evals.Contracts.Runs;
 /// <remarks>
 /// What a page asks of a run is a method here, never a property, so nothing new is written into the run's file: the
 /// page's sums on the run's records, chosen over a presentation model per page (Fowler) and over static helpers in
-/// the web project (Louis, 2026-11-23, by ADR 0123). It adds its repeats' answers, so each is worked out once.
+/// the web project, by ADR 0123. It adds its repeats' answers, so each is worked out once.
 /// </remarks>
 /// <param name="Id">The run's id: the UTC time it started and the eval's name, as <c>20261123-043012-guide</c>.</param>
 /// <param name="Eval">The eval's name, its file's name without <c>.eval.json</c>.</param>
 /// <param name="Agent">The address of the agent the eval proves.</param>
+/// <param name="AgentModel">The model the agent answered on; a re-grade keeps the one of the run it graded.</param>
+/// <param name="JudgeModel">
+/// The model that marked its criteria; none only for a run played with no judge. Runs are compared only under one
+/// judge, so a changed judge starts a new baseline.
+/// </param>
 /// <param name="Kind">Live, or a replay of a recording.</param>
 /// <param name="Repeats">How many times each conversation is played.</param>
 /// <param name="StartedAt">When the run started, in UTC.</param>
@@ -26,6 +32,8 @@ public sealed record EvalRun(
     string Id,
     string Eval,
     string Agent,
+    ResolvedModel AgentModel,
+    ResolvedModel? JudgeModel,
     RunKind Kind,
     int Repeats,
     DateTimeOffset StartedAt,
@@ -112,7 +120,7 @@ public sealed record EvalRun(
         return this with { Conversations = TurnRun.Replace(Conversations, at, flipped) };
     }
 
-    /// <summary>This run against the run before it (F126.4).</summary>
+    /// <summary>This run against the run before it.</summary>
     public RunChange CompareWith(EvalRun before) => RunChange.Of(this, before);
 
     /// <summary>

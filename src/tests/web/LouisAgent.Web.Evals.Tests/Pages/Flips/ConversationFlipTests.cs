@@ -1,12 +1,13 @@
 using LouisAgent.Evals.Contracts.Grading;
 using LouisAgent.Evals.Contracts.Runs;
+using LouisAgent.Evals.Contracts.Runs.Models;
 using LouisAgent.Evals.Contracts.Transcripts;
 using LouisAgent.Web.Evals.Pages;
 
 namespace LouisAgent.Web.Evals.Tests.Pages.Flips;
 
 /// <summary>
-/// F126.4: on a conversation's page a person flips a criterion's mark. Flip opens a box under the mark for a note;
+/// On a conversation's page a person flips a criterion's mark. Flip opens a box under the mark for a note;
 /// the flip is sent to the mark's address and the run read again, and a flipped mark says what it was flipped to,
 /// what the judge said, the note, and how to undo it. A fact is code's, so it has no Flip.
 /// </summary>
@@ -17,6 +18,7 @@ public class ConversationFlipTests
     private const string Conversation = "guide-walkthrough";
 
     private static readonly DateTimeOffset Started = new(2026, 11, 23, 13, 19, 0, TimeSpan.Zero);
+    private static readonly ResolvedModel OnHaiku = new("anthropic", "claude-haiku-5-5", "medium");
 
     /// <summary>Each criterion has Flip, and a fact has none.</summary>
     [Test]
@@ -153,7 +155,7 @@ public class ConversationFlipTests
             new Mark("Moves to the next area", true, "From levels to packs."),
             new Mark("Lights the area it talks about", false, "The answer does not say the area is lit.")
         ], 0.0009m, "USD");
-        return new EvalRun(RunId, Eval, "louis-agent-guide", RunKind.Live, 1, Started,
+        return new EvalRun(RunId, Eval, "louis-agent-guide", OnHaiku, OnHaiku, RunKind.Live, 1, Started,
             [new ConversationRun(Conversation, 1, [new RepeatRun(1, [turn])])])
         {
             Status = RunStatus.Finished,

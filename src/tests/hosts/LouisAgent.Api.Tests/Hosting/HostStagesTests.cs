@@ -9,6 +9,7 @@ using LouisAgent.Api.Evals.Hosting;
 using LouisAgent.Api.Hosting;
 using LouisAgent.Core.Guardrails.Auth;
 using LouisAgent.Core.Hosting.Builder;
+using LouisAgent.Evals.Runs;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
@@ -188,7 +189,8 @@ public class HostStagesTests
         builder.WebHost.UseTestServer();
         builder.AddLouisAgentApi(host);
         var evals = new EvalsOptions();
-        builder.AddLouisAgentEvals(host, new FakeChatClient(), evals);
+        var judge = ResolvedModels.From(host.Llm);
+        builder.AddLouisAgentEvals(host, new FakeChatClient(), judge, evals);
         builder.AddLouisAgentBudgets(host);
         var app = builder.Build();
 

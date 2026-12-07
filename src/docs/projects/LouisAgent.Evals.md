@@ -309,6 +309,14 @@ in code, which is free, a mark is kept wherever `MarkReuse` finds it, and the ju
 that is new or reworded. A re-graded turn's agent cost is a known 0, since no agent was asked, a kept mark's judge
 cost a known 0, and a judge that can't mark ends the re-grade as could not finish, keeping what it graded.
 
+That keeping holds only under the same judge. A run names the judge that marked it, and a mark is kept only from a
+run marked by the judge the re-grade runs under. When the judges differ, the regrader hands the grader no stored turn,
+so every criterion is asked again, and then carries a person's flips over with `MarkReuse.CarryFlips`, as a replay
+does: a flip holds only where the new judge gave the answer it flipped. So every mark in a run is the judge it names,
+and a re-grade under a new judge on the same answers is a new baseline
+([ADR 0143](../adr/0143-a-run-records-what-it-was-measured-on.md)). What a run records of its models is read with
+`ResolvedModels.From`, from the same settings each client was built from.
+
 The judge's answers go into the live run's own recording, which is what lets a replay play again after a criterion
 is reworded. A re-grade grades each repeat under `JudgeReplay.Begin` with the live run's play,
 `{live run}/{conversation}.{repeat}`, which records since it replays nothing, and the store appends the new answer
@@ -335,7 +343,7 @@ src/evals/LouisAgent.Evals/
 ├── Sessions/                  # SessionClient, SessionRefusedException: the agent asked over the sessions API;
 │                              # PageClient, PageMissingException: the page a conversation names
 ├── Transcripts/               # TurnTranscripts and TurnCost: a turn's stream written down
-├── Runs/                      # ConversationPlayer, EvalRunner, Regrader, RunTrial, JudgeReplay
+├── Runs/                      # ConversationPlayer, EvalRunner, Regrader, RunTrial, JudgeReplay, ResolvedModels
 │   ├── Stops/                 # RecordingOutOfDateException, AccountLimitReachedException, AgentBudgetReachedException: what stops a run
 │   └── Store/                 # RunStore, RunId: a run kept as one file
 └── Messages/                  # EvalFileMessage, FactMessage, JudgeMessage, SessionMessage, RunMessage,

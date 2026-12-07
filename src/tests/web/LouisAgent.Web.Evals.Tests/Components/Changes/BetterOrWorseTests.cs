@@ -1,6 +1,7 @@
 using LouisAgent.Evals.Contracts.Api;
 using LouisAgent.Evals.Contracts.Grading;
 using LouisAgent.Evals.Contracts.Runs;
+using LouisAgent.Evals.Contracts.Runs.Models;
 using LouisAgent.Evals.Contracts.Transcripts;
 using LouisAgent.Web.Api;
 using LouisAgent.Web.Evals.Client;
@@ -13,7 +14,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace LouisAgent.Web.Evals.Tests.Components.Changes;
 
 /// <summary>
-/// F126.4: better or worse, where a person looks first. A run's head says how many more or fewer passed than the run
+/// Better or worse, where a person looks first. A run's head says how many more or fewer passed than the run
 /// before and names it, and tags what now passes or now fails; the last eight runs draw a bar each with the criteria
 /// missed most; the evals' card says the change in a line; and a conversation's page says how often a criterion was
 /// flipped lately, and links the run before by the comparison's rule.
@@ -23,6 +24,7 @@ public class BetterOrWorseTests
     private const string Eval = "guide";
     private const string NowId = "20261123-131900-guide";
     private const string BeforeId = "20261122-101500-guide";
+    private static readonly ResolvedModel OnHaiku = new("anthropic", "claude-haiku-5-5", "medium");
     private const string StoppedId = "20261123-090000-guide";
 
     private static readonly DateTimeOffset Now = new(2026, 11, 23, 13, 19, 0, TimeSpan.Zero);
@@ -147,7 +149,7 @@ public class BetterOrWorseTests
             Conversation("guide-pricing", "Links the pricing page", met: false));
 
     private static EvalRun Run(string id, DateTimeOffset started, params ConversationRun[] conversations) =>
-        new(id, Eval, "louis-agent-guide", RunKind.Live, 1, started, conversations)
+        new(id, Eval, "louis-agent-guide", OnHaiku, OnHaiku, RunKind.Live, 1, started, conversations)
         {
             Status = RunStatus.Finished,
             EndedAt = started.AddMinutes(6)

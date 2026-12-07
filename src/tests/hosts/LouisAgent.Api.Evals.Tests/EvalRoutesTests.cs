@@ -70,7 +70,23 @@ public class EvalRoutesTests
     }
 
     /// <summary>
-    /// F126.3.4: the list names each eval's last live run that finished apart from its last run, so after a replay the
+    /// A live run and its replay each record the model the host's agent answered on and the judge that marked it, as
+    /// the host resolved them, never a profile's name.
+    /// </summary>
+    [Test]
+    public async Task ALiveRunAndItsReplay_RecordTheAgentsModelAndTheJudges()
+    {
+        await using var host = await StartAsync(Answering("Hello."));
+
+        var live = await host.RunToTheEndAsync();
+        var replay = await host.RunToTheEndAsync(RunKind.Replay);
+
+        Assert.That((live.AgentModel, live.JudgeModel), Is.EqualTo((HostModel, JudgeModel)));
+        Assert.That((replay.AgentModel, replay.JudgeModel), Is.EqualTo((HostModel, JudgeModel)));
+    }
+
+    /// <summary>
+    /// The list names each eval's last live run that finished apart from its last run, so after a replay the
     /// live run it played back is still named; an eval never run live names none.
     /// </summary>
     [Test]
@@ -110,7 +126,7 @@ public class EvalRoutesTests
     }
 
     /// <summary>
-    /// F126.3.4: DELETE on the going run's address stops it: 204, and the run is then kept as stopped, with its end
+    /// DELETE on the going run's address stops it: 204, and the run is then kept as stopped, with its end
     /// time and a reason that says a person stopped it.
     /// </summary>
     [Test]
@@ -146,8 +162,8 @@ public class EvalRoutesTests
 
     /// <summary>
     /// A run cut by the host's shutdown is left in its file as it was, still running, so it reads as cut off: only a
-    /// person's stop is kept as stopped. Nothing writes it after the host has gone (FX251: once, a write after the
-    /// shutdown raced the folder's clean-up on Linux).
+    /// person's stop is kept as stopped. Nothing writes it after the host has gone, since a write after the shutdown
+    /// would race the folder's clean-up on Linux.
     /// </summary>
     [Test]
     public async Task ARunCutByTheHostsShutdown_IsLeftAsItWas()
@@ -180,7 +196,7 @@ public class EvalRoutesTests
     }, 5).ToArray());
 
     /// <summary>
-    /// F126.4: the list gives an eval's row its run before, and an eval's runs carry each row's criteria missed or
+    /// The list gives an eval's row its run before, and an eval's runs carry each row's criteria missed or
     /// flipped, and the run a re-grade re-graded.
     /// </summary>
     [Test]

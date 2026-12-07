@@ -11,9 +11,9 @@
         "members": [
           "Evals(LouisAgentBuilder)",
           "AddEvals(services, judgeModel,",
-          "  options, agentApi)",
+          "  judge, agentApi)",
           "MapLouisAgentEvals(v1, adminKey)",
-          "IChatClient JudgeClient(host, clients, options)"
+          "IChatClient JudgeClient(host, llm, clients)"
         ]
       },
       {
@@ -46,7 +46,16 @@
         "kind": "class",
         "members": [
           "RunStore Store",
+          "RunModels Models",
           "Func<RunSignals, Task> For(started, file)"
+        ]
+      },
+      {
+        "id": "models",
+        "name": "RunModels",
+        "kind": "record",
+        "members": [
+          "ResolvedModel Agent, Judge"
         ]
       },
       {
@@ -127,6 +136,11 @@
       {
         "from": "work",
         "to": "store",
+        "kind": "holds"
+      },
+      {
+        "from": "work",
+        "to": "models",
         "kind": "holds"
       }
     ]

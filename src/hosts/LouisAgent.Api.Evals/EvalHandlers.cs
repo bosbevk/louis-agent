@@ -91,7 +91,7 @@ public sealed class EvalHandlers(
         if (request.Kind == RunKind.Replay && replayed is null)
             return ApiErrors.BadRequest(MessageText.Format(EvalsApiMessage.NoLiveRunToReplay));
 
-        var started = Started(name, file, request, replayed, work.Store);
+        var started = Started(name, file, request, replayed, work);
         if (!desk.TryStart(started, work.For(started, file, replayed)))
         {
             var going = new RunGoingHoles(desk.Current?.Id ?? "");
@@ -144,8 +144,9 @@ public sealed class EvalHandlers(
         if (catalog.Find(graded.Eval) is not { } file) return Unknown(graded.Eval);
 
         var at = work.Store.NextId(graded.Eval, clock.GetUtcNow());
-        var started = new EvalRun(at.Text, graded.Eval, file.Agent.ToString(), RunKind.Regrade, graded.Repeats,
-            at.StartedAt, [])
+        // No agent is asked, so the answers are still the graded run's model's; the marks are this host's judge's.
+        var started = new EvalRun(at.Text, graded.Eval, file.Agent.ToString(), graded.AgentModel, work.Models.Judge,
+            RunKind.Regrade, graded.Repeats, at.StartedAt, [])
         {
             RegradeOf = graded.Id,
             // The live run whose answers these are: a re-grade of a re-grade or of a replay names the same one.
@@ -200,13 +201,16 @@ public sealed class EvalHandlers(
     /// <summary>The eval's runs as they really are, the newest first; none without a data folder.</summary>
     private IEnumerable<EvalRun> RunsIn(string name) => desk.ReadRuns(() => work?.Store.Of(name) ?? []);
 
-    /// <summary>The run as it starts: its id the store's next for the eval, from the time to the second.</summary>
-    private EvalRun Started(string name, EvalFile file, StartRunRequest request, EvalRun? replayed, RunStore store)
+    /// <summary>
+    /// The run as it starts, on the host's models: its id the store's next for the eval, from the time to the second.
+    /// </summary>
+    private EvalRun Started(string name, EvalFile file, StartRunRequest request, EvalRun? replayed, RunWork run)
     {
-        var at = store.NextId(name, clock.GetUtcNow());
+        var at = run.Store.NextId(name, clock.GetUtcNow());
         // A replay plays the live run's repeats back, as many as it recorded.
         int repeats = replayed?.Repeats ?? request.Repeats;
-        return new EvalRun(at.Text, name, file.Agent.ToString(), request.Kind, repeats, at.StartedAt, [])
+        return new EvalRun(at.Text, name, file.Agent.ToString(), run.Models.Agent, run.Models.Judge, request.Kind,
+            repeats, at.StartedAt, [])
         {
             ReplayOf = replayed?.Id
         };

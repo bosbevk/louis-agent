@@ -4,6 +4,7 @@ using LouisAgent.Evals.Contracts.Grading;
 using LouisAgent.Evals.Contracts.Runs;
 using LouisAgent.Evals.Contracts.Runs.Answers;
 using LouisAgent.Evals.Contracts.Runs.Json;
+using LouisAgent.Evals.Contracts.Runs.Models;
 using LouisAgent.Evals.Contracts.Transcripts;
 
 namespace LouisAgent.Evals.Tests.Runs;
@@ -15,6 +16,8 @@ namespace LouisAgent.Evals.Tests.Runs;
 public class RunAnswersTests
 {
     private static readonly DateTimeOffset Started = new(2026, 11, 23, 4, 30, 12, TimeSpan.Zero);
+    private static readonly ResolvedModel OnHaiku = new("anthropic", "claude-haiku-5-5", "medium");
+    private static readonly ResolvedModel JudgeOnSonnet = new("anthropic", "claude-sonnet-5-5", "high");
 
     /// <summary>A repeat counts its facts and its criteria over all its turns, as met and of.</summary>
     [Test]
@@ -115,7 +118,7 @@ public class RunAnswersTests
         Assert.That(Run(new ConversationRun("a", 1, [Repeat(1, Turn(cost: null))])).SumCost(), Is.Null);
     }
 
-    /// <summary>F126.3.4: a run's time so far runs to now while it goes, and to its end once it ended.</summary>
+    /// <summary>A run's time so far runs to now while it goes, and to its end once it ended.</summary>
     [Test]
     public void ARunsTimeSoFar_IsToNowWhileItGoes_AndToItsEndOnceEnded()
     {
@@ -173,9 +176,9 @@ public class RunAnswersTests
     }
 
     /// <summary>
-    /// A run's file holds only the fields declared: its JSON's names are exactly these, a turn's judge cost the one
-    /// F126.3.4 added, a mark's flip, with its time and note, and a re-grade's run, the ones F126.4 added, and the page
-    /// a turn was asked on, with its address, title and words.
+    /// A run's file holds only the fields declared: its JSON's names are exactly these, among them a turn's judge cost,
+    /// a mark's flip with its time and note, a re-grade's run, the page a turn was asked on with its address, title and
+    /// words, and the agent's and the judge's models.
     /// </summary>
     [Test]
     public void ARunsFile_HoldsNoNewField()
@@ -201,6 +204,7 @@ public class RunAnswersTests
         Assert.That(names, Is.EqualTo(new SortedSet<string>(StringComparer.Ordinal)
         {
             "agent",
+            "agentModel",
             "answer",
             "ask",
             "asked",
@@ -219,13 +223,16 @@ public class RunAnswersTests
             "id",
             "input",
             "judgeCost",
+            "judgeModel",
             "kind",
             "met",
+            "model",
             "note",
             "number",
             "page",
             "pageSent",
             "passed",
+            "provider",
             "reason",
             "regradeOf",
             "repeats",
@@ -235,6 +242,7 @@ public class RunAnswersTests
             "status",
             "stoppedBecause",
             "text",
+            "thinking",
             "took",
             "title",
             "tool",
@@ -273,7 +281,7 @@ public class RunAnswersTests
         Assert.That(new EvalRow("guide", "louis-agent-guide", 1, null).CountNotRunIn(run), Is.Zero);
     }
 
-    /// <summary>F126.3.4: a run in short carries what it cost the agent and the judge, and in what currency.</summary>
+    /// <summary>A run in short carries what it cost the agent and the judge, and in what currency.</summary>
     [Test]
     public void ARunInShort_CarriesItsTwoCosts_AndItsCurrency()
     {
@@ -284,7 +292,7 @@ public class RunAnswersTests
     }
 
     /// <summary>
-    /// F126.3.4: an eval's live estimate is what its last live run spent a repeat, the agent's and the judge's
+    /// An eval's live estimate is what its last live run spent a repeat, the agent's and the judge's
     /// added, times the repeats asked.
     /// </summary>
     [TestCase(1, "0.02", "0.01", 3, "0.09")]
@@ -303,7 +311,7 @@ public class RunAnswersTests
     }
 
     /// <summary>
-    /// FX234: the estimate scales with the conversations too. The guide's eval grew from one conversation to twelve,
+    /// The estimate scales with the conversations too. The guide's eval grew from one conversation to twelve,
     /// and the estimate, from a one-conversation run, still said $0.012 for a run that cost $0.090.
     /// </summary>
     [Test]
@@ -368,7 +376,8 @@ public class RunAnswersTests
 
     /// <summary>A run of the guide's eval with these conversations, still running.</summary>
     private static EvalRun Run(params ConversationRun[] conversations) =>
-        new("20261123-043012-guide", "guide", "louis-agent-guide", RunKind.Live, 1, Started, conversations);
+        new("20261123-043012-guide", "guide", "louis-agent-guide", OnHaiku, JudgeOnSonnet, RunKind.Live, 1, Started,
+            conversations);
 
     /// <summary>A repeat of these turns.</summary>
     private static RepeatRun Repeat(int number, params TurnRun[] turns) => new(number, turns);

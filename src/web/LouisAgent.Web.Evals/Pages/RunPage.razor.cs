@@ -3,6 +3,7 @@ using LouisAgent.Choices;
 using LouisAgent.Evals.Contracts.Api;
 using LouisAgent.Evals.Contracts.Runs;
 using LouisAgent.Evals.Contracts.Runs.Answers;
+using LouisAgent.Evals.Contracts.Runs.Models;
 using LouisAgent.Web.Api;
 using LouisAgent.Web.Evals.Client;
 using LouisAgent.Web.Evals.Words;
@@ -16,8 +17,8 @@ namespace LouisAgent.Web.Evals.Pages;
 /// <summary>
 /// A run's page. It reads the run whole, the host's evals and this eval's runs when it opens and on Reload, and asks
 /// the run's own records for every figure it shows: passed, the marks met, both costs and the time. A going run is
-/// read again every few seconds and can be stopped (F126.3.4); one that has ended can be re-graded, and a re-grade is
-/// read beside the run it re-graded, to say what it did (F126.4).
+/// read again every few seconds and can be stopped; one that has ended can be re-graded, and a re-grade is read beside
+/// the run it re-graded, to say what it did.
 /// </summary>
 /// <remarks>
 /// The page only draws. What a run knows about itself (its counts, its order failed first) is the record's to
@@ -56,7 +57,7 @@ public partial class RunPage
 
     private int Passed => _run?.Passed ?? 0;
 
-    /// <summary>The run against the run before, asked of the run (F126.4); none with no run before.</summary>
+    /// <summary>The run against the run before, asked of the run; none with no run before.</summary>
     private RunChange? Change => _run is { } run && _before is { } before ? run.CompareWith(before) : null;
 
     /// <summary>How many conversations the run has graded.</summary>
@@ -139,6 +140,11 @@ public partial class RunPage
     /// <summary>What the agent's turns cost, or unknown when none was priced, never 0 (ADR 0007).</summary>
     private string Cost => _run?.SumCost() is { } cost ? UsageFormat.Money(cost, _run.FindCurrency()) : Unknown;
 
+    /// <summary>A model as the run recorded it, or none for a run no judge marked.</summary>
+    private static string ModelOf(ResolvedModel? model) => model is null
+        ? EvalsWords.Words[EvalsPart.NoJudge]
+        : EvalsWords.Fill(EvalsPart.ModelLine, model.Provider, model.Model, model.Thinking);
+
     /// <summary>A figure no one knows yet, never 0.</summary>
     private static string Unknown => EvalsWords.Words[EvalsPart.Unknown];
 
@@ -205,7 +211,7 @@ public partial class RunPage
     }
 
     /// <summary>
-    /// The run this one is compared with, read whole (F126.4): for a re-grade the run it re-graded, else the newest
+    /// The run this one is compared with, read whole: for a re-grade the run it re-graded, else the newest
     /// earlier run that finished, as the eval's history finds it; none when there is no such run.
     /// </summary>
     private async Task<EvalRun?> ReadBeforeAsync()

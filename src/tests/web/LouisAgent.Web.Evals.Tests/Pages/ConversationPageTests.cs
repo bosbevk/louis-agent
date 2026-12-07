@@ -1,5 +1,6 @@
 using LouisAgent.Evals.Contracts.Grading;
 using LouisAgent.Evals.Contracts.Runs;
+using LouisAgent.Evals.Contracts.Runs.Models;
 using LouisAgent.Evals.Contracts.Transcripts;
 using LouisAgent.Web.Evals.Client;
 using LouisAgent.Web.Evals.Pages;
@@ -16,6 +17,7 @@ public class ConversationPageTests
     private const string RunId = "20261123-061900-guide";
 
     private static readonly DateTimeOffset Started = new(2026, 11, 23, 6, 19, 0, TimeSpan.Zero);
+    private static readonly ResolvedModel OnHaiku = new("anthropic", "claude-haiku-5-5", "medium");
 
     /// <summary>Three repeats draw a switch of three links, each with its mark, and the open one marked.</summary>
     [Test]
@@ -91,7 +93,7 @@ public class ConversationPageTests
             .And.Contain("the answer opens with \"I can't do that\"."));
     }
 
-    /// <summary>F126.3.4: a turn shows what judging it cost, beside what it cost the agent.</summary>
+    /// <summary>A turn shows what judging it cost, beside what it cost the agent.</summary>
     [Test]
     public void ATurn_ShowsWhatJudgingItCost_BesideTheAgentsCost()
     {
@@ -136,7 +138,7 @@ public class ConversationPageTests
     /// on a criterion after two tool calls, and guide-pricing ended in the agent's error.
     /// </summary>
     private static EvalRun Run() =>
-        new(RunId, Eval, "louis-agent-guide", RunKind.Live, 3, Started,
+        new(RunId, Eval, "louis-agent-guide", OnHaiku, OnHaiku, RunKind.Live, 3, Started,
         [
             new ConversationRun("guide-what-is", 2,
                 [Repeat(1, "What is louis-agent?", met: true), Repeat(2, "What is louis-agent?", met: true)]),

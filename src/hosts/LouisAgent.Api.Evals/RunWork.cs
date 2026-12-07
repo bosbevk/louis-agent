@@ -20,6 +20,7 @@ namespace LouisAgent.Api.Evals;
 /// </summary>
 /// <param name="store">Where runs are kept.</param>
 /// <param name="judgeModel">The model the judge marks criteria with.</param>
+/// <param name="models">The agent's and the judge's models as resolved, which each run records.</param>
 /// <param name="agentApi">A client of the API the agent is asked over, with its address and key.</param>
 /// <param name="recordings">
 /// Where a live play keeps the page its conversation names, beside the judge's answers, and a replay reads it back;
@@ -31,6 +32,7 @@ namespace LouisAgent.Api.Evals;
 public sealed class RunWork(
     RunStore store,
     IChatClient judgeModel,
+    RunModels models,
     Func<HttpClient> agentApi,
     ReplayStore? recordings,
     TimeProvider clock,
@@ -38,6 +40,9 @@ public sealed class RunWork(
 {
     /// <summary>Where this host keeps its runs.</summary>
     public RunStore Store => store;
+
+    /// <summary>The models this host's runs are played and graded on.</summary>
+    public RunModels Models => models;
 
     /// <summary>
     /// The work that plays this run of this eval file to its end; a replay with the live run it plays, whose flips it
