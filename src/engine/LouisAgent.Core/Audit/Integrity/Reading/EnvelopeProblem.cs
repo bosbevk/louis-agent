@@ -32,4 +32,10 @@ public enum EnvelopeProblem
 
     /// <summary>The line's hash isn't the hash of its bytes: the line was changed after it was written.</summary>
     HashMismatch,
+
+    /// <summary>
+    /// The torn field isn't a list of at least one torn bytes, each a file, an offset, a length and a hash, in that
+    /// order.
+    /// </summary>
+    TornOutOfShape,
 }

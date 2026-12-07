@@ -34,6 +34,18 @@ public static class AuditSegments
         return newest?.CompareTo(month) > 0 ? latest! : Path.Combine(folder, month.FileName);
     }
 
+    /// <summary>
+    /// The file a write goes to after torn bytes: the newest segment's next, or the moment's month when the newest's
+    /// month has passed. Either is newer than every segment there, so none is ever written over.
+    /// </summary>
+    public static string AfterTear(string folder, string latest, DateTimeOffset at)
+    {
+        AuditSegment month = AuditSegment.Of(at);
+        AuditSegment newest = SegmentOf(latest)!;
+        AuditSegment next = newest.CompareTo(month) < 0 ? month : newest.Next;
+        return Path.Combine(folder, next.FileName);
+    }
+
     /// <summary>The segment a file's name says it is, or null when it is none.</summary>
     private static AuditSegment? SegmentOf(string path) =>
         AuditSegment.TryParse(Path.GetFileName(path), out AuditSegment? segment) ? segment : null;

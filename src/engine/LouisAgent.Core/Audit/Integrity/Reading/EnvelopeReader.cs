@@ -9,6 +9,11 @@ namespace LouisAgent.Core.Audit.Integrity.Reading;
 /// </summary>
 internal static class EnvelopeReader
 {
+    // Where the optional torn field, the record and the hash stand in AuditEnvelope.Fields.
+    private const int TornField = 3;
+    private const int RecordField = 4;
+    private const int HashField = 5;
+
     private static readonly byte[][] Names = [.. AuditEnvelope.Fields.Select(Encoding.UTF8.GetBytes)];
 
     /// <summary>The line read back, or why it can't be; a line that isn't JSON at all throws.</summary>
@@ -36,13 +41,13 @@ internal static class EnvelopeReader
         if (HashAt(ref json, out string? previous) is { } previousProblem) return previousProblem;
 
         // The record is kept as the bytes it is, whatever fields it holds, so a newer writer's line still holds.
-        if (NameAt(ref json, 3) is { } recordName) return recordName;
+        if (TornThenRecord(ref json, out IReadOnlyList<TornBytes> torn) is { } recordName) return recordName;
         if (!json.Read() || json.TokenType != JsonTokenType.StartObject) return EnvelopeProblem.WrongType;
         int recordStart = (int)json.TokenStartIndex;
         json.Skip();
         int recordEnd = (int)json.BytesConsumed;
 
-        if (NameAt(ref json, 4) is { } hashName) return hashName;
+        if (NameAt(ref json, HashField) is { } hashName) return hashName;
         if (HashAt(ref json, out string? hash) is { } hashProblem) return hashProblem;
 
         if (EndAt(ref json) is { } endProblem) return endProblem;
@@ -51,9 +56,26 @@ internal static class EnvelopeReader
         // Checked last, over the very bytes the line holds, so a change to any field before the hash shows here.
         if (ChainHash.Of(line[..recordEnd]) != hash) return EnvelopeProblem.HashMismatch;
 
-        var envelope = new AuditEnvelope(version, sequence, previous!, hash!);
+        var envelope = new AuditEnvelope(version, sequence, previous!, hash) { Torn = torn };
         read = new AuditLine(envelope, line.ToArray(), recordStart..recordEnd);
         return null;
+    }
+
+    /// <summary>
+    /// The record's name, after the torn field when the line names torn bytes, or why it isn't there; the torn
+    /// bytes read are handed back.
+    /// </summary>
+    private static EnvelopeProblem? TornThenRecord(ref Utf8JsonReader json, out IReadOnlyList<TornBytes> torn)
+    {
+        torn = [];
+        json.Read();
+        if (json.TokenType == JsonTokenType.EndObject) return EnvelopeProblem.MissingField;
+
+        int field = FieldOf(ref json);
+        if (field != TornField) return Misplaced(field, RecordField);
+        if (TornReader.Read(ref json, out torn) is { } tornProblem) return tornProblem;
+
+        return NameAt(ref json, RecordField);
     }
 
     /// <summary>Whether the next token is the field that belongs at this place, or why it isn't.</summary>
@@ -62,7 +84,12 @@ internal static class EnvelopeReader
         json.Read();
         if (json.TokenType == JsonTokenType.EndObject) return EnvelopeProblem.MissingField;
 
-        int field = FieldOf(ref json);
+        return Misplaced(FieldOf(ref json), place);
+    }
+
+    /// <summary>Nothing when the field is the one at this place, or why it isn't.</summary>
+    private static EnvelopeProblem? Misplaced(int field, int place)
+    {
         if (field == place) return null;
         if (field < 0) return EnvelopeProblem.UnexpectedField;
         return field < place ? EnvelopeProblem.DuplicateField : EnvelopeProblem.FieldOutOfOrder;

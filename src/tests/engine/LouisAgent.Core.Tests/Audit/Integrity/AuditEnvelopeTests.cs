@@ -37,6 +37,64 @@ public class AuditEnvelopeTests
         Assert.That(Text(line.Bytes), Is.EqualTo(Sealed(covered)));
     }
 
+    /// <summary>
+    /// A line after torn bytes names them between its previous hash and its record, each by file, offset, length and
+    /// hash, and its own hash covers them, so they are pinned with the line.
+    /// </summary>
+    [Test]
+    public void ALineAfterTornBytes_NamesThem_AndIsPinned()
+    {
+        ChainTip after = ChainTip.Start with { Torn = [new TornBytes("audit-2026-11.jsonl", 120, 5, Zeros)] };
+        string covered = $$"""
+            {"v":1,"seq":1,"prev":"{{Zeros}}","torn":[{"file":"audit-2026-11.jsonl","offset":120,"length":5,
+            "hash":"{{Zeros}}"}],"record":{"operation":"op-1","call":"call-1","tool":"GitPush",
+            "effect":{"readOnly":false,"destructive":true,"idempotent":false,"openWorld":true},"stage":"started",
+            "outcome":null,"session":"s-1","turn":2,"host":"api","at":"2026-12-07T10:00:00+00:00","writer":"w-7c2e"}
+            """.ReplaceLineEndings("");
+
+        Assert.That(Text(AuditEnvelope.Write(after, Push).Bytes), Is.EqualTo(Sealed(covered)));
+    }
+
+    /// <summary>The torn bytes a line names read back as written, and the chain's end after it names none.</summary>
+    [Test]
+    public void TheTornBytesALineNames_ReadBack()
+    {
+        TornBytes[] torn = [new("audit-2026-11.jsonl", 120, 5, Zeros), new("audit-2026-11.2.jsonl", 0, 0, Zeros)];
+        AuditLine written = AuditEnvelope.Write(ChainTip.Start with { Torn = torn }, Push);
+
+        bool holds = AuditEnvelope.TryRead(written.Bytes, out AuditLine? read, out EnvelopeProblem? problem);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(holds, Is.True, $"refused: {problem}");
+            Assert.That(read!.Envelope, Is.EqualTo(written.Envelope));
+            Assert.That(read.Envelope.Torn, Is.EqualTo(torn));
+            Assert.That(read.Tip.Torn, Is.Empty);
+        });
+    }
+
+    /// <summary>
+    /// A torn field the writer would never write is refused: it is a list of at least one, each a file, an offset, a
+    /// length and a hash, in that order and no more.
+    /// </summary>
+    [TestCase("[]")]
+    [TestCase("{}")]
+    [TestCase("[1]")]
+    [TestCase("""[{"file":"a","offset":1,"length":1}]""")]
+    [TestCase("""[{"offset":1,"file":"a","length":1,"hash":"#"}]""")]
+    [TestCase("""[{"file":"a","offset":-1,"length":1,"hash":"#"}]""")]
+    [TestCase("""[{"file":"a","offset":1,"length":1.5,"hash":"#"}]""")]
+    [TestCase("""[{"file":"a","offset":1,"length":1,"hash":"not a hash"}]""")]
+    [TestCase("""[{"file":"a","offset":1,"length":1,"hash":"#","more":1}]""")]
+    [TestCase("""[{"file":"","offset":1,"length":1,"hash":"#"}]""")]
+    [TestCase("[{\"file\":\"\\u0061\",\"offset\":1,\"length\":1,\"hash\":\"#\"}]")]
+    public void ATornFieldOutOfShape_IsRefused(string torn)
+    {
+        string covered = $$"""{"v":1,"seq":1,"prev":"{{Zeros}}","torn":{{torn.Replace("#", Zeros)}},"record":{}""";
+
+        Assert.That(Problem(Sealed(covered)), Is.EqualTo(EnvelopeProblem.TornOutOfShape));
+    }
+
     /// <summary>A line reads back as written: its envelope, its record's bytes, and where the chain now ends.</summary>
     [Test]
     public void AWrittenLine_ReadsBack()

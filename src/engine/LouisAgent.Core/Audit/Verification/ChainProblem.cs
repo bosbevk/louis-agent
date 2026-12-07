@@ -12,6 +12,9 @@ public enum ChainProblem
     /// <summary>The line doesn't name the hash of the line before: that line was written again.</summary>
     PreviousNotTheLineBefore,
 
-    /// <summary>A line with no end, with more of the record after it.</summary>
-    TornInside,
+    /// <summary>
+    /// The line doesn't name exactly the torn bytes before it, since the last whole line: one is left out, named
+    /// wrong, or isn't there.
+    /// </summary>
+    TornNotNamed,
 }

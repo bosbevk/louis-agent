@@ -1,5 +1,6 @@
 using System.Text.Json;
 using LouisAgent.Core.Audit.Files;
+using LouisAgent.Core.Audit.Files.Segments;
 using LouisAgent.Core.Audit.Integrity;
 using LouisAgent.Core.Audit.Integrity.Reading;
 using LouisAgent.Core.Audit.Platform;
@@ -11,11 +12,12 @@ namespace LouisAgent.Core.Tests.Audit.Files;
 
 /// <summary>
 /// The default store, a folder of monthly files: a flushed line is on the disk when its write returns, the chain runs
-/// on across months, a new name is synced after its line is written, a torn last line is never written after, and
-/// many writers keep one chain.
+/// on across months, a new name is synced after its line is written, a torn last line is kept and named by the next
+/// segment's first line, and many writers keep one chain.
 /// </summary>
 public class AuditFileStoreTests
 {
+    private const string November = "audit-2026-11.jsonl";
     private static readonly DateTimeOffset LastMinuteOfNovember = new(2026, 11, 30, 23, 59, 0, TimeSpan.Zero);
 
     private string _logs = "";
@@ -45,7 +47,7 @@ public class AuditFileStoreTests
 
         await sink.WriteAsync(Record("op-1"), AuditDurability.Flushed, CancellationToken.None);
 
-        List<AuditLine> lines = Lines("audit-2026-11.jsonl");
+        List<AuditLine> lines = Lines(November);
         Assert.Multiple(() =>
         {
             Assert.That(lines, Has.Count.EqualTo(1));
@@ -66,7 +68,7 @@ public class AuditFileStoreTests
         _clock.Advance(TimeSpan.FromMinutes(2));
         await sink.WriteAsync(Record("op-2"), AuditDurability.Flushed, CancellationToken.None);
 
-        AuditLine november = Lines("audit-2026-11.jsonl").Single();
+        AuditLine november = Lines(November).Single();
         AuditLine december = Lines("audit-2026-12.jsonl").Single();
         Assert.Multiple(() =>
         {
@@ -102,7 +104,7 @@ public class AuditFileStoreTests
         await Sink().WriteAsync(Record("op-1"), AuditDurability.Flushed, CancellationToken.None);
         await Sink().WriteAsync(Record("op-2"), AuditDurability.Flushed, CancellationToken.None);
 
-        IEnumerable<string?> writers = Lines("audit-2026-11.jsonl").Select(line =>
+        IEnumerable<string?> writers = Lines(November).Select(line =>
             JsonSerializer.Deserialize<AuditEvent>(line.RecordBytes, AuditJson.Options)?.Writer);
         Assert.That(writers, Is.EqualTo((string[])[Store().Writer, Store().Writer]));
     }
@@ -147,19 +149,76 @@ public class AuditFileStoreTests
         {
             Assert.That(failed?.Message, Does.Contain("could not be written").And.Contain("the disk refused the sync"));
             Assert.That(refused?.Message, Does.Contain("takes no calls until its process restarts"));
-            Assert.That(Lines("audit-2026-11.jsonl"), Has.Count.EqualTo(1));
+            Assert.That(Lines(November), Has.Count.EqualTo(1));
         });
     }
 
-    /// <summary>A torn last line is never written after: the file stays as it was, and the sink stops.</summary>
+    /// <summary>
+    /// A torn last line is kept as it is, and the next line opens the month's next segment, naming the torn bytes
+    /// and carrying the chain on from the last whole line, the new name synced once its line is in it.
+    /// </summary>
     [Test]
-    public async Task ATornLastLine_IsNeverWrittenAfter()
+    public async Task ATornLastLine_IsKept_AndTheNextLineOpensTheNextSegmentNamingIt()
     {
         ChainedAuditSink sink = Sink();
         await sink.WriteAsync(Record("op-1"), AuditDurability.Flushed, CancellationToken.None);
-        string file = Path.Combine(_folder, "audit-2026-11.jsonl");
-        await File.AppendAllTextAsync(file, """{"v":1,"se""");
-        byte[] torn = await File.ReadAllBytesAsync(file);
+        ChainTip whole = Lines(November).Single().Tip;
+        byte[] kept = Torn(November, """{"v":1,"se"""u8);
+
+        await sink.WriteAsync(Record("op-2"), AuditDurability.Flushed, CancellationToken.None);
+
+        AuditLine next = Lines("audit-2026-11.2.jsonl").Single();
+        Assert.Multiple(() =>
+        {
+            Assert.That(File.ReadAllBytes(Path.Combine(_folder, November)), Is.EqualTo(kept));
+            Assert.That(next.Envelope.Previous, Is.EqualTo(whole.Hash));
+            Assert.That(next.Envelope.Sequence, Is.EqualTo(whole.NextSequence));
+            Assert.That(next.Envelope.Torn,
+                Is.EqualTo((TornBytes[])[TornBytes.Of(November, kept.Length - 10, kept.AsSpan(^10))]));
+            Assert.That(_syncs.Syncs.Last().Folder, Is.EqualTo(_folder));
+        });
+    }
+
+    /// <summary>A segment cut off before its first line is a tear too, so the next names both, oldest first.</summary>
+    [Test]
+    public async Task ASegmentCutOffBeforeItsFirstLine_IsNamedTooByTheNext()
+    {
+        ChainedAuditSink sink = Sink();
+        await sink.WriteAsync(Record("op-1"), AuditDurability.Flushed, CancellationToken.None);
+        byte[] kept = Torn(November, """{"v":1"""u8);
+        await File.WriteAllBytesAsync(Path.Combine(_folder, "audit-2026-11.2.jsonl"), []);
+
+        await sink.WriteAsync(Record("op-2"), AuditDurability.Flushed, CancellationToken.None);
+
+        TornBytes[] named =
+            [TornBytes.Of(November, kept.Length - 6, kept.AsSpan(^6)), TornBytes.Of("audit-2026-11.2.jsonl", 0, [])];
+        Assert.That(Lines("audit-2026-11.3.jsonl").Single().Envelope.Torn, Is.EqualTo(named));
+    }
+
+    /// <summary>A tear found after its month has passed goes on in the month the next write goes to.</summary>
+    [Test]
+    public async Task ATearFoundAfterItsMonth_GoesOnInTheNextWritesMonth()
+    {
+        ChainedAuditSink sink = Sink();
+        await sink.WriteAsync(Record("op-1"), AuditDurability.Flushed, CancellationToken.None);
+        byte[] kept = Torn(November, """{"v":1"""u8);
+        _clock.Advance(TimeSpan.FromMinutes(2));
+
+        await sink.WriteAsync(Record("op-2"), AuditDurability.Flushed, CancellationToken.None);
+
+        Assert.That(Lines("audit-2026-12.jsonl").Single().Envelope.Torn,
+            Is.EqualTo((TornBytes[])[TornBytes.Of(November, kept.Length - 6, kept.AsSpan(^6))]));
+    }
+
+    /// <summary>
+    /// A whole last line that doesn't read isn't torn but changed, so nothing goes after it and the sink stops.
+    /// </summary>
+    [Test]
+    public async Task AWholeLastLineThatDoesntRead_IsNeverWrittenAfter()
+    {
+        ChainedAuditSink sink = Sink();
+        await sink.WriteAsync(Record("op-1"), AuditDurability.Flushed, CancellationToken.None);
+        byte[] kept = Torn(November, "not a line\n"u8);
 
         AuditUnavailableException? failed = Assert.CatchAsync<AuditUnavailableException>(() =>
             sink.WriteAsync(Record("op-2"), AuditDurability.Flushed, CancellationToken.None));
@@ -167,7 +226,8 @@ public class AuditFileStoreTests
         Assert.Multiple(() =>
         {
             Assert.That(failed?.Message, Does.Contain("isn't a whole audit line"));
-            Assert.That(File.ReadAllBytes(file), Is.EqualTo(torn));
+            Assert.That(File.ReadAllBytes(Path.Combine(_folder, November)), Is.EqualTo(kept));
+            Assert.That(AuditSegments.All(_folder), Has.Exactly(1).Items);
             Assert.That(sink.EnsureReady, Throws.InstanceOf<AuditUnavailableException>());
         });
     }
@@ -183,7 +243,7 @@ public class AuditFileStoreTests
         await second.WriteAsync(Record("op-2"), AuditDurability.Flushed, CancellationToken.None);
         await first.WriteAsync(Record("op-3"), AuditDurability.Buffered, CancellationToken.None);
 
-        AssertOneChain(Lines("audit-2026-11.jsonl"), 3);
+        AssertOneChain(Lines(November), 3);
     }
 
     /// <summary>Many writes at once through two sinks on one folder leave one chain, with no sequence twice.</summary>
@@ -196,7 +256,7 @@ public class AuditFileStoreTests
             sinks[number % 2].WriteAsync(Record($"op-{number}"), AuditDurability.Flushed, CancellationToken.None));
         await Task.WhenAll(writes);
 
-        AssertOneChain(Lines("audit-2026-11.jsonl"), 80);
+        AssertOneChain(Lines(November), 80);
     }
 
     /// <summary>A write still waiting for the folder's gate can be cancelled, and the sink is ready after it.</summary>
@@ -230,6 +290,14 @@ public class AuditFileStoreTests
     private static AuditEvent Record(string operation) => new(operation, "call-1", "WriteFile",
         new AuditEffect(ReadOnly: false, Destructive: true, Idempotent: false, OpenWorld: false), AuditStage.Ended,
         AuditOutcome.Ran, "s-1", 1, "cli", LastMinuteOfNovember);
+
+    /// <summary>Bytes added to a month's file as a cut-off write leaves them, and all the file then holds.</summary>
+    private byte[] Torn(string fileName, ReadOnlySpan<byte> bytes)
+    {
+        string file = Path.Combine(_folder, fileName);
+        File.AppendAllBytes(file, bytes.ToArray());
+        return File.ReadAllBytes(file);
+    }
 
     /// <summary>Every line of a month's file, each read strictly; a line that doesn't read fails the test.</summary>
     private List<AuditLine> Lines(string fileName)

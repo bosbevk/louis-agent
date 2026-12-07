@@ -8,7 +8,8 @@ namespace LouisAgent.Core.Audit.Integrity;
 
 /// <summary>
 /// What wraps each record in the audit file: its format's version, its place in the chain, the hash of the line
-/// before it, and its own hash. A line is written once, and read back from its exact bytes.
+/// before it, any torn bytes between them, and its own hash. A line is written once, and read back from its exact
+/// bytes.
 /// </summary>
 /// <param name="Version">The envelope's format version.</param>
 /// <param name="Sequence">The line's place in the chain, counted from 1.</param>
@@ -20,10 +21,19 @@ public sealed record AuditEnvelope(int Version, long Sequence, string Previous, 
     /// <summary>The envelope's format version this code writes and reads.</summary>
     public const int CurrentVersion = 1;
 
-    /// <summary>The envelope's fields, in the one order a line holds them.</summary>
-    internal static readonly string[] Fields = ["v", "seq", "prev", "record", "hash"];
+    /// <summary>The torn bytes before this line since the last whole one, which it names; none on most lines.</summary>
+    public IReadOnlyList<TornBytes> Torn { get; init; } = [];
 
-    /// <summary>The next line of a chain that ends at <paramref name="after"/>, holding this record.</summary>
+    /// <summary>The envelope's fields, in the one order a line holds them; torn only after torn bytes.</summary>
+    internal static readonly string[] Fields = ["v", "seq", "prev", "torn", "record", "hash"];
+
+    /// <summary>The fields of each torn bytes the torn field lists, in their one order.</summary>
+    internal static readonly string[] TornFields = ["file", "offset", "length", "hash"];
+
+    /// <summary>
+    /// The next line of a chain that ends at <paramref name="after"/>, holding this record and naming the torn bytes
+    /// after that end.
+    /// </summary>
     public static AuditLine Write(ChainTip after, AuditEvent record)
     {
         byte[] recordBytes = JsonSerializer.SerializeToUtf8Bytes(record, AuditJson.Options);
@@ -35,7 +45,8 @@ public sealed record AuditEnvelope(int Version, long Sequence, string Previous, 
         json.WriteNumber(Fields[0], CurrentVersion);
         json.WriteNumber(Fields[1], after.NextSequence);
         json.WriteString(Fields[2], after.Hash);
-        json.WritePropertyName(Fields[3]);
+        if (after.Torn.Count > 0) WriteTorn(json, after.Torn);
+        json.WritePropertyName(Fields[4]);
         json.Flush();
         int recordStart = buffer.WrittenCount;
         json.WriteRawValue(recordBytes);
@@ -43,12 +54,37 @@ public sealed record AuditEnvelope(int Version, long Sequence, string Previous, 
         int recordEnd = buffer.WrittenCount;
         string hash = ChainHash.Of(buffer.WrittenSpan);
 
-        json.WriteString(Fields[4], hash);
+        json.WriteString(Fields[5], hash);
         json.WriteEndObject();
         json.Flush();
 
-        var envelope = new AuditEnvelope(CurrentVersion, after.NextSequence, after.Hash, hash);
+        var envelope = new AuditEnvelope(CurrentVersion, after.NextSequence, after.Hash, hash) { Torn = after.Torn };
         return new AuditLine(envelope, buffer.WrittenSpan.ToArray(), recordStart..recordEnd);
+    }
+
+    /// <summary>Two envelopes are the same when every field is, the torn bytes they name included.</summary>
+    public bool Equals(AuditEnvelope? other) =>
+        other is not null && Version == other.Version && Sequence == other.Sequence && Previous == other.Previous
+        && Hash == other.Hash && Torn.SequenceEqual(other.Torn);
+
+    /// <inheritdoc />
+    public override int GetHashCode() => HashCode.Combine(Version, Sequence, Previous, Hash, Torn.Count);
+
+    // The torn bytes, oldest first, each its fields in their one order.
+    private static void WriteTorn(Utf8JsonWriter json, IReadOnlyList<TornBytes> torn)
+    {
+        json.WriteStartArray(Fields[3]);
+        foreach (TornBytes bytes in torn)
+        {
+            json.WriteStartObject();
+            json.WriteString(TornFields[0], bytes.File);
+            json.WriteNumber(TornFields[1], bytes.Offset);
+            json.WriteNumber(TornFields[2], bytes.Length);
+            json.WriteString(TornFields[3], bytes.Hash);
+            json.WriteEndObject();
+        }
+
+        json.WriteEndArray();
     }
 
     /// <summary>Reads a line back from its exact bytes, or says why it isn't a whole, untouched envelope.</summary>

@@ -106,27 +106,43 @@ public sealed class AuditFileStore : IAuditStore
         foreach (string made in missing) folders.Sync(Path.GetDirectoryName(made)!);
     }
 
-    // The line goes on after the newest file's own last line, and a new file's name is synced in its folder once its
-    // first line is in it.
+    // The line goes on after the chain's end; after torn bytes it opens the next segment, which is never one already
+    // there. A new file's name is synced in its folder once its first line is in it.
     private void Append(Func<ChainTip, AuditLine> lineAfter, AuditDurability durability)
     {
         string? latest = AuditSegments.Latest(Where);
-        string target = AuditSegments.Target(Where, latest, _clock.GetUtcNow());
-        AuditLine line = lineAfter(EndOf(latest));
+        ChainTip end = EndOf(Where);
+        DateTimeOffset now = _clock.GetUtcNow();
+        string target = end.Torn.Count == 0
+            ? AuditSegments.Target(Where, latest, now)
+            : AuditSegments.AfterTear(Where, latest!, now);
+        AuditLine line = lineAfter(end);
         bool isNew = target != latest;
 
         WriteLine(target, isNew, line, durability);
         if (isNew) _folders.Sync(Where);
     }
 
-    // The chain's end as the newest file holds it; a file that doesn't end in a whole line stops the write.
-    private static ChainTip EndOf(string? latest)
+    // The newest whole line, and the torn bytes after it from every segment since, oldest first. A whole last line
+    // that doesn't read stops the write, since it was changed, not torn.
+    private static ChainTip EndOf(string folder)
     {
-        if (latest is null) return ChainTip.Start;
-        if (AuditTail.TryReadLast(latest, out AuditLine? last)) return last.Tip;
+        List<TornBytes> torn = [];
+        foreach (string segment in AuditSegments.All(folder).Reverse())
+        {
+            if (!AuditTail.TryReadEnd(segment, out AuditLine? last, out TornBytes? tear)) throw NotWhole(segment);
+            if (tear is not null) torn.Insert(0, tear);
+            if (last is not null) return last.Tip with { Torn = torn };
+        }
 
-        var notWhole = new LastLineNotWholeHoles(latest);
-        throw new InvalidDataException(MessageText.Format(AuditErrorMessage.LastLineNotWhole, notWhole));
+        return ChainTip.Start with { Torn = torn };
+    }
+
+    // The refusal that names the segment whose whole last line doesn't read.
+    private static InvalidDataException NotWhole(string segment)
+    {
+        var notWhole = new LastLineNotWholeHoles(segment);
+        return new InvalidDataException(MessageText.Format(AuditErrorMessage.LastLineNotWhole, notWhole));
     }
 
     // One write of the whole line and its newline, through to the disk when asked, write-through where the OS has it.

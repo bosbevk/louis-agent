@@ -15,6 +15,8 @@ public class AuditVerifierTests
 {
     private const string November = "audit-2026-11.jsonl";
     private const string December = "audit-2026-12.jsonl";
+    private const string SecondOfNovember = "audit-2026-11.2.jsonl";
+    private const string ThirdOfNovember = "audit-2026-11.3.jsonl";
     private const byte NewLine = (byte)'\n';
 
     private string _folder = "";
@@ -59,9 +61,12 @@ public class AuditVerifierTests
         Rewrite(November, lines => lines[1] = Replaced(lines[1], "op-2", "op-X"));
         AuditVerdict verdict = AuditVerifier.Verify(_folder);
 
-        Assert.That(verdict.Break,
-            Is.EqualTo(new ChainBreak(November, 2, 2, ChainProblem.LineUnreadable, EnvelopeProblem.HashMismatch)));
-        Assert.That(verdict.Lines, Is.EqualTo(1));
+        Assert.Multiple(() =>
+        {
+            Assert.That(verdict.Break,
+                Is.EqualTo(new ChainBreak(November, 2, 2, ChainProblem.LineUnreadable, EnvelopeProblem.HashMismatch)));
+            Assert.That(verdict.Lines, Is.EqualTo(1));
+        });
     }
 
     /// <summary>A line written again with its hash computed again holds alone, so the line after it names it.</summary>
@@ -132,25 +137,102 @@ public class AuditVerifierTests
     public void ATornLastLine_IsTorn_NotAnEdit()
     {
         Append(November, 2);
-        long whole = new FileInfo(Path.Combine(_folder, November)).Length;
 
-        File.AppendAllText(Path.Combine(_folder, November), """{"v":1,"se""");
+        TornBytes torn = Tear(November, """{"v":1,"se""");
         AuditVerdict verdict = AuditVerifier.Verify(_folder);
 
-        Assert.That(verdict, Is.EqualTo(new AuditVerdict(2, _tip, null, new TornTail(November, 3, whole, 10))));
+        Assert.That(verdict, Is.EqualTo(new AuditVerdict(2, _tip, null, new TornTail(November, 3, torn.Offset, 10))));
         Assert.That(verdict.IsIntact, Is.True);
     }
 
-    /// <summary>A torn line with another month after it breaks the chain: only the record's end may be torn.</summary>
+    /// <summary>A torn line the next line doesn't name breaks the chain there: a tear may only go on by name.</summary>
     [Test]
-    public void ATornLine_WithAnotherMonthAfterIt_BreaksTheChain()
+    public void ATornLine_TheNextLineDoesntName_BreaksTheChainThere()
     {
         Append(November, 2);
-        File.AppendAllText(Path.Combine(_folder, November), """{"v":1,"se""");
+        Tear(November, """{"v":1,"se""");
         Append(December, 1);
 
         Assert.That(AuditVerifier.Verify(_folder).Break,
-            Is.EqualTo(new ChainBreak(November, 3, 3, ChainProblem.TornInside, null)));
+            Is.EqualTo(new ChainBreak(December, 1, 3, ChainProblem.TornNotNamed, null)));
+    }
+
+    /// <summary>
+    /// A torn line the next segment's first line names, by its file, offset, length and hash, holds: the chain goes
+    /// on from the last whole line, and the record is intact.
+    /// </summary>
+    [Test]
+    public void ATornLine_TheNextSegmentNames_Holds()
+    {
+        Append(November, 2);
+        _tip = _tip with { Torn = [Tear(November, """{"v":1,"se""")] };
+        Append(SecondOfNovember, 1);
+
+        AuditVerdict verdict = AuditVerifier.Verify(_folder);
+
+        Assert.That(verdict, Is.EqualTo(new AuditVerdict(3, _tip, Break: null, Tear: null)));
+    }
+
+    /// <summary>An empty segment after a tear is torn too, and the next line must name both, oldest first.</summary>
+    [Test]
+    public void AnEmptySegmentAfterATear_IsNamedToo()
+    {
+        Append(November, 1);
+        ChainTip whole = _tip;
+        TornBytes first = Tear(November, """{"v":1""");
+        TornBytes empty = Tear(SecondOfNovember, "");
+
+        _tip = whole with { Torn = [first] };
+        Append(ThirdOfNovember, 1);
+        AuditVerdict oneNamed = AuditVerifier.Verify(_folder);
+
+        File.Delete(Path.Combine(_folder, ThirdOfNovember));
+        _tip = whole with { Torn = [first, empty] };
+        Append(ThirdOfNovember, 1);
+        AuditVerdict bothNamed = AuditVerifier.Verify(_folder);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(oneNamed.Break,
+                Is.EqualTo(new ChainBreak(ThirdOfNovember, 1, 2, ChainProblem.TornNotNamed, null)));
+            Assert.That(bothNamed.IsIntact, Is.True);
+        });
+    }
+
+    /// <summary>A tear named wrong breaks the chain at the line that names it.</summary>
+    [Test]
+    public void ATearNamedWrong_BreaksTheChainAtTheLineNamingIt()
+    {
+        Append(November, 1);
+        TornBytes torn = Tear(November, """{"v":1""");
+        _tip = _tip with { Torn = [torn with { Offset = torn.Offset + 1 }] };
+        Append(SecondOfNovember, 1);
+
+        Assert.That(AuditVerifier.Verify(_folder).Break,
+            Is.EqualTo(new ChainBreak(SecondOfNovember, 1, 2, ChainProblem.TornNotNamed, null)));
+    }
+
+    /// <summary>A line naming torn bytes where nothing was torn breaks the chain at that line.</summary>
+    [Test]
+    public void ATearNamedWhereNothingIsTorn_BreaksTheChainThere()
+    {
+        Append(November, 1);
+        _tip = _tip with { Torn = [TornBytes.Of(November, 0, "nothing"u8)] };
+        Append(November, 1);
+
+        Assert.That(AuditVerifier.Verify(_folder).Break,
+            Is.EqualTo(new ChainBreak(November, 2, 2, ChainProblem.TornNotNamed, null)));
+    }
+
+    /// <summary>An empty last segment is the record's torn end, nothing at its start; the chain is intact.</summary>
+    [Test]
+    public void AnEmptyLastSegment_IsTheRecordsTornEnd()
+    {
+        Append(November, 2);
+        Tear(SecondOfNovember, "");
+
+        Assert.That(AuditVerifier.Verify(_folder),
+            Is.EqualTo(new AuditVerdict(2, _tip, null, new TornTail(SecondOfNovember, 1, 0, 0))));
     }
 
     /// <summary>
@@ -165,8 +247,11 @@ public class AuditVerifierTests
         Rewrite(November, lines => lines.RemoveRange(2, 2));
         AuditVerdict verdict = AuditVerifier.Verify(_folder);
 
-        Assert.That(verdict.IsIntact, Is.True);
-        Assert.That(verdict.Lines, Is.EqualTo(2));
+        Assert.Multiple(() =>
+        {
+            Assert.That(verdict.IsIntact, Is.True);
+            Assert.That(verdict.Lines, Is.EqualTo(2));
+        });
     }
 
     /// <summary>
@@ -200,6 +285,17 @@ public class AuditVerifierTests
             File.AppendAllBytes(Path.Combine(_folder, fileName), [.. line.Bytes, NewLine]);
             _tip = line.Tip;
         }
+    }
+
+    /// <summary>
+    /// Bytes a cut-off write leaves at a segment's end, the segment made if it isn't there, named as torn.
+    /// </summary>
+    private TornBytes Tear(string fileName, string text)
+    {
+        string file = Path.Combine(_folder, fileName);
+        long offset = File.Exists(file) ? new FileInfo(file).Length : 0;
+        File.AppendAllText(file, text);
+        return TornBytes.Of(fileName, offset, Encoding.UTF8.GetBytes(text));
     }
 
     /// <summary>Changes a month's whole lines and writes them back, each ending in its newline.</summary>

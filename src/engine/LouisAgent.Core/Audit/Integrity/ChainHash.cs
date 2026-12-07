@@ -12,14 +12,23 @@ public static class ChainHash
     public const int Length = 64;
 
     // Says the bytes are an audit line, so the same bytes hashed for any other purpose never give a line's hash.
-    private static ReadOnlySpan<byte> Label => "LouisAgent.Audit.Chain.v1\n"u8;
+    private static ReadOnlySpan<byte> LineLabel => "LouisAgent.Audit.Chain.v1\n"u8;
+
+    // Says the bytes are torn ones a line names, so they never hash as a line, nor a line as them.
+    private static ReadOnlySpan<byte> TornLabel => "LouisAgent.Audit.Torn.v1\n"u8;
 
     /// <summary>The hash of a line's covered bytes, exactly as they were written.</summary>
-    public static string Of(ReadOnlySpan<byte> covered)
+    public static string Of(ReadOnlySpan<byte> covered) => Hash(LineLabel, covered);
+
+    /// <summary>The hash of torn bytes, exactly as they lie in their segment.</summary>
+    public static string OfTorn(ReadOnlySpan<byte> torn) => Hash(TornLabel, torn);
+
+    // SHA-256 over the label and then the bytes.
+    private static string Hash(ReadOnlySpan<byte> label, ReadOnlySpan<byte> bytes)
     {
         using var sha = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-        sha.AppendData(Label);
-        sha.AppendData(covered);
+        sha.AppendData(label);
+        sha.AppendData(bytes);
         return Convert.ToHexStringLower(sha.GetHashAndReset());
     }
 

@@ -15,35 +15,40 @@ public static class AuditVerifier
     {
         long lines = 0;
         ChainTip end = ChainTip.Start;
-        TornTail? tear = null;
+        List<(TornBytes Bytes, TornTail Where)> torn = [];
 
         foreach (string file in AuditSegments.All(folder))
         {
             string name = Path.GetFileName(file);
+            bool holdsAny = false;
             foreach (FileLine line in AuditFileLines.Of(file))
             {
-                // A torn line is only the record's end: any line after it means the chain went on past a tear.
-                if (tear is not null) return new AuditVerdict(lines, end, TornInside(tear, end), Tear: null);
-
+                holdsAny = true;
                 if (!line.Whole)
                 {
-                    tear = new TornTail(name, line.Number, line.Offset, line.Bytes.Length);
+                    torn.Add(TearOf(name, line));
                     continue;
                 }
 
-                if (BreakAt(name, line, end, out AuditLine? read) is { } broken)
+                if (BreakAt(name, line, end, torn.Select(tear => tear.Bytes), out AuditLine? read) is { } broken)
                     return new AuditVerdict(lines, end, broken, Tear: null);
 
+                torn.Clear();
                 end = read!.Tip;
                 lines++;
             }
+
+            // A segment cut off before it held a byte is torn too: nothing, at its start.
+            if (!holdsAny) torn.Add(TearOf(name, new FileLine(1, 0, [], Whole: false)));
         }
 
-        return new AuditVerdict(lines, end, Break: null, tear);
+        return new AuditVerdict(lines, end, Break: null, torn.Count == 0 ? null : torn[0].Where);
     }
 
-    // The line must read whole, carry the next sequence, and name the hash of the line before it.
-    private static ChainBreak? BreakAt(string file, FileLine line, ChainTip end, out AuditLine? read)
+    // The line must read whole, carry the next sequence, name the hash of the line before it, and name exactly the
+    // torn bytes since that line, oldest first.
+    private static ChainBreak? BreakAt(string file, FileLine line, ChainTip end, IEnumerable<TornBytes> torn,
+        out AuditLine? read)
     {
         long due = end.NextSequence;
         if (!AuditEnvelope.TryRead(line.Bytes, out read, out EnvelopeProblem? problem))
@@ -52,11 +57,14 @@ public static class AuditVerifier
             return new ChainBreak(file, line.Number, due, ChainProblem.SequenceNotNext, Envelope: null);
         if (read.Envelope.Previous != end.Hash)
             return new ChainBreak(file, line.Number, due, ChainProblem.PreviousNotTheLineBefore, Envelope: null);
+        if (!read.Envelope.Torn.SequenceEqual(torn))
+            return new ChainBreak(file, line.Number, due, ChainProblem.TornNotNamed, Envelope: null);
 
         return null;
     }
 
-    // The tear itself is where the chain breaks, at the sequence it would have carried.
-    private static ChainBreak TornInside(TornTail tear, ChainTip end) =>
-        new(tear.File, tear.Line, end.NextSequence, ChainProblem.TornInside, Envelope: null);
+    // The torn bytes as a line must name them, and where they are, for a reader.
+    private static (TornBytes Bytes, TornTail Where) TearOf(string file, FileLine line) =>
+        (TornBytes.Of(file, line.Offset, line.Bytes),
+            new TornTail(file, line.Number, line.Offset, line.Bytes.Length));
 }
