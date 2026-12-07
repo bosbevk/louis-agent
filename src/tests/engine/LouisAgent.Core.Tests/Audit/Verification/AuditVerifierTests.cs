@@ -234,5 +234,5 @@ public class AuditVerifierTests
     /// <summary>A call's end, the same for every record but its operation.</summary>
     private static AuditEvent Record(string operation) => new(operation, "call-1", "WriteFile",
         new AuditEffect(ReadOnly: false, Destructive: true, Idempotent: false, OpenWorld: false), AuditStage.Ended,
-        AuditOutcome.Ran, "s-1", 1, "cli", "w-1", new DateTimeOffset(2026, 11, 30, 23, 0, 0, TimeSpan.Zero));
+        AuditOutcome.Ran, "s-1", 1, "cli", new DateTimeOffset(2026, 11, 30, 23, 0, 0, TimeSpan.Zero));
 }

@@ -51,7 +51,7 @@ public class AuditFileStoreTests
             Assert.That(lines[0].Envelope.Sequence, Is.EqualTo(1));
             Assert.That(lines[0].Envelope.Previous, Is.EqualTo(ChainTip.Start.Hash));
             Assert.That(JsonSerializer.Deserialize<AuditEvent>(lines[0].RecordBytes, AuditJson.Options),
-                Is.EqualTo(Record("op-1")));
+                Is.EqualTo(Record("op-1") with { Writer = Store().Writer }));
         });
     }
 
@@ -74,9 +74,12 @@ public class AuditFileStoreTests
         });
     }
 
-    /// <summary>A missing folder is made, each new one synced in its parent, outermost first.</summary>
+    /// <summary>
+    /// A missing folder is made, each new one synced in its parent, outermost first, and then the folder itself once
+    /// the writer's lock file is in it, so no line can name a lock file a power cut could lose.
+    /// </summary>
     [Test]
-    public void ANewFolder_IsSyncedInItsParent_BeforeTheStoreIsMade()
+    public void ANewFolder_IsSyncedInItsParent_AndTheWritersLockFileInIt_BeforeTheStoreIsMade()
     {
         string deep = Path.Combine(_logs, "deep");
         _folder = Path.Combine(deep, "audit");
@@ -85,9 +88,22 @@ public class AuditFileStoreTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(_syncs.Syncs.Select(sync => sync.Folder), Is.EqualTo((string[])[_logs, deep]));
+            Assert.That(_syncs.Syncs.Select(sync => sync.Folder), Is.EqualTo((string[])[_logs, deep, _folder]));
             Assert.That(store.Where, Is.EqualTo(_folder));
+            Assert.That(Path.Combine(_folder, WriterLock.FileName(store.Writer)), Does.Exist);
         });
+    }
+
+    /// <summary>Every line names the folder's writer in this process, whichever store of it wrote the line.</summary>
+    [Test]
+    public async Task EveryLine_NamesTheFoldersWriter()
+    {
+        await Sink().WriteAsync(Record("op-1"), AuditDurability.Flushed, CancellationToken.None);
+        await Sink().WriteAsync(Record("op-2"), AuditDurability.Flushed, CancellationToken.None);
+
+        IEnumerable<string?> writers = Lines("audit-2026-11.jsonl").Select(line =>
+            JsonSerializer.Deserialize<AuditEvent>(line.RecordBytes, AuditJson.Options)?.Writer);
+        Assert.That(writers, Is.EqualTo((string[])[Store().Writer, Store().Writer]));
     }
 
     /// <summary>A folder whose new name can't be synced gives no store at all.</summary>
@@ -212,7 +228,7 @@ public class AuditFileStoreTests
     /// <summary>A call's end, the same for every number but its operation.</summary>
     private static AuditEvent Record(string operation) => new(operation, "call-1", "WriteFile",
         new AuditEffect(ReadOnly: false, Destructive: true, Idempotent: false, OpenWorld: false), AuditStage.Ended,
-        AuditOutcome.Ran, "s-1", 1, "cli", "w-1", LastMinuteOfNovember);
+        AuditOutcome.Ran, "s-1", 1, "cli", LastMinuteOfNovember);
 
     /// <summary>Every line of a month's file, each read strictly; a line that doesn't read fails the test.</summary>
     private List<AuditLine> Lines(string fileName)
@@ -240,8 +256,8 @@ public class AuditFileStoreTests
         ChainTip tip = ChainTip.Start;
         foreach (AuditLine line in lines)
         {
-            Assert.That(line.Envelope.Previous, Is.EqualTo(tip.Hash), $"line {tip.Sequence + 1}");
-            Assert.That(line.Envelope.Sequence, Is.EqualTo(tip.Sequence + 1));
+            Assert.That(line.Envelope.Previous, Is.EqualTo(tip.Hash), $"line {tip.NextSequence}");
+            Assert.That(line.Envelope.Sequence, Is.EqualTo(tip.NextSequence));
             tip = line.Tip;
         }
     }

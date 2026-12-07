@@ -11,7 +11,10 @@ public class AuditEventTests
 {
     private static readonly AuditEvent Ended = new("op-1", null, "ReadFile",
         new AuditEffect(ReadOnly: true, Destructive: false, Idempotent: true, OpenWorld: false), AuditStage.Ended,
-        AuditOutcome.PlayedBack, null, null, "mcp", "w-1", new DateTimeOffset(2026, 12, 7, 10, 0, 0, TimeSpan.Zero));
+        AuditOutcome.PlayedBack, null, null, "mcp", new DateTimeOffset(2026, 12, 7, 10, 0, 0, TimeSpan.Zero))
+    {
+        Writer = "w-1",
+    };
 
     /// <summary>The record's JSON is pinned, since a line's hash covers it exactly as written.</summary>
     [Test]
@@ -21,8 +24,8 @@ public class AuditEventTests
         string expected = """
             {"operation":"op-1","call":null,"tool":"ReadFile",
             "effect":{"readOnly":true,"destructive":false,"idempotent":true,"openWorld":false},"stage":"ended",
-            "outcome":"playedBack","session":null,"turn":null,"host":"mcp","writer":"w-1",
-            "at":"2026-12-07T10:00:00+00:00"}
+            "outcome":"playedBack","session":null,"turn":null,"host":"mcp","at":"2026-12-07T10:00:00+00:00",
+            "writer":"w-1"}
             """.ReplaceLineEndings("");
 
         Assert.That(JsonSerializer.Serialize(Ended, AuditJson.Options), Is.EqualTo(expected));

@@ -32,6 +32,9 @@ internal sealed class FakeAuditStore : IAuditStore
     public string Where => "memory";
 
     /// <inheritdoc />
+    public string Writer => "writer-in-memory";
+
+    /// <inheritdoc />
     public AuditGuarantee Guarantee => AuditGuarantee.Acknowledged;
 
     /// <summary>Appends the line made after its end, or fails, or holds it, as the test set.</summary>

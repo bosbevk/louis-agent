@@ -21,11 +21,13 @@ public sealed class AuditFileStore : IAuditStore
     private readonly IFolderSync _folders;
     private readonly TimeProvider _clock;
     private readonly AuditGate _gate;
+    private readonly WriterLock _writer;
 
-    /// <summary>Holds its parts; the folder is already made and durable.</summary>
-    private AuditFileStore(string folder, IFileLock locks, IFolderSync folders, TimeProvider clock)
+    /// <summary>Holds its parts; the folder and its writer's lock file are already made and durable.</summary>
+    private AuditFileStore(string folder, WriterLock writer, IFileLock locks, IFolderSync folders, TimeProvider clock)
     {
         Where = folder;
+        _writer = writer;
         _locks = locks;
         _folders = folders;
         _clock = clock;
@@ -36,14 +38,25 @@ public sealed class AuditFileStore : IAuditStore
     public string Where { get; }
 
     /// <inheritdoc />
+    public string Writer => _writer.Id;
+
+    /// <inheritdoc />
     public AuditGuarantee Guarantee { get; } = AuditGuarantee.ForThisMachine();
 
-    /// <summary>Makes the folder if it's missing, each new one synced in its parent, and gives a ready store.</summary>
+    /// <summary>
+    /// Makes the folder if it's missing, each new one synced in its parent, takes this process's writer of it, and
+    /// gives a ready store.
+    /// </summary>
     public static AuditFileStore Create(string folder, IFileLock locks, IFolderSync folders, TimeProvider clock)
     {
-        string full = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder));
+        string full = AuditFolder.FullPath(folder);
         MakeDurably(full, folders);
-        return new AuditFileStore(full, locks, folders, clock);
+
+        // The writer's lock file is a new name, synced before any line can name it.
+        WriterLock writer = WriterLock.For(full, locks);
+        folders.Sync(full);
+
+        return new AuditFileStore(full, writer, locks, folders, clock);
     }
 
     /// <inheritdoc />

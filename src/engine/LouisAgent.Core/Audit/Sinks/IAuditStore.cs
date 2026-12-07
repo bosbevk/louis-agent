@@ -12,6 +12,9 @@ public interface IAuditStore
     /// <summary>Where it keeps the lines, as a person would find them: a folder, or a database's collection.</summary>
     string Where { get; }
 
+    /// <summary>This writer's id, which every line it appends names, so recovery can ask whether it lives.</summary>
+    string Writer { get; }
+
     /// <summary>What a flushed append is known to give.</summary>
     AuditGuarantee Guarantee { get; }
 

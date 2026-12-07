@@ -59,10 +59,11 @@ public sealed class ChainedAuditSink(IAuditStore store) : IAuditSink
         }
 
         // Made at the store's end, inside its turn, so a write that failed while this one waited stops it here too.
+        // The writer is the store's, whatever the record was handed in with.
         AuditLine LineAfter(ChainTip end)
         {
             EnsureReady();
-            return AuditEnvelope.Write(end, record);
+            return AuditEnvelope.Write(end, record with { Writer = store.Writer });
         }
     }
 }

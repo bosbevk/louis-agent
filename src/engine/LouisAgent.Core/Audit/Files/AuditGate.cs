@@ -8,15 +8,13 @@ namespace LouisAgent.Core.Audit.Files;
 /// </summary>
 public sealed class AuditGate
 {
-    // Windows names a path in any case; Linux tells two cases apart.
-    private static readonly ConcurrentDictionary<string, AuditGate> Gates = new(
-        OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
+    private static readonly ConcurrentDictionary<string, AuditGate> Gates = new(AuditFolder.Comparer);
 
     private readonly SemaphoreSlim _one = new(1, 1);
 
     /// <summary>The folder's gate, the same one however its path is spelled.</summary>
     public static AuditGate For(string folder) =>
-        Gates.GetOrAdd(Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder)), _ => new AuditGate());
+        Gates.GetOrAdd(AuditFolder.FullPath(folder), _ => new AuditGate());
 
     /// <summary>Waits for the gate, and holds it until what it gives back is disposed.</summary>
     public async Task<IDisposable> EnterAsync(CancellationToken cancellationToken)

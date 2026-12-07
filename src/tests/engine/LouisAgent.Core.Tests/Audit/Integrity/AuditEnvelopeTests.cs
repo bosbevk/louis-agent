@@ -15,7 +15,10 @@ public class AuditEnvelopeTests
 
     private static readonly AuditEvent Push = new("op-1", "call-1", "GitPush",
         new AuditEffect(ReadOnly: false, Destructive: true, Idempotent: false, OpenWorld: true), AuditStage.Started,
-        Outcome: null, "s-1", 2, "api", "w-7c2e", new DateTimeOffset(2026, 12, 7, 10, 0, 0, TimeSpan.Zero));
+        Outcome: null, "s-1", 2, "api", new DateTimeOffset(2026, 12, 7, 10, 0, 0, TimeSpan.Zero))
+    {
+        Writer = "w-7c2e",
+    };
 
     /// <summary>The line's bytes are the contract, so they are pinned, and its hash covers all but itself.</summary>
     [Test]
@@ -25,7 +28,7 @@ public class AuditEnvelopeTests
         string covered = $$"""
             {"v":1,"seq":1,"prev":"{{Zeros}}","record":{"operation":"op-1","call":"call-1","tool":"GitPush",
             "effect":{"readOnly":false,"destructive":true,"idempotent":false,"openWorld":true},"stage":"started",
-            "outcome":null,"session":"s-1","turn":2,"host":"api","writer":"w-7c2e","at":"2026-12-07T10:00:00+00:00"}
+            "outcome":null,"session":"s-1","turn":2,"host":"api","at":"2026-12-07T10:00:00+00:00","writer":"w-7c2e"}
             """.ReplaceLineEndings("");
 
         AuditLine line = AuditEnvelope.Write(ChainTip.Start, Push);

@@ -15,7 +15,6 @@ namespace LouisAgent.Core.Audit.Records;
 /// <param name="Session">The session the call ran in, when there is one.</param>
 /// <param name="Turn">The user message number in that session.</param>
 /// <param name="Host">The host the call ran in: cli, acp, api, mcp or orchestrator.</param>
-/// <param name="Writer">The id of the process that wrote the line, which recovery asks whether it is alive.</param>
 /// <param name="At">When the line was written, in UTC.</param>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0040-records-for-values-classes-for-things.md">ADR 0040: records for values, classes for things</seealso>
 public sealed record AuditEvent(
@@ -28,9 +27,14 @@ public sealed record AuditEvent(
     string? Session,
     int? Turn,
     string? Host,
-    string Writer,
     DateTimeOffset At)
 {
+    /// <summary>
+    /// The id of the writer that wrote the line, which recovery asks whether it is alive. The sink sets it from its
+    /// store, so a caller never names one.
+    /// </summary>
+    public string Writer { get; init; } = "";
+
     /// <summary>The recording a played-back call was answered from; left out of every other line.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Recording { get; init; }

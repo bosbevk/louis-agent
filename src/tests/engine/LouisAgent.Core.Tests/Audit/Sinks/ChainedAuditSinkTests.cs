@@ -13,7 +13,7 @@ public class ChainedAuditSinkTests
 {
     private static readonly AuditEvent Started = new("op-1", "call-1", "GitPush",
         new AuditEffect(ReadOnly: false, Destructive: true, Idempotent: false, OpenWorld: true), AuditStage.Started,
-        Outcome: null, "s-1", 1, "api", "w-1", new DateTimeOffset(2026, 12, 7, 10, 0, 0, TimeSpan.Zero));
+        Outcome: null, "s-1", 1, "api", new DateTimeOffset(2026, 12, 7, 10, 0, 0, TimeSpan.Zero));
 
     /// <summary>The record goes on after the store's own end, whatever the sink saw before.</summary>
     [Test]
@@ -30,8 +30,22 @@ public class ChainedAuditSinkTests
             Assert.That(line.Envelope.Sequence, Is.EqualTo(6));
             Assert.That(line.Envelope.Previous, Is.EqualTo(end.Hash));
             Assert.That(JsonSerializer.Deserialize<AuditEvent>(line.RecordBytes, AuditJson.Options),
-                Is.EqualTo(Started));
+                Is.EqualTo(Started with { Writer = store.Writer }));
         });
+    }
+
+    /// <summary>A line names the store's writer, whatever writer its record was handed in with.</summary>
+    [Test]
+    public async Task ALine_NamesTheStoresWriter()
+    {
+        var store = new FakeAuditStore();
+
+        await new ChainedAuditSink(store).WriteAsync(Started with { Writer = "someone-else" }, AuditDurability.Flushed,
+            CancellationToken.None);
+
+        AuditEvent? written =
+            JsonSerializer.Deserialize<AuditEvent>(store.Lines.Single().RecordBytes, AuditJson.Options);
+        Assert.That(written?.Writer, Is.EqualTo(store.Writer));
     }
 
     /// <summary>A failed write stops the sink: it says why, refuses the next call, asks the store no more.</summary>
