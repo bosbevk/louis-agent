@@ -415,6 +415,57 @@ draws it from the call, and the guard is gone (FX362, ADR 0105 amended). The ans
 by word, which Louis weighed and took, since "a visitor getting the guide's actual answer is more important than the
 appearance of streaming".
 
+Carrying the answer in `Offer` raised a question the chat had to answer: what if the model writes its answer beside
+the call as well, in other words? Shown twice, it reads like an echo, and dropped, a real answer could be lost. So the
+chat and the evals now ask one small type, `AnswerBeside`, which counts the distinct words the two share. When at
+least 60 percent of the smaller one's words are in the other, it was said twice, and the one with more words is kept.
+Below that both are kept, since they say different things (FX363).
+
+Then the judge itself moved. It had been the host's own model, so Haiku graded Haiku, without thinking, and two runs
+minutes apart failed different conversations; a host on Ollama would have sent the judge to Ollama too. Now the judge
+has its own model and its own effort, `Evals:JudgeModel` and `Evals:JudgeThinking`, and every program sets Sonnet 5.5
+at high, so a run is judged the same way whichever model answers (FX365). It also reads the page the person was on,
+so a criterion about "this page" is graded against what was on the screen (FX366). A stricter judge found misses the
+old one had let pass, and that is what the rest of the work was about.
+
+The lesson of that work is the one Louis put plainly: "relook at the whole prompt when making change and how that
+could impact decision making". Each miss had first been fixed with a line beside the rule it touched, and each line
+helped one model and pulled against another rule. Triage's Sonnet stopped after deciding `investigate` because step 4
+said "decide and brief" while *How you end* said every decision ends the case. The framework Orbi failed on both
+models because its code skill asked for every setting as `NAME=value`, when the page sets the key as a user secret,
+and the judge read the skill and failed the answer on the skill's own words. The guide's count line, added for Opus,
+came out, and Sonnet's next run counted "You're up late" as a sentence of its own: the greeting rule allowed the
+remark, and the length rule didn't say where it belonged. So two skills now hold how our agents' words change.
+`write-a-prompt` reads the whole prompt first, changes the rule that owns the behaviour, says the impact on every eval
+conversation and proves it live on both models the agents ship on. `describe-a-tool` holds a tool's words in their
+four places, and the reason it needs the fourth is the coding agent's miss: asked which branch it was on, Sonnet
+called `GetRepositoryInfo`, because with 86 tools and tool search on it never saw either branch tool's description,
+only the git skill's one-line list. `GetCurrentBranch` is now one of the tools that skill keeps loaded (FX364, FX367,
+FX368).
+
+The agents were then held to that judge on the two models they ship on, Haiku 5.5 at medium effort and Sonnet 5.5
+at low, one live repeat each. The guide passed all twelve of its conversations on both, for $0.25 on Haiku and $0.44
+on Sonnet. The coding agent passed eight of eight, for $0.10 and $0.17, and triage six of six, for $0.12 and $0.32.
+The framework Orbi took the longest. Over eleven rounds Haiku missed the conversation that explains a listing in
+seven, and nearly every time the miss was a sentence that went past what the lines hold: the file that calls this
+one, what runs after, or, once each line had one sentence, a closing sentence on what the whole chain adds up to. So
+the skill now gives each line one sentence, never two, and the walk ends at the last call with nothing summed up
+after it. Then the judge failed "adds each part to it, in one chain", holding the skill's own "never say how the calls
+chain", though the listing plainly is one chain. The rule had meant what one call does to the next when it runs, and
+now says so, and the skill and the criterion both pass what a line plainly shows. The page answer went the same way.
+After `ShowPage` the voice asked for one line, and the judge passed one shape of answer ten times in thirteen and
+failed it the rest, until Haiku wrote two short sentences on one line and showed why: one line can hold two
+sentences. The voice and the criterion now say one sentence, never two (FX368). The last round passed all twelve on
+both models, for $0.36 on Haiku and $0.58 on Sonnet, and Haiku's run is now the framework's recordings.
+
+A judge that splits on one shape of answer is telling you the criterion and the prompt disagree, and that is fixed in
+the words, not by running again. The tally of passes and misses only showed which conversations wobbled. Reading
+every run of each of them, the answers and the judge's reasons side by side, is what showed why. Keeping Haiku's runs
+as the recordings found one more thing. The coding eval's replay test built its host with the framework's default
+rule for tools, which asks a person before anything destructive, while the demo's program asks only before a push.
+So the recorded shell call waited for a yes nobody gives, and the answer came back with no words. The replay now
+runs with the demo's own rule (FX369).
+
 The research behind it: Anthropic's [Mitigate jailbreaks and prompt injections](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks)
 for outside content in tool results, its source named and the policy in the system prompt; OWASP's
 [LLM01:2025](https://genai.owasp.org/llmrisk/llm01-prompt-injection/) for "separate and clearly denote untrusted
