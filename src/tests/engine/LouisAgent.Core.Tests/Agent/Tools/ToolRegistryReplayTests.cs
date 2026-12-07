@@ -1,5 +1,6 @@
-using LouisAgent.Core.Agent;
+using LouisAgent.Core.Agent.Audit;
 using LouisAgent.Core.Agent.Replay;
+using LouisAgent.Core.Tests.Agent.Audit;
 using LouisAgent.Core.Agent.Tools;
 using LouisAgent.Testing.Replay;
 using Microsoft.Extensions.AI;
@@ -7,8 +8,8 @@ using Microsoft.Extensions.AI;
 namespace LouisAgent.Core.Tests.Agent.Tools;
 
 /// <summary>
-/// A registry that keeps recordings (FX235) holds each tool recorded around, and still takes one out by the tool it
-/// was given, as an agent-built tool is replaced.
+/// A registry that keeps recordings holds each tool recorded around, one that keeps an audit holds it audited around
+/// that, and either still takes one out by the tool it was given, as an agent-built tool is replaced.
 /// </summary>
 public class ToolRegistryReplayTests
 {
@@ -56,7 +57,46 @@ public class ToolRegistryReplayTests
 
         bool removed = registry.Remove(script);
 
-        Assert.That(removed, Is.True);
-        Assert.That(registry.Live.Select(t => t.Name), Is.EqualTo(new[] { "SearchDocs" }));
+        Assert.Multiple(() =>
+        {
+            Assert.That(removed, Is.True);
+            Assert.That(registry.Live.Select(t => t.Name), Is.EqualTo(new[] { "SearchDocs" }));
+        });
+    }
+
+    /// <summary>
+    /// With a sink, each tool comes in audited once, around its recording, so a played-back call is audited too.
+    /// </summary>
+    [Test]
+    public void WithASink_EveryToolIsAuditedAroundItsRecording()
+    {
+        var registry = new ToolRegistry(replay: _folder.Store, audit: new RecordingAuditSink());
+
+        registry.Add(Tool("SearchDocs"));
+
+        var audited = registry.Live.Single() as AuditedTool;
+        Assert.Multiple(() =>
+        {
+            Assert.That(audited, Is.Not.Null);
+            Assert.That(audited?.Inner, Is.InstanceOf<RecordedTool>());
+            Assert.That(audited?.Name, Is.EqualTo("SearchDocs"));
+        });
+    }
+
+    /// <summary>An audited tool is taken out again by the tool given, through both wrappers.</summary>
+    [Test]
+    public void AnAuditedTool_IsTakenOutByTheToolGiven()
+    {
+        var registry = new ToolRegistry(replay: _folder.Store, audit: new RecordingAuditSink());
+        AIFunction script = Tool("AddNumbers");
+        registry.Add(script);
+
+        bool removed = registry.Remove(script);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(removed, Is.True);
+            Assert.That(registry.Live, Is.Empty);
+        });
     }
 }

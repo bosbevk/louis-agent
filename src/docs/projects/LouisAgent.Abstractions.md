@@ -83,6 +83,12 @@ words is kept, the call's on a tie. Otherwise both are kept, the text first, as 
 and the call carries only a closing line. The chat's drawing and the evals' transcript both ask it, so the person
 and the judge read the same answer.
 
+A tool that changes something can also say, when it fails, that it changed nothing. The engine's audit records each
+call that isn't read-only as unknown when it throws, since a tool that failed halfway may have done part of its
+work. A tool that stopped before anything that could change the world throws `EffectNotAppliedException`, in
+`Tools/Outcomes/`, and its call is recorded as failed instead. It is thrown only from such a point, since the record
+then says nothing was done. Its message is what the model reads, as with any failure.
+
 One more shared rule is about what the model reads rather than what a tool may touch. A page, a search's results,
 another agent's answer or a tool's result is text from outside, and `OutsideText` frames it: an opening line that
 names where it came from, the text, and a closing line, both lines carrying the same boundary. The source is an
@@ -142,7 +148,7 @@ The place to look a file up. Paths are from `src/engine/LouisAgent.Abstractions/
 | `Messages/` | `MessageText`, `ToolMessage`, `ScreenMessage`, `TextErrorMessage`, `HolesAttribute`, and their holes |
 | `Logging/` | `MessageLogging`, `LogContent` and `LogContentMode`, `PackLog` |
 | `Guardrails/` | `Workspace/` (`WorkspaceBoundary`, `SensitiveFiles`, `SecretDiffs`), `Frames/` (`OutsideText`, `OutsideSource`, `OutsideSourceKind`), and `Messages/` with their holes |
-| `Tools/` | `ProcessRunner` and the script runners, `ScriptInterpreters`, `ToolEffectAttribute`, `EndsTurnAttribute` (with `Answer`, the name of the parameter that carries the person's words), `Listing/` (the workspace's walk and tree), `Git/` (`GitReads`, what keeps a git read to a read) and `Answers/` (`AnswerBeside` and `AnswerKept`, what the person reads of an answer said beside its call) |
+| `Tools/` | `ProcessRunner` and the script runners, `ScriptInterpreters`, `ToolEffectAttribute`, `EndsTurnAttribute` (with `Answer`, the name of the parameter that carries the person's words), `Listing/` (the workspace's walk and tree), `Git/` (`GitReads`, what keeps a git read to a read), `Answers/` (`AnswerBeside` and `AnswerKept`, what the person reads of an answer said beside its call) and `Outcomes/` (`EffectNotAppliedException`, what a tool throws when it changed nothing) |
 | `Prompts/` | `PromptFolder`, `PromptFileName` |
 | `Sessions/` | `TurnIdentity` |
 | `Drafts/` | `DraftProblem` |

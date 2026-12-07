@@ -447,7 +447,6 @@ src/tests/engine/LouisAgent.Core.Tests/Agent/EngineTools/Skills/SkillReadToolsTe
 src/tests/engine/LouisAgent.Core.Tests/Agent/EngineTools/ToolSearch/FindToolTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Agent/Tools/ToolDeferralTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Agent/Tools/ToolRegistryKeepOnlyTests.cs
-src/tests/engine/LouisAgent.Core.Tests/Agent/Tools/ToolRegistryReplayTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Agent/Turns/Guards/MissingArgumentsTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Agent/Turns/Pacing/PacedStreamTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Agent/Turns/ToolCallTextTests.cs
