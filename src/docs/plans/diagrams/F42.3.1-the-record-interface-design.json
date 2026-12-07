@@ -9,6 +9,7 @@
         "name": "IAuditSink (step 2)",
         "kind": "interface",
         "members": [
+          "+EnsureReady()",
           "+WriteAsync(AuditEvent, AuditDurability)",
           "+RecoverAsync()"
         ]
@@ -17,7 +18,8 @@
         "id": "AuditFileSink",
         "name": "AuditFileSink (steps 2, 4)",
         "members": [
-          "+AuditFileSink(folder)",
+          "+AuditFileSink(folder, locks, folders)",
+          "+EnsureReady()",
           "+WriteAsync(...)",
           "+RecoverAsync()"
         ]
@@ -26,7 +28,23 @@
         "id": "NoAuditSink",
         "name": "NoAuditSink (step 6)",
         "members": [
-          "+WriteAsync(...) throws AuditUnavailableException"
+          "+EnsureReady() throws AuditUnavailableException"
+        ]
+      },
+      {
+        "id": "AuditGate",
+        "name": "AuditGate (step 2)",
+        "members": [
+          "+For(folder)",
+          "+EnterAsync()"
+        ]
+      },
+      {
+        "id": "IFolderSync",
+        "name": "IFolderSync (step 2)",
+        "kind": "interface",
+        "members": [
+          "+Sync(folder)"
         ]
       },
       {
@@ -127,7 +145,10 @@
       },
       {
         "id": "RecordedTool",
-        "name": "RecordedTool (today)"
+        "name": "RecordedTool (step 8)",
+        "members": [
+          "+PlayingBack(): trial or null"
+        ]
       },
       {
         "id": "ToolRegistry",
@@ -146,6 +167,9 @@
       { "from": "NoAuditSink", "to": "IAuditSink", "kind": "implements" },
       { "from": "InMemoryAuditSink", "to": "IAuditSink", "kind": "implements" },
       { "from": "AuditFileSink", "to": "IFileLock", "kind": "holds" },
+      { "from": "AuditFileSink", "to": "IFolderSync", "kind": "holds" },
+      { "from": "AuditFileSink", "to": "AuditGate", "kind": "uses" },
+      { "from": "AuditedTool", "to": "RecordedTool", "kind": "uses" },
       { "from": "AuditFileSink", "to": "WriterLock", "kind": "holds" },
       { "from": "AuditFileSink", "to": "AuditEnvelope", "kind": "creates" },
       { "from": "AuditEnvelope", "to": "ChainHash", "kind": "uses" },
