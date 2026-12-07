@@ -1,7 +1,9 @@
 # 0144. Auditable tool execution: one record of what an agent did, written before effects
 
 **Status:** Accepted · **Date:** 2026-12-07 · **Recorded:** 2026-12-07 (F42.3, Louis's ten picks of that day for
-the parent, his picks A to I for F42.3.1, and his weaker contract for Windows after the spike) · **Builds on**
+the parent, his picks A to I for F42.3.1, and his weaker contract for Windows after the spike) · **Amended:**
+2026-12-07 (Louis's picks on the outside review of #697: the full guarantee is conditional on the storage stack,
+and the verifier can't establish the guarantee a record was written under) · **Builds on**
 [0004](0004-arguments-as-data.md) and [0005](0005-guard-the-context.md)
 
 ![0144 at a glance: every tool call goes through one audit record, kept apart from the ledger and the logs; an effect's start is on the disk before it runs; with no sink no tool runs; an effect whose end is lost is unknown, never failed; the chain finds an edit but not a cut end; a record is not an approval](diagrams/0144-auditable-tool-execution.svg)
@@ -53,14 +55,32 @@ and the logs. The host only says where.
   torn last line is kept as it is and the chain goes on in the month's next segment, which names the torn bytes.
   The writer is the process: its lock is held while it lives, so recovery tells a dead writer from a live one by the
   lock the OS lets go, never by time.
-- **What the disk guarantees is said, not assumed.** On Linux, on a local disk's file system (ext2, ext3, ext4, xfs
-  or btrfs), an effect's start reaches the disk and a new file's name is made durable by a sync of its folder. The
-  guarantee is decided per audit folder, by the file system it is on, never by the OS alone. Anywhere else, Windows,
-  a network share such as SMB or NFS, a virtual machine's shared folder, an overlay or memory, the sink reports three
-  facts: the data was acknowledged, reaching persistent media is not established, and a new file's name being durable
-  is not established. The host logs them at start and the verifier's output names them. Windows is never reported as
-  giving Linux's power-loss guarantee, and its guarantee is never called "content flushed". The default file store
-  needs the OS's file lock, which .NET doesn't give on macOS, so a host there names a sink of its own.
+- **What the disk guarantees is said, not assumed.** On Linux, when the audit folder is on a supported file system
+  (ext2, ext3, ext4, xfs or btrfs), the store syncs each record and syncs the folder when it makes a new segment.
+  This gives the full guarantee, provided the complete storage stack beneath the file system honours and
+  propagates the flushes those syncs need to be durable. The guarantee is decided per audit folder, by the file
+  system it is on, never by the OS alone.
+
+  The framework reads the folder's file system type, not its backing device or how the storage stack behaves. So
+  the full guarantee rests on the host's storage configuration. The framework can't establish that a network block
+  device, a virtual disk, a controller or a physical device honours the flushes the kernel sends, nor that the
+  mount's options keep the ordering it needs. A storage server that offers no flush, a virtualisation host that
+  doesn't pass flushes on, or a file system set up with its ordering barriers off is outside what the full
+  guarantee can claim. The full guarantee is therefore conditional on the storage stack honouring the sync
+  contract, never independent proof that the data reached non-volatile media. A deployment that can't trust that
+  stack must not rely on it.
+
+  Anywhere else, Windows, a network share such as SMB or NFS, a virtual machine's shared folder, an overlay or
+  memory, the sink reports three facts: the data was acknowledged, reaching persistent media is not established,
+  and a new file's name being durable is not established. The host logs these facts at start. Windows is never
+  reported as giving Linux's power-loss guarantee, and its guarantee is never called "content flushed". The
+  default file store needs the OS's file lock, which .NET doesn't give on macOS, so a host there names a sink of
+  its own.
+
+  The verifier can't establish which guarantee applied when existing lines were written, because a folder may have
+  been copied or moved and the record doesn't keep its writer's guarantee. Every verdict therefore says that
+  historical durability is unproved. The current folder's file system must not be treated as evidence of the
+  conditions under which its records were written.
 - **A record is not an approval.** The MCP server publishes the registry's tools without the tool loop's guards or
   the approval gate, so its calls are recorded, not approved. No part of the framework claims an approval because a
   call was logged.

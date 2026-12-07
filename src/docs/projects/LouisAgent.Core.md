@@ -835,9 +835,15 @@ an edit, but not a cut end or a whole file written again, which needs a checkpoi
 record's durability is its writer's, which the chain can't see.
 
 What the disk guarantees differs by where the audit folder is, and the sink says which, as three facts. On Linux, on
-a local disk's file system (ext2, ext3, ext4, xfs or btrfs), all three hold: the data was acknowledged, it reached
+a supported file system (ext2, ext3, ext4, xfs or btrfs), all three hold: the data was acknowledged, it reached
 persistent media, and a new file's name is durable. The store reads its folder's file system when it is made, with
-.NET's `DriveInfo`, which under Linux names the mount the folder is on. Anywhere else only the first is established.
+.NET's `DriveInfo`, which under Linux names the mount the folder is on. It reads the file system's type, never the
+device beneath it, so the full guarantee holds only as far as the whole storage stack under the file system, a
+network block device, a virtual disk, a controller or the physical disk, honours the flushes the kernel sends. It
+is conditional on that stack, never proof that the data reached non-volatile media, and a deployment that can't
+trust its stack doesn't rely on it. Docker Desktop's named volumes, for one, are ext4 inside its virtual machine's
+disk, so they count as full while resting on the Windows machine's own disk. Anywhere else only the first fact is
+established.
 On Windows that's because Windows documents no sync of a folder, so a new file's first seconds there aren't proved to
 survive a power cut. On Linux it's a network share, such as the sites' Azure Files over SMB, whose client answers a
 folder's sync without doing it, or Docker Desktop's bind mount of a Windows folder (`9p`), an overlay or memory; a
@@ -1036,9 +1042,10 @@ The audit record says which tool ran and what became of it, but not yet who allo
 of a call's arguments it may keep in clear; that is F42.3.2, and every host passing who decided is F42.3.3. No
 program prints the verifier's verdict yet, so checking a folder by hand means calling `AuditVerifier.Verify` from
 code. The chain can't find a cut end or a file written again from the start, and the MCP server's skill
-documentation tool isn't recorded (part 20). A record doesn't carry the guarantee its writer had, so the verifier
-names each platform's facts rather than the ones a folder was written under; whether it should is F42.3.2's to
-settle.
+documentation tool isn't recorded (part 20). A record doesn't keep the guarantee its writer had, and a folder may
+have been copied or moved, so the verifier can't say how durable its lines were when written: every verdict says
+that durability is unproved, and the folder's file system today is never taken as evidence of it. Whether a record
+should keep its writer's guarantee is F42.3.2's to settle.
 
 Totals convert at the one rate a host loaded when it started. That's fine for a single session, but a report over
 months (F7) will have to convert each record at the rate of its own date.

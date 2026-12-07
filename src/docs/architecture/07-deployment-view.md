@@ -31,8 +31,9 @@ their Dockerfiles in `demos/louis-agent/docker/images/`.
 
 Every agent service mounts the repo at `/workspace`, its `logs/` at `/logs` and `REPOSITORIES_PATH` at
 `/repositories`. Over the logs, at `/logs/audit`, every agent service mounts one more named volume, `audit`, which
-holds the audit record of every tool call. Being a volume, it is a local disk to Linux, so the record gets the full
-guarantee of a flushed write, and it is root's: the runner can't write it, and the agent's file tools, which see the
+holds the audit record of every tool call. A volume is ext4 inside Docker Desktop's virtual machine, so the record
+gets the full guarantee of a flushed write, as far as that machine's disk and the Windows disk beneath it honour the
+flush, and it is root's: the runner can't write it, and the agent's file tools, which see the
 host's `logs/` through the repository, never see it. The skills are the API's alone. They live in a named volume,
 `skills`, that only the API mounts, at
 `/skills`. The API plants the demo's `skills/` into it once from a copy in its image, and the other three services

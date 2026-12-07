@@ -516,9 +516,18 @@ the sink reports three facts, data acknowledged, persistent media not establishe
 host logs them at start, and Windows is never reported as equal to Linux. The code review then found that Linux
 alone wasn't enough: both sites run Linux, but write their logs to an Azure Files share over SMB, and Linux's SMB
 client answers a folder's sync without doing it (samba-technical, May 2018). So the guarantee is decided per folder,
-by the file system the mount names, and only a local disk's (ext2, ext3, ext4, xfs, btrfs) gets the full one. A
+by the file system the mount names, and only a supported one (ext2, ext3, ext4, xfs, btrfs) gets the full one. A
 probe in a container on .NET 11 read `ext4` for a named volume, `9p` for a bind-mounted Windows folder, `overlay`
 for the container's root and `tmpfs` for memory, each its own mount's name.
+
+An outside review then found the limit of reading a name: ext4 tells you the file system, not the device under it.
+An ext4 on a network block device whose server offers no flush still reads as ext4. Nothing in user space can prove
+a device honours a flush, since the kernel itself trusts what the driver declares about its cache (the kernel's
+*writeback cache control* page). So full became a conditional guarantee, said as one: it holds as far as the whole
+storage stack honours the flushes, and a deployment that can't trust its stack doesn't rely on it. The same review
+showed the verifier can't say what a record was written under either. A folder may have been copied, and its file
+system today proves nothing about its past, so every verdict says historical durability is unproved, and ADR 0144
+says so too.
 
 The safety rule is a Null Object that fails closed. An engine with no sink runs no tool, read or effect, and the model
 reads that the audit is unavailable, never that the tool failed; a host with no log folder and no sink of its own

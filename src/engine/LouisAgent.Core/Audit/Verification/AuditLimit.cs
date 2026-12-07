@@ -9,10 +9,8 @@ public enum AuditLimit
     TailNotProved,
 
     /// <summary>
-    /// How durable the lines were is the writer's, and the folder doesn't record it. On Linux the flush is
-    /// documented to reach past the disk's cache and a new name is synced; elsewhere the OS acknowledged the data,
-    /// but persistence past the disk's cache and a new file's name aren't established, so a power cut there looks
-    /// like a cut tail.
+    /// How durable the lines were when written is unproved: the record doesn't keep its writer's guarantee, and a
+    /// folder may have been copied or moved, so the folder's file system today is no evidence of it.
     /// </summary>
     DurabilityIsTheWriters,
 }

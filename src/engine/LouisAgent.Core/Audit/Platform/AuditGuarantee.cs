@@ -10,7 +10,8 @@ namespace LouisAgent.Core.Audit.Platform;
 public sealed record AuditGuarantee(bool DataAcknowledged, bool ReachesPersistentMedia, bool NewNamesDurable)
 {
     /// <summary>
-    /// Linux on a local disk: <c>fsync</c> on the file, documented to reach past the disk's cache, and its folder.
+    /// Linux on a supported file system: <c>fsync</c> on the file and its folder, durable as far as the storage
+    /// stack beneath honours the flushes, which the framework can't check.
     /// </summary>
     public static readonly AuditGuarantee Full = new(true, true, true);
 
@@ -41,16 +42,18 @@ public sealed record AuditGuarantee(bool DataAcknowledged, bool ReachesPersisten
     }
 
     /// <summary>
-    /// Full only under Linux, on a local disk's file system. A network share, a virtual machine's shared folder, an
-    /// overlay or memory may answer fsync without the data or a new name reaching a disk.
+    /// Full only under Linux, on a supported file system, read by its type and never its device. A network share, a
+    /// virtual machine's shared folder, an overlay or memory may answer fsync without the data or a new name
+    /// reaching a disk.
     /// </summary>
     public static AuditGuarantee For(bool linux, string? fileSystem) =>
-        linux && fileSystem is not null && LocalDiskFileSystems.Contains(fileSystem) ? Full : Acknowledged;
+        linux && fileSystem is not null && SupportedFileSystems.Contains(fileSystem) ? Full : Acknowledged;
 
     /// <summary>
-    /// The Linux file systems whose fsync is documented to reach the disk, by the names their mounts give.
+    /// The Linux file systems whose fsync is documented to send the flush to the device beneath, by the names their
+    /// mounts give.
     /// </summary>
-    private static readonly HashSet<string> LocalDiskFileSystems = new(StringComparer.Ordinal)
+    private static readonly HashSet<string> SupportedFileSystems = new(StringComparer.Ordinal)
     {
         "ext2",
         "ext3",

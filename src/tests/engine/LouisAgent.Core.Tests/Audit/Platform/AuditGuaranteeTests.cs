@@ -3,8 +3,8 @@ using LouisAgent.Core.Audit.Platform;
 namespace LouisAgent.Core.Tests.Audit.Platform;
 
 /// <summary>
-/// What a flushed write gives, as three facts apart: the full guarantee only on a local disk under Linux, and
-/// anywhere else only the acknowledgement of the flush, never passed off as the full one.
+/// What a flushed write gives, as three facts apart: the full guarantee only on a supported file system under
+/// Linux, and anywhere else only the acknowledgement of the flush, never passed off as the full one.
 /// </summary>
 public class AuditGuaranteeTests
 {
@@ -22,7 +22,7 @@ public class AuditGuaranteeTests
     }
 
     /// <summary>
-    /// Only a local disk's file system under Linux gets the full guarantee. A network share, a virtual machine's
+    /// Only a supported file system under Linux gets the full guarantee. A network share, a virtual machine's
     /// shared folder, an overlay, memory, or a file system that couldn't be read is acknowledged only.
     /// </summary>
     [TestCase(true, "ext4", true)]
@@ -42,7 +42,7 @@ public class AuditGuaranteeTests
     [TestCase(true, null, false)]
     [TestCase(false, "ext4", false)]
     [TestCase(false, "NTFS", false)]
-    public void TheFullGuarantee_IsALocalLinuxDisksAlone(bool linux, string? fileSystem, bool full) =>
+    public void TheFullGuarantee_IsASupportedLinuxFileSystemsAlone(bool linux, string? fileSystem, bool full) =>
         Assert.That(AuditGuarantee.For(linux, fileSystem).IsFull, Is.EqualTo(full));
 
     /// <summary>A folder whose file system can't be read is acknowledged only.</summary>
