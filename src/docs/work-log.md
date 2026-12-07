@@ -16,7 +16,7 @@
 
 | Kind | Done | Open |
 |---|---|---|
-| Features (`F`) | 198 | 82 |
+| Features (`F`) | 199 | 82 |
 | Fixes (`FX`) | 364 | 9 |
 | Cleanups (`CL`) | 64 | 33 |
 
@@ -37,7 +37,7 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 
 | Id | What | Phase |
 |---|---|---|
-| F42 | Safety and audit, a parent with nine children: the framework specialist skill, one untrusted frame, the audit record (itself four: the record, what a record says, every host writes it, a MongoDB audit store), rate limits, the browser's egress proxy, output guardrails, a sandbox for agent-written skills, repository protection and the injection suite | Now, before F39; F42.1 and F42.2 done; F42.3 planned |
+| F42 | Safety and audit, a parent with nine children: the framework specialist skill, one untrusted frame, the audit record (itself four: the record, what a record says, every host writes it, a MongoDB audit store), rate limits, the browser's egress proxy, output guardrails, a sandbox for agent-written skills, repository protection and the injection suite | Now, before F39; F42.1, F42.2 and F42.3.1 done; F42.3.2 next |
 | F39 | Orchestration, Part A: delegation, typed results, a decision in code, hand-off, one policy | Now, after F42 |
 | F189 | The optimal way to organise agents, measured: the bench, responsibilities and authority, escalation, the message contract, the organisation, the third design run and written up; six children | Now, a learning goal Louis named; starts after F41.3 |
 | F106 | The framework's track, before the agents | Now |
@@ -162,10 +162,11 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | CL85 | The labels a tool builds in C# made message members (ADR 0009): a file's details, Python's and bash's info, the shell and dotnet tools' `--- output ---` and `Executable:` lines, the repository overview | Later |
 | CL86 | The shared chat's words, `ChatText`, made a `PartWords` dictionary factory (ADR 0132), so each word has its key and a site's copy is one map | Later |
 
-## Features (198 done)
+## Features (199 done)
 
 | Id | When | What |
 |---|---|---|
+| F42.3.1 | 2026-12-07 | The audit record: every tool call through the engine's registry recorded once, apart from the ledger and the logs; an effect's start flushed to the disk before it runs; no sink, no tool, and a host with no log folder and no sink doesn't start; an effect whose end is lost is unknown, recovered as such at the next start; a hash chain over each line's exact bytes and its verifier; monthly files under a gate and a cross-process lock, a torn line kept and the chain carried on in the next segment; each platform's guarantee as three facts; a played-back call recorded as played back; ADR 0144 |
 | F42.2 | 2026-12-06 | One untrusted frame: pages, search results, an asked agent's answer, a lookup's, `ReadAgentWork`'s result, a sequence's steps and the guard's summary and cut reach the model inside a frame they can't close, its boundary made from the text; the principles say outside text is data and every model core hands out reads them first; a sequence step's input bounded (`Limits:Delegation:SequenceStepInputCharacters`) |
 | F42.1 | 2026-12-04 | `/review-a-boundary`: a skill that follows a change across its boundaries, the safety page's guards each with an id and the test that holds them (`SafetyPageTests`), tried on five jobs in fresh sessions on Opus, Fable and Sonnet |
 | F41 | 2026-12-02 | Drafts and approvals: each tool's effect declared, approval per effect in the chat bound to its exact call, and the skill the agent makes a typed draft checked whole and approved by the version the person read; ADR 0138, ADR 0140 |
@@ -846,7 +847,9 @@ here. When work removes one, delete it here, as *Finishing a feature* in the
    [session architecture](specs/SESSION_ARCHITECTURE.md)).
 3. **Ollama tool support is a name heuristic** (`LlmOptions.KnownNoToolsPrefixes`).
    → [**F15** Model limits and local models](features/F15-model-limits.md) (the capability check per model).
-4. **No rate limiting or audit log** beyond the file logs. → **F42** Safety and audit (*Now*, Phase 7).
+4. **No rate limiting, and an audit record that doesn't yet say who allowed a call or why**: every tool call is
+   recorded with what became of it (F42.3.1), but not its principal, its authority or its cause, and the MCP server's
+   own guidance tool is outside it. → **F42** Safety and audit (*Now*, Phase 7), F42.3.2 and F42.3.3.
 5. **10 tool rounds per message** (`MaximumIterationsPerRequest`): a long task stops mid-way and needs a follow-up
    message to continue. The orchestrator does this automatically ("Continue the fix…"); most demo fixes take 2-3
    messages. → [**F10** Settings per role and per session](features/F10-route-settings.md) (*Later*).

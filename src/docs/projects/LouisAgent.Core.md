@@ -816,10 +816,17 @@ A crash can leave two things behind, and the next start deals with both. An effe
 unknown, but only if its writer is gone. The writer is the process: every sink of a process on one folder shares one
 `WriterLock`, `writer-{id}.lock`, held until the process ends, and every record names it. Recovery leaves its own
 writer's starts alone and asks another writer's lock: one it can take belongs to a dead process, one held belongs to
-a live one, and one it can't inspect makes recovery fail rather than guess. A read whose process died before its one
-record was written leaves no trace. And a write cut off part way may leave a torn last line. That line is never
-appended to, rewritten or cut. The next start opens the month's next segment, `audit-YYYY-MM.2.jsonl`, whose first
-record names the torn bytes, where they are and their hash, and carries the chain on from the last whole line.
+a live one, and one it can't inspect, or a lock file a record names that isn't there, as in a folder copied or edited
+by hand, makes recovery fail rather than guess. A recovery that fails stops the host at start, naming the file, and
+writes nothing, so the unknown effect stays before a person. A read whose process died before its one record was
+written leaves no trace. And a write cut off part way may leave a torn last line. That line is never appended to,
+rewritten or cut. The next start opens the month's next segment, `audit-YYYY-MM.2.jsonl`, and its first record's
+envelope carries a `torn` field, covered by the hash, naming every tear since the last whole line: its file, offset,
+length and hash. The chain carries on from the last whole line.
+
+Waiting is bounded, the work is not. A writer that can't get `append.lock` within `AuditLockTimeout`, because another
+process holds it and is paused, refuses: at start the host doesn't start, and during a call the model reads that the
+audit is unavailable. That refusal never marks the sink broken, since nothing was written.
 
 `AuditVerifier.Verify` reads a folder back and names the first place its chain breaks: an edited line, a removed
 one, a reordering, or torn bytes no later segment names. Every verdict also says what it can't prove. A chain finds
@@ -1017,7 +1024,10 @@ The audit record says which tool ran and what became of it, but not yet who allo
 of a call's arguments it may keep in clear; that is F42.3.2, and every host passing who decided is F42.3.3. No
 program prints the verifier's verdict yet, so checking a folder by hand means calling `AuditVerifier.Verify` from
 code. The chain can't find a cut end or a file written again from the start, and the MCP server's skill
-documentation tool isn't recorded (part 20).
+documentation tool isn't recorded (part 20). A record doesn't carry the guarantee its writer had, so the verifier
+names each platform's facts rather than the ones a folder was written under; whether it should is F42.3.2's to
+settle. And `AuditDurability.Buffered` is asked of nothing: every end is written flushed, and the file store writes
+through whatever it is asked.
 
 Totals convert at the one rate a host loaded when it started. That's fine for a single session, but a report over
 months (F7) will have to convert each record at the rate of its own date.

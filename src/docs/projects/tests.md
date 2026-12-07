@@ -55,6 +55,12 @@ project shares: `FakeChatClient`, `FailingStreamClient`, `StubHandler`, `ListUsa
 `FakeIdentity`, `FakePack`, `TestPaths` and more, and under `Replay/` the web's fakes, `FakeBrowser` and
 `CountingSearch`. Each test project that uses them has a global using for it.
 
+Under `Audit/` is `InMemoryAuditSink`, an audit sink that keeps its records in memory, since an engine with no sink
+runs no tool. Its one shared instance, `InMemoryAuditSink.Shared`, is what a test's engine gets: `.WithAudit(…)` on a
+builder, `.Audit(…)` on `AddLouisAgent`, `InMemoryAuditSink.Services` for a host built from `HostServices`, and
+`ApiTestHost` by default. A test that reads the records it wrote makes its own, `new InMemoryAuditSink()`, and reads
+its `Records`. The test projects that build an engine take it through a global using of `LouisAgent.Testing.Audit`.
+
 No test project references another test project. `ProjectReferenceTests` holds that (`NoTestProject_LeansOnCoresTests`).
 `InternalsVisibleTo` gives the test projects access to the `internal` types in core and the orchestrator.
 
