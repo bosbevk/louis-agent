@@ -192,6 +192,30 @@ public class BetterOrWorseTests
             Is.EqualTo(EvalAddress.ConversationPageOf(Eval, BeforeId, "guide-walk")));
     }
 
+    /// <summary>
+    /// A flip corrects one judge's mark, so the conversation's page counts flips only in the last runs its own run's
+    /// judge marked: a flip under another judge, and that judge's run, are left out of both numbers.
+    /// </summary>
+    [Test]
+    public void AConversationsPage_CountsFlipsOnlyInTheRunsItsJudgeMarked()
+    {
+        using var ctx = new BunitContext();
+        var flippedUnderOpus = BeforeRun() with
+        {
+            Id = "20261121-090000-guide",
+            StartedAt = Before.AddDays(-1),
+            JudgeModel = OnOpus,
+            Conversations = [Conversation("guide-walk", "Lights the area", met: false, flipped: true)]
+        };
+        var host = new EvalPagesHost(NowRun(), runs: [.. Rows(), RunRow.Of(flippedUnderOpus)]).Keeps(BeforeRun());
+
+        var page = host.Render<ConversationPage>(ctx, parameters => parameters.Add(p => p.Eval, Eval)
+            .Add(p => p.Run, NowId).Add(p => p.Conversation, "guide-walk"), "[data-part=conversation-loading]");
+
+        Assert.That(page.FindAll(".check-line.is-changed .muted").Last().TextContent,
+            Does.Contain("You flipped this criterion in 1 of the last 2 runs."));
+    }
+
     /// <summary>The run's page of the run now, with the run before kept and the eval's three rows.</summary>
     private static IRenderedComponent<RunPage> RenderRun(BunitContext ctx) =>
         new EvalPagesHost(NowRun(), runs: Rows()).Keeps(BeforeRun()).Render(ctx, Eval, NowId);

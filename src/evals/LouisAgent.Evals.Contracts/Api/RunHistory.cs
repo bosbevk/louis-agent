@@ -8,10 +8,9 @@ namespace LouisAgent.Evals.Contracts.Api;
 /// criteria they missed most. Every page asks it the same way, so "better or worse" means one thing everywhere.
 /// </summary>
 /// <remarks>
-/// Louis's pick, 2026-11-23, "Run before; re-grade vs its own": a re-grade is compared with the run it re-graded, and
-/// a live run or a replay with the newest earlier run of any kind that finished (Braintrust's baseline, the most recent
-/// experiment), over comparing with the last live run only and over a baseline a person pins. A run that stopped or
-/// couldn't finish holds only part of its conversations, so it has no run before and is never one.
+/// A re-grade is compared with the run it re-graded, and a live run or a replay with the newest earlier run of any kind
+/// that finished (Braintrust's baseline, the most recent experiment). A run that stopped or couldn't finish holds only
+/// part of its conversations, so it has no run before and is never one.
 /// </remarks>
 /// <param name="Rows">The eval's runs in short, in any order.</param>
 /// <seealso href="https://www.braintrust.dev/docs/evaluate/compare-experiments">Braintrust: compare experiments</seealso>
@@ -57,6 +56,9 @@ public sealed record RunHistory(IReadOnlyList<RunRow> Rows)
     /// </summary>
     public IReadOnlyList<RunHistory> SplitLastByJudge(int count) =>
         [.. FindLastFinished(count).GroupBy(row => row.JudgeModel).Select(same => new RunHistory([.. same]))];
+
+    /// <summary>The runs one judge marked, as a history of their own, so what it counts is that judge's.</summary>
+    public RunHistory FindJudgedBy(ResolvedModel? judge) => new([.. Rows.Where(row => row.JudgeModel == judge)]);
 
     /// <summary>The judge that marked its runs, as its first run names it; a history split by judge has one.</summary>
     public ResolvedModel? FindJudge() => Rows.Count > 0 ? Rows[0].JudgeModel : null;

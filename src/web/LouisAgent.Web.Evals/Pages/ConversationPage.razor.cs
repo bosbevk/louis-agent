@@ -61,11 +61,17 @@ public partial class ConversationPage
     /// <summary>The conversation before this one, in the same order.</summary>
     private ConversationRun? Previous => _run?.FindPrevious(Conversation);
 
-    /// <summary>The eval's runs, asked which is the run before and how often a criterion was flipped lately.</summary>
+    /// <summary>The eval's runs, asked which is the run before, whatever judge marked it.</summary>
     private RunHistory History => new(_runs);
 
     /// <summary>
-    /// The run before this one, by the comparison's rule (F126.4): the run a re-grade re-graded, else the newest
+    /// The runs this run's judge marked, asked how often a criterion was flipped lately: a flip corrects one judge's
+    /// mark, so another judge's runs don't count.
+    /// </summary>
+    private RunHistory FlipHistory => History.FindJudgedBy(_run?.JudgeModel);
+
+    /// <summary>
+    /// The run before this one, by the comparison's rule: the run a re-grade re-graded, else the newest
     /// earlier run that finished. The list doesn't say which conversations a run holds, so the link isn't checked
     /// ahead; that run's page says so when it lacks this one.
     /// </summary>

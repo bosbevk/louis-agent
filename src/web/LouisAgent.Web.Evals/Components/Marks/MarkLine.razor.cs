@@ -43,7 +43,9 @@ public partial class MarkLine
     [Parameter]
     public EventCallback<MarkPlace> OnUndo { get; set; }
 
-    /// <summary>The eval's runs, so a flipped mark says how often it was flipped lately (F126.4); or none.</summary>
+    /// <summary>
+    /// The runs the judge of this mark's run marked, so a flipped mark says how often it was flipped lately; or none.
+    /// </summary>
     [Parameter]
     public RunHistory? History { get; set; }
 

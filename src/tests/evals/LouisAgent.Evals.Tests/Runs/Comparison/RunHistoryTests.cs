@@ -106,6 +106,26 @@ public class RunHistoryTests
             Is.EqualTo(new[] { 1, 2 }));
     }
 
+    /// <summary>
+    /// The runs one judge marked, as a history of their own, so what it counts over its last runs is that judge's
+    /// alone; a run no judge marked is its own group too.
+    /// </summary>
+    [Test]
+    public void FindJudgedBy_KeepsOnlyTheRunsThatJudgeMarked()
+    {
+        var rows = new[]
+        {
+            Row(3) with { JudgeModel = OnSonnet },
+            Row(2) with { JudgeModel = OnOpus },
+            Row(1) with { JudgeModel = OnSonnet }
+        };
+
+        var history = new RunHistory(rows);
+
+        Assert.That(history.FindJudgedBy(OnSonnet).Rows.Select(row => row.StartedAt.Day), Is.EqualTo(new[] { 18, 16 }));
+        Assert.That(history.FindJudgedBy(null).Rows, Is.Empty);
+    }
+
     /// <summary>An eval's row carries its run before, and the change is the difference; none without one.</summary>
     [Test]
     public void AnEvalsRow_CountsTheChangeAgainstItsRunBefore()
