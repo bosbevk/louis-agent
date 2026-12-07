@@ -381,7 +381,7 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | FX365 | 2026-12-07 | Every eval run is judged on one model at one effort, its own: Anthropic's Sonnet 5.5 thinking high, whatever model, provider or effort the agent ran on |
 | FX364 | 2026-12-07 | The guide names the right next stop and asks nothing in words; the framework Orbi says what the docs don't mention, writes code only from listings (`write-code`) and explains only what a listing shows |
 | FX363 | 2026-12-07 | An answer an ending call carries is read once: the chat, its caption and the evals' transcript read the answer a model also wrote beside the call once, and keep text that says more |
-| FX362 | 2026-12-06 | `Offer` and `AskFor` carry the visitor's whole answer in a required `answer`, drawn by the chat from the call, so it reaches them as written on every model; the engine's refusal of an ending with no text before it is gone (ADR 0105 amended) |
+| FX362 | 2026-12-06 | `Offer` and `AskFor` carry the visitor's whole answer in a required `answer`, drawn by the chat from the call, so it reaches them as written on every model; the engine's refusal of an ending with no text before it is gone (ADR 0142) |
 | FX357 | 2026-12-06 | A turn never ends as cards with no words: a tool that ends the turn is refused until the model has written something in it |
 | FX356 | 2026-12-06 | The git tools leave a secret file's content alone: a diff lists it and shows none of it, and a blame of one never runs |
 | FX355 | 2026-12-05 | The safety page's *Where it lives* paths are checked to be in the repo, so a guard's moved code can't leave its row pointing nowhere |

@@ -10,11 +10,11 @@ namespace LouisAgent.Web.Chats.Calls;
 /// </summary>
 /// <remarks>
 /// A model sometimes draws a card before it writes, and the chat should read right whatever it does. The words of a
-/// choice or a form travel in its call (ADR 0105), so they are drawn from its input, never from text a model wrote
+/// choice or a form travel in its call (ADR 0142), so they are drawn from its input, never from text a model wrote
 /// before it, unless that text already says all of them. Only the drawing moves: the turn's blocks, and the history
 /// the model reads, keep the order they were made in.
 /// </remarks>
-/// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0105-the-guide-acts-on-the-page-through-a-tool-the-widget-hears.md">ADR 0105: the guide acts on the page through a tool the widget hears</seealso>
+/// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0142-words-the-visitor-must-read-travel-in-the-call.md">ADR 0142: words the visitor must read exactly travel in the call</seealso>
 public static class CardsLast
 {
     /// <summary>The blocks with the cards and the choices moved under the rest, their words kept in place.</summary>

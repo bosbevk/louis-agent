@@ -411,9 +411,9 @@ The guard that refused an ending with no words before it then refused `Offer` 37
 two conversations lost their cards. Every fact was still met, 49 of 49 on both, and the judge passed ten of twelve,
 for $0.67 on Sonnet and $1.44 on Opus. Anthropic's prompting guide names the way out, a tool that carries exact text
 for the user, and Louis picked it: `Offer` and `AskFor` now carry the whole answer in their own `answer`, the chat
-draws it from the call, and the guard is gone (FX362, ADR 0105 amended). The answer now arrives whole instead of word
-by word, which Louis weighed and took, since "a visitor getting the guide's actual answer is more important than the
-appearance of streaming".
+draws it from the call, and the guard is gone (FX362, ADR 0142, which amends ADR 0105). The answer now arrives whole
+instead of word by word, which Louis weighed and took, since "a visitor getting the guide's actual answer is more
+important than the appearance of streaming".
 
 Carrying the answer in `Offer` raised a question the chat had to answer: what if the model writes its answer beside
 the call as well, in other words? Shown twice, it reads like an echo, and dropped, a real answer could be lost. So the

@@ -6,7 +6,7 @@ namespace LouisAgent.Abstractions.Tools.Answers;
 /// </summary>
 /// <param name="Text">The text written after the turn's last call that carries no answer.</param>
 /// <param name="Carried">The answer the turn's calls carry, in <see cref="EndsTurnAttribute.Answer"/>.</param>
-/// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0105-the-guide-acts-on-the-page-through-a-tool-the-widget-hears.md">ADR 0105: the guide acts on the page through a tool the widget hears</seealso>
+/// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0142-words-the-visitor-must-read-travel-in-the-call.md">ADR 0142: words the visitor must read exactly travel in the call</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0123-ask-the-type.md">ADR 0123: ask the type</seealso>
 public sealed record AnswerBeside(string Text, string Carried)
 {
