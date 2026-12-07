@@ -107,7 +107,7 @@ public class EngineLimitsTests
         var limits = BoundSettings.Limits(("Turns:ToolRounds", "7"));
         var settings = new CoreSettings(TestPaths.Agent(), new LlmSettings(), limits);
 
-        var host = AgentHost.Build(settings, new NoModelFactory());
+        var host = AgentHost.Build(settings, new NoModelFactory(), services: InMemoryAuditSink.Services);
 
         Assert.That(host.Engine.Limits.Turns.ToolRounds, Is.EqualTo(7));
     }
@@ -118,7 +118,7 @@ public class EngineLimitsTests
     {
         var limits = BoundSettings.Limits(("Host:Engines", "1"));
         var settings = new CoreSettings(TestPaths.Agent(), new LlmSettings(), limits);
-        var host = AgentHost.Build(settings, new NoModelFactory());
+        var host = AgentHost.Build(settings, new NoModelFactory(), services: InMemoryAuditSink.Services);
 
         host.Engines.GetOrCreate([]);
 
@@ -133,10 +133,11 @@ public class EngineLimitsTests
         var settings = new CoreSettings(TestPaths.Agent(), new LlmSettings(), limits);
         int? redirects = null;
         var services = new HostServices(Web: (_, _, web) =>
-        {
-            redirects = web.Redirects;
-            return new NoWebAccess(web);
-        });
+            {
+                redirects = web.Redirects;
+                return new NoWebAccess(web);
+            },
+            Audit: InMemoryAuditSink.Shared);
 
         AgentHost.Build(settings, new NoModelFactory(), services: services);
 

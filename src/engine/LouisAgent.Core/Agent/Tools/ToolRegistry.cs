@@ -24,7 +24,7 @@ namespace LouisAgent.Core.Agent.Tools;
 /// tools (<paramref name="supportsTools"/> false), it won't register tools discovered elsewhere either. When the engine
 /// keeps recordings (<paramref name="replay"/>), every tool is recorded around as it comes in, so a free replay
 /// plays back what each tool answered; when it keeps an audit (<paramref name="audit"/>), every tool is audited around
-/// that, so each call is in the record, timed by <paramref name="clock"/>.
+/// that, so each call is in the record, timed by <paramref name="clock"/>, the real one, never the agent's own.
 /// </summary>
 internal sealed class ToolRegistry(
     bool supportsTools = true,

@@ -1,9 +1,11 @@
 using LouisAgent.Abstractions.Logging;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Audit.Files;
 using LouisAgent.Core.Audit.Platform;
 using LouisAgent.Core.Audit.Sinks;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Limits;
+using LouisAgent.Core.Config.Messages;
 using LouisAgent.Core.Hosting.Messages;
 using LouisAgent.Core.Hosting.Messages.Holes.Audit;
 using LouisAgent.Core.Logging;
@@ -24,12 +26,12 @@ public static class AuditRecord
 
     /// <summary>
     /// The program's own sink, else the file under the log folder, waiting for another writer as long as the host's
-    /// limits say; none with neither.
+    /// limits say. With neither, the host doesn't start, naming the setting.
     /// </summary>
-    public static IAuditSink? Open(AgentOptions agent, HostLimits limits, IAuditSink? own)
+    public static IAuditSink Open(AgentOptions agent, HostLimits limits, IAuditSink? own)
     {
-        IAuditSink? record = own is null ? FileUnder(agent.LogDirectory, limits) : Owned(own);
-        if (record is not null) Recover(record);
+        IAuditSink record = own is null ? FileUnder(agent.LogDirectory, limits) : Owned(own);
+        Recover(record);
         return record;
     }
 
@@ -52,10 +54,12 @@ public static class AuditRecord
         if (!guarantee.NewNamesDurable) Log.Log(LogLevel.Warning, HostingLogMessage.AuditNewNamesNotEstablished);
     }
 
-    // The chained file in its own folder under the log folder, its guarantee said as it opens.
-    private static ChainedAuditSink? FileUnder(string? logDirectory, HostLimits limits)
+    // The chained file in its own folder under the log folder, its guarantee said as it opens. With no folder there
+    // is nowhere to record a call, so the host stops here rather than start with every tool refused.
+    private static ChainedAuditSink FileUnder(string? logDirectory, HostLimits limits)
     {
-        if (logDirectory is null) return null;
+        if (logDirectory is null)
+            throw new InvalidOperationException(MessageText.Format(ConfigErrorMessage.AuditWithoutFolder));
 
         var store = AuditFileStore.Create(Path.Combine(logDirectory, Folder), new OsFileLock(), new OsFolderSync(),
             TimeProvider.System, limits);

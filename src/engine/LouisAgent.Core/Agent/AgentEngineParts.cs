@@ -57,7 +57,10 @@ internal sealed record AgentEngineParts(EngineLimits Limits)
     /// <summary>Run a round's tool calls at once; only for toolsets that allow it.</summary>
     public bool ConcurrentToolCalls { get; init; }
 
-    /// <summary>The clock the agent's GetToday reads and a paced turn waits on; none is the system's.</summary>
+    /// <summary>
+    /// The clock the agent's GetToday reads and a paced turn waits on; none is the system's. The audit record never
+    /// reads it.
+    /// </summary>
     public TimeProvider? Clock { get; init; }
 
     /// <summary>An eval run's saved answers: a recording run writes them, a replay answers from them.</summary>
@@ -86,8 +89,10 @@ internal sealed record AgentEngineParts(EngineLimits Limits)
     /// </summary>
     public IApprovalPolicy? Approvals { get; init; }
 
-    /// <summary>Where each tool call's record goes; none keeps no record.</summary>
-    public IAuditSink? Audit { get; init; }
+    /// <summary>
+    /// Where each tool call's record goes. With none named the engine keeps no record, so it runs no tool.
+    /// </summary>
+    public IAuditSink Audit { get; init; } = NoAuditSink.Instance;
 
     /// <summary>Which agent this is, as a trace names it; the host's service name when none is given.</summary>
     public string Name { get; init; } = AgentLogging.ServiceName;

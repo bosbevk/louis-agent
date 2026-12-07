@@ -40,14 +40,15 @@ public class NoSinkTests
     }
 
     /// <summary>
-    /// With no sink, neither call runs, and each result says the audit is unavailable, by the tool's name.
+    /// An engine built with no sink named keeps no record, so neither call runs, and each result says the audit is
+    /// unavailable, by the tool's name.
     /// </summary>
     [Test]
-    public async Task WithNoSink_NeitherARead_NorAnEffect_Runs()
+    public async Task WithNoSinkNamed_NeitherARead_NorAnEffect_Runs()
     {
         var tools = new CountedTools();
         var model = ModelCallingBoth();
-        AgentEngine engine = Engine(model, tools).WithAudit(NoAuditSink.Instance).Build();
+        AgentEngine engine = Engine(model, tools).Build();
 
         await engine.ProcessPromptAsync(engine.StartConversation(), "read the note, then write it");
 
@@ -78,6 +79,33 @@ public class NoSinkTests
             Assert.That(sink.Records.Where(record => record.Stage == AuditStage.Ended).Select(record => record.Tool),
                 Is.EqualTo(new[] { "ReadNote", "WriteNote" }));
         });
+    }
+
+    /// <summary>
+    /// A record is timed by the real clock, never the agent's own, so an agent clock that can't be read, as a replay's
+    /// is when its recording never read the time, stops no call and keeps none out of the record.
+    /// </summary>
+    [Test]
+    public async Task AnAgentClockThatCantBeRead_StopsNoCall_AndEachIsRecorded()
+    {
+        var tools = new CountedTools();
+        var sink = new RecordingAuditSink();
+        AgentEngine engine = Engine(ModelCallingBoth(), tools).WithClock(new UnreadableClock()).WithAudit(sink).Build();
+
+        await engine.ProcessPromptAsync(engine.StartConversation(), "read the note, then write it");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(tools.Runs, Is.EqualTo(2));
+            Assert.That(sink.Records.Count(record => record.Stage == AuditStage.Ended), Is.EqualTo(2));
+        });
+    }
+
+    /// <summary>A clock that refuses to be read, as a replay's does when its recording never read the time.</summary>
+    private sealed class UnreadableClock : TimeProvider
+    {
+        /// <summary>Refuses.</summary>
+        public override DateTimeOffset GetUtcNow() => throw new InvalidOperationException("no time was recorded");
     }
 
     /// <summary>An engine over these tools, its sink not yet named.</summary>

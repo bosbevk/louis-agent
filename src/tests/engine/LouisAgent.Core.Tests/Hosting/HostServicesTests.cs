@@ -38,16 +38,16 @@ public class HostServicesTests
         var web = new WebParts(new UnavailableSearchProvider("test", "a test's search"), new WebLimits());
 
         AgentHostContext host = AgentHost.Build(Settings, new NoModelFactory(),
-            services: new HostServices(Web: (_, _, _) => web));
+            services: new HostServices(Web: (_, _, _) => web, Audit: InMemoryAuditSink.Shared));
 
         Assert.That(host.Engines.Context.Web, Is.SameAs(web));
     }
 
-    /// <summary>A host given no services reads no web at all.</summary>
+    /// <summary>A host given no web reads no web at all.</summary>
     [Test]
-    public void NoServices_MeansTheEngineHasNoWebAccess()
+    public void NoWebGiven_MeansTheEngineHasNoWebAccess()
     {
-        AgentHostContext host = AgentHost.Build(Settings, new NoModelFactory());
+        AgentHostContext host = AgentHost.Build(Settings, new NoModelFactory(), services: InMemoryAuditSink.Services);
 
         Assert.That(host.Engines.Context.Web, Is.TypeOf<NoWebAccess>());
     }
@@ -59,7 +59,7 @@ public class HostServicesTests
         var discovery = new RecordingDiscovery();
 
         AgentHostContext host = AgentHost.Build(Settings, new NoModelFactory(),
-            services: new HostServices(Discovery: discovery));
+            services: new HostServices(Discovery: discovery, Audit: InMemoryAuditSink.Shared));
 
         Assert.That(discovery.StartedWith, Is.SameAs(host.Engine));
     }

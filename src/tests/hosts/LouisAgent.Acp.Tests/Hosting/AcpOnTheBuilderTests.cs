@@ -46,7 +46,7 @@ public class AcpOnTheBuilderTests
     public async Task TheServerFromABuiltHost_AnswersInitialize_AsTheServerDoes()
     {
         var context = AgentHost.Build(new CoreSettings(TestPaths.Agent(), new LlmSettings(), new EngineLimits()),
-            new NoModelFactory());
+            new NoModelFactory(), services: InMemoryAuditSink.Services);
         var builder = Builder();
         builder.AddLouisAgent(agent => agent.Acp());
         // The context the test can build without this PC's settings, in place of the one built from the environment.
@@ -75,7 +75,8 @@ public class AcpOnTheBuilderTests
         var builder = Builder();
         builder.AddLouisAgent(agent => agent.Acp());
         var settings = new CoreSettings(TestPaths.Agent(), new LlmSettings(), new EngineLimits());
-        builder.Services.AddSingleton(AgentHost.Build(settings, new NoModelFactory()));
+        builder.Services.AddSingleton(AgentHost.Build(settings, new NoModelFactory(),
+            services: InMemoryAuditSink.Services));
         builder.Services.AddHostedService(_ => new RecordingService(steps));
         var host = builder.Build();
 

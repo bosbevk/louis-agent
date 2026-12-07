@@ -135,7 +135,8 @@ public class SiteOnTheBuilderTests
                 home: LouisAgentDevAreas.Home)
             .Routes(v1 => v1.MapSiteResume(resumes)));
         var settings = new CoreSettings(TestPaths.Agent(), new LlmSettings(), new EngineLimits());
-        builder.Services.AddSingleton(AgentHost.Build(settings, new NoModelFactory()));
+        builder.Services.AddSingleton(AgentHost.Build(settings, new NoModelFactory(),
+            services: InMemoryAuditSink.Services));
         var app = builder.Build();
 
         app.UseLouisAgent();

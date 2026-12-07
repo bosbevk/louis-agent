@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using LouisAgent.Core.Audit.Records;
 using LouisAgent.Core.Audit.Sinks;
+using LouisAgent.Core.Hosting;
 
 namespace LouisAgent.Testing.Audit;
 
@@ -14,6 +15,9 @@ public sealed class InMemoryAuditSink : IAuditSink
 
     /// <summary>The one the tests share when they don't read what it holds.</summary>
     public static InMemoryAuditSink Shared { get; } = new();
+
+    /// <summary>What a test's host is handed when it needs nothing but the audit on: the shared sink.</summary>
+    public static HostServices Services { get; } = new(Audit: Shared);
 
     /// <summary>Every record written, in the order it was written.</summary>
     public IReadOnlyList<AuditEvent> Records => [.. _records];

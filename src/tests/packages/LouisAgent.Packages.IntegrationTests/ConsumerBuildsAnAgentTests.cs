@@ -221,6 +221,7 @@ public class ConsumerBuildsAnAgentTests
             using LouisAgent.Core.Hosting.Builder;
             using LouisAgent.Core.Llm;
             using LouisAgent.Testing;
+            using LouisAgent.Testing.Audit;
             using Microsoft.Extensions.AI;
 
             var catalog = new LouisAgentBuilder().AddSampleAgent().AddSecondSampleAgent().BuildCatalog();
@@ -232,7 +233,7 @@ public class ConsumerBuildsAnAgentTests
                     messages.SelectMany(m => m.Contents).OfType<FunctionResultContent>().Last().Result?.ToString())));
             var options = new AgentOptions { WorkspaceRoot = Environment.CurrentDirectory, RatesUrl = null };
             var settings = new CoreSettings(options, new LlmSettings(), new EngineLimits());
-            var host = AgentHost.Build(settings, new GivenModel(model), catalog);
+            var host = AgentHost.Build(settings, new GivenModel(model), catalog, InMemoryAuditSink.Services);
 
             var engine = host.Engines.GetOrCreate(catalog.ToolsetsOf(catalog.Identity("sample")!));
             Console.WriteLine(await engine.ProcessPromptAsync(engine.StartConversation(), "hello"));

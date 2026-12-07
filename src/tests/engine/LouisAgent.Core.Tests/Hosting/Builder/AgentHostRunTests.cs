@@ -247,7 +247,7 @@ public class AgentHostRunTests
     private static IHost HostWith(Steps steps)
     {
         var builder = Host.CreateApplicationBuilder([]);
-        builder.AddLouisAgent(_ => { },
+        builder.AddLouisAgent(agent => agent.Audit(InMemoryAuditSink.Shared),
             (catalog, services, _) =>
                 AgentHost.Build(new CoreSettings(TestPaths.Agent(), new LlmSettings(), new EngineLimits()),
                     new NoModelFactory(), catalog,

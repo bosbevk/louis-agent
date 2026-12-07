@@ -5,6 +5,7 @@ using LouisAgent.Choices;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Hosting;
+using LouisAgent.Core.Hosting.Audit;
 using Microsoft.Extensions.Hosting;
 using LouisAgent.Core.Llm;
 using LouisAgent.Core.Logging;
@@ -106,6 +107,7 @@ var engine = AgentEngine.CreateBuilder(skills, clientFactory.Create(llm), agentO
     .WithSupportsTools(llm.ResolveSupportsTools())
     .WithToolsets([tools, checks])
     .WithUsage(UsageLedger.Open(agentOptions, coreSettings.Limits.Host, prices), clientFactory.CreateUsageMapper(llm))
+    .WithAudit(AuditRecord.Open(agentOptions, coreSettings.Limits.Host, own: null))
     .WithThinking(llm.ResolveThinking())
     .WithDisplay(display)
     .Build();

@@ -107,6 +107,15 @@ public class AuditRecordTests
         });
     }
 
+    /// <summary>
+    /// With neither a log folder nor a sink of the program's own there is nowhere to record a call, so the host
+    /// doesn't start, and says which setting names the folder.
+    /// </summary>
+    [Test]
+    public void WithNeitherAFolderNorASink_TheHostDoesntStart_NamingTheSetting() =>
+        Assert.That(() => AuditRecord.Open(new AgentOptions(), Limits, own: null),
+            Throws.InvalidOperationException.With.Message.Contains("Agent:LogDirectory"));
+
     /// <summary>The full guarantee is said whole, and nothing is warned of.</summary>
     [Test]
     public void TheFullGuarantee_IsSaidWhole_WithNoWarning()
