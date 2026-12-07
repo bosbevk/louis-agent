@@ -30,21 +30,32 @@ public class ChatPipelineReplayTests
     /// <summary>This test's own replay folder.</summary>
     private ReplayFolder _folder = null!;
 
-    /// <summary>Each test records into a replay folder of its own.</summary>
-    [SetUp]
-    public void SetUp() => _folder = new ReplayFolder();
+    /// <summary>The workspace the agent's file tools read, apart from the checkout.</summary>
+    private string _workspace = "";
 
-    /// <summary>The folder goes when the test is done.</summary>
+    /// <summary>Each test records into a replay folder of its own, and reads from a workspace of its own.</summary>
+    [SetUp]
+    public void SetUp()
+    {
+        _folder = new ReplayFolder();
+        _workspace = TestPaths.FreshFolder();
+    }
+
+    /// <summary>The folder and the workspace go when the test is done.</summary>
     [TearDown]
-    public void TearDown() => _folder.Dispose();
+    public void TearDown()
+    {
+        _folder.Dispose();
+        Directory.Delete(_workspace, recursive: true);
+    }
 
     /// <summary>
     /// An engine on the model given, its requests priced into the ledger given, replaying from the folder.
     /// </summary>
     private AgentEngine Engine(IChatClient client, ListUsageSink ledger) =>
-        AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), client, TestPaths.Agent(),
-                new EngineLimits())
-            .WithToolsets(TestPaths.Toolsets(TestPaths.Agent(), [TestToolset.Files.Wire()]))
+        AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), client,
+                TestPaths.Agent(_workspace), new EngineLimits())
+            .WithToolsets(TestPaths.Toolsets(TestPaths.Agent(_workspace), [TestToolset.Files.Wire()]))
             // Priced the way the ledger is, from a table that knows no model: a hit must still be a known 0, and a
             // live request unknown.
             .WithUsage(new PricingUsageSink(ledger, new PriceTable
@@ -87,11 +98,11 @@ public class ChatPipelineReplayTests
         return ([.. texts], history);
     }
 
-    /// <summary>A file of x's the length given in the repo's root, and its path from there.</summary>
-    private static string FileOf(int length, out string relative)
+    /// <summary>A file of x's the length given in the test's workspace, and its path from there.</summary>
+    private string FileOf(int length, out string relative)
     {
         relative = $"replay-{Guid.NewGuid():N}.txt";
-        string path = Path.Combine(TestPaths.RepoRoot, relative);
+        string path = Path.Combine(_workspace, relative);
         File.WriteAllText(path, new string('x', length));
         return path;
     }
