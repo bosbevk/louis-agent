@@ -32,7 +32,7 @@ public sealed record AuditEnvelope(int Version, long Sequence, string Previous, 
         // Everything up to the end of the record is what the hash covers, so it is written and flushed first.
         json.WriteStartObject();
         json.WriteNumber(Fields[0], CurrentVersion);
-        json.WriteNumber(Fields[1], after.Sequence + 1);
+        json.WriteNumber(Fields[1], after.NextSequence);
         json.WriteString(Fields[2], after.Hash);
         json.WritePropertyName(Fields[3]);
         json.Flush();
@@ -46,7 +46,7 @@ public sealed record AuditEnvelope(int Version, long Sequence, string Previous, 
         json.WriteEndObject();
         json.Flush();
 
-        var envelope = new AuditEnvelope(CurrentVersion, after.Sequence + 1, after.Hash, hash);
+        var envelope = new AuditEnvelope(CurrentVersion, after.NextSequence, after.Hash, hash);
         return new AuditLine(envelope, buffer.WrittenSpan.ToArray(), recordStart..recordEnd);
     }
 

@@ -9,7 +9,7 @@ namespace LouisAgent.Core.Audit.Platform;
 /// <param name="NewNamesDurable">A new file's name is made durable before its first write returns.</param>
 public sealed record AuditGuarantee(bool DataAcknowledged, bool ReachesPersistentMedia, bool NewNamesDurable)
 {
-    /// <summary>Linux: <c>fsync</c> on the file, which flushes the disk's cache too, and on its folder.</summary>
+    /// <summary>Linux: <c>fsync</c> on the file, documented to reach past the disk's cache, and its folder.</summary>
     public static readonly AuditGuarantee Full = new(true, true, true);
 
     /// <summary>
