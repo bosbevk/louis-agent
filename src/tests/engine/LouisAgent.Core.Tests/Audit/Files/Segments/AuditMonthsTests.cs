@@ -1,6 +1,6 @@
-using LouisAgent.Core.Audit.Files;
+using LouisAgent.Core.Audit.Files.Segments;
 
-namespace LouisAgent.Core.Tests.Audit.Files;
+namespace LouisAgent.Core.Tests.Audit.Files.Segments;
 
 /// <summary>Which month's file a moment writes to, and which file in a folder is the newest month.</summary>
 public class AuditMonthsTests

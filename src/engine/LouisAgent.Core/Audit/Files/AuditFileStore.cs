@@ -1,4 +1,5 @@
 using LouisAgent.Abstractions.Messages;
+using LouisAgent.Core.Audit.Files.Segments;
 using LouisAgent.Core.Audit.Integrity;
 using LouisAgent.Core.Audit.Messages;
 using LouisAgent.Core.Audit.Messages.Holes;

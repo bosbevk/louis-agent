@@ -1,4 +1,4 @@
-namespace LouisAgent.Core.Audit.Files;
+namespace LouisAgent.Core.Audit.Files.Segments;
 
 /// <summary>The audit record's monthly files: which one a moment writes to, and which is the newest.</summary>
 public static class AuditMonths

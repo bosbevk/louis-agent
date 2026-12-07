@@ -1,4 +1,4 @@
-namespace LouisAgent.Core.Audit.Files;
+namespace LouisAgent.Core.Audit.Files.Segments;
 
 /// <summary>One line of an audit file as its bytes lie on the disk, and whether a newline ended it.</summary>
 /// <param name="Number">Its line in the file, counted from 1.</param>

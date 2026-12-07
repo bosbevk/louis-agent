@@ -1,4 +1,4 @@
-using LouisAgent.Core.Audit.Files;
+using LouisAgent.Core.Audit.Files.Segments;
 using LouisAgent.Core.Audit.Integrity;
 
 namespace LouisAgent.Core.Audit.Verification;

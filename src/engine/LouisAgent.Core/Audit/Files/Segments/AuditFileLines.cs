@@ -1,4 +1,4 @@
-namespace LouisAgent.Core.Audit.Files;
+namespace LouisAgent.Core.Audit.Files.Segments;
 
 /// <summary>
 /// Reads an audit file one line at a time, as the bytes on the disk are, while a writer may still be appending; a

@@ -1,7 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using LouisAgent.Core.Audit.Integrity;
 
-namespace LouisAgent.Core.Audit.Files;
+namespace LouisAgent.Core.Audit.Files.Segments;
 
 /// <summary>The last line of an audit file, read strictly, so the next line chains on from the file's end.</summary>
 internal static class AuditTail
