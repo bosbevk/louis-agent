@@ -35,6 +35,7 @@ public partial class ArchitectureTests
         ["Sessions"] = 2,
         ["Prompting"] = 2,
         ["Usage"] = 2,
+        ["Audit"] = 2,
         ["Pricing"] = 2,
         ["Protocols"] = 2,
         ["Telemetry"] = 2,
