@@ -18,12 +18,25 @@ public static class FolderLink
             return;
         }
 
-        var start = new ProcessStartInfo("cmd") { RedirectStandardOutput = true, RedirectStandardError = true };
+        var start = new ProcessStartInfo("cmd")
+        {
+            RedirectStandardOutput = true,
+            RedirectStandardError = true
+        };
         foreach (string arg in new[] { "/c", "mklink", "/J", link, target }) start.ArgumentList.Add(arg);
         using var process = Process.Start(start)!;
         // Read both before waiting, so a full pipe can't hold the process.
         string said = $"{process.StandardOutput.ReadToEnd()}{process.StandardError.ReadToEnd()}";
         process.WaitForExit();
         Assert.That(process.ExitCode, Is.Zero, said);
+    }
+
+    /// <summary>Takes the link away, never what it leads to, whether its target is there or not.</summary>
+    public static void Remove(string link)
+    {
+        // A junction goes as a folder does; a symbolic link is unlinked as a file, which a folder delete can't do once
+        // its target is gone.
+        if (OperatingSystem.IsWindows()) Directory.Delete(link);
+        else File.Delete(link);
     }
 }

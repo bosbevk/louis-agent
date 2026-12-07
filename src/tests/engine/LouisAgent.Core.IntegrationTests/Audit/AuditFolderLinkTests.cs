@@ -29,7 +29,7 @@ public class AuditFolderLinkTests
     [TearDown]
     public void DeleteTheBase()
     {
-        foreach (string link in _links) Directory.Delete(link);
+        foreach (string link in _links) FolderLink.Remove(link);
         _links.Clear();
         Directory.Delete(_base, recursive: true);
     }
@@ -48,7 +48,7 @@ public class AuditFolderLinkTests
         });
     }
 
-    /// <summary>A folder under a linked parent is refused, naming the parent, though the folder itself is none.</summary>
+    /// <summary>A folder under a linked parent is refused, naming the parent, though it is no link itself.</summary>
     [Test]
     public void AFolderUnderALinkedParent_IsRefused_NamingTheParent()
     {
@@ -62,7 +62,7 @@ public class AuditFolderLinkTests
         });
     }
 
-    /// <summary>A link that leads nowhere is refused too, so the store never makes the folder it would lead to.</summary>
+    /// <summary>A link leading nowhere is refused too, so the store never makes the folder it leads to.</summary>
     [Test]
     public void ALinkLeadingNowhere_IsRefused()
     {
