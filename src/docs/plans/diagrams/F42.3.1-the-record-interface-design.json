@@ -1,0 +1,164 @@
+{
+  "kind": "classes",
+  "title": "F42.3.1 The record: the interface design",
+  "caption": "The wrapper in Agent translates a call into Audit's own records and writes them through the sink a host hands in; Audit knows nothing of the agent loop.",
+  "classes": {
+    "types": [
+      {
+        "id": "IAuditSink",
+        "name": "IAuditSink (step 2)",
+        "kind": "interface",
+        "members": [
+          "+WriteAsync(AuditEvent, AuditDurability)",
+          "+RecoverAsync()"
+        ]
+      },
+      {
+        "id": "AuditFileSink",
+        "name": "AuditFileSink (steps 2, 4)",
+        "members": [
+          "+AuditFileSink(folder)",
+          "+WriteAsync(...)",
+          "+RecoverAsync()"
+        ]
+      },
+      {
+        "id": "NoAuditSink",
+        "name": "NoAuditSink (step 6)",
+        "members": [
+          "+WriteAsync(...) throws AuditUnavailableException"
+        ]
+      },
+      {
+        "id": "InMemoryAuditSink",
+        "name": "InMemoryAuditSink, tests (step 6)",
+        "members": [
+          "+Events"
+        ]
+      },
+      {
+        "id": "AuditEvent",
+        "name": "AuditEvent (step 1)",
+        "kind": "record",
+        "members": [
+          "+Operation",
+          "+Call",
+          "+Tool",
+          "+Effect",
+          "+Stage",
+          "+Outcome",
+          "+Session, Turn, Host",
+          "+Writer",
+          "+At",
+          "+Recording"
+        ]
+      },
+      {
+        "id": "AuditEffect",
+        "name": "AuditEffect (step 1)",
+        "kind": "record",
+        "members": [
+          "+ReadOnly, Destructive",
+          "+Idempotent, OpenWorld"
+        ]
+      },
+      {
+        "id": "AuditOutcome",
+        "name": "AuditOutcome (step 1)",
+        "kind": "enum",
+        "members": [
+          "Ran, Failed, Cancelled",
+          "Unknown, PlayedBack"
+        ]
+      },
+      {
+        "id": "AuditEnvelope",
+        "name": "AuditEnvelope (step 1)",
+        "kind": "record",
+        "members": [
+          "+Version, Sequence",
+          "+Previous, Hash",
+          "+Write(record bytes)"
+        ]
+      },
+      {
+        "id": "ChainHash",
+        "name": "ChainHash (step 1)",
+        "kind": "static",
+        "members": [
+          "+Of(envelope bytes)"
+        ]
+      },
+      {
+        "id": "IFileLock",
+        "name": "IFileLock (step 2)",
+        "kind": "interface",
+        "members": [
+          "+TryTake(path)",
+          "+Take(path)"
+        ]
+      },
+      {
+        "id": "WriterLock",
+        "name": "WriterLock (step 4)",
+        "members": [
+          "+Id",
+          "+IsAlive(id)"
+        ]
+      },
+      {
+        "id": "AuditVerifier",
+        "name": "AuditVerifier (step 3)",
+        "members": [
+          "+Verify(folder): AuditVerdict"
+        ]
+      },
+      {
+        "id": "AuditedTool",
+        "name": "AuditedTool (step 5)",
+        "members": [
+          "#InvokeCoreAsync(arguments)"
+        ]
+      },
+      {
+        "id": "DelegatingAIFunction",
+        "name": "DelegatingAIFunction (Microsoft)",
+        "kind": "abstract"
+      },
+      {
+        "id": "RecordedTool",
+        "name": "RecordedTool (today)"
+      },
+      {
+        "id": "ToolRegistry",
+        "name": "ToolRegistry (step 5)",
+        "members": [
+          "+Add(tool)"
+        ]
+      },
+      {
+        "id": "EffectNotApplied",
+        "name": "EffectNotAppliedException (step 5)"
+      }
+    ],
+    "relations": [
+      { "from": "AuditFileSink", "to": "IAuditSink", "kind": "implements" },
+      { "from": "NoAuditSink", "to": "IAuditSink", "kind": "implements" },
+      { "from": "InMemoryAuditSink", "to": "IAuditSink", "kind": "implements" },
+      { "from": "AuditFileSink", "to": "IFileLock", "kind": "holds" },
+      { "from": "AuditFileSink", "to": "WriterLock", "kind": "holds" },
+      { "from": "AuditFileSink", "to": "AuditEnvelope", "kind": "creates" },
+      { "from": "AuditEnvelope", "to": "ChainHash", "kind": "uses" },
+      { "from": "AuditEvent", "to": "AuditEffect", "kind": "holds" },
+      { "from": "AuditEvent", "to": "AuditOutcome", "kind": "holds" },
+      { "from": "AuditVerifier", "to": "ChainHash", "kind": "uses" },
+      { "from": "AuditedTool", "to": "DelegatingAIFunction", "kind": "inherits" },
+      { "from": "RecordedTool", "to": "DelegatingAIFunction", "kind": "inherits" },
+      { "from": "AuditedTool", "to": "IAuditSink", "kind": "holds" },
+      { "from": "AuditedTool", "to": "AuditEvent", "kind": "creates" },
+      { "from": "AuditedTool", "to": "EffectNotApplied", "kind": "uses" },
+      { "from": "ToolRegistry", "to": "AuditedTool", "kind": "creates" },
+      { "from": "ToolRegistry", "to": "RecordedTool", "kind": "creates" }
+    ]
+  }
+}
