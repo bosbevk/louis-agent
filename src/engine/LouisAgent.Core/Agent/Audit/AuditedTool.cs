@@ -39,13 +39,17 @@ public sealed class AuditedTool(AIFunction inner, IAuditSink sink, TimeProvider 
     {
         AuditEvent start = StartOf(ToolEffect.Of(this));
         bool readOnly = start.Effect.ReadOnly;
+        // A call played back from a recording never runs, so nothing is started that could be left open: its one
+        // record is its end.
+        string? playedBack = InnerFunction is RecordedTool recorded ? recorded.PlayingBack() : null;
 
         // A sink that can't take the call's record, or an effect's start that can't reach the disk, leaves the tool
         // unrun, and the model reads that the audit is unavailable rather than that the tool failed.
         try
         {
             sink.EnsureReady();
-            if (!readOnly) await sink.WriteAsync(start, AuditDurability.Flushed, cancellationToken);
+            if (!readOnly && playedBack is null)
+                await sink.WriteAsync(start, AuditDurability.Flushed, cancellationToken);
         }
         catch (AuditUnavailableException)
         {
@@ -61,24 +65,40 @@ public sealed class AuditedTool(AIFunction inner, IAuditSink sink, TimeProvider 
         catch (Exception thrown)
         {
             // The tool's own failure comes through as it was, unless its end can't be recorded.
-            if (await TryEndAsync(start, CallOutcome.Of(thrown, readOnly)) is { } lost) return lost;
+            AuditOutcome failed = CallOutcome.Of(thrown, readOnly);
+            if (await TryEndAsync(start, PlayedBackOr(failed, playedBack, thrown), playedBack) is { } lost)
+                return lost;
             throw;
         }
 
-        return await TryEndAsync(start, CallOutcome.Returned) ?? result;
+        return await TryEndAsync(start, PlayedBackOr(CallOutcome.Returned, playedBack), playedBack) ?? result;
     }
 
     /// <summary>
-    /// Writes the call's end, on the disk before anything is handed on, or says what the model reads instead when it
-    /// can't be written. The end is written even when the call was cancelled, since the record needs it.
+    /// What became of a call: as it ran, or played back when the recording answered it. A call the recording never
+    /// saw had nothing played back and didn't run, so it failed.
     /// </summary>
-    private async Task<string?> TryEndAsync(AuditEvent start, AuditOutcome outcome)
+    private static AuditOutcome PlayedBackOr(AuditOutcome ran, string? playedBack, Exception? thrown = null) =>
+        (playedBack, thrown) switch
+        {
+            (null, _) => ran,
+            (_, ToolReplayMissException) => AuditOutcome.Failed,
+            _ => AuditOutcome.PlayedBack,
+        };
+
+    /// <summary>
+    /// Writes the call's end, naming the recording a played-back call came from, on the disk before anything is
+    /// handed on, or says what the model reads instead when it can't be written. The end is written even when the
+    /// call was cancelled, since the record needs it.
+    /// </summary>
+    private async Task<string?> TryEndAsync(AuditEvent start, AuditOutcome outcome, string? recording)
     {
         AuditEvent end = start with
         {
             Stage = AuditStage.Ended,
             Outcome = outcome,
-            At = clock.GetUtcNow()
+            At = clock.GetUtcNow(),
+            Recording = recording
         };
         try
         {

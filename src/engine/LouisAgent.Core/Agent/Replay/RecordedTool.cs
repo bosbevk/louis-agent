@@ -15,8 +15,8 @@ namespace LouisAgent.Core.Agent.Replay;
 /// world again: a doc that changed since, or a page, can't change what the model is handed. While the session's trial
 /// records, it runs the tool and saves what it answered, or the message it failed with, under the tool's name, the
 /// model's id for the call and its arguments. While the trial replays the model too, it answers from the recording of
-/// that call and never runs the tool; a call the recording never saw is a <see cref="ToolReplayMissException"/>. Any other time, a replay with
-/// a live model included, the tool runs as it is.
+/// that call and never runs the tool; a call the recording never saw is a <see cref="ToolReplayMissException"/>.
+/// Any other time, a replay with a live model included, the tool runs as it is.
 /// </summary>
 /// <remarks>
 /// Decorator (Gang of Four), on Microsoft.Extensions.AI's own <see cref="DelegatingAIFunction"/>, which hands the
@@ -46,16 +46,23 @@ public sealed class RecordedTool(AIFunction inner, ReplayStore store) : Delegati
     /// <summary>Whether this records around that tool, so the registry can take it out by the tool it added.</summary>
     public bool Wraps(AITool tool) => ReferenceEquals(InnerFunction, tool);
 
+    /// <summary>
+    /// The trial a call now would be played back from, or none when the tool would run: what the audit asks before
+    /// the call, so it never records as run a call that won't.
+    /// </summary>
+    public string? PlayingBack() =>
+        ReplayTrial.Current is { Replaying: true } trial && SessionReplay.Current is { Model: true } ? trial.Of : null;
+
     /// <summary>Records, plays back or just runs the call, by what the session's trial is doing.</summary>
     protected override async ValueTask<object?> InvokeCoreAsync(AIFunctionArguments arguments,
-        CancellationToken cancellationToken) =>
-        ReplayTrial.Current switch
-        {
-            { Mode: WebReplayMode.Record } trial => await RecordAsync(trial.Of, arguments, cancellationToken),
-            { Replaying: true } trial when SessionReplay.Current is { Model: true } =>
-                await ReplayAsync(trial.Of, arguments, cancellationToken),
-            _ => await base.InvokeCoreAsync(arguments, cancellationToken),
-        };
+        CancellationToken cancellationToken)
+    {
+        if (PlayingBack() is { } played) return await ReplayAsync(played, arguments, cancellationToken);
+
+        return ReplayTrial.Current is { Mode: WebReplayMode.Record } trial
+            ? await RecordAsync(trial.Of, arguments, cancellationToken)
+            : await base.InvokeCoreAsync(arguments, cancellationToken);
+    }
 
     /// <summary>
     /// The call as the store keys it: this tool's name, the model's id for the call the tool loop is running, and the
