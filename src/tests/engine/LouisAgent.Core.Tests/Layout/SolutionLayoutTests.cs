@@ -237,7 +237,7 @@ public class SolutionLayoutTests
 
     /// <summary>
     /// Every file that instructs Claude is in the solution, so Rider's tree shows them as it shows the docs: the
-    /// README of the instructions, the rules files and each skill.
+    /// README of the instructions, the rules files, each skill and each agent.
     /// </summary>
     [Test]
     public void EveryInstructionFile_IsASolutionItem()
@@ -245,12 +245,14 @@ public class SolutionLayoutTests
         string solution = File.ReadAllText(Path.Combine(TestPaths.RepoRoot, "louis-agent-solution.sln"));
         string claude = Path.Combine(TestPaths.RepoRoot, InstructionsFolder);
         string skillFolder = Path.Combine(TestPaths.RepoRoot, ".claude/skills");
+        string agentFolder = Path.Combine(TestPaths.RepoRoot, ".claude/agents");
 
         // What Claude Code reads under .claude, and the README that explains it.
         var files = Directory.EnumerateFiles(Path.Combine(claude, "rules"), "*.md")
             .Concat(Directory.Exists(skillFolder)
                 ? Directory.EnumerateFiles(skillFolder, "*.md", SearchOption.AllDirectories)
                 : [])
+            .Concat(Directory.Exists(agentFolder) ? Directory.EnumerateFiles(agentFolder, "*.md") : [])
             .Concat(Directory.EnumerateFiles(claude, "README.md"));
         var missing = files
             .Select(file => Path.GetRelativePath(TestPaths.RepoRoot, file).Replace('/', '\\'))

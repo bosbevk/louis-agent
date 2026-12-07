@@ -136,6 +136,12 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "hooks", "hooks", "{7B2E4C10
 		.claude\hooks\set-the-author.sh = .claude\hooks\set-the-author.sh
 	EndProjectSection
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "agents", "agents", "{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C86}"
+	ProjectSection(SolutionItems) = preProject
+		.claude\agents\boundary-reviewer.md = .claude\agents\boundary-reviewer.md
+		.claude\agents\code-reviewer.md = .claude\agents\code-reviewer.md
+	EndProjectSection
+EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "rules", "rules", "{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C64}"
 	ProjectSection(SolutionItems) = preProject
 		.claude\rules\csharp-locks.md = .claude\rules\csharp-locks.md
@@ -2687,6 +2693,7 @@ Global
 		{A230FA11-8B13-51C6-82ED-ED4E5BDDE653} = {13F83573-227E-2BB1-530B-3E26FFFFAA85}
 		{5350B428-1572-5C72-8D7F-D5EF1438F8CC} = {A230FA11-8B13-51C6-82ED-ED4E5BDDE653}
 		{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C79} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C63}
+		{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C86} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C63}
 		{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C64} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C63}
 		{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C65} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C63}
 		{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C66} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C65}

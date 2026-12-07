@@ -16,6 +16,7 @@ needed, and the ones that must never be missed are loaded always.
 | Always | `src/docs/CLAUDE.md`, which the root `CLAUDE.md` imports. `rules/design-rules.md` and `rules/repo-map.md`, which have no `paths`. | Every session, whole |
 | With a kind of file | `rules/csharp.md`, `rules/csharp-summaries.md`, `rules/csharp-locks.md`, `rules/razor.md`, `rules/css.md`, `rules/docs.md`, `rules/prompts.md`, `rules/tests.md`, `rules/hosts-and-web.md`, each with `paths`. Core's own `CLAUDE.md`, in its folder. | When a matching file, or a file in that folder, is read or edited |
 | For a job | `skills/{name}/SKILL.md` | Its description is always in view. Its body loads when Claude judges the job matches, or when someone types `/name`. |
+| For a reviewer | `agents/code-reviewer.md` and `agents/boundary-reviewer.md`, each a subagent that pins Opus 5.5 at high, preloads its review skill whole, and may use only Read, Grep, Glob, Bash, Write, WebFetch, WebSearch and Rider's eight read tools (`get_file_problems`, `lint_files`, `search_symbol`, `get_symbol_info`, `search_text`, `search_regex`, `findTests`, `get_project_problems`): no agent of its own, no other MCP tool and no edit tool | When a thread starts the agent for a review; its skill is its procedure, and it reviews directly. `/tasks` shows the effort it was given, since its own account of it is not reliable |
 
 Two rules follow from the last row.
 
