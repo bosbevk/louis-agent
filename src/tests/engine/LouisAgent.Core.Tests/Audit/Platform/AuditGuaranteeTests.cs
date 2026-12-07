@@ -50,12 +50,12 @@ public class AuditGuaranteeTests
     public void AFolderThatCantBeRead_IsAcknowledgedOnly() =>
         Assert.That(AuditGuarantee.ForFolder("\0"), Is.EqualTo(AuditGuarantee.Acknowledged));
 
-    /// <summary>Anywhere but Linux, no folder gets the full guarantee.</summary>
+    /// <summary>A real folder gets the full guarantee only under Linux, whatever its file system.</summary>
     [Test]
-    public void OffLinux_NoFolder_IsFull()
+    public void ARealFolder_IsFull_OnlyUnderLinux()
     {
-        if (OperatingSystem.IsLinux()) Assert.Ignore("This machine is Linux; the table holds Linux's folders.");
+        bool full = AuditGuarantee.ForFolder(Path.GetTempPath()).IsFull;
 
-        Assert.That(AuditGuarantee.ForFolder(Path.GetTempPath()).IsFull, Is.False);
+        Assert.That(full && !OperatingSystem.IsLinux(), Is.False);
     }
 }
