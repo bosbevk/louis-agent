@@ -126,8 +126,9 @@ counted against the day's cap, and isn't tagged as a visitor's in the ledger
 Every run records the models it was played on, which the host resolves once and `RunWork` holds as its `RunModels`.
 The agent's is the host's own model, since an eval's sessions name none, read from the host's settings. The judge's is
 read from the very settings the judge's client is built from, so what a run says it was judged by is what judged it. A
-live run and a replay record both. A re-grade asks no agent, so it keeps the graded run's agent model and records
-this host's judge ([ADR 0143](../adr/0143-a-run-records-what-it-was-measured-on.md)).
+live run records both. A replay asks neither model: it plays back the live run's answers and its judge's marks, so it
+records the live run's two models, whatever the host runs now. A re-grade asks no agent, so it keeps the graded run's
+agent model and records this host's judge ([ADR 0143](../adr/0143-a-run-records-what-it-was-measured-on.md)).
 
 The judge's client is `EvalsStartup.JudgeClient`. It runs on the profile `Evals:JudgeProfile` names, with that
 profile's provider and key, on the judge's model, and every request reasons at the judge's own thinking,

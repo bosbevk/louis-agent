@@ -26,8 +26,9 @@ Every run records the model its agent answered on and the model that judged it, 
 provider, the model's own id and how hard it reasoned, never a profile's name.
 
 - A run holds `AgentModel` and `JudgeModel`, each a `ResolvedModel(Provider, Model, Thinking)`, read from the same
-  settings its client was built from. A live run and a replay record the host's agent and its judge. A replay played
-  with no judge at all records none for the judge.
+  settings its client was built from. A live run records the host's agent and its judge. A replay asks neither: it
+  plays back a live run's answers and its judge's marks, so it records that live run's two models, whatever the host
+  runs now. A replay played with no judge at all records none for the judge.
 - A re-grade asks no agent, so it keeps the graded run's agent model, and records the judge it ran under.
 - A judge is fixed within a comparison or a baseline, not for all future work. A re-grade under a judge other than
   the graded run's asks the judge for every criterion again, so every mark in a run is the judge it names. A person's

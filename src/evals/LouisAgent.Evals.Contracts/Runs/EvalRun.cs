@@ -17,10 +17,13 @@ namespace LouisAgent.Evals.Contracts.Runs;
 /// <param name="Id">The run's id: the UTC time it started and the eval's name, as <c>20261123-043012-guide</c>.</param>
 /// <param name="Eval">The eval's name, its file's name without <c>.eval.json</c>.</param>
 /// <param name="Agent">The address of the agent the eval proves.</param>
-/// <param name="AgentModel">The model the agent answered on; a re-grade keeps the one of the run it graded.</param>
+/// <param name="AgentModel">
+/// The model the agent answered on; a replay keeps the one of the run it played back, a re-grade the one of the run it
+/// graded.
+/// </param>
 /// <param name="JudgeModel">
-/// The model that marked its criteria; none only for a run played with no judge. Runs are compared only under one
-/// judge, so a changed judge starts a new baseline.
+/// The model that marked its criteria, a replay's the played-back run's; none only for a run played with no judge. Runs
+/// are compared only under one judge, so a changed judge starts a new baseline.
 /// </param>
 /// <param name="Kind">Live, or a replay of a recording.</param>
 /// <param name="Repeats">How many times each conversation is played.</param>

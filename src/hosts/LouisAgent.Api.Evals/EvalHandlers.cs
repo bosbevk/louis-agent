@@ -202,15 +202,19 @@ public sealed class EvalHandlers(
     private IEnumerable<EvalRun> RunsIn(string name) => desk.ReadRuns(() => work?.Store.Of(name) ?? []);
 
     /// <summary>
-    /// The run as it starts, on the host's models: its id the store's next for the eval, from the time to the second.
+    /// The run as it starts, on the models it is measured on: its id the store's next for the eval, from the time to
+    /// the second.
     /// </summary>
     private EvalRun Started(string name, EvalFile file, StartRunRequest request, EvalRun? replayed, RunWork run)
     {
         var at = run.Store.NextId(name, clock.GetUtcNow());
-        // A replay plays the live run's repeats back, as many as it recorded.
+        // A replay plays the live run's repeats back, as many as it recorded, with its answers and its judge's marks,
+        // so it was measured on that run's models, not the host's.
         int repeats = replayed?.Repeats ?? request.Repeats;
-        return new EvalRun(at.Text, name, file.Agent.ToString(), run.Models.Agent, run.Models.Judge, request.Kind,
-            repeats, at.StartedAt, [])
+        var agentModel = replayed?.AgentModel ?? run.Models.Agent;
+        var judgeModel = replayed is null ? run.Models.Judge : replayed.JudgeModel;
+        return new EvalRun(at.Text, name, file.Agent.ToString(), agentModel, judgeModel, request.Kind, repeats,
+            at.StartedAt, [])
         {
             ReplayOf = replayed?.Id
         };

@@ -10,7 +10,7 @@
       ] },
       { "cards": [
         { "id": "live", "icon": "box", "title": "Live and replay",
-          "text": "The host's agent and its judge; a replay played with no judge names none." },
+          "text": "A live run, the host's agent and its judge; a replay, the live run's two, since it plays them back." },
         { "id": "regrade", "icon": "checks", "title": "Re-grade",
           "text": "Keeps the graded run's agent; under another judge every criterion is asked again." },
         { "id": "refused", "icon": "user", "title": "Required",

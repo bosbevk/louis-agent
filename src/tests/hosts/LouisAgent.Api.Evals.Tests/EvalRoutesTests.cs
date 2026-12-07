@@ -70,8 +70,8 @@ public class EvalRoutesTests
     }
 
     /// <summary>
-    /// A live run and its replay each record the model the host's agent answered on and the judge that marked it, as
-    /// the host resolved them, never a profile's name.
+    /// A live run records the model the host's agent answered on and the judge that marked it, as the host resolved
+    /// them, never a profile's name, and its replay on the same host the same two.
     /// </summary>
     [Test]
     public async Task ALiveRunAndItsReplay_RecordTheAgentsModelAndTheJudges()
