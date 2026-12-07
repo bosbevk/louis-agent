@@ -485,6 +485,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "adr", "adr", "{7B2E4C10-9D3
 		src\docs\adr\0141-one-process-owns-the-skills.md = src\docs\adr\0141-one-process-owns-the-skills.md
 		src\docs\adr\0142-words-the-visitor-must-read-travel-in-the-call.md = src\docs\adr\0142-words-the-visitor-must-read-travel-in-the-call.md
 		src\docs\adr\0143-a-run-records-what-it-was-measured-on.md = src\docs\adr\0143-a-run-records-what-it-was-measured-on.md
+		src\docs\adr\0144-auditable-tool-execution.md = src\docs\adr\0144-auditable-tool-execution.md
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "catalogue", "catalogue", "{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0177}"
