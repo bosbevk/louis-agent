@@ -150,4 +150,13 @@ public class FrameworkSkillsTests
         Assert.That(Read("voice.md"), Does.Contain("the last line of your words"));
         Assert.That(Skill("explain-code"), Does.Contain("one sentence, never two"));
     }
+
+    /// <summary>
+    /// The skill's steps and its example stay on the listing's lines, as its first rule asks: neither tells where the
+    /// listing is handed, nor where a type lives, since a doc says that and the lines don't.
+    /// </summary>
+    [Test]
+    public void ExplainingCode_ItsStepsAndExample_StayOnTheListing() =>
+        Assert.That(Skill("explain-code"),
+            Does.Not.Contain("hands its builder").And.Not.Contain("where in the framework each type lives"));
 }

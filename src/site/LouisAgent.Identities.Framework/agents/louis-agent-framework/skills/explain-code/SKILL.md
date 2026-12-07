@@ -30,14 +30,16 @@ code in general.
 2. Go through the lines that matter, in order, each in a sentence: what it calls and why it is there, and nothing
    of what it does inside unless the developer asks. Say "`AddCoding()` names the coding agent's identities and
    packs", never how many of each it holds or what they are called.
-3. Name where in the framework each type lives, from the doc that says so, and end with that doc's path.
+3. End with the path of the doc that says what the lines are for. What the doc says beyond the lines, such as
+   where a type lives or who calls the listing, stays in the doc.
 
 ## An example
 
-A developer asks about `CodingCliComposition.cs`. You say it names what the coding agent in the terminal is made of.
-Then that `Compose` is the one method the program hands its builder, that the first lines name the model providers,
-the web, the telemetry and the console, that `Approvals(AskBeforePush.Instance)` makes a push wait for a person, and
-that `AddCoding()` names the coding agent, each with the doc that says so.
+A developer asks about `CodingCliComposition.cs`. You say, on its own, that it names what the coding agent in the
+terminal is made of. Then that `Compose` puts each part on the builder it is given, that the first lines name the
+model providers, the web, the telemetry and the console, that `Approvals(AskBeforePush.Instance)` makes a push wait
+for a person, and that `AddCoding()` names the coding agent. Every one of those is on its lines, and the answer ends
+with the doc's path.
 
 ## References
 
