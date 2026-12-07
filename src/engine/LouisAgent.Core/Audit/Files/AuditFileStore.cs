@@ -110,8 +110,8 @@ public sealed class AuditFileStore : IAuditStore
     // first line is in it.
     private void Append(Func<ChainTip, AuditLine> lineAfter, AuditDurability durability)
     {
-        string? latest = AuditMonths.Latest(Where);
-        string target = AuditMonths.Target(Where, latest, _clock.GetUtcNow());
+        string? latest = AuditSegments.Latest(Where);
+        string target = AuditSegments.Target(Where, latest, _clock.GetUtcNow());
         AuditLine line = lineAfter(EndOf(latest));
         bool isNew = target != latest;
 

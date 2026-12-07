@@ -16,7 +16,7 @@ public static class AuditVerifier
         ChainTip end = ChainTip.Start;
         TornTail? tear = null;
 
-        foreach (string file in AuditMonths.All(folder))
+        foreach (string file in AuditSegments.All(folder))
         {
             string name = Path.GetFileName(file);
             foreach (FileLine line in AuditFileLines.Of(file))

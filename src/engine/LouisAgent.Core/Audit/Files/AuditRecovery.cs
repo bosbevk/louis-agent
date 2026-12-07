@@ -33,7 +33,7 @@ internal static class AuditRecovery
     private static IEnumerable<AuditEvent> OpenStarts(string folder)
     {
         OrderedDictionary<string, AuditEvent> open = [];
-        foreach (AuditEvent record in AuditMonths.All(folder).SelectMany(Records))
+        foreach (AuditEvent record in AuditSegments.All(folder).SelectMany(Records))
         {
             if (record.Stage == AuditStage.Started) open.TryAdd(record.Operation, record);
             else open.Remove(record.Operation);
