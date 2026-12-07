@@ -100,8 +100,8 @@ folder too, one folder at a time, never going into a link, so a link back up can
 and refuses to start while any entry in it is a link, naming each, since one left from a time the runner could write
 there would lead root's write anywhere. Any reparse point counts as a link, one .NET can't name a target for too, such
 as a link made inside a Linux container seen from Windows. A folder in it the walk can't read stops the start as well,
-since a link could lie inside unseen. The comms log's folder and the log folder, which root writes as well, go through
-both checks, all of them before the run log opens, since that writes in the log folder at once. In its container the
+since a link could lie inside unseen. The comms log's folder, the log folder and the audit record's folder inside it,
+`audit/`, which root writes as well, go through both checks, all of them before the run log opens, since that writes in the log folder at once. In its container the
 log folder is `/state/logs`, so its run log, its usage ledger and its audit record of every tool call sit in the
 guarded volume and are kept across runs. The
 request a check replays still runs as the runner and logs its errors somewhere of its own: `/replay`, the folder the

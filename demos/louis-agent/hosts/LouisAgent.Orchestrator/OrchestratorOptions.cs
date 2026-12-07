@@ -1,5 +1,6 @@
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Config.Settings;
+using LouisAgent.Core.Hosting.Audit;
 using LouisAgent.Orchestrator.Messages;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -54,13 +55,17 @@ internal sealed class OrchestratorOptions
     }
 
     /// <summary>
-    /// The folders root writes its records in: the state folder, the comms log's, and the log folder when there is
-    /// one, where its run log, its usage ledger and its audit record are kept.
+    /// The folders root writes its records in: the state folder, the comms log's, and when there is a log folder,
+    /// it, where the run log and the usage ledger are kept, and the audit record's folder inside it.
     /// </summary>
     public IReadOnlyList<string> FoldersRootWritesIn(string? logDirectory)
     {
         string[] records = [StateDirectory, Path.GetDirectoryName(CommsLogPath)!];
-        return [.. (logDirectory is null ? records : [.. records, Path.GetFullPath(logDirectory)]).Distinct()];
+        if (logDirectory is null) return [.. records.Distinct()];
+
+        // The log folder before its audit folder, so each is guarded before anything is made inside it.
+        string logs = Path.GetFullPath(logDirectory);
+        return [.. records.Append(logs).Append(Path.Combine(logs, AuditRecord.Folder)).Distinct()];
     }
 
     /// <summary>The folder holding the per-service runbook folders.</summary>

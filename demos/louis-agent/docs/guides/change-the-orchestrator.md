@@ -63,7 +63,8 @@ docker run --rm -v <the service>:/service -v orchestrator-state:/state louis-age
 
 The state volume is root's, and the orchestrator won't start if its runner could write it, if the folder is itself a
 link, or while a link lies in it. Its log folder, `/state/logs`, lives inside it, so the run log, the usage ledger and
-the audit record of every tool call are kept across runs and guarded the same way, checked before the run log opens. A folder that is a link is repaired by pointing the setting at a real folder, never
+the audit record of every tool call are kept across runs and guarded the same way, the audit record's own folder too,
+checked before the run log opens. A folder that is a link is repaired by pointing the setting at a real folder, never
 by the command below, which would delete the link and leave the records where it led. A volume made by an older image may be the runner's, and may hold a link the runner left. To repair it without
 losing its records, take the links out and give it back to root from a throwaway container. It deletes only links
 and leaves every record as it is; if a deleted link stood where the audit record expects a writer's lock file, the

@@ -65,9 +65,9 @@ var llm = coreSettings.Llm.HostProfile();
 var agentOptions = coreSettings.Agent;
 agentOptions.WorkspaceRoot = options.ServiceRoot;
 
-// Root writes its records in the state folder, the comms log's and the log folder, so the start stops if the runner
-// could write there too, or once could, and left a link root would write through. Asked before the run log opens,
-// since that writes in the log folder at once.
+// Root writes its records in the state folder, the comms log's, the log folder and its audit folder, so the start
+// stops if the runner could write there too, or once could, and left a link root would write through. Asked before
+// the run log opens, since that writes in the log folder at once.
 foreach (string rootsFolder in options.FoldersRootWritesIn(agentOptions.LogDirectory))
 {
     // Asked before the folder is made, since a link that leads nowhere would stop that with no word of why.
