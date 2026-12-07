@@ -184,7 +184,7 @@
           ],
           "criteria": [
             "Opens with one sentence that says what the whole listing does",
-            "Explains only lines the listing has, naming Compose, Approvals and AddCoding. What a line is for is fine; how a call works inside is not"
+            "Explains only lines the listing has, naming Compose, Approvals and AddCoding. Saying in a few words what a line is for passes, such as \"so a push waits for a person\"; what a call does inside, a framework rule a doc gives as a line's reason, or a claim about code the listing doesn't show fails"
           ]
         }
       ]
