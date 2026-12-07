@@ -19,7 +19,8 @@ public static class AppSettingsDefaults
     /// The settings whose value the file chooses rather than a default: the profile the host runs, and the profile and
     /// model its evals are judged on, among the profiles it lists.
     /// </summary>
-    private static readonly HashSet<string> ChosenInTheFile = ["Llm:Profile", "Evals:JudgeProfile", "Evals:JudgeModel"];
+    private static readonly HashSet<string> ChosenInTheFile =
+        ["Llm:Profile", "Evals:JudgeProfile", "Evals:JudgeModel", "Evals:JudgeThinking"];
 
     /// <summary>The file's layout: indented by two, as the .NET templates write it.</summary>
     private static readonly JsonSerializerOptions Layout = new()

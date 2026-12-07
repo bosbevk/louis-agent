@@ -8,6 +8,7 @@ using LouisAgent.Testing.Settings;
 using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.AspNetCore.Http.Features;
+using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -71,6 +72,27 @@ public class EvalsOptionsTests
 
         Assert.That((judge.Provider, judge.Model, judge.ApiKey, judge.Endpoint),
             Is.EqualTo(("anthropic", judgedOn, "the-key", (string?)null)));
+    }
+
+    /// <summary>
+    /// The judge thinks as hard as its own setting says, whatever the agent's profile thinks; unset, its provider's
+    /// default, which is medium on Anthropic.
+    /// </summary>
+    [TestCase("high", ReasoningEffort.High)]
+    [TestCase(null, ReasoningEffort.Medium)]
+    public void TheJudge_ThinksAsItsOwnSettingSays_NotTheAgentsProfile(string? judgeThinking, ReasoningEffort judgedAt)
+    {
+        var llm = OllamaHostBesideAnthropic();
+        llm.Profiles["anthropic"].Thinking = "low";
+        var evals = new EvalsOptions
+        {
+            JudgeProfile = "anthropic",
+            JudgeThinking = judgeThinking
+        };
+
+        var judge = evals.JudgeLlm(llm);
+
+        Assert.That(judge.ResolveThinking(), Is.EqualTo(judgedAt));
     }
 
     /// <summary>With no profile named, the judge runs on the host's own, on its model unless one is named.</summary>

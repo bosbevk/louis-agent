@@ -54,6 +54,16 @@ public sealed class EvalsOptions
     }
 
     /// <summary>
+    /// How hard the judge thinks (low, medium, high or off), whatever the agent's profile says; unset, its provider's
+    /// default.
+    /// </summary>
+    public string? JudgeThinking
+    {
+        get;
+        set => field = SettingText.Given(value);
+    }
+
+    /// <summary>
     /// How long the agent may take over a turn before its answer starts: 10 minutes, as a slow turn needs.
     /// </summary>
     [SettingRange(typeof(TimeSpan), SettingBounds.OneSecond, SettingBounds.OneDay)]
@@ -63,8 +73,8 @@ public sealed class EvalsOptions
     public string? RunsFolder => DataFolder is null ? null : Path.Combine(DataFolder, "evals", "runs");
 
     /// <summary>
-    /// The judge's LLM: its profile's provider and keys, or the host's own when none is named, on the judge's model
-    /// when one is. A profile the host doesn't list is refused, naming the setting.
+    /// The judge's LLM: its profile's provider and keys, or the host's own when none is named, on the judge's model and
+    /// thinking when they are. A profile the host doesn't list is refused, naming the setting.
     /// </summary>
     public LlmOptions JudgeLlm(LlmSettings llm)
     {
@@ -73,6 +83,7 @@ public sealed class EvalsOptions
         {
             Provider = profile.Provider,
             Model = JudgeModel ?? profile.Model,
+            Thinking = JudgeThinking,
             Endpoint = profile.Endpoint,
             ApiKey = profile.ApiKey,
             WorkspaceId = profile.WorkspaceId

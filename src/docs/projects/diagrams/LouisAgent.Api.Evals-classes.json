@@ -54,7 +54,7 @@
         "name": "EvalsOptions",
         "kind": "class",
         "members": [
-          "string? DataFolder, JudgeProfile, JudgeModel",
+          "string? DataFolder, JudgeProfile, JudgeModel, JudgeThinking",
           "TimeSpan TurnTime",
           "string? RunsFolder",
           "JudgeLlm(LlmSettings)"

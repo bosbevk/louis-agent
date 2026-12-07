@@ -34,10 +34,17 @@ public class JudgeClientTests
             ValueTask.FromResult(new BudgetVerdict(new BudgetReached("eval-run", 0.31m, 0.30m, null), []));
     }
 
-    /// <summary>The judge's client over a host whose ledger is this running total.</summary>
-    private static IChatClient JudgeOver(FakeChatClient model, SpendTally spending) =>
-        EvalsStartup.JudgeClient(ApiTestHost.BareHost() with { Spending = spending }, Anthropic(),
-            new OneModel(model), new EvalsOptions { JudgeProfile = "anthropic" });
+    /// <summary>The judge's client over a host whose ledger is this running total, thinking as it's told.</summary>
+    private static IChatClient JudgeOver(FakeChatClient model, SpendTally spending, string? thinking = null)
+    {
+        var evals = new EvalsOptions
+        {
+            JudgeProfile = "anthropic",
+            JudgeThinking = thinking
+        };
+        return EvalsStartup.JudgeClient(ApiTestHost.BareHost() with { Spending = spending }, Anthropic(),
+            new OneModel(model), evals);
+    }
 
     /// <summary>A host whose one profile is Anthropic's, its thinking left to the provider's own.</summary>
     private static LlmSettings Anthropic() => new()
@@ -73,16 +80,19 @@ public class JudgeClientTests
             Is.EqualTo(new[] { (UsagePurpose.Grading, "run-1") }));
     }
 
-    /// <summary>The judge thinks as its profile says: on Anthropic's, with none named, at medium effort.</summary>
-    [Test]
-    public async Task TheJudge_ThinksAsItsProfileSays()
+    /// <summary>
+    /// Every request the judge sends thinks as its own setting says: on Anthropic's, with none, at medium.
+    /// </summary>
+    [TestCase("high", ReasoningEffort.High)]
+    [TestCase(null, ReasoningEffort.Medium)]
+    public async Task TheJudge_ThinksAsItsOwnSettingSays(string? thinking, ReasoningEffort sent)
     {
         var model = new FakeChatClient(_ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "met")));
-        var judge = JudgeOver(model, new SpendTally(new ListUsageSink(), TimeProvider.System));
+        var judge = JudgeOver(model, new SpendTally(new ListUsageSink(), TimeProvider.System), thinking);
         using var grading = UsageScope.Begin(UsagePurpose.Grading);
 
         await judge.GetResponseAsync(Mark);
 
-        Assert.That(model.Requests.Single().Options?.Reasoning?.Effort, Is.EqualTo(ReasoningEffort.Medium));
+        Assert.That(model.Requests.Single().Options?.Reasoning?.Effort, Is.EqualTo(sent));
     }
 }

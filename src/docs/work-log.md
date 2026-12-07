@@ -375,7 +375,7 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | FX361 | 2026-12-06 | An oversized result's summary is asked for as a typed record of its facts and checked in code; one that greets, answers the person or talks about itself is never passed on, and the agent gets the framed cut |
 | FX367 | 2026-12-07 | The triage agent's reply quotes the runbook's rule, and it briefs the investigator when it decides to investigate |
 | FX366 | 2026-12-07 | The eval judge reads the page the person was on: a turn's transcript keeps the page its ask was sent with |
-| FX365 | 2026-12-07 | Every eval run is judged on one model, its own profile's: Anthropic's, Opus 5.5 thinking at medium, whatever model or provider the agent ran on |
+| FX365 | 2026-12-07 | Every eval run is judged on one model at one effort, its own: Anthropic's Sonnet 5.5 thinking high, whatever model, provider or effort the agent ran on |
 | FX364 | 2026-12-07 | The guide names the right next stop and asks nothing in words; the framework Orbi says what the docs don't mention, writes code only from listings (`write-code`) and explains only what a listing shows |
 | FX363 | 2026-12-07 | An answer an ending call carries is read once: the chat, its caption and the evals' transcript read the answer a model also wrote beside the call once, and keep text that says more |
 | FX362 | 2026-12-06 | `Offer` and `AskFor` carry the visitor's whole answer in a required `answer`, drawn by the chat from the call, so it reaches them as written on every model; the engine's refusal of an ending with no text before it is gone (ADR 0105 amended) |
