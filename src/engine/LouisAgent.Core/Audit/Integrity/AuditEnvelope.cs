@@ -1,6 +1,7 @@
 using System.Buffers;
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
+using LouisAgent.Core.Audit.Integrity.Reading;
 using LouisAgent.Core.Audit.Records;
 
 namespace LouisAgent.Core.Audit.Integrity;

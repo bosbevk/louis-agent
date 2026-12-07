@@ -1,7 +1,7 @@
 using System.Text;
 using System.Text.Json;
 
-namespace LouisAgent.Core.Audit.Integrity;
+namespace LouisAgent.Core.Audit.Integrity.Reading;
 
 /// <summary>
 /// Reads one audit line strictly from its exact bytes: the envelope's fields in their one order, nothing before or

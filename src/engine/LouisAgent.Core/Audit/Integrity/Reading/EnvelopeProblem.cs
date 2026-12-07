@@ -1,4 +1,4 @@
-namespace LouisAgent.Core.Audit.Integrity;
+namespace LouisAgent.Core.Audit.Integrity.Reading;
 
 /// <summary>Why a line of the audit record is not a whole, untouched envelope.</summary>
 public enum EnvelopeProblem

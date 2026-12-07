@@ -1,5 +1,6 @@
 using System.Text;
 using LouisAgent.Core.Audit.Integrity;
+using LouisAgent.Core.Audit.Integrity.Reading;
 using LouisAgent.Core.Audit.Records;
 using LouisAgent.Core.Audit.Verification;
 

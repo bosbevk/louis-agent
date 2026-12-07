@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Text.Json;
 using LouisAgent.Core.Audit.Integrity;
+using LouisAgent.Core.Audit.Integrity.Reading;
 
 namespace LouisAgent.Core.IntegrationTests.Audit;
 

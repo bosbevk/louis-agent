@@ -1,5 +1,6 @@
 using LouisAgent.Core.Audit.Files.Segments;
 using LouisAgent.Core.Audit.Integrity;
+using LouisAgent.Core.Audit.Integrity.Reading;
 
 namespace LouisAgent.Core.Audit.Verification;
 
