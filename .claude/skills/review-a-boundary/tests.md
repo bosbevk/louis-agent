@@ -50,3 +50,8 @@ Job 6, 2026-12-07, with Rider connected, the agent started after `/agents` reloa
 was the seven the file names, Rider's eight read tools and the harness's own hand-back, with no Rider edit tool and
 no `Agent`; the skill was loaded whole, the model was `claude-opus-5-5`, and a Rider search answered. The effort
 waits on `/tasks`, as job 10 of `/review-the-code` says, and the run with Rider closed has not been tried.
+
+Job 6 again, 2026-12-08, the agent's file changed to take Write and Edit away and run in a worktree of its own, but
+started without `/agents` reloading it: not a try of the new file. It still had Write, ran in the main checkout and
+said its reasoning effort read 15, not the pinned high; it ran no checkout there, which the file now says in words.
+The try of the new file waits on a reload, with the effort read in `/tasks`.

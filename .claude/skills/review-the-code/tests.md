@@ -24,3 +24,9 @@ was the seven the file names, Rider's eight read tools and the harness's own han
 no `Agent`; the skill was loaded whole, the model was `claude-opus-5-5`, and a Rider search answered. The effort is
 not confirmed: the agent read a reasoning-effort value of 15 from its own context, which is no proof either way,
 and `/tasks` was not yet read. The run with Rider closed has not been tried, since closing Rider is Louis's to do.
+
+Job 10 again, 2026-12-08, the agent's file changed to take Write and Edit away and run in a worktree of its own, but
+started without `/agents` reloading it: not a try of the new file. The agent still had Write and ran in the main
+checkout, so the session's agent list was the one it loaded, not the file on the disk. It saw that a checkout there
+would move Louis's branch and ran none, which the file now says in words. The try of the new file waits on a reload:
+its list without Write or Edit, a worktree of its own, and the pinned commit checked out there.

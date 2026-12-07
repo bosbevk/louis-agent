@@ -25,12 +25,12 @@ says what is wrong, what is missing and what is good. Seven stops come first.
    checked is said plainly, with what would check it.
 6. **A choice is a finding, one at a time.** A finding with more than one good answer goes to Louis on its own
    card through `/put-a-finding`, with three options, and is never settled in a fix.
-7. **Code is reviewed by a thread that did not write it** (Louis's pick, 2026-11-29). A thread that wrote the
-   code misses what it assumed. So when the change holds anything but docs and this thread built it, it starts
-   the `code-reviewer` agent, told the change, its plans, and to change nothing. Running as that agent, review
-   directly, and never start another. A docs-only change is reviewed where it was written, and the review's first
-   paragraph says the work is this thread's own. It posts the review first, and only then fixes, as the
-   implementer. `/ship-it` says what counts as docs.
+7. **Code is reviewed by a thread that did not write it** (Louis's pick, 2026-11-29). So when the change holds
+   anything but docs and this thread built it, it starts the `code-reviewer` agent in its own worktree, told the
+   exact commit by its full hash, its plans, and to change nothing; the agent checks that commit out, writes no
+   file, and replies with its report, which this thread saves (his pick, 2026-12-07). Running as that agent,
+   review directly, and never start another. A docs-only change is reviewed where it was written, its first
+   paragraph saying so; it posts the review, then fixes. `/ship-it` says what counts as docs.
 
 ## The steps
 
