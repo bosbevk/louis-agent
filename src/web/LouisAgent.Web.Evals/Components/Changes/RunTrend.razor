@@ -1,20 +1,28 @@
-@* The eval's last finished runs (F126.4): a bar each, as tall as its share of conversations passed, this run's
-   filled; then the criteria missed most, with how often you flipped each. Drawn with the framework's controls
-   (ADR 0125). *@
-@if (Last.Count > 0)
+@* The eval's last finished runs, one group for each judge that marked them, so no trend mixes two judges' marks:
+   the judge's name, a bar for each of its runs, as tall as its share of conversations passed, this run's filled;
+   then the criteria that judge's runs missed most, counted against how many it judged, with how often you flipped
+   each. Drawn with the framework's controls (ADR 0125). *@
+@if (Groups.Count > 0)
 {
     <Panel Part="run-trend">
         <Title>@Title</Title>
         <ChildContent>
-            <TrendBars Bars="Bars" Label="@Note" Tallest="Tallest"/>
             <ToneText Text="@Note" Tone="Tone.Quiet" Line="true"/>
-            @if (Missed.Count > 0)
+            @foreach (var group in Groups)
             {
-                <Intro Title="@MissedMost"/>
-                @foreach (var tally in Missed)
+                <Intro Title="@JudgedByOf(group)"/>
+                <TrendBars Bars="BarsOf(group)" Label="@LabelOf(group)" Tallest="Tallest"/>
+                @if (MissedOf(group).Count > 0)
                 {
-                    <SignedRow Part="run-trend-criterion" Text="@tally.Text" Why="@HowOf(tally)"/>
+                    <ToneText Part="run-trend-missed" Text="@MissedMost" Tone="Tone.Quiet" Line="true"/>
+                    @foreach (var tally in MissedOf(group))
+                    {
+                        <SignedRow Part="run-trend-criterion" Text="@tally.Text" Why="@HowOf(tally, group)"/>
+                    }
                 }
+            }
+            @if (AnyMissed)
+            {
                 <ToneText Text="@KeepFlipping" Tone="Tone.Quiet" Line="true"/>
             }
         </ChildContent>

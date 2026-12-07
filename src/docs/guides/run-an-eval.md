@@ -57,7 +57,8 @@ already gave it.
    mark and cost, and walks to the next failed one or to the same conversation in the run before. The run's head
    says how it went against the run before, and **The last 8 runs** shows the trend and the criteria missed most.
    When another judge marked the run before, the head says this run starts a new baseline instead of a number, and
-   still links the run before. Each run in the list names its judge.
+   still links the run before. Each run in the list names its judge, and **The last 8 runs** draws a group for each
+   judge, its bars and its missed criteria its own.
 7. To correct the judge, press **Flip** on a criterion's mark on a conversation's page, write why in one line if you
    want, and press **Flip to met** (or **Flip to not met**). Your answer counts in every number from then on, and
    **Undo the flip** puts the judge's answer back.

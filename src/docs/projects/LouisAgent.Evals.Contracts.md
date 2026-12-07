@@ -114,7 +114,9 @@ Each row carries the judge that marked its run too (`RunRow.JudgeModel`), and a 
 judge also marked. The history still names the run before whatever its judge, so a page can link it, but an eval's
 row counts no change against one another judge marked (`EvalRow.CountChange` is none) and says that its last run
 starts a new baseline (`EvalRow.StartsNewBaseline`). `RunRow.SharesJudgeWith` and `EvalRun.SharesJudgeWith` answer
-the one question for a row and for a run read whole.
+the one question for a row and for a run read whole. For a trend, `SplitLastByJudge` cuts the last finished runs
+into a history for each judge, in the order each judge first ran and each one's runs oldest first, so its bars and
+its tallies are that judge's alone; `FindJudge` names the judge of such a history.
 
 Two questions a card asks are the row's to answer. `CanReplay` says whether there is a live run to play back.
 `EstimateLive` says about what a live run of so many repeats will cost: what the last finished live run spent on

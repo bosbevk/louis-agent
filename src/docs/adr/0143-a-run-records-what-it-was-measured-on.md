@@ -3,7 +3,8 @@
 **Status:** Accepted · **Date:** 2026-12-07 · **Recorded:** 2026-12-07 (FX371, Louis's review of #690: "the judge
 should be fixed within an evaluation comparison or baseline, not permanently fixed for all future evaluation work")
 · **Changed before merge:** 2026-12-07, by Louis's second review of #690: FX373, a replay records the models of the
-live run it plays back, and FX374, "Link, no delta", no change counted across judges · Amends
+live run it plays back, and FX374, "Link, no delta", no change counted across judges; and by his third review: FX375,
+"One group per judge", the trend of the last runs · Amends
 [0134](0134-an-eval-is-one-file-of-conversations.md)
 
 ![0143 at a glance: every run records the agent's and the judge's model as the host resolved them, a re-grade keeps the agent's and names its own judge, and a re-grade under another judge asks every criterion again](diagrams/0143-a-run-records-what-it-was-measured-on.svg)
@@ -48,7 +49,8 @@ files written before this are refused and must be moved out of a host's data fol
 compared with the run before only when the same judge marked both. Under another judge the pages still link the run
 before, so a reader can trace what it was measured against, but count no change and tag no conversation as now
 passing or failing. They say "Judged by another judge — this run establishes a new baseline" instead, and every run
-in a list names its judge.
+in a list names its judge. A trend of the last runs draws a group for each judge, headed by it, with its own bars
+and its own missed criteria counted against the runs it marked, so no trend and no tally mixes two judges.
 
 ## Links
 

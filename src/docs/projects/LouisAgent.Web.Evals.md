@@ -165,12 +165,16 @@ passing or failing. The line says "Judged by another judge — this run establis
 the run before's time, so a reader can open what it was measured against. The run page's figures name both runs'
 judges ([ADR 0143](../adr/0143-a-run-records-what-it-was-measured-on.md)).
 
-Under the conversations, `RunTrend` draws the last eight finished runs, a bar each as tall as its share of passed
-conversations, this run's filled and every bar a link to its run, then the criteria those runs missed most, with
-how often each was missed and how often a person flipped it, and a line that a criterion you keep flipping wants
-rewording, or to be a fact. It is plain markup over Bootstrap's flex classes and the theme's names, with no chart
-package, and it adds the tallies the rows already carry, so no run is read for it. A flip is said as a count, never
-as a rate of agreement.
+Under the conversations, `RunTrend` draws the last eight finished runs, in a group for each judge that marked them,
+since a row of bars invites reading one judge's score against another's. The groups come in the order each judge
+first ran, and each opens with its judge, "Judged by anthropic · claude-sonnet-5-5 · thinking high". Under it are
+that judge's runs, oldest first, a bar each as tall as its share of passed conversations, this run's filled and
+every bar a link to its run. Then come the criteria that judge's runs missed most, each with how often it was missed
+and how often a person flipped it, counted against the runs that judge marked, "missed in 1 of 3", so the sample
+shows. No tally adds up two judges' marks, and a judge with no run among the last eight has no group. A last line
+says that a criterion you keep flipping wants rewording, or to be a fact. It is plain markup over Bootstrap's flex
+classes and the theme's names, with no chart package, and it adds the tallies the rows already carry, so no run is
+read for it. A flip is said as a count, never as a rate of agreement.
 
 ### 8. A re-grade
 

@@ -80,6 +80,32 @@ public class RunHistoryTests
         Assert.That(most.Last(), Is.EqualTo(new CriterionTally("Lights the area", 0, 2)));
     }
 
+    /// <summary>
+    /// The last finished runs split by the judge that marked them: a history each, in the order each judge first ran,
+    /// its runs oldest first, its tallies its own. A judge whose runs are all older than the last ones has none.
+    /// </summary>
+    [Test]
+    public void SplitLastByJudge_GivesEachJudgeItsOwnRuns_AndItsOwnTallies()
+    {
+        var missed = new CriterionTally("Links the pricing page", 1, 0);
+        var rows = new[]
+        {
+            Row(5) with { JudgeModel = OnSonnet, Criteria = [missed] },
+            Row(4) with { JudgeModel = OnOpus, Criteria = [missed] },
+            Row(3) with { JudgeModel = OnSonnet, Criteria = [missed] },
+            Row(2) with { JudgeModel = OnOpus },
+            Row(1) with { JudgeModel = null }
+        };
+
+        var groups = new RunHistory(rows).SplitLastByJudge(4);
+
+        Assert.That(groups.Select(group => group.FindJudge()), Is.EqualTo(new[] { OnOpus, OnSonnet }));
+        Assert.That(groups.Select(group => group.Rows.Select(row => row.StartedAt.Day)),
+            Is.EqualTo(new[] { new[] { 17, 19 }, new[] { 18, 20 } }));
+        Assert.That(groups.Select(group => group.TallyMissedMost(RunHistory.Recent).Single().Missed),
+            Is.EqualTo(new[] { 1, 2 }));
+    }
+
     /// <summary>An eval's row carries its run before, and the change is the difference; none without one.</summary>
     [Test]
     public void AnEvalsRow_CountsTheChangeAgainstItsRunBefore()

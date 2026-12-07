@@ -118,6 +118,32 @@ public class BetterOrWorseTests
         Assert.That(criteria.Single(row => row.Contains("Lights the area")), Does.Contain("you flipped it in 1 of 2"));
     }
 
+    /// <summary>
+    /// Under two judges the last runs draw a group each, headed by its judge, oldest judge first: its own bars, and
+    /// the criteria it missed counted against the runs it judged, never added up across judges.
+    /// </summary>
+    [Test]
+    public void TheLastRuns_UnderTwoJudges_DrawAGroupEach_WithItsOwnTallies()
+    {
+        using var ctx = new BunitContext();
+        var before = BeforeRun() with { JudgeModel = OnOpus };
+        var page = new EvalPagesHost(NowRun(), runs: [RunRow.Of(NowRun()), RunRow.Of(before)]).Keeps(before)
+            .Render(ctx, Eval, NowId);
+
+        var judges = page.FindAll("[data-part=run-trend] .intro h3").Select(heading => heading.TextContent);
+        var pricing = page.FindAll("[data-part=run-trend-criterion]").Select(row => row.TextContent)
+            .Where(row => row.Contains("Links the pricing page")).ToList();
+
+        Assert.That(judges, Is.EqualTo(new[]
+        {
+            "Judged by anthropic · claude-opus-5-5 · thinking high",
+            "Judged by anthropic · claude-haiku-5-5 · thinking medium"
+        }));
+        Assert.That(page.FindAll("[data-part=run-trend] .trend-bars"), Has.Count.EqualTo(2));
+        Assert.That(pricing, Has.Count.EqualTo(2), "one row for each judge, never one row for both");
+        Assert.That(pricing, Has.All.Contains("missed in 1 of 1"));
+    }
+
     /// <summary>The evals' card says the change against the run before in one line.</summary>
     [TestCase(6, "▲ 1 more than the run before")]
     [TestCase(4, "▼ 1 fewer than the run before")]

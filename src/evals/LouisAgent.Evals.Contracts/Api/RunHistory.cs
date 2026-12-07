@@ -1,4 +1,5 @@
 using LouisAgent.Evals.Contracts.Runs;
+using LouisAgent.Evals.Contracts.Runs.Models;
 
 namespace LouisAgent.Evals.Contracts.Api;
 
@@ -49,6 +50,16 @@ public sealed record RunHistory(IReadOnlyList<RunRow> Rows)
             .ThenByDescending(tally => tally.Flipped)
             .ThenBy(tally => tally.Text, StringComparer.Ordinal)
     ];
+
+    /// <summary>
+    /// The last runs that finished, this many at most, split by the judge that marked them: a history each, in the
+    /// order each judge first ran, its runs oldest first, so no trend or tally mixes two judges' marks.
+    /// </summary>
+    public IReadOnlyList<RunHistory> SplitLastByJudge(int count) =>
+        [.. FindLastFinished(count).GroupBy(row => row.JudgeModel).Select(same => new RunHistory([.. same]))];
+
+    /// <summary>The judge that marked its runs, as its first run names it; a history split by judge has one.</summary>
+    public ResolvedModel? FindJudge() => Rows.Count > 0 ? Rows[0].JudgeModel : null;
 
     /// <summary>The runs that finished: the only ones a run is compared with.</summary>
     private IEnumerable<RunRow> Finished() => Rows.Where(row => row.Status == RunStatus.Finished);

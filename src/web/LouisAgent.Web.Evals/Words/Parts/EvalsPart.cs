@@ -372,6 +372,9 @@ public enum EvalsPart
     /// <summary>The judge a run in a list was marked by.</summary>
     JudgedBy,
 
+    /// <summary>The heading over one judge's runs in the trend of the last runs.</summary>
+    JudgeGroupTitle,
+
     /// <summary>The conversations that now pass, named.</summary>
     NowPasses,
 

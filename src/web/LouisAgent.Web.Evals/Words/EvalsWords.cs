@@ -143,6 +143,7 @@ public static class EvalsWords
         EvalsPart.ChangeSame => "the same as the run before",
         EvalsPart.NewBaseline => "Judged by another judge — this run establishes a new baseline",
         EvalsPart.JudgedBy => "judged by {0}",
+        EvalsPart.JudgeGroupTitle => "Judged by {0}",
         EvalsPart.NowPasses => "{0} now passes",
         EvalsPart.NowFails => "{0} now fails",
         EvalsPart.NowPassesTag => "now passes",
