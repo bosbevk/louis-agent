@@ -110,7 +110,8 @@ shows exactly which.
 
 `Limits:Turns`, `Limits:Delegation`, `Limits:Host` and `Limits:Web` hold every limit the engine keeps: a turn's tool
 rounds and output tokens, how deep an ask may go and how long a lookup agent may take, a skill script's and a fetch's
-waits, a page's size, and how long a tool call waits for the audit file's lock, `Limits:Host:AuditLockTimeout`. Each is at its default in `appsettings.json`, with the range it must fall in; a value outside it
+waits, a page's size, and how long a tool call waits for the audit file's lock, `Limits:Host:AuditLockTimeout`. Each
+is at its default in `appsettings.json`, with the range it must fall in; a value outside it
 stops the host, naming its key. Where a tool's description tells the model a limit, it says the host's own number.
 
 ### `Api`: the HTTP API

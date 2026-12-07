@@ -33,7 +33,8 @@ Every agent service mounts the repo at `/workspace`, its `logs/` at `/logs` and 
 `/repositories`. Over the logs, at `/logs/audit`, every agent service mounts one more named volume, `audit`, which
 holds the audit record of every tool call. Being a volume, it is a local disk to Linux, so the record gets the full
 guarantee of a flushed write, and it is root's: the runner can't write it, and the agent's file tools, which see the
-host's `logs/` through the repository, never see it. The skills are the API's alone. They live in a named volume, `skills`, that only the API mounts, at
+host's `logs/` through the repository, never see it. The skills are the API's alone. They live in a named volume,
+`skills`, that only the API mounts, at
 `/skills`. The API plants the demo's `skills/` into it once from a copy in its image, and the other three services
 ask the API for every skill over `/v1/skills`, with the API's own key ([ADR 0141](../adr/0141-one-process-owns-the-skills.md)).
 Whatever the agent starts in any of the four services, a script, git or a build, runs as `skill-runner`, a user each

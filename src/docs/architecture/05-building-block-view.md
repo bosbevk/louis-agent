@@ -363,7 +363,9 @@ the host here, not at its first chat.
 
 Then it creates the `IChatClient`, the usage ledger, the audit sink and an `AgentEngineFactory`, with the profile's
 `Thinking` and the display currency. The audit sink is the program's own, if it named one, or else the file under
-`Agent:LogDirectory`, recovered before the first call; with neither, the host stops here, naming that setting. The host's own engine has every toolset this instance can load, the `skills` toolset's tools among them. Last, it starts whatever tool discovery the program handed it, which under the ACP server is Rider's.
+`Agent:LogDirectory`, recovered before the first call; with neither, the host stops here, naming that setting. The
+host's own engine has every toolset this instance can load, the `skills` toolset's tools among them. Last, it starts
+whatever tool discovery the program handed it, which under the ACP server is Rider's.
 
 `AgentHost.BuildToolHost()`, for the MCP server, does the same without a model, because the client brings its own.
 

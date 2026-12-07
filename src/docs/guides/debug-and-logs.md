@@ -71,6 +71,31 @@ prompt text). Total one with:
 dotnet run --project src/tools/LouisAgent.UsageProbe -- --ledger logs/usage-YYYY-MM.jsonl
 ```
 
+## The audit record
+
+Every tool call is also in the audit record, apart from the logs and the ledger: what was called, its effect, and how
+it ended, but never its arguments or its result. It lives in an `audit/` folder of the folder `Agent:LogDirectory`
+names, one file a month, `audit-YYYY-MM.jsonl`. A file that ends in a torn line, from a write cut off part way, is
+never written to again, and the month carries on in `audit-YYYY-MM.2.jsonl`. Each line is chained to the one before
+it by its hash, so an edited, removed or reordered line is found by the verifier, `AuditVerifier.Verify`, which no
+program prints yet; a test or your own code calls it.
+
+The folder also holds lock files, and they matter. `append.lock` is taken for each write, so two processes never take
+the same next line. Each process that wrote has its own `writer-{id}.lock`, held for as long as it runs, and its
+records name it. At start, recovery asks those locks whether a call left open was its writer's last: a lock it can
+take means that process is gone, and the call is ended as unknown. So never delete a lock file a record names, or
+copy the folder without them: recovery then can't tell, and stops the host rather than guess. The lock files of
+processes long gone pile up, and nothing clears them yet.
+
+In the containers the record isn't in the `logs/` folder you see. Each stack keeps it in a named volume laid over
+`/logs/audit`, `audit` for the coding stack and `site-audit` and `framework-audit` for the two sites, out of the
+agent's reach. Read it with `docker cp`, as `docker cp louis_agent_api:/logs/audit ./audit-copy`.
+
+**A local run on Windows is not tamper-resistant.** Run from Rider, a host of the coding demo writes its record under
+`demos/louis-agent/logs/`, inside the repository, which an agent with write access to the workspace can change. Its
+records must not be presented as independently trustworthy evidence. Windows also gives a weaker guarantee for a flushed write than a Linux disk, and
+the start log says which facts hold.
+
 ## Docker
 
 After changing the web app or the API, rebuild the `api` image. After changing core, rebuild every image you use. A

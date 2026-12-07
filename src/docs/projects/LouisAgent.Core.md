@@ -768,7 +768,8 @@ happened. The audit record is that, kept apart from the usage ledger and the log
 cost and the logs what a process was doing; the audit says which tool ran and what became of it.
 
 Every tool reaches the record the same way. When the registry adds a tool, it wraps it in the replay recorder, if
-the engine keeps recordings, and then in `AuditedTool`, once, so whatever calls the engine's tools, the model's tool loop or the MCP server, goes
+the engine keeps recordings, and then in `AuditedTool`, once, so whatever calls the engine's tools, the model's tool
+loop or the MCP server, goes
 through the audit. A call is one of two kinds, by the effect its tool declares. A read gets one record when it ends.
 An effect, any call that isn't read-only, gets a *started* record written and flushed to the disk before the tool
 runs, and its *ended* record after. Before either, the wrapper asks the sink whether it can take a record at all, so a
@@ -843,6 +844,12 @@ folder's sync without doing it, or Docker Desktop's bind mount of a Windows fold
 file system that can't be read counts the same. The host logs the facts at start. Such a host is never reported as
 giving the full guarantee. On macOS the default file store doesn't open at all, since .NET gives no OS file lock
 there, so a host on macOS names a sink of its own.
+
+Where the folder is decides who can change the record, too. In the containers it is a root-owned volume the agent
+can't reach. A host run on Windows for development writes it under a logs folder inside the repository, which an agent
+with write access to the workspace can change, so it is not tamper-resistant, and its records must not be presented
+as independently trustworthy evidence. The chain finds an edited line, but not one written again with every line
+after it.
 
 A record of a call is not an approval of it. The MCP server publishes the registry's tools without the tool loop's
 guards or the approval gate of part 19, so its calls are recorded, not approved. One tool the MCP server adds itself,

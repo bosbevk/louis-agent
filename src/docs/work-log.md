@@ -17,12 +17,12 @@
 | Kind | Done | Open |
 |---|---|---|
 | Features (`F`) | 199 | 82 |
-| Fixes (`FX`) | 364 | 9 |
+| Fixes (`FX`) | 364 | 10 |
 | Cleanups (`CL`) | 64 | 33 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
 
-## Open (124)
+## Open (125)
 
 The open rows are in build order. The focus is the framework, getting it ready for the bill checker, its first app,
 as [the roadmap](../../ROADMAP.md) says, and Puls is sidelined until further notice. So the framework's track and
@@ -93,6 +93,7 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | F193 | Our own guidance leaves the tool results for the principles and instructions, so a tool result holds only what the tool found (Louis, 2026-12-06) | Later |
 | FX59 | binary attachments sent as files, not text | Later |
 | FX60 | a continued specialist's ledger rows name the turn that continued it | Later |
+| FX382 | The audit record's recovery reads every month's file at each start, and the writer lock files of processes long gone pile up in `audit/` | Later |
 | FX322 | `DotNetListProjects` and the docs pack's `SearchDocs` walk with `SearchOption.AllDirectories`, so a link inside the folder they walk is followed; both could take `WorkspaceWalk` as FX319's searches do | Later |
 | CL88 | Review .NET 11's Blazor analyzer warnings, BL0012 (4 calls) and BL0016 (15 calls), each by its callers, with both rules kept on | Later |
 | FX324 | A peer sub-session's create is sent with the turn's token, so a stop that lands while the peer answers loses the child's id and only the peer's idle timeout ends it (`PeerSession`), as the evals' open did before CL87 | Later |
@@ -849,7 +850,9 @@ here. When work removes one, delete it here, as *Finishing a feature* in the
    → [**F15** Model limits and local models](features/F15-model-limits.md) (the capability check per model).
 4. **No rate limiting, and an audit record that doesn't yet say who allowed a call or why**: every tool call is
    recorded with what became of it (F42.3.1), but not its principal, its authority or its cause, and the MCP server's
-   own guidance tool is outside it. → **F42** Safety and audit (*Now*, Phase 7), F42.3.2 and F42.3.3.
+   own guidance tool is outside it. A host run on Windows for development keeps it inside the repository, where an
+   agent with write access to the workspace can change it, so it is not tamper-resistant evidence. → **F42** Safety
+   and audit (*Now*, Phase 7), F42.3.2 and F42.3.3.
 5. **10 tool rounds per message** (`MaximumIterationsPerRequest`): a long task stops mid-way and needs a follow-up
    message to continue. The orchestrator does this automatically ("Continue the fix…"); most demo fixes take 2-3
    messages. → [**F10** Settings per role and per session](features/F10-route-settings.md) (*Later*).

@@ -444,6 +444,8 @@ eval is one file of conversations beside the identity it proves: facts told in c
 - [ ] Tools take plain data and return text; a failure is text with its reason; a waiting tool takes a `CancellationToken`.
 - [ ] Every tool declares its `[ToolEffect]` from what its code does, a process as destructive and open-world, and
   the pack's design doc says why.
+- [ ] An effect throws `EffectNotAppliedException` only from a check made before anything changed, since the audit
+  record then says it failed rather than unknown.
 - [ ] Session input (the user's place) also arrives as a parameter.
 - [ ] Outside data is framed as data; output is bounded.
 - [ ] Every text is a message enum member, with a golden of the model-facing ones.

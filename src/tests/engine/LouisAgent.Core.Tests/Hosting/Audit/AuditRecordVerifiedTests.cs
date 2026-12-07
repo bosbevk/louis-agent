@@ -78,7 +78,9 @@ public class AuditRecordVerifiedTests
         });
     }
 
-    /// <summary>An engine over the note tools, with a model that reads, then writes, then answers, and this record.</summary>
+    /// <summary>
+    /// An engine over the note tools, with a model that reads, then writes, then answers, and this record.
+    /// </summary>
     private static AgentEngine Engine(IAuditSink record)
     {
         var model = new FakeChatClient(_ => Calls("call_1", "ReadNote"), _ => Calls("call_2", "WriteNote"),
