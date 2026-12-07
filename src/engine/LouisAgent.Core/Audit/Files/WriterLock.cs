@@ -8,8 +8,9 @@ namespace LouisAgent.Core.Audit.Files;
 /// process ends so that another process's recovery can tell it is alive.
 /// </summary>
 /// <remarks>
-/// One per folder in a process, never one per sink: a Linux lock belongs to the process, so two sinks of one process
-/// can't tell each other apart by their locks, and closing any handle to the file would let the lock go.
+/// Multiton, keyed by the folder: one instance per folder in a process, never one per sink. A Linux lock belongs to
+/// the process, so two sinks of one process can't tell each other apart by their locks, and closing any handle to
+/// the file would let the lock go; a second instance for the same folder would be both.
 /// </remarks>
 public sealed class WriterLock
 {

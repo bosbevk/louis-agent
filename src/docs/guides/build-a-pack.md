@@ -145,8 +145,10 @@ forgotten declaration gets more care, never less. `EveryToolDeclaresItsEffectTes
 The effect also decides how the engine's audit record writes each call down
 ([ADR 0144](../adr/0144-auditable-tool-execution.md)). A read gets one record when it ends. Anything that isn't
 read-only has its start written to the disk before it runs, and if it throws, times out or is cancelled, the record
-calls it unknown, since it may have changed something before it stopped, and the model is told not to repeat it
-before checking. So when your tool fails before it has done anything, say so: throw `EffectNotAppliedException`
+calls it unknown, since it may have changed something before it stopped. The model still reads your tool's own
+failure, as it would without the record; only when the record can't write the call's end is the model told instead
+that the outcome is unknown and not to repeat the call before checking. So when your tool fails before it has done
+anything, say so: throw `EffectNotAppliedException`
 (`LouisAgent.Abstractions.Tools.Outcomes`), and the call is recorded as failed instead. Throw it only from a check
 that comes before any change, never after one may have begun, or the record would call a change that happened a
 failure.

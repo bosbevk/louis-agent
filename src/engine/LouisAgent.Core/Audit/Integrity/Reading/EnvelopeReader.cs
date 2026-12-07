@@ -40,7 +40,7 @@ internal static class EnvelopeReader
         if (NameAt(ref json, 2) is { } previousName) return previousName;
         if (HashAt(ref json, out string? previous) is { } previousProblem) return previousProblem;
 
-        // The record is kept as the bytes it is, whatever fields it holds, so a newer writer's line still holds.
+        // The record is kept as the bytes it is, whatever fields it holds, since the chain's hash is over those bytes.
         if (TornThenRecord(ref json, out IReadOnlyList<TornBytes> torn) is { } recordName) return recordName;
         if (!json.Read() || json.TokenType != JsonTokenType.StartObject) return EnvelopeProblem.WrongType;
         int recordStart = (int)json.TokenStartIndex;

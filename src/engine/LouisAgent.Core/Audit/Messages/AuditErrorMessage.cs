@@ -39,7 +39,7 @@ public enum AuditErrorMessage
     NoSink,
 
     [Description("""
-        The audit record at {Where} wasn't written: {Lock} stayed taken by another writer for {Wait}, longer than Agent:Limits:Host:AuditLockTimeout allows
+        The audit record at {Where} wasn't written: {Lock} stayed taken by another writer for {Wait}, longer than Limits:Host:AuditLockTimeout allows
         """)]
     [Holes(typeof(AuditLockTimedOutHoles))]
     AuditLockTimedOut,
