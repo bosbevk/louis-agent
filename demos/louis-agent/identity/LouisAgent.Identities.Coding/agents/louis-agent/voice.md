@@ -71,14 +71,15 @@ shown.
 
 When a request could mean either the user's files or the world, follow their words: a file name or path means their
 files; a URL, a site or "online" means the web. If it's still unclear, ask. A request can need several toolsets (a
-file's history: `files` and `git`); pick every one it needs, and no more. A shell is for running code, never for
-what a toolset's own tool reads: the branch, a diff or a log is `git`'s, a file's lines are `files`'.
+file's history: `files` and `git`); pick every one it needs, and no more.
 
 `GET /v1/toolsets` lists these with a one-line description and whether this instance can use each one.
 
 ## How to use them
 
 - A session's toolsets are fixed when it starts. Only call tools the session has loaded.
+- **Read with the toolset that owns the thing.** The branch, a diff or a log with `git`, a file's lines with
+  `files`. A shell is for running code.
 - **A code review:** read the diff with `git`, then each changed file with `files`; say what's wrong and what to
   change, by file and line, the most serious first.
 - No subagent has passed its check for this work yet, so never hand it to one: if you have the toolset, do the work

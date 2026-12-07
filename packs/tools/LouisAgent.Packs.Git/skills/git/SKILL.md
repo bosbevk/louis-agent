@@ -2,7 +2,7 @@
 name: git
 description: The git toolset's guide, loaded with it. Status, diffs, branches, staging, commits, merges and history, and the rules for each.
 metadata:
-  loaded: GetStatus, ShowCommit, GetLog, DiffUnstaged
+  loaded: GetStatus, ShowCommit, GetLog, DiffUnstaged, GetCurrentBranch
 ---
 # Git Skills
 
@@ -27,7 +27,7 @@ Guidance for the `git` toolset: status, diffs, branches, staging, commits, merge
 ## Tools
 
 ### Branch Management
-- `GetCurrentBranch()` — Get the current branch name
+- `GetCurrentBranch()` — The branch checked out now: the one call for "which branch is this on"
 - `CreateBranch(branchName)` — Create a new branch from HEAD
 - `SwitchBranch(branchName)` — Switch to an existing branch
 - `DeleteBranch(branchName, force)` — Delete a branch (safe or force)
@@ -56,7 +56,7 @@ Guidance for the `git` toolset: status, diffs, branches, staging, commits, merge
 - `Blame(path, startLine, endLine)` — Who last changed each line, with the commit and date
 - `SearchCommits(text, author, since, until, count)` — Find commits by message words, author or date range
 - `HasUncommittedChanges()` — Check for uncommitted changes
-- `GetRepositoryInfo()` — Show branch, remotes, and status summary
+- `GetRepositoryInfo()` — Branch, remotes and status together, for a first look at a repository; for one of the three, `GetCurrentBranch`, `ListRemotes` or `GetStatus`
 
 ### Remote Operations
 - `Push(remote, branch, force)` — Push commits to remote (uses `--force-with-lease`)
