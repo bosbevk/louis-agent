@@ -30,7 +30,10 @@ their Dockerfiles in `demos/louis-agent/docker/images/`.
 | `ollama-amd` | `ollama/Dockerfile.ollama-amd` | The same on an AMD GPU (ROCm, Linux hosts) with a 32k-token context, only with `--profile ollama-amd` |
 
 Every agent service mounts the repo at `/workspace`, its `logs/` at `/logs` and `REPOSITORIES_PATH` at
-`/repositories`. The skills are the API's alone. They live in a named volume, `skills`, that only the API mounts, at
+`/repositories`. Over the logs, at `/logs/audit`, every agent service mounts one more named volume, `audit`, which
+holds the audit record of every tool call. Being a volume, it is a local disk to Linux, so the record gets the full
+guarantee of a flushed write, and it is root's: the runner can't write it, and the agent's file tools, which see the
+host's `logs/` through the repository, never see it. The skills are the API's alone. They live in a named volume, `skills`, that only the API mounts, at
 `/skills`. The API plants the demo's `skills/` into it once from a copy in its image, and the other three services
 ask the API for every skill over `/v1/skills`, with the API's own key ([ADR 0141](../adr/0141-one-process-owns-the-skills.md)).
 Whatever the agent starts in any of the four services, a script, git or a build, runs as `skill-runner`, a user each
@@ -65,7 +68,11 @@ are there.
 `src/site/docker/docker-compose.yml` runs the framework's two websites. The `site` service is louis-agent.dev on
 `127.0.0.1:${SITE_PORT:-5080}`, built by `src/site/docker/Dockerfile`, and it keeps its logs and its saved data on the
 host. The `framework` service is the framework's own site on `127.0.0.1:${FRAMEWORK_PORT:-5084}`, built by
-`Dockerfile.framework`. Both run on the smaller ASP.NET image, since neither runs `dotnet` tools.
+`Dockerfile.framework`. Both run on the smaller ASP.NET image, since neither runs `dotnet` tools. Each keeps its audit
+record in a named volume of its own, `site-audit` or `framework-audit`, laid over `/logs/audit`, so a site's program
+run on the PC, which writes the same logs folder, never shares that record's chain with its container. In Azure the
+logs folder is a file share over SMB, which the record reports as an acknowledged flush only, never the full
+guarantee.
 
 Both services keep their chats in a MongoDB beside them, the `sessions-mongo` service, in the one database, so
 restarting a site doesn't end a visitor's conversation. It runs `mongo:7.0`, the same image CI tests the store on. It

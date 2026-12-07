@@ -47,6 +47,8 @@ services:
     volumes:
       - ../../../:/workspace
       - ../logs:/logs
+      # The audit record, laid over the logs' audit folder: root's, out of reach of the runner and the agent's tools.
+      - audit:/logs/audit
       - ${REPOSITORIES_PATH}:/repositories
     stdin_open: true
     tty: true
@@ -81,6 +83,8 @@ services:
     volumes:
       - ../../../:/workspace
       - ../logs:/logs
+      # The audit record, laid over the logs' audit folder: root's, out of reach of the runner and the agent's tools.
+      - audit:/logs/audit
       - ${REPOSITORIES_PATH}:/repositories
     stdin_open: true
     networks:
@@ -125,6 +129,8 @@ services:
       # The skills, the API's alone: a named volume no other service mounts, seeded once from the image's seed.
       - skills:/skills
       - ../logs:/logs
+      # The audit record, laid over the logs' audit folder: root's, out of reach of the runner and the agent's tools.
+      - audit:/logs/audit
       - ${REPOSITORIES_PATH}:/repositories
     networks:
       - default
@@ -155,6 +161,8 @@ services:
     volumes:
       - ../../../:/workspace
       - ../logs:/logs
+      # The audit record, laid over the logs' audit folder: root's, out of reach of the runner and the agent's tools.
+      - audit:/logs/audit
       - ${REPOSITORIES_PATH}:/repositories
     stdin_open: true
     tty: true
@@ -236,6 +244,8 @@ volumes:
   ollama_data:
   # The skills the API owns; it outlives a rebuild, and only the API's seed route adds to it from a newer seed.
   skills:
+  # The audit record every service writes, one chain, kept apart from the repository and the host's logs folder.
+  audit:
 
 networks:
   default:

@@ -57,6 +57,24 @@ public class SiteImageTests
             Does.Contain("- \"127.0.0.1:${SITE_PORT:-5080}:8080\""));
 
     /// <summary>
+    /// Each site's container keeps its audit record in a named volume of its own, never in the logs folder its program
+    /// writes when it runs on the PC, so no folder's record has a writer on Windows and one in Linux at once.
+    /// </summary>
+    [Test]
+    public void EachSitesContainer_KeepsItsAuditRecordInAVolume()
+    {
+        var compose = Lines("src/site/docker/docker-compose.yml");
+        var declared = compose.Skip(Array.LastIndexOf(compose, "volumes:"));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(compose, Does.Contain("- site-audit:/logs/audit"));
+            Assert.That(compose, Does.Contain("- framework-audit:/logs/audit"));
+            Assert.That(declared, Does.Contain("site-audit:").And.Contain("framework-audit:"));
+        });
+    }
+
+    /// <summary>
     /// In its container the site shows costs in rand, on the PC as in Azure: the same culture, so the guide's line
     /// under an answer reads R, not the dollars it is charged in. And it paces the guide's words, so they are paced
     /// once, by the server, and the page leaves its own pacer off. Each holds the docs and the price tables the image

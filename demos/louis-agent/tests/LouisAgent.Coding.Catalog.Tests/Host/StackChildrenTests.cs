@@ -257,4 +257,25 @@ public class StackChildrenTests
             Assert.That(compose, Has.None.EqualTo("- type: tmpfs"));
         });
     }
+
+    /// <summary>
+    /// Each service that writes its logs to the host keeps its audit record in a named volume of its own folder, which
+    /// root owns and the runner can't write, so neither a child nor the agent's file tools, which see the host's
+    /// folder through the repository, can reach it.
+    /// </summary>
+    [Test]
+    public void EachServiceWritingLogs_KeepsItsAuditRecordInTheVolume()
+    {
+        var compose = Lines("demos/louis-agent/docker/docker-compose.yml");
+        // The file's own volumes are its last block of them, after every service's.
+        int volumes = Array.LastIndexOf(compose, "volumes:");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(compose.Count(line => line == "- ../logs:/logs"), Is.EqualTo(4), "the services writing logs");
+            Assert.That(compose.Count(line => line == "- audit:/logs/audit"), Is.EqualTo(4));
+            Assert.That(compose.Skip(volumes).Where(line => !line.StartsWith('#')).TakeWhile(line => line != "networks:"),
+                Does.Contain("audit:"));
+        });
+    }
 }
