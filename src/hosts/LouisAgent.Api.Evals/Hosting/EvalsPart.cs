@@ -1,9 +1,12 @@
 using LouisAgent.Api.Config;
 using LouisAgent.Api.Evals.Config;
 using LouisAgent.Api.Hosting;
+using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Hosting.Builder;
+using LouisAgent.Evals.Contracts.Runs.Models;
+using LouisAgent.Evals.Runs;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -28,15 +31,23 @@ public static class EvalsPart
         // Their settings, the host's Evals section, checked as the host starts.
         SettingsSection.Bind<EvalsOptions, EvalsOptionsValidator>(agent.Services, EvalsOptions.Section);
 
-        agent.Services.AddEvals(Judge);
+        agent.Services.AddEvals(Judge, JudgeModel);
         agent.Services.AddSingleton(new HostPart(HostStage.Routes, MapRoutes));
         return agent;
     }
 
-    /// <summary>The judge's client, on the host's provider and its ledger.</summary>
+    /// <summary>The judge's client, on its profile and the host's ledger.</summary>
     private static IChatClient Judge(IServiceProvider provider) =>
-        EvalsStartup.JudgeClient(provider.GetRequiredService<AgentHostContext>(),
-            provider.GetRequiredService<HostServices>().ClientFactory(), provider.GetRequiredService<EvalsOptions>());
+        EvalsStartup.JudgeClient(provider.GetRequiredService<AgentHostContext>(), JudgeLlm(provider),
+            provider.GetRequiredService<HostServices>().ClientFactory());
+
+    /// <summary>The model the judge's client runs on, from the same settings; each run it grades records it.</summary>
+    private static ResolvedModel JudgeModel(IServiceProvider provider) => ResolvedModels.From(JudgeLlm(provider));
+
+    /// <summary>The judge's settings, read from the evals' settings and the host's profiles.</summary>
+    private static LlmOptions JudgeLlm(IServiceProvider provider) =>
+        provider.GetRequiredService<EvalsOptions>()
+            .JudgeLlm(provider.GetRequiredService<IOptions<LlmSettings>>().Value);
 
     /// <summary>The evals' routes on the API's group, behind the admin key the API read.</summary>
     private static void MapRoutes(HostStageContext stage) =>

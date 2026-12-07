@@ -8,12 +8,13 @@ namespace LouisAgent.Core.Delegation.Messages;
 
 /// <summary>
 /// What a sequence's steps are sent and what the asker's model gets back: the first message with the answers before,
-/// the last answer under a line naming each step, where and why a sequence stopped, and why one can't run.
+/// what was left out or cut to keep a step's input within its limit, the last answer under a line naming each step,
+/// where and why a sequence stopped, and why one can't run.
 /// </summary>
 /// <remarks>
 /// Its own enum beside <see cref="SubSessionToolMessage"/>, which holds one ask's texts and has no room left under
 /// the size limit. Like that enum's footers, a line names what each step did, never what it used, so a replay still
-/// matches (FX27).
+/// matches.
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0009-message-text-as-enum-templates.md">ADR 0009: message text as enum templates</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0117-one-address-for-every-agent-call.md">ADR 0117: one address for every agent call</seealso>
@@ -31,6 +32,16 @@ public enum SequenceToolMessage
     [Description("{Address} answered:\n{Answer}")]
     [Holes(typeof(SequenceStepAnsweredHoles))]
     SequenceStepAnswered,
+
+    [Description("(Earlier answers left out to stay within {Limit} characters: {Count}.)")]
+    [Holes(typeof(SequenceAnswersLeftOutHoles))]
+    SequenceAnswersLeftOut,
+
+    [Description("""
+                 (Cut to stay within {Limit} characters: the first {Kept} of the answer's {Total} characters are above.)
+                 """)]
+    [Holes(typeof(SequenceAnswerCutHoles))]
+    SequenceAnswerCut,
 
     // What the asker gets back.
     [Description("({Number}) {Address} did: {Did}")]
@@ -60,6 +71,12 @@ public enum SequenceToolMessage
         "Error: the sequence {Sequence} can't run: a sequence needs at least {Minimum} steps, and it has {Count}.")]
     [Holes(typeof(SequenceTooShortHoles))]
     SequenceTooShort,
+
+    [Description("""
+                 Error: the sequence {Sequence} can't run: its first message is {Length} characters, more than the {Limit} a step's input may hold. Ask it with a shorter message.
+                 """)]
+    [Holes(typeof(SequenceFirstMessageTooLongHoles))]
+    SequenceFirstMessageTooLong,
 
     [Description(
         "Error: the sequence {Sequence} can't run: its step '{Step}' is no address in the Calls of the agent that " +

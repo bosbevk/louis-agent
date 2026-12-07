@@ -1,4 +1,5 @@
 using System.Text.Json;
+using LouisAgent.Abstractions.Guardrails.Frames;
 using LouisAgent.Core.Agent.Replay;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Choices;
@@ -9,7 +10,7 @@ using Microsoft.Extensions.AI;
 namespace LouisAgent.Core.Tests.Agent.Replay;
 
 /// <summary>
-/// A tool's answers recorded under the session's trial and played back when the model is (FX235). Each tool here
+/// A tool's answers recorded under the session's trial and played back when the model is. Each tool here
 /// counts its runs: a replay with the model must never run it, and a replay with a live model always does.
 /// </summary>
 public class RecordedToolTests
@@ -85,7 +86,7 @@ public class RecordedToolTests
     /// <summary>
     /// The same tool asked the same thing twice in one trial, by two calls, can answer two things (a run read back
     /// before and after it grew): each call is replayed with its own answer, by the model's id for the call, even in
-    /// the other order (FX258: the second call was played the first one's answer).
+    /// the other order.
     /// </summary>
     [Test]
     public async Task TwoCallsWithTheSameArguments_EachReplayTheirOwnAnswer()
@@ -240,6 +241,31 @@ public class RecordedToolTests
             Assert.That(Json(withLiveModel), Is.EqualTo(Json("4 lines")));
             Assert.That(_runs, Is.EqualTo(2));
             Assert.That(_folder.Trials, Is.Empty, "nothing recorded");
+        });
+    }
+
+    /// <summary>
+    /// An agent's answer, framed where the tool writes it, replays byte for byte, and the same answer framed again
+    /// after the recording, as the oversized-result guard frames, gives the same bytes: the boundary is the text's own.
+    /// </summary>
+    [Test]
+    public async Task AFramedAnswer_ReplaysTheSameBytes()
+    {
+        var agent = new OutsideSource(OutsideSourceKind.AgentAnswer, "testprod");
+        string framed = new OutsideText(agent, "Booked for Friday.").Framed();
+
+        object? live;
+        using (Flow(WebReplayMode.Record, model: false))
+            live = await Recorded(Search(framed)).InvokeAsync(Query("book"));
+
+        object? replayed;
+        using (Flow(WebReplayMode.Replay, model: true))
+            replayed = await Recorded(Search("never run")).InvokeAsync(Query("book"));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(Json(replayed), Is.EqualTo(Json(live)));
+            Assert.That(Json(replayed), Is.EqualTo(Json(new OutsideText(agent, "Booked for Friday.").Framed())));
         });
     }
 

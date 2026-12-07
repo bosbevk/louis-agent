@@ -42,6 +42,11 @@ internal sealed class TurnTools : IDisposable
     /// </summary>
     public Conversation Chat { get; }
 
+    /// <summary>
+    /// The tool the turn's answer owes while the model is asked for it; while it is set, no other tool runs.
+    /// </summary>
+    public string? Owed { get; set; }
+
     /// <summary>The drafts the turn's chat kept, each with the hash of the version it kept.</summary>
     public IReadOnlyDictionary<string, SkillDraftHash> Drafts => Chat.Drafts;
 

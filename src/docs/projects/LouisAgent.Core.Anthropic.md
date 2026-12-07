@@ -101,7 +101,24 @@ by its own name in the same answer. This is the custom search Anthropic document
 used, because the SDK's adapter drops its blocks from the next request. A run on Haiku 5.5 with thinking on proved
 that the found tool is called, the request after it is accepted with its thinking, and the cache is read.
 
-### 7. Its failures, named
+### 7. Asking for a tool an answer owes
+
+An identity may end every answer with one tool, as the guide ends with its choices, and when an answer ends without
+it core asks the model for it again ([core's turn](LouisAgent.Core.md)). Claude's models don't all take the same
+request for that. Haiku 5.5, and the first Opus 5 and Sonnet 5, may be made to call one tool, and
+`CreateOwedToolChoice(options)` gives them core's forced way. Fable 5.1 and 5.2, Mythos 5.1 and 5.2, Opus 5.5 and
+Sonnet 5.5 answer such a request with an error, so they are left to choose. That is the way `AnthropicOwedToolChoice`
+gives every model it doesn't list, a new one too. Anything it doesn't name is left to choose, which every model takes,
+so the worst a missing name costs is one more request.
+
+A model left to choose gets core's `AutoToolChoice`: it is asked with the very same tools the chat always sent, its
+thinking kept, since Claude checks its thinking against them. No tool is sent `strict`. Strict only holds a call's
+arguments to its schema once the model makes the call; it never makes the model call. And it compiles every strict
+schema into a grammar with limits of its own, so one schema the grammar refuses, such as a choice that may be left
+empty, fails every request of the chat with a 400. What strict would catch, core's guards already catch: a call
+missing an argument is refused with words the model can act on, and while the tool is owed only it runs.
+
+### 8. Its failures, named
 
 Claude fails in a few ways that core treats differently, and `CreateFailures(options)` gives `AnthropicFailures`, which
 reads the SDK's own exceptions. The SDK already waits and asks again when a request fails before its stream starts,
@@ -114,7 +131,7 @@ billing problem answers 402. The time access comes back is read from Anthropic's
 on 2026-12-01 at 00:00 UTC", with plain string methods. Anything else, a bad request or an ordinary rate limit the SDK
 already waited out, is neither.
 
-### 8. Where the factory comes in
+### 9. Where the factory comes in
 
 `LlmClientFactory`, in core, is the registry that ties this together. It finds the provider by its name, wraps the
 client for caching, and asks the provider for its mapper and its markers. If a program handed it no providers at
@@ -139,6 +156,7 @@ src/engine/LouisAgent.Core.Anthropic/
 ├── Thinking/ThinkingBudget.cs      # the budget swap for Claude models before 4.6
 ├── Thinking/AnthropicDropBlock.cs  # a resumed chat's thinking: the API asked to drop the blocks that fail
 ├── ToolSearch/                 # tool search (F97.3): AnthropicToolSearch, its client, DeferredFunction, ToolReferences
+├── ToolChoice/                 # an owed tool: AnthropicOwedToolChoice (which models are forced, and which are left to choose)
 ├── Failures/AnthropicFailures.cs  # a failure named (F8): an overload in a stream, the three account limits
 └── Messages/AnthropicErrorMessage.cs
 src/tests/engine/LouisAgent.Core.Anthropic.Tests/   # the provider, the budget and drop_block, the markers on the wire, the mapper, the lifetimes
@@ -157,7 +175,9 @@ profile that names no provider gets this one, and one that names no model gets `
 The tests are in `src/tests/engine/LouisAgent.Core.Anthropic.Tests`, and they need no network. They check that the
 provider answers to its setting's name, refuses without a key, and gives its own mapper and its markers with the
 lifetime named, or no markers when caching is off. They check the thinking-budget swap and which models get it.
-And on a stub handler, they check the markers as they go over the wire and the cache-write lifetimes.
+And on a stub handler, they check the markers as they go over the wire and the cache-write lifetimes. They check
+which models are made to call an owed tool and which are left to choose, and that on the latter the ask sends no
+forced `tool_choice` and no tool `strict`.
 
 ## Limits and plans
 

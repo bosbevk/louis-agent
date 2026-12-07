@@ -2,18 +2,21 @@ using LouisAgent.Evals.Contracts.Api;
 using LouisAgent.Evals.Contracts.Grading;
 using LouisAgent.Evals.Contracts.Runs;
 using LouisAgent.Evals.Contracts.Runs.Answers;
+using LouisAgent.Evals.Contracts.Runs.Models;
 using LouisAgent.Evals.Contracts.Transcripts;
 
 namespace LouisAgent.Evals.Tests.Runs.Comparison;
 
 /// <summary>
-/// F126.4: a run compared with the run before it, asked of the run: how many passed before and now, which
+/// A run compared with the run before it, asked of the run: how many passed before and now, which
 /// conversations now pass and now fail, which criteria were added and taken out, how many marks were kept, and which
 /// conversations were left out; and each criterion the run missed or a person flipped, named once.
 /// </summary>
 public class RunChangeTests
 {
     private static readonly DateTimeOffset Started = new(2026, 11, 23, 13, 19, 0, TimeSpan.Zero);
+    private static readonly ResolvedModel OnHaiku = new("anthropic", "claude-haiku-5-5", "medium");
+    private static readonly ResolvedModel OnOpus = new("anthropic", "claude-opus-5-5", "high");
     private static readonly Flip Flipped = new(Started.AddHours(1));
 
     /// <summary>The passed counts, and the conversations that now pass and now fail, each in the run's order.</summary>
@@ -53,6 +56,21 @@ public class RunChangeTests
         Assert.That(change.CriteriaKept, Is.EqualTo(2), "Moves on, in each of two repeats");
     }
 
+    /// <summary>
+    /// Under another judge no mark is kept, even one the same as before: every criterion was asked again, so each is
+    /// counted as judged.
+    /// </summary>
+    [Test]
+    public void CompareWith_UnderAnotherJudge_KeepsNoMark_AndCountsEveryCriterionJudged()
+    {
+        var before = Run(Conversation("guide-walk", met: true, criteria: ["Moves on", "Lights the area"]));
+        var now = before with { JudgeModel = OnOpus };
+
+        var change = now.CompareWith(before);
+
+        Assert.That((change.CriteriaKept, change.CriteriaJudged), Is.EqualTo((0, 4)));
+    }
+
     /// <summary>A conversation the run before had and this run doesn't is left out.</summary>
     [Test]
     public void CompareWith_NamesTheConversationsLeftOut()
@@ -85,7 +103,8 @@ public class RunChangeTests
 
     /// <summary>A finished run of these conversations.</summary>
     private static EvalRun Run(params ConversationRun[] conversations) =>
-        new("20261123-131900-guide", "guide", "louis-agent-guide", RunKind.Live, 2, Started, conversations)
+        new("20261123-131900-guide", "guide", "louis-agent-guide", OnHaiku, OnHaiku, RunKind.Live, 2, Started,
+            conversations)
         {
             Status = RunStatus.Finished,
             EndedAt = Started.AddMinutes(6)

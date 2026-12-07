@@ -97,13 +97,41 @@ public class FrameworkSkillsTests
     }
 
     /// <summary>
-    /// FX236: under the code, every setting the program needs, one line each, not one of them; Orbi's baseline named
-    /// only the model key.
+    /// Under the code, every setting the program needs, one line each, not one of them; Orbi's baseline named only the
+    /// model key.
     /// </summary>
     [Test]
     public void UnderTheCode_ItNamesEverySettingItNeeds() =>
-        Assert.That(Read("voice.md"),
-            Does.Contain("every setting it needs to run").And.Contain("a second fenced block"));
+        Assert.That(Skill("write-code"),
+            Does.Contain("every setting it needs to run").And.Contain("a fenced block of its own"));
+
+    /// <summary>
+    /// A model key is set the way the page sets it, as a user secret, since a key is never written into a file the
+    /// developer might commit; any other setting is a line of its own.
+    /// </summary>
+    [Test]
+    public void UnderTheCode_AKeyIsSetAsTheUserSecretThePageGives() =>
+        Assert.That(Skill("write-code"),
+            Does.Contain("a key as the page's `dotnet user-secrets set` line")
+                .And.Contain("any other setting as `NAME=value`"));
+
+    /// <summary>
+    /// Code comes whole from a listing, each file in its own block, the page's unchanged: Orbi once made up a program's
+    /// calls and changed the page's composition.
+    /// </summary>
+    [Test]
+    public void Code_ComesWholeFromAListing_ThePagesUnchanged()
+    {
+        string skill = Skill("write-code");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(skill, Does.Contain("Never write a line no listing has"));
+            Assert.That(skill, Does.Contain("Never change the page's listing"));
+            Assert.That(skill, Does.Contain("src/docs/projects/LouisAgent.Cli.md"));
+            Assert.That(Read("voice.md"), Does.Contain("`louis-agent-framework/write-code`"));
+        });
+    }
 
     /// <summary>
     /// FX237: never an answer without words, a page shown or a choice card alone; once in three Orbi answered a
@@ -123,4 +151,36 @@ public class FrameworkSkillsTests
         Assert.That(Read("voice.md"), Does.Contain("the last line of your words"));
         Assert.That(Skill("explain-code"), Does.Contain("one sentence, never two"));
     }
+
+    /// <summary>
+    /// The skill's steps and its example stay on the listing's lines, as its first rule asks: neither tells where the
+    /// listing is handed, nor where a type lives, since a doc says that and the lines don't.
+    /// </summary>
+    [Test]
+    public void ExplainingCode_ItsStepsAndExample_StayOnTheListing() =>
+        Assert.That(Skill("explain-code"),
+            Does.Not.Contain("hands its builder").And.Not.Contain("where in the framework each type lives"));
+
+    /// <summary>
+    /// Each line of a listing gets one sentence and no second: Haiku's second sentence on a line is where a claim the
+    /// lines don't hold came in, the file that calls this one or what runs after; and a sentence after the last
+    /// call, summing the chain up, said where the method is handed. What a line plainly shows, the calls being one
+    /// chain, stays allowed.
+    /// </summary>
+    [Test]
+    public void ExplainingCode_EachLineGetsOneSentence_AndTheWalkEndsAtTheLast() =>
+        Assert.That(Skill("explain-code"),
+            Does.Contain("each in one sentence of its own, never two").And.Contain("ends the walk")
+                .And.Contain("no sentence sums the chain up").And.Contain("plainly shows is on it")
+                .And.Not.Contain("how the calls chain"));
+
+    /// <summary>
+    /// Once a page is open, the answer is one sentence on what to look at there, never two, since the page shows the
+    /// rest; a walkthrough's stop keeps its own skill's two sentences.
+    /// </summary>
+    [Test]
+    public void AfterAPageOpens_TheWholeAnswerIsOneSentence_AWalkthroughStopIsItsSkills() =>
+        Assert.That(Read("voice.md"),
+            Does.Contain("your whole answer is one sentence on what to look at there, never two")
+                .And.Contain("A walkthrough's stop is your `louis-agent-framework/walk-a-page` skill's"));
 }

@@ -161,8 +161,10 @@ public class LookupAskTests
             "the peer derives the toolset from the tool");
 
         Assert.That(answer,
-            Does.StartWith("shop: Checkers").And
-                .Contain($"[Lookup {Role} on ollama-puls with FetchUrl"));
+            Does.StartWith($"<outside-text kind=\"agent-answer\" name=\"{Address}\" ")
+                .And.Contain("\">\nshop: Checkers")
+                .And.Contain($"\">\n\n[Lookup {Role} on ollama-puls with FetchUrl"),
+            "the answer framed, and the footer, which is ours, after the frame");
         UsageRecord row = sink.Records.Single();
         Assert.That((row.Purpose, row.Model, row.Session, row.Turn, row.Parent),
             Is.EqualTo(("sub_session", $"lookup:{Role}", "sess_cook", (int?)2, "sess_puls#1")));
@@ -434,7 +436,7 @@ public class LookupAskTests
         using (SubSessionRegistry.Use(registry))
             answer = await Tools(handler).AskLookupAgent(Address, "FetchUrl", "a page");
 
-        Assert.That(answer, Does.StartWith("shop: Checkers").And.Not.Contain("handle"));
+        Assert.That(answer, Does.Contain("\">\nshop: Checkers").And.Not.Contain("handle"));
         Assert.That(registry.Open, Is.Empty, "the chat's three places stay for its subagents");
         Assert.That(deletes, Is.EqualTo(1));
         Assert.That(typeof(AskAgentTools).GetMethods().Select(m => m.Name),

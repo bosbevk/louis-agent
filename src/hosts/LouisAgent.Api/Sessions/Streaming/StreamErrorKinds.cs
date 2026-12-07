@@ -2,6 +2,7 @@ using System.Globalization;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Api.Messages;
 using LouisAgent.Api.Messages.Holes.Turns;
+using LouisAgent.Core.Agent.Turns.Ending;
 using LouisAgent.Core.Llm.Failures;
 using LouisAgent.Core.Llm.Replay;
 using LouisAgent.Core.Usage.Budgets;
@@ -11,12 +12,12 @@ namespace LouisAgent.Api.Sessions.Streaming;
 
 /// <summary>
 /// What a failed turn's error event says went wrong: its kind, and the words the client shows. A replay with no
-/// recorded answer is a replay miss and keeps its own message; an account limit and one of the site's own budgets
-/// each have their kind and our words; anything else is the API's own failure, and the person in the chat reads a
-/// plain sentence while the exception goes to the log.
+/// recorded answer is a replay miss and keeps its own message; an account limit, one of the site's own budgets and an
+/// answer missing its ending each have their kind and our words; anything else is the API's own failure, and the
+/// person in the chat reads a plain sentence while the exception goes to the log.
 /// </summary>
 /// <remarks>
-/// The one place the API turns an exception into what the stream says (FX26, FX239), so the stream's format only
+/// The one place the API turns an exception into what the stream says, so the stream's format only
 /// writes what it is handed, and a new kind is one more arm here. The exception's own text never reaches a visitor:
 /// it can name the provider, its SDK and a request id, which mean nothing to them and tell a stranger too much. Guard
 /// clauses, one kind of failure each, from the top (ADR 0051).
@@ -35,6 +36,7 @@ internal static class StreamErrorKinds
         AccountLimitException => StreamErrorKind.AccountLimit,
         BudgetReachedException { Reached.Asks: true } => StreamErrorKind.BudgetAsk,
         BudgetReachedException => StreamErrorKind.Budget,
+        OwedToolMissingException => StreamErrorKind.EndingMissing,
         _ => StreamErrorKind.Api
     };
 
@@ -42,7 +44,7 @@ internal static class StreamErrorKinds
     /// What the chat shows for this failure: a replay miss says which answer was missing, for the eval runner; an
     /// account limit or a site's budget says, in our words, when the agent answers again, or that it won't here; a
     /// budget that asks says, in a visitor's chat, that the site's owner was asked, and in the owner's, that they can
-    /// go on (F7.3); anything else a sorry and a try again.
+    /// go on; an answer missing its ending says to ask again; anything else a sorry and a try again.
     /// </summary>
     /// <param name="error">What ended the turn.</param>
     /// <param name="inAVisitorsChat">Whether the chat is a visitor's, which the open door let in.</param>
@@ -65,6 +67,7 @@ internal static class StreamErrorKinds
         }
 
         if (error is BudgetReachedException) return MessageText.Format(ApiUserText.BudgetReachedInThisChat);
+        if (error is OwedToolMissingException) return MessageText.Format(ApiUserText.EndingMissing);
         return MessageText.Format(ApiUserText.TurnFailed);
     }
 

@@ -7,6 +7,7 @@ using LouisAgent.Api.Sessions;
 using LouisAgent.Choices;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Toolsets;
+using LouisAgent.Core.Agent.Turns.Ending;
 using LouisAgent.Core.Llm.Failures;
 using LouisAgent.Core.Llm.Replay;
 using LouisAgent.Core.Prompting.Providers;
@@ -46,6 +47,23 @@ public class TurnFailureKindTests
 
         Assert.That(stream, Does.Contain($"\"type\":\"{StreamErrorKind.ReplayMiss.Wire()}\"")
             .And.Contain("No recorded model answer here."));
+    }
+
+    /// <summary>
+    /// An answer that never ended with the tool its identity owes streams its own kind, in our words, so the person
+    /// reads that the answer was cut short rather than a plain failure.
+    /// </summary>
+    [Test]
+    public async Task AnAnswerMissingItsEnding_StreamsItsKind_InOurWords()
+    {
+        string stream = await FailedTurnAsync(new OwedToolMissingException("Offer", 2));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(stream, Does.Contain($"\"type\":\"{StreamErrorKind.EndingMissing.Wire()}\""));
+            Assert.That(stream, Does.Contain(MessageText.Format(ApiUserText.EndingMissing)));
+            Assert.That(stream, Does.Not.Contain("Offer"), "the tool's name is ours, not the visitor's");
+        });
     }
 
     /// <summary>Any other failure streams the API's own kind, as it always did.</summary>

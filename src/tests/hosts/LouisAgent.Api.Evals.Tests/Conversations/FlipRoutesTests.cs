@@ -12,7 +12,7 @@ using static LouisAgent.Api.Evals.Tests.EvalsTestHost;
 namespace LouisAgent.Api.Evals.Tests.Conversations;
 
 /// <summary>
-/// F126.4: a person flips a criterion's mark at the mark's own address, and puts it back with a DELETE there. The run
+/// A person flips a criterion's mark at the mark's own address, and puts it back with a DELETE there. The run
 /// is changed in its file under the store's lock, so two flips at once both stay, and a run that is going is refused.
 /// </summary>
 public class FlipRoutesTests
@@ -152,7 +152,7 @@ public class FlipRoutesTests
         var transcript = new TurnTranscript("Hello?", "Hello.", [], TimeSpan.FromSeconds(2));
         var turn = new TurnRun(transcript, [new Mark("no-error", true, "No error.")],
             [new Mark("Greets back", true, "It does."), new Mark("Says its name", false, "It doesn't.")], null, null);
-        var kept = new EvalRun(KeptId, Eval, Agent, RunKind.Live, 1, Started,
+        var kept = new EvalRun(KeptId, Eval, Agent, HostModel, JudgeModel, RunKind.Live, 1, Started,
             [new ConversationRun("hello", 1, [new RepeatRun(1, [turn])])])
         {
             Status = RunStatus.Finished,

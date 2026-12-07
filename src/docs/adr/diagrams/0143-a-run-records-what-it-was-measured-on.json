@@ -1,0 +1,26 @@
+{
+  "kind": "cards",
+  "title": "0143 at a glance: a run records what it was measured on, and runs are compared under one judge",
+  "cards": {
+    "rows": [
+      { "cards": [
+        { "id": "run", "icon": "file", "title": "A run names its models", "code": "ResolvedModel(Provider, Model, Thinking)",
+          "look": "highlight",
+          "text": "Every run records the agent's model and the judge's, as the host resolved them, never a profile's name." }
+      ] },
+      { "cards": [
+        { "id": "live", "icon": "box", "title": "Live and replay",
+          "text": "A live run, the host's agent and its judge; a replay, the live run's two, since it plays them back." },
+        { "id": "regrade", "icon": "checks", "title": "Re-grade",
+          "text": "Keeps the graded run's agent; under another judge every criterion is asked again." },
+        { "id": "refused", "icon": "user", "title": "Required",
+          "text": "A run's file without them is refused by name, never read as a run on no model." }
+      ] }
+    ],
+    "links": [
+      { "from": "run", "to": "live" },
+      { "from": "run", "to": "regrade" },
+      { "from": "run", "to": "refused" }
+    ]
+  }
+}

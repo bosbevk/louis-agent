@@ -195,6 +195,48 @@ public class CodingAppSettingsTests
     }
 
     /// <summary>
+    /// The stack's API runs the anthropic profile on the model the shell names in ANTHROPIC_MODEL, for an eval on
+    /// another model, and on the API's own default when it names none.
+    /// </summary>
+    [Test]
+    public void TheStacksApi_TakesItsModelFromTheShell_DefaultingToItsOwn()
+    {
+        string docker = Path.Combine(TestPaths.RepoRoot, "demos/louis-agent/docker");
+        var compose = File.ReadAllLines(Path.Combine(docker, "docker-compose.yml")).Select(line => line.Trim());
+        using var settings = JsonDocument.Parse(File.ReadAllText(Path.Combine(FolderOf("LouisAgent.CodingApi"),
+            "appsettings.json")), new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip });
+        string model = settings.RootElement.GetProperty("Llm").GetProperty("Profiles").GetProperty("anthropic")
+            .GetProperty("Model").GetString() ?? "";
+
+        var modelLines = compose.Where(line => line.StartsWith("Llm__Profiles__anthropic__Model:")).ToList();
+
+        Assert.That(modelLines,
+            Is.EqualTo(new[] { $"Llm__Profiles__anthropic__Model: ${{ANTHROPIC_MODEL:-{model}}}" }),
+            "the api service alone, defaulting to the API's own model");
+    }
+
+    /// <summary>
+    /// The stack's API thinks as hard as the shell names in ANTHROPIC_THINKING, for an eval at another effort, and as
+    /// its own settings say when it names none.
+    /// </summary>
+    [Test]
+    public void TheStacksApi_TakesItsThinkingFromTheShell_DefaultingToItsOwn()
+    {
+        string docker = Path.Combine(TestPaths.RepoRoot, "demos/louis-agent/docker");
+        var compose = File.ReadAllLines(Path.Combine(docker, "docker-compose.yml")).Select(line => line.Trim());
+        using var settings = JsonDocument.Parse(File.ReadAllText(Path.Combine(FolderOf("LouisAgent.CodingApi"),
+            "appsettings.json")), new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip });
+        string thinking = settings.RootElement.GetProperty("Llm").GetProperty("Profiles").GetProperty("anthropic")
+            .GetProperty("Thinking").GetString() ?? "";
+
+        var thinkingLines = compose.Where(line => line.StartsWith("Llm__Profiles__anthropic__Thinking:")).ToList();
+
+        Assert.That(thinkingLines,
+            Is.EqualTo(new[] { $"Llm__Profiles__anthropic__Thinking: ${{ANTHROPIC_THINKING:-{thinking}}}" }),
+            "the api service alone, defaulting to the API's own thinking");
+    }
+
+    /// <summary>
     /// A local run has one owner of the skills, as the stack does: the API owns the live folder, outside the repository
     /// so no host's workspace reaches it, seeded from the demo's skills, and the terminal, Rider's and the MCP server's
     /// programs ask it at its own local address and name no skills folder, so none of them opens the seed or the live

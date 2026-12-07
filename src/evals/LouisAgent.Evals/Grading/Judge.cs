@@ -5,6 +5,7 @@ using LouisAgent.Evals.Contracts.Grading;
 using LouisAgent.Evals.Contracts.Transcripts;
 using LouisAgent.Evals.Messages;
 using LouisAgent.Evals.Messages.Holes.Judging;
+using LouisAgent.Evals.Messages.Holes.Judging.Turns;
 using Microsoft.Extensions.AI;
 
 namespace LouisAgent.Evals.Grading;
@@ -61,11 +62,20 @@ public sealed class Judge(IChatClient model)
         return string.Join("\n\n", parts);
     }
 
-    /// <summary>One turn: its number, what the person asked, each tool call, and the agent's answer.</summary>
+    /// <summary>
+    /// One turn: its number, the page it was asked on if it carried one, what the person asked, each tool call, and the
+    /// agent's answer.
+    /// </summary>
     private static IEnumerable<string> Laid(TurnTranscript turn, int number)
     {
         var heading = new TurnNumberHoles(number);
         yield return MessageText.Format(JudgeMessage.TurnHeading, heading);
+
+        if (turn.Page is { } page)
+        {
+            var shown = new PageShownHoles(page.Url ?? "", page.Title ?? "", page.Text ?? "");
+            yield return MessageText.Format(JudgeMessage.PageShown, shown);
+        }
 
         var asked = new AskedHoles(turn.Ask);
         yield return MessageText.Format(JudgeMessage.PersonAsked, asked);

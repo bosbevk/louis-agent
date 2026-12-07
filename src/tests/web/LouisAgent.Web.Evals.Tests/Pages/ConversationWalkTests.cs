@@ -1,6 +1,7 @@
 using LouisAgent.Evals.Contracts.Api;
 using LouisAgent.Evals.Contracts.Grading;
 using LouisAgent.Evals.Contracts.Runs;
+using LouisAgent.Evals.Contracts.Runs.Models;
 using LouisAgent.Evals.Contracts.Transcripts;
 using LouisAgent.Web.Evals.Client;
 using LouisAgent.Web.Evals.Pages;
@@ -18,6 +19,7 @@ public class ConversationWalkTests
     private const string EarlierId = "20261122-090000-guide";
 
     private static readonly DateTimeOffset Started = new(2026, 11, 23, 6, 19, 0, TimeSpan.Zero);
+    private static readonly ResolvedModel OnHaiku = new("anthropic", "claude-haiku-5-5", "medium");
 
     /// <summary>Next failed opens the next failed one in the page's order, and is not drawn after the last.</summary>
     [Test]
@@ -92,7 +94,7 @@ public class ConversationWalkTests
 
     /// <summary>A run where guide-a passed and guide-b and guide-c failed, so the order is b, c, a.</summary>
     private static EvalRun Run() =>
-        new(RunId, Eval, "louis-agent-guide", RunKind.Live, 1, Started,
+        new(RunId, Eval, "louis-agent-guide", OnHaiku, OnHaiku, RunKind.Live, 1, Started,
         [
             new ConversationRun("guide-a", 1, [Repeat(met: true)]),
             new ConversationRun("guide-b", 1, [Repeat(met: false)]),

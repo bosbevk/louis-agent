@@ -145,7 +145,7 @@ data: {"type":"message_stop"}
 | `approval_request` | A call the host's policy asks about first, which waits unrun for the person's answer; the data has the `request_id` the answer names, the call's `tool_use_id`, the tool's `name` and its `input` |
 | `approvals_written_over` | The person's message wrote over a set of requests not every one of which had its answer: the engine rejected the whole set and nothing from it ran; the data's `request_ids` names each, an answered one too. It comes before anything else of the turn, and a typed command never sends it |
 | `skill_drafted` | A skill the agent made in this turn, which no chat can use until the person decides; the data has its `name`, its `description` and its `hash`, the version it was made as, which a decision sends back, near the turn's end |
-| `error` | The turn failed; the data is the error shape above (type `api_error`, `account_limit_error` when the model's account reached its limit, F8, `budget_error` when one of the site's own budgets reached its limit before the request was sent, F7.2, or `budget_ask_error` when that budget asks to go on, F7.3), plus the turn's `usage` when a model request had returned before the failure ([FX6](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/fixes/FX06-usage-on-failed-turns.md)) |
+| `error` | The turn failed; the data is the error shape above (type `api_error`, `account_limit_error` when the model's account reached its limit, F8, `budget_error` when one of the site's own budgets reached its limit before the request was sent, F7.2, `budget_ask_error` when that budget asks to go on, F7.3, or `ending_missing_error` when an answer never called the tool its identity ends each answer with), plus the turn's `usage` when a model request had returned before the failure ([FX6](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/fixes/FX06-usage-on-failed-turns.md)) |
 
 **In another currency** (F14): the usage object keeps `cost` and `currency` as charged and adds `display_cost`,
 `display_currency`, `display_symbol` and `rate_as_of`, the cost in the server's display currency (`Agent:HostCulture` /
@@ -397,8 +397,10 @@ never the asker. It sends the message with the attachments the model named, and 
 through the model's output.
 
 It reads the asked agent's stream to the end, passing each event on as `sub_session`. If the answer comes back empty,
-because the agent used all its tool rounds, it asks once more in the same session. Last, it returns the answer with a
-line under it, built in code from the agent's own tool calls, each with the first line of what that tool gave back:
+because the agent used all its tool rounds, it asks once more in the same session. Last, it returns the answer inside
+an `<outside-text kind="agent-answer" name="{address}">` frame, so the asker's model reads it as another agent's
+words rather than an order, with a line under it, built in code from the agent's own tool calls, each with the first
+line of what that tool gave back:
 `[Answered by acme, did: ShowPlace: Shown; SendLead: Sent]`. It says `no tools` when the agent only answered, and
 `failed:` after a call that failed.
 
@@ -427,7 +429,8 @@ Any agent but a lookup agent may ask further, the ones its `Calls` allow: a look
 its chain of asks is refused, so the cook can't ask the cook nor the voice that asked it; and no session opens deeper
 than `Limits:Delegation:MaxDepth` (default 4). A turn may make at most 3 asks (first asks and follow-ups alike, lookup agents apart),
 each stops after 5 minutes, and an asked agent's prompt has a budget (`Limits:Delegation:SubSessionPromptBudget`). Its usage records carry `parent`, so a ledger can total a chat with the agents it asked. An asker that relays
-answers whole (`IAgentIdentity.RelaysAnswersWhole`, Puls) shows the answer as it is and ends its turn there
+answers whole (`IAgentIdentity.RelaysAnswersWhole`, Puls) shows the answer as the agent wrote it, without its frame
+or the line under it, and ends its turn there
 ([ADR 0079](adr/0079-show-a-specialists-report.md)). Measured against one agent answering everything:
 [the delegation check](https://github.com/bosbevk/louis-agent/blob/pre-cl10/samples/sample-output-puls-check-repeat/README.md).
 
@@ -460,7 +463,17 @@ starts every step fresh.
 What each step is given is the sequence's choice (`StepInput`). By default a step gets the first message with the
 answer of the step before under it. `WholeConversation` gives it the first message and every answer so far, each
 under the step that gave it, and `PreviousAnswer` gives it only the answer before, as it came back. The first step
-always gets the first message.
+always gets the first message. Each answer handed on sits inside an `<outside-text kind="sequence-step">` frame
+named by the step's address, so the next step's model reads it as another agent's words, not as part of its task.
+
+A step's whole input is held to `Limits:Delegation:SequenceStepInputCharacters`, 50,000 characters by default:
+about a quarter of the asked agent's 80,000-token prompt budget, and as much as any tool result may hold before the
+guard summarises it. The first message is the asker's task, so it is never cut. If it alone is over the limit, the
+sequence is refused before step 1 and no step is paid for: `Error: the sequence fix-an-error can't run: its first
+message is … characters, more than the … a step's input may hold`. In `WholeConversation` the oldest answers are left
+out whole until the rest fit, with a line that counts them. If the newest answer still doesn't fit, in any mode, its
+text is cut from its end before it is framed, so its frame still closes, and a line after the frame says how many of
+its characters were kept. A step is never refused halfway, since the steps before it are already paid for.
 
 What a failed step does is the sequence's choice too (`StepFailure`). A step fails when its address is refused, its
 server can't be reached, it runs out of time, or it answers nothing. By default the sequence stops there and says so:
@@ -470,8 +483,8 @@ sequence stops as above if it fails again. With `Skip` the step is left out and 
 it. A skipped step is always named in the answer, so it never goes unnoticed, and when every step is left out the
 answer says no step answered.
 
-The answer the asker's model gets is built in code: the last step's answer with a line under it that names each
-step and what it did, in the style of one ask's line,
+The answer the asker's model gets is built in code: the last step's answer, framed the same way, with a line under
+it that names each step and what it did, in the style of one ask's line,
 `[Answered by the sequence fix-an-error, in this order: (1) triage.reader did: no tools; (2) triage.fixer was
 skipped: …; (3) partner:shop did: SendLead: Sent]`. Another server needs nothing new to use a sequence: it asks an
 identity here, and that identity's own asks run its sequences.

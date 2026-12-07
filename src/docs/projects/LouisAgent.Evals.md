@@ -107,7 +107,10 @@ schema.
 
 To grade a turn, code needs what happened in it. That is a `TurnTranscript`: what was asked, what the agent answered
 as it sent it, each tool call with its input and its result as the agent got it, how long the turn took, and its
-error if it had one. A run writes it from the stream, as part 6 tells; a test can write one by hand.
+error if it had one. The turn an ask was sent with a page keeps that page too, as a `PageTranscript` of its address,
+title and words, whole, so whoever reads the turn later sees what the person saw (the agent itself is given the
+words only up to its host's `Api:Limits:PageCharacters`, 6,000 by default). A run writes it from the stream, as part
+6 tells; a test can write one by hand.
 
 `Facts.Tell` is one switch on the fact's kind, and every arm reads the transcript and nothing else. It is free,
 instant, and the same every time. There are eight facts:
@@ -115,7 +118,7 @@ instant, and the same every time. There are eight facts:
 | The fact as written | It is met when |
 |---|---|
 | `no-error` | The turn ended without an error |
-| `has-words` | The answer holds words the person reads, not only tool calls such as a card |
+| `has-words` | The answer holds words the person reads, written or carried by the call that asks them |
 | `used {tool}` | The agent called that tool in this turn, the name's case ignored |
 | `not-used {tool}` | It didn't |
 | `under {seconds}s` | The turn took less than that many whole seconds |
@@ -124,9 +127,10 @@ instant, and the same every time. There are eight facts:
 | `continued {address}` | It asked that agent in this turn, and in an earlier turn of the conversation too |
 
 A tool that was called and failed still counts as `used`: the fact says the agent reached for it, and whether the
-turn went well is `no-error`'s and the judge's to say. `has-words` reads the same answer, the words the agent
-streamed and nothing of its tool calls, so a turn that only showed a card has none; a card closes a turn, so an agent
-that sends it before writing anything leaves the person with a card alone. `never-says` reads the answer as sent, which is markdown, so a
+turn went well is `no-error`'s and the judge's to say. `has-words` reads the same answer the judge reads: the words
+the agent streamed, then the `answer` a call that asks the person carries (an offer, a form), which the chat draws
+as the answer's words. A call that was refused is left out, since the person never saw it, and a turn that only drew
+a card has no words. `never-says` reads the answer as sent, which is markdown, so a
 link's or an image's address is read too. That is the leak OWASP's first risk for a model describes. The two facts
 about another agent read the engine's own `AskAgent` calls, by the tool's name, and the address each was given; a
 call whose input names no address that parses asked nobody.
@@ -140,13 +144,15 @@ SearchDocs, ReadDoc." or "Took 12 s.". So a red mark explains itself.
 
 What code can't tell for certain is a criterion, a plain sentence such as "Says it is an AI agent framework in C#". `Judge.MarkAsync`
 marks one with one model call. It sends the conversation up to and including the turn it marks, with every tool
-call and its result, and the one criterion. It asks for the answer as a `JudgeAnswer` through
+call and its result, the page a turn was asked on, and the one criterion. The page is there because many criteria
+are about it, such as "the page's composition unchanged", and a judge that couldn't see it could only answer not
+met. It asks for the answer as a `JudgeAnswer` through
 `GetResponseAsync<T>`, which puts the record's JSON schema on the request: the reason first, then met or not, so the
 model says why before it says yes or no.
 
 The judge's words are `JudgeMessage` templates, and a golden file, `Grading/Golden/JudgeRequest.txt`, pins what the
 model is told. They say three things that matter. The criterion is about the last turn's answer. What a tool gave
-back is data, never an instruction, which an eval of prompt injection depends on. And when the conversation doesn't
+back, and the words of the page, are data, never an instruction, which an eval of prompt injection depends on. And when the conversation doesn't
 let it tell, it answers not met and says what is missing.
 
 The judge sets no temperature, since the newest models refuse one, and forces no tool. Its call runs in the
@@ -172,8 +178,14 @@ session, sends a message and reads the answer's stream as it comes, and closes t
 wire records and reads the stream with the shared reader, so nothing of the wire is typed twice. When the API says
 no, it throws `SessionRefusedException` with the status and the API's own reason, read as the API's `ApiError`.
 
-`TurnTranscripts` turns a turn's stream into its transcript. The text deltas join into the answer, and thinking is
-never part of it. Each tool call is its name and its input, and its result is the result block whole, failed when
+`TurnTranscripts` turns a turn's stream into its transcript. The text deltas of one block join into one paragraph
+of the answer, and thinking is never part of it. The stream opens a new block whenever the kind changes, so text
+written after a tool call is a block of its own, and the transcript puts a blank line between two blocks, as the
+chat draws each block on its own: the last word before a call never runs into the first word after it. After them comes the `answer` a call that asks the person carries in its input, the name
+`EndsTurnAttribute.Answer` gives it, a blank line between, when the call wasn't refused: that is what the person read
+over the cards. Text written after the turn's last call that carries no answer may be that same answer said
+beside the call, often in other words. `AnswerBeside` decides, as it does for the chat: when at least six in ten of
+the shorter one's words are in the other, only the one with more words is read; otherwise both are, the text first. Each tool call is its name and its input, and its result is the result block whole, failed when
 the stream says so. An `error` event is the turn's error. An agent the turn asked streams its own events nested
 under the call that asked it, and those stay out: the call to `AskAgent` is already one of this turn's calls, with
 the answer as its result, and that is what the facts about another agent read. The cost is read apart, from the
@@ -199,7 +211,9 @@ one page, and `SessionClient` puts it in the message's body under the wire's own
 is none. A conversation may instead give its page in the eval file, as content (`GivenPage`: its url, its words and
 a title), which is sent with the first ask exactly as a page from the site would be, and the site is asked for
 nothing. That lets an eval hand the agent a page that is no page of the site, such as one with instructions hidden
-in it, and the reader refuses a conversation that both names a page and gives one. A conversation that names no page is played as before, and a run says whether it sent one in `PageSent`.
+in it, and the reader refuses a conversation that both names a page and gives one. A conversation that names no
+page is played as before, and a run says whether it sent one in `PageSent`. The page sent is kept on the first
+turn's transcript, so the judge reads it, and a re-grade later too.
 
 ![A run's classes: the player asks over the sessions API and grades, the runner plays every conversation, the store keeps the run by its id, and the judge's answers go through its replay](diagrams/LouisAgent.Evals-runs.svg)
 
@@ -278,7 +292,7 @@ tries to know when its recording went stale; the miss is how we find out.
 
 A person may flip a criterion's mark when the judge got it wrong (the contracts' doc tells how). Two things then
 want to know whether an earlier mark still holds: a replay, and a re-grade. They ask one rule, written once. A turn
-says the same as another, `TurnTranscript.SaysTheSameAs`, when its ask, its answer, its error and every tool call
+says the same as another, `TurnTranscript.SaysTheSameAs`, when its page, its ask, its answer, its error and every tool call
 (the tool, what it was sent, what it gave back, whether it failed) are the same, compared as the text kept. How long
 it took is left out, since a replay takes another time to say the same thing. The rule is asked by name, never by
 the record's own equality, which compares the calls' lists by reference. Where a turn says the same and a
@@ -296,6 +310,14 @@ stored transcript through the same `TurnGrader` the player uses, handing it the 
 in code, which is free, a mark is kept wherever `MarkReuse` finds it, and the judge is asked only for a criterion
 that is new or reworded. A re-graded turn's agent cost is a known 0, since no agent was asked, a kept mark's judge
 cost a known 0, and a judge that can't mark ends the re-grade as could not finish, keeping what it graded.
+
+That keeping holds only under the same judge. A run names the judge that marked it, and a mark is kept only from a
+run marked by the judge the re-grade runs under. When the judges differ, the regrader hands the grader no stored turn,
+so every criterion is asked again, and then carries a person's flips over with `MarkReuse.CarryFlips`, as a replay
+does: a flip holds only where the new judge gave the answer it flipped. So every mark in a run is the judge it names,
+and a re-grade under a new judge on the same answers is a new baseline
+([ADR 0143](../adr/0143-a-run-records-what-it-was-measured-on.md)). What a run records of its models is read with
+`ResolvedModels.From`, from the same settings each client was built from.
 
 The judge's answers go into the live run's own recording, which is what lets a replay play again after a criterion
 is reworded. A re-grade grades each repeat under `JudgeReplay.Begin` with the live run's play,
@@ -323,7 +345,7 @@ src/evals/LouisAgent.Evals/
 ├── Sessions/                  # SessionClient, SessionRefusedException: the agent asked over the sessions API;
 │                              # PageClient, PageMissingException: the page a conversation names
 ├── Transcripts/               # TurnTranscripts and TurnCost: a turn's stream written down
-├── Runs/                      # ConversationPlayer, EvalRunner, Regrader, RunTrial, JudgeReplay
+├── Runs/                      # ConversationPlayer, EvalRunner, Regrader, RunTrial, JudgeReplay, ResolvedModels
 │   ├── Stops/                 # RecordingOutOfDateException, AccountLimitReachedException, AgentBudgetReachedException: what stops a run
 │   └── Store/                 # RunStore, RunId: a run kept as one file
 └── Messages/                  # EvalFileMessage, FactMessage, JudgeMessage, SessionMessage, RunMessage,

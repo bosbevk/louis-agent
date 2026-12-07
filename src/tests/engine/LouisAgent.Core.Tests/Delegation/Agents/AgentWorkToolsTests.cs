@@ -138,7 +138,20 @@ public class AgentWorkToolsTests
         Assert.That(await new AgentWorkTools(new DelegationLimits()).ReadAgentWork("testprod"),
             Does.StartWith("Error"));
 
-    /// <summary>A long work keeps its latest part, within the host's limit, and says how much was cut.</summary>
+    /// <summary>The work reaches the model framed as the agent's answer, named by its address.</summary>
+    [Test]
+    public async Task TheWork_ArrivesFramed_AsTheAgentsAnswer()
+    {
+        string text = await ReadAsync("testprod", Booking);
+
+        Assert.That(text, Does.StartWith("<outside-text kind=\"agent-answer\" name=\"testprod\" boundary=\"")
+            .And.Contain("Garden room, R150 a dog.").And.EndWith("\">"));
+    }
+
+    /// <summary>
+    /// A long work keeps its latest part, within the host's limit, framed, and the line that says how much was cut
+    /// stands before the frame, since it is ours.
+    /// </summary>
     [Test]
     public async Task ALongWork_KeepsTheLatestPart_AndSaysTheCut()
     {
@@ -150,8 +163,9 @@ public class AgentWorkToolsTests
         Assert.Multiple(() =>
         {
             Assert.That(text, Does.StartWith("[The earliest"));
+            Assert.That(text, Does.Contain("]\n<outside-text kind=\"agent-answer\" name=\"testprod\" "));
             Assert.That(text, Does.Contain("Line 599").And.Not.Contain("Line 000"));
-            Assert.That(text, Has.Length.LessThanOrEqualTo(limits.ReadAgentWorkCharacters + 200));
+            Assert.That(text, Has.Length.LessThanOrEqualTo(limits.ReadAgentWorkCharacters + 300));
         });
     }
 }

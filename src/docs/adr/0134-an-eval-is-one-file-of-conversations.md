@@ -5,7 +5,7 @@
 [0047](0047-protocol-v2-one-event-contract.md), [0056](0056-a-check-is-a-catalogue-entry.md),
 [0058](0058-an-eval-is-a-folder-of-files.md), [0059](0059-an-identity-ships-readers-not-checks.md),
 [0061](0061-evals-grow-from-use.md), [0062](0062-the-studio-writes-what-git-keeps.md) and
-[0073](0073-packs-reference-no-evals.md)
+[0073](0073-packs-reference-no-evals.md) · Amended by [0143](0143-a-run-records-what-it-was-measured-on.md)
 
 ![An eval is one file of conversations beside the identity it proves: facts told in code, criteria a judge marks, a person's flip, run over the sessions API](diagrams/0134-an-eval-is-one-file-of-conversations.svg)
 

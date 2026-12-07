@@ -96,12 +96,14 @@ public static class EvalReplay
         var http = app.GetTestClient();
         http.DefaultRequestHeaders.Add("x-api-key", Key);
 
-        // The run the recordings came from, and as many repeats as they hold.
+        // The run the recordings came from, and as many repeats as they hold, on the host's model with no judge.
         string replayOf = recorded[0][..recorded[0].IndexOf('/')];
+        var agentModel = ResolvedModels.From(host.Llm);
         var started = new EvalRun(new RunId(DateTimeOffset.UtcNow, eval).Text, eval, file!.Agent.ToString(),
-            RunKind.Replay, recorded.Count / Math.Max(1, held.Count), DateTimeOffset.UtcNow,
-            [])
-        { ReplayOf = replayOf };
+            agentModel, null, RunKind.Replay, recorded.Count / Math.Max(1, held.Count), DateTimeOffset.UtcNow, [])
+        {
+            ReplayOf = replayOf
+        };
         var player = new ConversationPlayer(new SessionClient(http), new PageClient(http, new ReplayStore(kept)),
             new Judge(new NoJudge()));
         return await new EvalRunner(player, TimeProvider.System).RunAsync(started, factsOnly, _ => Task.CompletedTask);

@@ -161,6 +161,8 @@ A skill is a procedure that loads for its job. Use the one that fits. They are g
 | Ship | A pull request is opened, or its body written | `/open-a-pull-request` |
 | Write | A doc, a guide, a README, an ADR or a write-up is written or rewritten (the technical writer) | `/write-the-docs` |
 | Write | A framework doc or page is checked against the code, or a framework page changes (the framework writer) | `/write-the-framework` |
+| Write | A prompt our agents read is written or changed: a voice, an agent's skill, the principles | `/write-a-prompt` |
+| Write | A tool's words are written or changed: its description, its parameters', its line in a toolset skill, its answers | `/describe-a-tool` |
 | Write | A picture in the docs is added or changed | `/draw-a-diagram` |
 | Site and brand | A slogan, a heading, positioning or a brand audit is asked for, or copy is to be written | `/research-the-market` |
 | Site and brand | A page or a section is planned, reordered or redesigned, always on our framework | `/design-a-page` |

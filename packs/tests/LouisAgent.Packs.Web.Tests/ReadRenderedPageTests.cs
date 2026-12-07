@@ -12,7 +12,7 @@ namespace LouisAgent.Packs.Web.Tests;
 
 /// <summary>
 /// ReadRenderedPage: a page a browser has to draw, read through the renderer, Chrome or Tavily's Extract, framed as
-/// untrusted, a tool of its own beside the web search.
+/// a web page, a tool of its own beside the web search.
 /// </summary>
 public class ReadRenderedPageTests
 {
@@ -45,8 +45,9 @@ public class ReadRenderedPageTests
             "the JavaScript sites are why the tool exists");
         Assert.That(body, Does.Not.Contain("tvly-key"));
 
-        Assert.That(result, Does.StartWith("URL: https://www.pnp.co.za/pnp-large-eggs-6-pack/p/118676_EA"));
-        Assert.That(result, Does.Contain("untrusted web content").And.Contain("R34.99"));
+        Assert.That(result, Does.StartWith("<outside-text kind=\"web-page\" name=\"ReadRenderedPage\" "));
+        Assert.That(result, Does.Contain("\nAddress: https://www.pnp.co.za/pnp-large-eggs-6-pack/p/118676_EA\n")
+            .And.Contain("R34.99"));
     }
 
     /// <summary>

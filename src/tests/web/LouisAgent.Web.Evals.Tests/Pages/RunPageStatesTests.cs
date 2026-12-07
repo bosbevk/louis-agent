@@ -1,6 +1,7 @@
 using LouisAgent.Evals.Contracts.Api;
 using LouisAgent.Evals.Contracts.Grading;
 using LouisAgent.Evals.Contracts.Runs;
+using LouisAgent.Evals.Contracts.Runs.Models;
 using LouisAgent.Evals.Contracts.Transcripts;
 
 namespace LouisAgent.Web.Evals.Tests.Pages;
@@ -14,6 +15,7 @@ public class RunPageStatesTests
     private const string Eval = "kitchen";
 
     private static readonly DateTimeOffset Started = new(2026, 11, 22, 14, 40, 0, TimeSpan.Zero);
+    private static readonly ResolvedModel OnHaiku = new("anthropic", "claude-haiku-5-5", "medium");
 
     /// <summary>
     /// A run that could not finish shows its reason first, then what was graded, and how many of the eval's
@@ -91,7 +93,7 @@ public class RunPageStatesTests
         Assert.That(rows[0].ClassList, Does.Not.Contain("is-current"));
     }
 
-    /// <summary>F126.3.4: a running run's page reads it again every three seconds, by the page's clock.</summary>
+    /// <summary>A running run's page reads it again every three seconds, by the page's clock.</summary>
     [Test]
     public void ARunningRunsPage_ReadsItAgain_EveryThreeSeconds()
     {
@@ -196,7 +198,7 @@ public class RunPageStatesTests
 
     /// <summary>A run of the kitchen's eval, still running, with two of its four conversations graded.</summary>
     private static EvalRun Run() =>
-        new("20261122-144000-kitchen", Eval, "wheatfield-kitchen", RunKind.Live, 1, Started,
+        new("20261122-144000-kitchen", Eval, "wheatfield-kitchen", OnHaiku, OnHaiku, RunKind.Live, 1, Started,
         [
             new ConversationRun("kitchen-hours", 1, [Repeat("Are you open on Sunday?", met: true)]),
             new ConversationRun("kitchen-menu", 1, [Repeat("Do you have anything without gluten?", met: false)])

@@ -26,7 +26,8 @@ public static class SessionLlmLoader
         foreach (var (name, profile) in llm.Profiles)
         {
             var model = new SessionLlm(name, clientFactory.Create(profile), profile.ResolveSupportsTools(),
-                clientFactory.CreateUsageMapper(profile), profile.ResolveThinking());
+                clientFactory.CreateUsageMapper(profile), profile.ResolveThinking(),
+                clientFactory.CreateOwedToolChoice(profile));
             var loaded = new SessionLlmLoadedHoles(name, profile, model.SupportsTools ? "on" : "off",
                 model.Thinking?.Wire() ?? "off");
             Log.Log(LogLevel.Information, HostingLogMessage.SessionLlmLoaded, loaded);

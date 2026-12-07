@@ -30,6 +30,7 @@ provider is reached the same way ([ADR 0002](../adr/0002-messages-api-tier-with-
 | Streaming and one-shot answers | The same turn streams its text, thinking and tool calls as they come, or returns the whole answer once | Built | `Agent/AgentEngine.cs` |
 | Tool rounds limit | Stops after `ToolRounds` rounds of tools (10 by default), then asks the model once more with no tools so it still answers in words | Built | `Agent/Turns/TurnRunner.cs`, `Config/` |
 | Cut-off calls continued | When the model's output is cut off in the middle of a tool call, the engine asks it to carry on, up to `CutOffContinuations` times (3), and never runs a half-written call | Built | `Agent/Turns/Guards/` |
+| An answer's ending tool | An identity may say every answer ends with one tool, as the guide ends with its choices; an answer without it is asked for it again, the model made to call it or, where a model refuses that, left to choose with only that tool running, up to `EndingAsks` times (2), and the turn then fails with `ending_missing_error`. A tool that ends the turn carries the person's words in its own `answer` (`EndsTurnAttribute.Answer`), so they reach them as written on every model | Built | `Agent/Turns/Ending/`, `Llm/ToolChoice/`, `LouisAgent.Core.Anthropic/ToolChoice/` |
 | Output limit | Caps one answer at `OutputTokens` (16,000 by default) | Built | `Config/` |
 | Append-only history | Nothing edits the system prompt, the tools or an earlier message mid-conversation; a finished streamed turn is kept whole, thinking included ([ADR 0008](../adr/0008-history-is-append-only.md)) | Built | `Agent/Conversation.cs` |
 | Tools frozen per chat | A chat keeps the tool list it opened with; a fingerprint of the list tells a resumed chat whether its tools changed | Built | `Agent/AgentEngine.cs`, `Agent/Turns/TurnRunner.cs` |
@@ -54,7 +55,7 @@ function with a JSON schema, so the model's arguments arrive as typed parameters
 | Unique names, fixed order | Two tools with one name stop the start; the tools are always sent in the same order, which keeps the prompt cache warm | Built | `Agent/Tools/ToolRegistry.cs` |
 | Failures as results | A tool that throws hands the model its reason as the result, so the model can try another way ([ADR 0005](../adr/0005-guard-the-context.md)) | Built | `Agent/Turns/Guards/` |
 | Missing arguments named | A call missing a required argument is not run, and the model is told which one | Built | `Agent/Turns/Guards/` |
-| Oversized results summarised | A result over `ToolResultCharacters` (50,000) is summarised by the model before it enters the chat, reading at most `SummaryInputCharacters` (200,000) | Built | `Agent/Turns/Guards/` |
+| Oversized results summarised | A result over `ToolResultCharacters` (50,000) is summarised by the model before it enters the chat, reading at most `SummaryInputCharacters` (200,000), as a typed record of its facts checked in code, and cut instead when it isn't one | Built | `Agent/Turns/Guards/` |
 | The engine's own tools | `GetToday` (the date and time where the user is), and the skill tools below | Built | `Agent/EngineTools/` |
 | Tools found from Rider | The ACP host asks Rider's MCP server for its tools and logs each one; they can't be called yet | Partial: found and logged, not callable (F36) | `Agent/Tools/ToolRegistry.cs` (`RegisterDiscovered`), `LouisAgent.Acp/Rider/` |
 
@@ -116,7 +117,7 @@ apart, and rolls its cost into the parent's ([ADR 0031](../adr/0031-orchestratio
 | Who may ask whom | An identity names the addresses it may ask; anything else is refused | Built | `Delegation/Addresses/` |
 | Depth and loops | Asks nest at most `MaxDepth` (4) deep, an agent can't ask itself round in a circle, and a turn asks at most `AsksPerTurn` (3) | Built | `Delegation/CallSlots.cs` |
 | Sub-session budget | A child's prompt may hold at most `SubSessionPromptBudget` (80,000) tokens | Built | `Delegation/SubSessions/` |
-| Sequences | An identity names a fixed order of agents; the engine runs it in code, each step sent what its `StepInput` says (the first message, the previous answer, or both); a failed step stops the sequence unless the identity says to retry it once or skip it | Built | `Delegation/Sequences/` |
+| Sequences | An identity names a fixed order of agents; the engine runs it in code, each step sent what its `StepInput` says (the first message, the previous answer, or both), each answer framed and the whole held to `SequenceStepInputCharacters` (50,000); a failed step stops the sequence unless the identity says to retry it once or skip it | Built | `Delegation/Sequences/` |
 | The child's work shown | A child's events stream live inside the parent's, nested, so a host can show what it is doing | Built | `Sessions/SubSessions/` |
 | Child cost in the parent | A child's usage is rolled into its parent's totals | Built | `Usage/Sessions/` |
 

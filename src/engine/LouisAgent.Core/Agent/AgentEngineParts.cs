@@ -1,3 +1,4 @@
+using LouisAgent.Core.Llm.ToolChoice;
 using LouisAgent.Core.Agent.Approvals;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Llm.Thinking;
@@ -70,6 +71,11 @@ internal sealed record AgentEngineParts(EngineLimits Limits)
 
     /// <summary>The provider's way of letting tools wait to be found; none sends every tool.</summary>
     public IToolSearch? ToolSearch { get; init; }
+
+    /// <summary>
+    /// How the model is asked for a tool its answer owes; none makes it call the tool, which some models refuse.
+    /// </summary>
+    public IOwedToolChoice? OwedToolChoice { get; init; }
 
     /// <summary>The tools the toolsets keep loaded when the rest wait (<c>metadata.loaded</c>).</summary>
     public IReadOnlySet<string>? Kept { get; init; }

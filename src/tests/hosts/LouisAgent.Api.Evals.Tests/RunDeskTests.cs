@@ -1,4 +1,5 @@
 using LouisAgent.Evals.Contracts.Runs;
+using LouisAgent.Evals.Contracts.Runs.Models;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace LouisAgent.Api.Evals.Tests;
@@ -10,13 +11,15 @@ namespace LouisAgent.Api.Evals.Tests;
 public class RunDeskTests
 {
     private static readonly DateTimeOffset Started = new(2026, 11, 23, 4, 30, 12, TimeSpan.Zero);
+    private static readonly ResolvedModel OnHaiku = new("anthropic", "claude-haiku-5-5", "medium");
 
     /// <summary>A stored run that says running, while the desk runs nothing, reads as could not finish.</summary>
     [Test]
     public void AStoredRunningRun_ThatIsntTheDesksOwn_ReadsAsCouldNotFinish()
     {
         var desk = new RunDesk(NullLogger<RunDesk>.Instance);
-        var stored = new EvalRun("20261123-043012-greets", "greets", "an-eval-agent", RunKind.Live, 1, Started, []);
+        var stored = new EvalRun("20261123-043012-greets", "greets", "an-eval-agent", OnHaiku, OnHaiku, RunKind.Live,
+            1, Started, []);
 
         var read = desk.ReadRun(() => stored)!;
 
@@ -29,7 +32,8 @@ public class RunDeskTests
     public void AnEndedRun_ReadsAsItIs()
     {
         var desk = new RunDesk(NullLogger<RunDesk>.Instance);
-        var stored = new EvalRun("20261123-043012-greets", "greets", "an-eval-agent", RunKind.Live, 1, Started, [])
+        var stored = new EvalRun("20261123-043012-greets", "greets", "an-eval-agent", OnHaiku, OnHaiku, RunKind.Live,
+            1, Started, [])
         {
             Status = RunStatus.Finished
         };
@@ -232,5 +236,5 @@ public class RunDeskTests
 
     /// <summary>A run of the test eval as it starts.</summary>
     private static EvalRun Run() =>
-        new("20261123-043012-greets", "greets", "an-eval-agent", RunKind.Live, 1, Started, []);
+        new("20261123-043012-greets", "greets", "an-eval-agent", OnHaiku, OnHaiku, RunKind.Live, 1, Started, []);
 }

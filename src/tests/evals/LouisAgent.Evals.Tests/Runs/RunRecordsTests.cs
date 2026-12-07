@@ -1,5 +1,6 @@
 using LouisAgent.Evals.Contracts.Grading;
 using LouisAgent.Evals.Contracts.Runs;
+using LouisAgent.Evals.Contracts.Runs.Models;
 using LouisAgent.Evals.Contracts.Transcripts;
 
 namespace LouisAgent.Evals.Tests.Runs;
@@ -11,6 +12,7 @@ namespace LouisAgent.Evals.Tests.Runs;
 public class RunRecordsTests
 {
     private static readonly DateTimeOffset Started = new(2026, 11, 23, 4, 30, 12, TimeSpan.Zero);
+    private static readonly ResolvedModel OnHaiku = new("anthropic", "claude-haiku-5-5", "medium");
 
     /// <summary>Three repeats asked for, all three passed.</summary>
     [Test]
@@ -33,7 +35,8 @@ public class RunRecordsTests
     [Test]
     public void TheRunsPassed_IsTheCountOfItsConversationsThatPassed()
     {
-        var run = new EvalRun("20261123-043012-guide", "guide", "louis-agent-guide", RunKind.Live, 1, Started,
+        var run = new EvalRun("20261123-043012-guide", "guide", "louis-agent-guide", OnHaiku, OnHaiku, RunKind.Live, 1,
+            Started,
         [
             new ConversationRun("guide-what-is", 1, [Repeat(1, true)]),
             new ConversationRun("guide-pricing", 1, [Repeat(1, false)]),
@@ -43,7 +46,7 @@ public class RunRecordsTests
         Assert.That(run.Passed, Is.EqualTo(2));
     }
 
-    /// <summary>F126.3.4: a repeat and a run add their turns' judge costs; none known stays none, never 0.</summary>
+    /// <summary>A repeat and a run add their turns' judge costs; none known stays none, never 0.</summary>
     [Test]
     public void ARepeatAndARun_AddTheirJudgeCosts_AndNoneKnownStaysNone()
     {
@@ -51,7 +54,8 @@ public class RunRecordsTests
         var judged = new TurnRun(transcript, [], [], null, null) { JudgeCost = 0.002m };
         var unknown = new TurnRun(transcript, [], [], null, null);
         var repeat = new RepeatRun(1, [judged, unknown, judged with { JudgeCost = 0.001m }]);
-        var run = new EvalRun("20261123-043012-guide", "guide", "louis-agent-guide", RunKind.Live, 1, Started,
+        var run = new EvalRun("20261123-043012-guide", "guide", "louis-agent-guide", OnHaiku, OnHaiku, RunKind.Live, 1,
+            Started,
             [new ConversationRun("a", 1, [repeat]), new ConversationRun("b", 1, [new RepeatRun(1, [unknown])])]);
 
         Assert.That((repeat.SumJudgeCost(), run.SumJudgeCost()), Is.EqualTo(((decimal?)0.003m, (decimal?)0.003m)));

@@ -109,6 +109,8 @@ turns each into the setting a program binds.
 | `SECRETS_FOLDER` | Absolute host folder `settings.ps1` writes `secrets.env` into and compose reads it from; outside the clone, `REPOSITORIES_PATH` and any git work tree |
 | `REPOSITORIES_PATH` | Host folder mounted at `/repositories` in the containers, and the ACP server's mount mapping |
 | `LLM_PROFILE` | The model profile each program runs, `Llm:Profile`: `anthropic` (the default), `ollama` or `ollama-triage` |
+| `ANTHROPIC_MODEL` | The API's `anthropic` profile model, `Llm:Profiles:anthropic:Model`: `claude-haiku-5-5` by default; set it in the shell before `up.ps1 up -d api`, such as `claude-opus-5-5`, to run the API and the triage roles it asks on another model, and clear it to go back |
+| `ANTHROPIC_THINKING` | How hard the API's `anthropic` profile thinks, `Llm:Profiles:anthropic:Thinking`: empty by default, which is medium; set it in the shell before `up.ps1 up -d api` to `low`, `medium`, `high` or `off`, for a run at another effort, and clear it to go back |
 | `API_PORT` | Host port for the API and web app (default `5082`, always bound to `127.0.0.1`; the framework's site has 5080) |
 | `MCP_TRANSPORT`, `MCP_PORT` | How the MCP server talks, `Mcp:Transport` (`stdio` by default, or `http`), and its port then (default `5090`) |
 | `AGENT_PEER_SELF` | The peer the triage manager asks, `Agent:AgentPeers:self`: the API itself by default |

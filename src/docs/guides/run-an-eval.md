@@ -56,12 +56,17 @@ already gave it.
    runs at its foot. A conversation opens at its first failed repeat, turn by turn, with every tool call, answer,
    mark and cost, and walks to the next failed one or to the same conversation in the run before. The run's head
    says how it went against the run before, and **The last 8 runs** shows the trend and the criteria missed most.
+   When another judge marked the run before, the head says this run starts a new baseline instead of a number, and
+   still links the run before. Each run in the list names its judge, and **The last 8 runs** draws a group for each
+   judge, its bars and its missed criteria its own.
 7. To correct the judge, press **Flip** on a criterion's mark on a conversation's page, write why in one line if you
    want, and press **Flip to met** (or **Flip to not met**). Your answer counts in every number from then on, and
    **Undo the flip** puts the judge's answer back.
 8. To grade a run again after you changed the eval file, press **Re-grade** on its page. No agent is asked: facts
    are checked again, unchanged marks are kept with your flips, and the judge is asked only for a criterion that is
-   new or reworded. The new run's page says what changed and what it cost.
+   new or reworded. The new run's page says what changed and what it cost. If the host's judge is no longer the one
+   that marked the run, because `Evals:JudgeModel` or `Evals:JudgeThinking` changed, every criterion is asked again
+   and only the flips on answers the new judge gave the same way carry over, so the re-grade is a new baseline.
 9. To turn a conversation into a test case, press **Copy as conversation** on its page, paste the block into the
    eval file's `conversations`, and change it.
 
@@ -91,7 +96,8 @@ The same runs, with `curl`, from a terminal or a script.
    curl -s http://127.0.0.1:5080/v1/admin/evals/runs/20261123-063633-guide -H "x-api-key: $KEY"
    ```
 
-4. Read the run's file, the same record: `src/site/data/evals/runs/{id}.json`. Each conversation has its repeats,
+4. Read the run's file, the same record: `src/site/data/evals/runs/{id}.json`. Its `agentModel` and `judgeModel`
+   say what it was measured on, each a provider, a model and its thinking. Each conversation has its repeats,
    each repeat its turns, and each turn what was asked, the answer, every tool call, what it cost the agent and the
    judge, and a mark with its reason for each fact and each criterion. `passed` on a conversation is true only when every repeat passed.
 

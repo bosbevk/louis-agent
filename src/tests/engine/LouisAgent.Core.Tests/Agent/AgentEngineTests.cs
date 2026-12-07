@@ -220,7 +220,8 @@ public class AgentEngineTests
                     new FunctionCallContent("call_1", "ReadWorkspaceFile",
                         new Dictionary<string, object?> { ["relativePath"] = relative })
                 ])),
-                _ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "a file full of x")),
+                _ => new ChatResponse(new ChatMessage(ChatRole.Assistant,
+                    """{"output":"A text file","facts":["The file is all x."]}""")),
                 messages =>
                 {
                     var toolResult = messages.Last().Contents.OfType<FunctionResultContent>().Single();
@@ -230,7 +231,7 @@ public class AgentEngineTests
 
             string answer = await engine.ProcessPromptAsync(engine.StartConversation(), "what is in the file?");
 
-            Assert.That(answer, Does.Contain("Summary:").And.Contain("a file full of x"));
+            Assert.That(answer, Does.Contain("Summary:").And.Contain("- The file is all x."));
             Assert.That(answer.Length, Is.LessThan(1_000), "raw output never reaches the main conversation");
             Assert.That(client.Requests[1].Options!.Tools, Is.Null, "summariser call has no tools");
             Assert.That(client.Requests[1].Messages.Last().Text, Does.Contain("what is in the file?"));

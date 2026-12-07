@@ -5,6 +5,7 @@ using LouisAgent.Api.Contracts;
 using LouisAgent.Evals.Contracts.Api;
 using LouisAgent.Evals.Contracts.Grading;
 using LouisAgent.Evals.Contracts.Runs;
+using LouisAgent.Evals.Contracts.Runs.Models;
 using LouisAgent.Evals.Contracts.Runs.Json;
 using LouisAgent.Evals.Contracts.Transcripts;
 using LouisAgent.Web.Api;
@@ -20,6 +21,7 @@ namespace LouisAgent.Web.Evals.Tests.Client;
 public class EvalsApiTests
 {
     private static readonly DateTimeOffset Started = new(2026, 11, 23, 6, 36, 33, TimeSpan.Zero);
+    private static readonly ResolvedModel OnHaiku = new("anthropic", "claude-haiku-5-5", "medium");
 
     /// <summary>The list asks its route and gives the rows the API sent.</summary>
     [Test]
@@ -85,7 +87,7 @@ public class EvalsApiTests
     }
 
     /// <summary>
-    /// F126.3.4: a start posts the kind and the repeats to the eval's runs, written as the routes read them, and
+    /// A start posts the kind and the repeats to the eval's runs, written as the routes read them, and
     /// answers the run's id from the address the API gave.
     /// </summary>
     [Test]
@@ -149,7 +151,7 @@ public class EvalsApiTests
     }
 
     /// <summary>
-    /// F126.4: a flip puts the note to the mark's own address, written as the routes read it, and an undo deletes
+    /// A flip puts the note to the mark's own address, written as the routes read it, and an undo deletes
     /// there; both answer no refusal when the API says yes.
     /// </summary>
     [Test]
@@ -188,7 +190,7 @@ public class EvalsApiTests
     }
 
     /// <summary>
-    /// F126.4: a re-grade posts to the run's re-grade address and answers the new run's id, or the API's reason when
+    /// A re-grade posts to the run's re-grade address and answers the new run's id, or the API's reason when
     /// it refused.
     /// </summary>
     [Test]
@@ -235,7 +237,8 @@ public class EvalsApiTests
         var transcript = new TurnTranscript("What is it?", "A framework.", [call], TimeSpan.FromSeconds(6));
         var turn = new TurnRun(transcript, [new Mark("no-error", true, "No error.")],
             [new Mark("Names the doc", false, "It doesn't.")], null, null);
-        return new EvalRun("20261123-063633-guide", "guide", "louis-agent-guide", RunKind.Live, 1, Started,
+        return new EvalRun("20261123-063633-guide", "guide", "louis-agent-guide", OnHaiku, OnHaiku, RunKind.Live, 1,
+            Started,
             [new ConversationRun("guide-what-is", 1, [new RepeatRun(1, [turn])])])
         {
             Status = RunStatus.Finished,

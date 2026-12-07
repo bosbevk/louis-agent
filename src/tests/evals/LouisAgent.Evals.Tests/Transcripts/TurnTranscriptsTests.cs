@@ -28,6 +28,26 @@ public class TurnTranscriptsTests
         Assert.That(transcript.Error, Is.Null);
     }
 
+    /// <summary>
+    /// Text written in two blocks, before a call and after it, reads as two paragraphs, as the chat draws each block
+    /// on its own: the last word of one never runs into the first of the next. The pieces one block streams in join
+    /// with nothing between them, since they are one paragraph.
+    /// </summary>
+    [Test]
+    public void TextInTwoBlocks_ReadsAsTwoParagraphs()
+    {
+        SessionEvent[] events =
+        [
+            Started(), TextOpened(0), Text("I'm decid"), Text("ing now."), Closed(0),
+            ToolUse("t1", "DecideCase", """{"decision":"person"}"""), ToolResult("t1", "Decided."),
+            TextOpened(3), Text("I decided this case "), Text("goes to a person."), Closed(3)
+        ];
+
+        var transcript = TurnTranscripts.Of(Ask, events, Took);
+
+        Assert.That(transcript.Answer, Is.EqualTo("I'm deciding now.\n\nI decided this case goes to a person."));
+    }
+
     /// <summary>A tool call is its name and its input, and its result is the result block whole.</summary>
     [Test]
     public void AToolCall_HasItsNameAndInput_AndItsResultWhole()
@@ -43,6 +63,68 @@ public class TurnTranscriptsTests
         var expected = new ToolCallTranscript("ReadDoc", """{"path":"docs/README.md"}""",
             "# Docs\nThe whole page, line by line.");
         Assert.That(transcript.Calls, Is.EqualTo(new[] { expected }));
+    }
+
+    /// <summary>
+    /// The answer a call that ends the turn carries is part of the answer, after any text: the person reads it, so
+    /// the facts and the judge do too. A refused call's answer was never shown, so it isn't.
+    /// </summary>
+    [Test]
+    public void AnEndingCallsAnswer_IsPartOfTheAnswer_UnlessItWasRefused()
+    {
+        SessionEvent[] events =
+        [
+            Started(), Text("Hi."), ToolUse("t1", "Offer", """{"answer":"Not this.","question":"Q?"}"""),
+            ToolResult("t1", "Error: not offered.", failed: true),
+            ToolUse("t2", "Offer", """{"answer":"Two ways in.","question":"Q?"}"""), ToolResult("t2", "Offered.")
+        ];
+
+        var transcript = TurnTranscripts.Of(Ask, events, Took);
+
+        Assert.That(transcript.Answer, Is.EqualTo("Hi.\n\nTwo ways in."));
+    }
+
+    /// <summary>
+    /// Words written beside the call that carries the answer, after the turn's last other call, are the answer said
+    /// twice: the person reads the call's own, once. Words before that other call stay.
+    /// </summary>
+    [Test]
+    public void WordsWrittenBesideTheCallThatCarriesThem_AreReadOnce()
+    {
+        SessionEvent[] events =
+        [
+            Started(), Text("Let me look."), ToolUse("t1", "ShowPage", "{}"), ToolResult("t1", "Shown."),
+            Text("Two ways in."), ToolUse("t2", "Offer", """{"answer":"Two ways in.","question":"Q?"}"""),
+            ToolResult("t2", "Offered.")
+        ];
+
+        var transcript = TurnTranscripts.Of(Ask, events, Took);
+
+        Assert.That(transcript.Answer, Is.EqualTo("Let me look.\n\nTwo ways in."));
+    }
+
+    /// <summary>
+    /// Words beside the call that say more than its answer are the answer the person needs, so nothing is lost: a
+    /// call's answer the words already hold is read once, inside them, and words the answer doesn't hold stay.
+    /// </summary>
+    [TestCase("The page is about a bakery's morning. Here are ways on.", "Here are ways on.",
+        "The page is about a bakery's morning. Here are ways on.")]
+    [TestCase("The page is about a bakery's morning.", "Here are ways on.",
+        "The page is about a bakery's morning.\n\nHere are ways on.")]
+    [TestCase("The hosts are the terminal, a web app and an API, each on one engine, so it runs anywhere.",
+        "The hosts it names are the terminal, a web app and an API, each on one engine.",
+        "The hosts are the terminal, a web app and an API, each on one engine, so it runs anywhere.")]
+    public void WordsBesideTheCallThatSayMore_AreNeverLost(string written, string carried, string read)
+    {
+        SessionEvent[] events =
+        [
+            Started(), Text(written),
+            ToolUse("t1", "Offer", $$"""{"answer":"{{carried}}","question":"Q?"}"""), ToolResult("t1", "Offered.")
+        ];
+
+        var transcript = TurnTranscripts.Of(Ask, events, Took);
+
+        Assert.That(transcript.Answer, Is.EqualTo(read));
     }
 
     /// <summary>A result the stream marks as an error is a failed call.</summary>
@@ -66,7 +148,7 @@ public class TurnTranscriptsTests
         var transcript = TurnTranscripts.Of(Ask, events, Took);
 
         Assert.That(transcript.Error, Is.EqualTo("The model is overloaded."));
-        Assert.That(transcript.Answer, Is.EqualTo("Let me "));
+        Assert.That(transcript.Answer, Is.EqualTo("Let me"));
     }
 
     /// <summary>The cost and its currency are the turn's last usage numbers, on its end.</summary>

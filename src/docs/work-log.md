@@ -16,13 +16,13 @@
 
 | Kind | Done | Open |
 |---|---|---|
-| Features (`F`) | 197 | 79 |
-| Fixes (`FX`) | 339 | 9 |
+| Features (`F`) | 198 | 82 |
+| Fixes (`FX`) | 360 | 9 |
 | Cleanups (`CL`) | 64 | 33 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
 
-## Open (121)
+## Open (124)
 
 The open rows are in build order. The focus is the framework, getting it ready for the bill checker, its first app,
 as [the roadmap](../../ROADMAP.md) says, and Puls is sidelined until further notice. So the framework's track and
@@ -37,7 +37,7 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 
 | Id | What | Phase |
 |---|---|---|
-| F42 | Safety and audit, a parent with nine children: the framework specialist skill, one untrusted frame, the audit record, rate limits, the browser's egress proxy, output guardrails, a sandbox for agent-written skills, repository protection and the injection suite | Now, before F39; F42.1 done, F42.2's plan approved |
+| F42 | Safety and audit, a parent with nine children: the framework specialist skill, one untrusted frame, the audit record, rate limits, the browser's egress proxy, output guardrails, a sandbox for agent-written skills, repository protection and the injection suite | Now, before F39; F42.1 and F42.2 done |
 | F39 | Orchestration, Part A: delegation, typed results, a decision in code, hand-off, one policy | Now, after F42 |
 | F189 | The optimal way to organise agents, measured: the bench, responsibilities and authority, escalation, the message contract, the organisation, the third design run and written up; six children | Now, a learning goal Louis named; starts after F41.3 |
 | F106 | The framework's track, before the agents | Now |
@@ -86,9 +86,11 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | F46 | Localisation | Next |
 | F40 | The sales playground | Next |
 | F36 | MCP servers as packs | Next |
-| F15 | Model limits and local models | Next |
+| F15 | Model limits and local models, and one capability record per model the provider supplies: tools and forced tool choice, strict schemas and structured output, reasoning, context and output limits, prompt caching, and history and thinking-block compatibility; Fable 5.2 priced (Louis, 2026-12-06) | Next |
+| F192 | Switching an open session's model at a turn boundary, its history, tool calls and usage kept, on F15's capability record (Louis, 2026-12-06) | Next, after F15 |
 | F108 | The admin portal is a role of a signed-in person, not a key: ADMIN_API_KEY goes once an account can carry the admin role (Louis, 2026-11-08: "should this not be a role?") | Next |
 | F51 | Hosting for public traffic | Next |
+| F193 | Our own guidance leaves the tool results for the principles and instructions, so a tool result holds only what the tool found (Louis, 2026-12-06) | Later |
 | FX59 | binary attachments sent as files, not text | Later |
 | FX60 | a continued specialist's ledger rows name the turn that continued it | Later |
 | FX322 | `DotNetListProjects` and the docs pack's `SearchDocs` walk with `SearchOption.AllDirectories`, so a link inside the folder they walk is followed; both could take `WorkspaceWalk` as FX319's searches do | Later |
@@ -127,6 +129,7 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | F179 | The coding agent sees an image or a PDF you attach | Next, after F97.1 |
 | F182 | The evals, improved: what the old-against-new comparison found the new evals lack, in one feature | Later |
 | F186 | The engine owns its tool loop, in place of `FunctionInvokingChatClient` | Later, after F41 |
+| F191 | The outside text F42.2 left unframed, each weighed against F42.8's injection suite: what the files, git and shell tools return, the triage feed, a person's attachments, and the eval judge, which reads raw tool results with no principles | Later, after F42.8 |
 | F187 | The guide explains /now: a tool tells a busy item's detail from the same cached round | Next, after milestone 1 |
 | CL34 | The work email out of git history | Cleanups |
 | CL35 | `Web/Browsing/RedirectBodies` goes when a PuppeteerSharp release awaits its own redirect body ta… | Cleanups |
@@ -159,10 +162,11 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | CL85 | The labels a tool builds in C# made message members (ADR 0009): a file's details, Python's and bash's info, the shell and dotnet tools' `--- output ---` and `Executable:` lines, the repository overview | Later |
 | CL86 | The shared chat's words, `ChatText`, made a `PartWords` dictionary factory (ADR 0132), so each word has its key and a site's copy is one map | Later |
 
-## Features (197 done)
+## Features (198 done)
 
 | Id | When | What |
 |---|---|---|
+| F42.2 | 2026-12-06 | One untrusted frame: pages, search results, an asked agent's answer, a lookup's, `ReadAgentWork`'s result, a sequence's steps and the guard's summary and cut reach the model inside a frame they can't close, its boundary made from the text; the principles say outside text is data and every model core hands out reads them first; a sequence step's input bounded (`Limits:Delegation:SequenceStepInputCharacters`) |
 | F42.1 | 2026-12-04 | `/review-a-boundary`: a skill that follows a change across its boundaries, the safety page's guards each with an id and the test that holds them (`SafetyPageTests`), tried on five jobs in fresh sessions on Opus, Fable and Sonnet |
 | F41 | 2026-12-02 | Drafts and approvals: each tool's effect declared, approval per effect in the chat bound to its exact call, and the skill the agent makes a typed draft checked whole and approved by the version the person read; ADR 0138, ADR 0140 |
 | F41.3 | 2026-12-02 | Typed drafts: the shared contracts made small first (F41.3.1), then the skill the agent makes as the first typed draft (F41.3.2) |
@@ -361,10 +365,31 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (339 done)
+## Fixes (360 done)
 
 | Id | When | What |
 |---|---|---|
+| FX358 | 2026-12-06 | In a git repository, a text search skips what its `.gitignore` leaves out, unless the model asks for it with `includeIgnored` |
+| FX359 | 2026-12-06 | The framework Orbi's eval asks about the coding agent's program as it is today, and the CLI's docs show its real `Program.cs` |
+| FX360 | 2026-12-06 | An answer that owes its identity's ending tool is asked for it the way its model takes: made to call it, or, where a model refuses that, left to choose with only that tool running; after `EndingAsks` asks the turn fails with `ending_missing_error` |
+| FX361 | 2026-12-06 | An oversized result's summary is asked for as a typed record of its facts and checked in code; one that greets, answers the person or talks about itself is never passed on, and the agent gets the framed cut |
+| FX367 | 2026-12-07 | The triage agent's reply quotes the runbook's rule, and it briefs the investigator when it decides to investigate |
+| FX368 | 2026-12-07 | The agents' voices are rewritten whole through `/write-a-prompt`, and the misses a Sonnet 5.5 judge found are fixed where their rule lives: a demo one click from the showroom's start |
+| FX369 | 2026-12-07 | The coding eval's replay runs the demo's rule for its tools, so a shell call runs as it does in the container |
+| FX371 | 2026-12-07 | Every eval run records the agent's and the judge's model as resolved (provider, model id, thinking), a re-grade keeps the graded run's agent, and a re-grade under another judge asks every criterion again (ADR 0143) |
+| FX370 | 2026-12-07 | A refused call of an answer's ending tool still owes the tool, so the model is asked again and the turn fails clearly if none works |
+| FX372 | 2026-12-07 | An eval's transcript reads each block of text as its own paragraph, as the chat draws it, so words written before a tool call and after it no longer run together |
+| FX373 | 2026-12-07 | A replay records the models of the live run it plays back, the agent's and the judge's, not the host's: its answers and its marks are theirs |
+| FX374 | 2026-12-07 | A run is compared only under one judge: under another the pages link the run before but count no change and say a new baseline starts, and every run in a list names its judge |
+| FX376 | 2026-12-07 | A conversation's page counts how often a criterion was flipped only over the last runs its run's judge marked |
+| FX377 | 2026-12-07 | A re-grade under another judge keeps no mark: every criterion counts as a judge call, an identical answer too |
+| FX375 | 2026-12-07 | The trend of an eval's last runs draws a group for each judge, its bars and its missed criteria its own, counted against the runs it marked |
+| FX366 | 2026-12-07 | The eval judge reads the page the person was on: a turn's transcript keeps the page its ask was sent with |
+| FX365 | 2026-12-07 | Every eval run is judged on one model at one effort, its own: Anthropic's Sonnet 5.5 thinking high, whatever model, provider or effort the agent ran on |
+| FX364 | 2026-12-07 | The guide names the right next stop and asks nothing in words; the framework Orbi says what the docs don't mention, writes code only from listings (`write-code`) and explains only what a listing shows |
+| FX363 | 2026-12-07 | An answer an ending call carries is read once: the chat, its caption and the evals' transcript read the answer a model also wrote beside the call once, and keep text that says more |
+| FX362 | 2026-12-06 | `Offer` and `AskFor` carry the visitor's whole answer in a required `answer`, drawn by the chat from the call, so it reaches them as written on every model; the engine's refusal of an ending with no text before it is gone (ADR 0142) |
+| FX357 | 2026-12-06 | A turn never ends as cards with no words: a tool that ends the turn is refused until the model has written something in it |
 | FX356 | 2026-12-06 | The git tools leave a secret file's content alone: a diff lists it and shows none of it, and a blame of one never runs |
 | FX355 | 2026-12-05 | The safety page's *Where it lives* paths are checked to be in the repo, so a guard's moved code can't leave its row pointing nowhere |
 | FX354 | 2026-12-04 | The orchestrator's state folder is refused when it is itself a link, and a socket's file proves the walk asks `IsLink` |
@@ -778,6 +803,9 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 
 | When | What |
 |---|---|
+| 2026-12-07 | The two sites' hosts compose Ollama's provider beside Anthropic's, with an `ollama` profile a local run or the review copy (`LLM_PROFILE=ollama`) picks |
+| 2026-12-07 | The demo stack's API takes how hard it thinks from the shell (`ANTHROPIC_THINKING`), for an eval at another effort |
+| 2026-12-07 | The demo stack's API takes its Anthropic model from the shell (`ANTHROPIC_MODEL`), for an eval on another model |
 | 2026-11-13 | Finishing means the write-up, the touched projects' docs and their diagrams, and a test holds the write-ups |
 | 2026-11-07 | The site's two films exported again, so main's CI is green and F109's deploy can follow it |
 | 2026-11-07 | Project diagrams |

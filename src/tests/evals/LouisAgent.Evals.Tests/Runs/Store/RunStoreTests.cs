@@ -3,6 +3,7 @@ using System.Text.Json;
 using LouisAgent.Evals.Contracts.Grading;
 using LouisAgent.Evals.Contracts.Runs;
 using LouisAgent.Evals.Contracts.Runs.Json;
+using LouisAgent.Evals.Contracts.Runs.Models;
 using LouisAgent.Evals.Contracts.Transcripts;
 using LouisAgent.Evals.Runs.Store;
 
@@ -15,6 +16,8 @@ namespace LouisAgent.Evals.Tests.Runs.Store;
 public class RunStoreTests
 {
     private static readonly DateTimeOffset Started = new(2026, 11, 23, 4, 30, 12, TimeSpan.Zero);
+    private static readonly ResolvedModel OnHaiku = new("anthropic", "claude-haiku-5-5", "medium");
+    private static readonly ResolvedModel JudgeOnSonnet = new("anthropic", "claude-sonnet-5-5", "high");
 
     private string _folder = "";
 
@@ -44,7 +47,26 @@ public class RunStoreTests
         Assert.That(Json(found!), Is.EqualTo(Json(run)));
     }
 
-    /// <summary>F126.3.4: a run written before a turn had a judge cost still reads, its judge cost none.</summary>
+    /// <summary>
+    /// A run's file that doesn't say which model its agent ran on is refused, naming the file, never read as a run
+    /// on no model: what a run was measured on is part of what it is.
+    /// </summary>
+    [Test]
+    public void ARunWithNoAgentModel_IsRefused_NamingTheFile()
+    {
+        var store = new RunStore(_folder);
+        store.Save(Run("20261123-043012-guide", Started));
+        string path = Path.Combine(_folder, "20261123-043012-guide.json");
+        var written = JsonNode.Parse(File.ReadAllText(path))!;
+        written.AsObject().Remove("agentModel");
+        File.WriteAllText(path, written.ToJsonString());
+
+        var refused = Assert.Throws<InvalidDataException>(() => store.Find("20261123-043012-guide"));
+
+        Assert.That(refused!.Message, Does.Contain("20261123-043012-guide.json"));
+    }
+
+    /// <summary>A run written before a turn had a judge cost still reads, its judge cost none.</summary>
     [Test]
     public void ARunWithNoJudgeCostOnItsTurns_StillReads()
     {
@@ -65,7 +87,7 @@ public class RunStoreTests
         Assert.That(found!.Conversations[0].Repeats[0].Turns.Select(turn => turn.JudgeCost), Has.All.Null);
     }
 
-    /// <summary>F126.4: a run written before a mark could be flipped still reads, no mark flipped.</summary>
+    /// <summary>A run written before a mark could be flipped still reads, no mark flipped.</summary>
     [Test]
     public void ARunWithNoFlipOnItsMarks_StillReads()
     {
@@ -87,7 +109,7 @@ public class RunStoreTests
         Assert.That(found!.CountFlips(), Is.Zero);
     }
 
-    /// <summary>F126.4: a flip with its note and its time is written and read back as it was.</summary>
+    /// <summary>A flip with its note and its time is written and read back as it was.</summary>
     [Test]
     public void AFlip_WithItsNoteAndTime_IsWrittenAndReadBack()
     {
@@ -103,7 +125,7 @@ public class RunStoreTests
             Does.Contain("\"note\": \"It does say so.\""));
     }
 
-    /// <summary>F126.4: Change reads the run, changes it and saves what the change gives back.</summary>
+    /// <summary>Change reads the run, changes it and saves what the change gives back.</summary>
     [Test]
     public void Change_ReadsChangesAndSavesTheRun()
     {
@@ -132,7 +154,7 @@ public class RunStoreTests
         Assert.That(File.ReadAllText(Path.Combine(_folder, "20261123-043012-guide.json")), Is.EqualTo(before));
     }
 
-    /// <summary>F126.4: a re-grade is written as the kind "re-grade", with the run it re-graded, and read back.</summary>
+    /// <summary>A re-grade is written as the kind "re-grade", with the run it re-graded, and read back.</summary>
     [Test]
     public void ARegrade_IsWrittenByItsWireName_AndReadBack()
     {
@@ -238,7 +260,8 @@ public class RunStoreTests
             [new Mark("Says it is a framework", true, "It says so.")], null, null);
         var priced = new TurnRun(transcript with { Error = null }, [], [], 0.0042m, "USD");
         var conversation = new ConversationRun("guide-what-is", 2, [new RepeatRun(1, [turn, priced])]);
-        return new EvalRun(id, "guide", "louis-agent-guide", RunKind.Replay, 2, started, [conversation])
+        return new EvalRun(id, "guide", "louis-agent-guide", OnHaiku, JudgeOnSonnet, RunKind.Replay, 2, started,
+            [conversation])
         {
             Status = RunStatus.Finished,
             EndedAt = started.AddMinutes(3),

@@ -10,26 +10,32 @@ namespace LouisAgent.Web.Evals.Components.Changes;
 
 /// <summary>
 /// One line under a run's heading: how many more or fewer conversations passed than the run before, which run that
-/// was, and which conversations now pass and now fail. The change is the run's own answer
-/// (<see cref="EvalRun.CompareWith" />, ADR 0123), in the theme's green when better and red when worse.
+/// was, and which conversations now pass and now fail. Under another judge it says this run starts a new baseline,
+/// and still links the run before.
 /// </summary>
 /// <remarks>
-/// Compared with the run before, as <c>RunHistory</c> finds it (Louis's pick, 2026-11-23, "Run before; re-grade vs
-/// its own"), the way Braintrust colour-codes a comparison: green for an improvement, red for a regression.
+/// Compared with the run before, as <c>RunHistory</c> finds it, the way Braintrust colour-codes a comparison: green
+/// for an improvement, red for a regression. The change is the run's own answer (<see cref="EvalRun.CompareWith" />).
 /// </remarks>
+/// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0143-a-run-records-what-it-was-measured-on.md">ADR 0143: a run records what it was measured on</seealso>
 public partial class RunChangeLine
 {
     /// <summary>The eval the runs belong to.</summary>
     [Parameter, EditorRequired]
     public string Eval { get; set; } = "";
 
-    /// <summary>The run, against the one before, or none with no run before.</summary>
+    /// <summary>
+    /// The run, against the one before; none with no run before, or when another judge marked the run before.
+    /// </summary>
     [Parameter]
     public RunChange? Change { get; set; }
 
     /// <summary>The run before, read whole, or none.</summary>
     [Parameter]
     public EvalRun? Before { get; set; }
+
+    /// <summary>That another judge marked this run, before the run before's link in brackets.</summary>
+    private static string NewBaseline => $"{EvalsWords.Words[EvalsPart.NewBaseline]} (";
 
     /// <summary>How many more or fewer passed than in the run before, in words.</summary>
     private static string SayOf(RunChange change) => EvalsWords.SayChange(change.PassedNow - change.PassedBefore);

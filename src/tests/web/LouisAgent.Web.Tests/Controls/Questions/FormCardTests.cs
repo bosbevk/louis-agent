@@ -18,6 +18,7 @@ public class FormCardTests
     private const string Contact =
         """
         {
+          "answer": "I can pass this on to the guesthouse.",
           "question": "Who shall I put the request under?",
           "fields": [
             { "label": "Name", "kind": "Name" },

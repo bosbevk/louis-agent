@@ -1,4 +1,5 @@
 using LouisAgent.Evals.Contracts.Runs;
+using LouisAgent.Evals.Contracts.Runs.Models;
 
 namespace LouisAgent.Evals.Contracts.Api;
 
@@ -28,12 +29,15 @@ public sealed record RunRow(
     decimal? JudgeCost = null,
     string? Currency = null)
 {
-    /// <summary>The run a re-grade re-graded, or none (F126.4).</summary>
+    /// <summary>The run a re-grade re-graded, or none.</summary>
     public string? RegradeOf { get; init; }
+
+    /// <summary>The model that marked its criteria, or none for a run played with no judge.</summary>
+    public ResolvedModel? JudgeModel { get; init; }
 
     /// <summary>
     /// Each criterion the run missed or a person flipped, once, so an eval's history adds them up from its rows and
-    /// reads no run whole (Louis's pick, 2026-11-23, "On each run's row in the list").
+    /// reads no run whole.
     /// </summary>
     public IReadOnlyList<CriterionTally> Criteria { get; init; } = [];
 
@@ -42,6 +46,10 @@ public sealed record RunRow(
         run.Passed, run.Conversations.Count, run.SumCost(), run.SumJudgeCost(), run.FindCurrency())
     {
         RegradeOf = run.RegradeOf,
+        JudgeModel = run.JudgeModel,
         Criteria = run.TallyCriteria()
     };
+
+    /// <summary>Whether another run was marked by the same judge, so their numbers are one measure.</summary>
+    public bool SharesJudgeWith(RunRow other) => JudgeModel == other.JudgeModel;
 }

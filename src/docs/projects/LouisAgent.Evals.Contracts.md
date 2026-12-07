@@ -24,7 +24,8 @@ record travels from its file to a page.
 
 A turn as the agent did it is a `TurnTranscript`: what was asked, the answer as the agent sent it, each tool call as
 a `ToolCallTranscript` with its input and its result as the agent got it, whether that call failed, how long the
-turn took, and its error if it had one. Each fact and each criterion ends as a `Mark`: its words, met or not, and one
+turn took, its error if it had one, and, on the turn an ask was sent with a page, that page as a `PageTranscript`
+of its address, title and words. Each fact and each criterion ends as a `Mark`: its words, met or not, and one
 plain line of why. A `TurnRun` puts them together: the transcript, a mark for each fact and each criterion in the
 file's order, what the agent's turn cost with its currency, and what judging its criteria cost. A run has two
 bills, the agent's and the judge's, and a turn keeps both apart, so a page can say what each one spent. A cost
@@ -47,6 +48,13 @@ A `RepeatRun` is one play of a conversation, in a session of its own: its number
 holds. An `EvalRun` is the run itself: its id, the eval's name, the agent's address, its kind, how many repeats it
 asks, when it started, its conversations, where it is, when it ended, why it couldn't finish, which live run it
 replays, the run a re-grade graded again (`RegradeOf`), and whether the visitor's page was sent with each ask.
+
+A run also says what it was measured on, since its numbers mean nothing without it. `AgentModel` is the model the
+agent answered on and `JudgeModel` the model that marked its criteria, each a `ResolvedModel`: the provider, the
+model's own id and how hard it reasoned, by its wire name or `off`, as the host resolved them and never a profile's
+name. Both are required, so a run's file without them is refused rather than read as a run on no model. The judge is
+none only for a run played with no judge at all
+([ADR 0143](../adr/0143-a-run-records-what-it-was-measured-on.md)).
 Dates are UTC
 ([ADR 0046](../adr/0046-dates-are-utc.md)).
 
@@ -75,7 +83,8 @@ criterion counted from 1 as the pages show them.
 A run also says how it went against another (`CompareWith`), as a `RunChange`: how many conversations passed then
 and now, which now pass and which now fail, each criterion added to a turn or taken out of one
 (`CriterionChange`), how many criterion marks are the same as before and how many aren't, which for a re-grade is
-how many judge calls it made, and the conversations left out. It names each criterion it missed, as its answer
+how many judge calls it made, and the conversations left out. A mark is kept only under the same judge: against a
+run another judge marked none is, since every criterion was asked again, so all of them count as judged. It names each criterion it missed, as its answer
 counts, or a person flipped, once (`TallyCriteria`). An `EvalRow` says whether its last run passed in full, and how many conversations a run of it didn't
 reach.
 
@@ -101,6 +110,15 @@ that finished, the most recent baseline as Braintrust picks one. A run that stop
 part of its conversations, so it has no run before and is never one. The history also gives the last eight
 finished runs, oldest first (`Recent` is the eight), and the criteria they missed most, the rows' tallies added by
 their words, the most missed first. Because each row carries its own tally, the history reads no run whole.
+
+Each row carries the judge that marked its run too (`RunRow.JudgeModel`), and a run is compared only with one its
+judge also marked. The history still names the run before whatever its judge, so a page can link it, but an eval's
+row counts no change against one another judge marked (`EvalRow.CountChange` is none) and says that its last run
+starts a new baseline (`EvalRow.StartsNewBaseline`). `RunRow.SharesJudgeWith` and `EvalRun.SharesJudgeWith` answer
+the one question for a row and for a run read whole. For a trend, `SplitLastByJudge` cuts the last finished runs
+into a history for each judge, in the order each judge first ran and each one's runs oldest first, so its bars and
+its tallies are that judge's alone; `FindJudge` names the judge of such a history. `FindJudgedBy` keeps only the
+runs one judge marked, so a page that looks at one run's marks counts flips over that judge's runs alone.
 
 Two questions a card asks are the row's to answer. `CanReplay` says whether there is a live run to play back.
 `EstimateLive` says about what a live run of so many repeats will cost: what the last finished live run spent on
@@ -129,10 +147,11 @@ the store does: an unknown field, a missing one or a wrong null is refused.
 ```
 src/evals/LouisAgent.Evals.Contracts/
 ├── Grading/        # Mark: a fact's or a criterion's mark; Flip: a person's correction of it
-├── Transcripts/    # TurnTranscript and ToolCallTranscript: what happened in a turn
+├── Transcripts/    # TurnTranscript, ToolCallTranscript and PageTranscript: what happened in a turn
 ├── Runs/           # EvalRun, ConversationRun, RepeatRun, TurnRun; RunKind and RunStatus
 │   ├── Answers/    # MarkCount, Miss, MarkKind, KnownCost, RunChange, CriterionChange: what a page asks of a run
-│   └── Json/       # RunJson: the options every reader and writer of a run uses
+│   ├── Json/       # RunJson: the options every reader and writer of a run uses
+│   └── Models/     # ResolvedModel: the provider, model and thinking a run's agent or judge ran on
 └── Api/            # EvalRow, RunRow, RunHistory, CriterionTally, EvalsReply, StartRunRequest: what the eval
                     # routes send and read, and an eval's runs asked which is the run before
 ```

@@ -64,6 +64,10 @@ public enum AgentLogMessage
     [Holes(typeof(SubSessionPromptBudgetReachedHoles))]
     SubSessionPromptBudgetReached,
 
+    [Description("The answer never called {Tool}, which ends each of its answers, after {Asks} asks; the turn fails")]
+    [Holes(typeof(OwedToolMissingHoles))]
+    OwedToolMissing,
+
     [Description("Optional toolset '{Name}' left out: this instance needs {Settings} for it")]
     [Holes(typeof(OptionalToolsetSkippedHoles))]
     OptionalToolsetSkipped,

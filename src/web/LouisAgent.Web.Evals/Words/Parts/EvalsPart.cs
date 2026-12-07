@@ -42,7 +42,7 @@ public enum EvalsPart
     /// <summary>A run that stopped before its end.</summary>
     CouldNotFinish,
 
-    /// <summary>The card's button that starts a free replay (F126.3.4).</summary>
+    /// <summary>The card's button that starts a free replay.</summary>
     ReplayFree,
 
     /// <summary>The card's button that opens the ask before a live run.</summary>
@@ -90,7 +90,7 @@ public enum EvalsPart
     /// <summary>A card whose last run a person stopped.</summary>
     Stopped,
 
-    /// <summary>The name of a running run's time figure (F126.3.4, the run's page).</summary>
+    /// <summary>The name of a running run's time figure, on the run's page.</summary>
     SoFar,
 
     /// <summary>The name of an ended run's time figure.</summary>
@@ -101,6 +101,18 @@ public enum EvalsPart
 
     /// <summary>The name of what judging the turns cost.</summary>
     JudgeCostName,
+
+    /// <summary>The name of the model the agent answered on.</summary>
+    AgentModelName,
+
+    /// <summary>The name of the model that judged the run.</summary>
+    JudgeModelName,
+
+    /// <summary>A model as the run recorded it: its provider, its id and how hard it thought.</summary>
+    ModelLine,
+
+    /// <summary>What a run graded by no judge says for its judge.</summary>
+    NoJudge,
 
     /// <summary>The button that stops a going run.</summary>
     StopTheRun,
@@ -120,7 +132,7 @@ public enum EvalsPart
     /// <summary>How many conversations did not run, in a run's ending.</summary>
     DidNotRun,
 
-    /// <summary>The button on a criterion that opens its flip (F126.4).</summary>
+    /// <summary>The button on a criterion that opens its flip.</summary>
     Flip,
 
     /// <summary>The flip box's button, and its question, for a mark the judge said was not met.</summary>
@@ -291,7 +303,7 @@ public enum EvalsPart
     /// <summary>Who a run asked, without the page a visitor's message carries.</summary>
     AskedWithoutThePage,
 
-    /// <summary>The button that re-grades a run that has ended (F126.4).</summary>
+    /// <summary>The button that re-grades a run that has ended.</summary>
     Regrade,
 
     /// <summary>The title of a re-graded run's changes.</summary>
@@ -330,6 +342,12 @@ public enum EvalsPart
     /// <summary>Why a mark is kept.</summary>
     MarksKeptWhy,
 
+    /// <summary>The marks a re-grade under another judge asked again, and the flips that still hold.</summary>
+    MarksAskedAgainLine,
+
+    /// <summary>Why no mark is kept under another judge.</summary>
+    MarksAskedAgainWhy,
+
     /// <summary>The facts a re-grade checked again.</summary>
     FactsAgain,
 
@@ -345,7 +363,7 @@ public enum EvalsPart
     /// <summary>What a re-grade leaves for a replay.</summary>
     RegradeReplay,
 
-    /// <summary>A run that passed more than the run before (F126.4).</summary>
+    /// <summary>A run that passed more than the run before.</summary>
     ChangeMore,
 
     /// <summary>A run that passed fewer.</summary>
@@ -353,6 +371,15 @@ public enum EvalsPart
 
     /// <summary>A run that passed as many.</summary>
     ChangeSame,
+
+    /// <summary>A run marked by another judge than the run before, which is not compared with it.</summary>
+    NewBaseline,
+
+    /// <summary>The judge a run in a list was marked by.</summary>
+    JudgedBy,
+
+    /// <summary>The heading over one judge's runs in the trend of the last runs.</summary>
+    JudgeGroupTitle,
 
     /// <summary>The conversations that now pass, named.</summary>
     NowPasses,
@@ -390,7 +417,7 @@ public enum EvalsPart
     /// <summary>On a flipped mark: how often its criterion was flipped lately.</summary>
     FlippedLately,
 
-    /// <summary>The button that copies a conversation for the eval file (F126.4).</summary>
+    /// <summary>The button that copies a conversation for the eval file.</summary>
     CopyAsConversation,
 
     /// <summary>The button once the copy was made.</summary>

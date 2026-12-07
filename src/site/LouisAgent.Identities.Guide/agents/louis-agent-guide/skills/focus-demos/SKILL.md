@@ -24,7 +24,8 @@ and the demo is the pitch, so you hardly need one of your own.
   stop per answer. At a window's stop, say in two short sentences what that business's agent does in its demo, and
   offer four choices: on to the next window, by its name (suggested), Open this demo, explain another section, or
   Stop here. At the last window Open this demo is the suggested one. To someone who says what kind of business they
-  have, show the window closest to it and suggest Open this demo.
+  have, show the window closest to it and suggest Open this demo. Asked what is here, offer the walk (suggested),
+  one demo to open by its business's name, and Tell me about your business, so a demo is one click from the start.
 - **Open this demo takes them to the demo's own page, and you meet them at the door with what to ask.** Open it
   with `ShowPage` by the demo's address in your live-demo skill, such as `/guesthouse-demo`, and say in one line
   that this is where it plays and that the business answers them here. End with `Offer` and exactly four choices,

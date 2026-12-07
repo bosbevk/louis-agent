@@ -103,11 +103,24 @@ result.
 When the turn is done, the whole turn is added to the history in one piece.
 
 Some tools end a turn on purpose. A tool marked `[EndsTurn]`, such as one that offers the person a choice or a
-form, ends the turn once it has worked. A refused call ends nothing, since the model will ask again. And an identity
+form, ends the turn once it has worked. A refused call ends nothing, since the model will ask again. Such a tool
+carries the person's words itself: its parameter named `EndsTurnAttribute.Answer` (`answer`) holds the whole answer
+they read, and a client draws it from the call's input. That is what lets the answer reach them exactly as written on
+every model, since some of Anthropic's models turn text written before a tool call into a thinking block that comes
+back empty or as a summary. So the engine never asks whether text came before the call: the tool checks its own
+answer and refuses an empty one, and the engine refuses a call that leaves it out, as it does any missing argument.
+A forced call, below, carries its answer too. And an identity
 may say every answer ends with one tool, as the guide always ends with its offer of choices. When an answer ends
-without it, the engine asks the model once more for that tool alone. It doesn't when the person said one of the
-identity's stops, when another tool already ended the turn, or when the answer asked another agent, who may be
-waiting for the person.
+without it, or called it and was refused, since a refused call ended nothing, the engine asks the model for it again, starting from the turn's own options, and while it waits only
+that tool runs: any other call gets an error that names the tool still owed. How the model is asked depends on the
+model, so its provider decides. A model that may be made to call one tool is made to, with no thinking asked for. One
+that answers such a request with an error, as Anthropic's newest models do, is asked with the very same tools and
+left to choose, since changing the tools would break the check the model makes of its thinking against them. An
+answer that still doesn't call it is asked again, up to `Limits:Turns:EndingAsks` times in all (2 by default), the
+later notices saying it is asking again. After that the turn fails with an `OwedToolMissingException`, which the API
+streams as `ending_missing_error`, rather than leave the person with no next step. The engine doesn't ask when the
+person said one of the identity's stops, when another tool already ended the turn, or when the answer asked another
+agent, who may be waiting for the person.
 
 Every tool also says what it does to the world, in MCP's four words: whether it only reads, whether it can destroy
 something, whether calling it twice leaves the same state as once, and whether it reaches past this machine. A pack's
@@ -166,7 +179,18 @@ page that leaves its own pacing off, and the other way round.
 A tool call can go wrong in a few ways, and each one has a guard.
 
 A tool can hand back far too much. If a result is over 50,000 characters, a separate model call, with no tools,
-summarises it first, so the model's context doesn't fill up with one page.
+summarises it first, so the model's context doesn't fill up with one page. What it hands the summary model is the
+result inside an outside-text frame named by the tool, with the agent's task beside it only to judge what matters.
+The summary isn't free text: the call asks for a record, through the response format every provider takes, of one
+line on what the tool returned and the facts its output says or shows, in the third person. The record is checked in
+code before the agent reads it. A summary with no facts or an empty line is refused. So is one that speaks instead of
+reporting: a line that opens as a speaker does, with a greeting, a yes, a "let me" or a "you", or one that says "I"
+anywhere, as a summary that set out to answer the person would. A fit one is laid out as its line and a fact to a
+line, and goes back inside a frame too. If the summary fails, or isn't fit, the result is cut to 50,000 characters
+and then framed, so the frame closes whatever was cut away, and the log says why. A frame
+already in the result, a page's, sits inside the tool's frame with its lines made harmless, so there is only ever one
+frame the model can read as open or closed. The frame's boundary is made from the text, so a replay sends the summary
+model the same bytes and finds its recorded answer.
 
 The model can also get cut off by its output limit halfway through writing a call. A half-written call is never
 run. When the turn is streaming, the model is asked to carry on instead, up to 3 times.
@@ -325,10 +349,12 @@ chain of asks is refused, so two agents can't ask each other round in a circle, 
 The chat keeps one conversation per address. So when you ask the same agent again, it carries on where it left
 off. The asked agent's own file says which toolsets it loads.
 
-Its answer comes back under a line built in code from its own tool calls: who answered, and what each call gave back.
-It never says what the ask cost. An empty answer is asked for once more. `ReadAgentWork` reads what an asked agent did,
-step by step, without its thinking, the latest 12,000 characters. Each reply's usage joins the parent's turn as one
-`sub_session` record.
+Its answer comes back framed as text from outside, the agent's address naming the frame, under a line built in code
+from its own tool calls: who answered, and what each call gave back. It never says what the ask cost. An empty answer
+is asked for once more. `ReadAgentWork` reads what an asked agent did, step by step, without its thinking, the latest
+12,000 characters, framed the same way, and a lookup agent's answer is framed too. Where a person sees an answer, the
+frame and the line under it come off: an identity that relays answers whole shows the agent's own words. Each reply's
+usage joins the parent's turn as one `sub_session` record.
 
 An identity can also fix the order some of its agents run in, with a sequence. It lists a few of the addresses in its
 `Calls`, in order, under a name. A sequence has no address of its own. When the model asks the first address, code
@@ -336,7 +362,10 @@ runs every step in turn and hands back one answer, and that counts as one of the
 its own is refused, with the address to ask instead. Each step is held to the same fences as one ask. By default a
 step gets the first message with the answer of the step before, and a step that fails stops the sequence with its
 reason. A sequence can choose otherwise: the whole conversation so far or only the answer before, and asking a failed
-step once more or leaving it out. The whole path is in
+step once more or leaving it out. Each answer a step hands on is framed as that step's, and a step's whole input is
+held to `Limits:Delegation:SequenceStepInputCharacters`, 50,000 characters by default: a first message over it is
+refused before any step, the oldest answers are left out whole, and the newest is cut inside its frame. The whole
+path is in
 [How the agents talk](../AGENT_COMMUNICATION.md#a-fixed-order-sequences).
 
 *Decided in:* F5, [ADR 0006](../adr/0006-toolsets-per-session.md), F127.3.1,
@@ -465,8 +494,11 @@ different roads.
 
 The model comes at start-up. The host wraps the instance's own model, and one for each profile
 `Llm:Profiles` lists, into `ToolModels`: `Instance`, and `Named("haiku")` for a profile by its name. Each is
-wrapped once, the way the summaries' model is. It is traced, it answers from the eval's recordings when a trial
-replays, and each request writes one ledger row whose purpose is `tool`, inside the turn it ran in, so the turn's
+wrapped once, the way the summaries' model is. Its outermost layer, `PrinciplesFirstChatClient`, puts the
+principles first on every request, before any system message of the pack's own, whether the pack asks for the answer
+whole or streamed, so a model reading a photo or a file a person sent is held to the same principles as the agent.
+It is traced, it answers from the eval's recordings when a trial replays, and each request writes one ledger row
+whose purpose is `tool`, inside the turn it ran in, so the turn's
 cost includes the reading and the ledger still tells it apart from the turn's own requests. A name that isn't a
 profile throws at start-up, naming the profiles there are, so a typo never waits for a user's first upload. The
 program's catalogue function gets these models and builds each pack with the one it picks, in code. The pack only
@@ -739,7 +771,8 @@ This part is for looking things up: every folder and file of core, and what's in
 | `Agent/AgentEngineBuilder.cs` | The one way to make an engine (the Gang of Four's Builder): `AgentEngine.CreateBuilder(skills, model, options, limits)`, then a `WithX` call for each part that differs from its default, then `Build()`; the host's `AgentEngineFactory` builds every engine this way |
 | `Agent/AgentEngineParts.cs` | Everything an engine is made of besides its skills, its model and its settings, one record that takes the engine's limits and holds each other part's default (Fowler's Introduce Parameter Object): the builder fills it, the constructor reads it |
 | `Agent/EngineTools/EngineSkills.cs` | The engine's own skills set up in one place: the script runners, the skills folder's library the host's engines share, read when first used, the door, drafting, reload and the commands a person types |
-| `Agent/Turns/` | `TurnRunner` (one turn: the conversation started and added to, its tools and system prompt as they were at its start, the reply whole or streamed, a cut-off reply continued; it opens the turn's span (F52), made current again after every `yield` of the streamed form), `ChatPipeline` (the middleware in its order, and the summaries' client; every model request traced (OpenTelemetry, no content)), `ToolCallText` (a call's arguments on one line for the CLI and Rider), `TurnEnding` (when a tool ends the turn, and whether the person said stop), `TurnTools` (the running turn's conversation's tools, an ambient scope the guards read for the loop's final request) |
+| `Agent/Turns/` | `TurnRunner` (one turn: the conversation started and added to, its tools and system prompt as they were at its start, the reply whole or streamed, a cut-off reply continued; it opens the turn's span (F52), made current again after every `yield` of the streamed form), `ChatPipeline` (the middleware in its order, and the summaries' client; every model request traced (OpenTelemetry, no content)), `PrinciplesFirstChatClient` (the principles first on every request of the summaries' and the tools' models), `ToolCallText` (a call's arguments on one line for the CLI and Rider), `TurnEnding` (when a tool ends the turn, and whether the person said stop), `TurnTools` (the running turn's conversation's tools, an ambient scope the guards read for the loop's final request, and the tool an answer owes while it is asked for) |
+| `Agent/Turns/Ending/` | `OwedEnding` (whether an answer still owes its identity's ending tool, a refused call of it owing it still, and the request that asks for it, up to `Limits:Turns:EndingAsks`), `OwedToolMissingException` (the turn's failure when the tool never comes) |
 | `Agent/Turns/Pacing/` | `PacedStream` (the stream operator `turn.Paced(clock)`: a turn's text handed out at `WordPace`'s pace in whole words, everything else in the turn's order, when `Agent:StreamPace` is on), `WaitingText` (the text not yet handed out, cut on a whole word) |
 | `Agent/EngineTools/Skills/SkillReadTools.cs` | `ReadSkill`: one of the identity's on-demand skills by its name (F129), only that identity's |
 | `Agent/EngineTools/OwnTools.cs` | The tools an engine registers itself: the clock in every session, the toolsets' objects, and the self-extension tools as the `skills` toolset, the door to the skills the agent keeps among them (F97.1) |
@@ -755,7 +788,7 @@ This part is for looking things up: every folder and file of core, and what's in
 | `Agent/Tools/FrozenTool.cs` | A tool as a conversation first sent it (a Decorator on `DelegatingAIFunction`): its name, description and schema kept, and a call to one the engine no longer offers, after a `/reject`, answered rather than run |
 | `Agent/Tools/ToolsFingerprint.cs` | A tool list's mark: each tool's name, description and schema in order, hashed, so a resumed chat knows whether its tools changed |
 | `Agent/Tools/ToolDeferral.cs` | F97.3: which of an engine's tools wait to be found, decided once they are registered: every tool but the ones its toolsets keep loaded and the engine's own, when the provider can search and `Agent:ToolSearch` says so (on, off, auto past ten) |
-| `Agent/Turns/Guards/` | Around each call. `ToolCallGuards`: logging, a call missing an argument never run, cut-off calls never run, a tool that ends the turn ending it, tools kept on the final request, and a sub-session's prompt budget (past `Limits:Delegation:SubSessionPromptBudget` the next request answers without tools). `OversizedResults`: a result over 50,000 characters condensed by a tool-less model call, or cut short when that fails. `MissingArguments`: what a call left out, in the tool's own words (FX108) |
+| `Agent/Turns/Guards/` | Around each call. `ToolCallGuards`: logging, a call missing an argument never run, cut-off calls never run, a tool that ends the turn ending it, only the owed tool run while an answer is asked for it, tools kept on the final request, and a sub-session's prompt budget (past `Limits:Delegation:SubSessionPromptBudget` the next request answers without tools). `OversizedResults`: a result over 50,000 characters condensed by a tool-less model call into a `ToolOutputSummary` record, checked in code (`SummaryFault` says why one isn't used), or cut short when that fails. `MissingArguments`: what a call left out, in the tool's own words (FX108) |
 | `Agent/Toolsets/ToolsetCatalog.cs`, `ToolsetDefinition.cs`, `ToolsetContext.cs` | Every toolset a session can load (F5): name, description, the settings it needs, its tool class and guide; resolves a session's list (`ToolsetException` for an unknown or unavailable one); `SitePlacesSlot`, where a host puts its site's places once it maps the site, so a pack's tool can find them (F127.7) |
 | `Agent/Catalog/AgentCatalog.cs` | The catalogue the composition root builds from the contracts an identity or a pack implements (`IAgentIdentity`, `IAgentPack`, `IDataFeed`; CL15, ADR 0027; they live in `LouisAgent.Abstractions`' `Packs/`): core's toolsets then each pack's, every tool name, the packs' read-only feeds (ADR 0070), their data uploads (`Imports/`: `IDataImport` and its records, ADR 0071), the start-up checks (a name nothing provides, a name twice, a `Requires` cycle), refused with `AgentCatalogException` before the host listens |
 | `LouisAgent.Abstractions`' `Packs/Files/` | F171.1: what a pack may ask about a chat's files. `ISessionFiles` (`Find` a file by its name, `Forget` one), `SessionFile` (its name, kind and bytes), `FileMediaType` (the five kinds a model reads, by their wire names: `image/jpeg`, `image/png`, `image/gif`, `image/webp`, `application/pdf`) and `NoSessionFiles` (a host that keeps none); `IPackContext.Files` defaults to it, as `Places` defaults to `NoSitePlaces` |
@@ -788,6 +821,7 @@ This part is for looking things up: every folder and file of core, and what's in
 | `Llm/Caching/IPromptCachingStrategy.cs`, `NoPromptCaching.cs`, `PromptCachingChatClient.cs` | F4: how a provider marks a request for its prompt cache, the no-op default, and the client that applies it (skips summary requests and a tool's, F171.1) |
 | `Llm/Thinking/IStaleThinking.cs`, `StripStaleThinking.cs` | What a chat resumed on moved tools does with its saved thinking: a provider's strategy (`ILlmProvider.CreateStaleThinking`), the default stripping it and keeping the words, calls and results |
 | `Llm/Failures/` | F8: what a model's failure means and what is done about it. `ModelFailure` and `ModelFailureKind` (transient, an account limit with its reason and when it lifts, or other), `IModelFailures` and its Null Object `NoModelFailures` (a provider strategy, ADR 0003), `AccountLimitException`, and `RetryingChatClient`, which asks again after a transient failure before any content, up to the profile's `MaxRetries`, and turns an account limit into its exception |
+| `Llm/ToolChoice/IOwedToolChoice.cs`, `ForcedToolChoice.cs`, `AutoToolChoice.cs` | How a model is asked for a tool its answer owes: a provider's strategy (`ILlmProvider.CreateOwedToolChoice`, ADR 0003), the default making the model call it, the other leaving it the turn's own tools to choose from, for a model that refuses to be made to call one; a session's own model brings its own |
 | `Llm/ToolSearch/IToolSearch.cs`, `NoToolSearch.cs` | F97.3: how a provider lets a chat's tools wait to be found, a strategy beside the cache's (ADR 0003): it wraps the engine's client below the replay; the Null Object default can't search, so every tool is sent |
 | `Llm/UsageMapping/IUsageMapper.cs`, `StandardUsageMapper.cs` | Provider usage → input / cache write / cache read / output / reasoning, by the Microsoft.Extensions.AI contract |
 | `Llm/UsageMapping/UsageRecordingChatClient.cs`, `PromptHash.cs` | Middleware that records one `UsageRecord` per model request, streaming or not, with the prompt's hash (`PromptHash.Of`: SHA-256 of the leading system messages, the instructions and the tools as sent, F18); a cancelled request (a stopped stream, or a timed-out non-streaming call, FX9) is recorded as `cancelled`, a provider error isn't |

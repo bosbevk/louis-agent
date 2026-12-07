@@ -56,7 +56,8 @@ public static class Facts
     }
 
     /// <summary>
-    /// Met when the answer holds words the person reads; an answer of only tool calls, such as a card alone, doesn't.
+    /// Met when the answer holds words the person reads, written or carried by the call that asks them; an answer of
+    /// only work, such as a drawn card alone, doesn't.
     /// </summary>
     private static Mark HasWords(Fact fact, TurnTranscript turn)
     {

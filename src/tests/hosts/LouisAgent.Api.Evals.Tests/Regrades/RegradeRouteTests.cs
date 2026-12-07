@@ -1,6 +1,7 @@
 using System.Net;
 using LouisAgent.Core.Sessions.Replay.Store;
 using LouisAgent.Evals.Contracts.Runs;
+using LouisAgent.Evals.Contracts.Runs.Models;
 using LouisAgent.Evals.Runs.Store;
 using Microsoft.Extensions.AI;
 using static LouisAgent.Api.Evals.Tests.EvalsTestHost;
@@ -8,7 +9,7 @@ using static LouisAgent.Api.Evals.Tests.EvalsTestHost;
 namespace LouisAgent.Api.Evals.Tests.Regrades;
 
 /// <summary>
-/// F126.4: a kept run is re-graded at its own address, as a run of its own kind on the desk, one at a time. It names
+/// A kept run is re-graded at its own address, as a run of its own kind on the desk, one at a time. It names
 /// the run it re-graded and the live run its answers came from, records the judge's new answers into that live run's
 /// plays, and so a replay of the live run plays again after a criterion is reworded.
 /// </summary>
@@ -34,6 +35,24 @@ public class RegradeRouteTests
         Assert.That((regrade.Kind, regrade.Status, regrade.RegradeOf, regrade.ReplayOf),
             Is.EqualTo((RunKind.Regrade, RunStatus.Finished, live.Id, live.Id)));
         Assert.That(regrade.Passed, Is.EqualTo(live.Passed));
+    }
+
+    /// <summary>
+    /// A re-grade asks no agent, so it keeps the model the graded run's agent answered on, and records the judge it
+    /// was marked by now.
+    /// </summary>
+    [Test]
+    public async Task ARegrade_KeepsTheGradedRunsAgentModel_AndRecordsItsOwnJudge()
+    {
+        await using var host = await StartAsync(Answering("Hello."), Judging(), criterion: Criterion);
+        var live = await host.RunToTheEndAsync();
+        var onSonnet = new ResolvedModel("anthropic", "claude-sonnet-5-5", "low");
+        new RunStore(host.RunsFolder).Save(live with { AgentModel = onSonnet });
+
+        using var started = await host.Client.PostAsync(RegradeOf(live.Id), null);
+        var regrade = await host.EndedAsync(started.Headers.Location!);
+
+        Assert.That((regrade.AgentModel, regrade.JudgeModel), Is.EqualTo((onSonnet, JudgeModel)));
     }
 
     /// <summary>
@@ -70,7 +89,8 @@ public class RegradeRouteTests
     {
         await using var host = await StartAsync(Answering("Hello."));
         var started = new DateTimeOffset(2026, 11, 23, 4, 30, 12, TimeSpan.Zero);
-        var gone = new EvalRun("20261123-043012-gone", "gone", Agent, RunKind.Live, 1, started, [])
+        var gone = new EvalRun("20261123-043012-gone", "gone", Agent, HostModel, JudgeModel, RunKind.Live, 1, started,
+            [])
         {
             Status = RunStatus.Finished,
             EndedAt = started.AddMinutes(1)

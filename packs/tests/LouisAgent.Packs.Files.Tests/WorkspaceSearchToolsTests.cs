@@ -1,3 +1,5 @@
+using LouisAgent.Abstractions.Tools;
+
 namespace LouisAgent.Packs.Files.Tests;
 
 /// <summary>
@@ -16,7 +18,7 @@ public class WorkspaceSearchToolsTests
 
         try
         {
-            var tools = new WorkspaceSearchTools(root);
+            var tools = new WorkspaceSearchTools(root, ChildAccount.Host);
 
             Assert.That(tools.SearchWorkspace("class Example"), Does.Contain("Example.cs:1"));
         }
@@ -35,7 +37,7 @@ public class WorkspaceSearchToolsTests
 
         try
         {
-            var tools = new WorkspaceSearchTools(root);
+            var tools = new WorkspaceSearchTools(root, ChildAccount.Host);
             File.WriteAllText(Path.Combine(root, "file.cs"), "content");
             File.WriteAllText(Path.Combine(root, "file.txt"), "content");
 
@@ -60,7 +62,7 @@ public class WorkspaceSearchToolsTests
 
         try
         {
-            var tools = new WorkspaceSearchTools(root);
+            var tools = new WorkspaceSearchTools(root, ChildAccount.Host);
 
             string result = tools.SearchWorkspace("public class");
 
@@ -83,7 +85,7 @@ public class WorkspaceSearchToolsTests
 
         try
         {
-            var tools = new WorkspaceSearchTools(root);
+            var tools = new WorkspaceSearchTools(root, ChildAccount.Host);
 
             string result = tools.SearchWorkspace("NotFound");
 
@@ -106,7 +108,7 @@ public class WorkspaceSearchToolsTests
 
         try
         {
-            var tools = new WorkspaceSearchTools(root);
+            var tools = new WorkspaceSearchTools(root, ChildAccount.Host);
 
             string result = tools.SearchWorkspace("Example123");
 
@@ -129,7 +131,7 @@ public class WorkspaceSearchToolsTests
 
         try
         {
-            var tools = new WorkspaceSearchTools(root);
+            var tools = new WorkspaceSearchTools(root, ChildAccount.Host);
 
             string result = tools.FindFiles("*");
 
@@ -156,7 +158,7 @@ public class WorkspaceSearchToolsTests
 
         try
         {
-            string result = new WorkspaceSearchTools(root).SearchWorkspace("SUMMER25");
+            string result = new WorkspaceSearchTools(root, ChildAccount.Host).SearchWorkspace("SUMMER25");
             string[] hits = result.Split('\n');
             string giant = hits.Single(line => line.StartsWith("recording.json", StringComparison.Ordinal));
             string normal = hits.Single(line => line.StartsWith("OrderTotal.cs", StringComparison.Ordinal));
@@ -189,7 +191,7 @@ public class WorkspaceSearchToolsTests
 
         try
         {
-            var tools = new WorkspaceSearchTools(root);
+            var tools = new WorkspaceSearchTools(root, ChildAccount.Host);
             string inside = tools.SearchWorkspace("Codes", searchPath: "service");
 
             Assert.Multiple(() =>
@@ -215,7 +217,7 @@ public class WorkspaceSearchToolsTests
 
         try
         {
-            string found = new WorkspaceSearchTools(root).FindFiles("*.txt");
+            string found = new WorkspaceSearchTools(root, ChildAccount.Host).FindFiles("*.txt");
             string cut = $"[results truncated at {WorkspaceSearchTools.MostFiles} files]";
 
             Assert.That(found.TrimEnd(), Does.EndWith(cut));
@@ -238,7 +240,7 @@ public class WorkspaceSearchToolsTests
 
         try
         {
-            string found = new WorkspaceSearchTools(root).FindFiles("*.txt");
+            string found = new WorkspaceSearchTools(root, ChildAccount.Host).FindFiles("*.txt");
 
             Assert.That(found, Does.Contain("inside.txt").And.Not.Contain("built.txt"));
         }
@@ -248,7 +250,34 @@ public class WorkspaceSearchToolsTests
         }
     }
 
-    /// <summary>A search gives no more lines than asked for, even when the next file in the folder holds more.</summary>
+    /// <summary>
+    /// Outside a git repository nothing says what is ignored, so a search reads every file, a <c>.gitignore</c> lying
+    /// there included, as it always has.
+    /// </summary>
+    [Test]
+    public void OutsideARepository_ASearchReadsEveryFile()
+    {
+        string root = Path.Combine(Path.GetTempPath(), $"louis-agent-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(Path.Combine(root, "data"));
+        File.WriteAllText(Path.Combine(root, ".gitignore"), "data/\n");
+        File.WriteAllText(Path.Combine(root, "Kept.cs"), "needle");
+        File.WriteAllText(Path.Combine(root, "data", "Ignored.json"), "\"needle\"");
+
+        try
+        {
+            string found = new WorkspaceSearchTools(root, ChildAccount.Host).SearchWorkspace("needle");
+
+            Assert.That(found, Does.Contain("Kept.cs").And.Contain("Ignored.json"));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    /// <summary>
+    /// A search gives no more lines than asked for, even when the next file in the folder holds more.
+    /// </summary>
     [Test]
     public void ASearch_StopsAtTheMostAskedFor_InsideOneFolder()
     {
@@ -259,7 +288,7 @@ public class WorkspaceSearchToolsTests
 
         try
         {
-            string found = new WorkspaceSearchTools(root).SearchWorkspace("needle", maxResults: 1);
+            string found = new WorkspaceSearchTools(root, ChildAccount.Host).SearchWorkspace("needle", maxResults: 1);
 
             Assert.That(found.Split(Environment.NewLine), Has.Length.EqualTo(1));
         }

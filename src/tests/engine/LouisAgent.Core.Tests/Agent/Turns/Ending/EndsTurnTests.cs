@@ -13,12 +13,22 @@ namespace LouisAgent.Core.Tests.Agent.Turns.Ending;
 /// </summary>
 public class EndsTurnTests
 {
-    /// <summary>A tool that asks the visitor, as the site pack's Offer does, and one that only answers.</summary>
+    /// <summary>A tool that asks the visitor, as the site pack's Offer does, and one that only looks.</summary>
     private sealed class AskingTools
     {
+        /// <summary>How many asks ran.</summary>
+        internal int Asked;
+
         /// <summary>Asks; refused when told to be.</summary>
         [EndsTurn]
-        public string Ask(bool refuse) => refuse ? "Error: not offered." : "Offered: 3 choices.";
+        public string Ask(bool refuse)
+        {
+            Asked++;
+            return refuse ? "Error: not offered." : "Offered: 3 choices.";
+        }
+
+        /// <summary>Looks something up, and ends nothing.</summary>
+        public string Look() => "Found it.";
     }
 
     /// <summary>A model that calls Ask, and would run on to another stop if asked again.</summary>
@@ -31,12 +41,15 @@ public class EndsTurnTests
         ])),
         _ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "And on to the next stop.")));
 
-    /// <summary>A turn of an engine with the asking tool; all its text.</summary>
-    private static async Task<string> TurnAsync(IChatClient client)
+    /// <summary>An engine on the model given, with these tools.</summary>
+    private static AgentEngine Engine(IChatClient client, AskingTools tools) => AgentEngine
+        .CreateBuilder(new CompositeSkillProvider(), client, TestPaths.Agent(), new EngineLimits())
+        .WithToolsets([tools]).Build();
+
+    /// <summary>A turn of an engine with the asking tools; all its text.</summary>
+    private static async Task<string> TurnAsync(IChatClient client, AskingTools? tools = null)
     {
-        var engine = AgentEngine
-            .CreateBuilder(new CompositeSkillProvider(), client, TestPaths.Agent(), new EngineLimits())
-            .WithToolsets([new AskingTools()]).Build();
+        var engine = Engine(client, tools ?? new AskingTools());
         var text = new System.Text.StringBuilder();
         await foreach (var update in engine.StreamPromptAsync(engine.StartConversation(), "Walk me through"))
             text.Append(update.Text);
@@ -68,4 +81,33 @@ public class EndsTurnTests
 
         Assert.That(client.Requests, Has.Count.EqualTo(2));
     }
+
+    /// <summary>
+    /// An ask carries its own words, so one with no text before it runs and ends the turn: a reply that only
+    /// thought first, as a model's progress update before a tool call is, is a whole answer.
+    /// </summary>
+    [Test]
+    public async Task AnAskWithOnlyThinkingBeforeIt_Runs_AndEndsTheTurn()
+    {
+        var tools = new AskingTools();
+        var client = new FakeChatClient(_ => Reply([new TextReasoningContent("I'll offer."), AskCall("call_1")]),
+            _ => Reply([new TextContent("next stop")]));
+
+        string text = await TurnAsync(client, tools);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(client.Requests, Has.Count.EqualTo(1));
+            Assert.That(tools.Asked, Is.EqualTo(1));
+            Assert.That(text, Does.Not.Contain("next stop"));
+        });
+    }
+
+    /// <summary>A model reply holding these contents.</summary>
+    private static ChatResponse Reply(IList<AIContent> contents) =>
+        new(new ChatMessage(ChatRole.Assistant, contents));
+
+    /// <summary>A call to Ask that isn't refused.</summary>
+    private static FunctionCallContent AskCall(string id) =>
+        new(id, nameof(AskingTools.Ask), new Dictionary<string, object?> { ["refuse"] = false });
 }

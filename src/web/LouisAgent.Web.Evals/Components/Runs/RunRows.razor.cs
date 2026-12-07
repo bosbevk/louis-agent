@@ -3,7 +3,6 @@ using LouisAgent.Evals.Contracts.Api;
 using LouisAgent.Web.Evals.Client;
 using LouisAgent.Web.Evals.Words;
 using LouisAgent.Web.Evals.Words.Parts;
-using LouisAgent.Web.Controls.Rows;
 using Microsoft.AspNetCore.Components;
 
 namespace LouisAgent.Web.Evals.Components.Runs;
@@ -35,9 +34,13 @@ public partial class RunRows
     /// <summary>A run's own page.</summary>
     private string PageOf(RunRow row) => EvalAddress.RunPageOf(Eval, row.Id);
 
-    /// <summary>What a run ran: its kind and its repeats.</summary>
-    private static string WhatOf(RunRow row) =>
-        $"{row.Kind.Wire()} · {EvalsWords.Count(row.Repeats, EvalsPart.Repeat, EvalsPart.Repeats)}";
+    /// <summary>What a run ran: its kind, its repeats and the judge that marked it.</summary>
+    private static string WhatOf(RunRow row)
+    {
+        string repeats = EvalsWords.Count(row.Repeats, EvalsPart.Repeat, EvalsPart.Repeats);
+        string judge = EvalsWords.Fill(EvalsPart.JudgedBy, EvalsWords.SayModel(row.JudgeModel));
+        return $"{row.Kind.Wire()} · {repeats} · {judge}";
+    }
 
     /// <summary>How a run went: how many of its conversations passed.</summary>
     private static string PassedOf(RunRow row) => EvalsWords.Fill(EvalsPart.RunPassed, row.Passed, row.Conversations);

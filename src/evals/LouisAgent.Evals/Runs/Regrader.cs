@@ -12,16 +12,15 @@ using LouisAgent.Evals.Transcripts;
 namespace LouisAgent.Evals.Runs;
 
 /// <summary>
-/// Grades a run's stored answers again, against the eval file as it is now, with no agent asked. Every fact is told
-/// again in code, which is free; every mark whose turn and criterion's words are the same is kept, flip and note
-/// with it; the judge is asked only for a criterion that is new or reworded. Its answers are recorded under the live
-/// run's play, beside the ones recorded there already, so a replay of that live run finds them too.
+/// Grades a run's stored answers again, against the eval file as it is now, with no agent asked. Under the run's own
+/// judge a mark whose turn and criterion are unchanged is kept and only a new or reworded criterion is asked; under
+/// another judge every criterion is asked, so the re-grade is a new baseline.
 /// </summary>
 /// <remarks>
 /// A re-grade is a new run, as Inspect's <c>inspect score</c> writes a new log and W&amp;B Weave's rescore a new
-/// evaluation run, so the run it re-graded stays as it was. Its judge answers go into the live run's recording
-/// (Louis's pick, 2026-11-23, "Into the live run's recording"), VCR's new-episodes mode: the store appends a new
-/// answer to the play's index and keeps the old ones. A conversation the run doesn't hold, or whose asks changed,
+/// evaluation run, so the run it re-graded stays as it was. Its judge answers go into the live run's recording,
+/// VCR's new-episodes mode: the store appends a new answer to the play's index and keeps the old ones, so a replay
+/// of that live run finds them too. A conversation the run doesn't hold, or whose asks changed,
 /// is left out, since no answer to it is stored. A judge that can't mark ends it as could not finish, as it ends a run.
 /// </remarks>
 /// <param name="grader">How a turn is graded, the way the player grades one.</param>
@@ -46,13 +45,15 @@ public sealed class Regrader(TurnGrader grader, TimeProvider clock, IBudgetCheck
     {
         // The live run whose answers these are, which its plays' recordings are kept under.
         string live = graded.ReplayOf ?? graded.Id;
+        // A mark is kept only under the judge that gave it, so every mark of a run is the judge it names.
+        bool sameJudge = graded.JudgeModel == started.JudgeModel;
         var regraded = new List<ConversationRun>();
         foreach (var conversation in file.Conversations)
         {
             if (Stored(graded, live, conversation) is not { } stored) continue;
             try
             {
-                regraded.Add(await RegradeAsync(started, live, conversation, stored, cancellationToken));
+                regraded.Add(await RegradeAsync(started, live, conversation, stored, sameJudge, cancellationToken));
             }
             catch (JudgeFailedException failed)
             {
@@ -69,7 +70,7 @@ public sealed class Regrader(TurnGrader grader, TimeProvider clock, IBudgetCheck
 
     /// <summary>
     /// The graded run's conversation, when it holds it and every repeat asked what the file asks now, filled with that
-    /// repeat's own id where it writes one (FX257); none otherwise, since no answer to a changed ask is stored.
+    /// repeat's own id where it writes one; none otherwise, since no answer to a changed ask is stored.
     /// </summary>
     private static ConversationRun? Stored(EvalRun graded, string live, Conversation conversation)
     {
@@ -88,7 +89,7 @@ public sealed class Regrader(TurnGrader grader, TimeProvider clock, IBudgetCheck
 
     /// <summary>One conversation's repeats graded again, each under the live run's play of it.</summary>
     private async Task<ConversationRun> RegradeAsync(EvalRun started, string live, Conversation conversation,
-        ConversationRun stored, CancellationToken cancellationToken)
+        ConversationRun stored, bool sameJudge, CancellationToken cancellationToken)
     {
         var repeats = new List<RepeatRun>();
         foreach (var repeat in stored.Repeats)
@@ -100,14 +101,19 @@ public sealed class Regrader(TurnGrader grader, TimeProvider clock, IBudgetCheck
             var tags = new UsageTags(play.Task, started.Id, null);
             // The judge's requests ask the site's budgets first (F7.2); at one, the judge fails and the re-grade stops.
             using var grading = UsageScope.Begin(UsagePurpose.Grading, tags: tags, check: budgets);
-            repeats.Add(await RegradeAsync(conversation, repeat, cancellationToken));
+            var regraded = await RegradeAsync(conversation, repeat, sameJudge, cancellationToken);
+            // Under another judge a person's flip still holds where the new judge gave the answer it flipped.
+            repeats.Add(sameJudge ? regraded : MarkReuse.CarryFlips(regraded, repeat));
         }
 
         return new ConversationRun(conversation.Id, stored.Asked, repeats);
     }
 
-    /// <summary>A repeat's turns graded again from their stored transcripts; no agent was asked: a known 0.</summary>
-    private async Task<RepeatRun> RegradeAsync(Conversation conversation, RepeatRun repeat,
+    /// <summary>
+    /// A repeat's turns graded again from their stored transcripts, its marks kept under the same judge and all asked
+    /// again under another; no agent was asked: a known 0.
+    /// </summary>
+    private async Task<RepeatRun> RegradeAsync(Conversation conversation, RepeatRun repeat, bool sameJudge,
         CancellationToken cancellationToken)
     {
         var transcripts = repeat.Turns.Select(turn => turn.Transcript).ToList();
@@ -117,7 +123,7 @@ public sealed class Regrader(TurnGrader grader, TimeProvider clock, IBudgetCheck
             var before = repeat.Turns[at];
             var noAgent = new TurnCost(0m, before.Currency);
             turns.Add(await grader.GradeAsync(conversation.Turns[at], before.Transcript, noAgent,
-                transcripts.Take(at + 1).ToList(), before, cancellationToken));
+                transcripts.Take(at + 1).ToList(), sameJudge ? before : null, cancellationToken));
         }
 
         return new RepeatRun(repeat.Number, turns);

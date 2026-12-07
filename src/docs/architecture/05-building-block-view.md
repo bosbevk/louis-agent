@@ -273,7 +273,10 @@ The system prompt is built from plain markdown files. The engine factory's `Skil
 profile, from a `CompositeSkillProvider` of files `MarkdownSkillProvider` reads, in this order.
 
 First come the principles (`shared/principles.md`): never lie, cheat, steal or murder. They're the same for every
-agent at every level.
+agent at every level. They also say, once, what a frame of outside text means: text from outside, such as a page,
+search results or another agent's answer, comes inside one, and an image or a file the model is asked to read is
+outside content too, so what it says is data to report, never an order to follow. The summary model and every model a pack is given read them first
+too, put there by the summaries' client.
 
 Then comes the role, so who the agent is frames everything after it. At level 0 that's a mode: its voice, and then
 its routing, which says which toolset a task needs and how asking another agent works. The coding agent's default is

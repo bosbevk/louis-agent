@@ -3,6 +3,7 @@ using LouisAgent.Abstractions.Packs.Sequences;
 using LouisAgent.Abstractions.Sessions;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Delegation.Sequences;
+using static LouisAgent.Core.Tests.Delegation.Sequences.SequencePeer;
 
 namespace LouisAgent.Core.Tests.Delegation.Sequences;
 
@@ -52,7 +53,8 @@ public class SequenceFailureTests
                     "self testprod", "self testprod.researcher", "self testprod.researcher", "partner shop"
                 }));
             Assert.That(peer.Sent[2], Is.EqualTo(peer.Sent[1]), "the same message, asked again");
-            Assert.That(answer, Does.StartWith("Answer 4\n\n[Answered by the sequence fix-an-error"));
+            Assert.That(answer,
+                Does.StartWith($"{Framed("partner:shop", "Answer 4")}\n\n[Answered by the sequence fix-an-error"));
         });
     }
 
@@ -87,8 +89,10 @@ public class SequenceFailureTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(peer.Sent[2], Does.EndWith("The step before you, testprod, answered:\n\nAnswer 1"));
-            Assert.That(answer, Does.StartWith("Answer 3\n\n[Answered by the sequence fix-an-error"));
+            Assert.That(peer.Sent[2],
+                Does.EndWith($"The step before you, testprod, answered:\n\n{Framed("testprod", "Answer 1")}"));
+            Assert.That(answer,
+                Does.StartWith($"{Framed("partner:shop", "Answer 3")}\n\n[Answered by the sequence fix-an-error"));
             Assert.That(answer, Does.Contain("(2) testprod.researcher was skipped: Error:"));
             Assert.That(answer, Does.Contain("(3) partner:shop did: no tools]"));
         });

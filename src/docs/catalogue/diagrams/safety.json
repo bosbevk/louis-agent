@@ -1,7 +1,7 @@
 {
   "kind": "cards",
   "title": "Safety: the overview",
-  "caption": "A tool call passes the host's policy and then the guards on files, processes and the network; keys and chat secrets decide who may ask at all.",
+  "caption": "A tool call passes the host's policy and then the guards on files, processes and the network; keys and chat secrets decide who may ask at all, and what comes back reaches the model framed.",
   "cards": {
     "rows": [
       {
@@ -56,6 +56,13 @@
             "title": "Who may ask",
             "code": "HostAuth, ChatOwner",
             "text": "A key that fails shut, a chat's secret, the open door."
+          },
+          {
+            "id": "reads",
+            "icon": "book",
+            "title": "What the model reads",
+            "code": "OutsideText, PrinciplesFirstChatClient",
+            "text": "Outside text framed, read as data, every path bounded."
           }
         ]
       }
@@ -80,6 +87,10 @@
       {
         "from": "policy",
         "to": "keys"
+      },
+      {
+        "from": "process",
+        "to": "reads"
       }
     ]
   }

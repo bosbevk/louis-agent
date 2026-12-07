@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using LouisAgent.Api.Contracts.Budgets.Asks;
 using LouisAgent.Web.Chats.Approvals;
 using LouisAgent.Web.Chats.Approvals.Skills;
+using LouisAgent.Web.Chats.Calls;
 using LouisAgent.Web.Usage;
 
 namespace LouisAgent.Web.Chats;
@@ -78,7 +79,10 @@ public sealed class Turn
     /// <summary>The agent showed a place on the page in this turn: its answer then stands beside it.</summary>
     public bool ShowedAPlace => Blocks.Any(block => ShowPageCall.PathOf(block) is not null);
 
-    /// <summary>What the agent said in this turn, its text blocks in order, a blank line between.</summary>
-    public string Words => string.Join("\n\n",
-        Blocks.Where(block => block is { Kind: BlockKind.Text, Text.Length: > 0 }).Select(block => block.Text));
+    /// <summary>
+    /// What the agent said in this turn, in order, a blank line between, as the chat draws it: its text, and the answer
+    /// its choices or its form carried.
+    /// </summary>
+    public string Words => string.Join("\n\n", CardsLast.Of(Blocks)
+        .Where(block => block.Kind == BlockKind.Text && block.Text.Length > 0).Select(block => block.Text));
 }

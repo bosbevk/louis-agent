@@ -1,12 +1,17 @@
+using System.Text;
 using System.Text.Json;
+using LouisAgent.Abstractions.Tools;
+using LouisAgent.Abstractions.Tools.Answers;
 using LouisAgent.Evals.Contracts.Transcripts;
 using LouisAgent.SessionStream;
+using LouisAgent.SessionStream.Wire.Requests;
 
 namespace LouisAgent.Evals.Transcripts;
 
 /// <summary>
-/// Writes down what happened in a turn from its stream: the answer as the agent sent it, each tool call with its
-/// result as the agent got it, the turn's error, and what it cost. That is all the facts and the judge read.
+/// Writes down what happened in a turn from its stream: the answer as the person read it, its text and the answer a
+/// call that asks them carries, each tool call with its result as the agent got it, the turn's error, and what it
+/// cost. That is all the facts and the judge read.
 /// </summary>
 /// <remarks>
 /// It reads only this turn's own events. An asked agent's events come nested under the call that asked it
@@ -23,9 +28,14 @@ public static class TurnTranscripts
     private const string ToolResult = "tool_result";
     private const string TextDelta = "text_delta";
     private const string Usage = "usage";
+    private const string ParagraphBreak = "\n\n";
 
-    /// <summary>The turn written down: what was asked, its stream's events, and how long it took.</summary>
-    public static TurnTranscript Of(string ask, IReadOnlyList<SessionEvent> events, TimeSpan took)
+    /// <summary>
+    /// The turn written down: what was asked, its stream's events, how long it took, and the page it was asked on when
+    /// it carried one.
+    /// </summary>
+    public static TurnTranscript Of(string ask, IReadOnlyList<SessionEvent> events, TimeSpan took,
+        PageRequest? page = null)
     {
         var blocks = events.OfType<ContentBlockStarted>().Select(start => start.Data.GetProperty(ContentBlock))
             .ToList();
@@ -35,9 +45,12 @@ public static class TurnTranscripts
             .Select(call => CallOf(call, results[call.GetProperty("id").GetString() ?? ""].LastOrDefault()))
             .ToList();
 
-        string answer = string.Concat(events.OfType<ContentBlockDelta>().Select(TextOf));
+        // The person reads the text, then the answer a call that asks them carries, as the chat draws it.
+        var carried = calls.Select(call => call.Failed ? "" : CarriedOf(call)).ToList();
+        string answer = AnswerOf(WrittenAfterCalls(events).ToList(), carried);
         string? error = events.OfType<ErrorReported>().Select(MessageOf).LastOrDefault();
-        return new TurnTranscript(ask, answer, calls, took, error);
+        var shown = page is null ? null : new PageTranscript(page.Url, page.Title, page.Text);
+        return new TurnTranscript(ask, answer, calls, took, error, shown);
     }
 
     /// <summary>
@@ -69,6 +82,62 @@ public static class TurnTranscripts
 
         return new ToolCallTranscript(tool, input, result.GetProperty("content").GetString() ?? "",
             result.GetProperty("is_error").GetBoolean());
+    }
+
+    /// <summary>The answer a call that asks the person carries in its input; none for any other call.</summary>
+    private static string CarriedOf(ToolCallTranscript call)
+    {
+        using var input = JsonDocument.Parse(call.Input);
+        if (input.RootElement.ValueKind != JsonValueKind.Object) return "";
+        if (!input.RootElement.TryGetProperty(EndsTurnAttribute.Answer, out var answer)) return "";
+        return answer.ValueKind == JsonValueKind.String ? answer.GetString()?.Trim() ?? "" : "";
+    }
+
+    /// <summary>
+    /// The answer as the chat draws it: the text, then what the calls carried, the text written beside the call read
+    /// only when it says more than the call's answer.
+    /// </summary>
+    private static string AnswerOf(List<(int Calls, string Text)> written, List<string> carried)
+    {
+        string carriedWords = Paragraphs(carried);
+        if (carriedWords.Length == 0) return Paragraphs(written.Select(said => said.Text));
+
+        int lastOther = carried.FindLastIndex(words => words.Length == 0) + 1;
+        string before = Paragraphs(written.Where(said => said.Calls < lastOther).Select(said => said.Text));
+        string beside = Paragraphs(written.Where(said => said.Calls >= lastOther).Select(said => said.Text));
+        var both = new AnswerBeside(beside, carriedWords);
+        string[] read = both.Kept switch
+        {
+            AnswerKept.Text => [before, beside],
+            AnswerKept.Carried => [before, carriedWords],
+            _ => [before, beside, carriedWords]
+        };
+        return Paragraphs(read);
+    }
+
+    /// <summary>Pieces of the answer as the chat draws them, each a paragraph; an empty one draws nothing.</summary>
+    private static string Paragraphs(IEnumerable<string> pieces) =>
+        string.Join(ParagraphBreak, pieces.Select(words => words.Trim()).Where(words => words.Length > 0));
+
+    /// <summary>Each block of text the turn wrote, whole, with how many of its calls came before it.</summary>
+    private static IEnumerable<(int Calls, string Text)> WrittenAfterCalls(IReadOnlyList<SessionEvent> events)
+    {
+        int calls = 0;
+        var block = new StringBuilder();
+        foreach (var e in events)
+        {
+            if (e is ContentBlockStarted start)
+            {
+                // Any new block ends the text before it: the stream opens one whenever the kind changes.
+                if (block.Length > 0) yield return (calls, block.ToString());
+                block.Clear();
+                if (TypeOf(start.Data.GetProperty(ContentBlock)) == ToolUse) calls++;
+            }
+
+            if (e is ContentBlockDelta delta) block.Append(TextOf(delta));
+        }
+
+        if (block.Length > 0) yield return (calls, block.ToString());
     }
 
     /// <summary>The piece of the answer a delta carries; thinking is never part of the answer.</summary>

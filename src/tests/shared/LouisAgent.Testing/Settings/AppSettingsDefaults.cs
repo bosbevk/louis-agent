@@ -15,8 +15,12 @@ namespace LouisAgent.Testing.Settings;
 /// </summary>
 public static class AppSettingsDefaults
 {
-    /// <summary>The settings whose value the file chooses rather than a default: the profile the host runs.</summary>
-    private static readonly HashSet<string> ChosenInTheFile = ["Llm:Profile"];
+    /// <summary>
+    /// The settings whose value the file chooses rather than a default: the profile the host runs, and the profile and
+    /// model its evals are judged on, among the profiles it lists.
+    /// </summary>
+    private static readonly HashSet<string> ChosenInTheFile =
+        ["Llm:Profile", "Evals:JudgeProfile", "Evals:JudgeModel", "Evals:JudgeThinking"];
 
     /// <summary>The file's layout: indented by two, as the .NET templates write it.</summary>
     private static readonly JsonSerializerOptions Layout = new()
@@ -71,6 +75,14 @@ public static class AppSettingsDefaults
         string chosen = Find(llm, "Profile")?.GetValue<string>() ?? "";
         var listed = (Find(llm, "Profiles") as JsonObject)?.Select(entry => entry.Key).ToList() ?? [];
         return listed.Count == 0 ? chosen.Length == 0 : listed.Contains(chosen, StringComparer.OrdinalIgnoreCase);
+    }
+
+    /// <summary>The provider each of the file's <c>Llm:Profiles</c> names, to ask whether the host has it.</summary>
+    public static IReadOnlyList<string> ListedProviders(string file)
+    {
+        var profiles = Find(At(Parse(file), "Llm"), "Profiles") as JsonObject;
+        return profiles?.Select(entry => Find(entry.Value as JsonObject, "Provider")?.GetValue<string>() ?? "")
+            .ToList() ?? [];
     }
 
     /// <summary>The committed file's settings, or none when there is no file yet.</summary>

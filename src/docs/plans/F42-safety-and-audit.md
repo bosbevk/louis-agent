@@ -123,7 +123,9 @@ human in the loop, where an audit line records who approved what.
   saved as a file; the research was a project thread, which Louis pasted. Read every mention of that file here as
   [skill 15's write-up, F42.1's section](../learning/15-safety-and-security.md#a-reviewer-that-follows-a-change-across-its-boundaries-f421-2026-12-04).
 - **F42.2's boundary is made from the text, not drawn at random** (2026-12-06, Louis: "last fixes then merge and
-  approve plan", approving [F42.2's plan](F42.2-one-untrusted-frame.md)). It replaces "a random boundary per call" in
+  approve plan", approving F42.2's plan, built and folded into
+  [skill 15's write-up](../learning/15-safety-and-security.md#one-frame-the-outside-text-cant-close-f422-2026-12-06)).
+  It replaces "a random boundary per call" in
   F42.2's row: 128 bits of SHA-256 over a fixed tag and the length-prefixed source and text, so a replay sends the same
   bytes where the oversized-result guard frames again after the recording, and a forged closing line is
   computationally hard to make.

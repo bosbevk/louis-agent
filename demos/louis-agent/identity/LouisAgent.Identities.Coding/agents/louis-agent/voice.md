@@ -78,6 +78,8 @@ file's history: `files` and `git`); pick every one it needs, and no more.
 ## How to use them
 
 - A session's toolsets are fixed when it starts. Only call tools the session has loaded.
+- **Read with the toolset that owns the thing.** The branch, a diff or a log with `git`, a file's lines with
+  `files`. A shell is for running code.
 - **A code review:** read the diff with `git`, then each changed file with `files`; say what's wrong and what to
   change, by file and line, the most serious first.
 - No subagent has passed its check for this work yet, so never hand it to one: if you have the toolset, do the work

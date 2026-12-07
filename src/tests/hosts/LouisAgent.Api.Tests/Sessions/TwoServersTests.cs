@@ -8,7 +8,7 @@ using Microsoft.Extensions.AI;
 namespace LouisAgent.Api.Tests.Sessions;
 
 /// <summary>
-/// An agent asks an agent on another server (F127.3.2, Claude's pick Q6): the partner is a real API host with its own
+/// An agent asks an agent on another server: the partner is a real API host with its own
 /// key, its identities and a model, reached through its whole HTTP pipeline; the asker is core's <c>AskAgent</c>, as
 /// a host's engine builds it, with the partner's address and key. No model costs anything here.
 /// </summary>
@@ -47,7 +47,8 @@ public class TwoServersTests
 
         string answer = await AskAsync(partner, "partner:shop", PartnerKey);
 
-        Assert.That(answer, Does.StartWith("Open until five.").And.Contain("Answered by partner:shop"));
+        Assert.That(answer, Does.StartWith("<outside-text kind=\"agent-answer\" name=\"partner:shop\" ")
+            .And.Contain("\">\nOpen until five.\n</outside-text").And.Contain("Answered by partner:shop"));
     }
 
     /// <summary>A key the partner doesn't take says so, and nothing is asked.</summary>

@@ -1,10 +1,17 @@
-@* A finished run against the run before (F126.4): how many more or fewer passed, better in the theme's green and
-   worse in its red, the run before's date as its link, and which conversations now pass or now fail. Drawn with the
-   framework's controls (ADR 0125). *@
+@* A finished run against the run before: how many more or fewer passed, better in the theme's green and worse in
+   its red, the run before's date as its link, and which conversations now pass or now fail. Under another judge it
+   says a new baseline starts, and the run before stays linked. Drawn with the framework's controls (ADR 0125). *@
 @if (Change is { } change && Before is { } before)
 {
     <Sentence Part="run-change">
         <ToneText Text="@SayOf(change)" Tone="@ToneOf(change)"/><ToneText Text=" ("/><PlainLink
             Text="@DateOf(before)" Href="@PageOf(before)"/><ToneText Text="@AfterTheLink(change)"/>
+    </Sentence>
+}
+@if (Change is null && Before is { } baseline)
+{
+    <Sentence Part="run-change">
+        <ToneText Text="@NewBaseline"/><PlainLink Text="@DateOf(baseline)" Href="@PageOf(baseline)"/><ToneText
+            Text=")"/>
     </Sentence>
 }

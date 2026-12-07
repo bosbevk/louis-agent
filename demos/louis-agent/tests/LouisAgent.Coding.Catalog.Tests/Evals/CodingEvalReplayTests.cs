@@ -35,8 +35,12 @@ public class CodingEvalReplayTests
         ["Agent:RatesFile"] = Path.Combine(TestPaths.RepoRoot, "demos", "louis-agent", "config", "rates.json")
     };
 
-    /// <summary>What the demo's program composes besides its catalogue: the web and the agent's provider.</summary>
-    private static readonly HostServices Services = new(WebAccess.Create, Providers: [AnthropicProvider.Instance]);
+    /// <summary>
+    /// What the demo's program composes besides its catalogue: the web, the agent's provider and the demo's rule for
+    /// its tools, so a shell or a file written runs as it does in the container.
+    /// </summary>
+    private static readonly HostServices Services = new(WebAccess.Create, Providers: [AnthropicProvider.Instance],
+        Approvals: AskBeforePush.Instance);
 
     /// <summary>
     /// Every fact of every turn of the coding agent's eval is met in the replay, and every conversation of the eval is

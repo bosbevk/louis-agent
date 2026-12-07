@@ -14,8 +14,17 @@ public sealed record EvalRow(string Name, string Agent, int Conversations, RunRo
     /// <summary>The run its last run is compared with (<see cref="RunHistory.FindBefore" />), or none.</summary>
     public RunRow? RunBefore { get; init; }
 
-    /// <summary>How many more conversations its last run passed than the run before; none without one.</summary>
-    public int? CountChange() => LastRun?.Passed - RunBefore?.Passed;
+    /// <summary>
+    /// How many more conversations its last run passed than the run before; none without one, and none under another
+    /// judge, since two judges' marks are not one measure.
+    /// </summary>
+    public int? CountChange() => StartsNewBaseline() ? null : LastRun?.Passed - RunBefore?.Passed;
+
+    /// <summary>
+    /// Whether its last run was marked by another judge than the run before, and so starts a new baseline.
+    /// </summary>
+    public bool StartsNewBaseline() =>
+        LastRun is { } last && RunBefore is { } before && !last.SharesJudgeWith(before);
 
     /// <summary>
     /// What a live run of this many repeats is likely to cost: what the last live run spent on one conversation played

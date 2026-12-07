@@ -216,6 +216,20 @@ public class GuideSkillsTests
     }
 
     /// <summary>
+    /// Asked what the showroom holds, the guide puts one demo a click away beside the walk, so a visitor who came to
+    /// see an agent at work never has to walk the whole stage to try one.
+    /// </summary>
+    [Test]
+    public void AskedWhatIsHere_TheStartOffersOneDemoToOpen()
+    {
+        string showroom = Flat(Skill("focus-demos").Body);
+
+        Assert.That(showroom, Does.Contain(
+            "Asked what is here, offer the walk (suggested), one demo to open by its business's name, and Tell me "
+            + "about your business"));
+    }
+
+    /// <summary>
     /// Louis, of arriving in a demo with only "Walk me through this demo" and a bare "Ask it live": the guide "should
     /// guide me in the door with options to what to ask". So on arrival the guide's choices are questions to put to
     /// the business, ready to press, with the walk and the stop after them.

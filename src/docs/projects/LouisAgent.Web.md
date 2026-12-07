@@ -192,7 +192,8 @@ chat kept in the browser risks.
 
 **The stream becomes a turn.** `TurnStream` folds the API's events (thinking, text, tool calls, usage) into the
 `Turn` and its `Block`s, which is what the page shows. A sub-session's events go to its `Delegation`, so a
-subagent's work appears inside the turn that called it. `WorkStatus` and `RolePhases` say what the subagent
+subagent's work appears inside the turn that called it. An asked agent's answer reaches the model inside a frame, and
+the card shows the agent's own words, with the frame and the line under it taken off. `WorkStatus` and `RolePhases` say what the subagent
 is doing, and `SubagentAnswer` splits its turn into its work and its answer.
 
 **The views draw the turn.** `TurnView` and `BlocksView` show one turn: the message, thinking that folds away,
@@ -234,7 +235,13 @@ themselves. The chat reads each call and draws it, also when the agent's work is
 diagrams library's ticket, held inline with its styles kept to itself. The card hands the ticket the theme's
 colours, the pane's fill for its paper, the hairline, the words' colour and the agent's violet, so it is drawn on
 the theme's surface, and its own style follows the page's Dark and Light switch. An offer's choices are drawn as buttons. An
-answer's cards go under its words, whatever order they were called in.
+answer's cards go under its words, whatever order they were called in. An offer and a form carry the answer's words
+in their own call, its `answer`, and the chat draws those words at the call's place among the answer's text, so they
+read first and the cards follow them. A model sometimes writes that answer as text too, beside the call: the text after
+the turn's last call that carries none, often in other words. When at least six in ten of the shorter one's words are
+in the other, it is the answer said twice, and only the one with more words is drawn, the call's on a tie, so the
+visitor reads it once. Otherwise both are drawn, the text first, so nothing the model wrote is lost. The rule is
+`AnswerBeside`'s, in Abstractions, which the evals' transcript asks too. The guide's caption reads the same words, so its bar says what the offer said.
 
 A click on a choice goes up to the chat that owns the runner, which sends the choice's label as the visitor's
 message. Each turn is handed the next one's words as its answer, and a finished turn draws again when it gets one.
@@ -1528,7 +1535,7 @@ This section is for looking a file up, not for reading through. Each row is a fo
 | `Api/` | `AgentApi`, `AgentApiException` (an error with its status). The events are the session-stream reader's `SessionEvent`s (`LouisAgent.SessionStream`). `Api/Budgets/`: `BudgetApi`, a chat's calls to the site's budgets (its visitor's day, its ask, going on) |
 | `Api/AskedToolset.cs`, `Api/ScriptLanguage.cs` | The browser side's own copies of the names it uses (it cannot reference core); a test in `api.tests` checks them against core's, so they cannot drift (ADR 0043) |
 | `Chats/` | The records (`Chat`, `Turn`, `Block`, `BlockKind`, `Attachment`), the stream's folding (`TurnStream`, `Delegation`, `WorkStatus`, `RolePhases`, `SubagentAnswer`) and `ChatRunner`. `Chats/Playing/`: `TurnPlayer`, a stream of events played into a turn, the same for every way a turn starts. `Chats/Approvals/`: `PendingApproval` with its `ApprovalState`, `ApprovalAnswer`, `DecisionSent` and `ChatApprovals`, a turn's requests for approval and the answers sent to them, and in `Skills/` `DraftedSkill` and `SkillAnswer`, the skills made and the decisions sent; the calls are `Api/Approvals/ApprovalApi`, the cards `Controls/Turns/Approvals/ApprovalCard` and `SkillCard`, its words `Text/Approvals/ApprovalText` on `ChatText`. `Chats/Asks/`: `ChatAsks` and `BudgetAskWatch`, a stopped chat's ask checked and going on. `Chats/Words/`: `ChatWords`, a new chat's title and an error in the app's words |
-| `Chats/Calls/` | `CardCall`, `OfferCall`, `Offered`, `OfferChoice`, `CardsLast`: the tool calls the chat draws (F127.4.1); `Windows/`: `WatchedAsk`, an ask shown in its agent's window, and `WindowAsk`, the ask handed to that window with its chat's secret |
+| `Chats/Calls/` | `CardCall`, `OfferCall`, `Offered`, `OfferChoice`, `CardsLast`, `CallWords` (the answer an offer or a form carries): the tool calls the chat draws (F127.4.1); `Windows/`: `WatchedAsk`, an ask shown in its agent's window, and `WindowAsk`, the ask handed to that window with its chat's secret |
 | `Components/` | `CurrencySwitcher`, its C# in its `.razor.cs`. The turn's views, `TurnView`, `BlocksView` and `DelegationCard`, are controls in `Controls/Turns/`, `DrawnCard` is in `Controls/Graphs/` and `OfferCards` in `Controls/Questions/` |
 | `Components/Areas/` | `SiteAreasServices` (`AddSiteAreas`), `SiteAreasBuilder`, `SiteArea` and `SiteAreas`: how a site names its areas (F127.6) |
 | `Components/Areas/Themes/` | `SiteTheme`, a theme's id and name; `SiteStyle`, light or dark; `SiteLook`, the attributes, the remembered keys, the default style and the clock's attribute and hours both sides share; `StyleByClock`, what a site registers when its style follows the visitor's clock |

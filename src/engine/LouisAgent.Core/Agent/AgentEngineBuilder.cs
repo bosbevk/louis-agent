@@ -1,3 +1,4 @@
+using LouisAgent.Core.Llm.ToolChoice;
 using LouisAgent.Core.Agent.Approvals;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Limits;
@@ -117,6 +118,15 @@ public sealed class AgentEngineBuilder
     public AgentEngineBuilder WithStaleThinking(IStaleThinking? staleThinking)
     {
         _parts = _parts with { StaleThinking = staleThinking };
+        return this;
+    }
+
+    /// <summary>
+    /// How the model is asked for a tool its answer owes; null makes it call the tool, which some models refuse.
+    /// </summary>
+    public AgentEngineBuilder WithOwedToolChoice(IOwedToolChoice? owedToolChoice)
+    {
+        _parts = _parts with { OwedToolChoice = owedToolChoice };
         return this;
     }
 

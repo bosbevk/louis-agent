@@ -1,6 +1,6 @@
 # ADR 0105: The guide acts on the page through a tool the widget hears
 
-**Status:** Accepted (2026-11-08, F117)
+**Status:** Accepted (2026-11-08, F117) · Amended by [0142](0142-words-the-visitor-must-read-travel-in-the-call.md)
 
 ## Context
 

@@ -34,9 +34,30 @@ the folders the tools skip: `.git`, `.idea`, `.vs`, `bin`, `obj`, `node_modules`
 matches each file's name against the pattern, `*` for any characters and `?` for one, with case ignored on every
 system, and lists at most 500. A text search stops as soon as it has the lines it was asked for.
 
+**Inside a git repository, a text search reads only what git would show.** That is the tracked files and new ones,
+never what the repository's `.gitignore` leaves out, such as logs, build output and local data, the way ripgrep,
+`git grep` and Claude Code's own Grep behave. Without it, a search of a repository counts whatever piled up beside
+the code, and the most lines a search returns, 100, can fill up before a real file is reached. The search asks git
+with `git ls-files --cached --others --exclude-standard`, run in the folder being searched as the scripts' account,
+and walks the tree as before, skipping each file git didn't list. Git runs as a read, with the same switches the git
+pack's reads use (`GitReads` in `LouisAgent.Abstractions`): no file monitor the repository's configuration names, and
+no optional lock, so the index is never written. `RepositoryFiles` in the pack's `Listing/` folder does this. It asks
+git only when a `.git` sits in the searched folder or above it, no higher than the workspace's root, so a folder that
+isn't a repository, or one where git doesn't answer within ten seconds, is searched whole as before. The model can
+ask for the ignored files too, with `includeIgnored`. `FindFiles` still lists every file by name, as Claude Code's
+Glob does.
+
 **The web pack holds only tools.** The browser, the search providers and the guards around every fetch stay in the engine,
 so a pack can't reach an internal address or skip a site's `robots.txt`. It keeps its own small PDF reader, because a pack
 references no other pack.
+
+**What a page says reaches the model inside a frame.** `FetchUrl` and `ReadRenderedPage` hand back a page as outside
+text of the kind *web page*, named for the tool that read it: an opening line with a boundary, then the page's address
+(written whole and still escaped) and its title, then the part of its text asked for, then a closing line with the same
+boundary. Everything the page wrote, its title too, sits inside, and a closing line the page writes itself can't end the
+frame, so the line that says how to read on, by calling the tool again with a `startIndex`, comes after the frame and
+is ours. `WebSearch` frames its results the same way, as *search results*, with the query in the heading inside. How
+the frame is built is in [the abstractions' design](../../../src/docs/projects/LouisAgent.Abstractions.md#4-the-shared-rules).
 
 **Each tool declares what it does to the world**, MCP's four hints in a `[ToolEffect]` on its method, so the
 approval policy and the MCP server read the same thing ([Build a pack](../../../src/docs/guides/build-a-pack.md)). The

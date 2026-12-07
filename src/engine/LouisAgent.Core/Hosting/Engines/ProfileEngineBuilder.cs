@@ -50,8 +50,9 @@ internal sealed class ProfileEngineBuilder(AgentEngineFactoryParts parts, Toolse
 
     /// <summary>
     /// Where an engine on this model starts: the defaults whole on the instance's own; on a session's own model, its
-    /// tool support, usage mapping and thinking, and no stale-thinking or tool-search strategy of the instance's
-    /// provider, the ledger, the display currency and the approval policy staying the instance's.
+    /// tool support, usage mapping, thinking and way of being asked for an owed tool, and no stale-thinking or
+    /// tool-search strategy of the instance's provider, the ledger, the display currency and the approval policy
+    /// staying the instance's.
     /// </summary>
     public AgentEngineParts PartsFor(SessionLlm? model) => model is null
         ? parts.EngineDefaults
@@ -61,7 +62,8 @@ internal sealed class ProfileEngineBuilder(AgentEngineFactoryParts parts, Toolse
             UsageMapper = model.UsageMapper,
             Thinking = model.Thinking,
             StaleThinking = null,
-            ToolSearch = null
+            ToolSearch = null,
+            OwedToolChoice = model.OwedToolChoice
         };
 
     /// <summary>Builds the engine for this profile, on the session's own model or the instance's.</summary>

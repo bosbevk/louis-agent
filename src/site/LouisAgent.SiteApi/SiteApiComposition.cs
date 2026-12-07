@@ -5,6 +5,7 @@ using LouisAgent.Api.Evals.Hosting;
 using LouisAgent.Api.Hosting;
 using LouisAgent.Core.Anthropic;
 using LouisAgent.Core.Hosting.Builder;
+using LouisAgent.Core.Ollama;
 using LouisAgent.Core.Telemetry;
 using LouisAgent.Core.Web;
 using LouisAgent.Site.Resumes.Sources;
@@ -24,7 +25,8 @@ public static class SiteApiComposition
     {
         // Louis's CV as the admin's editor saved it, read by its routes and by the pages rendered here.
         var resumes = ResumeStore.From(agent);
-        agent.Anthropic().Web().Telemetry()
+        // Anthropic's models run the site; Ollama's provider lets a developer run its agents on a local model.
+        agent.Anthropic().Ollama().Web().Telemetry()
             .Api().Evals().Budgets()
             // The framework's pages moved under /framework, so their old addresses are sent on before the site's pages.
             .Pages(app => app.MapMovedPages())

@@ -2,6 +2,7 @@ using System.Net;
 using LouisAgent.Core.Sessions.Replay.Store;
 using LouisAgent.Evals.Contracts.Grading;
 using LouisAgent.Evals.Contracts.Runs;
+using LouisAgent.Evals.Contracts.Runs.Models;
 using LouisAgent.Evals.Runs.Store;
 using Microsoft.Extensions.AI;
 using static LouisAgent.Api.Evals.Tests.EvalsTestHost;
@@ -28,6 +29,25 @@ public class ReplayRunTests
         var recorded = await new ReplayStore(host.Kept.Recordings!).AsksAsync($"{run.Id}/hello.1", ReplayKind.Model);
         Assert.That(run.Status, Is.EqualTo(RunStatus.Finished));
         Assert.That(recorded, Has.Count.EqualTo(2), "the agent's turn and the judge's mark");
+    }
+
+    /// <summary>
+    /// A replay plays back the live run's answers and its judge's marks, so it records the models that live run was
+    /// measured on, whatever the host now runs: the answers and the marks it holds are theirs.
+    /// </summary>
+    [Test]
+    public async Task AReplay_RecordsTheLiveRunsModels_NotTheHosts()
+    {
+        await using var host = await StartAsync(Answering("Hello."), Judging(), criterion: Criterion);
+        var live = await host.RunToTheEndAsync();
+        var onSonnet = new ResolvedModel("anthropic", "claude-sonnet-5-5", "low");
+        var anotherJudge = new ResolvedModel("anthropic", "claude-opus-5-5", "high");
+        new RunStore(host.RunsFolder).Save(live with { AgentModel = onSonnet, JudgeModel = anotherJudge });
+
+        var replay = await host.RunToTheEndAsync(RunKind.Replay);
+
+        Assert.That(replay.Status, Is.EqualTo(RunStatus.Finished), replay.StoppedBecause);
+        Assert.That((replay.AgentModel, replay.JudgeModel), Is.EqualTo((onSonnet, anotherJudge)));
     }
 
     /// <summary>A replay ends finished, of the kind replay, with the live run's marks, calling neither model.</summary>

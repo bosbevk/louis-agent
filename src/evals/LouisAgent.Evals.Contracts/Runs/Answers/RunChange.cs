@@ -10,7 +10,9 @@ namespace LouisAgent.Evals.Contracts.Runs.Answers;
 /// <param name="NowPass">The conversations both hold that failed before and pass now, in this run's order.</param>
 /// <param name="NowFail">Those that passed before and fail now.</param>
 /// <param name="Criteria">Each criterion added to a turn or taken out of one, in this run's order.</param>
-/// <param name="CriteriaKept">How many criterion marks, over every repeat, are the same as before.</param>
+/// <param name="CriteriaKept">
+/// How many criterion marks, over every repeat, are the same as before under the same judge; none under another.
+/// </param>
 /// <param name="CriteriaJudged">How many are not: for a re-grade, the judge's calls it made.</param>
 /// <param name="LeftOut">The conversations the run before held that this run doesn't.</param>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0123-ask-the-type.md">ADR 0123: ask the type</seealso>
@@ -34,7 +36,8 @@ public sealed record RunChange(
             .Select(pair => (pair.Now, Before: pair.Before!))
             .ToList();
         var held = now.Conversations.Select(conversation => conversation.Id).ToHashSet();
-        int kept = both.Sum(pair => CountKept(pair.Now, pair.Before));
+        // A mark is its judge's: under another judge every criterion was asked again, whatever answer came back.
+        int kept = now.SharesJudgeWith(before) ? both.Sum(pair => CountKept(pair.Now, pair.Before)) : 0;
         return new RunChange(
             before.Passed,
             now.Passed,

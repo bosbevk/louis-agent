@@ -5,6 +5,7 @@ using LouisAgent.Abstractions.Logging;
 using LouisAgent.Abstractions.Logging.Content;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Agent.Messages;
+using LouisAgent.Core.Agent.Messages.Holes;
 using LouisAgent.Core.Agent.Messages.Holes.Calls;
 using LouisAgent.Core.Agent.Messages.Holes.Summaries;
 using LouisAgent.Core.Agent.Tools;
@@ -51,8 +52,8 @@ internal sealed class ToolCallGuards(ToolRegistry registry, IChatClient summaryC
     internal OversizedResults Oversized { get; } = new(summaryClient, limits.Turns);
 
     /// <summary>
-    /// Runs one tool call the loop asks for: logs it, refuses a cut-off call or one missing an argument, ends the turn
-    /// when the tool says so, and hands an oversized result to the summary.
+    /// Runs one tool call the loop asks for: logs it, refuses a cut-off call, one missing an argument or one the
+    /// answer doesn't owe, ends the turn when the tool says so, and hands an oversized result to the summary.
     /// </summary>
     public async ValueTask<object?> InvokeAsync(FunctionInvocationContext context, CancellationToken cancellationToken)
     {
@@ -77,6 +78,16 @@ internal sealed class ToolCallGuards(ToolRegistry registry, IChatClient summaryC
             var refused = new ToolCallFailedHoles(tool, nameof(MissingArguments), missing);
             Log.Log(LogLevel.Information, AgentLogMessage.ToolCallFailed, refused, tag: Tag);
             return missing;
+        }
+
+        // While the answer owes its ending tool, that tool alone runs, so a model left to choose can't wander off.
+        if (TurnTools.Current?.Owed is { } owed && owed != tool)
+        {
+            var notOwed = new OnlyOwedToolHoles(tool, owed);
+            string onlyOwed = MessageText.Format(AgentToolMessage.OnlyOwedTool, notOwed);
+            var refusedOther = new ToolCallFailedHoles(tool, nameof(AgentToolMessage.OnlyOwedTool), onlyOwed);
+            Log.Log(LogLevel.Information, AgentLogMessage.ToolCallFailed, refusedOther, tag: Tag);
+            return onlyOwed;
         }
 
         object? result;

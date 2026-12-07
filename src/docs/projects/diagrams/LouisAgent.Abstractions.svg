@@ -299,11 +299,14 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <text class="crd-name" x="752.5" y="263" text-anchor="start">The shared rules</text>
       <rect class="mrq-pill" x="706.5" y="280" width="142.4" height="22" rx="11" />
       <text class="mrq-code" x="716.5" y="295" text-anchor="start">WorkspaceBoundary,</text>
-      <rect class="mrq-pill" x="706.5" y="308" width="108.4" height="22" rx="11" />
-      <text class="mrq-code" x="716.5" y="323" text-anchor="start">ProcessRunner</text>
-      <text class="pic-text" x="706.5" y="354" text-anchor="start">The workspace's edge, the</text>
-      <text class="pic-text" x="706.5" y="372" text-anchor="start">secret files, and the one</text>
-      <text class="pic-text" x="706.5" y="390" text-anchor="start">way to start a process.</text>
+      <rect class="mrq-pill" x="706.5" y="308" width="115.2" height="22" rx="11" />
+      <text class="mrq-code" x="716.5" y="323" text-anchor="start">ProcessRunner,</text>
+      <rect class="mrq-pill" x="706.5" y="336" width="94.8" height="22" rx="11" />
+      <text class="mrq-code" x="716.5" y="351" text-anchor="start">OutsideText</text>
+      <text class="pic-text" x="706.5" y="382" text-anchor="start">The workspace's edge, the</text>
+      <text class="pic-text" x="706.5" y="400" text-anchor="start">secret files, the one way to</text>
+      <text class="pic-text" x="706.5" y="418" text-anchor="start">start a process, and the</text>
+      <text class="pic-text" x="706.5" y="436" text-anchor="start">frame around outside text.</text>
       <rect class="crd-quiet" x="0" y="513" width="896" height="100" rx="14" />
       <g class="crd-icon quiet" transform="translate(20 533) scale(0.75)">
         <path d="M12 4l-8 4l8 4l8 -4l-8 -4" />

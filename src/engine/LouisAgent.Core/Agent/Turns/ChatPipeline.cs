@@ -17,7 +17,8 @@ namespace LouisAgent.Core.Agent.Turns;
 /// a store (<see cref="ModelReplayChatClient"/>): below the marking, so a replayed cut-off answer is marked again as
 /// the live one was, and below the tracing, so a hit is still a <c>chat</c> span. The summaries' client
 /// (<see cref="BuildSummaryClient"/>) skips the pipeline: the provider's client, replayed, traced and recorded the same
-/// way, and a tool's model (<see cref="BuildToolClient"/>) is the summaries' client with its own purpose.
+/// way, with the principles put first, and a tool's model (<see cref="BuildToolClient"/>) is the summaries' client with
+/// its own purpose.
 /// </summary>
 internal static class ChatPipeline
 {
@@ -73,8 +74,9 @@ internal static class ChatPipeline
         var recorded = usageSink is null
             ? traced
             : new UsageRecordingChatClient(traced, usageSink, mapper: usageMapper);
-        // A summary or a tool's model spends too, so it is checked against the turn's budgets first.
-        return new BudgetCheckingChatClient(recorded);
+        // A summary or a tool's model spends too, so it is checked against the turn's budgets first. Outermost, every
+        // request reads the principles first, so the replay and the ledger see the request the model gets.
+        return new PrinciplesFirstChatClient(new BudgetCheckingChatClient(recorded));
     }
 
     /// <summary>

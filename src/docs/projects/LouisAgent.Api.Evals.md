@@ -123,7 +123,18 @@ as a visitor does, its own toolsets and nothing the body asks for, but keeps its
 counted against the day's cap, and isn't tagged as a visitor's in the ledger
 ([LouisAgent.Api](LouisAgent.Api.md)).
 
-The judge's client is `EvalsStartup.JudgeClient`: the host's provider on the judge's model, then the judge's replay
+Every run records the models it was played on, which the host resolves once and `RunWork` holds as its `RunModels`.
+The agent's is the host's own model, since an eval's sessions name none, read from the host's settings. The judge's is
+read from the very settings the judge's client is built from, so what a run says it was judged by is what judged it. A
+live run records both. A replay asks neither model: it plays back the live run's answers and its judge's marks, so it
+records the live run's two models, whatever the host runs now. A re-grade asks no agent, so it keeps the graded run's
+agent model and records this host's judge ([ADR 0143](../adr/0143-a-run-records-what-it-was-measured-on.md)).
+
+The judge's client is `EvalsStartup.JudgeClient`. It runs on the profile `Evals:JudgeProfile` names, with that
+profile's provider and key, on the judge's model, and every request reasons at the judge's own thinking,
+`Evals:JudgeThinking`, never the profile's, so an agent run at low effort doesn't judge at low effort too. The
+programs name Anthropic's profile and Sonnet 5.5, thinking high. So every run is judged alike, whether the agent ran
+on Haiku, Sonnet or a model on Ollama, at whatever effort. Then comes the judge's replay
 when the host keeps recordings, then the host's usage ledger, so a live mark is priced under the grading purpose and
 a replayed one is a known 0. Its rows carry the run's id and the conversation's task, as the agent's do, so the ledger
 alone can say what judging one run cost.
@@ -169,6 +180,7 @@ src/hosts/LouisAgent.Api.Evals/
 ├── EvalHandlers.cs     # the evals' and their runs' routes, a start's and a re-grade's refusals first
 ├── RunDesk.cs          # the one run going, as a hosted service, and its stop
 ├── RunSignals.cs       # a person's stop, and the stop the play runs under
+├── RunModels.cs        # the agent's and the judge's models, as the host resolved them, which each run records
 ├── RunWork.cs          # one run played over the sessions API, or re-graded, and kept
 ├── Conversations/      # ConversationHandlers, FlipRequest: a mark's flip, and a conversation as a block
 ├── EvalsOptions.cs     # the settings, read once
@@ -187,7 +199,9 @@ neither is a setting of theirs.
 | Setting | What it does | Without it |
 |---|---|---|
 | `Evals:DataFolder` | The folder the evals' runs are kept in, in `evals/runs/` under it | A start is refused: nowhere to keep a run |
-| `Evals:JudgeModel` | The judge's model, on the host's provider | The host's own model |
+| `Evals:JudgeProfile` | The profile in `Llm:Profiles` the judge runs on, its provider and key, whatever the agent runs on; a name the host doesn't list is refused, naming the setting, when the judge's client is made | The host's own profile |
+| `Evals:JudgeModel` | The judge's model, on the judge's profile | That profile's own model |
+| `Evals:JudgeThinking` | How hard the judge thinks: `low`, `medium`, `high` or `off`, whatever the profile's own thinking says | Its provider's default, medium on Anthropic |
 | `Evals:TurnTime` | How long the agent may take over one turn before its answer starts | 10 minutes |
 
 A live run also needs the engine's replay folder, `Agent:ReplayDirectory`, so every live run can be replayed; the

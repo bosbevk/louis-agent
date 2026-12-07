@@ -29,7 +29,10 @@ come first.
 1. **Say what you are doing first**, in one line, naming this skill, before the reading starts.
 2. **Read the codebase.** Find every place the thing lives, not only the one the finding names. `grep` the name
    across code, compose files, yamls, launch profiles and tests, since a setting or a type is often read in more
-   places than the finding knows. Read each with its lines. Fetch `origin/main` first, and when the work is on
+   places than the finding knows. A finding that changes what the code writes (a format, a marker, a line, a
+   frame, a footer) is followed to everything that reads that text back, in the engine, the web and the tests:
+   framing an asked agent's answer also reached `ShownReport`, which relays it to a person, and the web chat's
+   card that shows it. Read each with its lines. Fetch `origin/main` first, and when the work is on
    Louis's machine, ask for its folder (a plan in `src/docs/plans/` often is). Then look for where the repo already
    solved the same question, such as a sibling that does it (`AddGuide()` for a catalogue): an answer that is
    already there is often better than every option given. When the finding is about what a running container or

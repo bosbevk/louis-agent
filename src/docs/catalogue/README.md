@@ -68,8 +68,10 @@ with its id. The ones that change what the framework can do, in the order the ro
 | F180, F181, F183, F184, F6, F11 | A second model when the first keeps failing, a usage unit of the site's own, a hard limit that reserves a request's cost first, budgets shared across copies of a site, cost estimates before a run, and the ledger checked against the bill |
 | F43 | Accounts and tenants used by the agent API (durable sessions, its first child, is built) |
 | F157, F190 | Google per tenant, and agent tasks on a schedule |
-| F36, F45, F9, F10, F15 | MCP servers as packs, knowledge and retrieval, long chats, settings per role and session, model limits and local models |
+| F36, F45, F9, F10, F15 | MCP servers as packs, knowledge and retrieval, long chats, settings per role and session, model limits and local models with one capability record per model |
 | F186 | The engine runs its own tool loop in place of `FunctionInvokingChatClient` |
+| F192 | An open session switches its model at a turn boundary, on F15's capability record |
+| F193 | Our own guidance moves out of the tool results into the principles and instructions |
 
 ## The limits you should know about
 

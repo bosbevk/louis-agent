@@ -2,10 +2,11 @@
 @page "/admin/evals/{Eval}/runs/{Run}/{Conversation}/{Repeat:int}"
 @layout AdminFrame
 
-@* A conversation's page (F126.3.2): one repeat at a time, turn by turn, with a switch to pick the repeat and the
-   repeat's own figures under its turns. Previous and Next failed walk the run in its page's order, and one link opens
-   the same conversation in the run before. A criterion's mark is flipped where it stands (F126.4), and the run read
-   again. A run or a conversation the host doesn't have is one line. Drawn with the framework's controls (ADR 0125). *@
+@* A conversation's page: one repeat at a time, turn by turn, with a switch to pick the repeat and the repeat's own
+   figures under its turns. Previous and Next failed walk the run in its page's order, and one link opens the same
+   conversation in the run before. A criterion's mark is flipped where it stands, and the run read again; how often
+   it was flipped lately counts only the runs this run's judge marked. A run or a conversation the host doesn't have
+   is one line. Drawn with the framework's controls (ADR 0125). *@
 
 <PageTitle>@Conversation · Admin</PageTitle>
 
@@ -75,7 +76,7 @@ else if (Held is { } conversation && Open is { } repeat)
     @foreach (var (turn, number) in repeat.Turns.Select((turn, at) => (turn, at + 1)))
     {
         <TurnCard @key="number" Number="number" Turn="turn" Run="@Run" Conversation="@Conversation"
-                  Repeat="repeat.Number" OnFlip="FlipAsync" OnUndo="UndoFlipAsync" History="History"/>
+                  Repeat="repeat.Number" OnFlip="FlipAsync" OnUndo="UndoFlipAsync" History="FlipHistory"/>
     }
 
     @if (Before is { } before)

@@ -1,6 +1,6 @@
-@* One eval's card (F126.3.2): its name, agent and conversations, its last run's number first and how it changed, how
-   a run that didn't finish ended, when it ran, and Replay free or Run live; a going run's card follows it. Drawn
-   with the framework's controls (ADR 0125). *@
+@* One eval's card: its name, agent and conversations, its last run's number first and how it changed, or that it
+   starts a new baseline under another judge, how a run that didn't finish ended, when it ran, and Replay free or Run
+   live; a going run's card follows it. Drawn with the framework's controls (ADR 0125). *@
 <Panel Part="eval-card">
     <Title>@Row.Name</Title>
     <ChildContent>
@@ -17,6 +17,10 @@
         @if (Row.CountChange() is { } change)
         {
             <ToneText Part="eval-card-change" Text="@EvalsWords.SayChange(change)" Line="true"/>
+        }
+        @if (Row.StartsNewBaseline())
+        {
+            <ToneText Part="eval-card-baseline" Text="@NewBaseline" Tone="Tone.Quiet" Line="true"/>
         }
         @if (CouldNotFinishThen)
         {

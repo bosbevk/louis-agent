@@ -1,0 +1,26 @@
+{
+  "kind": "cards",
+  "title": "0142 at a glance: words the visitor must read exactly travel in the call",
+  "cards": {
+    "rows": [
+      { "cards": [
+        { "id": "call", "icon": "file", "title": "The answer is in the call", "code": "Offer(answer, choices)",
+          "look": "highlight",
+          "text": "Offer and AskFor take the whole answer the visitor reads, never text written before the call." }
+      ] },
+      { "cards": [
+        { "id": "check", "icon": "checks", "title": "Checked whole", "code": "EndsTurnAttribute.Answer",
+          "text": "The pack refuses an empty answer, and a refused call ends nothing, so the tool is asked for again." },
+        { "id": "drawn", "icon": "box", "title": "Drawn from the input",
+          "text": "The chat shows the answer as the words, with the cards or the form under it." },
+        { "id": "once", "icon": "user", "title": "Read once",
+          "text": "Nothing is written outside the call; words written beside it as well are read once." }
+      ] }
+    ],
+    "links": [
+      { "from": "call", "to": "check" },
+      { "from": "call", "to": "drawn" },
+      { "from": "call", "to": "once" }
+    ]
+  }
+}

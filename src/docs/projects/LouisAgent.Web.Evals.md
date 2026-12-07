@@ -60,7 +60,9 @@ nothing polls. Each eval is an `EvalCard`: its name, its agent's address, how ma
 last run with the number first, "5 of 7 passed", then when it started in the browser's own time, its kind and its
 repeats. A last run that could not finish says so, with how many conversations it graded, and one a person stopped
 says "Stopped". A line says how the last run went against the run before, "▲ 1 more than the run before", from the
-eval's row (`EvalRow.CountChange`). An eval never run says "Not run yet." and has no link; every other card links its last run's page.
+eval's row (`EvalRow.CountChange`). When another judge marked the run before, the line says "Judged by another
+judge — this run establishes a new baseline" instead (`EvalRow.StartsNewBaseline`), since two judges' marks are not
+one measure. An eval never run says "Not run yet." and has no link; every other card links its last run's page.
 
 A host with no eval shows one card, `NoEvalsCard`, that says where an eval file goes. It links the guide on running
 an eval through the site's own docs address when the site names one, and names it in words when it doesn't. A
@@ -100,8 +102,10 @@ eval's line in the host's list and the eval's runs beside it. A run that is goin
 next part tells. A way back to
 the evals sits above its heading, which names the eval and when the run started. The number comes first, "0 of 1
 passed", in the monospace face. Beside it, `RunFigures` lays out the run's other figures, each a `RunFigure` with
-its name over its value: the kind, the repeats, how long it took, the agent's cost, the judge's cost, and the facts
-and criteria met.
+its name over its value: the kind, the repeats, how long it took, the agent's cost, the judge's cost, the agent's
+model and the judge, each as its provider, model and thinking (`anthropic · claude-haiku-5-5 · thinking medium`, or
+none for a run no judge marked), and the facts and criteria met. The two models are there so a reader sees at once
+when two runs were measured differently.
 A line under them says which agent was asked, and whether its message carried the page a visitor would be on.
 
 Every one of those figures is the run's own answer, asked of its records: the counts are `CountFacts` and
@@ -117,7 +121,8 @@ failed first and on what, in that repeat's first miss's own words: "Repeat 2, no
 "now fails" against the run before.
 
 Under the conversations, `RunRows` lists the eval's runs as the API sends them, newest first. Each is a link with
-when it started, its kind, its repeats and how many conversations passed, and the open run is marked for the eye
+when it started, its kind, its repeats, the judge that marked it and how many conversations passed, so a change of
+judge shows down the list, and the open run is marked for the eye
 and, with `aria-current`, for a screen reader. That list is where the run before is found.
 
 A page says plainly what it could not show. A run that didn't finish puts a card first, `RunEnding`. One that
@@ -154,12 +159,22 @@ heading: "▲ 1 more than the run before" in the theme's green (`--web-ok`), "�
 or "the same", then the run before's time, linked, and which conversations now pass and now fail. A run with no
 run before says nothing of one.
 
-Under the conversations, `RunTrend` draws the last eight finished runs, a bar each as tall as its share of passed
-conversations, this run's filled and every bar a link to its run, then the criteria those runs missed most, with
-how often each was missed and how often a person flipped it, and a line that a criterion you keep flipping wants
-rewording, or to be a fact. It is plain markup over Bootstrap's flex classes and the theme's names, with no chart
-package, and it adds the tallies the rows already carry, so no run is read for it. A flip is said as a count, never
-as a rate of agreement.
+A comparison holds only under one judge, because a judge is part of how a run is measured. When the run before was
+marked by another judge (`EvalRun.SharesJudgeWith`), the page counts no change and tags no conversation as now
+passing or failing. The line says "Judged by another judge — this run establishes a new baseline" and still links
+the run before's time, so a reader can open what it was measured against. The run page's figures name both runs'
+judges ([ADR 0143](../adr/0143-a-run-records-what-it-was-measured-on.md)).
+
+Under the conversations, `RunTrend` draws the last eight finished runs, in a group for each judge that marked them,
+since a row of bars invites reading one judge's score against another's. The groups come in the order each judge
+first ran, and each opens with its judge, "Judged by anthropic · claude-sonnet-5-5 · thinking high". Under it are
+that judge's runs, oldest first, a bar each as tall as its share of passed conversations, this run's filled and
+every bar a link to its run. Then come the criteria that judge's runs missed most, each with how often it was missed
+and how often a person flipped it, counted against the runs that judge marked, "missed in 1 of 3", so the sample
+shows. No tally adds up two judges' marks, and a judge with no run among the last eight has no group. A last line
+says that a criterion you keep flipping wants rewording, or to be a fact. It is plain markup over Bootstrap's flex
+classes and the theme's names, with no chart package, and it adds the tallies the rows already carry, so no run is
+read for it. A flip is said as a count, never as a rate of agreement.
 
 ### 8. A re-grade
 
@@ -174,6 +189,12 @@ then a line each for every criterion added with how it was judged over the repea
 every one taken out, the marks kept with the flips that came with them, the facts checked again, and every
 conversation left out. When it asked the judge anything, a last line says Replay free plays it again, since the new
 answers joined the live run's recording.
+
+What "kept" means depends on the judge. Under the judge that marked the run it re-graded, a mark whose criterion
+didn't change is carried over and never asked, so it is kept. Under another judge every criterion is asked again,
+even where the new judge then gives the very mark the old one did, so the page counts every criterion as a judge
+call, says none was kept, and puts "4 marks asked again of another judge, and your 2 flips that still hold" where
+the kept line would be. A flip still holds there only where the new judge gave the answer the person flipped.
 
 ### 9. A conversation's page
 
@@ -215,7 +236,9 @@ back with one press: "Flip to met?" (or "to not met?") with what a flip does, a 
 
 A flipped mark is set off by a rule in the theme's blue (`--bs-info`): what it was flipped to, what the judge said
 and why, the note, how often its criterion was flipped in the last runs, and Undo the flip, which puts the judge's
-answer back. Its tick is the answer that counts. The head says "Passed after your flip" when that is so, and the
+answer back. How often it was flipped counts only the last eight runs that this run's judge marked
+(`RunHistory.FindJudgedBy`), "You flipped this criterion in 1 of the last 2 runs", since a flip corrects one
+judge's mark and another judge's runs are another measure. Its tick is the answer that counts. The head says "Passed after your flip" when that is so, and the
 repeat's figures count the flips.
 
 ### 11. The words

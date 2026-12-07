@@ -1,3 +1,4 @@
+using LouisAgent.Core.Hosting.Builder;
 using LouisAgent.SiteFrameworkApi;
 using LouisAgent.Testing.Containers;
 using LouisAgent.Testing.Secrets;
@@ -65,6 +66,32 @@ public class FrameworkAppSettingsTests
             Assert.That(AppSettingsDefaults.RunsAListedProfile(kept), Is.True, "Llm:Profile names a listed profile");
         });
     }
+
+    /// <summary>
+    /// Every profile the file lists can be run, its provider composed by the host: Anthropic's for the site, Ollama's
+    /// for a local model.
+    /// </summary>
+    [Test]
+    public void EveryProfile_NamesAProviderTheHostComposes()
+    {
+        var agent = new LouisAgentBuilder();
+        SiteFrameworkApiComposition.Compose(agent);
+
+        var composed = agent.BuildServices().Providers?.Select(provider => provider.Name) ?? [];
+        var listed = AppSettingsDefaults.ListedProviders(System.IO.File.ReadAllText(File));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(listed, Does.Contain("ollama"), "a local model has its own profile");
+            Assert.That(listed, Is.SubsetOf(composed));
+        });
+    }
+
+    /// <summary>Inside its container, the ollama profile reaches the Ollama on the PC.</summary>
+    [Test]
+    public void InItsContainer_TheOllamaProfileReachesThePcsOllama() =>
+        Assert.That(System.IO.File.ReadAllText(Path.Combine(Folder, "appsettings.Docker.json")),
+            Does.Contain("\"Endpoint\": \"http://host.docker.internal:11434\""));
 
     /// <summary>A blank the file holds means none: the host reads it as if the key weren't there.</summary>
     [Test]

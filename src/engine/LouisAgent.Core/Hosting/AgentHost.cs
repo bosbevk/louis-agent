@@ -144,6 +144,7 @@ public static class AgentHost
             Display = display,
             Thinking = llm.ResolveThinking(),
             StaleThinking = clientFactory.CreateStaleThinking(llm),
+            OwedToolChoice = clientFactory.CreateOwedToolChoice(llm),
             ToolSearch = clientFactory.CreateToolSearch(llm),
             Approvals = host.ApprovalsOrDefault
         }.WithRecordings(recordings);

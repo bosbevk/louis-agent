@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Globalization;
+using LouisAgent.Abstractions.Guardrails.Frames;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Tools;
 using LouisAgent.Core.Config;
@@ -82,7 +83,7 @@ public sealed class AgentWorkTools(
             return MessageText.Format(SubSessionToolMessage.AgentWorkNotAsked, notAsked);
 
         var steps = await _server.ReadAsync(open) ?? open.Work.Steps();
-        return Latest(Retell(steps));
+        return Latest(new OutsideSource(OutsideSourceKind.AgentAnswer, parsed.ToString()), Retell(steps));
     }
 
     /// <summary>The addresses this chat has asked, oldest first.</summary>
@@ -132,11 +133,15 @@ public sealed class AgentWorkTools(
         };
     }
 
-    /// <summary>The text whole, or its latest part under a line that says how much was cut.</summary>
-    private string Latest(string text)
+    /// <summary>
+    /// The work framed as the agent's, whole, or its latest part under a line that says how much was cut, which is
+    /// ours and so stands before the frame.
+    /// </summary>
+    private string Latest(OutsideSource agent, string text)
     {
-        if (text.Length <= MaxCharacters) return text;
+        if (text.Length <= MaxCharacters) return new OutsideText(agent, text).Framed();
         var cut = new AgentWorkCutHoles(text.Length - MaxCharacters);
-        return $"{MessageText.Format(SubSessionToolMessage.AgentWorkCut, cut)}\n{text[^MaxCharacters..]}";
+        string latest = new OutsideText(agent, text[^MaxCharacters..]).Framed();
+        return $"{MessageText.Format(SubSessionToolMessage.AgentWorkCut, cut)}\n{latest}";
     }
 }
