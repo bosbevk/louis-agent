@@ -25,8 +25,9 @@ internal sealed class AgentOptionsDefaults : IPostConfigureOptions<AgentOptions>
         options.AgentPeers = options.AgentPeers.ToDictionary(peer => peer.Key.ToLowerInvariant(),
             peer => peer.Value.IsAbsoluteUri ? new Uri($"{peer.Value.ToString().TrimEnd('/')}/") : peer.Value,
             StringComparer.OrdinalIgnoreCase);
-        options.PeerKeys = options.PeerKeys.ToDictionary(key => key.Key.ToLowerInvariant(),
-            key => key.Value, StringComparer.OrdinalIgnoreCase);
+        // A blank key is none, so the default stands in for it, or the checks name it.
+        options.PeerKeys = options.PeerKeys.Where(key => SettingText.Given(key.Value) is not null)
+            .ToDictionary(key => key.Key.ToLowerInvariant(), key => key.Value, StringComparer.OrdinalIgnoreCase);
         options.LookupLlms = options.LookupLlms.ToDictionary(lookup => lookup.Key.ToLowerInvariant(),
             lookup => (IReadOnlyList<string>)Names(lookup.Value), StringComparer.Ordinal);
     }

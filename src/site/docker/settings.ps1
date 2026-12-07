@@ -101,7 +101,11 @@ Assert-NotMounted 'SITE_SECRETS_FOLDER' $SecretsFolder
 # both files as they were.
 $files = foreach ($site in $Sites) {
     $secrets = Read-Store $site.Store
-    $kept = @($secrets.Keys | Where-Object { -not $_.StartsWith('Deploy:') })
+    # A site that asks itself writes its self peer's key from its API's key below, so the store's copy, kept for a
+    # run from Rider, stays out and the file names it once.
+    $kept = @($secrets.Keys | Where-Object {
+        -not $_.StartsWith('Deploy:') -and -not ($site.AsksItself -and $_ -eq 'Agent:PeerKeys:self')
+    })
     $lines = foreach ($key in $kept) {
         Assert-Plain $key $secrets[$key]
         "$($key.Replace(':', '__'))=$($secrets[$key])"

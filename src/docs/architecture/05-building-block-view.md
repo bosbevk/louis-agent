@@ -164,7 +164,8 @@ agent works in; without it, it's the repository root found from the working dire
 agent writes its own skills and tools, and `LogDirectory` is where logs go. The web search settings live here too:
 `WebSearchProvider`, `TavilyApiKey`, `GoogleSearchApiKey` and `GoogleSearchEngineId`. For asking other agents there's
 `AgentPeers` (each peer's address by its name), `PeerKeys` (each peer's own key, by the same names) and
-`DefaultPeerApiKey`, which is sent to a peer that has no key of its own. How deep a chain of asks may go is a limit,
+`DefaultPeerApiKey`, which is sent to a peer that has no key of its own. A key left blank counts as none, so the
+default stands in for it, and a peer left with no key at all stops the start. How deep a chain of asks may go is a limit,
 `Limits:Delegation:MaxDepth`.
 
 A pack's own settings are the pack's, not core's: the docs pack's `Packs:Docs:Root` is read by the docs pack, and

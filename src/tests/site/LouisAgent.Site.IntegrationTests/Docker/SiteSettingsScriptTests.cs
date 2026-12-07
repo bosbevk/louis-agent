@@ -29,7 +29,8 @@ public class SiteSettingsScriptTests
     public void SetUp()
     {
         _clone = StackClone.Create(Script, Module);
-        _clone.WriteStore(SiteStore, """{ "Api:ApiKey": "site-key", "Deploy:Only": "release" }""");
+        _clone.WriteStore(SiteStore,
+            """{ "Api:ApiKey": "site-key", "Agent:PeerKeys:self": "stale-key", "Deploy:Only": "release" }""");
         _clone.WriteStore(FrameworkStore, """{ "Api:ApiKey": "framework-key" }""");
     }
 
@@ -39,8 +40,8 @@ public class SiteSettingsScriptTests
 
     /// <summary>
     /// A folder outside gets each site's file from its own store, the release's keys left out, and nothing lands in
-    /// the clone. The site asks itself as its peer self, so that peer alone is sent its API's key; the framework's
-    /// site asks no peer.
+    /// the clone. The site asks itself as its peer self, so that peer alone is sent its API's key, once, whatever
+    /// copy the store keeps for a run from Rider; the framework's site asks no peer.
     /// </summary>
     [Test]
     public void AFolderOutsideEveryRepository_GetsBothFiles_AndTheCloneNone()

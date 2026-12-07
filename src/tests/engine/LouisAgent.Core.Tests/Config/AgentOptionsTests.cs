@@ -152,6 +152,20 @@ public class AgentOptionsTests
                 .With.Message.Contains("Agent:PeerKeys:partner")
                 .And.Message.Not.Contains("Agent:PeerKeys:self"));
 
+    /// <summary>
+    /// A blank key is no key: alone it stops the start, naming the peer's key, and beside the default it gives way,
+    /// so the default is what the peer is sent.
+    /// </summary>
+    [Test]
+    public void ABlankPeerKey_IsNone() =>
+        Assert.Multiple(() =>
+        {
+            Assert.That(() => With(("AgentPeers:self", "http://localhost:8080"), ("PeerKeys:self", " ")),
+                Throws.TypeOf<OptionsValidationException>().With.Message.Contains("Agent:PeerKeys:self"));
+            Assert.That(With(("AgentPeers:self", "http://localhost:8080"), ("PeerKeys:self", ""),
+                ("DefaultPeerApiKey", "k")).PeerKeys, Does.Not.ContainKey("self"));
+        });
+
     /// <summary>A peer starts with a key of its own, or with the default one, and no peer needs no key.</summary>
     [Test]
     public void APeerWithAKey_OrNoPeer_Starts() =>
