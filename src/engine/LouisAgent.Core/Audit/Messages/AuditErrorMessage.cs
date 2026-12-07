@@ -28,4 +28,9 @@ public enum AuditErrorMessage
     [Description("This OS has no file lock .NET can take, so {Path} can't keep two writers of the audit record apart")]
     [Holes(typeof(NoFileLockHoles))]
     NoFileLock,
+
+    [Description(
+        "Recovery ended no call: whether the writer of {Operation} lives is unknown, as {LockFile} can't be looked at")]
+    [Holes(typeof(WriterNotInspectableHoles))]
+    WriterNotInspectable,
 }

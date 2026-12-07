@@ -33,12 +33,36 @@ public sealed class ChainedAuditSink(IAuditStore store) : IAuditSink
     }
 
     /// <inheritdoc />
-    public async Task WriteAsync(AuditEvent record, AuditDurability durability, CancellationToken cancellationToken)
+    public async Task<int> RecoverAsync(CancellationToken cancellationToken)
+    {
+        int ended = 0;
+        await InStoreAsync(async () => ended = await store.RecoverAsync(LineOf, cancellationToken), cancellationToken);
+        return ended;
+    }
+
+    /// <inheritdoc />
+    public Task WriteAsync(AuditEvent record, AuditDurability durability, CancellationToken cancellationToken)
+    {
+        return InStoreAsync(() => store.AppendAsync(LineAfter, durability, cancellationToken), cancellationToken);
+
+        AuditLine LineAfter(ChainTip end) => LineOf(record, end);
+    }
+
+    // Made at the store's end, inside its turn, so a write that failed while this one waited stops it here too.
+    // The writer is the store's, whatever the record was handed in with.
+    private AuditLine LineOf(AuditEvent record, ChainTip end)
+    {
+        EnsureReady();
+        return AuditEnvelope.Write(end, record with { Writer = store.Writer });
+    }
+
+    // The store's work, once the record takes calls; a failure that may have left part of a line stops it for good.
+    private async Task InStoreAsync(Func<Task> work, CancellationToken cancellationToken)
     {
         EnsureReady();
         try
         {
-            await store.AppendAsync(LineAfter, durability, cancellationToken);
+            await work();
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -46,7 +70,8 @@ public sealed class ChainedAuditSink(IAuditStore store) : IAuditSink
         }
         catch (AuditUnavailableException)
         {
-            // Stopped by an earlier failure while this write waited in the store; nothing was written.
+            // Stopped before anything was written: by an earlier failure while this one waited in the store, or by a
+            // writer recovery can't decide on.
             throw;
         }
         catch (Exception failure)
@@ -56,14 +81,6 @@ public sealed class ChainedAuditSink(IAuditStore store) : IAuditSink
             var failed = new AuditWriteFailedHoles(store.Where, failure.Message);
             throw new AuditUnavailableException(MessageText.Format(AuditErrorMessage.AuditWriteFailed, failed),
                 failure);
-        }
-
-        // Made at the store's end, inside its turn, so a write that failed while this one waited stops it here too.
-        // The writer is the store's, whatever the record was handed in with.
-        AuditLine LineAfter(ChainTip end)
-        {
-            EnsureReady();
-            return AuditEnvelope.Write(end, record with { Writer = store.Writer });
         }
     }
 }

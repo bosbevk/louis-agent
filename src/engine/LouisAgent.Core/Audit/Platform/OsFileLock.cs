@@ -13,7 +13,13 @@ public sealed class OsFileLock : IFileLock
     private static readonly TimeSpan Retry = TimeSpan.FromMilliseconds(10);
 
     /// <inheritdoc />
-    public IDisposable? TryTake(string path)
+    public IDisposable? TryTake(string path) => TryTake(path, FileMode.OpenOrCreate);
+
+    /// <inheritdoc />
+    public IDisposable? TryTakeExisting(string path) => TryTake(path, FileMode.Open);
+
+    /// <summary>Takes the lock on the file opened as asked, or gives null when another process holds it.</summary>
+    private static IDisposable? TryTake(string path, FileMode mode)
     {
         if (OperatingSystem.IsMacOS())
         {
@@ -21,8 +27,8 @@ public sealed class OsFileLock : IFileLock
             throw new PlatformNotSupportedException(MessageText.Format(AuditErrorMessage.NoFileLock, noLock));
         }
 
-        var file = new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite,
-            FileShare.ReadWrite | FileShare.Delete);
+        // A file that isn't there, or can't be opened, throws here, never read as a lock someone holds.
+        var file = new FileStream(path, mode, FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete);
         try
         {
             file.Lock(0, 1);

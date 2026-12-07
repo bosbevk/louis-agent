@@ -35,6 +35,15 @@ public sealed record AuditEvent(
     /// </summary>
     public string Writer { get; init; } = "";
 
+    /// <summary>This start's end when what became of the call can't be known, as recovery writes it.</summary>
+    public AuditEvent UnknownEnd(DateTimeOffset at) =>
+        this with
+        {
+            Stage = AuditStage.Ended,
+            Outcome = AuditOutcome.Unknown,
+            At = at
+        };
+
     /// <summary>The recording a played-back call was answered from; left out of every other line.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Recording { get; init; }

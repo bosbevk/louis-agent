@@ -4,6 +4,7 @@ using LouisAgent.Core.Audit.Integrity;
 using LouisAgent.Core.Audit.Messages;
 using LouisAgent.Core.Audit.Messages.Holes;
 using LouisAgent.Core.Audit.Platform;
+using LouisAgent.Core.Audit.Records;
 using LouisAgent.Core.Audit.Sinks;
 
 namespace LouisAgent.Core.Audit.Files;
@@ -60,13 +61,38 @@ public sealed class AuditFileStore : IAuditStore
     }
 
     /// <inheritdoc />
-    public async Task AppendAsync(Func<ChainTip, AuditLine> lineAfter, AuditDurability durability,
+    public Task AppendAsync(Func<ChainTip, AuditLine> lineAfter, AuditDurability durability,
+        CancellationToken cancellationToken) =>
+        InTurnAsync(() => Append(lineAfter, durability), cancellationToken);
+
+    /// <inheritdoc />
+    public async Task<int> RecoverAsync(Func<AuditEvent, ChainTip, AuditLine> lineOf,
         CancellationToken cancellationToken)
     {
-        // This process's writers one at a time first, then one process at a time.
+        int ended = 0;
+        await InTurnAsync(() => ended = Recover(lineOf), cancellationToken);
+        return ended;
+    }
+
+    // This process's writers one at a time first, then one process at a time.
+    private async Task InTurnAsync(Action work, CancellationToken cancellationToken)
+    {
         using IDisposable inside = await _gate.EnterAsync(cancellationToken);
         using IDisposable appending = await _locks.TakeAsync(Path.Combine(Where, AppendLock), cancellationToken);
-        Append(lineAfter, durability);
+        work();
+    }
+
+    // Every start a gone writer left is ended as unknown, each its own flushed line, in the order they were written.
+    private int Recover(Func<AuditEvent, ChainTip, AuditLine> lineOf)
+    {
+        IReadOnlyList<AuditEvent> abandoned = AuditRecovery.Abandoned(Where, Writer, _locks);
+        foreach (AuditEvent start in abandoned)
+        {
+            AuditEvent end = start.UnknownEnd(_clock.GetUtcNow());
+            Append(tip => lineOf(end, tip), AuditDurability.Flushed);
+        }
+
+        return abandoned.Count;
     }
 
     // Each folder made here is synced in its parent, outermost first, so every name on the way is durable.

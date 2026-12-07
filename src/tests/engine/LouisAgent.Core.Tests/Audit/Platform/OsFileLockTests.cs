@@ -41,6 +41,29 @@ public class OsFileLockTests
         });
     }
 
+    /// <summary>
+    /// A lock file that must be there is taken when it is, and when it isn't, the take is refused and no file is
+    /// made, so a writer's lock file is never made by someone asking whether that writer lives.
+    /// </summary>
+    [Test]
+    public void ALockFileThatMustBeThere_IsNeverMade()
+    {
+        string there = Path.Combine(_folder, "writer-a.lock");
+        string missing = Path.Combine(_folder, "writer-b.lock");
+        File.WriteAllBytes(there, []);
+        var locks = new OsFileLock();
+
+        IDisposable? taken = locks.TryTakeExisting(there);
+        taken?.Dispose();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(taken, Is.Not.Null);
+            Assert.That(() => locks.TryTakeExisting(missing), Throws.InstanceOf<FileNotFoundException>());
+            Assert.That(missing, Does.Not.Exist);
+        });
+    }
+
     /// <summary>A wait already cancelled is given up at once, whether or not the lock is free.</summary>
     [Test]
     public void AWaitCancelled_IsGivenUp()

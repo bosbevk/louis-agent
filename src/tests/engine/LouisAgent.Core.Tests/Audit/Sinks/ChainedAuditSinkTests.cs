@@ -100,6 +100,39 @@ public class ChainedAuditSinkTests
         Assert.That(sink.EnsureReady, Throws.Nothing);
     }
 
+    /// <summary>Each start recovery ends is chained after the store's end, and names the store's writer.</summary>
+    [Test]
+    public async Task ARecoveredEnd_IsChained_AndNamesTheStoresWriter()
+    {
+        var end = new ChainTip(5, ChainHash.Of("an earlier line"u8));
+        var store = new FakeAuditStore { End = end };
+        store.GoneStarts.Add(Started with { Writer = "gone" });
+
+        int ended = await new ChainedAuditSink(store).RecoverAsync(CancellationToken.None);
+
+        AuditLine line = store.Lines.Single();
+        Assert.Multiple(() =>
+        {
+            Assert.That(ended, Is.EqualTo(1));
+            Assert.That((line.Envelope.Sequence, line.Envelope.Previous), Is.EqualTo((6, end.Hash)));
+            Assert.That(JsonSerializer.Deserialize<AuditEvent>(line.RecordBytes, AuditJson.Options),
+                Is.EqualTo(Started.UnknownEnd(Started.At) with { Writer = store.Writer }));
+        });
+    }
+
+    /// <summary>A failed recovery stops the sink as a failed write does: part of a line may be there.</summary>
+    [Test]
+    public void AFailedRecovery_LeavesTheSinkTakingNoCalls()
+    {
+        var store = new FakeAuditStore { Fails = true };
+        var sink = new ChainedAuditSink(store);
+
+        Assert.CatchAsync<AuditUnavailableException>(() => sink.RecoverAsync(CancellationToken.None));
+        store.Fails = false;
+
+        Assert.That(sink.EnsureReady, Throws.InstanceOf<AuditUnavailableException>());
+    }
+
     /// <summary>The sink's guarantee is the store's, never more.</summary>
     [Test]
     public void TheGuarantee_IsTheStores()

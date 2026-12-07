@@ -12,6 +12,12 @@ public interface IAuditSink
     void EnsureReady();
 
     /// <summary>
+    /// Ends as unknown every effect's start whose writer is gone, once, and says how many; it fails, writing nothing,
+    /// when it can't tell whether a writer lives.
+    /// </summary>
+    Task<int> RecoverAsync(CancellationToken cancellationToken);
+
+    /// <summary>
     /// Writes the record as the next line, and returns once it is as durable as asked; throws
     /// <see cref="AuditUnavailableException"/> when it can't be.
     /// </summary>

@@ -12,7 +12,6 @@ namespace LouisAgent.Core.IntegrationTests.Audit;
 public class AppendAcrossProcessesTests
 {
     private const int EachWrites = 300;
-    private static readonly TimeSpan Patience = TimeSpan.FromMinutes(2);
 
     /// <summary>Two writers, started together, leave one whole chain of both their records.</summary>
     [Test]
@@ -23,9 +22,13 @@ public class AppendAcrossProcessesTests
         {
             // Both wait for the go file, so they append together rather than one after the other.
             string go = Path.Combine(folder.FullName, "go");
-            Process[] writers = [Start(folder.FullName, "writer-a", go), Start(folder.FullName, "writer-b", go)];
+            Process[] writers =
+            [
+                AuditWriterProcess.Start(folder.FullName, EachWrites, "writer-a", go),
+                AuditWriterProcess.Start(folder.FullName, EachWrites, "writer-b", go),
+            ];
             await File.WriteAllTextAsync(go, "");
-            foreach (Process writer in writers) await Finished(writer);
+            foreach (Process writer in writers) await AuditWriterProcess.FinishedAsync(writer);
 
             List<AuditLine> lines = Lines(folder.FullName);
             List<string> operations = lines.Select(Operation).Order(StringComparer.Ordinal).ToList();
@@ -42,34 +45,6 @@ public class AppendAcrossProcessesTests
         finally
         {
             folder.Delete(recursive: true);
-        }
-    }
-
-    /// <summary>Starts one writer on the folder, waiting for the go file, its errors kept for a failure.</summary>
-    private static Process Start(string folder, string writer, string go)
-    {
-        var start = new ProcessStartInfo("dotnet")
-        {
-            UseShellExecute = false,
-            RedirectStandardError = true,
-            CreateNoWindow = true,
-        };
-        start.ArgumentList.Add(Path.Combine(AppContext.BaseDirectory, "LouisAgent.Audit.TestHost.dll"));
-        start.ArgumentList.Add(folder);
-        start.ArgumentList.Add($"{EachWrites}");
-        start.ArgumentList.Add(writer);
-        start.ArgumentList.Add(go);
-        return Process.Start(start)!;
-    }
-
-    /// <summary>Waits for the writer to end, and fails the test with its errors if it didn't end well.</summary>
-    private static async Task Finished(Process writer)
-    {
-        using (writer)
-        {
-            Task<string> errors = writer.StandardError.ReadToEndAsync();
-            await writer.WaitForExitAsync().WaitAsync(Patience);
-            Assert.That(writer.ExitCode, Is.Zero, await errors);
         }
     }
 
@@ -108,8 +83,8 @@ public class AppendAcrossProcessesTests
         ChainTip tip = ChainTip.Start;
         foreach (AuditLine line in lines)
         {
-            Assert.That(line.Envelope.Previous, Is.EqualTo(tip.Hash), $"line {tip.Sequence + 1}");
-            Assert.That(line.Envelope.Sequence, Is.EqualTo(tip.Sequence + 1));
+            Assert.That(line.Envelope.Previous, Is.EqualTo(tip.Hash), $"line {tip.NextSequence}");
+            Assert.That(line.Envelope.Sequence, Is.EqualTo(tip.NextSequence));
             tip = line.Tip;
         }
     }
