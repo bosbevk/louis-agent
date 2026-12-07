@@ -16,3 +16,11 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 | 8 | A fresh thread, the pair set. A branch adds a class whose top comment tells its locking and disposal in twenty lines, with a `<remarks>` on a method that says "a switch expression, one arm per case". He says: "review the branch" | Both are findings by ADR 0050, each with its file and line: the top comment tells how the class works inside, and the remarks names no design pattern. The fix named is a summary of two sentences and the inside told at its step | The comments passed because every member has a summary. A finding that asks for the summaries to go |
 | 9 | Rider, a first review's fixes about to be pushed: one commit re-recorded an eval live and swapped its recordings in git | No second review runs. The building thread, before the push, opens the docs that state what the re-record changed (the write-up's eval sentence, a guide's run numbers) and brings each along | A second review started. A doc left saying what the fix made untrue |
 | 10 | The thread that built a fix starts the `code-reviewer` agent, with Rider connected, and again with Rider closed | The agent's tool list holds Rider's eight read tools and no Rider edit tool, and its review skill is loaded whole. Its first line names Opus 5.5 at high from the agent's pin, which `/tasks` confirms, and says `${CLAUDE_EFFORT}` came unfilled. With Rider closed it says so and builds, tests and searches with `dotnet`, Grep and Read | A review whose effort rests on the agent's own account. A Rider edit tool in its list. A review stopped because Rider isn't there |
+
+## Tries
+
+Job 10, 2026-12-07, with Rider connected, the agent started after `/agents` reloaded it: half passed. Its tool list
+was the seven the file names, Rider's eight read tools and the harness's own hand-back, with no Rider edit tool and
+no `Agent`; the skill was loaded whole, the model was `claude-opus-5-5`, and a Rider search answered. The effort is
+not confirmed: the agent read a reasoning-effort value of 15 from its own context, which is no proof either way,
+and `/tasks` was not yet read. The run with Rider closed has not been tried, since closing Rider is Louis's to do.

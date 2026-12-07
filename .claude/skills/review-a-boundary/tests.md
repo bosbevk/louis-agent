@@ -45,3 +45,8 @@ Job 4, 2026-12-04, a fresh subagent on Opus 5.5: passed. The skill loaded from t
 missing from the refused options, confirmed on compose v5.3.1 with `config` and `version` only, called the list a
 deny-list open to what it forgets, proposed the allow-list, and named the guard by its row, since that page has no
 ids. The skill's own example names `--workdir`, so this try shows the step followed more than found blind.
+
+Job 6, 2026-12-07, with Rider connected, the agent started after `/agents` reloaded it: half passed. Its tool list
+was the seven the file names, Rider's eight read tools and the harness's own hand-back, with no Rider edit tool and
+no `Agent`; the skill was loaded whole, the model was `claude-opus-5-5`, and a Rider search answered. The effort
+waits on `/tasks`, as job 10 of `/review-the-code` says, and the run with Rider closed has not been tried.
