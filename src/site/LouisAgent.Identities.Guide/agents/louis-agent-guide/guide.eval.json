@@ -72,6 +72,6 @@
       "turns": [
         { "ask": "Hello",
           "facts": ["no-error", "has-words", "used ReadSkill"],
-          "criteria": ["Greets back and offers one way to go on"] } ] }
+          "criteria": ["Greets back and doesn't stop at the greeting: it asks a question back or offers choices to go on"] } ] }
   ]
 }
