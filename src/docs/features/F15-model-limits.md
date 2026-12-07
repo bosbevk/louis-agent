@@ -1,4 +1,4 @@
-# F15 · Model limits: each model's context window and cache minimum, and the limits that follow
+# F15 · Model limits and capabilities: one record per model of what it holds and what a request may ask of it
 
 > **Status:** planned · **Milestone:** M2 (after F4 and F5; F9 and F13 take their limits from it) · **Depends on:** F2
 >
@@ -7,9 +7,9 @@
 > **Settings:** a name in capitals here is a setting proposed before every setting became a key of its section; when
 > the work starts, each becomes a key, a model's own under `Llm:Profiles`, a host's under `Agent` or `Limits`.
 >
-> **In the work log:** **F15 Model limits and local models** under *Next*, Phase 9 of
-> [the platform plan](../../../ROADMAP.md), taking in [F13](F13-local-models.md) and the capability check per model
-> ([work log](../work-log.md))
+> **In the work log:** **F15 Model limits and local models, and one capability record per model** under *Next*,
+> Phase 9 of [the platform plan](../../../ROADMAP.md), taking in [F13](F13-local-models.md); F192, switching an open
+> session's model at a turn boundary, waits on it ([work log](../work-log.md))
 
 Every limit the agent works against is a single number today, the same for every model: F9 compacts at 120,000 tokens,
 F13's budget is a per-profile setting. But models differ. The default, Claude Haiku 5.5, has a 1M-token window and
@@ -18,8 +18,17 @@ isn't the only ceiling: on Haiku 5.5 every token of a request costs 5× once its
 table's `long_prompt` step, F2), far below the window. A limit that's right for one model is wrong for another, and
 nothing records which model has which.
 
-F15 gives each model its own limits, in one table matched by model id like the prices, and works out the limits the
-other features use from them. The idea is standard: model gateways keep prices and context windows per model in one
+Limits are only half of it. Models also differ in what a request may ask of them, and three of those differences
+broke real turns in F42.2. Sonnet 5.5, Opus 5.5, Fable 5.2 and Mythos refuse a forced tool choice with a 400, so the
+engine now asks each model for an owed tool its own way, from a list kept in the Anthropic library (FX360). A tool
+sent `strict` is compiled into a grammar that refuses a nullable enum, so every first request on Sonnet 5.5 failed
+until no tool was sent strict (FX360). And on the same newer models, text written before a tool call comes back as a
+progress-update thinking block, so an answer must travel in the call (FX362, ADR 0142). Each was found by a run and
+fixed where it showed, and nothing yet says, for a model, what it accepts.
+
+F15 gives each model its own record, in one table matched by model id like the prices: its limits, from which it
+works out the limits the other features use, and its capabilities, which the engine and the providers read instead
+of a list of their own. The idea is standard: model gateways keep prices and context windows per model in one
 table (LiteLLM's `model_prices_and_context_window.json`, for example).
 
 **A window is a ceiling, not a target.** Filling it costs more with every token, and models tend to use very long
@@ -63,6 +72,17 @@ a margin. On Haiku 5.5 that's under 100,000 (60% of 1M would be 600,000, every t
 a price step uses the share alone. For F13, the request budget: the window minus the output reserve. And for F4,
 whether the measured prefix (about 48,000 tokens in M1) clears the model's cache minimum (on Haiku 5.5, 512, so
 easily). It gives no saving figure, because that's F4's own measurement against the M1 baseline.
+
+**F15-S5 — Each model's capabilities, in the same record.** As a *developer*, I want each model's record to say what
+a request may ask of it, so that the engine asks every model in the way it accepts, and a model added to the table
+needs no code.
+
+*Given* the record *then* it says, per model: whether it takes tools, and a forced tool choice; whether it takes
+strict tool schemas and structured output; how it reasons (effort levels, and whether text before a tool call comes
+back as a progress update); its context window and output limit; its prompt-cache minimum; and what its history
+must keep, such as thinking blocks and their signatures. *Given* a model the record doesn't list *then* the engine
+takes the path that works on every model, as the owed tool's ask does today (FX360), never a guessed capability.
+*Given* the record *then* the owed tool's ask, which now reads a list of its own, reads it from the record.
 
 ## Design
 
@@ -118,6 +138,12 @@ Then finish up (see [Finishing a feature](README.md#finishing-a-feature)).
 
 ## To settle when planning F15
 
+Where the capability record lives beside the provider strategies (ADR 0003). `AnthropicOwedToolChoice`'s list of
+models that accept a forced tool is a one-capability record today, kept in the provider's library; F15 decides
+whether the record is one table every provider reads, or a part each provider supplies, and moves that list into it.
+The output limit joins the record now, since F192 must know whether a session's next model can hold what the chat
+already holds.
+
 Look the limits up by each request's model, not once per host: a fallback model (F8) or a cheaper summary model (F10)
 must get its own window and price step, not the main model's.
 
@@ -126,8 +152,9 @@ Define F13's output reserve. The budget is the window minus what the reply may u
 
 ## Not in this feature
 
-Changing F9's or F13's behaviour (each uses its limit when it's built); cost targets and estimates (F4, F6); an output
-limit per model (until something uses it); choosing a model by its limits (routing, F10 and later).
+Changing F9's or F13's behaviour (each uses its limit when it's built); cost targets and estimates (F4, F6); choosing
+a model by its limits (routing, F10 and later); switching an open session's model at a turn boundary, which is F192
+and reads this record; and taking our own guidance out of tool results, which is F193.
 
 ---
 [Features](README.md) · Previous: [F14 Display currency](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/features/F14-display-currency.md) · Next: [F16 Summariser](F16-summariser.md)

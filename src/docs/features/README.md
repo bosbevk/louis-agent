@@ -28,7 +28,7 @@ look for.
 | [F11](F11-usage-tab-and-reconciliation.md) | Usage tab, usage API, reconciliation with the bill | planned | U §7.1–7.2, §4.4 | F11 *The usage tab and the ledger checked against the bill* |
 | [F12](F12-response-speed.md) | Response speed: time to first token and tokens per second, every provider | merged into F44 | U §4.1 · R §A | F44 *The engine as a product* |
 | [F13](F13-local-models.md) | Local models: fit every request into a small context window | merged into F15 | R §C | F15 |
-| [F15](F15-model-limits.md) | Model limits: each model's context window and cache minimum, `num_ctx` for local models | planned | R §B–D | F15 *Model limits and local models* |
+| [F15](F15-model-limits.md) | Model limits and capabilities: each model's context window, cache minimum and output limit, what a request may ask of it, `num_ctx` for local models | planned | R §B–D | F15 *Model limits and local models* |
 | [F16](F16-summariser.md) | Summariser: one measured component for oversized tool results and compaction | merged into F9 (F16-S1 a small cleanup) | R §D | F9, and F16 under *Cleanups* |
 | [F17](../../../demos/louis-agent/docs/features/F17-orchestrator-agent.md) | Orchestrator agent: a routing workflow with an agent for the exceptions | merged into F39 | Orchestrator design | F39 *Orchestration* |
 | [F28](https://github.com/bosbevk/louis-agent/blob/puls-moved-out/demos/puls/docs/features/F28-team-talk.md) | Team talk: Puls briefs its specialist in a fixed note, mood included | planned (the rest) | — | F28 *Team talk, the rest* |
