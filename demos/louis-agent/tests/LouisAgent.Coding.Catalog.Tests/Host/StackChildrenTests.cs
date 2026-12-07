@@ -135,10 +135,11 @@ public class StackChildrenTests
         int built = Array.IndexOf(compose, $"dockerfile: demos/louis-agent/docker/images/Dockerfile.{image}");
         var buildBlock = compose.Skip(built + 1).TakeWhile(line => line == "args:" || line.StartsWith("RUNNER_"));
 
-        Assert.That(buildBlock, Is.EqualTo(new[]
-        {
-            "args:", $"RUNNER_UID: ${{RUNNER_UID:-{DefaultId}}}", $"RUNNER_GID: ${{RUNNER_GID:-{DefaultId}}}"
-        }));
+        Assert.That(buildBlock,
+            Is.EqualTo(new[]
+            {
+                "args:", $"RUNNER_UID: ${{RUNNER_UID:-{DefaultId}}}", $"RUNNER_GID: ${{RUNNER_GID:-{DefaultId}}}"
+            }));
     }
 
     /// <summary>Each program in the stack starts the agent's children as the runner, into a venv it owns.</summary>
@@ -274,7 +275,8 @@ public class StackChildrenTests
         {
             Assert.That(compose.Count(line => line == "- ../logs:/logs"), Is.EqualTo(4), "the services writing logs");
             Assert.That(compose.Count(line => line == "- audit:/logs/audit"), Is.EqualTo(4));
-            Assert.That(compose.Skip(volumes).Where(line => !line.StartsWith('#')).TakeWhile(line => line != "networks:"),
+            Assert.That(
+                compose.Skip(volumes).Where(line => !line.StartsWith('#')).TakeWhile(line => line != "networks:"),
                 Does.Contain("audit:"));
         });
     }
