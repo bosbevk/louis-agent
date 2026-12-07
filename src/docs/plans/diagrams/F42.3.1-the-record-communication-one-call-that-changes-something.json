@@ -1,0 +1,53 @@
+{
+  "kind": "sequence",
+  "title": "F42.3.1 The record: one call that changes something",
+  "caption": "The sink is asked first, the start is on the disk before the tool runs, and the end follows; an end that can't be written, or an exception after the tool began, is unknown.",
+  "sequence": {
+    "participants": [
+      { "id": "loop", "icon": "message", "tone": "violet", "label": "Tool loop and guards" },
+      { "id": "audited", "icon": "chip", "tone": "green", "label": "AuditedTool" },
+      { "id": "sink", "icon": "file", "tone": "green", "label": "AuditFileSink" },
+      { "id": "disk", "icon": "database", "tone": "amber", "label": "audit-YYYY-MM.jsonl" },
+      { "id": "tool", "icon": "box", "tone": "violet", "label": "The tool" }
+    ],
+    "steps": [
+      { "step": "message", "from": "loop", "to": "audited", "text": "InvokeAsync(arguments)" },
+      { "step": "message", "from": "audited", "to": "sink", "text": "EnsureReady()" },
+      { "step": "note", "over": ["audited", "sink"], "text": "a read stops here if not ready, and writes no start" },
+      { "step": "message", "from": "audited", "to": "sink", "text": "WriteAsync(started, Flushed)" },
+      { "step": "message", "from": "sink", "to": "disk", "text": "AuditGate, append.lock, next seq and hash" },
+      { "step": "message", "from": "sink", "to": "disk", "text": "write the line, Flush(true)" },
+      { "step": "reply", "from": "sink", "to": "audited", "text": "on the disk" },
+      { "step": "message", "from": "audited", "to": "tool", "text": "InvokeCoreAsync(arguments)" },
+      {
+        "step": "block",
+        "block": "alt",
+        "label": "it returns",
+        "steps": [
+          { "step": "reply", "from": "tool", "to": "audited", "text": "the result" },
+          { "step": "message", "from": "audited", "to": "sink", "text": "WriteAsync(ended: Ran)" }
+        ],
+        "else": [
+          {
+            "label": "it throws, times out or is cancelled",
+            "steps": [
+              { "step": "reply", "from": "tool", "to": "audited", "text": "the exception" },
+              { "step": "message", "from": "audited", "to": "sink", "text": "ended: Unknown, or Failed for EffectNotApplied" }
+            ]
+          }
+        ]
+      },
+      {
+        "step": "block",
+        "block": "opt",
+        "label": "the end can't be written",
+        "steps": [
+          { "step": "reply", "from": "sink", "to": "audited", "text": "the write failed; the sink is broken" },
+          { "step": "reply", "from": "audited", "to": "loop", "text": "outcome unknown, don't repeat it" }
+        ]
+      },
+      { "step": "reply", "from": "audited", "to": "loop", "text": "the result, or the exception as it was" }
+    ],
+    "numbered": true
+  }
+}

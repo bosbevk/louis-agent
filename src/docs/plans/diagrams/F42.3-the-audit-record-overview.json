@@ -1,0 +1,62 @@
+{
+  "kind": "cards",
+  "title": "F42.3 The audit record",
+  "caption": "One record of what an agent did, apart from the usage ledger: every call with its outcome, a call that changes something written down before it runs, and who or what allowed it.",
+  "cards": {
+    "rows": [
+      {
+        "cards": [
+          {
+            "id": "audit",
+            "icon": "shield",
+            "title": "The audit record",
+            "code": "F42.3, three children",
+            "look": "highlight",
+            "text": "Every tool call, its cause, who or what allowed it and what became of it, kept where the agent can't write it, with a chain that shows an edit."
+          }
+        ]
+      },
+      {
+        "cards": [
+          {
+            "id": "record",
+            "icon": "file",
+            "title": "The record",
+            "code": "F42.3.1",
+            "text": "The record and its sink, a durable locked file with a hash chain and its verifier, the wrapper every call passes, unknown after a restart, and no sink, no call."
+          },
+          {
+            "id": "says",
+            "icon": "tag",
+            "title": "What a record says",
+            "code": "F42.3.2",
+            "text": "The arguments a tool allows in clear and the rest hashed, refusals and decisions, the agent, principal and authority, the cause, and every tool's effect declared."
+          },
+          {
+            "id": "hosts",
+            "icon": "server",
+            "title": "Every host writes it",
+            "code": "F42.3.3",
+            "text": "Each host passes who decided, its own folder and hashing key, the MCP route proved, the docs and the safety page; its coverage test is the release gate."
+          }
+        ]
+      },
+      {
+        "cards": [
+          {
+            "id": "users",
+            "icon": "users",
+            "title": "Who reads it",
+            "code": "NagWag, F39",
+            "text": "NagWag records every call with the camera event that caused it and acts alone at night; F39 writes each recovery attempt as an audit line."
+          }
+        ]
+      }
+    ],
+    "links": [
+      { "from": "audit", "to": "record" },
+      { "from": "audit", "to": "says" },
+      { "from": "audit", "to": "hosts" }
+    ]
+  }
+}

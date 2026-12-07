@@ -1,0 +1,40 @@
+{
+  "kind": "flow",
+  "type": "component",
+  "title": "F42.3.1 The record: the architecture",
+  "caption": "Every host's engine adds each tool through the registry, which wraps it once; the wrapper writes through the host's sink, and the default sink is a file beside the logs.",
+  "flow": {
+    "nodes": [
+      { "id": "model", "shape": "terminal", "icon": "message", "tone": "blue", "label": "The model asks for a call" },
+      { "id": "mcpclient", "shape": "terminal", "icon": "user", "tone": "blue", "label": "An MCP client asks for a\ncall" },
+      { "id": "hosts", "icon": "server", "tone": "violet", "label": "API, CLI, Rider, MCP server,\norchestrator", "group": "process" },
+      { "id": "agenthost", "icon": "settings", "tone": "violet", "label": "AgentHost: the default file\nsink, the start check (step 7)", "group": "process" },
+      { "id": "guards", "icon": "shield", "tone": "violet", "label": "The tool loop and its guards\n(today)", "group": "process" },
+      { "id": "registry", "icon": "box", "tone": "violet", "label": "ToolRegistry: each tool\nwrapped once (step 5)", "group": "process" },
+      { "id": "audited", "icon": "chip", "tone": "green", "label": "AuditedTool (step 5)", "group": "process" },
+      { "id": "tool", "icon": "code", "tone": "violet", "label": "The tool, through the replay\nrecorder", "group": "process" },
+      { "id": "sink", "icon": "file", "tone": "green", "label": "IAuditSink: the file, or the\nhost's own (steps 2, 4, 6)", "group": "process" },
+      { "id": "file", "shape": "data", "icon": "file", "tone": "amber", "label": "{LogDirectory}/audit/\naudit-YYYY-MM.jsonl" },
+      { "id": "locks", "shape": "data", "icon": "file", "tone": "amber", "label": "append.lock,\nwriter-{id}.lock" },
+      { "id": "verifier", "icon": "checks", "tone": "green", "label": "AuditVerifier (step 3)" }
+    ],
+    "edges": [
+      { "from": "model", "to": "guards" },
+      { "from": "mcpclient", "to": "hosts" },
+      { "from": "hosts", "to": "agenthost" },
+      { "from": "agenthost", "to": "sink", "word": "hands in" },
+      { "from": "guards", "to": "audited" },
+      { "from": "hosts", "to": "audited", "word": "MCP calls", "style": "dashed" },
+      { "from": "registry", "to": "audited", "word": "wraps" },
+      { "from": "audited", "to": "tool" },
+      { "from": "audited", "to": "sink", "word": "started, ended" },
+      { "from": "sink", "to": "file" },
+      { "from": "sink", "to": "locks" },
+      { "from": "verifier", "to": "file", "word": "reads", "style": "dashed" }
+    ],
+    "direction": "down",
+    "groups": [
+      { "id": "process", "label": "One host's process" }
+    ]
+  }
+}

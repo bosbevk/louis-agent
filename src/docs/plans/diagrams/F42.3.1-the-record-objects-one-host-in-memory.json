@@ -1,0 +1,32 @@
+{
+  "kind": "flow",
+  "type": "object",
+  "title": "F42.3.1 The record: one host, in memory",
+  "caption": "One sink per process, holding its writer's lock for its whole life, the chain's tip and the folder's gate every sink in the process shares; every tool in the registry wrapped once around the replay recorder.",
+  "flow": {
+    "nodes": [
+      { "id": "engine", "icon": "chip", "tone": "violet", "label": "AgentEngine" },
+      { "id": "registry", "icon": "box", "tone": "violet", "label": "ToolRegistry: Live" },
+      { "id": "audited", "icon": "chip", "tone": "green", "label": "AuditedTool GitPush\n{Effect: destructive}" },
+      { "id": "recorded", "icon": "box", "tone": "violet", "label": "RecordedTool GitPush" },
+      { "id": "inner", "icon": "code", "tone": "violet", "label": "the pack's GitPush method" },
+      { "id": "sink", "icon": "file", "tone": "green", "label": "AuditFileSink {folder:\n/logs/audit}" },
+      { "id": "writer", "icon": "shield", "tone": "teal", "label": "WriterLock {Id: 7c2e, one per\nfolder in the process, held\nuntil the process exits}" },
+      { "id": "tip", "icon": "tag", "tone": "teal", "label": "ChainTip {Sequence: 41,\nHash: 9b1f...}, read again\nif the file grew" },
+      { "id": "gate", "icon": "shield", "tone": "teal", "label": "AuditGate {folder: /logs/audit,\none per folder in the process}" },
+      { "id": "files", "shape": "data", "icon": "file", "tone": "amber", "label": "audit-2026-12.jsonl,\nwriter-7c2e.lock, append.lock" }
+    ],
+    "edges": [
+      { "from": "engine", "to": "registry" },
+      { "from": "registry", "to": "audited" },
+      { "from": "audited", "to": "recorded" },
+      { "from": "recorded", "to": "inner" },
+      { "from": "audited", "to": "sink" },
+      { "from": "sink", "to": "writer" },
+      { "from": "sink", "to": "tip" },
+      { "from": "sink", "to": "gate" },
+      { "from": "sink", "to": "files" }
+    ],
+    "direction": "down"
+  }
+}
