@@ -41,7 +41,7 @@ public class ResumeConversationTests
     [Test]
     public void OnToolsMovedSince_TheThinkingIsStripped_TheRestKept()
     {
-        var conversation = Engine().ResumeConversation("You tell the time.", new ToolsFingerprint("older tools"),
+        var conversation = Engine().ResumeConversation("You tell the time.", [new ToolsFingerprint("older tools")],
             SavedTurn());
 
         var restored = Restored(conversation);
@@ -83,7 +83,7 @@ public class ResumeConversationTests
         var engine = AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), client,
             TestPaths.Agent(), new EngineLimits()).WithStaleThinking(new Marking()).Build();
         var saved = moved ? new ToolsFingerprint("older tools") : ToolsFingerprint.Of(engine.Tools);
-        var conversation = engine.ResumeConversation("You tell the time.", saved, SavedTurn());
+        var conversation = engine.ResumeConversation("You tell the time.", [saved], SavedTurn());
 
         await engine.ProcessPromptAsync(conversation, "And tomorrow?");
 
@@ -98,9 +98,29 @@ public class ResumeConversationTests
         var engine = Engine();
         var today = ToolsFingerprint.Of(engine.Tools);
 
-        var conversation = engine.ResumeConversation("You tell the time.", today, SavedTurn());
+        var conversation = engine.ResumeConversation("You tell the time.", [today], SavedTurn());
 
         Assert.That(Restored(conversation).OfType<TextReasoningContent>().Single().Text,
             Is.EqualTo("The clock tool knows."));
+    }
+
+    /// <summary>
+    /// A chat with turns sent today's tools and turns sent older ones is on moved tools, whatever order they came in:
+    /// the older turns' thinking would no longer match.
+    /// </summary>
+    [Test]
+    public void WithAnyTurnOnOtherTools_TheThinkingIsStripped()
+    {
+        var engine = Engine();
+        var today = ToolsFingerprint.Of(engine.Tools);
+
+        var conversation = engine.ResumeConversation("You tell the time.",
+            [new ToolsFingerprint("older tools"), today], SavedTurn());
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(conversation.ToolsChangedSinceSaved, Is.True);
+            Assert.That(Restored(conversation).OfType<TextReasoningContent>(), Is.Empty);
+        });
     }
 }

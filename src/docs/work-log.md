@@ -17,7 +17,7 @@
 | Kind | Done | Open |
 |---|---|---|
 | Features (`F`) | 198 | 82 |
-| Fixes (`FX`) | 362 | 9 |
+| Fixes (`FX`) | 363 | 9 |
 | Cleanups (`CL`) | 64 | 33 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
@@ -365,7 +365,7 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (362 done)
+## Fixes (363 done)
 
 | Id | When | What |
 |---|---|---|
@@ -383,6 +383,7 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | FX374 | 2026-12-07 | A run is compared only under one judge: under another the pages link the run before but count no change and say a new baseline starts, and every run in a list names its judge |
 | FX378 | 2026-12-07 | Both sites run Haiku 5.5 at low effort, and their review copies take the anthropic model and effort from the shell (`ANTHROPIC_MODEL`, `ANTHROPIC_THINKING`) for an eval to follow on its page |
 | FX376 | 2026-12-07 | A conversation's page counts how often a criterion was flipped only over the last runs its run's judge marked |
+| FX380 | 2026-12-07 | A chat brought back from the store knows its tools moved when any of its turns was sent other tools, not only its last, so the older turns' thinking is dropped or stripped |
 | FX379 | 2026-12-07 | The guide's ask of a business's agent is sent with the site's own key to its peer `self` alone, and a host whose peer has no key doesn't start, naming the setting |
 | FX377 | 2026-12-07 | A re-grade under another judge keeps no mark: every criterion counts as a judge call, an identical answer too |
 | FX375 | 2026-12-07 | The trend of an eval's last runs draws a group for each judge, its bars and its missed criteria its own, counted against the runs it marked |

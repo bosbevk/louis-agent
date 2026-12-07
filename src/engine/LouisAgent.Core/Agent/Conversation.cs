@@ -1,7 +1,6 @@
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Agent.Approvals.Answers;
 using LouisAgent.Core.Agent.Tools;
-using LouisAgent.Core.Messages;
 using LouisAgent.Core.Prompting.Headers.Agent.Library;
 using LouisAgent.Core.Prompting.Messages;
 using LouisAgent.Core.Prompting.Messages.Holes.Door;
@@ -150,13 +149,14 @@ public sealed class Conversation
     public bool ToolsChangedSinceSaved { get; private set; }
 
     /// <summary>
-    /// Takes today's tools for a chat brought back from the store, and notes whether they differ from those its saved
-    /// turns were sent with; a chat saved before any turn has nothing to differ from.
+    /// Takes today's tools for a chat brought back from the store, and notes whether they differ from those any of its
+    /// saved turns were sent with; a chat saved before any turn has nothing to differ from.
     /// </summary>
-    internal void ResumeOn(IEnumerable<AITool> today, Func<string, bool> stillOffered, ToolsFingerprint? saved)
+    internal void ResumeOn(IEnumerable<AITool> today, Func<string, bool> stillOffered,
+        IReadOnlyCollection<ToolsFingerprint>? saved)
     {
         FreezeTools(today, stillOffered);
-        ToolsChangedSinceSaved = saved is not null && saved != ToolsFingerprint;
+        ToolsChangedSinceSaved = saved is not null && saved.Any(mark => mark != ToolsFingerprint);
     }
 
     /// <summary>Adds one message at the end.</summary>

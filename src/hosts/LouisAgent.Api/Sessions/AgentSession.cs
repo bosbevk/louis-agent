@@ -10,6 +10,7 @@ using LouisAgent.Core.Usage.Records;
 using System.Collections.Concurrent;
 using LouisAgent.Abstractions.Sessions;
 using LouisAgent.Core.Agent;
+using LouisAgent.Core.Agent.Tools;
 using LouisAgent.Core.Sessions;
 using LouisAgent.Core.Sessions.Replay;
 using LouisAgent.Core.Usage.Sessions;
@@ -184,7 +185,8 @@ internal sealed class AgentSession(
     public void Restore(SavedSession saved)
     {
         var turns = saved.Turns;
-        var savedTools = turns.LastOrDefault(turn => turn.Tools is not null)?.Tools;
+        // Every turn's mark: a chat that lived through a release holds turns sent the older tools as well as today's.
+        List<ToolsFingerprint> savedTools = [.. turns.Select(turn => turn.Tools).OfType<ToolsFingerprint>().Distinct()];
         List<ChatMessage> said = [.. turns.SelectMany(turn => turn.Messages)];
         Conversation = Engine.ResumeConversation(saved.Session.SystemPrompt, savedTools, said);
         foreach (var (name, content) in turns.SelectMany(turn => turn.Attachments)) Remember(name, content);

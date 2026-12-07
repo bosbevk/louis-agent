@@ -296,6 +296,27 @@ public class SessionResumedTests
         Assert.That(resumed!.Conversation.ToolsChangedSinceSaved, Is.True);
     }
 
+    /// <summary>
+    /// A chat that lived through a release holds turns sent the older tools and turns sent today's, so brought back
+    /// again it knows its tools changed since, though its last turn was sent today's: its older turns' thinking
+    /// would no longer match.
+    /// </summary>
+    [Test]
+    public async Task AResumedChat_WithAnEarlierTurnOnOtherTools_KnowsTheyChanged_ThoughItsLastWasOnToday()
+    {
+        var store = await SavedChatAsync("sess_twice", "You plan dinners.", new ToolsFingerprint("an older tool list"));
+        var (first, firstClient) = await RunAsync(store, Answers("Fish again."));
+        await SendAsync(firstClient, "sess_twice", "And on Tuesday?", keyed: true);
+        await first.DisposeAsync();
+
+        var (after, _) = await RunAsync(store, Answers("Chicken."));
+        await using var __ = after;
+        var sessions = after.Services.GetRequiredService<AgentSessions>();
+        var resumed = await sessions.GetAsync("sess_twice", SessionCaller.Operator);
+
+        Assert.That(resumed!.Conversation.ToolsChangedSinceSaved, Is.True);
+    }
+
     /// <summary>An id that neither memory nor the store holds is still a 404.</summary>
     [Test]
     public async Task AnIdNoOneHolds_IsStillNotFound()

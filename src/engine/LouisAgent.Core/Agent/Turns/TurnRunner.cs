@@ -70,7 +70,7 @@ internal sealed class TurnRunner(
     /// <summary>
     /// A saved chat brought back: its saved system prompt, and today's tools, knowing whether they moved since.
     /// </summary>
-    public Conversation ResumedConversation(string savedPrompt, ToolsFingerprint? savedTools)
+    public Conversation ResumedConversation(string savedPrompt, IReadOnlyCollection<ToolsFingerprint>? savedTools)
     {
         var conversation = new Conversation(Opening(savedPrompt));
         if (supportsTools) conversation.ResumeOn(registry.Live, name => registry.Contains(name), savedTools);

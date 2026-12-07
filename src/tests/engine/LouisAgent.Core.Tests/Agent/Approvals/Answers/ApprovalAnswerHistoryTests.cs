@@ -55,7 +55,7 @@ public class ApprovalAnswerHistoryTests
         var restored = JsonSerializer.Deserialize<List<ChatMessage>>(Written(saved), AIJsonUtilities.DefaultOptions);
 
         chat.Conversation = chat.Engine.ResumeConversation(chat.Conversation.Messages[0].Text,
-            chat.Conversation.ToolsFingerprint, restored ?? []);
+            [chat.Conversation.ToolsFingerprint!], restored ?? []);
         var receipt = chat.Answer("c1", approved: true);
         await chat.ResumeAsync();
 
@@ -83,7 +83,7 @@ public class ApprovalAnswerHistoryTests
             var restored = JsonSerializer.Deserialize<List<ChatMessage>>(
                 Written(chat.Conversation.Messages.Skip(1)), AIJsonUtilities.DefaultOptions);
             chat.Conversation = chat.Engine.ResumeConversation(chat.Conversation.Messages[0].Text,
-                chat.Conversation.ToolsFingerprint, restored ?? []);
+                [chat.Conversation.ToolsFingerprint!], restored ?? []);
         }
 
         var next = await chat.SayAsync("thanks");
