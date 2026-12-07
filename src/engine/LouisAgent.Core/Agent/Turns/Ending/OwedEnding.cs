@@ -30,8 +30,8 @@ internal sealed class OwedEnding(IOwedToolChoice choice, TurnTools tools, int as
     private int _asked;
 
     /// <summary>
-    /// The tool the running identity ends each answer with, when this answer didn't call it and the turn has it; none
-    /// otherwise.
+    /// The tool the running identity ends each answer with, when no call of it in this answer worked and the turn has
+    /// it; none otherwise.
     /// </summary>
     internal static string? Owed(IReadOnlyList<ChatResponseUpdate> updates, ChatOptions options, string userInput)
     {
@@ -40,7 +40,8 @@ internal sealed class OwedEnding(IOwedToolChoice choice, TurnTools tools, int as
         if (TurnEnding.Stopped(userInput, TurnIdentity.Current.StopsOn)) return null;
         var answer = updates.SelectMany(u => u.Contents).ToList();
         var calls = answer.OfType<FunctionCallContent>().ToList();
-        if (calls.Any(call => call.Name == tool)) return null;
+        // Only a call that worked pays what is owed: a refused one ended nothing.
+        if (TurnEnding.Worked(answer, tool)) return null;
         // An answer that ended the turn with another tool, such as a form, is closed: nothing beside it.
         if (TurnEnding.Ended(answer, options.Tools)) return null;
         // An answer that asked another agent owes nothing: that agent may be waiting for the person.

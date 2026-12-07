@@ -15,8 +15,21 @@ namespace LouisAgent.Core.Agent.Turns;
 public static class TurnEnding
 {
     /// <summary>Whether this tool's result ends the turn.</summary>
-    public static bool Ends(AIFunction function, string result) =>
-        EndsTurn(function) && !result.StartsWith("Error:", StringComparison.Ordinal);
+    public static bool Ends(AIFunction function, string result) => EndsTurn(function) && !Refused(result);
+
+    /// <summary>
+    /// Whether the answer called this tool and the call worked: a call its tool refused did nothing, so whatever it
+    /// was owed for is still owed.
+    /// </summary>
+    public static bool Worked(IReadOnlyList<AIContent> answer, string tool)
+    {
+        var results = answer.OfType<FunctionResultContent>().ToList();
+        return answer.OfType<FunctionCallContent>().Where(call => call.Name == tool).Any(call =>
+            results.Any(result => result.CallId == call.CallId && !Refused(result.Result?.ToString() ?? "")));
+    }
+
+    /// <summary>A tool's result that says it refused the call, as every tool's error does.</summary>
+    private static bool Refused(string result) => result.StartsWith("Error:", StringComparison.Ordinal);
 
     /// <summary>Whether this is a tool that ends the turn when it works.</summary>
     public static bool EndsTurn(AIFunction function) =>

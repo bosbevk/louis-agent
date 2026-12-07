@@ -17,7 +17,7 @@
 | Kind | Done | Open |
 |---|---|---|
 | Features (`F`) | 198 | 82 |
-| Fixes (`FX`) | 352 | 9 |
+| Fixes (`FX`) | 353 | 9 |
 | Cleanups (`CL`) | 64 | 33 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
@@ -365,7 +365,7 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (352 done)
+## Fixes (353 done)
 
 | Id | When | What |
 |---|---|---|
@@ -376,6 +376,7 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | FX367 | 2026-12-07 | The triage agent's reply quotes the runbook's rule, and it briefs the investigator when it decides to investigate |
 | FX368 | 2026-12-07 | The agents' voices are rewritten whole through `/write-a-prompt`, and the misses a Sonnet 5.5 judge found are fixed where their rule lives: a demo one click from the showroom's start |
 | FX369 | 2026-12-07 | The coding eval's replay runs the demo's rule for its tools, so a shell call runs as it does in the container |
+| FX370 | 2026-12-07 | A refused call of an answer's ending tool still owes the tool, so the model is asked again and the turn fails clearly if none works |
 | FX366 | 2026-12-07 | The eval judge reads the page the person was on: a turn's transcript keeps the page its ask was sent with |
 | FX365 | 2026-12-07 | Every eval run is judged on one model at one effort, its own: Anthropic's Sonnet 5.5 thinking high, whatever model, provider or effort the agent ran on |
 | FX364 | 2026-12-07 | The guide names the right next stop and asks nothing in words; the framework Orbi says what the docs don't mention, writes code only from listings (`write-code`) and explains only what a listing shows |

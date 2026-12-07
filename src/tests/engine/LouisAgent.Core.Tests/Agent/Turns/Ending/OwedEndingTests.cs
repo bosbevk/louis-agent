@@ -22,9 +22,23 @@ public class OwedEndingTests
         /// <summary>How often <see cref="Look"/> ran.</summary>
         public int Looked { get; private set; }
 
-        /// <summary>Asks the person.</summary>
+        /// <summary>
+        /// How many of the first calls to <see cref="Ask"/> are refused, as a pack refuses a bad card.
+        /// </summary>
+        public int Refusals { get; init; }
+
+        /// <summary>How often <see cref="Ask"/> was called.</summary>
+        private int _asked;
+
+        /// <summary>Asks the person, once its refusals are spent.</summary>
         [EndsTurn]
-        public string Ask() => "Offered: 3 choices.";
+        public string Ask() => ++_asked <= Refusals
+            ? "Error: not offered. No answer. Fix the choices and call Ask again."
+            : "Offered: 3 choices.";
+
+        /// <summary>Asks for a form, which this pack always refuses.</summary>
+        [EndsTurn]
+        public string Form() => "Error: not asked. No answer. Fix the form and call Form again.";
 
         /// <summary>Reads something more, which an ask for the ending tool must not run.</summary>
         public string Look()
@@ -122,6 +136,48 @@ public class OwedEndingTests
             Assert.That(refused, Does.StartWith("Error:").And.Contains(nameof(AskingTools.Ask)));
             Assert.That(client.Requests, Has.Count.EqualTo(3));
         });
+    }
+
+    /// <summary>
+    /// A call of the ending tool that the pack refused ended nothing: when the model then only talks, the answer still
+    /// owes the tool and is asked for it again, and a turn whose every call is refused fails as one that never called.
+    /// </summary>
+    [Test]
+    public async Task ARefusedEndingCall_StillOwesTheTool()
+    {
+        var tools = new AskingTools { Refusals = 1 };
+        var client = new FakeChatClient(_ => Calls(nameof(AskingTools.Ask)), _ => Says("Here it is, without cards."),
+            _ => Calls(nameof(AskingTools.Ask), id: "call_2"), _ => Says("Never asked."));
+
+        await RunTurnAsync(client, AutoToolChoice.Instance, tools);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(client.Requests, Has.Count.EqualTo(3), "asked again after the refused call, then answered");
+            Assert.That(client.Requests[2].Messages[^1].Text, Does.Contain(nameof(AskingTools.Ask)),
+                "the ask names the owed tool");
+        });
+
+        var refusing = new FakeChatClient(_ => Calls(nameof(AskingTools.Ask)), _ => Says("One."),
+            _ => Calls(nameof(AskingTools.Ask), id: "call_2"), _ => Says("Two."),
+            _ => Calls(nameof(AskingTools.Ask), id: "call_3"), _ => Says("Three."), _ => Says("Never asked."));
+        var failed = Assert.ThrowsAsync<OwedToolMissingException>(() =>
+            RunTurnAsync(refusing, AutoToolChoice.Instance, new AskingTools { Refusals = int.MaxValue }));
+        Assert.That(failed!.Tool, Is.EqualTo(nameof(AskingTools.Ask)));
+    }
+
+    /// <summary>
+    /// A form the pack refused closed nothing either: the answer that then only talks still owes the ending tool.
+    /// </summary>
+    [Test]
+    public async Task ARefusedForm_LeavesTheAnswerOwingTheTool()
+    {
+        var client = new FakeChatClient(_ => Calls(nameof(AskingTools.Form)), _ => Says("Tell me in words, then."),
+            _ => Calls(nameof(AskingTools.Ask), id: "call_2"), _ => Says("Never asked."));
+
+        await RunTurnAsync(client, AutoToolChoice.Instance, new AskingTools());
+
+        Assert.That(client.Requests, Has.Count.EqualTo(3), "asked for the ending tool after the refused form");
     }
 
     /// <summary>
