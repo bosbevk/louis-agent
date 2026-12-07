@@ -27,12 +27,12 @@ public class ToolRegistryReplayTests
     /// <summary>A tool that answers "ok", named so.</summary>
     private static AIFunction Tool(string name) => AIFunctionFactory.Create(() => "ok", name);
 
-    /// <summary>Each tool comes in recorded around, by its own name; without a store it comes in as itself.</summary>
+    /// <summary>Each tool comes in recorded around, by its own name; without a store it isn't recorded.</summary>
     [Test]
     public void WithAStore_EveryToolIsRecordedAround()
     {
-        var recording = new ToolRegistry(replay: _folder.Store);
-        var plain = new ToolRegistry();
+        var recording = new ToolRegistry(InMemoryAuditSink.Shared, replay: _folder.Store);
+        var plain = new ToolRegistry(InMemoryAuditSink.Shared);
         AIFunction search = Tool("SearchDocs");
 
         recording.Add(search);
@@ -40,9 +40,9 @@ public class ToolRegistryReplayTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(recording.Live.Single(), Is.InstanceOf<RecordedTool>());
+            Assert.That((recording.Live.Single() as AuditedTool)?.Inner, Is.InstanceOf<RecordedTool>());
             Assert.That(recording.Live.Single().Name, Is.EqualTo("SearchDocs"));
-            Assert.That(plain.Live.Single(), Is.SameAs(search));
+            Assert.That((plain.Live.Single() as AuditedTool)?.Inner, Is.SameAs(search));
         });
     }
 
@@ -50,7 +50,7 @@ public class ToolRegistryReplayTests
     [Test]
     public void ARecordedTool_IsTakenOutByTheToolGiven()
     {
-        var registry = new ToolRegistry(replay: _folder.Store);
+        var registry = new ToolRegistry(InMemoryAuditSink.Shared, replay: _folder.Store);
         AIFunction script = Tool("AddNumbers");
         registry.Add(script);
         registry.Add(Tool("SearchDocs"));
@@ -65,12 +65,12 @@ public class ToolRegistryReplayTests
     }
 
     /// <summary>
-    /// With a sink, each tool comes in audited once, around its recording, so a played-back call is audited too.
+    /// Each tool comes in audited once, around its recording, so a played-back call is audited too.
     /// </summary>
     [Test]
-    public void WithASink_EveryToolIsAuditedAroundItsRecording()
+    public void EveryTool_IsAuditedAroundItsRecording()
     {
-        var registry = new ToolRegistry(replay: _folder.Store, audit: new RecordingAuditSink());
+        var registry = new ToolRegistry(new RecordingAuditSink(), replay: _folder.Store);
 
         registry.Add(Tool("SearchDocs"));
 
@@ -87,7 +87,7 @@ public class ToolRegistryReplayTests
     [Test]
     public void AnAuditedTool_IsTakenOutByTheToolGiven()
     {
-        var registry = new ToolRegistry(replay: _folder.Store, audit: new RecordingAuditSink());
+        var registry = new ToolRegistry(new RecordingAuditSink(), replay: _folder.Store);
         AIFunction script = Tool("AddNumbers");
         registry.Add(script);
 

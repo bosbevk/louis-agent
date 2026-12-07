@@ -44,7 +44,8 @@ internal sealed class ApprovalScript
     /// The engine's turn client over the model: the tool loop, our invoker and the rest of the layers.
     /// </summary>
     public static IChatClient PipelineOver(IChatClient model, bool concurrent) =>
-        ChatPipeline.Build(model, new ToolCallGuards(new ToolRegistry(), new FakeChatClient(), new EngineLimits()),
+        ChatPipeline.Build(model,
+            new ToolCallGuards(new ToolRegistry(InMemoryAuditSink.Shared), new FakeChatClient(), new EngineLimits()),
             usageSink: null, usageMapper: null, concurrentToolCalls: concurrent,
             toolRounds: new TurnLimits().ToolRounds);
 

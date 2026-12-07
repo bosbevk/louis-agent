@@ -205,15 +205,6 @@ public class AuditedToolTests
         });
     }
 
-    /// <summary>A tool with no sink, as an engine that keeps no record has, comes back as it was.</summary>
-    [Test]
-    public void WithoutASink_TheToolIsItself()
-    {
-        AIFunction tool = Tool("ReadFile", Read, Counted);
-
-        Assert.That(AuditedTool.Around(tool, sink: null, new FakeTimeProvider(Now)), Is.SameAs(tool));
-    }
-
     /// <summary>The tool under test, audited through the test's sink, its clock fixed.</summary>
     private AIFunction Audited(AIFunction tool) =>
         (AIFunction)AuditedTool.Around(tool, _sink, new FakeTimeProvider(Now));

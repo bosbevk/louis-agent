@@ -22,9 +22,9 @@ namespace LouisAgent.Core.Agent.Audit;
 /// <seealso href="https://refactoring.guru/design-patterns/decorator">Refactoring.Guru: Decorator</seealso>
 public sealed class AuditedTool(AIFunction inner, IAuditSink sink, TimeProvider clock) : DelegatingAIFunction(inner)
 {
-    /// <summary>The tool, audited around when there is a sink; a tool that is only declared stays as it is.</summary>
-    public static AITool Around(AITool tool, IAuditSink? sink, TimeProvider clock) =>
-        sink is not null && tool is AIFunction function ? new AuditedTool(function, sink, clock) : tool;
+    /// <summary>The tool, audited around; a tool that is only declared, and never run here, stays as it is.</summary>
+    public static AITool Around(AITool tool, IAuditSink sink, TimeProvider clock) =>
+        tool is AIFunction function ? new AuditedTool(function, sink, clock) : tool;
 
     /// <summary>The tool it audits.</summary>
     internal AIFunction Inner => InnerFunction;
