@@ -53,7 +53,8 @@ public class PermissionAskTests
             _ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "done")));
         var engine = AgentEngine
             .CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent(), new EngineLimits())
-            .WithToolsets([tools]).WithApprovals(AskBeforeDestructive.Instance).Build();
+            .WithToolsets([tools]).WithApprovals(AskBeforeDestructive.Instance).WithAudit(InMemoryAuditSink.Shared)
+            .Build();
         var console = new ScriptedConsole();
         using var stopping = new CancellationTokenSource();
         string folder = Directory.CreateTempSubdirectory("acp-permission-").FullName.Replace('\\', '/');

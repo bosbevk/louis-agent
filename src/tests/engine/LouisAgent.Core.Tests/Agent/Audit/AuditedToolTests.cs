@@ -118,32 +118,39 @@ public class AuditedToolTests
         });
     }
 
-    /// <summary>A sink that can't take a record stops a read before it runs, as it stops an effect.</summary>
+    /// <summary>
+    /// A sink that can't take a record stops a read before it runs, as it stops an effect, and the model reads that
+    /// the audit is unavailable, never that the tool failed.
+    /// </summary>
     [TestCase(true)]
     [TestCase(false)]
-    public void ASinkThatIsntReady_StopsTheCallBeforeItRuns(bool readOnly)
+    public async Task ASinkThatIsntReady_StopsTheCallBeforeItRuns(bool readOnly)
     {
         _sink.Ready = false;
-        AIFunction tool = Tool("Tool", readOnly ? Read : Write, Counted);
+        AIFunction tool = Tool("ListNotes", readOnly ? Read : Write, Counted);
 
-        Assert.CatchAsync<AuditUnavailableException>(async () => await Audited(tool).InvokeAsync(new()));
+        object? result = await Audited(tool).InvokeAsync(new());
 
-        Assert.That(_runs, Is.Zero);
+        Assert.Multiple(() =>
+        {
+            Assert.That(_runs, Is.Zero);
+            Assert.That(result, Does.StartWith("Audit unavailable.").And.Contain("ListNotes"));
+        });
     }
 
-    /// <summary>An effect whose start can't be written never runs.</summary>
+    /// <summary>An effect whose start can't be written never runs, and the model reads why.</summary>
     [Test]
-    public void AnEffectWhoseStartCantBeWritten_NeverRuns()
+    public async Task AnEffectWhoseStartCantBeWritten_NeverRuns()
     {
         _sink.Fails = AuditStage.Started;
 
-        Assert.CatchAsync<AuditUnavailableException>(async () =>
-            await Audited(Tool("WriteFile", Write, Counted)).InvokeAsync(new()));
+        object? result = await Audited(Tool("WriteFile", Write, Counted)).InvokeAsync(new());
 
         Assert.Multiple(() =>
         {
             Assert.That(_runs, Is.Zero);
             Assert.That(_sink.Records, Is.Empty);
+            Assert.That(result, Does.StartWith("Audit unavailable.").And.Contain("WriteFile"));
         });
     }
 

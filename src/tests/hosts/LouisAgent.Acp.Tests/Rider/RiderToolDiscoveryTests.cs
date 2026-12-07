@@ -16,7 +16,7 @@ public class RiderToolDiscoveryTests
     private static AgentEngine Engine() =>
         AgentEngine.CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(),
                 new AgentOptions { WorkspaceRoot = Environment.CurrentDirectory }, new EngineLimits())
-            .WithSupportsTools(true).Build();
+            .WithSupportsTools(true).WithAudit(InMemoryAuditSink.Shared).Build();
 
     /// <summary>A discovery pointed at a port nothing listens on.</summary>
     private static RiderToolDiscovery Unreachable() =>

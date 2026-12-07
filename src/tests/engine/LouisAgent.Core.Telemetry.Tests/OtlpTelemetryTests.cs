@@ -180,7 +180,7 @@ public class OtlpTelemetryTests
         var engine = AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), client,
                 TestPaths.Agent(), new EngineLimits())
             .WithToolsets(TestPaths.Toolsets(TestPaths.Agent(), [TestToolset.Files.Wire()]))
-            .WithUsage(new ListUsageSink()).Build();
+            .WithUsage(new ListUsageSink()).WithAudit(InMemoryAuditSink.Shared).Build();
 
         using (UsageScope.Begin())
             await engine.ProcessPromptAsync(engine.StartConversation(), "Hallo?");

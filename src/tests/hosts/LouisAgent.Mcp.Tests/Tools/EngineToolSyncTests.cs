@@ -54,7 +54,7 @@ public class EngineToolSyncTests
     {
         var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(), TestPaths.Agent(),
                 new EngineLimits())
-            .WithToolsets([new EffectTools()]).Build();
+            .WithToolsets([new EffectTools()]).WithAudit(InMemoryAuditSink.Shared).Build();
         var options = new McpServerOptions();
         McpPrimitives.Add(options, engine, AgentCatalog.CoreOnly);
         await using var mcp = await InMemoryMcp.StartAsync(options);

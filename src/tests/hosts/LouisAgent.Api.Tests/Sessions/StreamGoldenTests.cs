@@ -179,7 +179,7 @@ public class StreamGoldenTests
         var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), model(() => active!.Cancel()),
                 TestPaths.Agent(), new EngineLimits())
             .WithToolsets(toolsets?.ToList() ?? []).WithSkillsDirectory(skillsDirectory).WithUsage(new ListUsageSink())
-            .Build();
+            .WithAudit(InMemoryAuditSink.Shared).Build();
         var session = new AgentSession("sess_golden", engine, [TestToolset.Web.Wire()], 0, UsageTags.None,
             new SubSessionRegistry(new DelegationLimits()), new ApiLimits());
         Assert.That(session.TryStartTurn(CancellationToken.None, out active), Is.True);

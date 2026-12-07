@@ -37,7 +37,8 @@ public class TurnReplayTests
             _ => new ChatResponse(new ChatMessage(ChatRole.Assistant, [new TextContent("done")])));
         var engine = AgentEngine
             .CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent(), new EngineLimits())
-            .WithToolsets([new WhichTrialTools()]).WithUsage(new ListUsageSink()).Build();
+            .WithToolsets([new WhichTrialTools()]).WithUsage(new ListUsageSink()).WithAudit(InMemoryAuditSink.Shared)
+            .Build();
         var session = new AgentSession("sess_replay", engine, [TestToolset.Web.Wire()], 0, UsageTags.None,
             new SubSessionRegistry(new DelegationLimits()), new ApiLimits(),
             replay: replay);

@@ -136,6 +136,12 @@ public enum AgentToolMessage
     ApprovalInterrupted,
 
     [Description("""
+                 Audit unavailable. {Tool} was not run, because its call could not be recorded. No tool calls are available until the audit recovers.
+                 """)]
+    [Holes(typeof(AuditUnavailableHoles))]
+    AuditUnavailable,
+
+    [Description("""
                  Audit unavailable. Whether {Tool} changed anything is unknown, because its outcome could not be recorded. Don't repeat it before its state is checked. No further tool calls are available until the audit recovers.
                  """)]
     [Holes(typeof(AuditOutcomeUnknownHoles))]

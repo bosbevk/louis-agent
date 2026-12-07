@@ -35,6 +35,7 @@
   <ItemGroup>
     <Using Include="NUnit.Framework" />
     <Using Include="LouisAgent.Testing" />
+    <Using Include="LouisAgent.Testing.Audit" />
     <Using Include="LouisAgent.Api.Testing" />
   </ItemGroup>
 

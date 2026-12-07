@@ -24,7 +24,8 @@ public class EngineCacheTests
     /// <summary>An engine with no toolsets, on a model that is never asked.</summary>
     private static AgentEngine Engine() =>
         AgentEngine.CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(),
-            new AgentOptions { WorkspaceRoot = Path.GetTempPath() }, new EngineLimits()).WithToolsets([]).Build();
+                new AgentOptions { WorkspaceRoot = Path.GetTempPath() }, new EngineLimits()).WithToolsets([])
+            .WithAudit(InMemoryAuditSink.Shared).Build();
 
     /// <summary>Twenty callers asking at once for the same key get one engine, built once.</summary>
     [Test]

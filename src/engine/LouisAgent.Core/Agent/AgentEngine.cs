@@ -166,7 +166,7 @@ public sealed class AgentEngine
         chatClient = search.Around(chatClient);
         var owedChoice = parts.OwedToolChoice ?? ForcedToolChoice.Instance;
         _staleThinking = parts.StaleThinking ?? StripStaleThinking.Instance;
-        _registry = new ToolRegistry(SupportsTools, parts.Replay);
+        _registry = new ToolRegistry(SupportsTools, parts.Replay, parts.Audit, parts.Clock ?? TimeProvider.System);
         var library = parts.SharedSkills ??
                       SkillLibrary.ReadWhenNeeded(SkillsDirectory,
                           SkillRunner.For(WorkspaceRoot, options.Scripts, Limits.Host));

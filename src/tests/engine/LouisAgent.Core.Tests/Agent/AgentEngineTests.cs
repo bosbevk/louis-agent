@@ -33,7 +33,7 @@ public class AgentEngineTests
             .WithSupportsTools(supportsTools)
             .WithToolsets(TestPaths.Toolsets(options, toolsets))
             .WithSelfExtension(true)
-            .Build();
+            .WithAudit(InMemoryAuditSink.Shared).Build();
     }
 
     /// <summary>
@@ -66,7 +66,7 @@ public class AgentEngineTests
 
         var engine = AgentEngine
             .CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(), options, limits)
-            .WithToolsets(toolsets).WithSelfExtension(true).Build();
+            .WithToolsets(toolsets).WithSelfExtension(true).WithAudit(InMemoryAuditSink.Shared).Build();
 
         var duplicates = engine.Tools.GroupBy(t => t.Name).Where(g => g.Count() > 1).Select(g => g.Key);
         Assert.That(duplicates, Is.Empty);
@@ -84,7 +84,7 @@ public class AgentEngineTests
     /// <summary>An engine whose one tool of its own is <see cref="PingTools"/>.</summary>
     private static AgentEngine PingEngine(IChatClient client) =>
         AgentEngine.CreateBuilder(HelloSkills(), client, TestPaths.Agent(), new EngineLimits())
-            .WithToolsets([new PingTools()]).Build();
+            .WithToolsets([new PingTools()]).WithAudit(InMemoryAuditSink.Shared).Build();
 
     /// <summary>
     /// An engine whose toolsets are all safe to run together runs a round's calls at once; any other keeps them in
@@ -108,7 +108,7 @@ public class AgentEngineTests
                 _ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "done")));
             var engine = AgentEngine.CreateBuilder(HelloSkills(), client, TestPaths.Agent(), new EngineLimits())
                 .WithToolsets([tools])
-                .WithConcurrentToolCalls(concurrent).Build();
+                .WithConcurrentToolCalls(concurrent).WithAudit(InMemoryAuditSink.Shared).Build();
             await engine.ProcessPromptAsync(engine.StartConversation(), "go");
             return tools.MostAtOnce;
         }
@@ -385,7 +385,7 @@ public class AgentEngineTests
         var client = new FakeChatClient(_ => new ChatResponse(new ChatMessage(ChatRole.Assistant,
             [new TextReasoningContent("Considering the request."), new TextContent("Answer.")])));
         var engine = AgentEngine.CreateBuilder(HelloSkills(), client, TestPaths.Agent(), new EngineLimits())
-            .WithThinking(ReasoningEffort.Medium).Build();
+            .WithThinking(ReasoningEffort.Medium).WithAudit(InMemoryAuditSink.Shared).Build();
 
         var contents = new List<AIContent>();
         await foreach (var update in engine.StreamPromptAsync(engine.StartConversation(), "think about it"))

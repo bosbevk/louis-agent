@@ -58,7 +58,7 @@ public class ToolOrderTests
         Assert.That(
             () => AgentEngine
                 .CreateBuilder(SkillLoader.Load(options), new FakeChatClient(), options, new EngineLimits())
-                .WithToolsets([new Clash(), new Clash()]).Build(),
+                .WithToolsets([new Clash(), new Clash()]).WithAudit(InMemoryAuditSink.Shared).Build(),
             Throws.InvalidOperationException.With.Message.Contain("Two tools are named 'Ping'"));
     }
 
@@ -76,7 +76,7 @@ public class ToolOrderTests
     {
         var options = Options();
         return AgentEngine.CreateBuilder(SkillLoader.Load(options), new FakeChatClient(), options, new EngineLimits())
-            .WithSkillsDirectory(_skillsDir).Build();
+            .WithSkillsDirectory(_skillsDir).WithAudit(InMemoryAuditSink.Shared).Build();
     }
 
     /// <summary>What the provider is sent for the tools: each one's name, description and schema, in order.</summary>

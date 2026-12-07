@@ -26,7 +26,7 @@ public class AgentEngineUsageTests
                 new EngineLimits())
             .WithToolsets(TestPaths.Toolsets(TestPaths.Agent(), [TestToolset.Files.Wire()]))
             .WithUsage(sink, mapper)
-            .Build();
+            .WithAudit(InMemoryAuditSink.Shared).Build();
 
     /// <summary>The model's answer that asks the clock, a tool every engine has, under the call id given.</summary>
     private static ChatResponse CallTheClock(string callId) =>
@@ -161,7 +161,7 @@ public class AgentEngineUsageTests
     {
         var client = new FakeChatClient(_ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "hi")));
         var engine = AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), client,
-            TestPaths.Agent(), new EngineLimits()).Build();
+            TestPaths.Agent(), new EngineLimits()).WithAudit(InMemoryAuditSink.Shared).Build();
 
         Assert.That(await engine.ProcessPromptAsync(engine.StartConversation(), "hi"), Is.EqualTo("hi"));
     }

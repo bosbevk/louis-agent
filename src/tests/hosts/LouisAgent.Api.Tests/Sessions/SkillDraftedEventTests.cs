@@ -66,7 +66,8 @@ public class SkillDraftedEventTests
         var model = new FakeChatClient(_ => first, _ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "done")));
         var engine = AgentEngine
             .CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent(), new EngineLimits())
-            .WithToolsets([new DraftedLineCount.Tools()]).WithSkillsDirectory(_skills).Build();
+            .WithToolsets([new DraftedLineCount.Tools()]).WithSkillsDirectory(_skills)
+            .WithAudit(InMemoryAuditSink.Shared).Build();
         var session = new AgentSession("sess_drafted", engine, [TestToolset.Web.Wire()], 0, UsageTags.None,
             new SubSessionRegistry(new DelegationLimits()), new ApiLimits());
         Assert.That(session.TryStartTurn(CancellationToken.None, out var turn), Is.True);

@@ -217,7 +217,7 @@ public class UsageScopeTotalsTests
             var engine = AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), client,
                     TestPaths.Agent(), new EngineLimits())
                 .WithToolsets(TestPaths.Toolsets(TestPaths.Agent(), [TestToolset.Files.Wire()]))
-                .WithUsage(new ListUsageSink()).Build();
+                .WithUsage(new ListUsageSink()).WithAudit(InMemoryAuditSink.Shared).Build();
             var history = engine.StartConversation();
 
             IReadOnlyList<UsageRecord> first, second;

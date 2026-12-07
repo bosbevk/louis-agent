@@ -24,7 +24,7 @@ public class InvalidRequestTests
     {
         var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(), TestPaths.Agent(),
                 new EngineLimits())
-            .Build();
+            .WithAudit(InMemoryAuditSink.Shared).Build();
         var console = new ScriptedConsole();
         var server = new AcpServer(engine, new AcpLimits(), usageInChat: false, console.Input, console.Output);
         var run = Task.Run(() => server.RunAsync());

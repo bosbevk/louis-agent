@@ -136,7 +136,7 @@ public class SkillCommandsTests
         };
         return AgentEngine.CreateBuilder(SkillLoader.Load(options), new FakeChatClient(), options, new EngineLimits())
             .WithSkillsDirectory(_skills)
-            .Build();
+            .WithAudit(InMemoryAuditSink.Shared).Build();
     }
 
     /// <summary>A good skill's folder, with its example.</summary>

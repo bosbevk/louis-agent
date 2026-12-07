@@ -1,5 +1,6 @@
 using LouisAgent.Core.Llm.ToolChoice;
 using LouisAgent.Core.Agent.Approvals;
+using LouisAgent.Core.Audit.Sinks;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Llm.Thinking;
 using LouisAgent.Core.Llm.ToolSearch;
@@ -7,7 +8,6 @@ using LouisAgent.Core.Llm.UsageMapping;
 using LouisAgent.Core.Logging;
 using LouisAgent.Core.Pricing.Rates;
 using LouisAgent.Core.Prompting.Headers.Agent.Library;
-using LouisAgent.Core.Prompting.Headers.Agent.Library.Owner;
 using LouisAgent.Core.Sessions.Replay;
 using LouisAgent.Core.Sessions.Replay.Store;
 using LouisAgent.Core.Usage.Sinks;
@@ -85,6 +85,9 @@ internal sealed record AgentEngineParts(EngineLimits Limits)
     /// built outside a host does.
     /// </summary>
     public IApprovalPolicy? Approvals { get; init; }
+
+    /// <summary>Where each tool call's record goes; none keeps no record.</summary>
+    public IAuditSink? Audit { get; init; }
 
     /// <summary>Which agent this is, as a trace names it; the host's service name when none is given.</summary>
     public string Name { get; init; } = AgentLogging.ServiceName;

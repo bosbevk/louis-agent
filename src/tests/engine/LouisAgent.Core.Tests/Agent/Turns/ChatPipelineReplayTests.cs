@@ -53,7 +53,7 @@ public class ChatPipelineReplayTests
                 Currency = "USD"
             }))
             .WithReplay(_folder.Store)
-            .Build();
+            .WithAudit(InMemoryAuditSink.Shared).Build();
 
     /// <summary>The model's answer that reads a workspace file.</summary>
     private static ChatResponse Read(string relative) =>

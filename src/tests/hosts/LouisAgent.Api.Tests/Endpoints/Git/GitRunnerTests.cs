@@ -33,7 +33,8 @@ public class GitRunnerTests
         var options = TestPaths.Agent();
         options.Scripts.RunAs = "skill-runner";
         var engine = AgentEngine
-            .CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(), options, new EngineLimits()).Build();
+            .CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(), options, new EngineLimits())
+            .WithAudit(InMemoryAuditSink.Shared).Build();
         var git = new GitRunner(new ApiLimits());
 
         var start = git.StartFor(engine, ["status"]);

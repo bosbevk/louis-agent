@@ -141,7 +141,7 @@ public class TurnSpansTests
             .WithToolsets(TestPaths.Toolsets(TestPaths.Agent(), [TestToolset.Files.Wire()]))
             .WithUsage(new ListUsageSink())
             .WithName(Agent)
-            .Build();
+            .WithAudit(InMemoryAuditSink.Shared).Build();
 
     /// <summary>The model asks to read one file.</summary>
     private static ChatResponse Read(string relative, string callId) =>

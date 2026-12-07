@@ -94,7 +94,7 @@ public class UsageSessionTests
 
         var engine = AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills),
                 new FakeChatClient(_ => Reply(), _ => Reply()), TestPaths.Agent(), new EngineLimits())
-            .WithUsage(new ListUsageSink()).Build();
+            .WithUsage(new ListUsageSink()).WithAudit(InMemoryAuditSink.Shared).Build();
         var history = engine.StartConversation();
         var session = new UsageSession();
 
@@ -125,9 +125,9 @@ public class UsageSessionTests
         var skills = new MarkdownSkillProvider(TestPaths.SampleSkills);
 
         var recorded = AgentEngine.CreateBuilder(skills, new FakeChatClient(), TestPaths.Agent(), new EngineLimits())
-            .WithUsage(new ListUsageSink()).Build();
+            .WithUsage(new ListUsageSink()).WithAudit(InMemoryAuditSink.Shared).Build();
         var unrecorded = AgentEngine.CreateBuilder(skills, new FakeChatClient(), TestPaths.Agent(), new EngineLimits())
-            .Build();
+            .WithAudit(InMemoryAuditSink.Shared).Build();
 
         Assert.That(recorded.RecordsUsage, Is.True);
         Assert.That(unrecorded.RecordsUsage, Is.False);

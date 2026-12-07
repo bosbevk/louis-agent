@@ -49,7 +49,8 @@ internal static class ApprovalStoreContract
         var model = new FakeChatClient(Pays(5), Says(), Pays(5), Says());
         var engine = AgentEngine
             .CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent(), new EngineLimits())
-            .WithToolsets([tools]).WithApprovals(AskBeforeDestructive.Instance).Build();
+            .WithToolsets([tools]).WithApprovals(AskBeforeDestructive.Instance).WithAudit(InMemoryAuditSink.Shared)
+            .Build();
         var chat = engine.StartConversation();
         var asked = await StreamAsync(engine.StreamPromptAsync(chat, "pay 5"));
         engine.AnswerApproval(chat, RequestsIn(asked).Single().RequestId, ApprovalChoice.ApprovedForThisChat);

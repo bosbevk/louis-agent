@@ -178,7 +178,7 @@ public class UsageTextTests
     private static AgentEngine Engine(FakeChatClient client) =>
         AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), client, TestPaths.Agent(),
                 new EngineLimits())
-            .Build();
+            .WithAudit(InMemoryAuditSink.Shared).Build();
 
     /// <summary>/usage is answered from the session's records, never by the model.</summary>
     [Test]

@@ -39,7 +39,7 @@ public class ToolReplayThroughTheEngineTests
                 new EngineLimits())
             .WithToolsets(TestPaths.Toolsets(TestPaths.Agent(), [TestToolset.Files.Wire()]))
             .WithReplay(_folder.Store)
-            .Build();
+            .WithAudit(InMemoryAuditSink.Shared).Build();
 
     /// <summary>The session's replay for the duration of a block.</summary>
     private static IDisposable Flow(WebReplayMode web, bool model) =>

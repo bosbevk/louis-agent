@@ -50,7 +50,7 @@ public class TurnBudgetTests
     {
         var engine = AgentEngine
             .CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent(), new EngineLimits())
-            .WithToolsets([]).WithUsage(new ListUsageSink()).Build();
+            .WithToolsets([]).WithUsage(new ListUsageSink()).WithAudit(InMemoryAuditSink.Shared).Build();
         var session = new AgentSession("sess_budget", engine, [TestToolset.Web.Wire()], 0, tags ?? UsageTags.None,
             new SubSessionRegistry(new DelegationLimits()), new ApiLimits());
         Assert.That(session.TryStartTurn(CancellationToken.None, out var turn), Is.True);
@@ -138,7 +138,7 @@ public class TurnBudgetTests
         var ledger = new ListUsageSink();
         var engine = AgentEngine
             .CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent(), new EngineLimits())
-            .WithToolsets([]).WithUsage(ledger).Build();
+            .WithToolsets([]).WithUsage(ledger).WithAudit(InMemoryAuditSink.Shared).Build();
         var opened = new UsageTags(null, null, OpenDoor.LedgerService, Visitor: "yesterday");
         var session = new AgentSession("sess_visitor", engine, [TestToolset.Web.Wire()], 0, opened,
             new SubSessionRegistry(new DelegationLimits()), new ApiLimits());

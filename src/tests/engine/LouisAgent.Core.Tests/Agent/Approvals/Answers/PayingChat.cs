@@ -26,7 +26,8 @@ internal sealed class PayingChat
     {
         Model = new FakeChatClient(_ => PayEach(amounts), _ => Done(), _ => Done(), _ => Done());
         Engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), Model, TestPaths.Agent(), new EngineLimits())
-            .WithToolsets([_tools]).WithApprovals(AskBeforeDestructive.Instance).Build();
+            .WithToolsets([_tools]).WithApprovals(AskBeforeDestructive.Instance).WithAudit(InMemoryAuditSink.Shared)
+            .Build();
         Conversation = Engine.StartConversation();
     }
 

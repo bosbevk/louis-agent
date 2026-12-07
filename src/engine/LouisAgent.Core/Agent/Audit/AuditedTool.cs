@@ -37,12 +37,21 @@ public sealed class AuditedTool(AIFunction inner, IAuditSink sink, TimeProvider 
     protected override async ValueTask<object?> InvokeCoreAsync(AIFunctionArguments arguments,
         CancellationToken cancellationToken)
     {
-        sink.EnsureReady();
         AuditEvent start = StartOf(ToolEffect.Of(this));
         bool readOnly = start.Effect.ReadOnly;
 
-        // An effect's start is on the disk before the tool runs; a start that can't be written leaves it unrun.
-        if (!readOnly) await sink.WriteAsync(start, AuditDurability.Flushed, cancellationToken);
+        // A sink that can't take the call's record, or an effect's start that can't reach the disk, leaves the tool
+        // unrun, and the model reads that the audit is unavailable rather than that the tool failed.
+        try
+        {
+            sink.EnsureReady();
+            if (!readOnly) await sink.WriteAsync(start, AuditDurability.Flushed, cancellationToken);
+        }
+        catch (AuditUnavailableException)
+        {
+            var refused = new AuditUnavailableHoles(Name);
+            return MessageText.Format(AgentToolMessage.AuditUnavailable, refused);
+        }
 
         object? result;
         try

@@ -78,7 +78,7 @@ public class AgentEngineDiscoveredToolsTests
         var options = new AgentOptions { WorkspaceRoot = Environment.CurrentDirectory };
         return AgentEngine
             .CreateBuilder(new CompositeSkillProvider(), new StubChatClient(), options, new EngineLimits())
-            .WithSupportsTools(supportsTools).Build();
+            .WithSupportsTools(supportsTools).WithAudit(InMemoryAuditSink.Shared).Build();
     }
 
     /// <summary>A model that is never asked anything here.</summary>

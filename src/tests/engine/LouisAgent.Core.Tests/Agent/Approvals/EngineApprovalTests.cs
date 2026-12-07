@@ -23,7 +23,8 @@ public class EngineApprovalTests
         var tools = new PayTools();
         var engine = AgentEngine
             .CreateBuilder(new CompositeSkillProvider(), Model(), TestPaths.Agent(), new EngineLimits())
-            .WithToolsets([tools]).WithApprovals(AskBeforeDestructive.Instance).Build();
+            .WithToolsets([tools]).WithApprovals(AskBeforeDestructive.Instance).WithAudit(InMemoryAuditSink.Shared)
+            .Build();
 
         var updates = await StreamAsync(engine);
 
@@ -42,7 +43,7 @@ public class EngineApprovalTests
         var tools = new PayTools();
         var engine = AgentEngine
             .CreateBuilder(new CompositeSkillProvider(), Model(), TestPaths.Agent(), new EngineLimits())
-            .WithToolsets([tools]).Build();
+            .WithToolsets([tools]).WithAudit(InMemoryAuditSink.Shared).Build();
 
         await StreamAsync(engine);
 

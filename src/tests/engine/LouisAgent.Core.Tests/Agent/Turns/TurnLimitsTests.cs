@@ -20,7 +20,7 @@ public class TurnLimitsTests
         AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), client, TestPaths.Agent(),
                 new EngineLimits { Turns = turns })
             .WithToolsets([new BigTools()])
-            .Build();
+            .WithAudit(InMemoryAuditSink.Shared).Build();
 
     /// <summary>A model that asks for a tool on every request, so a turn always runs into its rounds.</summary>
     private static FakeChatClient NeverStopsCallingTools() => new(Enumerable.Range(1, 15)

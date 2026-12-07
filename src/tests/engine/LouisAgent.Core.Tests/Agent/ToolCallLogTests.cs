@@ -39,7 +39,7 @@ public class ToolCallLogTests
             var skills = new MarkdownSkillProvider(TestPaths.SampleSkills);
             var engine = AgentEngine.CreateBuilder(skills, client, TestPaths.Agent(), new EngineLimits())
                 .WithToolsets([new PingTools()])
-                .Build();
+                .WithAudit(InMemoryAuditSink.Shared).Build();
 
             await engine.ProcessPromptAsync(engine.StartConversation(), "ping Louis");
         }
@@ -94,7 +94,8 @@ public class ToolCallLogTests
                 _ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "done")));
             var skills = new MarkdownSkillProvider(TestPaths.SampleSkills);
             var engine = AgentEngine.CreateBuilder(skills, client, TestPaths.Agent(), new EngineLimits())
-                .WithToolsets(TestPaths.Toolsets(TestPaths.Agent(), [TestToolset.Files.Wire()])).Build();
+                .WithToolsets(TestPaths.Toolsets(TestPaths.Agent(), [TestToolset.Files.Wire()]))
+                .WithAudit(InMemoryAuditSink.Shared).Build();
 
             await engine.ProcessPromptAsync(engine.StartConversation(), "Ek is in Malmesbury, wat kan ek kook?");
         }
@@ -136,7 +137,7 @@ public class ToolCallLogTests
             var skills = new MarkdownSkillProvider(TestPaths.SampleSkills);
             var engine = AgentEngine.CreateBuilder(skills, client, TestPaths.Agent(), new EngineLimits())
                 .WithToolsets([new PlaceTools()])
-                .Build();
+                .WithAudit(InMemoryAuditSink.Shared).Build();
 
             await engine.ProcessPromptAsync(engine.StartConversation(), "Ek is in Malmesbury, wat kan ek kook?");
         }

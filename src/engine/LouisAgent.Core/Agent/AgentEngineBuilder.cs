@@ -1,5 +1,6 @@
 using LouisAgent.Core.Llm.ToolChoice;
 using LouisAgent.Core.Agent.Approvals;
+using LouisAgent.Core.Audit.Sinks;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Llm.Thinking;
@@ -185,6 +186,12 @@ public sealed class AgentEngineBuilder
         return this;
     }
 
+    /// <summary>Where each tool call's record goes, every call audited through it.</summary>
+    public AgentEngineBuilder WithAudit(IAuditSink audit)
+    {
+        _parts = _parts with { Audit = audit };
+        return this;
+    }
 
     /// <summary>
     /// Every part at once, from a whole configuration: the engine factory starts each profile's engine from the

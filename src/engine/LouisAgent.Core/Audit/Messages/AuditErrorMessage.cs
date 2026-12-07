@@ -33,4 +33,7 @@ public enum AuditErrorMessage
         "Recovery ended no call: whether the writer of {Operation} lives is unknown, as {LockFile} can't be looked at")]
     [Holes(typeof(WriterNotInspectableHoles))]
     WriterNotInspectable,
+
+    [Description("This engine keeps no audit record, so no tool runs: its host named no audit sink")]
+    NoSink,
 }

@@ -1,0 +1,35 @@
+using System.Collections.Concurrent;
+using LouisAgent.Core.Audit.Records;
+using LouisAgent.Core.Audit.Sinks;
+
+namespace LouisAgent.Testing.Audit;
+
+/// <summary>
+/// An audit sink that keeps its records in memory, always ready, so an engine a test builds runs its tools with the
+/// audit on, as every host's engine does. One is shared by the tests that only need the audit on.
+/// </summary>
+public sealed class InMemoryAuditSink : IAuditSink
+{
+    private readonly ConcurrentQueue<AuditEvent> _records = new();
+
+    /// <summary>The one the tests share when they don't read what it holds.</summary>
+    public static InMemoryAuditSink Shared { get; } = new();
+
+    /// <summary>Every record written, in the order it was written.</summary>
+    public IReadOnlyList<AuditEvent> Records => [.. _records];
+
+    /// <summary>Always ready.</summary>
+    public void EnsureReady()
+    {
+    }
+
+    /// <summary>Nothing to recover: no other writer shares its memory.</summary>
+    public Task<int> RecoverAsync(CancellationToken cancellationToken) => Task.FromResult(0);
+
+    /// <summary>Keeps the record.</summary>
+    public Task WriteAsync(AuditEvent record, AuditDurability durability, CancellationToken cancellationToken)
+    {
+        _records.Enqueue(record);
+        return Task.CompletedTask;
+    }
+}

@@ -55,7 +55,7 @@ public class TurnIdentityTests
         });
         var engine = AgentEngine
             .CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent(), new EngineLimits())
-            .WithToolsets([]).WithUsage(new ListUsageSink()).Build();
+            .WithToolsets([]).WithUsage(new ListUsageSink()).WithAudit(InMemoryAuditSink.Shared).Build();
         var session = new AgentSession("sess_who", engine, [], 0, UsageTags.None,
             new SubSessionRegistry(new DelegationLimits()), new ApiLimits(),
             who: new TurnIdentity("shop", true));
@@ -84,7 +84,7 @@ public class TurnIdentityTests
     {
         var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(), TestPaths.Agent(),
                 new EngineLimits())
-            .WithToolsets([]).Build();
+            .WithToolsets([]).WithAudit(InMemoryAuditSink.Shared).Build();
         var tags = new UsageTags(null, null, service);
 
         var session = new AgentSession("sess_who", engine, [], depth, tags,
@@ -103,7 +103,7 @@ public class TurnIdentityTests
     {
         var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(), TestPaths.Agent(),
                 new EngineLimits())
-            .WithToolsets([]).Build();
+            .WithToolsets([]).WithAudit(InMemoryAuditSink.Shared).Build();
 
         var session = new AgentSession("sess_none", engine, [], 0, new UsageTags(null, null, service),
             new SubSessionRegistry(new DelegationLimits()), new ApiLimits());

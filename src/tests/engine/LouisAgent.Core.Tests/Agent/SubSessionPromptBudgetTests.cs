@@ -30,7 +30,7 @@ public class SubSessionPromptBudgetTests
         return AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), client, options, limits)
             .WithToolsets(TestPaths.Toolsets(options, [TestToolset.Files.Wire()]))
             .WithUsage(sink)
-            .Build();
+            .WithAudit(InMemoryAuditSink.Shared).Build();
     }
 
     /// <summary>Rounds 1–4 call a tool, each prompt 300 tokens bigger than the last; round 5 answers.</summary>
