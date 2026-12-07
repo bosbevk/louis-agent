@@ -1,0 +1,110 @@
+# 0144. Auditable tool execution: one record of what an agent did, written before effects
+
+**Status:** Accepted · **Date:** 2026-12-07 · **Recorded:** 2026-12-07 (F42.3, Louis's ten picks of that day for
+the parent, his picks A to I for F42.3.1, and his weaker contract for Windows after the spike) · **Builds on**
+[0004](0004-arguments-as-data.md) and [0005](0005-guard-the-context.md)
+
+![0144 at a glance: every tool call goes through one audit record, kept apart from the ledger and the logs; an effect's start is on the disk before it runs; with no sink no tool runs; an effect whose end is lost is unknown, never failed; the chain finds an edit but not a cut end; a record is not an approval](diagrams/0144-auditable-tool-execution.svg)
+
+## Context
+
+An agent that changes things on its own needs a record of what it did that nobody, the agent least of all, can
+quietly lose or rewrite. Before this, the framework had none. The usage ledger says what a turn cost, the logs say
+what a process was doing, and neither says which tool ran, whether a change it made really happened, or what a
+crash in the middle of one left behind. The first product on the framework, a night watcher whose agent may sound
+a siren alone, can't act inside rules set beforehand without one, and a recovery that retries an action needs it to
+tell an action that never ran from one that may have.
+
+Three things made the choice hard. A call that changes the world can be cut off after it acted and before anything
+says so, so "it threw" can't mean "it failed". A record the agent's own process writes can be edited by whoever owns
+that disk, so a hash chain finds an edit but can't prove nobody tampered with the whole history. And the places a
+tool is called from are several: the model's tool loop, the MCP server, a free replay. Only one place sees them all,
+the registry that adds each tool to the engine.
+
+## Decision
+
+Every tool call an engine makes goes through one audit record, written by core and kept apart from the usage ledger
+and the logs. The host only says where.
+
+- **Every call, and an effect's start first.** The registry wraps each tool it adds in the audit once, so every
+  route that calls the engine's tools records each call. A read, a tool whose declared effect is read-only, gets one
+  record when it ends. An effect, any other call, gets its start written and flushed to the disk before it runs; a
+  start that can't be written means the tool never runs. A call played back from a recording never runs, so its one
+  record is its end, played back, naming the recording.
+- **No sink, no tool.** An engine with no audit sink refuses every call, read or effect, and the model reads that the
+  audit is unavailable, never that the tool failed. A sink that can't take a record stops a read before it runs as
+  surely as an effect. A host built through `AgentHost` gets the default file sink unless its program names its own,
+  and with neither a log folder nor a sink it stops at start, naming `Agent:LogDirectory`.
+- **Unknown is not failed.** An effect that throws, times out or is cancelled is unknown, unless the tool threw
+  `EffectNotAppliedException`, which a tool throws only before anything that could change the world. An effect's
+  start with no end, because its process died or its end couldn't be written, is ended as unknown by the next
+  start's recovery, and the record never retries it. When an effect's end can't be written, the model is told the
+  outcome is unknown and not to repeat the call before checking; when a read's end can't be written, its result is
+  withheld from the model, since the record doesn't hold it.
+- **The record explains the operation, it doesn't copy it.** No argument value and no result is kept, only the
+  tool, its declared effect, the call's ids, the turn and the outcome.
+- **One chain over the exact bytes.** Each line is an envelope, `{"v":1,"seq":n,"prev":"…","record":{…},"hash":"…"}`,
+  hashed with SHA-256 over a fixed separator and the line's own bytes, never a re-serialised form, and read back by
+  one strict reader. The verifier names the first edit, removed line or reordering it finds, and every verdict says
+  what it can't prove: that the end wasn't cut, or that a whole file wasn't written again.
+- **A store behind a seam.** The chain, the readiness and the rule that a failed write breaks the sink until its
+  process starts again live once, over a store. The default store is monthly files under an `audit/` folder of the
+  log folder, kept from two writers by a gate per folder inside a process and an append lock between processes. A
+  torn last line is kept as it is and the chain goes on in the month's next segment, which names the torn bytes.
+  The writer is the process: its lock is held while it lives, so recovery tells a dead writer from a live one by the
+  lock the OS lets go, never by time.
+- **What the disk guarantees is said, not assumed.** On Linux an effect's start reaches the disk and a new file's
+  name is made durable by a sync of its folder. On Windows the sink reports three facts: the data was acknowledged,
+  reaching persistent media is not established, and a new file's name being durable is not established. The host
+  logs them at start and the verifier's output names them. Windows is never reported as giving Linux's power-loss
+  guarantee, and its guarantee is never called "content flushed".
+- **A record is not an approval.** The MCP server publishes the registry's tools without the tool loop's guards or
+  the approval gate, so its calls are recorded, not approved. No part of the framework claims an approval because a
+  call was logged.
+
+## Which child builds each part
+
+| Part | Child |
+|---|---|
+| The record and its format version, the sink and its store seam, the default file, the chain and its verifier, the writer's lock and recovery to unknown, the wrapper every route passes, `EffectNotAppliedException`, no sink no call, every host given the file | F42.3.1 The record |
+| The arguments a tool allows in clear, the rest as a keyed hash; refusals, asks and rejections where they happen; the agent, principal and authority; the cause a host sets per turn; a first-party tool with no declared effect refused at registration | F42.3.2 What a record says |
+| Who decided, from each host's authenticated caller; an override for the audit folder; one coverage test over every host and route, the release gate | F42.3.3 Every host writes it |
+| A MongoDB store behind the same seam, picked by a host's setting | F42.3.4 MongoDB audit store |
+
+## Consequences
+
+Every host now needs a place to write the record, so a program with no log folder and no sink of its own doesn't
+start, and its message names the setting. Every engine a test builds by hand names a sink, the shared in-memory one.
+The audit is timed by the system clock, never an agent's own, since a free replay's clock is the recording's.
+
+An effect costs one flushed write before it runs and one after, and every call waits for a gate a folder's writers
+share, bounded by `Limits:Host:AuditLockTimeout`. A failed write stops every tool of the process until it starts
+again, which is the price of never writing past a line the disk may not hold.
+
+The chain proves less than it looks. It finds an edit, a removed line or a reordering, but a cut end, or a file
+written again from the start, needs a checkpoint outside the writer, which is later work, not F42.3. A read whose
+process dies before its record is written leaves no trace, and a Windows file's first seconds after it is made are
+not proved to survive a power cut. The docs say each of these.
+
+The record is of the engine's tools, so what the MCP server serves of its own is outside it. Its one tool of its own,
+`GetSkillDocumentation`, hands an outside client the engine's built-in system prompt from memory, with no arguments
+and no effect, and no agent's model calls it; the packs' feeds it serves as resources are reads, not tool calls.
+Neither is recorded, and a test of the MCP server's lists fails the day a second tool of its own appears.
+
+## Links
+
+- [ADR 0004: arguments as data](0004-arguments-as-data.md), [ADR 0005: guard the context](0005-guard-the-context.md)
+- [ADR 0028: packs stay convertible to MCP](0028-packs-stay-convertible-to-mcp.md), why the MCP server publishes the
+  registry's tools
+- [ADR 0049: nothing is backward compatible before a sale](0049-nothing-is-compatible-before-a-sale.md), why the
+  strict reader refuses any other shape
+- OWASP, [Logging Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html); NIST SP
+  800-53 [AU-9](https://csf.tools/reference/nist-sp-800-53/r5/au/au-9/); Crosby and Wallach,
+  [tamper-evident logging](https://www.usenix.org/legacy/event/sec09/tech/full_papers/crosby.pdf); Jepsen's
+  [`:info`](https://raw.githubusercontent.com/jepsen-io/jepsen/main/doc/tutorial/03-client.md), an unclear result
+  may have happened; read 2026-12-07
+- F42.3 in the [work log](../work-log.md); `src/engine/LouisAgent.Core/Audit/`,
+  `src/engine/LouisAgent.Core/Agent/Audit/`, `src/engine/LouisAgent.Core/Hosting/Audit/`
+
+---
+[Docs index](../README.md) · Related: [Architecture](../architecture/README.md) · [ADRs](README.md)

@@ -142,6 +142,15 @@ MCP server publishes it as the tool's four annotations, and an approval policy r
 the attribute itself. A tool with no `[ToolEffect]` reads as MCP's defaults, destructive and open-world, so a
 forgotten declaration gets more care, never less. `EveryToolDeclaresItsEffectTests` fails on such a tool all the same.
 
+The effect also decides how the engine's audit record writes each call down
+([ADR 0144](../adr/0144-auditable-tool-execution.md)). A read gets one record when it ends. Anything that isn't
+read-only has its start written to the disk before it runs, and if it throws, times out or is cancelled, the record
+calls it unknown, since it may have changed something before it stopped, and the model is told not to repeat it
+before checking. So when your tool fails before it has done anything, say so: throw `EffectNotAppliedException`
+(`LouisAgent.Abstractions.Tools.Outcomes`), and the call is recorded as failed instead. Throw it only from a check
+that comes before any change, never after one may have begun, or the record would call a change that happened a
+failure.
+
 `ParallelSafe`, on the toolset in step 4, answers a different question: whether a round's calls may run at once. It
 says nothing about what a tool does to the world, and no code reads one from the other.
 

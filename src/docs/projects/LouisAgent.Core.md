@@ -761,6 +761,83 @@ takes every variable a child must not see out of its environment before it start
 *Decided in:* F41.2, FX329, [ADR 0138](../adr/0138-a-call-waits-for-a-person-bound-to-its-answer.md),
 [ADR 0141](../adr/0141-one-process-owns-the-skills.md), [ADR 0008](../adr/0008-history-is-append-only.md).
 
+### 20. The record of every call
+
+An agent that changes things needs a record of what it did, one that says plainly when a change may or may not have
+happened. The audit record is that, kept apart from the usage ledger and the logs. The ledger says what a request
+cost and the logs what a process was doing; the audit says which tool ran and what became of it.
+
+Every tool reaches the record the same way. When the registry adds a tool, it wraps it in the replay recorder, if
+the engine keeps recordings, and then in `AuditedTool`, once, so whatever calls the engine's tools, the model's tool loop or the MCP server, goes
+through the audit. A call is one of two kinds, by the effect its tool declares. A read gets one record when it ends.
+An effect, any call that isn't read-only, gets a *started* record written and flushed to the disk before the tool
+runs, and its *ended* record after. Before either, the wrapper asks the sink whether it can take a record at all, so a
+sink that can't write stops a read before it runs as surely as an effect.
+
+![The audit record, one call that changes something: the sink is asked first, the start is on the disk before the tool runs, and the end follows; an end that can't be written, or an exception after the tool began, is unknown](diagrams/LouisAgent.Core-audit-an-effect.svg)
+
+What became of a call follows one rule, `CallOutcome`. A read that returns ran, one that throws failed, one that is
+cancelled was cancelled. An effect that returns ran. An effect that throws, times out or is cancelled is *unknown*,
+since it may have acted before it stopped, unless the tool threw `EffectNotAppliedException`, which a tool throws
+only before it has done anything, and then it failed. When an effect's end can't be written, the model reads that the
+outcome is unknown and that the call must not be repeated before its state is checked; when a read's end can't be
+written, its result is withheld from the model, since the record doesn't hold it. A record keeps the tool's name, its
+declared effect, the model's call id, the session, turn and host, the stage and the outcome, and never an argument's
+value or a result.
+
+A free replay answers a call from its recording, and the tool never runs. The recorder says so before the call,
+through `RecordedTool.PlayingBack()`, and the recorder's own call asks the same member, so the two can't disagree.
+Such a call writes no start, and its one record is its end, *played back*, naming the recording's trial. A call the
+recording never saw had nothing played back and didn't run either, so its one end says failed. The audit is timed by
+the system's clock, never the engine's own, since a replay's clock is the recording's.
+
+An engine with no sink runs no tool. `NoAuditSink`, the engine's default, is never ready, so every call is refused
+and the model reads that the audit is unavailable, never that the tool failed. A host built through `AgentHost` gets
+its sink from `AuditRecord.Open`: the program's own, named on the builder with `Audit(…)` or in `HostServices`, or
+else the default file under `Agent:LogDirectory`. With neither, the host doesn't start, and its message names
+`Agent:LogDirectory`. Opening the default file recovers it before the first call, and the host logs what the disk
+guarantees, fact by fact.
+
+The sink, `ChainedAuditSink`, keeps the chain and the rule that a failed write breaks it, over a store. Each line is
+an envelope, `{"v":1,"seq":n,"prev":"…","record":{…},"hash":"…"}`. Its hash is SHA-256 over a fixed label and the
+line's own bytes from its first brace to the end of the record, so the sequence, the previous hash and the record
+are all covered, and nothing is ever serialised again to check it. One strict reader reads a line back, in its fixed
+order, refusing a duplicate key or anything after it. A write that fails marks the sink broken, and every tool of the
+process is refused until it starts again, so nothing is ever written past a line the disk may not hold.
+
+The default store, `AuditFileStore`, writes monthly files, `audit-YYYY-MM.jsonl`, in an `audit/` folder of the log
+folder, and the chain runs on across months. Two writers never take the same next line. Inside one process every
+sink on a folder shares one gate, and between processes the gate's holder takes `append.lock`, an OS lock behind
+`IFileLock`, then reads the file's last line again if it grew. How long a writer waits for that lock is
+`Limits:Host:AuditLockTimeout`, 30 seconds by default. A new folder or file isn't trusted until its name is durable:
+on Linux the folder that holds it is synced, and until then the sink isn't ready.
+
+A crash can leave two things behind, and the next start deals with both. An effect's start with no end is ended as
+unknown, but only if its writer is gone. The writer is the process: every sink of a process on one folder shares one
+`WriterLock`, `writer-{id}.lock`, held until the process ends, and every record names it. Recovery leaves its own
+writer's starts alone and asks another writer's lock: one it can take belongs to a dead process, one held belongs to
+a live one, and one it can't inspect makes recovery fail rather than guess. A read whose process died before its one
+record was written leaves no trace. And a write cut off part way may leave a torn last line. That line is never
+appended to, rewritten or cut. The next start opens the month's next segment, `audit-YYYY-MM.2.jsonl`, whose first
+record names the torn bytes, where they are and their hash, and carries the chain on from the last whole line.
+
+`AuditVerifier.Verify` reads a folder back and names the first place its chain breaks: an edited line, a removed
+one, a reordering, or torn bytes no later segment names. Every verdict also says what it can't prove. A chain finds
+an edit, but not a cut end or a whole file written again, which needs a checkpoint outside the writer, and a
+record's durability is its writer's, which the chain can't see.
+
+What the disk guarantees differs by platform, and the sink says which, as three facts. On Linux all three hold: the
+data was acknowledged, it reached persistent media, and a new file's name is durable. Anywhere else, Windows among
+them, only the first is established: Windows documents no sync of a folder, so a new file's first seconds there
+aren't proved to survive a power cut. The host logs the facts at start. A Windows host is never reported as giving
+Linux's guarantee.
+
+A record of a call is not an approval of it. The MCP server publishes the registry's tools without the tool loop's
+guards or the approval gate of part 19, so its calls are recorded, not approved. One tool the MCP server adds itself,
+its skill documentation, is outside the registry and not recorded.
+
+*Decided in:* F42.3.1, [ADR 0144](../adr/0144-auditable-tool-execution.md).
+
 ## Structure
 
 This part is for looking things up: every folder and file of core, and what's in it.
@@ -827,7 +904,15 @@ This part is for looking things up: every folder and file of core, and what's in
 | `Llm/UsageMapping/UsageRecordingChatClient.cs`, `PromptHash.cs` | Middleware that records one `UsageRecord` per model request, streaming or not, with the prompt's hash (`PromptHash.Of`: SHA-256 of the leading system messages, the instructions and the tools as sent, F18); a cancelled request (a stopped stream, or a timed-out non-streaming call, FX9) is recorded as `cancelled`, a provider error isn't |
 | `Llm/UsageMapping/UsagePurposeChatClient.cs` | F171.1: a Decorator that opens a `UsageScope` of one purpose around each request, streamed or not, so the ledger tells a tool's call apart while it keeps the turn's host, session and turn |
 | `Llm/Replay/` | The model's answers recorded and replayed. `ModelReplayChatClient` (MEAI's `CachingChatClient` with streaming coalesced, over the replay store: web `Record` calls the model and saves the answer and never reads; web `Replay` with `Model` answers only from the recording and throws on a miss; anything else passes through; the mode is read from the flow on each request; a hit is tagged `replay_hit` on the response and has no `Usage`), `ModelAsk` (a request as a recording keys it: model, system hash, each tool's name and hash, settings hash, each message's role and hash, never a message's `CreatedAt` or `MessageId`; the recording format) and `ReplayMiss` (a miss names the first part that changed, against the recording that matches longest). Innermost in the pipeline |
-| `Agent/Replay/` | FX235: each tool's answers recorded and replayed. `RecordedTool` (a Decorator on Microsoft.Extensions.AI's `DelegatingAIFunction`, which hands the tool's name, schema and method through) wraps every function `ToolRegistry.Add` takes when the engine keeps recordings: a recording trial runs the tool and saves its answer, or its failure's message, under `ReplayKind.Tool` and a `ToolKey` of the tool's name, the model's id for the call (read from the tool loop's `FunctionInvokingChatClient.CurrentContext`) and its arguments as compact JSON, so a key made on Linux answers on Windows; a replay that replays the model too hands back the recorded model answers whole, ids included, so each call answers from its own recording, two calls with the same arguments each with theirs (FX258), and never runs the tool, a call it never saw a `ToolReplayMissException`; anything else, a replay with a live model included, runs the tool. `ToolRegistry.Remove` takes a tool out by the tool it was given, through `RecordedTool.Wraps` |
+| `Agent/Replay/` | FX235: each tool's answers recorded and replayed. `RecordedTool` (a Decorator on Microsoft.Extensions.AI's `DelegatingAIFunction`, which hands the tool's name, schema and method through) wraps every function `ToolRegistry.Add` takes when the engine keeps recordings: a recording trial runs the tool and saves its answer, or its failure's message, under `ReplayKind.Tool` and a `ToolKey` of the tool's name, the model's id for the call (read from the tool loop's `FunctionInvokingChatClient.CurrentContext`) and its arguments as compact JSON, so a key made on Linux answers on Windows; a replay that replays the model too hands back the recorded model answers whole, ids included, so each call answers from its own recording, two calls with the same arguments each with theirs (FX258), and never runs the tool, a call it never saw a `ToolReplayMissException`; anything else, a replay with a live model included, runs the tool. `ToolRegistry.Remove` takes a tool out by the tool it was given, through `RecordedTool.Wraps`; `PlayingBack()` names the trial a call now would be played back from, which the audit asks too |
+| `Agent/Audit/` | `AuditedTool`, the Decorator the registry puts around each tool, outside its recorder, writing a call's records through the sink (part 20), and `CallOutcome`, the rule for what became of a call |
+| `Audit/Records/` | One record: `AuditEvent` (the call, its `AuditEffect`, its `AuditStage` and `AuditOutcome`, the writer, the recording a played-back call came from) and `AuditJson`, the one set of options it is written with |
+| `Audit/Integrity/` | `AuditEnvelope` and `AuditLine` (a line's exact bytes), `ChainHash`, `ChainTip` (where a chain ends) and `TornBytes`; in `Reading/` the strict `EnvelopeReader`, `TornReader` and `EnvelopeProblem` |
+| `Audit/Sinks/` | `IAuditSink`, what an engine is handed; `ChainedAuditSink`, the chain and the broken rule over an `IAuditStore`; `NoAuditSink`, never ready; `AuditDurability` and `AuditUnavailableException` |
+| `Audit/Files/` | The default store: `AuditFileStore`, `AuditFolder` (`audit/` under the log folder), `AuditGate` (one per folder in a process), `WriterLock` and `AuditRecovery`; in `Segments/` the files' names and their lines as on the disk |
+| `Audit/Verification/` | `AuditVerifier.Verify(folder)`, its `AuditVerdict`, the `ChainBreak` and `ChainProblem` it names, `TornTail` and the `AuditLimit`s every verdict carries |
+| `Audit/Platform/` | `IFileLock` and `OsFileLock`, `IFolderSync` and `OsFolderSync`, and `AuditGuarantee`, the three facts a flushed write gives on this machine |
+| `Hosting/Audit/AuditRecord.cs` | `Open`: the program's own sink, else the file under `Agent:LogDirectory`, recovered at start with its guarantee logged; neither stops the host |
 | `LouisAgent.Core.Anthropic` ([its doc](LouisAgent.Core.Anthropic.md)) | `AnthropicUsageMapper` (cache writes, and the 1-hour part from the raw response or the stream's `message_start`) and `AnthropicPromptCaching` (marker 1 on a copy of the system prompt with the profile's `CacheTtl`, marker 2 the top-level `cache_control`, 5 minutes) |
 | `Prompting/Providers/MarkdownSkillProvider.cs`, `CompositeSkillProvider.cs` | Every skill file we control is plain markdown read by `MarkdownSkillProvider`; `CompositeSkillProvider` joins them into the system prompt (CL13: the seam's implementations in `Providers/`) |
 | `Prompting/Languages/ScriptLanguage.cs` | The script languages a skill's script may be in (bash, PowerShell, Python; F18), known from its file's extension (`ScriptExtension`); a leaf folder that uses nothing of core, so the top of `Skills/` and every other folder may use it |
@@ -892,7 +977,7 @@ themselves. A program's `appsettings.json` names every setting at its default, a
 | The model | `Llm:Profile`, and each profile's `Provider`, `Model`, `Endpoint`, `ApiKey`, `WorkspaceId`, `SupportsTools`, `Thinking`, `Cache`, `CacheTtl`, `MaxRetries` and `Timeout` under `Llm:Profiles:{name}`; `Agent:LookupLlms` |
 | The agent | `Agent:WorkspaceRoot`, `SkillsDirectory`, `RolesEnabled`, `StreamPace`, `HostTimeZone`, `ToolSearch`, and the script interpreters under `Agent:Scripts` |
 | Asking other agents | `Agent:AgentPeers`, `PeerKeys`, `DefaultPeerApiKey`; `Limits:Delegation:MaxDepth` and `SubSessionPromptBudget` |
-| Logs and usage | `Agent:LogDirectory`, `LogContent`, `UsageLedger`, `UsageInChat` |
+| Logs, usage and the audit | `Agent:LogDirectory` (its `audit/` folder holds the audit record, and a host with no folder and no sink of its own doesn't start), `LogContent`, `UsageLedger`, `UsageInChat`; `Limits:Host:AuditLockTimeout` |
 | Prices and currency | `Agent:PricesFile`, `PricesUrl`, `RatesUrl`, `RatesFormat`, `RatesFile`, `HostCulture`, `DisplayCurrency` |
 | The web | `Agent:WebSearchProvider`, `GoogleSearchApiKey`, `GoogleSearchEngineId`, `TavilyApiKey`, `SearxngUrl`, `BrowserUrl`, `BrowserUserAgent`, `PageRenderer`, `WebReplay` (the default for eval sessions: off, record or replay) and `ReplayDirectory` (where the saved pages are kept: private, never served; none keeps none) |
 | The limits | `Limits:Turns`, `Limits:Delegation`, `Limits:Host` and `Limits:Web`, each value in its range |
@@ -927,6 +1012,12 @@ history grows without limit for now; trimming it is [F9](../features/F09-context
 The browser's address check can be beaten by DNS rebinding. The check looks a name up, and then Chrome looks it up
 again, so the second answer can differ from the one we checked. A Web Worker's socket isn't blocked either. One
 egress proxy that looks a name up only once would close both holes; that's F42.
+
+The audit record says which tool ran and what became of it, but not yet who allowed it, why the turn ran, or which
+of a call's arguments it may keep in clear; that is F42.3.2, and every host passing who decided is F42.3.3. No
+program prints the verifier's verdict yet, so checking a folder by hand means calling `AuditVerifier.Verify` from
+code. The chain can't find a cut end or a file written again from the start, and the MCP server's skill
+documentation tool isn't recorded (part 20).
 
 Totals convert at the one rate a host loaded when it started. That's fine for a single session, but a report over
 months (F7) will have to convert each record at the rate of its own date.

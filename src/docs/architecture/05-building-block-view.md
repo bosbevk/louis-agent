@@ -337,6 +337,16 @@ What the agent can't do with these, it can make: `CreateSkill` writes a skill as
 call runs, which its own chat uses at once through `UseSkill`. It is every chat's only when you read it with
 `/skills <Name>` and type `/approve <Name> <Hash>`, the hash `/skills` shows, and `/reject <Name>` throws it away.
 
+Every tool, a skill the agent made among them, is written down as it is called. When the registry adds a tool, it
+wraps it once in the audit, `AuditedTool`, so whatever calls the engine's tools, the tool loop or the MCP server, goes
+through one record kept apart from the ledger and the logs. A call that changes something has its start flushed to
+the disk before it runs, an engine with no audit sink runs no tool at all, and a change whose end was lost is
+recorded as unknown, never as failed. The record keeps no argument and no result. It is not an approval: the MCP
+server's calls are recorded, never approved because they were logged. How it works is part 20 of
+[core's design](../projects/LouisAgent.Core.md).
+
+*Decided in:* F42.3.1, [ADR 0144](../adr/0144-auditable-tool-execution.md).
+
 ## Bootstrap: `AgentHost`
 
 The CLI, the ACP server and the API all start with `AgentHost.Build(catalog)`, using the catalogue their program
@@ -351,8 +361,9 @@ identities' and packs' prompts with `SkillFileSource.Use`, and checks that every
 the default mode, can be found. That way a missing identity stops
 the host here, not at its first chat.
 
-Then it creates the `IChatClient`, the usage ledger and an `AgentEngineFactory`, with the profile's `Thinking` and the display
-currency. The host's own engine has every toolset this instance can load, the `skills` toolset's tools among them. Last, it starts whatever tool discovery the program handed it, which under the ACP server is Rider's.
+Then it creates the `IChatClient`, the usage ledger, the audit sink and an `AgentEngineFactory`, with the profile's
+`Thinking` and the display currency. The audit sink is the program's own, if it named one, or else the file under
+`Agent:LogDirectory`, recovered before the first call; with neither, the host stops here, naming that setting. The host's own engine has every toolset this instance can load, the `skills` toolset's tools among them. Last, it starts whatever tool discovery the program handed it, which under the ACP server is Rider's.
 
 `AgentHost.BuildToolHost()`, for the MCP server, does the same without a model, because the client brings its own.
 

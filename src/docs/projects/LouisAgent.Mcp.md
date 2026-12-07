@@ -90,9 +90,25 @@ itself as its own child process.
 
 *Decided in:* FX18.
 
-### 6. Approval stays with you
+### 6. Recorded, and approval stays with you
 
-Approving the agent's own tools is never offered over MCP. That stays with the user.
+Every call a client makes to the engine's tools is written down in the engine's audit record, the same as a call
+from the agent's own tool loop. The tools this server publishes are the ones the engine's registry wrapped in the
+audit, so a call that changes something has its start on the disk before it runs, and with no audit sink none runs at
+all ([core's design, part 20](LouisAgent.Core.md)). `AgentHost.BuildToolHost` opens the sink as every host does: the
+program's own, else the file under `Agent:LogDirectory`, and with neither the server doesn't start.
+
+What the server serves of its own is outside that record, since the record is of the engine's tools.
+`GetSkillDocumentation` hands a client the engine's built-in guidance from memory, with no arguments and no effect,
+and no agent's model ever calls it, so its calls aren't recorded; nor are the feeds read as resources, which are
+reads, not tool calls. `McpToolsTests` holds the list: every tool the server publishes is an engine tool, except that
+one, so a second tool of the server's own fails it until it is recorded or named.
+
+A record is not an approval. This server publishes the tools without the tool loop's guards or the per-turn approval
+gate, so a client's calls are recorded, not approved, and approving the agent's own skills is never offered over MCP.
+That stays with the user, and the client asks its person before a risky tool by the annotations above.
+
+*Decided in:* F42.3.1, [ADR 0144](../adr/0144-auditable-tool-execution.md).
 
 Here's a client using it:
 

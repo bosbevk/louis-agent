@@ -1,0 +1,30 @@
+{
+  "kind": "cards",
+  "title": "0144 at a glance: one record of what an agent did, written before effects",
+  "caption": "Every tool call goes through the audit the registry wraps around it, apart from the ledger and the logs.",
+  "cards": {
+    "rows": [
+      { "cards": [
+        { "id": "record", "icon": "shield", "title": "Every call, recorded once", "code": "AuditedTool",
+          "look": "highlight",
+          "text": "The registry wraps each tool once, so every route records each call; an effect's start is on the disk before it runs." }
+      ] },
+      { "cards": [
+        { "id": "nosink", "icon": "info", "title": "No sink, no tool",
+          "text": "An engine with no sink refuses every call; a host with no log folder and no sink doesn't start." },
+        { "id": "unknown", "icon": "clock", "title": "Unknown is not failed",
+          "text": "An effect whose end is lost is unknown, ended so at the next start, and never retried." },
+        { "id": "chain", "icon": "stack", "title": "A chain, its limits said",
+          "text": "SHA-256 over each line's exact bytes; it finds an edit, not a cut end." },
+        { "id": "approval", "icon": "user", "title": "Not an approval",
+          "text": "The MCP server's calls are recorded, never approved because they were logged." }
+      ] }
+    ],
+    "links": [
+      { "from": "record", "to": "nosink" },
+      { "from": "record", "to": "unknown" },
+      { "from": "record", "to": "chain" },
+      { "from": "record", "to": "approval" }
+    ]
+  }
+}
