@@ -16,6 +16,7 @@ public class RunChangeTests
 {
     private static readonly DateTimeOffset Started = new(2026, 11, 23, 13, 19, 0, TimeSpan.Zero);
     private static readonly ResolvedModel OnHaiku = new("anthropic", "claude-haiku-5-5", "medium");
+    private static readonly ResolvedModel OnOpus = new("anthropic", "claude-opus-5-5", "high");
     private static readonly Flip Flipped = new(Started.AddHours(1));
 
     /// <summary>The passed counts, and the conversations that now pass and now fail, each in the run's order.</summary>
@@ -53,6 +54,21 @@ public class RunChangeTests
                 new CriterionChange("guide-walk", 1, "Lights the area", false)
             }));
         Assert.That(change.CriteriaKept, Is.EqualTo(2), "Moves on, in each of two repeats");
+    }
+
+    /// <summary>
+    /// Under another judge no mark is kept, even one the same as before: every criterion was asked again, so each is
+    /// counted as judged.
+    /// </summary>
+    [Test]
+    public void CompareWith_UnderAnotherJudge_KeepsNoMark_AndCountsEveryCriterionJudged()
+    {
+        var before = Run(Conversation("guide-walk", met: true, criteria: ["Moves on", "Lights the area"]));
+        var now = before with { JudgeModel = OnOpus };
+
+        var change = now.CompareWith(before);
+
+        Assert.That((change.CriteriaKept, change.CriteriaJudged), Is.EqualTo((0, 4)));
     }
 
     /// <summary>A conversation the run before had and this run doesn't is left out.</summary>

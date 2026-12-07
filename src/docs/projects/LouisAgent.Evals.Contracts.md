@@ -83,7 +83,8 @@ criterion counted from 1 as the pages show them.
 A run also says how it went against another (`CompareWith`), as a `RunChange`: how many conversations passed then
 and now, which now pass and which now fail, each criterion added to a turn or taken out of one
 (`CriterionChange`), how many criterion marks are the same as before and how many aren't, which for a re-grade is
-how many judge calls it made, and the conversations left out. It names each criterion it missed, as its answer
+how many judge calls it made, and the conversations left out. A mark is kept only under the same judge: against a
+run another judge marked none is, since every criterion was asked again, so all of them count as judged. It names each criterion it missed, as its answer
 counts, or a person flipped, once (`TallyCriteria`). An `EvalRow` says whether its last run passed in full, and how many conversations a run of it didn't
 reach.
 
@@ -116,7 +117,8 @@ row counts no change against one another judge marked (`EvalRow.CountChange` is 
 starts a new baseline (`EvalRow.StartsNewBaseline`). `RunRow.SharesJudgeWith` and `EvalRun.SharesJudgeWith` answer
 the one question for a row and for a run read whole. For a trend, `SplitLastByJudge` cuts the last finished runs
 into a history for each judge, in the order each judge first ran and each one's runs oldest first, so its bars and
-its tallies are that judge's alone; `FindJudge` names the judge of such a history.
+its tallies are that judge's alone; `FindJudge` names the judge of such a history. `FindJudgedBy` keeps only the
+runs one judge marked, so a page that looks at one run's marks counts flips over that judge's runs alone.
 
 Two questions a card asks are the row's to answer. `CanReplay` says whether there is a live run to play back.
 `EstimateLive` says about what a live run of so many repeats will cost: what the last finished live run spent on

@@ -23,6 +23,7 @@ public class RegradeTests
 
     private static readonly DateTimeOffset Started = new(2026, 11, 23, 13, 19, 0, TimeSpan.Zero);
     private static readonly ResolvedModel OnHaiku = new("anthropic", "claude-haiku-5-5", "medium");
+    private static readonly ResolvedModel OnOpus = new("anthropic", "claude-opus-5-5", "high");
     private static readonly Flip Flipped = new(Started.AddHours(1), "It does move on.");
 
     /// <summary>A run that has ended has Re-grade; one that is going has none.</summary>
@@ -146,6 +147,30 @@ public class RegradeTests
 
         Assert.That(page.Find("[data-part=regrade-judge-calls] .figure-value").TextContent, Is.EqualTo("0"));
         Assert.That(page.FindAll("[data-part=regrade-replay]"), Is.Empty);
+    }
+
+    /// <summary>
+    /// Under another judge a re-grade asks every criterion again, so each is a judge call and no mark is kept, even
+    /// where the new judge gave the very mark the old one did.
+    /// </summary>
+    [Test]
+    public void ARegradeUnderAnotherJudge_CountsEveryCriterionAsACall_EvenAnIdenticalMark()
+    {
+        using var ctx = new BunitContext();
+        var graded = Graded();
+        var regraded = Regraded() with
+        {
+            JudgeModel = OnOpus,
+            Conversations = graded.Conversations
+        };
+        var host = new EvalPagesHost(regraded, runs: [RunRow.Of(regraded), RunRow.Of(graded)]).Keeps(graded);
+
+        var page = host.Render(ctx, Eval, RegradedId);
+
+        Assert.That(page.Find("[data-part=regrade-judge-calls] .figure-value").TextContent, Is.EqualTo("4"));
+        Assert.That(page.Find("[data-part=regrade-kept] .figure-value").TextContent, Is.EqualTo("0 of 4"));
+        Assert.That(page.FindAll("[data-part=regrade-change]").Select(line => line.TextContent),
+            Has.Some.Contain("4 marks asked again of another judge"));
     }
 
     /// <summary>The re-graded run's page, with the run it re-graded kept beside it.</summary>

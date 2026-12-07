@@ -342,6 +342,12 @@ public enum EvalsPart
     /// <summary>Why a mark is kept.</summary>
     MarksKeptWhy,
 
+    /// <summary>The marks a re-grade under another judge asked again, and the flips that still hold.</summary>
+    MarksAskedAgainLine,
+
+    /// <summary>Why no mark is kept under another judge.</summary>
+    MarksAskedAgainWhy,
+
     /// <summary>The facts a re-grade checked again.</summary>
     FactsAgain,
 

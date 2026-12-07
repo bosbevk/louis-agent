@@ -13,8 +13,8 @@ namespace LouisAgent.Web.Evals.Components.Changes;
 /// against the run it re-graded (<see cref="EvalRun.CompareWith" />, ADR 0123); the part works nothing out itself.
 /// </summary>
 /// <remarks>
-/// It says after what a re-grade spent, in place of an ask before it (Louis's pick, 2026-11-23, "No ask, the run
-/// shows it after").
+/// It says after what a re-grade spent, in place of an ask before it. Under the same judge a mark whose criterion
+/// didn't change is kept; under another every criterion was asked again, and the panel says so, never "kept".
 /// </remarks>
 public partial class RegradeChanges
 {
@@ -70,8 +70,7 @@ public partial class RegradeChanges
             foreach (var criterion in change.Criteria.Where(criterion => !criterion.Added))
                 yield return new ChangeLine("−", EvalsWords.Fill(EvalsPart.CriterionTakenOut, criterion.Conversation,
                     criterion.Turn, criterion.Criterion), EvalsWords.Words[EvalsPart.CriterionTakenOutWhy]);
-            yield return new ChangeLine("=", EvalsWords.Fill(EvalsPart.MarksKeptLine, change.CriteriaKept,
-                Run.CountFlips()), EvalsWords.Words[EvalsPart.MarksKeptWhy]);
+            yield return Run.SharesJudgeWith(Graded) ? KeptLine(change) : AskedAgainLine(change);
             yield return new ChangeLine("✓", EvalsWords.Fill(EvalsPart.FactsAgain, Run.CountFacts().Of),
                 EvalsWords.Words[EvalsPart.FactsAgainWhy]);
             foreach (string conversation in change.LeftOut)
@@ -79,6 +78,16 @@ public partial class RegradeChanges
                     EvalsWords.Words[EvalsPart.LeftOutWhy]);
         }
     }
+
+    /// <summary>Under the same judge: the marks kept as they were, and the person's flips with them.</summary>
+    private ChangeLine KeptLine(RunChange change) =>
+        new("=", EvalsWords.Fill(EvalsPart.MarksKeptLine, change.CriteriaKept, Run.CountFlips()),
+            EvalsWords.Words[EvalsPart.MarksKeptWhy]);
+
+    /// <summary>Under another judge: every mark asked again, and the flips that still hold.</summary>
+    private ChangeLine AskedAgainLine(RunChange change) =>
+        new("≠", EvalsWords.Fill(EvalsPart.MarksAskedAgainLine, change.CriteriaJudged, Run.CountFlips()),
+            EvalsWords.Words[EvalsPart.MarksAskedAgainWhy]);
 
     /// <summary>An added criterion, with how it was judged over its conversation's repeats.</summary>
     private ChangeLine Added(CriterionChange criterion)

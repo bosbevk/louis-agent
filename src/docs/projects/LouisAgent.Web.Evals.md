@@ -190,6 +190,12 @@ every one taken out, the marks kept with the flips that came with them, the fact
 conversation left out. When it asked the judge anything, a last line says Replay free plays it again, since the new
 answers joined the live run's recording.
 
+What "kept" means depends on the judge. Under the judge that marked the run it re-graded, a mark whose criterion
+didn't change is carried over and never asked, so it is kept. Under another judge every criterion is asked again,
+even where the new judge then gives the very mark the old one did, so the page counts every criterion as a judge
+call, says none was kept, and puts "4 marks asked again of another judge, and your 2 flips that still hold" where
+the kept line would be. A flip still holds there only where the new judge gave the answer the person flipped.
+
 ### 9. A conversation's page
 
 `ConversationPage` is at the conversation's own address in its run, with the repeat as the address's last part when
@@ -230,7 +236,9 @@ back with one press: "Flip to met?" (or "to not met?") with what a flip does, a 
 
 A flipped mark is set off by a rule in the theme's blue (`--bs-info`): what it was flipped to, what the judge said
 and why, the note, how often its criterion was flipped in the last runs, and Undo the flip, which puts the judge's
-answer back. Its tick is the answer that counts. The head says "Passed after your flip" when that is so, and the
+answer back. How often it was flipped counts only the last eight runs that this run's judge marked
+(`RunHistory.FindJudgedBy`), "You flipped this criterion in 1 of the last 2 runs", since a flip corrects one
+judge's mark and another judge's runs are another measure. Its tick is the answer that counts. The head says "Passed after your flip" when that is so, and the
 repeat's figures count the flips.
 
 ### 11. The words

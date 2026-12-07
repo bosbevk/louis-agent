@@ -132,6 +132,8 @@ public static class EvalsWords
         EvalsPart.MarksKeptWhy =>
             "Same criterion, same answer: the judge's mark and your flip carry over, free. A reworded criterion is " +
             "judged again.",
+        EvalsPart.MarksAskedAgainLine => "{0} marks asked again of another judge, and your {1} flips that still hold",
+        EvalsPart.MarksAskedAgainWhy => "A mark is its judge's: none is kept under another, even one answered alike.",
         EvalsPart.FactsAgain => "{0} facts checked again",
         EvalsPart.FactsAgainWhy => "Facts are code: always checked again, always free.",
         EvalsPart.LeftOut => "{0} was left out",
