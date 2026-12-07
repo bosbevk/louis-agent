@@ -46,6 +46,33 @@ public class SiteAppSettingsTests
     }
 
     /// <summary>
+    /// Its Azure app's one peer is itself, so its agents send that peer alone the key its own API asks, from the same
+    /// secret: without it, the guide's ask of a business's agent is refused.
+    /// </summary>
+    [Test]
+    public void ItsAzureApp_SendsItsSelfPeerTheKeyItsApiAsks()
+    {
+        string yaml = Path.Combine(TestPaths.RepoRoot, "src/site/deploy/azure/louis-agent-app.yaml");
+        var lines = System.IO.File.ReadAllLines(yaml).Select(line => line.Trim()).ToList();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(SecretOf(lines, "Agent__PeerKeys__self"),
+                Is.Not.Null.And.EqualTo(SecretOf(lines, "Api__ApiKey")));
+            Assert.That(SecretOf(lines, "Agent__DefaultPeerApiKey"), Is.Null, "no key for every peer");
+        });
+    }
+
+    /// <summary>
+    /// The secret a yaml's setting is given, the line under its name; none when the yaml doesn't set it.
+    /// </summary>
+    private static string? SecretOf(List<string> lines, string name)
+    {
+        int at = lines.IndexOf($"- name: {name}");
+        return at < 0 || at + 1 >= lines.Count ? null : lines[at + 1];
+    }
+
+    /// <summary>
     /// A local run reads the developer's secrets from the site's own store, which also holds what its release puts in
     /// the vault, since its keys are not the framework site's.
     /// </summary>

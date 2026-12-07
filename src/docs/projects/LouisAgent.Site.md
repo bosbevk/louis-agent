@@ -578,13 +578,22 @@ then its environment's file: `appsettings.Development.json` for a local run, `ap
 file and `appsettings.Production.json` in Azure. Its secrets, `Api:ApiKey` and `Llm:Profiles:anthropic:ApiKey` so the
 guide can answer, come from its user-secrets store `louis-agent-site`: read directly in a local run, written into
 `secrets.site.env` for compose by `docker/settings.ps1`, in the folder the sites' `config/.env` names as
-`SITE_SECRETS_FOLDER`, outside every repository, and in Azure from the vault. These are the site's own:
+`SITE_SECRETS_FOLDER`, outside every repository, and in Azure from the vault.
+
+The guide asks a business's agent through the host's own API, its peer `self`, and that API asks every caller for
+its key like any other. So the site sends `self`, and only `self`, its own `Api:ApiKey` as `Agent:PeerKeys:self`.
+Azure gives it from the same vault secret, and `settings.ps1` writes it into `secrets.site.env` from the store's one
+`Api:ApiKey`. A local run reads its own copy in the store, so a key changed there is changed in both. A peer with
+no key stops the host at start, naming the setting, because without one every ask the guide makes is refused.
+
+These are the site's own:
 
 | Setting | What it does |
 |---|---|
 | `Api:Door:Identities` | Who answers a visitor with no key: the guide and the three businesses |
 | `Api:Door:SessionsPerDay` | How many sessions one address opens a day across them: 50 on the PC, in a local run and compose, 20 in Azure |
 | `Agent:AgentPeers:self` | Where the guide asks a business: the host itself, its own address |
+| `Agent:PeerKeys:self` | The key the guide sends `self`, the site's own `Api:ApiKey`; a secret |
 | `Site:DataFolder` | Where the saved CV is kept |
 | `Evals:DataFolder` | Where the evals' runs are kept, under `evals/runs`; the same folder on this host |
 | `Api:Sessions:Store`, `Api:Sessions:Url` | Where the chats are kept: `mongo` on compose's `sessions-mongo`, the cluster in Azure once the vault holds its address, memory in a local run |

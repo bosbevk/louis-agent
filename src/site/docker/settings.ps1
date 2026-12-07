@@ -26,10 +26,12 @@ Import-Module (Join-Path $PSScriptRoot '../../tools/StackSecrets/StackSecrets.ps
 $Clone = Join-Path $PSScriptRoot '../../..'
 $Config = Join-Path $PSScriptRoot '../config'
 $composeFile = Join-Path $Config '.env'
-# Each site's store, the file compose reads for it, and the old file -Import moves into it.
+# Each site's store, the file compose reads for it, the old file -Import moves into it, and whether its agents ask
+# its own API as their peer self.
 $Sites = @(
-    @{ Store = 'louis-agent-site'; Target = 'secrets.site.env'; Old = '.env.secrets' }
-    @{ Store = 'louis-agent-framework'; Target = 'secrets.framework.env'; Old = '.env.secrets.framework' }
+    @{ Store = 'louis-agent-site'; Target = 'secrets.site.env'; Old = '.env.secrets'; AsksItself = $true }
+    @{ Store = 'louis-agent-framework'; Target = 'secrets.framework.env'; Old = '.env.secrets.framework'
+        AsksItself = $false }
 )
 
 # The settings' keys of the names the old .env files used for a secret; a name with __ is a key already.
@@ -103,6 +105,11 @@ $files = foreach ($site in $Sites) {
     $lines = foreach ($key in $kept) {
         Assert-Plain $key $secrets[$key]
         "$($key.Replace(':', '__'))=$($secrets[$key])"
+    }
+    # A site that asks itself sends that peer alone its API's key, written from the store's one copy, so a key
+    # rotated in the store reaches both.
+    if ($site.AsksItself -and $secrets.Contains('Api:ApiKey')) {
+        $lines = @($lines) + "Agent__PeerKeys__self=$($secrets['Api:ApiKey'])"
     }
     @{
         Target = (Join-Path $SecretsFolder $site.Target); Text = (@($lines) -join "`n") + "`n"

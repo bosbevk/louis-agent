@@ -1,6 +1,5 @@
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Config.Messages;
-using LouisAgent.Core.Config.Messages.Holes;
 using LouisAgent.Core.Config.Messages.Holes.Agent;
 using LouisAgent.Core.Config.Messages.Holes.Agent.Skills;
 using Microsoft.Extensions.Options;
@@ -9,15 +8,15 @@ namespace LouisAgent.Core.Config.Settings.Agent;
 
 /// <summary>
 /// The checks of core's settings a range can't say: a time zone this machine knows, peers and a skills' owner that
-/// are http or https addresses, a skills seed that is there, and a run-as user the machine has. A host with one
-/// wrong doesn't start, and says which setting.
+/// are http or https addresses, a key for every peer, a skills seed that is there, and a run-as user the machine
+/// has. A host with one wrong doesn't start, and says which setting.
 /// </summary>
 internal sealed class AgentOptionsChecks : IValidateOptions<AgentOptions>
 {
     /// <summary>Every failure in the settings, or success when there is none.</summary>
     public ValidateOptionsResult Validate(string? name, AgentOptions options)
     {
-        var failures = PeersNotHttp(options).ToList();
+        var failures = PeersNotHttp(options).Concat(PeersWithoutKey(options)).ToList();
         if (options.HostTimeZone is { } zone && !TimeZoneInfo.TryFindSystemTimeZoneById(zone, out _))
         {
             var unknown = new UnknownHostTimeZoneHoles(zone);
@@ -62,4 +61,16 @@ internal sealed class AgentOptionsChecks : IValidateOptions<AgentOptions>
             .Where(peer => !peer.Value.IsAbsoluteUri || peer.Value.Scheme is not ("http" or "https"))
             .Select(peer => new PeerNotHttpHoles(peer.Key, peer.Value.ToString()))
             .Select(notHttp => MessageText.Format(ConfigErrorMessage.PeerNotHttp, notHttp));
+
+    /// <summary>
+    /// A failure for each peer with no key to send it, its own or the default: every louis-agent API asks for one, so
+    /// each ask would be refused.
+    /// </summary>
+    private static IEnumerable<string> PeersWithoutKey(AgentOptions options) =>
+        options.DefaultPeerApiKey is not null
+            ? []
+            : options.AgentPeers.Keys
+                .Where(peer => !options.PeerKeys.ContainsKey(peer))
+                .Select(peer => new PeerWithoutKeyHoles(peer))
+                .Select(withoutKey => MessageText.Format(ConfigErrorMessage.PeerWithoutKey, withoutKey));
 }

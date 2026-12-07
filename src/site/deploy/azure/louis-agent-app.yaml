@@ -54,6 +54,10 @@ properties:
           # The key every /v1 call needs unless a signed-in person makes it, and the admin's: this app's own.
           - name: Api__ApiKey
             secretRef: agent-api-key-louis-agent
+          # The key its agents send when they ask their one peer, self, which is this app: the same key, and only that
+          # peer is sent it.
+          - name: Agent__PeerKeys__self
+            secretRef: agent-api-key-louis-agent
           - name: Api__Admin__Key
             secretRef: admin-api-key-louis-agent
           # Resend's key, the visitors' salt and /now's GitHub token go in at WHEN SET below, put there by the release
