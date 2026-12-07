@@ -2,6 +2,7 @@ using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Packs;
 using LouisAgent.Core.Agent.Approvals;
 using LouisAgent.Core.Agent.Catalog;
+using LouisAgent.Core.Audit.Sinks;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Hosting.Builder.Messages;
@@ -51,6 +52,7 @@ public sealed class LouisAgentBuilder(IServiceCollection services, IConfiguratio
     private IHostTelemetry? _telemetry;
     private IToolDiscovery? _discovery;
     private IApprovalPolicy? _approvals;
+    private IAuditSink? _audit;
 
     /// <summary>
     /// A builder with a collection of its own and an empty configuration, for asking it for its catalogue or its
@@ -143,6 +145,16 @@ public sealed class LouisAgentBuilder(IServiceCollection services, IConfiguratio
     }
 
     /// <summary>
+    /// Names where every tool call's record goes, the program's own. A host that names none writes the file under
+    /// <c>Agent:LogDirectory</c>.
+    /// </summary>
+    public LouisAgentBuilder Audit(IAuditSink sink)
+    {
+        _audit = sink;
+        return this;
+    }
+
+    /// <summary>
     /// Names a console host's lifetime, which leaves Ctrl+C to the chat and still stops gracefully on SIGTERM. Only a
     /// console host names it: a web host keeps .NET's own.
     /// </summary>
@@ -153,7 +165,7 @@ public sealed class LouisAgentBuilder(IServiceCollection services, IConfiguratio
     }
 
     /// <summary>The services the host is built with: what was named, and none of each where nothing was.</summary>
-    public HostServices BuildServices() => new(_web, _telemetry, _discovery, [.. _providers], _approvals);
+    public HostServices BuildServices() => new(_web, _telemetry, _discovery, [.. _providers], _approvals, _audit);
 
     /// <summary>
     /// The catalogue the host runs: the whole one given, else one of the parts added, checked as every catalogue is;

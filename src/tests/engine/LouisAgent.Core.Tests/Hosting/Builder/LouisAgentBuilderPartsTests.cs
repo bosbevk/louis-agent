@@ -11,14 +11,14 @@ using LouisAgent.Core.Llm.Providers;
 using LouisAgent.Core.Sessions.Replay.Store;
 using LouisAgent.Core.Telemetry;
 using LouisAgent.Core.Web;
-using LouisAgent.Testing;
 using Microsoft.Extensions.AI;
 
 namespace LouisAgent.Core.Tests.Hosting.Builder;
 
 /// <summary>
-/// The host's parts on the builder, its model providers, its web, its telemetry, its tool discovery and its
-/// approval policy, become the <see cref="HostServices"/> a host is built with, and none of each where none was named.
+/// The host's parts on the builder, its model providers, its web, its telemetry, its tool discovery, its approval
+/// policy and its audit sink, become the <see cref="HostServices"/> a host is built with, and none of each where none
+/// was named.
 /// </summary>
 public class LouisAgentBuilderPartsTests
 {
@@ -34,6 +34,7 @@ public class LouisAgentBuilderPartsTests
             Assert.That(services.Telemetry, Is.Null);
             Assert.That(services.Discovery, Is.Null);
             Assert.That(services.Providers, Is.Empty);
+            Assert.That(services.Audit, Is.Null);
         });
     }
 
@@ -47,6 +48,7 @@ public class LouisAgentBuilderPartsTests
         var services = new LouisAgentBuilder()
             .Provider(provider).Provider(provider)
             .Web(web).Telemetry(NoTelemetry.Instance).Discovery(NoToolDiscovery.Instance)
+            .Audit(InMemoryAuditSink.Shared)
             .BuildServices();
 
         Assert.Multiple(() =>
@@ -55,6 +57,7 @@ public class LouisAgentBuilderPartsTests
             Assert.That(services.Web, Is.SameAs(web));
             Assert.That(services.Telemetry, Is.SameAs(NoTelemetry.Instance));
             Assert.That(services.Discovery, Is.SameAs(NoToolDiscovery.Instance));
+            Assert.That(services.Audit, Is.SameAs(InMemoryAuditSink.Shared));
         });
     }
 

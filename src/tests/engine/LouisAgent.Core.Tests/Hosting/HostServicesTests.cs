@@ -1,5 +1,6 @@
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent;
+using LouisAgent.Core.Agent.Audit;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Hosting;
@@ -60,6 +61,26 @@ public class HostServicesTests
             services: new HostServices(Discovery: discovery));
 
         Assert.That(discovery.StartedWith, Is.SameAs(host.Engine));
+    }
+
+    /// <summary>
+    /// The audit sink the program gave is the one every tool of the host's engine is audited through.
+    /// </summary>
+    [Test]
+    public async Task TheAuditSinkTheProgramGave_RecordsEveryCall()
+    {
+        var sink = new InMemoryAuditSink();
+
+        AgentHostContext host = AgentHost.Build(Settings, new NoModelFactory(),
+            services: new HostServices(Audit: sink));
+        AIFunction clock = host.Engine.Tools.OfType<AIFunction>().First(tool => tool.Name == "GetToday");
+        await clock.InvokeAsync(new AIFunctionArguments());
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(host.Engine.Tools, Has.All.InstanceOf<AuditedTool>());
+            Assert.That(sink.Records.Select(record => record.Tool), Has.Member("GetToday"));
+        });
     }
 
     /// <summary>A host given no services finds tools nowhere.</summary>
