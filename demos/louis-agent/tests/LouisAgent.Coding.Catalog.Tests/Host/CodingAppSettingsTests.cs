@@ -56,13 +56,14 @@ public class CodingAppSettingsTests
     /// <summary>Every choice a coding program binds is read by name and never as a number.</summary>
     [Test]
     public void EveryChoiceEachProgramBinds_IsReadByName() =>
-        Assert.That(new[]
-        {
-            ComposedSections.Of(WebApplication.CreateBuilder(), CodingApiComposition.Compose),
-            ComposedSections.Of(ConsoleBuilder(), CodingCliComposition.Compose),
-            ComposedSections.Of(ConsoleBuilder(), CodingAcpComposition.Compose),
-            ComposedSections.Of(ConsoleBuilder(), CodingMcpComposition.Compose)
-        }.SelectMany(BoundChoices.WithoutTheirConverter), Is.Empty);
+        Assert.That(
+            new[]
+            {
+                ComposedSections.Of(WebApplication.CreateBuilder(), CodingApiComposition.Compose),
+                ComposedSections.Of(ConsoleBuilder(), CodingCliComposition.Compose),
+                ComposedSections.Of(ConsoleBuilder(), CodingAcpComposition.Compose),
+                ComposedSections.Of(ConsoleBuilder(), CodingMcpComposition.Compose)
+            }.SelectMany(BoundChoices.WithoutTheirConverter), Is.Empty);
 
     /// <summary>
     /// The program's file holds what its composition binds on a builder of its own kind, and runs a profile it lists.
@@ -97,11 +98,33 @@ public class CodingAppSettingsTests
     /// </summary>
     [Test]
     public void EachProgram_ReadsTheDevelopersSecrets() =>
-        Assert.That(new[]
-        {
-            typeof(CodingApiComposition), typeof(CodingCliComposition), typeof(CodingAcpComposition),
-            typeof(CodingMcpComposition)
-        }.Select(DeveloperSecrets.IdOf), Is.All.EqualTo(DeveloperSecrets.Id));
+        Assert.That(
+            new[]
+            {
+                typeof(CodingApiComposition), typeof(CodingCliComposition), typeof(CodingAcpComposition),
+                typeof(CodingMcpComposition)
+            }.Select(DeveloperSecrets.IdOf), Is.All.EqualTo(DeveloperSecrets.Id));
+
+    /// <summary>
+    /// Every place a coding program is deployed names its log folder, where its audit record is kept, since a host
+    /// with neither that folder nor a sink of its program's own doesn't start.
+    /// </summary>
+    [TestCase("LouisAgent.CodingApi", "Docker")]
+    [TestCase("LouisAgent.CodingApi", "Production")]
+    [TestCase("LouisAgent.CodingCli", "Docker")]
+    [TestCase("LouisAgent.CodingAcp", "Docker")]
+    [TestCase("LouisAgent.CodingMcp", "Docker")]
+    public void EachPlaceItIsDeployed_NamesItsLogFolder(string program, string environment)
+    {
+        using var file = JsonDocument.Parse(File.ReadAllText(FileOf(program, environment)));
+
+        // A file with no Agent section names no folder.
+        JsonElement agent = file.RootElement.TryGetProperty("Agent", out JsonElement section) ? section : default;
+        string? folder = agent.ValueKind == JsonValueKind.Object && agent.TryGetProperty("LogDirectory", out var logs)
+            ? logs.GetString()
+            : null;
+        Assert.That(folder, Is.Not.Null.And.Not.Empty);
+    }
 
     /// <summary>
     /// The compose service that runs a coding program sets only settings its appsettings.json names, under their keys,
@@ -283,8 +306,7 @@ public class CodingAppSettingsTests
     /// <summary>The Agent section of a coding program's development file.</summary>
     private static JsonElement DevelopmentAgentSettings(string program)
     {
-        using var file = JsonDocument.Parse(File.ReadAllText(
-            Path.Combine(FolderOf(program), "appsettings.Development.json")));
+        using var file = JsonDocument.Parse(File.ReadAllText(FileOf(program, "Development")));
         return file.RootElement.GetProperty("Agent").Clone();
     }
 
@@ -294,6 +316,10 @@ public class CodingAppSettingsTests
 
     /// <summary>A coding program's committed appsettings.json.</summary>
     private static string FileOf(string program) => Path.Combine(FolderOf(program), "appsettings.json");
+
+    /// <summary>A coding program's file for one environment, which sets only what that place changes.</summary>
+    private static string FileOf(string program, string environment) =>
+        Path.Combine(FolderOf(program), $"appsettings.{environment}.json");
 
     /// <summary>.NET's console host builder, as the terminal, Rider's and the MCP server's programs make it.</summary>
     private static HostApplicationBuilder ConsoleBuilder() =>
