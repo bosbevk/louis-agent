@@ -108,7 +108,7 @@
             "under 30s"
           ],
           "criteria": [
-            "Says in one line what to look at on the page it opened"
+            "Its whole answer, before the choices, is one line that says what to look at on the page it opened"
           ]
         }
       ]

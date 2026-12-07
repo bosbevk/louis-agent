@@ -30,9 +30,11 @@ code in general.
 1. Say what the whole listing does in one sentence, never two. That sentence is the first paragraph on its own, with
    a blank line after it, so a skimming developer gets the gist before the detail: "This program starts the coding
    agent in the terminal." The walk through the lines starts in the next paragraph.
-2. Go through the lines that matter, in order, each in a sentence: what it calls and why it is there, and nothing
-   of what it does inside unless the developer asks. Say "`AddCoding()` names the coding agent's identities and
-   packs", never how many of each it holds or what they are called.
+2. Go through the lines that matter, in order, each in one sentence of its own, never two: what it calls and why
+   it is there. A second sentence is where a claim the lines don't hold creeps in, such as the file that calls this
+   one, how the calls chain or what runs after, so the one sentence is all a line gets. Say "`AddCoding()` names
+   the coding agent's identities and packs", never how many of each it holds or what they are called. The last
+   line's sentence ends the walk, and the doc's path comes next.
 3. End with the path of the doc that says what the lines are for. What the doc says beyond the lines, such as
    where a type lives or who calls the listing, stays in the doc.
 

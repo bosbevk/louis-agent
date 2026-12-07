@@ -159,4 +159,23 @@ public class FrameworkSkillsTests
     public void ExplainingCode_ItsStepsAndExample_StayOnTheListing() =>
         Assert.That(Skill("explain-code"),
             Does.Not.Contain("hands its builder").And.Not.Contain("where in the framework each type lives"));
+
+    /// <summary>
+    /// Each line of a listing gets one sentence and no second: Haiku's second sentence on a line is where a claim the
+    /// lines don't hold came in, the file that calls this one or how the calls chain.
+    /// </summary>
+    [Test]
+    public void ExplainingCode_EachLineGetsOneSentence_AndTheWalkEndsAtTheLast() =>
+        Assert.That(Skill("explain-code"),
+            Does.Contain("each in one sentence of its own, never two").And.Contain("ends the walk"));
+
+    /// <summary>
+    /// Once a page is open, the answer is one line on what to look at there, since the page shows the rest; a
+    /// walkthrough's stop keeps its own skill's two sentences.
+    /// </summary>
+    [Test]
+    public void AfterAPageOpens_TheWholeAnswerIsOneLine_AWalkthroughStopIsItsSkills() =>
+        Assert.That(Read("voice.md"),
+            Does.Contain("your whole answer is one line on what to look at there")
+                .And.Contain("A walkthrough's stop is your `louis-agent-framework/walk-a-page` skill's"));
 }
