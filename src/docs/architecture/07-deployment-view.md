@@ -30,8 +30,11 @@ their Dockerfiles in `demos/louis-agent/docker/images/`.
 | `ollama-amd` | `ollama/Dockerfile.ollama-amd` | The same on an AMD GPU (ROCm, Linux hosts) with a 32k-token context, only with `--profile ollama-amd` |
 
 Every agent service mounts the repo at `/workspace`, its `logs/` at `/logs` and `REPOSITORIES_PATH` at
-`/repositories`. Over the logs, at `/logs/audit`, every agent service mounts one more named volume, `audit`, which
-holds the audit record of every tool call. A volume is ext4 inside Docker Desktop's virtual machine, so the record
+`/repositories`. Beside them, at `/audit`, every agent service mounts one more named volume, `audit`, which holds the
+audit record of every tool call, and its `appsettings.Docker.json` names that folder as `Agent:AuditDirectory`. The
+volume is mounted in a place of its own, beneath no folder the agent's shell and file tools can change: were it
+mounted inside the logs folder, a rename there could lay a link where the mount goes, and Docker would follow the
+link on the next start. A volume is ext4 inside Docker Desktop's virtual machine, so the record
 gets the full guarantee of a flushed write, as far as that machine's disk and the Windows disk beneath it honour the
 flush, and it is root's: the runner can't write it, and the agent's file tools, which see the
 host's `logs/` through the repository, never see it. The skills are the API's alone. They live in a named volume,
@@ -71,8 +74,8 @@ are there.
 `127.0.0.1:${SITE_PORT:-5080}`, built by `src/site/docker/Dockerfile`, and it keeps its logs and its saved data on the
 host. The `framework` service is the framework's own site on `127.0.0.1:${FRAMEWORK_PORT:-5084}`, built by
 `Dockerfile.framework`. Both run on the smaller ASP.NET image, since neither runs `dotnet` tools. Each keeps its audit
-record in a named volume of its own, `site-audit` or `framework-audit`, laid over `/logs/audit`, so a site's program
-run on the PC, which writes the same logs folder, never shares that record's chain with its container. In Azure the
+record in a named volume of its own, `site-audit` or `framework-audit`, mounted at `/audit` beside its logs, so a
+site's program run on the PC, which writes the same logs folder, never shares that record's chain with its container. In Azure the
 logs folder is a file share over SMB, which the record reports as an acknowledged flush only, never the full
 guarantee.
 

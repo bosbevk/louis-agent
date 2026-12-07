@@ -74,8 +74,10 @@ dotnet run --project src/tools/LouisAgent.UsageProbe -- --ledger logs/usage-YYYY
 ## The audit record
 
 Every tool call is also in the audit record, apart from the logs and the ledger: what was called, its effect, and how
-it ended, but never its arguments or its result. It lives in an `audit/` folder of the folder `Agent:LogDirectory`
-names, one file a month, `audit-YYYY-MM.jsonl`. A file that ends in a torn line, from a write cut off part way, is
+it ended, but never its arguments or its result. It lives in the folder `Agent:AuditDirectory` names, or, when that
+is blank, in an `audit/` folder of the folder `Agent:LogDirectory` names, one file a month, `audit-YYYY-MM.jsonl`.
+The host refuses to start when a link lies anywhere on the way to that folder, naming the link, since the record
+would be written wherever the link leads. A file that ends in a torn line, from a write cut off part way, is
 never written to again, and the month carries on in `audit-YYYY-MM.2.jsonl`. Each line is chained to the one before
 it by its hash, so an edited, removed or reordered line is found by the verifier, `AuditVerifier.Verify`, which no
 program prints yet; a test or your own code calls it.
@@ -87,14 +89,23 @@ take means that process is gone, and the call is ended as unknown. So never dele
 copy the folder without them: recovery then can't tell, and stops the host rather than guess. The lock files of
 processes long gone pile up, and nothing clears them yet.
 
-In the containers the record isn't in the `logs/` folder you see. Each stack keeps it in a named volume laid over
-`/logs/audit`, `audit` for the coding stack and `site-audit` and `framework-audit` for the two sites, out of the
-agent's reach. Read it with `docker cp`, as `docker cp louis_agent_api:/logs/audit ./audit-copy`.
+While a host runs, it remembers the last line it wrote. If the record's end is ever found below that line, the
+record went back under it: someone moved the folder aside and laid a fresh one in its place, or cut its files. The
+host then stops the record, and with it every tool, until it starts again, and the error names the line it had
+reached and where the end is now. That check has its limits. An exact copy of the record laid back in place looks
+the same as the real one, and a cut made while no host runs is found by no one, since the hash chain finds an edit
+but not a cut end.
+
+In the containers the record isn't in the `logs/` folder you see. Each stack keeps it in a named volume mounted at
+`/audit`, `audit` for the coding stack and `site-audit` and `framework-audit` for the two sites, and each program's
+`appsettings.Docker.json` names `/audit` as its `Agent:AuditDirectory`. The volume has a place of its own, beneath no
+folder the agent's shell and file tools can change, so no rename in the logs folder can move it into their reach.
+Read it with `docker cp`, as `docker cp louis_agent_api:/audit ./audit-copy`.
 
 **A local run on Windows is not tamper-resistant.** Run from Rider, a host of the coding demo writes its record under
 `demos/louis-agent/logs/`, inside the repository, which an agent with write access to the workspace can change. Its
-records must not be presented as independently trustworthy evidence. Windows also gives a weaker guarantee for a flushed write than a Linux disk, and
-the start log says which facts hold.
+records must not be presented as independently trustworthy evidence. Windows also gives a weaker guarantee for a
+flushed write than a Linux disk, and the start log says which facts hold.
 
 ## Docker
 

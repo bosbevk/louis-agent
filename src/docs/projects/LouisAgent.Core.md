@@ -795,9 +795,11 @@ the system's clock, never the engine's own, since a replay's clock is the record
 An engine with no sink runs no tool. `NoAuditSink`, the engine's default, is never ready, so every call is refused
 and the model reads that the audit is unavailable, never that the tool failed. A host built through `AgentHost` gets
 its sink from `AuditRecord.Open`: the program's own, named on the builder with `Audit(…)` or in `HostServices`, or
-else the default file under `Agent:LogDirectory`. With neither, the host doesn't start, and its message names
-`Agent:LogDirectory`. Opening the default file recovers it before the first call, and the host logs what the disk
-guarantees, fact by fact.
+else the default file, in the folder `Agent:AuditDirectory` names or, when that is blank, in the `audit/` folder of
+`Agent:LogDirectory`. With no folder and no sink, the host doesn't start, and its message names both settings. In a
+container the folder named is a volume mounted on its own, so the agent's tools can't reach it through any folder
+they write. Opening the default file recovers it before the first call, and the host logs what the disk guarantees,
+fact by fact.
 
 The sink, `ChainedAuditSink`, keeps the chain and the rule that a failed write breaks it, over a store. Each line is
 an envelope, `{"v":1,"seq":n,"prev":"…","record":{…},"hash":"…"}`. Its hash is SHA-256 over a fixed label and the
@@ -806,8 +808,14 @@ are all covered, and nothing is ever serialised again to check it. One strict re
 order, refusing a duplicate key or anything after it. A write that fails marks the sink broken, and every tool of the
 process is refused until it starts again, so nothing is ever written past a line the disk may not hold.
 
-The default store, `AuditFileStore`, writes monthly files, `audit-YYYY-MM.jsonl`, in an `audit/` folder of the log
-folder, and the chain runs on across months. Two writers never take the same next line. Inside one process every
+The sink also remembers the last line its process wrote, counted once the store has taken it. If the store's end is
+ever below that line, the record went back under the process, as it does when its folder is moved aside and a fresh
+one laid in its place, so the sink breaks the same way, naming the line it had reached and where the end is now. An
+exact copy laid back, or a cut made while no process runs, isn't caught.
+
+The default store, `AuditFileStore`, writes monthly files, `audit-YYYY-MM.jsonl`, in its folder, and the chain runs
+on across months. Before it makes or opens anything, it walks the folder and each folder above it, and refuses one
+that is a link or a reparse point, naming it, since the record would be written wherever the link leads. Two writers never take the same next line. Inside one process every
 sink on a folder shares one gate, and between processes the gate's holder takes `append.lock`, an OS lock behind
 `IFileLock`, then reads the file's last line again if it grew. How long a writer waits for that lock is
 `Limits:Host:AuditLockTimeout`, 30 seconds by default. A new folder or file isn't trusted until its name is durable:
@@ -933,10 +941,10 @@ This part is for looking things up: every folder and file of core, and what's in
 | `Audit/Records/` | One record: `AuditEvent` (the call, its `AuditEffect`, its `AuditStage` and `AuditOutcome`, the writer, the recording a played-back call came from) and `AuditJson`, the one set of options it is written with |
 | `Audit/Integrity/` | `AuditEnvelope` and `AuditLine` (a line's exact bytes), `ChainHash`, `ChainTip` (where a chain ends) and `TornBytes`; in `Reading/` the strict `EnvelopeReader`, `TornReader` and `EnvelopeProblem` |
 | `Audit/Sinks/` | `IAuditSink`, what an engine is handed; `ChainedAuditSink`, the chain and the broken rule over an `IAuditStore`; `NoAuditSink`, never ready; `AuditUnavailableException` |
-| `Audit/Files/` | The default store: `AuditFileStore`, `AuditFolder` (`audit/` under the log folder), `AuditGate` (one per folder in a process), `WriterLock` and `AuditRecovery`; in `Segments/` the files' names and their lines as on the disk |
+| `Audit/Files/` | The default store: `AuditFileStore`, `AuditFolder` (the folder's full path, and its refusal of a link on the way to it), `AuditGate` (one per folder in a process), `WriterLock` and `AuditRecovery`; in `Segments/` the files' names and their lines as on the disk |
 | `Audit/Verification/` | `AuditVerifier.Verify(folder)`, its `AuditVerdict`, the `ChainBreak` and `ChainProblem` it names, `TornTail` and the `AuditLimit`s every verdict carries |
 | `Audit/Platform/` | `IFileLock` and `OsFileLock`, `IFolderSync` and `OsFolderSync`, and `AuditGuarantee`, the three facts a flushed write gives in a folder, by its OS and its file system |
-| `Hosting/Audit/AuditRecord.cs` | `Open`: the program's own sink, else the file under `Agent:LogDirectory`, recovered at start with its guarantee logged; neither stops the host |
+| `Hosting/Audit/AuditRecord.cs` | `Open`: the program's own sink, else the file in `FolderOf` the settings (`Agent:AuditDirectory`, else `Agent:LogDirectory`'s `audit/`), recovered at start with its guarantee logged; neither stops the host |
 | `LouisAgent.Core.Anthropic` ([its doc](LouisAgent.Core.Anthropic.md)) | `AnthropicUsageMapper` (cache writes, and the 1-hour part from the raw response or the stream's `message_start`) and `AnthropicPromptCaching` (marker 1 on a copy of the system prompt with the profile's `CacheTtl`, marker 2 the top-level `cache_control`, 5 minutes) |
 | `Prompting/Providers/MarkdownSkillProvider.cs`, `CompositeSkillProvider.cs` | Every skill file we control is plain markdown read by `MarkdownSkillProvider`; `CompositeSkillProvider` joins them into the system prompt (CL13: the seam's implementations in `Providers/`) |
 | `Prompting/Languages/ScriptLanguage.cs` | The script languages a skill's script may be in (bash, PowerShell, Python; F18), known from its file's extension (`ScriptExtension`); a leaf folder that uses nothing of core, so the top of `Skills/` and every other folder may use it |
@@ -1001,7 +1009,7 @@ themselves. A program's `appsettings.json` names every setting at its default, a
 | The model | `Llm:Profile`, and each profile's `Provider`, `Model`, `Endpoint`, `ApiKey`, `WorkspaceId`, `SupportsTools`, `Thinking`, `Cache`, `CacheTtl`, `MaxRetries` and `Timeout` under `Llm:Profiles:{name}`; `Agent:LookupLlms` |
 | The agent | `Agent:WorkspaceRoot`, `SkillsDirectory`, `RolesEnabled`, `StreamPace`, `HostTimeZone`, `ToolSearch`, and the script interpreters under `Agent:Scripts` |
 | Asking other agents | `Agent:AgentPeers`, `PeerKeys`, `DefaultPeerApiKey`; `Limits:Delegation:MaxDepth` and `SubSessionPromptBudget` |
-| Logs, usage and the audit | `Agent:LogDirectory` (its `audit/` folder holds the audit record, and a host with no folder and no sink of its own doesn't start), `LogContent`, `UsageLedger`, `UsageInChat`; `Limits:Host:AuditLockTimeout` |
+| Logs, usage and the audit | `Agent:LogDirectory` (its `audit/` folder holds the audit record unless `Agent:AuditDirectory` names another, and a host with no folder and no sink of its own doesn't start), `AuditDirectory`, `LogContent`, `UsageLedger`, `UsageInChat`; `Limits:Host:AuditLockTimeout` |
 | Prices and currency | `Agent:PricesFile`, `PricesUrl`, `RatesUrl`, `RatesFormat`, `RatesFile`, `HostCulture`, `DisplayCurrency` |
 | The web | `Agent:WebSearchProvider`, `GoogleSearchApiKey`, `GoogleSearchEngineId`, `TavilyApiKey`, `SearxngUrl`, `BrowserUrl`, `BrowserUserAgent`, `PageRenderer`, `WebReplay` (the default for eval sessions: off, record or replay) and `ReplayDirectory` (where the saved pages are kept: private, never served; none keeps none) |
 | The limits | `Limits:Turns`, `Limits:Delegation`, `Limits:Host` and `Limits:Web`, each value in its range |

@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Audit.Messages.Holes;
+using LouisAgent.Core.Audit.Messages.Holes.Chains;
 using LouisAgent.Core.Audit.Messages.Holes.Folders;
 using LouisAgent.Core.Audit.Messages.Holes.Locks;
 
@@ -50,4 +51,10 @@ public enum AuditErrorMessage
         """)]
     [Holes(typeof(AuditFolderLinkedHoles))]
     AuditFolderLinked,
+
+    [Description("""
+        The audit record at {Where} went back: this process wrote it up to line {Written}, and its end is now line {End}, so the record was moved, cut or replaced; it takes no calls until its process restarts
+        """)]
+    [Holes(typeof(AuditEndWentBackHoles))]
+    AuditEndWentBack,
 }

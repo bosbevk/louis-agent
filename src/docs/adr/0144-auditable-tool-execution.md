@@ -3,7 +3,8 @@
 **Status:** Accepted · **Date:** 2026-12-07 · **Recorded:** 2026-12-07 (F42.3, Louis's ten picks of that day for
 the parent, his picks A to I for F42.3.1, and his weaker contract for Windows after the spike) · **Amended:**
 2026-12-07 (Louis's picks on the outside review of #697: the full guarantee is conditional on the storage stack,
-and the verifier can't establish the guarantee a record was written under) · **Builds on**
+and the verifier can't establish the guarantee a record was written under; his pick on the boundary review of #697:
+the audit store is mounted apart from every path the agent's tools can change) · **Builds on**
 [0004](0004-arguments-as-data.md) and [0005](0005-guard-the-context.md)
 
 ![0144 at a glance: every tool call goes through one audit record, kept apart from the ledger and the logs; an effect's start is on the disk before it runs; with no sink no tool runs; an effect whose end is lost is unknown, never failed; the chain finds an edit but not a cut end; a record is not an approval](diagrams/0144-auditable-tool-execution.svg)
@@ -50,8 +51,8 @@ and the logs. The host only says where.
   one strict reader. The verifier names the first edit, removed line or reordering it finds, and every verdict says
   what it can't prove: that the end wasn't cut, or that a whole file wasn't written again.
 - **A store behind a seam.** The chain, the readiness and the rule that a failed write breaks the sink until its
-  process starts again live once, over a store. The default store is monthly files under an `audit/` folder of the
-  log folder, kept from two writers by a gate per folder inside a process and an append lock between processes. A
+  process starts again live once, over a store. The default store is monthly files in the folder
+  `Agent:AuditDirectory` names, else an `audit/` folder of the log folder, kept from two writers by a gate per folder inside a process and an append lock between processes. A
   torn last line is kept as it is and the chain goes on in the month's next segment, which names the torn bytes.
   The writer is the process: its lock is held while it lives, so recovery tells a dead writer from a live one by the
   lock the OS lets go, never by time.
@@ -81,6 +82,14 @@ and the logs. The host only says where.
   been copied or moved and the record doesn't keep its writer's guarantee. Every verdict therefore says that
   historical durability is unproved. The current folder's file system must not be treated as evidence of the
   conditions under which its records were written.
+- **The store is mounted apart from the agent's reach.** Where a host runs in a container, the audit store is
+  mounted independently of every path the agent's shell and file tools can modify: a volume of its own, root's,
+  beneath no folder they can write, and the program's settings name it as `Agent:AuditDirectory`. Its name doesn't
+  matter; its independence does. A store mounted inside a folder they can write isn't independent, since a rename
+  there can lay a link where the mount goes, and the container runtime follows it on the next start. A compose test
+  holds each service's own mounts to it. As further protection, not the boundary, the default file store refuses a
+  folder with a link or a reparse point anywhere on the way to it before it makes or opens anything, naming the
+  link.
 - **A record is not an approval.** The MCP server publishes the registry's tools without the tool loop's guards or
   the approval gate, so its calls are recorded, not approved. No part of the framework claims an approval because a
   call was logged.
@@ -89,9 +98,9 @@ and the logs. The host only says where.
 
 | Part | Child |
 |---|---|
-| The record and its format version, the sink and its store seam, the default file, the chain and its verifier, the writer's lock and recovery to unknown, the wrapper every route passes, `EffectNotAppliedException`, no sink no call, every host given the file | F42.3.1 The record |
+| The record and its format version, the sink and its store seam, the default file, the chain and its verifier, the writer's lock and recovery to unknown, the wrapper every route passes, `EffectNotAppliedException`, no sink no call, every host given the file, the audit folder's own setting and every container's separate mount | F42.3.1 The record |
 | The arguments a tool allows in clear, the rest as a keyed hash; refusals, asks and rejections where they happen; the agent, principal and authority; the cause a host sets per turn; a first-party tool with no declared effect refused at registration | F42.3.2 What a record says |
-| Who decided, from each host's authenticated caller; an override for the audit folder; one coverage test over every host and route, the release gate | F42.3.3 Every host writes it |
+| Who decided, from each host's authenticated caller; one coverage test over every host and route, the release gate | F42.3.3 Every host writes it |
 | A MongoDB store behind the same seam, picked by a host's setting | F42.3.4 MongoDB audit store |
 
 ## Consequences

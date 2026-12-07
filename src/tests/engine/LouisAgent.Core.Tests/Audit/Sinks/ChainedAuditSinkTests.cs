@@ -141,4 +141,42 @@ public class ChainedAuditSinkTests
 
         Assert.That(new ChainedAuditSink(store).Guarantee, Is.EqualTo(store.Guarantee));
     }
+
+    /// <summary>
+    /// Once the sink has written, a store whose end has gone back, as a record moved aside and a fresh folder in its
+    /// place leave it, is refused: nothing is written, the refusal names the store and the line it had reached, and
+    /// the sink takes no more calls.
+    /// </summary>
+    [Test]
+    public async Task AStoreWhoseEndWentBack_IsRefused_AndTheSinkStops()
+    {
+        var store = new FakeAuditStore();
+        var sink = new ChainedAuditSink(store);
+        await sink.WriteAsync(Started, CancellationToken.None);
+        store.End = ChainTip.Start;
+
+        AuditUnavailableException? refused = Assert.CatchAsync<AuditUnavailableException>(() =>
+            sink.WriteAsync(Started, CancellationToken.None));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(refused?.Message, Does.Contain(store.Where).And.Contain("line 1"));
+            Assert.That(store.Lines, Has.Count.EqualTo(1));
+            Assert.That(sink.EnsureReady, Throws.InstanceOf<AuditUnavailableException>());
+        });
+    }
+
+    /// <summary>A store whose end moved on past another writer's lines takes the next record after them.</summary>
+    [Test]
+    public async Task AStoreWhoseEndMovedOn_TakesTheNextRecord()
+    {
+        var store = new FakeAuditStore();
+        var sink = new ChainedAuditSink(store);
+        await sink.WriteAsync(Started, CancellationToken.None);
+        store.End = new ChainTip(9, ChainHash.Of("another writer's line"u8));
+
+        await sink.WriteAsync(Started, CancellationToken.None);
+
+        Assert.That(store.Lines.Last().Envelope.Sequence, Is.EqualTo(10));
+    }
 }
