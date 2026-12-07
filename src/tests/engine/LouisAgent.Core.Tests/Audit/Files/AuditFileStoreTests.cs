@@ -303,10 +303,10 @@ public class AuditFileStoreTests
         });
     }
 
-    /// <summary>The sink says what a flushed write gives on this machine, never more.</summary>
+    /// <summary>The store says what a flushed write gives in its own folder, never more.</summary>
     [Test]
-    public void TheGuarantee_IsThisMachines() =>
-        Assert.That(Store().Guarantee, Is.EqualTo(AuditGuarantee.ForThisMachine()));
+    public void TheGuarantee_IsItsFolders() =>
+        Assert.That(Store().Guarantee, Is.EqualTo(AuditGuarantee.ForFolder(_folder)));
 
     /// <summary>The store on the test's folder, with the OS's own lock and the recording folder sync.</summary>
     private AuditFileStore Store() => AuditFileStore.Create(_folder, new OsFileLock(), _syncs, _clock, Limits);

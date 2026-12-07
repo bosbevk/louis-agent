@@ -53,11 +53,14 @@ and the logs. The host only says where.
   torn last line is kept as it is and the chain goes on in the month's next segment, which names the torn bytes.
   The writer is the process: its lock is held while it lives, so recovery tells a dead writer from a live one by the
   lock the OS lets go, never by time.
-- **What the disk guarantees is said, not assumed.** On Linux an effect's start reaches the disk and a new file's
-  name is made durable by a sync of its folder. On Windows the sink reports three facts: the data was acknowledged,
-  reaching persistent media is not established, and a new file's name being durable is not established. The host
-  logs them at start and the verifier's output names them. Windows is never reported as giving Linux's power-loss
-  guarantee, and its guarantee is never called "content flushed".
+- **What the disk guarantees is said, not assumed.** On Linux, on a local disk's file system (ext2, ext3, ext4, xfs
+  or btrfs), an effect's start reaches the disk and a new file's name is made durable by a sync of its folder. The
+  guarantee is decided per audit folder, by the file system it is on, never by the OS alone. Anywhere else, Windows,
+  a network share such as SMB or NFS, a virtual machine's shared folder, an overlay or memory, the sink reports three
+  facts: the data was acknowledged, reaching persistent media is not established, and a new file's name being durable
+  is not established. The host logs them at start and the verifier's output names them. Windows is never reported as
+  giving Linux's power-loss guarantee, and its guarantee is never called "content flushed". The default file store
+  needs the OS's file lock, which .NET doesn't give on macOS, so a host there names a sink of its own.
 - **A record is not an approval.** The MCP server publishes the registry's tools without the tool loop's guards or
   the approval gate, so its calls are recorded, not approved. No part of the framework claims an approval because a
   call was logged.

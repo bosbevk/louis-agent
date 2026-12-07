@@ -513,7 +513,12 @@ folder that holds it is synced too. On Windows the spike read Microsoft's pages 
 new file's name survive a power cut, and the stronger write-through needs sector-aligned writes. Louis chose to keep
 Windows working with a weaker contract said plainly rather than build a protocol that still couldn't prove the name:
 the sink reports three facts, data acknowledged, persistent media not established, a new name not established, the
-host logs them at start, and Windows is never reported as equal to Linux.
+host logs them at start, and Windows is never reported as equal to Linux. The code review then found that Linux
+alone wasn't enough: both sites run Linux, but write their logs to an Azure Files share over SMB, and Linux's SMB
+client answers a folder's sync without doing it (samba-technical, May 2018). So the guarantee is decided per folder,
+by the file system the mount names, and only a local disk's (ext2, ext3, ext4, xfs, btrfs) gets the full one. A
+probe in a container on .NET 11 read `ext4` for a named volume, `9p` for a bind-mounted Windows folder, `overlay`
+for the container's root and `tmpfs` for memory, each its own mount's name.
 
 The safety rule is a Null Object that fails closed. An engine with no sink runs no tool, read or effect, and the model
 reads that the audit is unavailable, never that the tool failed; a host with no log folder and no sink of its own

@@ -833,11 +833,16 @@ one, a reordering, or torn bytes no later segment names. Every verdict also says
 an edit, but not a cut end or a whole file written again, which needs a checkpoint outside the writer, and a
 record's durability is its writer's, which the chain can't see.
 
-What the disk guarantees differs by platform, and the sink says which, as three facts. On Linux all three hold: the
-data was acknowledged, it reached persistent media, and a new file's name is durable. Anywhere else, Windows among
-them, only the first is established: Windows documents no sync of a folder, so a new file's first seconds there
-aren't proved to survive a power cut. The host logs the facts at start. A Windows host is never reported as giving
-Linux's guarantee.
+What the disk guarantees differs by where the audit folder is, and the sink says which, as three facts. On Linux, on
+a local disk's file system (ext2, ext3, ext4, xfs or btrfs), all three hold: the data was acknowledged, it reached
+persistent media, and a new file's name is durable. The store reads its folder's file system when it is made, with
+.NET's `DriveInfo`, which under Linux names the mount the folder is on. Anywhere else only the first is established.
+On Windows that's because Windows documents no sync of a folder, so a new file's first seconds there aren't proved to
+survive a power cut. On Linux it's a network share, such as the sites' Azure Files over SMB, whose client answers a
+folder's sync without doing it, or Docker Desktop's bind mount of a Windows folder (`9p`), an overlay or memory; a
+file system that can't be read counts the same. The host logs the facts at start. Such a host is never reported as
+giving the full guarantee. On macOS the default file store doesn't open at all, since .NET gives no OS file lock
+there, so a host on macOS names a sink of its own.
 
 A record of a call is not an approval of it. The MCP server publishes the registry's tools without the tool loop's
 guards or the approval gate of part 19, so its calls are recorded, not approved. One tool the MCP server adds itself,
@@ -918,7 +923,7 @@ This part is for looking things up: every folder and file of core, and what's in
 | `Audit/Sinks/` | `IAuditSink`, what an engine is handed; `ChainedAuditSink`, the chain and the broken rule over an `IAuditStore`; `NoAuditSink`, never ready; `AuditDurability` and `AuditUnavailableException` |
 | `Audit/Files/` | The default store: `AuditFileStore`, `AuditFolder` (`audit/` under the log folder), `AuditGate` (one per folder in a process), `WriterLock` and `AuditRecovery`; in `Segments/` the files' names and their lines as on the disk |
 | `Audit/Verification/` | `AuditVerifier.Verify(folder)`, its `AuditVerdict`, the `ChainBreak` and `ChainProblem` it names, `TornTail` and the `AuditLimit`s every verdict carries |
-| `Audit/Platform/` | `IFileLock` and `OsFileLock`, `IFolderSync` and `OsFolderSync`, and `AuditGuarantee`, the three facts a flushed write gives on this machine |
+| `Audit/Platform/` | `IFileLock` and `OsFileLock`, `IFolderSync` and `OsFolderSync`, and `AuditGuarantee`, the three facts a flushed write gives in a folder, by its OS and its file system |
 | `Hosting/Audit/AuditRecord.cs` | `Open`: the program's own sink, else the file under `Agent:LogDirectory`, recovered at start with its guarantee logged; neither stops the host |
 | `LouisAgent.Core.Anthropic` ([its doc](LouisAgent.Core.Anthropic.md)) | `AnthropicUsageMapper` (cache writes, and the 1-hour part from the raw response or the stream's `message_start`) and `AnthropicPromptCaching` (marker 1 on a copy of the system prompt with the profile's `CacheTtl`, marker 2 the top-level `cache_control`, 5 minutes) |
 | `Prompting/Providers/MarkdownSkillProvider.cs`, `CompositeSkillProvider.cs` | Every skill file we control is plain markdown read by `MarkdownSkillProvider`; `CompositeSkillProvider` joins them into the system prompt (CL13: the seam's implementations in `Providers/`) |

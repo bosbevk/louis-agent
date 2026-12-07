@@ -38,6 +38,7 @@ public sealed class AuditFileStore : IAuditStore
         _clock = clock;
         _limits = limits;
         _gate = AuditGate.For(folder);
+        Guarantee = AuditGuarantee.ForFolder(folder);
     }
 
     /// <summary>The folder the monthly files are in.</summary>
@@ -47,7 +48,7 @@ public sealed class AuditFileStore : IAuditStore
     public string Writer => _writer.Id;
 
     /// <inheritdoc />
-    public AuditGuarantee Guarantee { get; } = AuditGuarantee.ForThisMachine();
+    public AuditGuarantee Guarantee { get; }
 
     /// <summary>
     /// Makes the folder if it's missing, each new one synced in its parent, takes this process's writer of it, and
