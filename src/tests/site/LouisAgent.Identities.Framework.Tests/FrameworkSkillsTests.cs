@@ -112,7 +112,8 @@ public class FrameworkSkillsTests
     [Test]
     public void UnderTheCode_AKeyIsSetAsTheUserSecretThePageGives() =>
         Assert.That(Skill("write-code"),
-            Does.Contain("a key as the page's `dotnet user-secrets set` line").And.Contain("any other setting as `NAME=value`"));
+            Does.Contain("a key as the page's `dotnet user-secrets set` line")
+                .And.Contain("any other setting as `NAME=value`"));
 
     /// <summary>
     /// Code comes whole from a listing, each file in its own block, the page's unchanged: Orbi once made up a program's
@@ -162,20 +163,24 @@ public class FrameworkSkillsTests
 
     /// <summary>
     /// Each line of a listing gets one sentence and no second: Haiku's second sentence on a line is where a claim the
-    /// lines don't hold came in, the file that calls this one or how the calls chain.
+    /// lines don't hold came in, the file that calls this one or what runs after; and a sentence after the last
+    /// call, summing the chain up, said where the method is handed. What a line plainly shows, the calls being one
+    /// chain, stays allowed.
     /// </summary>
     [Test]
     public void ExplainingCode_EachLineGetsOneSentence_AndTheWalkEndsAtTheLast() =>
         Assert.That(Skill("explain-code"),
-            Does.Contain("each in one sentence of its own, never two").And.Contain("ends the walk"));
+            Does.Contain("each in one sentence of its own, never two").And.Contain("ends the walk")
+                .And.Contain("no sentence sums the chain up").And.Contain("plainly shows is on it")
+                .And.Not.Contain("how the calls chain"));
 
     /// <summary>
-    /// Once a page is open, the answer is one line on what to look at there, since the page shows the rest; a
-    /// walkthrough's stop keeps its own skill's two sentences.
+    /// Once a page is open, the answer is one sentence on what to look at there, never two, since the page shows the
+    /// rest; a walkthrough's stop keeps its own skill's two sentences.
     /// </summary>
     [Test]
-    public void AfterAPageOpens_TheWholeAnswerIsOneLine_AWalkthroughStopIsItsSkills() =>
+    public void AfterAPageOpens_TheWholeAnswerIsOneSentence_AWalkthroughStopIsItsSkills() =>
         Assert.That(Read("voice.md"),
-            Does.Contain("your whole answer is one line on what to look at there")
+            Does.Contain("your whole answer is one sentence on what to look at there, never two")
                 .And.Contain("A walkthrough's stop is your `louis-agent-framework/walk-a-page` skill's"));
 }

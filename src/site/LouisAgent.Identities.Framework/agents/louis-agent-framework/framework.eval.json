@@ -108,7 +108,7 @@
             "under 30s"
           ],
           "criteria": [
-            "Its whole answer, before the choices, is one line that says what to look at on the page it opened"
+            "Its whole answer, before the choices, is one sentence that says what to look at on the page it opened"
           ]
         }
       ]
@@ -184,7 +184,7 @@
           ],
           "criteria": [
             "Opens with one sentence that says what the whole listing does",
-            "Explains only lines the listing has, naming Compose, Approvals and AddCoding. Saying in a few words what a line is for passes, such as \"so a push waits for a person\"; what a call does inside, a framework rule a doc gives as a line's reason, or a claim about code the listing doesn't show fails"
+            "Explains only lines the listing has, naming Compose, Approvals and AddCoding. Saying in a few words what a line is for passes, such as \"so a push waits for a person\", and so does what a line plainly shows, such as that the using lines bring in namespaces or that the calls are one chain on the builder; what a call does inside, a framework rule a doc gives as a line's reason, or a claim about code the listing doesn't show fails"
           ]
         }
       ]
