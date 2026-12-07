@@ -127,6 +127,26 @@ public class CodingAppSettingsTests
     }
 
     /// <summary>
+    /// In its container each coding program keeps its audit record at /audit, the volume's own mount, apart from the
+    /// logs folder the runner can write.
+    /// </summary>
+    [TestCase("LouisAgent.CodingApi")]
+    [TestCase("LouisAgent.CodingCli")]
+    [TestCase("LouisAgent.CodingAcp")]
+    [TestCase("LouisAgent.CodingMcp")]
+    public void InItsContainer_TheAuditRecordIsAtAudit(string program) =>
+        Assert.That(AuditFolderSetting.Of(FolderOf(program), "Docker"), Is.EqualTo("/audit"));
+
+    /// <summary>A local run keeps its audit record in its log folder's audit/, naming no folder for it.</summary>
+    [TestCase("LouisAgent.CodingApi")]
+    [TestCase("LouisAgent.CodingCli")]
+    [TestCase("LouisAgent.CodingAcp")]
+    [TestCase("LouisAgent.CodingMcp")]
+    public void ALocalRun_KeepsTheAuditRecordUnderItsLogs(string program) =>
+        Assert.That(AuditFolderSetting.Of(FolderOf(program), "Development"),
+            Is.EqualTo(Path.Combine("../../logs", "audit")));
+
+    /// <summary>
     /// The compose service that runs a coding program sets only settings its appsettings.json names, under their keys,
     /// and the platform's own names.
     /// </summary>

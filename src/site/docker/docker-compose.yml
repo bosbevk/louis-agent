@@ -39,9 +39,9 @@ services:
     # container is removed.
     volumes:
       - ../logs:/logs
-      # The audit record, laid over the logs' audit folder in a volume of its own, so the site's program run on the
-      # PC, which writes the same logs folder, never shares its chain.
-      - site-audit:/logs/audit
+      # The audit record, in a volume of its own mounted beside the logs, so the site's program run on the PC, which
+      # writes the same logs folder, never shares its chain, and no rename in that folder moves it.
+      - site-audit:/audit
       - ../data:/data
 
   # Where the sites keep their chats: MongoDB 7.0, as CI runs it. Reached only on the compose network, with no port on
@@ -83,7 +83,7 @@ services:
     volumes:
       - ../logs/framework:/logs
       # The framework site's audit record, in a volume of its own for the same reason as the site's.
-      - framework-audit:/logs/audit
+      - framework-audit:/audit
       - ../data/framework:/data
 
 volumes:

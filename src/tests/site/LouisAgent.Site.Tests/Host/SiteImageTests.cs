@@ -1,3 +1,4 @@
+using LouisAgent.Testing.Containers;
 using Microsoft.Extensions.Configuration;
 
 namespace LouisAgent.Site.Tests.Host;
@@ -15,6 +16,9 @@ public class SiteImageTests
 
     /// <summary>The file the base image lists its package servers in, as the image's next line names it.</summary>
     private const string UbuntusSources = @"/etc/apt/sources.list.d/ubuntu.sources \";
+
+    /// <summary>The sites' compose file, from the repository's root.</summary>
+    private const string Compose = "src/site/docker/docker-compose.yml";
 
     /// <summary>A file's lines, each trimmed.</summary>
     private static string[] Lines(string path) =>
@@ -57,21 +61,44 @@ public class SiteImageTests
             Does.Contain("- \"127.0.0.1:${SITE_PORT:-5080}:8080\""));
 
     /// <summary>
-    /// Each site's container keeps its audit record in a named volume of its own, never in the logs folder its program
-    /// writes when it runs on the PC, so no folder's record has a writer on Windows and one in Linux at once.
+    /// Each site's container keeps its audit record in a named volume of its own, mounted at /audit beside its logs
+    /// and never under them, so no folder's record has a writer on Windows and one in Linux at once, and no rename in
+    /// the logs folder moves it.
     /// </summary>
-    [Test]
-    public void EachSitesContainer_KeepsItsAuditRecordInAVolume()
+    [TestCase("site", "site-audit")]
+    [TestCase("framework", "framework-audit")]
+    public void EachSitesContainer_MountsItsAuditVolumeInAPlaceOfItsOwn(string service, string volume)
     {
-        var compose = Lines("src/site/docker/docker-compose.yml");
-        var declared = compose.Skip(Array.LastIndexOf(compose, "volumes:"));
+        string compose = Path.Combine(TestPaths.RepoRoot, Compose);
+        var mounts = ComposeMounts.Of(compose, service);
+        var declared = Lines(Compose).Skip(Array.LastIndexOf(Lines(Compose), "volumes:"));
 
         Assert.Multiple(() =>
         {
-            Assert.That(compose, Does.Contain("- site-audit:/logs/audit"));
-            Assert.That(compose, Does.Contain("- framework-audit:/logs/audit"));
-            Assert.That(declared, Does.Contain("site-audit:").And.Contain("framework-audit:"));
+            Assert.That(mounts, Does.Contain((volume, "/audit")));
+            Assert.That(mounts.Select(mount => mount.Target), Does.Contain("/logs").And.Not.Contain("/logs/audit"));
+            Assert.That(declared, Does.Contain($"{volume}:"));
         });
+    }
+
+    /// <summary>
+    /// No site's container mounts one folder beneath another it mounts, so a rename in the outer folder can never move
+    /// where the inner one is mounted when the container next starts.
+    /// </summary>
+    [Test]
+    public void NoService_MountsOneFolderBeneathAnother()
+    {
+        string compose = Path.Combine(TestPaths.RepoRoot, Compose);
+
+        var nested =
+            from service in ComposeMounts.Services(compose)
+            let targets = ComposeMounts.Of(compose, service).Select(mount => mount.Target).ToList()
+            from inner in targets
+            from outer in targets
+            where inner.StartsWith($"{outer.TrimEnd('/')}/", StringComparison.Ordinal)
+            select $"{service}: {inner} under {outer}";
+
+        Assert.That(nested, Is.Empty);
     }
 
     /// <summary>

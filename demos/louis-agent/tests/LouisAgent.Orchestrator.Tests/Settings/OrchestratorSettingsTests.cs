@@ -1,3 +1,4 @@
+using LouisAgent.Core.Config;
 using LouisAgent.Core.Hosting.Audit;
 using LouisAgent.Orchestrator;
 using System.Globalization;
@@ -80,8 +81,8 @@ public class OrchestratorSettingsTests
             Throws.InvalidOperationException.With.Message.Contains("Orchestrator:ReplayErrorsDirectory"));
 
     /// <summary>
-    /// The folders root writes in are the state folder, the comms log's, the log folder and the audit record's inside
-    /// it, each guarded; with no log folder there is neither to guard.
+    /// The folders root writes in are the state folder, the comms log's, the log folder and the audit record's, the
+    /// one named for it or else inside the log folder, each guarded; with no log folder there is neither to guard.
     /// </summary>
     [Test]
     public void TheFoldersRootWritesIn_AreTheStateTheCommsLogsTheLogFolderAndItsAudit()
@@ -94,11 +95,20 @@ public class OrchestratorSettingsTests
             ("CommsLog", Path.Combine(root, "comms", "comms.md")));
 
         string[] stateAndComms = [Path.Combine(root, "state"), Path.Combine(root, "comms")];
+        string named = Path.Combine(root, "state", "audit");
+        var namedAudit = new AgentOptions
+        {
+            LogDirectory = logs,
+            AuditDirectory = named
+        };
         Assert.Multiple(() =>
         {
-            Assert.That(options.FoldersRootWritesIn(logs),
+            Assert.That(options.FoldersRootWritesIn(new AgentOptions { LogDirectory = logs }),
                 Is.EqualTo(stateAndComms.Append(logs).Append(audit).Select(Path.GetFullPath)));
-            Assert.That(options.FoldersRootWritesIn(null), Is.EqualTo(stateAndComms.Select(Path.GetFullPath)));
+            Assert.That(options.FoldersRootWritesIn(namedAudit),
+                Is.EqualTo(stateAndComms.Append(logs).Append(named).Select(Path.GetFullPath)));
+            Assert.That(options.FoldersRootWritesIn(new AgentOptions()),
+                Is.EqualTo(stateAndComms.Select(Path.GetFullPath)));
         });
     }
 

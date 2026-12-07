@@ -47,8 +47,9 @@ services:
     volumes:
       - ../../../:/workspace
       - ../logs:/logs
-      # The audit record, laid over the logs' audit folder: root's, out of reach of the runner and the agent's tools.
-      - audit:/logs/audit
+      # The audit record, root's, mounted in a place of its own beside the logs, never under a folder the runner can
+      # write, so no rename there can move it into the agent's reach.
+      - audit:/audit
       - ${REPOSITORIES_PATH}:/repositories
     stdin_open: true
     tty: true
@@ -83,8 +84,9 @@ services:
     volumes:
       - ../../../:/workspace
       - ../logs:/logs
-      # The audit record, laid over the logs' audit folder: root's, out of reach of the runner and the agent's tools.
-      - audit:/logs/audit
+      # The audit record, root's, mounted in a place of its own beside the logs, never under a folder the runner can
+      # write, so no rename there can move it into the agent's reach.
+      - audit:/audit
       - ${REPOSITORIES_PATH}:/repositories
     stdin_open: true
     networks:
@@ -129,8 +131,9 @@ services:
       # The skills, the API's alone: a named volume no other service mounts, seeded once from the image's seed.
       - skills:/skills
       - ../logs:/logs
-      # The audit record, laid over the logs' audit folder: root's, out of reach of the runner and the agent's tools.
-      - audit:/logs/audit
+      # The audit record, root's, mounted in a place of its own beside the logs, never under a folder the runner can
+      # write, so no rename there can move it into the agent's reach.
+      - audit:/audit
       - ${REPOSITORIES_PATH}:/repositories
     networks:
       - default
@@ -161,8 +164,9 @@ services:
     volumes:
       - ../../../:/workspace
       - ../logs:/logs
-      # The audit record, laid over the logs' audit folder: root's, out of reach of the runner and the agent's tools.
-      - audit:/logs/audit
+      # The audit record, root's, mounted in a place of its own beside the logs, never under a folder the runner can
+      # write, so no rename there can move it into the agent's reach.
+      - audit:/audit
       - ${REPOSITORIES_PATH}:/repositories
     stdin_open: true
     tty: true

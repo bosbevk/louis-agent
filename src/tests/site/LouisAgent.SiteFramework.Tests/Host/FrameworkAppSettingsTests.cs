@@ -99,4 +99,14 @@ public class FrameworkAppSettingsTests
         Assert.That(
             BlankSettings.Differences(WebApplication.CreateBuilder, SiteFrameworkApiComposition.Compose, File),
             Is.Empty);
+
+    /// <summary>In its container the framework's site keeps its audit record at /audit, its volume's mount.</summary>
+    [Test]
+    public void InItsContainer_TheAuditRecordIsAtAudit() =>
+        Assert.That(AuditFolderSetting.Of(Folder, "Docker"), Is.EqualTo("/audit"));
+
+    /// <summary>Run on the PC, the framework's site keeps its audit record in its log folder's audit/.</summary>
+    [Test]
+    public void ALocalRun_KeepsTheAuditRecordUnderItsLogs() =>
+        Assert.That(AuditFolderSetting.Of(Folder, "Development"), Is.EqualTo(Path.Combine("../logs", "audit")));
 }
