@@ -71,6 +71,8 @@ own: its test jobs in `tests.md`, or detail it reads only when needed, as `answe
 | Ship | `open-a-pull-request` | A pull request is opened, or its body written |
 | Write | `write-the-docs` | A doc, a guide, a README, an ADR or a write-up is written or rewritten (the technical writer) |
 | Write | `write-the-framework` | A framework doc or page is checked against the code, or a framework page changes (the framework writer) |
+| Write | `write-a-prompt` | A prompt our agents read is written or changed: a voice, an agent's skill, the principles |
+| Write | `describe-a-tool` | A tool's words are written or changed: its description, its parameters', its line in a toolset skill, its answers |
 | Write | `draw-a-diagram` | A picture in the docs is added or changed |
 | Site and brand | `research-the-market` | A slogan, a heading, positioning or a brand audit is asked for, or copy is to be written |
 | Site and brand | `design-a-page` | A page or a section is planned, reordered or redesigned, always on our framework |

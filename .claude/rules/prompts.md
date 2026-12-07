@@ -26,5 +26,9 @@ why: [ADR 0011](../../src/docs/adr/0011-prompts-are-content.md) (prompts are con
 - **A changed prompt or tool text changes a golden file.** What the model reads is pinned. So regenerate the
   golden files and review their diff before the step is shown. The commands are in `src/docs/guides/write-tests.md`,
   under *Regenerate a golden file*.
+- **A change goes through [`/write-a-prompt`](../skills/write-a-prompt/SKILL.md)**: the whole prompt read first, the
+  rule that owns the behaviour changed, its impact on the agent's eval said, and live runs on the models it ships on.
+  A tool's words, its description, its skill line and its answers, go through
+  [`/describe-a-tool`](../skills/describe-a-tool/SKILL.md).
 - **A built-in prompt is read only from the assembly** (ADR 0018). A host or a container that is running shows
   a changed prompt only after a build.

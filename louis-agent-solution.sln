@@ -165,6 +165,18 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "write-a-skill", "write-a-sk
 		.claude\skills\write-a-skill\tests.md = .claude\skills\write-a-skill\tests.md
 	EndProjectSection
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "write-a-prompt", "write-a-prompt", "{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C84}"
+	ProjectSection(SolutionItems) = preProject
+		.claude\skills\write-a-prompt\SKILL.md = .claude\skills\write-a-prompt\SKILL.md
+		.claude\skills\write-a-prompt\tests.md = .claude\skills\write-a-prompt\tests.md
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "describe-a-tool", "describe-a-tool", "{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C85}"
+	ProjectSection(SolutionItems) = preProject
+		.claude\skills\describe-a-tool\SKILL.md = .claude\skills\describe-a-tool\SKILL.md
+		.claude\skills\describe-a-tool\tests.md = .claude\skills\describe-a-tool\tests.md
+	EndProjectSection
+EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "plan-a-feature", "plan-a-feature", "{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C67}"
 	ProjectSection(SolutionItems) = preProject
 		.claude\skills\plan-a-feature\SKILL.md = .claude\skills\plan-a-feature\SKILL.md
@@ -2662,6 +2674,8 @@ Global
 		{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C65} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C63}
 		{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C66} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C65}
 		{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C74} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C65}
+		{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C84} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C65}
+		{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C85} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C65}
 		{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C67} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C65}
 		{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C78} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C65}
 		{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C68} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C65}
