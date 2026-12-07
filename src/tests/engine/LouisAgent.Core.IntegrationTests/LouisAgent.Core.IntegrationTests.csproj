@@ -23,6 +23,8 @@
     <ProjectReference Include="..\..\shared\LouisAgent.Testing\LouisAgent.Testing.csproj" />
     <!-- The Anthropic provider, so the documents' proof builds a model as a host does (F171.1 step 2). -->
     <ProjectReference Include="..\..\..\engine\LouisAgent.Core.Anthropic\LouisAgent.Core.Anthropic.csproj" />
+    <!-- The audit record's file store as a process of its own, two of which append at once. -->
+    <ProjectReference Include="..\LouisAgent.Audit.TestHost\LouisAgent.Audit.TestHost.csproj" />
   </ItemGroup>
 
   <ItemGroup>

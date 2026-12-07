@@ -1,0 +1,248 @@
+using System.Text.Json;
+using LouisAgent.Core.Audit.Files;
+using LouisAgent.Core.Audit.Integrity;
+using LouisAgent.Core.Audit.Platform;
+using LouisAgent.Core.Audit.Records;
+using LouisAgent.Core.Audit.Sinks;
+using Microsoft.Extensions.Time.Testing;
+
+namespace LouisAgent.Core.Tests.Audit.Files;
+
+/// <summary>
+/// The default store, a folder of monthly files: a flushed line is on the disk when its write returns, the chain runs
+/// on across months, a new name is synced after its line is written, a torn last line is never written after, and
+/// many writers keep one chain.
+/// </summary>
+public class AuditFileStoreTests
+{
+    private static readonly DateTimeOffset LastMinuteOfNovember = new(2026, 11, 30, 23, 59, 0, TimeSpan.Zero);
+
+    private string _logs = "";
+    private string _folder = "";
+    private FakeTimeProvider _clock = null!;
+    private RecordingFolderSync _syncs = null!;
+
+    /// <summary>A logs folder of its own, an audit folder not yet in it, and a clock at November's end.</summary>
+    [SetUp]
+    public void MakeTheLogsFolder()
+    {
+        _logs = Directory.CreateTempSubdirectory("audit-store-").FullName;
+        _folder = Path.Combine(_logs, "audit");
+        _clock = new FakeTimeProvider(LastMinuteOfNovember);
+        _syncs = new RecordingFolderSync();
+    }
+
+    /// <summary>Takes the logs folder away again.</summary>
+    [TearDown]
+    public void RemoveTheLogsFolder() => Directory.Delete(_logs, recursive: true);
+
+    /// <summary>A flushed write's line is in the file, whole and first in the chain, when the write returns.</summary>
+    [Test]
+    public async Task AFlushedWrite_IsReadBackWhenItReturns()
+    {
+        ChainedAuditSink sink = Sink();
+
+        await sink.WriteAsync(Record("op-1"), AuditDurability.Flushed, CancellationToken.None);
+
+        List<AuditLine> lines = Lines("audit-2026-11.jsonl");
+        Assert.Multiple(() =>
+        {
+            Assert.That(lines, Has.Count.EqualTo(1));
+            Assert.That(lines[0].Envelope.Sequence, Is.EqualTo(1));
+            Assert.That(lines[0].Envelope.Previous, Is.EqualTo(ChainTip.Start.Hash));
+            Assert.That(JsonSerializer.Deserialize<AuditEvent>(lines[0].RecordBytes, AuditJson.Options),
+                Is.EqualTo(Record("op-1")));
+        });
+    }
+
+    /// <summary>A new month's first line names the month before's last hash, and its sequence carries on.</summary>
+    [Test]
+    public async Task TheChain_CarriesOnIntoTheNextMonth()
+    {
+        ChainedAuditSink sink = Sink();
+
+        await sink.WriteAsync(Record("op-1"), AuditDurability.Flushed, CancellationToken.None);
+        _clock.Advance(TimeSpan.FromMinutes(2));
+        await sink.WriteAsync(Record("op-2"), AuditDurability.Flushed, CancellationToken.None);
+
+        AuditLine november = Lines("audit-2026-11.jsonl").Single();
+        AuditLine december = Lines("audit-2026-12.jsonl").Single();
+        Assert.Multiple(() =>
+        {
+            Assert.That(december.Envelope.Previous, Is.EqualTo(november.Envelope.Hash));
+            Assert.That(december.Envelope.Sequence, Is.EqualTo(2));
+        });
+    }
+
+    /// <summary>A missing folder is made, each new one synced in its parent, outermost first.</summary>
+    [Test]
+    public void ANewFolder_IsSyncedInItsParent_BeforeTheStoreIsMade()
+    {
+        string deep = Path.Combine(_logs, "deep");
+        _folder = Path.Combine(deep, "audit");
+
+        AuditFileStore store = Store();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(_syncs.Syncs.Select(sync => sync.Folder), Is.EqualTo((string[])[_logs, deep]));
+            Assert.That(store.Where, Is.EqualTo(_folder));
+        });
+    }
+
+    /// <summary>A folder whose new name can't be synced gives no store at all.</summary>
+    [Test]
+    public void AFolderThatCannotBeSynced_GivesNoStore()
+    {
+        _syncs.Fails = true;
+
+        Assert.That(Store, Throws.InstanceOf<IOException>());
+    }
+
+    /// <summary>A month's new file is synced in its folder after its first line, and never again after.</summary>
+    [Test]
+    public async Task ANewMonthsFile_IsSyncedAfterItsFirstLine_AndOnlyThen()
+    {
+        ChainedAuditSink sink = Sink();
+        _syncs.Syncs.Clear();
+
+        await sink.WriteAsync(Record("op-1"), AuditDurability.Flushed, CancellationToken.None);
+        await sink.WriteAsync(Record("op-2"), AuditDurability.Flushed, CancellationToken.None);
+
+        Assert.That(_syncs.Syncs, Is.EqualTo((List<(string, int)>)[(_folder, 1)]));
+    }
+
+    /// <summary>A write that fails leaves the sink refusing every call, and nothing more is written.</summary>
+    [Test]
+    public void AFailedWrite_LeavesTheSinkTakingNoCalls()
+    {
+        ChainedAuditSink sink = Sink();
+        _syncs.Fails = true;
+
+        AuditUnavailableException? failed = Assert.CatchAsync<AuditUnavailableException>(() =>
+            sink.WriteAsync(Record("op-1"), AuditDurability.Flushed, CancellationToken.None));
+        _syncs.Fails = false;
+        AuditUnavailableException? refused = Assert.Catch<AuditUnavailableException>(sink.EnsureReady);
+        Assert.CatchAsync<AuditUnavailableException>(() =>
+            sink.WriteAsync(Record("op-2"), AuditDurability.Flushed, CancellationToken.None));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(failed?.Message, Does.Contain("could not be written").And.Contain("the disk refused the sync"));
+            Assert.That(refused?.Message, Does.Contain("takes no calls until its process restarts"));
+            Assert.That(Lines("audit-2026-11.jsonl"), Has.Count.EqualTo(1));
+        });
+    }
+
+    /// <summary>A torn last line is never written after: the file stays as it was, and the sink stops.</summary>
+    [Test]
+    public async Task ATornLastLine_IsNeverWrittenAfter()
+    {
+        ChainedAuditSink sink = Sink();
+        await sink.WriteAsync(Record("op-1"), AuditDurability.Flushed, CancellationToken.None);
+        string file = Path.Combine(_folder, "audit-2026-11.jsonl");
+        await File.AppendAllTextAsync(file, """{"v":1,"se""");
+        byte[] torn = await File.ReadAllBytesAsync(file);
+
+        AuditUnavailableException? failed = Assert.CatchAsync<AuditUnavailableException>(() =>
+            sink.WriteAsync(Record("op-2"), AuditDurability.Flushed, CancellationToken.None));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(failed?.Message, Does.Contain("isn't a whole audit line"));
+            Assert.That(File.ReadAllBytes(file), Is.EqualTo(torn));
+            Assert.That(sink.EnsureReady, Throws.InstanceOf<AuditUnavailableException>());
+        });
+    }
+
+    /// <summary>A line another sink wrote is read before the next, so each carries the file's own chain on.</summary>
+    [Test]
+    public async Task AnotherSinksLine_IsReadBeforeTheNext()
+    {
+        ChainedAuditSink first = Sink();
+        ChainedAuditSink second = Sink();
+
+        await first.WriteAsync(Record("op-1"), AuditDurability.Flushed, CancellationToken.None);
+        await second.WriteAsync(Record("op-2"), AuditDurability.Flushed, CancellationToken.None);
+        await first.WriteAsync(Record("op-3"), AuditDurability.Buffered, CancellationToken.None);
+
+        AssertOneChain(Lines("audit-2026-11.jsonl"), 3);
+    }
+
+    /// <summary>Many writes at once through two sinks on one folder leave one chain, with no sequence twice.</summary>
+    [Test]
+    public async Task ManyWritesAtOnce_ThroughTwoSinks_LeaveOneChain()
+    {
+        ChainedAuditSink[] sinks = [Sink(), Sink()];
+
+        IEnumerable<Task> writes = Enumerable.Range(0, 80).Select(number =>
+            sinks[number % 2].WriteAsync(Record($"op-{number}"), AuditDurability.Flushed, CancellationToken.None));
+        await Task.WhenAll(writes);
+
+        AssertOneChain(Lines("audit-2026-11.jsonl"), 80);
+    }
+
+    /// <summary>A write still waiting for the folder's gate can be cancelled, and the sink is ready after it.</summary>
+    [Test]
+    public async Task AWriteWaitingForTheGate_CanBeCancelled_AndTheSinkStaysReady()
+    {
+        ChainedAuditSink sink = Sink();
+        IDisposable held = await AuditGate.For(_folder).EnterAsync(CancellationToken.None);
+        using var cancel = new CancellationTokenSource();
+
+        Task waiting = sink.WriteAsync(Record("op-1"), AuditDurability.Flushed, cancel.Token);
+        await cancel.CancelAsync();
+        Assert.CatchAsync<OperationCanceledException>(() => waiting);
+        held.Dispose();
+
+        Assert.That(sink.EnsureReady, Throws.Nothing);
+    }
+
+    /// <summary>The sink says what a flushed write gives on this machine, never more.</summary>
+    [Test]
+    public void TheGuarantee_IsThisMachines() =>
+        Assert.That(Store().Guarantee, Is.EqualTo(AuditGuarantee.ForThisMachine()));
+
+    /// <summary>The store on the test's folder, with the OS's own lock and the recording folder sync.</summary>
+    private AuditFileStore Store() => AuditFileStore.Create(_folder, new OsFileLock(), _syncs, _clock);
+
+    /// <summary>The audit record over a store on the test's folder.</summary>
+    private ChainedAuditSink Sink() => new(Store());
+
+    /// <summary>A call's end, the same for every number but its operation.</summary>
+    private static AuditEvent Record(string operation) => new(operation, "call-1", "WriteFile",
+        new AuditEffect(ReadOnly: false, Destructive: true, Idempotent: false, OpenWorld: false), AuditStage.Ended,
+        AuditOutcome.Ran, "s-1", 1, "cli", "w-1", LastMinuteOfNovember);
+
+    /// <summary>Every line of a month's file, each read strictly; a line that doesn't read fails the test.</summary>
+    private List<AuditLine> Lines(string fileName)
+    {
+        byte[] bytes = File.ReadAllBytes(Path.Combine(_folder, fileName));
+        Assert.That(bytes.Length == 0 || bytes[^1] == '\n', Is.True, $"{fileName} doesn't end in a whole line");
+
+        List<AuditLine> lines = [];
+        int start = 0;
+        for (int end = Array.IndexOf(bytes, (byte)'\n'); end >= 0; end = Array.IndexOf(bytes, (byte)'\n', start))
+        {
+            if (!AuditEnvelope.TryRead(bytes.AsSpan(start..end), out AuditLine? line, out EnvelopeProblem? problem))
+                Assert.Fail($"line {lines.Count + 1} of {fileName} doesn't read: {problem}");
+            lines.Add(line!);
+            start = end + 1;
+        }
+
+        return lines;
+    }
+
+    /// <summary>The lines are one chain: sequence 1 upward, each naming the hash of the one before.</summary>
+    private static void AssertOneChain(List<AuditLine> lines, int count)
+    {
+        Assert.That(lines, Has.Count.EqualTo(count));
+        ChainTip tip = ChainTip.Start;
+        foreach (AuditLine line in lines)
+        {
+            Assert.That(line.Envelope.Previous, Is.EqualTo(tip.Hash), $"line {tip.Sequence + 1}");
+            Assert.That(line.Envelope.Sequence, Is.EqualTo(tip.Sequence + 1));
+            tip = line.Tip;
+        }
+    }
+}

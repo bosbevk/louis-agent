@@ -279,6 +279,14 @@ replacement published mid-run doesn't change the version that runs, that a publi
 skills, half of them approved only once the newer version is out, never approves a version that wasn't read, and
 that a stopped owner refuses. The owner proves a draft by running it, so they need Python, and skip without it.
 
+The audit record's file is tested across processes for the same reason: the OS's file lock belongs to a process, so
+only two processes can show it keeps two writers apart. `AppendAcrossProcessesTests`, in
+`LouisAgent.Core.IntegrationTests`, starts `LouisAgent.Audit.TestHost` twice, a small program that appends a number
+of flushed records to an audit folder as one writer. Both wait for a file the test makes once they are running, so
+they append together, and the test then reads every line strictly and holds that every record is there once, the
+sequence counts up with no number twice, and each line names the hash of the one before. CI runs it on Ubuntu, where
+the lock is Linux's `fcntl` lock, and it runs on Windows here.
+
 The ACP server is also tested as a process, the way Rider starts it, in `LouisAgent.Acp.IntegrationTests`. It
 starts `LouisAgent.Acp.TestHost`, a small program that runs the server on the builder's host with the console
 lifetime, over a model that waits until the stop cancels it, and that writes a line to stdout when the host is

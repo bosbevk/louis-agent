@@ -1,0 +1,108 @@
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Core.Audit.Integrity;
+using LouisAgent.Core.Audit.Messages;
+using LouisAgent.Core.Audit.Messages.Holes;
+using LouisAgent.Core.Audit.Platform;
+using LouisAgent.Core.Audit.Sinks;
+
+namespace LouisAgent.Core.Audit.Files;
+
+/// <summary>
+/// The default store: one line per record in a monthly file, the chain running on from month to month. It is made
+/// only once its folder's name is durable, and keeps one writer at a time across threads and processes.
+/// </summary>
+public sealed class AuditFileStore : IAuditStore
+{
+    private const string AppendLock = "append.lock";
+    private const byte NewLine = (byte)'\n';
+
+    private readonly IFileLock _locks;
+    private readonly IFolderSync _folders;
+    private readonly TimeProvider _clock;
+    private readonly AuditGate _gate;
+
+    /// <summary>Holds its parts; the folder is already made and durable.</summary>
+    private AuditFileStore(string folder, IFileLock locks, IFolderSync folders, TimeProvider clock)
+    {
+        Where = folder;
+        _locks = locks;
+        _folders = folders;
+        _clock = clock;
+        _gate = AuditGate.For(folder);
+    }
+
+    /// <summary>The folder the monthly files are in.</summary>
+    public string Where { get; }
+
+    /// <inheritdoc />
+    public AuditGuarantee Guarantee { get; } = AuditGuarantee.ForThisMachine();
+
+    /// <summary>Makes the folder if it's missing, each new one synced in its parent, and gives a ready store.</summary>
+    public static AuditFileStore Create(string folder, IFileLock locks, IFolderSync folders, TimeProvider clock)
+    {
+        string full = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder));
+        MakeDurably(full, folders);
+        return new AuditFileStore(full, locks, folders, clock);
+    }
+
+    /// <inheritdoc />
+    public async Task AppendAsync(Func<ChainTip, AuditLine> lineAfter, AuditDurability durability,
+        CancellationToken cancellationToken)
+    {
+        // This process's writers one at a time first, then one process at a time.
+        using IDisposable inside = await _gate.EnterAsync(cancellationToken);
+        using IDisposable appending = await _locks.TakeAsync(Path.Combine(Where, AppendLock), cancellationToken);
+        Append(lineAfter, durability);
+    }
+
+    // Each folder made here is synced in its parent, outermost first, so every name on the way is durable.
+    private static void MakeDurably(string folder, IFolderSync folders)
+    {
+        Stack<string> missing = new();
+        for (string? at = folder; at is not null && !Directory.Exists(at); at = Path.GetDirectoryName(at))
+            missing.Push(at);
+
+        Directory.CreateDirectory(folder);
+        foreach (string made in missing) folders.Sync(Path.GetDirectoryName(made)!);
+    }
+
+    // The line goes on after the newest file's own last line, and a new file's name is synced in its folder once its
+    // first line is in it.
+    private void Append(Func<ChainTip, AuditLine> lineAfter, AuditDurability durability)
+    {
+        string? latest = AuditMonths.Latest(Where);
+        string target = AuditMonths.Target(Where, latest, _clock.GetUtcNow());
+        AuditLine line = lineAfter(EndOf(latest));
+        bool isNew = target != latest;
+
+        WriteLine(target, isNew, line, durability);
+        if (isNew) _folders.Sync(Where);
+    }
+
+    // The chain's end as the newest file holds it; a file that doesn't end in a whole line stops the write.
+    private static ChainTip EndOf(string? latest)
+    {
+        if (latest is null) return ChainTip.Start;
+        if (AuditTail.TryReadLast(latest, out AuditLine? last)) return last.Tip;
+
+        var notWhole = new LastLineNotWholeHoles(latest);
+        throw new InvalidDataException(MessageText.Format(AuditErrorMessage.LastLineNotWhole, notWhole));
+    }
+
+    // One write of the whole line and its newline, through to the disk when asked, write-through where the OS has it.
+    private static void WriteLine(string file, bool isNew, AuditLine line, AuditDurability durability)
+    {
+        var options = new FileStreamOptions
+        {
+            Mode = isNew ? FileMode.CreateNew : FileMode.Append,
+            Access = FileAccess.Write,
+            Share = FileShare.ReadWrite | FileShare.Delete,
+            Options = FileOptions.WriteThrough,
+        };
+        byte[] whole = [.. line.Bytes, NewLine];
+
+        using var stream = new FileStream(file, options);
+        stream.Write(whole);
+        stream.Flush(flushToDisk: durability == AuditDurability.Flushed);
+    }
+}

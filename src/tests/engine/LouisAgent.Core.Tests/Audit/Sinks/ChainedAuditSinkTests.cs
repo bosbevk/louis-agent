@@ -1,0 +1,97 @@
+using System.Text.Json;
+using LouisAgent.Core.Audit.Integrity;
+using LouisAgent.Core.Audit.Records;
+using LouisAgent.Core.Audit.Sinks;
+
+namespace LouisAgent.Core.Tests.Audit.Sinks;
+
+/// <summary>
+/// What every store shares: a record is chained after the store's own end, a failed write stops the sink until its
+/// process starts again, and a cancelled one doesn't.
+/// </summary>
+public class ChainedAuditSinkTests
+{
+    private static readonly AuditEvent Started = new("op-1", "call-1", "GitPush",
+        new AuditEffect(ReadOnly: false, Destructive: true, Idempotent: false, OpenWorld: true), AuditStage.Started,
+        Outcome: null, "s-1", 1, "api", "w-1", new DateTimeOffset(2026, 12, 7, 10, 0, 0, TimeSpan.Zero));
+
+    /// <summary>The record goes on after the store's own end, whatever the sink saw before.</summary>
+    [Test]
+    public async Task ARecord_IsChainedAfterTheStoresOwnEnd()
+    {
+        var end = new ChainTip(5, ChainHash.Of("an earlier line"u8));
+        var store = new FakeAuditStore { End = end };
+
+        await new ChainedAuditSink(store).WriteAsync(Started, AuditDurability.Flushed, CancellationToken.None);
+
+        AuditLine line = store.Lines.Single();
+        Assert.Multiple(() =>
+        {
+            Assert.That(line.Envelope.Sequence, Is.EqualTo(6));
+            Assert.That(line.Envelope.Previous, Is.EqualTo(end.Hash));
+            Assert.That(JsonSerializer.Deserialize<AuditEvent>(line.RecordBytes, AuditJson.Options),
+                Is.EqualTo(Started));
+        });
+    }
+
+    /// <summary>A failed write stops the sink: it says why, refuses the next call, asks the store no more.</summary>
+    [Test]
+    public void AFailedWrite_LeavesTheSinkTakingNoCalls()
+    {
+        var store = new FakeAuditStore { Fails = true };
+        var sink = new ChainedAuditSink(store);
+
+        AuditUnavailableException? failed = Assert.CatchAsync<AuditUnavailableException>(() =>
+            sink.WriteAsync(Started, AuditDurability.Flushed, CancellationToken.None));
+        store.Fails = false;
+        AuditUnavailableException? refused = Assert.Catch<AuditUnavailableException>(sink.EnsureReady);
+        Assert.CatchAsync<AuditUnavailableException>(() =>
+            sink.WriteAsync(Started, AuditDurability.Flushed, CancellationToken.None));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(failed?.Message,
+                Does.Contain("at memory could not be written").And.Contain("the store refused"));
+            Assert.That(refused?.Message, Does.Contain("takes no calls until its process restarts"));
+            Assert.That(store.Appends, Is.EqualTo(1));
+        });
+    }
+
+    /// <summary>A write still waiting in the store when another fails makes no line: the sink has stopped.</summary>
+    [Test]
+    public void AWriteWaitingInTheStore_MakesNoLineOnceTheSinkHasStopped()
+    {
+        var store = new FakeAuditStore { HoldsNext = true };
+        var sink = new ChainedAuditSink(store);
+
+        _ = sink.WriteAsync(Started, AuditDurability.Flushed, CancellationToken.None);
+        store.Fails = true;
+        Assert.CatchAsync<AuditUnavailableException>(() =>
+            sink.WriteAsync(Started, AuditDurability.Flushed, CancellationToken.None));
+
+        Assert.That(() => store.Held!(ChainTip.Start), Throws.InstanceOf<AuditUnavailableException>());
+    }
+
+    /// <summary>A write cancelled before anything was written leaves the sink taking calls.</summary>
+    [Test]
+    public void ACancelledWrite_LeavesTheSinkReady()
+    {
+        var sink = new ChainedAuditSink(new FakeAuditStore());
+        using var cancel = new CancellationTokenSource();
+        cancel.Cancel();
+
+        Assert.CatchAsync<OperationCanceledException>(() =>
+            sink.WriteAsync(Started, AuditDurability.Flushed, cancel.Token));
+
+        Assert.That(sink.EnsureReady, Throws.Nothing);
+    }
+
+    /// <summary>The sink's guarantee is the store's, never more.</summary>
+    [Test]
+    public void TheGuarantee_IsTheStores()
+    {
+        var store = new FakeAuditStore();
+
+        Assert.That(new ChainedAuditSink(store).Guarantee, Is.EqualTo(store.Guarantee));
+    }
+}

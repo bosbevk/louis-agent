@@ -1,0 +1,31 @@
+using System.ComponentModel;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Core.Audit.Messages.Holes;
+
+namespace LouisAgent.Core.Audit.Messages;
+
+/// <summary>Exception texts for the audit record: what stopped it, and what brings it back.</summary>
+public enum AuditErrorMessage
+{
+    [Description(
+        "The audit record at {Where} could not be written ({Reason}), and takes no calls until its process restarts")]
+    [Holes(typeof(AuditWriteFailedHoles))]
+    AuditWriteFailed,
+
+    [Description(
+        "The audit record at {Where} takes no calls until its process restarts: an earlier write failed ({Reason})")]
+    [Holes(typeof(AuditBrokenHoles))]
+    AuditBroken,
+
+    [Description("The last line of {File} isn't a whole audit line, so nothing is appended after it")]
+    [Holes(typeof(LastLineNotWholeHoles))]
+    LastLineNotWhole,
+
+    [Description("{Folder} could not be synced, so a new name in it may not survive a power cut: error {Code}")]
+    [Holes(typeof(FolderNotSyncedHoles))]
+    FolderNotSynced,
+
+    [Description("This OS has no file lock .NET can take, so {Path} can't keep two writers of the audit record apart")]
+    [Holes(typeof(NoFileLockHoles))]
+    NoFileLock,
+}
