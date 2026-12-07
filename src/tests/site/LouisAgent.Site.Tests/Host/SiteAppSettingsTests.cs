@@ -1,3 +1,4 @@
+using System.Text.Json;
 using LouisAgent.Core.Hosting.Builder;
 using LouisAgent.SiteApi;
 using LouisAgent.Testing.Containers;
@@ -104,6 +105,42 @@ public class SiteAppSettingsTests
                 Is.EqualTo(2), "both sites");
             Assert.That(docker, Does.Contain("\"Endpoint\": \"http://host.docker.internal:11434\""));
         });
+    }
+
+    /// <summary>
+    /// The review copy runs the anthropic profile on the model and at the effort the shell names, in ANTHROPIC_MODEL
+    /// and ANTHROPIC_THINKING, for an eval to follow on its own page, and each site on its own API's when it names
+    /// none.
+    /// </summary>
+    [Test]
+    public void ItsContainers_TakeTheModelAndTheEffortFromTheShell_DefaultingToTheirOwn()
+    {
+        string file = Path.Combine(TestPaths.RepoRoot, "src/site/docker/docker-compose.yml");
+        var compose = System.IO.File.ReadAllLines(file).Select(line => line.Trim()).ToList();
+        string[] sites = ["LouisAgent.SiteApi", "LouisAgent.SiteFrameworkApi"];
+        var defaults = sites.Select(AnthropicProfileOf).ToList();
+
+        var models = compose.Where(line => line.StartsWith("Llm__Profiles__anthropic__Model:"));
+        var efforts = compose.Where(line => line.StartsWith("Llm__Profiles__anthropic__Thinking:"));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(models, Is.EqualTo(defaults.Select(profile =>
+                $"Llm__Profiles__anthropic__Model: ${{ANTHROPIC_MODEL:-{profile.Model}}}")), "both sites, in order");
+            Assert.That(efforts, Is.EqualTo(defaults.Select(profile =>
+                $"Llm__Profiles__anthropic__Thinking: ${{ANTHROPIC_THINKING:-{profile.Thinking}}}")), "both sites");
+        });
+    }
+
+    /// <summary>The anthropic profile's model and effort, as a site's API's own appsettings.json sets them.</summary>
+    private static (string Model, string Thinking) AnthropicProfileOf(string project)
+    {
+        string text = System.IO.File.ReadAllText(Path.Combine(TestPaths.RepoRoot, "src/site", project,
+            "appsettings.json"));
+        using var settings = JsonDocument.Parse(text,
+            new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip });
+        var profile = settings.RootElement.GetProperty("Llm").GetProperty("Profiles").GetProperty("anthropic");
+        return (profile.GetProperty("Model").GetString() ?? "", profile.GetProperty("Thinking").GetString() ?? "");
     }
 
     /// <summary>Every choice the site binds is read by name and never as a number.</summary>

@@ -593,9 +593,15 @@ guide can answer, come from its user-secrets store `louis-agent-site`: read dire
 | `Packs:Docs:Root` | Where the docs the guide reads are: the repo in a local run, `/app/docs`, the image's copy, in compose and Azure |
 | `SITE_PORT` | The review copy's port, 5080 by default, a value compose fills in |
 | `LLM_PROFILE` | The profile both sites' containers run, `Llm:Profile`, from the shell: `anthropic` by default, or `ollama` for the Ollama on the PC |
+| `ANTHROPIC_MODEL` | The `anthropic` profile's model in both sites' containers, `Llm:Profiles:anthropic:Model`, from the shell for a run on another model: `claude-haiku-5-5` by default, each site's own |
+| `ANTHROPIC_THINKING` | How hard that profile thinks in both sites' containers, `Llm:Profiles:anthropic:Thinking`, from the shell for a run at another effort (`low`, `medium`, `high` or `off`): `low` by default, each site's own |
 | `Now:GitHubToken` | Optional, a secret: a read-only GitHub token the host sends only when it lists the commits for `/now`; without it, GitHub is read as anyone reads it |
 
-The site runs on Anthropic's model, the `anthropic` profile, and Azure runs nothing else. The host composes Ollama's
+The site runs on Anthropic's model, the `anthropic` profile, and Azure runs nothing else. That profile is Haiku 5.5
+at low effort, the least thinking Anthropic's API takes, since the guide's eval passed all twelve conversations
+there. The review copy can run it on another model or at another effort for an eval to follow on its own page:
+`ANTHROPIC_MODEL` or `ANTHROPIC_THINKING` set in the shell before `up.ps1 up -d` reaches both sites' containers,
+and unset they run each site's own settings. The host composes Ollama's
 provider too, so a developer can try the guide and the businesses on a model on their own machine: `Llm:Profile` set
 to `ollama` picks the second profile, `qwen3:4b-instruct-2507-q4_K_M` on Ollama at `http://127.0.0.1:11434`, which
 needs no key. The review copy takes it from the shell: `LLM_PROFILE=ollama` set before `up.ps1 up -d` gives both

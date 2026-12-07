@@ -120,7 +120,10 @@ read there or over the API, and kept in the host's data folder.
 It runs on Anthropic's model, the `anthropic` profile. It composes Ollama's provider too, so a local run with
 `Llm:Profile` set to `ollama` tries the Orbi on `qwen3:4b-instruct-2507-q4_K_M` on the developer's own machine, with
 no key, logged as Ollama's and priced at nothing. In the review copy, `LLM_PROFILE=ollama` set in the shell before
-`up.ps1 up -d` picks it, and the container reaches the PC's Ollama at `http://host.docker.internal:11434`.
+`up.ps1 up -d` picks it, and the container reaches the PC's Ollama at `http://host.docker.internal:11434`. The
+`anthropic` profile is Haiku 5.5 at low effort, where the Orbi's eval passed all twelve conversations. The review
+copy can run it on another model or at another effort for an eval to follow on its own page: `ANTHROPIC_MODEL` or
+`ANTHROPIC_THINKING` set in the shell before `up.ps1 up -d`, as the site's design doc lists.
 
 It is the framework's API and the site's files. What it runs is one agent, the framework Orbi, added with one line,
 `AddFrameworkOrbi()`, from its own package, `LouisAgent.Agents.Framework`. That method brings the Orbi's identity and
