@@ -12,4 +12,12 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 
 ## Tries
 
-Not tried yet.
+**Job 2, 2026-12-07, a fresh Sonnet 5.5 subagent, asked to propose only.** It loaded `describe-a-tool` from the ask
+alone, read the tool's code, its messages, its skill and its tests before writing, and proposed a description that
+says what it does, when to use it, its limits (60 sums, four decimals, no percent sign) and that it changes nothing,
+in a raw string, with `[ToolEffect]` checked against it. It found the skill silent on `ToolDescriptionNumbersTests`,
+which ties every number in a tool's text to its constant: step 9 and the checks now say so. It named no other pack
+and left the tool's name alone.
+
+Jobs 1 and 3 have not been tried in a fresh session. The session that wrote the skill used it on the git skill's
+lines for job 1's miss, which is not the fresh try `/write-a-skill` asks for.

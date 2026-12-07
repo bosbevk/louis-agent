@@ -50,7 +50,9 @@ Five stops come first.
 9. **Regenerate the goldens and read their diff**: `ModelRequestSnapshot.json` and `ToolMessageSnapshot.json` for
    the coding catalog, a pack's own `*ToolMessageSnapshot.json`, and `FrameworkSessionSnapshot.json` where the
    framework Orbi has the tool ([Write and run tests](../../../src/docs/guides/write-tests.md#regenerate-a-golden-file)).
-   Then run the pack's tests and `LouisAgent.Packs.Rules.Tests`.
+   Then run the pack's tests and `LouisAgent.Packs.Rules.Tests`. Its `ToolDescriptionNumbersTests` holds every
+   number a tool's text states: a cap is read from the tool's named constant through a `Caps` row, an example gets
+   an `Examples` row, so a new number gets its row first and is seen failing.
 10. **Run the evals of every agent that has the toolset**, live, on each model they ship on (`/write-a-prompt`,
     step 9), and read every miss. Commit one toolset a step, with the run quoted.
 
@@ -76,7 +78,8 @@ Sonnet 5.5 refuse (Anthropic, *Ask for an explanation, not reasoning*).
 ## Checks
 
 - What the model saw with tool search on was read, the skill's list and `loaded:` included.
-- Every claim in the words is something the code does, and `[ToolEffect]` agrees.
+- Every claim in the words is something the code does, and `[ToolEffect]` agrees; every number has its row in
+  `ToolDescriptionNumbersTests`.
 - Near tools each say when the other is the one, by name.
 - No name, date or id, no identity or other pack named, no ask for reasoning.
 - The goldens' diff is only the change, and the pack's and the rules' tests pass.

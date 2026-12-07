@@ -19,4 +19,5 @@ principles and the models' prompting pages. Steps 2 and 4 now say none is skippe
 change is written. It kept a second edit to *How you end* back as a fallback until a run shows it is needed, as
 stop 5 asks.
 
-Jobs 1 and 3 were run for real, on the guide's and the coding agent's voices, in the rewrite that followed.
+Jobs 1 and 3 have not been tried in a fresh session. The session that wrote the skill used it to rewrite the
+four voices, which is not the fresh try `/write-a-skill` asks for.
