@@ -136,19 +136,19 @@ public enum AgentToolMessage
     ApprovalInterrupted,
 
     [Description("""
-                 Audit unavailable. {Tool} was not run, because its call could not be recorded. No tool calls are available until the audit recovers.
+                 Audit unavailable. {Tool} was not run, because its call could not be recorded. Tool calls may be refused until the audit recovers.
                  """)]
     [Holes(typeof(AuditUnavailableHoles))]
     AuditUnavailable,
 
     [Description("""
-                 Audit unavailable. Whether {Tool} changed anything is unknown, because its outcome could not be recorded. Don't repeat it before its state is checked. No further tool calls are available until the audit recovers.
+                 Audit unavailable. Whether {Tool} changed anything is unknown, because its outcome could not be recorded. Don't repeat it before its state is checked. Tool calls may be refused until the audit recovers.
                  """)]
     [Holes(typeof(AuditOutcomeUnknownHoles))]
     AuditOutcomeUnknown,
 
     [Description("""
-                 Audit unavailable. The read's result was withheld because its outcome could not be recorded. No further tool calls are available until the audit recovers.
+                 Audit unavailable. The read's result was withheld because its outcome could not be recorded. Tool calls may be refused until the audit recovers.
                  """)]
     AuditResultWithheld,
 }
