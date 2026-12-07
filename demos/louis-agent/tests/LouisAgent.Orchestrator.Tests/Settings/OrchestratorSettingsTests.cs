@@ -78,17 +78,26 @@ public class OrchestratorSettingsTests
         Assert.That(() => Given([], ("ServiceRoot", Path.GetTempPath())),
             Throws.InvalidOperationException.With.Message.Contains("Orchestrator:ReplayErrorsDirectory"));
 
-    /// <summary>The folders root writes in are the state folder and the comms log's, each guarded.</summary>
+    /// <summary>
+    /// The folders root writes in are the state folder, the comms log's and the log folder, each guarded; with no log
+    /// folder there is none to guard.
+    /// </summary>
     [Test]
-    public void TheFoldersRootWritesIn_AreTheStateAndTheCommsLogs()
+    public void TheFoldersRootWritesIn_AreTheStateTheCommsLogsAndTheLogFolder()
     {
         string root = Path.GetTempPath();
+        string logs = Path.Combine(root, "state", "logs");
 
         var options = With([], ("ServiceRoot", root), ("StateDirectory", Path.Combine(root, "state")),
             ("CommsLog", Path.Combine(root, "comms", "comms.md")));
 
-        Assert.That(options.FoldersRootWritesIn,
-            Is.EqualTo(new[] { Path.Combine(root, "state"), Path.Combine(root, "comms") }.Select(Path.GetFullPath)));
+        string[] stateAndComms = [Path.Combine(root, "state"), Path.Combine(root, "comms")];
+        Assert.Multiple(() =>
+        {
+            Assert.That(options.FoldersRootWritesIn(logs),
+                Is.EqualTo(stateAndComms.Append(logs).Select(Path.GetFullPath)));
+            Assert.That(options.FoldersRootWritesIn(null), Is.EqualTo(stateAndComms.Select(Path.GetFullPath)));
+        });
     }
 
     /// <summary>

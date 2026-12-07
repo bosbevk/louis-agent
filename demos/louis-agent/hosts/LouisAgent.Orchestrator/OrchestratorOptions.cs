@@ -53,9 +53,15 @@ internal sealed class OrchestratorOptions
         init => _commsLogPath = value is null ? null : Path.GetFullPath(value);
     }
 
-    /// <summary>The folders root writes its records in.</summary>
-    public IReadOnlyList<string> FoldersRootWritesIn =>
-        [.. new[] { StateDirectory, Path.GetDirectoryName(CommsLogPath)! }.Distinct()];
+    /// <summary>
+    /// The folders root writes its records in: the state folder, the comms log's, and the log folder when there is
+    /// one, where its run log, its usage ledger and its audit record are kept.
+    /// </summary>
+    public IReadOnlyList<string> FoldersRootWritesIn(string? logDirectory)
+    {
+        string[] records = [StateDirectory, Path.GetDirectoryName(CommsLogPath)!];
+        return [.. (logDirectory is null ? records : [.. records, Path.GetFullPath(logDirectory)]).Distinct()];
+    }
 
     /// <summary>The folder holding the per-service runbook folders.</summary>
     public required string SkillsDirectory { get; init; }

@@ -51,6 +51,24 @@ public class OrchestratorAppSettingsTests
         Assert.That(named, Is.All.EqualTo(new[] { "DOTNET_ENVIRONMENT" }));
     }
 
+    /// <summary>
+    /// In its container the log folder, where its audit record is kept, is inside the state volume, which is root's
+    /// and guarded, so it is kept across runs and out of the runner's reach.
+    /// </summary>
+    [Test]
+    public void InItsContainer_TheLogFolder_IsInsideTheGuardedState()
+    {
+        using var docker = JsonDocument.Parse(File.ReadAllText(Path.Combine(Folder, "appsettings.Docker.json")));
+        JsonElement settings = docker.RootElement;
+
+        // A file with no log folder names none.
+        string? logs = settings.GetProperty("Agent").TryGetProperty("LogDirectory", out JsonElement folder)
+            ? folder.GetString()
+            : null;
+        string? state = settings.GetProperty("Orchestrator").GetProperty("StateDirectory").GetString();
+        Assert.That(logs, Does.StartWith($"{state}/"));
+    }
+
     /// <summary>The sections the program reads: core's, as its builder registration binds them, then its own.</summary>
     private static IEnumerable<BoundSection> Bound()
     {

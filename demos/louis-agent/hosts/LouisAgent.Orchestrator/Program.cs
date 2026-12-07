@@ -63,6 +63,20 @@ var coreSettings = CoreSettingsBinding.From(configuration);
 var llm = coreSettings.Llm.HostProfile();
 var agentOptions = coreSettings.Agent;
 agentOptions.WorkspaceRoot = options.ServiceRoot;
+
+// Root writes its records in the state folder, the comms log's and the log folder, so the start stops if the runner
+// could write there too, or once could, and left a link root would write through. Asked before the run log opens,
+// since that writes in the log folder at once.
+foreach (string rootsFolder in options.FoldersRootWritesIn(agentOptions.LogDirectory))
+{
+    // Asked before the folder is made, since a link that leads nowhere would stop that with no word of why.
+    StateFolderGuard.CheckNotALink(rootsFolder);
+    Directory.CreateDirectory(rootsFolder);
+    StateFolderGuard.Check(rootsFolder, agentOptions.Scripts.Account,
+        folder => StateFolderGuard.AskTheRunner(folder, agentOptions.Scripts.Account));
+    StateFolderGuard.CheckNoLinks(rootsFolder);
+}
+
 AgentLogging.Configure(agentOptions.LogDirectory, agentOptions.LogContent);
 // It isn't built through AgentHost, so it starts its own traces.
 OtlpTelemetry.Instance.Start(coreSettings.Limits.Host);
@@ -82,18 +96,6 @@ ExchangeRates rates = ExchangeRatesLoader.Load(agentOptions, prices.Currency, co
 DisplayCurrency display = DisplayCurrency.Resolve(agentOptions, prices.Currency, rates);
 var currency = new CostsShownInHoles(display);
 Log(OrchestratorLogMessage.CostsShownIn, currency);
-
-// Root writes its records in the state folder and the comms log's, so the start stops if the runner could write
-// there too, or once could, and left a link root would write through.
-foreach (string rootsFolder in options.FoldersRootWritesIn)
-{
-    // Asked before the folder is made, since a link that leads nowhere would stop that with no word of why.
-    StateFolderGuard.CheckNotALink(rootsFolder);
-    Directory.CreateDirectory(rootsFolder);
-    StateFolderGuard.Check(rootsFolder, agentOptions.Scripts.Account,
-        folder => StateFolderGuard.AskTheRunner(folder, agentOptions.Scripts.Account));
-    StateFolderGuard.CheckNoLinks(rootsFolder);
-}
 
 var comms = new CommsLog(options.CommsLogPath, display);
 var tools = new ServiceTools(options, agentOptions.Scripts.Account, feed, louisAgent, methods, comms);
