@@ -47,7 +47,7 @@ public enum HostingLogMessage
     AuditRecordAt,
 
     [Description("""
-        Audit record: {Folder}; on this folder's disk a flushed write is documented to reach past the disk's own cache, and a new file's name is synced
+        Audit record: {Folder}; each record and each new file's name is synced in this folder, durable as far as the storage beneath honours the flushes
         """)]
     [Holes(typeof(AuditRecordFullHoles))]
     AuditRecordFull,

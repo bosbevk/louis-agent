@@ -124,8 +124,8 @@ public class AuditRecordTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(log,
-                Does.Contain("Audit record: logs/audit; on this folder's disk a flushed write is documented to reach"));
+            Assert.That(log, Does.Contain(
+                "Audit record: logs/audit; each record and each new file's name is synced in this folder, durable as far as the storage beneath honours the flushes"));
             Assert.That(log, Does.Not.Contain("[WARN]"));
         });
     }

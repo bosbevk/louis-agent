@@ -769,8 +769,8 @@ cost and the logs what a process was doing; the audit says which tool ran and wh
 
 Every tool reaches the record the same way. When the registry adds a tool, it wraps it in the replay recorder, if
 the engine keeps recordings, and then in `AuditedTool`, once, so whatever calls the engine's tools, the model's tool
-loop or the MCP server, goes
-through the audit. A call is one of two kinds, by the effect its tool declares. A read gets one record when it ends.
+loop or the MCP server, goes through the audit. A call is one of two kinds, by the effect its tool declares. A read
+gets one record when it ends.
 An effect, any call that isn't read-only, gets a *started* record written and flushed to the disk before the tool
 runs, and its *ended* record after. Before either, the wrapper asks the sink whether it can take a record at all, so a
 sink that can't write stops a read before it runs as surely as an effect.
@@ -843,13 +843,12 @@ network block device, a virtual disk, a controller or the physical disk, honours
 is conditional on that stack, never proof that the data reached non-volatile media, and a deployment that can't
 trust its stack doesn't rely on it. Docker Desktop's named volumes, for one, are ext4 inside its virtual machine's
 disk, so they count as full while resting on the Windows machine's own disk. Anywhere else only the first fact is
-established.
-On Windows that's because Windows documents no sync of a folder, so a new file's first seconds there aren't proved to
-survive a power cut. On Linux it's a network share, such as the sites' Azure Files over SMB, whose client answers a
-folder's sync without doing it, or Docker Desktop's bind mount of a Windows folder (`9p`), an overlay or memory; a
-file system that can't be read counts the same. The host logs the facts at start. Such a host is never reported as
-giving the full guarantee. On macOS the default file store doesn't open at all, since .NET gives no OS file lock
-there, so a host on macOS names a sink of its own.
+established. On Windows that's because Windows documents no sync of a folder, so a new file's first seconds there
+aren't proved to survive a power cut. On Linux it's a network share, such as the sites' Azure Files over SMB, whose
+client answers a folder's sync without doing it, or Docker Desktop's bind mount of a Windows folder (`9p`), an
+overlay or memory; a file system that can't be read counts the same. The host logs the facts at start. Such a host
+is never reported as giving the full guarantee. On macOS the default file store doesn't open at all, since .NET
+gives no OS file lock there, so a host on macOS names a sink of its own.
 
 Where the folder is decides who can change the record, too. In the containers it is a root-owned volume the agent
 can't reach. A host run on Windows for development writes it under a logs folder inside the repository, which an agent
