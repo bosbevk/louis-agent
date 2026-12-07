@@ -30,7 +30,7 @@ public sealed class NoAuditSink : IAuditSink
     public Task<int> RecoverAsync(CancellationToken cancellationToken) => Task.FromResult(0);
 
     /// <summary>Refuses every record.</summary>
-    public Task WriteAsync(AuditEvent record, AuditDurability durability, CancellationToken cancellationToken) =>
+    public Task WriteAsync(AuditEvent record, CancellationToken cancellationToken) =>
         Task.FromException(Refused());
 
     // The one refusal, which names why no tool runs.

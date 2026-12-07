@@ -27,7 +27,7 @@ for (int number = 1; number <= count; number++)
 {
     var record = new AuditEvent($"{writer}-{number}", null, "WriteFile", effect, AuditStage.Started, null, null, null,
         "test", TimeProvider.System.GetUtcNow());
-    await sink.WriteAsync(record, AuditDurability.Flushed, CancellationToken.None);
+    await sink.WriteAsync(record, CancellationToken.None);
 }
 
 if (holds)

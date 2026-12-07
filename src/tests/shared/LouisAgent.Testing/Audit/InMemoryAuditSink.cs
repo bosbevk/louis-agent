@@ -31,7 +31,7 @@ public sealed class InMemoryAuditSink : IAuditSink
     public Task<int> RecoverAsync(CancellationToken cancellationToken) => Task.FromResult(0);
 
     /// <summary>Keeps the record.</summary>
-    public Task WriteAsync(AuditEvent record, AuditDurability durability, CancellationToken cancellationToken)
+    public Task WriteAsync(AuditEvent record, CancellationToken cancellationToken)
     {
         _records.Enqueue(record);
         return Task.CompletedTask;

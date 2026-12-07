@@ -76,8 +76,6 @@ public class ReplayIsAuditedTests
         {
             Assert.That(refusing.Runs, Is.Zero, "the tool was never reached");
             Assert.That(records, Is.EqualTo(new[] { playedBack }));
-            Assert.That(sink.Written.Select(written => written.Durability),
-                Is.EqualTo(new[] { AuditDurability.Flushed }));
         });
     }
 

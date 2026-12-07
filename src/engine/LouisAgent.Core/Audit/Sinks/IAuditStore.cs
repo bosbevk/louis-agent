@@ -20,11 +20,10 @@ public interface IAuditStore
     AuditGuarantee Guarantee { get; }
 
     /// <summary>
-    /// Appends the line made after the store's own end, as durable as asked, and throws when it can't; a cancellation
-    /// comes only before anything is written.
+    /// Appends the line made after the store's own end, flushed, and throws when it can't; a cancellation comes only
+    /// before anything is written.
     /// </summary>
-    Task AppendAsync(Func<ChainTip, AuditLine> lineAfter, AuditDurability durability,
-        CancellationToken cancellationToken);
+    Task AppendAsync(Func<ChainTip, AuditLine> lineAfter, CancellationToken cancellationToken);
 
     /// <summary>
     /// In one turn of its own, finds every effect's start with no end whose writer is gone and appends, flushed, the

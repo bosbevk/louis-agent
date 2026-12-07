@@ -47,20 +47,17 @@ public enum HostingLogMessage
     AuditRecordAt,
 
     [Description("""
-        Audit record: {Folder}; on this OS a flushed write is documented to reach past the disk's own cache, and a new file's name is synced
+        Audit record: {Folder}; on this folder's disk a flushed write is documented to reach past the disk's own cache, and a new file's name is synced
         """)]
     [Holes(typeof(AuditRecordFullHoles))]
     AuditRecordFull,
 
-    [Description("Audit record: this OS doesn't acknowledge that a flushed write's data was written")]
-    AuditDataNotAcknowledged,
-
     [Description("""
-        Audit record: a flushed write isn't established to reach past the disk's own cache on this OS, so after a power cut the record may end early
+        Audit record: a flushed write isn't established to reach past the disk's own cache in this folder, so after a power cut the record may end early
         """)]
     AuditPersistenceNotEstablished,
 
-    [Description("Audit record: a new file's name isn't established to survive a power cut on this OS")]
+    [Description("Audit record: a new file's name isn't established to survive a power cut in this folder")]
     AuditNewNamesNotEstablished,
 
     [Description("Audit record: the program's own {Sink}; how durable it is, is the sink's to say")]

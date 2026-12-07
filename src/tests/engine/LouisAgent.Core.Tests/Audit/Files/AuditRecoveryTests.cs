@@ -79,7 +79,7 @@ public class AuditRecoveryTests
     public async Task ItsOwnStart_IsLeft_AndItsLockFileNeverOpened()
     {
         ChainedAuditSink sink = Sink();
-        await sink.WriteAsync(Start("op-1"), AuditDurability.Flushed, CancellationToken.None);
+        await sink.WriteAsync(Start("op-1"), CancellationToken.None);
 
         int ended = await sink.RecoverAsync(CancellationToken.None);
 

@@ -35,7 +35,7 @@ public static class AuditRecord
         return record;
     }
 
-    /// <summary>Says where the file is and, fact by fact, how durable a flushed write is on this OS.</summary>
+    /// <summary>Says where the file is and, fact by fact, how durable a flushed write is in its folder.</summary>
     internal static void Say(string folder, AuditGuarantee guarantee)
     {
         if (guarantee.IsFull)
@@ -47,8 +47,8 @@ public static class AuditRecord
 
         var at = new AuditRecordAtHoles(folder);
         Log.Log(LogLevel.Information, HostingLogMessage.AuditRecordAt, at);
-        // Each fact this OS doesn't establish is said on its own, so a weaker guarantee never reads as the full one.
-        if (!guarantee.DataAcknowledged) Log.Log(LogLevel.Warning, HostingLogMessage.AuditDataNotAcknowledged);
+        // Each fact the folder doesn't establish is said on its own, so a weaker guarantee never reads as the full one.
+        // Every sink acknowledges its flush, so that fact is never missing.
         if (!guarantee.ReachesPersistentMedia)
             Log.Log(LogLevel.Warning, HostingLogMessage.AuditPersistenceNotEstablished);
         if (!guarantee.NewNamesDurable) Log.Log(LogLevel.Warning, HostingLogMessage.AuditNewNamesNotEstablished);

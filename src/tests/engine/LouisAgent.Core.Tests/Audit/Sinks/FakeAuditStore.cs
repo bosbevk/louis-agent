@@ -59,7 +59,7 @@ internal sealed class FakeAuditStore : IAuditStore
     }
 
     /// <summary>Appends the line made after its end, or fails, or holds it, as the test set.</summary>
-    public Task AppendAsync(Func<ChainTip, AuditLine> lineAfter, AuditDurability durability,
+    public Task AppendAsync(Func<ChainTip, AuditLine> lineAfter,
         CancellationToken cancellationToken)
     {
         Appends++;

@@ -49,7 +49,7 @@ public class AuditFileStoreTests
     {
         ChainedAuditSink sink = Sink();
 
-        await sink.WriteAsync(Record("op-1"), AuditDurability.Flushed, CancellationToken.None);
+        await sink.WriteAsync(Record("op-1"), CancellationToken.None);
 
         List<AuditLine> lines = Lines(November);
         Assert.Multiple(() =>
@@ -68,9 +68,9 @@ public class AuditFileStoreTests
     {
         ChainedAuditSink sink = Sink();
 
-        await sink.WriteAsync(Record("op-1"), AuditDurability.Flushed, CancellationToken.None);
+        await sink.WriteAsync(Record("op-1"), CancellationToken.None);
         _clock.Advance(TimeSpan.FromMinutes(2));
-        await sink.WriteAsync(Record("op-2"), AuditDurability.Flushed, CancellationToken.None);
+        await sink.WriteAsync(Record("op-2"), CancellationToken.None);
 
         AuditLine november = Lines(November).Single();
         AuditLine december = Lines("audit-2026-12.jsonl").Single();
@@ -105,8 +105,8 @@ public class AuditFileStoreTests
     [Test]
     public async Task EveryLine_NamesTheFoldersWriter()
     {
-        await Sink().WriteAsync(Record("op-1"), AuditDurability.Flushed, CancellationToken.None);
-        await Sink().WriteAsync(Record("op-2"), AuditDurability.Flushed, CancellationToken.None);
+        await Sink().WriteAsync(Record("op-1"), CancellationToken.None);
+        await Sink().WriteAsync(Record("op-2"), CancellationToken.None);
 
         IEnumerable<string?> writers = Lines(November).Select(line =>
             JsonSerializer.Deserialize<AuditEvent>(line.RecordBytes, AuditJson.Options)?.Writer);
@@ -129,8 +129,8 @@ public class AuditFileStoreTests
         ChainedAuditSink sink = Sink();
         _syncs.Syncs.Clear();
 
-        await sink.WriteAsync(Record("op-1"), AuditDurability.Flushed, CancellationToken.None);
-        await sink.WriteAsync(Record("op-2"), AuditDurability.Flushed, CancellationToken.None);
+        await sink.WriteAsync(Record("op-1"), CancellationToken.None);
+        await sink.WriteAsync(Record("op-2"), CancellationToken.None);
 
         Assert.That(_syncs.Syncs, Is.EqualTo((List<(string, int)>)[(_folder, 1)]));
     }
@@ -143,11 +143,11 @@ public class AuditFileStoreTests
         _syncs.Fails = true;
 
         AuditUnavailableException? failed = Assert.CatchAsync<AuditUnavailableException>(() =>
-            sink.WriteAsync(Record("op-1"), AuditDurability.Flushed, CancellationToken.None));
+            sink.WriteAsync(Record("op-1"), CancellationToken.None));
         _syncs.Fails = false;
         AuditUnavailableException? refused = Assert.Catch<AuditUnavailableException>(sink.EnsureReady);
         Assert.CatchAsync<AuditUnavailableException>(() =>
-            sink.WriteAsync(Record("op-2"), AuditDurability.Flushed, CancellationToken.None));
+            sink.WriteAsync(Record("op-2"), CancellationToken.None));
 
         Assert.Multiple(() =>
         {
@@ -165,11 +165,11 @@ public class AuditFileStoreTests
     public async Task ATornLastLine_IsKept_AndTheNextLineOpensTheNextSegmentNamingIt()
     {
         ChainedAuditSink sink = Sink();
-        await sink.WriteAsync(Record("op-1"), AuditDurability.Flushed, CancellationToken.None);
+        await sink.WriteAsync(Record("op-1"), CancellationToken.None);
         ChainTip whole = Lines(November).Single().Tip;
         byte[] kept = Torn(November, """{"v":1,"se"""u8);
 
-        await sink.WriteAsync(Record("op-2"), AuditDurability.Flushed, CancellationToken.None);
+        await sink.WriteAsync(Record("op-2"), CancellationToken.None);
 
         AuditLine next = Lines("audit-2026-11.2.jsonl").Single();
         Assert.Multiple(() =>
@@ -188,11 +188,11 @@ public class AuditFileStoreTests
     public async Task ASegmentCutOffBeforeItsFirstLine_IsNamedTooByTheNext()
     {
         ChainedAuditSink sink = Sink();
-        await sink.WriteAsync(Record("op-1"), AuditDurability.Flushed, CancellationToken.None);
+        await sink.WriteAsync(Record("op-1"), CancellationToken.None);
         byte[] kept = Torn(November, """{"v":1"""u8);
         await File.WriteAllBytesAsync(Path.Combine(_folder, "audit-2026-11.2.jsonl"), []);
 
-        await sink.WriteAsync(Record("op-2"), AuditDurability.Flushed, CancellationToken.None);
+        await sink.WriteAsync(Record("op-2"), CancellationToken.None);
 
         TornBytes[] named =
             [TornBytes.Of(November, kept.Length - 6, kept.AsSpan(^6)), TornBytes.Of("audit-2026-11.2.jsonl", 0, [])];
@@ -204,11 +204,11 @@ public class AuditFileStoreTests
     public async Task ATearFoundAfterItsMonth_GoesOnInTheNextWritesMonth()
     {
         ChainedAuditSink sink = Sink();
-        await sink.WriteAsync(Record("op-1"), AuditDurability.Flushed, CancellationToken.None);
+        await sink.WriteAsync(Record("op-1"), CancellationToken.None);
         byte[] kept = Torn(November, """{"v":1"""u8);
         _clock.Advance(TimeSpan.FromMinutes(2));
 
-        await sink.WriteAsync(Record("op-2"), AuditDurability.Flushed, CancellationToken.None);
+        await sink.WriteAsync(Record("op-2"), CancellationToken.None);
 
         Assert.That(Lines("audit-2026-12.jsonl").Single().Envelope.Torn,
             Is.EqualTo((TornBytes[])[TornBytes.Of(November, kept.Length - 6, kept.AsSpan(^6))]));
@@ -221,11 +221,11 @@ public class AuditFileStoreTests
     public async Task AWholeLastLineThatDoesntRead_IsNeverWrittenAfter()
     {
         ChainedAuditSink sink = Sink();
-        await sink.WriteAsync(Record("op-1"), AuditDurability.Flushed, CancellationToken.None);
+        await sink.WriteAsync(Record("op-1"), CancellationToken.None);
         byte[] kept = Torn(November, "not a line\n"u8);
 
         AuditUnavailableException? failed = Assert.CatchAsync<AuditUnavailableException>(() =>
-            sink.WriteAsync(Record("op-2"), AuditDurability.Flushed, CancellationToken.None));
+            sink.WriteAsync(Record("op-2"), CancellationToken.None));
 
         Assert.Multiple(() =>
         {
@@ -243,9 +243,9 @@ public class AuditFileStoreTests
         ChainedAuditSink first = Sink();
         ChainedAuditSink second = Sink();
 
-        await first.WriteAsync(Record("op-1"), AuditDurability.Flushed, CancellationToken.None);
-        await second.WriteAsync(Record("op-2"), AuditDurability.Flushed, CancellationToken.None);
-        await first.WriteAsync(Record("op-3"), AuditDurability.Buffered, CancellationToken.None);
+        await first.WriteAsync(Record("op-1"), CancellationToken.None);
+        await second.WriteAsync(Record("op-2"), CancellationToken.None);
+        await first.WriteAsync(Record("op-3"), CancellationToken.None);
 
         AssertOneChain(Lines(November), 3);
     }
@@ -257,7 +257,7 @@ public class AuditFileStoreTests
         ChainedAuditSink[] sinks = [Sink(), Sink()];
 
         IEnumerable<Task> writes = Enumerable.Range(0, 80).Select(number =>
-            sinks[number % 2].WriteAsync(Record($"op-{number}"), AuditDurability.Flushed, CancellationToken.None));
+            sinks[number % 2].WriteAsync(Record($"op-{number}"), CancellationToken.None));
         await Task.WhenAll(writes);
 
         AssertOneChain(Lines(November), 80);
@@ -271,7 +271,7 @@ public class AuditFileStoreTests
         IDisposable held = await AuditGate.For(_folder).EnterAsync(CancellationToken.None);
         using var cancel = new CancellationTokenSource();
 
-        Task waiting = sink.WriteAsync(Record("op-1"), AuditDurability.Flushed, cancel.Token);
+        Task waiting = sink.WriteAsync(Record("op-1"), cancel.Token);
         await cancel.CancelAsync();
         Assert.CatchAsync<OperationCanceledException>(() => waiting);
         held.Dispose();
@@ -290,7 +290,7 @@ public class AuditFileStoreTests
         locks.HeldElsewhere.Add("append.lock");
         var sink = new ChainedAuditSink(AuditFileStore.Create(_folder, locks, _syncs, _clock, Limits));
 
-        Task waiting = sink.WriteAsync(Record("op-1"), AuditDurability.Flushed, CancellationToken.None);
+        Task waiting = sink.WriteAsync(Record("op-1"), CancellationToken.None);
         _clock.Advance(Limits.AuditLockTimeout);
         Task ended = await Task.WhenAny(waiting, Task.Delay(TimeSpan.FromSeconds(5)));
 

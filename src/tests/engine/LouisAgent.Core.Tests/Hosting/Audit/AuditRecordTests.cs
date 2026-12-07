@@ -12,7 +12,7 @@ namespace LouisAgent.Core.Tests.Hosting.Audit;
 
 /// <summary>
 /// A host's audit record is the program's own sink, else the chained file under its log folder; either is recovered
-/// before the host starts, and the start log says how durable the file is, fact by fact, never more than this OS
+/// before the host starts, and the start log says how durable the file is, fact by fact, never more than its folder
 /// establishes.
 /// </summary>
 [NonParallelizable]
@@ -125,7 +125,7 @@ public class AuditRecordTests
         Assert.Multiple(() =>
         {
             Assert.That(log,
-                Does.Contain("Audit record: logs/audit; on this OS a flushed write is documented to reach"));
+                Does.Contain("Audit record: logs/audit; on this folder's disk a flushed write is documented to reach"));
             Assert.That(log, Does.Not.Contain("[WARN]"));
         });
     }
@@ -193,7 +193,7 @@ public class AuditRecordTests
         }
 
         /// <summary>Keeps nothing.</summary>
-        public Task WriteAsync(AuditEvent record, AuditDurability durability, CancellationToken cancellationToken) =>
+        public Task WriteAsync(AuditEvent record, CancellationToken cancellationToken) =>
             Task.CompletedTask;
     }
 }

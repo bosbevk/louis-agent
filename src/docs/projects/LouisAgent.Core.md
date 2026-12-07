@@ -920,7 +920,7 @@ This part is for looking things up: every folder and file of core, and what's in
 | `Agent/Audit/` | `AuditedTool`, the Decorator the registry puts around each tool, outside its recorder, writing a call's records through the sink (part 20), and `CallOutcome`, the rule for what became of a call |
 | `Audit/Records/` | One record: `AuditEvent` (the call, its `AuditEffect`, its `AuditStage` and `AuditOutcome`, the writer, the recording a played-back call came from) and `AuditJson`, the one set of options it is written with |
 | `Audit/Integrity/` | `AuditEnvelope` and `AuditLine` (a line's exact bytes), `ChainHash`, `ChainTip` (where a chain ends) and `TornBytes`; in `Reading/` the strict `EnvelopeReader`, `TornReader` and `EnvelopeProblem` |
-| `Audit/Sinks/` | `IAuditSink`, what an engine is handed; `ChainedAuditSink`, the chain and the broken rule over an `IAuditStore`; `NoAuditSink`, never ready; `AuditDurability` and `AuditUnavailableException` |
+| `Audit/Sinks/` | `IAuditSink`, what an engine is handed; `ChainedAuditSink`, the chain and the broken rule over an `IAuditStore`; `NoAuditSink`, never ready; `AuditUnavailableException` |
 | `Audit/Files/` | The default store: `AuditFileStore`, `AuditFolder` (`audit/` under the log folder), `AuditGate` (one per folder in a process), `WriterLock` and `AuditRecovery`; in `Segments/` the files' names and their lines as on the disk |
 | `Audit/Verification/` | `AuditVerifier.Verify(folder)`, its `AuditVerdict`, the `ChainBreak` and `ChainProblem` it names, `TornTail` and the `AuditLimit`s every verdict carries |
 | `Audit/Platform/` | `IFileLock` and `OsFileLock`, `IFolderSync` and `OsFolderSync`, and `AuditGuarantee`, the three facts a flushed write gives in a folder, by its OS and its file system |
@@ -1031,8 +1031,7 @@ program prints the verifier's verdict yet, so checking a folder by hand means ca
 code. The chain can't find a cut end or a file written again from the start, and the MCP server's skill
 documentation tool isn't recorded (part 20). A record doesn't carry the guarantee its writer had, so the verifier
 names each platform's facts rather than the ones a folder was written under; whether it should is F42.3.2's to
-settle. And `AuditDurability.Buffered` is asked of nothing: every end is written flushed, and the file store writes
-through whatever it is asked.
+settle.
 
 Totals convert at the one rate a host loaded when it started. That's fine for a single session, but a report over
 months (F7) will have to convert each record at the rate of its own date.

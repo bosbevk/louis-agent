@@ -41,9 +41,9 @@ public sealed class ChainedAuditSink(IAuditStore store) : IAuditSink
     }
 
     /// <inheritdoc />
-    public Task WriteAsync(AuditEvent record, AuditDurability durability, CancellationToken cancellationToken)
+    public Task WriteAsync(AuditEvent record, CancellationToken cancellationToken)
     {
-        return InStoreAsync(() => store.AppendAsync(LineAfter, durability, cancellationToken), cancellationToken);
+        return InStoreAsync(() => store.AppendAsync(LineAfter, cancellationToken), cancellationToken);
 
         AuditLine LineAfter(ChainTip end) => LineOf(record, end);
     }

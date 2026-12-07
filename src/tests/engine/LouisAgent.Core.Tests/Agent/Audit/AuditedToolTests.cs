@@ -42,11 +42,10 @@ public class AuditedToolTests
     {
         object? result = await Audited(Tool("ReadFile", Read, () => "the file")).InvokeAsync(new());
 
-        var (end, durability) = _sink.Written.Single();
+        AuditEvent end = _sink.Records.Single();
         Assert.Multiple(() =>
         {
             Assert.That(result?.ToString(), Does.Contain("the file"));
-            Assert.That(durability, Is.EqualTo(AuditDurability.Flushed));
             Assert.That(end.Stage, Is.EqualTo(AuditStage.Ended));
             Assert.That(end.Outcome, Is.EqualTo(AuditOutcome.Ran));
             Assert.That(end.Tool, Is.EqualTo("ReadFile"));
@@ -55,21 +54,19 @@ public class AuditedToolTests
         });
     }
 
-    /// <summary>An effect writes its start flushed before it runs, then its end flushed, both one operation.</summary>
+    /// <summary>An effect writes its start before it runs, then its end, both one operation.</summary>
     [Test]
-    public async Task AnEffectThatReturns_WritesAFlushedStart_ThenItsEnd()
+    public async Task AnEffectThatReturns_WritesItsStart_ThenItsEnd()
     {
         await Audited(Tool("WriteFile", Write, () => "written")).InvokeAsync(new());
 
-        var (start, startDurability) = _sink.Written[0];
-        var (end, endDurability) = _sink.Written[1];
+        AuditEvent start = _sink.Records[0];
+        AuditEvent end = _sink.Records[1];
         Assert.Multiple(() =>
         {
-            Assert.That(_sink.Written, Has.Count.EqualTo(2));
+            Assert.That(_sink.Records, Has.Count.EqualTo(2));
             Assert.That(start.Stage, Is.EqualTo(AuditStage.Started));
             Assert.That(start.Outcome, Is.Null);
-            Assert.That(startDurability, Is.EqualTo(AuditDurability.Flushed));
-            Assert.That(endDurability, Is.EqualTo(AuditDurability.Flushed));
             Assert.That(end.Stage, Is.EqualTo(AuditStage.Ended));
             Assert.That(end.Outcome, Is.EqualTo(AuditOutcome.Ran));
             Assert.That(end.Operation, Is.EqualTo(start.Operation).And.Not.Empty);
@@ -83,7 +80,7 @@ public class AuditedToolTests
         int seenByTheTool = -1;
         AIFunction tool = Tool("WriteFile", Write, () =>
         {
-            seenByTheTool = _sink.Written.Count;
+            seenByTheTool = _sink.Records.Count;
             return "written";
         });
 

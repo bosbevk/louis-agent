@@ -49,7 +49,7 @@ public sealed class AuditedTool(AIFunction inner, IAuditSink sink, TimeProvider 
         {
             sink.EnsureReady();
             if (!readOnly && playedBack is null)
-                await sink.WriteAsync(start, AuditDurability.Flushed, cancellationToken);
+                await sink.WriteAsync(start, cancellationToken);
         }
         catch (AuditUnavailableException)
         {
@@ -102,7 +102,7 @@ public sealed class AuditedTool(AIFunction inner, IAuditSink sink, TimeProvider 
         };
         try
         {
-            await sink.WriteAsync(end, AuditDurability.Flushed, CancellationToken.None);
+            await sink.WriteAsync(end, CancellationToken.None);
             return null;
         }
         catch (AuditUnavailableException)

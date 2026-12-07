@@ -68,9 +68,8 @@ public sealed class AuditFileStore : IAuditStore
     }
 
     /// <inheritdoc />
-    public Task AppendAsync(Func<ChainTip, AuditLine> lineAfter, AuditDurability durability,
-        CancellationToken cancellationToken) =>
-        InTurnAsync(() => Append(lineAfter, durability), cancellationToken);
+    public Task AppendAsync(Func<ChainTip, AuditLine> lineAfter, CancellationToken cancellationToken) =>
+        InTurnAsync(() => Append(lineAfter), cancellationToken);
 
     /// <inheritdoc />
     public async Task<int> RecoverAsync(Func<AuditEvent, ChainTip, AuditLine> lineOf,
@@ -108,7 +107,7 @@ public sealed class AuditFileStore : IAuditStore
         foreach (AuditEvent start in abandoned)
         {
             AuditEvent end = start.UnknownEnd(_clock.GetUtcNow());
-            Append(tip => lineOf(end, tip), AuditDurability.Flushed);
+            Append(tip => lineOf(end, tip));
         }
 
         return abandoned.Count;
@@ -127,7 +126,7 @@ public sealed class AuditFileStore : IAuditStore
 
     // The line goes on after the chain's end; after torn bytes it opens the next segment, which is never one already
     // there. A new file's name is synced in its folder once its first line is in it.
-    private void Append(Func<ChainTip, AuditLine> lineAfter, AuditDurability durability)
+    private void Append(Func<ChainTip, AuditLine> lineAfter)
     {
         string? latest = AuditSegments.Latest(Where);
         ChainTip end = EndOf(Where);
@@ -138,7 +137,7 @@ public sealed class AuditFileStore : IAuditStore
         AuditLine line = lineAfter(end);
         bool isNew = target != latest;
 
-        WriteLine(target, isNew, line, durability);
+        WriteLine(target, isNew, line);
         if (isNew) _folders.Sync(Where);
     }
 
@@ -164,8 +163,8 @@ public sealed class AuditFileStore : IAuditStore
         return new InvalidDataException(MessageText.Format(AuditErrorMessage.LastLineNotWhole, notWhole));
     }
 
-    // One write of the whole line and its newline, through to the disk when asked, write-through where the OS has it.
-    private static void WriteLine(string file, bool isNew, AuditLine line, AuditDurability durability)
+    // One write of the whole line and its newline, flushed through to the disk, write-through where the OS has it.
+    private static void WriteLine(string file, bool isNew, AuditLine line)
     {
         var options = new FileStreamOptions
         {
@@ -178,6 +177,6 @@ public sealed class AuditFileStore : IAuditStore
 
         using var stream = new FileStream(file, options);
         stream.Write(whole);
-        stream.Flush(flushToDisk: durability == AuditDurability.Flushed);
+        stream.Flush(flushToDisk: true);
     }
 }

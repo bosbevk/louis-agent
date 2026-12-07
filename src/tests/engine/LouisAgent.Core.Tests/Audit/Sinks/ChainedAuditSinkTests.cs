@@ -22,7 +22,7 @@ public class ChainedAuditSinkTests
         var end = new ChainTip(5, ChainHash.Of("an earlier line"u8));
         var store = new FakeAuditStore { End = end };
 
-        await new ChainedAuditSink(store).WriteAsync(Started, AuditDurability.Flushed, CancellationToken.None);
+        await new ChainedAuditSink(store).WriteAsync(Started, CancellationToken.None);
 
         AuditLine line = store.Lines.Single();
         Assert.Multiple(() =>
@@ -40,7 +40,7 @@ public class ChainedAuditSinkTests
     {
         var store = new FakeAuditStore();
 
-        await new ChainedAuditSink(store).WriteAsync(Started with { Writer = "someone-else" }, AuditDurability.Flushed,
+        await new ChainedAuditSink(store).WriteAsync(Started with { Writer = "someone-else" },
             CancellationToken.None);
 
         AuditEvent? written =
@@ -56,11 +56,11 @@ public class ChainedAuditSinkTests
         var sink = new ChainedAuditSink(store);
 
         AuditUnavailableException? failed = Assert.CatchAsync<AuditUnavailableException>(() =>
-            sink.WriteAsync(Started, AuditDurability.Flushed, CancellationToken.None));
+            sink.WriteAsync(Started, CancellationToken.None));
         store.Fails = false;
         AuditUnavailableException? refused = Assert.Catch<AuditUnavailableException>(sink.EnsureReady);
         Assert.CatchAsync<AuditUnavailableException>(() =>
-            sink.WriteAsync(Started, AuditDurability.Flushed, CancellationToken.None));
+            sink.WriteAsync(Started, CancellationToken.None));
 
         Assert.Multiple(() =>
         {
@@ -78,10 +78,10 @@ public class ChainedAuditSinkTests
         var store = new FakeAuditStore { HoldsNext = true };
         var sink = new ChainedAuditSink(store);
 
-        _ = sink.WriteAsync(Started, AuditDurability.Flushed, CancellationToken.None);
+        _ = sink.WriteAsync(Started, CancellationToken.None);
         store.Fails = true;
         Assert.CatchAsync<AuditUnavailableException>(() =>
-            sink.WriteAsync(Started, AuditDurability.Flushed, CancellationToken.None));
+            sink.WriteAsync(Started, CancellationToken.None));
 
         Assert.That(() => store.Held!(ChainTip.Start), Throws.InstanceOf<AuditUnavailableException>());
     }
@@ -95,7 +95,7 @@ public class ChainedAuditSinkTests
         cancel.Cancel();
 
         Assert.CatchAsync<OperationCanceledException>(() =>
-            sink.WriteAsync(Started, AuditDurability.Flushed, cancel.Token));
+            sink.WriteAsync(Started, cancel.Token));
 
         Assert.That(sink.EnsureReady, Throws.Nothing);
     }

@@ -18,8 +18,8 @@ public interface IAuditSink
     Task<int> RecoverAsync(CancellationToken cancellationToken);
 
     /// <summary>
-    /// Writes the record as the next line, and returns once it is as durable as asked; throws
+    /// Writes the record as the next line, and returns once it is flushed; throws
     /// <see cref="AuditUnavailableException"/> when it can't be.
     /// </summary>
-    Task WriteAsync(AuditEvent record, AuditDurability durability, CancellationToken cancellationToken);
+    Task WriteAsync(AuditEvent record, CancellationToken cancellationToken);
 }
