@@ -224,9 +224,12 @@ public sealed class AgentEngine
     /// tools, knowing whether they differ from those its saved turns were sent with. The host adds the turns after.
     /// </summary>
     /// <param name="systemPrompt">The system prompt the chat was saved with.</param>
-    /// <param name="savedTools">The mark of the tools its saved turns were sent with; none when it had no turn.</param>
+    /// <param name="savedTools">
+    /// The marks of the tools its saved turns were sent with, every one, since a chat that lived through a release
+    /// holds turns of each; none when it had no turn.
+    /// </param>
     /// <param name="savedMessages">Its saved turns' messages, in order.</param>
-    public Conversation ResumeConversation(string systemPrompt, ToolsFingerprint? savedTools,
+    public Conversation ResumeConversation(string systemPrompt, IReadOnlyCollection<ToolsFingerprint>? savedTools,
         IReadOnlyList<ChatMessage> savedMessages)
     {
         var conversation = _turns.ResumedConversation(systemPrompt, savedTools);

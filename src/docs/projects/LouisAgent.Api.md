@@ -266,7 +266,9 @@ reads it back from the store. It opens it again through the same `SessionOpening
 its old id, so it comes back with exactly the toolsets, identity and role it had. Its conversation opens with the
 system prompt it was saved with, not today's, because the model checks the thinking in its earlier turns against the
 prompt it was sent, and a release may have changed it since. It takes today's tools, and compares their fingerprint
-with the one its last turn was saved with, so it knows whether a release moved them. Then it puts the turns' messages
+with the one each of its turns was saved with. Every turn counts, not only the last: a chat that lived through one
+release holds turns sent the older tools and turns sent today's, and the older turns' thinking no longer matches. If
+any turn's fingerprint differs, the provider's strategy deals with the stale thinking. Then it puts the turns' messages
 back after the system prompt, with their attachments, and the turn goes on as if nothing happened. The calls the
 person approved for this chat come back with it, since the answers in its history carry that mark. Answers kept
 before their set went on are not in the history yet, so a set left half answered is asked again. A turn that sends
