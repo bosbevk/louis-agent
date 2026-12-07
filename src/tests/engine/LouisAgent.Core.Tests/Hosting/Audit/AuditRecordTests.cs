@@ -82,6 +82,46 @@ public class AuditRecordTests
         });
     }
 
+    /// <summary>The record's folder is the one named for it, else audit/ under the log folder, else there is none.</summary>
+    [Test]
+    public void TheFolder_IsTheOneNamed_ElseTheLogFoldersAudit()
+    {
+        var named = new AgentOptions
+        {
+            LogDirectory = "logs",
+            AuditDirectory = "/audit"
+        };
+        var logsOnly = new AgentOptions { LogDirectory = "logs" };
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(AuditRecord.FolderOf(named), Is.EqualTo("/audit"));
+            Assert.That(AuditRecord.FolderOf(logsOnly), Is.EqualTo(Path.Combine("logs", AuditRecord.Folder)));
+            Assert.That(AuditRecord.FolderOf(new AgentOptions()), Is.Null);
+        });
+    }
+
+    /// <summary>A folder named for the record holds it, and nothing is made under the log folder.</summary>
+    [Test]
+    public void WithAnAuditFolderNamed_TheRecordIsThere_NotUnderTheLogs()
+    {
+        string named = Path.Combine(_logs, "elsewhere");
+        var agent = new AgentOptions
+        {
+            LogDirectory = _logs,
+            AuditDirectory = named
+        };
+
+        string log = StderrOf(() => AuditRecord.Open(agent, Limits, own: null));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(Directory.Exists(named), Is.True);
+            Assert.That(Directory.Exists(Path.Combine(_logs, AuditRecord.Folder)), Is.False);
+            Assert.That(log, Does.Contain($"Audit record: {named}"));
+        });
+    }
+
     /// <summary>
     /// A record copied in from elsewhere names a writer whose lock file isn't there, so recovery can't tell whether
     /// it lives: the host doesn't start, the refusal names the file, and the record is left as it was.

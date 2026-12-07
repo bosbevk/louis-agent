@@ -118,6 +118,15 @@ public sealed class AgentOptions
     }
 
     /// <summary>
+    /// Where the audit record is kept, apart from the log folder; none keeps it in the log folder's audit/.
+    /// </summary>
+    public string? AuditDirectory
+    {
+        get;
+        set => field = SettingText.Given(value);
+    }
+
+    /// <summary>
     /// Whether every model request is recorded in the usage ledger, in the log folder; on unless turned off.
     /// </summary>
     public bool UsageLedger { get; set; } = true;

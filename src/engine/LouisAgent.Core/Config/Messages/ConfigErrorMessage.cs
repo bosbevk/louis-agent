@@ -72,7 +72,7 @@ public enum ConfigErrorMessage
     RunAsNoSuchUser,
 
     [Description("""
-                 Agent:LogDirectory names no folder and the program gives no audit sink of its own, so no tool call could be recorded and none would run: name a folder for the record, or give the host a sink.
+                 Neither Agent:AuditDirectory nor Agent:LogDirectory names a folder and the program gives no audit sink of its own, so no tool call could be recorded and none would run: name a folder for the record, or give the host a sink.
                  """)]
     AuditWithoutFolder,
 }

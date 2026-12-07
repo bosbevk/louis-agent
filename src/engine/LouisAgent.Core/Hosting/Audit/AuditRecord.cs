@@ -14,8 +14,8 @@ using Microsoft.Extensions.Logging;
 namespace LouisAgent.Core.Hosting.Audit;
 
 /// <summary>
-/// Opens where a host records every tool call: the program's own sink, else the chained file under its log folder,
-/// recovered before any engine runs a tool.
+/// Opens where a host records every tool call: the program's own sink, else the chained file in the folder named for
+/// it or under the log folder, recovered before any engine runs a tool.
 /// </summary>
 public static class AuditRecord
 {
@@ -25,15 +25,19 @@ public static class AuditRecord
     public const string Folder = "audit";
 
     /// <summary>
-    /// The program's own sink, else the file under the log folder, waiting for another writer as long as the host's
-    /// limits say. With neither, the host doesn't start, naming the setting.
+    /// The program's own sink, else the file in its folder, waiting for another writer as long as the host's limits
+    /// say. With neither, the host doesn't start, naming the settings.
     /// </summary>
     public static IAuditSink Open(AgentOptions agent, HostLimits limits, IAuditSink? own)
     {
-        IAuditSink record = own is null ? FileUnder(agent.LogDirectory, limits) : Owned(own);
+        IAuditSink record = own is null ? FileIn(FolderOf(agent), limits) : Owned(own);
         Recover(record);
         return record;
     }
+
+    /// <summary>The folder the file is kept in: the one named for it, else audit/ under the log folder.</summary>
+    public static string? FolderOf(AgentOptions agent) =>
+        agent.AuditDirectory ?? (agent.LogDirectory is null ? null : Path.Combine(agent.LogDirectory, Folder));
 
     /// <summary>Says where the file is and, fact by fact, how durable a flushed write is in its folder.</summary>
     internal static void Say(string folder, AuditGuarantee guarantee)
@@ -54,15 +58,14 @@ public static class AuditRecord
         if (!guarantee.NewNamesDurable) Log.Log(LogLevel.Warning, HostingLogMessage.AuditNewNamesNotEstablished);
     }
 
-    // The chained file in its own folder under the log folder, its guarantee said as it opens. With no folder there
-    // is nowhere to record a call, so the host stops here rather than start with every tool refused.
-    private static ChainedAuditSink FileUnder(string? logDirectory, HostLimits limits)
+    // The chained file in its folder, its guarantee said as it opens. With no folder there is nowhere to record a
+    // call, so the host stops here rather than start with every tool refused.
+    private static ChainedAuditSink FileIn(string? folder, HostLimits limits)
     {
-        if (logDirectory is null)
+        if (folder is null)
             throw new InvalidOperationException(MessageText.Format(ConfigErrorMessage.AuditWithoutFolder));
 
-        var store = AuditFileStore.Create(Path.Combine(logDirectory, Folder), new OsFileLock(), new OsFolderSync(),
-            TimeProvider.System, limits);
+        var store = AuditFileStore.Create(folder, new OsFileLock(), new OsFolderSync(), TimeProvider.System, limits);
         Say(store.Where, store.Guarantee);
         return new ChainedAuditSink(store);
     }
