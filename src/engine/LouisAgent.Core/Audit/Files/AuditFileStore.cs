@@ -52,12 +52,14 @@ public sealed class AuditFileStore : IAuditStore
 
     /// <summary>
     /// Makes the folder if it's missing, each new one synced in its parent, takes this process's writer of it, and
-    /// gives a ready store; the host's limits say how long a write may wait for another writer.
+    /// gives a ready store; the host's limits say how long a write may wait for another writer. A folder that is a
+    /// link, or lies under one, is refused first.
     /// </summary>
     public static AuditFileStore Create(string folder, IFileLock locks, IFolderSync folders, TimeProvider clock,
         HostLimits limits)
     {
         string full = AuditFolder.FullPath(folder);
+        AuditFolder.RefuseLinks(full);
         MakeDurably(full, folders);
 
         // The writer's lock file is a new name, synced before any line can name it.

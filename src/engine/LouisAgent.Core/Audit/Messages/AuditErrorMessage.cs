@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Audit.Messages.Holes;
+using LouisAgent.Core.Audit.Messages.Holes.Folders;
 using LouisAgent.Core.Audit.Messages.Holes.Locks;
 
 namespace LouisAgent.Core.Audit.Messages;
@@ -43,4 +44,10 @@ public enum AuditErrorMessage
         """)]
     [Holes(typeof(AuditLockTimedOutHoles))]
     AuditLockTimedOut,
+
+    [Description("""
+        The audit record can't be kept in {Folder}: {Link} is a link, so the record would be written wherever it leads; name a folder no link is on the way to
+        """)]
+    [Holes(typeof(AuditFolderLinkedHoles))]
+    AuditFolderLinked,
 }
