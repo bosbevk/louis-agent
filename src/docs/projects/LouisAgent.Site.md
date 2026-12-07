@@ -583,8 +583,10 @@ guide can answer, come from its user-secrets store `louis-agent-site`: read dire
 The guide asks a business's agent through the host's own API, its peer `self`, and that API asks every caller for
 its key like any other. So the site sends `self`, and only `self`, its own `Api:ApiKey` as `Agent:PeerKeys:self`.
 Azure gives it from the same vault secret, and `settings.ps1` writes it into `secrets.site.env` from the store's one
-`Api:ApiKey`. A local run reads its own copy in the store, so a key changed there is changed in both. A peer with
-no key stops the host at start, naming the setting, because without one every ask the guide makes is refused.
+`Api:ApiKey`. A local run from Rider reads its own copy of `Agent:PeerKeys:self` in the store, and the script
+leaves that copy out of the file, so the file names the key once and always as the API's own. A key changed in the
+store therefore reaches compose by itself, while the Rider copy is changed beside it. A peer with no key, or a
+blank one, stops the host at start, naming the setting, because without one every ask the guide makes is refused.
 
 These are the site's own:
 
