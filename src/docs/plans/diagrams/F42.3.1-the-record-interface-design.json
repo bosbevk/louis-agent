@@ -120,6 +120,7 @@
         "id": "WriterLock",
         "name": "WriterLock (step 4)",
         "members": [
+          "+For(folder, locks)",
           "+Id",
           "+IsAlive(id)"
         ]

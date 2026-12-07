@@ -238,8 +238,9 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <g class="pic-badge-icon" transform="translate(353.4 520) scale(0.6667)">
         <path d="M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1 -8.5 15a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3" />
       </g>
-      <text class="pic-name" x="383.4" y="525" text-anchor="start">WriterLock {Id: 7c2e,</text>
-      <text class="pic-name" x="383.4" y="541" text-anchor="start">held until the process exits}</text>
+      <text class="pic-name" x="383.4" y="517" text-anchor="start">WriterLock {Id: 7c2e, one per</text>
+      <text class="pic-name" x="383.4" y="533" text-anchor="start">folder in the process, held</text>
+      <text class="pic-name" x="383.4" y="549" text-anchor="start">until the process exits}</text>
       <rect class="pic-panel" x="665.2" y="486" width="263.6" height="84" rx="10" />
       <rect class="pic-fill tone-teal" x="681.2" y="514" width="28" height="28" rx="9" />
       <g class="pic-badge-icon" transform="translate(687.2 520) scale(0.6667)">
