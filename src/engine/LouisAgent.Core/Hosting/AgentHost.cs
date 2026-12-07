@@ -3,6 +3,7 @@ using LouisAgent.Choices;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Config.Settings;
+using LouisAgent.Core.Hosting.Audit;
 using LouisAgent.Core.Hosting.Engines;
 using LouisAgent.Core.Hosting.Messages;
 using LouisAgent.Core.Hosting.Messages.Holes;
@@ -23,9 +24,10 @@ namespace LouisAgent.Core.Hosting;
 /// Single bootstrap shared by the CLI, ACP, API and MCP entry points: the flow only. The roles are
 /// <see cref="RoleFiles"/>, the session models
 /// <see cref="SessionLlmLoader"/>, the tables <see cref="PriceTableLoader"/> and <see cref="ExchangeRatesLoader"/>,
-/// the ledger <see cref="UsageLedger"/>, the models a pack's tool may be given <see cref="ToolModels"/>, the prompt
-/// <c>SkillLoader</c> (through the engine factory), and whatever <see cref="HostServices"/> the host gave: its web, its
-/// traces, its tool discovery and its approval policy (none means none).
+/// the ledger <see cref="UsageLedger"/>, the audit record <see cref="AuditRecord"/>, the models a pack's tool may be
+/// given <see cref="ToolModels"/>, the prompt <c>SkillLoader</c> (through the engine factory), and whatever
+/// <see cref="HostServices"/> the host gave: its web, its traces, its tool discovery, its approval policy and its own
+/// audit sink (none means none).
 /// </summary>
 /// <remarks>
 /// The composition root: it assembles what every engine shares into one <see cref="AgentEngineFactoryParts"/>, and
@@ -60,7 +62,7 @@ public static class AgentHost
             new AgentEngineParts(settings.Limits)
             {
                 Approvals = host.ApprovalsOrDefault,
-                Audit = host.Audit
+                Audit = AuditRecord.Open(agent, host.Audit)
             }.WithRecordings(ReplayStore.From(agent));
         var parts = new AgentEngineFactoryParts(new ToolsOnlyChatClient(), agent, defaults)
         {
@@ -150,7 +152,7 @@ public static class AgentHost
             OwedToolChoice = clientFactory.CreateOwedToolChoice(llm),
             ToolSearch = clientFactory.CreateToolSearch(llm),
             Approvals = host.ApprovalsOrDefault,
-            Audit = host.Audit
+            Audit = AuditRecord.Open(agent, host.Audit)
         }.WithRecordings(recordings);
         var parts = new AgentEngineFactoryParts(chatClient, agent, defaults)
         {

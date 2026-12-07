@@ -4,6 +4,7 @@ using LouisAgent.Core.Agent.Audit;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Hosting;
+using LouisAgent.Core.Hosting.Audit;
 using LouisAgent.Core.Hosting.Discovery;
 using LouisAgent.Core.Llm;
 using LouisAgent.Core.Llm.UsageMapping;
@@ -81,6 +82,35 @@ public class HostServicesTests
             Assert.That(host.Engine.Tools, Has.All.InstanceOf<AuditedTool>());
             Assert.That(sink.Records.Select(record => record.Tool), Has.Member("GetToday"));
         });
+    }
+
+    /// <summary>
+    /// A host with a log folder and no sink of the program's own records every call in the file under that folder.
+    /// </summary>
+    [Test]
+    public async Task ALogFolder_IsWhereTheHostsCallsAreRecorded()
+    {
+        string logs = Directory.CreateTempSubdirectory("host-audit-").FullName;
+        try
+        {
+            var agent = TestPaths.Agent();
+            agent.LogDirectory = logs;
+            var settings = new CoreSettings(agent, new LlmSettings(), new EngineLimits());
+
+            AgentHostContext host = AgentHost.Build(settings, new NoModelFactory());
+            AIFunction clock = host.Engine.Tools.OfType<AIFunction>().First(tool => tool.Name == "GetToday");
+            await clock.InvokeAsync(new AIFunctionArguments());
+
+            // No folder reads as no record at all.
+            string folder = Path.Combine(logs, AuditRecord.Folder);
+            string[] months = Directory.Exists(folder) ? Directory.GetFiles(folder, "audit-*") : [];
+            Assert.That(months.Select(File.ReadAllText), Has.Some.Contain("\"GetToday\""));
+        }
+        finally
+        {
+            AgentLogging.Configure(null);
+            Directory.Delete(logs, recursive: true);
+        }
     }
 
     /// <summary>A host given no services finds tools nowhere.</summary>
