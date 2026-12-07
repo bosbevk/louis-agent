@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Audit.Messages.Holes;
+using LouisAgent.Core.Audit.Messages.Holes.Locks;
 
 namespace LouisAgent.Core.Audit.Messages;
 
@@ -36,4 +37,10 @@ public enum AuditErrorMessage
 
     [Description("This engine keeps no audit record, so no tool runs: its host named no audit sink")]
     NoSink,
+
+    [Description("""
+        The audit record at {Where} wasn't written: {Lock} stayed taken by another writer for {Wait}, longer than Agent:Limits:Host:AuditLockTimeout allows
+        """)]
+    [Holes(typeof(AuditLockTimedOutHoles))]
+    AuditLockTimedOut,
 }

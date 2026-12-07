@@ -4,6 +4,7 @@ using LouisAgent.Core.Audit.Files.Segments;
 using LouisAgent.Core.Audit.Integrity;
 using LouisAgent.Core.Audit.Records;
 using LouisAgent.Core.Audit.Sinks;
+using LouisAgent.Core.Config.Limits;
 using Microsoft.Extensions.Time.Testing;
 
 namespace LouisAgent.Core.Tests.Audit.Files;
@@ -154,7 +155,7 @@ public class AuditRecoveryTests
 
     /// <summary>The store on the test's folder, its locks the test's, its clock at noon.</summary>
     private AuditFileStore Store() =>
-        AuditFileStore.Create(_folder, _locks, new RecordingFolderSync(), new FakeTimeProvider(Now));
+        AuditFileStore.Create(_folder, _locks, new RecordingFolderSync(), new FakeTimeProvider(Now), new HostLimits());
 
     /// <summary>The audit record over a store on the test's folder.</summary>
     private ChainedAuditSink Sink() => new(Store());

@@ -4,6 +4,7 @@ using LouisAgent.Core.Audit.Platform;
 using LouisAgent.Core.Audit.Records;
 using LouisAgent.Core.Audit.Sinks;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Hosting.Audit;
 using LouisAgent.Core.Logging;
 
@@ -17,6 +18,9 @@ namespace LouisAgent.Core.Tests.Hosting.Audit;
 [NonParallelizable]
 public class AuditRecordTests
 {
+    /// <summary>The host's limits at their defaults.</summary>
+    private static readonly HostLimits Limits = new();
+
     private string _logs = null!;
 
     /// <summary>A logs folder of the test's own.</summary>
@@ -38,7 +42,7 @@ public class AuditRecordTests
         var own = new RecoveringSink(2);
         IAuditSink? record = null;
 
-        string log = StderrOf(() => record = AuditRecord.Open(new AgentOptions(), own));
+        string log = StderrOf(() => record = AuditRecord.Open(new AgentOptions(), Limits, own));
 
         Assert.Multiple(() =>
         {
@@ -53,7 +57,7 @@ public class AuditRecordTests
     [Test]
     public void ARecoveryThatEndedNoCall_IsNotLogged()
     {
-        string log = StderrOf(() => AuditRecord.Open(new AgentOptions(), new RecoveringSink(0)));
+        string log = StderrOf(() => AuditRecord.Open(new AgentOptions(), Limits, new RecoveringSink(0)));
 
         Assert.That(log, Does.Not.Contain("read as unknown"));
     }
@@ -67,7 +71,7 @@ public class AuditRecordTests
         var agent = new AgentOptions { LogDirectory = _logs };
         IAuditSink? record = null;
 
-        string log = StderrOf(() => record = AuditRecord.Open(agent, own: null));
+        string log = StderrOf(() => record = AuditRecord.Open(agent, Limits, own: null));
 
         string folder = Path.Combine(_logs, AuditRecord.Folder);
         Assert.Multiple(() =>
@@ -93,7 +97,8 @@ public class AuditRecordTests
         var agent = new AgentOptions { LogDirectory = _logs };
 
         AuditUnavailableException? refused = null;
-        StderrOf(() => refused = Assert.Catch<AuditUnavailableException>(() => AuditRecord.Open(agent, own: null)));
+        StderrOf(() =>
+            refused = Assert.Catch<AuditUnavailableException>(() => AuditRecord.Open(agent, Limits, own: null)));
 
         Assert.Multiple(() =>
         {

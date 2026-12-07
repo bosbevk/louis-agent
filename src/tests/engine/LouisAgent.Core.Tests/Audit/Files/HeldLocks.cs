@@ -26,7 +26,11 @@ internal sealed class HeldLocks : IFileLock
         return HeldElsewhere.Contains(Path.GetFileName(path)) ? null : _os.TryTakeExisting(path);
     }
 
-    /// <inheritdoc />
-    public Task<IDisposable> TakeAsync(string path, CancellationToken cancellationToken) =>
-        _os.TakeAsync(path, cancellationToken);
+    /// <summary>Waits, as the OS's lock does, until a lock held elsewhere is let go or the wait is cancelled.</summary>
+    public async Task<IDisposable> TakeAsync(string path, CancellationToken cancellationToken)
+    {
+        while (HeldElsewhere.Contains(Path.GetFileName(path)))
+            await Task.Delay(TimeSpan.FromMilliseconds(10), cancellationToken);
+        return await _os.TakeAsync(path, cancellationToken);
+    }
 }

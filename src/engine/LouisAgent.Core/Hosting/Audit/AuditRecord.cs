@@ -3,6 +3,7 @@ using LouisAgent.Core.Audit.Files;
 using LouisAgent.Core.Audit.Platform;
 using LouisAgent.Core.Audit.Sinks;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Hosting.Messages;
 using LouisAgent.Core.Hosting.Messages.Holes.Audit;
 using LouisAgent.Core.Logging;
@@ -21,10 +22,13 @@ public static class AuditRecord
     /// <summary>The folder under <c>Agent:LogDirectory</c> the file is kept in.</summary>
     public const string Folder = "audit";
 
-    /// <summary>The program's own sink, else the file under the log folder; none with neither.</summary>
-    public static IAuditSink? Open(AgentOptions agent, IAuditSink? own)
+    /// <summary>
+    /// The program's own sink, else the file under the log folder, waiting for another writer as long as the host's
+    /// limits say; none with neither.
+    /// </summary>
+    public static IAuditSink? Open(AgentOptions agent, HostLimits limits, IAuditSink? own)
     {
-        IAuditSink? record = own is null ? FileUnder(agent.LogDirectory) : Owned(own);
+        IAuditSink? record = own is null ? FileUnder(agent.LogDirectory, limits) : Owned(own);
         if (record is not null) Recover(record);
         return record;
     }
@@ -49,12 +53,12 @@ public static class AuditRecord
     }
 
     // The chained file in its own folder under the log folder, its guarantee said as it opens.
-    private static ChainedAuditSink? FileUnder(string? logDirectory)
+    private static ChainedAuditSink? FileUnder(string? logDirectory, HostLimits limits)
     {
         if (logDirectory is null) return null;
 
         var store = AuditFileStore.Create(Path.Combine(logDirectory, Folder), new OsFileLock(), new OsFolderSync(),
-            TimeProvider.System);
+            TimeProvider.System, limits);
         Say(store.Where, store.Guarantee);
         return new ChainedAuditSink(store);
     }

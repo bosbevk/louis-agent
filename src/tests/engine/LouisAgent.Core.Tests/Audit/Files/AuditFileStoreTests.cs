@@ -6,6 +6,7 @@ using LouisAgent.Core.Audit.Integrity.Reading;
 using LouisAgent.Core.Audit.Platform;
 using LouisAgent.Core.Audit.Records;
 using LouisAgent.Core.Audit.Sinks;
+using LouisAgent.Core.Config.Limits;
 using Microsoft.Extensions.Time.Testing;
 
 namespace LouisAgent.Core.Tests.Audit.Files;
@@ -19,6 +20,9 @@ public class AuditFileStoreTests
 {
     private const string November = "audit-2026-11.jsonl";
     private static readonly DateTimeOffset LastMinuteOfNovember = new(2026, 11, 30, 23, 59, 0, TimeSpan.Zero);
+
+    /// <summary>The host's limits at their defaults, the wait for a lock among them.</summary>
+    private static readonly HostLimits Limits = new();
 
     private string _logs = "";
     private string _folder = "";
@@ -275,13 +279,37 @@ public class AuditFileStoreTests
         Assert.That(sink.EnsureReady, Throws.Nothing);
     }
 
+    /// <summary>
+    /// A write whose append lock another process holds past the limit is refused, naming the lock, and never hangs;
+    /// the sink still takes calls once the lock is let go.
+    /// </summary>
+    [Test]
+    public async Task AnAppendLockHeldPastTheLimit_RefusesTheWrite_AndTheSinkStaysReady()
+    {
+        var locks = new HeldLocks();
+        locks.HeldElsewhere.Add("append.lock");
+        var sink = new ChainedAuditSink(AuditFileStore.Create(_folder, locks, _syncs, _clock, Limits));
+
+        Task waiting = sink.WriteAsync(Record("op-1"), AuditDurability.Flushed, CancellationToken.None);
+        _clock.Advance(Limits.AuditLockTimeout);
+        Task ended = await Task.WhenAny(waiting, Task.Delay(TimeSpan.FromSeconds(5)));
+
+        AuditUnavailableException? refused = Assert.CatchAsync<AuditUnavailableException>(() => ended);
+        locks.HeldElsewhere.Clear();
+        Assert.Multiple(() =>
+        {
+            Assert.That(refused?.Message, Does.Contain("append.lock").And.Contain(_folder));
+            Assert.That(sink.EnsureReady, Throws.Nothing);
+        });
+    }
+
     /// <summary>The sink says what a flushed write gives on this machine, never more.</summary>
     [Test]
     public void TheGuarantee_IsThisMachines() =>
         Assert.That(Store().Guarantee, Is.EqualTo(AuditGuarantee.ForThisMachine()));
 
     /// <summary>The store on the test's folder, with the OS's own lock and the recording folder sync.</summary>
-    private AuditFileStore Store() => AuditFileStore.Create(_folder, new OsFileLock(), _syncs, _clock);
+    private AuditFileStore Store() => AuditFileStore.Create(_folder, new OsFileLock(), _syncs, _clock, Limits);
 
     /// <summary>The audit record over a store on the test's folder.</summary>
     private ChainedAuditSink Sink() => new(Store());

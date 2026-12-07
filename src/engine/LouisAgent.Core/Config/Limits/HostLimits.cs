@@ -27,6 +27,13 @@ public sealed class HostLimits
     [SettingRange(typeof(TimeSpan), SettingBounds.OneSecond, SettingBounds.OneDay)]
     public TimeSpan RatesUrlTimeout { get; set; } = TimeSpan.FromSeconds(5);
 
+    /// <summary>
+    /// How long an audit write, or recovery at start, waits for another writer to let go of the record's folder
+    /// before it is refused.
+    /// </summary>
+    [SettingRange(typeof(TimeSpan), SettingBounds.OneSecond, SettingBounds.OneDay)]
+    public TimeSpan AuditLockTimeout { get; set; } = TimeSpan.FromSeconds(30);
+
     /// <summary>How long the host waits for its traces to be sent when it ends.</summary>
     [SettingRange(typeof(TimeSpan), SettingBounds.OneSecond, SettingBounds.OneDay)]
     public TimeSpan TelemetryFlushWait { get; set; } = TimeSpan.FromSeconds(3);

@@ -3,9 +3,11 @@ using LouisAgent.Core.Audit.Files.Segments;
 using LouisAgent.Core.Audit.Integrity;
 using LouisAgent.Core.Audit.Messages;
 using LouisAgent.Core.Audit.Messages.Holes;
+using LouisAgent.Core.Audit.Messages.Holes.Locks;
 using LouisAgent.Core.Audit.Platform;
 using LouisAgent.Core.Audit.Records;
 using LouisAgent.Core.Audit.Sinks;
+using LouisAgent.Core.Config.Limits;
 
 namespace LouisAgent.Core.Audit.Files;
 
@@ -23,15 +25,18 @@ public sealed class AuditFileStore : IAuditStore
     private readonly TimeProvider _clock;
     private readonly AuditGate _gate;
     private readonly WriterLock _writer;
+    private readonly HostLimits _limits;
 
     /// <summary>Holds its parts; the folder and its writer's lock file are already made and durable.</summary>
-    private AuditFileStore(string folder, WriterLock writer, IFileLock locks, IFolderSync folders, TimeProvider clock)
+    private AuditFileStore(string folder, WriterLock writer, IFileLock locks, IFolderSync folders, TimeProvider clock,
+        HostLimits limits)
     {
         Where = folder;
         _writer = writer;
         _locks = locks;
         _folders = folders;
         _clock = clock;
+        _limits = limits;
         _gate = AuditGate.For(folder);
     }
 
@@ -46,9 +51,10 @@ public sealed class AuditFileStore : IAuditStore
 
     /// <summary>
     /// Makes the folder if it's missing, each new one synced in its parent, takes this process's writer of it, and
-    /// gives a ready store.
+    /// gives a ready store; the host's limits say how long a write may wait for another writer.
     /// </summary>
-    public static AuditFileStore Create(string folder, IFileLock locks, IFolderSync folders, TimeProvider clock)
+    public static AuditFileStore Create(string folder, IFileLock locks, IFolderSync folders, TimeProvider clock,
+        HostLimits limits)
     {
         string full = AuditFolder.FullPath(folder);
         MakeDurably(full, folders);
@@ -57,7 +63,7 @@ public sealed class AuditFileStore : IAuditStore
         WriterLock writer = WriterLock.For(full, locks);
         folders.Sync(full);
 
-        return new AuditFileStore(full, writer, locks, folders, clock);
+        return new AuditFileStore(full, writer, locks, folders, clock, limits);
     }
 
     /// <inheritdoc />
@@ -74,12 +80,24 @@ public sealed class AuditFileStore : IAuditStore
         return ended;
     }
 
-    // This process's writers one at a time first, then one process at a time.
+    // This process's writers one at a time first, then one process at a time. Only the wait for the turn is bounded:
+    // a writer that keeps it past the limit refuses this one, never hangs it, and work begun runs to its end.
     private async Task InTurnAsync(Action work, CancellationToken cancellationToken)
     {
-        using IDisposable inside = await _gate.EnterAsync(cancellationToken);
-        using IDisposable appending = await _locks.TakeAsync(Path.Combine(Where, AppendLock), cancellationToken);
-        work();
+        using var limit = new CancellationTokenSource(_limits.AuditLockTimeout, _clock);
+        using var waiting = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, limit.Token);
+        try
+        {
+            using IDisposable inside = await _gate.EnterAsync(waiting.Token);
+            using IDisposable appending = await _locks.TakeAsync(Path.Combine(Where, AppendLock), waiting.Token);
+            work();
+        }
+        catch (OperationCanceledException) when (limit.IsCancellationRequested &&
+                                                 !cancellationToken.IsCancellationRequested)
+        {
+            var timedOut = new AuditLockTimedOutHoles(Where, AppendLock, _limits.AuditLockTimeout);
+            throw new AuditUnavailableException(MessageText.Format(AuditErrorMessage.AuditLockTimedOut, timedOut));
+        }
     }
 
     // Every start a gone writer left is ended as unknown, each its own flushed line, in the order they were written.

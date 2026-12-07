@@ -3,6 +3,7 @@ using LouisAgent.Core.Audit.Files;
 using LouisAgent.Core.Audit.Platform;
 using LouisAgent.Core.Audit.Records;
 using LouisAgent.Core.Audit.Sinks;
+using LouisAgent.Core.Config.Limits;
 
 // One writer of the audit record in a process of its own: it appends as many records as the second argument says to
 // the folder named first, their operations named for the third, each flushed, as fast as it can, then exits. It
@@ -15,7 +16,8 @@ string writer = args[2];
 string go = args[3];
 bool holds = args is [_, _, _, _, "hold"];
 
-AuditFileStore store = AuditFileStore.Create(folder, new OsFileLock(), new OsFolderSync(), TimeProvider.System);
+AuditFileStore store =
+    AuditFileStore.Create(folder, new OsFileLock(), new OsFolderSync(), TimeProvider.System, new HostLimits());
 var sink = new ChainedAuditSink(store);
 var effect = new AuditEffect(ReadOnly: false, Destructive: false, Idempotent: true, OpenWorld: false);
 

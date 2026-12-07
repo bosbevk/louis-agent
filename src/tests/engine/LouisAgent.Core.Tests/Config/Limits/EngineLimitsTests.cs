@@ -43,9 +43,10 @@ public class EngineLimitsTests
                     limits.Delegation.PeerWorkTimeout),
                 Is.EqualTo((TimeSpan.FromMinutes(2), TimeSpan.FromMinutes(5), TimeSpan.FromSeconds(10))));
             Assert.That((limits.Host.SkillScriptTimeout, limits.Host.Engines, limits.Host.ShutdownTimeout,
-                    limits.Host.PricesUrlTimeout, limits.Host.RatesUrlTimeout, limits.Host.TelemetryFlushWait),
+                    limits.Host.PricesUrlTimeout, limits.Host.RatesUrlTimeout, limits.Host.AuditLockTimeout,
+                    limits.Host.TelemetryFlushWait),
                 Is.EqualTo((TimeSpan.FromSeconds(60), 16, TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(10),
-                    TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(3))));
+                    TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(3))));
             Assert.That((limits.Web.PageBytes, limits.Web.Redirects, limits.Web.BrowserPages,
                     limits.Web.PageLoadTimeout, limits.Web.PageSettleTimeout, limits.Web.FetchTimeout),
                 Is.EqualTo((5L * 1024 * 1024, 5, 4, TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(10),

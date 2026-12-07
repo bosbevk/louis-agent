@@ -3,6 +3,7 @@ using System.Text.Json;
 using LouisAgent.Core.Audit.Files;
 using LouisAgent.Core.Audit.Platform;
 using LouisAgent.Core.Audit.Sinks;
+using LouisAgent.Core.Config.Limits;
 
 namespace LouisAgent.Core.IntegrationTests.Audit;
 
@@ -51,7 +52,8 @@ public class RecoveryAcrossProcessesTests
 
     /// <summary>The audit record over the folder, as this process's writer of it.</summary>
     private static ChainedAuditSink Sink(string folder) =>
-        new(AuditFileStore.Create(folder, new OsFileLock(), new OsFolderSync(), TimeProvider.System));
+        new(AuditFileStore.Create(folder, new OsFileLock(), new OsFolderSync(), TimeProvider.System,
+            new HostLimits()));
 
     // An OS may let a dead process's lock go a moment after the process ends, so recovery is asked again until it
     // ends something; a recovery that ends nothing writes nothing.
