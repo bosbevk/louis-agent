@@ -106,6 +106,15 @@ public class FrameworkSkillsTests
             Does.Contain("every setting it needs to run").And.Contain("a fenced block of its own"));
 
     /// <summary>
+    /// A model key is set the way the page sets it, as a user secret, since a key is never written into a file the
+    /// developer might commit; any other setting is a line of its own.
+    /// </summary>
+    [Test]
+    public void UnderTheCode_AKeyIsSetAsTheUserSecretThePageGives() =>
+        Assert.That(Skill("write-code"),
+            Does.Contain("a key as the page's `dotnet user-secrets set` line").And.Contain("any other setting as `NAME=value`"));
+
+    /// <summary>
     /// Code comes whole from a listing, each file in its own block, the page's unchanged: Orbi once made up a program's
     /// calls and changed the page's composition.
     /// </summary>

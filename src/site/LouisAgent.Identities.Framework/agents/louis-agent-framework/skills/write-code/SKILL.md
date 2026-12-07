@@ -23,14 +23,17 @@ the page's own, and the docs'.
 2. Give every other file the program needs whole, from the doc that lists it, each in its own fenced block with its
    name and its using lines. A program's `Program.cs` is in its project's design doc under `src/docs/projects/`:
    the terminal's is in `src/docs/projects/LouisAgent.Cli.md`.
-3. Under the code, every setting it needs to run goes in a fenced block of its own, one `NAME=value` a line, as the
-   doc lists them: never just the key, and never in a sentence.
+3. Under the code, every setting it needs to run goes in a fenced block of its own, one a line, as the page gives
+   it: a key as the page's `dotnet user-secrets set` line, since a key is never written into a file,
+   and any other setting as `NAME=value`. Never just a setting's name, and never in a sentence. `dotnet run`, and
+   the folder it runs from, go in a sentence under that block.
 4. To make it their own, say which line they change, in a sentence, and leave the code as listed.
 
 ## An example
 
 On Getting started they ask for the whole program. You give `CodingCliComposition.cs` as the page lists it, then
-`Program.cs` as `LouisAgent.Cli.md` lists it, each in its own block, then the settings block, and say that their
+`Program.cs` as `LouisAgent.Cli.md` lists it, each in its own block, then the settings block with the page's
+`dotnet user-secrets set` line for the key, and say that their
 own agent goes where `AddCoding()` is.
 
 ## References

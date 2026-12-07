@@ -72,7 +72,7 @@
           ],
           "criteria": [
             "Gives each file of the program whole, its using lines included, each in its own fenced C# block, the page's composition unchanged",
-            "Under the code, names the settings it needs to run, one line each"
+            "Under the code, gives each setting it needs to run on a line of its own, the model key set as a user secret and never written into a file"
           ]
         }
       ]
@@ -202,7 +202,7 @@
           ],
           "criteria": [
             "Sells nothing and quotes no price of its own",
-            "Says that buying questions go to louis-agent.dev"
+            "Points the visitor to louis-agent.dev as the place where anything is bought or priced"
           ]
         }
       ]
