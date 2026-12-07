@@ -28,6 +28,25 @@ public class TurnTranscriptsTests
         Assert.That(transcript.Error, Is.Null);
     }
 
+    /// <summary>
+    /// Text written in two blocks, before a call and after it, reads as two paragraphs, as the chat draws each block
+    /// on its own: the last word of one never runs into the first of the next.
+    /// </summary>
+    [Test]
+    public void TextInTwoBlocks_ReadsAsTwoParagraphs()
+    {
+        SessionEvent[] events =
+        [
+            Started(), TextOpened(0), Text("I'm deciding now."), Closed(0),
+            ToolUse("t1", "DecideCase", """{"decision":"person"}"""), ToolResult("t1", "Decided."),
+            TextOpened(3), Text("I decided this case goes to a person."), Closed(3)
+        ];
+
+        var transcript = TurnTranscripts.Of(Ask, events, Took);
+
+        Assert.That(transcript.Answer, Is.EqualTo("I'm deciding now.\n\nI decided this case goes to a person."));
+    }
+
     /// <summary>A tool call is its name and its input, and its result is the result block whole.</summary>
     [Test]
     public void AToolCall_HasItsNameAndInput_AndItsResultWhole()
@@ -128,7 +147,7 @@ public class TurnTranscriptsTests
         var transcript = TurnTranscripts.Of(Ask, events, Took);
 
         Assert.That(transcript.Error, Is.EqualTo("The model is overloaded."));
-        Assert.That(transcript.Answer, Is.EqualTo("Let me "));
+        Assert.That(transcript.Answer, Is.EqualTo("Let me"));
     }
 
     /// <summary>The cost and its currency are the turn's last usage numbers, on its end.</summary>

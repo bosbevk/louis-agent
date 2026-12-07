@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.Json;
 using LouisAgent.Abstractions.Tools;
 using LouisAgent.Abstractions.Tools.Answers;
@@ -27,6 +28,7 @@ public static class TurnTranscripts
     private const string ToolResult = "tool_result";
     private const string TextDelta = "text_delta";
     private const string Usage = "usage";
+    private const string ParagraphBreak = "\n\n";
 
     /// <summary>
     /// The turn written down: what was asked, its stream's events, how long it took, and the page it was asked on when
@@ -97,12 +99,12 @@ public static class TurnTranscripts
     /// </summary>
     private static string AnswerOf(List<(int Calls, string Text)> written, List<string> carried)
     {
-        string carriedWords = string.Join("\n\n", carried.Where(words => words.Length > 0));
-        if (carriedWords.Length == 0) return string.Concat(written.Select(said => said.Text));
+        string carriedWords = Paragraphs(carried);
+        if (carriedWords.Length == 0) return Paragraphs(written.Select(said => said.Text));
 
         int lastOther = carried.FindLastIndex(words => words.Length == 0) + 1;
-        string before = string.Concat(written.Where(said => said.Calls < lastOther).Select(said => said.Text));
-        string beside = string.Concat(written.Where(said => said.Calls >= lastOther).Select(said => said.Text));
+        string before = Paragraphs(written.Where(said => said.Calls < lastOther).Select(said => said.Text));
+        string beside = Paragraphs(written.Where(said => said.Calls >= lastOther).Select(said => said.Text));
         var both = new AnswerBeside(beside, carriedWords);
         string[] read = both.Kept switch
         {
@@ -110,18 +112,32 @@ public static class TurnTranscripts
             AnswerKept.Carried => [before, carriedWords],
             _ => [before, beside, carriedWords]
         };
-        return string.Join("\n\n", read.Select(words => words.Trim()).Where(words => words.Length > 0));
+        return Paragraphs(read);
     }
 
-    /// <summary>Each piece of text the turn wrote, with how many of its calls came before it.</summary>
+    /// <summary>Pieces of the answer as the chat draws them, each a paragraph; an empty one draws nothing.</summary>
+    private static string Paragraphs(IEnumerable<string> pieces) =>
+        string.Join(ParagraphBreak, pieces.Select(words => words.Trim()).Where(words => words.Length > 0));
+
+    /// <summary>Each block of text the turn wrote, whole, with how many of its calls came before it.</summary>
     private static IEnumerable<(int Calls, string Text)> WrittenAfterCalls(IReadOnlyList<SessionEvent> events)
     {
         int calls = 0;
+        var block = new StringBuilder();
         foreach (var e in events)
         {
-            if (e is ContentBlockStarted start && TypeOf(start.Data.GetProperty(ContentBlock)) == ToolUse) calls++;
-            if (e is ContentBlockDelta delta) yield return (calls, TextOf(delta));
+            if (e is ContentBlockStarted start)
+            {
+                // Any new block ends the text before it: the stream opens one whenever the kind changes.
+                if (block.Length > 0) yield return (calls, block.ToString());
+                block.Clear();
+                if (TypeOf(start.Data.GetProperty(ContentBlock)) == ToolUse) calls++;
+            }
+
+            if (e is ContentBlockDelta delta) block.Append(TextOf(delta));
         }
+
+        if (block.Length > 0) yield return (calls, block.ToString());
     }
 
     /// <summary>The piece of the answer a delta carries; thinking is never part of the answer.</summary>

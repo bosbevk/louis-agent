@@ -178,8 +178,10 @@ session, sends a message and reads the answer's stream as it comes, and closes t
 wire records and reads the stream with the shared reader, so nothing of the wire is typed twice. When the API says
 no, it throws `SessionRefusedException` with the status and the API's own reason, read as the API's `ApiError`.
 
-`TurnTranscripts` turns a turn's stream into its transcript. The text deltas join into the answer, and thinking is
-never part of it. After them comes the `answer` a call that asks the person carries in its input, the name
+`TurnTranscripts` turns a turn's stream into its transcript. The text deltas of one block join into one paragraph
+of the answer, and thinking is never part of it. The stream opens a new block whenever the kind changes, so text
+written after a tool call is a block of its own, and the transcript puts a blank line between two blocks, as the
+chat draws each block on its own: the last word before a call never runs into the first word after it. After them comes the `answer` a call that asks the person carries in its input, the name
 `EndsTurnAttribute.Answer` gives it, a blank line between, when the call wasn't refused: that is what the person read
 over the cards. Text written after the turn's last call that carries no answer may be that same answer said
 beside the call, often in other words. `AnswerBeside` decides, as it does for the chat: when at least six in ten of
