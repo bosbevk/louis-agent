@@ -76,7 +76,7 @@ public class AuditArgumentsRoundTripTests
         });
     }
 
-    /// <summary>A null where an entry belongs is refused naming the tool, never as if the tool were an argument.</summary>
+    /// <summary>A null where an entry belongs is refused naming the tool, never as if it were an argument.</summary>
     [Test]
     public async Task ANullEntry_IsRefused_NamingTheToolsLine()
     {
@@ -89,7 +89,7 @@ public class AuditArgumentsRoundTripTests
         Assert.That(reason, Does.Contain("A line for Note holds a null").And.Not.Contain("argument 'Note'"));
     }
 
-    /// <summary>A summary of the undeclared keys that isn't one is refused as that summary, never as an argument.</summary>
+    /// <summary>A broken summary of the undeclared keys is refused as that summary, never as an argument.</summary>
     [Test]
     public async Task ABrokenSummaryOfTheUndeclaredKeys_IsRefused_AsThatSummary()
     {

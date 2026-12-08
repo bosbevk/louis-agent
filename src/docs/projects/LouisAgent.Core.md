@@ -795,7 +795,8 @@ or in other capitals can't show a decoy. A tool may mark a parameter, or a field
 `[ReadableInAudit]` when it names the operation's target in the agent's own world, a workspace-relative path or a
 branch, and then its value is kept too: a flag as `true` or `false`, text up to `Limits:Host:AuditReadableCharacters`
 characters, 256 at most and cut on a whole character, unless the text holds `://`, since a URL may carry
-credentials. The marks are read once, when the tool's function is made, through the serializer options the binder
+credentials. The engine checks that cap itself when it is built, so limits a program makes in code, which never pass
+the settings' check, are held to the same 1 to 256. The marks are read once, when the tool's function is made, through the serializer options the binder
 uses, so a draft's field is named as the model sends it, `draft.title`. A mark holds only on a string, a flag or an
 enum, whose name is kept as text; one on a number, a date or anything else stops the host, since its value would only
 ever be hashed and the mark would do nothing. A value .NET can't read is hashed from its

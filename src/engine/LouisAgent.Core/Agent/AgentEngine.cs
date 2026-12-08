@@ -169,7 +169,9 @@ public sealed class AgentEngine
         _staleThinking = parts.StaleThinking ?? StripStaleThinking.Instance;
         // An audit record says when a call really happened, a played-back one too, so it reads the real clock, never
         // the agent's, which a replay sets to the recording's. Its key is read from the engine's own settings, once, so
-        // every tool it audits hashes under the same one.
+        // every tool it audits hashes under the same one. Its readable cap is held here too, since limits made in code
+        // never pass the settings' check.
+        Limits.Host.CheckAuditReadableCharacters();
         _registry = new ToolRegistry(parts.Audit, AuditHashKey.Of(options), Limits.Host, SupportsTools, parts.Replay,
             TimeProvider.System);
         var library = parts.SharedSkills ??
