@@ -19,12 +19,15 @@ namespace LouisAgent.Web.Accounts.Client;
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0045-typed-answers-and-a-shared-contract.md">ADR 0045: typed answers and a shared contract</seealso>
 public sealed class AccountApi(HttpClient http)
 {
-    /// <summary>Who is signed in, or null when nobody is (a 401) or the instance has no accounts (a 404).</summary>
+    /// <summary>
+    /// Who is signed in, or null when nobody is (a 401) or the instance has no accounts (a 404, or its own page).
+    /// </summary>
     public async Task<AccountInfo?> MeAsync()
     {
         using var response = await SendAsync(HttpMethod.Get, "account/me", refuse: false);
         if (response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.NotFound) return null;
         await ThrowIfRefusedAsync(response);
+        if (!IsFromTheAccountRoutes(response)) return null;
         return await response.Content.ReadFromJsonAsync<AccountInfo>(AccountJson.Web);
     }
 
@@ -32,8 +35,15 @@ public sealed class AccountApi(HttpClient http)
     public async Task<bool> EnabledAsync()
     {
         using var response = await SendAsync(HttpMethod.Get, "account/providers", refuse: false);
-        return response.IsSuccessStatusCode;
+        return response.IsSuccessStatusCode && IsFromTheAccountRoutes(response);
     }
+
+    /// <summary>
+    /// The account routes answer JSON. A host without them answers its own page to an address it doesn't map, so a
+    /// page is no accounts, never an answer to read.
+    /// </summary>
+    private static bool IsFromTheAccountRoutes(HttpResponseMessage response) =>
+        response.Content.Headers.ContentType?.MediaType?.EndsWith("json", StringComparison.OrdinalIgnoreCase) == true;
 
     public Task RegisterAsync(RegisterBody body) => PostAsync("account/register", body);
 
@@ -119,9 +129,11 @@ public sealed class AccountApi(HttpClient http)
         return (await response.Content.ReadFromJsonAsync<TwoFactorReply>(AccountJson.Web))!;
     }
 
+    /// <summary>The sign-in providers this instance offers; one with no accounts offers none.</summary>
     public async Task<ProvidersReply> ProvidersAsync()
     {
         using var response = await SendAsync(HttpMethod.Get, "account/providers");
+        if (!IsFromTheAccountRoutes(response)) return new ProvidersReply([]);
         return (await response.Content.ReadFromJsonAsync<ProvidersReply>(AccountJson.Web))!;
     }
 

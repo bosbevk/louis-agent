@@ -40,6 +40,12 @@ change, and each section asks the account API for its own data.
 the app's own with `X-Requested-With`. That marker is what lets a signed-in person's cookie count instead of a key.
 When the API says no, the client throws an `AccountApiException` carrying the route's `AccountProblem`.
 
+The client also copes with a host that has no accounts at all. Such a host doesn't map `/account`, so it answers
+with a 404, or, where the site's fallback serves its own page for every address it doesn't know, with that page. The
+account routes always answer JSON, so the client treats a reply that isn't JSON the way it treats the 404: nobody is
+signed in, the instance has no accounts, and it offers no sign-in providers. The login page then draws without an
+error, instead of failing on a page it tried to read as JSON.
+
 `AccountState` is the one truth about who's signed in. The pages, the menu and Blazor's `AuthorizeView` (through
 `CookieAuthenticationStateProvider`) all follow its `Changed` event. `AccountServices.AddLouisAgentAccounts()`
 registers all of this, plus the chat menu's seam, plus the English `AccountText`, unless the site registered its own

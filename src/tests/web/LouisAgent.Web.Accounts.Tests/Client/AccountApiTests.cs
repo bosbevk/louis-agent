@@ -114,4 +114,21 @@ public class AccountApiTests
             Assert.That(await off.EnabledAsync(), Is.False);
         });
     }
+
+    /// <summary>
+    /// A host with no accounts answers its own page to every address it doesn't map: that is nobody signed in, no
+    /// accounts and no providers, never a JSON error.
+    /// </summary>
+    [Test]
+    public async Task AHostThatAnswersItsPage_HasNoAccounts_NobodySignedIn_AndNoProviders()
+    {
+        var handler = new StubHandler(_ => new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StringContent("<!DOCTYPE html><html></html>", Encoding.UTF8, "text/html")
+        });
+        var api = new AccountApi(new HttpClient(handler) { BaseAddress = new Uri("http://localhost/") });
+
+        Assert.That((await api.MeAsync(), await api.EnabledAsync()), Is.EqualTo(((AccountInfo?)null, false)));
+        Assert.That((await api.ProvidersAsync()).Providers, Is.Empty);
+    }
 }

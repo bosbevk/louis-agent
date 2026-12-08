@@ -17,12 +17,12 @@
 | Kind | Done | Open |
 |---|---|---|
 | Features (`F`) | 200 | 85 |
-| Fixes (`FX`) | 378 | 10 |
+| Fixes (`FX`) | 379 | 9 |
 | Cleanups (`CL`) | 64 | 33 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
 
-## Open (128)
+## Open (127)
 
 The open rows are in build order. The focus is the framework, getting it ready for the bill checker, its first app,
 as [the roadmap](../../ROADMAP.md) says, and Puls is sidelined until further notice. So the framework's track and
@@ -103,7 +103,6 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | CL88 | Review .NET 11's Blazor analyzer warnings, BL0012 (4 calls) and BL0016 (15 calls), each by its callers, with both rules kept on | Later |
 | FX348 | The agent's containers can write what the host runs: `/workspace` is the clone, read-write, with each stack's `config/.env`, `up.ps1`, its module, the compose files, `.git`'s hooks and config, and `.claude` | Now, with F42; its fix needs an ADR |
 | FX352 | The runner can write what the root service writes: `../logs:/logs` is the clone's `logs/`, root 777 on Docker Desktop and the runner's on Linux, so it can edit the usage ledger the cost pages, the budgets and the spend count read, or lay a link where root appends next (probed); the pick is a root-owned named volume and a start-up guard like `/state`'s, which waits on FX348's ADR | Now, with FX348 |
-| FX61 | A site whose host has no `ACCOUNTS_SQL_URL` still calls `/account/me` and `/account/providers`, gets `index.html` back and dies on the JSON (the starter's login and chat pages show Blazor's error bar); the client should take a host without accounts as "nobody signed in" (found in CL58) | Fixes |
 | FX252 | The coding agent's chat page lost its Stop button during a ten-minute turn and took messages the server refused as "still answering"; logged since 2026-11-27, waiting for evidence | Waiting for evidence |
 | F90 | WhatsApp as a host | Later |
 | F92 | Voice: the person talks, our API turns it into text behind the chat's seam, the text lands in the box to check (Louis's pick B, 2026-11-11) | Later |
@@ -371,10 +370,11 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (378 done)
+## Fixes (379 done)
 
 | Id | When | What |
 |---|---|---|
+| FX61 | 2026-12-08 | A host without accounts that answers its own page is read as no accounts and nobody signed in, not a JSON error |
 | FX324 | 2026-12-08 | A stop that lands while a peer makes a child no longer loses it: the child is deleted |
 | FX323 | 2026-12-08 | The pack-as-a-package test restores into its own packages folder, never a stale 1.0.0 in the machine's cache |
 | FX322 | 2026-12-08 | `DotNetListProjects` and `SearchDocs` walk with `WorkspaceWalk`, so a link never leads them outside their folder |
