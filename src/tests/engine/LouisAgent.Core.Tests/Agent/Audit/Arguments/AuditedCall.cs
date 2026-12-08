@@ -61,12 +61,22 @@ internal static class AuditedCall
     /// <summary>The line as the record writes it.</summary>
     public static string TextOf(AuditEvent line) => Encoding.UTF8.GetString(AuditJson.BytesOf(line));
 
-    /// <summary>A note's draft, its title readable and its body hashed.</summary>
-    public sealed record NoteDraft([property: ReadableInAudit] string? Title, string? Body);
+    /// <summary>What kind of note it is, a choice the model makes from a fixed set.</summary>
+    public enum NoteKind
+    {
+        Plain,
+        Urgent
+    }
+
+    /// <summary>A note's draft, its title and kind readable and its body hashed.</summary>
+    public sealed record NoteDraft(
+        [property: ReadableInAudit] string? Title,
+        string? Body,
+        [property: ReadableInAudit] NoteKind? Kind = null);
 
     /// <summary>
-    /// A note-taking tool with a readable branch, flag and remote, a draft with a readable title, and values that
-    /// are hashed.
+    /// A note-taking tool with a readable branch, flag, kind and remote, a draft with a readable title and kind, and
+    /// values that are hashed.
     /// </summary>
     public sealed class NoteTools
     {
@@ -74,6 +84,7 @@ internal static class AuditedCall
         [ToolEffect(ReadOnly = true, OpenWorld = false)]
         public string Note([ReadableInAudit] string? branch = null, [ReadableInAudit] bool force = false,
             string? text = null, bool quiet = false, int count = 0, object? payload = null,
-            [ReadableInAudit] string? remote = null, NoteDraft? draft = null, object? shape = null) => "noted";
+            [ReadableInAudit] string? remote = null, NoteDraft? draft = null, object? shape = null,
+            [ReadableInAudit] NoteKind kind = NoteKind.Plain) => "noted";
     }
 }

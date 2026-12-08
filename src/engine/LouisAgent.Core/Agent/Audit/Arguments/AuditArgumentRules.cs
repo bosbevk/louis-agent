@@ -1,6 +1,5 @@
 using System.Reflection;
 using System.Text.Json;
-using System.Text.Json.Nodes;
 using System.Text.Json.Serialization.Metadata;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Tools.Audit;
@@ -102,23 +101,23 @@ internal sealed class AuditArgumentRules
         select field?.Name ?? parameter.Name!;
 
     /// <summary>
-    /// A marked field's name, once it is one plain value named for no secret; otherwise the host stops.
+    /// A marked field's name, once it is a value the audit keeps readable and is named for no secret; otherwise the
+    /// host stops.
     /// </summary>
     private static string Checked(string tool, string path, string name, JsonTypeInfo type)
     {
-        if (!IsOnePlainValue(type) || AuditSecretNames.IsSecret(name)) throw Misplaced(tool, path);
+        if (!IsKeptReadable(type.Type) || AuditSecretNames.IsSecret(name)) throw Misplaced(tool, path);
         return path;
     }
 
     /// <summary>
-    /// A value the serializer writes whole, a string, a number, a flag or a choice: never an object, a list, a
-    /// dictionary, or JSON the model shapes itself.
+    /// The values the audit keeps as they are: a text, a flag or a choice. A number, a date or anything else would
+    /// only ever be hashed, so a mark on it is refused rather than left doing nothing.
     /// </summary>
-    private static bool IsOnePlainValue(JsonTypeInfo type)
+    private static bool IsKeptReadable(Type type)
     {
-        Type value = Nullable.GetUnderlyingType(type.Type) ?? type.Type;
-        return type.Kind == JsonTypeInfoKind.None && value != typeof(object) && value != typeof(JsonElement)
-               && value != typeof(JsonDocument) && !typeof(JsonNode).IsAssignableFrom(value);
+        Type value = Nullable.GetUnderlyingType(type) ?? type;
+        return value == typeof(string) || value == typeof(bool) || value.IsEnum;
     }
 
     /// <summary>A parameter the host fills, never the model, so never an argument the audit sees.</summary>

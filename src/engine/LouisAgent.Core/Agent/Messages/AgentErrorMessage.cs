@@ -58,7 +58,7 @@ public enum AgentErrorMessage
     CatalogToolEffectUndeclared,
 
     [Description("""
-        Tool '{Tool}' marks '{Field}' readable in the audit where it can't be: a readable value is one string, number, flag or choice the tool takes, named for no secret, marked on its property ([property: ReadableInAudit] on a positional record); take the mark off, or move it.
+        Tool '{Tool}' marks '{Field}' readable in the audit where it can't be: a readable value is one string, flag or choice the tool takes, named for no secret, marked on its property ([property: ReadableInAudit] on a positional record); take the mark off, or move it.
         """)]
     [Holes(typeof(CatalogReadableMarkMisplacedHoles))]
     CatalogReadableMarkMisplaced,

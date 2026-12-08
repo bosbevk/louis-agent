@@ -17,7 +17,7 @@
 | Kind | Done | Open |
 |---|---|---|
 | Features (`F`) | 200 | 85 |
-| Fixes (`FX`) | 365 | 13 |
+| Fixes (`FX`) | 366 | 13 |
 | Cleanups (`CL`) | 64 | 33 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
@@ -374,10 +374,11 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (365 done)
+## Fixes (366 done)
 
 | Id | When | What |
 |---|---|---|
+| FX387 | 2026-12-08 | A `[ReadableInAudit]` mark holds only on a string, a flag or an enum; one on a number stops the host instead of doing nothing |
 | FX386 | 2026-12-08 | The orchestrator's answers to its model each name their own holes record, held by a test over its message enums |
 | FX358 | 2026-12-06 | In a git repository, a text search skips what its `.gitignore` leaves out, unless the model asks for it with `includeIgnored` |
 | FX359 | 2026-12-06 | The framework Orbi's eval asks about the coding agent's program as it is today, and the CLI's docs show its real `Program.cs` |

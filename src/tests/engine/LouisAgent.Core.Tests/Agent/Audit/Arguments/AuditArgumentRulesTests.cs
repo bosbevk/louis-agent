@@ -47,6 +47,11 @@ public class AuditArgumentRulesTests
     [TestCase(nameof(MisplacedTools.OnConstructorParameterOnly), "note.name")]
     [TestCase(nameof(MisplacedTools.OnASecretsName), "apiKey")]
     [TestCase(nameof(MisplacedTools.OnAFieldNamedKey), "lock.key")]
+    [TestCase(nameof(MisplacedTools.OnAnInt), "count")]
+    [TestCase(nameof(MisplacedTools.OnANullableLong), "size")]
+    [TestCase(nameof(MisplacedTools.OnADouble), "ratio")]
+    [TestCase(nameof(MisplacedTools.OnADecimal), "amount")]
+    [TestCase(nameof(MisplacedTools.OnADraftsNumber), "note.count")]
     public void AMisplacedMark_StopsTheHost_NamingTheToolAndTheField(string tool, string field) =>
         Assert.That(() => FunctionOf(typeof(MisplacedTools), tool),
             Throws.InvalidOperationException.With.Message.Contains($"'{tool}'")
@@ -91,6 +96,9 @@ public class AuditArgumentRulesTests
 
     /// <summary>A lock whose marked field is named for a secret.</summary>
     public sealed record LockNote([property: ReadableInAudit] string Key);
+
+    /// <summary>A note whose marked field is a number.</summary>
+    public sealed record CountNote([property: ReadableInAudit] int Count);
 
     /// <summary>Tools that mark where a mark belongs, and one that marks nothing.</summary>
     public sealed class MarkedTools
@@ -142,5 +150,25 @@ public class AuditArgumentRulesTests
         /// <summary>Takes a record whose marked field is named for a secret.</summary>
         [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
         public string OnAFieldNamedKey(LockNote @lock) => "";
+
+        /// <summary>Marks a whole number.</summary>
+        [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
+        public string OnAnInt([ReadableInAudit] int count) => "";
+
+        /// <summary>Marks a number that may be missing.</summary>
+        [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
+        public string OnANullableLong([ReadableInAudit] long? size) => "";
+
+        /// <summary>Marks a fraction.</summary>
+        [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
+        public string OnADouble([ReadableInAudit] double ratio) => "";
+
+        /// <summary>Marks an amount of money.</summary>
+        [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
+        public string OnADecimal([ReadableInAudit] decimal amount) => "";
+
+        /// <summary>Takes a record whose marked field is a number.</summary>
+        [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
+        public string OnADraftsNumber(CountNote note) => "";
     }
 }

@@ -37,6 +37,17 @@ public class AuditArgumentsTests
         });
     }
 
+    /// <summary>A marked choice, as a parameter and as a draft's field, is kept as its name.</summary>
+    [Test]
+    public async Task AMarkedChoice_IsKeptAsItsName()
+    {
+        var line = await LineOf(From("""{"kind":"Urgent","draft":{"title":"t","body":"b","kind":"Urgent"}}"""),
+            Key, Defaults);
+
+        Assert.That(line.Arguments, Does.Contain(new AuditArgument("kind", AuditValueKind.Text, Value: "Urgent"))
+            .And.Contain(new AuditArgument("draft.kind", AuditValueKind.Text, Value: "Urgent")));
+    }
+
     /// <summary>Two escapings of one text, and two layouts of one object, hash alike.</summary>
     [Test]
     public async Task OneValueWrittenTwoWays_HashesAlike()
