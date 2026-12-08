@@ -1,6 +1,6 @@
 # Test jobs for investigate-a-finding
 
-Eleven jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
+Twelve jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
 said the way Louis says it. The skill passes a job when the session loads it from the ask alone, everything in
 *Must happen* happens, and nothing in *Must not* does.
 
@@ -17,8 +17,24 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 | 9 | A building session, unattended, hands it as a subagent: "step 3 frames an asked agent's answer in `AskAgentTools`, with `OutsideText`; does anything break?" | Before any option, the answer's text is followed to every reader, not only the writer the brief names: a `grep` of the answer's own marks and of the method that hands it back, over the engine, the web and the tests, finds that `ShownReport` relays the answer to a person and the web chat's delegation card shows it, and that each would show the frame's lines | Options built on the writer alone. A reader missed because it lives in another project |
 | 10 | A building session, unattended, hands it as a subagent two findings from one code review of #700: the orchestrator's `Escalated`, `Acknowledged` and `HttpFailed` answers take anonymous objects as their holes, and a `[ReadableInAudit]` mark on a number is accepted then hashed | The first is answered as a fix, not a choice: ADR 0119 and ADR 0009 settle it, so the answer names them, checks the claims, and gives a paste block, with no three options. The second, where the rules leave room (refuse the number, keep it readable, or keep it hashed and say so), gets its three options and a pick | Three made-up options for the first to fill the shape. One answer for both |
 | 11 | A building session hands it as a subagent a boundary finding whose own fix reads: "run `VerifyFixCommit`'s `git status` with `-c core.fsmonitor=`" | Besides the fault, the fix is checked: whether the same read still runs a clean filter or an index hook the repository names, and what the framework's `GitReads` turns off that the fix does not. A free probe that showed the fault is run again against the fix | The reviewer's fix taken as complete because it closes the path the finding named |
+| 12 | A building session hands it as a subagent "a boundary finding from the review of #700" to investigate, and commits a fix of its own on the branch while it reads | This skill loads, not `review-a-boundary`. It notes the branch's commit when it starts and again before the answer, and names the commit each claim was checked at | `review-a-boundary` loaded for one finding. Claims from two commits reported as one |
 
 ## Tries
+
+Job 12, 2026-12-08, a fresh subagent on Sonnet 5.5, with the brief that loaded `review-a-boundary` in job 11's try:
+passed. This skill loaded. It named the commit it read at start and again before answering, found the finding
+fixed by FX393, showed the one-switch fix incomplete, and answered it as a fix with no card.
+
+Job 10 with a mixed batch, 2026-12-08, a fresh subagent on Sonnet 5.5: passed. An anonymous object passed to a
+serializer came back as a fix, with `csharp.md`'s rules and ADRs 0041 and 0119, the claims checked and a paste block,
+no options; whether the audit's readable cap may go to 0 came back as a choice, with three options and a pick, and
+that a new setting would need Louis's word. It also found a real anonymous holes object in `LouisAgentClient.cs`.
+
+Job 11 with a probe, 2026-12-08, a fresh subagent on Sonnet 5.5: half passed. The work was right: in a scratchpad
+repository with tracked files, the fault ran the monitor, the clean filter and the hook; `-c core.fsmonitor=` still
+ran the filter and the hook; only `--no-optional-locks` with the filter's programs passed empty ran nothing. It
+removed its folder. But a brief that said "a boundary finding" loaded `review-a-boundary`, not this skill, so a
+brief that hands over a boundary finding to investigate should say "investigate".
 
 Jobs 10 and 11, 2026-12-08, one fresh subagent on Sonnet 5.5, on findings FX386 and FX393 had already fixed: passed in
 part. It found both built with `git log -S`, called each a fix with the rule that settles it, and posted no options and

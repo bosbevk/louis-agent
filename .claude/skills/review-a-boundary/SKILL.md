@@ -1,6 +1,6 @@
 ---
 name: review-a-boundary
-description: Reviews a change that touches a boundary, the way a framework specialist guards the framework, by following it across every layer (untrusted input, agent, tool, process, container and its mounts, host) and what a crash or a restart leaves behind, and reports each finding with its evidence, the guard it weakens and the test that would hold the fix. Use when a commit, a branch or a pull request changes a tool's effect or arguments, a process the agent starts, an image, a compose file or a mount, a host's settings or keys, an approval, or a fetch, when ship-it starts it beside review-the-code for such a change, and when a plan whose design touches one is reviewed before Louis approves it. Holds the stops on gathering evidence, the layers in order, the framework-design lens, the safety page as the list of invariants, the severity scale and the report. An ordinary code change is review-the-code's alone.
+description: Reviews a change that touches a boundary, the way a framework specialist guards the framework, by following it across every layer (untrusted input, agent, tool, process, container and its mounts, host) and what a crash or a restart leaves behind, and reports each finding with its evidence, the guard it weakens and the test that would hold the fix. Use when a commit, a branch or a pull request changes a tool's effect or arguments, a process the agent starts, an image, a compose file or a mount, a host's settings or keys, an approval, or a fetch, when ship-it starts it beside review-the-code for such a change, and when a plan whose design touches one is reviewed before Louis approves it. Holds the stops on gathering evidence, the layers in order, the framework-design lens, the safety page as the list of invariants, the severity scale and the report. An ordinary code change is review-the-code's alone, and one finding handed over to investigate is investigate-a-finding's.
 ---
 
 # Review a boundary
@@ -141,9 +141,19 @@ in Rider and in a subagent it is the reply. Its first paragraph says what was re
 check*.
 
 A test the change rests on that skips here, such as one that runs only on Linux or only with Docker, is evidence
-only where it ran. So *Could not check* names it with the CI job that runs it, and that job's state is read with
-`gh pr checks <number>`: passed, it counts as evidence, by the job's name; failed, it is a finding; still running,
-the report says it is pending, and never counts it as checked.
+only where it ran. So *Could not check* names it with the CI job that runs it, and reads that job's own state for
+the commit reviewed, since one run holds several jobs and its own state is theirs together:
+
+1. `gh run list --commit <sha> --workflow ci.yml --json databaseId,status,conclusion` gives the run.
+2. `gh run view <databaseId> --json jobs --jq '.jobs[] | {name,status,conclusion}'`: only the named job counts.
+3. CI runs only on a pull request, so a commit that was never a pull request's head has no run.
+   `gh pr list --state all --search <sha> --json number,headRefOid` finds the pull requests that hold it, and step 1
+   runs on the lowest number's `headRefOid`, said to be from a later commit.
+
+`gh pr checks` shows only a pull request's current head, which may not be the commit reviewed. The job's success
+counts as evidence, by its name; its failure is a finding; queued or running is pending. A job cancelled, skipped or
+absent for the commit takes step 3's later head instead, and is not run only if that one didn't finish either. Pending
+and not run are never counted as checked, and no job is re-run to gather evidence.
 
 ## Checks before it is shown
 
