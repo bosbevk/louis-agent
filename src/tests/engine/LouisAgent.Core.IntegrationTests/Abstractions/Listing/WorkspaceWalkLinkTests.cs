@@ -108,6 +108,23 @@ public class WorkspaceWalkLinkTests
         Assert.That(rest, Is.Empty, "nothing behind the link is found");
     }
 
+    /// <summary>
+    /// A file the walk found, swapped for a link to a file outside before it is read, is not read through: the read
+    /// asks again just before it opens the file.
+    /// </summary>
+    [Test]
+    public void AFileSwappedForALink_BeforeItIsRead_IsNotReadThrough()
+    {
+        string workspace = Path.Combine(_base, "workspace", "src");
+        File.WriteAllText(Path.Combine(_base, "outside", "secret.txt"), "the outside secret\n");
+        string found = WorkspaceWalk.EnumerateFiles(workspace).Single();
+
+        File.Move(found, Path.Combine(_base, "moved.txt"));
+        Link(found, Path.Combine(_base, "outside", "secret.txt"), toAFile: true);
+
+        Assert.That(WorkspaceWalk.ReadLines(found), Is.Empty);
+    }
+
     /// <summary>Makes the link, or skips the test where this machine can't.</summary>
     private void Link(string link, string target, bool toAFile = false)
     {

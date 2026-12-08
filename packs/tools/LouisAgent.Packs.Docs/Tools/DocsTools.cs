@@ -110,7 +110,7 @@ public sealed class DocsTools
         {
             if (new FileInfo(file).Length > MostBytes) continue;
             int lineNumber = 0;
-            foreach (string line in File.ReadLines(file))
+            foreach (string line in WorkspaceWalk.ReadLines(file))
             {
                 lineNumber++;
                 if (!line.Contains(query, StringComparison.OrdinalIgnoreCase)) continue;

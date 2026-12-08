@@ -15,6 +15,13 @@ public static class WorkspaceWalk
         EnumerateFiles(folder, WorkspaceFilter.ExcludedDirectories);
 
     /// <summary>
+    /// The lines of a file the walk found, none if it has become a link since: asked just before it is opened, which
+    /// shortens the window for a swap but can't close it.
+    /// </summary>
+    public static IEnumerable<string> ReadLines(string file) =>
+        WorkspaceFilter.IsLink(file) ? [] : File.ReadLines(file);
+
+    /// <summary>
     /// The files below the folder, skipping only the folders named here, for a tool whose own words say what it
     /// skips. A link is never followed, whatever is named.
     /// </summary>
