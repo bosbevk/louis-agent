@@ -13,7 +13,11 @@ holes in the compose file around tools that were right. Seven stops come first.
    `/review-the-code` holds (Louis, 2026-11-29). From the main session, it starts the `boundary-reviewer` agent,
    which pins Opus 5.5 at high, in its own worktree, told the exact commit by its full hash. The agent checks that
    commit out, writes no file, and replies with its report, which the main session saves (Louis's pick,
-   2026-12-07). Running as that agent, review directly, and never start another.
+   2026-12-07). Once it is saved, the main session removes the agent's worktree and its `worktree-agent-*` branch
+   (`git worktree remove`, `git branch -D`), after `git -C <worktree> status --short` shows nothing and
+   `git log origin/main..<branch>` shows no commit: a worktree left under `.claude/worktrees/` is a second copy of
+   the repository, which the tests that search it find twice (Louis, 2026-12-08). Running as that agent, review
+   directly, and never start another.
 2. **Gathering evidence changes nothing.** No edit to source, configuration, infrastructure or a live system. No
    stack started, rebuilt or stopped unless Louis asked. No untrusted code run just to look at it.
 3. **No secret's value, ever.** A finding names a secret by its key or its path. A command that would print one
