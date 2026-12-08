@@ -128,12 +128,22 @@ public static class TestPaths
     /// <summary>
     /// The settings a test's engine runs on: the repo as its workspace, and no rates fetched from the network.
     /// </summary>
-    public static AgentOptions Agent() => new()
+    public static AgentOptions Agent() => Agent(RepoRoot);
+
+    /// <summary>
+    /// The same settings over a workspace of the test's own, so a file a test writes for the agent to read never lands
+    /// in the checkout, even when the run is killed before it cleans up.
+    /// </summary>
+    public static AgentOptions Agent(string workspaceRoot) => new()
     {
-        WorkspaceRoot = RepoRoot,
+        WorkspaceRoot = workspaceRoot,
         // No network in tests: AgentHost.Build would otherwise fetch exchange rates from Frankfurter.
         RatesUrl = null,
     };
+
+    /// <summary>A new, empty folder under the system's temporary folder, for a test's own workspace.</summary>
+    public static string FreshFolder() =>
+        Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), $"louis-agent-{Guid.NewGuid():N}")).FullName;
 
     /// <summary>
     /// The tool objects of the named toolsets, core's or the fake pack's, built as a session's are, since an engine

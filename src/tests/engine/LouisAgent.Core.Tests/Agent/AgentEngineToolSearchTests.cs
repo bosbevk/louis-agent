@@ -46,7 +46,7 @@ public class AgentEngineToolSearchTests
                 }, new EngineLimits())
             .WithToolsets(Toolsets())
             .WithToolSearch(search, new HashSet<string> { "GetStatus" })
-            .Build();
+            .WithAudit(InMemoryAuditSink.Shared).Build();
 
     /// <summary>On, FindTool is there, and every tool but the kept and the engine's own waits.</summary>
     [Test]

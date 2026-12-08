@@ -79,6 +79,7 @@ public class ConsoleAskTests
                 [new FunctionCallContent("c1", "Pay", new Dictionary<string, object?> { ["amount"] = 5 })])),
             _ => new ChatResponse(new ChatMessage(ChatRole.Assistant, Done)));
         return AgentEngine.CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent(), new EngineLimits())
-            .WithToolsets([tools]).WithApprovals(AskBeforeDestructive.Instance).Build();
+            .WithToolsets([tools]).WithApprovals(AskBeforeDestructive.Instance).WithAudit(InMemoryAuditSink.Shared)
+            .Build();
     }
 }

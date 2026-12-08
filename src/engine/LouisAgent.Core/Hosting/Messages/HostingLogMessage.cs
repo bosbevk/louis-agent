@@ -1,4 +1,5 @@
 using LouisAgent.Core.Hosting.Messages.Holes;
+using LouisAgent.Core.Hosting.Messages.Holes.Audit;
 using System.ComponentModel;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Hosting.Messages.Holes.Llms;
@@ -40,4 +41,32 @@ public enum HostingLogMessage
     [Description("Toolsets {Toolsets}: dropped from the cache, the least recently used of {Capacity} profiles")]
     [Holes(typeof(ToolsetProfileDroppedHoles))]
     ToolsetProfileDropped,
+
+    [Description("Audit record: {Folder}")]
+    [Holes(typeof(AuditRecordAtHoles))]
+    AuditRecordAt,
+
+    [Description("""
+        Audit record: {Folder}; each record and each new file's name is synced in this folder, durable as far as the storage beneath honours the flushes
+        """)]
+    [Holes(typeof(AuditRecordFullHoles))]
+    AuditRecordFull,
+
+    [Description("""
+        Audit record: a flushed write isn't established to reach past the disk's own cache in this folder, so after a power cut the record may end early
+        """)]
+    AuditPersistenceNotEstablished,
+
+    [Description("Audit record: a new file's name isn't established to survive a power cut in this folder")]
+    AuditNewNamesNotEstablished,
+
+    [Description("Audit record: the program's own {Sink}; how durable it is, is the sink's to say")]
+    [Holes(typeof(AuditRecordOwnSinkHoles))]
+    AuditRecordOwnSink,
+
+    [Description("""
+        Audit recovery: calls left open by a process that is gone now read as unknown: {Count}; check what each changed before it runs again
+        """)]
+    [Holes(typeof(AuditCallsRecoveredUnknownHoles))]
+    AuditCallsRecoveredUnknown,
 }

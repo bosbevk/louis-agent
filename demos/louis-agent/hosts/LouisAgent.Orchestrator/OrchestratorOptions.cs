@@ -1,5 +1,7 @@
 using LouisAgent.Abstractions.Messages;
+using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Settings;
+using LouisAgent.Core.Hosting.Audit;
 using LouisAgent.Orchestrator.Messages;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -53,9 +55,18 @@ internal sealed class OrchestratorOptions
         init => _commsLogPath = value is null ? null : Path.GetFullPath(value);
     }
 
-    /// <summary>The folders root writes its records in.</summary>
-    public IReadOnlyList<string> FoldersRootWritesIn =>
-        [.. new[] { StateDirectory, Path.GetDirectoryName(CommsLogPath)! }.Distinct()];
+    /// <summary>
+    /// The folders root writes its records in: the state folder, the comms log's, the log folder when there is one,
+    /// where the run log and the usage ledger are kept, and the folder the host keeps the audit record in.
+    /// </summary>
+    public IReadOnlyList<string> FoldersRootWritesIn(AgentOptions agent)
+    {
+        // The log folder before the audit folder, which may be inside it, so each is guarded before anything is made in
+        // it.
+        string?[] records =
+            [StateDirectory, Path.GetDirectoryName(CommsLogPath), agent.LogDirectory, AuditRecord.FolderOf(agent)];
+        return [.. records.OfType<string>().Select(Path.GetFullPath).Distinct()];
+    }
 
     /// <summary>The folder holding the per-service runbook folders.</summary>
     public required string SkillsDirectory { get; init; }

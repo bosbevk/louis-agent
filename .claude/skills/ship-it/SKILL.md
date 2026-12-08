@@ -110,9 +110,11 @@ the unit tests, then the integration tests. A push to a branch with no pull requ
   change that touches a boundary also gets `/review-a-boundary` on that push, and its Critical and High findings
   are resolved the same way before the merge.
 - **Code is reviewed by a thread that didn't write it** (Louis, 2026-11-29: "add that line to ship-it"). So the
-  thread that built a branch with code starts the review as a fresh subagent on that pair, told the pull request,
-  its last push and the plans it answers to, and that it changes nothing. This thread fixes what it reports. A
-  docs-only branch is reviewed where it was written.
+  thread that built a branch with code starts the review as the `code-reviewer` agent, and a boundary review as the
+  `boundary-reviewer` agent, each pinned to that pair, in its own worktree, told the pull request, its last push by
+  its full hash, the plans it answers to, and that it changes nothing. Each replies with its report, and this
+  thread saves it in its scratchpad and fixes what they report. A docs-only branch is reviewed
+  where it was written.
 - **Code waits for green checks, and docs don't** (Louis's pick, 2026-11-21). A pull request that changes only
   docs merges on his word once the Docs tests pass locally:
   `dotnet test src/tests/engine/LouisAgent.Core.Tests --filter "FullyQualifiedName~Docs"`. One that changes

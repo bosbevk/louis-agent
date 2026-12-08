@@ -67,7 +67,8 @@ public class OwedEndingTests
     {
         var engine = AgentEngine
             .CreateBuilder(new CompositeSkillProvider(), client, TestPaths.Agent(), new EngineLimits())
-            .WithToolsets([tools]).WithThinking(ReasoningEffort.Low).WithOwedToolChoice(choice).Build();
+            .WithToolsets([tools]).WithThinking(ReasoningEffort.Low).WithOwedToolChoice(choice)
+            .WithAudit(InMemoryAuditSink.Shared).Build();
         var guide = new TurnIdentity("guide", false, nameof(AskingTools.Ask), []);
         using var _ = TurnIdentity.Use(guide);
         await foreach (var __ in engine.StreamPromptAsync(engine.StartConversation(), "Walk me through"))

@@ -137,10 +137,14 @@ internal static class ApiTestHost
         // A test may add an identity beside the test agent (a session names its identity), and its packs.
         var catalog = new AgentCatalog([TestAgent.Identity, .. moreIdentities ?? []],
             [.. TestAgent.Packs, TestTools.Pack, .. morePacks ?? []]);
-        // As a host's composition root does: the web, core's default policy, since the test names none, and the
-        // recordings store the settings name.
+        // As a host's composition root does: the web, the shared in-memory record, core's default policy, since the
+        // test names none, and the recordings store the settings name.
         var services = new HostServices(WebAccess.Create);
-        var defaults = new AgentEngineParts(new EngineLimits()) { Approvals = services.ApprovalsOrDefault }
+        var defaults = new AgentEngineParts(new EngineLimits())
+        {
+            Approvals = services.ApprovalsOrDefault,
+            Audit = InMemoryAuditSink.Shared
+        }
             .WithRecordings(ReplayStore.From(options));
         var parts = new AgentEngineFactoryParts(model, options, defaults)
         {

@@ -71,7 +71,8 @@ shows exactly which.
 | `SkillsDirectory` | The skills folder the agent reads and writes, set on the one host that owns the skills, the API ([ADR 0141](adr/0141-one-process-owns-the-skills.md)). None, the working folder, then `/app` |
 | `SkillsSeedDirectory` | The seed the owner plants into a skills folder not yet seeded, adding only what it lacks and writing its version last, and whose newer version only `POST /v1/skills/seed` takes in. None, no seed; a folder that isn't there stops the host |
 | `SkillAuthority`, `SkillAuthorityApiKey` | On every host but the owner: the API that owns the skills, an `http` or `https` address, and its key, a secret. Set, the host opens no skills folder and asks the owner for each skill, refusing when it can't be reached; an address of another scheme stops the host |
-| `LogDirectory` | Run logs and the usage ledger, `usage-YYYY-MM.jsonl`. None, no run file and no ledger, with a warning |
+| `LogDirectory` | Run logs, the usage ledger, `usage-YYYY-MM.jsonl`, and in its `audit/` folder the audit record of every tool call, `audit-YYYY-MM.jsonl`, unless `AuditDirectory` names another ([ADR 0144](adr/0144-auditable-tool-execution.md)). None, no run file and no ledger, with a warning; and unless `AuditDirectory` names a folder or the program gives the host an audit sink of its own, the host doesn't start, since no tool could be recorded and none would run, and its message names both settings |
+| `AuditDirectory` | Where the audit record is kept, apart from the log folder. None, the default, keeps it in `LogDirectory`'s `audit/`. Each program's `appsettings.Docker.json` names `/audit`, the volume its container mounts there on its own, beneath no folder the agent's tools can write. A folder with a link anywhere on the way to it stops the host at start |
 | `LogContent` | What a log line shows of the values it was given: `hashed` (the default, a keyed hash and the length, so a log shows what ran and how it ended, never what it was given) or `full` (the values, only on your own machine) ([Debug and logs](guides/debug-and-logs.md)) |
 | `UsageLedger` | `true` (the default) records every model request's tokens and cost; `false` turns it off, and with it every usage line |
 | `UsageInChat` | `true` adds each turn's usage line to the chat in Rider, after the answer. The CLI and the web always show it |
@@ -110,7 +111,8 @@ shows exactly which.
 
 `Limits:Turns`, `Limits:Delegation`, `Limits:Host` and `Limits:Web` hold every limit the engine keeps: a turn's tool
 rounds and output tokens, how deep an ask may go and how long a lookup agent may take, a skill script's and a fetch's
-waits, a page's size. Each is at its default in `appsettings.json`, with the range it must fall in; a value outside it
+waits, a page's size, and how long a tool call waits for the audit file's lock, `Limits:Host:AuditLockTimeout`. Each
+is at its default in `appsettings.json`, with the range it must fall in; a value outside it
 stops the host, naming its key. Where a tool's description tells the model a limit, it says the host's own number.
 
 ### `Api`: the HTTP API

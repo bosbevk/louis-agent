@@ -77,7 +77,7 @@ public class WebSearchTests
             .WithToolsets(new WebPack().Toolsets.Single()
                 .CreateTools(new ToolsetContext(TestPaths.Agent(), new WebParts(fake, new WebLimits()),
                     new EngineLimits())))
-            .Build();
+            .WithAudit(InMemoryAuditSink.Shared).Build();
         var webSearch = engine.Tools.OfType<AIFunction>().Single(t => t.Name == "WebSearch");
 
         var result = await webSearch.InvokeAsync(new AIFunctionArguments { ["query"] = "anything" });

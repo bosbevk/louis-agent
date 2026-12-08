@@ -136,6 +136,12 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "hooks", "hooks", "{7B2E4C10
 		.claude\hooks\set-the-author.sh = .claude\hooks\set-the-author.sh
 	EndProjectSection
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "agents", "agents", "{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C86}"
+	ProjectSection(SolutionItems) = preProject
+		.claude\agents\boundary-reviewer.md = .claude\agents\boundary-reviewer.md
+		.claude\agents\code-reviewer.md = .claude\agents\code-reviewer.md
+	EndProjectSection
+EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "rules", "rules", "{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C64}"
 	ProjectSection(SolutionItems) = preProject
 		.claude\rules\csharp-locks.md = .claude\rules\csharp-locks.md
@@ -485,6 +491,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "adr", "adr", "{7B2E4C10-9D3
 		src\docs\adr\0141-one-process-owns-the-skills.md = src\docs\adr\0141-one-process-owns-the-skills.md
 		src\docs\adr\0142-words-the-visitor-must-read-travel-in-the-call.md = src\docs\adr\0142-words-the-visitor-must-read-travel-in-the-call.md
 		src\docs\adr\0143-a-run-records-what-it-was-measured-on.md = src\docs\adr\0143-a-run-records-what-it-was-measured-on.md
+		src\docs\adr\0144-auditable-tool-execution.md = src\docs\adr\0144-auditable-tool-execution.md
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "catalogue", "catalogue", "{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0177}"
@@ -697,6 +704,8 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LouisAgent.Choices.Tests", "src\tests\engine\LouisAgent.Choices.Tests\LouisAgent.Choices.Tests.csproj", "{321F8CEB-7100-4A29-A8EB-48D21184DE6C}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LouisAgent.Core.IntegrationTests", "src\tests\engine\LouisAgent.Core.IntegrationTests\LouisAgent.Core.IntegrationTests.csproj", "{4E20043E-41C6-43C4-919E-AC70125893B6}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LouisAgent.Audit.TestHost", "src\tests\engine\LouisAgent.Audit.TestHost\LouisAgent.Audit.TestHost.csproj", "{F8CD194E-23D8-455C-8A73-16BD15E91401}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LouisAgent.Orchestrator.IntegrationTests", "demos\louis-agent\tests\LouisAgent.Orchestrator.IntegrationTests\LouisAgent.Orchestrator.IntegrationTests.csproj", "{FB99853A-0EF9-4D72-81C1-05643195B937}"
 EndProject
@@ -1426,6 +1435,18 @@ Global
 		{4E20043E-41C6-43C4-919E-AC70125893B6}.Release|x64.Build.0 = Release|Any CPU
 		{4E20043E-41C6-43C4-919E-AC70125893B6}.Release|x86.ActiveCfg = Release|Any CPU
 		{4E20043E-41C6-43C4-919E-AC70125893B6}.Release|x86.Build.0 = Release|Any CPU
+		{F8CD194E-23D8-455C-8A73-16BD15E91401}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F8CD194E-23D8-455C-8A73-16BD15E91401}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F8CD194E-23D8-455C-8A73-16BD15E91401}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{F8CD194E-23D8-455C-8A73-16BD15E91401}.Debug|x64.Build.0 = Debug|Any CPU
+		{F8CD194E-23D8-455C-8A73-16BD15E91401}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{F8CD194E-23D8-455C-8A73-16BD15E91401}.Debug|x86.Build.0 = Debug|Any CPU
+		{F8CD194E-23D8-455C-8A73-16BD15E91401}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F8CD194E-23D8-455C-8A73-16BD15E91401}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F8CD194E-23D8-455C-8A73-16BD15E91401}.Release|x64.ActiveCfg = Release|Any CPU
+		{F8CD194E-23D8-455C-8A73-16BD15E91401}.Release|x64.Build.0 = Release|Any CPU
+		{F8CD194E-23D8-455C-8A73-16BD15E91401}.Release|x86.ActiveCfg = Release|Any CPU
+		{F8CD194E-23D8-455C-8A73-16BD15E91401}.Release|x86.Build.0 = Release|Any CPU
 		{FB99853A-0EF9-4D72-81C1-05643195B937}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{43F0E81C-611D-4C5C-A0B7-EBDA611F2811}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{FB99853A-0EF9-4D72-81C1-05643195B937}.Debug|Any CPU.Build.0 = Debug|Any CPU
@@ -2672,6 +2693,7 @@ Global
 		{A230FA11-8B13-51C6-82ED-ED4E5BDDE653} = {13F83573-227E-2BB1-530B-3E26FFFFAA85}
 		{5350B428-1572-5C72-8D7F-D5EF1438F8CC} = {A230FA11-8B13-51C6-82ED-ED4E5BDDE653}
 		{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C79} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C63}
+		{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C86} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C63}
 		{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C64} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C63}
 		{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C65} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C63}
 		{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C66} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C65}
@@ -2760,6 +2782,7 @@ Global
 		{6194FC00-7522-4F99-8F02-A904A7855485} = {6F1D3A52-8C47-4E19-9B20-3A7C51E0D401}
 		{321F8CEB-7100-4A29-A8EB-48D21184DE6C} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0170}
 		{4E20043E-41C6-43C4-919E-AC70125893B6} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0170}
+		{F8CD194E-23D8-455C-8A73-16BD15E91401} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0170}
 		{FB99853A-0EF9-4D72-81C1-05643195B937} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0175}
 		{43F0E81C-611D-4C5C-A0B7-EBDA611F2811} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0175}
 		{094DFC73-1830-474A-BA50-12BE0DD463AD} = {6F1D3A52-8C47-4E19-9B20-3A7C51E0D402}

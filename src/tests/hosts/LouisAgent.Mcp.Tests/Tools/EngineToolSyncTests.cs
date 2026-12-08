@@ -2,6 +2,8 @@ using LouisAgent.Abstractions.Tools;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Catalog;
+using LouisAgent.Core.Audit.Records;
+using LouisAgent.Core.Audit.Sinks;
 using LouisAgent.Core.Prompting.Providers;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
@@ -48,19 +50,48 @@ public class EngineToolSyncTests
     }
 
     /// <summary>
+    /// An effect a client calls over MCP goes through the audit as the model's tool loop does: one start, then one
+    /// end, since the server publishes the engine's own audited tools.
+    /// </summary>
+    [Test]
+    public async Task AnEffectCalledOverMcp_IsOneStartAndOneEnd()
+    {
+        var sink = new InMemoryAuditSink();
+        await using var mcp = await InMemoryMcp.StartAsync(Published(sink));
+
+        await mcp.Client.CallToolAsync(nameof(EffectTools.Undeclared));
+
+        var records = sink.Records.Select(record => (record.Tool, record.Stage, record.Outcome));
+        (string, AuditStage, AuditOutcome?)[] startThenEnd =
+        [
+            (nameof(EffectTools.Undeclared), AuditStage.Started, null),
+            (nameof(EffectTools.Undeclared), AuditStage.Ended, AuditOutcome.Ran)
+        ];
+        Assert.That(records, Is.EqualTo(startThenEnd));
+    }
+
+    /// <summary>
     /// The annotations a client reads for one of <see cref="EffectTools"/>' tools, from a running server.
     /// </summary>
     private static async Task<ToolAnnotations?> PublishedAnnotationsOf(string name)
     {
-        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(), TestPaths.Agent(),
-                new EngineLimits())
-            .WithToolsets([new EffectTools()]).Build();
-        var options = new McpServerOptions();
-        McpPrimitives.Add(options, engine, AgentCatalog.CoreOnly);
-        await using var mcp = await InMemoryMcp.StartAsync(options);
+        await using var mcp = await InMemoryMcp.StartAsync(Published(InMemoryAuditSink.Shared));
 
         var listed = await mcp.Client.ListToolsAsync();
         return listed.Single(tool => tool.Name == name).ProtocolTool.Annotations;
+    }
+
+    /// <summary>
+    /// The server's options, publishing an engine over <see cref="EffectTools"/> that keeps this audit.
+    /// </summary>
+    private static McpServerOptions Published(IAuditSink audit)
+    {
+        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(), TestPaths.Agent(),
+                new EngineLimits())
+            .WithToolsets([new EffectTools()]).WithAudit(audit).Build();
+        var options = new McpServerOptions();
+        McpPrimitives.Add(options, engine, AgentCatalog.CoreOnly);
+        return options;
     }
 
     /// <summary>Two tools, one declaring a read and one declaring nothing.</summary>

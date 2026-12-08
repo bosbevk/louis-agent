@@ -33,7 +33,7 @@ public class PromptHandlerLogTests
             AgentLogging.Configure(null, mode);
             var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(),
                 new FakeChatClient(_ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "Melktert."))),
-                TestPaths.Agent(), new EngineLimits()).Build();
+                TestPaths.Agent(), new EngineLimits()).WithAudit(InMemoryAuditSink.Shared).Build();
             var console = new ScriptedConsole();
             Task run = new AcpServer(engine, new AcpLimits(), usageInChat: false, console.Input, console.Output)
                 .RunAsync();

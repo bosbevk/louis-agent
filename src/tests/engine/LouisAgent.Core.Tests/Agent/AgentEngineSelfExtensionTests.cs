@@ -75,7 +75,7 @@ public sealed class AgentEngineSelfExtensionTests
     private static AgentEngine Build(IEnumerable<object>? toolsets, bool selfExtension) =>
         AgentEngine.CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(),
                 new AgentOptions { WorkspaceRoot = Path.GetTempPath() }, new EngineLimits())
-            .WithToolsets(toolsets).WithSelfExtension(selfExtension).Build();
+            .WithToolsets(toolsets).WithSelfExtension(selfExtension).WithAudit(InMemoryAuditSink.Shared).Build();
 
     /// <summary>The engine's tools, by name.</summary>
     private static string[] Names(AgentEngine engine) => engine.Tools.Select(t => t.Name).ToArray();

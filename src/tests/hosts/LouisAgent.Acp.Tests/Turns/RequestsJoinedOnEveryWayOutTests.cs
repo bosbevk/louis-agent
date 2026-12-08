@@ -29,7 +29,8 @@ public class RequestsJoinedOnEveryWayOutTests
             return new ChatResponse(new ChatMessage(ChatRole.Assistant, "Done."));
         });
         var engine = AgentEngine
-            .CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent(), new EngineLimits()).Build();
+            .CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent(), new EngineLimits())
+            .WithAudit(InMemoryAuditSink.Shared).Build();
         var console = new ScriptedConsole();
         string folder = Directory.CreateTempSubdirectory("acp-break-").FullName.Replace('\\', '/');
         var input = new StdinThatBreaks(

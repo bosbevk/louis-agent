@@ -32,7 +32,7 @@ public class TurnCommandsTests
         });
         var engine = AgentEngine
             .CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent(), new EngineLimits())
-            .WithToolsets([]).WithUsage(new ListUsageSink()).Build();
+            .WithToolsets([]).WithUsage(new ListUsageSink()).WithAudit(InMemoryAuditSink.Shared).Build();
         var session = new AgentSession("sess_commands", engine, [], 0, tags,
             new SubSessionRegistry(new DelegationLimits()), new ApiLimits());
         Assert.That(session.TryStartTurn(CancellationToken.None, out var turn), Is.True);

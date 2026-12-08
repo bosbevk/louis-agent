@@ -181,7 +181,7 @@ public class DisplayCurrencyTests
         agent.PricesFile = Path.Combine(TestPaths.RepoRoot, "demos/louis-agent/config", "prices.json");
 
         AgentHostContext host = AgentHost.Build(new CoreSettings(agent, new LlmSettings(), new EngineLimits()),
-            new NoModelFactory());
+            new NoModelFactory(), services: InMemoryAuditSink.Services);
 
         Assert.That((host.Display.Code, host.Display.Symbol, host.Display.Base), Is.EqualTo(("ZAR", "R", "USD")));
         Assert.That(host.Engine.Display, Is.SameAs(host.Display));

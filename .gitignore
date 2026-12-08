@@ -69,3 +69,6 @@ src/site/LouisAgent.SiteFramework/wwwroot/css/
 # What the build makes from a component's own X.razor.scss, beside it (CL58); Blazor bundles it from there
 **/*.razor.css
 demos/.spawn-*/
+
+# The worktrees Claude Code makes for a session or a subagent, each a copy of the repository
+.claude/worktrees/

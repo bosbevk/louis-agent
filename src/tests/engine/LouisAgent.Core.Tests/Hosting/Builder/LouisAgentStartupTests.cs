@@ -135,7 +135,7 @@ public class LouisAgentStartupTests
     {
         var calls = new List<(AgentCatalog Catalog, HostServices Services)>();
         var builder = Host.CreateApplicationBuilder([]);
-        builder.AddLouisAgent(_ => { }, (catalog, services, _) =>
+        builder.AddLouisAgent(agent => agent.Audit(InMemoryAuditSink.Shared), (catalog, services, _) =>
         {
             calls.Add((catalog, services));
             return AgentHost.Build(new CoreSettings(TestPaths.Agent(), new LlmSettings(), new EngineLimits()),

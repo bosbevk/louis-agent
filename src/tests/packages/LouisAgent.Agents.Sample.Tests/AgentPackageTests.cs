@@ -70,7 +70,8 @@ public class AgentPackageTests
     private static IHost HostWith(IChatClient model, Action<LouisAgentBuilder> agents)
     {
         var builder = Host.CreateApplicationBuilder([]);
-        builder.AddLouisAgent(agents, (catalog, services, _) =>
+        // The agents the test adds, and the shared in-memory record, so its tools run.
+        builder.AddLouisAgent(agent => agents(agent.Audit(InMemoryAuditSink.Shared)), (catalog, services, _) =>
             AgentHost.Build(new CoreSettings(TestPaths.Agent(), new LlmSettings(), new EngineLimits()),
                 new GivenModel(model), catalog,
                 services));

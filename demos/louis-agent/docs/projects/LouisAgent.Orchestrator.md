@@ -87,7 +87,8 @@ Where it runs: as its own program beside the service it watches, in its own cont
 
 In its container, `Dockerfile.orchestrator`'s image, the service is mounted at `/service` and the orchestrator's state
 at `/state`. The image sets `DOTNET_ENVIRONMENT` to `Docker` itself, since no compose file starts it, so its
-`appsettings.Docker.json` names those two folders and the user its children run as. Every `git` and every `dotnet run`
+`appsettings.Docker.json` names those two folders, its log folder inside the state, and the user its children run as.
+Every `git` and every `dotnet run`
 or `dotnet test` it starts runs as `skill-runner`, the same user the stack's images make, with the same build arguments
 for its ids. Git trusts only `/service` for that user.
 
@@ -100,7 +101,11 @@ folder too, one folder at a time, never going into a link, so a link back up can
 and refuses to start while any entry in it is a link, naming each, since one left from a time the runner could write
 there would lead root's write anywhere. Any reparse point counts as a link, one .NET can't name a target for too, such
 as a link made inside a Linux container seen from Windows. A folder in it the walk can't read stops the start as well,
-since a link could lie inside unseen. The comms log's folder, which root writes as well, goes through both checks. The
+since a link could lie inside unseen. The comms log's folder, the log folder and the audit record's folder inside it,
+`audit/`, which root writes as well, go through both checks, all of them before the run log opens, since that writes
+in the log folder at once. In its container the
+log folder is `/state/logs`, so its run log, its usage ledger and its audit record of every tool call sit in the
+guarded volume and are kept across runs. The
 request a check replays still runs as the runner and logs its errors somewhere of its own: `/replay`, the folder the
 image gives the runner (`ReplayErrorsDirectory`). No volume lies over it and nothing reads it back, so it starts empty
 each run. On a Linux host the mounted service must be the runner's to write, which `RUNNER_UID` and `RUNNER_GID` set to

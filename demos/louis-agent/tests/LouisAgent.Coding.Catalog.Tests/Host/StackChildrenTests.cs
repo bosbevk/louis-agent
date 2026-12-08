@@ -1,4 +1,5 @@
 using System.Text.Json;
+using LouisAgent.Testing.Containers;
 using Microsoft.Extensions.Configuration;
 
 namespace LouisAgent.Coding.Tests.Host;
@@ -13,6 +14,9 @@ public class StackChildrenTests
 {
     /// <summary>The user the agent's children run as.</summary>
     private const string Runner = "skill-runner";
+
+    /// <summary>The coding stack's compose file, from the repository's root.</summary>
+    private const string Compose = "demos/louis-agent/docker/docker-compose.yml";
 
     /// <summary>The runner's uid and gid when the person sets none, clear of any user the base image has.</summary>
     private const int DefaultId = 10001;
@@ -135,10 +139,11 @@ public class StackChildrenTests
         int built = Array.IndexOf(compose, $"dockerfile: demos/louis-agent/docker/images/Dockerfile.{image}");
         var buildBlock = compose.Skip(built + 1).TakeWhile(line => line == "args:" || line.StartsWith("RUNNER_"));
 
-        Assert.That(buildBlock, Is.EqualTo(new[]
-        {
-            "args:", $"RUNNER_UID: ${{RUNNER_UID:-{DefaultId}}}", $"RUNNER_GID: ${{RUNNER_GID:-{DefaultId}}}"
-        }));
+        Assert.That(buildBlock,
+            Is.EqualTo(new[]
+            {
+                "args:", $"RUNNER_UID: ${{RUNNER_UID:-{DefaultId}}}", $"RUNNER_GID: ${{RUNNER_GID:-{DefaultId}}}"
+            }));
     }
 
     /// <summary>Each program in the stack starts the agent's children as the runner, into a venv it owns.</summary>
@@ -256,5 +261,63 @@ public class StackChildrenTests
             Assert.That(compose.Where(line => line.StartsWith("target: /workspace")), Is.Empty);
             Assert.That(compose, Has.None.EqualTo("- type: tmpfs"));
         });
+    }
+
+    /// <summary>
+    /// Each service that writes its logs to the host mounts the audit volume at /audit, a place of its own beside the
+    /// logs and never under them, so no rename in the logs folder the runner can write moves the record; the volume is
+    /// root's, and neither a child nor the agent's file tools reach it.
+    /// </summary>
+    [TestCase("mcp-server")]
+    [TestCase("acp-server")]
+    [TestCase("api")]
+    [TestCase("local-agent")]
+    public void EachServiceWritingLogs_MountsTheAuditVolumeInAPlaceOfItsOwn(string service)
+    {
+        var mounts = ComposeMounts.Of(Path.Combine(TestPaths.RepoRoot, Compose), service);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(mounts, Does.Contain(("../logs", "/logs")));
+            Assert.That(mounts, Does.Contain(("audit", "/audit")));
+            Assert.That(mounts.Select(mount => mount.Target), Does.Not.Contain("/logs/audit"));
+        });
+    }
+
+    /// <summary>The audit volume is one the stack declares, so every service shares one chain.</summary>
+    [Test]
+    public void TheAuditVolume_IsDeclaredByTheStack()
+    {
+        var compose = Lines(Compose);
+        // The file's own volumes are its last block of them, after every service's.
+        int volumes = Array.LastIndexOf(compose, "volumes:");
+
+        Assert.That(compose.Skip(volumes).Where(line => !line.StartsWith('#')).TakeWhile(line => line != "networks:"),
+            Does.Contain("audit:"));
+    }
+
+    /// <summary>
+    /// No service mounts one folder beneath another it mounts, so a rename in the outer folder can never move where the
+    /// inner one is mounted when the container next starts.
+    /// </summary>
+    [Test]
+    public void NoService_MountsOneFolderBeneathAnother()
+    {
+        string compose = Path.Combine(TestPaths.RepoRoot, Compose);
+
+        var nested = ComposeMounts.Services(compose).SelectMany(service => Nested(compose, service));
+
+        Assert.That(nested, Is.Empty);
+    }
+
+    /// <summary>Each of the service's mounts that lands beneath another of its mounts.</summary>
+    private static IEnumerable<string> Nested(string compose, string service)
+    {
+        var targets = ComposeMounts.Of(compose, service).Select(mount => mount.Target).ToList();
+        return
+            from inner in targets
+            from outer in targets
+            where inner.StartsWith($"{outer.TrimEnd('/')}/", StringComparison.Ordinal)
+            select $"{service}: {inner} under {outer}";
     }
 }

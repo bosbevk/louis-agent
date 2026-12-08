@@ -69,7 +69,7 @@ public class ModelRequestSnapshotTests
             .WithToolsets(ToolsetCatalog.BuildTools(toolsets, context))
             .WithSelfExtension(true)
             .WithSkillsDirectory(_skillsDir)
-            .Build();
+            .WithAudit(InMemoryAuditSink.Shared).Build();
     }
 
     /// <summary>

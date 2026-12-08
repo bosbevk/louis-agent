@@ -63,7 +63,8 @@ public class EndsEachAnswerTests
     {
         var engine = AgentEngine
             .CreateBuilder(new CompositeSkillProvider(), client, TestPaths.Agent(), new EngineLimits())
-            .WithToolsets([new AskingTools()]).WithThinking(ReasoningEffort.Low).Build();
+            .WithToolsets([new AskingTools()]).WithThinking(ReasoningEffort.Low).WithAudit(InMemoryAuditSink.Shared)
+            .Build();
         var guide = new TurnIdentity("guide", false, endsWith, Stops);
         using var _ = TurnIdentity.Use(guide);
         await foreach (var __ in engine.StreamPromptAsync(engine.StartConversation(), message))

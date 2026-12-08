@@ -166,7 +166,9 @@ public sealed class AgentEngine
         chatClient = search.Around(chatClient);
         var owedChoice = parts.OwedToolChoice ?? ForcedToolChoice.Instance;
         _staleThinking = parts.StaleThinking ?? StripStaleThinking.Instance;
-        _registry = new ToolRegistry(SupportsTools, parts.Replay);
+        // An audit record says when a call really happened, a played-back one too, so it reads the real clock, never
+        // the agent's, which a replay sets to the recording's.
+        _registry = new ToolRegistry(parts.Audit, SupportsTools, parts.Replay, TimeProvider.System);
         var library = parts.SharedSkills ??
                       SkillLibrary.ReadWhenNeeded(SkillsDirectory,
                           SkillRunner.For(WorkspaceRoot, options.Scripts, Limits.Host));

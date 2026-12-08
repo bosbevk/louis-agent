@@ -15,7 +15,7 @@ public class AgentEngineRoundLimitTests
     private static AgentEngine Engine(IChatClient client, bool supportsTools = true) =>
         AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), client, TestPaths.Agent(),
                 new EngineLimits())
-            .WithSupportsTools(supportsTools).Build();
+            .WithSupportsTools(supportsTools).WithAudit(InMemoryAuditSink.Shared).Build();
 
     /// <summary>
     /// A model that asks for a tool on every request, so the loop always runs into its limit; what's given runs as each

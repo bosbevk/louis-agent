@@ -39,7 +39,7 @@ public class ToolCallLogTests
             var skills = new MarkdownSkillProvider(TestPaths.SampleSkills);
             var engine = AgentEngine.CreateBuilder(skills, client, TestPaths.Agent(), new EngineLimits())
                 .WithToolsets([new PingTools()])
-                .Build();
+                .WithAudit(InMemoryAuditSink.Shared).Build();
 
             await engine.ProcessPromptAsync(engine.StartConversation(), "ping Louis");
         }
@@ -75,8 +75,9 @@ public class ToolCallLogTests
     {
         // The model that summarises an oversized result needs to know what was asked; only what is logged is hashed.
         string relative = $"Malmesbury-{Guid.NewGuid():N}.txt";
-        string path = Path.Combine(TestPaths.RepoRoot, relative);
-        File.WriteAllText(path, new string('x', 50_001));
+        string workspace = TestPaths.FreshFolder();
+        File.WriteAllText(Path.Combine(workspace, relative),
+            new string('x', new TurnLimits().ToolResultCharacters + 1));
         TextWriter original = Console.Error;
         var stderr = new StringWriter();
         Console.SetError(stderr);
@@ -93,15 +94,16 @@ public class ToolCallLogTests
                 _ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "a file full of x")),
                 _ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "done")));
             var skills = new MarkdownSkillProvider(TestPaths.SampleSkills);
-            var engine = AgentEngine.CreateBuilder(skills, client, TestPaths.Agent(), new EngineLimits())
-                .WithToolsets(TestPaths.Toolsets(TestPaths.Agent(), [TestToolset.Files.Wire()])).Build();
+            var engine = AgentEngine.CreateBuilder(skills, client, TestPaths.Agent(workspace), new EngineLimits())
+                .WithToolsets(TestPaths.Toolsets(TestPaths.Agent(workspace), [TestToolset.Files.Wire()]))
+                .WithAudit(InMemoryAuditSink.Shared).Build();
 
             await engine.ProcessPromptAsync(engine.StartConversation(), "Ek is in Malmesbury, wat kan ek kook?");
         }
         finally
         {
             Console.SetError(original);
-            File.Delete(path);
+            Directory.Delete(workspace, recursive: true);
         }
 
         string summaryRequest = client.Requests[1].Messages.Last().Text;
@@ -136,7 +138,7 @@ public class ToolCallLogTests
             var skills = new MarkdownSkillProvider(TestPaths.SampleSkills);
             var engine = AgentEngine.CreateBuilder(skills, client, TestPaths.Agent(), new EngineLimits())
                 .WithToolsets([new PlaceTools()])
-                .Build();
+                .WithAudit(InMemoryAuditSink.Shared).Build();
 
             await engine.ProcessPromptAsync(engine.StartConversation(), "Ek is in Malmesbury, wat kan ek kook?");
         }

@@ -1,3 +1,5 @@
+using LouisAgent.Core.Config;
+using LouisAgent.Core.Hosting.Audit;
 using LouisAgent.Orchestrator;
 using System.Globalization;
 using Microsoft.Extensions.Configuration;
@@ -78,17 +80,36 @@ public class OrchestratorSettingsTests
         Assert.That(() => Given([], ("ServiceRoot", Path.GetTempPath())),
             Throws.InvalidOperationException.With.Message.Contains("Orchestrator:ReplayErrorsDirectory"));
 
-    /// <summary>The folders root writes in are the state folder and the comms log's, each guarded.</summary>
+    /// <summary>
+    /// The folders root writes in are the state folder, the comms log's, the log folder and the audit record's, the
+    /// one named for it or else inside the log folder, each guarded; with no log folder there is neither to guard.
+    /// </summary>
     [Test]
-    public void TheFoldersRootWritesIn_AreTheStateAndTheCommsLogs()
+    public void TheFoldersRootWritesIn_AreTheStateTheCommsLogsTheLogFolderAndItsAudit()
     {
         string root = Path.GetTempPath();
+        string logs = Path.Combine(root, "state", "logs");
+        string audit = Path.Combine(logs, AuditRecord.Folder);
 
         var options = With([], ("ServiceRoot", root), ("StateDirectory", Path.Combine(root, "state")),
             ("CommsLog", Path.Combine(root, "comms", "comms.md")));
 
-        Assert.That(options.FoldersRootWritesIn,
-            Is.EqualTo(new[] { Path.Combine(root, "state"), Path.Combine(root, "comms") }.Select(Path.GetFullPath)));
+        string[] stateAndComms = [Path.Combine(root, "state"), Path.Combine(root, "comms")];
+        string named = Path.Combine(root, "state", "audit");
+        var namedAudit = new AgentOptions
+        {
+            LogDirectory = logs,
+            AuditDirectory = named
+        };
+        Assert.Multiple(() =>
+        {
+            Assert.That(options.FoldersRootWritesIn(new AgentOptions { LogDirectory = logs }),
+                Is.EqualTo(stateAndComms.Append(logs).Append(audit).Select(Path.GetFullPath)));
+            Assert.That(options.FoldersRootWritesIn(namedAudit),
+                Is.EqualTo(stateAndComms.Append(logs).Append(named).Select(Path.GetFullPath)));
+            Assert.That(options.FoldersRootWritesIn(new AgentOptions()),
+                Is.EqualTo(stateAndComms.Select(Path.GetFullPath)));
+        });
     }
 
     /// <summary>

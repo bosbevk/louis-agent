@@ -127,7 +127,7 @@ public class McpOnTheBuilderTests
         builder.Configuration["Mcp:ApiKey"] = "";
         builder.Configuration["Mcp:Auth"] = "required";
         foreach (var (key, value) in settings) builder.Configuration[key] = value;
-        builder.AddLouisAgent(agent => agent.Mcp().AddCatalog(AgentCatalog.CoreOnly));
+        builder.AddLouisAgent(agent => agent.Mcp().AddCatalog(AgentCatalog.CoreOnly).Audit(InMemoryAuditSink.Shared));
         return builder;
     }
 
@@ -139,7 +139,7 @@ public class McpOnTheBuilderTests
     public void TheServer_IsOnTheProgramsOwnHost_WithTheCataloguesTools()
     {
         var builder = McpHost.CreateBuilder([]);
-        builder.AddLouisAgent(agent => agent.Mcp().AddCatalog(AgentCatalog.CoreOnly));
+        builder.AddLouisAgent(agent => agent.Mcp().AddCatalog(AgentCatalog.CoreOnly).Audit(InMemoryAuditSink.Shared));
         using var host = ((HostApplicationBuilder)builder).Build();
 
         var tools = host.Services.GetRequiredService<IOptions<McpServerOptions>>().Value.ToolCollection;

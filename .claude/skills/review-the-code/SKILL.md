@@ -25,11 +25,12 @@ says what is wrong, what is missing and what is good. Seven stops come first.
    checked is said plainly, with what would check it.
 6. **A choice is a finding, one at a time.** A finding with more than one good answer goes to Louis on its own
    card through `/put-a-finding`, with three options, and is never settled in a fix.
-7. **Code is reviewed by a thread that did not write it** (Louis's pick, 2026-11-29). A thread that wrote the
-   code misses what it assumed. So when the change holds anything but docs and this thread built it, it starts
-   the review as a fresh subagent on the pair, told the change, its plans, and to change nothing. A docs-only change is reviewed where it was written, and the
-   review's first paragraph says the work is this thread's own. It posts the review first, and only then fixes,
-   as the implementer. `/ship-it` says what counts as docs.
+7. **Code is reviewed by a thread that did not write it** (Louis's pick, 2026-11-29). So when the change holds
+   anything but docs and this thread built it, it starts the `code-reviewer` agent in its own worktree, told the
+   exact commit by its full hash, its plans, and to change nothing; the agent checks that commit out, writes no
+   file, and replies with its report, which this thread saves (his pick, 2026-12-07). Running as that agent,
+   review directly, and never start another. A docs-only change is reviewed where it was written, its first
+   paragraph saying so; it posts the review, then fixes. `/ship-it` says what counts as docs.
 
 ## The steps
 
@@ -54,16 +55,15 @@ this is a guard the review keeps, and the review says what it ran on so Louis ca
 
 | Where | The model is read from | How the pair is set |
 |---|---|---|
-| A subagent a building thread starts | The brief's first line, where the building thread names both, `opus` and `high`, since `${CLAUDE_EFFORT}` reaches a subagent unfilled | Set when it is started and said in the brief; the review's first line repeats both from the brief |
+| The `code-reviewer` agent a building thread starts | The agent's own definition, `.claude/agents/code-reviewer.md`, which pins `claude-opus-5-5` and `high`, since `${CLAUDE_EFFORT}` reaches a subagent unfilled and an agent's own account of its effort is not reliable | Pinned by the agent, unless `CLAUDE_CODE_EFFORT_LEVEL` is set, which overrides it; `/tasks` shows the effort it was given. The review's first line names both |
 | A project thread | The session's own record: the model it is set to, and the one that served the last turn | The thread's own tools switch the model and the effort, on his pick. Both hold from the next call to the model, so check the record again before the first file is read |
 | Rider, or a terminal | What Louis reads from `/status` (the model) and `/effort status` (the effort), since Claude Code gives a skill no value for the model and Claude's own word for it is not a check (his pick, 2026-11-30) | Claude cannot switch itself. Give him the two commands and stop: `/model opus` and `/effort high`, or `/model fable` and `/effort medium`. Then ask him to run `/status` and `/effort status` and say what they show. The review's first line says the pair is as he read it |
 
 The effort when this skill loaded was `${CLAUDE_EFFORT}`, Claude Code's, as old as the load: read it again after a
-switch. Unfilled, as in a subagent, the brief's first line, the caller's word, not a check; with neither, unknown.
+switch. Unfilled, as in the `code-reviewer` agent, the agent's pin is the source; with neither, unknown.
 
-`fable` and `opus` are names that move to the newest model of their family. So after a switch, check that the
-model is Opus 5.5 or Fable 5.2 by its name, and say so if it is another. If the pair cannot be reached, because
-the model is not offered or a cap holds the effort down, say that and stop.
+`fable` and `opus` move to the newest model of their family, so after a switch check by its name that the model is
+Opus 5.5 or Fable 5.2. If it's another, or the pair can't be reached (not offered, or an effort cap), say so and stop.
 
 ## What pass one asks
 

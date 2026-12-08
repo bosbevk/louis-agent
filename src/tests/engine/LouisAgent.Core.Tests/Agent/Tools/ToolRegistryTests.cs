@@ -1,5 +1,8 @@
-using LouisAgent.Core.Agent;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Core.Agent.Messages;
+using LouisAgent.Core.Agent.Messages.Holes.Audit;
 using LouisAgent.Core.Agent.Tools;
+using LouisAgent.Core.Audit.Sinks;
 using Microsoft.Extensions.AI;
 
 namespace LouisAgent.Core.Tests.Agent.Tools;
@@ -12,25 +15,27 @@ public class ToolRegistryTests
     [Test]
     public void Add_KeepsNameOrder_WhateverOrderToolsArrive()
     {
-        var registry = new ToolRegistry();
+        var registry = new ToolRegistry(InMemoryAuditSink.Shared);
         foreach (string name in new[] { "Write", "Append", "read", "Delete" }) registry.Add(Tool(name));
 
-        Assert.That(registry.Live.Select(t => t.Name), Is.EqualTo(new[] { "Append", "Delete", "Write", "read" }), "ordinal: capitals first");
+        Assert.That(registry.Live.Select(t => t.Name), Is.EqualTo(new[] { "Append", "Delete", "Write", "read" }),
+            "ordinal: capitals first");
     }
 
     [Test]
     public void Add_ASecondToolWithAName_Throws()
     {
-        var registry = new ToolRegistry();
+        var registry = new ToolRegistry(InMemoryAuditSink.Shared);
         registry.Add(Tool("Ping"));
 
-        Assert.That(() => registry.Add(Tool("Ping")), Throws.InvalidOperationException.With.Message.Contain("Two tools are named 'Ping'"));
+        Assert.That(() => registry.Add(Tool("Ping")),
+            Throws.InvalidOperationException.With.Message.Contain("Two tools are named 'Ping'"));
     }
 
     [Test]
     public void AddPublicMethods_AddsDeclaredPublicMethodsOnly()
     {
-        var registry = new ToolRegistry();
+        var registry = new ToolRegistry(InMemoryAuditSink.Shared);
         registry.AddPublicMethods(new Toolset());
 
         Assert.That(registry.Live.Select(t => t.Name), Is.EqualTo(new[] { "First", "Second" }));
@@ -39,8 +44,12 @@ public class ToolRegistryTests
 
     private sealed class Toolset
     {
-        [System.ComponentModel.Description("The second tool")] public string Second() => "2";
-        [System.ComponentModel.Description("The first tool")] public string First() => "1";
+        [System.ComponentModel.Description("The second tool")]
+        public string Second() => "2";
+
+        [System.ComponentModel.Description("The first tool")]
+        public string First() => "1";
+
         internal string NotATool() => "no";
         private string AlsoNot() => "no";
     }
@@ -49,7 +58,7 @@ public class ToolRegistryTests
     public void AddPublicMethods_GivesDescriptionsLfLineEndings()
     {
         // A multi-line [Description] takes the checkout's line endings; the model must get the same bytes everywhere.
-        var registry = new ToolRegistry();
+        var registry = new ToolRegistry(InMemoryAuditSink.Shared);
         registry.AddPublicMethods(new CrlfToolset());
 
         Assert.That(registry.Live.Single().Description, Is.EqualTo("Line one\nline two"));
@@ -57,13 +66,14 @@ public class ToolRegistryTests
 
     private sealed class CrlfToolset
     {
-        [System.ComponentModel.Description("Line one\r\nline two")] public string Multi() => "ok";
+        [System.ComponentModel.Description("Line one\r\nline two")]
+        public string Multi() => "ok";
     }
 
     [Test]
     public void Contains_IsOrdinal_UnlessAskedOtherwise()
     {
-        var registry = new ToolRegistry();
+        var registry = new ToolRegistry(InMemoryAuditSink.Shared);
         registry.Add(Tool("CsvReport"));
 
         Assert.That(registry.Contains("csvreport"), Is.False);
@@ -73,7 +83,7 @@ public class ToolRegistryTests
     [Test]
     public void Remove_TakesTheToolOut()
     {
-        var registry = new ToolRegistry();
+        var registry = new ToolRegistry(InMemoryAuditSink.Shared);
         AITool tool = Tool("Gone");
         registry.Add(tool);
 
@@ -84,10 +94,28 @@ public class ToolRegistryTests
     [Test]
     public void RegisterDiscovered_RefusesANameAlreadyUsed()
     {
-        var registry = new ToolRegistry();
+        var registry = new ToolRegistry(InMemoryAuditSink.Shared);
         registry.Add(Tool("rider_find"));
 
         Assert.That(registry.RegisterDiscovered("rider_find", "Find in Rider"), Is.False);
         Assert.That(registry.RegisterDiscovered("rider_open", "Open in Rider"), Is.True);
+    }
+
+    /// <summary>A registry whose sink keeps no record adds tools that never run, and say why.</summary>
+    [Test]
+    public async Task WithTheSinkThatKeepsNothing_AToolAdded_RefusesToRun()
+    {
+        var registry = new ToolRegistry(NoAuditSink.Instance);
+        bool ran = false;
+        registry.Add(AIFunctionFactory.Create(() => ran = true, "WriteNote"));
+
+        object? answer = await ((AIFunction)registry.Live.Single()).InvokeAsync(new AIFunctionArguments());
+
+        var refused = new AuditUnavailableHoles("WriteNote");
+        Assert.Multiple(() =>
+        {
+            Assert.That(ran, Is.False);
+            Assert.That(answer, Is.EqualTo(MessageText.Format(AgentToolMessage.AuditUnavailable, refused)));
+        });
     }
 }

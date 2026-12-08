@@ -92,7 +92,8 @@ public class SiteApiRoutesSnapshotTests
         builder.WebHost.UseTestServer();
         builder.AddLouisAgent(SiteApiComposition.Compose);
         var settings = new CoreSettings(TestPaths.Agent(), new LlmSettings(), new EngineLimits());
-        builder.Services.AddSingleton(AgentHost.Build(settings, new NoModelFactory()));
+        builder.Services.AddSingleton(AgentHost.Build(settings, new NoModelFactory(),
+            services: InMemoryAuditSink.Services));
         var app = builder.Build();
 
         app.UseLouisAgent();

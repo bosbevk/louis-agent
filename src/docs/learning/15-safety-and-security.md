@@ -473,5 +473,100 @@ content"; Microsoft's spotlighting, [Hines et al. 2024](https://arxiv.org/abs/24
 can't know; and [RFC 2046 §5.1.1](https://www.rfc-editor.org/rfc/rfc2046#section-5.1.1) for a boundary that must not
 appear in the body.
 
+## One record of what the agent did, written before it acts (F42.3.1, 2026-12-07)
+
+An agent that may act alone, a night watcher that sounds a siren with nobody awake, needs a record of what it did
+that it can't quietly lose or rewrite. Until this child the framework had none. The usage ledger said what a request
+cost and the logs what a process was doing, but nothing said which tool ran, or whether a change it made really
+happened. F42.3.1 is the first of the audit record's four children: the mechanism, wired into every host so `main`
+kept running with the guard on.
+
+The idea that carries it is a write-ahead record, the same one a database uses for its journal. A call that only
+reads gets one line when it ends. A call that changes something gets a *started* line flushed to the disk before it
+runs, and an *ended* line after. So if the power goes in the middle, the disk still says the call began, and the next
+start finds a start with no end and writes its end as *unknown*. Unknown is the word that matters. A change that
+threw may still have happened, which is why Jepsen calls such an operation `:info` and FoundationDB an unknown commit,
+and the record never calls it failed and never retries it. A tool that knows it did nothing says so with
+`EffectNotAppliedException`, and only then is it failed. The same rule reaches the model at once: when an effect's
+end can't be written, the model reads that the outcome is unknown and not to repeat the call before checking.
+
+The record keeps the operation, not the data. A line holds the tool, its declared effect, the call's ids, the turn
+and the outcome, and no argument value or result, so the audit can't become a second copy of everything private.
+Which arguments may be kept in clear, field by field, is the next child's. Each line is an envelope hashed with
+SHA-256 over the exact bytes written, chained to the line before, and read back by one strict reader that refuses a
+duplicate key or anything after the record. The verifier names the first edit, removed line or reordering. What it
+can't do is said on every verdict: a chain the writer itself holds can't show that its end was cut off, or that a
+whole file was written again. That limit is the honest centre of tamper evidence, the one Crosby and Wallach and
+RFC 9162 draw, and it is why a checkpoint outside the writer is later work.
+
+The hardest part was two writers and a crash. Linux's file locks belong to a process, not a thread, so two sinks in
+one process can't keep each other out with them: inside a process every sink on a folder shares one asynchronous
+gate, and between processes the gate's holder takes `append.lock`. Telling a crashed writer from a slow one by time
+would be a guess, so the writer is the process: it holds `writer-{id}.lock` for as long as it lives, and recovery
+asks that lock. One the OS lets it take belongs to a process that is gone. A test starts two real processes writing
+one folder at once and checks that no sequence number is taken twice. And a write cut off part way leaves a torn
+line, which is never appended to or cut, since either would destroy the evidence of what happened; the chain goes on
+in the month's next file, whose first line names the torn bytes and their hash.
+
+Durability turned out to be a platform question. On Linux a file's flush doesn't make its name durable, so the
+folder that holds it is synced too. On Windows the spike read Microsoft's pages and found no documented way to make a
+new file's name survive a power cut, and the stronger write-through needs sector-aligned writes. Louis chose to keep
+Windows working with a weaker contract said plainly rather than build a protocol that still couldn't prove the name:
+the sink reports three facts, data acknowledged, persistent media not established, a new name not established, the
+host logs them at start, and Windows is never reported as equal to Linux. The code review then found that Linux
+alone wasn't enough: both sites run Linux, but write their logs to an Azure Files share over SMB, and Linux's SMB
+client answers a folder's sync without doing it (samba-technical, May 2018). So the guarantee is decided per folder,
+by the file system the mount names, and only a supported one (ext2, ext3, ext4, xfs, btrfs) gets the full one. A
+probe in a container on .NET 11 read `ext4` for a named volume, `9p` for a bind-mounted Windows folder, `overlay`
+for the container's root and `tmpfs` for memory, each its own mount's name.
+
+An outside review then found the limit of reading a name: ext4 tells you the file system, not the device under it.
+An ext4 on a network block device whose server offers no flush still reads as ext4. Nothing in user space can prove
+a device honours a flush, since the kernel itself trusts what the driver declares about its cache (the kernel's
+*writeback cache control* page). So full became a conditional guarantee, said as one: it holds as far as the whole
+storage stack honours the flushes, and a deployment that can't trust its stack doesn't rely on it. The same review
+showed the verifier can't say what a record was written under either. A folder may have been copied, and its file
+system today proves nothing about its past, so every verdict says historical durability is unproved, and ADR 0144
+says so too.
+
+The safety rule is a Null Object that fails closed. An engine with no sink runs no tool, read or effect, and the model
+reads that the audit is unavailable, never that the tool failed; a host with no log folder and no sink of its own
+doesn't start. Making that the default was the step that broke the most, 47 tests at once, so it went in last, as a
+Keystone Interface: every earlier commit built the parts, gave each host and test its sink, and only then flipped the
+default, so `main` never went red and no program ever refused its tools.
+
+What didn't work first was the clock. The wrapper timed its records by the engine's clock, which a free replay sets
+to the recording's, and a recording that never read the time refuses a read. Every replayed tool failed before the
+recorder could answer, and the eval replays showed it as a changed tool message. The audit now reads the system's
+clock, which is also right on its own terms: a record says when a call really happened, a played-back one too. A
+second lesson came from a test that had passed by accident. A factory test of the replayed clock passed only because
+a refusal read the clock and recorded it; with a sink given, it had to be made right. A test that runs through a
+refusal can hide a missing dependency.
+
+Two findings the plan hadn't settled went to the investigator while the build carried on. Core's tests can't reach
+the MCP server, so the route tests were split by route, each beside what it proves. And the MCP server turned out to
+register one tool of its own, the agent's guidance, outside the registry. It reads the built-in prompt from memory
+with no effect, and it is no engine tool, so it stays outside the record, named, and a test fails the day a second
+such tool appears. A record is not an approval either: the MCP server's calls are recorded, never approved because
+they were logged.
+
+No eval measured this, since no prompt or tool text a model reads changed, only what happens around each call. The
+tests prove it: an effect's start on the disk before the tool runs, an end that can't be written read as unknown, two
+processes never sharing a sequence, two sinks in one process never taking each other for dead, a torn file kept whole,
+the verifier naming an edit and an interior line removed, a replay recorded as played back, and every route through
+the registry audited once. Skill 15, safety and security, with skill 9, sessions and state, for recovery after a crash,
+and skill 14 for durability.
+
+The research behind it: OWASP's [Logging Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html)
+for an audit apart from other logs, with no secrets; NIST SP 800-53's [AU-9](https://csf.tools/reference/nist-sp-800-53/r5/au/au-9/)
+for protecting it; Jepsen's [`:info`](https://raw.githubusercontent.com/jepsen-io/jepsen/main/doc/tutorial/03-client.md)
+and FoundationDB's [unknown commit](https://apple.github.io/foundationdb/automatic-idempotency.html) for an outcome
+that may have happened; Kleppmann on [leases and fencing](https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html);
+Crosby and Wallach's [tamper-evident logging](https://www.usenix.org/legacy/event/sec09/tech/full_papers/crosby.pdf) and
+[RFC 9162](https://www.rfc-editor.org/rfc/rfc9162.html) for what a chain can't prove; and Microsoft's
+[`CreateFile`](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew) and
+[file buffering](https://learn.microsoft.com/en-us/windows/win32/fileio/file-buffering) pages for what Windows promises.
+The decision is [ADR 0144](../adr/0144-auditable-tool-execution.md).
+
 ---
 [Learning write-ups](README.md) · [Goal](../GOAL.md)

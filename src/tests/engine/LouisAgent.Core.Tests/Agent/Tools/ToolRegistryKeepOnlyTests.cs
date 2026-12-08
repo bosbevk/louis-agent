@@ -14,7 +14,7 @@ public class ToolRegistryKeepOnlyTests
     [Test]
     public void KeepOnly_KeepsTheNamedTool_AndDropsTheRest()
     {
-        var registry = new ToolRegistry();
+        var registry = new ToolRegistry(InMemoryAuditSink.Shared);
         foreach (string name in new[] { "Append", "Delete", "Write" }) registry.Add(Tool(name));
 
         registry.KeepOnly("Delete");
@@ -26,7 +26,7 @@ public class ToolRegistryKeepOnlyTests
     [Test]
     public void KeepOnly_MatchesTheNameExactly()
     {
-        var registry = new ToolRegistry();
+        var registry = new ToolRegistry(InMemoryAuditSink.Shared);
         registry.Add(Tool("Delete"));
         registry.Add(Tool("delete"));
 

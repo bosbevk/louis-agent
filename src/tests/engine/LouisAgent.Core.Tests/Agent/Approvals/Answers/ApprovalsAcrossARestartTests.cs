@@ -208,7 +208,7 @@ public class ApprovalsAcrossARestartTests
         var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(script),
                 TestPaths.Agent(), new EngineLimits()).WithToolsets([tools])
             .WithApprovals(AskBeforeDestructive.Instance)
-            .Build();
+            .WithAudit(InMemoryAuditSink.Shared).Build();
         return (engine, tools, engine.StartConversation());
     }
 

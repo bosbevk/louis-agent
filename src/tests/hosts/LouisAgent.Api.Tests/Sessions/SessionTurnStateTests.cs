@@ -24,7 +24,7 @@ public class SessionTurnStateTests
     {
         var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(), TestPaths.Agent(),
                 new EngineLimits())
-            .WithToolsets([]).Build();
+            .WithToolsets([]).WithAudit(InMemoryAuditSink.Shared).Build();
         return new AgentSession("sess_busy", engine, [], 0, UsageTags.None,
             new SubSessionRegistry(new DelegationLimits()), new ApiLimits(), clock: clock);
     }

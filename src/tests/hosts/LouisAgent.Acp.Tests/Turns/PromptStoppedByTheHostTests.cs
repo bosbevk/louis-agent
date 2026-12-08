@@ -29,7 +29,8 @@ public class PromptStoppedByTheHostTests
     {
         var model = new ModelThatWaitsForTheStop();
         var engine = AgentEngine
-            .CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent(), new EngineLimits()).Build();
+            .CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent(), new EngineLimits())
+            .WithAudit(InMemoryAuditSink.Shared).Build();
         var console = new ScriptedConsole();
         using var input = new ReaderThatIgnoresTheStop();
         using var stopping = new CancellationTokenSource();

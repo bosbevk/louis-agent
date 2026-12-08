@@ -16,7 +16,7 @@ public class McpPrimitivesTests
     /// <summary>An engine with core's tools and no model, as the server builds it.</summary>
     private static AgentEngine Engine() =>
         AgentEngine.CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(), TestPaths.Agent(),
-            new EngineLimits()).Build();
+            new EngineLimits()).WithAudit(InMemoryAuditSink.Shared).Build();
 
     /// <summary>Each of the catalogue's feeds is published as a resource.</summary>
     [Test]

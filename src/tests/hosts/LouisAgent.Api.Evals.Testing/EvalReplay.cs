@@ -11,6 +11,7 @@ using LouisAgent.Evals.Grading;
 using LouisAgent.Evals.Runs;
 using LouisAgent.Evals.Runs.Store;
 using LouisAgent.Evals.Sessions;
+using LouisAgent.Testing.Audit;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Configuration;
@@ -82,7 +83,9 @@ public static class EvalReplay
             .Build();
         var core = CoreSettingsBinding.From(configuration);
         core.Agent.ReplayDirectory = kept;
-        var host = AgentHost.Build(core, services.ClientFactory(), catalog, services);
+        // Each played-back call is recorded as a product host records it, here in memory, so no file is left behind.
+        HostServices audited = services with { Audit = InMemoryAuditSink.Shared };
+        var host = AgentHost.Build(core, audited.ClientFactory(), catalog, audited);
 
         var file = EvalCatalog.Read(catalog).Find(eval);
         Assert.That(file, Is.Not.Null, $"The catalogue holds no eval named '{eval}'.");

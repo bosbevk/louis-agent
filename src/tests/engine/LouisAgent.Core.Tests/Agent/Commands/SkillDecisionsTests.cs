@@ -246,7 +246,7 @@ public class SkillDecisionsTests
         };
         return AgentEngine.CreateBuilder(SkillLoader.Load(options), model, options, new EngineLimits())
             .WithSkillsDirectory(_skills)
-            .Build();
+            .WithAudit(InMemoryAuditSink.Shared).Build();
     }
 
     /// <summary>The model's call to read the draft.</summary>

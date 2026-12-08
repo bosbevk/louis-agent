@@ -3,14 +3,15 @@ using System.Reflection;
 using LouisAgent.Abstractions.Logging;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Tools;
-using LouisAgent.Core.Messages;
 using Microsoft.Extensions.AI;
 using LouisAgent.Core.Logging;
 using Microsoft.Extensions.Logging;
 using LouisAgent.Core.Agent.Messages;
 using LouisAgent.Core.Agent.Messages.Holes.Discovery;
 using LouisAgent.Core.Agent.Messages.Holes.Toolsets;
+using LouisAgent.Core.Agent.Audit;
 using LouisAgent.Core.Agent.Replay;
+using LouisAgent.Core.Audit.Sinks;
 using LouisAgent.Core.Sessions.Replay.Store;
 
 namespace LouisAgent.Core.Agent.Tools;
@@ -22,9 +23,14 @@ namespace LouisAgent.Core.Agent.Tools;
 /// names are unique across all toolsets: a second tool with a name already in the list throws. When the model takes no
 /// tools (<paramref name="supportsTools"/> false), it won't register tools discovered elsewhere either. When the engine
 /// keeps recordings (<paramref name="replay"/>), every tool is recorded around as it comes in, so a free replay
-/// plays back what each tool answered.
+/// plays back what each tool answered; every tool is audited around that through <paramref name="audit"/>, so each
+/// call is in the record, timed by <paramref name="clock"/>, the real one, never the agent's own.
 /// </summary>
-internal sealed class ToolRegistry(bool supportsTools = true, ReplayStore? replay = null)
+internal sealed class ToolRegistry(
+    IAuditSink audit,
+    bool supportsTools = true,
+    ReplayStore? replay = null,
+    TimeProvider? clock = null)
 {
     private static readonly ILogger Log = AgentLogging.For<ToolRegistry>();
 
@@ -41,8 +47,8 @@ internal sealed class ToolRegistry(bool supportsTools = true, ReplayStore? repla
     public int Count => Live.Count;
 
     /// <summary>
-    /// Adds a tool at its place in name order, recorded around when the engine keeps recordings; a name already in the
-    /// list throws.
+    /// Adds a tool at its place in name order, recorded and audited around as the engine keeps them; a name already in
+    /// the list throws.
     /// </summary>
     public void Add(AITool tool)
     {
@@ -53,7 +59,9 @@ internal sealed class ToolRegistry(bool supportsTools = true, ReplayStore? repla
             throw new InvalidOperationException(MessageText.Format(AgentErrorMessage.DuplicateToolName, twice));
         }
 
-        Live.Insert(~at, RecordedTool.Around(tool, replay));
+        // Audited outside the recording, so a call played back from a recording is in the audit record too.
+        AITool recorded = RecordedTool.Around(tool, replay);
+        Live.Insert(~at, AuditedTool.Around(recorded, audit, clock ?? TimeProvider.System));
     }
 
     /// <summary>
@@ -70,11 +78,19 @@ internal sealed class ToolRegistry(bool supportsTools = true, ReplayStore? repla
     }
 
     /// <summary>
-    /// Takes a tool out of the list, the one given or the recorded tool around it; false when it wasn't there.
+    /// Takes a tool out of the list, the one given or the recorded or audited tool around it; false when it wasn't
+    /// there.
     /// </summary>
-    public bool Remove(AITool tool) =>
-        Live.RemoveAll(live => ReferenceEquals(live, tool) ||
-                               live is RecordedTool recorded && recorded.Wraps(tool)) > 0;
+    public bool Remove(AITool tool) => Live.RemoveAll(live => Holds(live, tool)) > 0;
+
+    // Whether the tool in the list is the one given, or one of the wrappers the registry put around it.
+    private static bool Holds(AITool live, AITool tool) =>
+        ReferenceEquals(live, tool) || live switch
+        {
+            AuditedTool audited => audited.Wraps(tool),
+            RecordedTool recorded => recorded.Wraps(tool),
+            _ => false
+        };
 
     /// <summary>
     /// Keeps the one tool named and drops every other, the clock included: a lookup agent gets one task and one tool,

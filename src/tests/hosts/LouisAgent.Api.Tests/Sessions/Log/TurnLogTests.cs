@@ -42,7 +42,7 @@ public class TurnLogTests
             _ => new ChatResponse(new ChatMessage(ChatRole.Assistant, [new TextContent("There it is.")])));
         var engine = AgentEngine
             .CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent(), new EngineLimits())
-            .WithToolsets([]).WithUsage(new ListUsageSink()).Build();
+            .WithToolsets([]).WithUsage(new ListUsageSink()).WithAudit(InMemoryAuditSink.Shared).Build();
         var session =
             new AgentSession("sess_log", engine, [TestToolset.Web.Wire()], 0, UsageTags.None,
                 new SubSessionRegistry(new DelegationLimits()), new ApiLimits())

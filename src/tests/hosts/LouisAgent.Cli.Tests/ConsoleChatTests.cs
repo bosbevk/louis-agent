@@ -84,7 +84,7 @@ public class ConsoleChatTests
     /// <summary>An engine on a model that honours its cancellation, as a real one's client does.</summary>
     private static AgentEngine Engine() =>
         AgentEngine.CreateBuilder(new CompositeSkillProvider(), new CancellableModel(), TestPaths.Agent(),
-            new EngineLimits()).Build();
+            new EngineLimits()).WithAudit(InMemoryAuditSink.Shared).Build();
 
     /// <summary>
     /// A model that stops with the cancellation it is handed, and otherwise answers <see cref="Answer"/>.

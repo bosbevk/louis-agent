@@ -15,9 +15,12 @@ var builder = Host.CreateApplicationBuilder(args);
 builder.AddLouisAgent(agent => agent.Console().Acp());
 
 // The context made here, offline and without this machine's settings, in place of the one built from the environment.
+// Its log folder is inside the folder it runs in, which the test makes and deletes, since a host with nowhere to keep
+// its audit record doesn't start.
 var workspace = new AgentOptions
 {
     WorkspaceRoot = Directory.GetCurrentDirectory(),
+    LogDirectory = Path.Combine(Directory.GetCurrentDirectory(), "logs"),
     RatesUrl = null
 };
 builder.Services.AddSingleton(AgentHost.Build(new CoreSettings(workspace, new LlmSettings(), new EngineLimits()),

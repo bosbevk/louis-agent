@@ -55,6 +55,12 @@ project shares: `FakeChatClient`, `FailingStreamClient`, `StubHandler`, `ListUsa
 `FakeIdentity`, `FakePack`, `TestPaths` and more, and under `Replay/` the web's fakes, `FakeBrowser` and
 `CountingSearch`. Each test project that uses them has a global using for it.
 
+Under `Audit/` is `InMemoryAuditSink`, an audit sink that keeps its records in memory, since an engine with no sink
+runs no tool. Its one shared instance, `InMemoryAuditSink.Shared`, is what a test's engine gets: `.WithAudit(…)` on a
+builder, `.Audit(…)` on `AddLouisAgent`, `InMemoryAuditSink.Services` for a host built from `HostServices`, and
+`ApiTestHost` by default. A test that reads the records it wrote makes its own, `new InMemoryAuditSink()`, and reads
+its `Records`. The test projects that build an engine take it through a global using of `LouisAgent.Testing.Audit`.
+
 No test project references another test project. `ProjectReferenceTests` holds that (`NoTestProject_LeansOnCoresTests`).
 `InternalsVisibleTo` gives the test projects access to the `internal` types in core and the orchestrator.
 
@@ -278,6 +284,14 @@ Rider's agent or the web app has. The four tests hold that an old hash can't app
 replacement published mid-run doesn't change the version that runs, that a publish racing an approval, on six
 skills, half of them approved only once the newer version is out, never approves a version that wasn't read, and
 that a stopped owner refuses. The owner proves a draft by running it, so they need Python, and skip without it.
+
+The audit record's file is tested across processes for the same reason: the OS's file lock belongs to a process, so
+only two processes can show it keeps two writers apart. `AppendAcrossProcessesTests`, in
+`LouisAgent.Core.IntegrationTests`, starts `LouisAgent.Audit.TestHost` twice, a small program that appends a number
+of flushed records to an audit folder as one writer. Both wait for a file the test makes once they are running, so
+they append together, and the test then reads every line strictly and holds that every record is there once, the
+sequence counts up with no number twice, and each line names the hash of the one before. CI runs it on Ubuntu, where
+the lock is Linux's `fcntl` lock, and it runs on Windows here.
 
 The ACP server is also tested as a process, the way Rider starts it, in `LouisAgent.Acp.IntegrationTests`. It
 starts `LouisAgent.Acp.TestHost`, a small program that runs the server on the builder's host with the console

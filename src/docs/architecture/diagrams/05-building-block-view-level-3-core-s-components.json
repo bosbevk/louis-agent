@@ -2,7 +2,7 @@
   "kind": "flow",
   "type": "component",
   "title": "Building blocks, level 3: the engine's parts",
-  "caption": "One concern a folder: hosting, the agent, the model, delegation, the web seam, skills, usage and guards are core's components, each depending only on the ones under it.",
+  "caption": "One concern a folder: hosting, the agent, the model, delegation, the web seam, skills, usage, the audit and guards are core's components, each depending only on the ones under it.",
   "flow": {
     "nodes": [
       {
@@ -48,6 +48,12 @@
         "label": "Usage \u00b7 Pricing\nledger, prices, rates"
       },
       {
+        "id": "audit",
+        "icon": "file",
+        "tone": "amber",
+        "label": "Audit\nthe record of every call,\nits chain and its file"
+      },
+      {
         "id": "guard",
         "icon": "shield",
         "tone": "violet",
@@ -84,6 +90,14 @@
       {
         "from": "agent",
         "to": "usage"
+      },
+      {
+        "from": "agent",
+        "to": "audit"
+      },
+      {
+        "from": "audit",
+        "to": "base"
       },
       {
         "from": "llm",

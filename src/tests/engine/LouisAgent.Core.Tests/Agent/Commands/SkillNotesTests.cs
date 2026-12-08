@@ -87,7 +87,7 @@ public class SkillNotesTests
         };
         return AgentEngine.CreateBuilder(SkillLoader.Load(options), model, options, new EngineLimits())
             .WithSkillsDirectory(_skills)
-            .Build();
+            .WithAudit(InMemoryAuditSink.Shared).Build();
     }
 
     /// <summary>The model's answer in plain text.</summary>

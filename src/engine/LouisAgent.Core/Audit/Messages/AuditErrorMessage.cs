@@ -1,0 +1,60 @@
+using System.ComponentModel;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Core.Audit.Messages.Holes;
+using LouisAgent.Core.Audit.Messages.Holes.Chains;
+using LouisAgent.Core.Audit.Messages.Holes.Folders;
+using LouisAgent.Core.Audit.Messages.Holes.Locks;
+
+namespace LouisAgent.Core.Audit.Messages;
+
+/// <summary>Exception texts for the audit record: what stopped it, and what brings it back.</summary>
+public enum AuditErrorMessage
+{
+    [Description(
+        "The audit record at {Where} could not be written ({Reason}), and takes no calls until its process restarts")]
+    [Holes(typeof(AuditWriteFailedHoles))]
+    AuditWriteFailed,
+
+    [Description(
+        "The audit record at {Where} takes no calls until its process restarts: an earlier write failed ({Reason})")]
+    [Holes(typeof(AuditBrokenHoles))]
+    AuditBroken,
+
+    [Description("The last line of {File} isn't a whole audit line, so nothing is appended after it")]
+    [Holes(typeof(LastLineNotWholeHoles))]
+    LastLineNotWhole,
+
+    [Description("{Folder} could not be synced, so a new name in it may not survive a power cut: error {Code}")]
+    [Holes(typeof(FolderNotSyncedHoles))]
+    FolderNotSynced,
+
+    [Description("This OS has no file lock .NET can take, so {Path} can't keep two writers of the audit record apart")]
+    [Holes(typeof(NoFileLockHoles))]
+    NoFileLock,
+
+    [Description(
+        "Recovery ended no call: whether the writer of {Operation} lives is unknown, as {LockFile} can't be looked at")]
+    [Holes(typeof(WriterNotInspectableHoles))]
+    WriterNotInspectable,
+
+    [Description("This engine keeps no audit record, so no tool runs: its host named no audit sink")]
+    NoSink,
+
+    [Description("""
+        The audit record at {Where} wasn't written: {Lock} stayed taken by another writer for {Wait}, longer than Limits:Host:AuditLockTimeout allows
+        """)]
+    [Holes(typeof(AuditLockTimedOutHoles))]
+    AuditLockTimedOut,
+
+    [Description("""
+        The audit record can't be kept in {Folder}: {Link} is a link, so the record would be written wherever it leads; name a folder no link is on the way to
+        """)]
+    [Holes(typeof(AuditFolderLinkedHoles))]
+    AuditFolderLinked,
+
+    [Description("""
+        The audit record at {Where} went back: this process wrote it up to line {Written}, and its end is now line {End}, so the record was moved, cut or replaced; it takes no calls until its process restarts
+        """)]
+    [Holes(typeof(AuditEndWentBackHoles))]
+    AuditEndWentBack,
+}

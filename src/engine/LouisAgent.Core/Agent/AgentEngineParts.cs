@@ -1,5 +1,6 @@
 using LouisAgent.Core.Llm.ToolChoice;
 using LouisAgent.Core.Agent.Approvals;
+using LouisAgent.Core.Audit.Sinks;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Llm.Thinking;
 using LouisAgent.Core.Llm.ToolSearch;
@@ -7,7 +8,6 @@ using LouisAgent.Core.Llm.UsageMapping;
 using LouisAgent.Core.Logging;
 using LouisAgent.Core.Pricing.Rates;
 using LouisAgent.Core.Prompting.Headers.Agent.Library;
-using LouisAgent.Core.Prompting.Headers.Agent.Library.Owner;
 using LouisAgent.Core.Sessions.Replay;
 using LouisAgent.Core.Sessions.Replay.Store;
 using LouisAgent.Core.Usage.Sinks;
@@ -57,7 +57,10 @@ internal sealed record AgentEngineParts(EngineLimits Limits)
     /// <summary>Run a round's tool calls at once; only for toolsets that allow it.</summary>
     public bool ConcurrentToolCalls { get; init; }
 
-    /// <summary>The clock the agent's GetToday reads and a paced turn waits on; none is the system's.</summary>
+    /// <summary>
+    /// The clock the agent's GetToday reads and a paced turn waits on; none is the system's. The audit record never
+    /// reads it.
+    /// </summary>
     public TimeProvider? Clock { get; init; }
 
     /// <summary>An eval run's saved answers: a recording run writes them, a replay answers from them.</summary>
@@ -85,6 +88,11 @@ internal sealed record AgentEngineParts(EngineLimits Limits)
     /// built outside a host does.
     /// </summary>
     public IApprovalPolicy? Approvals { get; init; }
+
+    /// <summary>
+    /// Where each tool call's record goes. With none named the engine keeps no record, so it runs no tool.
+    /// </summary>
+    public IAuditSink Audit { get; init; } = NoAuditSink.Instance;
 
     /// <summary>Which agent this is, as a trace names it; the host's service name when none is given.</summary>
     public string Name { get; init; } = AgentLogging.ServiceName;

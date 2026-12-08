@@ -1,0 +1,138 @@
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Core.Agent.Messages;
+using LouisAgent.Core.Agent.Messages.Holes.Audit;
+using LouisAgent.Core.Agent.Replay;
+using LouisAgent.Core.Agent.Tools;
+using LouisAgent.Core.Audit.Records;
+using LouisAgent.Core.Audit.Sinks;
+using LouisAgent.Core.Usage.Records;
+using Microsoft.Extensions.AI;
+
+namespace LouisAgent.Core.Agent.Audit;
+
+/// <summary>
+/// A tool whose every call goes through the audit record. A read runs only once the sink can take its record, and
+/// an effect only once its start is on the disk; if a call's end can't be written, the model isn't handed its result.
+/// </summary>
+/// <remarks>
+/// Decorator (Gang of Four), on Microsoft.Extensions.AI's <see cref="DelegatingAIFunction"/>, as the replay recorder
+/// is: the registry wraps each tool once, so every route that calls a tool through it is recorded, and the tool, its
+/// name and its schema are the same to the model.
+/// </remarks>
+/// <seealso href="https://refactoring.guru/design-patterns/decorator">Refactoring.Guru: Decorator</seealso>
+public sealed class AuditedTool(AIFunction inner, IAuditSink sink, TimeProvider clock) : DelegatingAIFunction(inner)
+{
+    /// <summary>The tool, audited around; a tool that is only declared, and never run here, stays as it is.</summary>
+    public static AITool Around(AITool tool, IAuditSink sink, TimeProvider clock) =>
+        tool is AIFunction function ? new AuditedTool(function, sink, clock) : tool;
+
+    /// <summary>The tool it audits.</summary>
+    internal AIFunction Inner => InnerFunction;
+
+    /// <summary>Whether this audits that tool, itself or the recording around it.</summary>
+    internal bool Wraps(AITool tool) =>
+        ReferenceEquals(InnerFunction, tool) || InnerFunction is RecordedTool recorded && recorded.Wraps(tool);
+
+    /// <summary>Runs the call between its records, and hands on its result or its exception as they were.</summary>
+    protected override async ValueTask<object?> InvokeCoreAsync(AIFunctionArguments arguments,
+        CancellationToken cancellationToken)
+    {
+        AuditEvent start = StartOf(ToolEffect.Of(this));
+        bool readOnly = start.Effect.ReadOnly;
+        // A call played back from a recording never runs, so nothing is started that could be left open: its one
+        // record is its end.
+        string? playedBack = InnerFunction is RecordedTool recorded ? recorded.PlayingBack() : null;
+
+        // A sink that can't take the call's record, or an effect's start that can't reach the disk, leaves the tool
+        // unrun, and the model reads that the audit is unavailable rather than that the tool failed.
+        try
+        {
+            sink.EnsureReady();
+            if (!readOnly && playedBack is null)
+                await sink.WriteAsync(start, cancellationToken);
+        }
+        catch (AuditUnavailableException)
+        {
+            var refused = new AuditUnavailableHoles(Name);
+            return MessageText.Format(AgentToolMessage.AuditUnavailable, refused);
+        }
+
+        object? result;
+        try
+        {
+            result = await base.InvokeCoreAsync(arguments, cancellationToken);
+        }
+        catch (Exception thrown)
+        {
+            // The tool's own failure comes through as it was, unless its end can't be recorded.
+            AuditOutcome failed = CallOutcome.Of(thrown, readOnly);
+            if (await TryEndAsync(start, PlayedBackOr(failed, playedBack, thrown), playedBack) is { } lost)
+                return lost;
+            throw;
+        }
+
+        return await TryEndAsync(start, PlayedBackOr(CallOutcome.Returned, playedBack), playedBack) ?? result;
+    }
+
+    /// <summary>
+    /// What became of a call: as it ran, or played back when the recording answered it. A call the recording never
+    /// saw had nothing played back and didn't run, so it failed.
+    /// </summary>
+    private static AuditOutcome PlayedBackOr(AuditOutcome ran, string? playedBack, Exception? thrown = null) =>
+        (playedBack, thrown) switch
+        {
+            (null, _) => ran,
+            (_, ToolReplayMissException) => AuditOutcome.Failed,
+            _ => AuditOutcome.PlayedBack,
+        };
+
+    /// <summary>
+    /// Writes the call's end, naming the recording a played-back call came from, on the disk before anything is
+    /// handed on, or says what the model reads instead when it can't be written. The end is written even when the
+    /// call was cancelled, since the record needs it.
+    /// </summary>
+    private async Task<string?> TryEndAsync(AuditEvent start, AuditOutcome outcome, string? recording)
+    {
+        AuditEvent end = start with
+        {
+            Stage = AuditStage.Ended,
+            Outcome = outcome,
+            At = clock.GetUtcNow(),
+            Recording = recording
+        };
+        try
+        {
+            await sink.WriteAsync(end, CancellationToken.None);
+            return null;
+        }
+        catch (AuditUnavailableException)
+        {
+            return start.Effect.ReadOnly ? MessageText.Format(AgentToolMessage.AuditResultWithheld) : Unknown();
+        }
+    }
+
+    /// <summary>What the model reads of an effect whose outcome the record lost: unknown, not to be repeated.</summary>
+    private string Unknown()
+    {
+        var unknown = new AuditOutcomeUnknownHoles(Name);
+        return MessageText.Format(AgentToolMessage.AuditOutcomeUnknown, unknown);
+    }
+
+    /// <summary>The call's start: a new operation, named by the model's call and the turn it runs in.</summary>
+    private AuditEvent StartOf(ToolEffect effect)
+    {
+        UsageScope? turn = UsageScope.Current;
+        var audited = new AuditEffect(effect.ReadOnly, effect.Destructive, effect.Idempotent, effect.OpenWorld);
+        return new AuditEvent(
+            Operation: Guid.NewGuid().ToString("N"),
+            Call: FunctionInvokingChatClient.CurrentContext?.CallContent.CallId,
+            Tool: Name,
+            Effect: audited,
+            Stage: AuditStage.Started,
+            Outcome: null,
+            Session: turn?.Session,
+            Turn: turn?.Turn,
+            Host: turn?.Host,
+            At: clock.GetUtcNow());
+    }
+}

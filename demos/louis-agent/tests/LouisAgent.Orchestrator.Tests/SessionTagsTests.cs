@@ -6,12 +6,12 @@ using LouisAgent.Choices;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Prompting.Providers;
-using LouisAgent.Core.Prompting;
 using LouisAgent.Core.Usage.Records;
 using LouisAgent.Orchestrator.Client;
 using LouisAgent.Orchestrator.Comms;
 using LouisAgent.Orchestrator.Tools;
 using LouisAgent.Packs.Triage.Feed;
+using LouisAgent.Testing.Audit;
 
 namespace LouisAgent.Orchestrator.Tests;
 
@@ -42,12 +42,15 @@ public class SessionTagsTests
         string id = await client.CreateSessionAsync(new UsageTags("fix:e8b0b572223d", "run-20261010-160000",
             "order-service"));
 
-        Assert.That(id, Is.EqualTo("sess_1"));
-        Assert.That(handler.Path, Is.EqualTo("/v1/sessions"));
         using var body = JsonDocument.Parse(handler.Body!);
-        Assert.That(body.RootElement.GetProperty("task").GetString(), Is.EqualTo("fix:e8b0b572223d"));
-        Assert.That(body.RootElement.GetProperty("run").GetString(), Is.EqualTo("run-20261010-160000"));
-        Assert.That(body.RootElement.GetProperty("service").GetString(), Is.EqualTo("order-service"));
+        Assert.Multiple(() =>
+        {
+            Assert.That(id, Is.EqualTo("sess_1"));
+            Assert.That(handler.Path, Is.EqualTo("/v1/sessions"));
+            Assert.That(body.RootElement.GetProperty("task").GetString(), Is.EqualTo("fix:e8b0b572223d"));
+            Assert.That(body.RootElement.GetProperty("run").GetString(), Is.EqualTo("run-20261010-160000"));
+            Assert.That(body.RootElement.GetProperty("service").GetString(), Is.EqualTo("order-service"));
+        });
     }
 
     /// <summary>A fix loads the coding toolsets only, and they go with the session.</summary>
@@ -101,7 +104,8 @@ public class SessionTagsTests
     public void RunId_IsNotATool()
     {
         var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), new NoModel(),
-            new AgentOptions { WorkspaceRoot = _dir }, new EngineLimits()).WithToolsets([Tools()]).Build();
+                new AgentOptions { WorkspaceRoot = _dir }, new EngineLimits()).WithToolsets([Tools()])
+            .WithAudit(InMemoryAuditSink.Shared).Build();
 
         Assert.That(engine.Tools.Select(t => t.Name), Has.None.Contains("RunId"));
     }

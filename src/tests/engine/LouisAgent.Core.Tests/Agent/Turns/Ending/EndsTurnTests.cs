@@ -44,7 +44,7 @@ public class EndsTurnTests
     /// <summary>An engine on the model given, with these tools.</summary>
     private static AgentEngine Engine(IChatClient client, AskingTools tools) => AgentEngine
         .CreateBuilder(new CompositeSkillProvider(), client, TestPaths.Agent(), new EngineLimits())
-        .WithToolsets([tools]).Build();
+        .WithToolsets([tools]).WithAudit(InMemoryAuditSink.Shared).Build();
 
     /// <summary>A turn of an engine with the asking tools; all its text.</summary>
     private static async Task<string> TurnAsync(IChatClient client, AskingTools? tools = null)

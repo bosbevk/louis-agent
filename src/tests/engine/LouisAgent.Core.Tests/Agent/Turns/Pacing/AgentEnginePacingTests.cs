@@ -28,7 +28,7 @@ public class AgentEnginePacingTests
         var model = new FakeChatClient(_ => new ChatResponse(new ChatMessage(ChatRole.Assistant, Answer)));
         return AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), model, options,
                 new EngineLimits())
-            .WithClock(clock).Build();
+            .WithClock(clock).WithAudit(InMemoryAuditSink.Shared).Build();
     }
 
     /// <summary>

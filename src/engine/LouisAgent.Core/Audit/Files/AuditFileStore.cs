@@ -1,0 +1,184 @@
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Core.Audit.Files.Segments;
+using LouisAgent.Core.Audit.Integrity;
+using LouisAgent.Core.Audit.Messages;
+using LouisAgent.Core.Audit.Messages.Holes;
+using LouisAgent.Core.Audit.Messages.Holes.Locks;
+using LouisAgent.Core.Audit.Platform;
+using LouisAgent.Core.Audit.Records;
+using LouisAgent.Core.Audit.Sinks;
+using LouisAgent.Core.Config.Limits;
+
+namespace LouisAgent.Core.Audit.Files;
+
+/// <summary>
+/// The default store: one line per record in a monthly file, the chain running on from month to month. It is made
+/// only once its folder's name is durable, and keeps one writer at a time across threads and processes.
+/// </summary>
+public sealed class AuditFileStore : IAuditStore
+{
+    private const string AppendLock = "append.lock";
+    private const byte NewLine = (byte)'\n';
+
+    private readonly IFileLock _locks;
+    private readonly IFolderSync _folders;
+    private readonly TimeProvider _clock;
+    private readonly AuditGate _gate;
+    private readonly WriterLock _writer;
+    private readonly HostLimits _limits;
+
+    /// <summary>Holds its parts; the folder and its writer's lock file are already made and durable.</summary>
+    private AuditFileStore(string folder, WriterLock writer, IFileLock locks, IFolderSync folders, TimeProvider clock,
+        HostLimits limits)
+    {
+        Where = folder;
+        _writer = writer;
+        _locks = locks;
+        _folders = folders;
+        _clock = clock;
+        _limits = limits;
+        _gate = AuditGate.For(folder);
+        Guarantee = AuditGuarantee.ForFolder(folder);
+    }
+
+    /// <summary>The folder the monthly files are in.</summary>
+    public string Where { get; }
+
+    /// <inheritdoc />
+    public string Writer => _writer.Id;
+
+    /// <inheritdoc />
+    public AuditGuarantee Guarantee { get; }
+
+    /// <summary>
+    /// Makes the folder if it's missing, each new one synced in its parent, takes this process's writer of it, and
+    /// gives a ready store; the host's limits say how long a write may wait for another writer. A folder that is a
+    /// link, or lies under one, is refused first.
+    /// </summary>
+    public static AuditFileStore Create(string folder, IFileLock locks, IFolderSync folders, TimeProvider clock,
+        HostLimits limits)
+    {
+        string full = AuditFolder.FullPath(folder);
+        AuditFolder.RefuseLinks(full);
+        MakeDurably(full, folders);
+
+        // The writer's lock file is a new name, synced before any line can name it.
+        WriterLock writer = WriterLock.For(full, locks);
+        folders.Sync(full);
+
+        return new AuditFileStore(full, writer, locks, folders, clock, limits);
+    }
+
+    /// <inheritdoc />
+    public Task AppendAsync(Func<ChainTip, AuditLine> lineAfter, CancellationToken cancellationToken) =>
+        InTurnAsync(() => Append(lineAfter), cancellationToken);
+
+    /// <inheritdoc />
+    public async Task<int> RecoverAsync(Func<AuditEvent, ChainTip, AuditLine> lineOf,
+        CancellationToken cancellationToken)
+    {
+        int ended = 0;
+        await InTurnAsync(() => ended = Recover(lineOf), cancellationToken);
+        return ended;
+    }
+
+    // This process's writers one at a time first, then one process at a time. Only the wait for the turn is bounded:
+    // a writer that keeps it past the limit refuses this one, never hangs it, and work begun runs to its end.
+    private async Task InTurnAsync(Action work, CancellationToken cancellationToken)
+    {
+        using var limit = new CancellationTokenSource(_limits.AuditLockTimeout, _clock);
+        using var waiting = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, limit.Token);
+        try
+        {
+            using IDisposable inside = await _gate.EnterAsync(waiting.Token);
+            using IDisposable appending = await _locks.TakeAsync(Path.Combine(Where, AppendLock), waiting.Token);
+            work();
+        }
+        catch (OperationCanceledException) when (limit.IsCancellationRequested &&
+                                                 !cancellationToken.IsCancellationRequested)
+        {
+            var timedOut = new AuditLockTimedOutHoles(Where, AppendLock, _limits.AuditLockTimeout);
+            throw new AuditUnavailableException(MessageText.Format(AuditErrorMessage.AuditLockTimedOut, timedOut));
+        }
+    }
+
+    // Every start a gone writer left is ended as unknown, each its own flushed line, in the order they were written.
+    private int Recover(Func<AuditEvent, ChainTip, AuditLine> lineOf)
+    {
+        IReadOnlyList<AuditEvent> abandoned = AuditRecovery.Abandoned(Where, Writer, _locks);
+        foreach (AuditEvent start in abandoned)
+        {
+            AuditEvent end = start.UnknownEnd(_clock.GetUtcNow());
+            Append(tip => lineOf(end, tip));
+        }
+
+        return abandoned.Count;
+    }
+
+    // Each folder made here is synced in its parent, outermost first, so every name on the way is durable.
+    private static void MakeDurably(string folder, IFolderSync folders)
+    {
+        Stack<string> missing = new();
+        for (string? at = folder; at is not null && !Directory.Exists(at); at = Path.GetDirectoryName(at))
+            missing.Push(at);
+
+        Directory.CreateDirectory(folder);
+        foreach (string made in missing) folders.Sync(Path.GetDirectoryName(made)!);
+    }
+
+    // The line goes on after the chain's end; after torn bytes it opens the next segment, which is never one already
+    // there. A new file's name is synced in its folder once its first line is in it.
+    private void Append(Func<ChainTip, AuditLine> lineAfter)
+    {
+        string? latest = AuditSegments.Latest(Where);
+        ChainTip end = EndOf(Where);
+        DateTimeOffset now = _clock.GetUtcNow();
+        string target = end.Torn.Count == 0
+            ? AuditSegments.Target(Where, latest, now)
+            : AuditSegments.AfterTear(Where, latest!, now);
+        AuditLine line = lineAfter(end);
+        bool isNew = target != latest;
+
+        WriteLine(target, isNew, line);
+        if (isNew) _folders.Sync(Where);
+    }
+
+    // The newest whole line, and the torn bytes after it from every segment since, oldest first. A whole last line
+    // that doesn't read stops the write, since it was changed, not torn.
+    private static ChainTip EndOf(string folder)
+    {
+        List<TornBytes> torn = [];
+        foreach (string segment in AuditSegments.All(folder).Reverse())
+        {
+            if (!AuditTail.TryReadEnd(segment, out AuditLine? last, out TornBytes? tear)) throw NotWhole(segment);
+            if (tear is not null) torn.Insert(0, tear);
+            if (last is not null) return last.Tip with { Torn = torn };
+        }
+
+        return ChainTip.Start with { Torn = torn };
+    }
+
+    // The refusal that names the segment whose whole last line doesn't read.
+    private static InvalidDataException NotWhole(string segment)
+    {
+        var notWhole = new LastLineNotWholeHoles(segment);
+        return new InvalidDataException(MessageText.Format(AuditErrorMessage.LastLineNotWhole, notWhole));
+    }
+
+    // One write of the whole line and its newline, flushed through to the disk, write-through where the OS has it.
+    private static void WriteLine(string file, bool isNew, AuditLine line)
+    {
+        var options = new FileStreamOptions
+        {
+            Mode = isNew ? FileMode.CreateNew : FileMode.Append,
+            Access = FileAccess.Write,
+            Share = FileShare.ReadWrite | FileShare.Delete,
+            Options = FileOptions.WriteThrough,
+        };
+        byte[] whole = [.. line.Bytes, NewLine];
+
+        using var stream = new FileStream(file, options);
+        stream.Write(whole);
+        stream.Flush(flushToDisk: true);
+    }
+}

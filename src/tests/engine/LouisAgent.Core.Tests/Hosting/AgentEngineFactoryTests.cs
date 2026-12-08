@@ -33,7 +33,8 @@ public class AgentEngineFactoryTests
     {
         var limits = new EngineLimits();
         if (capacity is { } engines) limits.Host.Engines = engines;
-        var defaults = new AgentEngineParts(limits).WithRecordings(ReplayStore.From(options));
+        var defaults = new AgentEngineParts(limits) { Audit = InMemoryAuditSink.Shared }
+            .WithRecordings(ReplayStore.From(options));
         var parts = new AgentEngineFactoryParts(model, options, defaults)
         {
             Catalog = catalog ?? AgentCatalog.CoreOnly,

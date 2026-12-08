@@ -187,7 +187,9 @@ and Ollama through one interface. Every request is priced in the usage ledger an
 A chat keeps the system prompt and tools it started with (FX4), a model that is busy before it says anything is asked
 again (F8), and a chat survives a restart of the API (F43.1). Budgets warn, ask or stop, per chat, task, run, day or
 month (F7). Each tool declares its effect as MCP's four hints, such as whether it only reads (F41.1), and a chat finds
-a tool it needs instead of carrying them all (F97.3). A photo or a PDF reaches a pack's tool (F171.1).
+a tool it needs instead of carrying them all (F97.3). A photo or a PDF reaches a pack's tool (F171.1). Every tool
+call goes through an audit record, a call that changes something written to the disk before it runs, and an engine
+with no record runs no tool (F42.3.1, [ADR 0144](src/docs/adr/0144-auditable-tool-execution.md)).
 
 An agent asks another by one address, on the same server or another one (F127.3), and an identity may run a fixed
 sequence of the agents it calls (F176). A host names its parts with one builder, and an agent is one package a host

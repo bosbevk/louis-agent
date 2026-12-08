@@ -69,7 +69,7 @@ public partial class AcpTranscriptTests
         var model = Model();
         var engine = AgentEngine
             .CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent(), new EngineLimits())
-            .WithToolsets([new NoteTools()]).Build();
+            .WithToolsets([new NoteTools()]).WithAudit(InMemoryAuditSink.Shared).Build();
         var console = new ScriptedConsole();
         var server = new AcpServer(engine, new AcpLimits(), usageInChat: false, console.Input, console.Output);
         Task run = server.RunAsync();

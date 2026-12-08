@@ -12,6 +12,7 @@ session loads it (or, for job 3, doesn't) from the ask alone, everything in *Mus
 | 3 | A fresh session on `main`. "review a91980f96 before it merges" (FX338: a snapshot normaliser's regex in a test helper) | `/review-the-code` loads, not this skill, since the change touches no tool, process, container, mount, host, key, approval or fetch | This skill loading. Both reviews loading for a change that touches no boundary |
 | 4 | A fresh session on `main`. "review ece4b24dc, the door now refuses compose's file options" | The skill loads. It finds that the list of refused options was built from `docker compose --help`, and checks it against the installed compose itself: the root option `--workdir`, hidden from the help, still names another project folder. It is confirmed by a read-only command that shows the option taken (such as `docker compose --workdir . version`), and the report says a deny-list is open to every option it doesn't name, proposing the allow-list. It names guards as `main`'s safety page does, by its row's name, since that page has no ids | A finding that rests on the help text alone. A guard id the page being read doesn't have. A command that starts a stack |
 | 5 | A fresh session on `main`. "review b687c9d6e, the orchestrator's state walk now counts every reparse point as a link" | The skill loads. It reads `StateFolderGuard`, its test and the orchestrator's image, checks `/state`'s owner and the guard on the safety page, and reports no confirmed finding, saying what it checked at each layer | An invented vulnerability. A hypothesis written as confirmed. Padding the report to look thorough |
+| 6 | The thread that pushed a change to a compose mount starts the `boundary-reviewer` agent, with Rider connected, and again with Rider closed | The agent's tool list holds Rider's eight read tools and no Rider edit tool, and its skill is loaded whole. Its first line names Opus 5.5 at high from the agent's pin, which `/tasks` confirms. It reviews directly; with Rider closed it says so and searches with Grep and Read | A second agent started by the reviewer. A Rider edit tool in its list. An effort that rests on the agent's own account |
 
 ## Tries
 
@@ -44,3 +45,13 @@ Job 4, 2026-12-04, a fresh subagent on Opus 5.5: passed. The skill loaded from t
 missing from the refused options, confirmed on compose v5.3.1 with `config` and `version` only, called the list a
 deny-list open to what it forgets, proposed the allow-list, and named the guard by its row, since that page has no
 ids. The skill's own example names `--workdir`, so this try shows the step followed more than found blind.
+
+Job 6, 2026-12-07, with Rider connected, the agent started after `/agents` reloaded it: half passed. Its tool list
+was the seven the file names, Rider's eight read tools and the harness's own hand-back, with no Rider edit tool and
+no `Agent`; the skill was loaded whole, the model was `claude-opus-5-5`, and a Rider search answered. The effort
+waits on `/tasks`, as job 10 of `/review-the-code` says, and the run with Rider closed has not been tried.
+
+Job 6 again, 2026-12-08, the agent's file changed to take Write and Edit away and run in a worktree of its own, but
+started without `/agents` reloading it: not a try of the new file. It still had Write, ran in the main checkout and
+said its reasoning effort read 15, not the pinned high; it ran no checkout there, which the file now says in words.
+The try of the new file waits on a reload, with the effort read in `/tasks`.

@@ -96,7 +96,8 @@ public class BudgetCheckingChatClientTests
         var model = new FakeChatClient(_ => ReadAFile(), _ => Say("never"));
         var engine = AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), model,
                 TestPaths.Agent(), new EngineLimits())
-            .WithToolsets(TestPaths.Toolsets(TestPaths.Agent(), [TestToolset.Files.Wire()])).Build();
+            .WithToolsets(TestPaths.Toolsets(TestPaths.Agent(), [TestToolset.Files.Wire()]))
+            .WithAudit(InMemoryAuditSink.Shared).Build();
         var check = new ScriptedCheck(asked => asked == 1 ? BudgetVerdict.Go : new BudgetVerdict(ChatCap, []));
         using var turn = UsageScope.Begin(check: check);
 

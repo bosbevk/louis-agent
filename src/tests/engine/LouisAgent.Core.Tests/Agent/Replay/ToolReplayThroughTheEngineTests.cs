@@ -25,21 +25,32 @@ public class ToolReplayThroughTheEngineTests
     /// <summary>A fresh replay folder for each test.</summary>
     private ReplayFolder _folder = null!;
 
-    /// <summary>Makes the test's replay folder.</summary>
-    [SetUp]
-    public void SetUp() => _folder = new ReplayFolder();
+    /// <summary>The workspace the agent's file tools read, apart from the checkout.</summary>
+    private string _workspace = "";
 
-    /// <summary>Deletes the test's replay folder.</summary>
+    /// <summary>Makes the test's replay folder and its workspace.</summary>
+    [SetUp]
+    public void SetUp()
+    {
+        _folder = new ReplayFolder();
+        _workspace = TestPaths.FreshFolder();
+    }
+
+    /// <summary>Deletes the test's replay folder and its workspace.</summary>
     [TearDown]
-    public void TearDown() => _folder.Dispose();
+    public void TearDown()
+    {
+        _folder.Dispose();
+        Directory.Delete(_workspace, recursive: true);
+    }
 
     /// <summary>An engine with the files toolset over this model, keeping recordings in the test's store.</summary>
     private AgentEngine Engine(IChatClient client) =>
-        AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), client, TestPaths.Agent(),
-                new EngineLimits())
-            .WithToolsets(TestPaths.Toolsets(TestPaths.Agent(), [TestToolset.Files.Wire()]))
+        AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), client,
+                TestPaths.Agent(_workspace), new EngineLimits())
+            .WithToolsets(TestPaths.Toolsets(TestPaths.Agent(_workspace), [TestToolset.Files.Wire()]))
             .WithReplay(_folder.Store)
-            .Build();
+            .WithAudit(InMemoryAuditSink.Shared).Build();
 
     /// <summary>The session's replay for the duration of a block.</summary>
     private static IDisposable Flow(WebReplayMode web, bool model) =>
@@ -72,7 +83,7 @@ public class ToolReplayThroughTheEngineTests
     public async Task AToolsAnswer_IsPlayedBack_WhenWhatItReadIsGone()
     {
         string relative = $"replay-{Guid.NewGuid():N}.txt";
-        string path = Path.Combine(TestPaths.RepoRoot, relative);
+        string path = Path.Combine(_workspace, relative);
         File.WriteAllText(path, "the file as it was");
 
         // The live run reads the file and records the model's answers and the tool's.

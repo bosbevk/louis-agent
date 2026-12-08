@@ -1,5 +1,6 @@
 using LouisAgent.Core.Agent.Messages.Holes;
 using LouisAgent.Core.Agent.Messages.Holes.Approvals;
+using LouisAgent.Core.Agent.Messages.Holes.Audit;
 using LouisAgent.Core.Agent.Messages.Holes.Calls;
 using LouisAgent.Core.Agent.Messages.Holes.Frozen;
 using LouisAgent.Core.Agent.Messages.Holes.Oversized;
@@ -133,4 +134,21 @@ public enum AgentToolMessage
                  This call was approved, but the chat stopped before its result came back, so it may or may not have run. Check what it did before making it again, and tell the person.
                  """)]
     ApprovalInterrupted,
+
+    [Description("""
+                 Audit unavailable. {Tool} was not run, because its call could not be recorded. Tool calls may be refused until the audit recovers.
+                 """)]
+    [Holes(typeof(AuditUnavailableHoles))]
+    AuditUnavailable,
+
+    [Description("""
+                 Audit unavailable. Whether {Tool} changed anything is unknown, because its outcome could not be recorded. Don't repeat it before its state is checked. Tool calls may be refused until the audit recovers.
+                 """)]
+    [Holes(typeof(AuditOutcomeUnknownHoles))]
+    AuditOutcomeUnknown,
+
+    [Description("""
+                 Audit unavailable. The read's result was withheld because its outcome could not be recorded. Tool calls may be refused until the audit recovers.
+                 """)]
+    AuditResultWithheld,
 }

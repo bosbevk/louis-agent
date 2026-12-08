@@ -43,7 +43,7 @@ public class ShowTheAskedAnswerTests
             .WithToolsets([
                 new AskAgentTools(Peers, identities, "the-key", new DelegationLimits(),
                     http: new HttpClient(Peer()))
-            ]).Build();
+            ]).WithAudit(InMemoryAuditSink.Shared).Build();
 
         using var _ = TurnIdentity.Use(TurnIdentity.Of(asker));
         var text = new System.Text.StringBuilder();

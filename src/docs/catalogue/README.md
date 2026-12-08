@@ -59,7 +59,7 @@ with its id. The ones that change what the framework can do, in the order the ro
 
 | Id | What it adds |
 |---|---|
-| F42 | Safety and audit: one audit line that records everything an agent did |
+| F42 | Safety and audit: who allowed each recorded call and why, every host's caller, rate limits, the browser's egress proxy, output guardrails, a sandbox for skills the agent writes, and the injection suite |
 | F39 | Orchestration, part A: delegation with typed results, a decision in code, hand-off, one policy |
 | F189 | The best way to organise agents, measured on a bench |
 | F106 | The framework's own track: its example, docs and a side-by-side comparison |
@@ -80,7 +80,8 @@ A few things work differently from what you might expect. Each is in the work lo
 
 Rider's own tools are found when the ACP host starts, and logged, but an agent can't call them yet: running one needs
 a whole MCP client. The ACP host keeps its sessions in memory, so they end when Rider closes it. A turn stops after
-10 tool rounds by default. There is no rate limiting of the API yet, and no audit log (F42). Whether an Ollama
+10 tool rounds by default. There is no rate limiting of the API yet (F42). Every tool call is in the
+audit record with what became of it, but not yet who allowed it or why (F42.3.2). Whether an Ollama
 model gets the tools is guessed from its name (`LlmOptions.KnownNoToolsPrefixes`), not asked of the model. A local
 model gets a shortened prompt. The main chat model sees an attached photo or PDF as a file a tool can read, not as an
 image in its own prompt.

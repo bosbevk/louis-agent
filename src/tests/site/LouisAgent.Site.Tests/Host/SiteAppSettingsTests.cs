@@ -181,4 +181,14 @@ public class SiteAppSettingsTests
     public void ABlankInTheAppSettings_IsNone() =>
         Assert.That(BlankSettings.Differences(WebApplication.CreateBuilder, SiteApiComposition.Compose, File),
             Is.Empty);
+
+    /// <summary>In its container the site keeps its audit record at /audit, its volume's own mount.</summary>
+    [Test]
+    public void InItsContainer_TheAuditRecordIsAtAudit() =>
+        Assert.That(AuditFolderSetting.Of(Folder, "Docker"), Is.EqualTo("/audit"));
+
+    /// <summary>Run on the PC, the site keeps its audit record in its log folder's audit/.</summary>
+    [Test]
+    public void ALocalRun_KeepsTheAuditRecordUnderItsLogs() =>
+        Assert.That(AuditFolderSetting.Of(Folder, "Development"), Is.EqualTo(Path.Combine("../logs", "audit")));
 }
