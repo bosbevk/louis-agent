@@ -141,6 +141,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "agents", "agents", "{7B2E4C
 		.claude\agents\boundary-reviewer.md = .claude\agents\boundary-reviewer.md
 		.claude\agents\code-reviewer.md = .claude\agents\code-reviewer.md
 		.claude\agents\investigator.md = .claude\agents\investigator.md
+		.claude\agents\plan-reviewer.md = .claude\agents\plan-reviewer.md
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "rules", "rules", "{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C64}"
