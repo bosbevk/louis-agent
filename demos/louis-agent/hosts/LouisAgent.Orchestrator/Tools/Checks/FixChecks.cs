@@ -50,7 +50,7 @@ internal sealed class FixChecks(
         "it is on the reported branch, that branch is checked out and starts from the tip of main, the commit is NOT on " +
         "main (fixes go through review), it changed files, and the working tree is clean. Returns each check as " +
         "PASS/FAIL plus the commit's author, message and changed files, ending with VERIFIED or NOT VERIFIED.")]
-    // Only git's reads, none of which fires the repository's hooks.
+    // Only git's reads, each run with every program the repository's configuration names turned off.
     [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string VerifyFixCommit(
         [Description("The commit hash louis-agent reported (7-40 hex characters).")]

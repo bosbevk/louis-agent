@@ -85,6 +85,12 @@ public enum OrchestratorToolMessage
     [Holes(typeof(StashFailedHoles))]
     StashFailed,
 
+    [Description("""
+        Not run: git's configuration couldn't be read, so this read couldn't be kept from the programs a repository can name. Git said: {Output}
+        """)]
+    [Holes(typeof(GitConfigUnreadableHoles))]
+    GitConfigUnreadable,
+
     [Description("could not check out {Branch}: {Output}")]
     [Holes(typeof(CheckoutMainFailedHoles))]
     CheckoutMainFailed,

@@ -2,6 +2,7 @@ using System.Text;
 using LouisAgent.Abstractions.Logging;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Tools;
+using LouisAgent.Abstractions.Tools.Git;
 using LouisAgent.Core.Logging;
 using LouisAgent.Core.Messages;
 using LouisAgent.Orchestrator.Messages;
@@ -14,14 +15,20 @@ namespace LouisAgent.Orchestrator.Tools;
 
 /// <summary>
 /// The service's git repository, as the orchestrator checks it: back to main between fixes, and a fix commit verified
-/// against what louis-agent said it did. Git always gets its arguments as a list, never through a shell (ADR 0004).
+/// against what louis-agent said it did. Git gets its arguments as a list, never through a shell (ADR 0004), and a
+/// read runs no program the repository names, since the agent whose work it checks can write the repository's
+/// configuration.
 /// </summary>
+/// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0028-packs-stay-convertible-to-mcp.md">ADR 0028: packs stay convertible to MCP</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0004-arguments-as-data.md">ADR 0004: arguments as data</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0057-regex-is-the-last-option.md">ADR 0057: a regular expression is the last option</seealso>
 internal sealed class ServiceRepository(OrchestratorOptions options, ChildAccount account)
 {
     private static readonly ILogger Log = AgentLogging.For<ServiceRepository>();
     private static readonly TimeSpan GitTimeout = TimeSpan.FromSeconds(30);
+
+    /// <summary>The exit code of a read that didn't run, which no check takes for git's own answer.</summary>
+    private const int NotRun = -1;
 
     /// <summary>The characters a branch name may hold, besides letters and digits.</summary>
     private const string BranchPunctuation = "._/-";
@@ -73,8 +80,8 @@ internal sealed class ServiceRepository(OrchestratorOptions options, ChildAccoun
             report.AppendLine($"{(passed ? "PASS" : "FAIL")} {MessageText.Format(name, values)}{suffix}");
         }
 
-        // Nothing else is worth checking for a commit that doesn't exist.
-        string type = Git("cat-file", "-t", commit).Output.Trim();
+        // Nothing else is worth checking for a commit that doesn't exist, or when git can't be read safely.
+        string type = Read("cat-file", "-t", commit).Output.Trim();
         Check(OrchestratorToolMessage.CheckCommitExists, null, type == "commit", type);
         if (!ok) return Finish();
 
@@ -85,20 +92,21 @@ internal sealed class ServiceRepository(OrchestratorOptions options, ChildAccoun
             MessageText.Format(OrchestratorToolMessage.CheckHeadIs, headIs));
         var onBranch = new CheckCommitOnBranchHoles(branch);
         Check(OrchestratorToolMessage.CheckCommitOnBranch, onBranch,
-            Git("merge-base", "--is-ancestor", commit, branch).ExitCode == 0);
+            Read("merge-base", "--is-ancestor", commit, branch).ExitCode == 0);
         var notOnMain = new CheckCommitNotOnMainHoles(main);
         Check(OrchestratorToolMessage.CheckCommitNotOnMain, notOnMain,
-            Git("merge-base", "--is-ancestor", commit, main).ExitCode == 1);
+            Read("merge-base", "--is-ancestor", commit, main).ExitCode == 1);
         var fromMainTip = new CheckBranchFromMainTipHoles(main);
         Check(OrchestratorToolMessage.CheckBranchFromMainTip, fromMainTip,
-            Git("merge-base", main, branch).Output.Trim() == Git("rev-parse", main).Output.Trim());
+            Read("merge-base", main, branch).Output.Trim() == Read("rev-parse", main).Output.Trim());
 
-        string files = Git("show", "--name-only", "--format=", commit).Output.Trim();
+        string files = Read(["show", .. GitReads.NoDiffPrograms, "--name-only", "--format=", commit]).Output.Trim();
         Check(OrchestratorToolMessage.CheckCommitChangesFiles, null, files.Length > 0, files.ReplaceLineEndings(", "));
-        string status = Git("status", "--porcelain").Output.Trim();
+        string status = Status();
         Check(OrchestratorToolMessage.CheckWorkingTreeClean, null, status.Length == 0, status.ReplaceLineEndings(", "));
 
-        report.AppendLine(Git("show", "--no-patch", "--format=author: %an <%ae>%nmessage: %s", commit).Output.Trim());
+        report.AppendLine(Read(["show", .. GitReads.NoDiffPrograms, "--no-patch",
+            "--format=author: %an <%ae>%nmessage: %s", commit]).Output.Trim());
         return Finish();
 
         (string, bool) Finish() => (report.AppendLine(ok ? "VERIFIED" : "NOT VERIFIED").ToString(), ok);
@@ -107,7 +115,7 @@ internal sealed class ServiceRepository(OrchestratorOptions options, ChildAccoun
     /// <summary>Stashes a fix's leftovers, if any; nothing when that worked, otherwise why it didn't.</summary>
     private string? StashLeftovers()
     {
-        if (Git("status", "--porcelain").Output.Trim().Length == 0) return null;
+        if (Status().Length == 0) return null;
 
         string head = Head();
         var stashFor = new StashMessageHoles(head);
@@ -122,9 +130,33 @@ internal sealed class ServiceRepository(OrchestratorOptions options, ChildAccoun
     }
 
     /// <summary>The branch that's checked out.</summary>
-    private string Head() => Git("rev-parse", "--abbrev-ref", "HEAD").Output.Trim();
+    private string Head() => Read("rev-parse", "--abbrev-ref", "HEAD").Output.Trim();
+
+    /// <summary>What the working tree holds that isn't committed, one file a line; empty when it is clean.</summary>
+    private string Status() => Read(["status", .. GitReads.NoSubmoduleWorkTrees, "--porcelain"]).Output.Trim();
+
+    /// <summary>
+    /// Reads the service's repository and runs no program its configuration names. When those programs can't be
+    /// listed, the read doesn't run, and says why.
+    /// </summary>
+    private ProcessRunner.Result Read(params string[] args)
+    {
+        var listed = Run(GitReads.DriverProgramListing, GitReads.Environment);
+        if (listed.TimedOut || !GitReads.ListedEveryKey(listed.ExitCode, listed.Output))
+        {
+            var unreadable = new GitConfigUnreadableHoles(listed.Output.Trim());
+            string notRun = MessageText.Format(OrchestratorToolMessage.GitConfigUnreadable, unreadable);
+            return new ProcessRunner.Result(NotRun, notRun, TimedOut: false);
+        }
+
+        // Each driver program the configuration names, passed empty, then the read's own arguments.
+        return Run([.. GitReads.Switches, .. GitReads.BlankEach(listed.Output), .. args], GitReads.Environment);
+    }
+
+    /// <summary>Changes the service's repository; only a fix's own run back to main does.</summary>
+    private ProcessRunner.Result Git(params string[] args) => Run(args, environment: null);
 
     /// <summary>Runs git in the service's repository, as the orchestrator's own user.</summary>
-    private ProcessRunner.Result Git(params string[] args) =>
-        ProcessRunner.Run("git", args, options.ServiceRoot, GitTimeout, account);
+    private ProcessRunner.Result Run(IEnumerable<string> args, IReadOnlyDictionary<string, string>? environment) =>
+        ProcessRunner.Run("git", args, options.ServiceRoot, GitTimeout, account, environment: environment);
 }

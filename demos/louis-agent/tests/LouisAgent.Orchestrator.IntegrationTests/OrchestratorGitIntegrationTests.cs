@@ -30,7 +30,7 @@ public class OrchestratorGitIntegrationTests
         Directory.CreateDirectory(_dir);
     }
 
-    /// <summary>Removes the repository, git's read-only objects too.</summary>
+    /// <summary>Removes the repository, git's read-only objects too, and the scripts planted beside it.</summary>
     [TearDown]
     public void TearDown()
     {
@@ -38,6 +38,10 @@ public class OrchestratorGitIntegrationTests
         foreach (var file in new DirectoryInfo(_dir).EnumerateFiles("*", SearchOption.AllDirectories))
             file.Attributes = FileAttributes.Normal;
         Directory.Delete(_dir, recursive: true);
+
+        // The planted scripts and their marks sit beside it, out of the repository's reach.
+        foreach (string file in Directory.EnumerateFiles(Path.GetTempPath(), $"{Path.GetFileName(_dir)}-*"))
+            File.Delete(file);
     }
 
     /// <summary>
@@ -62,6 +66,62 @@ public class OrchestratorGitIntegrationTests
             Does.Contain("FAIL commit is not on main").And.Contain("NOT VERIFIED"));
         Assert.That(checks.VerifyFixCommit("deadbeef", "fix/order-total-abc123"), Does.Contain("FAIL commit exists"));
         Assert.That(checks.VerifyFixCommit("--all", "fix/x"), Does.StartWith("Error"));
+    }
+
+    /// <summary>
+    /// The verdict reads the repository and runs nothing it names: a file monitor that answers "nothing changed", a
+    /// hook run when the index is written, and a clean filter each stay silent, and the change they would hide fails
+    /// the clean tree's check.
+    /// </summary>
+    [Test]
+    public void VerifyFixCommit_RunsNoProgramTheRepositoryNames_AndSeesAChangeOneWouldHide()
+    {
+        Outside.Tool(GitAvailable(), "git is not installed");
+        InitRepo();
+        Git("switch", "-c", "fix/order-total-abc123");
+        File.WriteAllText(Path.Combine(_dir, "a.txt"), "two");
+        Git("commit", "-am", "fix");
+        string fixCommit = Git("rev-parse", "HEAD");
+
+        // Every route a read could run: the monitor, the index's hook, and a clean filter named by the info attributes.
+        Git("config", "core.fsmonitor", Script("fsmonitor", "printf 'planted-token\\0'"));
+        Git("config", "filter.planted.clean", Script("clean", "cat"));
+        File.WriteAllText(Path.Combine(_dir, ".git", "info", "attributes"), "a.txt filter=planted\n");
+        string hooks = Path.Combine(_dir, ".git", "hooks");
+        Directory.CreateDirectory(hooks);
+        File.Copy(Script("post-index-change", "true"), Path.Combine(hooks, "post-index-change"), overwrite: true);
+        MakeRunnable(Path.Combine(hooks, "post-index-change"));
+
+        // A change of the same length, which the monitor would hide, and the set-up's own marks dropped.
+        File.WriteAllText(Path.Combine(_dir, "a.txt"), "tri");
+        File.Delete(Marks);
+
+        string report = Checks().VerifyFixCommit(fixCommit, "fix/order-total-abc123");
+
+        string ran = File.Exists(Marks) ? File.ReadAllText(Marks).Trim() : "";
+        Assert.Multiple(() =>
+        {
+            Assert.That(ran, Is.Empty, "the verdict ran the repository's planted programs");
+            Assert.That(report, Does.Contain("FAIL working tree is clean").And.Contain("NOT VERIFIED"));
+        });
+    }
+
+    /// <summary>
+    /// When git can't read the repository's configuration, the programs it names can't be turned off, so no read runs
+    /// and the verdict fails saying why.
+    /// </summary>
+    [Test]
+    public void VerifyFixCommit_OnAConfigurationGitCantRead_RunsNoRead_AndSaysWhy()
+    {
+        Outside.Tool(GitAvailable(), "git is not installed");
+        InitRepo();
+        string commit = Git("rev-parse", "HEAD");
+        File.AppendAllText(Path.Combine(_dir, ".git", "config"), "[broken\n");
+
+        string report = Checks().VerifyFixCommit(commit, "main");
+
+        Assert.That(report, Does.Contain("FAIL commit exists: Not run: git's configuration couldn't be read")
+            .And.Contain("NOT VERIFIED"));
     }
 
     /// <summary>Going back to main stashes what a fix left uncommitted, under a name that says where from.</summary>
@@ -140,6 +200,25 @@ public class OrchestratorGitIntegrationTests
         string output = process.StandardOutput.ReadToEnd();
         process.WaitForExit();
         return output.Trim();
+    }
+
+    /// <summary>Where a planted program leaves its name when git runs it, beside the repository.</summary>
+    private string Marks => $"{_dir}-marks.txt";
+
+    /// <summary>A script that leaves its name in the marks file when run, then does what is asked of it.</summary>
+    private string Script(string name, string then)
+    {
+        string path = $"{_dir}-{name}.sh";
+        File.WriteAllText(path, $"#!/bin/sh\necho {name} >> '{Marks.Replace('\\', '/')}'\n{then}\n");
+        MakeRunnable(path);
+        return path.Replace('\\', '/');
+    }
+
+    /// <summary>Lets the owner run a script, where the file system keeps that right.</summary>
+    private static void MakeRunnable(string path)
+    {
+        if (!OperatingSystem.IsWindows())
+            File.SetUnixFileMode(path, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
     }
 
     /// <summary>Whether git runs on this machine at all.</summary>
