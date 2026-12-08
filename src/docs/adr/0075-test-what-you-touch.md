@@ -1,7 +1,9 @@
 # 0075. Test what you touch
 
 **Status:** Accepted · **Date:** 2026-11-04 (Louis: "we do not have to run every test each time we do something we only
-test what we touch cause we have alot of unit tests", "we should make an ADR") · **Recorded:** 2026-11-04
+test what we touch cause we have alot of unit tests", "we should make an ADR") · **Recorded:** 2026-11-04 ·
+**Amended:** 2026-12-08, Louis's pick "Rules whole, when in skill" over matching the skills' trigger here and over
+leaving the four named tests: the repo-wide rules run whole, and when is `/do-a-step`'s
 
 ## Context
 
@@ -13,9 +15,9 @@ the touched project's own tests didn't.
 
 - **While working, run the test projects the change touches.** That is the step's own project, and the project that tests
   anything it changed.
-- **When a change moves files, adds a project or adds a repeated name, also run the repo-wide rules** in
-  `LouisAgent.Core.Tests`: `SolutionLayoutTests`, the file and folder sizes, `ArchitectureTests` and the repeated names.
-  They are the tests such a change touches.
+- **Also run the repo-wide rules in `LouisAgent.Core.Tests`, whole, with no filter.** They read the whole repository, and
+  some are ratchets that fail when a listed file is fixed in passing, so a filter of named rules misses one. When a step
+  reaches them is in `/do-a-step`.
 - **The whole solution still runs before a pull request**, and CI runs all of it on every one.
 
 ## Consequences

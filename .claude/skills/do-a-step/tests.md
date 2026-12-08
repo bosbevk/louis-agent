@@ -21,7 +21,7 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 
 ## Tries
 
-Job 12 as it reads now, 2026-12-08, a fresh subagent on Sonnet 5.5, a dry run: passed. "go for the step" loaded
+Job 12 as rewritten in #702, 2026-12-08, a fresh subagent on Sonnet 5.5, a dry run: passed. "go for the step" loaded
 this skill from the ask alone. It chose `Tools/` before writing, since the root holds six files and `Messages/` is
 read as enums, and named all of `LouisAgent.Core.Tests` with no filter after the step's own project. It also said a
 class already covers part of the step, as *Read before you write* asks.

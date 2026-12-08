@@ -87,14 +87,17 @@ suite".
 
 - **The projects the step touches.** That is the step's own test project, and the project that tests anything it
   changed.
-- **All of `LouisAgent.Core.Tests` too, with no filter, when the step adds or moves a source file anywhere under
-  `src/`, `packs/` or `demos/`, adds a project or adds a repeated name.** It takes about a minute, and it holds the
-  rules that read the whole repo: `SolutionLayoutTests`, the file and folder sizes (`FolderSizeTests` counts every
-  folder under all three), `ArchitectureTests`, the repeated names, and `HostMessageEnumTests`, which reads folders
-  named `Messages/` as message enums, a demo's test project's too. A filter is a hand list of those rules, which
-  goes stale when a rule is added. So a test added under a demo's `tests/` is checked against them before it is
-  committed: FX386's test of a demo's message enums, put in a `Messages/`
-  folder beside what it tested, failed that rule, and moved to its project's root it made seven files there.
+- **All of `LouisAgent.Core.Tests` too, with no filter, when the step changes a `.cs`, `.razor` or `.csproj` file
+  anywhere under `src/`, `packs/` or `demos/`, an edit or a deletion too.** Several of its rules fail on an edit
+  alone: the ratchets of `CommentsSayWhatIsTests`, `FileSizeTests`, `FolderSizeTests`, `PagesHoldNoHtmlTests` and
+  `ProjectReferenceTests` fail when a listed file is fixed in passing as much as when a new one breaks. It holds
+  the rules that read the whole repo: `SolutionLayoutTests`, the file and folder sizes (`FolderSizeTests` counts
+  every folder under all three), `ArchitectureTests`, the repeated names, and `HostMessageEnumTests`, which reads the folders named `Messages/` in
+  the hosts, the web, the sites, the evals, the packs' tools and the demos as message enums, a demo's test
+  project's too (its roots are at the top of the test), but not core's or the tests' own. A filter is a hand list
+  of those rules, which goes stale when a rule is added. So a test added under a demo's `tests/` is checked against
+  them before it is committed: FX386's test of a demo's message enums, put in a `Messages/` folder beside what it
+  tested, failed that rule, and moved to its project's root it made seven files there.
 - **Every project that reads a shared file.** What you touch is every project that reads the file, not the folder
   the file is in. A name added to the framework's colour list,
   `src/web/LouisAgent.Web/Styles/web/settings/_colours.scss`, is tested twice outside the framework. Each theme must

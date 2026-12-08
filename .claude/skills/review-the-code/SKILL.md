@@ -106,8 +106,8 @@ A review that only reads misses what a test would say. Run these on the branch, 
 review with its numbers.
 
 1. The tests of every project the change touched (`rules/tests.md` says how they are picked).
-2. The rule tests, which hold the rules over the whole repo and catch what a touched-only run misses:
-   `dotnet test src/tests/engine/LouisAgent.Core.Tests --filter "FullyQualifiedName~RepeatedName|FullyQualifiedName~FileSize|FullyQualifiedName~FolderSize|FullyQualifiedName~Docs"`.
+2. The rule tests, which hold the rules over the whole repo and catch what a touched-only run misses, a skill's
+   too: all of `dotnet test src/tests/engine/LouisAgent.Core.Tests`, with no filter, since a filter misses a rule.
 3. A rule test only scans the folders it lists. When the change adds a project or a root, open the test and
    check the new place is scanned. If not, that is a finding.
 4. For a pull request, its checks on GitHub. A red or a running check is said, with its name.

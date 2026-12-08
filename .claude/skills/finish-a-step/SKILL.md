@@ -76,9 +76,9 @@ The step's test passes. This takes it to a commit. Four stops come first.
 ## Which tests, and when
 
 - **Before a commit: only the tests of what the step touched.** All of `LouisAgent.Core.Tests`, with no filter, is
-  among them when the step adds or moves a source file anywhere under `src/`, `packs/` or `demos/`, a test too,
-  adds a project or adds a repeated name, since its repo rules read those trees (`FolderSizeTests`,
-  `HostMessageEnumTests`). `/do-a-step` says which tests a step reaches.
+  among them when the step changes a `.cs`, `.razor` or `.csproj` file anywhere under `src/`, `packs/` or
+  `demos/`, an edit or a deletion too, since its repo rules and their ratchets read those trees (`FolderSizeTests`,
+  `HostMessageEnumTests`, `CommentsSayWhatIsTests`). `/do-a-step` says which tests a step reaches.
 - **After a Sass change, the sheet is compiled again before a test reads it.** A theme's tests read the CSS that
   the build of `LouisAgent.Web.Themes` wrote, the framework's names among it. So a step that changed a `.scss`
   file, the framework's too, builds that project and then runs `LouisAgent.Web.Themes.Tests` without `--no-build`.

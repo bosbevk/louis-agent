@@ -1,6 +1,6 @@
 ---
 name: investigate-a-finding
-description: Investigates a finding Louis brings, often a design question Rider put with numbered options, by researching three layers before recommending one, the codebase as it is, our own rules and his picks, and the best practice for that kind of thing in the wider world. Use when Louis pastes a finding, a question with options or a Recommended pick and asks to investigate, research, check or recommend, or says which option or what do you think, and when a building session hands it a finding to research as a subagent. Holds the three layers, checking every claim the options make, the answer with a block to paste back into Rider, and the card.
+description: Investigates a finding Louis brings, often a design question Rider put with numbered options, by researching three layers before recommending one, the codebase as it is, our own rules and his picks, and the best practice for that kind of thing in the wider world. Use when Louis pastes a finding, a question with options or a Recommended pick and asks to investigate, research, check or recommend, or says which option or what do you think, and when a building session hands it a finding to research as a subagent, a code review's or a boundary review's finding too. Holds the three layers, checking every claim the options make, the answer with a block to paste back into Rider, and the card.
 ---
 
 # Investigate a finding
@@ -32,8 +32,10 @@ come first.
    places than the finding knows. A finding that changes what the code writes (a format, a marker, a line, a
    frame, a footer) is followed to everything that reads that text back, in the engine, the web and the tests:
    framing an asked agent's answer also reached `ShownReport`, which relays it to a person, and the web chat's
-   card that shows it. Read each with its lines. Fetch `origin/main` first, and when the work is on
-   Louis's machine, ask for its folder (a plan in `src/docs/plans/` often is). Then look for where the repo already
+   card that shows it. Read each with its lines. Fetch `origin/main` first, note the commit the branch is at (`git rev-parse HEAD`),
+   and check it again before the answer: a building session may commit while you read, and each claim then names
+   the commit it was checked at. When the work is on Louis's machine, ask for its folder (a plan in
+   `src/docs/plans/` often is). Then look for where the repo already
    solved the same question, such as a sibling that does it (`AddGuide()` for a catalogue): an answer that is
    already there is often better than every option given. When the finding is about what a running container or
    process sees (a mount, a user's rights, a folder laid over empty), look there too, free and by hand: `docker
