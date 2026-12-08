@@ -1,26 +1,27 @@
 {
   "kind": "sequence",
-  "title": "F42.3.2 What a record says: a host opens the record, adds a tool, and a call is written",
-  "caption": "The writer's claim is the first line a process writes; a tool's effect and readable fields are read once when it is added; each call's line carries its arguments readable or hashed.",
+  "title": "F42.3.2 What a record says: a host opens the record, makes a tool's function, and a call is written",
+  "caption": "Opening the store scans first, then states the writer's claim once and ends a gone writer's starts; a tool's effect and readable fields are read once when its function is made; each call's line is turned into bytes before the store's turn.",
   "sequence": {
     "participants": [
       { "id": "H", "icon": "server", "tone": "blue", "label": "The host (AgentHost)" },
       { "id": "S", "icon": "shield", "tone": "violet", "label": "ChainedAuditSink" },
-      { "id": "R", "icon": "chip", "tone": "violet", "label": "ToolRegistry" },
+      { "id": "F", "icon": "file", "tone": "amber", "label": "AuditFileStore, format-2" },
       { "id": "O", "icon": "settings", "tone": "violet", "label": "ToolFunctionOptions" },
-      { "id": "A", "icon": "shield", "tone": "violet", "label": "AuditedTool" },
-      { "id": "F", "icon": "file", "tone": "amber", "label": "The audit store" }
+      { "id": "L", "icon": "chip", "tone": "violet", "label": "The tool loop or the MCP server" },
+      { "id": "A", "icon": "shield", "tone": "violet", "label": "AuditedTool" }
     ],
     "steps": [
-      { "step": "message", "from": "H", "to": "S", "text": "open the record" },
-      { "step": "message", "from": "S", "to": "F", "text": "WriterOpened: OS family, file system, the three facts" },
-      { "step": "message", "from": "S", "to": "F", "text": "recovery's unknown ends, read by the strict reader" },
-      { "step": "message", "from": "H", "to": "R", "text": "add a pack's tools" },
-      { "step": "message", "from": "R", "to": "O", "text": "For(method)" },
-      { "step": "reply", "from": "O", "to": "R", "text": "its effect and readable fields, or refused at start" },
-      { "step": "message", "from": "H", "to": "A", "text": "the model's call, with its arguments" },
-      { "step": "note", "over": ["A"], "text": "readable fields kept, capped; every other value a keyed hash and its length" },
-      { "step": "message", "from": "A", "to": "S", "text": "ToolCall start: arguments, effect from, hash key id" },
+      { "step": "message", "from": "H", "to": "S", "text": "OpenAsync" },
+      { "step": "message", "from": "S", "to": "F", "text": "OpenAsync, in one locked turn" },
+      { "step": "note", "over": ["F"], "text": "strict scan first: a line it can't read stops here, nothing written" },
+      { "step": "reply", "from": "F", "to": "S", "text": "WriterOpened once, then the unknown ends, to chain" },
+      { "step": "message", "from": "H", "to": "O", "text": "For(method), for each tool" },
+      { "step": "reply", "from": "O", "to": "H", "text": "its effect and readable rules, or refused at start" },
+      { "step": "message", "from": "L", "to": "A", "text": "the model's call, with its arguments" },
+      { "step": "note", "over": ["A"], "text": "read as the binder reads; marked kept up to 256, the rest hashed; a visitor's all hashed" },
+      { "step": "message", "from": "A", "to": "S", "text": "ToolCall start: arguments, effect source, hash key id" },
+      { "step": "note", "over": ["S"], "text": "bytes made before the turn: a failure refuses one call" },
       { "step": "message", "from": "S", "to": "F", "text": "the chained line, flushed before an effect runs" }
     ]
   }

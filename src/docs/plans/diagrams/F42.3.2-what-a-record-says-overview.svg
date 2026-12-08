@@ -1,4 +1,4 @@
-<svg viewBox="-24 -24 944 863" width="944" height="863" role="img" aria-label="F42.3.2 What a record says" xmlns="http://www.w3.org/2000/svg">
+<svg viewBox="-24 -24 944 881" width="944" height="881" role="img" aria-label="F42.3.2 What a record says" xmlns="http://www.w3.org/2000/svg">
   <title>F42.3.2 What a record says</title>
   <style>svg {
   --ground: #ffffff; --line: #d9dce0; --text: #15171a; --quiet: #5f656d; --chip: #eceef1; --accent: #3b6fc4; --blue-fill: #e3ecfa; --blue-line: #3b78e7; --blue-ink: #1d4ea6; --green-fill: #e2f3e7; --green-line: #2fa354; --green-ink: #17703a; --violet-fill: #e2dfff; --violet-line: #6b4dff; --violet-ink: #3a22c4; --teal-fill: #def2ef; --teal-line: #22a596; --teal-ink: #116f64; --red-fill: #f9e1e6; --red-line: #e2456c; --red-ink: #a51d42; --amber-fill: #fbeedd; --amber-line: #ef9a2d; --amber-ink: #a35d0c;
@@ -198,7 +198,7 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <stop class="mrq-glass-1" offset="1" />
     </linearGradient>
   </defs>
-  <rect class="ground" x="-24" y="-24" width="944" height="863" rx="14" />
+  <rect class="ground" x="-24" y="-24" width="944" height="881" rx="14" />
   <g class="drawing" transform="translate(0 0)">
     <path class="mrq-light" d="M-22 126a470 210 0 1 0 940 0a470 210 0 1 0 -940 0Z" />
     <text class="mrq-title" x="16" y="14" text-anchor="start">F42.3.2 What a record says</text>
@@ -228,11 +228,11 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
         <path d="M3 6v5.172a2 2 0 0 0 .586 1.414l7.71 7.71a2.41 2.41 0 0 0 3.408 0l5.592 -5.592a2.41 2.41 0 0 0 0 -3.408l-7.71 -7.71a2 2 0 0 0 -1.414 -.586h-5.172a3 3 0 0 0 -3 3z" />
       </g>
       <text class="crd-headline" x="448" y="92" text-anchor="middle">What a record says</text>
-      <rect class="mrq-pill" x="374.8" y="108" width="146.4" height="24" rx="12" />
-      <text class="mrq-code" x="448" y="124" text-anchor="middle">F42.3.2, ten steps</text>
+      <rect class="mrq-pill" x="364.6" y="108" width="166.8" height="24" rx="12" />
+      <text class="mrq-code" x="448" y="124" text-anchor="middle">F42.3.2, eleven steps</text>
       <text class="crd-summary" x="448" y="160" text-anchor="middle">An investigator can tell what was called, with what, and how its effect was known, without reading a private</text>
       <text class="crd-summary" x="448" y="179" text-anchor="middle">argument.</text>
-      <rect class="mrq-glass" x="0" y="241" width="207.5" height="263" rx="14" />
+      <rect class="mrq-glass" x="0" y="241" width="207.5" height="281" rx="14" />
       <rect class="mrq-edge" x="28" y="240.5" width="151.5" height="1.6" rx="0" />
       <rect class="crd-tint" x="18" y="259" width="34" height="34" rx="10" />
       <g class="crd-icon" transform="translate(26 267) scale(0.75)">
@@ -242,29 +242,33 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
         <path d="M9 13l6 0" />
         <path d="M9 17l6 0" />
       </g>
-      <text class="crd-name" x="18" y="317" text-anchor="start">Kinds and one strict</text>
-      <text class="crd-name" x="18" y="338" text-anchor="start">reader</text>
+      <text class="crd-name" x="18" y="317" text-anchor="start">Kinds in their</text>
+      <text class="crd-name" x="18" y="338" text-anchor="start">format's folder</text>
       <rect class="mrq-pill" x="18" y="348" width="108.4" height="22" rx="11" />
       <text class="mrq-code" x="28" y="363" text-anchor="start">Steps 1 and 2</text>
       <text class="pic-text" x="18" y="394" text-anchor="start">Each line names its kind and</text>
-      <text class="pic-text" x="18" y="412" text-anchor="start">schema first; recovery reads</text>
-      <text class="pic-text" x="18" y="430" text-anchor="start">them strictly and names a</text>
-      <text class="pic-text" x="18" y="448" text-anchor="start">line it can't read.</text>
-      <rect class="mrq-glass" x="229.5" y="241" width="207.5" height="263" rx="14" />
+      <text class="pic-text" x="18" y="412" text-anchor="start">schema; one strict reader</text>
+      <text class="pic-text" x="18" y="430" text-anchor="start">names a line it can't read;</text>
+      <text class="pic-text" x="18" y="448" text-anchor="start">the new shape writes in</text>
+      <text class="pic-text" x="18" y="466" text-anchor="start">format-2, so a deploy or a</text>
+      <text class="pic-text" x="18" y="484" text-anchor="start">rollback reads its own</text>
+      <text class="pic-text" x="18" y="502" text-anchor="start">files.</text>
+      <rect class="mrq-glass" x="229.5" y="241" width="207.5" height="281" rx="14" />
       <rect class="mrq-edge" x="257.5" y="240.5" width="151.5" height="1.6" rx="0" />
       <rect class="crd-tint" x="247.5" y="259" width="34" height="34" rx="10" />
       <g class="crd-icon" transform="translate(255.5 267) scale(0.75)">
         <path d="M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1 -8.5 15a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3" />
       </g>
-      <text class="crd-name" x="247.5" y="317" text-anchor="start">Every effect known</text>
+      <text class="crd-name" x="247.5" y="317" text-anchor="start">Every effect declared</text>
       <rect class="mrq-pill" x="247.5" y="327" width="60.8" height="22" rx="11" />
       <text class="mrq-code" x="257.5" y="342" text-anchor="start">Step 3</text>
-      <text class="pic-text" x="247.5" y="373" text-anchor="start">A tool of ours with no</text>
-      <text class="pic-text" x="247.5" y="391" text-anchor="start">declared effect is refused</text>
-      <text class="pic-text" x="247.5" y="409" text-anchor="start">at registration, and each</text>
-      <text class="pic-text" x="247.5" y="427" text-anchor="start">call says whether its effect</text>
-      <text class="pic-text" x="247.5" y="445" text-anchor="start">was declared or assumed.</text>
-      <rect class="mrq-glass" x="459" y="241" width="207.5" height="263" rx="14" />
+      <text class="pic-text" x="247.5" y="373" text-anchor="start">Any tool method the engine</text>
+      <text class="pic-text" x="247.5" y="391" text-anchor="start">describes is refused without</text>
+      <text class="pic-text" x="247.5" y="409" text-anchor="start">[ToolEffect]; a function it</text>
+      <text class="pic-text" x="247.5" y="427" text-anchor="start">didn't describe is the worst</text>
+      <text class="pic-text" x="247.5" y="445" text-anchor="start">case, its line saying</text>
+      <text class="pic-text" x="247.5" y="463" text-anchor="start">assumed.</text>
+      <rect class="mrq-glass" x="459" y="241" width="207.5" height="281" rx="14" />
       <rect class="mrq-edge" x="487" y="240.5" width="151.5" height="1.6" rx="0" />
       <rect class="crd-tint" x="477" y="259" width="34" height="34" rx="10" />
       <g class="crd-icon" transform="translate(485 267) scale(0.75)">
@@ -274,14 +278,15 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <text class="crd-name" x="477" y="317" text-anchor="start">Arguments, readable</text>
       <text class="crd-name" x="477" y="338" text-anchor="start">or hashed</text>
       <rect class="mrq-pill" x="477" y="348" width="101.6" height="22" rx="11" />
-      <text class="mrq-code" x="487" y="363" text-anchor="start">Steps 4 to 7</text>
+      <text class="mrq-code" x="487" y="363" text-anchor="start">Steps 4 to 8</text>
       <text class="pic-text" x="477" y="394" text-anchor="start">A value marked</text>
-      <text class="pic-text" x="477" y="412" text-anchor="start">ReadableInAudit is kept,</text>
-      <text class="pic-text" x="477" y="430" text-anchor="start">capped; every other one only</text>
-      <text class="pic-text" x="477" y="448" text-anchor="start">as a keyed hash and its</text>
-      <text class="pic-text" x="477" y="466" text-anchor="start">length, the line naming its</text>
-      <text class="pic-text" x="477" y="484" text-anchor="start">key.</text>
-      <rect class="mrq-glass" x="688.5" y="241" width="207.5" height="263" rx="14" />
+      <text class="pic-text" x="477" y="412" text-anchor="start">ReadableInAudit is kept up</text>
+      <text class="pic-text" x="477" y="430" text-anchor="start">to 256 characters as the</text>
+      <text class="pic-text" x="477" y="448" text-anchor="start">tool received it; every</text>
+      <text class="pic-text" x="477" y="466" text-anchor="start">other one is a typed entry</text>
+      <text class="pic-text" x="477" y="484" text-anchor="start">with its keyed hash; a</text>
+      <text class="pic-text" x="477" y="502" text-anchor="start">visitor's are all hashed.</text>
+      <rect class="mrq-glass" x="688.5" y="241" width="207.5" height="281" rx="14" />
       <rect class="mrq-edge" x="716.5" y="240.5" width="151.5" height="1.6" rx="0" />
       <rect class="crd-tint" x="706.5" y="259" width="34" height="34" rx="10" />
       <g class="crd-icon" transform="translate(714.5 267) scale(0.75)">
@@ -291,43 +296,43 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
         <path d="M7 16l0 .01" />
       </g>
       <text class="crd-name" x="706.5" y="317" text-anchor="start">The writer's claim</text>
-      <rect class="mrq-pill" x="706.5" y="327" width="108.4" height="22" rx="11" />
-      <text class="mrq-code" x="716.5" y="342" text-anchor="start">Steps 8 and 9</text>
-      <text class="pic-text" x="706.5" y="373" text-anchor="start">One line at open says the</text>
+      <rect class="mrq-pill" x="706.5" y="327" width="115.2" height="22" rx="11" />
+      <text class="mrq-code" x="716.5" y="342" text-anchor="start">Steps 9 and 10</text>
+      <text class="pic-text" x="706.5" y="373" text-anchor="start">Opening the store states the</text>
       <text class="pic-text" x="706.5" y="391" text-anchor="start">writer's OS family, file</text>
-      <text class="pic-text" x="706.5" y="409" text-anchor="start">system and guarantee; the</text>
-      <text class="pic-text" x="706.5" y="427" text-anchor="start">verdict gives each writer's</text>
-      <text class="pic-text" x="706.5" y="445" text-anchor="start">claim, never proof.</text>
-      <rect class="crd-quiet" x="0" y="530" width="896" height="100" rx="14" />
-      <g class="crd-icon quiet" transform="translate(20 550) scale(0.75)">
+      <text class="pic-text" x="706.5" y="409" text-anchor="start">system and guarantee once;</text>
+      <text class="pic-text" x="706.5" y="427" text-anchor="start">the verdict gives each</text>
+      <text class="pic-text" x="706.5" y="445" text-anchor="start">writer's claim, never proof.</text>
+      <rect class="crd-quiet" x="0" y="548" width="896" height="100" rx="14" />
+      <g class="crd-icon quiet" transform="translate(20 568) scale(0.75)">
         <path d="M9 7m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" />
         <path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" />
         <path d="M16 3.13a4 4 0 0 1 0 7.75" />
         <path d="M21 21v-2a4 4 0 0 0 -3 -3.85" />
       </g>
-      <text class="crd-name quiet" x="50" y="564" text-anchor="start">Who allowed it, next</text>
-      <rect class="mrq-pill" x="20" y="574" width="67.6" height="22" rx="11" />
-      <text class="mrq-code" x="30" y="589" text-anchor="start">F42.3.5</text>
-      <text class="pic-text" x="20" y="616" text-anchor="start">Decisions where they happen, remembered approvals, the agent, principal and authority, and the cause come in the sibling child.</text>
+      <text class="crd-name quiet" x="50" y="582" text-anchor="start">Who allowed it, next</text>
+      <rect class="mrq-pill" x="20" y="592" width="67.6" height="22" rx="11" />
+      <text class="mrq-code" x="30" y="607" text-anchor="start">F42.3.5</text>
+      <text class="pic-text" x="20" y="634" text-anchor="start">Decisions where they happen, remembered approvals, the agent, principal and authority, and the cause come in the sibling child.</text>
     </g>
-    <rect class="mrq-rule" x="0" y="694" width="896" height="1" rx="0" />
+    <rect class="mrq-rule" x="0" y="712" width="896" height="1" rx="0" />
     <g class="pic-brand" transform="translate(0 0)">
-      <text class="pic-name" x="880" y="716" text-anchor="end" aria-label="louis-agent">l<tspan class="pic-mark" dy="1.5">•</tspan><tspan dy="-1.5">uis-agent</tspan></text>
+      <text class="pic-name" x="880" y="734" text-anchor="end" aria-label="louis-agent">l<tspan class="pic-mark" dy="1.5">•</tspan><tspan dy="-1.5">uis-agent</tspan></text>
     </g>
   </g>
-  <rect class="notebar" x="0" y="744" width="896" height="71" rx="8" />
-  <g class="note-icon" transform="translate(12 754) scale(0.6667)">
+  <rect class="notebar" x="0" y="762" width="896" height="71" rx="8" />
+  <g class="note-icon" transform="translate(12 772) scale(0.6667)">
     <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" />
     <path d="M12 9h.01" />
     <path d="M11 12h1v4h1" />
   </g>
-  <text class="notes" x="38" y="766">
-    <tspan class="note-rest">Each line of the audit record says what kind it is and which shape it has, what each call was given, readable where</tspan>
+  <text class="notes" x="38" y="784">
+    <tspan class="note-rest">Each line of the audit record says what kind it is and which shape it has, in a folder of its own format; what each</tspan>
   </text>
-  <text class="notes" x="38" y="783">
-    <tspan class="note-rest">its tool allows and a keyed hash elsewhere, how its effect is known, and what its writer claimed when it opened the</tspan>
+  <text class="notes" x="38" y="801">
+    <tspan class="note-rest">call was given, readable where its tool allows and a keyed hash elsewhere, never readable for a visitor; how its</tspan>
   </text>
-  <text class="notes" x="38" y="800">
-    <tspan class="note-rest">store.</tspan>
+  <text class="notes" x="38" y="818">
+    <tspan class="note-rest">effect is known; and what its writer claimed when it opened the store.</tspan>
   </text>
 </svg>
