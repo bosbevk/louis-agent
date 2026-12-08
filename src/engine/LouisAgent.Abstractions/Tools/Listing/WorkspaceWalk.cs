@@ -26,7 +26,11 @@ public static class WorkspaceWalk
         // Depth first; each entry is checked before the walk goes into it, so a link is never followed.
         while (pending.Count > 0)
         {
-            foreach (string path in Directory.EnumerateFileSystemEntries(pending.Pop()))
+            string next = pending.Pop();
+            // A folder found earlier is asked again just before it is opened, since it may be a link by now.
+            if (next != folder && WorkspaceFilter.IsLink(next)) continue;
+
+            foreach (string path in Directory.EnumerateFileSystemEntries(next))
             {
                 if (WorkspaceFilter.IsLink(path)) continue;
                 if (!Directory.Exists(path))

@@ -29,8 +29,10 @@ summarise it.
 **Both searches walk the tree the same way, and stay inside the workspace.** `SearchWorkspace` and `FindFiles` take
 their files from one walk, `WorkspaceWalk` in `LouisAgent.Abstractions`, which looks at each entry before it goes
 into it. It never goes through a symbolic link or a Windows junction, so a link to a folder outside the workspace
-shows nothing from there, and a link back up the tree can't send the walk round in a loop. It also never goes into
-the folders the tools skip: `.git`, `.idea`, `.vs`, `bin`, `obj`, `node_modules` and `packages`. `FindFiles` then
+shows nothing from there, and a link back up the tree can't send the walk round in a loop. A folder it found is
+asked again just before the walk opens it, so one swapped for a link while it waited its turn isn't walked through
+either. A swap can still land between that check and the opening, so the window is shorter, not closed. It also
+never goes into the folders the tools skip: `.git`, `.idea`, `.vs`, `bin`, `obj`, `node_modules` and `packages`. `FindFiles` then
 matches each file's name against the pattern, `*` for any characters and `?` for one, with case ignored on every
 system, and lists at most 500. A text search stops as soon as it has the lines it was asked for.
 

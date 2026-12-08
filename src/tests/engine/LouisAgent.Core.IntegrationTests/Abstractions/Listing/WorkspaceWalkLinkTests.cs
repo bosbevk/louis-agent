@@ -1,4 +1,5 @@
 using LouisAgent.Abstractions.Tools.Listing;
+using LouisAgent.Testing.Secrets;
 
 namespace LouisAgent.Core.IntegrationTests.Abstractions.Listing;
 
@@ -18,6 +19,7 @@ public class WorkspaceWalkLinkTests
 
     private string _base = "";
 
+    /// <summary>A workspace with one file, and a folder beside it, outside, with a secret.</summary>
     [SetUp]
     public void MakeTheBase()
     {
@@ -28,6 +30,7 @@ public class WorkspaceWalkLinkTests
         File.WriteAllText(Path.Combine(_base, "outside", "secret.txt"), "");
     }
 
+    /// <summary>Takes the links away first, then the folders.</summary>
     [TearDown]
     public void DeleteTheBase()
     {
@@ -75,6 +78,34 @@ public class WorkspaceWalkLinkTests
         var found = WorkspaceWalk.EnumerateFiles(workspace).Take(MoreThanThere).Select(Path.GetFileName);
 
         Assert.That(found, Is.EqualTo(new[] { "inside.txt" }));
+    }
+
+    /// <summary>
+    /// A folder the walk found, swapped for a link while it waits its turn, is not walked through: the walk asks
+    /// again just before it looks inside.
+    /// </summary>
+    [Test]
+    public void AFolderSwappedForALink_WhileItWaits_IsNotWalkedThrough()
+    {
+        string workspace = Path.Combine(_base, "workspace", "two-folders");
+        foreach (string folder in new[] { "one", "two" })
+        {
+            Directory.CreateDirectory(Path.Combine(workspace, folder));
+            File.WriteAllText(Path.Combine(workspace, folder, $"{folder}.txt"), "");
+        }
+
+        // The walk finds both folders, then goes into one; the other waits, and is swapped for a link then.
+        using var walk = WorkspaceWalk.EnumerateFiles(workspace).GetEnumerator();
+        Assert.That(walk.MoveNext(), Is.True);
+        string waiting = Path.GetFileName(Path.GetDirectoryName(walk.Current)) == "one" ? "two" : "one";
+        Directory.Move(Path.Combine(workspace, waiting), Path.Combine(_base, "moved"));
+        FolderLink.Make(Path.Combine(workspace, waiting), Path.Combine(_base, "outside"));
+        _links.Add(Path.Combine(workspace, waiting));
+
+        var rest = new List<string>();
+        while (walk.MoveNext()) rest.Add(Path.GetFileName(walk.Current));
+
+        Assert.That(rest, Is.Empty, "nothing behind the link is found");
     }
 
     /// <summary>Makes the link, or skips the test where this machine can't.</summary>
