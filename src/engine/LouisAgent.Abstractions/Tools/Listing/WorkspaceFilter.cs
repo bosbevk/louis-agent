@@ -1,3 +1,5 @@
+using System.Collections.Frozen;
+
 namespace LouisAgent.Abstractions.Tools.Listing;
 
 /// <summary>
@@ -7,16 +9,9 @@ namespace LouisAgent.Abstractions.Tools.Listing;
 public static class WorkspaceFilter
 {
     /// <summary>The folders the tools skip unless a tool names its own.</summary>
-    public static readonly HashSet<string> ExcludedDirectories = new(StringComparer.OrdinalIgnoreCase)
-    {
-        ".git",
-        ".idea",
-        ".vs",
-        "bin",
-        "obj",
-        "node_modules",
-        "packages"
-    };
+    public static readonly IReadOnlySet<string> ExcludedDirectories =
+        new[] { ".git", ".idea", ".vs", "bin", "obj", "node_modules", "packages" }
+            .ToFrozenSet(StringComparer.OrdinalIgnoreCase);
 
     private static readonly HashSet<string> SearchableExtensions = new(StringComparer.OrdinalIgnoreCase)
     {

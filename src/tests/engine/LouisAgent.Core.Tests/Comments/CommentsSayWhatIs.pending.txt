@@ -451,7 +451,6 @@ src/tests/engine/LouisAgent.Core.Tests/Categories/IntegrationPlacementTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Categories/IntegrationTestsAreMarkedTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Abstractions/Listing/DirectoryTreeTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Abstractions/Listing/FileSizeTextTests.cs
-src/tests/engine/LouisAgent.Core.Tests/Abstractions/Listing/WorkspaceFilterTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Abstractions/Prompts/PromptLayoutTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Abstractions/Sessions/TurnIdentityTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Abstractions/Sites/SiteFocusesTests.cs
