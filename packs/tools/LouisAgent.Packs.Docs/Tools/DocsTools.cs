@@ -33,6 +33,9 @@ public sealed class DocsTools
 
     private static readonly string[] DocExtensions = [".md", ".txt"];
 
+    /// <summary>A search reads every doc, so it skips no folder by its name; it still never goes through a link.</summary>
+    private static readonly HashSet<string> NoFolderSkipped = [];
+
     private readonly WorkspaceBoundary _boundary;
     private readonly string _root;
 
@@ -58,7 +61,7 @@ public sealed class DocsTools
         if (!Directory.Exists(path)) return MessageText.Format(DocsToolMessage.FolderNotFound, missing);
 
         // Folders first, then the docs, each as its path from the root, so the model can pass one straight back.
-        var entries = Directory.EnumerateDirectories(path).Order(StringComparer.Ordinal).Select(d => Relative(d) + "/")
+        var entries = Directory.EnumerateDirectories(path).Order(StringComparer.Ordinal).Select(d => $"{Relative(d)}/")
             .Concat(Directory.EnumerateFiles(path).Where(IsDoc).Order(StringComparer.Ordinal).Select(Relative))
             .ToList();
         var empty = new FolderEmptyHoles(folder);
@@ -102,7 +105,8 @@ public sealed class DocsTools
         var matches = new List<string>();
         // In the order of the paths as the model sees them, with /, so a search answers the same on every system; never
         // through a link, so it stays inside the docs.
-        foreach (string file in WorkspaceWalk.EnumerateFiles(_root).Where(IsDoc).OrderBy(Relative, StringComparer.Ordinal))
+        var docs = WorkspaceWalk.EnumerateFiles(_root, NoFolderSkipped).Where(IsDoc);
+        foreach (string file in docs.OrderBy(Relative, StringComparer.Ordinal))
         {
             if (new FileInfo(file).Length > MostBytes) continue;
             int lineNumber = 0;

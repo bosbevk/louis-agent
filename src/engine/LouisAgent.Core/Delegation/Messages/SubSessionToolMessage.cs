@@ -46,6 +46,9 @@ public enum SubSessionToolMessage
     [Holes(typeof(SubSessionUnreadableHoles))]
     SubSessionUnreadable,
 
+    [Description("it opened no session")]
+    NoSessionOpened,
+
     [Description("Error: {Agent} refused the sub-session (HTTP {Status}): {Reason}")]
     [Holes(typeof(SubSessionRefusedHoles))]
     SubSessionRefused,

@@ -114,4 +114,15 @@ public class DocsToolsTests
         Assert.That(_tools.SearchDocs("payments"),
             Is.EqualTo("a/x.md:1: Payments are planned.\naA.md:1: Payments are planned."));
     }
+
+    /// <summary>A search reads every doc, one in a folder named like build output too, as ListDocs and ReadDoc do.</summary>
+    [Test]
+    public void ASearch_FindsADocInAFolderNamedPackages()
+    {
+        Directory.CreateDirectory(Path.Combine(_root, "packages"));
+        File.WriteAllText(Path.Combine(_root, "packages", "publish.md"), "Packages are published by tag.\n");
+
+        Assert.That(_tools.SearchDocs("published by tag"),
+            Is.EqualTo("packages/publish.md:1: Packages are published by tag."));
+    }
 }

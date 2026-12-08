@@ -60,7 +60,8 @@ internal sealed class PeerSession(PeerHttp http, SubSessionMessenger messenger)
 
             // The API's reply, read typed; a peer that answers anything else is the unreadable case below.
             var opened = JsonSerializer.Deserialize<SessionCreatedReply>(createdBody, SessionJson.SnakeCase);
-            sessionId = opened?.SessionId is { Length: > 0 } id ? id : throw new JsonException("no session_id");
+            string noSession = MessageText.Format(SubSessionToolMessage.NoSessionOpened);
+            sessionId = opened?.SessionId is { Length: > 0 } id ? id : throw new JsonException(noSession);
             // The id is held now, so a stop that came during the create is taken here and the finally deletes it.
             cancellationToken.ThrowIfCancellationRequested();
             // The role it opened with, as the peer reports it, else the one passed; a role is never derived.
