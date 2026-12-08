@@ -77,9 +77,17 @@ Every tool call is also in the audit record, apart from the logs and the ledger:
 whether that was declared or assumed, what it was given, and how it ended, but never its result. What it was given is
 mostly hashes. Each argument the tool declares is a typed entry with its keyed hash and its length in bytes, and its
 value is kept readable only where the tool marks it `[ReadableInAudit]`, up to 256 characters, never a value holding
-`://`, and never anything in a visitor's turn. Keys the tool doesn't declare are only counted and hashed. So to find
-which call sent a value you know, hash it under the same key, which you can only do while the process that wrote it
-runs unless `Agent:AuditHashKey` is set. The packs mark nothing yet, so today every pack argument is a hash.
+`://`, and never anything in a visitor's turn. Keys the tool doesn't declare are only counted and hashed. The packs
+mark nothing yet, so today every pack argument is a hash.
+
+You can still match calls without any key: under one `hashKeyId`, two equal hashes mean the two calls sent the same
+value. Checking a value you already know is another matter, and it works only when the host set `Agent:AuditHashKey`.
+The hash is HMAC-SHA-256 under a 32-byte key split from that setting with HKDF-SHA-256 (no salt, the info
+`audit argument values`), taken over the value's bytes as the record hashes them: a text as its UTF-8, a number as
+its JSON token, a flag as `true` or `false`, and an object or a list in .NET's compact JSON. In code that is
+`AuditHashKey.Of(options).Hash(bytes)` with the host's settings. No tool or route does it for you. When no key is
+set, each run makes its own and never writes it down, so nobody can hash a value to match that run's lines, not even
+while it runs.
 
 The record lives in the audit folder: the one `Agent:AuditDirectory` names, or, when that is blank, an `audit/` folder
 of the folder `Agent:LogDirectory` names. Inside it, the lines of this build are in a folder named for their format,
