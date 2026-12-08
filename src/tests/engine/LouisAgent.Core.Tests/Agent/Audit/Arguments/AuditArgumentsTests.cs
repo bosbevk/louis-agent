@@ -99,7 +99,8 @@ public class AuditArgumentsTests
         Assert.Multiple(() =>
         {
             Assert.That(line.Undeclared?.Count, Is.EqualTo(1));
-            Assert.That(TextOf(line), Does.Not.Contain("jane").And.Not.Contain("082").And.Not.Contain("xxxx"));
+            // Each part holds a letter or a space no hex id or hash can, so none can turn up on the line by chance.
+            Assert.That(TextOf(line), Does.Not.Contain("jane").And.Not.Contain("082 555").And.Not.Contain("xxxx"));
         });
     }
 
