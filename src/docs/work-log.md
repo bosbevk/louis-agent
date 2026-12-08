@@ -17,12 +17,12 @@
 | Kind | Done | Open |
 |---|---|---|
 | Features (`F`) | 199 | 82 |
-| Fixes (`FX`) | 364 | 11 |
+| Fixes (`FX`) | 364 | 12 |
 | Cleanups (`CL`) | 64 | 33 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
 
-## Open (126)
+## Open (127)
 
 The open rows are in build order. The focus is the framework, getting it ready for the bill checker, its first app,
 as [the roadmap](../../ROADMAP.md) says, and Puls is sidelined until further notice. So the framework's track and
@@ -95,6 +95,7 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | FX60 | a continued specialist's ledger rows name the turn that continued it | Later |
 | FX382 | The audit record's recovery reads every month's file at each start, and the writer lock files of processes long gone pile up in `audit/` | Later |
 | FX383 | The framework Orbi's eval at Haiku 5.5 low misses one or two wording criteria a run: explain-code, from-the-docs and opens-the-page each passed two of three live runs, and its 12/12 was one repeat; measure its pass over three repeats on `main` as the baseline, then loosen those criteria or the prompt | Later |
+| FX384 | The reviewer agents keep Bash, and on native Windows Claude Code runs it unsandboxed, so having no Write or Edit and a worktree of their own doesn't stop a reviewer writing outside its worktree by an absolute path; close it with an OS boundary (Claude Code's sandbox under WSL2, strict and failing if unavailable, or a container), proved by a write to the main checkout that is refused while git and `dotnet test` in the worktree still run | Later |
 | FX322 | `DotNetListProjects` and the docs pack's `SearchDocs` walk with `SearchOption.AllDirectories`, so a link inside the folder they walk is followed; both could take `WorkspaceWalk` as FX319's searches do | Later |
 | CL88 | Review .NET 11's Blazor analyzer warnings, BL0012 (4 calls) and BL0016 (15 calls), each by its callers, with both rules kept on | Later |
 | FX324 | A peer sub-session's create is sent with the turn's token, so a stop that lands while the peer answers loses the child's id and only the peer's idle timeout ends it (`PeerSession`), as the evals' open did before CL87 | Later |
