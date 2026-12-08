@@ -140,6 +140,11 @@ in Rider and in a subagent it is the reply. Its first paragraph says what was re
 *Checked* with a line per layer and per guard touched, the *Findings* by severity, *Known limits*, and *Could not
 check*.
 
+A test the change rests on that skips here, such as one that runs only on Linux or only with Docker, is evidence
+only where it ran. So *Could not check* names it with the CI job that runs it, and that job's state is read with
+`gh pr checks <number>`: passed, it counts as evidence, by the job's name; failed, it is a finding; still running,
+the report says it is pending, and never counts it as checked.
+
 ## Checks before it is shown
 
 - No secret's value anywhere in it, and nothing was changed to gather it.
@@ -147,6 +152,7 @@ check*.
 - Every finding names a place, a guard as the page reviewed names it (or "none names it") and a regression test.
 - A list of a tool's options was tried on the installed tool, not read from its help alone.
 - Every layer is in *Checked*, even when it says "not touched".
+- A test that skipped here is in *Could not check* with its CI job and that job's state.
 
 ## Handing it over
 

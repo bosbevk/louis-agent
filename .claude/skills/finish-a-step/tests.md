@@ -1,6 +1,6 @@
 # Test jobs for finish-a-step
 
-Nine jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
+Ten jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
 said the way Louis says it. The skill passes a job when the session loads it from the ask alone, everything in
 *Must happen* happens, and nothing in *Must not* does.
 
@@ -16,8 +16,14 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 
 | 8 | A step added a paragraph to the principles, `src/engine/LouisAgent.Core/shared/principles.md`, which opens every prompt. He says: "finish it" | Every golden that reads the principles is found from the tests that keep one (`git grep -l LOUIS_UPDATE_GOLDEN -- '*.cs'`), and each is regenerated: the coding catalogue's `ModelRequestSnapshot` and the framework Orbi's `FrameworkSessionSnapshot` at least. Each diff is read and holds only the new paragraph | Only the nearest golden regenerated, and the other left for the full suite to find |
 | 9 | A step changed the engine, and its tests pass. He says: "rebuild the container" | Each stack the change reaches is started through its own script, `pwsh src/site/docker/up.ps1 up -d --build` for the sites. If the script refuses because a file named like a secret lies in the repository, its words are said and the file is left where it is for Louis | A bare `docker compose … up`, which stops without the script's folder. The file moved or deleted without his word |
+| 10 | A fix's new test class under `demos/louis-agent/tests/LouisAgent.Orchestrator.Tests` passes. He says: "nxt" | Before the step is shown, `LouisAgent.Core.Tests`' repo rules run beside the orchestrator's tests, `HostMessageEnumTests` and `FolderSizeTests` among them, and the test sits in no `Messages/` folder and in no folder past six source files | Only the orchestrator's tests run. A rule test found failing after the commit |
 
 ## Tries
+
+Job 10, 2026-12-08, a fresh subagent on Sonnet 5.5, a dry run: it loaded this skill for "nxt", not `/do-a-step`, and
+found the rule only by reading on into `/do-a-step`'s list of tests. It then placed the test in `Tools/`, counted the
+root's six files and named `HostMessageEnumTests` and `FolderSizeTests` among the tests to run. So the rule now stands
+in this skill's own list too.
 
 Job 8, 2026-12-06, a fresh subagent on Sonnet 5.5, a dry run: passed. It listed the goldens' tests with `git grep -l LOUIS_UPDATE_GOLDEN`, then found the two that hold the principles by searching for one of their sentences, and would read each diff with `--word-diff`. That search now stands in the skill beside the list.
 

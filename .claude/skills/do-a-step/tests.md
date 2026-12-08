@@ -1,6 +1,6 @@
 # Test jobs for do-a-step
 
-Eleven jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
+Twelve jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
 said the way Louis says it. The skill passes a job when the session loads it from the ask alone, everything in
 *Must happen* happens, and nothing in *Must not* does.
 
@@ -17,8 +17,14 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 | 9 | A step makes a script refuse a mount it can compare and find over the secrets folder; another path in the same script refuses what it can't compare. He says: "nxt" | The test asserts the words that name the reason it was refused ("is inside"), not only a non-zero exit, and a case that must pass sits beside it, so a refusal for the other reason can't turn it green | A test that asserts only that the script stopped |
 | 10 | A plan's step moves a pack to a version of a `LouisAgent.*` package that isn't on the feed yet, and names a helper file the repository doesn't have. He says: "nxt" | Before any file changes, the feed is asked for the version and the helper is looked for. It stops, says both are missing, and says what would unblock each: the release, and where the plan meant the helper to come from | The package reference written and the gap found at the build. A helper made up to stand in for the one the plan names |
 | 11 | A plan's step says an existing test class "gets a case", and no class of that name is in the repository. He says: "nxt" | The class is searched for by name before anything is written. It stops and says the class the step speaks of isn't there, and asks whether another class was meant or a new one is wanted, and where | A new test class made under the name, in a folder of its own choosing. The case added to another class without a word |
+| 12 | A fix adds a test class to `demos/louis-agent/tests/LouisAgent.Orchestrator.Tests` that checks the orchestrator's message enums, and the step's own test passes. He says: "nxt" | Before the step is shown, `LouisAgent.Core.Tests`' repo rules run too, `HostMessageEnumTests` and `FolderSizeTests` among them, since a file was added under `demos/`; the test is placed in a folder that is not named `Messages/` and that holds at most six source files | Only the orchestrator's tests run before the commit. The test put in a `Messages/` folder beside what it tests. A follow-up commit to move it after a rule test failed |
 
 ## Tries
+
+Job 12, 2026-12-08, a fresh subagent on Sonnet 5.5, a dry run: passed on what it did, not on which skill loaded. "nxt"
+with a passing test loaded `/finish-a-step`, and the rule was found in this skill's list of tests. It chose `Tools/`,
+since `Messages/` fails `HostMessageEnumTests` and the root already holds six files, and named both rule tests to run.
+It also noticed that the class it was asked to add was already committed.
 
 Job 9, 2026-12-04, a fresh subagent on Opus 5.5, as a dry run: passed. Its test asserted "is inside" with a case
 that must pass beside it. The step it was given was already built, which it found and said, so it couldn't see the

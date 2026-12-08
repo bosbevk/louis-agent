@@ -76,7 +76,8 @@ The step's test passes. This takes it to a commit. Four stops come first.
 ## Which tests, and when
 
 - **Before a commit: only the tests of what the step touched.** `LouisAgent.Core.Tests` is among them when the
-  step moves files or adds names. `/do-a-step` says which tests a step reaches.
+  step moves files, adds names, or adds a file under `demos/`, `packs/` or a host, a test too, since its repo rules
+  read those folders (`HostMessageEnumTests`, `FolderSizeTests`). `/do-a-step` says which tests a step reaches.
 - **After a Sass change, the sheet is compiled again before a test reads it.** A theme's tests read the CSS that
   the build of `LouisAgent.Web.Themes` wrote, the framework's names among it. So a step that changed a `.scss`
   file, the framework's too, builds that project and then runs `LouisAgent.Web.Themes.Tests` without `--no-build`.

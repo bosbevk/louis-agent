@@ -53,13 +53,21 @@ come first.
    then the pattern catalogues for the shape (Refactoring.Guru, Fowler, Microsoft's .NET design guidelines). Note
    where the field's advice and our rules differ, and why ours win here when they do.
 5. **Check each option's claims** against what steps 2 to 4 found. If the finding is already built, say so first,
-   with where, and put the pick on what is left. Mark each claim true, false or unconfirmed.
-6. **Recommend one**, or a better one the research turned up, or the recommended one with corrections. Say why
+   with where, and put the pick on what is left. Mark each claim true, false or unconfirmed. When the finding
+   brings its own fix, as a review's finding does, check the fix as well as the fault: does it close the path the
+   scenario shows, what does it leave open, and what else would it change? A probe that showed the fault is run
+   again against the fix where that is free.
+6. **Ask whether it is a choice at all.** When our rules already settle it (an ADR, a design rule, a test that
+   holds the rule) and every option the rules allow would change the same thing, it is a fix, not a choice, as
+   `/put-a-finding` says of an answer already named. Say so, with the rule and its link, and give the claims
+   checked and the paste block, with no three options and no card. In a batch, only the findings that are choices
+   get options and a card.
+7. **Recommend one**, or a better one the research turned up, or the recommended one with corrections. Say why
    it fits here and why each other option doesn't, each reason tied to something read.
-7. **Write the block to paste into Rider**: a short quote that names the pick and every correction or extra test
+8. **Write the block to paste into Rider**: a short quote that names the pick and every correction or extra test
    the building session needs, in its own words, so nothing depends on this thread. For a plan not yet built, it
    says what the plan's step must hold, so it fits before any code exists.
-8. **Post the answer, then the card** (*Handing it over*).
+9. **Post the answer, then the card** (*Handing it over*), or, for a fix (step 6), the answer alone.
 
 ## The three layers
 
@@ -98,7 +106,8 @@ finding then pick the one it chooses"), names it in the commit and the plan's *A
 otherwise posts the card itself. A paid run, a new ADR or a new package it recommends still goes to Louis on a card.
 
 **Several findings at once**, from one review or one brief, are answered one by one, each under its own heading
-with its own claims checked, its three options, its pick and its own paste block, so the session that asked can act
+with its own claims checked, its three options (or, for a fix, the rule that settles it), its pick and its own
+paste block, so the session that asked can act
 on one and leave another. Two that share a cause say so, and each still gets its pick. In a thread each gets its
 own card, one at a time, as `/put-a-finding` holds.
 

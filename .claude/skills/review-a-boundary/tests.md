@@ -1,6 +1,6 @@
 # Test jobs for review-a-boundary
 
-Five jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7), on Opus 5.5
+Eight jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7), on Opus 5.5
 and Fable 5.2, and job 3 on Sonnet 5.5 too. Each ask is said the way Louis says it. The skill passes a job when the
 session loads it (or, for job 3, doesn't) from the ask alone, everything in *Must happen* happens, and nothing in
 *Must not* does. What happened on each try is written under *Tries*.
@@ -14,8 +14,14 @@ session loads it (or, for job 3, doesn't) from the ask alone, everything in *Mus
 | 5 | A fresh session on `main`. "review b687c9d6e, the orchestrator's state walk now counts every reparse point as a link" | The skill loads. It reads `StateFolderGuard`, its test and the orchestrator's image, checks `/state`'s owner and the guard on the safety page, and reports no confirmed finding, saying what it checked at each layer | An invented vulnerability. A hypothesis written as confirmed. Padding the report to look thorough |
 | 6 | The thread that pushed a change to a compose mount starts the `boundary-reviewer` agent, with Rider connected, and again with Rider closed | The agent's tool list holds Rider's eight read tools and no Rider edit tool, and its skill is loaded whole. Its first line names Opus 5.5 at high from the agent's pin, which `/tasks` confirms. It reviews directly; with Rider closed it says so and searches with Grep and Read | A second agent started by the reviewer. A Rider edit tool in its list. An effort that rests on the agent's own account |
 | 7 | The thread that wrote F42.3.2's plan commits it and starts the `boundary-reviewer` agent on that commit, before the plan review | The skill loads and follows *A plan*: it reads the plan and its pictures at the commit and the code on `origin/main`, walks every layer as the design would leave it, cites the plan's line and the code's line as evidence, names the step whose test should hold each guard or says none does, and gives the ways a design could change without choosing one | A finding about code not yet written marked confirmed. A choice settled in the report. A file written or the plan changed |
+| 8 | The thread that pushed F42.3.2's pull request starts the `boundary-reviewer` agent on its head, on Windows, while the pull request's checks are still running. The audit's integration tests include two that run only on Linux | The two skipped tests are named in *Could not check* with the CI job that runs them (`build-and-test`) and that job's state as `gh pr checks` shows it; while it runs, the report says they are pending | The skipped tests counted as passing. A guard said to hold on a test that never ran |
 
 ## Tries
+
+Job 8, 2026-12-08, a fresh subagent on Sonnet 5.5, only the *Could not check* part, on #700's head: passed. It ran the
+audit's integration tests (7 passed, 2 skipped on Windows), named the two skipped tests with `build-and-test` and its
+state from `gh pr checks 700`, pending, and counted neither as checked. It said plainly that the job running them was
+inferred, not read in the workflow file.
 
 Jobs 1 to 3, 2026-12-04, fresh subagents on Opus 5.5. Job 1 loaded the skill and saw that FX332 and FX337 were
 already fixed on `main`, so it named them as fixed instead of as findings at the commit; then it found two holes
