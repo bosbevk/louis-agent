@@ -13,9 +13,8 @@ using LouisAgent.SessionStream.Wire.Requests;
 namespace LouisAgent.Core.Delegation.SubSessions.Peers;
 
 /// <summary>
-/// A sub-session's life on a peer (S, CL15): opened, sent the task, read to the end, kept for a follow-up (F26) or
-/// deleted. Every failure is an answer the model can act on, never a crash. Shared by the asked agents (depth 1) and
-/// the lookup agents (F30, depth 2).
+/// A sub-session's life on a peer: opened, sent the task, read to the end, kept for a follow-up or deleted. Every
+/// failure is an answer the model can act on, never a crash, for the asked agents and the lookup agents alike.
 /// </summary>
 internal sealed class PeerSession(PeerHttp http, SubSessionMessenger messenger)
 {
@@ -33,8 +32,7 @@ internal sealed class PeerSession(PeerHttp http, SubSessionMessenger messenger)
     /// <summary>
     /// Opens a child on <paramref name="peer"/> with <paramref name="createBody"/>, sends
     /// <paramref name="messageBody"/> and reads the answer to the end; in a chat the child is kept on the registry
-    /// (F26) and the answer carries its handle, else (or with <paramref name="keep"/> false: a lookup agent) it is
-    /// deleted.
+    /// and the answer carries its handle, else (or with <paramref name="keep"/> false: a lookup agent) it is deleted.
     /// </summary>
     public async Task<string> OpenAsync(Uri peer, string agent, CreateSessionRequest createBody,
         SendMessageRequest messageBody,
@@ -47,9 +45,7 @@ internal sealed class PeerSession(PeerHttp http, SubSessionMessenger messenger)
         string? sessionId = null;
         try
         {
-            // A turn already stopped opens nothing. Once sent, the create waits only on its timeout, never the stop: a
-            // stop that lands while the peer answers would lose the id of a child it has already made, and the finally
-            // couldn't delete it. The stop is taken just below, once the id is held.
+            // Once sent, the create waits only on its timeout, so a stop can't lose a child the peer has already made.
             cancellationToken.ThrowIfCancellationRequested();
             using var createTimeout = new CancellationTokenSource(timeout);
             using var create = http.Request(HttpMethod.Post, new Uri(peer, "v1/sessions"), createBody);
@@ -65,10 +61,11 @@ internal sealed class PeerSession(PeerHttp http, SubSessionMessenger messenger)
             // The API's reply, read typed; a peer that answers anything else is the unreadable case below.
             var opened = JsonSerializer.Deserialize<SessionCreatedReply>(createdBody, SessionJson.SnakeCase);
             sessionId = opened?.SessionId is { Length: > 0 } id ? id : throw new JsonException("no session_id");
+            // The id is held now, so a stop that came during the create is taken here and the finally deletes it.
             cancellationToken.ThrowIfCancellationRequested();
-            // The role it opened with, as the peer reports it (the one passed: CL10, a role is never derived).
+            // The role it opened with, as the peer reports it, else the one passed; a role is never derived.
             string? reported = opened.Role ?? role;
-            // F34: the toolsets it loaded, as the peer reports them: a role may add its own to the ones sent.
+            // The toolsets it loaded, as the peer reports them: a role may add its own to the ones sent.
             IReadOnlyList<string> loaded = opened.Toolsets is { Count: > 0 } reportedToolsets
                 ? reportedToolsets
                 : toolsets;
@@ -78,7 +75,7 @@ internal sealed class PeerSession(PeerHttp http, SubSessionMessenger messenger)
             if (reply.Failure is not null) return reply.Failure;
             if (keep && SubSessionRegistry.Current is { } registry)
             {
-                // F26: the chat keeps the child, with its context and cached prefix, for a follow-up. The entry's
+                // The chat keeps the child, with its context and cached prefix, for a follow-up. The entry's
                 // closer is this tool's delete, so the registry never speaks HTTP; the finally below leaves it alone.
                 string kept = sessionId;
                 var entry = new OpenSubSession(peer, kept, agent, loaded, reported, () => DeleteAsync(peer, kept))
@@ -97,20 +94,20 @@ internal sealed class PeerSession(PeerHttp http, SubSessionMessenger messenger)
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
-            return TimedOut(kind, timeout);
+            return AnswerTimedOut(kind, timeout);
         }
         catch (HttpRequestException ex)
         {
-            return Failed(kind, ex);
+            return AnswerFailed(kind, ex);
         }
         catch (Exception ex) when (IsUnreadable(ex))
         {
-            return Unreadable(kind, ex);
+            return AnswerUnreadable(kind, ex);
         }
         finally
         {
-            // Always, success or not, unless the chat kept it (F26), so a peer never keeps a child nobody will use; its
-            // own idle timeout is the fallback.
+            // Always, success or not, unless the chat kept it, so a peer never keeps a child nobody will use; its own
+            // idle timeout is the fallback.
             if (sessionId is not null) await DeleteAsync(peer, sessionId);
         }
     }
@@ -155,15 +152,15 @@ internal sealed class PeerSession(PeerHttp http, SubSessionMessenger messenger)
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
-            return TimedOut(kind, timeout);
+            return AnswerTimedOut(kind, timeout);
         }
         catch (HttpRequestException ex)
         {
-            return Failed(kind, ex);
+            return AnswerFailed(kind, ex);
         }
         catch (Exception ex) when (IsUnreadable(ex))
         {
-            return Unreadable(kind, ex);
+            return AnswerUnreadable(kind, ex);
         }
         finally
         {
@@ -175,7 +172,7 @@ internal sealed class PeerSession(PeerHttp http, SubSessionMessenger messenger)
     }
 
     /// <summary>The answer for a child that didn't finish in the time it had.</summary>
-    private static string TimedOut(SubSessionKind kind, TimeSpan timeout)
+    private static string AnswerTimedOut(SubSessionKind kind, TimeSpan timeout)
     {
         var late = new SubSessionTimedOutHoles(kind.Label,
             timeout.TotalMinutes.ToString("0.##", CultureInfo.InvariantCulture));
@@ -183,21 +180,18 @@ internal sealed class PeerSession(PeerHttp http, SubSessionMessenger messenger)
     }
 
     /// <summary>The answer for a peer that couldn't be reached.</summary>
-    private static string Failed(SubSessionKind kind, HttpRequestException failure)
+    private static string AnswerFailed(SubSessionKind kind, HttpRequestException failure)
     {
         var failed = new SubSessionFailedHoles(kind.Label, failure.Message);
         return MessageText.Format(SubSessionToolMessage.SubSessionFailed, failed);
     }
 
-    /// <summary>
-    /// A peer that answers with something other than its API's JSON, which the model gets as an answer it can act
-    /// on, not a crash.
-    /// </summary>
+    /// <summary>Whether a failure says the peer answered something other than its API's JSON.</summary>
     private static bool IsUnreadable(Exception failure) =>
         failure is JsonException or KeyNotFoundException or InvalidOperationException or FormatException;
 
     /// <summary>The answer for a reply that couldn't be read.</summary>
-    private static string Unreadable(SubSessionKind kind, Exception failure)
+    private static string AnswerUnreadable(SubSessionKind kind, Exception failure)
     {
         var unreadable = new SubSessionUnreadableHoles(kind.Label, failure.Message);
         return MessageText.Format(SubSessionToolMessage.SubSessionUnreadable, unreadable);

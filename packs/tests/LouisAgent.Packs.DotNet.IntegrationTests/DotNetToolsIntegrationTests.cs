@@ -91,6 +91,7 @@ public class DotNetToolsIntegrationTests
         Assert.That(result, Does.Not.Contain("Generated.csproj"));
     }
 
+    /// <summary>A small console app in the workspace, with the program given.</summary>
     private void WriteConsoleApp(string name, string program)
     {
         string dir = Directory.CreateDirectory(Path.Combine(_root, name)).FullName;

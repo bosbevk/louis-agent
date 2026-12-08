@@ -1,17 +1,45 @@
 namespace LouisAgent.Abstractions.Tools.Listing;
 
-/// <summary>What the listing and search tools skip (S, CL15, from WorkspaceTools): build output and tool folders, by name; what the text search reads, by extension.</summary>
+/// <summary>
+/// What the listing and search tools skip, build output and tool folders by name, and what the text search reads, by
+/// extension.
+/// </summary>
 public static class WorkspaceFilter
 {
+    /// <summary>The folders the tools skip unless a tool names its own.</summary>
     public static readonly HashSet<string> ExcludedDirectories = new(StringComparer.OrdinalIgnoreCase)
     {
-        ".git", ".idea", ".vs", "bin", "obj", "node_modules", "packages"
+        ".git",
+        ".idea",
+        ".vs",
+        "bin",
+        "obj",
+        "node_modules",
+        "packages"
     };
 
     private static readonly HashSet<string> SearchableExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
-        ".cs", ".csproj", ".sln", ".props", ".targets", ".json", ".md", ".yml", ".yaml",
-        ".ts", ".tsx", ".js", ".jsx", ".py", ".go", ".rs", ".java", ".xml", ".config", ".txt"
+        ".cs",
+        ".csproj",
+        ".sln",
+        ".props",
+        ".targets",
+        ".json",
+        ".md",
+        ".yml",
+        ".yaml",
+        ".ts",
+        ".tsx",
+        ".js",
+        ".jsx",
+        ".py",
+        ".go",
+        ".rs",
+        ".java",
+        ".xml",
+        ".config",
+        ".txt"
     };
 
     /// <summary>A symbolic link, or a directory named like build output or a tool's folder.</summary>

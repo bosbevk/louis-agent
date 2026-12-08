@@ -31,7 +31,7 @@ internal sealed class FixConversation(LouisAgentClient louisAgent, CommsLog comm
     /// <summary>The currency louis-agent priced its first priced reply in.</summary>
     public string? Currency { get; private set; }
 
-    /// <summary>What louis-agent reported for every reply (F3); nothing when it doesn't record usage.</summary>
+    /// <summary>What louis-agent reported for every reply; nothing when it doesn't record usage.</summary>
     public UsageTotal? Usage => _usage.Count == 0 ? null : UsageReport.Sum("louis-agent", _usage);
 
     /// <summary>Sends one message and waits for the reply, logging both and counting what the reply used.</summary>

@@ -68,7 +68,8 @@ public class APackInstallsAsAPackageTests
             // Restored into a packages folder of its own, so a 1.0.0 an earlier run left in the machine's cache is never
             // used in place of what was just packed; --packages wins over NUGET_PACKAGES and every nuget.config.
             string packages = Path.Combine(root, "packages");
-            Assert.That(Run(app, "restore", "--nologo", "--packages", packages).ExitCode, Is.Zero);
+            var restored = Run(app, "restore", "--nologo", "--packages", packages);
+            Assert.That(restored.ExitCode, Is.Zero, restored.Output);
             var result = Run(app, "run", "--nologo", "--no-restore");
 
             Assert.That(result.ExitCode, Is.Zero, result.Output);

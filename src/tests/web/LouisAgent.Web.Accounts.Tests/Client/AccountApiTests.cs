@@ -12,6 +12,7 @@ namespace LouisAgent.Web.Accounts.Tests.Client;
 /// </summary>
 public class AccountApiTests
 {
+    /// <summary>A client whose API answers every call with this status and JSON.</summary>
     private static (AccountApi Api, StubHandler Handler) Api(HttpStatusCode status, string json = "")
     {
         var handler = new StubHandler(_ => new HttpResponseMessage(status)
