@@ -89,7 +89,8 @@ the end of the reply, then wait): the options as Louis put them (corrected where
 its pro and its con, the recommended one marked. When he taps, say in one line what follows: the paste block goes
 to Rider, and the pick goes under the plan's *Approved during the build*. The skills line closes the reply.
 
-**Run as a subagent**, by a session building the work, it has no card to post and no Louis to tap one, so its
+**Run as a subagent**, the `investigator` agent (`.claude/agents/investigator.md`) started by a session building
+the work, with the scratchpad for a probe named in its brief, it has no card to post and no Louis to tap one, so its
 final report is the whole answer, in the same order: the pick, why, the claims checked, the three options each with
 its pro and its con, the paste block, the sources. The session that asked carries it on. It takes the pick where
 Louis said so (2026-12-02, of unattended work: "when you are stuck or have an finding delegate it to investigate
