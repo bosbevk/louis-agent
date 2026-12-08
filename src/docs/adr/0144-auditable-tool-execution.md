@@ -4,7 +4,9 @@
 the parent, his picks A to I for F42.3.1, and his weaker contract for Windows after the spike) · **Amended:**
 2026-12-07 (Louis's picks on the outside review of #697: the full guarantee is conditional on the storage stack,
 and the verifier can't establish the guarantee a record was written under; his pick on the boundary review of #697:
-the audit store is mounted apart from every path the agent's tools can change) · **Builds on**
+the audit store is mounted apart from every path the agent's tools can change); 2026-12-08 (F42.3.2, Louis's picks
+7, 11 and 15: what is kept of an argument, each record's kind and schema, the format's folder, and the writer's
+claim) · **Builds on**
 [0004](0004-arguments-as-data.md) and [0005](0005-guard-the-context.md)
 
 ![0144 at a glance: every tool call goes through one audit record, kept apart from the ledger and the logs; an effect's start is on the disk before it runs; with no sink no tool runs; an effect whose end is lost is unknown, never failed; the chain finds an edit but not a cut end; a record is not an approval](diagrams/0144-auditable-tool-execution.svg)
@@ -44,12 +46,46 @@ and the logs. The host only says where.
   start's recovery, and the record never retries it. When an effect's end can't be written, the model is told the
   outcome is unknown and not to repeat the call before checking; when a read's end can't be written, its result is
   withheld from the model, since the record doesn't hold it.
-- **The record explains the operation, it doesn't copy it.** No argument value and no result is kept, only the
-  tool, its declared effect, the call's ids, the turn and the outcome.
+- **The record explains the operation, it doesn't copy it.** No result is kept. A call's line holds the tool, its
+  effect and whether that effect was declared or assumed, the call's ids, the turn, the outcome, and each declared
+  argument as a typed entry with its keyed hash and its length in bytes. An argument is kept readable only where
+  its tool marks it `[ReadableInAudit]`, as a parameter or a draft record's field that names the operation's target
+  in the agent's own world, such as a workspace-relative path or a branch: a flag as `true` or `false`, and text up
+  to `Limits:Host:AuditReadableCharacters`, 256 at most, a cap a host may lower and never raise, unless it holds
+  `://`, since a URL may carry credentials. A key the tool doesn't declare is counted and hashed, never named. In a
+  visitor's turn every value is hashed, marked or not, and under the key made for the process, whatever key the
+  host set, so no lasting key ever reaches a stranger's values; every host that takes a stranger's request sets the
+  turn's visitor mark before the engine runs. A readable value is what the model sent, captured before the tool
+  checked it: it may be refused, it may hold a person's details, and it proves neither that the tool accepted it
+  nor that anything ran. The hashes are pseudonymous, not anonymous: equal values under one key hash alike, so two
+  visitors' equal values can be linked while their process runs, and so can a visitor's and an operator's when the
+  host sets no key. `Agent:AuditHashKey` sets the operators' key, 32 to 64 random bytes in base64; the key is split
+  so a line's key id is never the hash of a value, and it is never written or logged.
+- **Every effect is known.** A tool method the engine describes is refused, when its function is made, unless it
+  declares its effect with `[ToolEffect]`. A function the engine didn't describe, such as one a host's discovery
+  hands in, keeps the worst case, and its line says the effect was assumed.
 - **One chain over the exact bytes.** Each line is an envelope, `{"v":1,"seq":n,"prev":"…","record":{…},"hash":"…"}`,
   hashed with SHA-256 over a fixed separator and the line's own bytes, never a re-serialised form, and read back by
-  one strict reader. The verifier names the first edit, removed line or reordering it finds, and every verdict says
-  what it can't prove: that the end wasn't cut, or that a whole file wasn't written again.
+  one strict reader. The envelope's `v` versions the chain; the record inside names its `kind` and its kind's
+  `schema` first, and the strict reader refuses a kind, a schema, a field or a missing field it doesn't know. A
+  record that can't be written as a line refuses its one call and never stops the record for the process.
+  Recovery and the verifier read through that one reader: recovery stops the host on a record it can't read and
+  leaves the folder as it was, and the verifier breaks the chain there with the reader's reason. The verifier
+  names the first edit, removed line or reordering it finds, and every verdict says what it can't prove: that the
+  end wasn't cut, how durable a line was beyond what its writer asserted, and anything about lines of an earlier
+  format.
+- **A format is a folder.** The default store keeps its files and locks in a folder inside the audit folder named
+  for the format, `format-2` today. Any change to what a line may hold raises that name in the same commit, and a
+  frozen contract of the format's kinds, which no update switch rewrites, fails a change that doesn't. So a deploy,
+  a rollback or an old container on a shared volume each read their own format's files, and the older generation is
+  retired, never read or migrated (ADR 0049). The audit folder stays the one place a person names and copies, and
+  the verifier refuses one with no format folder, or an empty one, rather than calling it intact.
+- **Each writer states its claim.** Opening the record, in the store's one locked turn, reads the folder strictly
+  first, then writes this writer's claim once per folder in its process: its OS family, the file system it read
+  the folder as, and the three guarantee facts, with no path, host or user name. Then it ends the gone writers'
+  starts as unknown. A claim records what the writer asserted at open, never proof that it held an exclusive or
+  valid lock. A verdict gives each writer's claim for its lines after it; lines before a claim, or from a sink never
+  opened, have none.
 - **A store behind a seam.** The chain, the readiness and the rule that a failed write breaks the sink until its
   process starts again live once, over a store. The default store is monthly files in the folder
   `Agent:AuditDirectory` names, else an `audit/` folder of the log folder, kept from two writers by a gate per folder inside a process and an append lock between processes. A
@@ -79,9 +115,9 @@ and the logs. The host only says where.
   its own.
 
   The verifier can't establish which guarantee applied when existing lines were written, because a folder may have
-  been copied or moved and the record doesn't keep its writer's guarantee. Every verdict therefore says that
-  historical durability is unproved. The current folder's file system must not be treated as evidence of the
-  conditions under which its records were written.
+  been copied or moved. A writer's claim keeps what it asserted at open, and that assertion is all the record holds:
+  every verdict says that historical durability is unproved beyond it. The current folder's file system must not be
+  treated as evidence of the conditions under which its records were written.
 - **The store is mounted apart from the agent's reach.** Where a host runs in a container, the audit store is
   mounted independently of every path the agent's shell and file tools can modify: a volume of its own, root's,
   beneath no folder they can write, and the program's settings name it as `Agent:AuditDirectory`. Its name doesn't
@@ -99,8 +135,10 @@ and the logs. The host only says where.
 | Part | Child |
 |---|---|
 | The record and its format version, the sink and its store seam, the default file, the chain and its verifier, the writer's lock and recovery to unknown, the wrapper every route passes, `EffectNotAppliedException`, no sink no call, every host given the file, the audit folder's own setting and every container's separate mount | F42.3.1 The record |
-| The arguments a tool allows in clear, the rest as a keyed hash; refusals, asks and rejections where they happen; the agent, principal and authority; the cause a host sets per turn; a first-party tool with no declared effect refused at registration | F42.3.2 What a record says |
-| Who decided, from each host's authenticated caller; one coverage test over every host and route, the release gate | F42.3.3 Every host writes it |
+| Each line's kind and schema and its format's folder, every effect declared, the hash key, the arguments readable or hashed, the writer's claim | F42.3.2 What a record says |
+| Each pack's `[ReadableInAudit]` marks, the golden of every readable field, Build a pack's checklist | F42.3.6 The packs' readable fields |
+| Refusals, asks and answers where they happen, remembered approvals, the agent, principal and authority, the cause | F42.3.5 Who allowed it and why |
+| Who decided, from each host's authenticated caller; the audit folder's override; one coverage test over every host and route, the release gate | F42.3.3 Every host writes it |
 | A MongoDB store behind the same seam, picked by a host's setting | F42.3.4 MongoDB audit store |
 
 ## Consequences

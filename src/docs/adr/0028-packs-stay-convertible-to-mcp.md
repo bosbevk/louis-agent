@@ -5,7 +5,8 @@
 effect; then, from the review of PR #632, his pick "Reads hook-free, writes risky": the process sentence names code
 the model or the workspace chooses, a git command that fires hooks among it; and with FX297, on his pick "Harden
 the reads", the git reads turn off every program the repository could name; FX299, on his pick "Blank the drivers,
-drop attr-source", does that for every attribute source by blanking the driver programs)
+drop attr-source", does that for every attribute source by blanking the driver programs); 2026-12-08 (F42.3.2,
+Louis's pick "Every method we describe": a tool method with no declaration is refused when its function is made)
 
 ## Context
 
@@ -41,8 +42,9 @@ when a session opens; doing nothing.
   tool's code does, side effects included, and the reasoning is written in its pack's design doc. A tool that runs
   code the model or the workspace chooses (a command, a script, a build, a test, or a git command that fires the
   repository's hooks) counts as destructive and open-world, since that code can do more than the tool's description
-  says. A tool with no declaration reads as MCP's defaults, destructive and open-world, so what was
-  never said gets more care, not less. The engine reads the declaration once onto the tool's function, and every
+  says. A tool method with no declaration is refused when its function is made; a function the engine didn't
+  describe reads as MCP's defaults, destructive and open-world, and is recorded as assumed, so what was never said
+  gets more care, not less. The engine reads the declaration once onto the tool's function, and every
   reader, the MCP server's annotations and an approval policy, asks the function, never the attribute.
   `ParallelSafe` implies nothing about a tool's effect.
 - **A tool that needs a model takes `IChatClient`** (Microsoft.Extensions.AI) in its constructor, never a provider

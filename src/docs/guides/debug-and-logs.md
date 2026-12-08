@@ -73,16 +73,37 @@ dotnet run --project src/tools/LouisAgent.UsageProbe -- --ledger logs/usage-YYYY
 
 ## The audit record
 
-Every tool call is also in the audit record, apart from the logs and the ledger: what was called, its effect, and how
-it ended, but never its arguments or its result. It lives in the folder `Agent:AuditDirectory` names, or, when that
-is blank, in an `audit/` folder of the folder `Agent:LogDirectory` names, one file a month, `audit-YYYY-MM.jsonl`.
-The host refuses to start when a link lies anywhere on the way to that folder, naming the link, since the record
-would be written wherever the link leads. A file that ends in a torn line, from a write cut off part way, is
-never written to again, and the month carries on in `audit-YYYY-MM.2.jsonl`. Each line is chained to the one before
-it by its hash, so an edited, removed or reordered line is found by the verifier, `AuditVerifier.Verify`, which no
-program prints yet; a test or your own code calls it.
+Every tool call is also in the audit record, apart from the logs and the ledger: what was called, its effect and
+whether that was declared or assumed, what it was given, and how it ended, but never its result. What it was given is
+mostly hashes. Each argument the tool declares is a typed entry with its keyed hash and its length in bytes, and its
+value is kept readable only where the tool marks it `[ReadableInAudit]`, up to 256 characters, never a value holding
+`://`, and never anything in a visitor's turn. Keys the tool doesn't declare are only counted and hashed. So to find
+which call sent a value you know, hash it under the same key, which you can only do while the process that wrote it
+runs unless `Agent:AuditHashKey` is set. The packs mark nothing yet, so today every pack argument is a hash.
 
-The folder also holds lock files, and they matter. `append.lock` is taken for each write, so two processes never take
+The record lives in the audit folder: the one `Agent:AuditDirectory` names, or, when that is blank, an `audit/` folder
+of the folder `Agent:LogDirectory` names. Inside it, the lines of this build are in a folder named for their format,
+`format-2/`, one file a month, `audit-YYYY-MM.jsonl`, with the lock files beside them. Files at the audit folder's top,
+`audit-YYYY-MM.jsonl` with no format folder around them, are format 1, written before format 2; no build of today reads
+them, and they are safe to delete once no older build runs. The host refuses to start when a link lies anywhere on the
+way to that folder, naming the link, since the record would be written wherever the link leads. A file that ends in a
+torn line, from a write cut off part way, is never written to again, and the month carries on in
+`audit-YYYY-MM.2.jsonl`.
+
+Each line says what it is, `"kind":"call"` for a tool call's start or end and `"kind":"writer"` for a writer's claim.
+Every host writes its claim first when it opens the folder: its OS family, the file system it read the folder as, and
+what it asserted a flushed write gives there. It's an assertion, not proof the disk did it.
+
+Each line is chained to the one before it by its hash, so an edited, removed or reordered line is found by the
+verifier, `AuditVerifier.Verify`, which no program prints yet; a test or your own code calls it. Hand it the audit
+folder, the one holding `format-2/`, or a copy of it. It names the first place the chain breaks, a line whose record
+can't be read among them, and lists each writer's lines under the claim it had stated. Every verdict also says what it
+can't prove: that no lines were cut off the end, how durable a line was beyond its writer's claim, and anything about
+the format-1 files at the top, which it never reads. A format-1 record is verified only with a build from before
+format 2, such as commit 599b77445, by calling its `AuditVerifier.Verify` on a copy; a `format-2` verdict never covers
+the whole history.
+
+The format's folder also holds lock files, and they matter. `append.lock` is taken for each write, so two processes never take
 the same next line. Each process that wrote has its own `writer-{id}.lock`, held for as long as it runs, and its
 records name it. At start, recovery asks those locks whether a call left open was its writer's last: a lock it can
 take means that process is gone, and the call is ended as unknown. So never delete a lock file a record names, or
