@@ -17,7 +17,7 @@
 | Kind | Done | Open |
 |---|---|---|
 | Features (`F`) | 200 | 85 |
-| Fixes (`FX`) | 373 | 13 |
+| Fixes (`FX`) | 374 | 13 |
 | Cleanups (`CL`) | 64 | 33 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
@@ -374,10 +374,11 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (373 done)
+## Fixes (374 done)
 
 | Id | When | What |
 |---|---|---|
+| FX395 | 2026-12-08 | The MCP and API docs say a caller with no key is recorded as the operator, and F42.3.3 owns what such a caller counts as |
 | FX394 | 2026-12-08 | The audit's readable cap is held to 1 to 256 when an engine is built, limits made in code too |
 | FX393 | 2026-12-08 | The orchestrator's check of a fix reads git with every program the service repository names turned off, so it is truly read-only |
 | FX392 | 2026-12-08 | A draft whose marked field throws when read is kept as its whole hash, and its call is still recorded |
