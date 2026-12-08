@@ -3,7 +3,7 @@ using LouisAgent.Abstractions.Messages;
 using LouisAgent.Orchestrator.Messages;
 using LouisAgent.Testing.Messages;
 
-namespace LouisAgent.Orchestrator.Tests;
+namespace LouisAgent.Orchestrator.Tests.Tools;
 
 /// <summary>The orchestrator's messages each name the record that fills their holes (ADR 0119).</summary>
 [TestFixture]
