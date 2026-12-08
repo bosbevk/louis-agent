@@ -1,0 +1,180 @@
+{
+  "kind": "classes",
+  "title": "F42.3.2 What a record says: the interface design",
+  "caption": "A line is an AuditEvent of one kind, written whole before the store's turn and read strictly in its format's folder; the engine reads its hash key once from its settings; a tool's effect and readable fields are read once when its function is made, and the audit wrapper turns the arguments into typed entries, readable or hashed.",
+  "classes": {
+    "types": [
+      {
+        "id": "AuditEvent",
+        "name": "AuditEvent",
+        "kind": "abstract",
+        "members": [
+          "+Schema (step 1)",
+          "+Writer"
+        ]
+      },
+      {
+        "id": "ToolCall",
+        "name": "AuditEvent.ToolCall",
+        "kind": "record",
+        "members": [
+          "+Operation, Call, Tool, Stage, Outcome",
+          "+Effect, with its Source (step 3)",
+          "+Arguments, Undeclared, HashKeyId (step 6)",
+          "+UnknownEnd(at)"
+        ]
+      },
+      {
+        "id": "WriterClaim",
+        "name": "AuditEvent.WriterClaim",
+        "kind": "record",
+        "members": [
+          "+At, Os, FileSystem",
+          "+the three guarantee facts (step 8)"
+        ]
+      },
+      {
+        "id": "AuditEventReader",
+        "name": "AuditEventReader",
+        "kind": "static",
+        "members": [
+          "+TryRead(bytes, reason) (step 2)"
+        ]
+      },
+      {
+        "id": "AuditFormat",
+        "name": "AuditFormat",
+        "kind": "static",
+        "members": [
+          "+format-2, FolderIn(audit) (step 2)"
+        ]
+      },
+      {
+        "id": "EffectSource",
+        "name": "EffectSource",
+        "kind": "enum",
+        "members": [
+          "Declared, Assumed (step 3)"
+        ]
+      },
+      {
+        "id": "AuditArgument",
+        "name": "AuditArgument",
+        "kind": "record",
+        "members": [
+          "+Name, Kind, Value, Hash, Bytes (step 6)"
+        ]
+      },
+      {
+        "id": "Undeclared",
+        "name": "UndeclaredArguments",
+        "kind": "record",
+        "members": [
+          "+Count, NamesHash, Hash, Bytes (step 6)"
+        ]
+      },
+      {
+        "id": "ReadableInAudit",
+        "name": "ReadableInAuditAttribute",
+        "members": [
+          "on a parameter or a property (step 5)"
+        ]
+      },
+      {
+        "id": "Rules",
+        "name": "AuditArgumentRules",
+        "kind": "record",
+        "members": [
+          "+the binder's options and type infos (step 5)",
+          "+Readable(path)"
+        ]
+      },
+      {
+        "id": "HashKey",
+        "name": "AuditHashKey",
+        "members": [
+          "+Of(AgentOptions), the process key (step 4)",
+          "+Id, Source, Hash(bytes)"
+        ]
+      },
+      {
+        "id": "Arguments",
+        "name": "AuditArguments",
+        "kind": "static",
+        "members": [
+          "+Of(arguments, rules, key, limits) (steps 6, 7)"
+        ]
+      },
+      {
+        "id": "ToolFunctionOptions",
+        "name": "ToolFunctionOptions",
+        "kind": "static",
+        "members": [
+          "+For(method): refuses no effect, reads marks (steps 3, 5)"
+        ]
+      },
+      {
+        "id": "AgentEngine",
+        "name": "AgentEngine",
+        "members": [
+          "reads its key once (step 4)"
+        ]
+      },
+      {
+        "id": "AuditedTool",
+        "name": "AuditedTool",
+        "members": [
+          "the key required (step 4)",
+          "InvokeCoreAsync (step 6)"
+        ]
+      },
+      {
+        "id": "Sink",
+        "name": "ChainedAuditSink",
+        "members": [
+          "+WriteAsync: bytes before the turn (step 1)",
+          "+OpenAsync (step 8)"
+        ]
+      },
+      {
+        "id": "Store",
+        "name": "AuditFileStore",
+        "members": [
+          "+Where: the audit folder (step 2)",
+          "+OpenAsync: scan, claim once, ends (step 8)"
+        ]
+      },
+      {
+        "id": "Verdict",
+        "name": "AuditVerdict",
+        "kind": "record",
+        "members": [
+          "+Writers: each writer's claim (step 9)",
+          "+Limits: earlier formats not read"
+        ]
+      }
+    ],
+    "relations": [
+      { "from": "ToolCall", "to": "AuditEvent", "kind": "inherits" },
+      { "from": "WriterClaim", "to": "AuditEvent", "kind": "inherits" },
+      { "from": "ToolCall", "to": "EffectSource", "kind": "holds" },
+      { "from": "ToolCall", "to": "AuditArgument", "kind": "holds" },
+      { "from": "ToolCall", "to": "Undeclared", "kind": "holds" },
+      { "from": "AuditEventReader", "to": "AuditEvent", "kind": "creates" },
+      { "from": "ToolFunctionOptions", "to": "Rules", "kind": "creates" },
+      { "from": "Rules", "to": "ReadableInAudit", "kind": "uses" },
+      { "from": "AgentEngine", "to": "HashKey", "kind": "creates" },
+      { "from": "AgentEngine", "to": "AuditedTool", "kind": "creates" },
+      { "from": "AuditedTool", "to": "Arguments", "kind": "uses" },
+      { "from": "Arguments", "to": "HashKey", "kind": "uses" },
+      { "from": "Arguments", "to": "Rules", "kind": "uses" },
+      { "from": "Arguments", "to": "AuditArgument", "kind": "creates" },
+      { "from": "AuditedTool", "to": "ToolCall", "kind": "creates" },
+      { "from": "Sink", "to": "Store", "kind": "uses" },
+      { "from": "Store", "to": "AuditFormat", "kind": "uses" },
+      { "from": "Store", "to": "AuditEventReader", "kind": "uses" },
+      { "from": "Store", "to": "WriterClaim", "kind": "creates" },
+      { "from": "Verdict", "to": "WriterClaim", "kind": "uses" }
+    ]
+  }
+}

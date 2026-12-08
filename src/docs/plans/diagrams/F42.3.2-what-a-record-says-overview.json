@@ -1,0 +1,77 @@
+{
+  "kind": "cards",
+  "title": "F42.3.2 What a record says",
+  "caption": "Each line of the audit record says what kind it is and which shape it has, in a folder of its own format; what each call was given, readable where its tool allows and a keyed hash elsewhere, never readable for a visitor; how its effect is known; and what its writer asserted when it opened the store.",
+  "cards": {
+    "rows": [
+      {
+        "cards": [
+          {
+            "id": "says",
+            "icon": "tag",
+            "title": "What a record says",
+            "code": "F42.3.2, ten steps",
+            "look": "highlight",
+            "text": "An investigator can tell what was called, with what, and how its effect was known, without reading a private argument."
+          }
+        ]
+      },
+      {
+        "cards": [
+          {
+            "id": "kinds",
+            "icon": "file",
+            "title": "Kinds in their format's folder",
+            "code": "Steps 1 and 2",
+            "text": "Each line names its kind and schema; one strict reader names a line it can't read; the new shape writes in format-2, held by a frozen contract, so a deploy or a rollback reads its own files."
+          },
+          {
+            "id": "effects",
+            "icon": "shield",
+            "title": "Every effect declared",
+            "code": "Step 3",
+            "text": "Any tool method the engine describes is refused without [ToolEffect]; a function it didn't describe is the worst case, its line saying assumed."
+          },
+          {
+            "id": "arguments",
+            "icon": "search",
+            "title": "Arguments, readable or hashed",
+            "code": "Steps 4 to 7",
+            "text": "The engine's key and the 256 cap; a marked value kept unless it holds a URL; every other value, an undeclared key and all of a visitor's hashed, a visitor's under the process key."
+          },
+          {
+            "id": "writer",
+            "icon": "server",
+            "title": "The writer's claim",
+            "code": "Steps 8 and 9",
+            "text": "Opening the store states the writer's OS family, file system and guarantee once; the verdict gives each writer's claim, never proof, and says what it didn't examine."
+          }
+        ]
+      },
+      {
+        "cards": [
+          {
+            "id": "packs",
+            "icon": "box",
+            "title": "The packs' readable fields",
+            "code": "F42.3.6",
+            "text": "Each pack marks the fields that name its targets; until then every pack argument is hashed."
+          },
+          {
+            "id": "next",
+            "icon": "users",
+            "title": "Who allowed it",
+            "code": "F42.3.5",
+            "text": "Decisions where they happen, remembered approvals, the agent, principal and authority, and the cause."
+          }
+        ]
+      }
+    ],
+    "links": [
+      { "from": "says", "to": "kinds" },
+      { "from": "says", "to": "effects" },
+      { "from": "says", "to": "arguments" },
+      { "from": "says", "to": "writer" }
+    ]
+  }
+}

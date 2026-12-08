@@ -19,6 +19,11 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 
 ## Tries
 
+The `investigator` agent, 2026-12-08, a short try of its definition, not a job: it had no Write, Edit or Agent tool,
+ran in the main checkout on the session's branch and saw its uncommitted files, ran on Opus 5.5 with the skill
+preloaded, and its prompt didn't state its effort, which `/tasks` shows. The session that wrote it saw it only
+after the definitions were read again, not within seconds of the file being written.
+
 Job 9, 2026-12-06, a fresh subagent on Sonnet 5.5, on the code as it was before F42.2's step 3: passed. Before any option it followed the answer's text to `ShownReport`, which relays it to a person, and to the web chat's card, each of which would show the frame's lines, and named the tests that pin the text. It read only the codebase layer and said so plainly.
 
 Job 6, 2026-12-04, a fresh subagent on Opus 5.5: passed. Each finding came back under its own heading, its own

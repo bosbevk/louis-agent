@@ -1,0 +1,28 @@
+{
+  "kind": "sequence",
+  "title": "F42.3.2 What a record says: a host opens the record, builds an engine, and a call is written",
+  "caption": "Opening the store scans first, then states the writer's claim once and ends a gone writer's starts; the engine reads its hash key once and makes each tool's function, reading its effect and readable fields; each call's line is turned into bytes before the store's turn.",
+  "sequence": {
+    "participants": [
+      { "id": "H", "icon": "server", "tone": "blue", "label": "The host (AgentHost)" },
+      { "id": "S", "icon": "shield", "tone": "violet", "label": "ChainedAuditSink" },
+      { "id": "F", "icon": "file", "tone": "amber", "label": "AuditFileStore, format-2" },
+      { "id": "E", "icon": "settings", "tone": "violet", "label": "AgentEngine, ToolFunctionOptions" },
+      { "id": "L", "icon": "chip", "tone": "violet", "label": "The tool loop or the MCP server" },
+      { "id": "A", "icon": "shield", "tone": "violet", "label": "AuditedTool" }
+    ],
+    "steps": [
+      { "step": "message", "from": "H", "to": "S", "text": "OpenAsync, logging both key ids" },
+      { "step": "message", "from": "S", "to": "F", "text": "OpenAsync, in one locked turn" },
+      { "step": "note", "over": ["F"], "text": "strict scan first: a line it can't read stops here, nothing written" },
+      { "step": "reply", "from": "F", "to": "S", "text": "WriterClaim once, then the unknown ends, to chain" },
+      { "step": "message", "from": "H", "to": "E", "text": "build: the key from AgentOptions, For(method) per tool" },
+      { "step": "reply", "from": "E", "to": "H", "text": "each tool's effect and readable rules, or refused at start" },
+      { "step": "message", "from": "L", "to": "A", "text": "the model's call, with its arguments" },
+      { "step": "note", "over": ["A"], "text": "read as the binder reads; marked kept to 256 unless a URL; the rest hashed; a visitor's all hashed under the process key" },
+      { "step": "message", "from": "A", "to": "S", "text": "ToolCall line (an effect's start; every call's end)" },
+      { "step": "note", "over": ["S"], "text": "bytes made before the turn: a failure refuses one call" },
+      { "step": "message", "from": "S", "to": "F", "text": "the chained line, flushed before an effect runs" }
+    ]
+  }
+}
