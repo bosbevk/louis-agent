@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using LouisAgent.Abstractions.Messages;
+using LouisAgent.Core.Audit.Integrity;
 using LouisAgent.Core.Audit.Messages;
 using LouisAgent.Core.Audit.Messages.Holes.Records;
 
@@ -25,9 +26,6 @@ public sealed record AuditArgument(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     long? Bytes = null) : IJsonOnDeserialized
 {
-    /// <summary>A keyed hash's length: 32 bytes as hex.</summary>
-    internal const int HashLength = 64;
-
     /// <summary>Refuses an entry whose fields don't make one of the shapes the record writes.</summary>
     void IJsonOnDeserialized.OnDeserialized()
     {
@@ -50,7 +48,6 @@ public sealed record AuditArgument(
             _ => Value is null && Hash is not null && Bytes is not null
         };
 
-    /// <summary>Whether a text is a keyed hash: 64 lower-case hex characters.</summary>
-    internal static bool IsHash(string text) =>
-        text.Length == HashLength && text.All(letter => char.IsAsciiHexDigitLower(letter) || char.IsAsciiDigit(letter));
+    /// <summary>Whether a text is a keyed hash, which is written as the chain's hashes are.</summary>
+    internal static bool IsHash(string text) => ChainHash.IsHash(text);
 }

@@ -17,7 +17,7 @@
 | Kind | Done | Open |
 |---|---|---|
 | Features (`F`) | 200 | 85 |
-| Fixes (`FX`) | 368 | 13 |
+| Fixes (`FX`) | 369 | 13 |
 | Cleanups (`CL`) | 64 | 33 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
@@ -374,10 +374,11 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (368 done)
+## Fixes (369 done)
 
 | Id | When | What |
 |---|---|---|
+| FX390 | 2026-12-08 | An argument's keyed hash is checked by the chain hash's one shape check, not a copy of it |
 | FX389 | 2026-12-08 | `[ReadableInAudit]`'s remarks say what to mark as ADR 0144 does, a workspace-relative path or a branch |
 | FX388 | 2026-12-08 | An audit line holding a null among its arguments, or a broken summary of its undeclared keys, is refused in words of its own |
 | FX387 | 2026-12-08 | A `[ReadableInAudit]` mark holds only on a string, a flag or an enum; one on a number stops the host instead of doing nothing |
