@@ -813,9 +813,14 @@ ever below that line, the record went back under the process, as it does when it
 one laid in its place, so the sink breaks the same way, naming the line it had reached and where the end is now. An
 exact copy laid back, or a cut made while no process runs, isn't caught.
 
-The default store, `AuditFileStore`, writes monthly files, `audit-YYYY-MM.jsonl`, in its folder, and the chain runs
-on across months. Before it makes or opens anything, it walks the folder and each folder above it, and refuses one
-that is a link or a reparse point, naming it, since the record would be written wherever the link leads. Two writers never take the same next line. Inside one process every
+The default store, `AuditFileStore`, is given an audit folder and keeps its files in the folder of its format inside
+it, `format-2/`, named by `AuditFormat`. Lines of another shape get a folder of their own, so two shapes never share
+one chain, and lines of an earlier format at the audit folder's top are left as they are and never read. In
+`format-2/` the store writes monthly files, `audit-YYYY-MM.jsonl`, and the chain runs on across months. Before it
+makes or opens anything, it walks the format's folder and each folder above it, and refuses one that is a link or a
+reparse point, naming it, since the record would be written wherever the link leads. A segment that is a file link,
+one leading nowhere among them, is refused the same way whenever the segments are read, at opening, before every
+write and by the verifier, since a file stream follows a link. Two writers never take the same next line. Inside one process every
 sink on a folder shares one gate, and between processes the gate's holder takes `append.lock`, an OS lock behind
 `IFileLock`, then reads the file's last line again if it grew. How long a writer waits for that lock is
 `Limits:Host:AuditLockTimeout`, 30 seconds by default. A new folder or file isn't trusted until its name is durable:
@@ -827,7 +832,9 @@ unknown, but only if its writer is gone. The writer is the process: every sink o
 writer's starts alone and asks another writer's lock: one it can take belongs to a dead process, one held belongs to
 a live one, and one it can't inspect, or a lock file a record names that isn't there, as in a folder copied or edited
 by hand, makes recovery fail rather than guess. A recovery that fails stops the host at start, naming the file, and
-writes nothing, so the unknown effect stays before a person. A read whose process died before its one record was
+writes nothing, so the unknown effect stays before a person. A whole line whose record this build can't read, an
+unknown kind or schema among them, stops recovery the same way, naming the file, the line and why, since the call it
+hides could still be running. A read whose process died before its one record was
 written leaves no trace. And a write cut off part way may leave a torn last line. That line is never appended to,
 rewritten or cut. The next start opens the month's next segment, `audit-YYYY-MM.2.jsonl`, and its first record's
 envelope carries a `torn` field, covered by the hash, naming every tear since the last whole line: its file, offset,
@@ -837,8 +844,10 @@ Waiting is bounded, the work is not. A writer that can't get `append.lock` withi
 process holds it and is paused, refuses: at start the host doesn't start, and during a call the model reads that the
 audit is unavailable. That refusal never marks the sink broken, since nothing was written.
 
-`AuditVerifier.Verify` reads a folder back and names the first place its chain breaks: an edited line, a removed
-one, a reordering, or torn bytes no later segment names. Every verdict also says what it can't prove. A chain finds
+`AuditVerifier.Verify` is given an audit folder, reads its `format-2/` back and names the first place its chain
+breaks: an edited line, a removed one, a reordering, or torn bytes no later segment names. A copy of the audit folder
+verifies as the original does. An audit folder with no `format-2/`, or one whose `format-2/` holds no segment, is
+refused, naming it, rather than called intact, and so is a `format-2/` that is a link. Every verdict also says what it can't prove. A chain finds
 an edit, but not a cut end or a whole file written again, which needs a checkpoint outside the writer, and a
 record's durability is its writer's, which the chain can't see.
 
@@ -939,10 +948,10 @@ This part is for looking things up: every folder and file of core, and what's in
 | `Agent/Replay/` | FX235: each tool's answers recorded and replayed. `RecordedTool` (a Decorator on Microsoft.Extensions.AI's `DelegatingAIFunction`, which hands the tool's name, schema and method through) wraps every function `ToolRegistry.Add` takes when the engine keeps recordings: a recording trial runs the tool and saves its answer, or its failure's message, under `ReplayKind.Tool` and a `ToolKey` of the tool's name, the model's id for the call (read from the tool loop's `FunctionInvokingChatClient.CurrentContext`) and its arguments as compact JSON, so a key made on Linux answers on Windows; a replay that replays the model too hands back the recorded model answers whole, ids included, so each call answers from its own recording, two calls with the same arguments each with theirs (FX258), and never runs the tool, a call it never saw a `ToolReplayMissException`; anything else, a replay with a live model included, runs the tool. `ToolRegistry.Remove` takes a tool out by the tool it was given, through `RecordedTool.Wraps`; `PlayingBack()` names the trial a call now would be played back from, which the audit asks too |
 | `Agent/Audit/` | `AuditedTool`, the Decorator the registry puts around each tool, outside its recorder, writing a call's records through the sink (part 20), and `CallOutcome`, the rule for what became of a call |
 | `Audit/Records/` | One record: `AuditEvent`, a closed set of kinds each naming its schema and its writer, today `AuditEvent.ToolCall` (the call, its `AuditEffect`, its `AuditStage` and `AuditOutcome`, the recording a played-back call came from), and `AuditJson`, the one strict set of options every record is written and read with |
-| `Audit/Integrity/` | `AuditEnvelope` and `AuditLine` (a line's exact bytes), `ChainHash`, `ChainTip` (where a chain ends) and `TornBytes`; in `Reading/` the strict `EnvelopeReader`, `TornReader` and `EnvelopeProblem` |
+| `Audit/Integrity/` | `AuditEnvelope` and `AuditLine` (a line's exact bytes), `ChainHash`, `ChainTip` (where a chain ends) and `TornBytes`; in `Reading/` the strict `EnvelopeReader`, `TornReader` and `EnvelopeProblem`, and `AuditEventReader`, the one strict reader of a line's record |
 | `Audit/Sinks/` | `IAuditSink`, what an engine is handed; `ChainedAuditSink`, the chain and the broken rule over an `IAuditStore`; `NoAuditSink`, never ready; `AuditUnavailableException` |
-| `Audit/Files/` | The default store: `AuditFileStore`, `AuditFolder` (the folder's full path, and its refusal of a link on the way to it), `AuditGate` (one per folder in a process), `WriterLock` and `AuditRecovery`; in `Segments/` the files' names and their lines as on the disk |
-| `Audit/Verification/` | `AuditVerifier.Verify(folder)`, its `AuditVerdict`, the `ChainBreak` and `ChainProblem` it names, `TornTail` and the `AuditLimit`s every verdict carries |
+| `Audit/Files/` | The default store: `AuditFileStore`, `AuditFormat` (`format-2`, the folder its lines are kept in), `AuditFolder` (the folder's full path, and its refusal of a link on the way to it), `AuditGate` (one per folder in a process), `WriterLock` and `AuditRecovery`; in `Segments/` the files' names, their refusal of a segment that is a link, and their lines as on the disk |
+| `Audit/Verification/` | `AuditVerifier.Verify(audit)`, its `AuditVerdict`, the `ChainBreak` and `ChainProblem` it names, `TornTail` and the `AuditLimit`s every verdict carries |
 | `Audit/Platform/` | `IFileLock` and `OsFileLock`, `IFolderSync` and `OsFolderSync`, and `AuditGuarantee`, the three facts a flushed write gives in a folder, by its OS and its file system |
 | `Hosting/Audit/AuditRecord.cs` | `Open`: the program's own sink, else the file in `FolderOf` the settings (`Agent:AuditDirectory`, else `Agent:LogDirectory`'s `audit/`), recovered at start with its guarantee logged; neither stops the host |
 | `LouisAgent.Core.Anthropic` ([its doc](LouisAgent.Core.Anthropic.md)) | `AnthropicUsageMapper` (cache writes, and the 1-hour part from the raw response or the stream's `message_start`) and `AnthropicPromptCaching` (marker 1 on a copy of the system prompt with the profile's `CacheTtl`, marker 2 the top-level `cache_control`, 5 minutes) |

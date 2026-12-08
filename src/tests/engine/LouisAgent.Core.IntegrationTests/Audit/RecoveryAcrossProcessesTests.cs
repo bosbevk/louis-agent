@@ -30,6 +30,7 @@ public class RecoveryAcrossProcessesTests
             await AuditWriterProcess.WrittenAsync(killed);
             await AuditWriterProcess.WrittenAsync(alive);
             ChainedAuditSink sink = Sink(folder.FullName);
+            Assert.That(Records(folder.FullName), Has.Count.EqualTo(2), "both starts are where the store reads");
 
             int whileBothLive = await sink.RecoverAsync(CancellationToken.None);
             await AuditWriterProcess.KilledAsync(killed);
@@ -72,7 +73,7 @@ public class RecoveryAcrossProcessesTests
     /// <summary>Each record's operation, stage and outcome, in the order written.</summary>
     private static List<(string?, string?, string?)> Records(string folder) =>
     [
-        .. Directory.GetFiles(folder, "audit-*.jsonl").Order(StringComparer.Ordinal)
+        .. Directory.GetFiles(AuditFormat.FolderIn(folder), "audit-*.jsonl").Order(StringComparer.Ordinal)
             .SelectMany(File.ReadAllLines)
             .Select(line =>
             {

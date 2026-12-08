@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Text.Json;
+using LouisAgent.Core.Audit.Files;
 using LouisAgent.Core.Audit.Integrity;
 using LouisAgent.Core.Audit.Integrity.Reading;
 
@@ -53,7 +54,8 @@ public class AppendAcrossProcessesTests
     private static List<AuditLine> Lines(string folder)
     {
         List<AuditLine> lines = [];
-        foreach (string file in Directory.GetFiles(folder, "audit-*.jsonl").Order(StringComparer.Ordinal))
+        foreach (string file in Directory.GetFiles(AuditFormat.FolderIn(folder), "audit-*.jsonl")
+                     .Order(StringComparer.Ordinal))
         {
             byte[] bytes = File.ReadAllBytes(file);
             int start = 0;

@@ -1,6 +1,7 @@
 using System.Text;
 using LouisAgent.Abstractions.Tools;
 using LouisAgent.Core.Agent;
+using LouisAgent.Core.Audit.Files;
 using LouisAgent.Core.Audit.Integrity.Reading;
 using LouisAgent.Core.Audit.Sinks;
 using LouisAgent.Core.Audit.Verification;
@@ -60,7 +61,8 @@ public class AuditRecordVerifiedTests
         AuditVerdict written = AuditVerifier.Verify(folder);
 
         // Edit the effect's start in place, as someone covering a call would, leaving its hash as it was.
-        string[] months = Directory.GetFiles(folder, "*.jsonl");
+        string[] months = Directory.GetFiles(AuditFormat.FolderIn(folder), "*.jsonl");
+        Assert.That(months, Is.Not.Empty, "the turn's lines are in the format's folder");
         Assume.That(months, Has.Length.EqualTo(1), "the turn crossed a month's end, so its lines are in two files");
         string month = months[0];
         string[] lines = File.ReadAllLines(month);

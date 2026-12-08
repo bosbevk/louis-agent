@@ -20,14 +20,16 @@ public class AuditRecoveryTests
     private static readonly DateTimeOffset Now = new(2026, 11, 30, 12, 0, 0, TimeSpan.Zero);
 
     private string _folder = "";
+    private string _format = "";
     private ChainTip _tip = ChainTip.Start;
     private HeldLocks _locks = null!;
 
-    /// <summary>An audit folder of the test's own, with no line in it yet.</summary>
+    /// <summary>An audit folder of the test's own and its format's folder, with no line in it yet.</summary>
     [SetUp]
     public void MakeTheFolder()
     {
         _folder = Directory.CreateTempSubdirectory("audit-recovery-").FullName;
+        _format = Directory.CreateDirectory(AuditFormat.FolderIn(_folder)).FullName;
         _tip = ChainTip.Start;
         _locks = new HeldLocks();
     }
@@ -43,6 +45,7 @@ public class AuditRecoveryTests
         LockFileOf("gone");
         WriteAs("gone", November, Start("op-1"));
         ChainedAuditSink sink = Sink();
+        Assert.That(Records(November), Has.Count.EqualTo(1), "the start to recover is where the store reads");
 
         int ended = await sink.RecoverAsync(CancellationToken.None);
         int again = await sink.RecoverAsync(CancellationToken.None);
@@ -72,7 +75,11 @@ public class AuditRecoveryTests
 
         int ended = await Sink().RecoverAsync(CancellationToken.None);
 
-        Assert.That((ended, Records(November).Count), Is.EqualTo((0, 1)));
+        Assert.Multiple(() =>
+        {
+            Assert.That((ended, Records(November).Count), Is.EqualTo((0, 1)));
+            Assert.That(_locks.Probed, Is.EqualTo((string[])[Path.Combine(_format, WriterLock.FileName("live"))]));
+        });
     }
 
     /// <summary>This writer's own start is left, its lock file never opened: on Linux that would let it go.</summary>
@@ -152,7 +159,7 @@ public class AuditRecoveryTests
         WriteAs("gone", November, Start("op-1"));
         string newer = Encoding.UTF8.GetString(AuditJson.BytesOf(Start("op-2") with { Writer = "gone" }));
         WriteLine(November, Encoding.UTF8.GetBytes(newer.Replace("\"schema\":1", "\"schema\":2")));
-        byte[] before = File.ReadAllBytes(Path.Combine(_folder, November));
+        byte[] before = File.ReadAllBytes(Path.Combine(_format, November));
         ChainedAuditSink sink = Sink();
 
         AuditUnavailableException? stopped =
@@ -161,7 +168,7 @@ public class AuditRecoveryTests
         Assert.Multiple(() =>
         {
             Assert.That(stopped?.Message, Does.Contain(November).And.Contain("line 2").And.Contain("schema 2"));
-            Assert.That(File.ReadAllBytes(Path.Combine(_folder, November)), Is.EqualTo(before));
+            Assert.That(File.ReadAllBytes(Path.Combine(_format, November)), Is.EqualTo(before));
             Assert.That(sink.EnsureReady, Throws.Nothing);
         });
     }
@@ -172,7 +179,7 @@ public class AuditRecoveryTests
     {
         LockFileOf("gone");
         WriteAs("gone", November, Start("op-1"));
-        File.AppendAllBytes(Path.Combine(_folder, November), "{\"v\":1,\"seq\""u8.ToArray());
+        File.AppendAllBytes(Path.Combine(_format, November), "{\"v\":1,\"seq\""u8.ToArray());
 
         Assert.That(await Sink().RecoverAsync(CancellationToken.None), Is.EqualTo(1));
     }
@@ -205,18 +212,18 @@ public class AuditRecoveryTests
     private void WriteLine(string fileName, byte[] record)
     {
         AuditLine line = AuditEnvelope.Write(_tip, record);
-        File.AppendAllBytes(Path.Combine(_folder, fileName), [.. line.Bytes, (byte)'\n']);
+        File.AppendAllBytes(Path.Combine(_format, fileName), [.. line.Bytes, (byte)'\n']);
         _tip = line.Tip;
     }
 
     /// <summary>A writer's lock file left in the folder, which no process holds.</summary>
     private void LockFileOf(string writer) =>
-        File.WriteAllBytes(Path.Combine(_folder, WriterLock.FileName(writer)), []);
+        File.WriteAllBytes(Path.Combine(_format, WriterLock.FileName(writer)), []);
 
     /// <summary>The tool calls of a month's file, in order.</summary>
     private List<AuditEvent.ToolCall> Records(string fileName) =>
     [
-        .. AuditFileLines.Of(Path.Combine(_folder, fileName)).Select(line =>
+        .. AuditFileLines.Of(Path.Combine(_format, fileName)).Select(line =>
             AuditEnvelope.TryRead(line.Bytes, out AuditLine? read, out _)
                 ? (AuditEvent.ToolCall)JsonSerializer.Deserialize<AuditEvent>(read.RecordBytes, AuditJson.Options)!
                 : throw new AssertionException($"line {line.Number} doesn't read")),

@@ -1,4 +1,8 @@
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Core.Audit.Files;
 using LouisAgent.Core.Audit.Files.Segments;
+using LouisAgent.Core.Audit.Messages;
+using LouisAgent.Core.Audit.Messages.Holes.Folders;
 using LouisAgent.Core.Audit.Integrity;
 using LouisAgent.Core.Audit.Integrity.Reading;
 
@@ -10,14 +14,17 @@ namespace LouisAgent.Core.Audit.Verification;
 /// </summary>
 public static class AuditVerifier
 {
-    /// <summary>The verdict on the folder's whole record, naming the first place its chain breaks.</summary>
-    public static AuditVerdict Verify(string folder)
+    /// <summary>
+    /// The verdict on the audit folder's whole record of this format, naming the first place its chain breaks. A
+    /// folder holding no record of it is refused, never called intact.
+    /// </summary>
+    public static AuditVerdict Verify(string audit)
     {
         long lines = 0;
         ChainTip end = ChainTip.Start;
         List<(TornBytes Bytes, TornTail Where)> torn = [];
 
-        foreach (string file in AuditSegments.All(folder))
+        foreach (string file in SegmentsIn(audit))
         {
             string name = Path.GetFileName(file);
             bool holdsAny = false;
@@ -43,6 +50,25 @@ public static class AuditVerifier
         }
 
         return new AuditVerdict(lines, end, Break: null, torn.Count == 0 ? null : torn[0].Where);
+    }
+
+    // The format's folder's segments, read only once the folder is no link, is there and holds one: the verdict is
+    // only ever about files inside the folder given.
+    private static List<string> SegmentsIn(string audit)
+    {
+        string format = AuditFormat.FolderIn(audit);
+        AuditFolder.RefuseLinks(format);
+        if (!Directory.Exists(format))
+        {
+            var missing = new FormatFolderMissingHoles(AuditFolder.FullPath(audit), AuditFormat.Folder);
+            throw new InvalidOperationException(MessageText.Format(AuditErrorMessage.FormatFolderMissing, missing));
+        }
+
+        List<string> segments = [.. AuditSegments.All(format)];
+        if (segments.Count > 0) return segments;
+
+        var empty = new FormatFolderEmptyHoles(format);
+        throw new InvalidOperationException(MessageText.Format(AuditErrorMessage.FormatFolderEmpty, empty));
     }
 
     // The line must read whole, carry the next sequence, name the hash of the line before it, and name exactly the

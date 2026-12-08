@@ -78,7 +78,7 @@ public class AuditRecordTests
         {
             Assert.That(record, Is.TypeOf<ChainedAuditSink>());
             Assert.That(Directory.Exists(folder), Is.True);
-            Assert.That(log, Does.Contain($"Audit record: {folder}"));
+            Assert.That(log, Does.Contain($"Audit record: {folder}").And.Not.Contain(AuditFormat.Folder));
         });
     }
 
@@ -131,8 +131,9 @@ public class AuditRecordTests
     [Test]
     public void ARecoveryThatCantDecide_StopsTheHost_AndWritesNothing()
     {
-        string folder = Directory.CreateDirectory(Path.Combine(_logs, AuditRecord.Folder)).FullName;
-        string month = Path.Combine(folder, "audit-2026-11.jsonl");
+        string format = Directory.CreateDirectory(AuditFormat.FolderIn(Path.Combine(_logs, AuditRecord.Folder)))
+            .FullName;
+        string month = Path.Combine(format, "audit-2026-11.jsonl");
         AuditLine copied = AuditEnvelope.Write(ChainTip.Start, AuditJson.BytesOf(OpenStartOf("vanished")));
         File.WriteAllBytes(month, [.. copied.Bytes, (byte)'\n']);
         byte[] before = File.ReadAllBytes(month);

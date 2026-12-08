@@ -1,4 +1,5 @@
 using System.Text;
+using LouisAgent.Core.Audit.Files;
 using LouisAgent.Core.Audit.Integrity;
 using LouisAgent.Core.Audit.Integrity.Reading;
 using LouisAgent.Core.Audit.Records;
@@ -19,20 +20,25 @@ public class AuditVerifierTests
     private const string ThirdOfNovember = "audit-2026-11.3.jsonl";
     private const byte NewLine = (byte)'\n';
 
+    private string _audit = "";
     private string _folder = "";
     private ChainTip _tip = ChainTip.Start;
 
-    /// <summary>An empty audit folder of the test's own, and a chain not yet begun.</summary>
+    /// <summary>
+    /// An audit folder of the test's own with its format's folder, where the lines go, empty, and a chain not yet
+    /// begun.
+    /// </summary>
     [SetUp]
     public void MakeTheFolder()
     {
-        _folder = Directory.CreateTempSubdirectory("audit-verify-").FullName;
+        _audit = Directory.CreateTempSubdirectory("audit-verify-").FullName;
+        _folder = Directory.CreateDirectory(AuditFormat.FolderIn(_audit)).FullName;
         _tip = ChainTip.Start;
     }
 
     /// <summary>Takes the folder away again.</summary>
     [TearDown]
-    public void RemoveTheFolder() => Directory.Delete(_folder, recursive: true);
+    public void RemoveTheFolder() => Directory.Delete(_audit, recursive: true);
 
     /// <summary>A record no one touched is intact across its months, and ends where its writer left it.</summary>
     [Test]
@@ -41,16 +47,11 @@ public class AuditVerifierTests
         Append(November, 3);
         Append(December, 2);
 
-        AuditVerdict verdict = AuditVerifier.Verify(_folder);
+        AuditVerdict verdict = AuditVerifier.Verify(_audit);
 
         Assert.That(verdict, Is.EqualTo(new AuditVerdict(5, _tip, Break: null, Tear: null)));
         Assert.That(verdict.IsIntact, Is.True);
     }
-
-    /// <summary>A folder with no record yet is intact, and its chain hasn't begun.</summary>
-    [Test]
-    public void AnEmptyFolder_IsIntact_AtTheStart() =>
-        Assert.That(AuditVerifier.Verify(_folder), Is.EqualTo(new AuditVerdict(0, ChainTip.Start, null, null)));
 
     /// <summary>A record changed with its hash left as it was is named at its own line, by its own hash.</summary>
     [Test]
@@ -59,7 +60,7 @@ public class AuditVerifierTests
         Append(November, 3);
 
         Rewrite(November, lines => lines[1] = Replaced(lines[1], "op-2", "op-X"));
-        AuditVerdict verdict = AuditVerifier.Verify(_folder);
+        AuditVerdict verdict = AuditVerifier.Verify(_audit);
 
         Assert.Multiple(() =>
         {
@@ -79,7 +80,7 @@ public class AuditVerifierTests
         AuditLine forged = AuditEnvelope.Write(first.Tip, AuditJson.BytesOf(Record("op-X")));
         Rewrite(November, lines => lines[1] = forged.Bytes);
 
-        Assert.That(AuditVerifier.Verify(_folder).Break,
+        Assert.That(AuditVerifier.Verify(_audit).Break,
             Is.EqualTo(new ChainBreak(November, 3, 3, ChainProblem.PreviousNotTheLineBefore, null)));
     }
 
@@ -91,7 +92,7 @@ public class AuditVerifierTests
 
         Rewrite(November, lines => (lines[1], lines[2]) = (lines[2], lines[1]));
 
-        Assert.That(AuditVerifier.Verify(_folder).Break,
+        Assert.That(AuditVerifier.Verify(_audit).Break,
             Is.EqualTo(new ChainBreak(November, 2, 2, ChainProblem.SequenceNotNext, null)));
     }
 
@@ -104,7 +105,7 @@ public class AuditVerifierTests
 
         Rewrite(December, lines => lines.RemoveAt(0));
 
-        Assert.That(AuditVerifier.Verify(_folder).Break,
+        Assert.That(AuditVerifier.Verify(_audit).Break,
             Is.EqualTo(new ChainBreak(December, 1, 3, ChainProblem.SequenceNotNext, null)));
     }
 
@@ -116,7 +117,7 @@ public class AuditVerifierTests
 
         Rewrite(November, lines => lines[1] = Replaced(lines[1], """{"v":1,""", """{"v":1,"v":1,"""));
 
-        Assert.That(AuditVerifier.Verify(_folder).Break,
+        Assert.That(AuditVerifier.Verify(_audit).Break,
             Is.EqualTo(new ChainBreak(November, 2, 2, ChainProblem.LineUnreadable, EnvelopeProblem.DuplicateField)));
     }
 
@@ -128,7 +129,7 @@ public class AuditVerifierTests
 
         Rewrite(November, lines => lines[1] = [.. lines[1], .. " {}"u8]);
 
-        Assert.That(AuditVerifier.Verify(_folder).Break,
+        Assert.That(AuditVerifier.Verify(_audit).Break,
             Is.EqualTo(new ChainBreak(November, 2, 2, ChainProblem.LineUnreadable, EnvelopeProblem.StrayBytes)));
     }
 
@@ -139,7 +140,7 @@ public class AuditVerifierTests
         Append(November, 2);
 
         TornBytes torn = Tear(November, """{"v":1,"se""");
-        AuditVerdict verdict = AuditVerifier.Verify(_folder);
+        AuditVerdict verdict = AuditVerifier.Verify(_audit);
 
         Assert.That(verdict, Is.EqualTo(new AuditVerdict(2, _tip, null, new TornTail(November, 3, torn.Offset, 10))));
         Assert.That(verdict.IsIntact, Is.True);
@@ -153,7 +154,7 @@ public class AuditVerifierTests
         Tear(November, """{"v":1,"se""");
         Append(December, 1);
 
-        Assert.That(AuditVerifier.Verify(_folder).Break,
+        Assert.That(AuditVerifier.Verify(_audit).Break,
             Is.EqualTo(new ChainBreak(December, 1, 3, ChainProblem.TornNotNamed, null)));
     }
 
@@ -168,7 +169,7 @@ public class AuditVerifierTests
         _tip = _tip with { Torn = [Tear(November, """{"v":1,"se""")] };
         Append(SecondOfNovember, 1);
 
-        AuditVerdict verdict = AuditVerifier.Verify(_folder);
+        AuditVerdict verdict = AuditVerifier.Verify(_audit);
 
         Assert.That(verdict, Is.EqualTo(new AuditVerdict(3, _tip, Break: null, Tear: null)));
     }
@@ -184,12 +185,12 @@ public class AuditVerifierTests
 
         _tip = whole with { Torn = [first] };
         Append(ThirdOfNovember, 1);
-        AuditVerdict oneNamed = AuditVerifier.Verify(_folder);
+        AuditVerdict oneNamed = AuditVerifier.Verify(_audit);
 
         File.Delete(Path.Combine(_folder, ThirdOfNovember));
         _tip = whole with { Torn = [first, empty] };
         Append(ThirdOfNovember, 1);
-        AuditVerdict bothNamed = AuditVerifier.Verify(_folder);
+        AuditVerdict bothNamed = AuditVerifier.Verify(_audit);
 
         Assert.Multiple(() =>
         {
@@ -208,7 +209,7 @@ public class AuditVerifierTests
         _tip = _tip with { Torn = [torn with { Offset = torn.Offset + 1 }] };
         Append(SecondOfNovember, 1);
 
-        Assert.That(AuditVerifier.Verify(_folder).Break,
+        Assert.That(AuditVerifier.Verify(_audit).Break,
             Is.EqualTo(new ChainBreak(SecondOfNovember, 1, 2, ChainProblem.TornNotNamed, null)));
     }
 
@@ -220,7 +221,7 @@ public class AuditVerifierTests
         _tip = _tip with { Torn = [TornBytes.Of(November, 0, "nothing"u8)] };
         Append(November, 1);
 
-        Assert.That(AuditVerifier.Verify(_folder).Break,
+        Assert.That(AuditVerifier.Verify(_audit).Break,
             Is.EqualTo(new ChainBreak(November, 2, 2, ChainProblem.TornNotNamed, null)));
     }
 
@@ -231,7 +232,7 @@ public class AuditVerifierTests
         Append(November, 2);
         Tear(SecondOfNovember, "");
 
-        Assert.That(AuditVerifier.Verify(_folder),
+        Assert.That(AuditVerifier.Verify(_audit),
             Is.EqualTo(new AuditVerdict(2, _tip, null, new TornTail(SecondOfNovember, 1, 0, 0))));
     }
 
@@ -245,7 +246,7 @@ public class AuditVerifierTests
         Append(November, 4);
 
         Rewrite(November, lines => lines.RemoveRange(2, 2));
-        AuditVerdict verdict = AuditVerifier.Verify(_folder);
+        AuditVerdict verdict = AuditVerifier.Verify(_audit);
 
         Assert.Multiple(() =>
         {
@@ -262,10 +263,10 @@ public class AuditVerifierTests
     public void EveryVerdict_SaysWhatItCannotProve()
     {
         Append(November, 2);
-        AuditVerdict whole = AuditVerifier.Verify(_folder);
+        AuditVerdict whole = AuditVerifier.Verify(_audit);
 
         Rewrite(November, lines => lines.RemoveAt(0));
-        AuditVerdict broken = AuditVerifier.Verify(_folder);
+        AuditVerdict broken = AuditVerifier.Verify(_audit);
 
         AuditLimit[] limits = [AuditLimit.TailNotProved, AuditLimit.DurabilityIsTheWriters];
         Assert.Multiple(() =>

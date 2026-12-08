@@ -77,4 +77,22 @@ public enum AuditErrorMessage
         """)]
     [Holes(typeof(RecordUnreadableHoles))]
     RecordUnreadable,
+
+    [Description("""
+        {Audit} holds no {Format} folder, so it holds no record this build reads; earlier formats, whose lines are at its top, aren't read
+        """)]
+    [Holes(typeof(FormatFolderMissingHoles))]
+    FormatFolderMissing,
+
+    [Description("""
+        {Folder} holds no segment of the audit record: a store that opened writes a line, so this record never finished opening or lost its lines, and isn't called intact
+        """)]
+    [Holes(typeof(FormatFolderEmptyHoles))]
+    FormatFolderEmpty,
+
+    [Description("""
+        {Segment} is a link, so the audit record's lines would be read or written wherever it leads; a segment is a file in its folder, never a link
+        """)]
+    [Holes(typeof(SegmentLinkedHoles))]
+    SegmentLinked,
 }

@@ -1,0 +1,139 @@
+{
+  "format": "format-2",
+  "envelope": {
+    "version": 1,
+    "fields": [
+      "v",
+      "seq",
+      "prev",
+      "torn",
+      "record",
+      "hash"
+    ],
+    "tornFields": [
+      "file",
+      "offset",
+      "length",
+      "hash"
+    ]
+  },
+  "kinds": {
+    "call": 1
+  },
+  "record": {
+    "type": "object",
+    "required": [
+      "kind"
+    ],
+    "anyOf": [
+      {
+        "properties": {
+          "kind": {
+            "const": "call"
+          },
+          "schema": {
+            "type": "integer"
+          },
+          "operation": {
+            "type": "string"
+          },
+          "call": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tool": {
+            "type": "string"
+          },
+          "effect": {
+            "type": "object",
+            "properties": {
+              "readOnly": {
+                "type": "boolean"
+              },
+              "destructive": {
+                "type": "boolean"
+              },
+              "idempotent": {
+                "type": "boolean"
+              },
+              "openWorld": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "readOnly",
+              "destructive",
+              "idempotent",
+              "openWorld"
+            ],
+            "additionalProperties": false
+          },
+          "stage": {
+            "enum": [
+              "started",
+              "ended"
+            ]
+          },
+          "outcome": {
+            "enum": [
+              "ran",
+              "failed",
+              "cancelled",
+              "unknown",
+              "playedBack",
+              null
+            ]
+          },
+          "session": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "turn": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "host": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "recording": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "writer": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema",
+          "operation",
+          "call",
+          "tool",
+          "effect",
+          "stage",
+          "outcome",
+          "session",
+          "turn",
+          "host",
+          "at",
+          "writer"
+        ],
+        "additionalProperties": false
+      }
+    ]
+  }
+}
