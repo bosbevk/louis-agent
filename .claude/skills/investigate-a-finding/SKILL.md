@@ -104,10 +104,11 @@ A fix (step 6) is posted without the card, in this order: the rule that settles 
 checked, then the paste block, then the sources.
 
 **Run as a subagent**, the `investigator` agent (`.claude/agents/investigator.md`) started by a session building
-the work, with the scratchpad for a probe named in its brief, it has no card to post and no Louis to tap one, so its
-final report is the whole answer, in the same order: the pick, why, the claims checked, the three options each with
-its pro and its con, the paste block, the sources; for a fix, the order above, with no options. The session that
-asked carries it on. It takes the pick where
+the work, with the scratchpad for a probe named in its brief (the session that starts it names one every time; a
+brief with none gets no probe, and the report names each probe it would have run), it has no card to post and no
+Louis to tap one, so its final report is the whole answer, in the same order: the pick, why, the claims checked,
+the three options each with its pro and its con, the paste block, the sources; for a fix, the order above, with no
+options. The session that asked carries it on. It takes the pick where
 Louis said so (2026-12-02, of unattended work: "when you are stuck or have an finding delegate it to investigate
 finding then pick the one it chooses"), names it in the commit and the plan's *Approved during the build*, and
 otherwise posts the card itself. A paid run, a new ADR or a new package it recommends still goes to Louis on a card.

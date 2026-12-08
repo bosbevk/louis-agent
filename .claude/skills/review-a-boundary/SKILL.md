@@ -133,12 +133,12 @@ Each finding holds, in this order:
 | Medium | Harm only under an unlikely condition, or a guard that holds by accident |
 | Low | Hardening: a second wall where one already holds |
 
-A Critical or High finding blocks the merge, as a safety hole does in `/review-the-code`.
+A Critical or High finding blocks the merge, as a safety hole does in `/review-the-code`. A hole open on `main` that
+the change closes is a finding too, its Test naming each shape the change's tests leave unheld (a link to a file).
 
 In a project thread the report goes in the project's files, `/mnt/project-files/reviews/{id}-boundary-review.md`;
 in Rider and in a subagent it is the reply. Its first paragraph says what was reviewed and at which commit, then
-*Checked* with a line per layer and per guard touched, the *Findings* by severity, *Known limits*, and *Could not
-check*.
+*Checked*, a line per layer and per guard touched, *Findings* by severity, *Known limits*, and *Could not check*.
 
 A test the change rests on that skips here, such as one that runs only on Linux or only with Docker, is evidence
 only where it ran. So *Could not check* names it with the CI job that runs it, and reads that job's own state for

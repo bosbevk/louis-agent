@@ -51,6 +51,12 @@ A step that changes behaviour starts with its test (ADR 0014).
 2. **See it fail for the right reason.** Run just that test, with
    `dotnet test <project> --filter "FullyQualifiedName~MyTests"`. Give a new member a stub,
    `throw new NotImplementedException()`, so the test compiles and fails on its assertion. Keep the output.
+   A test that can only run on Linux, such as one that makes a symbolic link to a file, is seen failing there in
+   seconds: build here, then run the built DLL alone in the SDK's image, never a copy of the repository, which takes
+   ten minutes to copy and build (Louis, 2026-12-08: "we cannot wait 10mins for 1 test").
+   `docker run --rm -v "<repo>/<test project>/bin/Debug/net11.0:/t:ro" mcr.microsoft.com/dotnet/sdk:11.0 bash -c
+   'cp -r /t /w && dotnet test /w/<Project>.dll --filter "FullyQualifiedName~MyTests"'`, with `MSYS_NO_PATHCONV=1`
+   in Git Bash.
 3. **Write the code until it passes.** Then run the project's whole suite, not only the filter, and tidy with
    everything green.
 
