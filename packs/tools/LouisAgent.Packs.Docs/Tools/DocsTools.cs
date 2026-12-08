@@ -33,7 +33,7 @@ public sealed class DocsTools
 
     private static readonly string[] DocExtensions = [".md", ".txt"];
 
-    /// <summary>A search reads every doc, so it skips no folder by its name; it still never goes through a link.</summary>
+    /// <summary>A search reads every doc, so it skips no folder by name; it still never goes through a link.</summary>
     private static readonly HashSet<string> NoFolderSkipped = [];
 
     private readonly WorkspaceBoundary _boundary;
@@ -110,7 +110,7 @@ public sealed class DocsTools
         {
             if (new FileInfo(file).Length > MostBytes) continue;
             int lineNumber = 0;
-            foreach (string line in WorkspaceWalk.ReadLines(file))
+            foreach (string line in WorkspaceWalk.ReadLines(_root, file))
             {
                 lineNumber++;
                 if (!line.Contains(query, StringComparison.OrdinalIgnoreCase)) continue;

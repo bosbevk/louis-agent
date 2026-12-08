@@ -15,11 +15,29 @@ public static class WorkspaceWalk
         EnumerateFiles(folder, WorkspaceFilter.ExcludedDirectories);
 
     /// <summary>
-    /// The lines of a file the walk found, none if it has become a link since: asked just before it is opened, which
-    /// shortens the window for a swap but can't close it.
+    /// The lines of a file the walk found below the root, none if the file or a folder between it and the root has
+    /// become a link since. Asked as the file is opened, which shortens the window for a swap but can't close it.
     /// </summary>
-    public static IEnumerable<string> ReadLines(string file) =>
-        WorkspaceFilter.IsLink(file) ? [] : File.ReadLines(file);
+    public static IEnumerable<string> ReadLines(string root, string file)
+    {
+        // An iterator, so the check runs on the first read, just before the file is opened, not when this is called.
+        if (CrossesALink(root, file)) yield break;
+        foreach (string line in File.ReadLines(file)) yield return line;
+    }
+
+    /// <summary>Whether the file, or any folder between it and the root, is a link.</summary>
+    private static bool CrossesALink(string root, string file)
+    {
+        string top = Path.TrimEndingDirectorySeparator(Path.GetFullPath(root));
+        for (string? at = Path.GetFullPath(file);
+             at is not null && at.Length > top.Length;
+             at = Path.GetDirectoryName(at))
+        {
+            if (WorkspaceFilter.IsLink(at)) return true;
+        }
+
+        return false;
+    }
 
     /// <summary>
     /// The files below the folder, skipping only the folders named here, for a tool whose own words say what it

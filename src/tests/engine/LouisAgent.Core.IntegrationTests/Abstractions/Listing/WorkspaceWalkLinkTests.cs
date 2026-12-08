@@ -122,7 +122,27 @@ public class WorkspaceWalkLinkTests
         File.Move(found, Path.Combine(_base, "moved.txt"));
         Link(found, Path.Combine(_base, "outside", "secret.txt"), toAFile: true);
 
-        Assert.That(WorkspaceWalk.ReadLines(found), Is.Empty);
+        Assert.That(WorkspaceWalk.ReadLines(Path.Combine(_base, "workspace"), found), Is.Empty);
+    }
+
+    /// <summary>
+    /// A file the walk found, whose folder is swapped for a link to a folder outside after the read was asked for but
+    /// before it is opened, is not read through: every folder between the workspace and the file is asked at the open.
+    /// </summary>
+    [Test]
+    public void AFileWhoseFolderIsSwappedForALink_BeforeItIsOpened_IsNotReadThrough()
+    {
+        string workspace = Path.Combine(_base, "workspace");
+        string found = WorkspaceWalk.EnumerateFiles(workspace).Single();
+        var lines = WorkspaceWalk.ReadLines(workspace, found);
+
+        // The read is asked for; then the file's folder becomes a link to one outside, holding a file of its name.
+        File.WriteAllText(Path.Combine(_base, "outside", "inside.txt"), "the outside secret\n");
+        Directory.Move(Path.Combine(workspace, "src"), Path.Combine(_base, "moved"));
+        FolderLink.Make(Path.Combine(workspace, "src"), Path.Combine(_base, "outside"));
+        _links.Add(Path.Combine(workspace, "src"));
+
+        Assert.That(lines, Is.Empty);
     }
 
     /// <summary>Makes the link, or skips the test where this machine can't.</summary>
