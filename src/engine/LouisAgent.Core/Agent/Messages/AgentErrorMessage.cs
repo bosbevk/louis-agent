@@ -1,5 +1,6 @@
 using LouisAgent.Core.Agent.Messages.Holes;
 using LouisAgent.Core.Agent.Messages.Holes.Approvals;
+using LouisAgent.Core.Agent.Messages.Holes.Audit;
 using LouisAgent.Core.Agent.Messages.Holes.Catalog;
 using LouisAgent.Core.Agent.Messages.Holes.Replay;
 using System.ComponentModel;
@@ -55,6 +56,12 @@ public enum AgentErrorMessage
         """)]
     [Holes(typeof(CatalogToolEffectUndeclaredHoles))]
     CatalogToolEffectUndeclared,
+
+    [Description("""
+        Tool '{Tool}' marks '{Field}' readable in the audit where it can't be: a readable value is one string, number, flag or choice the tool takes, named for no secret, marked on its property ([property: ReadableInAudit] on a positional record); take the mark off, or move it.
+        """)]
+    [Holes(typeof(CatalogReadableMarkMisplacedHoles))]
+    CatalogReadableMarkMisplaced,
 
     // A tool's answers replayed: a miss never runs the tool.
     [Description(

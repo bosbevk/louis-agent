@@ -1,5 +1,7 @@
 using System.Reflection;
 using LouisAgent.Abstractions.Tools;
+using LouisAgent.Core.Agent.Audit;
+using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Agent.EngineTools.Clock;
 using LouisAgent.Core.Delegation.Agents;
 
@@ -35,6 +37,18 @@ public class EveryEngineToolDeclaresItsEffectTests
             .Select(tool => $"{tool.type.Name}.{tool.method.Name}");
 
         Assert.That(undeclared, Is.Empty);
+    }
+
+    /// <summary>No tool of core's keeps any of its arguments readable in the audit: every value is hashed.</summary>
+    [Test]
+    public void NoEngineTool_KeepsAnArgumentReadable()
+    {
+        var readable = ToolClasses
+            .SelectMany(type => ToolMethods(type).Select(method => (type, method)))
+            .SelectMany(tool => AuditArgumentRules.Of(AgentCatalog.FunctionOf(tool.method, _ => null!))!.Readable
+                .Select(field => $"{tool.type.Name}.{tool.method.Name}: {field}"));
+
+        Assert.That(readable, Is.Empty);
     }
 
     /// <summary>A tool class's own public instance methods, each one a tool.</summary>

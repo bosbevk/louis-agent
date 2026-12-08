@@ -1,5 +1,7 @@
 using System.Reflection;
 using LouisAgent.Abstractions.Tools;
+using LouisAgent.Core.Agent.Audit;
+using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Orchestrator.Tools;
 using LouisAgent.Orchestrator.Tools.Checks;
 
@@ -27,6 +29,19 @@ public class ToolEffectsTests
             Assert.That(tools.Where(tool => tool.GetCustomAttribute<ToolEffectAttribute>() is null)
                 .Select(tool => tool.Name), Is.Empty);
         });
+    }
+
+    /// <summary>No tool of the orchestrator's keeps any of its arguments readable in the audit.</summary>
+    [Test]
+    public void NoTool_KeepsAnArgumentReadable()
+    {
+        MethodInfo[] tools = [.. ToolsOf(typeof(ServiceTools)), .. ToolsOf(typeof(FixChecks))];
+
+        var readable = tools.SelectMany(tool =>
+            AuditArgumentRules.Of(AgentCatalog.FunctionOf(tool, _ => null!))!.Readable
+                .Select(field => $"{tool.Name}: {field}"));
+
+        Assert.That(readable, Is.Empty);
     }
 
     /// <summary>A tool class's tools as the engine finds them: the public instance methods it declares.</summary>

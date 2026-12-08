@@ -1,8 +1,10 @@
 using System.ComponentModel;
 using System.Reflection;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Tools;
+using LouisAgent.Core.Agent.Audit;
 using LouisAgent.Core.Agent.Messages;
 using LouisAgent.Core.Agent.Messages.Holes.Catalog;
 using LouisAgent.Core.Prompting.Headers.Agent.Drafting;
@@ -55,9 +57,14 @@ internal static class ToolFunctionOptions
                 MessageText.Format(AgentErrorMessage.CatalogToolEffectUndeclared, undeclared));
         }
 
+        // The options the function reads its arguments with, named here so the audit's rules read with the same ones.
+        JsonSerializerOptions arguments = AIJsonUtilities.DefaultOptions;
+        var rules = AuditArgumentRules.For(method, name ?? method.Name, arguments);
+
         return new AIFunctionFactoryOptions
         {
             Name = name,
+            SerializerOptions = arguments,
             Description = method.GetCustomAttribute<DescriptionAttribute>() is { } description
                 ? Filled(AgentEngine.Normalise(description.Description), values)
                 : null,
@@ -66,8 +73,13 @@ internal static class ToolFunctionOptions
                 TransformSchemaNode = (context, node) => WithObjectType(context, WithLfDescription(node)),
                 TransformOptions = ObjectParameters(method)
             },
-            // What the tool does to the world, read once here, so every reader asks the function and never the method.
-            AdditionalProperties = new Dictionary<string, object?> { [ToolEffect.Key] = ToolEffect.Of(method) }
+            // What the tool does to the world, and what the audit may keep readable of its arguments, read once here,
+            // so every reader asks the function and never the method.
+            AdditionalProperties = new Dictionary<string, object?>
+            {
+                [ToolEffect.Key] = ToolEffect.Of(method),
+                [AuditArgumentRules.Key] = rules
+            }
         };
     }
 
