@@ -1,4 +1,5 @@
 using LouisAgent.Core.Agent.Tools;
+using LouisAgent.Core.Audit.Hashing;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Delegation.Agents;
 using Microsoft.Extensions.AI;
@@ -14,13 +15,13 @@ public class StatedLimitsTests
 {
     /// <summary>AskAgent's sentences on its limits, as the model has always read them.</summary>
     private const string TodaysAskLimits = """
-        At most 3 asks per turn, 5 minutes each. A lookup agent's address ("acme.lookup") also takes one of your own tools, and answers once: at most 16 a user turn, 2 minutes each.
-        """;
+                                           At most 3 asks per turn, 5 minutes each. A lookup agent's address ("acme.lookup") also takes one of your own tools, and answers once: at most 16 a user turn, 2 minutes each.
+                                           """;
 
     /// <summary>The description the model reads of one tool, as the engine registers the object's tools.</summary>
     private static string DescriptionOf(object tools, string name)
     {
-        var registry = new ToolRegistry(InMemoryAuditSink.Shared);
+        var registry = new ToolRegistry(InMemoryAuditSink.Shared, AuditHashKey.Process);
         registry.AddPublicMethods(tools);
         return registry.Live.OfType<AIFunction>().Single(tool => tool.Name == name).Description;
     }

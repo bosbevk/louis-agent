@@ -3,6 +3,7 @@ using LouisAgent.Abstractions.Tools;
 using LouisAgent.Core.Agent.Messages;
 using LouisAgent.Core.Agent.Messages.Holes.Audit;
 using LouisAgent.Core.Agent.Tools;
+using LouisAgent.Core.Audit.Hashing;
 using LouisAgent.Core.Audit.Sinks;
 using Microsoft.Extensions.AI;
 
@@ -16,7 +17,7 @@ public class ToolRegistryTests
     [Test]
     public void Add_KeepsNameOrder_WhateverOrderToolsArrive()
     {
-        var registry = new ToolRegistry(InMemoryAuditSink.Shared);
+        var registry = new ToolRegistry(InMemoryAuditSink.Shared, AuditHashKey.Process);
         foreach (string name in new[] { "Write", "Append", "read", "Delete" }) registry.Add(Tool(name));
 
         Assert.That(registry.Live.Select(t => t.Name), Is.EqualTo(new[] { "Append", "Delete", "Write", "read" }),
@@ -26,7 +27,7 @@ public class ToolRegistryTests
     [Test]
     public void Add_ASecondToolWithAName_Throws()
     {
-        var registry = new ToolRegistry(InMemoryAuditSink.Shared);
+        var registry = new ToolRegistry(InMemoryAuditSink.Shared, AuditHashKey.Process);
         registry.Add(Tool("Ping"));
 
         Assert.That(() => registry.Add(Tool("Ping")),
@@ -36,7 +37,7 @@ public class ToolRegistryTests
     [Test]
     public void AddPublicMethods_AddsDeclaredPublicMethodsOnly()
     {
-        var registry = new ToolRegistry(InMemoryAuditSink.Shared);
+        var registry = new ToolRegistry(InMemoryAuditSink.Shared, AuditHashKey.Process);
         registry.AddPublicMethods(new Toolset());
 
         Assert.That(registry.Live.Select(t => t.Name), Is.EqualTo(new[] { "First", "Second" }));
@@ -61,7 +62,7 @@ public class ToolRegistryTests
     public void AddPublicMethods_GivesDescriptionsLfLineEndings()
     {
         // A multi-line [Description] takes the checkout's line endings; the model must get the same bytes everywhere.
-        var registry = new ToolRegistry(InMemoryAuditSink.Shared);
+        var registry = new ToolRegistry(InMemoryAuditSink.Shared, AuditHashKey.Process);
         registry.AddPublicMethods(new CrlfToolset());
 
         Assert.That(registry.Live.Single().Description, Is.EqualTo("Line one\nline two"));
@@ -77,7 +78,7 @@ public class ToolRegistryTests
     [Test]
     public void Contains_IsOrdinal_UnlessAskedOtherwise()
     {
-        var registry = new ToolRegistry(InMemoryAuditSink.Shared);
+        var registry = new ToolRegistry(InMemoryAuditSink.Shared, AuditHashKey.Process);
         registry.Add(Tool("CsvReport"));
 
         Assert.That(registry.Contains("csvreport"), Is.False);
@@ -87,7 +88,7 @@ public class ToolRegistryTests
     [Test]
     public void Remove_TakesTheToolOut()
     {
-        var registry = new ToolRegistry(InMemoryAuditSink.Shared);
+        var registry = new ToolRegistry(InMemoryAuditSink.Shared, AuditHashKey.Process);
         AITool tool = Tool("Gone");
         registry.Add(tool);
 
@@ -98,7 +99,7 @@ public class ToolRegistryTests
     [Test]
     public void RegisterDiscovered_RefusesANameAlreadyUsed()
     {
-        var registry = new ToolRegistry(InMemoryAuditSink.Shared);
+        var registry = new ToolRegistry(InMemoryAuditSink.Shared, AuditHashKey.Process);
         registry.Add(Tool("rider_find"));
 
         Assert.That(registry.RegisterDiscovered("rider_find", "Find in Rider"), Is.False);
@@ -109,7 +110,7 @@ public class ToolRegistryTests
     [Test]
     public async Task WithTheSinkThatKeepsNothing_AToolAdded_RefusesToRun()
     {
-        var registry = new ToolRegistry(NoAuditSink.Instance);
+        var registry = new ToolRegistry(NoAuditSink.Instance, AuditHashKey.Process);
         bool ran = false;
         registry.Add(AIFunctionFactory.Create(() => ran = true, "WriteNote"));
 

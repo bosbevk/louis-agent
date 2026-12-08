@@ -2,6 +2,7 @@ using LouisAgent.Abstractions.Tools;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Audit;
 using LouisAgent.Core.Agent.Replay;
+using LouisAgent.Core.Audit.Hashing;
 using LouisAgent.Core.Audit.Records;
 using LouisAgent.Core.Audit.Sinks;
 using LouisAgent.Core.Config.Choices;
@@ -89,7 +90,7 @@ public class ReplayIsAuditedTests
         var refusing = new NoteTools(refuse: true);
         var sink = new RecordingAuditSink();
         var recorded = new RecordedTool(AIFunctionFactory.Create(refusing.WriteNote), _folder.Store);
-        var audited = new AuditedTool(recorded, sink, TimeProvider.System);
+        var audited = new AuditedTool(recorded, sink, AuditHashKey.Process, TimeProvider.System);
 
         using (Flow(WebReplayMode.Replay, model: true))
             Assert.CatchAsync<ToolReplayMissException>(async () =>

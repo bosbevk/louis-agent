@@ -3,6 +3,7 @@ using LouisAgent.Core.Agent.Messages;
 using LouisAgent.Core.Agent.Messages.Holes.Audit;
 using LouisAgent.Core.Agent.Replay;
 using LouisAgent.Core.Agent.Tools;
+using LouisAgent.Core.Audit.Hashing;
 using LouisAgent.Core.Audit.Records;
 using LouisAgent.Core.Audit.Sinks;
 using LouisAgent.Core.Usage.Records;
@@ -20,11 +21,15 @@ namespace LouisAgent.Core.Agent.Audit;
 /// name and its schema are the same to the model.
 /// </remarks>
 /// <seealso href="https://refactoring.guru/design-patterns/decorator">Refactoring.Guru: Decorator</seealso>
-public sealed class AuditedTool(AIFunction inner, IAuditSink sink, TimeProvider clock) : DelegatingAIFunction(inner)
+public sealed class AuditedTool(AIFunction inner, IAuditSink sink, AuditHashKey hashKey, TimeProvider clock)
+    : DelegatingAIFunction(inner)
 {
     /// <summary>The tool, audited around; a tool that is only declared, and never run here, stays as it is.</summary>
-    public static AITool Around(AITool tool, IAuditSink sink, TimeProvider clock) =>
-        tool is AIFunction function ? new AuditedTool(function, sink, clock) : tool;
+    public static AITool Around(AITool tool, IAuditSink sink, AuditHashKey hashKey, TimeProvider clock) =>
+        tool is AIFunction function ? new AuditedTool(function, sink, hashKey, clock) : tool;
+
+    /// <summary>The key this tool's records hash their values under.</summary>
+    internal AuditHashKey HashKey => hashKey;
 
     /// <summary>The tool it audits.</summary>
     internal AIFunction Inner => InnerFunction;

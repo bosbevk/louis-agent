@@ -11,6 +11,7 @@ using LouisAgent.Core.Agent.Messages.Holes.Discovery;
 using LouisAgent.Core.Agent.Messages.Holes.Toolsets;
 using LouisAgent.Core.Agent.Audit;
 using LouisAgent.Core.Agent.Replay;
+using LouisAgent.Core.Audit.Hashing;
 using LouisAgent.Core.Audit.Sinks;
 using LouisAgent.Core.Sessions.Replay.Store;
 
@@ -24,10 +25,12 @@ namespace LouisAgent.Core.Agent.Tools;
 /// tools (<paramref name="supportsTools"/> false), it won't register tools discovered elsewhere either. When the engine
 /// keeps recordings (<paramref name="replay"/>), every tool is recorded around as it comes in, so a free replay
 /// plays back what each tool answered; every tool is audited around that through <paramref name="audit"/>, so each
-/// call is in the record, timed by <paramref name="clock"/>, the real one, never the agent's own.
+/// call is in the record, timed by <paramref name="clock"/>, the real one, never the agent's own, its values hashed
+/// under <paramref name="hashKey"/>.
 /// </summary>
 internal sealed class ToolRegistry(
     IAuditSink audit,
+    AuditHashKey hashKey,
     bool supportsTools = true,
     ReplayStore? replay = null,
     TimeProvider? clock = null)
@@ -61,7 +64,7 @@ internal sealed class ToolRegistry(
 
         // Audited outside the recording, so a call played back from a recording is in the audit record too.
         AITool recorded = RecordedTool.Around(tool, replay);
-        Live.Insert(~at, AuditedTool.Around(recorded, audit, clock ?? TimeProvider.System));
+        Live.Insert(~at, AuditedTool.Around(recorded, audit, hashKey, clock ?? TimeProvider.System));
     }
 
     /// <summary>

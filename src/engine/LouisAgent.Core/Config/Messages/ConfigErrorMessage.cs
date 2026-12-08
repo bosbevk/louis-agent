@@ -75,4 +75,9 @@ public enum ConfigErrorMessage
                  Neither Agent:AuditDirectory nor Agent:LogDirectory names a folder and the program gives no audit sink of its own, so no tool call could be recorded and none would run: name a folder for the record, or give the host a sink.
                  """)]
     AuditWithoutFolder,
+
+    [Description("""
+                 Agent:AuditHashKey must be base64 of 32 to 64 random bytes: set one such key, or leave it empty for a key made for each run.
+                 """)]
+    AuditHashKeyUnusable,
 }

@@ -1,4 +1,5 @@
 using LouisAgent.Core.Audit.Files;
+using LouisAgent.Core.Audit.Hashing;
 using LouisAgent.Core.Audit.Integrity;
 using LouisAgent.Core.Audit.Platform;
 using LouisAgent.Core.Audit.Records;
@@ -61,6 +62,32 @@ public class AuditRecordTests
 
         Assert.That(log, Does.Not.Contain("read as unknown"));
     }
+
+    /// <summary>
+    /// The start log names the key an operator's values hash under, where it came from, and the process key a
+    /// visitor's hash under, with a sink of the program's own too, and never the key itself.
+    /// </summary>
+    [Test]
+    public void TheStartLog_NamesBothKeysIds_AndNeverAKey()
+    {
+        string key = Convert.ToBase64String(Enumerable.Range(0, 32).Select(at => (byte)(at * 5)).ToArray());
+        var options = new AgentOptions { AuditHashKey = key };
+
+        string log = StderrOf(() => AuditRecord.Open(options, Limits, new RecoveringSink(0)));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(log, Does.Contain(
+                $"under key {AuditHashKey.Of(options).Id} (configured), a visitor's under this process's key {AuditHashKey.Process.Id}"));
+            Assert.That(log, Does.Not.Contain(key[..8]));
+        });
+    }
+
+    /// <summary>With no key set, an operator's values hash under the process key too, and the log says so.</summary>
+    [Test]
+    public void WithNoKey_TheStartLog_NamesTheProcessKeyForBoth() =>
+        Assert.That(StderrOf(() => AuditRecord.Open(new AgentOptions(), Limits, new RecoveringSink(0))),
+            Does.Contain($"under key {AuditHashKey.Process.Id} (made for this process)"));
 
     /// <summary>
     /// With no sink of the program's own, the record is the chained file in audit/ under the log folder.

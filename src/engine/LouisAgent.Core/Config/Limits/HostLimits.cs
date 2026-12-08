@@ -34,6 +34,16 @@ public sealed class HostLimits
     [SettingRange(typeof(TimeSpan), SettingBounds.OneSecond, SettingBounds.OneDay)]
     public TimeSpan AuditLockTimeout { get; set; } = TimeSpan.FromSeconds(30);
 
+    /// <summary>
+    /// The most characters of a value the audit record may keep readable; a host may lower it, never raise it, since
+    /// the value is the model's text before any tool checked it.
+    /// </summary>
+    [SettingRange(1, MostAuditReadableCharacters)]
+    public int AuditReadableCharacters { get; set; } = MostAuditReadableCharacters;
+
+    /// <summary>The most readable characters a host may let the audit record keep of one value.</summary>
+    public const int MostAuditReadableCharacters = 256;
+
     /// <summary>How long the host waits for its traces to be sent when it ends.</summary>
     [SettingRange(typeof(TimeSpan), SettingBounds.OneSecond, SettingBounds.OneDay)]
     public TimeSpan TelemetryFlushWait { get; set; } = TimeSpan.FromSeconds(3);

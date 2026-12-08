@@ -2,6 +2,7 @@ using System.Text;
 using LouisAgent.Abstractions.Tools.Outcomes;
 using LouisAgent.Core.Agent.Audit;
 using LouisAgent.Core.Agent.Tools;
+using LouisAgent.Core.Audit.Hashing;
 using LouisAgent.Core.Audit.Records;
 using LouisAgent.Core.Audit.Sinks;
 using LouisAgent.Core.Usage.Records;
@@ -224,7 +225,7 @@ public class AuditedToolTests
 
     /// <summary>The tool under test, audited through the test's sink, its clock fixed.</summary>
     private AIFunction Audited(AIFunction tool) =>
-        (AIFunction)AuditedTool.Around(tool, _sink, new FakeTimeProvider(Now));
+        (AIFunction)AuditedTool.Around(tool, _sink, AuditHashKey.Process, new FakeTimeProvider(Now));
 
     /// <summary>A failure of the kind named, as a tool would throw it.</summary>
     private static Exception Failure(Type kind) =>

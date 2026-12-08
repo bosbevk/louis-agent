@@ -127,6 +127,16 @@ public sealed class AgentOptions
     }
 
     /// <summary>
+    /// The key the audit record hashes values under, a secret: base64 of 32 to 64 random bytes. With none, a key is
+    /// made for the process and never written, so hashes match only while it runs.
+    /// </summary>
+    public string? AuditHashKey
+    {
+        get;
+        set => field = SettingText.Given(value);
+    }
+
+    /// <summary>
     /// Whether every model request is recorded in the usage ledger, in the log folder; on unless turned off.
     /// </summary>
     public bool UsageLedger { get; set; } = true;

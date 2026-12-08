@@ -2,6 +2,7 @@ using System.Reflection;
 using LouisAgent.Abstractions.Tools;
 using LouisAgent.Core.Agent.Tools;
 using LouisAgent.Core.Agent.Toolsets;
+using LouisAgent.Core.Audit.Hashing;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Web;
@@ -45,7 +46,7 @@ public class StatedValuesTests
     {
         var unfilled = StatingTools().SelectMany(tools =>
         {
-            var registry = new ToolRegistry(InMemoryAuditSink.Shared);
+            var registry = new ToolRegistry(InMemoryAuditSink.Shared, AuditHashKey.Process);
             registry.AddPublicMethods(tools);
             return registry.Live.OfType<AIFunction>()
                 .SelectMany(tool => Holes(tool.Description).Select(hole => $"{tool.Name}: {hole}"));

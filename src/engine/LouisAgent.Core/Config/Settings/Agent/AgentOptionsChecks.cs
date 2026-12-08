@@ -39,7 +39,7 @@ internal sealed class AgentOptionsChecks : IValidateOptions<AgentOptions>
 
         // A seed without its version can't be planted, so every skill would fail once a new skills folder opens.
         if (options.SkillsSeedDirectory is { } versioned && Directory.Exists(versioned)
-            && SeedVersion.Of(versioned) is null)
+                                                         && SeedVersion.Of(versioned) is null)
         {
             var unversioned = new SkillsSeedUnversionedHoles(versioned);
             failures.Add(MessageText.Format(ConfigErrorMessage.SkillsSeedUnversioned, unversioned));
@@ -51,6 +51,10 @@ internal sealed class AgentOptionsChecks : IValidateOptions<AgentOptions>
             var noSuchUser = new RunAsNoSuchUserHoles(options.Scripts.RunAs!);
             failures.Add(MessageText.Format(ConfigErrorMessage.RunAsNoSuchUser, noSuchUser));
         }
+
+        // A key that is set but can't be used stops the host here, before anything is hashed, and is never named.
+        if (options.AuditHashKey is { } hashKey && !AuditHashKeySetting.TryRead(hashKey, out _))
+            failures.Add(MessageText.Format(ConfigErrorMessage.AuditHashKeyUnusable));
 
         return failures.Count == 0 ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(failures);
     }

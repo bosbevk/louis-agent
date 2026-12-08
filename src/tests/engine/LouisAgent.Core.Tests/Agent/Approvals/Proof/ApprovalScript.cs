@@ -2,6 +2,7 @@ using LouisAgent.Core.Agent.Tools;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent.Turns;
 using LouisAgent.Core.Agent.Turns.Guards;
+using LouisAgent.Core.Audit.Hashing;
 using LouisAgent.Testing;
 using Microsoft.Extensions.AI;
 
@@ -45,7 +46,8 @@ internal sealed class ApprovalScript
     /// </summary>
     public static IChatClient PipelineOver(IChatClient model, bool concurrent) =>
         ChatPipeline.Build(model,
-            new ToolCallGuards(new ToolRegistry(InMemoryAuditSink.Shared), new FakeChatClient(), new EngineLimits()),
+            new ToolCallGuards(new ToolRegistry(InMemoryAuditSink.Shared, AuditHashKey.Process), new FakeChatClient(),
+                new EngineLimits()),
             usageSink: null, usageMapper: null, concurrentToolCalls: concurrent,
             toolRounds: new TurnLimits().ToolRounds);
 
