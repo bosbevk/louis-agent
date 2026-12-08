@@ -4,6 +4,7 @@ using System.Text.Json.Nodes;
 using System.Text.Json.Serialization.Metadata;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Tools.Audit;
+using LouisAgent.Core.Agent.Audit.Arguments.Drafts;
 using LouisAgent.Core.Agent.Messages;
 using LouisAgent.Core.Agent.Messages.Holes.Audit;
 using Microsoft.Extensions.AI;
@@ -22,10 +23,12 @@ namespace LouisAgent.Core.Agent.Audit.Arguments;
 /// </remarks>
 internal sealed class AuditArgumentRules
 {
-    private AuditArgumentRules(JsonSerializerOptions options, IReadOnlyList<string> readable)
+    private AuditArgumentRules(JsonSerializerOptions options, IReadOnlyList<string> readable,
+        IReadOnlyList<ReadableDraft> drafts)
     {
         Options = options;
         Readable = readable;
+        Drafts = drafts;
     }
 
     /// <summary>The key the rules sit under in a function's additional properties.</summary>
@@ -37,6 +40,9 @@ internal sealed class AuditArgumentRules
     /// <summary>The JSON names of the fields kept readable, a record's as <c>draft.name</c>.</summary>
     public IReadOnlyList<string> Readable { get; }
 
+    /// <summary>The draft records with marked fields, each read as the binder reads it.</summary>
+    public IReadOnlyList<ReadableDraft> Drafts { get; }
+
     /// <summary>The rules a function carries, or none for one no method of ours made.</summary>
     public static AuditArgumentRules? Of(AITool tool) =>
         tool.AdditionalProperties.TryGetValue(Key, out object? carried) ? carried as AuditArgumentRules : null;
@@ -44,35 +50,42 @@ internal sealed class AuditArgumentRules
     /// <summary>The rules of a tool method, read with the options its function reads its arguments with.</summary>
     public static AuditArgumentRules For(MethodInfo method, string tool, JsonSerializerOptions options)
     {
-        var readable = method.GetParameters()
-            .Where(parameter => !IsSuppliedByTheHost(parameter.ParameterType))
-            .SelectMany(parameter => ReadableIn(parameter, tool, options))
-            .ToList();
-        return new AuditArgumentRules(options, readable);
-    }
+        var readable = new List<string>();
+        var drafts = new List<ReadableDraft>();
+        foreach (var parameter in method.GetParameters().Where(p => !IsSuppliedByTheHost(p.ParameterType)))
+        {
+            string name = parameter.Name!;
+            JsonTypeInfo type = options.GetTypeInfo(parameter.ParameterType);
+            if (parameter.IsDefined(typeof(ReadableInAuditAttribute), inherit: false))
+            {
+                readable.Add(Checked(tool, name, name, type));
+                continue;
+            }
 
-    /// <summary>A parameter's readable names: itself when marked, else a record's marked fields.</summary>
-    private static IEnumerable<string> ReadableIn(ParameterInfo parameter, string tool, JsonSerializerOptions options)
-    {
-        JsonTypeInfo type = options.GetTypeInfo(parameter.ParameterType);
-        if (parameter.IsDefined(typeof(ReadableInAuditAttribute), inherit: false))
-            return [Checked(tool, parameter.Name!, parameter.Name!, type)];
-        return type.Kind == JsonTypeInfoKind.Object ? MarkedFieldsOf(type, parameter.Name!, tool) : [];
+            // A record with marked fields is a draft, read whole at call time; anything else keeps nothing.
+            var fields = type.Kind == JsonTypeInfoKind.Object ? MarkedFieldsOf(type, name, tool) : [];
+            if (fields.Count == 0) continue;
+            readable.AddRange(fields.Select(field => $"{name}.{field.Name}"));
+            drafts.Add(new ReadableDraft(name, type, fields));
+        }
+
+        return new AuditArgumentRules(options, readable, drafts);
     }
 
     /// <summary>
     /// A record's marked fields, each checked, once its constructor marks nothing its property doesn't.
     /// </summary>
-    private static IEnumerable<string> MarkedFieldsOf(JsonTypeInfo record, string parameter, string tool)
+    private static List<JsonPropertyInfo> MarkedFieldsOf(JsonTypeInfo record, string parameter, string tool)
     {
         if (MarkedOnItsConstructorAlone(record).FirstOrDefault() is { } unmarked)
             throw Misplaced(tool, $"{parameter}.{unmarked}");
 
-        return record.Properties
+        var marked = record.Properties
             .Where(field => field.AttributeProvider?.IsDefined(typeof(ReadableInAuditAttribute), false) == true)
-            .Select(field => Checked(tool, $"{parameter}.{field.Name}", field.Name,
-                record.Options.GetTypeInfo(field.PropertyType)))
             .ToList();
+        foreach (var field in marked)
+            _ = Checked(tool, $"{parameter}.{field.Name}", field.Name, record.Options.GetTypeInfo(field.PropertyType));
+        return marked;
     }
 
     /// <summary>

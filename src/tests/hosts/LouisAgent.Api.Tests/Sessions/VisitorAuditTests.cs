@@ -76,7 +76,7 @@ public class VisitorAuditTests
             .Select(record => record.HashKeyId), Is.Not.Empty.And.All.EqualTo(AuditHashKey.Process.Id));
     }
 
-    /// <summary>The ambience of a visitor's turn sets the turn's identity from the session, for the turn only.</summary>
+    /// <summary>A visitor's turn's ambience sets the turn's identity from the session, for the turn only.</summary>
     [Test]
     public void TheTurnsAmbience_SetsTheVisitorsIdentity_ForTheTurnOnly()
     {
@@ -97,7 +97,7 @@ public class VisitorAuditTests
         });
     }
 
-    /// <summary>An engine on the host's configured key, whose model calls the tool named once and then answers.</summary>
+    /// <summary>An engine on the host's configured key, whose model calls the tool named, then answers.</summary>
     private static (AgentEngine Engine, AgentOptions Options) EngineOver(InMemoryAuditSink sink, object tools,
         string tool = nameof(NoteTools.Note))
     {
@@ -150,7 +150,7 @@ public class VisitorAuditTests
     /// <summary>A tool that, asked, takes a note in work of its own, as a nested agent would.</summary>
     private sealed class NestedTools
     {
-        /// <summary>The audited note, once the engine holds it; not public, since each public method is a tool.</summary>
+        /// <summary>The audited note, once the engine holds it; not public, as each public member is a tool.</summary>
         internal AIFunction? Inner;
 
         /// <summary>Asks for a note to be taken, in the background.</summary>

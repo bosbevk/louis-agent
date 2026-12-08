@@ -23,14 +23,15 @@ public class AuditArgumentsLineTests
 
     /// <summary>
     /// A cut branch, a kept flag, a remote hashed for its URL, a hashed number and flag, a null, a text .NET can't
-    /// read and a stray key, on one line.
+    /// read, a draft with its kept title, an object in its compact form and a stray key, on one line.
     /// </summary>
     [Test]
     public async Task ALineOfEveryKindOfValue_MatchesItsGolden()
     {
         string sent = """
             {"branch":"feature/a-long-branch-name","force":true,"remote":"https://user:secret@host/repo",
-            "text":"\uD800","quiet":false,"count":3,"payload":null,"stray":"a value"}
+            "text":"\uD800","quiet":false,"count":3,"payload":null,"draft":{"title":"Plan","body":"private"},
+            "shape":{ "b":"é", "c":"<" },"stray":"a value"}
             """;
         var arguments = From(sent);
         var tool = AgentCatalog.FunctionOf(typeof(NoteTools).GetMethod(nameof(NoteTools.Note))!,

@@ -41,8 +41,9 @@ public class AuditArgumentsTests
     [Test]
     public async Task OneValueWrittenTwoWays_HashesAlike()
     {
-        var plain = await LineOf(From("""{"text":"é","payload":{"a":1}}"""), Key, Defaults);
-        var escaped = await LineOf(From("""{"text":"é","payload":{ "a" : 1 }}"""), Key, Defaults);
+        var plain = await LineOf(From("""{"text":"é","payload":{"a":1,"b":"é<"}}"""), Key, Defaults);
+        var escaped = await LineOf(From("""{"text":"é","payload":{ "a" : 1, "b":"é<" }}"""), Key,
+            Defaults);
 
         Assert.That(escaped.Arguments, Is.EqualTo(plain.Arguments));
     }

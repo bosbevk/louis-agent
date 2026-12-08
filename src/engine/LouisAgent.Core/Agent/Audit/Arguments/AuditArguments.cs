@@ -2,6 +2,7 @@ using System.Buffers.Binary;
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
+using LouisAgent.Core.Agent.Audit.Arguments.Drafts;
 using LouisAgent.Core.Audit.Hashing;
 using LouisAgent.Core.Audit.Records.Arguments;
 using LouisAgent.Core.Config.Limits;
@@ -32,14 +33,21 @@ internal sealed record AuditArguments(IReadOnlyList<AuditArgument> Declared, Und
     {
         JsonSerializerOptions options = rules?.Options ?? AIJsonUtilities.DefaultOptions;
         IReadOnlyList<string> readable = rules?.Readable ?? [];
+        IReadOnlyList<ReadableDraft> drafts = rules?.Drafts ?? [];
         var names = DeclaredNamesOf(tool);
         var known = new HashSet<string>(names, StringComparer.Ordinal);
 
-        var declared = names
-            .Where(arguments.ContainsKey)
-            .Select(name => EntryOf(name, AuditValueBytes.Of(arguments[name], options), readable.Contains(name), key,
-                limits.AuditReadableCharacters))
-            .ToList();
+        // Each argument, then a draft's marked fields after its whole hash, as the method received them.
+        var declared = new List<AuditArgument>();
+        foreach (string name in names.Where(arguments.ContainsKey))
+        {
+            declared.Add(EntryOf(name, AuditValueBytes.Of(arguments[name], options), readable.Contains(name), key,
+                limits.AuditReadableCharacters));
+            var fields = drafts.FirstOrDefault(draft => draft.Parameter == name)?.FieldsOf(arguments[name]) ?? [];
+            declared.AddRange(fields.Select(field => EntryOf(field.Path, AuditValueBytes.Of(field.Value, options),
+                readable: true, key, limits.AuditReadableCharacters)));
+        }
+
         var undeclared = arguments.Keys.Where(name => !known.Contains(name)).ToList();
         return new AuditArguments(declared, undeclared.Count == 0 ? null : Summed(undeclared, arguments, options, key));
     }

@@ -61,13 +61,19 @@ internal static class AuditedCall
     /// <summary>The line as the record writes it.</summary>
     public static string TextOf(AuditEvent line) => Encoding.UTF8.GetString(AuditJson.BytesOf(line));
 
-    /// <summary>A note-taking tool with a readable branch, flag and remote, and values that are hashed.</summary>
+    /// <summary>A note's draft, its title readable and its body hashed.</summary>
+    public sealed record NoteDraft([property: ReadableInAudit] string? Title, string? Body);
+
+    /// <summary>
+    /// A note-taking tool with a readable branch, flag and remote, a draft with a readable title, and values that
+    /// are hashed.
+    /// </summary>
     public sealed class NoteTools
     {
         /// <summary>Takes a note.</summary>
         [ToolEffect(ReadOnly = true, OpenWorld = false)]
         public string Note([ReadableInAudit] string? branch = null, [ReadableInAudit] bool force = false,
             string? text = null, bool quiet = false, int count = 0, object? payload = null,
-            [ReadableInAudit] string? remote = null) => "noted";
+            [ReadableInAudit] string? remote = null, NoteDraft? draft = null, object? shape = null) => "noted";
     }
 }
