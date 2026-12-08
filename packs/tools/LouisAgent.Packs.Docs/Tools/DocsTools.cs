@@ -4,6 +4,7 @@ using LouisAgent.Abstractions.Guardrails.Workspace;
 using LouisAgent.Abstractions.Measures;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Tools;
+using LouisAgent.Abstractions.Tools.Listing;
 using LouisAgent.Packs.Docs.Messages;
 using LouisAgent.Packs.Docs.Messages.Holes.Paths;
 using LouisAgent.Packs.Docs.Messages.Holes.Search;
@@ -99,9 +100,9 @@ public sealed class DocsTools
         maxResults = Math.Clamp(maxResults, 1, MostMatches);
 
         var matches = new List<string>();
-        // In the order of the paths as the model sees them, with /, so a search answers the same on every system.
-        foreach (string file in Directory.EnumerateFiles(_root, "*", SearchOption.AllDirectories)
-                     .Where(IsDoc).OrderBy(Relative, StringComparer.Ordinal))
+        // In the order of the paths as the model sees them, with /, so a search answers the same on every system; never
+        // through a link, so it stays inside the docs.
+        foreach (string file in WorkspaceWalk.EnumerateFiles(_root).Where(IsDoc).OrderBy(Relative, StringComparer.Ordinal))
         {
             if (new FileInfo(file).Length > MostBytes) continue;
             int lineNumber = 0;

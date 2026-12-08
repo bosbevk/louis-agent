@@ -17,12 +17,12 @@
 | Kind | Done | Open |
 |---|---|---|
 | Features (`F`) | 200 | 85 |
-| Fixes (`FX`) | 375 | 13 |
+| Fixes (`FX`) | 376 | 12 |
 | Cleanups (`CL`) | 64 | 33 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
 
-## Open (131)
+## Open (130)
 
 The open rows are in build order. The focus is the framework, getting it ready for the bill checker, its first app,
 as [the roadmap](../../ROADMAP.md) says, and Puls is sidelined until further notice. So the framework's track and
@@ -100,7 +100,6 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | F196 | The Git pack's Push, Pull and Fetch take any URL as the remote, so the agent can push the workspace to any address; refuse a remote that isn't a configured remote's name | Later |
 | F194 | Monthly retention of the audit record: months older than a set age are deleted, and the verifier starts from the deleted month's last hash, since the chain runs across months | Later |
 | F195 | The engine's own tools mark what names their target (`UseSkill.name`, `AskAgent.address`, `ReadAgentWork.address`), so the audit record shows which skill ran and which agent was asked, once a visitor's turn keeps nothing readable | Later |
-| FX322 | `DotNetListProjects` and the docs pack's `SearchDocs` walk with `SearchOption.AllDirectories`, so a link inside the folder they walk is followed; both could take `WorkspaceWalk` as FX319's searches do | Later |
 | CL88 | Review .NET 11's Blazor analyzer warnings, BL0012 (4 calls) and BL0016 (15 calls), each by its callers, with both rules kept on | Later |
 | FX324 | A peer sub-session's create is sent with the turn's token, so a stop that lands while the peer answers loses the child's id and only the peer's idle timeout ends it (`PeerSession`), as the evals' open did before CL87 | Later |
 | FX323 | `APackInstallsAsAPackageTests` packs at a fixed 1.0.0, so a stale 1.0.0 in the machine's NuGet cache builds its program against old code; it fails locally while CI, with an empty cache, passes | Later |
@@ -374,10 +373,11 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (375 done)
+## Fixes (376 done)
 
 | Id | When | What |
 |---|---|---|
+| FX322 | 2026-12-08 | `DotNetListProjects` and `SearchDocs` walk with `WorkspaceWalk`, so a link never leads them outside their folder |
 | FX396 | 2026-12-08 | The orchestrator's progress lines fill their holes from their named records, not anonymous objects |
 | FX395 | 2026-12-08 | The MCP and API docs say a caller with no key is recorded as the operator, and F42.3.3 owns what such a caller counts as |
 | FX394 | 2026-12-08 | The audit's readable cap is held to 1 to 256 when an engine is built, limits made in code too |
