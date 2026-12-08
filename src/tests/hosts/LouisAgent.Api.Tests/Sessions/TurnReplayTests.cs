@@ -1,3 +1,4 @@
+using LouisAgent.Abstractions.Tools;
 using LouisAgent.Api.Config.Limits;
 using LouisAgent.Choices;
 using LouisAgent.Core.Config.Limits;
@@ -25,6 +26,7 @@ public class TurnReplayTests
     {
         /// <summary>The replay in force, or none.</summary>
         [System.ComponentModel.Description("Says which recorded trial this turn reads or writes")]
+        [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
         public string WhichTrial() => SessionReplay.Current is { } replay ? $"{replay.Web}:{replay.Of}" : "none";
     }
 

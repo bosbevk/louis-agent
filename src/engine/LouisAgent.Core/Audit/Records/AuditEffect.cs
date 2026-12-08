@@ -8,4 +8,10 @@ namespace LouisAgent.Core.Audit.Records;
 /// <param name="Destructive">It may change or remove what was there.</param>
 /// <param name="Idempotent">Doing it twice leaves the same as doing it once.</param>
 /// <param name="OpenWorld">It reaches past this machine, to a network, a device or another service.</param>
-public sealed record AuditEffect(bool ReadOnly, bool Destructive, bool Idempotent, bool OpenWorld);
+/// <param name="Source">Whether the tool declared these, or they are the worst case assumed for it.</param>
+public sealed record AuditEffect(
+    bool ReadOnly,
+    bool Destructive,
+    bool Idempotent,
+    bool OpenWorld,
+    EffectSource Source);

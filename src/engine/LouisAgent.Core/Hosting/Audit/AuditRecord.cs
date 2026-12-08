@@ -1,6 +1,8 @@
 using LouisAgent.Abstractions.Logging;
 using LouisAgent.Abstractions.Messages;
+using LouisAgent.Choices;
 using LouisAgent.Core.Audit.Files;
+using LouisAgent.Core.Audit.Hashing;
 using LouisAgent.Core.Audit.Platform;
 using LouisAgent.Core.Audit.Sinks;
 using LouisAgent.Core.Config;
@@ -31,8 +33,16 @@ public static class AuditRecord
     public static IAuditSink Open(AgentOptions agent, HostLimits limits, IAuditSink? own)
     {
         IAuditSink record = own is null ? FileIn(FolderOf(agent), limits) : Owned(own);
-        Recover(record);
+        SayKeys(AuditHashKey.Of(agent));
+        OpenTheRecord(record);
         return record;
+    }
+
+    // Each key is named by its id alone, so a reader can match a line to its key and the key is never written.
+    private static void SayKeys(AuditHashKey operators)
+    {
+        var keys = new AuditHashKeysHoles(operators.Id, operators.Source.Wire(), AuditHashKey.Process.Id);
+        Log.Log(LogLevel.Information, HostingLogMessage.AuditHashKeys, keys);
     }
 
     /// <summary>The folder the file is kept in: the one named for it, else audit/ under the log folder.</summary>
@@ -79,9 +89,9 @@ public static class AuditRecord
     }
 
     // Waited for here, as the price table's load is, so no engine runs a tool before a gone process's calls are ended.
-    private static void Recover(IAuditSink record)
+    private static void OpenTheRecord(IAuditSink record)
     {
-        int unknown = record.RecoverAsync(CancellationToken.None).GetAwaiter().GetResult();
+        int unknown = record.OpenAsync(CancellationToken.None).GetAwaiter().GetResult();
         if (unknown == 0) return;
 
         var recovered = new AuditCallsRecoveredUnknownHoles(unknown);

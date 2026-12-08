@@ -1,5 +1,6 @@
 using System.Globalization;
 using LouisAgent.Core.Audit.Files;
+using LouisAgent.Core.Audit.Hashing;
 using LouisAgent.Core.Audit.Platform;
 using LouisAgent.Core.Audit.Records;
 using LouisAgent.Core.Audit.Sinks;
@@ -19,14 +20,16 @@ bool holds = args is [_, _, _, _, "hold"];
 AuditFileStore store =
     AuditFileStore.Create(folder, new OsFileLock(), new OsFolderSync(), TimeProvider.System, new HostLimits());
 var sink = new ChainedAuditSink(store);
-var effect = new AuditEffect(ReadOnly: false, Destructive: false, Idempotent: true, OpenWorld: false);
+var effect = new AuditEffect(ReadOnly: false, Destructive: false, Idempotent: true, OpenWorld: false,
+    Source: EffectSource.Declared);
 
 while (!File.Exists(go)) await Task.Delay(TimeSpan.FromMilliseconds(5));
 
 for (int number = 1; number <= count; number++)
 {
-    var record = new AuditEvent($"{writer}-{number}", null, "WriteFile", effect, AuditStage.Started, null, null, null,
-        "test", TimeProvider.System.GetUtcNow());
+    var record = new AuditEvent.ToolCall($"{writer}-{number}", null, "WriteFile", effect, Arguments: [],
+        AuditHashKey.Process.Id, AuditStage.Started,
+        Outcome: null, Session: null, Turn: null, "test", TimeProvider.System.GetUtcNow());
     await sink.WriteAsync(record, CancellationToken.None);
 }
 

@@ -128,8 +128,11 @@ tool says it with `[ToolEffect]` on its method, from `LouisAgent.Abstractions`, 
 When the engine makes a tool's function, it reads that once into a `ToolEffect` and puts it in the function's
 `AdditionalProperties`, under a key named for the type. So anything later, the MCP server's annotations or a policy
 that asks before a risky call, asks the function with `ToolEffect.Of(tool)` and never looks at an attribute. The
-effect survives a wrapper too, as on the skill door. A tool found at run time, such as one of Rider's, or a host's
-own tool class that declares nothing, reads as `ToolEffect.Undeclared`: destructive and open-world, so what was never
+effect survives a wrapper too, as on the skill door. A tool method with no `[ToolEffect]` is refused right there, when
+its function is made, with an error that names the tool and its class, whichever assembly it comes from. Every
+registration goes through that one place, so a host stops when it builds its first engine, for each toolset it
+loads then, and a role's optional toolset stops the first session that opens it. Only a function made some other
+way can still carry no effect, and it reads as `ToolEffect.Undeclared`: destructive and open-world, so what was never
 said gets more care, not less. A toolset's `ParallelSafe` answers a different question, whether calls may run at
 once, and implies nothing about a tool's effect.
 
@@ -652,7 +655,7 @@ ask or refuse. Everything after that answer is the engine's, the same whichever 
 The policy is the host's, one small class behind `IApprovalPolicy`, named on the builder with `Approvals(…)`. It is
 asked with the tool's declared effect, its name, and the turn's identity. A host that names none gets
 `AskBeforeDestructive`, which runs anything that only reads or changes without destroying, and asks about anything
-destructive, a tool that declares nothing among them. The coding demo names its own, which asks only before a push,
+destructive, a function that carries no effect among them. The coding demo names its own, which asks only before a push,
 since asking before every file the coding agent writes would stop it at every step.
 
 `ToolGate` puts the answer on the turn's tools. A tool to run is left as it is. A tool to ask about is wrapped in
@@ -770,7 +773,8 @@ cost and the logs what a process was doing; the audit says which tool ran and wh
 Every tool reaches the record the same way. When the registry adds a tool, it wraps it in the replay recorder, if
 the engine keeps recordings, and then in `AuditedTool`, once, so whatever calls the engine's tools, the model's tool
 loop or the MCP server, goes through the audit. A call is one of two kinds, by the effect its tool declares. A read
-gets one record when it ends.
+gets one record when it ends. Each record carries the effect with where it came from: `declared` when the tool's
+method said it, and `assumed` for a function that carried none, whose worst case was taken instead.
 An effect, any call that isn't read-only, gets a *started* record written and flushed to the disk before the tool
 runs, and its *ended* record after. Before either, the wrapper asks the sink whether it can take a record at all, so a
 sink that can't write stops a read before it runs as surely as an effect.
@@ -783,8 +787,30 @@ since it may have acted before it stopped, unless the tool threw `EffectNotAppli
 only before it has done anything, and then it failed. When an effect's end can't be written, the model reads that the
 outcome is unknown and that the call must not be repeated before its state is checked; when a read's end can't be
 written, its result is withheld from the model, since the record doesn't hold it. A record keeps the tool's name, its
-declared effect, the model's call id, the session, turn and host, the stage and the outcome, and never an argument's
-value or a result.
+effect, the model's call id, the session, turn and host, the stage and the outcome, and never a result.
+
+What a call was given is kept without copying what is private. Each argument the tool declares becomes a typed
+entry on the line, its keyed hash and its length in bytes, read exactly as the binder reads it, so a key sent twice
+or in other capitals can't show a decoy. A tool may mark a parameter, or a field of a draft record, with
+`[ReadableInAudit]` when it names the operation's target in the agent's own world, a workspace-relative path or a
+branch, and then its value is kept too: a flag as `true` or `false`, text up to `Limits:Host:AuditReadableCharacters`
+characters, 256 at most and cut on a whole character, unless the text holds `://`, since a URL may carry
+credentials. The engine checks that cap itself when it is built, so limits a program makes in code, which never pass
+the settings' check, are held to the same 1 to 256. The marks are read once, when the tool's function is made, through the serializer options the binder
+uses, so a draft's field is named as the model sends it, `draft.title`. A mark holds only on a string, a flag or an
+enum, whose name is kept as text; one on a number, a date or anything else stops the host, since its value would only
+ever be hashed and the mark would do nothing. A value .NET can't read is hashed from its
+raw bytes as `unreadable`. Keys the tool doesn't declare are counted and hashed, never named. A readable value is
+what the model sent, captured before the tool checked it, so it may be refused, it may hold a person's details, and
+it proves neither that the tool accepted it nor that anything ran.
+
+The hashes are HMAC-SHA-256 under one key, `AuditHashKey`. An operator's turn hashes under `Agent:AuditHashKey`, 32 to
+64 random bytes in base64, when the host sets it, and under a key made for the process otherwise. A visitor's turn,
+which the API marks before the engine runs, hashes every value, marked or not, and always under the process's key,
+so no lasting key ever reaches a stranger's values. That makes the record pseudonymous, not anonymous: equal values
+under one key hash alike, so two visitors' equal values can be linked while the process runs, and so can a visitor's
+and an operator's when no key is set. The key is split into two with HKDF, one for values and one for the line's
+`hashKeyId`, so the id is never the hash of a value, and the key is never written or logged.
 
 A free replay answers a call from its recording, and the tool never runs. The recorder says so before the call,
 through `RecordedTool.PlayingBack()`, and the recorder's own call asks the same member, so the two can't disagree.
@@ -798,24 +824,35 @@ its sink from `AuditRecord.Open`: the program's own, named on the builder with `
 else the default file, in the folder `Agent:AuditDirectory` names or, when that is blank, in the `audit/` folder of
 `Agent:LogDirectory`. With no folder and no sink, the host doesn't start, and its message names both settings. In a
 container the folder named is a volume mounted on its own, so the agent's tools can't reach it through any folder
-they write. Opening the default file recovers it before the first call, and the host logs what the disk guarantees,
-fact by fact.
+they write. The host opens the record before the first call, which states its writer's claim and ends a gone
+writer's starts, and logs what the disk guarantees, fact by fact.
 
 The sink, `ChainedAuditSink`, keeps the chain and the rule that a failed write breaks it, over a store. Each line is
 an envelope, `{"v":1,"seq":n,"prev":"…","record":{…},"hash":"…"}`. Its hash is SHA-256 over a fixed label and the
 line's own bytes from its first brace to the end of the record, so the sequence, the previous hash and the record
 are all covered, and nothing is ever serialised again to check it. One strict reader reads a line back, in its fixed
-order, refusing a duplicate key or anything after it. A write that fails marks the sink broken, and every tool of the
-process is refused until it starts again, so nothing is ever written past a line the disk may not hold.
+order, refusing a duplicate key or anything after it. Inside the envelope each record names its `kind` and its kind's
+`schema` first: `call` for a tool call's start or end, `writer` for a writer's claim, both schema 1. `AuditEventReader`
+is the one way a record is read back, and it refuses a kind, a schema, a field or a missing field it doesn't know,
+saying why. A record is turned into bytes before the store's turn, so one that can't be written refuses its one call
+and the sink goes on. A write that fails marks the sink broken, and every tool of the process is refused until it
+starts again, so nothing is ever written past a line the disk may not hold. The format's contract,
+`format-2.contract.json` beside core's tests, pins every kind's shape, and no update switch rewrites it: a change to
+what a line may hold raises `AuditFormat` in the same commit.
 
 The sink also remembers the last line its process wrote, counted once the store has taken it. If the store's end is
 ever below that line, the record went back under the process, as it does when its folder is moved aside and a fresh
 one laid in its place, so the sink breaks the same way, naming the line it had reached and where the end is now. An
 exact copy laid back, or a cut made while no process runs, isn't caught.
 
-The default store, `AuditFileStore`, writes monthly files, `audit-YYYY-MM.jsonl`, in its folder, and the chain runs
-on across months. Before it makes or opens anything, it walks the folder and each folder above it, and refuses one
-that is a link or a reparse point, naming it, since the record would be written wherever the link leads. Two writers never take the same next line. Inside one process every
+The default store, `AuditFileStore`, is given an audit folder and keeps its files in the folder of its format inside
+it, `format-2/`, named by `AuditFormat`. Lines of another shape get a folder of their own, so two shapes never share
+one chain, and lines of an earlier format at the audit folder's top are left as they are and never read. In
+`format-2/` the store writes monthly files, `audit-YYYY-MM.jsonl`, and the chain runs on across months. Before it
+makes or opens anything, it walks the format's folder and each folder above it, and refuses one that is a link or a
+reparse point, naming it, since the record would be written wherever the link leads. A segment that is a file link,
+one leading nowhere among them, is refused the same way whenever the segments are read, at opening, before every
+write and by the verifier, since a file stream follows a link. Two writers never take the same next line. Inside one process every
 sink on a folder shares one gate, and between processes the gate's holder takes `append.lock`, an OS lock behind
 `IFileLock`, then reads the file's last line again if it grew. How long a writer waits for that lock is
 `Limits:Host:AuditLockTimeout`, 30 seconds by default. A new folder or file isn't trusted until its name is durable:
@@ -827,7 +864,15 @@ unknown, but only if its writer is gone. The writer is the process: every sink o
 writer's starts alone and asks another writer's lock: one it can take belongs to a dead process, one held belongs to
 a live one, and one it can't inspect, or a lock file a record names that isn't there, as in a folder copied or edited
 by hand, makes recovery fail rather than guess. A recovery that fails stops the host at start, naming the file, and
-writes nothing, so the unknown effect stays before a person. A read whose process died before its one record was
+writes nothing, so the unknown effect stays before a person. A whole line whose record this build can't read, an
+unknown kind or schema among them, stops recovery the same way, naming the file, the line and why, since the call it
+hides could still be running, and the folder is left byte for byte as it was.
+
+Opening the record is where a writer says who it is. `OpenAsync`, in the store's one locked turn, reads the folder
+strictly first, then, once per folder in its process, writes this writer's claim: when it opened, its OS family
+(`linux`, `windows`, `mac` or `other`), the file system it read the folder as, or none, and the three guarantee facts,
+with no path, host or user name. Then it ends the gone writers' starts. A claim is what the writer asserted at open,
+never proof that it held an exclusive or valid lock. A read whose process died before its one record was
 written leaves no trace. And a write cut off part way may leave a torn last line. That line is never appended to,
 rewritten or cut. The next start opens the month's next segment, `audit-YYYY-MM.2.jsonl`, and its first record's
 envelope carries a `torn` field, covered by the hash, naming every tear since the last whole line: its file, offset,
@@ -837,10 +882,17 @@ Waiting is bounded, the work is not. A writer that can't get `append.lock` withi
 process holds it and is paused, refuses: at start the host doesn't start, and during a call the model reads that the
 audit is unavailable. That refusal never marks the sink broken, since nothing was written.
 
-`AuditVerifier.Verify` reads a folder back and names the first place its chain breaks: an edited line, a removed
-one, a reordering, or torn bytes no later segment names. Every verdict also says what it can't prove. A chain finds
-an edit, but not a cut end or a whole file written again, which needs a checkpoint outside the writer, and a
-record's durability is its writer's, which the chain can't see.
+`AuditVerifier.Verify` is given an audit folder, reads its `format-2/` back and names the first place its chain
+breaks: an edited line, a removed one, a reordering, or torn bytes no later segment names. A copy of the audit folder
+verifies as the original does. An audit folder with no `format-2/`, or one whose `format-2/` holds no segment, is
+refused, naming it, rather than called intact, and so is a `format-2/` that is a link. Each record of the chain is
+read through `AuditEventReader`, so a whole, chained line whose record doesn't read breaks the chain there, as
+`RecordUnreadable`, with the reader's reason. A verdict lists each writer's lines under the claim it had stated by
+then; its lines before the claim, and a sink's never opened, have none. A copied folder still names the file system
+its writer read it as. Every verdict also says what it can't prove. A chain finds an edit, but not a cut end or a
+whole file written again, which needs a checkpoint outside the writer. A line's durability is only what its writer
+asserted at open. And lines of an earlier format, at the audit folder's top, aren't examined, even when every
+`format-2` line verifies.
 
 What the disk guarantees differs by where the audit folder is, and the sink says which, as three facts. On Linux, on
 a supported file system (ext2, ext3, ext4, xfs or btrfs), all three hold: the data was acknowledged, it reached
@@ -892,7 +944,7 @@ This part is for looking things up: every folder and file of core, and what's in
 | `Agent/Approvals/Answers/` | What happens to an answer: `ApprovalAnswers` (a chat's answers kept apart from its history until the set is whole, or rejected whole by a new message), `PendingApprovals` (which requests the history asked and which still wait), `ToolLoopHistory` and `FunctionCallCopy` (the tool loop's own copies, so the history stays as sent), `CallKey` (what makes two calls the same) and `RememberedCalls` (a call approved for this chat answered by the engine, within the tool-round limit) |
 | `Agent/Tools/ToolRegistry.cs` | The tools in name order (one name each), public methods as tools, discovered tools |
 | `Agent/Tools/ToolFunctionOptions.cs` | How a tool method is described to the model, for the catalogue's tools and the engine's own: its name, its description and every description in its parameters' schema with LF line endings, whatever the checkout, and its effect in the function's `AdditionalProperties` |
-| `Agent/Tools/ToolEffect.cs`, and `LouisAgent.Abstractions`' `Tools/ToolEffectAttribute.cs` | What a tool does to the world, MCP's four hints: the attribute a tool's method carries, and the record the engine reads from it once and every reader asks of a function (`Of(tool)`), `Undeclared` (destructive and open-world) when nothing was said |
+| `Agent/Tools/ToolEffect.cs`, and `LouisAgent.Abstractions`' `Tools/ToolEffectAttribute.cs` | What a tool does to the world, MCP's four hints: the attribute a tool's method carries, and the record the engine reads from it once and every reader asks of a function (`Of(tool)`, and `IsCarriedBy(tool)` for whether it carries one at all), `Undeclared` (destructive and open-world) for a function that carries none; `ToolFunctionOptions.For` refuses a method with no `[ToolEffect]` |
 | `Agent/Conversation.cs` | One chat: its messages, opening with the system prompt, which a host reads and adds to but never changes (Encapsulate Collection, ADR 0008), the tools it was started with, for a chat resumed from a store whether those tools moved since its turns were saved, and the names of the skills it drafted, by which only it finds them, and the notes for its model's next turn of what the person did outside the chat, such as `/approve`, put before their next words in a `<system-reminder>` and told once (F97.1) |
 | `Agent/Tools/FrozenTool.cs` | A tool as a conversation first sent it (a Decorator on `DelegatingAIFunction`): its name, description and schema kept, and a call to one the engine no longer offers, after a `/reject`, answered rather than run |
 | `Agent/Tools/ToolsFingerprint.cs` | A tool list's mark: each tool's name, description and schema in order, hashed, so a resumed chat knows whether its tools changed |
@@ -937,14 +989,15 @@ This part is for looking things up: every folder and file of core, and what's in
 | `Llm/UsageMapping/UsagePurposeChatClient.cs` | F171.1: a Decorator that opens a `UsageScope` of one purpose around each request, streamed or not, so the ledger tells a tool's call apart while it keeps the turn's host, session and turn |
 | `Llm/Replay/` | The model's answers recorded and replayed. `ModelReplayChatClient` (MEAI's `CachingChatClient` with streaming coalesced, over the replay store: web `Record` calls the model and saves the answer and never reads; web `Replay` with `Model` answers only from the recording and throws on a miss; anything else passes through; the mode is read from the flow on each request; a hit is tagged `replay_hit` on the response and has no `Usage`), `ModelAsk` (a request as a recording keys it: model, system hash, each tool's name and hash, settings hash, each message's role and hash, never a message's `CreatedAt` or `MessageId`; the recording format) and `ReplayMiss` (a miss names the first part that changed, against the recording that matches longest). Innermost in the pipeline |
 | `Agent/Replay/` | FX235: each tool's answers recorded and replayed. `RecordedTool` (a Decorator on Microsoft.Extensions.AI's `DelegatingAIFunction`, which hands the tool's name, schema and method through) wraps every function `ToolRegistry.Add` takes when the engine keeps recordings: a recording trial runs the tool and saves its answer, or its failure's message, under `ReplayKind.Tool` and a `ToolKey` of the tool's name, the model's id for the call (read from the tool loop's `FunctionInvokingChatClient.CurrentContext`) and its arguments as compact JSON, so a key made on Linux answers on Windows; a replay that replays the model too hands back the recorded model answers whole, ids included, so each call answers from its own recording, two calls with the same arguments each with theirs (FX258), and never runs the tool, a call it never saw a `ToolReplayMissException`; anything else, a replay with a live model included, runs the tool. `ToolRegistry.Remove` takes a tool out by the tool it was given, through `RecordedTool.Wraps`; `PlayingBack()` names the trial a call now would be played back from, which the audit asks too |
-| `Agent/Audit/` | `AuditedTool`, the Decorator the registry puts around each tool, outside its recorder, writing a call's records through the sink (part 20), and `CallOutcome`, the rule for what became of a call |
-| `Audit/Records/` | One record: `AuditEvent` (the call, its `AuditEffect`, its `AuditStage` and `AuditOutcome`, the writer, the recording a played-back call came from) and `AuditJson`, the one set of options it is written with |
-| `Audit/Integrity/` | `AuditEnvelope` and `AuditLine` (a line's exact bytes), `ChainHash`, `ChainTip` (where a chain ends) and `TornBytes`; in `Reading/` the strict `EnvelopeReader`, `TornReader` and `EnvelopeProblem` |
+| `Agent/Audit/` | `AuditedTool`, the Decorator the registry puts around each tool, outside its recorder, writing a call's records through the sink (part 20), and `CallOutcome`, the rule for what became of a call; in `Arguments/` `AuditArgumentRules` (the marks read once when a tool's function is made), `AuditArguments` (each argument kept or hashed, the undeclared keys counted), `AuditValueBytes` (a value as it is hashed) and `AuditSecretNames` (a secret's field name, which no mark may make readable), and in `Drafts/` `ReadableDraft`, a draft record's marked fields read as the binder reads them |
+| `Audit/Records/` | One record: `AuditEvent`, a closed set of kinds each naming its schema and its writer, `AuditEvent.ToolCall` (the call, its `AuditEffect` with the `EffectSource` it came from, its arguments, its `AuditStage` and `AuditOutcome`, the recording a played-back call came from) and `AuditEvent.WriterClaim` (a writer's claim at open), and `AuditJson`, the one strict set of options every record is written and read with; in `Arguments/` `AuditArgument`, `AuditValueKind` and `UndeclaredArguments` |
+| `Audit/Hashing/` | `AuditHashKey`, the key values hash under (`Agent:AuditHashKey`, else the process's own) and its id, and `AuditHashKeySource` |
+| `Audit/Integrity/` | `AuditEnvelope` and `AuditLine` (a line's exact bytes), `ChainHash`, `ChainTip` (where a chain ends) and `TornBytes`; in `Reading/` the strict `EnvelopeReader`, `TornReader` and `EnvelopeProblem`, and `AuditEventReader`, the one strict reader of a line's record |
 | `Audit/Sinks/` | `IAuditSink`, what an engine is handed; `ChainedAuditSink`, the chain and the broken rule over an `IAuditStore`; `NoAuditSink`, never ready; `AuditUnavailableException` |
-| `Audit/Files/` | The default store: `AuditFileStore`, `AuditFolder` (the folder's full path, and its refusal of a link on the way to it), `AuditGate` (one per folder in a process), `WriterLock` and `AuditRecovery`; in `Segments/` the files' names and their lines as on the disk |
-| `Audit/Verification/` | `AuditVerifier.Verify(folder)`, its `AuditVerdict`, the `ChainBreak` and `ChainProblem` it names, `TornTail` and the `AuditLimit`s every verdict carries |
-| `Audit/Platform/` | `IFileLock` and `OsFileLock`, `IFolderSync` and `OsFolderSync`, and `AuditGuarantee`, the three facts a flushed write gives in a folder, by its OS and its file system |
-| `Hosting/Audit/AuditRecord.cs` | `Open`: the program's own sink, else the file in `FolderOf` the settings (`Agent:AuditDirectory`, else `Agent:LogDirectory`'s `audit/`), recovered at start with its guarantee logged; neither stops the host |
+| `Audit/Files/` | The default store: `AuditFileStore`, `AuditFormat` (`format-2`, the folder its lines are kept in), `AuditFolder` (the folder's full path, and its refusal of a link on the way to it), `AuditGate` (one per folder in a process), `WriterLock` and `AuditRecovery`; in `Segments/` the files' names, their refusal of a segment that is a link, and their lines as on the disk |
+| `Audit/Verification/` | `AuditVerifier.Verify(audit)`, its `AuditVerdict` with each writer's `WriterLines`, the `ChainBreak` and `ChainProblem` it names, `TornTail` and the `AuditLimit`s every verdict carries |
+| `Audit/Platform/` | `IFileLock` and `OsFileLock`, `IFolderSync` and `OsFolderSync`, and `AuditGuarantee`, the three facts a flushed write gives in a folder, by its OS and its file system, read with `FileSystemOf`; `OsFamily`, the OS a writer's claim names |
+| `Hosting/Audit/AuditRecord.cs` | `Open`: the program's own sink, else the file in `FolderOf` the settings (`Agent:AuditDirectory`, else `Agent:LogDirectory`'s `audit/`), opened at start with its writer's claim and its guarantee logged; neither stops the host |
 | `LouisAgent.Core.Anthropic` ([its doc](LouisAgent.Core.Anthropic.md)) | `AnthropicUsageMapper` (cache writes, and the 1-hour part from the raw response or the stream's `message_start`) and `AnthropicPromptCaching` (marker 1 on a copy of the system prompt with the profile's `CacheTtl`, marker 2 the top-level `cache_control`, 5 minutes) |
 | `Prompting/Providers/MarkdownSkillProvider.cs`, `CompositeSkillProvider.cs` | Every skill file we control is plain markdown read by `MarkdownSkillProvider`; `CompositeSkillProvider` joins them into the system prompt (CL13: the seam's implementations in `Providers/`) |
 | `Prompting/Languages/ScriptLanguage.cs` | The script languages a skill's script may be in (bash, PowerShell, Python; F18), known from its file's extension (`ScriptExtension`); a leaf folder that uses nothing of core, so the top of `Skills/` and every other folder may use it |
@@ -1045,14 +1098,14 @@ The browser's address check can be beaten by DNS rebinding. The check looks a na
 again, so the second answer can differ from the one we checked. A Web Worker's socket isn't blocked either. One
 egress proxy that looks a name up only once would close both holes; that's F42.
 
-The audit record says which tool ran and what became of it, but not yet who allowed it, why the turn ran, or which
-of a call's arguments it may keep in clear; that is F42.3.2, and every host passing who decided is F42.3.3. No
-program prints the verifier's verdict yet, so checking a folder by hand means calling `AuditVerifier.Verify` from
-code. The chain can't find a cut end or a file written again from the start, and the MCP server's skill
-documentation tool isn't recorded (part 20). A record doesn't keep the guarantee its writer had, and a folder may
-have been copied or moved, so the verifier can't say how durable its lines were when written: every verdict says
-that durability is unproved, and the folder's file system today is never taken as evidence of it. Whether a record
-should keep its writer's guarantee is F42.3.2's to settle.
+The audit record says which tool ran, with what, and what became of it, but not yet who allowed it or why the turn
+ran; that is F42.3.5, and every host passing who decided is F42.3.3. No pack marks an argument `[ReadableInAudit]`
+yet, so every pack argument is hashed until F42.3.6. No program prints the verifier's verdict yet, so checking a
+folder by hand means calling `AuditVerifier.Verify` from code. The chain can't find a cut end or a file written
+again from the start, and the MCP server's skill documentation tool isn't recorded (part 20). A writer's claim keeps
+what it asserted at open, never what the disk did, so every verdict says a line's durability is unproved beyond
+that, and the folder's file system today is never taken as evidence of it. The ordinary log line of a call still
+writes an undeclared key's name, which FX385 takes out.
 
 Totals convert at the one rate a host loaded when it started. That's fine for a single session, but a report over
 months (F7) will have to convert each record at the rate of its own date.

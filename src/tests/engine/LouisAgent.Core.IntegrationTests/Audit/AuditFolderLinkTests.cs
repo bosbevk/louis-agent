@@ -1,5 +1,6 @@
 using LouisAgent.Core.Audit.Files;
 using LouisAgent.Core.Audit.Platform;
+using LouisAgent.Core.Audit.Verification;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Testing.Secrets;
 
@@ -72,6 +73,29 @@ public class AuditFolderLinkTests
         {
             Assert.That(() => Open(audit),
                 Throws.InvalidOperationException.With.Message.Contains($"{audit} is a link"));
+            Assert.That(Directory.Exists(Path.Combine(_base, "gone")), Is.False);
+        });
+    }
+
+    /// <summary>
+    /// A format's folder that is a link, one leading nowhere among them, is refused by the store and the verifier
+    /// alike, naming it, and nothing is made or read where it leads.
+    /// </summary>
+    [TestCase(true, TestName = "A format folder linked to another folder")]
+    [TestCase(false, TestName = "A format folder linked to nowhere")]
+    public void AFormatsFolderThatIsALink_IsRefused_ByTheStoreAndTheVerifier(bool leadsSomewhere)
+    {
+        string audit = Directory.CreateDirectory(Path.Combine(_base, "audit")).FullName;
+        string target = leadsSomewhere ? _elsewhere : Path.Combine(_base, "gone");
+        string format = Link(AuditFormat.FolderIn(audit), target);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(() => Open(audit),
+                Throws.InvalidOperationException.With.Message.Contains($"{format} is a link"));
+            Assert.That(() => AuditVerifier.Verify(audit),
+                Throws.InvalidOperationException.With.Message.Contains($"{format} is a link"));
+            Assert.That(Directory.EnumerateFileSystemEntries(_elsewhere), Is.Empty);
             Assert.That(Directory.Exists(Path.Combine(_base, "gone")), Is.False);
         });
     }

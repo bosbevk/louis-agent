@@ -153,7 +153,8 @@ by themselves. A tool only for MCP is an `[McpServerToolType]` class, registered
 
 The tests are in `src/tests/hosts/LouisAgent.Mcp.Tests`. They run the SDK's real client against the server's setup,
 over two in-memory pipes, and check the feeds as resources with the tools beside them. `EngineToolSyncTests` reads a
-published tool's annotations back through that client, a declared one and an undeclared one. The key rule is core's
+published tool's annotations back through that client, a declared read and a declared effect, each with all four
+hints as its method gives them. The key rule is core's
 `HostAuth`, tested in `HostAuthTests`, and the tools it publishes are tested where they live. To try it by hand,
 [Change the MCP server](../guides/change-the-mcp-server.md#check-it-with-a-client) shows how: over HTTP, no key
 gives 401 and the right key 200.
@@ -161,7 +162,10 @@ gives 401 and the right key 200.
 ## Limits and plans
 
 `Mcp:Auth` set to `off` runs the HTTP transport with no key at all, so it's for local use only. Without it, a missing key
-stops the server before it listens, so it can't be left open by accident.
+stops the server before it listens, so it can't be left open by accident. Whoever calls a tool with the key off is
+recorded in the audit as the operator, since the server marks no caller a visitor: their values hash under
+`Agent:AuditHashKey` when one is set, and a value a tool marks `[ReadableInAudit]` is kept readable. That is right only
+while the port stays on the machine.
 
 It publishes every toolset the instance can load. A client can't choose only some, the way an API session names its
 toolsets.

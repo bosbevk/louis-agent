@@ -478,7 +478,7 @@ appear in the body.
 An agent that may act alone, a night watcher that sounds a siren with nobody awake, needs a record of what it did
 that it can't quietly lose or rewrite. Until this child the framework had none. The usage ledger said what a request
 cost and the logs what a process was doing, but nothing said which tool ran, or whether a change it made really
-happened. F42.3.1 is the first of the audit record's four children: the mechanism, wired into every host so `main`
+happened. F42.3.1 is the first of the audit record's six children: the mechanism, wired into every host so `main`
 kept running with the guard on.
 
 The idea that carries it is a write-ahead record, the same one a database uses for its journal. A call that only
@@ -567,6 +567,68 @@ Crosby and Wallach's [tamper-evident logging](https://www.usenix.org/legacy/even
 [`CreateFile`](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew) and
 [file buffering](https://learn.microsoft.com/en-us/windows/win32/fileio/file-buffering) pages for what Windows promises.
 The decision is [ADR 0144](../adr/0144-auditable-tool-execution.md).
+
+## What a record says (F42.3.2, 2026-12-08)
+
+The first child wrote down that a tool ran. An investigator reading a line still couldn't tell with what, or whose
+word the disk's promise rested on. This child makes a line say what it is, what it was given, and who wrote it, while
+keeping the rule that the audit must never become a second copy of everything private.
+
+A line names its kind first. Inside the envelope, whose `v` still versions the chain, each record now opens with
+`"kind"` and `"schema"`: `call` for a tool call, `writer` for a writer's claim. In C# that's a closed hierarchy, an
+abstract record whose only constructor is private, so only the kinds nested inside it can exist, the way ADR 0040
+shapes a closed set. One strict reader reads a record back or refuses it with its reason, and recovery and the
+verifier both go through it, so neither can be more lenient than the other. The field does the same: CloudEvents
+and RFC 9162 version the envelope apart from what it carries, and Rekor names each entry's kind.
+
+A new shape gets a new folder. The lines live in `format-2/` inside the audit folder, and any change to what a line
+may hold raises that name, held by a frozen contract test with no update switch. That's what lets a deploy and a
+rollback share one volume without either reading lines it doesn't know, and without moving anything by hand: in Azure
+Container Apps, "if an update fails, traffic remains pointed to the old revision", so an old build may still write
+beside a new one. The old format's
+files stay at the folder's top, never read again and never migrated (ADR 0049).
+
+What a call was given is the delicate part. The answer is a keyed hash for everything by default, and plain text only
+where the tool says the value names a target in the agent's own world, a path or a branch, with
+`[ReadableInAudit]`. Even then a value holding `://` is hashed, since a URL can carry a password, as git's own docs
+and OpenTelemetry's `url.full` warn. A key the tool never declared is counted and hashed, never named, because a
+model can invent a key that is itself an email address. And the readable value is read exactly as the binder will
+read it, through the same JSON options, since a reading of the raw text could be shown a decoy, a field sent twice or
+in other capitals, while the tool got another value. A test sends exactly those decoys.
+
+Hashing is pseudonymising, not anonymising, and the docs say so. The EDPS and the Spanish authority are clear that a
+kept key gives pseudonymised data: whoever holds the key can test a guess. So a visitor's values always hash under a
+key made for the process and never written, and only an operator's turn uses a lasting `Agent:AuditHashKey`. Even
+so, two visitors' equal values hash alike while the process runs, and that link is written down as a limit rather
+than hidden. The key is split with HKDF, RFC 5869, so the id on a line is never the hash of any value.
+
+Every effect is known now. A tool method the engine describes is refused at start without `[ToolEffect]`, so the
+orchestrator's six tools and the tests' own tools had to declare theirs. Only a function the engine didn't describe
+keeps the worst case, and its line says `assumed`. And each writer states its claim when it opens the folder, as
+auditd writes `DAEMON_START`: its OS family, the file system it read, and what it asserted a flush gives. The
+verifier lists each writer's lines under that claim and still says, on every verdict, that durability is only
+asserted and that earlier formats weren't read.
+
+What didn't go smoothly was the tests. One that checked a line held no part of `082 555 1234` looked for `082`, and a
+random operation id or a hash holds three hex digits like that by chance, so it failed once out of the blue. It now
+looks for text with a space, which no hex string can hold. The line-length test failed on a time whose written
+length moves with its fraction of a second. Step 6 grew past a ten-minute review and was split in two, and the
+API's visitor test was proved by turning the check off for one run and watching it fail.
+
+No eval measured this, since no prompt or tool text a model reads changed. Skill 15, safety and security, with skill
+9 for state that must survive a restart.
+
+The research behind it: Microsoft Learn on [polymorphism in System.Text.Json](https://learn.microsoft.com/en-us/dotnet/standard/serialization/system-text-json/polymorphism),
+[required properties](https://learn.microsoft.com/en-us/dotnet/standard/serialization/system-text-json/required-properties)
+and [`HKDF.DeriveKey`](https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.hkdf.derivekey);
+[CloudEvents](https://github.com/cloudevents/spec/blob/main/cloudevents/spec.md), [RFC 9162](https://www.rfc-editor.org/rfc/rfc9162.html)
+and [Rekor](https://docs.sigstore.dev/logging/pluggable-types/) on versioning and kinds;
+[RFC 5869](https://www.rfc-editor.org/rfc/rfc5869.html) and [RFC 2104](https://www.rfc-editor.org/rfc/rfc2104) on
+derived keys; the [EDPS and AEPD](https://edps.europa.eu/sites/edp/files/publication/19-10-30_aepd-edps_paper_hash_final_en.pdf)
+on keyed hashing; POPIA [section 10](https://popia.co.za/section-10-minimality/); OpenTelemetry's
+[`url.full`](https://opentelemetry.io/docs/specs/semconv/registry/attributes/url/); and OWASP's
+[Logging Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html). The decisions are
+ADR 0144's four amendments and [ADR 0028](../adr/0028-packs-stay-convertible-to-mcp.md)'s.
 
 ---
 [Learning write-ups](README.md) · [Goal](../GOAL.md)

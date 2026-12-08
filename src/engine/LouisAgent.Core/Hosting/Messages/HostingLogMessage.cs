@@ -65,6 +65,12 @@ public enum HostingLogMessage
     AuditRecordOwnSink,
 
     [Description("""
+        Audit record: an operator's values hash under key {OperatorKeyId} ({Source}), a visitor's under this process's key {VisitorKeyId}
+        """)]
+    [Holes(typeof(AuditHashKeysHoles))]
+    AuditHashKeys,
+
+    [Description("""
         Audit recovery: calls left open by a process that is gone now read as unknown: {Count}; check what each changed before it runs again
         """)]
     [Holes(typeof(AuditCallsRecoveredUnknownHoles))]

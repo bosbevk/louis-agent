@@ -17,4 +17,10 @@ public enum ChainProblem
     /// wrong, or isn't there.
     /// </summary>
     TornNotNamed,
+
+    /// <summary>
+    /// The line's envelope is whole and chained, but the record inside it isn't one this build reads: a kind no writer
+    /// writes, or a field missing or wrong.
+    /// </summary>
+    RecordUnreadable,
 }

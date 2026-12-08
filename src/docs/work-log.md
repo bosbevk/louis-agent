@@ -16,8 +16,8 @@
 
 | Kind | Done | Open |
 |---|---|---|
-| Features (`F`) | 199 | 85 |
-| Fixes (`FX`) | 364 | 13 |
+| Features (`F`) | 200 | 85 |
+| Fixes (`FX`) | 374 | 13 |
 | Cleanups (`CL`) | 64 | 33 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
@@ -169,10 +169,11 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | CL85 | The labels a tool builds in C# made message members (ADR 0009): a file's details, Python's and bash's info, the shell and dotnet tools' `--- output ---` and `Executable:` lines, the repository overview | Later |
 | CL86 | The shared chat's words, `ChatText`, made a `PartWords` dictionary factory (ADR 0132), so each word has its key and a site's copy is one map | Later |
 
-## Features (199 done)
+## Features (200 done)
 
 | Id | When | What |
 |---|---|---|
+| F42.3.2 | 2026-12-08 | What a record says: each audit line names its kind and schema, read back by one strict reader that recovery and the verifier share; the lines kept in a folder named for their format, `format-2`, held by a frozen contract; every argument a typed entry with its keyed hash, readable only where the tool marks it `[ReadableInAudit]`, never a URL, never an undeclared key's name, never in a visitor's turn, which hashes under the process's key; `Agent:AuditHashKey` and `Limits:Host:AuditReadableCharacters`; a tool method with no `[ToolEffect]` refused; each writer's claim at open, and the verdict per writer with its three limits |
 | F42.3.1 | 2026-12-07 | The audit record: every tool call through the engine's registry recorded once, apart from the ledger and the logs; an effect's start flushed to the disk before it runs; no sink, no tool, and a host with no log folder and no sink doesn't start; an effect whose end is lost is unknown, recovered as such at the next start; a hash chain over each line's exact bytes and its verifier; monthly files under a gate and a cross-process lock, a torn line kept and the chain carried on in the next segment; each platform's guarantee as three facts; a played-back call recorded as played back; ADR 0144 |
 | F42.2 | 2026-12-06 | One untrusted frame: pages, search results, an asked agent's answer, a lookup's, `ReadAgentWork`'s result, a sequence's steps and the guard's summary and cut reach the model inside a frame they can't close, its boundary made from the text; the principles say outside text is data and every model core hands out reads them first; a sequence step's input bounded (`Limits:Delegation:SequenceStepInputCharacters`) |
 | F42.1 | 2026-12-04 | `/review-a-boundary`: a skill that follows a change across its boundaries, the safety page's guards each with an id and the test that holds them (`SafetyPageTests`), tried on five jobs in fresh sessions on Opus, Fable and Sonnet |
@@ -373,10 +374,20 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (364 done)
+## Fixes (374 done)
 
 | Id | When | What |
 |---|---|---|
+| FX395 | 2026-12-08 | The MCP and API docs say a caller with no key is recorded as the operator, and F42.3.3 owns what such a caller counts as |
+| FX394 | 2026-12-08 | The audit's readable cap is held to 1 to 256 when an engine is built, limits made in code too |
+| FX393 | 2026-12-08 | The orchestrator's check of a fix reads git with every program the service repository names turned off, so it is truly read-only |
+| FX392 | 2026-12-08 | A draft whose marked field throws when read is kept as its whole hash, and its call is still recorded |
+| FX391 | 2026-12-08 | Debug and logs says how calls are matched by their hashes, and how a known value is hashed under a configured key |
+| FX390 | 2026-12-08 | An argument's keyed hash is checked by the chain hash's one shape check, not a copy of it |
+| FX389 | 2026-12-08 | `[ReadableInAudit]`'s remarks say what to mark as ADR 0144 does, a workspace-relative path or a branch |
+| FX388 | 2026-12-08 | An audit line holding a null among its arguments, or a broken summary of its undeclared keys, is refused in words of its own |
+| FX387 | 2026-12-08 | A `[ReadableInAudit]` mark holds only on a string, a flag or an enum; one on a number stops the host instead of doing nothing |
+| FX386 | 2026-12-08 | The orchestrator's answers to its model each name their own holes record, held by a test over its message enums |
 | FX358 | 2026-12-06 | In a git repository, a text search skips what its `.gitignore` leaves out, unless the model asks for it with `includeIgnored` |
 | FX359 | 2026-12-06 | The framework Orbi's eval asks about the coding agent's program as it is today, and the CLI's docs show its real `Program.cs` |
 | FX360 | 2026-12-06 | An answer that owes its identity's ending tool is asked for it the way its model takes: made to call it, or, where a model refuses that, left to choose with only that tool running; after `EndingAsks` asks the turn fails with `ending_missing_error` |
@@ -855,10 +866,11 @@ here. When work removes one, delete it here, as *Finishing a feature* in the
 3. **Ollama tool support is a name heuristic** (`LlmOptions.KnownNoToolsPrefixes`).
    → [**F15** Model limits and local models](features/F15-model-limits.md) (the capability check per model).
 4. **No rate limiting, and an audit record that doesn't yet say who allowed a call or why**: every tool call is
-   recorded with what became of it (F42.3.1), but not its principal, its authority or its cause, and the MCP server's
-   own guidance tool is outside it. A host run on Windows for development keeps it inside the repository, where an
-   agent with write access to the workspace can change it, so it is not tamper-resistant evidence. → **F42** Safety
-   and audit (*Now*, Phase 7), F42.3.2 and F42.3.3.
+   recorded with what became of it and its arguments (F42.3.1, F42.3.2), but not its principal, its authority or its
+   cause, no pack marks an argument readable yet, so every pack argument is hashed, and the MCP server's own guidance
+   tool is outside it. A host run on Windows for development keeps it inside the repository, where an agent with
+   write access to the workspace can change it, so it is not tamper-resistant evidence. → **F42** Safety and audit
+   (*Now*, Phase 7), F42.3.6, F42.3.5 and F42.3.3.
 5. **10 tool rounds per message** (`MaximumIterationsPerRequest`): a long task stops mid-way and needs a follow-up
    message to continue. The orchestrator does this automatically ("Continue the fix…"); most demo fixes take 2-3
    messages. → [**F10** Settings per role and per session](features/F10-route-settings.md) (*Later*).

@@ -9,7 +9,11 @@ using LouisAgent.Core.Usage.Records;
 using LouisAgent.Orchestrator.Client;
 using LouisAgent.Orchestrator.Comms;
 using LouisAgent.Orchestrator.Messages;
+using LouisAgent.Orchestrator.Messages.Holes.Checks;
+using LouisAgent.Orchestrator.Messages.Holes.Fixes;
+using LouisAgent.Orchestrator.Messages.Holes.FixRequests;
 using LouisAgent.Orchestrator.Tools.Records;
+using Answers = LouisAgent.Orchestrator.Messages.Holes.Answers;
 using LouisAgent.Packs.Triage.Feed;
 using Microsoft.Extensions.Logging;
 
@@ -71,6 +75,8 @@ internal sealed class ServiceTools(
         "reports back. Takes several minutes. Use it only when the method's runbook says the exception is auto-fixable, " +
         "at most once per error. Returns louis-agent's FIX-RESULT (status, commit, branch, tests, summary); that is a " +
         "claim, not proof, so confirm it afterwards with VerifyFixCommit, ReplayRequest and RunServiceTests.")]
+    // The coding agent, over the network, changes and commits the service's code, and runs its tests.
+    [ToolEffect(ReadOnly = false, Destructive = true, Idempotent = false, OpenWorld = true)]
     public async Task<string> CallLouisAgentFix(
         [Description("The error event's id, exactly as given in the event.")]
         string errorId,
@@ -79,25 +85,24 @@ internal sealed class ServiceTools(
         string expectedBehaviour,
         CancellationToken cancellationToken = default)
     {
-        if (feed.Find(errorId) is not { } error)
-            return MessageText.Format(OrchestratorToolMessage.UnknownErrorId, new { ErrorId = errorId });
+        if (feed.Find(errorId) is not { } error) return UnknownErrorId(errorId);
         if (!_fixRequested.Add(errorId))
-            return MessageText.Format(OrchestratorToolMessage.FixAlreadyRequested, new { ErrorId = errorId });
+        {
+            var requested = new FixAlreadyRequestedHoles(errorId);
+            return MessageText.Format(OrchestratorToolMessage.FixAlreadyRequested, requested);
+        }
 
         // The method comes from the error log, so only a known one goes into a branch name (ids are checked by
         // ErrorFeed). Every fix starts from main, so each branch holds one fix and can be merged on its own.
         string branch = $"fix/{(methods.Contains(error.Method) ? error.Method : "unknown")}-{error.Id}";
         if (ReturnToMain() is { } notReady)
-            return MessageText.Format(OrchestratorToolMessage.FixCannotStart, new { Reason = notReady });
+        {
+            var cantStart = new FixCannotStartHoles(notReady);
+            return MessageText.Format(OrchestratorToolMessage.FixCannotStart, cantStart);
+        }
 
-        Info(OrchestratorLogMessage.CallingLouisAgent,
-            new
-            {
-                Url = options.LouisAgentUrl,
-                error.ExceptionType,
-                error.Method,
-                Branch = branch
-            });
+        var calling = new CallingLouisAgentHoles(options.LouisAgentUrl, error.ExceptionType, error.Method, branch);
+        Info(OrchestratorLogMessage.CallingLouisAgent, calling);
         string sessionId = await louisAgent.CreateSessionAsync(FixTags(error.Id), cancellationToken, FixToolsets);
         try
         {
@@ -131,6 +136,8 @@ internal sealed class ServiceTools(
         "Hands an error to a human team instead of fixing it: use it when the runbook says so (e.g. payments code " +
         "is never auto-fixed), when no runbook covers the method, or when a fix could not be confirmed. Records the " +
         "escalation for the team; returns a confirmation.")]
+    // Adds a line to a file of the run's own; nothing there is changed or removed.
+    [ToolEffect(ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
     public string EscalateToHuman(
         [Description("The error event's id.")] string errorId,
         [Description("The team named in the runbook (e.g. payments, orders).")]
@@ -138,43 +145,43 @@ internal sealed class ServiceTools(
         [Description("Why this needs a human, and what is already known.")]
         string reason)
     {
-        if (feed.Find(errorId) is not { } error)
-            return MessageText.Format(OrchestratorToolMessage.UnknownErrorId, new { ErrorId = errorId });
+        if (feed.Find(errorId) is not { } error) return UnknownErrorId(errorId);
 
         _files.Append(StateFiles.Escalations, EscalationRecord.Of(error, team, reason, DateTimeOffset.UtcNow));
-        Info(OrchestratorLogMessage.Escalated, new
-        {
-            ErrorId = errorId,
-            Team = team,
-            Reason = reason
-        });
+        // One escalation: the log line says why, and the answer the model reads names the team it went to.
+        var escalated = new EscalatedHoles(errorId, team, reason);
+        Info(OrchestratorLogMessage.Escalated, escalated);
         comms.Check("EscalateToHuman", $"**{team}**: {reason}");
-        return MessageText.Format(OrchestratorToolMessage.Escalated, new
-        {
-            ErrorId = errorId,
-            Team = team
-        });
+        var handedOver = new Answers.EscalatedHoles(errorId, team);
+        return MessageText.Format(OrchestratorToolMessage.Escalated, handedOver);
     }
 
     /// <summary>Records that an error is expected by its runbook, in acknowledged.jsonl.</summary>
     [Description("Records that an error needs no action because the runbook lists it as expected behaviour (e.g. a " +
                  "not-found or a correctly rejected request). Returns a confirmation.")]
+    // Adds a line to a file of the run's own; nothing there is changed or removed.
+    [ToolEffect(ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
     public string AcknowledgeError(
         [Description("The error event's id.")] string errorId,
         [Description("The runbook rule that makes this expected.")]
         string reason)
     {
-        if (feed.Find(errorId) is null)
-            return MessageText.Format(OrchestratorToolMessage.UnknownErrorId, new { ErrorId = errorId });
+        if (feed.Find(errorId) is null) return UnknownErrorId(errorId);
 
         _files.Append(StateFiles.Acknowledged, new AcknowledgementRecord(errorId, reason, DateTimeOffset.UtcNow));
-        Info(OrchestratorLogMessage.Acknowledged, new
-        {
-            ErrorId = errorId,
-            Reason = reason
-        });
+        // One acknowledgement: the log line says why, and the answer the model reads names the error.
+        var acknowledged = new AcknowledgedHoles(errorId, reason);
+        Info(OrchestratorLogMessage.Acknowledged, acknowledged);
         comms.Check("AcknowledgeError", reason);
-        return MessageText.Format(OrchestratorToolMessage.Acknowledged, new { ErrorId = errorId });
+        var expected = new Answers.AcknowledgedHoles(errorId);
+        return MessageText.Format(OrchestratorToolMessage.Acknowledged, expected);
+    }
+
+    /// <summary>What the model reads when it names an error the feed doesn't have.</summary>
+    private static string UnknownErrorId(string errorId)
+    {
+        var unknown = new UnknownErrorIdHoles(errorId);
+        return MessageText.Format(OrchestratorToolMessage.UnknownErrorId, unknown);
     }
 
     /// <summary>The task sent to louis-agent for one error (<see cref="Tools.FixPrompt"/>).</summary>
@@ -189,16 +196,13 @@ internal sealed class ServiceTools(
     {
         if (record.Commit is null)
         {
-            Info(OrchestratorLogMessage.LouisAgentReplied, new { record.Status });
+            var replied = new LouisAgentRepliedHoles(record.Status);
+            Info(OrchestratorLogMessage.LouisAgentReplied, replied);
             return;
         }
 
-        Info(OrchestratorLogMessage.LouisAgentCommitted, new
-        {
-            record.Status,
-            record.Commit,
-            record.Branch
-        });
+        var committed = new LouisAgentCommittedHoles(record.Status, record.Commit, record.Branch);
+        Info(OrchestratorLogMessage.LouisAgentCommitted, committed);
     }
 
     /// <summary>Logs a step the orchestrator took, tagged so it reads apart from louis-agent's lines.</summary>

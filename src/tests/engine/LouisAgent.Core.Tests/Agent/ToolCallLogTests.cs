@@ -1,4 +1,5 @@
 using LouisAgent.Abstractions.Logging.Content;
+using LouisAgent.Abstractions.Tools;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Choices;
 using LouisAgent.Core.Agent.Toolsets;
@@ -19,6 +20,7 @@ public class ToolCallLogTests
     {
         /// <summary>Answers pong to whoever is named.</summary>
         [System.ComponentModel.Description("Replies pong")]
+        [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
         public string Ping(string to) => $"pong to {to}";
     }
 
@@ -59,6 +61,7 @@ public class ToolCallLogTests
 
         /// <summary>Throws the first time it's asked, then finds the area.</summary>
         [System.ComponentModel.Description("Finds a place")]
+        [ToolEffect(ReadOnly = true, Idempotent = false, OpenWorld = false)]
         public string FindPlace(string area)
         {
             if (_failed) return $"found {area}";

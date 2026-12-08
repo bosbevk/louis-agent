@@ -80,6 +80,25 @@ public class EngineLimitsTests
         Assert.That(error.Message, Does.Contain(named));
     }
 
+    /// <summary>A readable value in the audit record holds 256 characters unless the host gives fewer.</summary>
+    [Test]
+    public void TheAuditsReadableCharacters_Are256_AndAHostMayGiveFewer() =>
+        Assert.That((BoundSettings.Limits().Host.AuditReadableCharacters,
+                BoundSettings.Limits(("Host:AuditReadableCharacters", "1")).Host.AuditReadableCharacters,
+                BoundSettings.Limits(("Host:AuditReadableCharacters", "256")).Host.AuditReadableCharacters),
+            Is.EqualTo((256, 1, 256)));
+
+    /// <summary>None at all, or more than 256, stops the start and names the limit.</summary>
+    [TestCase("0")]
+    [TestCase("257")]
+    public void TheAuditsReadableCharacters_OutsideOneTo256_StopTheStart(string value)
+    {
+        var error = Assert.Throws<OptionsValidationException>(() =>
+            BoundSettings.Limits(("Host:AuditReadableCharacters", value)))!;
+
+        Assert.That(error.Message, Does.Contain("AuditReadableCharacters"));
+    }
+
     /// <summary>A depth below zero, or text, stops the host at start.</summary>
     [TestCase("-1")]
     [TestCase("four")]

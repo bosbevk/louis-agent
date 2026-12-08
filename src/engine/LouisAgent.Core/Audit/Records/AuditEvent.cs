@@ -1,50 +1,179 @@
+using System.Text.Json;
 using System.Text.Json.Serialization;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Core.Audit.Messages;
+using LouisAgent.Core.Audit.Messages.Holes.Records;
+using LouisAgent.Core.Audit.Platform;
+using LouisAgent.Core.Audit.Records.Arguments;
 
 namespace LouisAgent.Core.Audit.Records;
 
 /// <summary>
-/// One line of the audit record: a tool call starting or ending, which call it is and what became of it. It holds no
-/// argument and no result, only what names the call.
+/// One line of the audit record, of one of a closed set of kinds, each nested here: a tool call starting or ending is
+/// the first. Every line says its kind, then its kind's schema, and names the writer that wrote it.
 /// </summary>
-/// <param name="Operation">The id that pairs a call's start with its end, made when the call begins.</param>
-/// <param name="Call">The model's id for the call, when a model asked for it.</param>
-/// <param name="Tool">The tool's name.</param>
-/// <param name="Effect">What the tool says it does to the world.</param>
-/// <param name="Stage">Whether the call is starting or has ended.</param>
-/// <param name="Outcome">What became of the call, on its end; null on its start.</param>
-/// <param name="Session">The session the call ran in, when there is one.</param>
-/// <param name="Turn">The user message number in that session.</param>
-/// <param name="Host">The host the call ran in: cli, acp, api, mcp or orchestrator.</param>
-/// <param name="At">When the line was written, in UTC.</param>
+/// <remarks>
+/// A closed hierarchy, as a discriminated union is written in C#: the base's only constructor is private, so only a
+/// kind nested here can derive, and a line holds a kind this build knows or doesn't read at all. Each kind checks its
+/// own schema once it is read, so no reader has to remember to.
+/// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0040-records-for-values-classes-for-things.md">ADR 0040: records for values, classes for things</seealso>
-public sealed record AuditEvent(
-    string Operation,
-    string? Call,
-    string Tool,
-    AuditEffect Effect,
-    AuditStage Stage,
-    AuditOutcome? Outcome,
-    string? Session,
-    int? Turn,
-    string? Host,
-    DateTimeOffset At)
+/// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0049-nothing-is-compatible-before-a-sale.md">ADR 0049: nothing is backward compatible before a sale</seealso>
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "kind")]
+[JsonDerivedType(typeof(ToolCall), "call")]
+[JsonDerivedType(typeof(WriterClaim), WriterClaim.Kind)]
+public abstract record AuditEvent : IJsonOnDeserialized
 {
+    private readonly int _reads;
+
+    // Only the kinds nested here can derive; each names the schema it writes and reads.
+    private AuditEvent(int currentSchema)
+    {
+        _reads = currentSchema;
+        Schema = currentSchema;
+    }
+
+    /// <summary>The schema of this line's kind, which a reader checks before it trusts a field.</summary>
+    [JsonRequired]
+    [JsonPropertyOrder(-1)]
+    public int Schema { get; init; }
+
     /// <summary>
     /// The id of the writer that wrote the line, which recovery asks whether it is alive. The sink sets it from its
-    /// store, so a caller never names one.
+    /// store, so a caller never names one, and a line without one never reads. It is every kind's last field.
     /// </summary>
+    [JsonRequired]
+    [JsonPropertyOrder(1)]
     public string Writer { get; init; } = "";
 
-    /// <summary>This start's end when what became of the call can't be known, as recovery writes it.</summary>
-    public AuditEvent UnknownEnd(DateTimeOffset at) =>
-        this with
-        {
-            Stage = AuditStage.Ended,
-            Outcome = AuditOutcome.Unknown,
-            At = at
-        };
+    /// <summary>What the line is about, as a refusal to write it names it.</summary>
+    internal abstract string Subject { get; }
 
-    /// <summary>The recording a played-back call was answered from; left out of every other line.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? Recording { get; init; }
+    /// <summary>Refuses a line whose schema isn't the one this build reads for its kind.</summary>
+    void IJsonOnDeserialized.OnDeserialized()
+    {
+        if (Schema == _reads)
+        {
+            CheckFields();
+            return;
+        }
+
+        var unknown = new RecordSchemaUnknownHoles(GetType().Name, Schema, _reads);
+        throw new JsonException(MessageText.Format(AuditErrorMessage.RecordSchemaUnknown, unknown));
+    }
+
+    /// <summary>Refuses a line whose fields, read whole, hold something no writer of its kind writes.</summary>
+    private protected virtual void CheckFields()
+    {
+    }
+
+    /// <summary>
+    /// A tool call starting or ending: which call it is, the arguments it was sent as the record may keep them, and
+    /// what became of it. It holds no result.
+    /// </summary>
+    /// <param name="Operation">The id that pairs a call's start with its end, made when the call begins.</param>
+    /// <param name="Call">The model's id for the call, when a model asked for it.</param>
+    /// <param name="Tool">The tool's name.</param>
+    /// <param name="Effect">What the tool says it does to the world.</param>
+    /// <param name="Arguments">The declared arguments the call was sent, each kept, cut or hashed.</param>
+    /// <param name="HashKeyId">The id of the key its values hash under, never the key.</param>
+    /// <param name="Stage">Whether the call is starting or has ended.</param>
+    /// <param name="Outcome">What became of the call, on its end; null on its start.</param>
+    /// <param name="Session">The session the call ran in, when there is one.</param>
+    /// <param name="Turn">The user message number in that session.</param>
+    /// <param name="Host">The host the call ran in: cli, acp, api, mcp or orchestrator.</param>
+    /// <param name="At">When the line was written, in UTC.</param>
+    public sealed record ToolCall(
+        string Operation,
+        string? Call,
+        string Tool,
+        AuditEffect Effect,
+        IReadOnlyList<AuditArgument> Arguments,
+        string HashKeyId,
+        AuditStage Stage,
+        AuditOutcome? Outcome,
+        string? Session,
+        int? Turn,
+        string? Host,
+        DateTimeOffset At) : AuditEvent(CurrentSchema)
+    {
+        /// <summary>The schema a tool call's line is written and read in.</summary>
+        public const int CurrentSchema = 1;
+
+        /// <summary>The recording a played-back call was answered from; left out of every other line.</summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? Recording { get; init; }
+
+        /// <summary>The call's keys its tool doesn't declare, as hashes; absent when there are none.</summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public UndeclaredArguments? Undeclared { get; init; }
+
+        /// <summary>Two lines are the same when every field is, their arguments compared entry by entry.</summary>
+        public bool Equals(ToolCall? other) =>
+            other is not null && base.Equals(other) && Operation == other.Operation && Call == other.Call
+            && Tool == other.Tool && Effect == other.Effect && Arguments.SequenceEqual(other.Arguments)
+            && HashKeyId == other.HashKeyId && Stage == other.Stage && Outcome == other.Outcome
+            && Session == other.Session && Turn == other.Turn && Host == other.Host && At == other.At
+            && Recording == other.Recording && Undeclared == other.Undeclared;
+
+        /// <inheritdoc />
+        public override int GetHashCode() =>
+            HashCode.Combine(base.GetHashCode(), Operation, Tool, Stage, At, Arguments.Count);
+
+        /// <inheritdoc />
+        private protected override void CheckFields()
+        {
+            // The reader can put a null in the list whatever its type says, so it is read as a list that may hold one.
+            IEnumerable<AuditArgument?> read = Arguments;
+            if (!read.Contains(null)) return;
+
+            var empty = new ArgumentEntryMissingHoles(Tool);
+            throw new JsonException(MessageText.Format(AuditErrorMessage.ArgumentEntryMissing, empty));
+        }
+
+        /// <inheritdoc />
+        internal override string Subject => Tool;
+
+        /// <summary>This start's end when what became of the call can't be known, as recovery writes it.</summary>
+        public ToolCall UnknownEnd(DateTimeOffset at) =>
+            this with
+            {
+                Stage = AuditStage.Ended,
+                Outcome = AuditOutcome.Unknown,
+                At = at
+            };
+    }
+
+    /// <summary>
+    /// A writer's claim, written once when it opens a folder: the system it ran on and what it asserted a flushed
+    /// write gives there. It records an assertion, never proof that the writer held an exclusive or valid lock.
+    /// </summary>
+    /// <param name="At">When the writer opened the folder, in UTC.</param>
+    /// <param name="Os">The family of operating system it ran on.</param>
+    /// <param name="FileSystem">The file system it read the folder as, or none when it couldn't read one.</param>
+    /// <param name="DataAcknowledged">It asserted the OS acknowledged each flushed write.</param>
+    /// <param name="ReachesPersistentMedia">It asserted a flush is documented to reach past the disk's cache.</param>
+    /// <param name="NewNamesDurable">It asserted a new file's name is durable before its first write returns.</param>
+    public sealed record WriterClaim(
+        DateTimeOffset At,
+        OsFamily Os,
+        string? FileSystem,
+        bool DataAcknowledged,
+        bool ReachesPersistentMedia,
+        bool NewNamesDurable) : AuditEvent(CurrentSchema)
+    {
+        /// <summary>The word a line says this kind with.</summary>
+        public const string Kind = "writer";
+
+        /// <summary>The schema a writer's claim is written and read in.</summary>
+        public const int CurrentSchema = 1;
+
+        /// <inheritdoc />
+        internal override string Subject => Kind;
+
+        /// <summary>The claim a writer makes on this system, of a folder read as that file system.</summary>
+        public static WriterClaim Of(DateTimeOffset at, OsFamily os, string? fileSystem, AuditGuarantee guarantee) =>
+            new(at, os, fileSystem, guarantee.DataAcknowledged, guarantee.ReachesPersistentMedia,
+                guarantee.NewNamesDurable);
+    }
 }

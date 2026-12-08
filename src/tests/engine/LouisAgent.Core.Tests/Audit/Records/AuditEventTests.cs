@@ -1,48 +1,85 @@
+using System.Text;
 using System.Text.Json;
 using LouisAgent.Core.Audit.Records;
 
 namespace LouisAgent.Core.Tests.Audit.Records;
 
 /// <summary>
-/// An audit record's JSON: camelCase names, enums by name, an unknown outcome written as null on a start, and the
-/// recording only on a call that was played back.
+/// An audit record's JSON: its kind first, then its schema, camelCase names, enums by name, and the recording only on
+/// a call that was played back. A line that isn't exactly one kind this build reads is refused, whatever is wrong.
 /// </summary>
 public class AuditEventTests
 {
-    private static readonly AuditEvent Ended = new("op-1", null, "ReadFile",
-        new AuditEffect(ReadOnly: true, Destructive: false, Idempotent: true, OpenWorld: false), AuditStage.Ended,
+    private static readonly AuditEvent.ToolCall Ended = new("op-1", null, "ReadFile",
+        new AuditEffect(ReadOnly: true, Destructive: false, Idempotent: true, OpenWorld: false,
+            Source: EffectSource.Declared), [], "5f1a0c3b9d2e4a68", AuditStage.Ended,
         AuditOutcome.PlayedBack, null, null, "mcp", new DateTimeOffset(2026, 12, 7, 10, 0, 0, TimeSpan.Zero))
     {
         Writer = "w-1",
     };
 
+    // One line: the raw text's line breaks are only there to keep it readable.
+    private static readonly string Pinned = """
+        {"kind":"call","schema":1,"operation":"op-1","call":null,"tool":"ReadFile",
+        "effect":{"readOnly":true,"destructive":false,"idempotent":true,"openWorld":false,"source":"declared"},
+        "arguments":[],"hashKeyId":"5f1a0c3b9d2e4a68","stage":"ended",
+        "outcome":"playedBack","session":null,"turn":null,"host":"mcp","at":"2026-12-07T10:00:00+00:00",
+        "writer":"w-1"}
+        """.ReplaceLineEndings("");
+
     /// <summary>The record's JSON is pinned, since a line's hash covers it exactly as written.</summary>
     [Test]
-    public void ARecord_IsWrittenAsPinned()
+    public void ARecord_IsWrittenAsPinned_ItsKindAndSchemaFirst()
     {
-        // One line: the raw text's line breaks are only there to keep it readable.
-        string expected = """
-            {"operation":"op-1","call":null,"tool":"ReadFile",
-            "effect":{"readOnly":true,"destructive":false,"idempotent":true,"openWorld":false},"stage":"ended",
-            "outcome":"playedBack","session":null,"turn":null,"host":"mcp","at":"2026-12-07T10:00:00+00:00",
-            "writer":"w-1"}
-            """.ReplaceLineEndings("");
+        Assert.That(Encoding.UTF8.GetString(AuditJson.BytesOf(Ended)), Is.EqualTo(Pinned));
+    }
 
-        Assert.That(JsonSerializer.Serialize(Ended, AuditJson.Options), Is.EqualTo(expected));
+    /// <summary>A pinned line reads back as the kind it was written as.</summary>
+    [Test]
+    public void APinnedLine_ReadsBackAsItsKind()
+    {
+        Assert.That(JsonSerializer.Deserialize<AuditEvent>(Pinned, AuditJson.Options), Is.EqualTo(Ended));
     }
 
     /// <summary>The recording is written only when there is one, and read back as it was.</summary>
     [Test]
     public void TheRecording_IsWrittenOnlyWhenThereIsOne()
     {
-        AuditEvent replayed = Ended with { Recording = "trial-9" };
+        AuditEvent.ToolCall replayed = Ended with { Recording = "trial-9" };
 
-        string json = JsonSerializer.Serialize(replayed, AuditJson.Options);
+        string json = Encoding.UTF8.GetString(AuditJson.BytesOf(replayed));
 
         Assert.Multiple(() =>
         {
-            Assert.That(json, Does.EndWith(",\"recording\":\"trial-9\"}"));
+            Assert.That(json, Does.EndWith(",\"recording\":\"trial-9\",\"writer\":\"w-1\"}"));
             Assert.That(JsonSerializer.Deserialize<AuditEvent>(json, AuditJson.Options), Is.EqualTo(replayed));
         });
     }
+
+    /// <summary>
+    /// A line that isn't one kind this build reads, in this one shape, is refused, naming what's wrong.
+    /// </summary>
+    [TestCaseSource(nameof(Refused))]
+    public void ALineNotOfAKnownShape_IsRefused_SayingWhy(string json, string reason)
+    {
+        Assert.That(() => JsonSerializer.Deserialize<AuditEvent>(json, AuditJson.Options),
+            Throws.InstanceOf<JsonException>().Or.InstanceOf<NotSupportedException>()
+                .With.Message.Contains(reason));
+    }
+
+    /// <summary>Each way a line can differ from the one shape, and the word its refusal names it by.</summary>
+    private static IEnumerable<TestCaseData> Refused()
+    {
+        yield return Case("an unknown kind", Pinned.Replace("\"kind\":\"call\"", "\"kind\":\"claim\""), "claim");
+        yield return Case("no kind", Pinned.Replace("\"kind\":\"call\",", ""), "type discriminator");
+        yield return Case("the kind not first",
+            Pinned.Replace("\"kind\":\"call\",\"schema\":1,", "\"schema\":1,\"kind\":\"call\","), "type discriminator");
+        yield return Case("schema 2", Pinned.Replace("\"schema\":1", "\"schema\":2"), "schema 2");
+        yield return Case("no schema", Pinned.Replace("\"schema\":1,", ""), "schema");
+        yield return Case("no writer", Pinned.Replace(",\"writer\":\"w-1\"", ""), "writer");
+        yield return Case("an extra field", Pinned.Replace("\"writer\"", "\"extra\":1,\"writer\""), "extra");
+    }
+
+    private static TestCaseData Case(string name, string json, string reason) =>
+        new TestCaseData(json, reason).SetArgDisplayNames(name);
 }

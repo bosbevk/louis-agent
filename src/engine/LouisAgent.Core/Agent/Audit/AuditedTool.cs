@@ -1,10 +1,14 @@
 using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Sessions;
+using LouisAgent.Core.Agent.Audit.Arguments;
 using LouisAgent.Core.Agent.Messages;
 using LouisAgent.Core.Agent.Messages.Holes.Audit;
 using LouisAgent.Core.Agent.Replay;
 using LouisAgent.Core.Agent.Tools;
+using LouisAgent.Core.Audit.Hashing;
 using LouisAgent.Core.Audit.Records;
 using LouisAgent.Core.Audit.Sinks;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Usage.Records;
 using Microsoft.Extensions.AI;
 
@@ -20,11 +24,21 @@ namespace LouisAgent.Core.Agent.Audit;
 /// name and its schema are the same to the model.
 /// </remarks>
 /// <seealso href="https://refactoring.guru/design-patterns/decorator">Refactoring.Guru: Decorator</seealso>
-public sealed class AuditedTool(AIFunction inner, IAuditSink sink, TimeProvider clock) : DelegatingAIFunction(inner)
+public sealed class AuditedTool(
+    AIFunction inner,
+    IAuditSink sink,
+    AuditHashKey hashKey,
+    HostLimits limits,
+    TimeProvider clock)
+    : DelegatingAIFunction(inner)
 {
     /// <summary>The tool, audited around; a tool that is only declared, and never run here, stays as it is.</summary>
-    public static AITool Around(AITool tool, IAuditSink sink, TimeProvider clock) =>
-        tool is AIFunction function ? new AuditedTool(function, sink, clock) : tool;
+    public static AITool Around(AITool tool, IAuditSink sink, AuditHashKey hashKey, HostLimits limits,
+        TimeProvider clock) =>
+        tool is AIFunction function ? new AuditedTool(function, sink, hashKey, limits, clock) : tool;
+
+    /// <summary>The key this tool's records hash their values under.</summary>
+    internal AuditHashKey HashKey => hashKey;
 
     /// <summary>The tool it audits.</summary>
     internal AIFunction Inner => InnerFunction;
@@ -37,7 +51,7 @@ public sealed class AuditedTool(AIFunction inner, IAuditSink sink, TimeProvider 
     protected override async ValueTask<object?> InvokeCoreAsync(AIFunctionArguments arguments,
         CancellationToken cancellationToken)
     {
-        AuditEvent start = StartOf(ToolEffect.Of(this));
+        AuditEvent.ToolCall start = StartOf(ToolEffect.Of(this), arguments);
         bool readOnly = start.Effect.ReadOnly;
         // A call played back from a recording never runs, so nothing is started that could be left open: its one
         // record is its end.
@@ -91,9 +105,9 @@ public sealed class AuditedTool(AIFunction inner, IAuditSink sink, TimeProvider 
     /// handed on, or says what the model reads instead when it can't be written. The end is written even when the
     /// call was cancelled, since the record needs it.
     /// </summary>
-    private async Task<string?> TryEndAsync(AuditEvent start, AuditOutcome outcome, string? recording)
+    private async Task<string?> TryEndAsync(AuditEvent.ToolCall start, AuditOutcome outcome, string? recording)
     {
-        AuditEvent end = start with
+        AuditEvent.ToolCall end = start with
         {
             Stage = AuditStage.Ended,
             Outcome = outcome,
@@ -118,21 +132,38 @@ public sealed class AuditedTool(AIFunction inner, IAuditSink sink, TimeProvider 
         return MessageText.Format(AgentToolMessage.AuditOutcomeUnknown, unknown);
     }
 
-    /// <summary>The call's start: a new operation, named by the model's call and the turn it runs in.</summary>
-    private AuditEvent StartOf(ToolEffect effect)
+    /// <summary>
+    /// The call's start: a new operation, named by the model's call and the turn it runs in, with its arguments as
+    /// the record may keep them.
+    /// </summary>
+    private AuditEvent.ToolCall StartOf(ToolEffect effect, AIFunctionArguments arguments)
     {
         UsageScope? turn = UsageScope.Current;
-        var audited = new AuditEffect(effect.ReadOnly, effect.Destructive, effect.Idempotent, effect.OpenWorld);
-        return new AuditEvent(
+        // A function no method of ours made carries no effect, so the worst case was assumed for it.
+        EffectSource source = ToolEffect.IsCarriedBy(this) ? EffectSource.Declared : EffectSource.Assumed;
+        var audited = new AuditEffect(effect.ReadOnly, effect.Destructive, effect.Idempotent, effect.OpenWorld,
+            source);
+
+        // A visitor agreed to nothing readable being kept, so every value of theirs is hashed, and under the key
+        // made for this process, so no lasting key ever reaches it.
+        bool visitor = TurnIdentity.Current?.IsVisitor ?? false;
+        AuditHashKey key = visitor ? AuditHashKey.Process : hashKey;
+        AuditArgumentRules? rules = visitor ? null : AuditArgumentRules.Of(this);
+        var kept = AuditArguments.Of(this, arguments, rules, key, limits);
+
+        return new AuditEvent.ToolCall(
             Operation: Guid.NewGuid().ToString("N"),
             Call: FunctionInvokingChatClient.CurrentContext?.CallContent.CallId,
             Tool: Name,
             Effect: audited,
+            Arguments: kept.Declared,
+            HashKeyId: key.Id,
             Stage: AuditStage.Started,
             Outcome: null,
             Session: turn?.Session,
             Turn: turn?.Turn,
             Host: turn?.Host,
-            At: clock.GetUtcNow());
+            At: clock.GetUtcNow())
+        { Undeclared = kept.Undeclared };
     }
 }

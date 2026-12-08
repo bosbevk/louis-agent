@@ -4,6 +4,7 @@ using LouisAgent.Core.Audit.Messages.Holes;
 using LouisAgent.Core.Audit.Messages.Holes.Chains;
 using LouisAgent.Core.Audit.Messages.Holes.Folders;
 using LouisAgent.Core.Audit.Messages.Holes.Locks;
+using LouisAgent.Core.Audit.Messages.Holes.Records;
 
 namespace LouisAgent.Core.Audit.Messages;
 
@@ -57,4 +58,52 @@ public enum AuditErrorMessage
         """)]
     [Holes(typeof(AuditEndWentBackHoles))]
     AuditEndWentBack,
+
+    [Description("""
+        The audit record wasn't written for {Tool}: its record can't be written as a line ({Reason}); this call is refused, and the record takes the next
+        """)]
+    [Holes(typeof(RecordNotWrittenHoles))]
+    RecordNotWritten,
+
+    [Description("A {Kind} line of schema {Schema} isn't one this build reads: it reads schema {Reads}")]
+    [Holes(typeof(RecordSchemaUnknownHoles))]
+    RecordSchemaUnknown,
+
+    [Description("The record is null, not an object")]
+    RecordNotAnObject,
+
+    [Description("""
+        Recovery wrote nothing: line {Line} of {File} holds a record this build can't read ({Reason}), and a guess about it could end a call still running
+        """)]
+    [Holes(typeof(RecordUnreadableHoles))]
+    RecordUnreadable,
+
+    [Description("The argument '{Name}' on a line has no shape the audit record writes")]
+    [Holes(typeof(ArgumentShapeUnknownHoles))]
+    ArgumentShapeUnknown,
+
+    [Description("A line for {Tool} holds a null where an argument's entry belongs")]
+    [Holes(typeof(ArgumentEntryMissingHoles))]
+    ArgumentEntryMissing,
+
+    [Description("A line's summary of the keys its tool doesn't declare has no shape the audit record writes")]
+    UndeclaredShapeUnknown,
+
+    [Description("""
+        {Audit} holds no {Format} folder, so it holds no record this build reads; earlier formats, whose lines are at its top, aren't read
+        """)]
+    [Holes(typeof(FormatFolderMissingHoles))]
+    FormatFolderMissing,
+
+    [Description("""
+        {Folder} holds no segment of the audit record: a store that opened writes a line, so this record never finished opening or lost its lines, and isn't called intact
+        """)]
+    [Holes(typeof(FormatFolderEmptyHoles))]
+    FormatFolderEmpty,
+
+    [Description("""
+        {Segment} is a link, so the audit record's lines would be read or written wherever it leads; a segment is a file in its folder, never a link
+        """)]
+    [Holes(typeof(SegmentLinkedHoles))]
+    SegmentLinked,
 }

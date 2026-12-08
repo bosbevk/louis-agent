@@ -1,4 +1,5 @@
 using System.Text.Json;
+using LouisAgent.Abstractions.Tools;
 using LouisAgent.Acp.Config;
 using LouisAgent.Core.Config.Limits;
 using System.Text.Json.Serialization;
@@ -49,6 +50,7 @@ public partial class AcpTranscriptTests
     {
         /// <summary>The note's words.</summary>
         [System.ComponentModel.Description("Reads a note by name")]
+        [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
         public string ReadNote([System.ComponentModel.Description("The note's name")] string name) =>
             $"note {name}: melktert, Sunday";
     }

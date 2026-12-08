@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using LouisAgent.Abstractions.Tools;
 using Microsoft.Extensions.AI;
@@ -42,8 +43,15 @@ public sealed record ToolEffect(bool ReadOnly, bool Destructive, bool Idempotent
     }
 
     /// <summary>The effect a function carries, or <see cref="Undeclared"/> when it carries none.</summary>
-    public static ToolEffect Of(AITool tool) =>
-        tool.AdditionalProperties.TryGetValue(Key, out object? carried) && carried is ToolEffect effect
-            ? effect
-            : Undeclared;
+    public static ToolEffect Of(AITool tool) => IsCarriedBy(tool, out ToolEffect? effect) ? effect : Undeclared;
+
+    /// <summary>Whether the function carries an effect its method declared, rather than none at all.</summary>
+    public static bool IsCarriedBy(AITool tool) => IsCarriedBy(tool, out _);
+
+    /// <summary>The effect a function carries, when it carries one.</summary>
+    private static bool IsCarriedBy(AITool tool, [NotNullWhen(true)] out ToolEffect? effect)
+    {
+        effect = tool.AdditionalProperties.TryGetValue(Key, out object? carried) ? carried as ToolEffect : null;
+        return effect is not null;
+    }
 }

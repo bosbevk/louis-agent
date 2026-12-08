@@ -216,7 +216,9 @@ reads who is calling (`SessionCaller`): the key, which the gate marks on the req
 the signed-in person's id; or the secret in the `X-Chat-Secret` header, compared in fixed time. Then it looks the
 chat up through `AgentSessions.GetAsync(id, caller)`, and a chat that isn't the caller's is a `404`, as for one that
 never was. The unscoped lookup is private to `AgentSessions`, so a new route can't forget to ask. With `Api:Auth`
-off on purpose, every call is the operator's.
+off on purpose, every call is the operator's. The audit reads it the same way: only a turn the open door let in is
+marked a visitor's, so a caller who reaches the API another way with the key off is recorded as the operator, their
+values hashed under `Agent:AuditHashKey` when one is set and a marked value kept readable.
 
 When a turn ends with requests for approval, the person answers each on its own with `POST
 /v1/sessions/{id}/approvals/{requestId}/answer` and `{"answer": "approved"}`, `"approved_for_this_chat"` or

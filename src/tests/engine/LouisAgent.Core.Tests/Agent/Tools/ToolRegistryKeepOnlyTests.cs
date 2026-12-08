@@ -1,5 +1,7 @@
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Tools;
+using LouisAgent.Core.Audit.Hashing;
+using LouisAgent.Core.Config.Limits;
 using Microsoft.Extensions.AI;
 
 namespace LouisAgent.Core.Tests.Agent.Tools;
@@ -14,7 +16,7 @@ public class ToolRegistryKeepOnlyTests
     [Test]
     public void KeepOnly_KeepsTheNamedTool_AndDropsTheRest()
     {
-        var registry = new ToolRegistry(InMemoryAuditSink.Shared);
+        var registry = new ToolRegistry(InMemoryAuditSink.Shared, AuditHashKey.Process, new HostLimits());
         foreach (string name in new[] { "Append", "Delete", "Write" }) registry.Add(Tool(name));
 
         registry.KeepOnly("Delete");
@@ -26,7 +28,7 @@ public class ToolRegistryKeepOnlyTests
     [Test]
     public void KeepOnly_MatchesTheNameExactly()
     {
-        var registry = new ToolRegistry(InMemoryAuditSink.Shared);
+        var registry = new ToolRegistry(InMemoryAuditSink.Shared, AuditHashKey.Process, new HostLimits());
         registry.Add(Tool("Delete"));
         registry.Add(Tool("delete"));
 

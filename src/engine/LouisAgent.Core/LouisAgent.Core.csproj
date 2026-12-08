@@ -37,6 +37,7 @@
       <InternalsVisibleTo Include="LouisAgent.Core.Ollama.Tests" />
       <InternalsVisibleTo Include="LouisAgent.Core.OpenAi.Tests" />
     <InternalsVisibleTo Include="LouisAgent.Packs.Web.Tests" />
+    <InternalsVisibleTo Include="LouisAgent.Packs.Rules.Tests" />
       <InternalsVisibleTo Include="LouisAgent.Coding.Catalog.Tests" />
       <InternalsVisibleTo Include="LouisAgent.Agents.Sample.Tests" />
       <InternalsVisibleTo Include="LouisAgent.Core.IntegrationTests" />

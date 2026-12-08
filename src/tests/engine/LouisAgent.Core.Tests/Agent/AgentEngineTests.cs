@@ -1,3 +1,4 @@
+using LouisAgent.Abstractions.Tools;
 using LouisAgent.Core.Web;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Choices;
@@ -133,6 +134,7 @@ public class AgentEngineTests
 
         /// <summary>Counts itself in, waits for the round or its hold, then counts itself out.</summary>
         [System.ComponentModel.Description("Takes a moment")]
+        [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
         public async Task<string> Slow()
         {
             int now = Interlocked.Increment(ref _running);
@@ -161,6 +163,7 @@ public class AgentEngineTests
     {
         /// <summary>Answers pong.</summary>
         [System.ComponentModel.Description("Replies pong")]
+        [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
         public string Ping() => "pong";
     }
 

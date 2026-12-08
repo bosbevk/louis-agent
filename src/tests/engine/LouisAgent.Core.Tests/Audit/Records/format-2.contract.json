@@ -1,0 +1,278 @@
+{
+  "format": "format-2",
+  "envelope": {
+    "version": 1,
+    "fields": [
+      "v",
+      "seq",
+      "prev",
+      "torn",
+      "record",
+      "hash"
+    ],
+    "tornFields": [
+      "file",
+      "offset",
+      "length",
+      "hash"
+    ]
+  },
+  "kinds": {
+    "call": 1,
+    "writer": 1
+  },
+  "record": {
+    "type": "object",
+    "required": [
+      "kind"
+    ],
+    "anyOf": [
+      {
+        "properties": {
+          "kind": {
+            "const": "call"
+          },
+          "schema": {
+            "type": "integer"
+          },
+          "operation": {
+            "type": "string"
+          },
+          "call": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tool": {
+            "type": "string"
+          },
+          "effect": {
+            "type": "object",
+            "properties": {
+              "readOnly": {
+                "type": "boolean"
+              },
+              "destructive": {
+                "type": "boolean"
+              },
+              "idempotent": {
+                "type": "boolean"
+              },
+              "openWorld": {
+                "type": "boolean"
+              },
+              "source": {
+                "enum": [
+                  "declared",
+                  "assumed"
+                ]
+              }
+            },
+            "required": [
+              "readOnly",
+              "destructive",
+              "idempotent",
+              "openWorld",
+              "source"
+            ],
+            "additionalProperties": false
+          },
+          "arguments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "kind": {
+                  "enum": [
+                    "text",
+                    "number",
+                    "boolean",
+                    "null",
+                    "object",
+                    "array",
+                    "unreadable"
+                  ]
+                },
+                "value": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "default": null
+                },
+                "hash": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "default": null
+                },
+                "bytes": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "default": null
+                }
+              },
+              "required": [
+                "name",
+                "kind"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "hashKeyId": {
+            "type": "string"
+          },
+          "stage": {
+            "enum": [
+              "started",
+              "ended"
+            ]
+          },
+          "outcome": {
+            "enum": [
+              "ran",
+              "failed",
+              "cancelled",
+              "unknown",
+              "playedBack",
+              null
+            ]
+          },
+          "session": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "turn": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "host": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "recording": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "undeclared": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "namesHash": {
+                "type": "string"
+              },
+              "hash": {
+                "type": "string"
+              },
+              "bytes": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "count",
+              "namesHash",
+              "hash",
+              "bytes"
+            ],
+            "additionalProperties": false
+          },
+          "writer": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema",
+          "operation",
+          "call",
+          "tool",
+          "effect",
+          "arguments",
+          "hashKeyId",
+          "stage",
+          "outcome",
+          "session",
+          "turn",
+          "host",
+          "at",
+          "writer"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "properties": {
+          "kind": {
+            "const": "writer"
+          },
+          "schema": {
+            "type": "integer"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "os": {
+            "enum": [
+              "linux",
+              "windows",
+              "mac",
+              "other"
+            ]
+          },
+          "fileSystem": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "dataAcknowledged": {
+            "type": "boolean"
+          },
+          "reachesPersistentMedia": {
+            "type": "boolean"
+          },
+          "newNamesDurable": {
+            "type": "boolean"
+          },
+          "writer": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema",
+          "at",
+          "os",
+          "fileSystem",
+          "dataAcknowledged",
+          "reachesPersistentMedia",
+          "newNamesDurable",
+          "writer"
+        ],
+        "additionalProperties": false
+      }
+    ]
+  }
+}

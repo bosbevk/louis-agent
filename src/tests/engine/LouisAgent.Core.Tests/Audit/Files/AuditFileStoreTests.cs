@@ -29,6 +29,9 @@ public class AuditFileStoreTests
     private FakeTimeProvider _clock = null!;
     private RecordingFolderSync _syncs = null!;
 
+    /// <summary>The format's folder inside the audit folder, where the store keeps its files.</summary>
+    private string Format => AuditFormat.FolderIn(_folder);
+
     /// <summary>A logs folder of its own, an audit folder not yet in it, and a clock at November's end.</summary>
     [SetUp]
     public void MakeTheLogsFolder()
@@ -82,8 +85,9 @@ public class AuditFileStoreTests
     }
 
     /// <summary>
-    /// A missing folder is made, each new one synced in its parent, outermost first, and then the folder itself once
-    /// the writer's lock file is in it, so no line can name a lock file a power cut could lose.
+    /// A missing folder is made, its format's folder inside it, each new one synced in its parent, outermost first,
+    /// and then the format's folder once the writer's lock file is in it, so no line can name a lock file a power
+    /// cut could lose. The store is still where it was asked to be.
     /// </summary>
     [Test]
     public void ANewFolder_IsSyncedInItsParent_AndTheWritersLockFileInIt_BeforeTheStoreIsMade()
@@ -95,9 +99,32 @@ public class AuditFileStoreTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(_syncs.Syncs.Select(sync => sync.Folder), Is.EqualTo((string[])[_logs, deep, _folder]));
+            Assert.That(_syncs.Syncs.Select(sync => sync.Folder),
+                Is.EqualTo((string[])[_logs, deep, _folder, Format]));
             Assert.That(store.Where, Is.EqualTo(_folder));
-            Assert.That(Path.Combine(_folder, WriterLock.FileName(store.Writer)), Does.Exist);
+            Assert.That(Path.Combine(Format, WriterLock.FileName(store.Writer)), Does.Exist);
+        });
+    }
+
+    /// <summary>
+    /// A store opened on a folder whose top holds an earlier format's lines writes only in its format's folder, and
+    /// leaves the top as it was.
+    /// </summary>
+    [Test]
+    public async Task AFolderHoldingAnEarlierFormat_IsWrittenOnlyInItsFormatsFolder()
+    {
+        Directory.CreateDirectory(_folder);
+        string earlier = Path.Combine(_folder, November);
+        await File.WriteAllTextAsync(earlier, "an earlier format's line\n");
+
+        await Sink().WriteAsync(Record("op-1"), CancellationToken.None);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(File.ReadAllText(earlier), Is.EqualTo("an earlier format's line\n"));
+            Assert.That(Directory.EnumerateFileSystemEntries(_folder).Select(Path.GetFileName).Order(),
+                Is.EqualTo((string[])[November, AuditFormat.Folder]));
+            Assert.That(AuditSegments.All(Format), Has.Exactly(1).Items);
         });
     }
 
@@ -132,7 +159,7 @@ public class AuditFileStoreTests
         await sink.WriteAsync(Record("op-1"), CancellationToken.None);
         await sink.WriteAsync(Record("op-2"), CancellationToken.None);
 
-        Assert.That(_syncs.Syncs, Is.EqualTo((List<(string, int)>)[(_folder, 1)]));
+        Assert.That(_syncs.Syncs, Is.EqualTo((List<(string, int)>)[(Format, 1)]));
     }
 
     /// <summary>A write that fails leaves the sink refusing every call, and nothing more is written.</summary>
@@ -174,12 +201,12 @@ public class AuditFileStoreTests
         AuditLine next = Lines("audit-2026-11.2.jsonl").Single();
         Assert.Multiple(() =>
         {
-            Assert.That(File.ReadAllBytes(Path.Combine(_folder, November)), Is.EqualTo(kept));
+            Assert.That(File.ReadAllBytes(Path.Combine(Format, November)), Is.EqualTo(kept));
             Assert.That(next.Envelope.Previous, Is.EqualTo(whole.Hash));
             Assert.That(next.Envelope.Sequence, Is.EqualTo(whole.NextSequence));
             Assert.That(next.Envelope.Torn,
                 Is.EqualTo((TornBytes[])[TornBytes.Of(November, kept.Length - 10, kept.AsSpan(^10))]));
-            Assert.That(_syncs.Syncs.Last().Folder, Is.EqualTo(_folder));
+            Assert.That(_syncs.Syncs.Last().Folder, Is.EqualTo(Format));
         });
     }
 
@@ -190,7 +217,7 @@ public class AuditFileStoreTests
         ChainedAuditSink sink = Sink();
         await sink.WriteAsync(Record("op-1"), CancellationToken.None);
         byte[] kept = Torn(November, """{"v":1"""u8);
-        await File.WriteAllBytesAsync(Path.Combine(_folder, "audit-2026-11.2.jsonl"), []);
+        await File.WriteAllBytesAsync(Path.Combine(Format, "audit-2026-11.2.jsonl"), []);
 
         await sink.WriteAsync(Record("op-2"), CancellationToken.None);
 
@@ -230,8 +257,8 @@ public class AuditFileStoreTests
         Assert.Multiple(() =>
         {
             Assert.That(failed?.Message, Does.Contain("isn't a whole audit line"));
-            Assert.That(File.ReadAllBytes(Path.Combine(_folder, November)), Is.EqualTo(kept));
-            Assert.That(AuditSegments.All(_folder), Has.Exactly(1).Items);
+            Assert.That(File.ReadAllBytes(Path.Combine(Format, November)), Is.EqualTo(kept));
+            Assert.That(AuditSegments.All(Format), Has.Exactly(1).Items);
             Assert.That(sink.EnsureReady, Throws.InstanceOf<AuditUnavailableException>());
         });
     }
@@ -268,7 +295,7 @@ public class AuditFileStoreTests
     public async Task AWriteWaitingForTheGate_CanBeCancelled_AndTheSinkStaysReady()
     {
         ChainedAuditSink sink = Sink();
-        IDisposable held = await AuditGate.For(_folder).EnterAsync(CancellationToken.None);
+        IDisposable held = await AuditGate.For(Format).EnterAsync(CancellationToken.None);
         using var cancel = new CancellationTokenSource();
 
         Task waiting = sink.WriteAsync(Record("op-1"), cancel.Token);
@@ -298,7 +325,7 @@ public class AuditFileStoreTests
         locks.HeldElsewhere.Clear();
         Assert.Multiple(() =>
         {
-            Assert.That(refused?.Message, Does.Contain("append.lock").And.Contain(_folder));
+            Assert.That(refused?.Message, Does.Contain(Path.Combine(Format, "append.lock")));
             Assert.That(sink.EnsureReady, Throws.Nothing);
         });
     }
@@ -306,7 +333,8 @@ public class AuditFileStoreTests
     /// <summary>The store says what a flushed write gives in its own folder, never more.</summary>
     [Test]
     public void TheGuarantee_IsItsFolders() =>
-        Assert.That(Store().Guarantee, Is.EqualTo(AuditGuarantee.ForFolder(_folder)));
+        Assert.That(Store().Guarantee,
+            Is.EqualTo(AuditGuarantee.For(OperatingSystem.IsLinux(), AuditGuarantee.FileSystemOf(Format))));
 
     /// <summary>The store on the test's folder, with the OS's own lock and the recording folder sync.</summary>
     private AuditFileStore Store() => AuditFileStore.Create(_folder, new OsFileLock(), _syncs, _clock, Limits);
@@ -315,14 +343,15 @@ public class AuditFileStoreTests
     private ChainedAuditSink Sink() => new(Store());
 
     /// <summary>A call's end, the same for every number but its operation.</summary>
-    private static AuditEvent Record(string operation) => new(operation, "call-1", "WriteFile",
-        new AuditEffect(ReadOnly: false, Destructive: true, Idempotent: false, OpenWorld: false), AuditStage.Ended,
+    private static AuditEvent.ToolCall Record(string operation) => new(operation, "call-1", "WriteFile",
+        new AuditEffect(ReadOnly: false, Destructive: true, Idempotent: false, OpenWorld: false,
+            Source: EffectSource.Declared), [], "5f1a0c3b9d2e4a68", AuditStage.Ended,
         AuditOutcome.Ran, "s-1", 1, "cli", LastMinuteOfNovember);
 
     /// <summary>Bytes added to a month's file as a cut-off write leaves them, and all the file then holds.</summary>
     private byte[] Torn(string fileName, ReadOnlySpan<byte> bytes)
     {
-        string file = Path.Combine(_folder, fileName);
+        string file = Path.Combine(Format, fileName);
         File.AppendAllBytes(file, bytes.ToArray());
         return File.ReadAllBytes(file);
     }
@@ -330,7 +359,7 @@ public class AuditFileStoreTests
     /// <summary>Every line of a month's file, each read strictly; a line that doesn't read fails the test.</summary>
     private List<AuditLine> Lines(string fileName)
     {
-        byte[] bytes = File.ReadAllBytes(Path.Combine(_folder, fileName));
+        byte[] bytes = File.ReadAllBytes(Path.Combine(Format, fileName));
         Assert.That(bytes.Length == 0 || bytes[^1] == '\n', Is.True, $"{fileName} doesn't end in a whole line");
 
         List<AuditLine> lines = [];

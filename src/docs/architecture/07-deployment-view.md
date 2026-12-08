@@ -37,7 +37,9 @@ mounted inside the logs folder, a rename there could lay a link where the mount 
 link on the next start. A volume is ext4 inside Docker Desktop's virtual machine, so the record
 gets the full guarantee of a flushed write, as far as that machine's disk and the Windows disk beneath it honour the
 flush, and it is root's: the runner can't write it, and the agent's file tools, which see the
-host's `logs/` through the repository, never see it. The skills are the API's alone. They live in a named volume,
+host's `logs/` through the repository, never see it. Inside the volume the lines are in a folder named for their
+format, `/audit/format-2`, so a deploy and a rollback that write different shapes each keep to their own folder on
+the one volume. The skills are the API's alone. They live in a named volume,
 `skills`, that only the API mounts, at
 `/skills`. The API plants the demo's `skills/` into it once from a copy in its image, and the other three services
 ask the API for every skill over `/v1/skills`, with the API's own key ([ADR 0141](../adr/0141-one-process-owns-the-skills.md)).
@@ -77,7 +79,7 @@ host. The `framework` service is the framework's own site on `127.0.0.1:${FRAMEW
 record in a named volume of its own, `site-audit` or `framework-audit`, mounted at `/audit` beside its logs, so a
 site's program run on the PC, which writes the same logs folder, never shares that record's chain with its container. In Azure the
 logs folder is a file share over SMB, which the record reports as an acknowledged flush only, never the full
-guarantee.
+guarantee, and each writer's claim on the share says so.
 
 Both services keep their chats in a MongoDB beside them, the `sessions-mongo` service, in the one database, so
 restarting a site doesn't end a visitor's conversation. It runs `mongo:7.0`, the same image CI tests the store on. It

@@ -1,8 +1,10 @@
+using System.Text.Json;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Audit.Integrity;
 using LouisAgent.Core.Audit.Messages;
 using LouisAgent.Core.Audit.Messages.Holes;
 using LouisAgent.Core.Audit.Messages.Holes.Chains;
+using LouisAgent.Core.Audit.Messages.Holes.Records;
 using LouisAgent.Core.Audit.Platform;
 using LouisAgent.Core.Audit.Records;
 
@@ -36,18 +38,18 @@ public sealed class ChainedAuditSink(IAuditStore store) : IAuditSink
     }
 
     /// <inheritdoc />
-    public async Task<int> RecoverAsync(CancellationToken cancellationToken)
+    public async Task<int> OpenAsync(CancellationToken cancellationToken)
     {
         int ended = 0;
         long last = 0;
-        await InStoreAsync(async () => ended = await store.RecoverAsync(LineAfter, cancellationToken),
+        await InStoreAsync(async () => ended = await store.OpenAsync(LineAfter, cancellationToken),
             cancellationToken);
         Wrote(last);
         return ended;
 
         AuditLine LineAfter(AuditEvent record, ChainTip end)
         {
-            AuditLine line = LineOf(record, end);
+            AuditLine line = LineOf(BytesOf(record), end);
             last = line.Tip.Sequence;
             return line;
         }
@@ -56,22 +58,40 @@ public sealed class ChainedAuditSink(IAuditStore store) : IAuditSink
     /// <inheritdoc />
     public async Task WriteAsync(AuditEvent record, CancellationToken cancellationToken)
     {
+        EnsureReady();
+        byte[] bytes = BytesOf(record);
+
         long made = 0;
         await InStoreAsync(() => store.AppendAsync(LineAfter, cancellationToken), cancellationToken);
         Wrote(made);
 
         AuditLine LineAfter(ChainTip end)
         {
-            AuditLine line = LineOf(record, end);
+            AuditLine line = LineOf(bytes, end);
             made = line.Tip.Sequence;
             return line;
         }
     }
 
+    // The record as its line will hold it, under the store's writer whatever writer it was handed in with. A record
+    // that can't be written refuses only its own call: nothing reached the store, so the chain is as it was.
+    private byte[] BytesOf(AuditEvent record)
+    {
+        try
+        {
+            return AuditJson.BytesOf(record with { Writer = store.Writer });
+        }
+        catch (Exception failure) when (failure is JsonException or NotSupportedException)
+        {
+            var notWritten = new RecordNotWrittenHoles(record.Subject, failure.Message);
+            throw new AuditUnavailableException(MessageText.Format(AuditErrorMessage.RecordNotWritten, notWritten),
+                failure);
+        }
+    }
+
     // Made at the store's end, inside its turn, so a write that failed while this one waited stops it here too, and
     // an end that went back below a line this process wrote, as a record moved aside leaves it, stops it for good.
-    // The writer is the store's, whatever the record was handed in with.
-    private AuditLine LineOf(AuditEvent record, ChainTip end)
+    private AuditLine LineOf(byte[] record, ChainTip end)
     {
         EnsureReady();
         long written = Written();
@@ -83,7 +103,7 @@ public sealed class ChainedAuditSink(IAuditStore store) : IAuditSink
             throw new AuditUnavailableException(refusal);
         }
 
-        return AuditEnvelope.Write(end, record with { Writer = store.Writer });
+        return AuditEnvelope.Write(end, record);
     }
 
     // The last line this process is known to have written, counted only once the store took it, so a write cancelled

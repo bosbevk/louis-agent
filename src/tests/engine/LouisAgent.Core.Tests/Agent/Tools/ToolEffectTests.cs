@@ -60,15 +60,16 @@ public class ToolEffectTests
             Idempotent: true, OpenWorld: false)));
     }
 
-    /// <summary>A tool whose method declares nothing carries the undeclared effect, not none at all.</summary>
+    /// <summary>
+    /// A tool whose method declares nothing is refused when its function is made, naming the tool and its class, so
+    /// no host runs a tool whose effect no one said.
+    /// </summary>
     [Test]
-    public void ACataloguesUndeclaredTool_CarriesTheDefault()
-    {
-        var function = AgentCatalog.FunctionOf(typeof(SampleTools).GetMethod(nameof(SampleTools.Undeclared))!,
-            _ => new SampleTools());
-
-        Assert.That(function.AdditionalProperties[ToolEffect.Key], Is.EqualTo(ToolEffect.Undeclared));
-    }
+    public void AnUndeclaredMethod_IsRefused_NamingTheToolAndItsClass() =>
+        Assert.That(() => AgentCatalog.FunctionOf(typeof(SampleTools).GetMethod(nameof(SampleTools.Undeclared))!,
+                _ => new SampleTools()),
+            Throws.InvalidOperationException.With.Message.Contains("'Undeclared'")
+                .And.Message.Contains(typeof(SampleTools).FullName!));
 
     /// <summary>
     /// A function another wraps, as the skill door is wrapped to list the skills, carries the same effect: a reader

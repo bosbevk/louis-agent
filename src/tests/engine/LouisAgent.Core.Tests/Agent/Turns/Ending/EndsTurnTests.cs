@@ -21,6 +21,7 @@ public class EndsTurnTests
 
         /// <summary>Asks; refused when told to be.</summary>
         [EndsTurn]
+        [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
         public string Ask(bool refuse)
         {
             Asked++;
@@ -28,6 +29,7 @@ public class EndsTurnTests
         }
 
         /// <summary>Looks something up, and ends nothing.</summary>
+        [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
         public string Look() => "Found it.";
     }
 

@@ -14,8 +14,9 @@ public class AuditEnvelopeTests
 {
     private static readonly string Zeros = new('0', 64);
 
-    private static readonly AuditEvent Push = new("op-1", "call-1", "GitPush",
-        new AuditEffect(ReadOnly: false, Destructive: true, Idempotent: false, OpenWorld: true), AuditStage.Started,
+    private static readonly AuditEvent.ToolCall Push = new("op-1", "call-1", "GitPush",
+        new AuditEffect(ReadOnly: false, Destructive: true, Idempotent: false, OpenWorld: true,
+            Source: EffectSource.Declared), [], "5f1a0c3b9d2e4a68", AuditStage.Started,
         Outcome: null, "s-1", 2, "api", new DateTimeOffset(2026, 12, 7, 10, 0, 0, TimeSpan.Zero))
     {
         Writer = "w-7c2e",
@@ -27,12 +28,14 @@ public class AuditEnvelopeTests
     {
         // One line in the file: the raw text's line breaks are only there to keep it readable.
         string covered = $$"""
-            {"v":1,"seq":1,"prev":"{{Zeros}}","record":{"operation":"op-1","call":"call-1","tool":"GitPush",
-            "effect":{"readOnly":false,"destructive":true,"idempotent":false,"openWorld":true},"stage":"started",
+            {"v":1,"seq":1,"prev":"{{Zeros}}","record":{"kind":"call","schema":1,"operation":"op-1",
+            "call":"call-1","tool":"GitPush",
+            "effect":{"readOnly":false,"destructive":true,"idempotent":false,"openWorld":true,"source":"declared"},
+            "arguments":[],"hashKeyId":"5f1a0c3b9d2e4a68","stage":"started",
             "outcome":null,"session":"s-1","turn":2,"host":"api","at":"2026-12-07T10:00:00+00:00","writer":"w-7c2e"}
             """.ReplaceLineEndings("");
 
-        AuditLine line = AuditEnvelope.Write(ChainTip.Start, Push);
+        AuditLine line = LineOf(ChainTip.Start, Push);
 
         Assert.That(Text(line.Bytes), Is.EqualTo(Sealed(covered)));
     }
@@ -47,12 +50,14 @@ public class AuditEnvelopeTests
         ChainTip after = ChainTip.Start with { Torn = [new TornBytes("audit-2026-11.jsonl", 120, 5, Zeros)] };
         string covered = $$"""
             {"v":1,"seq":1,"prev":"{{Zeros}}","torn":[{"file":"audit-2026-11.jsonl","offset":120,"length":5,
-            "hash":"{{Zeros}}"}],"record":{"operation":"op-1","call":"call-1","tool":"GitPush",
-            "effect":{"readOnly":false,"destructive":true,"idempotent":false,"openWorld":true},"stage":"started",
+            "hash":"{{Zeros}}"}],"record":{"kind":"call","schema":1,"operation":"op-1","call":"call-1",
+            "tool":"GitPush",
+            "effect":{"readOnly":false,"destructive":true,"idempotent":false,"openWorld":true,"source":"declared"},
+            "arguments":[],"hashKeyId":"5f1a0c3b9d2e4a68","stage":"started",
             "outcome":null,"session":"s-1","turn":2,"host":"api","at":"2026-12-07T10:00:00+00:00","writer":"w-7c2e"}
             """.ReplaceLineEndings("");
 
-        Assert.That(Text(AuditEnvelope.Write(after, Push).Bytes), Is.EqualTo(Sealed(covered)));
+        Assert.That(Text(LineOf(after, Push).Bytes), Is.EqualTo(Sealed(covered)));
     }
 
     /// <summary>The torn bytes a line names read back as written, and the chain's end after it names none.</summary>
@@ -60,7 +65,7 @@ public class AuditEnvelopeTests
     public void TheTornBytesALineNames_ReadBack()
     {
         TornBytes[] torn = [new("audit-2026-11.jsonl", 120, 5, Zeros), new("audit-2026-11.2.jsonl", 0, 0, Zeros)];
-        AuditLine written = AuditEnvelope.Write(ChainTip.Start with { Torn = torn }, Push);
+        AuditLine written = LineOf(ChainTip.Start with { Torn = torn }, Push);
 
         bool holds = AuditEnvelope.TryRead(written.Bytes, out AuditLine? read, out EnvelopeProblem? problem);
 
@@ -99,7 +104,7 @@ public class AuditEnvelopeTests
     [Test]
     public void AWrittenLine_ReadsBack()
     {
-        AuditLine written = AuditEnvelope.Write(ChainTip.Start, Push);
+        AuditLine written = LineOf(ChainTip.Start, Push);
 
         bool holds = AuditEnvelope.TryRead(written.Bytes, out AuditLine? read, out EnvelopeProblem? problem);
 
@@ -117,9 +122,9 @@ public class AuditEnvelopeTests
     [Test]
     public void TheNextLine_CarriesTheChainOn()
     {
-        AuditLine first = AuditEnvelope.Write(ChainTip.Start, Push);
+        AuditLine first = LineOf(ChainTip.Start, Push);
 
-        AuditLine second = AuditEnvelope.Write(first.Tip, Push with
+        AuditLine second = LineOf(first.Tip, Push with
         {
             Stage = AuditStage.Ended,
             Outcome = AuditOutcome.Ran
@@ -214,13 +219,13 @@ public class AuditEnvelopeTests
     [Test]
     public void EscapesAndUnicode_HoldThroughTheLine()
     {
-        AuditEvent odd = Push with
+        AuditEvent.ToolCall odd = Push with
         {
             Tool = "Wörk \"quoted\"\ttab\u2028",
             Session = "s-ünï-😀"
         };
 
-        AuditLine written = AuditEnvelope.Write(ChainTip.Start, odd);
+        AuditLine written = LineOf(ChainTip.Start, odd);
         bool holds = AuditEnvelope.TryRead(written.Bytes, out AuditLine? read, out _);
 
         Assert.Multiple(() =>
@@ -246,7 +251,11 @@ public class AuditEnvelopeTests
     }
 
     /// <summary>A line as the writer makes it, as text.</summary>
-    private static string Written() => Text(AuditEnvelope.Write(ChainTip.Start, Push).Bytes);
+    private static string Written() => Text(LineOf(ChainTip.Start, Push).Bytes);
+
+    /// <summary>The line after this end holding this record, written as the sink writes it.</summary>
+    private static AuditLine LineOf(ChainTip after, AuditEvent record) =>
+        AuditEnvelope.Write(after, AuditJson.BytesOf(record));
 
     /// <summary>A line of these covered bytes, sealed with their own hash as a writer of any version would.</summary>
     private static string Sealed(string covered) =>

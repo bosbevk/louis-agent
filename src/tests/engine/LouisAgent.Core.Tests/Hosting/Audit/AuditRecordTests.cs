@@ -1,4 +1,5 @@
 using LouisAgent.Core.Audit.Files;
+using LouisAgent.Core.Audit.Hashing;
 using LouisAgent.Core.Audit.Integrity;
 using LouisAgent.Core.Audit.Platform;
 using LouisAgent.Core.Audit.Records;
@@ -63,6 +64,32 @@ public class AuditRecordTests
     }
 
     /// <summary>
+    /// The start log names the key an operator's values hash under, where it came from, and the process key a
+    /// visitor's hash under, with a sink of the program's own too, and never the key itself.
+    /// </summary>
+    [Test]
+    public void TheStartLog_NamesBothKeysIds_AndNeverAKey()
+    {
+        string key = Convert.ToBase64String(Enumerable.Range(0, 32).Select(at => (byte)(at * 5)).ToArray());
+        var options = new AgentOptions { AuditHashKey = key };
+
+        string log = StderrOf(() => AuditRecord.Open(options, Limits, new RecoveringSink(0)));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(log, Does.Contain(
+                $"under key {AuditHashKey.Of(options).Id} (configured), a visitor's under this process's key {AuditHashKey.Process.Id}"));
+            Assert.That(log, Does.Not.Contain(key[..8]));
+        });
+    }
+
+    /// <summary>With no key set, an operator's values hash under the process key too, and the log says so.</summary>
+    [Test]
+    public void WithNoKey_TheStartLog_NamesTheProcessKeyForBoth() =>
+        Assert.That(StderrOf(() => AuditRecord.Open(new AgentOptions(), Limits, new RecoveringSink(0))),
+            Does.Contain($"under key {AuditHashKey.Process.Id} (made for this process)"));
+
+    /// <summary>
     /// With no sink of the program's own, the record is the chained file in audit/ under the log folder.
     /// </summary>
     [Test]
@@ -78,11 +105,13 @@ public class AuditRecordTests
         {
             Assert.That(record, Is.TypeOf<ChainedAuditSink>());
             Assert.That(Directory.Exists(folder), Is.True);
-            Assert.That(log, Does.Contain($"Audit record: {folder}"));
+            Assert.That(log, Does.Contain($"Audit record: {folder}").And.Not.Contain(AuditFormat.Folder));
         });
     }
 
-    /// <summary>The record's folder is the one named for it, else audit/ under the log folder, else there is none.</summary>
+    /// <summary>
+    /// The record's folder is the one named for it, else audit/ under the log folder, else there is none.
+    /// </summary>
     [Test]
     public void TheFolder_IsTheOneNamed_ElseTheLogFoldersAudit()
     {
@@ -129,9 +158,10 @@ public class AuditRecordTests
     [Test]
     public void ARecoveryThatCantDecide_StopsTheHost_AndWritesNothing()
     {
-        string folder = Directory.CreateDirectory(Path.Combine(_logs, AuditRecord.Folder)).FullName;
-        string month = Path.Combine(folder, "audit-2026-11.jsonl");
-        AuditLine copied = AuditEnvelope.Write(ChainTip.Start, OpenStartOf("vanished"));
+        string format = Directory.CreateDirectory(AuditFormat.FolderIn(Path.Combine(_logs, AuditRecord.Folder)))
+            .FullName;
+        string month = Path.Combine(format, "audit-2026-11.jsonl");
+        AuditLine copied = AuditEnvelope.Write(ChainTip.Start, AuditJson.BytesOf(OpenStartOf("vanished")));
         File.WriteAllBytes(month, [.. copied.Bytes, (byte)'\n']);
         byte[] before = File.ReadAllBytes(month);
         var agent = new AgentOptions { LogDirectory = _logs };
@@ -165,7 +195,9 @@ public class AuditRecordTests
         Assert.Multiple(() =>
         {
             Assert.That(log, Does.Contain(
-                "Audit record: logs/audit; each record and each new file's name is synced in this folder, durable as far as the storage beneath honours the flushes"));
+                """
+                Audit record: logs/audit; each record and each new file's name is synced in this folder, durable as far as the storage beneath honours the flushes
+                """));
             Assert.That(log, Does.Not.Contain("[WARN]"));
         });
     }
@@ -209,8 +241,9 @@ public class AuditRecordTests
     }
 
     /// <summary>An effect's start that a writer wrote and never ended.</summary>
-    private static AuditEvent OpenStartOf(string writer) => new("op-1", "call-1", "GitPush",
-        new AuditEffect(ReadOnly: false, Destructive: true, Idempotent: false, OpenWorld: true), AuditStage.Started,
+    private static AuditEvent.ToolCall OpenStartOf(string writer) => new("op-1", "call-1", "GitPush",
+        new AuditEffect(ReadOnly: false, Destructive: true, Idempotent: false, OpenWorld: true,
+            Source: EffectSource.Declared), [], "5f1a0c3b9d2e4a68", AuditStage.Started,
         Outcome: null, "s-1", 1, "cli", new DateTimeOffset(2026, 11, 30, 11, 0, 0, TimeSpan.Zero))
     { Writer = writer };
 
@@ -226,7 +259,7 @@ public class AuditRecordTests
         }
 
         /// <summary>Ends its open calls, as many as it was given.</summary>
-        public Task<int> RecoverAsync(CancellationToken cancellationToken)
+        public Task<int> OpenAsync(CancellationToken cancellationToken)
         {
             Recovered = true;
             return Task.FromResult(ends);

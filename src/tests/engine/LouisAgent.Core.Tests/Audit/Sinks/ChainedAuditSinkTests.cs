@@ -11,8 +11,9 @@ namespace LouisAgent.Core.Tests.Audit.Sinks;
 /// </summary>
 public class ChainedAuditSinkTests
 {
-    private static readonly AuditEvent Started = new("op-1", "call-1", "GitPush",
-        new AuditEffect(ReadOnly: false, Destructive: true, Idempotent: false, OpenWorld: true), AuditStage.Started,
+    private static readonly AuditEvent.ToolCall Started = new("op-1", "call-1", "GitPush",
+        new AuditEffect(ReadOnly: false, Destructive: true, Idempotent: false, OpenWorld: true,
+            Source: EffectSource.Declared), [], "5f1a0c3b9d2e4a68", AuditStage.Started,
         Outcome: null, "s-1", 1, "api", new DateTimeOffset(2026, 12, 7, 10, 0, 0, TimeSpan.Zero));
 
     /// <summary>The record goes on after the store's own end, whatever the sink saw before.</summary>
@@ -71,6 +72,29 @@ public class ChainedAuditSinkTests
         });
     }
 
+    /// <summary>
+    /// A record that can't be made into a line is refused before the store is asked, naming the tool, and the sink
+    /// still takes the next record, chained on as if the refused one had never been.
+    /// </summary>
+    [Test]
+    public async Task ARecordThatCantBeWritten_IsRefused_AndTheNextIsChainedOn()
+    {
+        var store = new FakeAuditStore();
+        var sink = new ChainedAuditSink(store);
+
+        AuditUnavailableException? refused = Assert.CatchAsync<AuditUnavailableException>(() =>
+            sink.WriteAsync(Started with { Operation = null! }, CancellationToken.None));
+        await sink.WriteAsync(Started, CancellationToken.None);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(refused?.Message, Does.Contain("GitPush").And.Contain("can't be written as a line"));
+            Assert.That(store.Appends, Is.EqualTo(1));
+            Assert.That(store.Lines.Single().Envelope.Sequence, Is.EqualTo(1));
+            Assert.That(sink.EnsureReady, Throws.Nothing);
+        });
+    }
+
     /// <summary>A write still waiting in the store when another fails makes no line: the sink has stopped.</summary>
     [Test]
     public void AWriteWaitingInTheStore_MakesNoLineOnceTheSinkHasStopped()
@@ -100,7 +124,10 @@ public class ChainedAuditSinkTests
         Assert.That(sink.EnsureReady, Throws.Nothing);
     }
 
-    /// <summary>Each start recovery ends is chained after the store's end, and names the store's writer.</summary>
+    /// <summary>
+    /// The writer's claim and each start the opening ends are chained after the store's end, and name the store's
+    /// writer.
+    /// </summary>
     [Test]
     public async Task ARecoveredEnd_IsChained_AndNamesTheStoresWriter()
     {
@@ -108,15 +135,21 @@ public class ChainedAuditSinkTests
         var store = new FakeAuditStore { End = end };
         store.GoneStarts.Add(Started with { Writer = "gone" });
 
-        int ended = await new ChainedAuditSink(store).RecoverAsync(CancellationToken.None);
+        int ended = await new ChainedAuditSink(store).OpenAsync(CancellationToken.None);
 
-        AuditLine line = store.Lines.Single();
+        AuditEvent[] records =
+        [
+            .. store.Lines.Select(line => JsonSerializer.Deserialize<AuditEvent>(line.RecordBytes,
+                AuditJson.Options)!)
+        ];
         Assert.Multiple(() =>
         {
             Assert.That(ended, Is.EqualTo(1));
-            Assert.That((line.Envelope.Sequence, line.Envelope.Previous), Is.EqualTo((6, end.Hash)));
-            Assert.That(JsonSerializer.Deserialize<AuditEvent>(line.RecordBytes, AuditJson.Options),
-                Is.EqualTo(Started.UnknownEnd(Started.At) with { Writer = store.Writer }));
+            Assert.That((store.Lines[0].Envelope.Sequence, store.Lines[0].Envelope.Previous),
+                Is.EqualTo((6, end.Hash)));
+            Assert.That(store.Lines[1].Envelope.Previous, Is.EqualTo(store.Lines[0].Tip.Hash));
+            Assert.That(records[0], Is.TypeOf<AuditEvent.WriterClaim>().With.Property("Writer").EqualTo(store.Writer));
+            Assert.That(records[1], Is.EqualTo(Started.UnknownEnd(Started.At) with { Writer = store.Writer }));
         });
     }
 
@@ -127,7 +160,7 @@ public class ChainedAuditSinkTests
         var store = new FakeAuditStore { Fails = true };
         var sink = new ChainedAuditSink(store);
 
-        Assert.CatchAsync<AuditUnavailableException>(() => sink.RecoverAsync(CancellationToken.None));
+        Assert.CatchAsync<AuditUnavailableException>(() => sink.OpenAsync(CancellationToken.None));
         store.Fails = false;
 
         Assert.That(sink.EnsureReady, Throws.InstanceOf<AuditUnavailableException>());

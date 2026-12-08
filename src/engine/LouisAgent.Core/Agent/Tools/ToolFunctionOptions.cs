@@ -1,6 +1,13 @@
 using System.ComponentModel;
 using System.Reflection;
+using System.Text.Json;
 using System.Text.Json.Nodes;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Tools;
+using LouisAgent.Core.Agent.Audit;
+using LouisAgent.Core.Agent.Audit.Arguments;
+using LouisAgent.Core.Agent.Messages;
+using LouisAgent.Core.Agent.Messages.Holes.Catalog;
 using LouisAgent.Core.Prompting.Headers.Agent.Drafting;
 using Microsoft.Extensions.AI;
 
@@ -37,23 +44,45 @@ internal static class ToolFunctionOptions
 
     /// <summary>
     /// The options a tool method becomes a function with; its own name when none is given, and each named hole in its
-    /// description filled from <paramref name="values"/>, the host's limits its tool class states.
+    /// description filled from <paramref name="values"/>, the host's limits its tool class states. A method that
+    /// doesn't declare its effect is refused, naming it and its class.
     /// </summary>
     public static AIFunctionFactoryOptions For(MethodInfo method, string? name = null,
-        IReadOnlyDictionary<string, string>? values = null) => new()
+        IReadOnlyDictionary<string, string>? values = null)
+    {
+        if (!method.IsDefined(typeof(ToolEffectAttribute), inherit: true))
+        {
+            var undeclared = new CatalogToolEffectUndeclaredHoles(name ?? method.Name,
+                method.DeclaringType?.FullName ?? method.Module.Name);
+            throw new InvalidOperationException(
+                MessageText.Format(AgentErrorMessage.CatalogToolEffectUndeclared, undeclared));
+        }
+
+        // The options the function reads its arguments with, named here so the audit's rules read with the same ones.
+        JsonSerializerOptions arguments = AIJsonUtilities.DefaultOptions;
+        var rules = AuditArgumentRules.For(method, name ?? method.Name, arguments);
+
+        return new AIFunctionFactoryOptions
         {
             Name = name,
+            SerializerOptions = arguments,
             Description = method.GetCustomAttribute<DescriptionAttribute>() is { } description
-            ? Filled(AgentEngine.Normalise(description.Description), values)
-            : null,
+                ? Filled(AgentEngine.Normalise(description.Description), values)
+                : null,
             JsonSchemaCreateOptions = new AIJsonSchemaCreateOptions
             {
                 TransformSchemaNode = (context, node) => WithObjectType(context, WithLfDescription(node)),
                 TransformOptions = ObjectParameters(method)
             },
-            // What the tool does to the world, read once here, so every reader asks the function and never the method.
-            AdditionalProperties = new Dictionary<string, object?> { [ToolEffect.Key] = ToolEffect.Of(method) }
+            // What the tool does to the world, and what the audit may keep readable of its arguments, read once here,
+            // so every reader asks the function and never the method.
+            AdditionalProperties = new Dictionary<string, object?>
+            {
+                [ToolEffect.Key] = ToolEffect.Of(method),
+                [AuditArgumentRules.Key] = rules
+            }
         };
+    }
 
     /// <summary>A description with each named hole, as <c>{AsksPerTurn}</c>, replaced by its value.</summary>
     private static string Filled(string description, IReadOnlyDictionary<string, string>? values) =>

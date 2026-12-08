@@ -9,8 +9,14 @@ public enum AuditLimit
     TailNotProved,
 
     /// <summary>
-    /// How durable the lines were when written is unproved: the record doesn't keep its writer's guarantee, and a
-    /// folder may have been copied or moved, so the folder's file system today is no evidence of it.
+    /// How durable a line was when written is only what its writer asserted when it opened the folder, never proved;
+    /// a folder may have been copied or moved since, so the file system it is on today is no evidence of it.
     /// </summary>
     DurabilityIsTheWriters,
+
+    /// <summary>
+    /// Lines of an earlier format, at the audit folder's top, are not examined: the verdict is on this format's
+    /// lines only, even when every one of them verifies.
+    /// </summary>
+    EarlierFormatsNotRead,
 }

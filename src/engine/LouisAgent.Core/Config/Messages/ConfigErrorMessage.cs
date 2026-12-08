@@ -3,6 +3,7 @@ using LouisAgent.Core.Config.Messages.Holes.Llm;
 using System.ComponentModel;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Config.Messages.Holes.Agent.Skills;
+using LouisAgent.Core.Config.Messages.Holes.Limits;
 
 namespace LouisAgent.Core.Config.Messages;
 
@@ -75,4 +76,15 @@ public enum ConfigErrorMessage
                  Neither Agent:AuditDirectory nor Agent:LogDirectory names a folder and the program gives no audit sink of its own, so no tool call could be recorded and none would run: name a folder for the record, or give the host a sink.
                  """)]
     AuditWithoutFolder,
+
+    [Description("""
+                 Agent:AuditHashKey must be base64 of 32 to 64 random bytes: set one such key, or leave it empty for a key made for each run.
+                 """)]
+    AuditHashKeyUnusable,
+
+    [Description("""
+                 Limits:Host:AuditReadableCharacters must be from {Fewest} to {Most}: a host may lower the audit's readable cap, never raise it, and limits made in code are held to it too.
+                 """)]
+    [Holes(typeof(AuditReadableCharactersOutOfRangeHoles))]
+    AuditReadableCharactersOutOfRange,
 }

@@ -127,7 +127,17 @@ and its state's folders, and its launch profile only runs it as Development. No 
 ## Extending it
 
 The steps are in [Change the orchestrator](../guides/change-the-orchestrator.md). In short: a behaviour change is a
-runbook where it can be; a tool is a public method on `ServiceTools` or `FixChecks`.
+runbook where it can be; a tool is a public method on `ServiceTools` or `FixChecks`, and it says with `[ToolEffect]`
+what it does to the world, since the engine refuses a tool that doesn't. The six declare it from their code.
+`VerifyFixCommit` only reads git, and it is read-only because each read first lists the programs the repository's
+configuration names, its filters and diff drivers, and passes each one empty, turns off the file monitor and the
+optional lock that would fire the index's hook, and leaves submodules' own files unread, with the framework's
+`GitReads`, as the git pack and the API do. That matters here more than anywhere: the coding agent whose commit is
+checked can write that configuration with its build, and a file monitor it planted could hide a change from the clean
+tree's check. When those programs can't be listed, the read doesn't run, and the check fails saying so. The two other checks run the service's own code, the replay
+and the test run, so they count as destructive and open-world, as any tool that runs code the workspace chooses does. The fix, which has
+the coding agent change and commit the code over the network, is destructive and open-world too. The escalation and
+the acknowledgement only add a line to the run's own files.
 
 ## Tests
 

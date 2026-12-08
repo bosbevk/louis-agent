@@ -1,6 +1,7 @@
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Audit;
+using LouisAgent.Core.Audit.Files;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Hosting;
@@ -102,7 +103,7 @@ public class HostServicesTests
             await clock.InvokeAsync(new AIFunctionArguments());
 
             // No folder reads as no record at all.
-            string folder = Path.Combine(logs, AuditRecord.Folder);
+            string folder = AuditFormat.FolderIn(Path.Combine(logs, AuditRecord.Folder));
             string[] months = Directory.Exists(folder) ? Directory.GetFiles(folder, "audit-*") : [];
             Assert.That(months.Select(File.ReadAllText), Has.Some.Contain("\"GetToday\""));
         }

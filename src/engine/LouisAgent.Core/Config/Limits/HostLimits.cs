@@ -1,4 +1,7 @@
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Settings;
+using LouisAgent.Core.Config.Messages;
+using LouisAgent.Core.Config.Messages.Holes.Limits;
 // The data annotations' Range, the one the options validator reads.
 using SettingRange = System.ComponentModel.DataAnnotations.RangeAttribute;
 
@@ -33,6 +36,32 @@ public sealed class HostLimits
     /// </summary>
     [SettingRange(typeof(TimeSpan), SettingBounds.OneSecond, SettingBounds.OneDay)]
     public TimeSpan AuditLockTimeout { get; set; } = TimeSpan.FromSeconds(30);
+
+    /// <summary>
+    /// The most characters of a value the audit record may keep readable; a host may lower it, never raise it, since
+    /// the value is the model's text before any tool checked it.
+    /// </summary>
+    [SettingRange(FewestAuditReadableCharacters, MostAuditReadableCharacters)]
+    public int AuditReadableCharacters { get; set; } = MostAuditReadableCharacters;
+
+    /// <summary>The fewest readable characters a host may set the audit's cap to.</summary>
+    public const int FewestAuditReadableCharacters = 1;
+
+    /// <summary>The most readable characters a host may let the audit record keep of one value.</summary>
+    public const int MostAuditReadableCharacters = 256;
+
+    /// <summary>
+    /// Refuses a readable cap out of its range, for limits made in code as much as for limits bound from settings,
+    /// since the cap is a ceiling on what the audit keeps of a person's words.
+    /// </summary>
+    public void CheckAuditReadableCharacters()
+    {
+        if (AuditReadableCharacters is >= FewestAuditReadableCharacters and <= MostAuditReadableCharacters) return;
+        var range = new AuditReadableCharactersOutOfRangeHoles(FewestAuditReadableCharacters,
+            MostAuditReadableCharacters);
+        throw new InvalidOperationException(
+            MessageText.Format(ConfigErrorMessage.AuditReadableCharactersOutOfRange, range));
+    }
 
     /// <summary>How long the host waits for its traces to be sent when it ends.</summary>
     [SettingRange(typeof(TimeSpan), SettingBounds.OneSecond, SettingBounds.OneDay)]

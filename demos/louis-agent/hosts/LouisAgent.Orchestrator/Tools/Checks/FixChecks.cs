@@ -50,6 +50,8 @@ internal sealed class FixChecks(
         "it is on the reported branch, that branch is checked out and starts from the tip of main, the commit is NOT on " +
         "main (fixes go through review), it changed files, and the working tree is clean. Returns each check as " +
         "PASS/FAIL plus the commit's author, message and changed files, ending with VERIFIED or NOT VERIFIED.")]
+    // Only git's reads, each run with every program the repository's configuration names turned off.
+    [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string VerifyFixCommit(
         [Description("The commit hash louis-agent reported (7-40 hex characters).")]
         string commit,
@@ -80,6 +82,8 @@ internal sealed class FixChecks(
         "out (after a fix: the fix branch), to see whether the exception still happens. Replays never reach the " +
         "production error log. Returns the exit code and the service's response: a line starting with 200 is " +
         "success, 500 means it still fails.")]
+    // Runs the service's own code, which can do more than this says.
+    [ToolEffect(ReadOnly = false, Destructive = true, Idempotent = false, OpenWorld = true)]
     public string ReplayRequest(
         [Description("The API method, as in the error event (e.g. order-total).")]
         string method,
@@ -110,6 +114,8 @@ internal sealed class FixChecks(
     /// <summary>Runs the service's whole test suite on the code that's checked out.</summary>
     [Description("Runs the service's whole test suite (dotnet test in the service repository) on the code currently " +
                  "checked out. Returns the exit code and the end of the output with the pass/fail summary.")]
+    // Runs the service's own build and tests, which can do more than this says.
+    [ToolEffect(ReadOnly = false, Destructive = true, Idempotent = false, OpenWorld = true)]
     public string RunServiceTests()
     {
         Info(OrchestratorLogMessage.RunningTests);

@@ -14,6 +14,7 @@ using LouisAgent.Core.Agent.EngineTools.ToolSearch;
 using LouisAgent.Core.Agent.Messages;
 using LouisAgent.Core.Agent.Turns;
 using LouisAgent.Core.Agent.Turns.Pacing;
+using LouisAgent.Core.Audit.Hashing;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Llm.Thinking;
@@ -167,8 +168,12 @@ public sealed class AgentEngine
         var owedChoice = parts.OwedToolChoice ?? ForcedToolChoice.Instance;
         _staleThinking = parts.StaleThinking ?? StripStaleThinking.Instance;
         // An audit record says when a call really happened, a played-back one too, so it reads the real clock, never
-        // the agent's, which a replay sets to the recording's.
-        _registry = new ToolRegistry(parts.Audit, SupportsTools, parts.Replay, TimeProvider.System);
+        // the agent's, which a replay sets to the recording's. Its key is read from the engine's own settings, once, so
+        // every tool it audits hashes under the same one. Its readable cap is held here too, since limits made in code
+        // never pass the settings' check.
+        Limits.Host.CheckAuditReadableCharacters();
+        _registry = new ToolRegistry(parts.Audit, AuditHashKey.Of(options), Limits.Host, SupportsTools, parts.Replay,
+            TimeProvider.System);
         var library = parts.SharedSkills ??
                       SkillLibrary.ReadWhenNeeded(SkillsDirectory,
                           SkillRunner.For(WorkspaceRoot, options.Scripts, Limits.Host));

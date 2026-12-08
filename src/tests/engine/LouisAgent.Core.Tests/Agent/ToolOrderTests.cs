@@ -1,4 +1,5 @@
 using System.Text.Json;
+using LouisAgent.Abstractions.Tools;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Config;
@@ -92,6 +93,7 @@ public class ToolOrderTests
     {
         /// <summary>Answers pong.</summary>
         [System.ComponentModel.Description("Answers pong")]
+        [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
         public string Ping() => "pong";
     }
 }

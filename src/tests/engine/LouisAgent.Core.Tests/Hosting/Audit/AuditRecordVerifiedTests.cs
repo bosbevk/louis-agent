@@ -1,6 +1,7 @@
 using System.Text;
 using LouisAgent.Abstractions.Tools;
 using LouisAgent.Core.Agent;
+using LouisAgent.Core.Audit.Files;
 using LouisAgent.Core.Audit.Integrity.Reading;
 using LouisAgent.Core.Audit.Sinks;
 using LouisAgent.Core.Audit.Verification;
@@ -46,8 +47,9 @@ public class AuditRecordVerifiedTests
     }
 
     /// <summary>
-    /// A turn that reads and then writes leaves three lines, the read's end and the effect's start and end, as one
-    /// intact chain; the same line changed afterwards is named at that line, by its own hash.
+    /// A record opened and then a turn that reads and writes leave four lines, the writer's claim, the read's end and
+    /// the effect's start and end, as one intact chain; the start changed afterwards is named at its line, by its
+    /// own hash.
     /// </summary>
     [Test]
     public async Task ATurnsRecord_IsIntact_UntilALineIsEdited()
@@ -60,20 +62,21 @@ public class AuditRecordVerifiedTests
         AuditVerdict written = AuditVerifier.Verify(folder);
 
         // Edit the effect's start in place, as someone covering a call would, leaving its hash as it was.
-        string[] months = Directory.GetFiles(folder, "*.jsonl");
+        string[] months = Directory.GetFiles(AuditFormat.FolderIn(folder), "*.jsonl");
+        Assert.That(months, Is.Not.Empty, "the turn's lines are in the format's folder");
         Assume.That(months, Has.Length.EqualTo(1), "the turn crossed a month's end, so its lines are in two files");
         string month = months[0];
         string[] lines = File.ReadAllLines(month);
-        lines[1] = lines[1].Replace("WriteNote", "ReadNote", StringComparison.Ordinal);
+        lines[2] = lines[2].Replace("WriteNote", "ReadNote", StringComparison.Ordinal);
         // Written back as the record writes, UTF-8 with no byte-order mark and a newline after every line.
         File.WriteAllText(month, $"{string.Join('\n', lines)}\n", new UTF8Encoding(false));
         AuditVerdict edited = AuditVerifier.Verify(folder);
 
-        var atTheEdit = new ChainBreak(Path.GetFileName(month), 2, 2, ChainProblem.LineUnreadable,
+        var atTheEdit = new ChainBreak(Path.GetFileName(month), 3, 3, ChainProblem.LineUnreadable,
             EnvelopeProblem.HashMismatch);
         Assert.Multiple(() =>
         {
-            Assert.That((written.Lines, written.IsIntact), Is.EqualTo((3L, true)));
+            Assert.That((written.Lines, written.IsIntact), Is.EqualTo((4L, true)));
             Assert.That(edited.Break, Is.EqualTo(atTheEdit));
         });
     }

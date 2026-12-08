@@ -20,27 +20,30 @@ public class OwedEndingTests
     private sealed class AskingTools
     {
         /// <summary>How often <see cref="Look"/> ran.</summary>
-        public int Looked { get; private set; }
+        internal int Looked { get; private set; }
 
         /// <summary>
         /// How many of the first calls to <see cref="Ask"/> are refused, as a pack refuses a bad card.
         /// </summary>
-        public int Refusals { get; init; }
+        internal int Refusals { get; init; }
 
         /// <summary>How often <see cref="Ask"/> was called.</summary>
         private int _asked;
 
         /// <summary>Asks the person, once its refusals are spent.</summary>
         [EndsTurn]
+        [ToolEffect(ReadOnly = true, Idempotent = false, OpenWorld = false)]
         public string Ask() => ++_asked <= Refusals
             ? "Error: not offered. No answer. Fix the choices and call Ask again."
             : "Offered: 3 choices.";
 
         /// <summary>Asks for a form, which this pack always refuses.</summary>
         [EndsTurn]
+        [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
         public string Form() => "Error: not asked. No answer. Fix the form and call Form again.";
 
         /// <summary>Reads something more, which an ask for the ending tool must not run.</summary>
+        [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
         public string Look()
         {
             Looked++;

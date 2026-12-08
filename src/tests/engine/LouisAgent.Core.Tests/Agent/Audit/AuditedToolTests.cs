@@ -1,8 +1,11 @@
+using System.Text;
 using LouisAgent.Abstractions.Tools.Outcomes;
 using LouisAgent.Core.Agent.Audit;
 using LouisAgent.Core.Agent.Tools;
+using LouisAgent.Core.Audit.Hashing;
 using LouisAgent.Core.Audit.Records;
 using LouisAgent.Core.Audit.Sinks;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Usage.Records;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Time.Testing;
@@ -42,14 +45,14 @@ public class AuditedToolTests
     {
         object? result = await Audited(Tool("ReadFile", Read, () => "the file")).InvokeAsync(new());
 
-        AuditEvent end = _sink.Records.Single();
+        AuditEvent.ToolCall end = _sink.Records.Single();
         Assert.Multiple(() =>
         {
             Assert.That(result?.ToString(), Does.Contain("the file"));
             Assert.That(end.Stage, Is.EqualTo(AuditStage.Ended));
             Assert.That(end.Outcome, Is.EqualTo(AuditOutcome.Ran));
             Assert.That(end.Tool, Is.EqualTo("ReadFile"));
-            Assert.That(end.Effect, Is.EqualTo(new AuditEffect(true, false, true, false)));
+            Assert.That(end.Effect, Is.EqualTo(new AuditEffect(true, false, true, false, EffectSource.Declared)));
             Assert.That(end.At, Is.EqualTo(Now));
         });
     }
@@ -60,8 +63,8 @@ public class AuditedToolTests
     {
         await Audited(Tool("WriteFile", Write, () => "written")).InvokeAsync(new());
 
-        AuditEvent start = _sink.Records[0];
-        AuditEvent end = _sink.Records[1];
+        AuditEvent.ToolCall start = _sink.Records[0];
+        AuditEvent.ToolCall end = _sink.Records[1];
         Assert.Multiple(() =>
         {
             Assert.That(_sink.Records, Has.Count.EqualTo(2));
@@ -70,6 +73,25 @@ public class AuditedToolTests
             Assert.That(end.Stage, Is.EqualTo(AuditStage.Ended));
             Assert.That(end.Outcome, Is.EqualTo(AuditOutcome.Ran));
             Assert.That(end.Operation, Is.EqualTo(start.Operation).And.Not.Empty);
+        });
+    }
+
+    /// <summary>
+    /// A tool whose method declared its effect is written as declared; a function no method of ours made carries
+    /// none, so its line records the worst case and says it was assumed.
+    /// </summary>
+    [Test]
+    public async Task AnEffectsSource_IsOnItsLine()
+    {
+        await Audited(Tool("ReadFile", Read, () => "the file")).InvokeAsync(new());
+        await Audited(AIFunctionFactory.Create(() => "made elsewhere", "Elsewhere")).InvokeAsync(new());
+
+        string[] lines = [.. _sink.Records.Select(record => Encoding.UTF8.GetString(AuditJson.BytesOf(record)))];
+        Assert.Multiple(() =>
+        {
+            Assert.That(lines[0], Does.Contain("\"source\":\"declared\""));
+            Assert.That(lines[^1],
+                Does.Contain("\"destructive\":true,").And.Contain("\"openWorld\":true,\"source\":\"assumed\""));
         });
     }
 
@@ -193,7 +215,7 @@ public class AuditedToolTests
         using (UsageScope.Begin(host: "api", session: "s-1", turn: 3))
             await Audited(Tool("ReadFile", Read, () => "the file")).InvokeAsync(new());
 
-        AuditEvent end = _sink.Records.Single();
+        AuditEvent.ToolCall end = _sink.Records.Single();
         Assert.Multiple(() =>
         {
             Assert.That(end.Session, Is.EqualTo("s-1"));
@@ -204,7 +226,7 @@ public class AuditedToolTests
 
     /// <summary>The tool under test, audited through the test's sink, its clock fixed.</summary>
     private AIFunction Audited(AIFunction tool) =>
-        (AIFunction)AuditedTool.Around(tool, _sink, new FakeTimeProvider(Now));
+        (AIFunction)AuditedTool.Around(tool, _sink, AuditHashKey.Process, new HostLimits(), new FakeTimeProvider(Now));
 
     /// <summary>A failure of the kind named, as a tool would throw it.</summary>
     private static Exception Failure(Type kind) =>

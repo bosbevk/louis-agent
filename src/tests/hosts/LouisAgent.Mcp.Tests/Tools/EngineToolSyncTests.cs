@@ -12,7 +12,7 @@ namespace LouisAgent.Mcp.Tests.Tools;
 
 /// <summary>
 /// The MCP server publishes each tool's effect as MCP's four annotations, read from the tool's function, so a client
-/// sees what a tool does to the world; a tool that declared nothing is published as destructive and open-world.
+/// sees what a tool does to the world.
 /// </summary>
 [TestFixture]
 public class EngineToolSyncTests
@@ -33,19 +33,19 @@ public class EngineToolSyncTests
     }
 
     /// <summary>
-    /// A tool that declared nothing is published with MCP's defaults, not with no annotations at all.
+    /// A declared effect is published destructive and open-world, as it says, with the other two hints.
     /// </summary>
     [Test]
-    public async Task AnUndeclaredTool_IsPublishedDestructiveAndOpenWorld()
+    public async Task ADeclaredEffect_IsPublishedDestructiveAndOpenWorld()
     {
-        var undeclared = await PublishedAnnotationsOf(nameof(EffectTools.Undeclared));
+        var write = await PublishedAnnotationsOf(nameof(EffectTools.SendNote));
 
         Assert.Multiple(() =>
         {
-            Assert.That(undeclared?.ReadOnlyHint, Is.False);
-            Assert.That(undeclared?.DestructiveHint, Is.True);
-            Assert.That(undeclared?.IdempotentHint, Is.False);
-            Assert.That(undeclared?.OpenWorldHint, Is.True);
+            Assert.That(write?.ReadOnlyHint, Is.False);
+            Assert.That(write?.DestructiveHint, Is.True);
+            Assert.That(write?.IdempotentHint, Is.False);
+            Assert.That(write?.OpenWorldHint, Is.True);
         });
     }
 
@@ -59,13 +59,13 @@ public class EngineToolSyncTests
         var sink = new InMemoryAuditSink();
         await using var mcp = await InMemoryMcp.StartAsync(Published(sink));
 
-        await mcp.Client.CallToolAsync(nameof(EffectTools.Undeclared));
+        await mcp.Client.CallToolAsync(nameof(EffectTools.SendNote));
 
         var records = sink.Records.Select(record => (record.Tool, record.Stage, record.Outcome));
         (string, AuditStage, AuditOutcome?)[] startThenEnd =
         [
-            (nameof(EffectTools.Undeclared), AuditStage.Started, null),
-            (nameof(EffectTools.Undeclared), AuditStage.Ended, AuditOutcome.Ran)
+            (nameof(EffectTools.SendNote), AuditStage.Started, null),
+            (nameof(EffectTools.SendNote), AuditStage.Ended, AuditOutcome.Ran)
         ];
         Assert.That(records, Is.EqualTo(startThenEnd));
     }
@@ -94,14 +94,15 @@ public class EngineToolSyncTests
         return options;
     }
 
-    /// <summary>Two tools, one declaring a read and one declaring nothing.</summary>
+    /// <summary>Two tools, one declaring a read and one an effect that reaches past this machine.</summary>
     private sealed class EffectTools
     {
         /// <summary>Reads the notes and changes nothing.</summary>
         [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
         public string ReadNotes() => "the notes";
 
-        /// <summary>Declares nothing.</summary>
-        public string Undeclared() => "done";
+        /// <summary>Sends a note away, which can't be taken back.</summary>
+        [ToolEffect(ReadOnly = false, Destructive = true, Idempotent = false, OpenWorld = true)]
+        public string SendNote() => "done";
     }
 }

@@ -1,6 +1,8 @@
 using System.ComponentModel;
 using LouisAgent.Abstractions.Messages;
+using LouisAgent.Orchestrator.Messages.Holes.Answers;
 using LouisAgent.Orchestrator.Messages.Holes.BackToMain;
+using LouisAgent.Orchestrator.Messages.Holes.FixRequests;
 using LouisAgent.Orchestrator.Messages.Holes.Repository;
 using LouisAgent.Orchestrator.Messages.Holes.Runs;
 
@@ -10,12 +12,15 @@ namespace LouisAgent.Orchestrator.Messages;
 public enum OrchestratorToolMessage
 {
     [Description("Error: unknown error id '{ErrorId}'.")]
+    [Holes(typeof(UnknownErrorIdHoles))]
     UnknownErrorId,
 
     [Description("Error: a fix for {ErrorId} was already requested; verify that one instead.")]
+    [Holes(typeof(FixAlreadyRequestedHoles))]
     FixAlreadyRequested,
 
     [Description("Error: can't start the fix: {Reason}")]
+    [Holes(typeof(FixCannotStartHoles))]
     FixCannotStart,
 
     [Description("Error: commit must be 7-40 hexadecimal characters.")]
@@ -29,9 +34,11 @@ public enum OrchestratorToolMessage
     UnknownMethod,
 
     [Description("Escalated {ErrorId} to the {Team} team.")]
+    [Holes(typeof(EscalatedHoles))]
     Escalated,
 
     [Description("Acknowledged {ErrorId}; no action.")]
+    [Holes(typeof(AcknowledgedHoles))]
     Acknowledged,
 
     [Description("commit exists")]
@@ -78,11 +85,18 @@ public enum OrchestratorToolMessage
     [Holes(typeof(StashFailedHoles))]
     StashFailed,
 
+    [Description("""
+        Not run: git's configuration couldn't be read, so this read couldn't be kept from the programs a repository can name. Git said: {Output}
+        """)]
+    [Holes(typeof(GitConfigUnreadableHoles))]
+    GitConfigUnreadable,
+
     [Description("could not check out {Branch}: {Output}")]
     [Holes(typeof(CheckoutMainFailedHoles))]
     CheckoutMainFailed,
 
     [Description("HTTP {Status}: {Body}")]
+    [Holes(typeof(HttpFailedHoles))]
     HttpFailed,
 
     [Description(" (timed out)")]

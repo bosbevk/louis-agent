@@ -1,5 +1,6 @@
 using LouisAgent.Core.Agent.Messages.Holes;
 using LouisAgent.Core.Agent.Messages.Holes.Approvals;
+using LouisAgent.Core.Agent.Messages.Holes.Audit;
 using LouisAgent.Core.Agent.Messages.Holes.Catalog;
 using LouisAgent.Core.Agent.Messages.Holes.Replay;
 using System.ComponentModel;
@@ -49,6 +50,18 @@ public enum AgentErrorMessage
     [Description("Tool '{Tool}' in toolset '{Toolset}' takes the engine's own tool name.")]
     [Holes(typeof(CatalogToolNameIsTheEnginesHoles))]
     CatalogToolNameIsTheEngines,
+
+    [Description("""
+        Tool '{Tool}' of {Class} doesn't say what it does to the world: give its method a [ToolEffect], read-only or not, destructive or not, idempotent or not, open-world or not, as its code does.
+        """)]
+    [Holes(typeof(CatalogToolEffectUndeclaredHoles))]
+    CatalogToolEffectUndeclared,
+
+    [Description("""
+        Tool '{Tool}' marks '{Field}' readable in the audit where it can't be: a readable value is one string, flag or choice the tool takes, named for no secret, marked on its property ([property: ReadableInAudit] on a positional record); take the mark off, or move it.
+        """)]
+    [Holes(typeof(CatalogReadableMarkMisplacedHoles))]
+    CatalogReadableMarkMisplaced,
 
     // A tool's answers replayed: a miss never runs the tool.
     [Description(
