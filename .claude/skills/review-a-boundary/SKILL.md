@@ -141,9 +141,12 @@ in Rider and in a subagent it is the reply. Its first paragraph says what was re
 check*.
 
 A test the change rests on that skips here, such as one that runs only on Linux or only with Docker, is evidence
-only where it ran. So *Could not check* names it with the CI job that runs it, and that job's state is read with
-`gh pr checks <number>`: passed, it counts as evidence, by the job's name; failed, it is a finding; still running,
-the report says it is pending, and never counts it as checked.
+only where it ran. So *Could not check* names it with the CI job that runs it, read for the commit reviewed:
+`gh run list --commit <sha> --workflow ci.yml --json status,conclusion`. CI runs only on a pull request, so a commit
+that was never a pull request's head has no run: `gh pr list --state all --search <sha>` finds the pull requests that
+hold it, later ones too, and the lowest number's head run is used, said to be from a later commit. `gh pr checks` shows only a pull request's current head,
+which may not be the commit reviewed. A success counts as evidence, by the job's name; a failure is a finding;
+queued or running is pending; cancelled or skipped is not run. Pending and not run are never counted as checked.
 
 ## Checks before it is shown
 

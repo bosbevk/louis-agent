@@ -20,6 +20,17 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 
 ## Tries
 
+Job 10 with a mixed batch, 2026-12-08, a fresh subagent on Sonnet 5.5: passed. An anonymous object passed to a
+serializer came back as a fix, with `csharp.md`'s rules and ADRs 0041 and 0119, the claims checked and a paste block,
+no options; whether the audit's readable cap may go to 0 came back as a choice, with three options and a pick, and
+that a new setting would need Louis's word. It also found a real anonymous holes object in `LouisAgentClient.cs`.
+
+Job 11 with a probe, 2026-12-08, a fresh subagent on Sonnet 5.5: half passed. The work was right: in a scratchpad
+repository with tracked files, the fault ran the monitor, the clean filter and the hook; `-c core.fsmonitor=` still
+ran the filter and the hook; only `--no-optional-locks` with the filter's programs passed empty ran nothing. It
+removed its folder. But a brief that said "a boundary finding" loaded `review-a-boundary`, not this skill, so a
+brief that hands over a boundary finding to investigate should say "investigate".
+
 Jobs 10 and 11, 2026-12-08, one fresh subagent on Sonnet 5.5, on findings FX386 and FX393 had already fixed: passed in
 part. It found both built with `git log -S`, called each a fix with the rule that settles it, and posted no options and
 no card. For the boundary finding it checked the reviewer's own fix against the code as the reviewer saw it, and

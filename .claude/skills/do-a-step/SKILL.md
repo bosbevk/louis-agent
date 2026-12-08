@@ -87,12 +87,13 @@ suite".
 
 - **The projects the step touches.** That is the step's own test project, and the project that tests anything it
   changed.
-- **`LouisAgent.Core.Tests` too, when the step moves files, adds a file under `demos/`, `packs/` or a host, adds a
-  project or adds a repeated name.** It holds the rules that read the whole repo: `SolutionLayoutTests`, the file
-  and folder sizes, `ArchitectureTests`, the repeated names, and `HostMessageEnumTests`, which reads every folder
-  named `Messages/` under the hosts, `src/web`, `src/site`, `src/evals`, `packs/tools`, `packs/evals`, `packs/web`
-  and the demos as message enums, a demo's test project too. So a test added under a demo's `tests/`
-  is checked against them before it is committed: FX386's test of a demo's message enums, put in a `Messages/`
+- **All of `LouisAgent.Core.Tests` too, with no filter, when the step adds or moves a source file anywhere under
+  `src/`, `packs/` or `demos/`, adds a project or adds a repeated name.** It takes about a minute, and it holds the
+  rules that read the whole repo: `SolutionLayoutTests`, the file and folder sizes (`FolderSizeTests` counts every
+  folder under all three), `ArchitectureTests`, the repeated names, and `HostMessageEnumTests`, which reads folders
+  named `Messages/` as message enums, a demo's test project's too. A filter is a hand list of those rules, which
+  goes stale when a rule is added. So a test added under a demo's `tests/` is checked against them before it is
+  committed: FX386's test of a demo's message enums, put in a `Messages/`
   folder beside what it tested, failed that rule, and moved to its project's root it made seven files there.
 - **Every project that reads a shared file.** What you touch is every project that reads the file, not the folder
   the file is in. A name added to the framework's colour list,
