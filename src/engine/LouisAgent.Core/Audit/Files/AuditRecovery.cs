@@ -1,9 +1,10 @@
-using System.Text.Json;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Audit.Files.Segments;
 using LouisAgent.Core.Audit.Integrity;
+using LouisAgent.Core.Audit.Integrity.Reading;
 using LouisAgent.Core.Audit.Messages;
 using LouisAgent.Core.Audit.Messages.Holes;
+using LouisAgent.Core.Audit.Messages.Holes.Records;
 using LouisAgent.Core.Audit.Platform;
 using LouisAgent.Core.Audit.Records;
 using LouisAgent.Core.Audit.Sinks;
@@ -42,13 +43,24 @@ internal static class AuditRecovery
         return open.Values;
     }
 
-    // The tool calls of one file's whole lines that read, streamed; a line of another kind pairs nothing.
+    // The tool calls of one file's whole lines whose envelope reads, streamed; a line of another kind pairs nothing.
+    // A torn tail and a bad envelope are the verifier's to name, but a record inside a good envelope that doesn't read
+    // stops recovery, since what it hides could be a call still running.
     private static IEnumerable<AuditEvent.ToolCall> Calls(string file) =>
         AuditFileLines.Of(file)
             .Select(line => line.Whole && AuditEnvelope.TryRead(line.Bytes, out AuditLine? read, out _) ? read : null)
             .OfType<AuditLine>()
-            .Select(read => JsonSerializer.Deserialize<AuditEvent>(read.RecordBytes, AuditJson.Options))
+            .Select(read => RecordOf(file, read))
             .OfType<AuditEvent.ToolCall>();
+
+    // The line's record, or the refusal that names where it is and why it doesn't read.
+    private static AuditEvent RecordOf(string file, AuditLine line)
+    {
+        if (AuditEventReader.TryRead(line.RecordBytes, out AuditEvent? record, out string? reason)) return record;
+
+        var unreadable = new RecordUnreadableHoles(file, line.Envelope.Sequence, reason);
+        throw new AuditUnavailableException(MessageText.Format(AuditErrorMessage.RecordUnreadable, unreadable));
+    }
 
     // A lock file taken at once belongs to a process that is gone, and one held to a live one. A lock file that isn't
     // in the folder, isn't there or can't be opened is never guessed at.

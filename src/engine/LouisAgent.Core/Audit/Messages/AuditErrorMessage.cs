@@ -68,4 +68,13 @@ public enum AuditErrorMessage
     [Description("A {Kind} line of schema {Schema} isn't one this build reads: it reads schema {Reads}")]
     [Holes(typeof(RecordSchemaUnknownHoles))]
     RecordSchemaUnknown,
+
+    [Description("The record is null, not an object")]
+    RecordNotAnObject,
+
+    [Description("""
+        Recovery wrote nothing: line {Line} of {File} holds a record this build can't read ({Reason}), and a guess about it could end a call still running
+        """)]
+    [Holes(typeof(RecordUnreadableHoles))]
+    RecordUnreadable,
 }

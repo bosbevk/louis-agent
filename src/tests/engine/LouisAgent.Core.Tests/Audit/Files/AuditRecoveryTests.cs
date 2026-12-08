@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.Json;
 using LouisAgent.Core.Audit.Files;
 using LouisAgent.Core.Audit.Files.Segments;
@@ -140,6 +141,42 @@ public class AuditRecoveryTests
         });
     }
 
+    /// <summary>
+    /// A whole line whose record this build can't read stops recovery before it writes anything, naming the file, the
+    /// line and why, and the sink still takes calls: a guess about that line could end a call still running.
+    /// </summary>
+    [Test]
+    public void ARecordThatDoesntRead_StopsRecovery_AndTheFolderIsUnchanged()
+    {
+        LockFileOf("gone");
+        WriteAs("gone", November, Start("op-1"));
+        string newer = Encoding.UTF8.GetString(AuditJson.BytesOf(Start("op-2") with { Writer = "gone" }));
+        WriteLine(November, Encoding.UTF8.GetBytes(newer.Replace("\"schema\":1", "\"schema\":2")));
+        byte[] before = File.ReadAllBytes(Path.Combine(_folder, November));
+        ChainedAuditSink sink = Sink();
+
+        AuditUnavailableException? stopped =
+            Assert.CatchAsync<AuditUnavailableException>(() => sink.RecoverAsync(CancellationToken.None));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(stopped?.Message, Does.Contain(November).And.Contain("line 2").And.Contain("schema 2"));
+            Assert.That(File.ReadAllBytes(Path.Combine(_folder, November)), Is.EqualTo(before));
+            Assert.That(sink.EnsureReady, Throws.Nothing);
+        });
+    }
+
+    /// <summary>Torn bytes at the end of a file are passed over, and the gone writer's start is still ended.</summary>
+    [Test]
+    public async Task AFileEndingInTornBytes_StillRecovers()
+    {
+        LockFileOf("gone");
+        WriteAs("gone", November, Start("op-1"));
+        File.AppendAllBytes(Path.Combine(_folder, November), "{\"v\":1,\"seq\""u8.ToArray());
+
+        Assert.That(await Sink().RecoverAsync(CancellationToken.None), Is.EqualTo(1));
+    }
+
     /// <summary>Two recoveries at once on one folder end a gone writer's start once between them.</summary>
     [Test]
     public async Task TwoRecoveriesAtOnce_EndAStartOnce()
@@ -161,9 +198,13 @@ public class AuditRecoveryTests
     private ChainedAuditSink Sink() => new(Store());
 
     /// <summary>A line written as another writer would have, chained on from the lines before it.</summary>
-    private void WriteAs(string writer, string fileName, AuditEvent record)
+    private void WriteAs(string writer, string fileName, AuditEvent record) =>
+        WriteLine(fileName, AuditJson.BytesOf(record with { Writer = writer }));
+
+    /// <summary>A line holding these record bytes, whatever they hold, chained on from the lines before it.</summary>
+    private void WriteLine(string fileName, byte[] record)
     {
-        AuditLine line = AuditEnvelope.Write(_tip, AuditJson.BytesOf(record with { Writer = writer }));
+        AuditLine line = AuditEnvelope.Write(_tip, record);
         File.AppendAllBytes(Path.Combine(_folder, fileName), [.. line.Bytes, (byte)'\n']);
         _tip = line.Tip;
     }
