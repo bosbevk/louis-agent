@@ -1,6 +1,7 @@
 using System.Reflection;
 using LouisAgent.Abstractions.Tools;
 using LouisAgent.Core.Agent.Audit;
+using LouisAgent.Core.Agent.Audit.Arguments;
 using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Agent.EngineTools.Clock;
 using LouisAgent.Core.Delegation.Agents;

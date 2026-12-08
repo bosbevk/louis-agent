@@ -3,6 +3,7 @@ using LouisAgent.Core.Agent.Replay;
 using LouisAgent.Core.Tests.Agent.Audit;
 using LouisAgent.Core.Agent.Tools;
 using LouisAgent.Core.Audit.Hashing;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Testing.Replay;
 using Microsoft.Extensions.AI;
 
@@ -32,8 +33,9 @@ public class ToolRegistryReplayTests
     [Test]
     public void WithAStore_EveryToolIsRecordedAround()
     {
-        var recording = new ToolRegistry(InMemoryAuditSink.Shared, AuditHashKey.Process, replay: _folder.Store);
-        var plain = new ToolRegistry(InMemoryAuditSink.Shared, AuditHashKey.Process);
+        var recording = new ToolRegistry(InMemoryAuditSink.Shared, AuditHashKey.Process, new HostLimits(),
+            replay: _folder.Store);
+        var plain = new ToolRegistry(InMemoryAuditSink.Shared, AuditHashKey.Process, new HostLimits());
         AIFunction search = Tool("SearchDocs");
 
         recording.Add(search);
@@ -51,7 +53,8 @@ public class ToolRegistryReplayTests
     [Test]
     public void ARecordedTool_IsTakenOutByTheToolGiven()
     {
-        var registry = new ToolRegistry(InMemoryAuditSink.Shared, AuditHashKey.Process, replay: _folder.Store);
+        var registry = new ToolRegistry(InMemoryAuditSink.Shared, AuditHashKey.Process, new HostLimits(),
+            replay: _folder.Store);
         AIFunction script = Tool("AddNumbers");
         registry.Add(script);
         registry.Add(Tool("SearchDocs"));
@@ -71,7 +74,8 @@ public class ToolRegistryReplayTests
     [Test]
     public void EveryTool_IsAuditedAroundItsRecording()
     {
-        var registry = new ToolRegistry(new RecordingAuditSink(), AuditHashKey.Process, replay: _folder.Store);
+        var registry = new ToolRegistry(new RecordingAuditSink(), AuditHashKey.Process, new HostLimits(),
+            replay: _folder.Store);
 
         registry.Add(Tool("SearchDocs"));
 
@@ -88,7 +92,8 @@ public class ToolRegistryReplayTests
     [Test]
     public void AnAuditedTool_IsTakenOutByTheToolGiven()
     {
-        var registry = new ToolRegistry(new RecordingAuditSink(), AuditHashKey.Process, replay: _folder.Store);
+        var registry = new ToolRegistry(new RecordingAuditSink(), AuditHashKey.Process, new HostLimits(),
+            replay: _folder.Store);
         AIFunction script = Tool("AddNumbers");
         registry.Add(script);
 

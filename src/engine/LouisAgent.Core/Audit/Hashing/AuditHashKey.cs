@@ -56,5 +56,11 @@ public sealed class AuditHashKey
     }
 
     /// <summary>The keyed hash of these bytes, as 64 lower-case hex characters.</summary>
-    public string Hash(ReadOnlySpan<byte> value) => Convert.ToHexStringLower(HMACSHA256.HashData(_values, value));
+    public string Hash(ReadOnlySpan<byte> value) => Convert.ToHexStringLower(HashBytes(value));
+
+    /// <summary>A value's keyed hash as bytes, for a hash taken over other hashes.</summary>
+    internal byte[] HashBytes(ReadOnlySpan<byte> value) => HMACSHA256.HashData(_values, value);
+
+    /// <summary>A keyed hash fed in pieces, so a value made of many parts is never copied whole first.</summary>
+    internal IncrementalHash Incremental() => IncrementalHash.CreateHMAC(HashAlgorithmName.SHA256, _values);
 }

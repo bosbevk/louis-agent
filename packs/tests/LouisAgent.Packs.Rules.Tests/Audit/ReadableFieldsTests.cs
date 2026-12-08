@@ -3,6 +3,7 @@ using LouisAgent.Abstractions.Packs;
 using LouisAgent.Abstractions.Tools;
 using LouisAgent.Abstractions.Tools.Audit;
 using LouisAgent.Core.Agent.Audit;
+using LouisAgent.Core.Agent.Audit.Arguments;
 using LouisAgent.Core.Agent.Catalog;
 using Microsoft.Extensions.FileProviders;
 

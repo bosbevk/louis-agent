@@ -46,7 +46,8 @@ internal sealed class ApprovalScript
     /// </summary>
     public static IChatClient PipelineOver(IChatClient model, bool concurrent) =>
         ChatPipeline.Build(model,
-            new ToolCallGuards(new ToolRegistry(InMemoryAuditSink.Shared, AuditHashKey.Process), new FakeChatClient(),
+            new ToolCallGuards(new ToolRegistry(InMemoryAuditSink.Shared, AuditHashKey.Process, new HostLimits()),
+                new FakeChatClient(),
                 new EngineLimits()),
             usageSink: null, usageMapper: null, concurrentToolCalls: concurrent,
             toolRounds: new TurnLimits().ToolRounds);

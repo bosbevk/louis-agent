@@ -243,7 +243,7 @@ public class AuditRecordTests
     /// <summary>An effect's start that a writer wrote and never ended.</summary>
     private static AuditEvent.ToolCall OpenStartOf(string writer) => new("op-1", "call-1", "GitPush",
         new AuditEffect(ReadOnly: false, Destructive: true, Idempotent: false, OpenWorld: true,
-            Source: EffectSource.Declared), AuditStage.Started,
+            Source: EffectSource.Declared), [], "5f1a0c3b9d2e4a68", AuditStage.Started,
         Outcome: null, "s-1", 1, "cli", new DateTimeOffset(2026, 11, 30, 11, 0, 0, TimeSpan.Zero))
     { Writer = writer };
 

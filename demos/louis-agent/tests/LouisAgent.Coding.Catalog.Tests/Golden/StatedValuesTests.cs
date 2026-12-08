@@ -46,7 +46,7 @@ public class StatedValuesTests
     {
         var unfilled = StatingTools().SelectMany(tools =>
         {
-            var registry = new ToolRegistry(InMemoryAuditSink.Shared, AuditHashKey.Process);
+            var registry = new ToolRegistry(InMemoryAuditSink.Shared, AuditHashKey.Process, new HostLimits());
             registry.AddPublicMethods(tools);
             return registry.Live.OfType<AIFunction>()
                 .SelectMany(tool => Holes(tool.Description).Select(hole => $"{tool.Name}: {hole}"));

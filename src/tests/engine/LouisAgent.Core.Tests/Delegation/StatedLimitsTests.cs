@@ -21,7 +21,7 @@ public class StatedLimitsTests
     /// <summary>The description the model reads of one tool, as the engine registers the object's tools.</summary>
     private static string DescriptionOf(object tools, string name)
     {
-        var registry = new ToolRegistry(InMemoryAuditSink.Shared, AuditHashKey.Process);
+        var registry = new ToolRegistry(InMemoryAuditSink.Shared, AuditHashKey.Process, new HostLimits());
         registry.AddPublicMethods(tools);
         return registry.Live.OfType<AIFunction>().Single(tool => tool.Name == name).Description;
     }

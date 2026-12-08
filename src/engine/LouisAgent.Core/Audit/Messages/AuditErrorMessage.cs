@@ -78,6 +78,10 @@ public enum AuditErrorMessage
     [Holes(typeof(RecordUnreadableHoles))]
     RecordUnreadable,
 
+    [Description("The argument '{Name}' on a line has no shape the audit record writes")]
+    [Holes(typeof(ArgumentShapeUnknownHoles))]
+    ArgumentShapeUnknown,
+
     [Description("""
         {Audit} holds no {Format} folder, so it holds no record this build reads; earlier formats, whose lines are at its top, aren't read
         """)]

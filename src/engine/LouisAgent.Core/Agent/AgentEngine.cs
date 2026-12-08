@@ -170,7 +170,7 @@ public sealed class AgentEngine
         // An audit record says when a call really happened, a played-back one too, so it reads the real clock, never
         // the agent's, which a replay sets to the recording's. Its key is read from the engine's own settings, once, so
         // every tool it audits hashes under the same one.
-        _registry = new ToolRegistry(parts.Audit, AuditHashKey.Of(options), SupportsTools, parts.Replay,
+        _registry = new ToolRegistry(parts.Audit, AuditHashKey.Of(options), Limits.Host, SupportsTools, parts.Replay,
             TimeProvider.System);
         var library = parts.SharedSkills ??
                       SkillLibrary.ReadWhenNeeded(SkillsDirectory,

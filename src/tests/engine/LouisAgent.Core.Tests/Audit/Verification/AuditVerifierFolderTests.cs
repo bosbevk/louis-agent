@@ -88,6 +88,6 @@ public class AuditVerifierFolderTests
     /// <summary>A call's end, the same for every number but its operation.</summary>
     private static AuditEvent.ToolCall Record(string operation) => new(operation, "call-1", "WriteFile",
         new AuditEffect(ReadOnly: false, Destructive: true, Idempotent: false, OpenWorld: false,
-            Source: EffectSource.Declared), AuditStage.Ended,
+            Source: EffectSource.Declared), [], "5f1a0c3b9d2e4a68", AuditStage.Ended,
         AuditOutcome.Ran, "s-1", 1, "cli", DateTimeOffset.UtcNow);
 }

@@ -90,7 +90,7 @@ public class ReplayIsAuditedTests
         var refusing = new NoteTools(refuse: true);
         var sink = new RecordingAuditSink();
         var recorded = new RecordedTool(AIFunctionFactory.Create(refusing.WriteNote), _folder.Store);
-        var audited = new AuditedTool(recorded, sink, AuditHashKey.Process, TimeProvider.System);
+        var audited = new AuditedTool(recorded, sink, AuditHashKey.Process, new HostLimits(), TimeProvider.System);
 
         using (Flow(WebReplayMode.Replay, model: true))
             Assert.CatchAsync<ToolReplayMissException>(async () =>

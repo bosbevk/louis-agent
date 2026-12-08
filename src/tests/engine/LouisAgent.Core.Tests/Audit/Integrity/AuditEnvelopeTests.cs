@@ -16,7 +16,7 @@ public class AuditEnvelopeTests
 
     private static readonly AuditEvent.ToolCall Push = new("op-1", "call-1", "GitPush",
         new AuditEffect(ReadOnly: false, Destructive: true, Idempotent: false, OpenWorld: true,
-            Source: EffectSource.Declared), AuditStage.Started,
+            Source: EffectSource.Declared), [], "5f1a0c3b9d2e4a68", AuditStage.Started,
         Outcome: null, "s-1", 2, "api", new DateTimeOffset(2026, 12, 7, 10, 0, 0, TimeSpan.Zero))
     {
         Writer = "w-7c2e",
@@ -31,7 +31,7 @@ public class AuditEnvelopeTests
             {"v":1,"seq":1,"prev":"{{Zeros}}","record":{"kind":"call","schema":1,"operation":"op-1",
             "call":"call-1","tool":"GitPush",
             "effect":{"readOnly":false,"destructive":true,"idempotent":false,"openWorld":true,"source":"declared"},
-            "stage":"started",
+            "arguments":[],"hashKeyId":"5f1a0c3b9d2e4a68","stage":"started",
             "outcome":null,"session":"s-1","turn":2,"host":"api","at":"2026-12-07T10:00:00+00:00","writer":"w-7c2e"}
             """.ReplaceLineEndings("");
 
@@ -53,7 +53,7 @@ public class AuditEnvelopeTests
             "hash":"{{Zeros}}"}],"record":{"kind":"call","schema":1,"operation":"op-1","call":"call-1",
             "tool":"GitPush",
             "effect":{"readOnly":false,"destructive":true,"idempotent":false,"openWorld":true,"source":"declared"},
-            "stage":"started",
+            "arguments":[],"hashKeyId":"5f1a0c3b9d2e4a68","stage":"started",
             "outcome":null,"session":"s-1","turn":2,"host":"api","at":"2026-12-07T10:00:00+00:00","writer":"w-7c2e"}
             """.ReplaceLineEndings("");
 

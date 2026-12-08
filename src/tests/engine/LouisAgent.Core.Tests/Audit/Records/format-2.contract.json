@@ -77,6 +77,57 @@
             ],
             "additionalProperties": false
           },
+          "arguments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "kind": {
+                  "enum": [
+                    "text",
+                    "number",
+                    "boolean",
+                    "null",
+                    "object",
+                    "array",
+                    "unreadable"
+                  ]
+                },
+                "value": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "default": null
+                },
+                "hash": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "default": null
+                },
+                "bytes": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "default": null
+                }
+              },
+              "required": [
+                "name",
+                "kind"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "hashKeyId": {
+            "type": "string"
+          },
           "stage": {
             "enum": [
               "started",
@@ -121,6 +172,33 @@
               "null"
             ]
           },
+          "undeclared": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "namesHash": {
+                "type": "string"
+              },
+              "hash": {
+                "type": "string"
+              },
+              "bytes": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "count",
+              "namesHash",
+              "hash",
+              "bytes"
+            ],
+            "additionalProperties": false
+          },
           "writer": {
             "type": "string"
           }
@@ -131,6 +209,8 @@
           "call",
           "tool",
           "effect",
+          "arguments",
+          "hashKeyId",
           "stage",
           "outcome",
           "session",

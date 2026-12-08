@@ -2,11 +2,11 @@ using System.Reflection;
 using System.Text.Json;
 using LouisAgent.Abstractions.Tools;
 using LouisAgent.Abstractions.Tools.Audit;
-using LouisAgent.Core.Agent.Audit;
+using LouisAgent.Core.Agent.Audit.Arguments;
 using LouisAgent.Core.Agent.Catalog;
 using Microsoft.Extensions.AI;
 
-namespace LouisAgent.Core.Tests.Agent.Audit;
+namespace LouisAgent.Core.Tests.Agent.Audit.Arguments;
 
 /// <summary>
 /// What a tool lets the audit keep readable is read when its function is made: a value marked

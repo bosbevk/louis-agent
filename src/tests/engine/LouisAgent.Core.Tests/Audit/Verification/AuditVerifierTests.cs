@@ -332,6 +332,6 @@ public class AuditVerifierTests
     /// <summary>A call's end, the same for every record but its operation.</summary>
     private static AuditEvent.ToolCall Record(string operation) => new(operation, "call-1", "WriteFile",
         new AuditEffect(ReadOnly: false, Destructive: true, Idempotent: false, OpenWorld: false,
-            Source: EffectSource.Declared), AuditStage.Ended,
+            Source: EffectSource.Declared), [], "5f1a0c3b9d2e4a68", AuditStage.Ended,
         AuditOutcome.Ran, "s-1", 1, "cli", new DateTimeOffset(2026, 11, 30, 23, 0, 0, TimeSpan.Zero));
 }

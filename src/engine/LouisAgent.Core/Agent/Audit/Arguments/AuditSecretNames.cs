@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace LouisAgent.Core.Agent.Audit;
+namespace LouisAgent.Core.Agent.Audit.Arguments;
 
 /// <summary>
 /// Whether a field's name is a secret's, so the audit never keeps its value readable: a word of the name, or two

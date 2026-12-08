@@ -5,6 +5,7 @@ using System.Text.Json.Nodes;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Tools;
 using LouisAgent.Core.Agent.Audit;
+using LouisAgent.Core.Agent.Audit.Arguments;
 using LouisAgent.Core.Agent.Messages;
 using LouisAgent.Core.Agent.Messages.Holes.Catalog;
 using LouisAgent.Core.Prompting.Headers.Agent.Drafting;

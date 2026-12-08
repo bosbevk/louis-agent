@@ -18,7 +18,7 @@ public class StatedPageSizeTests
     /// <summary>The description the model reads of FetchUrl, as the engine registers the tools.</summary>
     private static string FetchUrlDescription(WebTools tools)
     {
-        var registry = new ToolRegistry(InMemoryAuditSink.Shared, AuditHashKey.Process);
+        var registry = new ToolRegistry(InMemoryAuditSink.Shared, AuditHashKey.Process, new HostLimits());
         registry.AddPublicMethods(tools);
         return registry.Live.OfType<AIFunction>().Single(tool => tool.Name == nameof(WebTools.FetchUrl)).Description;
     }

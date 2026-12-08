@@ -12,7 +12,7 @@ public class AuditEventTests
 {
     private static readonly AuditEvent.ToolCall Ended = new("op-1", null, "ReadFile",
         new AuditEffect(ReadOnly: true, Destructive: false, Idempotent: true, OpenWorld: false,
-            Source: EffectSource.Declared), AuditStage.Ended,
+            Source: EffectSource.Declared), [], "5f1a0c3b9d2e4a68", AuditStage.Ended,
         AuditOutcome.PlayedBack, null, null, "mcp", new DateTimeOffset(2026, 12, 7, 10, 0, 0, TimeSpan.Zero))
     {
         Writer = "w-1",
@@ -22,7 +22,7 @@ public class AuditEventTests
     private static readonly string Pinned = """
         {"kind":"call","schema":1,"operation":"op-1","call":null,"tool":"ReadFile",
         "effect":{"readOnly":true,"destructive":false,"idempotent":true,"openWorld":false,"source":"declared"},
-        "stage":"ended",
+        "arguments":[],"hashKeyId":"5f1a0c3b9d2e4a68","stage":"ended",
         "outcome":"playedBack","session":null,"turn":null,"host":"mcp","at":"2026-12-07T10:00:00+00:00",
         "writer":"w-1"}
         """.ReplaceLineEndings("");

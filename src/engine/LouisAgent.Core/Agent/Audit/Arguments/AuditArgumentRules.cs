@@ -8,7 +8,7 @@ using LouisAgent.Core.Agent.Messages;
 using LouisAgent.Core.Agent.Messages.Holes.Audit;
 using Microsoft.Extensions.AI;
 
-namespace LouisAgent.Core.Agent.Audit;
+namespace LouisAgent.Core.Agent.Audit.Arguments;
 
 /// <summary>
 /// What the audit may keep readable of a tool's arguments, read once when its function is made and carried on it:

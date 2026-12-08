@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Audit.Messages;
 using LouisAgent.Core.Audit.Messages.Holes.Records;
+using LouisAgent.Core.Audit.Records.Arguments;
 
 namespace LouisAgent.Core.Audit.Records;
 
@@ -49,20 +50,31 @@ public abstract record AuditEvent : IJsonOnDeserialized
     /// <summary>Refuses a line whose schema isn't the one this build reads for its kind.</summary>
     void IJsonOnDeserialized.OnDeserialized()
     {
-        if (Schema == _reads) return;
+        if (Schema == _reads)
+        {
+            CheckFields();
+            return;
+        }
 
         var unknown = new RecordSchemaUnknownHoles(GetType().Name, Schema, _reads);
         throw new JsonException(MessageText.Format(AuditErrorMessage.RecordSchemaUnknown, unknown));
     }
 
+    /// <summary>Refuses a line whose fields, read whole, hold something no writer of its kind writes.</summary>
+    private protected virtual void CheckFields()
+    {
+    }
+
     /// <summary>
-    /// A tool call starting or ending: which call it is and what became of it. It holds no argument and no result,
-    /// only what names the call.
+    /// A tool call starting or ending: which call it is, the arguments it was sent as the record may keep them, and
+    /// what became of it. It holds no result.
     /// </summary>
     /// <param name="Operation">The id that pairs a call's start with its end, made when the call begins.</param>
     /// <param name="Call">The model's id for the call, when a model asked for it.</param>
     /// <param name="Tool">The tool's name.</param>
     /// <param name="Effect">What the tool says it does to the world.</param>
+    /// <param name="Arguments">The declared arguments the call was sent, each kept, cut or hashed.</param>
+    /// <param name="HashKeyId">The id of the key its values hash under, never the key.</param>
     /// <param name="Stage">Whether the call is starting or has ended.</param>
     /// <param name="Outcome">What became of the call, on its end; null on its start.</param>
     /// <param name="Session">The session the call ran in, when there is one.</param>
@@ -74,6 +86,8 @@ public abstract record AuditEvent : IJsonOnDeserialized
         string? Call,
         string Tool,
         AuditEffect Effect,
+        IReadOnlyList<AuditArgument> Arguments,
+        string HashKeyId,
         AuditStage Stage,
         AuditOutcome? Outcome,
         string? Session,
@@ -87,6 +101,34 @@ public abstract record AuditEvent : IJsonOnDeserialized
         /// <summary>The recording a played-back call was answered from; left out of every other line.</summary>
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? Recording { get; init; }
+
+        /// <summary>The call's keys its tool doesn't declare, as hashes; absent when there are none.</summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public UndeclaredArguments? Undeclared { get; init; }
+
+        /// <summary>Two lines are the same when every field is, their arguments compared entry by entry.</summary>
+        public bool Equals(ToolCall? other) =>
+            other is not null && base.Equals(other) && Operation == other.Operation && Call == other.Call
+            && Tool == other.Tool && Effect == other.Effect && Arguments.SequenceEqual(other.Arguments)
+            && HashKeyId == other.HashKeyId && Stage == other.Stage && Outcome == other.Outcome
+            && Session == other.Session && Turn == other.Turn && Host == other.Host && At == other.At
+            && Recording == other.Recording && Undeclared == other.Undeclared;
+
+        /// <inheritdoc />
+        public override int GetHashCode() =>
+            HashCode.Combine(base.GetHashCode(), Operation, Tool, Stage, At, Arguments.Count);
+
+        /// <inheritdoc />
+        private protected override void CheckFields()
+        {
+            // The reader can put a null in the list whatever its type says, so each entry is asked.
+            foreach (AuditArgument? argument in Arguments)
+            {
+                if (argument is not null) continue;
+                var empty = new ArgumentShapeUnknownHoles(Tool);
+                throw new JsonException(MessageText.Format(AuditErrorMessage.ArgumentShapeUnknown, empty));
+            }
+        }
 
         /// <inheritdoc />
         internal override string Subject => Tool;
