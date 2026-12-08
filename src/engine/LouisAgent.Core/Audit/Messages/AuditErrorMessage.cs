@@ -4,6 +4,7 @@ using LouisAgent.Core.Audit.Messages.Holes;
 using LouisAgent.Core.Audit.Messages.Holes.Chains;
 using LouisAgent.Core.Audit.Messages.Holes.Folders;
 using LouisAgent.Core.Audit.Messages.Holes.Locks;
+using LouisAgent.Core.Audit.Messages.Holes.Records;
 
 namespace LouisAgent.Core.Audit.Messages;
 
@@ -57,4 +58,14 @@ public enum AuditErrorMessage
         """)]
     [Holes(typeof(AuditEndWentBackHoles))]
     AuditEndWentBack,
+
+    [Description("""
+        The audit record wasn't written for {Tool}: its record can't be written as a line ({Reason}); this call is refused, and the record takes the next
+        """)]
+    [Holes(typeof(RecordNotWrittenHoles))]
+    RecordNotWritten,
+
+    [Description("A {Kind} line of schema {Schema} isn't one this build reads: it reads schema {Reads}")]
+    [Holes(typeof(RecordSchemaUnknownHoles))]
+    RecordSchemaUnknown,
 }

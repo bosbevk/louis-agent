@@ -42,7 +42,7 @@ public class AuditedToolTests
     {
         object? result = await Audited(Tool("ReadFile", Read, () => "the file")).InvokeAsync(new());
 
-        AuditEvent end = _sink.Records.Single();
+        AuditEvent.ToolCall end = _sink.Records.Single();
         Assert.Multiple(() =>
         {
             Assert.That(result?.ToString(), Does.Contain("the file"));
@@ -60,8 +60,8 @@ public class AuditedToolTests
     {
         await Audited(Tool("WriteFile", Write, () => "written")).InvokeAsync(new());
 
-        AuditEvent start = _sink.Records[0];
-        AuditEvent end = _sink.Records[1];
+        AuditEvent.ToolCall start = _sink.Records[0];
+        AuditEvent.ToolCall end = _sink.Records[1];
         Assert.Multiple(() =>
         {
             Assert.That(_sink.Records, Has.Count.EqualTo(2));
@@ -193,7 +193,7 @@ public class AuditedToolTests
         using (UsageScope.Begin(host: "api", session: "s-1", turn: 3))
             await Audited(Tool("ReadFile", Read, () => "the file")).InvokeAsync(new());
 
-        AuditEvent end = _sink.Records.Single();
+        AuditEvent.ToolCall end = _sink.Records.Single();
         Assert.Multiple(() =>
         {
             Assert.That(end.Session, Is.EqualTo("s-1"));

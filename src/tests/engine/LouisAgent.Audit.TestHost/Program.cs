@@ -25,8 +25,8 @@ while (!File.Exists(go)) await Task.Delay(TimeSpan.FromMilliseconds(5));
 
 for (int number = 1; number <= count; number++)
 {
-    var record = new AuditEvent($"{writer}-{number}", null, "WriteFile", effect, AuditStage.Started, null, null, null,
-        "test", TimeProvider.System.GetUtcNow());
+    var record = new AuditEvent.ToolCall($"{writer}-{number}", null, "WriteFile", effect, AuditStage.Started,
+        Outcome: null, Session: null, Turn: null, "test", TimeProvider.System.GetUtcNow());
     await sink.WriteAsync(record, CancellationToken.None);
 }
 

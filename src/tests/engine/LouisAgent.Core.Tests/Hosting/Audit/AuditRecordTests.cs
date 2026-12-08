@@ -82,7 +82,9 @@ public class AuditRecordTests
         });
     }
 
-    /// <summary>The record's folder is the one named for it, else audit/ under the log folder, else there is none.</summary>
+    /// <summary>
+    /// The record's folder is the one named for it, else audit/ under the log folder, else there is none.
+    /// </summary>
     [Test]
     public void TheFolder_IsTheOneNamed_ElseTheLogFoldersAudit()
     {
@@ -131,7 +133,7 @@ public class AuditRecordTests
     {
         string folder = Directory.CreateDirectory(Path.Combine(_logs, AuditRecord.Folder)).FullName;
         string month = Path.Combine(folder, "audit-2026-11.jsonl");
-        AuditLine copied = AuditEnvelope.Write(ChainTip.Start, OpenStartOf("vanished"));
+        AuditLine copied = AuditEnvelope.Write(ChainTip.Start, AuditJson.BytesOf(OpenStartOf("vanished")));
         File.WriteAllBytes(month, [.. copied.Bytes, (byte)'\n']);
         byte[] before = File.ReadAllBytes(month);
         var agent = new AgentOptions { LogDirectory = _logs };
@@ -165,7 +167,9 @@ public class AuditRecordTests
         Assert.Multiple(() =>
         {
             Assert.That(log, Does.Contain(
-                "Audit record: logs/audit; each record and each new file's name is synced in this folder, durable as far as the storage beneath honours the flushes"));
+                """
+                Audit record: logs/audit; each record and each new file's name is synced in this folder, durable as far as the storage beneath honours the flushes
+                """));
             Assert.That(log, Does.Not.Contain("[WARN]"));
         });
     }
@@ -209,7 +213,7 @@ public class AuditRecordTests
     }
 
     /// <summary>An effect's start that a writer wrote and never ended.</summary>
-    private static AuditEvent OpenStartOf(string writer) => new("op-1", "call-1", "GitPush",
+    private static AuditEvent.ToolCall OpenStartOf(string writer) => new("op-1", "call-1", "GitPush",
         new AuditEffect(ReadOnly: false, Destructive: true, Idempotent: false, OpenWorld: true), AuditStage.Started,
         Outcome: null, "s-1", 1, "cli", new DateTimeOffset(2026, 11, 30, 11, 0, 0, TimeSpan.Zero))
     { Writer = writer };

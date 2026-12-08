@@ -39,14 +39,14 @@ internal sealed class FakeAuditStore : IAuditStore
     public AuditGuarantee Guarantee => AuditGuarantee.Acknowledged;
 
     /// <summary>The starts its recovery ends, as if their writers were gone.</summary>
-    public List<AuditEvent> GoneStarts { get; } = [];
+    public List<AuditEvent.ToolCall> GoneStarts { get; } = [];
 
     /// <summary>Ends each gone start as unknown after its end, and forgets them; or fails, as the test set.</summary>
     public Task<int> RecoverAsync(Func<AuditEvent, ChainTip, AuditLine> lineOf, CancellationToken cancellationToken)
     {
         if (Fails) throw new IOException("the store refused");
 
-        foreach (AuditEvent start in GoneStarts)
+        foreach (AuditEvent.ToolCall start in GoneStarts)
         {
             AuditLine line = lineOf(start.UnknownEnd(start.At), End);
             Lines.Add(line);

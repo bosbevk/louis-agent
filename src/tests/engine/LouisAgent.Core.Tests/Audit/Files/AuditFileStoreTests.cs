@@ -315,7 +315,7 @@ public class AuditFileStoreTests
     private ChainedAuditSink Sink() => new(Store());
 
     /// <summary>A call's end, the same for every number but its operation.</summary>
-    private static AuditEvent Record(string operation) => new(operation, "call-1", "WriteFile",
+    private static AuditEvent.ToolCall Record(string operation) => new(operation, "call-1", "WriteFile",
         new AuditEffect(ReadOnly: false, Destructive: true, Idempotent: false, OpenWorld: false), AuditStage.Ended,
         AuditOutcome.Ran, "s-1", 1, "cli", LastMinuteOfNovember);
 

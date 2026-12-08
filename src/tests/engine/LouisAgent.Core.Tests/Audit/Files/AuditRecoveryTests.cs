@@ -46,7 +46,7 @@ public class AuditRecoveryTests
         int ended = await sink.RecoverAsync(CancellationToken.None);
         int again = await sink.RecoverAsync(CancellationToken.None);
 
-        AuditEvent expected = Start("op-1") with
+        AuditEvent.ToolCall expected = Start("op-1") with
         {
             Stage = AuditStage.Ended,
             Outcome = AuditOutcome.Unknown,
@@ -163,7 +163,7 @@ public class AuditRecoveryTests
     /// <summary>A line written as another writer would have, chained on from the lines before it.</summary>
     private void WriteAs(string writer, string fileName, AuditEvent record)
     {
-        AuditLine line = AuditEnvelope.Write(_tip, record with { Writer = writer });
+        AuditLine line = AuditEnvelope.Write(_tip, AuditJson.BytesOf(record with { Writer = writer }));
         File.AppendAllBytes(Path.Combine(_folder, fileName), [.. line.Bytes, (byte)'\n']);
         _tip = line.Tip;
     }
@@ -172,17 +172,17 @@ public class AuditRecoveryTests
     private void LockFileOf(string writer) =>
         File.WriteAllBytes(Path.Combine(_folder, WriterLock.FileName(writer)), []);
 
-    /// <summary>The records of a month's file, in order.</summary>
-    private List<AuditEvent> Records(string fileName) =>
+    /// <summary>The tool calls of a month's file, in order.</summary>
+    private List<AuditEvent.ToolCall> Records(string fileName) =>
     [
         .. AuditFileLines.Of(Path.Combine(_folder, fileName)).Select(line =>
             AuditEnvelope.TryRead(line.Bytes, out AuditLine? read, out _)
-                ? JsonSerializer.Deserialize<AuditEvent>(read.RecordBytes, AuditJson.Options)!
+                ? (AuditEvent.ToolCall)JsonSerializer.Deserialize<AuditEvent>(read.RecordBytes, AuditJson.Options)!
                 : throw new AssertionException($"line {line.Number} doesn't read")),
     ];
 
     /// <summary>An effect's start, the same for every operation but its id.</summary>
-    private static AuditEvent Start(string operation) => new(operation, "call-1", "GitPush",
+    private static AuditEvent.ToolCall Start(string operation) => new(operation, "call-1", "GitPush",
         new AuditEffect(ReadOnly: false, Destructive: true, Idempotent: false, OpenWorld: true), AuditStage.Started,
         Outcome: null, "s-1", 1, "cli", new DateTimeOffset(2026, 11, 30, 11, 0, 0, TimeSpan.Zero));
 }

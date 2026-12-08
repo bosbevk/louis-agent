@@ -76,7 +76,7 @@ public class AuditVerifierTests
         Append(November, 3);
         AuditLine first = Lines(November).Select(Read).First();
 
-        AuditLine forged = AuditEnvelope.Write(first.Tip, Record("op-X"));
+        AuditLine forged = AuditEnvelope.Write(first.Tip, AuditJson.BytesOf(Record("op-X")));
         Rewrite(November, lines => lines[1] = forged.Bytes);
 
         Assert.That(AuditVerifier.Verify(_folder).Break,
@@ -281,7 +281,7 @@ public class AuditVerifierTests
     {
         for (int written = 0; written < count; written++)
         {
-            AuditLine line = AuditEnvelope.Write(_tip, Record($"op-{_tip.NextSequence}"));
+            AuditLine line = AuditEnvelope.Write(_tip, AuditJson.BytesOf(Record($"op-{_tip.NextSequence}")));
             File.AppendAllBytes(Path.Combine(_folder, fileName), [.. line.Bytes, NewLine]);
             _tip = line.Tip;
         }
@@ -329,7 +329,7 @@ public class AuditVerifierTests
         Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(line).Replace(from, to, StringComparison.Ordinal));
 
     /// <summary>A call's end, the same for every record but its operation.</summary>
-    private static AuditEvent Record(string operation) => new(operation, "call-1", "WriteFile",
+    private static AuditEvent.ToolCall Record(string operation) => new(operation, "call-1", "WriteFile",
         new AuditEffect(ReadOnly: false, Destructive: true, Idempotent: false, OpenWorld: false), AuditStage.Ended,
         AuditOutcome.Ran, "s-1", 1, "cli", new DateTimeOffset(2026, 11, 30, 23, 0, 0, TimeSpan.Zero));
 }

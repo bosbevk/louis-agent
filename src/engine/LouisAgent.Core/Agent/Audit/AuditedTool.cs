@@ -37,7 +37,7 @@ public sealed class AuditedTool(AIFunction inner, IAuditSink sink, TimeProvider 
     protected override async ValueTask<object?> InvokeCoreAsync(AIFunctionArguments arguments,
         CancellationToken cancellationToken)
     {
-        AuditEvent start = StartOf(ToolEffect.Of(this));
+        AuditEvent.ToolCall start = StartOf(ToolEffect.Of(this));
         bool readOnly = start.Effect.ReadOnly;
         // A call played back from a recording never runs, so nothing is started that could be left open: its one
         // record is its end.
@@ -91,9 +91,9 @@ public sealed class AuditedTool(AIFunction inner, IAuditSink sink, TimeProvider 
     /// handed on, or says what the model reads instead when it can't be written. The end is written even when the
     /// call was cancelled, since the record needs it.
     /// </summary>
-    private async Task<string?> TryEndAsync(AuditEvent start, AuditOutcome outcome, string? recording)
+    private async Task<string?> TryEndAsync(AuditEvent.ToolCall start, AuditOutcome outcome, string? recording)
     {
-        AuditEvent end = start with
+        AuditEvent.ToolCall end = start with
         {
             Stage = AuditStage.Ended,
             Outcome = outcome,
@@ -119,11 +119,11 @@ public sealed class AuditedTool(AIFunction inner, IAuditSink sink, TimeProvider 
     }
 
     /// <summary>The call's start: a new operation, named by the model's call and the turn it runs in.</summary>
-    private AuditEvent StartOf(ToolEffect effect)
+    private AuditEvent.ToolCall StartOf(ToolEffect effect)
     {
         UsageScope? turn = UsageScope.Current;
         var audited = new AuditEffect(effect.ReadOnly, effect.Destructive, effect.Idempotent, effect.OpenWorld);
-        return new AuditEvent(
+        return new AuditEvent.ToolCall(
             Operation: Guid.NewGuid().ToString("N"),
             Call: FunctionInvokingChatClient.CurrentContext?.CallContent.CallId,
             Tool: Name,

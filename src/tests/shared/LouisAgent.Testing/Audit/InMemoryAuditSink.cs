@@ -19,8 +19,8 @@ public sealed class InMemoryAuditSink : IAuditSink
     /// <summary>What a test's host is handed when it needs nothing but the audit on: the shared sink.</summary>
     public static HostServices Services { get; } = new(Audit: Shared);
 
-    /// <summary>Every record written, in the order it was written.</summary>
-    public IReadOnlyList<AuditEvent> Records => [.. _records];
+    /// <summary>Every tool call's record written, in the order it was written.</summary>
+    public IReadOnlyList<AuditEvent.ToolCall> Records => [.. _records.OfType<AuditEvent.ToolCall>()];
 
     /// <summary>Always ready.</summary>
     public void EnsureReady()

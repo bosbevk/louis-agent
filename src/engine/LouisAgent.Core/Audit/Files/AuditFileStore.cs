@@ -105,10 +105,10 @@ public sealed class AuditFileStore : IAuditStore
     // Every start a gone writer left is ended as unknown, each its own flushed line, in the order they were written.
     private int Recover(Func<AuditEvent, ChainTip, AuditLine> lineOf)
     {
-        IReadOnlyList<AuditEvent> abandoned = AuditRecovery.Abandoned(Where, Writer, _locks);
-        foreach (AuditEvent start in abandoned)
+        IReadOnlyList<AuditEvent.ToolCall> abandoned = AuditRecovery.Abandoned(Where, Writer, _locks);
+        foreach (AuditEvent.ToolCall start in abandoned)
         {
-            AuditEvent end = start.UnknownEnd(_clock.GetUtcNow());
+            AuditEvent.ToolCall end = start.UnknownEnd(_clock.GetUtcNow());
             Append(tip => lineOf(end, tip));
         }
 

@@ -31,12 +31,11 @@ public sealed record AuditEnvelope(int Version, long Sequence, string Previous, 
     internal static readonly string[] TornFields = ["file", "offset", "length", "hash"];
 
     /// <summary>
-    /// The next line of a chain that ends at <paramref name="after"/>, holding this record and naming the torn bytes
-    /// after that end.
+    /// The next line of a chain that ends at <paramref name="after"/>, holding a record's bytes as
+    /// <see cref="AuditJson.BytesOf"/> wrote them and naming the torn bytes after that end.
     /// </summary>
-    public static AuditLine Write(ChainTip after, AuditEvent record)
+    public static AuditLine Write(ChainTip after, byte[] recordBytes)
     {
-        byte[] recordBytes = JsonSerializer.SerializeToUtf8Bytes(record, AuditJson.Options);
         var buffer = new ArrayBufferWriter<byte>();
         using var json = new Utf8JsonWriter(buffer);
 

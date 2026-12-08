@@ -11,7 +11,7 @@ namespace LouisAgent.Core.Tests.Audit.Sinks;
 /// </summary>
 public class ChainedAuditSinkTests
 {
-    private static readonly AuditEvent Started = new("op-1", "call-1", "GitPush",
+    private static readonly AuditEvent.ToolCall Started = new("op-1", "call-1", "GitPush",
         new AuditEffect(ReadOnly: false, Destructive: true, Idempotent: false, OpenWorld: true), AuditStage.Started,
         Outcome: null, "s-1", 1, "api", new DateTimeOffset(2026, 12, 7, 10, 0, 0, TimeSpan.Zero));
 
@@ -68,6 +68,29 @@ public class ChainedAuditSinkTests
                 Does.Contain("at memory could not be written").And.Contain("the store refused"));
             Assert.That(refused?.Message, Does.Contain("takes no calls until its process restarts"));
             Assert.That(store.Appends, Is.EqualTo(1));
+        });
+    }
+
+    /// <summary>
+    /// A record that can't be made into a line is refused before the store is asked, naming the tool, and the sink
+    /// still takes the next record, chained on as if the refused one had never been.
+    /// </summary>
+    [Test]
+    public async Task ARecordThatCantBeWritten_IsRefused_AndTheNextIsChainedOn()
+    {
+        var store = new FakeAuditStore();
+        var sink = new ChainedAuditSink(store);
+
+        AuditUnavailableException? refused = Assert.CatchAsync<AuditUnavailableException>(() =>
+            sink.WriteAsync(Started with { Operation = null! }, CancellationToken.None));
+        await sink.WriteAsync(Started, CancellationToken.None);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(refused?.Message, Does.Contain("GitPush").And.Contain("can't be written as a line"));
+            Assert.That(store.Appends, Is.EqualTo(1));
+            Assert.That(store.Lines.Single().Envelope.Sequence, Is.EqualTo(1));
+            Assert.That(sink.EnsureReady, Throws.Nothing);
         });
     }
 

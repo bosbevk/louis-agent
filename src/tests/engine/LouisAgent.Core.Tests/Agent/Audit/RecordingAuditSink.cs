@@ -9,8 +9,8 @@ namespace LouisAgent.Core.Tests.Agent.Audit;
 /// </summary>
 internal sealed class RecordingAuditSink : IAuditSink
 {
-    /// <summary>Every record written, in order.</summary>
-    public List<AuditEvent> Records { get; } = [];
+    /// <summary>Every tool call's record written, in order.</summary>
+    public List<AuditEvent.ToolCall> Records { get; } = [];
 
     /// <summary>Whether the sink can take a record at all.</summary>
     public bool Ready { get; set; } = true;
@@ -27,13 +27,14 @@ internal sealed class RecordingAuditSink : IAuditSink
     /// <summary>Nothing to recover: the tests here hold no other writer.</summary>
     public Task<int> RecoverAsync(CancellationToken cancellationToken) => Task.FromResult(0);
 
-    /// <summary>Keeps the record, or fails as asked, keeping nothing.</summary>
+    /// <summary>Keeps the tool call's record, or fails as asked, keeping nothing.</summary>
     public Task WriteAsync(AuditEvent record, CancellationToken cancellationToken)
     {
         EnsureReady();
-        if (record.Stage == Fails) throw new AuditUnavailableException("the record couldn't be written");
+        if (record is not AuditEvent.ToolCall call) throw new ArgumentException("only a tool call is written here");
+        if (call.Stage == Fails) throw new AuditUnavailableException("the record couldn't be written");
 
-        Records.Add(record);
+        Records.Add(call);
         return Task.CompletedTask;
     }
 }

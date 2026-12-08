@@ -17,23 +17,23 @@ namespace LouisAgent.Core.Audit.Files;
 internal static class AuditRecovery
 {
     /// <summary>The open starts of every other writer whose process is gone, in the order they were written.</summary>
-    public static IReadOnlyList<AuditEvent> Abandoned(string folder, string self, IFileLock locks)
+    public static IReadOnlyList<AuditEvent.ToolCall> Abandoned(string folder, string self, IFileLock locks)
     {
-        List<AuditEvent> others = [.. OpenStarts(folder).Where(start => start.Writer != self)];
+        List<AuditEvent.ToolCall> others = [.. OpenStarts(folder).Where(start => start.Writer != self)];
 
         // Each writer is asked once, and all before anything is written, so a failure leaves the folder as it was.
         Dictionary<string, bool> gone = [];
-        foreach (AuditEvent start in others) gone.TryAdd(start.Writer, IsGone(folder, start, locks));
+        foreach (AuditEvent.ToolCall start in others) gone.TryAdd(start.Writer, IsGone(folder, start, locks));
 
         return [.. others.Where(start => gone[start.Writer])];
     }
 
     // Every file is read, oldest first, keeping each start until its end turns up; a line that doesn't read is the
     // verifier's to name, and is passed over here.
-    private static IEnumerable<AuditEvent> OpenStarts(string folder)
+    private static IEnumerable<AuditEvent.ToolCall> OpenStarts(string folder)
     {
-        OrderedDictionary<string, AuditEvent> open = [];
-        foreach (AuditEvent record in AuditSegments.All(folder).SelectMany(Records))
+        OrderedDictionary<string, AuditEvent.ToolCall> open = [];
+        foreach (AuditEvent.ToolCall record in AuditSegments.All(folder).SelectMany(Calls))
         {
             if (record.Stage == AuditStage.Started) open.TryAdd(record.Operation, record);
             else open.Remove(record.Operation);
@@ -42,17 +42,17 @@ internal static class AuditRecovery
         return open.Values;
     }
 
-    // The records of one file's whole lines that read, streamed.
-    private static IEnumerable<AuditEvent> Records(string file) =>
+    // The tool calls of one file's whole lines that read, streamed; a line of another kind pairs nothing.
+    private static IEnumerable<AuditEvent.ToolCall> Calls(string file) =>
         AuditFileLines.Of(file)
             .Select(line => line.Whole && AuditEnvelope.TryRead(line.Bytes, out AuditLine? read, out _) ? read : null)
             .OfType<AuditLine>()
             .Select(read => JsonSerializer.Deserialize<AuditEvent>(read.RecordBytes, AuditJson.Options))
-            .OfType<AuditEvent>();
+            .OfType<AuditEvent.ToolCall>();
 
     // A lock file taken at once belongs to a process that is gone, and one held to a live one. A lock file that isn't
     // in the folder, isn't there or can't be opened is never guessed at.
-    private static bool IsGone(string folder, AuditEvent start, IFileLock locks)
+    private static bool IsGone(string folder, AuditEvent.ToolCall start, IFileLock locks)
     {
         string lockFile = Path.GetFullPath(Path.Combine(folder, WriterLock.FileName(start.Writer)));
         if (!AuditFolder.Comparer.Equals(Path.GetDirectoryName(lockFile), folder))
@@ -70,7 +70,7 @@ internal static class AuditRecovery
     }
 
     // The refusal that names the start and the lock file that couldn't be looked at.
-    private static AuditUnavailableException NotInspectable(AuditEvent start, string lockFile,
+    private static AuditUnavailableException NotInspectable(AuditEvent.ToolCall start, string lockFile,
         Exception? failure = null)
     {
         var notInspectable = new WriterNotInspectableHoles(start.Operation, lockFile);
