@@ -10,8 +10,15 @@ namespace LouisAgent.Abstractions.Tools.Listing;
 /// </remarks>
 public static class WorkspaceWalk
 {
-    /// <summary>The files below the folder, as they are found.</summary>
-    public static IEnumerable<string> EnumerateFiles(string folder)
+    /// <summary>The files below the folder, as they are found, skipping the folders the tools skip.</summary>
+    public static IEnumerable<string> EnumerateFiles(string folder) =>
+        EnumerateFiles(folder, WorkspaceFilter.ExcludedDirectories);
+
+    /// <summary>
+    /// The files below the folder, skipping only the folders named here, for a tool whose own words say what it
+    /// skips. A link is never followed, whatever is named.
+    /// </summary>
+    public static IEnumerable<string> EnumerateFiles(string folder, IReadOnlySet<string> skipped)
     {
         var pending = new Stack<string>();
         pending.Push(folder);
@@ -21,14 +28,14 @@ public static class WorkspaceWalk
         {
             foreach (string path in Directory.EnumerateFileSystemEntries(pending.Pop()))
             {
-                if (WorkspaceFilter.IsExcluded(path)) continue;
-                if (Directory.Exists(path))
+                if (WorkspaceFilter.IsLink(path)) continue;
+                if (!Directory.Exists(path))
                 {
-                    pending.Push(path);
+                    yield return path;
                     continue;
                 }
 
-                yield return path;
+                if (!skipped.Contains(Path.GetFileName(path))) pending.Push(path);
             }
         }
     }

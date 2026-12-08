@@ -16,8 +16,10 @@ public static class WorkspaceFilter
 
     /// <summary>A symbolic link, or a directory named like build output or a tool's folder.</summary>
     public static bool IsExcluded(string path) =>
-        (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0 ||
-        (Directory.Exists(path) && ExcludedDirectories.Contains(Path.GetFileName(path)));
+        IsLink(path) || (Directory.Exists(path) && ExcludedDirectories.Contains(Path.GetFileName(path)));
+
+    /// <summary>A symbolic link or a junction, which a walk never goes through.</summary>
+    public static bool IsLink(string path) => (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0;
 
     /// <summary>A source or documentation file, by its extension.</summary>
     public static bool IsSearchable(string path) => SearchableExtensions.Contains(Path.GetExtension(path));

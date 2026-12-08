@@ -41,6 +41,15 @@ public sealed class DotNetTools
     /// <summary>How long taking a package out may take.</summary>
     private static readonly TimeSpan RemoveTimeout = TimeSpan.FromMinutes(1);
 
+    /// <summary>
+    /// The folders the project listing skips, the build output its description names; a folder named packages may hold
+    /// source, so it is listed.
+    /// </summary>
+    private static readonly HashSet<string> BuildOutput = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "bin", "obj", "node_modules", ".git"
+    };
+
     /// <summary>The most failed tests a test run's summary lists.</summary>
     private const int MostFailuresShown = 20;
 
@@ -77,8 +86,8 @@ public sealed class DotNetTools
     public string DotNetListProjects()
     {
         string root = WorkingDirectory;
-        // The workspace's walk skips build output and never goes through a link, so the list stays inside it.
-        var files = WorkspaceWalk.EnumerateFiles(root)
+        // The workspace's walk never goes through a link, so the list stays inside it.
+        var files = WorkspaceWalk.EnumerateFiles(root, BuildOutput)
             .Where(f => f.EndsWith(".sln") || f.EndsWith(".slnx") || f.EndsWith(".csproj") || f.EndsWith(".fsproj"))
             .Select(f => Path.GetRelativePath(root, f))
             .OrderBy(f => f.EndsWith(".sln") || f.EndsWith(".slnx") ? 0 : 1)

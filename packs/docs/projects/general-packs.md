@@ -107,8 +107,9 @@ tool of theirs that starts a process is declared destructive, open-world and not
 means to run. That holds for the info probes too, `DotNetSdkInfo`, `BashInfo`, `PowerShellInfo` and `PythonInfo`,
 though each runs only a fixed command. The one exception is `DotNetListProjects`, which starts no process and only
 lists the workspace's files, so it is read-only, idempotent and closed-world. It walks the workspace with the same
-`WorkspaceWalk` the files pack's searches use, which never goes through a link and skips build output and tool folders,
-so a link inside the workspace can't make it list projects outside.
+`WorkspaceWalk` the files pack's searches use, which never goes through a link, so a link inside the workspace can't
+make it list projects outside. It skips only the build output its description names, `bin`, `obj`, `node_modules`
+and `.git`, and lists a project in a folder named `packages`, since source can live there.
 
 A script or a project they are given by its path is found the way the files pack finds a file, through
 `WorkspaceBoundary`: the path is relative to the workspace, never above it and never through a symbolic link, and a
