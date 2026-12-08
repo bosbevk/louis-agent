@@ -132,4 +132,21 @@ public class AccountApiTests
         Assert.That((await api.MeAsync(), await api.EnabledAsync()), Is.EqualTo(((AccountInfo?)null, false)));
         Assert.That((await api.ProvidersAsync()).Providers, Is.Empty);
     }
+
+    /// <summary>
+    /// The API's own site answers the account routes with its page and a 404: nobody is signed in, there are no
+    /// accounts, and the providers' call is a refusal the components show as none.
+    /// </summary>
+    [Test]
+    public async Task AHostThatAnswersItsPageWithA404_HasNoAccounts_AndRefusesTheProviders()
+    {
+        var handler = new StubHandler(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
+        {
+            Content = new StringContent("<!DOCTYPE html><html></html>", Encoding.UTF8, "text/html")
+        });
+        var api = new AccountApi(new HttpClient(handler) { BaseAddress = new Uri("http://localhost/") });
+
+        Assert.That((await api.MeAsync(), await api.EnabledAsync()), Is.EqualTo(((AccountInfo?)null, false)));
+        Assert.ThrowsAsync<AccountApiException>(() => api.ProvidersAsync());
+    }
 }
