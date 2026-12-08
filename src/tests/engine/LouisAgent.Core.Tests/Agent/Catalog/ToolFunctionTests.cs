@@ -1,3 +1,4 @@
+using LouisAgent.Abstractions.Tools;
 using LouisAgent.Core.Agent.Catalog;
 using DescriptionAttribute = System.ComponentModel.DescriptionAttribute;
 
@@ -29,11 +30,14 @@ public class ToolFunctionTests
         });
     }
 
-    /// <summary>A tool whose descriptions break their lines the Windows way, as a raw string does in a CRLF checkout.</summary>
+    /// <summary>
+    /// A tool whose descriptions break their lines the Windows way, as a raw string does in a CRLF checkout.
+    /// </summary>
     private sealed class TwoLineTools
     {
         /// <summary>Gives back what it was asked to look at.</summary>
         [Description("Looks.\r\nTwice.")]
+        [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
         public string Look([Description("One line.\r\nAnother.")] string what) => what;
     }
 }

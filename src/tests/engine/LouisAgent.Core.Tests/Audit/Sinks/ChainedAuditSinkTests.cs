@@ -12,7 +12,8 @@ namespace LouisAgent.Core.Tests.Audit.Sinks;
 public class ChainedAuditSinkTests
 {
     private static readonly AuditEvent.ToolCall Started = new("op-1", "call-1", "GitPush",
-        new AuditEffect(ReadOnly: false, Destructive: true, Idempotent: false, OpenWorld: true), AuditStage.Started,
+        new AuditEffect(ReadOnly: false, Destructive: true, Idempotent: false, OpenWorld: true,
+            Source: EffectSource.Declared), AuditStage.Started,
         Outcome: null, "s-1", 1, "api", new DateTimeOffset(2026, 12, 7, 10, 0, 0, TimeSpan.Zero));
 
     /// <summary>The record goes on after the store's own end, whatever the sink saw before.</summary>

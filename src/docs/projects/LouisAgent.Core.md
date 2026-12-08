@@ -128,8 +128,11 @@ tool says it with `[ToolEffect]` on its method, from `LouisAgent.Abstractions`, 
 When the engine makes a tool's function, it reads that once into a `ToolEffect` and puts it in the function's
 `AdditionalProperties`, under a key named for the type. So anything later, the MCP server's annotations or a policy
 that asks before a risky call, asks the function with `ToolEffect.Of(tool)` and never looks at an attribute. The
-effect survives a wrapper too, as on the skill door. A tool found at run time, such as one of Rider's, or a host's
-own tool class that declares nothing, reads as `ToolEffect.Undeclared`: destructive and open-world, so what was never
+effect survives a wrapper too, as on the skill door. A tool method with no `[ToolEffect]` is refused right there, when
+its function is made, with an error that names the tool and its class, whichever assembly it comes from. Every
+registration goes through that one place, so a host stops when it builds its first engine, for each toolset it
+loads then, and a role's optional toolset stops the first session that opens it. Only a function made some other
+way can still carry no effect, and it reads as `ToolEffect.Undeclared`: destructive and open-world, so what was never
 said gets more care, not less. A toolset's `ParallelSafe` answers a different question, whether calls may run at
 once, and implies nothing about a tool's effect.
 
@@ -652,7 +655,7 @@ ask or refuse. Everything after that answer is the engine's, the same whichever 
 The policy is the host's, one small class behind `IApprovalPolicy`, named on the builder with `Approvals(…)`. It is
 asked with the tool's declared effect, its name, and the turn's identity. A host that names none gets
 `AskBeforeDestructive`, which runs anything that only reads or changes without destroying, and asks about anything
-destructive, a tool that declares nothing among them. The coding demo names its own, which asks only before a push,
+destructive, a function that carries no effect among them. The coding demo names its own, which asks only before a push,
 since asking before every file the coding agent writes would stop it at every step.
 
 `ToolGate` puts the answer on the turn's tools. A tool to run is left as it is. A tool to ask about is wrapped in
@@ -770,7 +773,8 @@ cost and the logs what a process was doing; the audit says which tool ran and wh
 Every tool reaches the record the same way. When the registry adds a tool, it wraps it in the replay recorder, if
 the engine keeps recordings, and then in `AuditedTool`, once, so whatever calls the engine's tools, the model's tool
 loop or the MCP server, goes through the audit. A call is one of two kinds, by the effect its tool declares. A read
-gets one record when it ends.
+gets one record when it ends. Each record carries the effect with where it came from: `declared` when the tool's
+method said it, and `assumed` for a function that carried none, whose worst case was taken instead.
 An effect, any call that isn't read-only, gets a *started* record written and flushed to the disk before the tool
 runs, and its *ended* record after. Before either, the wrapper asks the sink whether it can take a record at all, so a
 sink that can't write stops a read before it runs as surely as an effect.
@@ -901,7 +905,7 @@ This part is for looking things up: every folder and file of core, and what's in
 | `Agent/Approvals/Answers/` | What happens to an answer: `ApprovalAnswers` (a chat's answers kept apart from its history until the set is whole, or rejected whole by a new message), `PendingApprovals` (which requests the history asked and which still wait), `ToolLoopHistory` and `FunctionCallCopy` (the tool loop's own copies, so the history stays as sent), `CallKey` (what makes two calls the same) and `RememberedCalls` (a call approved for this chat answered by the engine, within the tool-round limit) |
 | `Agent/Tools/ToolRegistry.cs` | The tools in name order (one name each), public methods as tools, discovered tools |
 | `Agent/Tools/ToolFunctionOptions.cs` | How a tool method is described to the model, for the catalogue's tools and the engine's own: its name, its description and every description in its parameters' schema with LF line endings, whatever the checkout, and its effect in the function's `AdditionalProperties` |
-| `Agent/Tools/ToolEffect.cs`, and `LouisAgent.Abstractions`' `Tools/ToolEffectAttribute.cs` | What a tool does to the world, MCP's four hints: the attribute a tool's method carries, and the record the engine reads from it once and every reader asks of a function (`Of(tool)`), `Undeclared` (destructive and open-world) when nothing was said |
+| `Agent/Tools/ToolEffect.cs`, and `LouisAgent.Abstractions`' `Tools/ToolEffectAttribute.cs` | What a tool does to the world, MCP's four hints: the attribute a tool's method carries, and the record the engine reads from it once and every reader asks of a function (`Of(tool)`, and `IsCarriedBy(tool)` for whether it carries one at all), `Undeclared` (destructive and open-world) for a function that carries none; `ToolFunctionOptions.For` refuses a method with no `[ToolEffect]` |
 | `Agent/Conversation.cs` | One chat: its messages, opening with the system prompt, which a host reads and adds to but never changes (Encapsulate Collection, ADR 0008), the tools it was started with, for a chat resumed from a store whether those tools moved since its turns were saved, and the names of the skills it drafted, by which only it finds them, and the notes for its model's next turn of what the person did outside the chat, such as `/approve`, put before their next words in a `<system-reminder>` and told once (F97.1) |
 | `Agent/Tools/FrozenTool.cs` | A tool as a conversation first sent it (a Decorator on `DelegatingAIFunction`): its name, description and schema kept, and a call to one the engine no longer offers, after a `/reject`, answered rather than run |
 | `Agent/Tools/ToolsFingerprint.cs` | A tool list's mark: each tool's name, description and schema in order, hashed, so a resumed chat knows whether its tools changed |
@@ -947,7 +951,7 @@ This part is for looking things up: every folder and file of core, and what's in
 | `Llm/Replay/` | The model's answers recorded and replayed. `ModelReplayChatClient` (MEAI's `CachingChatClient` with streaming coalesced, over the replay store: web `Record` calls the model and saves the answer and never reads; web `Replay` with `Model` answers only from the recording and throws on a miss; anything else passes through; the mode is read from the flow on each request; a hit is tagged `replay_hit` on the response and has no `Usage`), `ModelAsk` (a request as a recording keys it: model, system hash, each tool's name and hash, settings hash, each message's role and hash, never a message's `CreatedAt` or `MessageId`; the recording format) and `ReplayMiss` (a miss names the first part that changed, against the recording that matches longest). Innermost in the pipeline |
 | `Agent/Replay/` | FX235: each tool's answers recorded and replayed. `RecordedTool` (a Decorator on Microsoft.Extensions.AI's `DelegatingAIFunction`, which hands the tool's name, schema and method through) wraps every function `ToolRegistry.Add` takes when the engine keeps recordings: a recording trial runs the tool and saves its answer, or its failure's message, under `ReplayKind.Tool` and a `ToolKey` of the tool's name, the model's id for the call (read from the tool loop's `FunctionInvokingChatClient.CurrentContext`) and its arguments as compact JSON, so a key made on Linux answers on Windows; a replay that replays the model too hands back the recorded model answers whole, ids included, so each call answers from its own recording, two calls with the same arguments each with theirs (FX258), and never runs the tool, a call it never saw a `ToolReplayMissException`; anything else, a replay with a live model included, runs the tool. `ToolRegistry.Remove` takes a tool out by the tool it was given, through `RecordedTool.Wraps`; `PlayingBack()` names the trial a call now would be played back from, which the audit asks too |
 | `Agent/Audit/` | `AuditedTool`, the Decorator the registry puts around each tool, outside its recorder, writing a call's records through the sink (part 20), and `CallOutcome`, the rule for what became of a call |
-| `Audit/Records/` | One record: `AuditEvent`, a closed set of kinds each naming its schema and its writer, today `AuditEvent.ToolCall` (the call, its `AuditEffect`, its `AuditStage` and `AuditOutcome`, the recording a played-back call came from), and `AuditJson`, the one strict set of options every record is written and read with |
+| `Audit/Records/` | One record: `AuditEvent`, a closed set of kinds each naming its schema and its writer, today `AuditEvent.ToolCall` (the call, its `AuditEffect` with the `EffectSource` it came from, its `AuditStage` and `AuditOutcome`, the recording a played-back call came from), and `AuditJson`, the one strict set of options every record is written and read with |
 | `Audit/Integrity/` | `AuditEnvelope` and `AuditLine` (a line's exact bytes), `ChainHash`, `ChainTip` (where a chain ends) and `TornBytes`; in `Reading/` the strict `EnvelopeReader`, `TornReader` and `EnvelopeProblem`, and `AuditEventReader`, the one strict reader of a line's record |
 | `Audit/Sinks/` | `IAuditSink`, what an engine is handed; `ChainedAuditSink`, the chain and the broken rule over an `IAuditStore`; `NoAuditSink`, never ready; `AuditUnavailableException` |
 | `Audit/Files/` | The default store: `AuditFileStore`, `AuditFormat` (`format-2`, the folder its lines are kept in), `AuditFolder` (the folder's full path, and its refusal of a link on the way to it), `AuditGate` (one per folder in a process), `WriterLock` and `AuditRecovery`; in `Segments/` the files' names, their refusal of a segment that is a link, and their lines as on the disk |

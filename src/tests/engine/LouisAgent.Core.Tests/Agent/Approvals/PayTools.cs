@@ -9,7 +9,7 @@ namespace LouisAgent.Core.Tests.Agent.Approvals;
 internal sealed class PayTools
 {
     /// <summary>The amounts paid, in order.</summary>
-    public List<int> Paid { get; } = [];
+    internal List<int> Paid { get; } = [];
 
     /// <summary>Pays the amount.</summary>
     [Description("Pays an amount.")]

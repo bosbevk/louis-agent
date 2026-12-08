@@ -19,13 +19,16 @@ public class EndsEachAnswerTests
     {
         /// <summary>Asks the person.</summary>
         [EndsTurn]
+        [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
         public string Ask() => "Offered: 3 choices.";
 
         /// <summary>Asks another agent, by the engine's own tool's name.</summary>
+        [ToolEffect(ReadOnly = true, Idempotent = false, OpenWorld = false)]
         public string AskAgent() => "Booked? What name should I put it under?";
 
         /// <summary>Asks the person with a form, which also ends the turn; a refused form ends nothing.</summary>
         [EndsTurn]
+        [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
         public string Form(bool good) =>
             good ? "Asked: 2 to fill in." : "Error: not asked. The form needs its question.";
     }

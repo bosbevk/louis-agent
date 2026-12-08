@@ -39,7 +39,7 @@ public class ReplayIsAuditedTests
     private sealed class NoteTools(bool refuse)
     {
         /// <summary>How many times it ran.</summary>
-        public int Runs { get; private set; }
+        internal int Runs { get; private set; }
 
         /// <summary>Writes a note.</summary>
         [System.ComponentModel.Description("Writes a note")]

@@ -153,6 +153,7 @@ public class CreateSkillTests
     {
         /// <summary>Takes it.</summary>
         [System.ComponentModel.Description("Takes a value.")]
+        [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
         public string Take(MarkedValue value) => "taken";
     }
 

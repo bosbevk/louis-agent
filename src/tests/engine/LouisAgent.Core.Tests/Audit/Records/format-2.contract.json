@@ -60,13 +60,20 @@
               },
               "openWorld": {
                 "type": "boolean"
+              },
+              "source": {
+                "enum": [
+                  "declared",
+                  "assumed"
+                ]
               }
             },
             "required": [
               "readOnly",
               "destructive",
               "idempotent",
-              "openWorld"
+              "openWorld",
+              "source"
             ],
             "additionalProperties": false
           },

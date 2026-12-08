@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Orchestrator.Messages.Holes.BackToMain;
+using LouisAgent.Orchestrator.Messages.Holes.FixRequests;
 using LouisAgent.Orchestrator.Messages.Holes.Repository;
 using LouisAgent.Orchestrator.Messages.Holes.Runs;
 
@@ -10,12 +11,15 @@ namespace LouisAgent.Orchestrator.Messages;
 public enum OrchestratorToolMessage
 {
     [Description("Error: unknown error id '{ErrorId}'.")]
+    [Holes(typeof(UnknownErrorIdHoles))]
     UnknownErrorId,
 
     [Description("Error: a fix for {ErrorId} was already requested; verify that one instead.")]
+    [Holes(typeof(FixAlreadyRequestedHoles))]
     FixAlreadyRequested,
 
     [Description("Error: can't start the fix: {Reason}")]
+    [Holes(typeof(FixCannotStartHoles))]
     FixCannotStart,
 
     [Description("Error: commit must be 7-40 hexadecimal characters.")]

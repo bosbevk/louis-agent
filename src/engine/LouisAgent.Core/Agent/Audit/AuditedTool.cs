@@ -122,7 +122,10 @@ public sealed class AuditedTool(AIFunction inner, IAuditSink sink, TimeProvider 
     private AuditEvent.ToolCall StartOf(ToolEffect effect)
     {
         UsageScope? turn = UsageScope.Current;
-        var audited = new AuditEffect(effect.ReadOnly, effect.Destructive, effect.Idempotent, effect.OpenWorld);
+        // A function no method of ours made carries no effect, so the worst case was assumed for it.
+        EffectSource source = ToolEffect.IsCarriedBy(this) ? EffectSource.Declared : EffectSource.Assumed;
+        var audited = new AuditEffect(effect.ReadOnly, effect.Destructive, effect.Idempotent, effect.OpenWorld,
+            source);
         return new AuditEvent.ToolCall(
             Operation: Guid.NewGuid().ToString("N"),
             Call: FunctionInvokingChatClient.CurrentContext?.CallContent.CallId,

@@ -1,3 +1,4 @@
+using LouisAgent.Abstractions.Tools;
 using LouisAgent.Core.Agent.Turns;
 
 namespace LouisAgent.Api.Tests.Sessions.Skills;
@@ -16,6 +17,7 @@ internal static class DraftedLineCount
     {
         /// <summary>Marks the skill as drafted by the turn's chat.</summary>
         [System.ComponentModel.Description("Drafts the skill.")]
+        [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
         public string Draft()
         {
             TurnTools.Current!.Chat.AwaitDecision(Name);

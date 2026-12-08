@@ -1,4 +1,5 @@
 using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Tools;
 using LouisAgent.Core.Agent.Messages;
 using LouisAgent.Core.Agent.Messages.Holes.Audit;
 using LouisAgent.Core.Agent.Tools;
@@ -45,9 +46,11 @@ public class ToolRegistryTests
     private sealed class Toolset
     {
         [System.ComponentModel.Description("The second tool")]
+        [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
         public string Second() => "2";
 
         [System.ComponentModel.Description("The first tool")]
+        [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
         public string First() => "1";
 
         internal string NotATool() => "no";
@@ -67,6 +70,7 @@ public class ToolRegistryTests
     private sealed class CrlfToolset
     {
         [System.ComponentModel.Description("Line one\r\nline two")]
+        [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
         public string Multi() => "ok";
     }
 

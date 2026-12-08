@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using LouisAgent.Abstractions.Tools;
 
 namespace LouisAgent.Testing;
 
@@ -6,20 +7,27 @@ namespace LouisAgent.Testing;
 public sealed class FakeShopTools
 {
     [Description("Finds fake products.")]
+    [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string FindFakeProducts([Description("What to find")] string query) => $"found {query}";
 }
 
-/// <summary>A tool class whose tool takes a name that is already core's (<c>FetchUrl</c> is the web toolset's).</summary>
+/// <summary>
+/// A tool class whose tool takes a name that is already core's (<c>FetchUrl</c> is the web toolset's).
+/// </summary>
 public sealed class FakeClashingTools
 {
     [Description("Takes the web toolset's name.")]
+    [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string FetchUrl(string url) => url;
 }
 
-/// <summary>A tool class whose tool takes an engine tool's name (<c>GetToday</c> is the clock's, registered by the engine).</summary>
+/// <summary>
+/// A tool class whose tool takes an engine tool's name (<c>GetToday</c> is the clock's, registered by the engine).
+/// </summary>
 public sealed class FakeEngineNameTools
 {
     [Description("Takes the engine's name.")]
+    [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string GetToday() => "";
 }
 
@@ -27,5 +35,6 @@ public sealed class FakeEngineNameTools
 public sealed class FakeOtherShopTools
 {
     [Description("Finds other fake products.")]
+    [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string FindOtherFakeProducts([Description("What to find")] string query) => $"found {query}";
 }

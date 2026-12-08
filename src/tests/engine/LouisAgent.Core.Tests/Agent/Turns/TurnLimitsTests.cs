@@ -1,3 +1,4 @@
+using LouisAgent.Abstractions.Tools;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Prompting.Providers;
@@ -102,6 +103,7 @@ public class TurnLimitsTests
     {
         /// <summary>A result of 150 characters.</summary>
         [System.ComponentModel.Description("A long result.")]
+        [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
         public string Big() => new('x', ResultLength);
     }
 }

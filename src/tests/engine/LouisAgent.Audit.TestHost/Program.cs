@@ -19,7 +19,8 @@ bool holds = args is [_, _, _, _, "hold"];
 AuditFileStore store =
     AuditFileStore.Create(folder, new OsFileLock(), new OsFolderSync(), TimeProvider.System, new HostLimits());
 var sink = new ChainedAuditSink(store);
-var effect = new AuditEffect(ReadOnly: false, Destructive: false, Idempotent: true, OpenWorld: false);
+var effect = new AuditEffect(ReadOnly: false, Destructive: false, Idempotent: true, OpenWorld: false,
+    Source: EffectSource.Declared);
 
 while (!File.Exists(go)) await Task.Delay(TimeSpan.FromMilliseconds(5));
 

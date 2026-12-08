@@ -50,6 +50,12 @@ public enum AgentErrorMessage
     [Holes(typeof(CatalogToolNameIsTheEnginesHoles))]
     CatalogToolNameIsTheEngines,
 
+    [Description("""
+        Tool '{Tool}' of {Class} doesn't say what it does to the world: give its method a [ToolEffect], read-only or not, destructive or not, idempotent or not, open-world or not, as its code does.
+        """)]
+    [Holes(typeof(CatalogToolEffectUndeclaredHoles))]
+    CatalogToolEffectUndeclared,
+
     // A tool's answers replayed: a miss never runs the tool.
     [Description(
         "No recorded answer for the tool '{Tool}' with these arguments in trial '{Trial}'. The tool was not run.")]

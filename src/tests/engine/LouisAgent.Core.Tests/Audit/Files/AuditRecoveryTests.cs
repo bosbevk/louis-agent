@@ -231,6 +231,7 @@ public class AuditRecoveryTests
 
     /// <summary>An effect's start, the same for every operation but its id.</summary>
     private static AuditEvent.ToolCall Start(string operation) => new(operation, "call-1", "GitPush",
-        new AuditEffect(ReadOnly: false, Destructive: true, Idempotent: false, OpenWorld: true), AuditStage.Started,
+        new AuditEffect(ReadOnly: false, Destructive: true, Idempotent: false, OpenWorld: true,
+            Source: EffectSource.Declared), AuditStage.Started,
         Outcome: null, "s-1", 1, "cli", new DateTimeOffset(2026, 11, 30, 11, 0, 0, TimeSpan.Zero));
 }

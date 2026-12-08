@@ -1,5 +1,6 @@
 using System.Xml.Linq;
 using LouisAgent.Abstractions.Packs;
+using LouisAgent.Abstractions.Tools;
 using LouisAgent.Testing.Packs;
 using Microsoft.Extensions.FileProviders;
 
@@ -150,23 +151,28 @@ public sealed class FakeUnconvertibleTools
 {
     /// <summary>Names an identity in its description and its parameter.</summary>
     [System.ComponentModel.Description("Finds what Acme asked for.")]
+    [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string FindForAcme([System.ComponentModel.Description("The town, when Acme gave none")] string area) => area;
 
     /// <summary>Returns a number, not text.</summary>
     [System.ComponentModel.Description("Counts, in a number.")]
+    [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public int Count([System.ComponentModel.Description("What to count")] string query) => query.Length;
 
     /// <summary>Takes a client, not plain data.</summary>
     [System.ComponentModel.Description("Reads through a client it is handed.")]
+    [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string Read([System.ComponentModel.Description("The client")] HttpClient http) => http.ToString() ?? "";
 
     /// <summary>Waits with no way to stop it.</summary>
     [System.ComponentModel.Description("Waits, with no way to stop it.")]
+    [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public Task<string> Wait([System.ComponentModel.Description("What to wait for")] string query) =>
         Task.FromResult(query);
 
     /// <summary>A name one character too long.</summary>
     [System.ComponentModel.Description("A name one character too long.")]
+    [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string AToolNameOfSixtyFiveCharactersIsOneMoreThanAProviderAcceptsSafelyXYZ() => "";
 }
 
@@ -178,6 +184,7 @@ public sealed class FakeFineTools
 {
     /// <summary>Finds, and can be stopped.</summary>
     [System.ComponentModel.Description("Finds, as a pack's tool should, on a page such as /acme/pages.")]
+    [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public Task<string> Find([System.ComponentModel.Description("What to find")] string query,
         CancellationToken cancellationToken = default) => Task.FromResult(query);
 }

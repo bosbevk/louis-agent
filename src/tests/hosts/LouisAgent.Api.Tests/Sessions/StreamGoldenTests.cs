@@ -1,3 +1,4 @@
+using LouisAgent.Abstractions.Tools;
 using LouisAgent.Api.Config.Limits;
 using LouisAgent.Choices;
 using LouisAgent.Core.Config.Limits;
@@ -36,6 +37,7 @@ public class StreamGoldenTests
     {
         /// <summary>The note's words.</summary>
         [System.ComponentModel.Description("Reads a note by name")]
+        [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
         public string ReadNote([System.ComponentModel.Description("The note's name")] string name) =>
             $"note {name}: melktert, Sunday";
     }

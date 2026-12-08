@@ -1,5 +1,6 @@
 using System.Text.Json;
 using LouisAgent.Abstractions.Packs.Files;
+using LouisAgent.Abstractions.Tools;
 using LouisAgent.Choices;
 using Microsoft.Extensions.AI;
 using DescriptionAttribute = System.ComponentModel.DescriptionAttribute;
@@ -19,6 +20,8 @@ public sealed class AccountReaderTools(IChatClient model, ISessionFiles files)
 
     /// <summary>Reads an account from a photo or a PDF sent in this chat.</summary>
     [Description("Reads an account from a photo or a PDF sent in this chat, by the file's name.")]
+    // It asks a model, which is outside this machine, and its answer can differ each time.
+    [ToolEffect(ReadOnly = true, Idempotent = false, OpenWorld = true)]
     public async Task<string> ReadAccount([Description("The file's name, as the chat names it")] string name,
         CancellationToken cancellationToken = default)
     {

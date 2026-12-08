@@ -343,7 +343,8 @@ public class AuditFileStoreTests
 
     /// <summary>A call's end, the same for every number but its operation.</summary>
     private static AuditEvent.ToolCall Record(string operation) => new(operation, "call-1", "WriteFile",
-        new AuditEffect(ReadOnly: false, Destructive: true, Idempotent: false, OpenWorld: false), AuditStage.Ended,
+        new AuditEffect(ReadOnly: false, Destructive: true, Idempotent: false, OpenWorld: false,
+            Source: EffectSource.Declared), AuditStage.Ended,
         AuditOutcome.Ran, "s-1", 1, "cli", LastMinuteOfNovember);
 
     /// <summary>Bytes added to a month's file as a cut-off write leaves them, and all the file then holds.</summary>

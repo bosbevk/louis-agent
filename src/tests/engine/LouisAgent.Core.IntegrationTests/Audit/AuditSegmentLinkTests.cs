@@ -99,6 +99,7 @@ public class AuditSegmentLinkTests
 
     /// <summary>A call's start, at this moment.</summary>
     private static AuditEvent.ToolCall Record() => new("op-1", "call-1", "WriteFile",
-        new AuditEffect(ReadOnly: false, Destructive: true, Idempotent: false, OpenWorld: false), AuditStage.Started,
+        new AuditEffect(ReadOnly: false, Destructive: true, Idempotent: false, OpenWorld: false,
+            Source: EffectSource.Declared), AuditStage.Started,
         Outcome: null, "s-1", 1, "cli", DateTimeOffset.UtcNow);
 }

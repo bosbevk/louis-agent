@@ -1,3 +1,4 @@
+using System.Text;
 using LouisAgent.Abstractions.Tools.Outcomes;
 using LouisAgent.Core.Agent.Audit;
 using LouisAgent.Core.Agent.Tools;
@@ -49,7 +50,7 @@ public class AuditedToolTests
             Assert.That(end.Stage, Is.EqualTo(AuditStage.Ended));
             Assert.That(end.Outcome, Is.EqualTo(AuditOutcome.Ran));
             Assert.That(end.Tool, Is.EqualTo("ReadFile"));
-            Assert.That(end.Effect, Is.EqualTo(new AuditEffect(true, false, true, false)));
+            Assert.That(end.Effect, Is.EqualTo(new AuditEffect(true, false, true, false, EffectSource.Declared)));
             Assert.That(end.At, Is.EqualTo(Now));
         });
     }
@@ -70,6 +71,25 @@ public class AuditedToolTests
             Assert.That(end.Stage, Is.EqualTo(AuditStage.Ended));
             Assert.That(end.Outcome, Is.EqualTo(AuditOutcome.Ran));
             Assert.That(end.Operation, Is.EqualTo(start.Operation).And.Not.Empty);
+        });
+    }
+
+    /// <summary>
+    /// A tool whose method declared its effect is written as declared; a function no method of ours made carries
+    /// none, so its line records the worst case and says it was assumed.
+    /// </summary>
+    [Test]
+    public async Task AnEffectsSource_IsOnItsLine()
+    {
+        await Audited(Tool("ReadFile", Read, () => "the file")).InvokeAsync(new());
+        await Audited(AIFunctionFactory.Create(() => "made elsewhere", "Elsewhere")).InvokeAsync(new());
+
+        string[] lines = [.. _sink.Records.Select(record => Encoding.UTF8.GetString(AuditJson.BytesOf(record)))];
+        Assert.Multiple(() =>
+        {
+            Assert.That(lines[0], Does.Contain("\"source\":\"declared\""));
+            Assert.That(lines[^1],
+                Does.Contain("\"destructive\":true,").And.Contain("\"openWorld\":true,\"source\":\"assumed\""));
         });
     }
 

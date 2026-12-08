@@ -18,7 +18,7 @@ public class NoSinkTests
     private sealed class CountedTools
     {
         /// <summary>How many times either ran.</summary>
-        public int Runs { get; private set; }
+        internal int Runs { get; private set; }
 
         /// <summary>Reads a note.</summary>
         [System.ComponentModel.Description("Reads a note")]
