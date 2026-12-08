@@ -1,0 +1,22 @@
+{
+  "kind": "flow",
+  "type": "object",
+  "title": "F42.3.2 What a record says: what one process holds",
+  "caption": "Each tool's function carries what was read from its method once; the hash key lives only in memory, and only its id is written.",
+  "flow": {
+    "nodes": [
+      { "id": "function", "icon": "box", "tone": "green", "label": "A tool's function\n{ToolEffect, EffectFrom,\nAuditArgumentRules}" },
+      { "id": "audited", "icon": "shield", "tone": "violet", "label": "AuditedTool around it" },
+      { "id": "key", "icon": "settings", "tone": "violet", "label": "AuditHashKey {Id; the key\nfrom Agent:AuditHashKey,\nor made for this process}" },
+      { "id": "sink", "icon": "shield", "tone": "violet", "label": "ChainedAuditSink {writer,\nthe last line written}" },
+      { "id": "store", "shape": "data", "icon": "database", "tone": "amber", "label": "The audit store: a\nWriterOpened line, then\nToolCall lines" }
+    ],
+    "edges": [
+      { "from": "audited", "to": "function" },
+      { "from": "audited", "to": "key" },
+      { "from": "audited", "to": "sink" },
+      { "from": "sink", "to": "store" }
+    ],
+    "direction": "down"
+  }
+}

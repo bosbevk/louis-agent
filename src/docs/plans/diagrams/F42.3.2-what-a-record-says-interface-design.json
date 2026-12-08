@@ -1,0 +1,130 @@
+{
+  "kind": "classes",
+  "title": "F42.3.2 What a record says: the interface design",
+  "caption": "A line is an AuditEvent of one kind, read and written strictly; a tool's readable fields and its effect are read once at registration, and the audit wrapper turns the arguments into readable values and keyed hashes.",
+  "classes": {
+    "types": [
+      {
+        "id": "AuditEvent",
+        "name": "AuditEvent",
+        "kind": "abstract",
+        "members": [
+          "+Schema (step 1)",
+          "+Writer"
+        ]
+      },
+      {
+        "id": "ToolCall",
+        "name": "AuditEvent.ToolCall",
+        "kind": "record",
+        "members": [
+          "+Operation, Call, Tool, Stage, Outcome",
+          "+Effect, EffectFrom (step 3)",
+          "+Arguments, HashKey (step 6)",
+          "+UnknownEnd(at)"
+        ]
+      },
+      {
+        "id": "WriterOpened",
+        "name": "AuditEvent.WriterOpened",
+        "kind": "record",
+        "members": [
+          "+At, Os, FileSystem",
+          "+the three guarantee facts (step 8)"
+        ]
+      },
+      {
+        "id": "AuditEventReader",
+        "name": "AuditEventReader",
+        "kind": "static",
+        "members": [
+          "+Read(bytes) (step 2)"
+        ]
+      },
+      {
+        "id": "EffectFrom",
+        "name": "EffectFrom",
+        "kind": "enum",
+        "members": [
+          "Declared, Assumed (step 3)"
+        ]
+      },
+      {
+        "id": "ReadableInAudit",
+        "name": "ReadableInAuditAttribute",
+        "members": [
+          "on a parameter or a property (step 5)"
+        ]
+      },
+      {
+        "id": "Rules",
+        "name": "AuditArgumentRules",
+        "kind": "record",
+        "members": [
+          "+Of(method, json options) (step 5)",
+          "+Readable(path)"
+        ]
+      },
+      {
+        "id": "HashKey",
+        "name": "AuditHashKey",
+        "members": [
+          "+Id",
+          "+Hash(value) (step 4)"
+        ]
+      },
+      {
+        "id": "Arguments",
+        "name": "AuditArguments",
+        "kind": "static",
+        "members": [
+          "+Of(arguments, rules, key, limits) (step 6)"
+        ]
+      },
+      {
+        "id": "ToolFunctionOptions",
+        "name": "ToolFunctionOptions",
+        "kind": "static",
+        "members": [
+          "+For(method): effect and rules (steps 3, 5)"
+        ]
+      },
+      {
+        "id": "AuditedTool",
+        "name": "AuditedTool",
+        "members": [
+          "InvokeCoreAsync (step 6)"
+        ]
+      },
+      {
+        "id": "Sink",
+        "name": "ChainedAuditSink",
+        "members": [
+          "+OpenAsync: writer line first (step 8)"
+        ]
+      },
+      {
+        "id": "Verdict",
+        "name": "AuditVerdict",
+        "kind": "record",
+        "members": [
+          "+Writers: each writer's claim (step 9)"
+        ]
+      }
+    ],
+    "relations": [
+      { "from": "ToolCall", "to": "AuditEvent", "kind": "inherits" },
+      { "from": "WriterOpened", "to": "AuditEvent", "kind": "inherits" },
+      { "from": "ToolCall", "to": "EffectFrom", "kind": "holds" },
+      { "from": "AuditEventReader", "to": "AuditEvent", "kind": "creates" },
+      { "from": "ToolFunctionOptions", "to": "Rules", "kind": "creates" },
+      { "from": "Rules", "to": "ReadableInAudit", "kind": "uses" },
+      { "from": "AuditedTool", "to": "Arguments", "kind": "uses" },
+      { "from": "Arguments", "to": "HashKey", "kind": "uses" },
+      { "from": "Arguments", "to": "Rules", "kind": "uses" },
+      { "from": "AuditedTool", "to": "ToolCall", "kind": "creates" },
+      { "from": "Sink", "to": "WriterOpened", "kind": "creates" },
+      { "from": "Verdict", "to": "WriterOpened", "kind": "uses" }
+    ]
+  }
+}

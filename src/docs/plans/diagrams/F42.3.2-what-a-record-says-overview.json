@@ -1,0 +1,70 @@
+{
+  "kind": "cards",
+  "title": "F42.3.2 What a record says",
+  "caption": "Each line of the audit record says what kind it is and which shape it has, what each call was given, readable where its tool allows and a keyed hash elsewhere, how its effect is known, and what its writer claimed when it opened the store.",
+  "cards": {
+    "rows": [
+      {
+        "cards": [
+          {
+            "id": "says",
+            "icon": "tag",
+            "title": "What a record says",
+            "code": "F42.3.2, ten steps",
+            "look": "highlight",
+            "text": "An investigator can tell what was called, with what, and how its effect was known, without reading a private argument."
+          }
+        ]
+      },
+      {
+        "cards": [
+          {
+            "id": "kinds",
+            "icon": "file",
+            "title": "Kinds and one strict reader",
+            "code": "Steps 1 and 2",
+            "text": "Each line names its kind and schema first; recovery reads them strictly and names a line it can't read."
+          },
+          {
+            "id": "effects",
+            "icon": "shield",
+            "title": "Every effect known",
+            "code": "Step 3",
+            "text": "A tool of ours with no declared effect is refused at registration, and each call says whether its effect was declared or assumed."
+          },
+          {
+            "id": "arguments",
+            "icon": "search",
+            "title": "Arguments, readable or hashed",
+            "code": "Steps 4 to 7",
+            "text": "A value marked ReadableInAudit is kept, capped; every other one only as a keyed hash and its length, the line naming its key."
+          },
+          {
+            "id": "writer",
+            "icon": "server",
+            "title": "The writer's claim",
+            "code": "Steps 8 and 9",
+            "text": "One line at open says the writer's OS family, file system and guarantee; the verdict gives each writer's claim, never proof."
+          }
+        ]
+      },
+      {
+        "cards": [
+          {
+            "id": "next",
+            "icon": "users",
+            "title": "Who allowed it, next",
+            "code": "F42.3.5",
+            "text": "Decisions where they happen, remembered approvals, the agent, principal and authority, and the cause come in the sibling child."
+          }
+        ]
+      }
+    ],
+    "links": [
+      { "from": "says", "to": "kinds" },
+      { "from": "says", "to": "effects" },
+      { "from": "says", "to": "arguments" },
+      { "from": "says", "to": "writer" }
+    ]
+  }
+}

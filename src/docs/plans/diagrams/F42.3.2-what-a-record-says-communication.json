@@ -1,0 +1,27 @@
+{
+  "kind": "sequence",
+  "title": "F42.3.2 What a record says: a host opens the record, adds a tool, and a call is written",
+  "caption": "The writer's claim is the first line a process writes; a tool's effect and readable fields are read once when it is added; each call's line carries its arguments readable or hashed.",
+  "sequence": {
+    "participants": [
+      { "id": "H", "icon": "server", "tone": "blue", "label": "The host (AgentHost)" },
+      { "id": "S", "icon": "shield", "tone": "violet", "label": "ChainedAuditSink" },
+      { "id": "R", "icon": "chip", "tone": "violet", "label": "ToolRegistry" },
+      { "id": "O", "icon": "settings", "tone": "violet", "label": "ToolFunctionOptions" },
+      { "id": "A", "icon": "shield", "tone": "violet", "label": "AuditedTool" },
+      { "id": "F", "icon": "file", "tone": "amber", "label": "The audit store" }
+    ],
+    "steps": [
+      { "step": "message", "from": "H", "to": "S", "text": "open the record" },
+      { "step": "message", "from": "S", "to": "F", "text": "WriterOpened: OS family, file system, the three facts" },
+      { "step": "message", "from": "S", "to": "F", "text": "recovery's unknown ends, read by the strict reader" },
+      { "step": "message", "from": "H", "to": "R", "text": "add a pack's tools" },
+      { "step": "message", "from": "R", "to": "O", "text": "For(method)" },
+      { "step": "reply", "from": "O", "to": "R", "text": "its effect and readable fields, or refused at start" },
+      { "step": "message", "from": "H", "to": "A", "text": "the model's call, with its arguments" },
+      { "step": "note", "over": ["A"], "text": "readable fields kept, capped; every other value a keyed hash and its length" },
+      { "step": "message", "from": "A", "to": "S", "text": "ToolCall start: arguments, effect from, hash key id" },
+      { "step": "message", "from": "S", "to": "F", "text": "the chained line, flushed before an effect runs" }
+    ]
+  }
+}
