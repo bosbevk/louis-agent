@@ -27,8 +27,8 @@ public sealed class InMemoryAuditSink : IAuditSink
     {
     }
 
-    /// <summary>Nothing to recover: no other writer shares its memory.</summary>
-    public Task<int> RecoverAsync(CancellationToken cancellationToken) => Task.FromResult(0);
+    /// <summary>Nothing to open: no other writer shares its memory, and it states no claim.</summary>
+    public Task<int> OpenAsync(CancellationToken cancellationToken) => Task.FromResult(0);
 
     /// <summary>Keeps the record.</summary>
     public Task WriteAsync(AuditEvent record, CancellationToken cancellationToken)

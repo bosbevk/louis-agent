@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Audit.Messages;
 using LouisAgent.Core.Audit.Messages.Holes.Records;
+using LouisAgent.Core.Audit.Platform;
 using LouisAgent.Core.Audit.Records.Arguments;
 
 namespace LouisAgent.Core.Audit.Records;
@@ -20,6 +21,7 @@ namespace LouisAgent.Core.Audit.Records;
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0049-nothing-is-compatible-before-a-sale.md">ADR 0049: nothing is backward compatible before a sale</seealso>
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "kind")]
 [JsonDerivedType(typeof(ToolCall), "call")]
+[JsonDerivedType(typeof(WriterClaim), WriterClaim.Kind)]
 public abstract record AuditEvent : IJsonOnDeserialized
 {
     private readonly int _reads;
@@ -121,13 +123,12 @@ public abstract record AuditEvent : IJsonOnDeserialized
         /// <inheritdoc />
         private protected override void CheckFields()
         {
-            // The reader can put a null in the list whatever its type says, so each entry is asked.
-            foreach (AuditArgument? argument in Arguments)
-            {
-                if (argument is not null) continue;
-                var empty = new ArgumentShapeUnknownHoles(Tool);
-                throw new JsonException(MessageText.Format(AuditErrorMessage.ArgumentShapeUnknown, empty));
-            }
+            // The reader can put a null in the list whatever its type says, so it is read as a list that may hold one.
+            IEnumerable<AuditArgument?> read = Arguments;
+            if (!read.Contains(null)) return;
+
+            var empty = new ArgumentShapeUnknownHoles(Tool);
+            throw new JsonException(MessageText.Format(AuditErrorMessage.ArgumentShapeUnknown, empty));
         }
 
         /// <inheritdoc />
@@ -141,5 +142,38 @@ public abstract record AuditEvent : IJsonOnDeserialized
                 Outcome = AuditOutcome.Unknown,
                 At = at
             };
+    }
+
+    /// <summary>
+    /// A writer's claim, written once when it opens a folder: the system it ran on and what it asserted a flushed
+    /// write gives there. It records an assertion, never proof that the writer held an exclusive or valid lock.
+    /// </summary>
+    /// <param name="At">When the writer opened the folder, in UTC.</param>
+    /// <param name="Os">The family of operating system it ran on.</param>
+    /// <param name="FileSystem">The file system it read the folder as, or none when it couldn't read one.</param>
+    /// <param name="DataAcknowledged">It asserted the OS acknowledged each flushed write.</param>
+    /// <param name="ReachesPersistentMedia">It asserted a flush is documented to reach past the disk's cache.</param>
+    /// <param name="NewNamesDurable">It asserted a new file's name is durable before its first write returns.</param>
+    public sealed record WriterClaim(
+        DateTimeOffset At,
+        OsFamily Os,
+        string? FileSystem,
+        bool DataAcknowledged,
+        bool ReachesPersistentMedia,
+        bool NewNamesDurable) : AuditEvent(CurrentSchema)
+    {
+        /// <summary>The word a line says this kind with.</summary>
+        public const string Kind = "writer";
+
+        /// <summary>The schema a writer's claim is written and read in.</summary>
+        public const int CurrentSchema = 1;
+
+        /// <inheritdoc />
+        internal override string Subject => Kind;
+
+        /// <summary>The claim a writer makes on this system, of a folder read as that file system.</summary>
+        public static WriterClaim Of(DateTimeOffset at, OsFamily os, string? fileSystem, AuditGuarantee guarantee) =>
+            new(at, os, fileSystem, guarantee.DataAcknowledged, guarantee.ReachesPersistentMedia,
+                guarantee.NewNamesDurable);
     }
 }

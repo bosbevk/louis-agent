@@ -26,8 +26,8 @@ public sealed class NoAuditSink : IAuditSink
     /// <summary>Always refuses, since there is nowhere for a record to go.</summary>
     public void EnsureReady() => throw Refused();
 
-    /// <summary>Nothing to recover: no record was ever written.</summary>
-    public Task<int> RecoverAsync(CancellationToken cancellationToken) => Task.FromResult(0);
+    /// <summary>Nothing to open: no record is ever written.</summary>
+    public Task<int> OpenAsync(CancellationToken cancellationToken) => Task.FromResult(0);
 
     /// <summary>Refuses every record.</summary>
     public Task WriteAsync(AuditEvent record, CancellationToken cancellationToken) =>

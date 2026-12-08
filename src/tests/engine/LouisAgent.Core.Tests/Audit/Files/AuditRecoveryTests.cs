@@ -47,8 +47,8 @@ public class AuditRecoveryTests
         ChainedAuditSink sink = Sink();
         Assert.That(Records(November), Has.Count.EqualTo(1), "the start to recover is where the store reads");
 
-        int ended = await sink.RecoverAsync(CancellationToken.None);
-        int again = await sink.RecoverAsync(CancellationToken.None);
+        int ended = await sink.OpenAsync(CancellationToken.None);
+        int again = await sink.OpenAsync(CancellationToken.None);
 
         AuditEvent.ToolCall expected = Start("op-1") with
         {
@@ -73,7 +73,7 @@ public class AuditRecoveryTests
         _locks.HeldElsewhere.Add(WriterLock.FileName("live"));
         WriteAs("live", November, Start("op-1"));
 
-        int ended = await Sink().RecoverAsync(CancellationToken.None);
+        int ended = await Sink().OpenAsync(CancellationToken.None);
 
         Assert.Multiple(() =>
         {
@@ -89,7 +89,7 @@ public class AuditRecoveryTests
         ChainedAuditSink sink = Sink();
         await sink.WriteAsync(Start("op-1"), CancellationToken.None);
 
-        int ended = await sink.RecoverAsync(CancellationToken.None);
+        int ended = await sink.OpenAsync(CancellationToken.None);
 
         Assert.That((ended, _locks.Probed.Count), Is.EqualTo((0, 0)));
     }
@@ -106,7 +106,7 @@ public class AuditRecoveryTests
             Outcome = AuditOutcome.Ran
         });
 
-        Assert.That(await Sink().RecoverAsync(CancellationToken.None), Is.Zero);
+        Assert.That(await Sink().OpenAsync(CancellationToken.None), Is.Zero);
     }
 
     /// <summary>A start months back is found and ended: recovery reads every file, not only the newest.</summary>
@@ -122,7 +122,7 @@ public class AuditRecoveryTests
             Outcome = AuditOutcome.Ran
         });
 
-        int ended = await Sink().RecoverAsync(CancellationToken.None);
+        int ended = await Sink().OpenAsync(CancellationToken.None);
 
         Assert.That((ended, Records(November).Single().Operation), Is.EqualTo((1, "op-1")));
     }
@@ -138,7 +138,7 @@ public class AuditRecoveryTests
         ChainedAuditSink sink = Sink();
 
         AuditUnavailableException? failed =
-            Assert.CatchAsync<AuditUnavailableException>(() => sink.RecoverAsync(CancellationToken.None));
+            Assert.CatchAsync<AuditUnavailableException>(() => sink.OpenAsync(CancellationToken.None));
 
         Assert.Multiple(() =>
         {
@@ -163,7 +163,7 @@ public class AuditRecoveryTests
         ChainedAuditSink sink = Sink();
 
         AuditUnavailableException? stopped =
-            Assert.CatchAsync<AuditUnavailableException>(() => sink.RecoverAsync(CancellationToken.None));
+            Assert.CatchAsync<AuditUnavailableException>(() => sink.OpenAsync(CancellationToken.None));
 
         Assert.Multiple(() =>
         {
@@ -181,20 +181,23 @@ public class AuditRecoveryTests
         WriteAs("gone", November, Start("op-1"));
         File.AppendAllBytes(Path.Combine(_format, November), "{\"v\":1,\"seq\""u8.ToArray());
 
-        Assert.That(await Sink().RecoverAsync(CancellationToken.None), Is.EqualTo(1));
+        Assert.That(await Sink().OpenAsync(CancellationToken.None), Is.EqualTo(1));
     }
 
-    /// <summary>Two recoveries at once on one folder end a gone writer's start once between them.</summary>
+    /// <summary>
+    /// Two openings at once on one folder end a gone writer's start once between them, and claim the folder once: the
+    /// start, the claim and the end.
+    /// </summary>
     [Test]
     public async Task TwoRecoveriesAtOnce_EndAStartOnce()
     {
         LockFileOf("gone");
         WriteAs("gone", November, Start("op-1"));
 
-        int[] ended = await Task.WhenAll(Sink().RecoverAsync(CancellationToken.None),
-            Sink().RecoverAsync(CancellationToken.None));
+        int[] ended = await Task.WhenAll(Sink().OpenAsync(CancellationToken.None),
+            Sink().OpenAsync(CancellationToken.None));
 
-        Assert.That((ended.Sum(), Records(November).Count), Is.EqualTo((1, 2)));
+        Assert.That((ended.Sum(), LinesIn(November)), Is.EqualTo((1, 3)));
     }
 
     /// <summary>The store on the test's folder, its locks the test's, its clock at noon.</summary>
@@ -220,14 +223,17 @@ public class AuditRecoveryTests
     private void LockFileOf(string writer) =>
         File.WriteAllBytes(Path.Combine(_format, WriterLock.FileName(writer)), []);
 
-    /// <summary>The tool calls of a month's file, in order.</summary>
+    /// <summary>The tool calls of a month's file, in order, its writers' claims left out.</summary>
     private List<AuditEvent.ToolCall> Records(string fileName) =>
     [
         .. AuditFileLines.Of(Path.Combine(_format, fileName)).Select(line =>
             AuditEnvelope.TryRead(line.Bytes, out AuditLine? read, out _)
-                ? (AuditEvent.ToolCall)JsonSerializer.Deserialize<AuditEvent>(read.RecordBytes, AuditJson.Options)!
-                : throw new AssertionException($"line {line.Number} doesn't read")),
+                ? JsonSerializer.Deserialize<AuditEvent>(read.RecordBytes, AuditJson.Options)!
+                : throw new AssertionException($"line {line.Number} doesn't read")).OfType<AuditEvent.ToolCall>(),
     ];
+
+    /// <summary>How many lines a month's file holds, claims and calls alike.</summary>
+    private int LinesIn(string fileName) => AuditFileLines.Of(Path.Combine(_format, fileName)).Count();
 
     /// <summary>An effect's start, the same for every operation but its id.</summary>
     private static AuditEvent.ToolCall Start(string operation) => new(operation, "call-1", "GitPush",

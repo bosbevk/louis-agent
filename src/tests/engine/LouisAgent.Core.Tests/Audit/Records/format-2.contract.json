@@ -18,7 +18,8 @@
     ]
   },
   "kinds": {
-    "call": 1
+    "call": 1,
+    "writer": 1
   },
   "record": {
     "type": "object",
@@ -217,6 +218,57 @@
           "turn",
           "host",
           "at",
+          "writer"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "properties": {
+          "kind": {
+            "const": "writer"
+          },
+          "schema": {
+            "type": "integer"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "os": {
+            "enum": [
+              "linux",
+              "windows",
+              "mac",
+              "other"
+            ]
+          },
+          "fileSystem": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "dataAcknowledged": {
+            "type": "boolean"
+          },
+          "reachesPersistentMedia": {
+            "type": "boolean"
+          },
+          "newNamesDurable": {
+            "type": "boolean"
+          },
+          "writer": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema",
+          "at",
+          "os",
+          "fileSystem",
+          "dataAcknowledged",
+          "reachesPersistentMedia",
+          "newNamesDurable",
           "writer"
         ],
         "additionalProperties": false

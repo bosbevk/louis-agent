@@ -24,8 +24,8 @@ internal sealed class RecordingAuditSink : IAuditSink
         if (!Ready) throw new AuditUnavailableException("the audit can't take a record");
     }
 
-    /// <summary>Nothing to recover: the tests here hold no other writer.</summary>
-    public Task<int> RecoverAsync(CancellationToken cancellationToken) => Task.FromResult(0);
+    /// <summary>Nothing to open: the tests here hold no other writer, and it states no claim.</summary>
+    public Task<int> OpenAsync(CancellationToken cancellationToken) => Task.FromResult(0);
 
     /// <summary>Keeps the tool call's record, or fails as asked, keeping nothing.</summary>
     public Task WriteAsync(AuditEvent record, CancellationToken cancellationToken)

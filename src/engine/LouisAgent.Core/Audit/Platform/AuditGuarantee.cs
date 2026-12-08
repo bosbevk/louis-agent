@@ -25,19 +25,19 @@ public sealed record AuditGuarantee(bool DataAcknowledged, bool ReachesPersisten
     public bool IsFull => DataAcknowledged && ReachesPersistentMedia && NewNamesDurable;
 
     /// <summary>
-    /// The guarantee a folder's file system gives under this OS. A file system that can't be read is given only the
-    /// weaker one.
+    /// The name of the file system a folder is on, as this OS reads it, or none when it can't be read, which earns
+    /// only the weaker guarantee.
     /// </summary>
-    public static AuditGuarantee ForFolder(string folder)
+    public static string? FileSystemOf(string folder)
     {
         try
         {
             // Under Linux the name is the mount's own, read from /proc/self/mountinfo: "ext4", "cifs", "9p".
-            return For(OperatingSystem.IsLinux(), new DriveInfo(folder).DriveFormat);
+            return new DriveInfo(folder).DriveFormat;
         }
         catch (Exception unread) when (unread is IOException or ArgumentException or UnauthorizedAccessException)
         {
-            return Acknowledged;
+            return null;
         }
     }
 

@@ -28,6 +28,12 @@ public sealed class WriterLock
     /// <summary>The id every line this process writes to the folder names.</summary>
     public string Id { get; }
 
+    /// <summary>
+    /// Whether this writer's claim is on the disk in its folder, so every store of the folder in this process states
+    /// it once between them; set only once the line is flushed.
+    /// </summary>
+    internal bool Claimed { get; set; }
+
     /// <summary>The folder's writer in this process, its lock taken the first time it is asked for.</summary>
     public static WriterLock For(string folder, IFileLock locks)
     {

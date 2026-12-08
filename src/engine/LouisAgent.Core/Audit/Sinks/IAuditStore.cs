@@ -26,9 +26,10 @@ public interface IAuditStore
     Task AppendAsync(Func<ChainTip, AuditLine> lineAfter, CancellationToken cancellationToken);
 
     /// <summary>
-    /// In one turn of its own, finds every effect's start with no end whose writer is gone and appends, flushed, the
-    /// line made of its unknown end after the store's end; says how many. It throws
-    /// <see cref="AuditUnavailableException"/>, having written nothing, when it can't tell whether a writer lives.
+    /// In one turn of its own, finds every effect's start with no end whose writer is gone, states this writer's
+    /// claim if it hasn't yet, then appends each start's unknown end, every line flushed; says how many it ended. It
+    /// throws <see cref="AuditUnavailableException"/>, having written nothing, when it can't tell whether a writer
+    /// lives.
     /// </summary>
-    Task<int> RecoverAsync(Func<AuditEvent, ChainTip, AuditLine> lineOf, CancellationToken cancellationToken);
+    Task<int> OpenAsync(Func<AuditEvent, ChainTip, AuditLine> lineOf, CancellationToken cancellationToken);
 }

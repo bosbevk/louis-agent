@@ -41,17 +41,30 @@ internal sealed class FakeAuditStore : IAuditStore
     /// <summary>The starts its recovery ends, as if their writers were gone.</summary>
     public List<AuditEvent.ToolCall> GoneStarts { get; } = [];
 
-    /// <summary>Ends each gone start as unknown after its end, and forgets them; or fails, as the test set.</summary>
-    public Task<int> RecoverAsync(Func<AuditEvent, ChainTip, AuditLine> lineOf, CancellationToken cancellationToken)
+    /// <summary>Whether the writer's claim fails to be written, as a disk that refuses at the opening would.</summary>
+    public bool FailsOnClaim { get; set; }
+
+    /// <summary>Whether this store's writer has stated its claim.</summary>
+    public bool Claimed { get; private set; }
+
+    /// <summary>
+    /// States the writer's claim the first time, then ends each gone start as unknown after its end and forgets
+    /// them; or fails, as the test set.
+    /// </summary>
+    public Task<int> OpenAsync(Func<AuditEvent, ChainTip, AuditLine> lineOf, CancellationToken cancellationToken)
     {
         if (Fails) throw new IOException("the store refused");
 
-        foreach (AuditEvent.ToolCall start in GoneStarts)
+        if (!Claimed)
         {
-            AuditLine line = lineOf(start.UnknownEnd(start.At), End);
-            Lines.Add(line);
-            End = line.Tip;
+            var claim = AuditEvent.WriterClaim.Of(DateTimeOffset.UnixEpoch, OsFamily.Other, null, Guarantee);
+            AuditLine claimed = lineOf(claim, End);
+            if (FailsOnClaim) throw new IOException("the store refused the claim");
+            Keep(claimed);
+            Claimed = true;
         }
+
+        foreach (AuditEvent.ToolCall start in GoneStarts) Keep(lineOf(start.UnknownEnd(start.At), End));
 
         int ended = GoneStarts.Count;
         GoneStarts.Clear();
@@ -73,9 +86,14 @@ internal sealed class FakeAuditStore : IAuditStore
             return new TaskCompletionSource().Task;
         }
 
-        AuditLine line = lineAfter(End);
+        Keep(lineAfter(End));
+        return Task.CompletedTask;
+    }
+
+    /// <summary>Keeps a line, its end now the store's.</summary>
+    private void Keep(AuditLine line)
+    {
         Lines.Add(line);
         End = line.Tip;
-        return Task.CompletedTask;
     }
 }

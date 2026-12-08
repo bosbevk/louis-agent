@@ -27,6 +27,7 @@ public sealed class AuditFileStore : IAuditStore
     private readonly AuditGate _gate;
     private readonly WriterLock _writer;
     private readonly HostLimits _limits;
+    private readonly string? _fileSystem;
 
     /// <summary>Holds its parts; the format's folder and its writer's lock file are already made and durable.</summary>
     private AuditFileStore(string audit, string format, WriterLock writer, IFileLock locks, IFolderSync folders,
@@ -40,7 +41,8 @@ public sealed class AuditFileStore : IAuditStore
         _clock = clock;
         _limits = limits;
         _gate = AuditGate.For(format);
-        Guarantee = AuditGuarantee.ForFolder(format);
+        _fileSystem = AuditGuarantee.FileSystemOf(format);
+        Guarantee = AuditGuarantee.For(OperatingSystem.IsLinux(), _fileSystem);
     }
 
     /// <summary>The audit folder it was given; the monthly files are in its format's folder inside it.</summary>
@@ -80,11 +82,11 @@ public sealed class AuditFileStore : IAuditStore
         InTurnAsync(() => Append(lineAfter), cancellationToken);
 
     /// <inheritdoc />
-    public async Task<int> RecoverAsync(Func<AuditEvent, ChainTip, AuditLine> lineOf,
+    public async Task<int> OpenAsync(Func<AuditEvent, ChainTip, AuditLine> lineOf,
         CancellationToken cancellationToken)
     {
         int ended = 0;
-        await InTurnAsync(() => ended = Recover(lineOf), cancellationToken);
+        await InTurnAsync(() => ended = Open(lineOf), cancellationToken);
         return ended;
     }
 
@@ -109,10 +111,19 @@ public sealed class AuditFileStore : IAuditStore
         }
     }
 
-    // Every start a gone writer left is ended as unknown, each its own flushed line, in the order they were written.
-    private int Recover(Func<AuditEvent, ChainTip, AuditLine> lineOf)
+    // The strict scan first, so a folder it refuses is left as it was; then this writer's claim, once per folder in
+    // this process; then every start a gone writer left, ended as unknown, each its own flushed line, in order.
+    private int Open(Func<AuditEvent, ChainTip, AuditLine> lineOf)
     {
         IReadOnlyList<AuditEvent.ToolCall> abandoned = AuditRecovery.Abandoned(_format, Writer, _locks);
+
+        if (!_writer.Claimed)
+        {
+            var claim = AuditEvent.WriterClaim.Of(_clock.GetUtcNow(), ThisOs(), _fileSystem, Guarantee);
+            Append(tip => lineOf(claim, tip));
+            _writer.Claimed = true;
+        }
+
         foreach (AuditEvent.ToolCall start in abandoned)
         {
             AuditEvent.ToolCall end = start.UnknownEnd(_clock.GetUtcNow());
@@ -120,6 +131,15 @@ public sealed class AuditFileStore : IAuditStore
         }
 
         return abandoned.Count;
+    }
+
+    // The family of system this process runs on, as its claim names it.
+    private static OsFamily ThisOs()
+    {
+        if (OperatingSystem.IsLinux()) return OsFamily.Linux;
+        if (OperatingSystem.IsWindows()) return OsFamily.Windows;
+        if (OperatingSystem.IsMacOS()) return OsFamily.Mac;
+        return OsFamily.Other;
     }
 
     // Each folder made here is synced in its parent, outermost first, so every name on the way is durable.

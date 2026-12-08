@@ -32,10 +32,10 @@ public class RecoveryAcrossProcessesTests
             ChainedAuditSink sink = Sink(folder.FullName);
             Assert.That(Records(folder.FullName), Has.Count.EqualTo(2), "both starts are where the store reads");
 
-            int whileBothLive = await sink.RecoverAsync(CancellationToken.None);
+            int whileBothLive = await sink.OpenAsync(CancellationToken.None);
             await AuditWriterProcess.KilledAsync(killed);
             int onceKilled = await RecoveredOnceGoneAsync(sink);
-            int again = await sink.RecoverAsync(CancellationToken.None);
+            int again = await sink.OpenAsync(CancellationToken.None);
 
             Assert.Multiple(() =>
             {
@@ -63,14 +63,14 @@ public class RecoveryAcrossProcessesTests
         var waited = Stopwatch.StartNew();
         while (true)
         {
-            int ended = await sink.RecoverAsync(CancellationToken.None);
+            int ended = await sink.OpenAsync(CancellationToken.None);
             if (ended > 0 || waited.Elapsed > AuditWriterProcess.Patience) return ended;
 
             await Task.Delay(Retry);
         }
     }
 
-    /// <summary>Each record's operation, stage and outcome, in the order written.</summary>
+    /// <summary>Each call's operation, stage and outcome, in the order written; the writers' claims left out.</summary>
     private static List<(string?, string?, string?)> Records(string folder) =>
     [
         .. Directory.GetFiles(AuditFormat.FolderIn(folder), "audit-*.jsonl").Order(StringComparer.Ordinal)
@@ -78,9 +78,10 @@ public class RecoveryAcrossProcessesTests
             .Select(line =>
             {
                 using JsonDocument envelope = JsonDocument.Parse(line);
-                JsonElement record = envelope.RootElement.GetProperty("record");
-                return (record.GetProperty("operation").GetString(), record.GetProperty("stage").GetString(),
-                    record.GetProperty("outcome").GetString());
-            }),
+                return envelope.RootElement.GetProperty("record").Clone();
+            })
+            .Where(record => record.GetProperty("kind").GetString() == "call")
+            .Select(record => (record.GetProperty("operation").GetString(), record.GetProperty("stage").GetString(),
+                record.GetProperty("outcome").GetString())),
     ];
 }

@@ -38,11 +38,11 @@ public sealed class ChainedAuditSink(IAuditStore store) : IAuditSink
     }
 
     /// <inheritdoc />
-    public async Task<int> RecoverAsync(CancellationToken cancellationToken)
+    public async Task<int> OpenAsync(CancellationToken cancellationToken)
     {
         int ended = 0;
         long last = 0;
-        await InStoreAsync(async () => ended = await store.RecoverAsync(LineAfter, cancellationToken),
+        await InStoreAsync(async () => ended = await store.OpenAsync(LineAfter, cancellationToken),
             cancellationToken);
         Wrote(last);
         return ended;

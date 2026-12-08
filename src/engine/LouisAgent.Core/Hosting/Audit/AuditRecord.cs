@@ -34,7 +34,7 @@ public static class AuditRecord
     {
         IAuditSink record = own is null ? FileIn(FolderOf(agent), limits) : Owned(own);
         SayKeys(AuditHashKey.Of(agent));
-        Recover(record);
+        OpenTheRecord(record);
         return record;
     }
 
@@ -89,9 +89,9 @@ public static class AuditRecord
     }
 
     // Waited for here, as the price table's load is, so no engine runs a tool before a gone process's calls are ended.
-    private static void Recover(IAuditSink record)
+    private static void OpenTheRecord(IAuditSink record)
     {
-        int unknown = record.RecoverAsync(CancellationToken.None).GetAwaiter().GetResult();
+        int unknown = record.OpenAsync(CancellationToken.None).GetAwaiter().GetResult();
         if (unknown == 0) return;
 
         var recovered = new AuditCallsRecoveredUnknownHoles(unknown);

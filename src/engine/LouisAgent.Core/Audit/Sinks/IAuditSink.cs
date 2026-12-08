@@ -12,10 +12,10 @@ public interface IAuditSink
     void EnsureReady();
 
     /// <summary>
-    /// Ends as unknown every effect's start whose writer is gone, once, and says how many; it fails, writing nothing,
-    /// when it can't tell whether a writer lives.
+    /// Opens the record: states this writer's claim once, and ends as unknown every effect's start whose writer is
+    /// gone, saying how many. It fails, writing nothing, when it can't tell whether a writer lives.
     /// </summary>
-    Task<int> RecoverAsync(CancellationToken cancellationToken);
+    Task<int> OpenAsync(CancellationToken cancellationToken);
 
     /// <summary>
     /// Writes the record as the next line, and returns once it is flushed; throws

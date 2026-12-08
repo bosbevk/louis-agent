@@ -45,17 +45,22 @@ public class AuditGuaranteeTests
     public void TheFullGuarantee_IsASupportedLinuxFileSystemsAlone(bool linux, string? fileSystem, bool full) =>
         Assert.That(AuditGuarantee.For(linux, fileSystem).IsFull, Is.EqualTo(full));
 
-    /// <summary>A folder whose file system can't be read is acknowledged only.</summary>
+    /// <summary>A folder whose file system can't be read names none, and so is acknowledged only.</summary>
     [Test]
-    public void AFolderThatCantBeRead_IsAcknowledgedOnly() =>
-        Assert.That(AuditGuarantee.ForFolder("\0"), Is.EqualTo(AuditGuarantee.Acknowledged));
+    public void AFolderThatCantBeRead_NamesNoFileSystem() =>
+        Assert.That(AuditGuarantee.FileSystemOf("\0"), Is.Null);
 
-    /// <summary>A real folder gets the full guarantee only under Linux, whatever its file system.</summary>
+    /// <summary>A real folder's file system is named, and gets the full guarantee only under Linux.</summary>
     [Test]
-    public void ARealFolder_IsFull_OnlyUnderLinux()
+    public void ARealFolder_NamesItsFileSystem_AndIsFullOnlyUnderLinux()
     {
-        bool full = AuditGuarantee.ForFolder(Path.GetTempPath()).IsFull;
+        string? fileSystem = AuditGuarantee.FileSystemOf(Path.GetTempPath());
+        bool full = AuditGuarantee.For(OperatingSystem.IsLinux(), fileSystem).IsFull;
 
-        Assert.That(full && !OperatingSystem.IsLinux(), Is.False);
+        Assert.Multiple(() =>
+        {
+            Assert.That(fileSystem, Is.Not.Null.And.Not.Empty);
+            Assert.That(full && !OperatingSystem.IsLinux(), Is.False);
+        });
     }
 }

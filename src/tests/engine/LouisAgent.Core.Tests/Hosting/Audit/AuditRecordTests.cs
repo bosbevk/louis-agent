@@ -259,7 +259,7 @@ public class AuditRecordTests
         }
 
         /// <summary>Ends its open calls, as many as it was given.</summary>
-        public Task<int> RecoverAsync(CancellationToken cancellationToken)
+        public Task<int> OpenAsync(CancellationToken cancellationToken)
         {
             Recovered = true;
             return Task.FromResult(ends);

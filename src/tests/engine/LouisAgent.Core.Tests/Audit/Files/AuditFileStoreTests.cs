@@ -333,7 +333,8 @@ public class AuditFileStoreTests
     /// <summary>The store says what a flushed write gives in its own folder, never more.</summary>
     [Test]
     public void TheGuarantee_IsItsFolders() =>
-        Assert.That(Store().Guarantee, Is.EqualTo(AuditGuarantee.ForFolder(Format)));
+        Assert.That(Store().Guarantee,
+            Is.EqualTo(AuditGuarantee.For(OperatingSystem.IsLinux(), AuditGuarantee.FileSystemOf(Format))));
 
     /// <summary>The store on the test's folder, with the OS's own lock and the recording folder sync.</summary>
     private AuditFileStore Store() => AuditFileStore.Create(_folder, new OsFileLock(), _syncs, _clock, Limits);

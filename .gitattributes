@@ -13,3 +13,6 @@ src/tests/hosts/LouisAgent.Api.Tests/Sessions/StreamGolden.sse -text
 
 # An eval's recordings are read back byte for byte (F126.3.1): a replay finds each answer by what was asked.
 src/site/recordings/evals/** -text
+
+# The audit format's fixture is a folder of chained lines, each hashed with its newline: read back byte for byte.
+src/tests/engine/LouisAgent.Core.Tests/Audit/Records/format-2.fixture/** -text

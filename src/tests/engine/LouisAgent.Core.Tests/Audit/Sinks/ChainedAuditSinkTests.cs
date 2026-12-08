@@ -124,7 +124,10 @@ public class ChainedAuditSinkTests
         Assert.That(sink.EnsureReady, Throws.Nothing);
     }
 
-    /// <summary>Each start recovery ends is chained after the store's end, and names the store's writer.</summary>
+    /// <summary>
+    /// The writer's claim and each start the opening ends are chained after the store's end, and name the store's
+    /// writer.
+    /// </summary>
     [Test]
     public async Task ARecoveredEnd_IsChained_AndNamesTheStoresWriter()
     {
@@ -132,15 +135,21 @@ public class ChainedAuditSinkTests
         var store = new FakeAuditStore { End = end };
         store.GoneStarts.Add(Started with { Writer = "gone" });
 
-        int ended = await new ChainedAuditSink(store).RecoverAsync(CancellationToken.None);
+        int ended = await new ChainedAuditSink(store).OpenAsync(CancellationToken.None);
 
-        AuditLine line = store.Lines.Single();
+        AuditEvent[] records =
+        [
+            .. store.Lines.Select(line => JsonSerializer.Deserialize<AuditEvent>(line.RecordBytes,
+                AuditJson.Options)!)
+        ];
         Assert.Multiple(() =>
         {
             Assert.That(ended, Is.EqualTo(1));
-            Assert.That((line.Envelope.Sequence, line.Envelope.Previous), Is.EqualTo((6, end.Hash)));
-            Assert.That(JsonSerializer.Deserialize<AuditEvent>(line.RecordBytes, AuditJson.Options),
-                Is.EqualTo(Started.UnknownEnd(Started.At) with { Writer = store.Writer }));
+            Assert.That((store.Lines[0].Envelope.Sequence, store.Lines[0].Envelope.Previous),
+                Is.EqualTo((6, end.Hash)));
+            Assert.That(store.Lines[1].Envelope.Previous, Is.EqualTo(store.Lines[0].Tip.Hash));
+            Assert.That(records[0], Is.TypeOf<AuditEvent.WriterClaim>().With.Property("Writer").EqualTo(store.Writer));
+            Assert.That(records[1], Is.EqualTo(Started.UnknownEnd(Started.At) with { Writer = store.Writer }));
         });
     }
 
@@ -151,7 +160,7 @@ public class ChainedAuditSinkTests
         var store = new FakeAuditStore { Fails = true };
         var sink = new ChainedAuditSink(store);
 
-        Assert.CatchAsync<AuditUnavailableException>(() => sink.RecoverAsync(CancellationToken.None));
+        Assert.CatchAsync<AuditUnavailableException>(() => sink.OpenAsync(CancellationToken.None));
         store.Fails = false;
 
         Assert.That(sink.EnsureReady, Throws.InstanceOf<AuditUnavailableException>());
