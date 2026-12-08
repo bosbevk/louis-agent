@@ -17,12 +17,12 @@
 | Kind | Done | Open |
 |---|---|---|
 | Features (`F`) | 200 | 85 |
-| Fixes (`FX`) | 377 | 11 |
+| Fixes (`FX`) | 378 | 10 |
 | Cleanups (`CL`) | 64 | 33 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
 
-## Open (129)
+## Open (128)
 
 The open rows are in build order. The focus is the framework, getting it ready for the bill checker, its first app,
 as [the roadmap](../../ROADMAP.md) says, and Puls is sidelined until further notice. So the framework's track and
@@ -101,7 +101,6 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | F194 | Monthly retention of the audit record: months older than a set age are deleted, and the verifier starts from the deleted month's last hash, since the chain runs across months | Later |
 | F195 | The engine's own tools mark what names their target (`UseSkill.name`, `AskAgent.address`, `ReadAgentWork.address`), so the audit record shows which skill ran and which agent was asked, once a visitor's turn keeps nothing readable | Later |
 | CL88 | Review .NET 11's Blazor analyzer warnings, BL0012 (4 calls) and BL0016 (15 calls), each by its callers, with both rules kept on | Later |
-| FX324 | A peer sub-session's create is sent with the turn's token, so a stop that lands while the peer answers loses the child's id and only the peer's idle timeout ends it (`PeerSession`), as the evals' open did before CL87 | Later |
 | FX348 | The agent's containers can write what the host runs: `/workspace` is the clone, read-write, with each stack's `config/.env`, `up.ps1`, its module, the compose files, `.git`'s hooks and config, and `.claude` | Now, with F42; its fix needs an ADR |
 | FX352 | The runner can write what the root service writes: `../logs:/logs` is the clone's `logs/`, root 777 on Docker Desktop and the runner's on Linux, so it can edit the usage ledger the cost pages, the budgets and the spend count read, or lay a link where root appends next (probed); the pick is a root-owned named volume and a start-up guard like `/state`'s, which waits on FX348's ADR | Now, with FX348 |
 | FX61 | A site whose host has no `ACCOUNTS_SQL_URL` still calls `/account/me` and `/account/providers`, gets `index.html` back and dies on the JSON (the starter's login and chat pages show Blazor's error bar); the client should take a host without accounts as "nobody signed in" (found in CL58) | Fixes |
@@ -372,10 +371,11 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (377 done)
+## Fixes (378 done)
 
 | Id | When | What |
 |---|---|---|
+| FX324 | 2026-12-08 | A stop that lands while a peer makes a child no longer loses it: the child is deleted |
 | FX323 | 2026-12-08 | The pack-as-a-package test restores into its own packages folder, never a stale 1.0.0 in the machine's cache |
 | FX322 | 2026-12-08 | `DotNetListProjects` and `SearchDocs` walk with `WorkspaceWalk`, so a link never leads them outside their folder |
 | FX396 | 2026-12-08 | The orchestrator's progress lines fill their holes from their named records, not anonymous objects |
