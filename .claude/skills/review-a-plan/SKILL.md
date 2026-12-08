@@ -13,7 +13,8 @@ the code is, and says what is wrong and what is missing. Five stops come first.
 2. **Nothing from memory.** A name of code is opened in the code, a fact about a tool in its own docs on the web
    that day, a pick in Louis's words. What could not be checked is said plainly, with what would check it.
 3. **Not your own plan, alone.** A plan reviewed by the thread that wrote it misses what that thread assumed. When
-   the plan is this thread's own, commit it and start the `plan-reviewer` agent on that commit, which reads it in
+   the plan is this thread's own, commit it and start the `plan-reviewer` agent on that commit (a design that
+   touches a boundary goes to the `boundary-reviewer` agent first, by `/review-a-boundary`'s *A plan*), which reads it in
    a worktree of its own and replies with the review file's text for the thread to save. Where no agent can be
    started, ask Louis for a fresh thread. If he wants it reviewed here anyway, say so in the file's first paragraph,
    and run the pre-mortem twice as hard.

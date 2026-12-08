@@ -1,6 +1,6 @@
 ---
 name: review-a-boundary
-description: Reviews a change that touches a boundary, the way a framework specialist guards the framework, by following it across every layer (untrusted input, agent, tool, process, container and its mounts, host) and what a crash or a restart leaves behind, and reports each finding with its evidence, the guard it weakens and the test that would hold the fix. Use when a commit, a branch or a pull request changes a tool's effect or arguments, a process the agent starts, an image, a compose file or a mount, a host's settings or keys, an approval, or a fetch, and when ship-it starts it beside review-the-code for such a change. Holds the stops on gathering evidence, the layers in order, the framework-design lens, the safety page as the list of invariants, the severity scale and the report. An ordinary code change is review-the-code's alone.
+description: Reviews a change that touches a boundary, the way a framework specialist guards the framework, by following it across every layer (untrusted input, agent, tool, process, container and its mounts, host) and what a crash or a restart leaves behind, and reports each finding with its evidence, the guard it weakens and the test that would hold the fix. Use when a commit, a branch or a pull request changes a tool's effect or arguments, a process the agent starts, an image, a compose file or a mount, a host's settings or keys, an approval, or a fetch, when ship-it starts it beside review-the-code for such a change, and when a plan whose design touches one is reviewed before Louis approves it. Holds the stops on gathering evidence, the layers in order, the framework-design lens, the safety page as the list of invariants, the severity scale and the report. An ordinary code change is review-the-code's alone.
 ---
 
 # Review a boundary
@@ -92,6 +92,23 @@ The framework is a product other people build on. Ask whether the change widens 
 point a pack could misuse, or crosses a package boundary (ADR 0130, ADR 0137): a part that reaches another's
 insides, or a default that opens access instead of failing shut (ADR 0024).
 
+## A plan, before it is approved
+
+A hole is cheapest to close in the design. OWASP: "Threat modeling is ideally performed early in the SDLC, such as
+during the design phase." So a plan whose design touches a boundary is reviewed here before `/review-a-plan`, on
+the commit that holds it (Louis, 2026-12-08: "send it to the boundary and then plan review agent"). What changes:
+
+- **What is reviewed** is the plan and its pictures at that commit, and the code it changes as it is on
+  `origin/main` after a `git fetch`. Every layer is walked as the plan's design would leave it.
+- **Evidence** is the plan's line and the code's line read today, or a command against today's code. A claim about
+  what the built code will do is a hypothesis until a step's test can show it.
+- **Test** names the plan's step whose test should hold the guard, or says that no step does, and what it should
+  assert. A guard the design weakens that no step tests is a finding of its own.
+- **Severity** is what the design would allow if built as written. A Critical or High finding blocks the plan's
+  approval, as it blocks a merge.
+- **No choice is settled.** Where the design should change, the finding gives the ways it could, for each to be
+  researched by the `investigator` agent and put to Louis.
+
 ## The report
 
 Each finding holds, in this order:
@@ -154,7 +171,8 @@ compose file and fails when a folder laid over holds a file `git ls-files` knows
 - [Skill 15's write-up](../../../src/docs/learning/15-safety-and-security.md#a-reviewer-that-follows-a-change-across-its-boundaries-f421-2026-12-04):
   why the skill exists and how it was proved
 - OWASP, [Threat Modeling Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html):
-  the four questions, and a model kept current as the system changes
+  the four questions, threat modelling "ideally performed early in the SDLC, such as during the design phase", and
+  a model kept current as the system changes
 - Trail of Bits, [The call for invariant-driven development](https://blog.trailofbits.com/2025/02/12/the-call-for-invariant-driven-development/):
   invariants with an id and a testing strategy, tested on every change
 - Anthropic, [claude-code-security-review](https://github.com/anthropics/claude-code-security-review): what the
