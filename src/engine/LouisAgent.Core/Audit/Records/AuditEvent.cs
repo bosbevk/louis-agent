@@ -127,8 +127,8 @@ public abstract record AuditEvent : IJsonOnDeserialized
             IEnumerable<AuditArgument?> read = Arguments;
             if (!read.Contains(null)) return;
 
-            var empty = new ArgumentShapeUnknownHoles(Tool);
-            throw new JsonException(MessageText.Format(AuditErrorMessage.ArgumentShapeUnknown, empty));
+            var empty = new ArgumentEntryMissingHoles(Tool);
+            throw new JsonException(MessageText.Format(AuditErrorMessage.ArgumentEntryMissing, empty));
         }
 
         /// <inheritdoc />

@@ -2,7 +2,6 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Audit.Messages;
-using LouisAgent.Core.Audit.Messages.Holes.Records;
 
 namespace LouisAgent.Core.Audit.Records.Arguments;
 
@@ -20,7 +19,6 @@ public sealed record UndeclaredArguments(int Count, string NamesHash, string Has
     void IJsonOnDeserialized.OnDeserialized()
     {
         if (Count > 0 && Bytes >= 0 && AuditArgument.IsHash(NamesHash) && AuditArgument.IsHash(Hash)) return;
-        var shape = new ArgumentShapeUnknownHoles("undeclared");
-        throw new JsonException(MessageText.Format(AuditErrorMessage.ArgumentShapeUnknown, shape));
+        throw new JsonException(MessageText.Format(AuditErrorMessage.UndeclaredShapeUnknown));
     }
 }

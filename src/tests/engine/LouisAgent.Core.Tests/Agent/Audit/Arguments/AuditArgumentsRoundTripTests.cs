@@ -76,6 +76,41 @@ public class AuditArgumentsRoundTripTests
         });
     }
 
+    /// <summary>A null where an entry belongs is refused naming the tool, never as if the tool were an argument.</summary>
+    [Test]
+    public async Task ANullEntry_IsRefused_NamingTheToolsLine()
+    {
+        var (line, _) = await WrittenAndRead(From("""{"branch":"main"}"""));
+        string planted = TextOf(line).Replace("""{"name":"branch","kind":"text","value":"main"}""", "null",
+            StringComparison.Ordinal);
+
+        AuditEventReader.TryRead(Encoding.UTF8.GetBytes(planted), out _, out string? reason);
+
+        Assert.That(reason, Does.Contain("A line for Note holds a null").And.Not.Contain("argument 'Note'"));
+    }
+
+    /// <summary>A summary of the undeclared keys that isn't one is refused as that summary, never as an argument.</summary>
+    [Test]
+    public async Task ABrokenSummaryOfTheUndeclaredKeys_IsRefused_AsThatSummary()
+    {
+        var (line, _) = await WrittenAndRead(From("""{"branch":"main","stray":"a value"}"""));
+        string written = TextOf(line);
+        string planted = written.Replace("""
+            "undeclared":{"count":1,
+            """, """
+            "undeclared":{"count":0,
+            """, StringComparison.Ordinal);
+
+        AuditEventReader.TryRead(Encoding.UTF8.GetBytes(planted), out _, out string? reason);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(planted, Is.Not.EqualTo(written));
+            Assert.That(reason, Does.Contain("summary of the keys its tool doesn't declare")
+                .And.Not.Contain("argument 'undeclared'"));
+        });
+    }
+
     /// <summary>Writes the call's line through the chain over a store in memory, and reads the last one back.</summary>
     private static async Task<(AuditEvent.ToolCall Line, IAuditSink Sink)> WrittenAndRead(
         AIFunctionArguments arguments)

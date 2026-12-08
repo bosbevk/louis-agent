@@ -82,6 +82,13 @@ public enum AuditErrorMessage
     [Holes(typeof(ArgumentShapeUnknownHoles))]
     ArgumentShapeUnknown,
 
+    [Description("A line for {Tool} holds a null where an argument's entry belongs")]
+    [Holes(typeof(ArgumentEntryMissingHoles))]
+    ArgumentEntryMissing,
+
+    [Description("A line's summary of the keys its tool doesn't declare has no shape the audit record writes")]
+    UndeclaredShapeUnknown,
+
     [Description("""
         {Audit} holds no {Format} folder, so it holds no record this build reads; earlier formats, whose lines are at its top, aren't read
         """)]
