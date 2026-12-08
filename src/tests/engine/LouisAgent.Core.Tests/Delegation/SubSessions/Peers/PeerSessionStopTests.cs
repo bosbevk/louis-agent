@@ -20,6 +20,28 @@ public class PeerSessionStopTests
     /// <summary>How long a test waits in real time for what the fake clock should already have ended.</summary>
     private static readonly TimeSpan RealWait = TimeSpan.FromSeconds(10);
 
+    /// <summary>A peer that makes the child as the turn is stopped, then never answers the delete.</summary>
+    private sealed class HungDelete(CancellationTokenSource stop) : HttpMessageHandler
+    {
+        /// <summary>Set once the delete has reached the peer.</summary>
+        public TaskCompletionSource Deleting { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        /// <summary>Answers the create after stopping the turn, and holds the delete until its token ends it.</summary>
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,
+            CancellationToken cancellationToken)
+        {
+            if (request.Method != HttpMethod.Delete)
+            {
+                await stop.CancelAsync();
+                return Json(HttpStatusCode.Created, """{"session_id":"sess_child"}""");
+            }
+
+            Deleting.TrySetResult();
+            await Task.Delay(Timeout.Infinite, cancellationToken);
+            return new HttpResponseMessage(HttpStatusCode.OK);
+        }
+    }
+
     /// <summary>A peer that takes the create and never answers it, until the call gives up.</summary>
     private sealed class HungCreate : HttpMessageHandler
     {
@@ -73,6 +95,29 @@ public class PeerSessionStopTests
         // The stop, then the grace passes on the clock; a real wait bounds the test if the call doesn't end.
         await stop.CancelAsync();
         clock.Advance(PeerSession.CreateGraceAfterStop);
+
+        Assert.CatchAsync<OperationCanceledException>(() => asking.WaitAsync(RealWait));
+    }
+
+    /// <summary>A stopped call whose peer never answers the child's delete ends once the delete's time is up.</summary>
+    [Test]
+    public async Task AStopWhosePeerNeverAnswersTheDelete_EndsOnceTheDeleteGivesUp()
+    {
+        var clock = new FakeTimeProvider(DateTimeOffset.UnixEpoch);
+        using var stop = new CancellationTokenSource();
+        var handler = new HungDelete(stop);
+        var testprod = new FakeIdentity("testprod", voice: "testprod/voice-en");
+        var tools = new AskAgentTools(FakePeer.Peers, [Guide, testprod], "the-key", new DelegationLimits(),
+            http: new HttpClient(handler), time: clock);
+
+        // The peer makes the child as the turn is stopped, then never answers the delete.
+        Task<string> asking;
+        using (TurnIdentity.Use(TurnIdentity.Of(Guide)))
+            asking = tools.AskAgent("testprod", "Find the price.", cancellationToken: stop.Token);
+        await handler.Deleting.Task.WaitAsync(RealWait);
+
+        // The delete's time passes on the clock; a real wait bounds the test if the call doesn't end.
+        clock.Advance(PeerSession.DeleteWithin);
 
         Assert.CatchAsync<OperationCanceledException>(() => asking.WaitAsync(RealWait));
     }

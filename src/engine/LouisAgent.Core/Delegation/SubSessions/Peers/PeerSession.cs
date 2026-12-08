@@ -25,6 +25,12 @@ internal sealed class PeerSession(PeerHttp http, SubSessionMessenger messenger, 
     internal static readonly TimeSpan CreateGraceAfterStop = TimeSpan.FromSeconds(5);
 
     /// <summary>
+    /// How long deleting a child may take: a peer that doesn't answer the delete leaves the child to its idle timeout,
+    /// and never holds the turn that asked.
+    /// </summary>
+    internal static readonly TimeSpan DeleteWithin = TimeSpan.FromSeconds(5);
+
+    /// <summary>
     /// The whole path, built once per tool class: the peer's API, the messenger and the roll-up into
     /// <paramref name="usageSink"/>.
     /// </summary>
@@ -206,16 +212,21 @@ internal sealed class PeerSession(PeerHttp http, SubSessionMessenger messenger, 
         return MessageText.Format(SubSessionToolMessage.SubSessionUnreadable, unreadable);
     }
 
-    /// <summary>Deletes a child on its peer; a peer that can't be reached is left to its own idle timeout.</summary>
+    /// <summary>
+    /// Deletes a child on its peer; a peer that can't be reached, or doesn't answer in time, is left to its own idle
+    /// timeout.
+    /// </summary>
     private async Task DeleteAsync(Uri peer, string sessionId)
     {
+        // Its own time, never the turn's token: the turn may be stopped already, and the child should still go.
+        using var deleteTimeout = new CancellationTokenSource(DeleteWithin, time);
         try
         {
             using var delete = http.Request(HttpMethod.Delete,
                 new Uri(peer, $"v1/sessions/{Uri.EscapeDataString(sessionId)}"), null);
-            using var _ = await http.SendAsync(delete, CancellationToken.None);
+            using var _ = await http.SendAsync(delete, deleteTimeout.Token);
         }
-        catch (HttpRequestException)
+        catch (Exception ex) when (ex is HttpRequestException || deleteTimeout.IsCancellationRequested)
         {
         }
     }
