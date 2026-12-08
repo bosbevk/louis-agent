@@ -17,12 +17,12 @@
 | Kind | Done | Open |
 |---|---|---|
 | Features (`F`) | 200 | 85 |
-| Fixes (`FX`) | 374 | 14 |
+| Fixes (`FX`) | 375 | 13 |
 | Cleanups (`CL`) | 64 | 33 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
 
-## Open (132)
+## Open (131)
 
 The open rows are in build order. The focus is the framework, getting it ready for the bill checker, its first app,
 as [the roadmap](../../ROADMAP.md) says, and Puls is sidelined until further notice. So the framework's track and
@@ -97,7 +97,6 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | FX383 | The framework Orbi's eval at Haiku 5.5 low misses one or two wording criteria a run: explain-code, from-the-docs and opens-the-page each passed two of three live runs, and its 12/12 was one repeat; measure its pass over three repeats on `main` as the baseline, then loosen those criteria or the prompt | Later |
 | FX384 | The reviewer agents and the investigator keep Bash, and on native Windows Claude Code runs it unsandboxed, so having no Write or Edit doesn't make them read-only: a reviewer can write outside its worktree, and the investigator, which runs in the main checkout beside Louis's uncommitted work, can write anywhere, by an absolute path; neither is isolated until an OS boundary exists, and the investigator's should give it a read-only view of the source, a snapshot of uncommitted files where it needs them, and a scratchpad of its own. Close it with an OS boundary (Claude Code's sandbox under WSL2, strict and failing if unavailable, or a container), proved by a write to the main checkout that is refused while git and `dotnet test` in the worktree still run | Later |
 | FX385 | The ordinary log line of every tool call (`ToolCallGuards`, `LogContent.OfArguments`), on every host and the live sites: a key the tool doesn't declare is written with its name readable and no length cap, so a model-invented name such as an email address reaches the logs; the whole line has no bound; and an escaped lone surrogate (`"\uD800"`) or nesting 63 deep makes `LogContent.ArgumentOf` throw, so the call fails before it runs. Undeclared names counted and hashed, never written; the line bounded with a truncation mark; no input makes it throw or skip the hashing | Later |
-| FX396 | The orchestrator's `LouisAgentClient` passes `LouisAgentToolCall`'s holes as an anonymous object, `new { Tool = call.Name }`, against ADR 0119: a named `{Member}Holes` record, declared as a local first | Later |
 | F196 | The Git pack's Push, Pull and Fetch take any URL as the remote, so the agent can push the workspace to any address; refuse a remote that isn't a configured remote's name | Later |
 | F194 | Monthly retention of the audit record: months older than a set age are deleted, and the verifier starts from the deleted month's last hash, since the chain runs across months | Later |
 | F195 | The engine's own tools mark what names their target (`UseSkill.name`, `AskAgent.address`, `ReadAgentWork.address`), so the audit record shows which skill ran and which agent was asked, once a visitor's turn keeps nothing readable | Later |
@@ -375,10 +374,11 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (374 done)
+## Fixes (375 done)
 
 | Id | When | What |
 |---|---|---|
+| FX396 | 2026-12-08 | The orchestrator's progress lines fill their holes from their named records, not anonymous objects |
 | FX395 | 2026-12-08 | The MCP and API docs say a caller with no key is recorded as the operator, and F42.3.3 owns what such a caller counts as |
 | FX394 | 2026-12-08 | The audit's readable cap is held to 1 to 256 when an engine is built, limits made in code too |
 | FX393 | 2026-12-08 | The orchestrator's check of a fix reads git with every program the service repository names turned off, so it is truly read-only |

@@ -4,6 +4,7 @@ using LouisAgent.Core.Usage.Reports;
 using LouisAgent.Orchestrator.Client;
 using LouisAgent.Orchestrator.Comms;
 using LouisAgent.Orchestrator.Messages;
+using LouisAgent.Orchestrator.Messages.Holes.Fixes;
 using Microsoft.Extensions.Logging;
 
 namespace LouisAgent.Orchestrator.Tools;
@@ -46,7 +47,9 @@ internal sealed class FixConversation(LouisAgentClient louisAgent, CommsLog comm
     }
 
     /// <summary>louis-agent's progress lines, passed on to the orchestrator's log as they come.</summary>
-    private static void Progress(string line) =>
-        Log.Log(LogLevel.Information, OrchestratorLogMessage.LouisAgentProgress, new { Line = line },
-            tag: "louis-agent");
+    private static void Progress(string line)
+    {
+        var progress = new LouisAgentProgressHoles(line);
+        Log.Log(LogLevel.Information, OrchestratorLogMessage.LouisAgentProgress, progress, tag: "louis-agent");
+    }
 }

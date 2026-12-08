@@ -9,6 +9,7 @@ using LouisAgent.SessionStream;
 using LouisAgent.SessionStream.Wire.Replies;
 using LouisAgent.SessionStream.Wire.Requests;
 using LouisAgent.Orchestrator.Messages;
+using LouisAgent.Orchestrator.Messages.Holes.Fixes;
 
 namespace LouisAgent.Orchestrator.Client;
 
@@ -122,8 +123,8 @@ internal sealed partial class LouisAgentClient(HttpClient http, string? apiKey)
                             block.GetProperty("name").GetString() ?? "?",
                             block.TryGetProperty("input", out var input) ? input.GetRawText() : "{}");
                         tools.Add(call);
-                        onProgress?.Invoke(MessageText.Format(OrchestratorLogMessage.LouisAgentToolCall,
-                            new { Tool = call.Name }));
+                        var called = new LouisAgentToolCallHoles(call.Name);
+                        onProgress?.Invoke(MessageText.Format(OrchestratorLogMessage.LouisAgentToolCall, called));
                     }
                     else if (type == "tool_result")
                     {
