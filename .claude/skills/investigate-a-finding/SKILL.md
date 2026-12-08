@@ -61,7 +61,8 @@ come first.
    holds the rule) and every option the rules allow would change the same thing, it is a fix, not a choice, as
    `/put-a-finding` says of an answer already named. Say so, with the rule and its link, and give the claims
    checked and the paste block, with no three options and no card. In a batch, only the findings that are choices
-   get options and a card.
+   get options and a card. A fix that needs a package, a new ADR or a new rule in one, or a paid run still goes to
+   Louis on a card.
 7. **Recommend one**, or a better one the research turned up, or the recommended one with corrections. Say why
    it fits here and why each other option doesn't, each reason tied to something read.
 8. **Write the block to paste into Rider**: a short quote that names the pick and every correction or extra test
@@ -81,7 +82,7 @@ A recommendation that rests on one layer only is half an answer. When the layers
 
 ## Checks
 
-- Every claim the pick rests on is marked true, false or unconfirmed, and a false one is named with its file and
+- Every claim the pick or the fix rests on is marked true, false or unconfirmed, and a false one is named with its file and
   line.
 - Every outside source is linked and was read that day. Nothing is from memory.
 - The ADRs an option would break are named.
@@ -97,19 +98,22 @@ the end of the reply, then wait): the options as Louis put them (corrected where
 its pro and its con, the recommended one marked. When he taps, say in one line what follows: the paste block goes
 to Rider, and the pick goes under the plan's *Approved during the build*. The skills line closes the reply.
 
+A fix (step 6) is posted without the card, in this order: the rule that settles it, with its link, then the claims
+checked, then the paste block, then the sources.
+
 **Run as a subagent**, the `investigator` agent (`.claude/agents/investigator.md`) started by a session building
 the work, with the scratchpad for a probe named in its brief, it has no card to post and no Louis to tap one, so its
 final report is the whole answer, in the same order: the pick, why, the claims checked, the three options each with
-its pro and its con, the paste block, the sources. The session that asked carries it on. It takes the pick where
+its pro and its con, the paste block, the sources; for a fix, the order above, with no options. The session that
+asked carries it on. It takes the pick where
 Louis said so (2026-12-02, of unattended work: "when you are stuck or have an finding delegate it to investigate
 finding then pick the one it chooses"), names it in the commit and the plan's *Approved during the build*, and
 otherwise posts the card itself. A paid run, a new ADR or a new package it recommends still goes to Louis on a card.
 
 **Several findings at once**, from one review or one brief, are answered one by one, each under its own heading
-with its own claims checked, its three options (or, for a fix, the rule that settles it), its pick and its own
-paste block, so the session that asked can act
-on one and leave another. Two that share a cause say so, and each still gets its pick. In a thread each gets its
-own card, one at a time, as `/put-a-finding` holds.
+with its own claims checked and its own paste block, so the session that asked can act on one and leave another.
+A choice gets its three options and its pick, and a fix the rule that settles it. Two that share a cause say so.
+In a thread each choice gets its own card, one at a time, as `/put-a-finding` holds.
 
 ## An example
 

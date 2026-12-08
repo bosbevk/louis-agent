@@ -90,7 +90,8 @@ suite".
 - **`LouisAgent.Core.Tests` too, when the step moves files, adds a file under `demos/`, `packs/` or a host, adds a
   project or adds a repeated name.** It holds the rules that read the whole repo: `SolutionLayoutTests`, the file
   and folder sizes, `ArchitectureTests`, the repeated names, and `HostMessageEnumTests`, which reads every folder
-  named `Messages/` outside core as message enums, a test project's too. So a test added under a demo's `tests/`
+  named `Messages/` under the hosts, `src/web`, `src/site`, `src/evals`, `packs/tools`, `packs/evals`, `packs/web`
+  and the demos as message enums, a demo's test project too. So a test added under a demo's `tests/`
   is checked against them before it is committed: FX386's test of a demo's message enums, put in a `Messages/`
   folder beside what it tested, failed that rule, and moved to its project's root it made seven files there.
 - **Every project that reads a shared file.** What you touch is every project that reads the file, not the folder
