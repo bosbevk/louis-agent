@@ -83,6 +83,23 @@ public class DraftFieldsTests
             Is.EqualTo(read ? new[] { "draft", "draft.skillFile", "draft.toolset" } : new[] { "draft" }));
     }
 
+    /// <summary>
+    /// A draft whose marked field throws when it is read keeps only its whole hash, and the call is still recorded.
+    /// </summary>
+    [Test]
+    public async Task ADraftWhoseFieldThrows_IsHashedWhole_AndItsCallRecorded()
+    {
+        var sink = new RecordingAuditSink();
+        var function = AgentCatalog.FunctionOf(typeof(TitleTools).GetMethod(nameof(TitleTools.Keep))!,
+            _ => new TitleTools());
+        var audited = (AIFunction)AuditedTool.Around(function, sink, Key, Defaults, TimeProvider.System);
+
+        await audited.InvokeAsync(From("""{"draft":{"body":"x"}}"""));
+
+        Assert.That(sink.Records.OfType<AuditEvent.ToolCall>().Select(line => line.Arguments.Single().Name),
+            Is.Not.Empty.And.All.EqualTo("draft"));
+    }
+
     /// <summary>Stands in for a draft whose marked text is sent as an array of ten thousand numbers.</summary>
     private const string LongArray = "a long array";
 
@@ -114,6 +131,22 @@ public class DraftFieldsTests
         [property: ReadableInAudit] string? SkillFile,
         [property: ReadableInAudit] string? Toolset,
         string Body);
+
+    /// <summary>A draft whose marked title is worked out, and fails whenever it is read.</summary>
+    public sealed record TitledDraft(string Body)
+    {
+        /// <summary>A title that can't be read.</summary>
+        [ReadableInAudit]
+        public string Title => throw new InvalidOperationException("The title can't be read.");
+    }
+
+    /// <summary>A tool that keeps a titled draft.</summary>
+    public sealed class TitleTools
+    {
+        /// <summary>Keeps a draft.</summary>
+        [ToolEffect(ReadOnly = true, OpenWorld = false)]
+        public string Keep(TitledDraft draft) => draft.Body;
+    }
 
     /// <summary>A tool that saves a draft, and keeps the one it received.</summary>
     public sealed class DraftTools

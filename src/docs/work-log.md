@@ -17,7 +17,7 @@
 | Kind | Done | Open |
 |---|---|---|
 | Features (`F`) | 200 | 85 |
-| Fixes (`FX`) | 370 | 13 |
+| Fixes (`FX`) | 371 | 13 |
 | Cleanups (`CL`) | 64 | 33 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
@@ -374,10 +374,11 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (370 done)
+## Fixes (371 done)
 
 | Id | When | What |
 |---|---|---|
+| FX392 | 2026-12-08 | A draft whose marked field throws when read is kept as its whole hash, and its call is still recorded |
 | FX391 | 2026-12-08 | Debug and logs says how calls are matched by their hashes, and how a known value is hashed under a configured key |
 | FX390 | 2026-12-08 | An argument's keyed hash is checked by the chain hash's one shape check, not a copy of it |
 | FX389 | 2026-12-08 | `[ReadableInAudit]`'s remarks say what to mark as ADR 0144 does, a workspace-relative path or a branch |

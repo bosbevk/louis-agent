@@ -19,18 +19,16 @@ internal sealed record ReadableDraft(string Parameter, JsonTypeInfo Type, IReadO
     /// </summary>
     public IReadOnlyList<(string Path, object? Value)> FieldsOf(object? sent)
     {
-        object? draft;
         try
         {
-            draft = Read(sent);
+            // A field's getter is the record's own code, so it may fail too, and then no field is kept.
+            if (Read(sent) is not { } draft) return [];
+            return [.. Fields.Select(field => ($"{Parameter}.{field.Name}", field.Get!(draft)))];
         }
         catch (Exception)
         {
             return [];
         }
-
-        if (draft is null) return [];
-        return [.. Fields.Select(field => ($"{Parameter}.{field.Name}", field.Get!(draft)))];
     }
 
     /// <summary>
