@@ -35,6 +35,21 @@ public class DotNetToolsTests
         }
     }
 
+    /// <summary>
+    /// A project in a folder named packages is listed, as source may live there; one in build output is not.
+    /// </summary>
+    [Test]
+    public void ListingProjects_ListsAPackagesFolder_AndSkipsBuildOutput()
+    {
+        foreach (string folder in new[] { "packages/Lib", "bin", "obj", "node_modules" })
+            Directory.CreateDirectory(Path.Combine(_root, folder));
+        File.WriteAllText(Path.Combine(_root, "packages", "Lib", "Lib.csproj"), "<Project />");
+        foreach (string folder in new[] { "bin", "obj", "node_modules" })
+            File.WriteAllText(Path.Combine(_root, folder, "Built.csproj"), "<Project />");
+
+        Assert.That(_tools.DotNetListProjects(), Is.EqualTo(Path.Combine("packages", "Lib", "Lib.csproj")));
+    }
+
     /// <summary>Arguments split on spaces, a quoted one kept whole, and blanks give none.</summary>
     [Test]
     public void SplitArguments_HonoursQuotes()

@@ -65,18 +65,28 @@ public class APackInstallsAsAPackageTests
                                                                   </configuration>
                                                                   """);
 
-            var result = Run(app, "run", "--nologo");
+            // Restored into a packages folder of its own, so a 1.0.0 an earlier run left in the machine's cache is never
+            // used in place of what was just packed; --packages wins over NUGET_PACKAGES and every nuget.config.
+            string packages = Path.Combine(root, "packages");
+            var restored = Run(app, "restore", "--nologo", "--packages", packages);
+            Assert.That(restored.ExitCode, Is.Zero, restored.Output);
+            var result = Run(app, "run", "--nologo", "--no-restore");
 
             Assert.That(result.ExitCode, Is.Zero, result.Output);
             Assert.That(result.Output, Does.Contain("GitChangeTools").And.Contain("True"));
-            Assert.That(File.ReadAllText(Path.Combine(app, "obj", "project.assets.json")),
-                Does.Not.Contain("LouisAgent.Core"), "a pack needs the contracts, never the engine");
+            string assets = File.ReadAllText(Path.Combine(app, "obj", "project.assets.json"));
+            Assert.That(assets, Does.Not.Contain("LouisAgent.Core"), "a pack needs the contracts, never the engine");
+            // The packages came from this run's feed, never a 1.0.0 an earlier run left in the machine's cache.
+            Assert.That(assets, Does.Contain(JsonPath(packages)), "the app restored into its own packages folder");
         }
         finally
         {
             Directory.Delete(root, recursive: true);
         }
     }
+
+    /// <summary>A folder as project.assets.json writes it, its backslashes escaped.</summary>
+    private static string JsonPath(string folder) => folder.Replace("\\", "\\\\");
 
     /// <summary>
     /// Runs the SDK in a folder, with no build helper left behind. MSBuild otherwise keeps a worker alive for 15

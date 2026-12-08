@@ -3,6 +3,7 @@ using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Delegation.Messages.Holes.Addresses;
 using LouisAgent.Core.Delegation.Messages.Holes.Asks;
 using LouisAgent.Core.Delegation.Messages.Holes.Lookups;
+using LouisAgent.Core.Delegation.Messages.Holes.SubSessions;
 using LouisAgent.Core.Delegation.Messages.Holes.Work.Reading;
 using LouisAgent.Core.Delegation.Messages.Holes.Work.Steps;
 
@@ -42,17 +43,24 @@ public enum SubSessionToolMessage
     SubSessionRateLimit,
 
     [Description("Error: {Agent}'s reply couldn't be read ({Reason}). Try again once, or do the task another way.")]
+    [Holes(typeof(SubSessionUnreadableHoles))]
     SubSessionUnreadable,
 
+    [Description("it opened no session")]
+    NoSessionOpened,
+
     [Description("Error: {Agent} refused the sub-session (HTTP {Status}): {Reason}")]
+    [Holes(typeof(SubSessionRefusedHoles))]
     SubSessionRefused,
 
     [Description("Error: the sub-session on {Agent} failed: {Reason}")]
+    [Holes(typeof(SubSessionFailedHoles))]
     SubSessionFailed,
 
     [Description("""
                  Error: the sub-session on {Agent} didn't finish within {Minutes} minutes and was stopped. Try a smaller task.
                  """)]
+    [Holes(typeof(SubSessionTimedOutHoles))]
     SubSessionTimedOut,
 
     [Description("""
@@ -191,6 +199,7 @@ public enum SubSessionToolMessage
     [Description("""
                  Error: {Agent} is still answering an earlier message in this chat, so this one wasn't sent; it stays open. Wait for that answer, then send this again.
                  """)]
+    [Holes(typeof(SubSessionBusyHoles))]
     SubSessionBusy,
 
     [Description("--- Answer {Number} ---")]

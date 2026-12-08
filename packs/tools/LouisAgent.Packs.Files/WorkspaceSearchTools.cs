@@ -150,7 +150,7 @@ public sealed class WorkspaceSearchTools
     private void AddMatches(string path, string query, int maxResults, List<string> matches)
     {
         int lineNumber = 0;
-        foreach (string line in File.ReadLines(path))
+        foreach (string line in WorkspaceWalk.ReadLines(_root, path))
         {
             lineNumber++;
             if (!line.Contains(query, StringComparison.OrdinalIgnoreCase)) continue;

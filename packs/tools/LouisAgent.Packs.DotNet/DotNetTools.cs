@@ -5,6 +5,7 @@ using LouisAgent.Abstractions.Guardrails.Workspace;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Messages.Holes.Processes;
 using LouisAgent.Abstractions.Tools;
+using LouisAgent.Abstractions.Tools.Listing;
 using LouisAgent.Packs.DotNet.Messages;
 using LouisAgent.Packs.DotNet.Messages.Holes;
 
@@ -39,6 +40,15 @@ public sealed class DotNetTools
 
     /// <summary>How long taking a package out may take.</summary>
     private static readonly TimeSpan RemoveTimeout = TimeSpan.FromMinutes(1);
+
+    /// <summary>
+    /// The folders the project listing skips, the build output its description names; a folder named packages may hold
+    /// source, so it is listed.
+    /// </summary>
+    private static readonly HashSet<string> BuildOutput = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "bin", "obj", "node_modules", ".git"
+    };
 
     /// <summary>The most failed tests a test run's summary lists.</summary>
     private const int MostFailuresShown = 20;
@@ -76,9 +86,9 @@ public sealed class DotNetTools
     public string DotNetListProjects()
     {
         string root = WorkingDirectory;
-        var files = Directory.EnumerateFiles(root, "*.*", SearchOption.AllDirectories)
+        // The workspace's walk never goes through a link, so the list stays inside it.
+        var files = WorkspaceWalk.EnumerateFiles(root, BuildOutput)
             .Where(f => f.EndsWith(".sln") || f.EndsWith(".slnx") || f.EndsWith(".csproj") || f.EndsWith(".fsproj"))
-            .Where(f => !IsBuildOutput(f))
             .Select(f => Path.GetRelativePath(root, f))
             .OrderBy(f => f.EndsWith(".sln") || f.EndsWith(".slnx") ? 0 : 1)
             .ThenBy(f => f)
@@ -444,11 +454,6 @@ public sealed class DotNetTools
         if (string.IsNullOrWhiteSpace(result.Output)) return MessageText.Format(ToolMessage.SucceededNoOutput);
         return result.Output.Trim();
     }
-
-    /// <summary>Whether a path sits in build output or a folder no project lives in.</summary>
-    private static bool IsBuildOutput(string path) =>
-        path.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
-            .Any(p => p is "bin" or "obj" or "node_modules" or ".git");
 
     /// <summary>The last of a command's output, where its failure usually is.</summary>
     private static string Tail(string text) => ProcessRunner.Tail(text);

@@ -17,12 +17,12 @@
 | Kind | Done | Open |
 |---|---|---|
 | Features (`F`) | 200 | 85 |
-| Fixes (`FX`) | 374 | 14 |
+| Fixes (`FX`) | 379 | 12 |
 | Cleanups (`CL`) | 64 | 33 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
 
-## Open (132)
+## Open (130)
 
 The open rows are in build order. The focus is the framework, getting it ready for the bill checker, its first app,
 as [the roadmap](../../ROADMAP.md) says, and Puls is sidelined until further notice. So the framework's track and
@@ -97,17 +97,15 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | FX383 | The framework Orbi's eval at Haiku 5.5 low misses one or two wording criteria a run: explain-code, from-the-docs and opens-the-page each passed two of three live runs, and its 12/12 was one repeat; measure its pass over three repeats on `main` as the baseline, then loosen those criteria or the prompt | Later |
 | FX384 | The reviewer agents and the investigator keep Bash, and on native Windows Claude Code runs it unsandboxed, so having no Write or Edit doesn't make them read-only: a reviewer can write outside its worktree, and the investigator, which runs in the main checkout beside Louis's uncommitted work, can write anywhere, by an absolute path; neither is isolated until an OS boundary exists, and the investigator's should give it a read-only view of the source, a snapshot of uncommitted files where it needs them, and a scratchpad of its own. Close it with an OS boundary (Claude Code's sandbox under WSL2, strict and failing if unavailable, or a container), proved by a write to the main checkout that is refused while git and `dotnet test` in the worktree still run | Later |
 | FX385 | The ordinary log line of every tool call (`ToolCallGuards`, `LogContent.OfArguments`), on every host and the live sites: a key the tool doesn't declare is written with its name readable and no length cap, so a model-invented name such as an email address reaches the logs; the whole line has no bound; and an escaped lone surrogate (`"\uD800"`) or nesting 63 deep makes `LogContent.ArgumentOf` throw, so the call fails before it runs. Undeclared names counted and hashed, never written; the line bounded with a truncation mark; no input makes it throw or skip the hashing | Later |
-| FX396 | The orchestrator's `LouisAgentClient` passes `LouisAgentToolCall`'s holes as an anonymous object, `new { Tool = call.Name }`, against ADR 0119: a named `{Member}Holes` record, declared as a local first | Later |
+| FX397 | The files pack's `FindFiles` and `SearchWorkspace` skip every folder named `packages` (`WorkspaceFilter`), so this repo's own `src/tests/packages/` projects are never found; decide whether only NuGet's solution packages folder should be skipped | Later |
+| FX398 | A stopped ask whose peer hangs past the create's five-second grace leaves the child to the peer's idle timeout; the asker could name the child's session with an idempotency key (IETF draft-ietf-httpapi-idempotency-key-header), so it can delete a child whose reply it never read | Later |
+| FX399 | A FIFO named like a doc may block `SearchDocs`, `ReadDoc`, `SearchWorkspace` and `ReadFile` on open (fifo(7)), which take no token; reproduce it in a Linux container, then pick a maintained way to read a file's type (.NET's attributes have no FIFO flag) in a plan with a boundary review. The same way can open a walked file without following a link, closing the window `WorkspaceWalk.ReadLines` only shortens. Give the link check one home too: `WorkspaceFilter.IsLink`, `WorkspaceBoundary.PassesThroughSymbolicLink`, and `AuditFolder` and `AuditSegments`, which ask `LinkTarget` instead | Later |
 | F196 | The Git pack's Push, Pull and Fetch take any URL as the remote, so the agent can push the workspace to any address; refuse a remote that isn't a configured remote's name | Later |
 | F194 | Monthly retention of the audit record: months older than a set age are deleted, and the verifier starts from the deleted month's last hash, since the chain runs across months | Later |
 | F195 | The engine's own tools mark what names their target (`UseSkill.name`, `AskAgent.address`, `ReadAgentWork.address`), so the audit record shows which skill ran and which agent was asked, once a visitor's turn keeps nothing readable | Later |
-| FX322 | `DotNetListProjects` and the docs pack's `SearchDocs` walk with `SearchOption.AllDirectories`, so a link inside the folder they walk is followed; both could take `WorkspaceWalk` as FX319's searches do | Later |
 | CL88 | Review .NET 11's Blazor analyzer warnings, BL0012 (4 calls) and BL0016 (15 calls), each by its callers, with both rules kept on | Later |
-| FX324 | A peer sub-session's create is sent with the turn's token, so a stop that lands while the peer answers loses the child's id and only the peer's idle timeout ends it (`PeerSession`), as the evals' open did before CL87 | Later |
-| FX323 | `APackInstallsAsAPackageTests` packs at a fixed 1.0.0, so a stale 1.0.0 in the machine's NuGet cache builds its program against old code; it fails locally while CI, with an empty cache, passes | Later |
 | FX348 | The agent's containers can write what the host runs: `/workspace` is the clone, read-write, with each stack's `config/.env`, `up.ps1`, its module, the compose files, `.git`'s hooks and config, and `.claude` | Now, with F42; its fix needs an ADR |
 | FX352 | The runner can write what the root service writes: `../logs:/logs` is the clone's `logs/`, root 777 on Docker Desktop and the runner's on Linux, so it can edit the usage ledger the cost pages, the budgets and the spend count read, or lay a link where root appends next (probed); the pick is a root-owned named volume and a start-up guard like `/state`'s, which waits on FX348's ADR | Now, with FX348 |
-| FX61 | A site whose host has no `ACCOUNTS_SQL_URL` still calls `/account/me` and `/account/providers`, gets `index.html` back and dies on the JSON (the starter's login and chat pages show Blazor's error bar); the client should take a host without accounts as "nobody signed in" (found in CL58) | Fixes |
 | FX252 | The coding agent's chat page lost its Stop button during a ten-minute turn and took messages the server refused as "still answering"; logged since 2026-11-27, waiting for evidence | Waiting for evidence |
 | F90 | WhatsApp as a host | Later |
 | F92 | Voice: the person talks, our API turns it into text behind the chat's seam, the text lands in the box to check (Louis's pick B, 2026-11-11) | Later |
@@ -375,10 +373,15 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (374 done)
+## Fixes (379 done)
 
 | Id | When | What |
 |---|---|---|
+| FX61 | 2026-12-08 | A host without accounts that answers its own page is read as no accounts and nobody signed in, not a JSON error |
+| FX324 | 2026-12-08 | A stop that lands while a peer makes a child no longer loses it: the child is deleted |
+| FX323 | 2026-12-08 | The pack-as-a-package test restores into its own packages folder, never a stale 1.0.0 in the machine's cache |
+| FX322 | 2026-12-08 | `DotNetListProjects` and `SearchDocs` walk with `WorkspaceWalk`, so a link never leads them outside their folder |
+| FX396 | 2026-12-08 | The orchestrator's progress lines fill their holes from their named records, not anonymous objects |
 | FX395 | 2026-12-08 | The MCP and API docs say a caller with no key is recorded as the operator, and F42.3.3 owns what such a caller counts as |
 | FX394 | 2026-12-08 | The audit's readable cap is held to 1 to 256 when an engine is built, limits made in code too |
 | FX393 | 2026-12-08 | The orchestrator's check of a fix reads git with every program the service repository names turned off, so it is truly read-only |

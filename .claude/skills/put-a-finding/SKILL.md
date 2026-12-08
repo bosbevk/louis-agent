@@ -41,7 +41,9 @@ The order matters. The research comes before anything is said, so the recommenda
    - Look up the patterns that fit, on the web that day: Refactoring.Guru, the Gang of Four, Fowler, Microsoft's
      .NET guidance. Never the first pattern that comes to mind.
    - For a package, read its own page and its repository that day: its licence (MIT, Apache or BSD preferred),
-     how it is maintained, its size, and how well it fits.
+     how it is maintained (its last release, whether the repository is archived), the platforms it runs on, its
+     size, and how well it fits. This holds for a package that is only one of the three options too: a card once
+     offered Tmds.LibC as "Linux and macOS" from memory, and its pages said glibc Linux only, archived in 2025.
    - For anything else outside the repo, such as a platform's rule, a price or how others do it, read the source
      itself that day.
 

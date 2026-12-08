@@ -9,6 +9,8 @@ using LouisAgent.SessionStream;
 using LouisAgent.SessionStream.Wire.Replies;
 using LouisAgent.SessionStream.Wire.Requests;
 using LouisAgent.Orchestrator.Messages;
+using LouisAgent.Orchestrator.Messages.Holes.Answers;
+using LouisAgent.Orchestrator.Messages.Holes.Fixes;
 
 namespace LouisAgent.Orchestrator.Client;
 
@@ -23,7 +25,7 @@ internal sealed partial class LouisAgentClient(HttpClient http, string? apiKey)
     /// Task, run and service for louis-agent's usage ledger, so a fix's cost can be added to its run's.
     /// </param>
     /// <param name="cancellationToken">Stops waiting for the API.</param>
-    /// <param name="toolsets">The session's toolsets (F5); null lets louis-agent choose its default.</param>
+    /// <param name="toolsets">The session's toolsets; null lets louis-agent choose its default.</param>
     public async Task<string> CreateSessionAsync(UsageTags? tags = null, CancellationToken cancellationToken = default,
         IReadOnlyList<string>? toolsets = null)
     {
@@ -55,13 +57,8 @@ internal sealed partial class LouisAgentClient(HttpClient http, string? apiKey)
         if (!response.IsSuccessStatusCode)
         {
             string body = await response.Content.ReadAsStringAsync(cancellationToken);
-            return new AgentReply("", [], null,
-                MessageText.Format(OrchestratorToolMessage.HttpFailed,
-                    new
-                    {
-                        Status = (int)response.StatusCode,
-                        Body = body
-                    }));
+            var refused = new HttpFailedHoles((int)response.StatusCode, body);
+            return new AgentReply("", [], null, MessageText.Format(OrchestratorToolMessage.HttpFailed, refused));
         }
 
         return await ReadStreamAsync(await response.Content.ReadAsStreamAsync(cancellationToken), onProgress,
@@ -122,8 +119,8 @@ internal sealed partial class LouisAgentClient(HttpClient http, string? apiKey)
                             block.GetProperty("name").GetString() ?? "?",
                             block.TryGetProperty("input", out var input) ? input.GetRawText() : "{}");
                         tools.Add(call);
-                        onProgress?.Invoke(MessageText.Format(OrchestratorLogMessage.LouisAgentToolCall,
-                            new { Tool = call.Name }));
+                        var called = new LouisAgentToolCallHoles(call.Name);
+                        onProgress?.Invoke(MessageText.Format(OrchestratorLogMessage.LouisAgentToolCall, called));
                     }
                     else if (type == "tool_result")
                     {
@@ -151,7 +148,7 @@ internal sealed partial class LouisAgentClient(HttpClient http, string? apiKey)
                     break;
                 case ErrorReported:
                     error = streamEvent.Data.GetProperty("error").GetProperty("message").GetString();
-                    // FX6: a failed reply still reports what it used, so the fix's cost isn't under-counted.
+                    // A failed reply still reports what it used, so the fix's cost isn't under-counted.
                     if (streamEvent.Data.TryGetProperty("usage", out var failedUsage) &&
                         failedUsage.ValueKind == JsonValueKind.Object)
                         (usage, currency) = ReadUsage(failedUsage);
@@ -202,7 +199,7 @@ internal sealed partial class LouisAgentClient(HttpClient http, string? apiKey)
         }
         catch (JsonException)
         {
-            // FX8: the model sometimes quotes inside a sentence without escaping ("Cher"), which isn't valid JSON.
+            // The model sometimes quotes inside a sentence without escaping ("Cher"), which isn't valid JSON.
             // The fix still happened, so read the fields from the text rather than asking louis-agent to "continue"
             // (and pay for it).
             return ReadLoosely(json);

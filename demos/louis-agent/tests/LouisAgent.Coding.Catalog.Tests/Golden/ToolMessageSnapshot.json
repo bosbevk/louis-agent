@@ -164,6 +164,7 @@
   "NoReadableText": "(no readable text)",
   "NoReason": "A <What> needs a reason, in a sentence.",
   "NoSearchResults": "No results for <Query> (via <Provider>). Try broader or different keywords.",
+  "NoSessionOpened": "it opened no session",
   "NoSiteToSearch": "This host serves no site to search. Open a page from the site's pages instead.",
   "NoSkillsApproved": "No skills are approved yet.",
   "NoSuchRun": "There is no run '<RunId>'. Use the run id you were given.",

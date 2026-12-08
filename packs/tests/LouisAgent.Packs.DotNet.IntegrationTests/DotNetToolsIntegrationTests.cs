@@ -1,5 +1,6 @@
 using LouisAgent.Abstractions.Tools;
 using LouisAgent.Packs.DotNet;
+using LouisAgent.Testing.Secrets;
 
 namespace LouisAgent.Packs.DotNet.IntegrationTests;
 
@@ -27,6 +28,27 @@ public class DotNetToolsIntegrationTests
         catch (IOException)
         {
             /* build servers may hold files briefly */
+        }
+    }
+
+    /// <summary>A link inside the workspace to a folder outside it is not listed through.</summary>
+    [Test]
+    public void ListingProjects_DoesNotFollowALink_OutOfTheWorkspace()
+    {
+        string outside = Directory.CreateTempSubdirectory("dotnet-outside-").FullName;
+        File.WriteAllText(Path.Combine(outside, "Secret.csproj"), "<Project />");
+        File.WriteAllText(Path.Combine(_root, "Inside.csproj"), "<Project />");
+        string link = Path.Combine(_root, "linked");
+        FolderLink.Make(link, outside);
+
+        try
+        {
+            Assert.That(_tools.DotNetListProjects(), Is.EqualTo("Inside.csproj"));
+        }
+        finally
+        {
+            FolderLink.Remove(link);
+            Directory.Delete(outside, recursive: true);
         }
     }
 
@@ -69,6 +91,7 @@ public class DotNetToolsIntegrationTests
         Assert.That(result, Does.Not.Contain("Generated.csproj"));
     }
 
+    /// <summary>A small console app in the workspace, with the program given.</summary>
     private void WriteConsoleApp(string name, string program)
     {
         string dir = Directory.CreateDirectory(Path.Combine(_root, name)).FullName;

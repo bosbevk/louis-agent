@@ -19,12 +19,15 @@ namespace LouisAgent.Web.Accounts.Client;
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0045-typed-answers-and-a-shared-contract.md">ADR 0045: typed answers and a shared contract</seealso>
 public sealed class AccountApi(HttpClient http)
 {
-    /// <summary>Who is signed in, or null when nobody is (a 401) or the instance has no accounts (a 404).</summary>
+    /// <summary>
+    /// Who is signed in, or null when nobody is (a 401) or the instance has no accounts (a 404, or its own page).
+    /// </summary>
     public async Task<AccountInfo?> MeAsync()
     {
         using var response = await SendAsync(HttpMethod.Get, "account/me", refuse: false);
         if (response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.NotFound) return null;
         await ThrowIfRefusedAsync(response);
+        if (!IsFromTheAccountRoutes(response)) return null;
         return await response.Content.ReadFromJsonAsync<AccountInfo>(AccountJson.Web);
     }
 
@@ -32,16 +35,26 @@ public sealed class AccountApi(HttpClient http)
     public async Task<bool> EnabledAsync()
     {
         using var response = await SendAsync(HttpMethod.Get, "account/providers", refuse: false);
-        return response.IsSuccessStatusCode;
+        return response.IsSuccessStatusCode && IsFromTheAccountRoutes(response);
     }
 
+    /// <summary>
+    /// The account routes answer JSON. A host without them answers its own page to an address it doesn't map, so a
+    /// page is no accounts, never an answer to read.
+    /// </summary>
+    private static bool IsFromTheAccountRoutes(HttpResponseMessage response) =>
+        response.Content.Headers.ContentType?.MediaType?.EndsWith("json", StringComparison.OrdinalIgnoreCase) == true;
+
+    /// <summary>Makes an account; its email is confirmed before it can sign in.</summary>
     public Task RegisterAsync(RegisterBody body) => PostAsync("account/register", body);
 
     /// <summary>Signs in with the cookie; a refusal carries Identity's code (Failed, LockedOut, NotAllowed).</summary>
     public Task LoginAsync(LoginBody body) => PostAsync("account/login?useCookies=true", body);
 
+    /// <summary>Signs out, dropping the cookie.</summary>
     public Task LogoutAsync() => PostAsync("account/logout", null);
 
+    /// <summary>Sends the confirmation email again.</summary>
     public Task ResendConfirmationAsync(ResendConfirmationBody body) =>
         PostAsync("account/resendConfirmationEmail", body);
 
@@ -53,48 +66,55 @@ public sealed class AccountApi(HttpClient http)
         using var _ = await SendAsync(HttpMethod.Get, url);
     }
 
+    /// <summary>Asks for a reset link by email.</summary>
     public Task ForgotPasswordAsync(ForgotPasswordBody body) => PostAsync("account/forgotPassword", body);
 
+    /// <summary>Sets a new password with the code the reset link carried.</summary>
     public Task ResetPasswordAsync(ResetPasswordBody body) => PostAsync("account/resetPassword", body);
 
     /// <summary>A new email (confirmed again) or a new password with the old one.</summary>
     public Task ChangeInfoAsync(InfoBody body) => PostAsync("account/manage/info", body);
 
+    /// <summary>Changes the profile, and hands back the account as it is now.</summary>
     public async Task<AccountInfo> UpdateProfileAsync(ProfileBody body)
     {
         using var response = await SendAsync(HttpMethod.Put, "account/profile", body);
         return (await response.Content.ReadFromJsonAsync<AccountInfo>(AccountJson.Web))!;
     }
 
+    /// <summary>Deletes the signed-in person's account.</summary>
     public async Task DeleteAccountAsync()
     {
         using var _ = await SendAsync(HttpMethod.Delete, "account");
     }
 
-    /// <summary>Takes a provider off the account (F61.3); the last way in is refused without a password.</summary>
+    /// <summary>Takes a provider off the account; the last way in is refused without a password.</summary>
     public async Task UnlinkAsync(string provider)
     {
         using var _ = await SendAsync(HttpMethod.Delete, $"account/external/{Uri.EscapeDataString(provider)}");
     }
 
-    /// <summary>A first password for an account that came in through a provider (F61.3).</summary>
+    /// <summary>A first password for an account that came in through a provider.</summary>
     public Task SetPasswordAsync(SetPasswordBody body) => PostAsync("account/password", body);
 
-    /// <summary>The options the browser needs to make a passkey (F61.5), as Identity wrote them.</summary>
+    /// <summary>The options the browser needs to make a passkey, as Identity wrote them.</summary>
     public async Task<string> PasskeyCreationOptionsAsync()
     {
         using var response = await SendAsync(HttpMethod.Post, "account/passkeys/options");
         return await response.Content.ReadAsStringAsync();
     }
 
+    /// <summary>Keeps the passkey the browser made.</summary>
     public Task AddPasskeyAsync(PasskeyBody body) => PostAsync("account/passkeys", body);
 
+    /// <summary>The passkeys on the account; none when the reply is empty.</summary>
     public async Task<PasskeysReply> PasskeysAsync()
     {
         using var response = await SendAsync(HttpMethod.Get, "account/passkeys");
         return await response.Content.ReadFromJsonAsync<PasskeysReply>(AccountJson.Web) ?? new PasskeysReply([]);
     }
 
+    /// <summary>Takes a passkey off the account.</summary>
     public async Task RemovePasskeyAsync(string id)
     {
         using var _ = await SendAsync(HttpMethod.Delete, $"account/passkeys/{Uri.EscapeDataString(id)}");
@@ -112,19 +132,22 @@ public sealed class AccountApi(HttpClient http)
     /// <summary>Signs in with the credential the browser got; a refusal carries Identity's code.</summary>
     public Task PasskeyLoginAsync(PasskeyLoginBody body) => PostAsync("account/passkeys/login", body);
 
-    /// <summary>Two-factor's state, or a change to it (F61.5): an empty body only reads.</summary>
+    /// <summary>Two-factor's state, or a change to it: an empty body only reads.</summary>
     public async Task<TwoFactorReply> TwoFactorAsync(TwoFactorBody body)
     {
         using var response = await SendAsync(HttpMethod.Post, "account/manage/2fa", body);
         return (await response.Content.ReadFromJsonAsync<TwoFactorReply>(AccountJson.Web))!;
     }
 
+    /// <summary>The sign-in providers this instance offers; one with no accounts offers none.</summary>
     public async Task<ProvidersReply> ProvidersAsync()
     {
         using var response = await SendAsync(HttpMethod.Get, "account/providers");
+        if (!IsFromTheAccountRoutes(response)) return new ProvidersReply([]);
         return (await response.Content.ReadFromJsonAsync<ProvidersReply>(AccountJson.Web))!;
     }
 
+    /// <summary>One post whose reply nobody needs to read.</summary>
     private async Task PostAsync(string url, object? body)
     {
         using var _ = await SendAsync(HttpMethod.Post, url, body);

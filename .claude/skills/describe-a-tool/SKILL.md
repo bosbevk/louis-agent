@@ -46,7 +46,9 @@ Five stops come first.
 7. **Word its answers.** An error says what went wrong and what to do instead, in its message enum, never a bare
    "not found" or a stack trace (Anthropic, *prompt-engineer your error responses*).
 8. **Walk the impact.** Every voice and skill that names the tool, every eval conversation that could reach it, and
-   the tools beside it that the new words could steal calls from or send calls to.
+   the tools beside it that the new words could steal calls from or send calls to. Name every eval whose recordings
+   hold the tool: a recorded model call is keyed on each tool's name, description and schema (`ModelAsk`), so a
+   changed description makes those replays miss until a paid re-record.
 9. **Regenerate the goldens and read their diff**: `ModelRequestSnapshot.json` and `ToolMessageSnapshot.json` for
    the coding catalog, a pack's own `*ToolMessageSnapshot.json`, and `FrameworkSessionSnapshot.json` where the
    framework Orbi has the tool ([Write and run tests](../../../src/docs/guides/write-tests.md#regenerate-a-golden-file)).
@@ -80,6 +82,9 @@ Sonnet 5.5 refuse (Anthropic, *Ask for an explanation, not reasoning*).
 - What the model saw with tool search on was read, the skill's list and `loaded:` included.
 - Every claim in the words is something the code does, and `[ToolEffect]` agrees; every number has its row in
   `ToolDescriptionNumbersTests`.
+- A change to what a tool does, with no change to its words, is read against its words too: one that makes them
+  untrue keeps the behaviour to the words first (as `DotNetListProjects` kept its own skip list), and changes the
+  words only where it can't, with the re-record named.
 - Near tools each say when the other is the one, by name.
 - No name, date or id, no identity or other pack named, no ask for reasoning.
 - The goldens' diff is only the change, and the pack's and the rules' tests pass.

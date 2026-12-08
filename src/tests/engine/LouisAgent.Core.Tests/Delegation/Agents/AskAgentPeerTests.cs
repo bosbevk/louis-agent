@@ -202,4 +202,18 @@ public class AskAgentPeerTests
 
         Assert.That(await AskAsync(handler), Does.StartWith("Error: testprod's reply couldn't be read"));
     }
+
+    /// <summary>A peer that opens no session says so in the answer, in the words of the message.</summary>
+    [Test]
+    public async Task ACreateWithNoSession_SaysItOpenedNone()
+    {
+        var handler = new StubHandler(request => request.Method.Method switch
+        {
+            "POST" => Json(HttpStatusCode.Created, "{}"),
+            _ => new HttpResponseMessage(HttpStatusCode.OK)
+        });
+
+        Assert.That(await AskAsync(handler),
+            Does.StartWith("Error: testprod's reply couldn't be read (it opened no session)."));
+    }
 }

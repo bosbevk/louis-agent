@@ -29,8 +29,12 @@ summarise it.
 **Both searches walk the tree the same way, and stay inside the workspace.** `SearchWorkspace` and `FindFiles` take
 their files from one walk, `WorkspaceWalk` in `LouisAgent.Abstractions`, which looks at each entry before it goes
 into it. It never goes through a symbolic link or a Windows junction, so a link to a folder outside the workspace
-shows nothing from there, and a link back up the tree can't send the walk round in a loop. It also never goes into
-the folders the tools skip: `.git`, `.idea`, `.vs`, `bin`, `obj`, `node_modules` and `packages`. `FindFiles` then
+shows nothing from there, and a link back up the tree can't send the walk round in a loop. A folder it found is
+asked again just before the walk opens it, so one swapped for a link while it waited its turn isn't walked through
+either, and `SearchWorkspace` reads each file through the walk's `ReadLines`, which asks the same of the file, and of
+every folder between it and the workspace, as it opens it. A swap can still land between that check and the opening, so the window is shorter, not closed;
+a no-follow open would close it, and FX399 plans one. It also
+never goes into the folders the tools skip: `.git`, `.idea`, `.vs`, `bin`, `obj`, `node_modules` and `packages`. `FindFiles` then
 matches each file's name against the pattern, `*` for any characters and `?` for one, with case ignored on every
 system, and lists at most 500. A text search stops as soon as it has the lines it was asked for.
 
@@ -106,7 +110,10 @@ the project's own code, a restore reaches package feeds, and a script can do any
 tool of theirs that starts a process is declared destructive, open-world and not idempotent, whatever command it
 means to run. That holds for the info probes too, `DotNetSdkInfo`, `BashInfo`, `PowerShellInfo` and `PythonInfo`,
 though each runs only a fixed command. The one exception is `DotNetListProjects`, which starts no process and only
-lists the workspace's files, so it is read-only, idempotent and closed-world.
+lists the workspace's files, so it is read-only, idempotent and closed-world. It walks the workspace with the same
+`WorkspaceWalk` the files pack's searches use, which never goes through a link, so a link inside the workspace can't
+make it list projects outside. It skips only the build output its description names, `bin`, `obj`, `node_modules`
+and `.git`, and lists a project in a folder named `packages`, since source can live there.
 
 A script or a project they are given by its path is found the way the files pack finds a file, through
 `WorkspaceBoundary`: the path is relative to the workspace, never above it and never through a symbolic link, and a
