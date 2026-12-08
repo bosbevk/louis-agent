@@ -16,8 +16,14 @@ namespace LouisAgent.Core.Delegation.SubSessions.Peers;
 /// A sub-session's life on a peer: opened, sent the task, read to the end, kept for a follow-up or deleted. Every
 /// failure is an answer the model can act on, never a crash, for the asked agents and the lookup agents alike.
 /// </summary>
-internal sealed class PeerSession(PeerHttp http, SubSessionMessenger messenger)
+internal sealed class PeerSession(PeerHttp http, SubSessionMessenger messenger, TimeProvider time)
 {
+    /// <summary>
+    /// How long a create still has once the turn is stopped: long enough to read the child's id so it can be
+    /// deleted, short enough that a peer that hangs never holds a stopped chat.
+    /// </summary>
+    internal static readonly TimeSpan CreateGraceAfterStop = TimeSpan.FromSeconds(5);
+
     /// <summary>
     /// The whole path, built once per tool class: the peer's API, the messenger and the roll-up into
     /// <paramref name="usageSink"/>.
@@ -26,7 +32,7 @@ internal sealed class PeerSession(PeerHttp http, SubSessionMessenger messenger)
         IReadOnlyDictionary<Uri, string>? keys = null)
     {
         var peer = new PeerHttp(http, apiKey, keys);
-        return new PeerSession(peer, new SubSessionMessenger(peer, new UsageRollUp(usageSink, time)));
+        return new PeerSession(peer, new SubSessionMessenger(peer, new UsageRollUp(usageSink, time)), time);
     }
 
     /// <summary>
@@ -45,9 +51,11 @@ internal sealed class PeerSession(PeerHttp http, SubSessionMessenger messenger)
         string? sessionId = null;
         try
         {
-            // Once sent, the create waits only on its timeout, so a stop can't lose a child the peer has already made.
+            // Once sent, a stop gives the create a short grace rather than ending it, so the id of a child the peer has
+            // already made is still read and deleted; a peer that hangs past the grace leaves it to its idle timeout.
             cancellationToken.ThrowIfCancellationRequested();
-            using var createTimeout = new CancellationTokenSource(timeout);
+            using var createTimeout = new CancellationTokenSource(timeout, time);
+            using var onStop = cancellationToken.Register(() => createTimeout.CancelAfter(CreateGraceAfterStop));
             using var create = http.Request(HttpMethod.Post, new Uri(peer, "v1/sessions"), createBody);
             using var created = await http.SendAsync(create, createTimeout.Token);
             string createdBody = await created.Content.ReadAsStringAsync(createTimeout.Token);

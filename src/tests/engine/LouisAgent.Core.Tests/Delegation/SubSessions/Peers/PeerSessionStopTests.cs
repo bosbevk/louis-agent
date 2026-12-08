@@ -2,6 +2,8 @@ using System.Net;
 using LouisAgent.Abstractions.Sessions;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Delegation.Agents;
+using LouisAgent.Core.Delegation.SubSessions.Peers;
+using Microsoft.Extensions.Time.Testing;
 using static LouisAgent.Core.Tests.Delegation.FakePeer;
 
 namespace LouisAgent.Core.Tests.Delegation.SubSessions.Peers;
@@ -14,6 +16,25 @@ public class PeerSessionStopTests
 {
     /// <summary>An asker that may ask testprod.</summary>
     private static readonly FakeIdentity Guide = new("guide", voice: "testprod/voice-en", calls: ["testprod"]);
+
+    /// <summary>How long a test waits in real time for what the fake clock should already have ended.</summary>
+    private static readonly TimeSpan RealWait = TimeSpan.FromSeconds(10);
+
+    /// <summary>A peer that takes the create and never answers it, until the call gives up.</summary>
+    private sealed class HungCreate : HttpMessageHandler
+    {
+        /// <summary>Set once the create has reached the peer.</summary>
+        public TaskCompletionSource Creating { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        /// <summary>Holds the create until its token ends it.</summary>
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,
+            CancellationToken cancellationToken)
+        {
+            Creating.TrySetResult();
+            await Task.Delay(Timeout.Infinite, cancellationToken);
+            return new HttpResponseMessage(HttpStatusCode.InternalServerError);
+        }
+    }
 
     /// <summary>The child is deleted, though the turn was stopped before the peer answered the create.</summary>
     [Test]
@@ -30,6 +51,30 @@ public class PeerSessionStopTests
                 tools.AskAgent("testprod", "Find the price.", cancellationToken: stop.Token));
 
         Assert.That(handler.Deleted, Is.True);
+    }
+
+    /// <summary>A stop while the peer never answers the create ends the call once the grace is up.</summary>
+    [Test]
+    public async Task AStopDuringAHungCreate_GivesUpAfterTheGrace()
+    {
+        var clock = new FakeTimeProvider(DateTimeOffset.UnixEpoch);
+        using var stop = new CancellationTokenSource();
+        var handler = new HungCreate();
+        var testprod = new FakeIdentity("testprod", voice: "testprod/voice-en");
+        var tools = new AskAgentTools(FakePeer.Peers, [Guide, testprod], "the-key", new DelegationLimits(),
+            http: new HttpClient(handler), time: clock);
+
+        // The ask starts, and the peer takes the create and never answers it.
+        Task<string> asking;
+        using (TurnIdentity.Use(TurnIdentity.Of(Guide)))
+            asking = tools.AskAgent("testprod", "Find the price.", cancellationToken: stop.Token);
+        await handler.Creating.Task.WaitAsync(RealWait);
+
+        // The stop, then the grace passes on the clock; a real wait bounds the test if the call doesn't end.
+        await stop.CancelAsync();
+        clock.Advance(PeerSession.CreateGraceAfterStop);
+
+        Assert.CatchAsync<OperationCanceledException>(() => asking.WaitAsync(RealWait));
     }
 
     /// <summary>
