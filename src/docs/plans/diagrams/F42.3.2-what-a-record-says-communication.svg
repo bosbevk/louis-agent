@@ -1,5 +1,5 @@
-<svg viewBox="-24 -24 1560.4 1092" width="1560.4" height="1092" role="img" aria-label="F42.3.2 What a record says: a host opens the record, makes a tool's function, and a call is written" xmlns="http://www.w3.org/2000/svg">
-  <title>F42.3.2 What a record says: a host opens the record, makes a tool's function, and a call is written</title>
+<svg viewBox="-24 -24 1643.2 1123" width="1643.2" height="1123" role="img" aria-label="F42.3.2 What a record says: a host opens the record, builds an engine, and a call is written" xmlns="http://www.w3.org/2000/svg">
+  <title>F42.3.2 What a record says: a host opens the record, builds an engine, and a call is written</title>
   <style>svg {
   --ground: #ffffff; --line: #d9dce0; --text: #15171a; --quiet: #5f656d; --chip: #eceef1; --accent: #3b6fc4; --blue-fill: #e3ecfa; --blue-line: #3b78e7; --blue-ink: #1d4ea6; --green-fill: #e2f3e7; --green-line: #2fa354; --green-ink: #17703a; --violet-fill: #e2dfff; --violet-line: #6b4dff; --violet-ink: #3a22c4; --teal-fill: #def2ef; --teal-line: #22a596; --teal-ink: #116f64; --red-fill: #f9e1e6; --red-line: #e2456c; --red-ink: #a51d42; --amber-fill: #fbeedd; --amber-line: #ef9a2d; --amber-ink: #a35d0c;
   --mono: var(--bs-font-monospace, "Geist Mono", ui-monospace, Menlo, Consolas, monospace);
@@ -190,78 +190,80 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <stop class="mrq-glass-1" offset="1" />
     </linearGradient>
   </defs>
-  <rect class="ground" x="-24" y="-24" width="1560.4" height="1092" rx="14" />
+  <rect class="ground" x="-24" y="-24" width="1643.2" height="1123" rx="14" />
   <g class="drawing" transform="translate(0 0)">
-    <path class="mrq-light" d="M-24 84a780.2 170 0 1 0 1560.4 0a780.2 170 0 1 0 -1560.4 0Z" />
-    <text class="mrq-title" x="16" y="14" text-anchor="start">F42.3.2 What a record says: a host opens the record, makes a tool's function, and a call is written</text>
-    <text class="pic-group" x="1496.4" y="14" text-anchor="end">Sequence diagram</text>
-    <rect class="mrq-rule" x="0" y="26" width="1512.4" height="1" rx="0" />
+    <path class="mrq-light" d="M-24 84a821.6 170 0 1 0 1643.2 0a821.6 170 0 1 0 -1643.2 0Z" />
+    <text class="mrq-title" x="16" y="14" text-anchor="start">F42.3.2 What a record says: a host opens the record, builds an engine, and a call is written</text>
+    <text class="pic-group" x="1579.2" y="14" text-anchor="end">Sequence diagram</text>
+    <rect class="mrq-rule" x="0" y="26" width="1595.2" height="1" rx="0" />
     <g class="seq-drawing" transform="translate(0 48)">
-      <rect class="seq-life" x="93.3" y="104" width="1.5" height="748" rx="0" />
-      <rect class="seq-life" x="302.5" y="104" width="1.5" height="748" rx="0" />
-      <rect class="seq-life" x="587.5" y="104" width="1.5" height="748" rx="0" />
-      <rect class="seq-life" x="829.6" y="104" width="1.5" height="748" rx="0" />
-      <rect class="seq-life" x="1071.7" y="104" width="1.5" height="748" rx="0" />
-      <rect class="seq-life" x="1363.7" y="104" width="1.5" height="748" rx="0" />
-      <rect class="seq-beam seq-beam-glow" x="94" y="149" width="209.2" height="8" rx="0" />
-      <rect class="seq-beam" x="94" y="152" width="201.2" height="2" rx="0" />
-      <path class="pic-march" d="M94 153H295.2" />
-      <path class="seq-tip" d="M295.2 153H303.2" marker-end="url(#arrow-blue)" />
+      <rect class="seq-life" x="93.3" y="104" width="1.5" height="779" rx="0" />
+      <rect class="seq-life" x="350.3" y="104" width="1.5" height="779" rx="0" />
+      <rect class="seq-life" x="670.3" y="104" width="1.5" height="779" rx="0" />
+      <rect class="seq-life" x="912.4" y="104" width="1.5" height="779" rx="0" />
+      <rect class="seq-life" x="1154.5" y="104" width="1.5" height="779" rx="0" />
+      <rect class="seq-life" x="1446.5" y="104" width="1.5" height="779" rx="0" />
+      <rect class="seq-beam seq-beam-glow" x="94" y="149" width="257" height="8" rx="0" />
+      <rect class="seq-beam" x="94" y="152" width="249" height="2" rx="0" />
+      <path class="pic-march" d="M94 153H343" />
+      <path class="seq-tip" d="M343 153H351" marker-end="url(#arrow-blue)" />
       <circle class="mrq-node" cx="94" cy="153" r="4.5" />
-      <text class="seq-call-words" x="198.6" y="144" text-anchor="middle">OpenAsync</text>
-      <rect class="seq-beam seq-beam-glow" x="303.2" y="200" width="285" height="8" rx="0" />
-      <rect class="seq-beam" x="303.2" y="203" width="277" height="2" rx="0" />
-      <path class="pic-march" d="M303.2 204H580.2" />
-      <path class="seq-tip" d="M580.2 204H588.2" marker-end="url(#arrow-blue)" />
-      <circle class="mrq-node" cx="303.2" cy="204" r="4.5" />
-      <text class="seq-call-words" x="445.7" y="195" text-anchor="middle">OpenAsync, in one locked turn</text>
-      <rect class="seq-cover" x="443.7" y="230" width="289" height="50" rx="12" />
-      <rect class="mrq-glass" x="443.7" y="230" width="289" height="50" rx="12" />
-      <text class="pic-text" x="588.2" y="251" text-anchor="middle">strict scan first: a line it can't read</text>
-      <text class="pic-text" x="588.2" y="267" text-anchor="middle">stops here, nothing written</text>
-      <path class="seq-answer" d="M588.2 346H303.2" marker-end="url(#arrow)" />
-      <circle class="seq-quiet-node" cx="588.2" cy="346" r="4.5" />
-      <text class="seq-answer-words" x="445.7" y="322" text-anchor="middle">WriterOpened once, then the unknown</text>
-      <text class="seq-answer-words" x="445.7" y="337" text-anchor="middle">ends, to chain</text>
-      <rect class="seq-beam seq-beam-glow" x="94" y="393" width="736.3" height="8" rx="0" />
-      <rect class="seq-beam" x="94" y="396" width="728.3" height="2" rx="0" />
-      <path class="pic-march" d="M94 397H822.3" />
-      <path class="seq-tip" d="M822.3 397H830.3" marker-end="url(#arrow-blue)" />
-      <circle class="mrq-node" cx="94" cy="397" r="4.5" />
-      <text class="seq-call-words" x="462.2" y="388" text-anchor="middle">For(method), for each tool</text>
-      <path class="seq-answer" d="M830.3 463H94" marker-end="url(#arrow)" />
-      <circle class="seq-quiet-node" cx="830.3" cy="463" r="4.5" />
-      <text class="seq-answer-words" x="462.2" y="439" text-anchor="middle">its effect and readable rules, or</text>
-      <text class="seq-answer-words" x="462.2" y="454" text-anchor="middle">refused at start</text>
-      <rect class="seq-beam seq-beam-glow" x="1072.4" y="510" width="292" height="8" rx="0" />
-      <rect class="seq-beam" x="1072.4" y="513" width="284" height="2" rx="0" />
-      <path class="pic-march" d="M1072.4 514H1356.4" />
-      <path class="seq-tip" d="M1356.4 514H1364.4" marker-end="url(#arrow-blue)" />
-      <circle class="mrq-node" cx="1072.4" cy="514" r="4.5" />
-      <text class="seq-call-words" x="1218.4" y="505" text-anchor="middle">the model's call, with its arguments</text>
-      <rect class="seq-cover" x="1216.4" y="540" width="296" height="66" rx="12" />
-      <rect class="mrq-glass" x="1216.4" y="540" width="296" height="66" rx="12" />
-      <text class="pic-text" x="1364.4" y="561" text-anchor="middle">read as the binder reads; marked kept up</text>
-      <text class="pic-text" x="1364.4" y="577" text-anchor="middle">to 256, the rest hashed; a visitor's all</text>
-      <text class="pic-text" x="1364.4" y="593" text-anchor="middle">hashed</text>
-      <rect class="seq-beam seq-beam-glow back" x="303.2" y="668" width="1061.2" height="8" rx="0" />
-      <rect class="seq-beam back" x="311.2" y="671" width="1053.2" height="2" rx="0" />
-      <path class="pic-march" d="M1364.4 672H311.2" />
-      <path class="seq-tip" d="M311.2 672H303.2" marker-end="url(#arrow-blue)" />
-      <circle class="mrq-node" cx="1364.4" cy="672" r="4.5" />
-      <text class="seq-call-words" x="833.8" y="648" text-anchor="middle">ToolCall start: arguments, effect</text>
-      <text class="seq-call-words" x="833.8" y="663" text-anchor="middle">source, hash key id</text>
-      <rect class="seq-cover" x="165.7" y="698" width="275" height="50" rx="12" />
-      <rect class="mrq-glass" x="165.7" y="698" width="275" height="50" rx="12" />
-      <text class="pic-text" x="303.2" y="719" text-anchor="middle">bytes made before the turn: a failure</text>
-      <text class="pic-text" x="303.2" y="735" text-anchor="middle">refuses one call</text>
-      <rect class="seq-beam seq-beam-glow" x="303.2" y="810" width="285" height="8" rx="0" />
-      <rect class="seq-beam" x="303.2" y="813" width="277" height="2" rx="0" />
-      <path class="pic-march" d="M303.2 814H580.2" />
-      <path class="seq-tip" d="M580.2 814H588.2" marker-end="url(#arrow-blue)" />
-      <circle class="mrq-node" cx="303.2" cy="814" r="4.5" />
-      <text class="seq-call-words" x="445.7" y="790" text-anchor="middle">the chained line, flushed before an</text>
-      <text class="seq-call-words" x="445.7" y="805" text-anchor="middle">effect runs</text>
+      <text class="seq-call-words" x="222.5" y="144" text-anchor="middle">OpenAsync, logging both key ids</text>
+      <rect class="seq-beam seq-beam-glow" x="351" y="200" width="320" height="8" rx="0" />
+      <rect class="seq-beam" x="351" y="203" width="312" height="2" rx="0" />
+      <path class="pic-march" d="M351 204H663" />
+      <path class="seq-tip" d="M663 204H671" marker-end="url(#arrow-blue)" />
+      <circle class="mrq-node" cx="351" cy="204" r="4.5" />
+      <text class="seq-call-words" x="511" y="195" text-anchor="middle">OpenAsync, in one locked turn</text>
+      <rect class="seq-cover" x="526.5" y="230" width="289" height="50" rx="12" />
+      <rect class="mrq-glass" x="526.5" y="230" width="289" height="50" rx="12" />
+      <text class="pic-text" x="671" y="251" text-anchor="middle">strict scan first: a line it can't read</text>
+      <text class="pic-text" x="671" y="267" text-anchor="middle">stops here, nothing written</text>
+      <path class="seq-answer" d="M671 346H351" marker-end="url(#arrow)" />
+      <circle class="seq-quiet-node" cx="671" cy="346" r="4.5" />
+      <text class="seq-answer-words" x="511" y="322" text-anchor="middle">WriterClaim once, then the unknown ends,</text>
+      <text class="seq-answer-words" x="511" y="337" text-anchor="middle">to chain</text>
+      <rect class="seq-beam seq-beam-glow" x="94" y="408" width="819.1" height="8" rx="0" />
+      <rect class="seq-beam" x="94" y="411" width="811.1" height="2" rx="0" />
+      <path class="pic-march" d="M94 412H905.1" />
+      <path class="seq-tip" d="M905.1 412H913.1" marker-end="url(#arrow-blue)" />
+      <circle class="mrq-node" cx="94" cy="412" r="4.5" />
+      <text class="seq-call-words" x="503.6" y="388" text-anchor="middle">build: the key from AgentOptions,</text>
+      <text class="seq-call-words" x="503.6" y="403" text-anchor="middle">For(method) per tool</text>
+      <path class="seq-answer" d="M913.1 478H94" marker-end="url(#arrow)" />
+      <circle class="seq-quiet-node" cx="913.1" cy="478" r="4.5" />
+      <text class="seq-answer-words" x="503.6" y="454" text-anchor="middle">each tool's effect and readable rules,</text>
+      <text class="seq-answer-words" x="503.6" y="469" text-anchor="middle">or refused at start</text>
+      <rect class="seq-beam seq-beam-glow" x="1155.2" y="525" width="292" height="8" rx="0" />
+      <rect class="seq-beam" x="1155.2" y="528" width="284" height="2" rx="0" />
+      <path class="pic-march" d="M1155.2 529H1439.2" />
+      <path class="seq-tip" d="M1439.2 529H1447.2" marker-end="url(#arrow-blue)" />
+      <circle class="mrq-node" cx="1155.2" cy="529" r="4.5" />
+      <text class="seq-call-words" x="1301.2" y="520" text-anchor="middle">the model's call, with its arguments</text>
+      <rect class="seq-cover" x="1299.2" y="555" width="296" height="82" rx="12" />
+      <rect class="mrq-glass" x="1299.2" y="555" width="296" height="82" rx="12" />
+      <text class="pic-text" x="1447.2" y="576" text-anchor="middle">read as the binder reads; marked kept to</text>
+      <text class="pic-text" x="1447.2" y="592" text-anchor="middle">256 unless a URL; the rest hashed; a</text>
+      <text class="pic-text" x="1447.2" y="608" text-anchor="middle">visitor's all hashed under the process</text>
+      <text class="pic-text" x="1447.2" y="624" text-anchor="middle">key</text>
+      <rect class="seq-beam seq-beam-glow back" x="351" y="699" width="1096.2" height="8" rx="0" />
+      <rect class="seq-beam back" x="359" y="702" width="1088.2" height="2" rx="0" />
+      <path class="pic-march" d="M1447.2 703H359" />
+      <path class="seq-tip" d="M359 703H351" marker-end="url(#arrow-blue)" />
+      <circle class="mrq-node" cx="1447.2" cy="703" r="4.5" />
+      <text class="seq-call-words" x="899.1" y="679" text-anchor="middle">ToolCall line (an effect's start; every</text>
+      <text class="seq-call-words" x="899.1" y="694" text-anchor="middle">call's end)</text>
+      <rect class="seq-cover" x="213.5" y="729" width="275" height="50" rx="12" />
+      <rect class="mrq-glass" x="213.5" y="729" width="275" height="50" rx="12" />
+      <text class="pic-text" x="351" y="750" text-anchor="middle">bytes made before the turn: a failure</text>
+      <text class="pic-text" x="351" y="766" text-anchor="middle">refuses one call</text>
+      <rect class="seq-beam seq-beam-glow" x="351" y="841" width="320" height="8" rx="0" />
+      <rect class="seq-beam" x="351" y="844" width="312" height="2" rx="0" />
+      <path class="pic-march" d="M351 845H663" />
+      <path class="seq-tip" d="M663 845H671" marker-end="url(#arrow-blue)" />
+      <circle class="mrq-node" cx="351" cy="845" r="4.5" />
+      <text class="seq-call-words" x="511" y="821" text-anchor="middle">the chained line, flushed before an</text>
+      <text class="seq-call-words" x="511" y="836" text-anchor="middle">effect runs</text>
       <rect class="seq-badge tone-blue" x="72" y="0" width="44" height="44" rx="13" />
       <g class="pic-badge-icon" transform="translate(83 11) scale(0.9167)">
         <path d="M3 4m0 3a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v2a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3z" />
@@ -271,31 +273,32 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       </g>
       <text class="seq-name" x="94" y="68" text-anchor="middle">The host (AgentHost)</text>
       <circle class="mrq-node" cx="94" cy="104" r="4.5" />
-      <rect class="seq-badge tone-violet" x="281.2" y="0" width="44" height="44" rx="13" />
-      <g class="pic-badge-icon" transform="translate(292.2 11) scale(0.9167)">
+      <rect class="seq-badge tone-violet" x="329" y="0" width="44" height="44" rx="13" />
+      <g class="pic-badge-icon" transform="translate(340 11) scale(0.9167)">
         <path d="M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1 -8.5 15a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3" />
       </g>
-      <text class="seq-name" x="303.2" y="68" text-anchor="middle">ChainedAuditSink</text>
-      <circle class="mrq-node" cx="303.2" cy="104" r="4.5" />
-      <rect class="seq-badge tone-amber" x="566.2" y="0" width="44" height="44" rx="13" />
-      <g class="pic-badge-icon" transform="translate(577.2 11) scale(0.9167)">
+      <text class="seq-name" x="351" y="68" text-anchor="middle">ChainedAuditSink</text>
+      <circle class="mrq-node" cx="351" cy="104" r="4.5" />
+      <rect class="seq-badge tone-amber" x="649" y="0" width="44" height="44" rx="13" />
+      <g class="pic-badge-icon" transform="translate(660 11) scale(0.9167)">
         <path d="M14 3v4a1 1 0 0 0 1 1h4" />
         <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" />
         <path d="M9 9l1 0" />
         <path d="M9 13l6 0" />
         <path d="M9 17l6 0" />
       </g>
-      <text class="seq-name" x="588.2" y="68" text-anchor="middle">AuditFileStore, format-2</text>
-      <circle class="mrq-node" cx="588.2" cy="104" r="4.5" />
-      <rect class="seq-badge tone-violet" x="808.3" y="0" width="44" height="44" rx="13" />
-      <g class="pic-badge-icon" transform="translate(819.3 11) scale(0.9167)">
+      <text class="seq-name" x="671" y="68" text-anchor="middle">AuditFileStore, format-2</text>
+      <circle class="mrq-node" cx="671" cy="104" r="4.5" />
+      <rect class="seq-badge tone-violet" x="891.1" y="0" width="44" height="44" rx="13" />
+      <g class="pic-badge-icon" transform="translate(902.1 11) scale(0.9167)">
         <path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065z" />
         <path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" />
       </g>
-      <text class="seq-name" x="830.3" y="68" text-anchor="middle">ToolFunctionOptions</text>
-      <circle class="mrq-node" cx="830.3" cy="104" r="4.5" />
-      <rect class="seq-badge tone-violet" x="1050.4" y="0" width="44" height="44" rx="13" />
-      <g class="pic-badge-icon" transform="translate(1061.4 11) scale(0.9167)">
+      <text class="seq-name" x="913.1" y="68" text-anchor="middle">AgentEngine,</text>
+      <text class="seq-name" x="913.1" y="88" text-anchor="middle">ToolFunctionOptions</text>
+      <circle class="mrq-node" cx="913.1" cy="104" r="4.5" />
+      <rect class="seq-badge tone-violet" x="1133.2" y="0" width="44" height="44" rx="13" />
+      <g class="pic-badge-icon" transform="translate(1144.2 11) scale(0.9167)">
         <path d="M5 5m0 1a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1z" />
         <path d="M9 9h6v6h-6z" />
         <path d="M3 10h2" />
@@ -307,18 +310,18 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
         <path d="M14 21v-2" />
         <path d="M10 21v-2" />
       </g>
-      <text class="seq-name" x="1072.4" y="68" text-anchor="middle">The tool loop or the MCP</text>
-      <text class="seq-name" x="1072.4" y="88" text-anchor="middle">server</text>
-      <circle class="mrq-node" cx="1072.4" cy="104" r="4.5" />
-      <rect class="seq-badge tone-violet" x="1342.4" y="0" width="44" height="44" rx="13" />
-      <g class="pic-badge-icon" transform="translate(1353.4 11) scale(0.9167)">
+      <text class="seq-name" x="1155.2" y="68" text-anchor="middle">The tool loop or the MCP</text>
+      <text class="seq-name" x="1155.2" y="88" text-anchor="middle">server</text>
+      <circle class="mrq-node" cx="1155.2" cy="104" r="4.5" />
+      <rect class="seq-badge tone-violet" x="1425.2" y="0" width="44" height="44" rx="13" />
+      <g class="pic-badge-icon" transform="translate(1436.2 11) scale(0.9167)">
         <path d="M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1 -8.5 15a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3" />
       </g>
-      <text class="seq-name" x="1364.4" y="68" text-anchor="middle">AuditedTool</text>
-      <circle class="mrq-node" cx="1364.4" cy="104" r="4.5" />
+      <text class="seq-name" x="1447.2" y="68" text-anchor="middle">AuditedTool</text>
+      <circle class="mrq-node" cx="1447.2" cy="104" r="4.5" />
     </g>
-    <g class="seq-legend" transform="translate(0 912)">
-      <rect class="mrq-rule" x="0" y="0" width="1512.4" height="1" rx="0" />
+    <g class="seq-legend" transform="translate(0 943)">
+      <rect class="mrq-rule" x="0" y="0" width="1595.2" height="1" rx="0" />
       <text class="pic-group" x="0" y="22" text-anchor="start">How to read it</text>
       <rect class="seq-badge tone-blue" x="0" y="39" width="18" height="18" rx="6" />
       <text class="pic-means" x="28" y="52.5" text-anchor="start">starts it</text>
@@ -338,19 +341,19 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <text class="pic-means" x="736.6" y="52.5" text-anchor="start">a note</text>
     </g>
     <g class="pic-brand" transform="translate(0 0)">
-      <text class="pic-name" x="1496.4" y="934" text-anchor="end" aria-label="louis-agent">l<tspan class="pic-mark" dy="1.5">•</tspan><tspan dy="-1.5">uis-agent</tspan></text>
+      <text class="pic-name" x="1579.2" y="965" text-anchor="end" aria-label="louis-agent">l<tspan class="pic-mark" dy="1.5">•</tspan><tspan dy="-1.5">uis-agent</tspan></text>
     </g>
   </g>
-  <rect class="notebar" x="0" y="990" width="1512.4" height="54" rx="8" />
-  <g class="note-icon" transform="translate(12 1000) scale(0.6667)">
+  <rect class="notebar" x="0" y="1021" width="1595.2" height="54" rx="8" />
+  <g class="note-icon" transform="translate(12 1031) scale(0.6667)">
     <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" />
     <path d="M12 9h.01" />
     <path d="M11 12h1v4h1" />
   </g>
-  <text class="notes" x="38" y="1012">
-    <tspan class="note-rest">Opening the store scans first, then states the writer's claim once and ends a gone writer's starts; a tool's effect and readable fields are read once when its function is made; each call's line is turned</tspan>
+  <text class="notes" x="38" y="1043">
+    <tspan class="note-rest">Opening the store scans first, then states the writer's claim once and ends a gone writer's starts; the engine reads its hash key once and makes each tool's function, reading its effect and readable fields; each</tspan>
   </text>
-  <text class="notes" x="38" y="1029">
-    <tspan class="note-rest">into bytes before the store's turn.</tspan>
+  <text class="notes" x="38" y="1060">
+    <tspan class="note-rest">call's line is turned into bytes before the store's turn.</tspan>
   </text>
 </svg>

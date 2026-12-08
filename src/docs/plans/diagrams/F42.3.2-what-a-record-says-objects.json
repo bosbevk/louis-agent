@@ -2,19 +2,21 @@
   "kind": "flow",
   "type": "object",
   "title": "F42.3.2 What a record says: what one process holds",
-  "caption": "Each tool's function carries what was read from its method once; the hash key lives only in memory and only its id is written; the writer's lock remembers that its claim was stated.",
+  "caption": "Each tool's function carries what was read from its method once; the engine's hash key and the process key live only in memory and only their ids are written; the store's files live in format-2 inside the one audit folder a person sees.",
   "flow": {
     "nodes": [
       { "id": "function", "icon": "box", "tone": "green", "label": "A tool's function\n{ToolEffect,\nAuditArgumentRules}" },
       { "id": "audited", "icon": "shield", "tone": "violet", "label": "AuditedTool around it" },
-      { "id": "key", "icon": "settings", "tone": "violet", "label": "AuditHashKey {Id, Source;\nthe values key, from\nAgent:AuditHashKey or made}" },
+      { "id": "key", "icon": "settings", "tone": "violet", "label": "AuditHashKey {Id, Source},\nthe engine's one instance" },
+      { "id": "process", "icon": "settings", "tone": "violet", "label": "The process key, made once,\nused for every visitor" },
       { "id": "sink", "icon": "shield", "tone": "violet", "label": "ChainedAuditSink {writer,\nthe last line written}" },
       { "id": "lock", "icon": "settings", "tone": "violet", "label": "WriterLock {writer id,\nclaim stated}" },
-      { "id": "store", "shape": "data", "icon": "database", "tone": "amber", "label": "audit/format-2: a\nWriterOpened line, then\nToolCall lines" }
+      { "id": "store", "shape": "data", "icon": "database", "tone": "amber", "label": "audit/format-2: a\nWriterClaim line, then\nToolCall lines" }
     ],
     "edges": [
       { "from": "audited", "to": "function" },
       { "from": "audited", "to": "key" },
+      { "from": "key", "to": "process" },
       { "from": "audited", "to": "sink" },
       { "from": "sink", "to": "store" },
       { "from": "store", "to": "lock" }
