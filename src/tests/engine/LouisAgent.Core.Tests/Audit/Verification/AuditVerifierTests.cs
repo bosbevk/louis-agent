@@ -49,7 +49,7 @@ public class AuditVerifierTests
 
         AuditVerdict verdict = AuditVerifier.Verify(_audit);
 
-        Assert.That(verdict, Is.EqualTo(new AuditVerdict(5, _tip, Break: null, Tear: null)));
+        Assert.That(verdict, Is.EqualTo(Unclaimed(new AuditVerdict(5, _tip, Break: null, Tear: null))));
         Assert.That(verdict.IsIntact, Is.True);
     }
 
@@ -142,7 +142,8 @@ public class AuditVerifierTests
         TornBytes torn = Tear(November, """{"v":1,"se""");
         AuditVerdict verdict = AuditVerifier.Verify(_audit);
 
-        Assert.That(verdict, Is.EqualTo(new AuditVerdict(2, _tip, null, new TornTail(November, 3, torn.Offset, 10))));
+        Assert.That(verdict,
+            Is.EqualTo(Unclaimed(new AuditVerdict(2, _tip, null, new TornTail(November, 3, torn.Offset, 10)))));
         Assert.That(verdict.IsIntact, Is.True);
     }
 
@@ -171,7 +172,7 @@ public class AuditVerifierTests
 
         AuditVerdict verdict = AuditVerifier.Verify(_audit);
 
-        Assert.That(verdict, Is.EqualTo(new AuditVerdict(3, _tip, Break: null, Tear: null)));
+        Assert.That(verdict, Is.EqualTo(Unclaimed(new AuditVerdict(3, _tip, Break: null, Tear: null))));
     }
 
     /// <summary>An empty segment after a tear is torn too, and the next line must name both, oldest first.</summary>
@@ -233,7 +234,7 @@ public class AuditVerifierTests
         Tear(SecondOfNovember, "");
 
         Assert.That(AuditVerifier.Verify(_audit),
-            Is.EqualTo(new AuditVerdict(2, _tip, null, new TornTail(SecondOfNovember, 1, 0, 0))));
+            Is.EqualTo(Unclaimed(new AuditVerdict(2, _tip, null, new TornTail(SecondOfNovember, 1, 0, 0)))));
     }
 
     /// <summary>
@@ -256,8 +257,8 @@ public class AuditVerifierTests
     }
 
     /// <summary>
-    /// Every verdict, whole or broken, says what no verdict can prove: that the tail is all there, and how durable
-    /// the writer's lines were, which the folder doesn't record.
+    /// Every verdict, whole or broken, says what no verdict can prove: that the tail is all there, how durable the
+    /// lines were beyond what their writer asserted, and what lines of an earlier format hold.
     /// </summary>
     [Test]
     public void EveryVerdict_SaysWhatItCannotProve()
@@ -268,7 +269,8 @@ public class AuditVerifierTests
         Rewrite(November, lines => lines.RemoveAt(0));
         AuditVerdict broken = AuditVerifier.Verify(_audit);
 
-        AuditLimit[] limits = [AuditLimit.TailNotProved, AuditLimit.DurabilityIsTheWriters];
+        AuditLimit[] limits =
+            [AuditLimit.TailNotProved, AuditLimit.DurabilityIsTheWriters, AuditLimit.EarlierFormatsNotRead];
         Assert.Multiple(() =>
         {
             Assert.That(whole.Limits, Is.EqualTo(limits));
@@ -320,6 +322,10 @@ public class AuditVerifierTests
 
         return lines;
     }
+
+    /// <summary>The verdict with its lines, as the test writes them, under one writer that stated no claim.</summary>
+    private static AuditVerdict Unclaimed(AuditVerdict verdict) =>
+        verdict with { Writers = [new AuditVerdict.WriterLines("", Claim: null, verdict.Lines)] };
 
     /// <summary>A line read strictly, as the test wrote it.</summary>
     private static AuditLine Read(byte[] bytes) =>

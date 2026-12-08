@@ -1,4 +1,3 @@
-using LouisAgent.Core.Audit.Integrity;
 using LouisAgent.Core.Audit.Integrity.Reading;
 
 namespace LouisAgent.Core.Audit.Verification;
@@ -9,4 +8,8 @@ namespace LouisAgent.Core.Audit.Verification;
 /// <param name="Sequence">The sequence the chain was due to carry on with there.</param>
 /// <param name="Problem">What is wrong at that line.</param>
 /// <param name="Envelope">Why the line doesn't read, when that is the problem.</param>
-public sealed record ChainBreak(string File, int Line, long Sequence, ChainProblem Problem, EnvelopeProblem? Envelope);
+public sealed record ChainBreak(string File, int Line, long Sequence, ChainProblem Problem, EnvelopeProblem? Envelope)
+{
+    /// <summary>Why the record inside the line doesn't read, in the reader's words, when that is the problem.</summary>
+    public string? Reason { get; init; }
+}

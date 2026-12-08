@@ -5,12 +5,13 @@ using LouisAgent.Core.Audit.Messages;
 using LouisAgent.Core.Audit.Messages.Holes.Folders;
 using LouisAgent.Core.Audit.Integrity;
 using LouisAgent.Core.Audit.Integrity.Reading;
+using LouisAgent.Core.Audit.Records;
 
 namespace LouisAgent.Core.Audit.Verification;
 
 /// <summary>
-/// Checks an audit folder's record as it is on the disk: every line read strictly from its exact bytes, each one
-/// carrying the chain on from the line before, across the months in their order.
+/// Checks an audit folder's record as it is on the disk: every line and its record read strictly from its exact
+/// bytes, each one carrying the chain on from the line before, across the months in their order.
 /// </summary>
 public static class AuditVerifier
 {
@@ -22,6 +23,7 @@ public static class AuditVerifier
     {
         long lines = 0;
         ChainTip end = ChainTip.Start;
+        var writers = new WriterTally();
         List<(TornBytes Bytes, TornTail Where)> torn = [];
 
         foreach (string file in SegmentsIn(audit))
@@ -37,19 +39,24 @@ public static class AuditVerifier
                     continue;
                 }
 
-                if (BreakAt(name, line, end, torn.Select(tear => tear.Bytes), out AuditLine? read) is { } broken)
-                    return new AuditVerdict(lines, end, broken, Tear: null);
+                if (BreakAt(name, line, end, torn.Select(tear => tear.Bytes), out AuditLine? read,
+                        out AuditEvent? record) is { } broken)
+                    return new AuditVerdict(lines, end, broken, Tear: null) { Writers = writers.Lines };
 
                 torn.Clear();
                 end = read!.Tip;
                 lines++;
+                writers.Count(record!);
             }
 
             // A segment cut off before it held a byte is torn too: nothing, at its start.
             if (!holdsAny) torn.Add(TearOf(name, new FileLine(1, 0, [], Whole: false)));
         }
 
-        return new AuditVerdict(lines, end, Break: null, torn.Count == 0 ? null : torn[0].Where);
+        return new AuditVerdict(lines, end, Break: null, torn.Count == 0 ? null : torn[0].Where)
+        {
+            Writers = writers.Lines
+        };
     }
 
     // The format's folder's segments, read only once the folder is no link, is there and holds one: the verdict is
@@ -71,12 +78,13 @@ public static class AuditVerifier
         throw new InvalidOperationException(MessageText.Format(AuditErrorMessage.FormatFolderEmpty, empty));
     }
 
-    // The line must read whole, carry the next sequence, name the hash of the line before it, and name exactly the
-    // torn bytes since that line, oldest first.
+    // The line must read whole, carry the next sequence, name the hash of the line before it, name exactly the torn
+    // bytes since that line, oldest first, and hold a record the one strict reader reads.
     private static ChainBreak? BreakAt(string file, FileLine line, ChainTip end, IEnumerable<TornBytes> torn,
-        out AuditLine? read)
+        out AuditLine? read, out AuditEvent? record)
     {
         long due = end.NextSequence;
+        record = null;
         if (!AuditEnvelope.TryRead(line.Bytes, out read, out EnvelopeProblem? problem))
             return new ChainBreak(file, line.Number, due, ChainProblem.LineUnreadable, problem);
         if (read.Envelope.Sequence != due)
@@ -85,8 +93,42 @@ public static class AuditVerifier
             return new ChainBreak(file, line.Number, due, ChainProblem.PreviousNotTheLineBefore, Envelope: null);
         if (!read.Envelope.Torn.SequenceEqual(torn))
             return new ChainBreak(file, line.Number, due, ChainProblem.TornNotNamed, Envelope: null);
+        if (!AuditEventReader.TryRead(read.RecordBytes, out record, out string? reason))
+            return new ChainBreak(file, line.Number, due, ChainProblem.RecordUnreadable, Envelope: null)
+            {
+                Reason = reason
+            };
 
         return null;
+    }
+
+    /// <summary>
+    /// Counts each line under its writer and the claim that writer had stated by then, keeping the order each pair
+    /// first appears in.
+    /// </summary>
+    private sealed class WriterTally
+    {
+        private readonly Dictionary<string, AuditEvent.WriterClaim> _claims = [];
+        private readonly List<AuditVerdict.WriterLines> _lines = [];
+
+        /// <summary>The counts so far, a copy the verdict keeps.</summary>
+        public AuditVerdict.WriterLines[] Lines => [.. _lines];
+
+        /// <summary>Counts one line; a writer's claim covers itself and its writer's lines after it.</summary>
+        public void Count(AuditEvent record)
+        {
+            if (record is AuditEvent.WriterClaim claim) _claims[record.Writer] = claim;
+            AuditEvent.WriterClaim? stated = _claims.GetValueOrDefault(record.Writer);
+
+            int at = _lines.FindIndex(lines => lines.Writer == record.Writer && lines.Claim == stated);
+            if (at < 0)
+            {
+                _lines.Add(new AuditVerdict.WriterLines(record.Writer, stated, 1));
+                return;
+            }
+
+            _lines[at] = _lines[at] with { Lines = _lines[at].Lines + 1 };
+        }
     }
 
     // The torn bytes as a line must name them, and where they are, for a reader.
