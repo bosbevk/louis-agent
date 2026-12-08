@@ -13,6 +13,7 @@ using LouisAgent.Orchestrator.Messages.Holes.Checks;
 using LouisAgent.Orchestrator.Messages.Holes.Fixes;
 using LouisAgent.Orchestrator.Messages.Holes.FixRequests;
 using LouisAgent.Orchestrator.Tools.Records;
+using Answers = LouisAgent.Orchestrator.Messages.Holes.Answers;
 using LouisAgent.Packs.Triage.Feed;
 using Microsoft.Extensions.Logging;
 
@@ -147,11 +148,12 @@ internal sealed class ServiceTools(
         if (feed.Find(errorId) is not { } error) return UnknownErrorId(errorId);
 
         _files.Append(StateFiles.Escalations, EscalationRecord.Of(error, team, reason, DateTimeOffset.UtcNow));
-        // One escalation, said in the log line and in the answer the model reads.
+        // One escalation: the log line says why, and the answer the model reads names the team it went to.
         var escalated = new EscalatedHoles(errorId, team, reason);
         Info(OrchestratorLogMessage.Escalated, escalated);
         comms.Check("EscalateToHuman", $"**{team}**: {reason}");
-        return MessageText.Format(OrchestratorToolMessage.Escalated, escalated);
+        var handedOver = new Answers.EscalatedHoles(errorId, team);
+        return MessageText.Format(OrchestratorToolMessage.Escalated, handedOver);
     }
 
     /// <summary>Records that an error is expected by its runbook, in acknowledged.jsonl.</summary>
@@ -167,11 +169,12 @@ internal sealed class ServiceTools(
         if (feed.Find(errorId) is null) return UnknownErrorId(errorId);
 
         _files.Append(StateFiles.Acknowledged, new AcknowledgementRecord(errorId, reason, DateTimeOffset.UtcNow));
-        // One acknowledgement, said in the log line and in the answer the model reads.
+        // One acknowledgement: the log line says why, and the answer the model reads names the error.
         var acknowledged = new AcknowledgedHoles(errorId, reason);
         Info(OrchestratorLogMessage.Acknowledged, acknowledged);
         comms.Check("AcknowledgeError", reason);
-        return MessageText.Format(OrchestratorToolMessage.Acknowledged, acknowledged);
+        var expected = new Answers.AcknowledgedHoles(errorId);
+        return MessageText.Format(OrchestratorToolMessage.Acknowledged, expected);
     }
 
     /// <summary>What the model reads when it names an error the feed doesn't have.</summary>

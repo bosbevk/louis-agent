@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using LouisAgent.Abstractions.Messages;
+using LouisAgent.Orchestrator.Messages.Holes.Answers;
 using LouisAgent.Orchestrator.Messages.Holes.BackToMain;
 using LouisAgent.Orchestrator.Messages.Holes.FixRequests;
 using LouisAgent.Orchestrator.Messages.Holes.Repository;
@@ -33,9 +34,11 @@ public enum OrchestratorToolMessage
     UnknownMethod,
 
     [Description("Escalated {ErrorId} to the {Team} team.")]
+    [Holes(typeof(EscalatedHoles))]
     Escalated,
 
     [Description("Acknowledged {ErrorId}; no action.")]
+    [Holes(typeof(AcknowledgedHoles))]
     Acknowledged,
 
     [Description("commit exists")]
@@ -87,6 +90,7 @@ public enum OrchestratorToolMessage
     CheckoutMainFailed,
 
     [Description("HTTP {Status}: {Body}")]
+    [Holes(typeof(HttpFailedHoles))]
     HttpFailed,
 
     [Description(" (timed out)")]
