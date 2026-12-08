@@ -67,6 +67,8 @@ internal sealed class PeerSession(PeerHttp http, SubSessionMessenger messenger, 
             string createdBody = await created.Content.ReadAsStringAsync(createTimeout.Token);
             if (!created.IsSuccessStatusCode)
             {
+                // A stop that came during the create is the answer, whatever the peer said.
+                cancellationToken.ThrowIfCancellationRequested();
                 var refused = new SubSessionRefusedHoles(kind.Label, (int)created.StatusCode,
                     PeerHttp.ErrorText(createdBody));
                 return MessageText.Format(SubSessionToolMessage.SubSessionRefused, refused);
@@ -113,10 +115,13 @@ internal sealed class PeerSession(PeerHttp http, SubSessionMessenger messenger, 
         }
         catch (HttpRequestException ex)
         {
+            // A stopped turn ends as a stop, whatever went wrong with the peer as it stopped.
+            cancellationToken.ThrowIfCancellationRequested();
             return AnswerFailed(kind, ex);
         }
         catch (Exception ex) when (IsUnreadable(ex))
         {
+            cancellationToken.ThrowIfCancellationRequested();
             return AnswerUnreadable(kind, ex);
         }
         finally

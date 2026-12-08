@@ -20,6 +20,18 @@ public class PeerSessionStopTests
     /// <summary>How long a test waits in real time for what the fake clock should already have ended.</summary>
     private static readonly TimeSpan RealWait = TimeSpan.FromSeconds(10);
 
+    /// <summary>A peer that refuses the create as the turn is stopped.</summary>
+    private sealed class RefusedWhileStopping(CancellationTokenSource stop) : HttpMessageHandler
+    {
+        /// <summary>Stops the turn, then answers the create with a refusal.</summary>
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,
+            CancellationToken cancellationToken)
+        {
+            await stop.CancelAsync();
+            return Json(HttpStatusCode.ServiceUnavailable, """{"error":{"message":"busy"}}""");
+        }
+    }
+
     /// <summary>A peer that makes the child as the turn is stopped, then never answers the delete.</summary>
     private sealed class HungDelete(CancellationTokenSource stop) : HttpMessageHandler
     {
@@ -73,6 +85,20 @@ public class PeerSessionStopTests
                 tools.AskAgent("testprod", "Find the price.", cancellationToken: stop.Token));
 
         Assert.That(handler.Deleted, Is.True);
+    }
+
+    /// <summary>A stop during a create the peer then refuses ends the call as a stop, not as the refusal.</summary>
+    [Test]
+    public void AStopDuringARefusedCreate_EndsAsAStop()
+    {
+        using var stop = new CancellationTokenSource();
+        var testprod = new FakeIdentity("testprod", voice: "testprod/voice-en");
+        var tools = new AskAgentTools(FakePeer.Peers, [Guide, testprod], "the-key", new DelegationLimits(),
+            http: new HttpClient(new RefusedWhileStopping(stop)));
+
+        using (TurnIdentity.Use(TurnIdentity.Of(Guide)))
+            Assert.CatchAsync<OperationCanceledException>(() =>
+                tools.AskAgent("testprod", "Find the price.", cancellationToken: stop.Token));
     }
 
     /// <summary>A stop while the peer never answers the create ends the call once the grace is up.</summary>
