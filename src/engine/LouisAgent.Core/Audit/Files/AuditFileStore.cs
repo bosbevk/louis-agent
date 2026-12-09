@@ -112,10 +112,12 @@ public sealed class AuditFileStore : IAuditStore
     }
 
     // The strict scan first, so a folder it refuses is left as it was; then this writer's claim, once per folder in
-    // this process; then every start a gone writer left, ended as unknown, each its own flushed line, in order.
+    // this process; then every start a gone writer left, ended as unknown, each its own flushed line, in order; and
+    // only then the gone writers' lock files, once nothing of theirs is open.
     private int Open(Func<AuditEvent, ChainTip, AuditLine> lineOf)
     {
-        IReadOnlyList<AuditEvent.ToolCall> abandoned = AuditRecovery.Abandoned(_format, Writer, _locks);
+        IReadOnlyList<AuditEvent.ToolCall> abandoned =
+            AuditRecovery.Abandoned(_format, Writer, _locks, out IReadOnlyList<string> settled);
 
         if (!_writer.Claimed)
         {
@@ -130,6 +132,7 @@ public sealed class AuditFileStore : IAuditStore
             Append(tip => lineOf(end, tip));
         }
 
+        AuditRecovery.ClearLockFiles(_format, settled, _locks);
         return abandoned.Count;
     }
 

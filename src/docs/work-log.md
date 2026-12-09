@@ -17,12 +17,12 @@
 | Kind | Done | Open |
 |---|---|---|
 | Features (`F`) | 200 | 85 |
-| Fixes (`FX`) | 381 | 10 |
+| Fixes (`FX`) | 382 | 9 |
 | Cleanups (`CL`) | 64 | 33 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
 
-## Open (128)
+## Open (127)
 
 The open rows are in build order. The focus is the framework, getting it ready for the bill checker, its first app,
 as [the roadmap](../../ROADMAP.md) says, and Puls is sidelined until further notice. So the framework's track and
@@ -93,13 +93,12 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | F193 | Our own guidance leaves the tool results for the principles and instructions, so a tool result holds only what the tool found (Louis, 2026-12-06) | Later |
 | FX59 | binary attachments sent as files, not text | Later |
 | FX60 | a continued specialist's ledger rows name the turn that continued it | Later |
-| FX382 | The audit record's recovery reads every month's file at each start, and the writer lock files of processes long gone pile up in `audit/` | Later |
 | FX383 | The framework Orbi's eval at Haiku 5.5 low misses one or two wording criteria a run: explain-code, from-the-docs and opens-the-page each passed two of three live runs, and its 12/12 was one repeat; measure its pass over three repeats on `main` as the baseline, then loosen those criteria or the prompt | Later |
 | FX384 | The reviewer agents and the investigator keep Bash, and on native Windows Claude Code runs it unsandboxed, so having no Write or Edit doesn't make them read-only: a reviewer can write outside its worktree, and the investigator, which runs in the main checkout beside Louis's uncommitted work, can write anywhere, by an absolute path; neither is isolated until an OS boundary exists, and the investigator's should give it a read-only view of the source, a snapshot of uncommitted files where it needs them, and a scratchpad of its own. Close it with an OS boundary (Claude Code's sandbox under WSL2, strict and failing if unavailable, or a container), proved by a write to the main checkout that is refused while git and `dotnet test` in the worktree still run | Later |
 | FX398 | A stopped ask whose peer hangs past the create's five-second grace leaves the child to the peer's idle timeout; the asker could name the child's session with an idempotency key (IETF draft-ietf-httpapi-idempotency-key-header), so it can delete a child whose reply it never read | Later |
 | FX399 | A FIFO named like a doc may block `SearchDocs`, `ReadDoc`, `SearchWorkspace` and `ReadFile` on open (fifo(7)), which take no token; reproduce it in a Linux container, then pick a maintained way to read a file's type (.NET's attributes have no FIFO flag) in a plan with a boundary review. The same way can open a walked file without following a link, closing the window `WorkspaceWalk.ReadLines` only shortens. Give the link check one home too: `WorkspaceFilter.IsLink`, `WorkspaceBoundary.PassesThroughSymbolicLink`, and `AuditFolder` and `AuditSegments`, which ask `LinkTarget` instead | Later |
 | F196 | The Git pack's Push, Pull and Fetch take any URL as the remote, so the agent can push the workspace to any address; refuse a remote that isn't a configured remote's name | Later |
-| F194 | Monthly retention of the audit record: months older than a set age are deleted, and the verifier starts from the deleted month's last hash, since the chain runs across months | Later |
+| F194 | Monthly retention of the audit record: months older than a set age are deleted, and the verifier starts from the deleted month's last hash, since the chain runs across months; with a checkpoint recovery writes in its locked turn (the segment, sequence and hash of the oldest start still open), which bounds what recovery reads at each start and which months may be deleted, since today's whole read holds `append.lock` at about 50 MiB/s against the 30 s `AuditLockTimeout` | Later |
 | F195 | The engine's own tools mark what names their target (`UseSkill.name`, `AskAgent.address`, `ReadAgentWork.address`), so the audit record shows which skill ran and which agent was asked, once a visitor's turn keeps nothing readable | Later |
 | CL88 | Review .NET 11's Blazor analyzer warnings, BL0012 (4 calls) and BL0016 (15 calls), each by its callers, with both rules kept on | Later |
 | FX348 | The agent's containers can write what the host runs: `/workspace` is the clone, read-write, with each stack's `config/.env`, `up.ps1`, its module, the compose files, `.git`'s hooks and config, and `.claude` | Now, with F42; its fix needs an ADR |
@@ -371,10 +370,11 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (381 done)
+## Fixes (382 done)
 
 | Id | When | What |
 |---|---|---|
+| FX382 | 2026-12-09 | A gone writer's lock file is cleared away once its starts are ended, so the audit folder doesn't fill with them; what recovery reads at each start is bounded by F194's checkpoint |
 | FX397 | 2026-12-09 | A folder named `packages` is walked like any other, so the tools find this repo's `src/tests/packages/` projects |
 | FX385 | 2026-12-09 | A tool call's log line folds the names its tool doesn't declare into one count and hash, stops at 2,000 characters, and no value the model sends can make it throw and stop the call |
 | FX61 | 2026-12-08 | A host without accounts that answers its own page is read as no accounts and nobody signed in, not a JSON error |

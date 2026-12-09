@@ -868,6 +868,19 @@ writes nothing, so the unknown effect stays before a person. A whole line whose 
 unknown kind or schema among them, stops recovery the same way, naming the file, the line and why, since the call it
 hides could still be running, and the folder is left byte for byte as it was.
 
+Once the gone writers' starts are ended, the same turn clears away their lock files, so the folder doesn't fill with
+one for every process that ever ran. A lock file goes only when three things hold: a line names its writer, none of
+that writer's starts is still open, and its lock is taken now and held while the file is deleted. A lock file no line
+names is left alone, because a process that is starting makes its file before it locks it, so for a moment it looks
+free. A writer still alive keeps its file, and a later start that finds it gone ends its starts and then removes it.
+A lock file that can't be taken or deleted is simply left for the next start; the cleanup never stops a host.
+
+Recovery still reads every month's file at each start, at about 50 MiB a second on a PC, so 100,000 lines take about
+two seconds. It reads inside the store's locked turn, so every other writer of the folder waits for it, and one that
+waits past `AuditLockTimeout` has its call refused. That puts a ceiling of about 1.5 GiB on the record before a start
+would make others wait too long. Keeping the record under it is the job of the retention still to come, whose
+checkpoint will also tell recovery where to start reading.
+
 Opening the record is where a writer says who it is. `OpenAsync`, in the store's one locked turn, reads the folder
 strictly first, then, once per folder in its process, writes this writer's claim: when it opened, its OS family
 (`linux`, `windows`, `mac` or `other`), the file system it read the folder as, or none, and the three guarantee facts,
