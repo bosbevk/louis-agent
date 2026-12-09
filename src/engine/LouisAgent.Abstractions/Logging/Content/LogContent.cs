@@ -14,6 +14,9 @@ public static class LogContent
     /// <summary>How many hex digits of the hash a line shows.</summary>
     private const int HashDigits = 12;
 
+    /// <summary>How long a tool call's arguments may run on their line before they are cut.</summary>
+    internal const int ArgumentsShown = 2000;
+
     /// <summary>
     /// The process's key, random and never written down, so equal values in one process still match while nobody can
     /// reverse a hash by hashing a list of guesses, as they could a plain SHA-256.
@@ -37,15 +40,36 @@ public static class LogContent
     };
 
     /// <summary>
-    /// A tool call's arguments: <c>Full</c> is their JSON; <c>Hashed</c> is <c>name=#… (n)</c> for each, in order. The
-    /// names stay: they say what was asked, not what about.
+    /// A tool call's arguments, cut at <see cref="ArgumentsShown"/>: <c>Full</c> is their JSON; <c>Hashed</c> is
+    /// <c>name=#… (n)</c> for each name the tool declares, in order, then the names it doesn't as one count and hash,
+    /// since a name the model made up can be anything, an email address too.
     /// </summary>
-    public static string OfArguments(IDictionary<string, object?>? arguments)
+    public static string OfArguments(IDictionary<string, object?>? arguments, IReadOnlyCollection<string> declared)
     {
-        if (arguments is null || _mode == LogContentMode.Full) return JsonSerializer.Serialize(arguments);
+        if (arguments is null || _mode == LogContentMode.Full) return Bounded(JsonOf(arguments));
         if (arguments.Count == 0) return "{}";
 
-        return string.Join(", ", arguments.Select(a => $"{a.Key}={ArgumentOf(a.Value)}"));
+        var known = declared.ToHashSet(StringComparer.Ordinal);
+        var shown = arguments.Where(a => known.Contains(a.Key)).Select(a => $"{a.Key}={ArgumentOf(a.Value)}");
+        var strays = arguments.Where(a => !known.Contains(a.Key)).OrderBy(a => a.Key, StringComparer.Ordinal).ToList();
+        IEnumerable<string> parts = strays.Count == 0 ? shown : [.. shown, Undeclared(strays)];
+        return Bounded(string.Join(", ", parts));
+    }
+
+    /// <summary>
+    /// A tool call's arguments as JSON, which never throws: a value .NET can't write again, such as an escaped lone
+    /// surrogate or arrays nested as deep as the serializer goes, is written as the JSON the model sent.
+    /// </summary>
+    public static string JsonOf(IDictionary<string, object?>? arguments)
+    {
+        try
+        {
+            return JsonSerializer.Serialize(arguments);
+        }
+        catch (Exception failure) when (IsUnwritable(failure))
+        {
+            return AsSent(arguments!);
+        }
     }
 
     /// <summary>
@@ -55,10 +79,87 @@ public static class LogContent
     private static string ArgumentOf(object? value) => value switch
     {
         null or JsonElement { ValueKind: JsonValueKind.Null } => "null",
-        string text => Hash(text, Key),
-        JsonElement { ValueKind: JsonValueKind.String } element => Hash(element.GetString()!, Key),
-        _ => Hash(JsonSerializer.Serialize(value), Key),
+        _ => Hash(TextOf(value), Key),
     };
+
+    /// <summary>
+    /// The names the tool doesn't declare, with their values, as one count and one hash, the same whatever order they
+    /// came in.
+    /// </summary>
+    private static string Undeclared(IReadOnlyList<KeyValuePair<string, object?>> strays)
+    {
+        string named = string.Join("\n", strays.Select(stray => $"{stray.Key}={TextOf(stray.Value)}"));
+        return $"undeclared({strays.Count})={Hash(named, Key)}";
+    }
+
+    /// <summary>The text a value is hashed as: a string as itself, anything else as its JSON.</summary>
+    private static string TextOf(object? value)
+    {
+        try
+        {
+            return value switch
+            {
+                string text => text,
+                JsonElement { ValueKind: JsonValueKind.String } element => element.GetString()!,
+                _ => JsonSerializer.Serialize(value),
+            };
+        }
+        catch (Exception failure) when (IsUnwritable(failure))
+        {
+            // What .NET can't read back as text is hashed as the JSON the model sent, the one text it always has.
+            return value is JsonElement element ? element.GetRawText() : $"{value}";
+        }
+    }
+
+    /// <summary>
+    /// Each value written through as the model sent it, since the serializer refused the whole: the bytes the model
+    /// sent are what a reader needs here, so the writer copies them untouched.
+    /// </summary>
+    private static string AsSent(IDictionary<string, object?> arguments)
+    {
+        using var buffer = new MemoryStream();
+        using (var writer = new Utf8JsonWriter(buffer))
+        {
+            writer.WriteStartObject();
+            foreach (var (name, value) in arguments)
+            {
+                writer.WritePropertyName(name);
+                writer.WriteRawValue(value is JsonElement element ? element.GetRawText() : ValueJsonOf(value),
+                    skipInputValidation: true);
+            }
+
+            writer.WriteEndObject();
+        }
+
+        return Encoding.UTF8.GetString(buffer.ToArray());
+    }
+
+    /// <summary>One value as JSON, or <c>null</c> when nothing can write it.</summary>
+    private static string ValueJsonOf(object? value)
+    {
+        try
+        {
+            return JsonSerializer.Serialize(value);
+        }
+        catch (Exception failure) when (IsUnwritable(failure))
+        {
+            return "null";
+        }
+    }
+
+    /// <summary>The ways the serializer refuses a value it can't write.</summary>
+    private static bool IsUnwritable(Exception failure) =>
+        failure is JsonException or InvalidOperationException or NotSupportedException or ArgumentException;
+
+    /// <summary>
+    /// The line whole when it fits, else cut at its bound, never between a surrogate pair, with the mark.
+    /// </summary>
+    private static string Bounded(string line)
+    {
+        if (line.Length <= ArgumentsShown) return line;
+        int end = char.IsHighSurrogate(line[ArgumentsShown - 1]) ? ArgumentsShown - 1 : ArgumentsShown;
+        return $"{line[..end]}...";
+    }
 
     /// <summary>
     /// The keyed hash and the length of <paramref name="value"/>, apart so a test can show that two keys hash one value

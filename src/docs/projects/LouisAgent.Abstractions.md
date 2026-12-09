@@ -61,7 +61,10 @@ Every text a tool answers with, and every log line, is a member of a message enu
 `[Description]` and named holes filled from a record ([ADR 0009](../adr/0009-message-text-as-enum-templates.md)).
 `MessageText` fills them, and `MessageLogging` writes one to a log. `ToolMessage` holds the texts two areas share,
 here so a pack and the engine say them the same way. `LogContent` decides what a log line shows of a value it was
-given: by default a hash and a length, never the value itself.
+given: by default a hash and a length, never the value itself. For a tool call it shows the names the tool declares,
+and folds the names it doesn't into one count and one hash, since a name the model makes up can be anything, an
+email address too. The line stops at 2,000 characters, and no value the model sends, however odd, can make it throw
+and stop the call.
 
 ### 4. The shared rules
 

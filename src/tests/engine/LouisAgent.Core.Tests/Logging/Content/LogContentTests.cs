@@ -30,6 +30,77 @@ public class LogContentTests
     [TearDown]
     public void TearDown() => AgentLogging.Configure(null);
 
+    /// <summary>The arguments as a log line shows them when the tool declares every name they carry.</summary>
+    private static string Logged(IDictionary<string, object?>? arguments) =>
+        LogContent.OfArguments(arguments, arguments?.Keys.ToList() ?? []);
+
+    /// <summary>
+    /// A name the tool doesn't declare is the model's own words, an email address as easily as a key, so it is
+    /// counted and hashed with its value, never written.
+    /// </summary>
+    [Test]
+    public void Hashed_AnUndeclaredName_IsCountedAndHashed_NeverWritten()
+    {
+        AgentLogging.Configure(null, LogContentMode.Hashed);
+        var arguments = new Dictionary<string, object?> { ["area"] = "Malmesbury", ["louis@example.com"] = "hi" };
+
+        string text = LogContent.OfArguments(arguments, ["area"]);
+
+        Assert.That(text, Does.Not.Contain("louis@example.com"));
+        Assert.That(text, Does.Match(@"^area=#[0-9a-f]{12} \(10\), undeclared\(1\)=#[0-9a-f]{12} \(\d+\)$"));
+    }
+
+    /// <summary>The same stray names and values hash alike whatever order the model sent them in.</summary>
+    [Test]
+    public void Hashed_TheUndeclaredNames_HashAlikeInAnyOrder()
+    {
+        AgentLogging.Configure(null, LogContentMode.Hashed);
+        var one = new Dictionary<string, object?> { ["b"] = "2", ["a"] = "1" };
+        var other = new Dictionary<string, object?> { ["a"] = "1", ["b"] = "2" };
+
+        Assert.That(LogContent.OfArguments(one, []), Is.EqualTo(LogContent.OfArguments(other, [])));
+        Assert.That(LogContent.OfArguments(one, []), Does.StartWith("undeclared(2)=#"));
+    }
+
+    /// <summary>
+    /// However many arguments or however long a value, the line stops at its bound and ends with the cut's mark, in
+    /// both modes.
+    /// </summary>
+    [TestCase(LogContentMode.Hashed)]
+    [TestCase(LogContentMode.Full)]
+    public void TheLine_IsBounded_AndMarkedWhereItIsCut(LogContentMode mode)
+    {
+        AgentLogging.Configure(null, mode);
+        var arguments = Enumerable.Range(0, 500)
+            .ToDictionary(i => $"a{i}", object? (_) => new string('x', 100));
+
+        string text = Logged(arguments);
+
+        Assert.That(text, Has.Length.EqualTo(LogContent.ArgumentsShown + "...".Length));
+        Assert.That(text, Does.EndWith("..."));
+    }
+
+    /// <summary>
+    /// A model can send what .NET can't turn back into text, an escaped lone surrogate, or arrays nested as deep as a
+    /// serializer goes. The line still writes: hashed by the JSON the model sent, or in full as that JSON.
+    /// </summary>
+    [TestCase(LogContentMode.Hashed, "q=#", "deep=#")]
+    [TestCase(LogContentMode.Full, """
+                                   "q":"\uD800"
+                                   """, "\"deep\":[[[")]
+    public void AValueNoSerializerWrites_StillLogs(LogContentMode mode, string question, string nested)
+    {
+        AgentLogging.Configure(null, mode);
+        string deep = $"{new string('[', 63)}{new string(']', 63)}";
+        using var document = JsonDocument.Parse($$"""{"q":"\uD800","deep":{{deep}}}""");
+        var arguments = document.RootElement.EnumerateObject()
+            .ToDictionary(p => p.Name, p => (object?)p.Value.Clone());
+
+        string text = "";
+        Assert.That(() => text = Logged(arguments), Throws.Nothing);
+        Assert.That(text, Does.Contain(question).And.Contain(nested));
+    }
+
     /// <summary>
     /// The same value hashes the same twice in one process, and a different key gives a different hash.
     /// </summary>
@@ -95,10 +166,10 @@ public class LogContentTests
     {
         AgentLogging.Configure(null, LogContentMode.Full);
 
-        Assert.That(LogContent.OfArguments(Args), Is.EqualTo(JsonSerializer.Serialize(Args)));
-        Assert.That(LogContent.OfArguments(new Dictionary<string, object?> { ["to"] = "Louis" }),
+        Assert.That(Logged(Args), Is.EqualTo(JsonSerializer.Serialize(Args)));
+        Assert.That(Logged(new Dictionary<string, object?> { ["to"] = "Louis" }),
             Is.EqualTo("{\"to\":\"Louis\"}"));
-        Assert.That(LogContent.OfArguments(null), Is.EqualTo("null"));
+        Assert.That(Logged(null), Is.EqualTo("null"));
     }
 
     /// <summary>
@@ -109,14 +180,14 @@ public class LogContentTests
     {
         AgentLogging.Configure(null, LogContentMode.Hashed);
 
-        string text = LogContent.OfArguments(Args);
+        string text = Logged(Args);
 
         Assert.That(text,
             Does.Match(
                 @"^area=#[0-9a-f]{12} \(10\), limit=#[0-9a-f]{12} \(1\), near=#[0-9a-f]{12} \(\d+\), note=null$"));
         Assert.That(text, Does.Not.Contain("Malmesbury").And.Not.Contain("33.46").And.Not.Contain("18.73"));
-        Assert.That(LogContent.OfArguments(new Dictionary<string, object?>()), Is.EqualTo("{}"));
-        Assert.That(LogContent.OfArguments(null), Is.EqualTo("null"));
+        Assert.That(Logged(new Dictionary<string, object?>()), Is.EqualTo("{}"));
+        Assert.That(Logged(null), Is.EqualTo("null"));
     }
 
     /// <summary>
@@ -127,7 +198,7 @@ public class LogContentTests
     {
         AgentLogging.Configure(null, LogContentMode.Hashed);
 
-        string text = LogContent.OfArguments(new Dictionary<string, object?>
+        string text = Logged(new Dictionary<string, object?>
         {
             ["area"] = "Malmesbury",
             ["limit"] = 5,
@@ -156,7 +227,7 @@ public class LogContentTests
         using var document = JsonDocument.Parse(sent);
         var arguments = document.RootElement.EnumerateObject().ToDictionary(p => p.Name, p => (object?)p.Value.Clone());
 
-        string text = LogContent.OfArguments(arguments);
+        string text = Logged(arguments);
 
         Assert.That(text, Does.Contain($"area={LogContent.Of("Malmesbury")}").And.Contain("(10)"));
         Assert.That(text, Does.Contain($"q={LogContent.Of("café")}"),
@@ -177,8 +248,8 @@ public class LogContentTests
         AgentLogging.Configure(null, LogContentMode.Hashed);
         using var document = JsonDocument.Parse("\"Malmesbury\"");
 
-        Assert.That(LogContent.OfArguments(new Dictionary<string, object?> { ["area"] = document.RootElement.Clone() }),
-            Is.EqualTo(LogContent.OfArguments(new Dictionary<string, object?> { ["area"] = "Malmesbury" })));
+        Assert.That(Logged(new Dictionary<string, object?> { ["area"] = document.RootElement.Clone() }),
+            Is.EqualTo(Logged(new Dictionary<string, object?> { ["area"] = "Malmesbury" })));
     }
 
     /// <summary>

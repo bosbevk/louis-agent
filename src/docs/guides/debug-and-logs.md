@@ -12,7 +12,10 @@
 Every tool call is logged to stderr, as `[TOOL] -> Name(args)` when it starts and `[TOOL] <- Name: result` (or
 `failed: …`) when it ends. By default the arguments, the result and a failure's quoted reason show only as hashes and
 lengths (`area=#3f9c0a1b2d4e (10)`). So a log tells you what ran and how it ended, but never what the user typed.
-`Agent:LogContent` set to `full` shows the values, and is for your own machine only.
+A name the tool doesn't declare is the model's own words, and could be an email address, so those names are never
+written: they show as one count and one hash after the rest, as `undeclared(2)=#9b1e04c7a2f3 (31)`. The arguments'
+part of a line stops at 2,000 characters and ends with `...` where it was cut. `Agent:LogContent` set to `full`
+shows the values, and is for your own machine only.
 
 In Docker the logs are kept in `logs/`, and `docker logs louis_agent_api` shows the API's. With `Agent:LogDirectory` set,
 each process writes its run file there. The orchestrator's lines are tagged `[orchestrator]`, and louis-agent's

@@ -58,8 +58,9 @@ internal sealed class ToolCallGuards(ToolRegistry registry, IChatClient summaryC
     public async ValueTask<object?> InvokeAsync(FunctionInvocationContext context, CancellationToken cancellationToken)
     {
         string tool = context.Function.Name;
-        string arguments = JsonSerializer.Serialize(context.Arguments);
-        var call = new ToolCallHoles(tool, LogContent.OfArguments(context.Arguments));
+        string arguments = LogContent.JsonOf(context.Arguments);
+        var declared = DeclaredParameters.Of(context.Function);
+        var call = new ToolCallHoles(tool, LogContent.OfArguments(context.Arguments, declared));
         Log.Log(LogLevel.Information, AgentLogMessage.ToolCall, call, tag: Tag);
 
         if (context.CallContent.AdditionalProperties?.ContainsKey(TruncatedCallKey) == true)
