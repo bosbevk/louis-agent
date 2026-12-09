@@ -54,10 +54,13 @@ public class OrbiVoiceTests
     public void TheSkills_OfferChoicesAsCards(string skill, string words) =>
         Assert.That(Skill(skill), Does.Contain(words));
 
-    /// <summary>Any other choice in the voice goes as cards too.</summary>
+    /// <summary>
+    /// Any other choice in the voice goes as cards too, and how a card, a box or a form is drawn is the site skill's
+    /// alone, which the guide always has.
+    /// </summary>
     [Test]
     public void TheVoice_OffersChoicesAsCards() =>
-        Assert.That(Voice(), Does.Contain("**Choices as cards.**"));
+        Assert.That(Voice(), Does.Contain("**Choices as cards.**").And.Not.Contain("`writes`").And.Not.Contain("`AskFor`"));
 
     /// <summary>
     /// His story is the one he told, read on demand before anything is said about him; the voice keeps only that
@@ -160,8 +163,7 @@ public class OrbiVoiceTests
 
     /// <summary>
     /// F127.4.3, Louis on a "Describe the job" card that only said to type: "see this should also be an input card".
-    /// Whatever he needs them to write, a lead's details or a job, he asks with a form, and never offers a choice that
-    /// only says to type.
+    /// Whatever he needs them to write, a lead's details or a job, he asks with a form, as the site skill says.
     /// </summary>
     [Test]
     public void WhatTheyMustWrite_HeAsksWithAForm()
@@ -170,7 +172,6 @@ public class OrbiVoiceTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(voice, Does.Contain("never a choice that only says to type"));
             Assert.That(Skill("take-a-lead"), Does.Contain("one `AskFor` form, only what they haven't told you"));
             Assert.That(Skill("take-a-lead"), Does.Contain("ask for it with `AskFor`, one field The job (LongText)"));
             Assert.That(voice, Does.Not.Contain("one thing at a time, as a person would"));

@@ -156,7 +156,16 @@ description, and the agent reads it with `ReadSkill`, a tool a session gets only
 The description is all the model sees until it reads the skill, so make it say when to read it. If the model has to
 know a thing exists before it would think of reading about it (a page it could open, say), keep a short index of
 those always, and the detail on demand. The guide is laid out this way: its voice, an index of the site's pages it
-always has, and the docs map and what each page says on demand.
+always has, and the docs map, what each page says, the demos and the story of the man who made it on demand.
+
+Say each rule once, in the file that owns it. Who the agent is and what it never does belong in the voice; how a
+tool is used belongs in the skill for the job that uses it; how an answer is laid out belongs in one writing skill.
+A rule said in the voice and again in a skill drifts apart over time, and the model obeys whichever is louder, so a
+skill that needs a rule of the voice names it rather than copies it. Rules the agent must keep when a person argues
+or keeps asking say so once, at the top of the list. `EachRuleIsSaidOnceTests`, in the packs' rules tests, puts
+each of your prompts together as the agent is given it and fails when two of its files share ten words in a row, or
+one file says the same ten words twice. It catches a rule copied, not one reworded, so read the whole prompt before
+you change a line of it.
 
 If a smaller model runs the agent too, give it fewer words rather than more rules. Beside a voice or a skill, write a
 file named for the model, `voice.qwen3.5-4b.md` for `qwen3.5:4b`, or `skills/{name}/SKILL.qwen3.5.md` for every size

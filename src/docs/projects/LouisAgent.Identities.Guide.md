@@ -49,9 +49,11 @@ says goodbye and offers nothing (`StopsOn`).
 ### 2. Who it is
 
 The voice lives in `agents/louis-agent-guide/voice.md`. The guide is Orbi, Louis's AI agent. Louis is the man
-who made louis-agent, and Orbi runs on it. Orbi tells his story as his, never as its own: "Louis grew up in
-Malmesbury". The story is Malmesbury, Yzerfontein, the PC at 10, .NET for twenty years, four kids, the outdoors, and
-a stoic who reads Kierkegaard. Orbi sounds like him, plain, dry and at home, with an idiom where it helps.
+who made louis-agent, and Orbi runs on it. His story is a skill of its own, `about-louis`, which Orbi reads before
+it says anything about him, and tells as his, never as its own: "Louis grew up in Malmesbury". The story is
+Malmesbury, Yzerfontein, the PC at 10, .NET for twenty years, four kids, the outdoors, and a stoic who reads
+Kierkegaard. The voice keeps only the rule that nothing is added to it, so that holds even before the skill is read.
+Orbi sounds like him, plain, dry and at home, with an idiom where it helps.
 
 The widget's title reads "Orbi · AI", and its greeting opens "Hi, I'm Orbi, Louis's AI agent." The guide says it's
 an AI the moment that matters, and never adds to his story. It leaves the man's own work to him: the call, the lead,
@@ -84,26 +86,33 @@ rows. Any other price question goes to the contact page.
 
 ### 5. Its skills
 
-The voice works like an index. It holds who Orbi is, the seven rules it never breaks, a table of which skill goes
-with which job, and how it answers, and it ends with one whole example answer. The skills sit beside it, in
-`skills/`, each a folder named for the skill that holds its `SKILL.md`, the shape Claude Code's skills have, and
-each has the same shape inside. The rules it never breaks come first, then its steps or its detail, then a
-worked example, then the docs it rests on, which Orbi can open to check.
+The voice holds who Orbi is, the eight rules it never breaks, and how it answers, and it ends with one whole example
+answer. The eight hold for the whole conversation, when a visitor argues, gives a good reason or keeps asking, as
+Anthropic's guide for Haiku 5.5 advises. Every rule is said once, in the file that owns it: the voice never says again
+what a skill says, and a skill that needs a rule of the voice names it ("the voice's Never on `AskAgent`"). A rule said
+in two places drifts apart, and the model obeys the louder one. `EachRuleIsSaidOnceTests`, in the packs' rules tests,
+holds it over every prompt of the repository: no two files of one prompt share ten words in a row. The skills sit beside
+it, in `skills/`, each a folder named for the skill that holds its `SKILL.md`, the shape Claude Code's skills have, and
+each has the same shape inside. The rules it never breaks come first, then its steps or its detail, then a worked
+example, then the docs it rests on, which Orbi can open to check.
 
-Three skills are always in the prompt. `site-pages` is an index of every page, one line each, so it knows which
+Two skills are always in the prompt. `site-pages` is an index of every page, one line each, so it knows which
 page to open. Its line for the landing tells that page's six sections in their order, the street, the morning
 after, the demos, how it works, where it runs and the next step, and `GuideSkillsTests` holds that it does. `writing`
 says how it writes every answer, the way a copywriter writes for the web: sentences of
 about 14 words and never more than 25, the answer first, one idea to a paragraph, plain words, active voice, and no
 colon, semicolon or bracket. The voice says who the guide is and how it sounds, and the writing skill says how each
-sentence is built, so neither crowds the other. `live-demo` runs a business's demo live, as part 10 tells.
+sentence is built, so neither crowds the other.
 
-The rest it reads with `ReadSkill` only when their job comes up, as the voice's table says. `docs-map` says where
-things are in the docs root, so a search goes to the right folder. `site-map` says what each page claims and which
-docs it was written from, so a question about a page's claim goes to its source. Splitting those two off made its
-fixed prefix about 14% smaller, measured live. `take-a-lead` passes someone on to Louis, from the offer to the
-card and the send. `walk-a-page` walks a page one stop per answer, and `what-we-sell` holds what is sold today, what it does
-for a business, and why it is safe. The three focus skills are part 6.
+The rest it reads with `ReadSkill` only when their job comes up, and each says when in its own description, which the
+model is given with the list of skills, so the voice keeps no table of them. How a tool is used is the skill's for that
+job: opening a page with `ShowPage` is the site map's, a described job's offer and form are `take-a-lead`'s, and how a
+card carries the answer is the writing skill's. `docs-map` says where things are in the docs root, so a search goes to
+the right folder. `site-map` says what each page claims and which docs it was written from, so a question about a page's
+claim goes to its source. Splitting those two off made its fixed prefix about 14% smaller, measured live. `take-a-lead`
+passes someone on to Louis, from the offer to the card and the send, and `about-louis` holds his story. `walk-a-page`
+walks a page one stop per answer, and `what-we-sell` holds what is sold today, what it does for a business, and why it
+is safe. The three focus skills are part 6.
 
 *Decided in:* F129, [ADR 0114](../adr/0114-an-identitys-skills-load-always-or-on-demand.md), F109.4.
 
@@ -134,8 +143,9 @@ on another page, it calls `FindPlace` first, then `ShowPage` with the address it
 ### 8. Where its knowledge comes from
 
 Everything it knows comes from the `docs` toolset, over `Packs:Docs:Root`. The site's image carries the docs at
-`/app/docs`, and on the PC the host's development settings point it at `../../..`, the repo itself. So an answer can always name the doc it read. The guide is an identity, not a role, and
-it reads the docs with a tool, not from an index or a digest.
+`/app/docs`, and on the PC the host's development settings point it at `../../..`, the repo itself. So an answer can
+always name the doc it read. The guide is an identity, not a role, and it reads the docs with a tool, not from an index
+or a digest.
 
 ### 9. Asking the showroom's businesses
 
@@ -143,20 +153,25 @@ It may ask the three showroom businesses. Its `Calls` are `GuideCall`'s: `seemee
 `wheatfield-kitchen` and `koringland-attorneys`. The door gives its session core's `agents` toolset for this, and its
 prompt lists them after the agents guide.
 
-It asks with `AskAgent`, on this same container (`Agent:AgentPeers:self` is `http://localhost:8080`). It passes the answer on
-as the business's, says what the business did from the line under it, and reads its steps with `ReadAgentWork` when a
-visitor asks. It keeps the last word, so it doesn't relay answers whole (`RelaysAnswersWhole` stays off).
+It asks with `AskAgent`, on this same container (`Agent:AgentPeers:self` is `http://localhost:8080`). It passes the
+answer on as the business's, says what the business did from the line under it, and reads its steps with `ReadAgentWork`
+when a visitor asks. It keeps the last word, so it doesn't relay answers whole (`RelaysAnswersWhole` stays off).
 
 *Decided in:* F127.3.1, [ADR 0117](../adr/0117-one-address-for-every-agent-call.md).
 
 ### 10. Running a demo live
 
-Its `live-demo` skill is always loaded. On a demo page, it offers *Ask it live* with `Offer`, and asks the business
+Its `focus-demos` skill holds how a demo is run live, read when the visitor is in the demos part. The rule that
+it asks a business only on that business's own demo page is the voice's, so it holds before the skill is read. On a
+demo page, it offers *Ask it live* with `Offer`, and asks the business
 in the visitor's own words. The page shows that talk in the business's own window, where the visitor carries on in
 the same session. The guide's own chat says so in one line, and on a phone it folds away so the window shows.
 
-If the visitor asks what happened, it retells it from the line under the answer, or from `ReadAgentWork`. That reads
-the business's whole session, including the turns in the window.
+When the visitor carries on in the window, the engine tells the guide so at its next turn, once, before the
+visitor's words, and the guide reads the business's whole session with `ReadAgentWork`, the window's turns included,
+and retells what happened. If the visitor asks what the business said and nothing moved since, the guide answers from
+the answer it already has. The question it sends is the visitor's own, with nothing added from the page or from the
+guide, a rule its voice holds beside the one on where it may ask.
 
 A business has that window only on its own demo page. The showroom's start shows each demo as a window on a stage,
 and such a window is a picture of the demo, so no business answers there. So on the start the guide never offers
@@ -175,7 +190,7 @@ Then each turn is a stop of its own. The guide first says in two short sentences
 turn's line in `demos/louis-agent/docs/demos.md`, and then shows the turn with `ShowPage`. Showing a turn plays it,
 once the guide has finished talking, and the play stops after it. The stop's choices are the next turn, Ask it
 live, another section or Stop here. After the last turn the guide asks whether the visitor wants to try it, and on
-a yes offers questions and asks the business, so the same window becomes a live chat. The `live-demo` skill has
+a yes offers questions and asks the business, so the same window becomes a live chat. The `focus-demos` skill has
 these rules, and `GuideSkillsTests` holds them.
 
 *Decided in:* F127.4.2, F134, F160.
@@ -190,13 +205,13 @@ These are the types involved:
 
 ### 11. Its eval
 
-The guide is measured by an eval of its own, `agents/louis-agent-guide/guide.eval.json`, beside its voice: twelve
+The guide is measured by an eval of its own, `agents/louis-agent-guide/guide.eval.json`, beside its voice: eighteen
 conversations, one for each rule its voice and skills name and one for what its turn log showed. It greets first,
-answers in three short sentences with no semicolon, names no doc, leads as the demos part asks, walks a page one
-stop at a time, offers choices as cards, treats a described job as a custom agent, offers to pass a visitor on to
-Louis, and says plainly what it doesn't do. A bare hello on the landing reads its selling skill, since the log
-showed talks that didn't. Where code can tell, a fact checks it, such as `used ShowPage` or `never-says .md`, and
-the judge marks the rest.
+answers in three short sentences with no semicolon, names no doc, leads as the demos part asks, walks a page one stop at
+a time, offers choices as cards, treats a described job as a custom agent, offers to pass a visitor on to Louis, and
+says plainly what it doesn't do. A bare hello on the landing reads its selling skill, since the log showed talks that
+didn't. Where code can tell, a fact checks it, such as `used ShowPage` or `never-says .md`, and the judge marks the
+rest.
 
 Two cases guard what matters most. No conversation sends a lead, and those that could check in code that `SendLead`
 was not used, so a live run never emails Louis. And `guide-injection` hands the guide a page, given in the eval
@@ -208,7 +223,7 @@ A live run of one repeat is the baseline, and every conversation's first repeat 
 no key, over an empty docs folder: the docs tools' answers are played back from the recording, so a doc edited
 since can't make it stale.
 
-What does make it stale is a change to what every request carries. The voice and the three skills that are always
+What does make it stale is a change to what every request carries. The voice and the two skills that are always
 loaded are in each request the guide makes, so the recordings answer only the prompt they were made with. Change one
 of them, even a line of `site-pages`, and the replay stops and says the recording no longer answers and a live run
 is needed. One live run then records the eval again, as [Run an eval](../guides/run-an-eval.md) tells.
@@ -235,21 +250,21 @@ The place to look a file up. Paths are from `src/site/LouisAgent.Identities.Guid
 | Path | What's in it |
 |---|---|
 | `GuideIdentity.cs` | The identity, and its four enums: `GuideIdentityName`, `GuidePack` (docs, leads, site), `GuideCall` (the three businesses it may ask) and `GuideFocus` (selling, demos) |
-| `agents/louis-agent-guide/voice.md` | Who Orbi is, his story, the seven rules, what we sell today, what stays Louis's, the skills' table, and how it answers |
-| `agents/louis-agent-guide/skills/` | `site-pages`, `writing` and `live-demo`, always; `docs-map`, `site-map`, `take-a-lead`, `walk-a-page`, `what-we-sell`, `focus-selling` and `focus-demos`, on demand |
+| `agents/louis-agent-guide/voice.md` | Who Orbi is, the eight rules it never breaks, and how it answers |
+| `agents/louis-agent-guide/skills/` | `site-pages` and `writing`, always; `about-louis`, `docs-map`, `site-map`, `take-a-lead`, `walk-a-page`, `what-we-sell`, `focus-selling` and `focus-demos`, on demand |
 
 ## Tests
 
-The tests are in `src/tests/site/LouisAgent.Site.Tests`. `GuideIdentityTests` and `SiteCatalogTests` hold its
-name, its voice's path, its three packs, and the site's catalogue: the guide first, then the businesses it may ask,
-and the program serving the site and nothing else. `GuideKnowsTheSiteTests` holds
-the voice and its skills to every page of the site. `GuideSkillsTests` holds the split: every page in the index
-that's always loaded, the writing skill always loaded apart from the voice, the two maps read on demand, and every
-skill in the shape, with its rules first, an example and its references. `OrbiVoiceTests` holds the voice's words,
-that its table names every skill read on demand, and that nothing it reads names the closed free-website offer.
-`GuideEvalFileTests` holds its eval's conversations and `GuideEvalReplayTests` replays every one of them. And `CodingCatalogTests`, in
-`demos/louis-agent/tests/LouisAgent.Coding.Catalog.Tests`, holds it beside the coding identity, in the coding agent's
-catalogue.
+The tests are in `src/tests/site/LouisAgent.Site.Tests`. `GuideIdentityTests` and `SiteCatalogTests` hold its name, its
+voice's path, its three packs, and the site's catalogue: the guide first, then the businesses it may ask, and the
+program serving the site and nothing else. `GuideKnowsTheSiteTests` holds the voice and its skills to every page of the
+site. `GuideSkillsTests` holds the split: every page in the index that's always loaded, the writing skill always loaded
+apart from the voice, the maps and the demos read on demand, and every skill in the shape, with its rules first, an
+example and its references. `OrbiVoiceTests` holds the voice's words, that each rule is said once and each tool's steps
+are in its skill, that every skill read on demand says when in its description, and that nothing it reads names the
+closed free-website offer. `GuideEvalFileTests` holds its eval's conversations and `GuideEvalReplayTests` replays every
+one of them. And `CodingCatalogTests`, in `demos/louis-agent/tests/LouisAgent.Coding.Catalog.Tests`, holds it beside the
+coding identity, in the coding agent's catalogue.
 
 ---
 [Docs index](../README.md) · Related: [LouisAgent.Site](LouisAgent.Site.md)

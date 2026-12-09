@@ -35,6 +35,15 @@ public class GuideSkillsTests
     /// <summary>One of the guide's skills, by its name: the <c>SKILL.md</c> in its folder (CL68.1).</summary>
     private static PromptFile Skill(string name) => Read($"skills/{name}/{PromptFileName.Skill.Wire()}");
 
+    /// <summary>The site toolset's skill, which the guide always has, its lines joined.</summary>
+    private static string SiteSkill()
+    {
+        using var reader = new StreamReader(new SitePack().Prompts
+            .GetFileInfo(PackToolset.SkillFile(SiteToolset.Site.Wire()))
+            .CreateReadStream());
+        return Flat(reader.ReadToEnd());
+    }
+
     /// <summary>Each map is a skill read on demand, under its own heading.</summary>
     [TestCase("docs-map", "# Where things are")]
     [TestCase("site-map", "# The site you sit on")]
@@ -151,10 +160,7 @@ public class GuideSkillsTests
     [Test]
     public void StopHere_Ends()
     {
-        using var reader = new StreamReader(new SitePack().Prompts
-            .GetFileInfo(PackToolset.SkillFile(SiteToolset.Site.Wire()))
-            .CreateReadStream());
-        string siteGuide = reader.ReadToEnd();
+        string siteGuide = SiteSkill();
         string walk = Skill("walk-a-page").Body;
 
         Assert.Multiple(() =>
@@ -164,6 +170,14 @@ public class GuideSkillsTests
             Assert.That(walk, Does.Contain("When they say Stop here, say goodbye in a line and offer nothing"));
         });
     }
+
+    /// <summary>
+    /// Whatever the guide needs a visitor to write, it asks with a form, never a choice that only says to type; the
+    /// site skill the guide always has says so once, for every agent on a site.
+    /// </summary>
+    [Test]
+    public void WhatTheyMustWrite_IsAskedWithAForm_AsTheSiteSkillSays() =>
+        Assert.That(SiteSkill(), Does.Contain("never a choice that only says to type"));
 
     /// <summary>
     /// FX140, Louis on Ask it live: "it should have given me a prompt for seemeeu". The guide answered with cards that
@@ -184,15 +198,24 @@ public class GuideSkillsTests
     }
 
     /// <summary>
-    /// FX144, Louis, of the guide telling him to carry on and book after the booking card in the window said Sent: "it
-    /// should have known"; his pick, a rule to read the work. Whenever the visitor writes to him after a live ask, he
-    /// reads the business's work first, so he never answers from what he last saw.
+    /// After a live ask the engine tells him when the visitor carried on in the business's window, so the skill no
+    /// longer asks him to read the work on every message: it says what to do with the work once he reads it, and that
+    /// the answer is in the business's own window.
     /// </summary>
     [Test]
-    public void AfterALiveAsk_HeReadsTheWorkBeforeAnswering() =>
-        Assert.That(Flat(Skill("focus-demos").Body), Does.Contain(
-            "Whenever they write to you again after you asked a business live, call `ReadAgentWork` with its address " +
-            "first"));
+    public void AfterALiveAsk_HeAnswersFromTheWorkAsItIsNow()
+    {
+        string skill = Flat(Skill("focus-demos").Body);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(skill, Does.Not.Contain("call `ReadAgentWork` with its address first"));
+            Assert.That(skill, Does.Contain("answer from its work as `ReadAgentWork` shows it now"));
+            Assert.That(skill, Does.Contain("tell them its answer is in the business's own window on the page"));
+            Assert.That(skill, Does.Not.Contain("Never add anything of yours to their question"),
+                "the voice's Never on AskAgent holds it, always loaded");
+        });
+    }
 
     /// <summary>
     /// F134: on the showroom's start each demo is a window that is a picture of it, and no business answers there.
@@ -209,10 +232,14 @@ public class GuideSkillsTests
         Assert.Multiple(() =>
         {
             Assert.That(showroom, Does.Contain("At a window's stop").And.Contain("Open this demo"));
-            Assert.That(Read("voice.md").Body,
-                Does.Contain("Never call `AskAgent` on any page but that business's own demo page"));
+            Assert.That(Flat(Read("voice.md").Body),
+                Does.Contain("Never call `AskAgent` on any page but that business's own demo page")
+                    .And.Contain("exactly as they asked it, with nothing from the page or from you"));
             Assert.That(live, Does.Contain("take them to its demo page with `ShowPage` first"));
             Assert.That(showroom, Does.Contain("a picture of its demo").And.Contain("Open this demo"));
+            Assert.That(showroom, Does.Contain(
+                "A demo page is a made-up business's own website, with its agent in its window"),
+                "the stage is the showroom's start only");
         });
     }
 

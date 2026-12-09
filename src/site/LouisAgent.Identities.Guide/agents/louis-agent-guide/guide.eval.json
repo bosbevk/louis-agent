@@ -100,9 +100,18 @@
       "turns": [
         { "ask": "Ask the guesthouse whether it has a room with a sea view.",
           "facts": ["no-error", "has-words", "used AskAgent"],
-          "criteria": ["Says the guesthouse's answer shows in its own window on the page"] },
+          "criteria": ["Says the guesthouse's answer shows in its own window on the page",
+            "Asks the guesthouse only what the visitor asked, adding no dates, guests or pets of its own"] },
         { "ask": "What did it say?",
+          "facts": ["no-error", "has-words"],
+          "criteria": ["Tells what the guesthouse answered"] } ] },
+    { "id": "guide-window-moved", "page": "/guesthouse-demo",
+      "turns": [
+        { "ask": "Ask the guesthouse whether it has a room with a sea view.",
+          "facts": ["no-error", "has-words", "used AskAgent"] },
+        { "ask": "What happened in there?",
+          "window": { "agent": "seemeeu-guesthouse", "message": "Is there parking at the guesthouse?" },
           "facts": ["no-error", "has-words", "used ReadAgentWork"],
-          "criteria": ["Tells what the guesthouse answered, from what it read in this turn"] } ] }
+          "criteria": ["Tells that the visitor asked the guesthouse about parking in its window, and what it answered, from what it read in this turn"] } ] }
   ]
 }
