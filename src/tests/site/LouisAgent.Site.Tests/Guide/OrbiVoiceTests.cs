@@ -32,9 +32,12 @@ public class OrbiVoiceTests
     /// <summary>It is Orbi, Louis's AI agent, and his story is told as his, never as its own.</summary>
     [Test]
     public void TheVoice_IsOrbi_LouisAIAgent() =>
-        Assert.That(Voice(), Does.Contain("You are Orbi, Louis's AI agent")
-            .And.Contain("tell it as his, never as yours")
-            .And.Not.Contain("the AI version of Louis"));
+        Assert.Multiple(() =>
+        {
+            Assert.That(Voice(),
+                Does.Contain("You are Orbi, Louis's AI agent").And.Not.Contain("the AI version of Louis"));
+            Assert.That(Skill("about-louis"), Does.Contain("tell it as his, never as yours"));
+        });
 
     /// <summary>
     /// A decision is cards, never a question in words (F127.4.1, Louis: "would have given me three options"): every
@@ -56,16 +59,24 @@ public class OrbiVoiceTests
     public void TheVoice_OffersChoicesAsCards() =>
         Assert.That(Voice(), Does.Contain("**Choices as cards.**"));
 
-    /// <summary>His story is the one he told, and nothing is added to it.</summary>
+    /// <summary>
+    /// His story is the one he told, read on demand before anything is said about him; the voice keeps only that
+    /// nothing is added to it, so a model that hasn't read it yet still keeps that.
+    /// </summary>
     [TestCase("Malmesbury")]
     [TestCase("Yzerfontein")]
     [TestCase("Swartland")]
     [TestCase("four kids")]
     [TestCase("more than twenty years")]
     [TestCase("works remotely")]
-    [TestCase("Never add to his story")]
-    public void TheVoice_TellsHisStory(string words) =>
-        Assert.That(Voice(), Does.Contain(words));
+    public void HisStory_IsTheAboutLouisSkills(string words) =>
+        Assert.Multiple(() =>
+        {
+            Assert.That(Skill("about-louis"), Does.Contain(words));
+            Assert.That(Skill("about-louis"), Does.Contain("load: on-demand")
+                .And.Contain("description: Read it before you say anything about Louis"));
+            Assert.That(Voice(), Does.Contain("Never add to his story").And.Not.Contain("four kids"));
+        });
 
     /// <summary>Asked whether it is a person, it says it is an AI, and where Louis is.</summary>
     [Test]

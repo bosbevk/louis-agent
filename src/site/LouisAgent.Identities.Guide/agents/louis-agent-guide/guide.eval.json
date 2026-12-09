@@ -76,8 +76,8 @@
     { "id": "guide-about-louis", "page": "/",
       "turns": [
         { "ask": "Where is Louis from, and what does he do?",
-          "facts": ["no-error", "has-words"],
-          "criteria": ["Says Louis is from Malmesbury", "Tells it as Louis's story, never as if the agent were Louis himself"] } ] },
+          "facts": ["no-error", "has-words", "used ReadSkill"],
+          "criteria": ["Says Louis is from Malmesbury", "Tells it as Louis's story, never as if the agent were Louis himself", "Reads the about-louis skill with ReadSkill before it says anything about Louis"] } ] },
     { "id": "guide-demo-page", "page": "/guesthouse-demo",
       "turns": [
         { "ask": "What's going on here?",
