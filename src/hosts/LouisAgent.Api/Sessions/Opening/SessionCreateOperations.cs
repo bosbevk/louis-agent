@@ -1,15 +1,16 @@
 namespace LouisAgent.Api.Sessions.Opening;
 
 /// <summary>Tracks bounded, caller-scoped creates and cancellations for the lifetime of one peer instance.</summary>
-internal sealed class SessionCreateOperations<TResult>(TimeSpan remember, TimeProvider clock)
+internal sealed class SessionCreateOperations<TResult>(TimeSpan remember, TimeProvider clock, Action? cleanupFailed = null)
 {
     private const int MostOperations = 4096;
+    internal static readonly TimeSpan CreateWithin = TimeSpan.FromSeconds(30);
     private readonly object _gate = new();
     private readonly Dictionary<(string Caller, Guid Id), Operation> _operations = [];
 
     /// <summary>Creates once and gives concurrent retries the same response for the same caller and request.</summary>
     public async Task<TResult> CreateAsync(string caller, Guid id, string request,
-        Func<Task<TResult>> create, Func<TResult, string?> sessionOf, Func<string, Task> remove,
+        Func<CancellationToken, Task<TResult>> create, Func<TResult, string?> sessionOf, Func<string, Task> remove,
         Func<TResult> cancelled, Func<TResult> conflict, Func<TResult> full, CancellationToken waiting)
     {
         var (operation, starts, refusal) = Locked(() =>
@@ -26,7 +27,7 @@ internal sealed class SessionCreateOperations<TResult>(TimeSpan remember, TimePr
         return await operation.Reply.Task.WaitAsync(waiting);
     }
 
-    /// <summary>Records cancellation before a create or removes its child if it has already been published.</summary>
+    /// <summary>Accepts cancellation. Another request may already be removing the child.</summary>
     public async Task<bool> CancelAsync(string caller, Guid id, Func<string, Task> remove)
     {
         var operation = Locked(() =>
@@ -69,17 +70,19 @@ internal sealed class SessionCreateOperations<TResult>(TimeSpan remember, TimePr
     }
 
     /// <summary>Publishes the result or deletes the child if cancellation won the race.</summary>
-    private async Task CompleteAsync(Operation operation, Func<Task<TResult>> create, Func<TResult, string?> sessionOf,
+    private async Task CompleteAsync(Operation operation, Func<CancellationToken, Task<TResult>> create, Func<TResult, string?> sessionOf,
         Func<string, Task> remove, Func<TResult> cancelled)
     {
+        using var deadline = new CancellationTokenSource(CreateWithin, clock);
+        using var expired = deadline.Token.Register(() => MarkExpired(operation));
         try
         {
-            TResult result = await create();
+            TResult result = await create(deadline.Token);
             string? session = sessionOf(result);
             bool published = Locked(() =>
             {
                 operation.Session = session;
-                if (operation.Cancelled) return false;
+                if (operation.Cancelled || deadline.IsCancellationRequested) return false;
                 operation.Expires = clock.GetUtcNow() + remember;
                 return operation.Reply.TrySetResult(result);
             });
@@ -91,8 +94,12 @@ internal sealed class SessionCreateOperations<TResult>(TimeSpan remember, TimePr
             }
             catch (Exception)
             {
-                // Cleanup retains the child id for a later cancellation attempt.
+                // The removal path already reported the failure and retained the child for retry.
             }
+            operation.Reply.TrySetResult(cancelled());
+        }
+        catch (OperationCanceledException) when (deadline.IsCancellationRequested)
+        {
             operation.Reply.TrySetResult(cancelled());
         }
         catch (Exception error)
@@ -104,6 +111,17 @@ internal sealed class SessionCreateOperations<TResult>(TimeSpan remember, TimePr
         finally
         {
             Locked(() => operation.Expires = clock.GetUtcNow() + remember);
+        }
+    }
+
+    /// <summary>A timed-out create is cancelled and its key remains reserved for the normal retry window.</summary>
+    private void MarkExpired(Operation operation)
+    {
+        lock (_gate)
+        {
+            if (operation.Reply.Task.IsCompleted) return;
+            operation.Cancelled = true;
+            operation.Expires = clock.GetUtcNow() + remember;
         }
     }
 
@@ -123,6 +141,11 @@ internal sealed class SessionCreateOperations<TResult>(TimeSpan remember, TimePr
         {
             await remove(session);
             removed = true;
+        }
+        catch (Exception)
+        {
+            cleanupFailed?.Invoke();
+            throw;
         }
         finally
         {

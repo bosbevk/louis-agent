@@ -1,15 +1,50 @@
 using LouisAgent.Api.Sessions.Opening;
+using Microsoft.Extensions.Time.Testing;
 
 namespace LouisAgent.Api.Tests.Sessions;
 
 /// <summary>A caller can retry or cancel its create without ever receiving the child's reply.</summary>
 public class SessionCreateOperationsTests
 {
+    /// <summary>The deadline cancels creation, and a late result is removed without becoming a successful reply.</summary>
+    [Test]
+    public async Task ACreatePastItsDeadline_RevokesItsLateChild()
+    {
+        var clock = new FakeTimeProvider();
+        var operations = new SessionCreateOperations<string>(TimeSpan.FromMinutes(1), clock);
+        var late = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+        CancellationToken createToken = default;
+        string? removed = null;
+        Guid id = Guid.NewGuid();
+        Task<string> opening = operations.CreateAsync("caller", id, "body", token =>
+        {
+            createToken = token;
+            return late.Task;
+        }, child => child, child =>
+        {
+            removed = child;
+            return Task.CompletedTask;
+        }, () => "cancelled", () => "conflict", () => "full", CancellationToken.None);
+
+        clock.Advance(SessionCreateOperations<string>.CreateWithin);
+        Assert.That(createToken.IsCancellationRequested, Is.True);
+        string duplicate = await operations.CreateAsync("caller", id, "body",
+            _ => throw new AssertionException("The timed-out operation still owns its id."),
+            child => child, _ => Task.CompletedTask,
+            () => "cancelled", () => "conflict", () => "full", CancellationToken.None);
+        Assert.That(duplicate, Is.EqualTo("cancelled"));
+        late.SetResult("late child");
+        Assert.That(await opening, Is.EqualTo("cancelled"));
+        Assert.That(removed, Is.EqualTo("late child"));
+    }
+
     /// <summary>Concurrent cancellations share one removal attempt, and failure permits another attempt.</summary>
     [Test]
     public async Task TwoCancellers_ClaimCleanupOnce_AndCanRetryFailure()
     {
-        var operations = new SessionCreateOperations<string>(TimeSpan.FromMinutes(1), TimeProvider.System);
+        int failures = 0;
+        var operations = new SessionCreateOperations<string>(TimeSpan.FromMinutes(1), TimeProvider.System,
+            () => failures++);
         Guid id = Guid.NewGuid();
         var firstRemoval = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         int removals = 0;
@@ -19,7 +54,7 @@ public class SessionCreateOperationsTests
             return ++removals == 1 ? firstRemoval.Task : Task.CompletedTask;
         }
 
-        string created = await operations.CreateAsync("caller", id, "body", () => Task.FromResult("child"),
+        string created = await operations.CreateAsync("caller", id, "body", _ => Task.FromResult("child"),
             child => child, Remove, () => "cancelled", () => "conflict", () => "full", CancellationToken.None);
         Assert.That(created, Is.EqualTo("child"));
 
@@ -31,6 +66,7 @@ public class SessionCreateOperationsTests
         {
             await first;
         });
+        Assert.That(failures, Is.EqualTo(1));
 
         Assert.That(await operations.CancelAsync("caller", id, Remove), Is.True);
         Assert.That(await operations.CancelAsync("caller", id, Remove), Is.True);
@@ -61,7 +97,7 @@ public class SessionCreateOperationsTests
         Assert.That(await operations.CancelAsync("caller", id, Remove), Is.True);
         Assert.That(removed, Is.EqualTo(firstRemovalFails ? new[] { "child", "child" } : new[] { "child" }));
 
-        Task<string> Create() => operations.CreateAsync("caller", id, "body", () =>
+        Task<string> Create() => operations.CreateAsync("caller", id, "body", _ =>
         {
             calls++;
             return creation.Task;
@@ -92,7 +128,7 @@ public class SessionCreateOperationsTests
         Assert.That(deleted, Is.EqualTo(new[] { "child" }));
 
         Task<string> Create(string caller, string body) => operations.CreateAsync(caller, id, body,
-            () => Task.FromResult("child"), child => child, Remove,
+            _ => Task.FromResult("child"), child => child, Remove,
             () => "cancelled", () => "conflict", () => "full", CancellationToken.None);
 
         Task Remove(string child)

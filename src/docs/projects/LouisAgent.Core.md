@@ -887,6 +887,8 @@ It flushes and syncs a versioned `retention-anchor.json` before removing older m
 deleted prefix. Keep the anchor with backups of the retained files. The verifier reports their first retained sequence,
 and a writer whose original claim was retired appears without that claim. The anchor records the preceding hash and
 sequence, and the folder's durability guarantees apply to the anchor too.
+Retention checks the chain at the cutoff. It can retire historical records that have not had a full verification.
+Run the verifier and keep any needed export before enabling retention.
 
 Opening the record is where a writer says who it is. `OpenAsync`, in the store's one locked turn, reads the folder
 strictly first, then, once per folder in its process, writes this writer's claim: when it opened, its OS family

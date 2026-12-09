@@ -15,7 +15,7 @@ using CreatedAnswer = Microsoft.AspNetCore.Http.HttpResults.Results<
     LouisAgent.Api.Endpoints.Answers.CreatedJson<LouisAgent.SessionStream.Wire.Replies.SessionCreatedReply>,
     Microsoft.AspNetCore.Http.HttpResults.JsonHttpResult<LouisAgent.Api.Contracts.ApiError>>;
 using CancelCreateAnswer = Microsoft.AspNetCore.Http.HttpResults.Results<
-    Microsoft.AspNetCore.Http.HttpResults.NoContent,
+    Microsoft.AspNetCore.Http.HttpResults.Accepted,
     Microsoft.AspNetCore.Http.HttpResults.JsonHttpResult<LouisAgent.Api.Contracts.ApiError>>;
 
 namespace LouisAgent.Api.Endpoints.Sessions;
@@ -37,7 +37,7 @@ internal sealed partial class SessionHandlers
 
         string fingerprint = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(request)));
         return _operations.CreateAsync(HostCaller, operation, fingerprint,
-            () => CreateSessionCore(request, sessions, principal, context, door, engines),
+            token => CreateSessionCore(request, sessions, principal, context, door, engines, token),
             reply => (reply.Result as CreatedJson<SessionCreatedReply>)?.Value.SessionId,
             id => sessions.RemoveAsync(id, SessionCaller.Operator),
             () => RefuseBadRequest(MessageText.Format(ApiUserText.PeerOperationCancelled)),
@@ -53,7 +53,7 @@ internal sealed partial class SessionHandlers
         bool removed = await _operations.CancelAsync(HostCaller, operation,
             id => sessions.RemoveAsync(id, SessionCaller.Operator));
         return removed
-            ? TypedResults.NoContent()
+            ? TypedResults.Accepted((string?)null)
             : RefuseBadRequest(MessageText.Format(ApiUserText.PeerOperationsFull));
     }
 }

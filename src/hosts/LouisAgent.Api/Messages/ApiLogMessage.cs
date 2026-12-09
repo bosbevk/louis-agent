@@ -60,4 +60,7 @@ public enum ApiLogMessage
     [Description("Budget {BudgetId} passed {Percent}% of its ${Limit} limit in session {Session}: ${Spent} spent")]
     [Holes(typeof(BudgetPassedHoles))]
     BudgetPassed,
+
+    [Description("Peer session cleanup did not finish. It can be retried while the operation is retained.")]
+    PeerOperationCleanupFailed,
 }
