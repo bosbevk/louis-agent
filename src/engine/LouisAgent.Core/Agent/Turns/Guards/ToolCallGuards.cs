@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Runtime.CompilerServices;
-using System.Text.Json;
 using LouisAgent.Abstractions.Logging;
 using LouisAgent.Abstractions.Logging.Content;
 using LouisAgent.Abstractions.Messages;

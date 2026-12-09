@@ -36,13 +36,13 @@ public static class LogContent
     {
         null => "null",
         _ when _mode == LogContentMode.Hashed => Hash(value, Key),
-        _ => cut is { } limit && value.Length > limit ? $"{value[..limit]}..." : value,
+        _ => cut is { } limit ? Cut(value, limit) : value,
     };
 
     /// <summary>
     /// A tool call's arguments, cut at <see cref="ArgumentsShown"/>: <c>Full</c> is their JSON; <c>Hashed</c> is
-    /// <c>name=#… (n)</c> for each name the tool declares, in order, then the names it doesn't as one count and hash,
-    /// since a name the model made up can be anything, an email address too.
+    /// <c>name=#… (n)</c> for each name the tool declares, in the order the model sent them, then the names it doesn't
+    /// as one count and hash, since a name the model made up can be anything, an email address too.
     /// </summary>
     public static string OfArguments(IDictionary<string, object?>? arguments, IReadOnlyCollection<string> declared)
     {
@@ -116,8 +116,8 @@ public static class LogContent
     }
 
     /// <summary>
-    /// Each value written through as the model sent it, since the serializer refused the whole: the bytes the model
-    /// sent are what a reader needs here, so the writer copies them untouched.
+    /// Each value as the model sent it, since the serializer refused the whole: a value it can write as itself, and
+    /// one it can't as a string holding the JSON the model sent, so the whole stays one line of escaped JSON.
     /// </summary>
     private static string AsSent(IDictionary<string, object?> arguments)
     {
@@ -128,8 +128,8 @@ public static class LogContent
             foreach (var (name, value) in arguments)
             {
                 writer.WritePropertyName(name);
-                writer.WriteRawValue(value is JsonElement element ? element.GetRawText() : ValueJsonOf(value),
-                    skipInputValidation: true);
+                if (TryValueJson(value) is { } json) writer.WriteRawValue(json);
+                else writer.WriteStringValue(value is JsonElement element ? element.GetRawText() : $"{value}");
             }
 
             writer.WriteEndObject();
@@ -138,8 +138,8 @@ public static class LogContent
         return Encoding.UTF8.GetString(buffer.ToArray());
     }
 
-    /// <summary>One value as JSON, or <c>null</c> when nothing can write it.</summary>
-    private static string ValueJsonOf(object? value)
+    /// <summary>One value as the serializer's compact, escaped JSON, or none when it refuses it.</summary>
+    private static string? TryValueJson(object? value)
     {
         try
         {
@@ -147,7 +147,7 @@ public static class LogContent
         }
         catch (Exception failure) when (IsUnwritable(failure))
         {
-            return "null";
+            return null;
         }
     }
 
@@ -155,14 +155,17 @@ public static class LogContent
     private static bool IsUnwritable(Exception failure) =>
         failure is JsonException or InvalidOperationException or NotSupportedException or ArgumentException;
 
+    /// <summary>The arguments' line, cut at their bound.</summary>
+    private static string Bounded(string line) => Cut(line, ArgumentsShown);
+
     /// <summary>
-    /// The line whole when it fits, else cut at its bound, never between a surrogate pair, with the mark.
+    /// The text whole when it fits, else cut at the limit, never between a surrogate pair, with the mark.
     /// </summary>
-    private static string Bounded(string line)
+    private static string Cut(string text, int limit)
     {
-        if (line.Length <= ArgumentsShown) return line;
-        int end = char.IsHighSurrogate(line[ArgumentsShown - 1]) ? ArgumentsShown - 1 : ArgumentsShown;
-        return $"{line[..end]}...";
+        if (text.Length <= limit) return text;
+        int end = limit > 0 && char.IsHighSurrogate(text[limit - 1]) ? limit - 1 : limit;
+        return $"{text[..end]}...";
     }
 
     /// <summary>

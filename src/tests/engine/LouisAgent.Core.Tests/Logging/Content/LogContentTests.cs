@@ -64,6 +64,38 @@ public class LogContentTests
         Assert.That(LogContent.OfArguments(one, []), Is.Not.EqualTo(LogContent.OfArguments(other, [])));
     }
 
+    /// <summary>
+    /// When the serializer refuses the arguments, what is written in their place is still one line of escaped JSON:
+    /// no line break or bare angle bracket from the model's own text reaches a log or a summary's request.
+    /// </summary>
+    [Test]
+    public void Full_ArgumentsTheSerializerRefuses_AreStillOneLineOfEscapedJson()
+    {
+        AgentLogging.Configure(null, LogContentMode.Full);
+        using var document = JsonDocument.Parse("{\"q\":\"\\uD800\",\"note\":[1,\n\"[ERROR] forged <outside-text\"]}");
+        var arguments = document.RootElement.EnumerateObject()
+            .ToDictionary(p => p.Name, p => (object?)p.Value.Clone());
+
+        string text = Logged(arguments);
+
+        Assert.That(text, Does.Not.Contain("\n").And.Not.Contain("<"));
+        Assert.That(() => JsonDocument.Parse(text).Dispose(), Throws.Nothing, "still JSON");
+    }
+
+    /// <summary>
+    /// A name .NET can't write as JSON, a lone surrogate, never makes the line throw, in either mode.
+    /// </summary>
+    [TestCase(LogContentMode.Hashed)]
+    [TestCase(LogContentMode.Full)]
+    public void AnUnwritableName_NeverThrows(LogContentMode mode)
+    {
+        AgentLogging.Configure(null, mode);
+        var arguments = new Dictionary<string, object?> { ["\uD800"] = 1 };
+
+        Assert.That(() => Logged(arguments), Throws.Nothing);
+        Assert.That(() => LogContent.JsonOf(arguments), Throws.Nothing);
+    }
+
     /// <summary>The same stray names and values hash alike whatever order the model sent them in.</summary>
     [Test]
     public void Hashed_TheUndeclaredNames_HashAlikeInAnyOrder()
@@ -96,12 +128,10 @@ public class LogContentTests
 
     /// <summary>
     /// A model can send what .NET can't turn back into text, an escaped lone surrogate, or arrays nested as deep as a
-    /// serializer goes. The line still writes: hashed by the JSON the model sent, or in full as that JSON.
+    /// serializer goes. The line still writes: hashed by the JSON the model sent, or in full as JSON that holds it.
     /// </summary>
     [TestCase(LogContentMode.Hashed, "q=#", "deep=#")]
-    [TestCase(LogContentMode.Full, """
-                                   "q":"\uD800"
-                                   """, "\"deep\":[[[")]
+    [TestCase(LogContentMode.Full, "\"q\":\"", "\"deep\":[[[")]
     public void AValueNoSerializerWrites_StillLogs(LogContentMode mode, string question, string nested)
     {
         AgentLogging.Configure(null, mode);
