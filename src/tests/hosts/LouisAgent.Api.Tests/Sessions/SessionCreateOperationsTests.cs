@@ -14,7 +14,7 @@ public class SessionCreateOperationsTests
         var operations = new SessionCreateOperations<string>(TimeSpan.FromMinutes(1), clock);
         var late = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
         CancellationToken createToken = default;
-        string? removed = null;
+        var removed = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
         Guid id = Guid.NewGuid();
         Task<string> opening = operations.CreateAsync("caller", id, "body", token =>
         {
@@ -22,7 +22,7 @@ public class SessionCreateOperationsTests
             return late.Task;
         }, child => child, child =>
         {
-            removed = child;
+            removed.SetResult(child);
             return Task.CompletedTask;
         }, () => "cancelled", () => "conflict", () => "full", CancellationToken.None);
 
@@ -33,9 +33,10 @@ public class SessionCreateOperationsTests
             child => child, _ => Task.CompletedTask,
             () => "cancelled", () => "conflict", () => "full", CancellationToken.None);
         Assert.That(duplicate, Is.EqualTo("cancelled"));
+        Assert.That(await opening.WaitAsync(TimeSpan.FromSeconds(2)), Is.EqualTo("cancelled"));
+        Assert.That(late.Task.IsCompleted, Is.False);
         late.SetResult("late child");
-        Assert.That(await opening, Is.EqualTo("cancelled"));
-        Assert.That(removed, Is.EqualTo("late child"));
+        Assert.That(await removed.Task.WaitAsync(TimeSpan.FromSeconds(2)), Is.EqualTo("late child"));
     }
 
     /// <summary>Concurrent cancellations share one removal attempt, and failure permits another attempt.</summary>

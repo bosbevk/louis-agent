@@ -113,11 +113,6 @@ internal sealed partial class SessionHandlers(AgentHostContext host, ApiLimits l
                 out string? refusal))
             return RefuseBadRequest(refusal!);
 
-        // A trial recorded again (the runner's one retry) starts afresh, so a replay sees the second attempt, not the
-        // first.
-        if (_recordings is not null && ReplayResolution.FreshTrial(request, replay) is { } fresh)
-            await _recordings.StartTrialAsync(fresh, cancellationToken);
-
         // Who opened it, when a signed-in person did: read from the cookie's claims, never from the body.
         var opener = SessionOpener.Of(principal);
         // A visitor's session carries their day's tag, made here from the address the door counted, never
@@ -127,7 +122,15 @@ internal sealed partial class SessionHandlers(AgentHostContext host, ApiLimits l
             : new UsageTags(request.Task, request.Run, request.Service, request.Parent, door.VisitorTagOf(context));
         // Who it answers to besides the key; a parent here that isn't the caller's is as if there were none.
         bool visitor = admitted is not null && !OpenDoor.IsOperatorsRun(context);
-        if (await OpeningOwner.ForAsync(sessions, SessionCaller.Of(context), parent, opener, visitor, cancellationToken) is not
+        var caller = SessionCaller.Of(context);
+        string? visitorKey = door.VisitorKeyOf(context);
+        Action<string>? admit = admitted is null ? null : door.AdmissionOf(context);
+
+        // A trial recorded again starts afresh, so a replay sees the second attempt.
+        if (_recordings is not null && ReplayResolution.FreshTrial(request, replay) is { } fresh)
+            await _recordings.StartTrialAsync(fresh, cancellationToken);
+
+        if (await OpeningOwner.ForAsync(sessions, caller, parent, opener, visitor, cancellationToken) is not
             { } owner)
             return RefuseUnknownSession(parent!);
         var asked = new SessionRequest(request?.Toolsets, tags, request?.Depth ?? 0, request?.RoleOrNull(),
@@ -136,14 +139,14 @@ internal sealed partial class SessionHandlers(AgentHostContext host, ApiLimits l
         AgentSession session;
         try
         {
-            session = await sessions.CreateAsync(asked, admitted, door.VisitorKeyOf(context), cancellationToken);
+            session = await sessions.CreateAsync(asked, admitted, visitorKey, cancellationToken);
         }
         catch (Exception ex) when (ex is ToolsetException or RoleException or SessionLlmException)
         {
             return RefuseBadRequest(ex.Message);
         }
 
-        if (admitted is not null) door.Admit(session.Id, context);
+        if (!cancellationToken.IsCancellationRequested) admit?.Invoke(session.Id);
         if (opener is not null)
         {
             var openedBy = new SessionOpenedByHoles(session.Id, LogContent.Of(opener.UserId),

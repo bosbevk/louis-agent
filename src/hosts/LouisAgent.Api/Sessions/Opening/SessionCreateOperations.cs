@@ -74,7 +74,7 @@ internal sealed class SessionCreateOperations<TResult>(TimeSpan remember, TimePr
         Func<string, Task> remove, Func<TResult> cancelled)
     {
         using var deadline = new CancellationTokenSource(CreateWithin, clock);
-        using var expired = deadline.Token.Register(() => MarkExpired(operation));
+        using var expired = deadline.Token.Register(() => MarkExpired(operation, cancelled));
         try
         {
             TResult result = await create(deadline.Token);
@@ -115,13 +115,14 @@ internal sealed class SessionCreateOperations<TResult>(TimeSpan remember, TimePr
     }
 
     /// <summary>A timed-out create is cancelled and its key remains reserved for the normal retry window.</summary>
-    private void MarkExpired(Operation operation)
+    private void MarkExpired(Operation operation, Func<TResult> cancelled)
     {
         lock (_gate)
         {
             if (operation.Reply.Task.IsCompleted) return;
             operation.Cancelled = true;
             operation.Expires = clock.GetUtcNow() + remember;
+            operation.Reply.TrySetResult(cancelled());
         }
     }
 

@@ -164,7 +164,10 @@ public sealed class OpenDoor(OpenDoorOptions options, TimeProvider? clock = null
     /// <summary>
     /// Remembers a session the door opened, and the visitor it counted for, so its own calls pass for a day.
     /// </summary>
-    internal void Admit(string sessionId, HttpContext context)
+    internal void Admit(string sessionId, HttpContext context) => AdmissionOf(context)(sessionId);
+
+    /// <summary>Captures admission data while the request is live, for a session that may finish opening later.</summary>
+    internal Action<string> AdmissionOf(HttpContext context)
     {
         string visitor = context.Items.TryGetValue(VisitorMark, out object? who) && who is string named
             ? named
@@ -172,7 +175,7 @@ public sealed class OpenDoor(OpenDoorOptions options, TimeProvider? clock = null
         string? key = context.Items.ContainsKey(VisitorKeyMark)
             ? VisitorKeyOf(context)
             : VisitorTag.KeyOf(Options.VisitorSalt, visitor);
-        Remember(sessionId, visitor, key);
+        return sessionId => Remember(sessionId, visitor, key);
     }
 
     /// <summary>

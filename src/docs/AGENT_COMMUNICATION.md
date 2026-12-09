@@ -89,8 +89,8 @@ per session.
 | `DELETE /v1/sessions/{id}` | — | `{ "deleted": true }` |
 | `DELETE /v1/sessions/operations/{operation:guid}` | Host key and the UUID sent in `X-Session-Operation` on create | `202` means cancellation was accepted. Creation or removal may still be finishing. |
 
-A peer has 30 seconds for a keyed create before it cancels the create's work. If the child arrives late, the peer
-tries to delete it and returns cancellation. When removal fails, the peer writes one warning per failed attempt
+A peer has 30 seconds for a keyed create. At the deadline it returns cancellation and signals the create's work
+to stop. If the child arrives late, the peer tries to delete it. When removal fails, the peer writes one warning per failed attempt
 without session data. Retry cancellation with the same ID during the operation's retention window. After that
 window, the peer's normal idle-session cleanup is the fallback.
 | `GET /v1/toolsets` | — | `{ "default", "toolsets": [{ "name", "description", "available", "missing_settings" }] }`: what a session can load here, never the tool definitions |
