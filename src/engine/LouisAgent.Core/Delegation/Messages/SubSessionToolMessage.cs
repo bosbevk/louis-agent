@@ -234,6 +234,11 @@ public enum SubSessionToolMessage
     AgentWorkNoneAsked,
 
     [Description(
+        "Since you last saw the work of {Address}, someone else wrote to it, such as the visitor in its own window, so what you last saw of it is out of date. ReadAgentWork shows what happened there.")]
+    [Holes(typeof(AgentWorkMovedHoles))]
+    AgentWorkMovedNote,
+
+    [Description(
         "Error: no agent was asked at '{Address}' in this chat, so it has no work to read. Asked: {Asked}.")]
     [Holes(typeof(AgentWorkNotAskedHoles))]
     AgentWorkNotAsked,

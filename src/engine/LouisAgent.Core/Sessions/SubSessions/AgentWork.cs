@@ -18,6 +18,9 @@ public sealed record AgentWork(IReadOnlyList<SubSessionEvent> Events)
     /// <summary>A conversation that has done nothing yet.</summary>
     public static readonly AgentWork None = new([]);
 
+    /// <summary>How many times a session was asked, by anyone, in these steps of its work.</summary>
+    public static int AsksIn(IReadOnlyList<Step> steps) => steps.Count(step => step.Kind == StepKind.Asked);
+
     /// <summary>This work with a later reply's events after it.</summary>
     public AgentWork Then(IReadOnlyList<SubSessionEvent> later) => new([.. Events, .. later]);
 

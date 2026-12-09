@@ -126,6 +126,7 @@ public class AskAgentFollowUpTests
             Assert.That(answers[1], Does.Contain("\">\nBooked for Friday.").And.EndWith("did: SendLead: Sent.]"));
             Assert.That(work.Calls().Select(call => call.Name), Is.EqualTo(new[] { "SendLead" }));
             Assert.That(work.Events.Count(e => e.Type == "message_stop"), Is.EqualTo(2), "both replies");
+            Assert.That(chat.Open.Single().SeenAsks, Is.EqualTo(2), "this chat saw both of its own asks");
         });
     }
 

@@ -247,6 +247,33 @@ Your approval of the plan.
   card: "Red until step 8 (Recommended)". The guide's replay test has no recording of the five new conversations, and
   Haiku's first repeat of after-live-ask misses a fact, so it stays red until step 8 records again from the run after
   the rework.
+- 2026-12-09, step 8's first run after the rework, Haiku 5.5 at low, `20261209-172441-guide`: 46 of 51 against 47.
+  Walkthrough and take-a-lead rose to 3, after-live-ask fell to 0, demo-page and short-answers to 2, the rest held at
+  3. The cost was $0.09, and $1.16 for its judge. The first request of `guide-log-bare-hello` read 17,103 input
+  tokens, 15.4% under 20,213; the recordings' tool hashes are the same before and after, so the whole drop of 3,110
+  is the guide's own files, and the rest of the request (the tools, the toolsets' skills, the principles and the
+  page block) is outside this plan. The investigator's count puts the guide's own always-loaded part (the voice, the
+  skills that load always and the list of those read on demand) about a third smaller. Then, on a card: "Measure the
+  guide's own (Recommended)". So the size in *Done when* is read as the guide's own always-loaded prompt, as the
+  Context names it, with the list of skills read on demand: a quarter smaller at least, counted with Anthropic's
+  free token counter for `claude-haiku-5-5`, and the whole request's drop reported beside it. The voice's lines that
+  say again what the site toolset's skill says (its choices as cards, the page it sees) come out too. On
+  after-live-ask, whose second turn no longer reads the business's work since the rule left the always-loaded
+  prompt, Louis asked on the card to "investigate how it should be handled", and the investigator looks again.
+- 2026-12-09, the investigator's second look at after-live-ask. The live-ask rules held when they were always loaded
+  and broke once they reached Haiku only in a `ReadSkill` result, which Haiku 5.5 is trained to treat as untrusted:
+  turn two answered from memory, and turn one added the page's recorded question to the visitor's. Then, on two
+  cards: "Notice on change (Recommended)" and "Approve both (Recommended)". So the engine tells an asker once, at the
+  start of its next turn, through `Conversation.Note`, when the agent it asked was talked to outside its asks since it
+  last saw its work, and the agent's words still come only through `ReadAgentWork` (Observer by polling at the turn,
+  as Claude Code's notifications and Microsoft Agent Framework's context providers keep a parent current). ADR 0031
+  gains that rule. It is code in a plan of prompt files, so it is one commit of its own on this branch, as
+  `AnswerBeside` was, with a boundary review, since a peer's session is now read each turn. An eval's turn may say
+  what the person wrote in an asked agent's window before it, so a run can show the notice; after-live-ask's second
+  turn, where nothing moved, no longer needs `ReadAgentWork`, and a new conversation writes in the window between
+  turns. Three prompt fixes go in with it: the voice's Never 8 says the question goes exactly as asked, focus-demos
+  says the answer shows in the business's own window, and a demo page is a made-up business's website, the stage
+  being the showroom's start. Then one more Haiku run before Sonnet's.
 
 ---
 [Docs index](../README.md) · Related: [Plans](README.md), [ADR 0114](../adr/0114-an-identitys-skills-load-always-or-on-demand.md)

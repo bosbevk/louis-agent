@@ -17,6 +17,7 @@ using LouisAgent.Core.Agent.Turns.Pacing;
 using LouisAgent.Core.Audit.Hashing;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Limits;
+using LouisAgent.Core.Delegation.SubSessions;
 using LouisAgent.Core.Llm.Thinking;
 using LouisAgent.Core.Logging;
 using LouisAgent.Core.Pricing.Rates;
@@ -68,6 +69,9 @@ public sealed class AgentEngine
 
     /// <summary>What a chat resumed on moved tools does with its saved thinking: the provider's way.</summary>
     private readonly IStaleThinking _staleThinking;
+
+    /// <summary>What tells a turn that someone else talked to an agent its chat asked.</summary>
+    private readonly AskedWorkNotice _askedWork;
 
     /// <summary>
     /// The system prompt: the principles, the role, the identity's skills and the guides, read once when the engine
@@ -167,6 +171,7 @@ public sealed class AgentEngine
         chatClient = search.Around(chatClient);
         var owedChoice = parts.OwedToolChoice ?? ForcedToolChoice.Instance;
         _staleThinking = parts.StaleThinking ?? StripStaleThinking.Instance;
+        _askedWork = new AskedWorkNotice(options, Limits.Delegation, parts.PeerHttp);
         // An audit record says when a call really happened, a played-back one too, so it reads the real clock, never
         // the agent's, which a replay sets to the recording's. Its key is read from the engine's own settings, once, so
         // every tool it audits hashes under the same one. Its readable cap is held here too, since limits made in code
@@ -252,9 +257,12 @@ public sealed class AgentEngine
     /// it doesn't answer a call approved for this chat itself, and a turn that ends waiting on a person returns
     /// without saying so, so a host whose policy asks streams instead.
     /// </summary>
-    public Task<string> ProcessPromptAsync(Conversation conversation, string userInput,
-        CancellationToken cancellationToken = default) =>
-        _turns.ProcessAsync(conversation, userInput, cancellationToken);
+    public async Task<string> ProcessPromptAsync(Conversation conversation, string userInput,
+        CancellationToken cancellationToken = default)
+    {
+        await NoteAskedWorkAsync(conversation, cancellationToken);
+        return await _turns.ProcessAsync(conversation, userInput, cancellationToken);
+    }
 
     /// <summary>
     /// One prompt, the reply streamed (<see cref="TurnRunner.StreamAsync"/>): text, each tool call and its outcome as
@@ -352,8 +360,18 @@ public sealed class AgentEngine
                 yield return update;
         else if (WrittenOverBy(conversation) is { } writtenOver)
             yield return writtenOver;
+        await NoteAskedWorkAsync(conversation, cancellationToken);
         await foreach (var update in _turns.StreamAsync(conversation, userInput, cancellationToken))
             yield return update;
+    }
+
+    /// <summary>
+    /// Keeps a note for the person's turn about each agent this chat asked that someone else talked to since, so the
+    /// model is told before it reads their words.
+    /// </summary>
+    private async Task NoteAskedWorkAsync(Conversation conversation, CancellationToken cancellationToken)
+    {
+        foreach (string note in await _askedWork.NotesAsync(cancellationToken)) conversation.Note(note);
     }
 
     /// <summary>

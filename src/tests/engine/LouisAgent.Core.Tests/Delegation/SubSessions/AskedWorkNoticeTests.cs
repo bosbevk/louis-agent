@@ -1,0 +1,138 @@
+using System.Net;
+using System.Text;
+using LouisAgent.Core.Agent;
+using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Limits;
+using LouisAgent.Core.Hosting.Prompts;
+using LouisAgent.Core.Delegation.Addresses;
+using LouisAgent.Core.Delegation.SubSessions;
+using LouisAgent.Core.Sessions.SubSessions;
+using Microsoft.Extensions.AI;
+
+namespace LouisAgent.Core.Tests.Delegation.SubSessions;
+
+/// <summary>
+/// When someone else talked to an agent this chat asked, the visitor in its own window, the chat's next turn is told
+/// once, as a fact, and the agent's words are left to <c>ReadAgentWork</c>; when nothing moved it is told nothing.
+/// </summary>
+public class AskedWorkNoticeTests
+{
+    /// <summary>The server's work for the session with this many asks, each answered.</summary>
+    private static string Work(int asks) =>
+        $$"""{"session_id":"sess_1","steps":[{{string.Join(',', Enumerable.Range(1, asks).Select(n =>
+            $$"""{"kind":"asked","text":"Question {{n}}"},{"kind":"said","text":"Answer {{n}}"}"""))}}]}""";
+
+    /// <summary>A server that answers the work with this status and body.</summary>
+    private static StubHandler Server(HttpStatusCode status, string body = "") =>
+        new(_ => new HttpResponseMessage(status)
+        {
+            Content = new StringContent(body, Encoding.UTF8, "application/json")
+        });
+
+    /// <summary>A chat that asked the guesthouse once, as AskAgent keeps it.</summary>
+    private static async Task<SubSessionRegistry> AskedOnce(string kind = OpenSubSession.AgentKind)
+    {
+        var chat = new SubSessionRegistry(new DelegationLimits());
+        await chat.AddAsync(new OpenSubSession(new Uri("http://self.test/"), "sess_1", "self", [], null,
+            () => Task.CompletedTask)
+        {
+            Kind = kind,
+            Address = kind == OpenSubSession.AgentKind ? new AgentAddress("seemeeu-guesthouse", null) : null,
+            SeenAsks = 1
+        });
+        return chat;
+    }
+
+    /// <summary>The text the person's next message sends, once the notice has looked, in this chat.</summary>
+    private static async Task<string> NextMessage(SubSessionRegistry chat, StubHandler server)
+    {
+        var conversation = new Conversation([new ChatMessage(ChatRole.System, "You are the guide.")]);
+        var notice = new AskedWorkNotice(new AgentOptions(), new DelegationLimits(), new HttpClient(server));
+
+        using var _ = SubSessionRegistry.Use(chat);
+        foreach (string note in await notice.NotesAsync()) conversation.Note(note);
+        return conversation.MessagesFor("What did it say?").Last().Text;
+    }
+
+    /// <summary>The visitor wrote in the window since: the next message says so, naming the agent, once.</summary>
+    [Test]
+    public async Task WhenTheVisitorWroteInItsWindow_TheNextTurnIsToldOnce()
+    {
+        var chat = await AskedOnce();
+        var server = Server(HttpStatusCode.OK, Work(2));
+
+        string first = await NextMessage(chat, server);
+        string second = await NextMessage(chat, server);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(first, Does.StartWith("<system-reminder>").And.Contain("seemeeu-guesthouse")
+                .And.Contain("ReadAgentWork").And.EndWith("What did it say?"));
+            Assert.That(first, Does.Not.Contain("Answer 2"), "the agent's words come only through ReadAgentWork");
+            Assert.That(second, Is.EqualTo("What did it say?"), "told once");
+            Assert.That(chat.Open.Single().SeenAsks, Is.EqualTo(2));
+        });
+    }
+
+    /// <summary>Nothing moved since this chat's own ask: the message goes as the person wrote it.</summary>
+    [Test]
+    public async Task WhenNothingMoved_NothingIsTold() =>
+        Assert.That(await NextMessage(await AskedOnce(), Server(HttpStatusCode.OK, Work(1))),
+            Is.EqualTo("What did it say?"));
+
+    /// <summary>A server that can't say, still answering or gone, tells the model nothing it doesn't know.</summary>
+    [TestCase(HttpStatusCode.Conflict)]
+    [TestCase(HttpStatusCode.NotFound)]
+    public async Task WhenTheServerCantSay_NothingIsTold(HttpStatusCode status) =>
+        Assert.That(await NextMessage(await AskedOnce(), Server(status)), Is.EqualTo("What did it say?"));
+
+    /// <summary>A lookup agent has no window anyone else writes in, so its server is never asked.</summary>
+    [Test]
+    public async Task ALookupAgent_IsNeverRead()
+    {
+        var server = Server(HttpStatusCode.OK, Work(3));
+
+        string message = await NextMessage(await AskedOnce(OpenSubSession.LookupKind), server);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(message, Is.EqualTo("What did it say?"));
+            Assert.That(server.Requests, Is.Empty);
+        });
+    }
+
+    /// <summary>
+    /// The engine looks before each of the person's turns, in whichever chat the host made current, so the model reads
+    /// the note at the head of their message.
+    /// </summary>
+    [Test]
+    public async Task TheEngine_TellsTheTurn_BeforeThePersonsWords()
+    {
+        var model = new FakeChatClient(_ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "It said yes.")));
+        var options = new AgentOptions { WorkspaceRoot = TestPaths.RepoRoot };
+        var engine = new AgentEngine(SkillLoader.Load(options), model, options,
+            new AgentEngineParts(new EngineLimits())
+            {
+                PeerHttp = new HttpClient(Server(HttpStatusCode.OK, Work(2)))
+            });
+        var chat = await AskedOnce();
+
+        using var _ = SubSessionRegistry.Use(chat);
+        await foreach (var unused in engine.StreamPromptAsync(engine.StartConversation(), "What did it say?"))
+        {
+        }
+
+        Assert.That(model.Requests[0].Messages.Last(m => m.Role == ChatRole.User).Text,
+            Does.StartWith("<system-reminder>").And.Contain("seemeeu-guesthouse").And.EndWith("What did it say?"));
+    }
+
+    /// <summary>The asks in a session's work are counted the same wherever they are asked about.</summary>
+    [Test]
+    public void TheAsks_AreTheAskedSteps() =>
+        Assert.That(AgentWork.AsksIn(
+        [
+            new AgentWork.Step(AgentWork.StepKind.Asked, "A"),
+            new AgentWork.Step(AgentWork.StepKind.Said, "B"),
+            new AgentWork.Step(AgentWork.StepKind.Asked, "C")
+        ]), Is.EqualTo(2));
+}

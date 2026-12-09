@@ -32,6 +32,12 @@ public sealed record OpenSubSession(
     /// <summary>The address an asked agent was opened for; none for a lookup agent.</summary>
     public AgentAddress? Address { get; init; }
 
+    /// <summary>
+    /// How many times it had been asked, by this chat or anyone else, when this chat last saw its work: what tells
+    /// whether someone talked to it since.
+    /// </summary>
+    public int SeenAsks { get; init; }
+
     /// <summary>What it has done in this chat so far, every reply's events in order.</summary>
     public AgentWork Work { get; init; } = AgentWork.None;
 
