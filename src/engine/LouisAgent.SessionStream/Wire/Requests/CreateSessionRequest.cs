@@ -29,4 +29,8 @@ public sealed record CreateSessionRequest(
     string? Role = null,
     string? Stream = null,
     ReplayRequest? Replay = null,
-    string? Identity = null);
+    string? Identity = null)
+{
+    /// <summary>The caller's UUID on an idempotent peer session create.</summary>
+    public const string OperationHeader = "X-Session-Operation";
+}

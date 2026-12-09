@@ -1,4 +1,5 @@
 using LouisAgent.Api.Config.Limits;
+using LouisAgent.Api.Endpoints.Routing;
 using LouisAgent.Core.Hosting;
 
 namespace LouisAgent.Api.Endpoints.Sessions;
@@ -17,6 +18,8 @@ internal static class SessionEndpoints
         var handlers = new SessionHandlers(host, routes.ServiceProvider.GetRequiredService<ApiLimits>());
 
         routes.MapPost("/sessions", handlers.CreateSession);
+        routes.MapDelete("/sessions/operations/{operation:guid}", handlers.CancelCreate)
+            .WithAccess(RouteAccess.HostKey);
         routes.MapGet("/sessions/{id}", handlers.GetSession);
         routes.MapGet("/sessions/{id}/work", handlers.GetSessionWork);
         routes.MapDelete("/sessions/{id}", handlers.DeleteSession);

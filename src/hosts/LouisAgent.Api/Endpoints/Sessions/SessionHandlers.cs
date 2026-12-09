@@ -71,7 +71,7 @@ namespace LouisAgent.Api.Endpoints.Sessions;
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0045-typed-answers-and-a-shared-contract.md">ADR 0045: typed answers and a shared contract</seealso>
 /// <param name="host">The host the agent was built as.</param>
 /// <param name="limits">The API's limits: a tag's length, an attachment's and a page's.</param>
-internal sealed class SessionHandlers(AgentHostContext host, ApiLimits limits)
+internal sealed partial class SessionHandlers(AgentHostContext host, ApiLimits limits)
 {
     private readonly ReplayStore? _recordings = ReplayStore.From(host.Agent);
 
@@ -80,13 +80,10 @@ internal sealed class SessionHandlers(AgentHostContext host, ApiLimits limits)
 
     /// <summary>The API's log, for who opened which session.</summary>
     private static readonly ILogger Log = AgentLogging.LoggerFactory.CreateLogger("LouisAgent.Api.Sessions");
+    private readonly SessionCreateOperations<CreatedAnswer> _operations = new(limits.IdleChat, TimeProvider.System);
 
-    /// <summary>
-    /// Opens a session. Every part of the body is optional and refused before any engine is built when it can't be
-    /// what a session does: a tag too long, an unknown time zone or stream format, a replay the rules refuse, or a
-    /// toolset, role or LLM profile this instance doesn't have.
-    /// </summary>
-    public async Task<CreatedAnswer> CreateSession(CreateSessionRequest? request, AgentSessions sessions,
+    /// <summary>Validates the request and opens its session.</summary>
+    private async Task<CreatedAnswer> CreateSessionCore(CreateSessionRequest? request, AgentSessions sessions,
         ClaimsPrincipal principal, HttpContext context, OpenDoor door, AgentEngineFactory engines)
     {
         // A visitor the door admitted gets the open identity it admitted, and that identity's own toolsets,
