@@ -50,6 +50,20 @@ public class LogContentTests
         Assert.That(text, Does.Match(@"^area=#[0-9a-f]{12} \(10\), undeclared\(1\)=#[0-9a-f]{12} \(\d+\)$"));
     }
 
+    /// <summary>
+    /// Two different sets of stray names hash apart, even when their names and values joined with line breaks would
+    /// read the same.
+    /// </summary>
+    [Test]
+    public void Hashed_TwoDifferentSetsOfUndeclaredNames_HashApart()
+    {
+        AgentLogging.Configure(null, LogContentMode.Hashed);
+        var one = new Dictionary<string, object?> { ["a"] = "b\nc=d", ["e"] = "f" };
+        var other = new Dictionary<string, object?> { ["a"] = "b", ["c"] = "d\ne=f" };
+
+        Assert.That(LogContent.OfArguments(one, []), Is.Not.EqualTo(LogContent.OfArguments(other, [])));
+    }
+
     /// <summary>The same stray names and values hash alike whatever order the model sent them in.</summary>
     [Test]
     public void Hashed_TheUndeclaredNames_HashAlikeInAnyOrder()

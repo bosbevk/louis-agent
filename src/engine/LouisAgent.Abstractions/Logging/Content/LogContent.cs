@@ -84,13 +84,17 @@ public static class LogContent
 
     /// <summary>
     /// The names the tool doesn't declare, with their values, as one count and one hash, the same whatever order they
-    /// came in.
+    /// came in and different for any other set.
     /// </summary>
     private static string Undeclared(IReadOnlyList<KeyValuePair<string, object?>> strays)
     {
-        string named = string.Join("\n", strays.Select(stray => $"{stray.Key}={TextOf(stray.Value)}"));
+        // Each name and value goes in after its length, so no two sets of strays join into the same text.
+        string named = string.Concat(strays.Select(stray => $"{Prefixed(stray.Key)}{Prefixed(TextOf(stray.Value))}"));
         return $"undeclared({strays.Count})={Hash(named, Key)}";
     }
+
+    /// <summary>A text after its length and a colon, so where it ends is never in doubt.</summary>
+    private static string Prefixed(string text) => $"{text.Length}:{text}";
 
     /// <summary>The text a value is hashed as: a string as itself, anything else as its JSON.</summary>
     private static string TextOf(object? value)
