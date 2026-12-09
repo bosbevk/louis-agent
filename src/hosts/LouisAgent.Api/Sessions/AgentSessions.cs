@@ -49,10 +49,11 @@ internal sealed class AgentSessions(AgentEngineFactory engines, ApiLimits limits
     /// <param name="visitorKey">
     /// The visitor's stable key, which the store keeps so a restart can't give the chat to someone else.
     /// </param>
-    /// <param name="cancellationToken">Stops the store's write.</param>
+    /// <param name="cancellationToken">Stops the store's write. A peer create still receives the allocated id for cleanup.</param>
     public async Task<AgentSession> CreateAsync(SessionRequest request, string? admittedAs = null,
         string? visitorKey = null, CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         var opening = new SessionOpening(engines, request, Get, limits);
         var session = opening.Open();
 
@@ -63,7 +64,15 @@ internal sealed class AgentSessions(AgentEngineFactory engines, ApiLimits limits
             string systemPrompt = session.Conversation.Messages[0].Text;
             var stored = new StoredSession(session.Id, request, session.CreatedAt, systemPrompt, admittedAs,
                 visitorKey);
-            await _store.SaveOpeningAsync(stored, cancellationToken);
+            try
+            {
+                await _store.SaveOpeningAsync(stored, cancellationToken);
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                // Still return the allocated id so the owner of the timed-out create can revoke it by id.
+                return session;
+            }
         }
 
         return session;

@@ -1,5 +1,6 @@
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Audit.Files;
+using LouisAgent.Core.Audit.Files.Checkpoints;
 using LouisAgent.Core.Audit.Files.Segments;
 using LouisAgent.Core.Audit.Messages;
 using LouisAgent.Core.Audit.Messages.Holes.Folders;
@@ -22,11 +23,12 @@ public static class AuditVerifier
     public static AuditVerdict Verify(string audit)
     {
         long lines = 0;
-        ChainTip end = ChainTip.Start;
+        List<string> segments = SegmentsIn(audit, out AuditRetention? anchor);
+        ChainTip end = anchor?.Tip ?? ChainTip.Start;
         var writers = new WriterTally();
         List<(TornBytes Bytes, TornTail Where)> torn = [];
 
-        foreach (string file in SegmentsIn(audit))
+        foreach (string file in segments)
         {
             string name = Path.GetFileName(file);
             bool holdsAny = false;
@@ -41,7 +43,11 @@ public static class AuditVerifier
 
                 if (BreakAt(name, line, end, torn.Select(tear => tear.Bytes), out AuditLine? read,
                         out AuditEvent? record) is { } broken)
-                    return new AuditVerdict(lines, end, broken, Tear: null) { Writers = writers.Lines };
+                    return new AuditVerdict(lines, end, broken, Tear: null)
+                    {
+                        Writers = writers.Lines,
+                        RetainedFromSequence = anchor?.Tip.NextSequence
+                    };
 
                 torn.Clear();
                 end = read!.Tip;
@@ -55,13 +61,14 @@ public static class AuditVerifier
 
         return new AuditVerdict(lines, end, Break: null, torn.Count == 0 ? null : torn[0].Where)
         {
-            Writers = writers.Lines
+            Writers = writers.Lines,
+            RetainedFromSequence = anchor?.Tip.NextSequence
         };
     }
 
     // The format's folder's segments, read only once the folder is no link, is there and holds one: the verdict is
     // only ever about files inside the folder given.
-    private static List<string> SegmentsIn(string audit)
+    private static List<string> SegmentsIn(string audit, out AuditRetention? anchor)
     {
         string format = AuditFormat.FolderIn(audit);
         AuditFolder.RefuseLinks(format);
@@ -71,7 +78,7 @@ public static class AuditVerifier
             throw new InvalidOperationException(MessageText.Format(AuditErrorMessage.FormatFolderMissing, missing));
         }
 
-        List<string> segments = [.. AuditSegments.All(format)];
+        List<string> segments = AuditRetention.Segments(format, out anchor);
         if (segments.Count > 0) return segments;
 
         var empty = new FormatFolderEmptyHoles(format);

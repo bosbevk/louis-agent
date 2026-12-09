@@ -55,6 +55,8 @@ internal sealed class PeerSession(PeerHttp http, SubSessionMessenger messenger, 
         using var timeoutSource = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeoutSource.CancelAfter(timeout);
         string? sessionId = null;
+        Guid operation = Guid.NewGuid();
+        bool outcomeUnknown = false;
         try
         {
             // Once sent, a stop gives the create a short grace rather than ending it, so the id of a child the peer has
@@ -62,11 +64,12 @@ internal sealed class PeerSession(PeerHttp http, SubSessionMessenger messenger, 
             cancellationToken.ThrowIfCancellationRequested();
             using var createTimeout = new CancellationTokenSource(timeout, time);
             using var onStop = cancellationToken.Register(() => createTimeout.CancelAfter(CreateGraceAfterStop));
-            using var create = http.Request(HttpMethod.Post, new Uri(peer, "v1/sessions"), createBody);
-            using var created = await http.SendAsync(create, createTimeout.Token);
+            outcomeUnknown = true;
+            using var created = await CreateAsync(peer, createBody, operation, createTimeout.Token);
             string createdBody = await created.Content.ReadAsStringAsync(createTimeout.Token);
             if (!created.IsSuccessStatusCode)
             {
+                outcomeUnknown = false;
                 // A stop that came during the create is the answer, whatever the peer said.
                 cancellationToken.ThrowIfCancellationRequested();
                 var refused = new SubSessionRefusedHoles(kind.Label, (int)created.StatusCode,
@@ -78,6 +81,7 @@ internal sealed class PeerSession(PeerHttp http, SubSessionMessenger messenger, 
             var opened = JsonSerializer.Deserialize<SessionCreatedReply>(createdBody, SessionJson.SnakeCase);
             string noSession = MessageText.Format(SubSessionToolMessage.NoSessionOpened);
             sessionId = opened?.SessionId is { Length: > 0 } id ? id : throw new JsonException(noSession);
+            outcomeUnknown = false;
             // The id is held now, so a stop that came during the create is taken here and the finally deletes it.
             cancellationToken.ThrowIfCancellationRequested();
             // The role it opened with, as the peer reports it, else the one passed; a role is never derived.
@@ -129,7 +133,31 @@ internal sealed class PeerSession(PeerHttp http, SubSessionMessenger messenger, 
             // Always, success or not, unless the chat kept it, so a peer never keeps a child nobody will use; its own
             // idle timeout is the fallback.
             if (sessionId is not null) await DeleteAsync(peer, sessionId);
+            else if (outcomeUnknown) await DeletePathAsync(peer, $"v1/sessions/operations/{operation:D}");
         }
+    }
+
+    /// <summary>Retries a transport failure just once with the same id while the create still has time.</summary>
+    private async Task<HttpResponseMessage> CreateAsync(Uri peer, CreateSessionRequest body, Guid operation,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await SendCreate(peer, body, operation, cancellationToken);
+        }
+        catch (HttpRequestException) when (!cancellationToken.IsCancellationRequested)
+        {
+            return await SendCreate(peer, body, operation, cancellationToken);
+        }
+    }
+
+    /// <summary>Sends the create with an id the caller can use even if the reply is lost.</summary>
+    private async Task<HttpResponseMessage> SendCreate(Uri peer, CreateSessionRequest body, Guid operation,
+        CancellationToken cancellationToken)
+    {
+        using var request = http.Request(HttpMethod.Post, new Uri(peer, "v1/sessions"), body);
+        request.Headers.Add(CreateSessionRequest.OperationHeader, operation.ToString("D"));
+        return await http.SendAsync(request, cancellationToken).WaitAsync(cancellationToken);
     }
 
     /// <summary>
@@ -221,15 +249,18 @@ internal sealed class PeerSession(PeerHttp http, SubSessionMessenger messenger, 
     /// Deletes a child on its peer; a peer that can't be reached, or doesn't answer in time, is left to its own idle
     /// timeout.
     /// </summary>
-    private async Task DeleteAsync(Uri peer, string sessionId)
+    private Task DeleteAsync(Uri peer, string sessionId) =>
+        DeletePathAsync(peer, $"v1/sessions/{Uri.EscapeDataString(sessionId)}");
+
+    /// <summary>Deletes a child or cancels its create within the same cleanup budget.</summary>
+    private async Task DeletePathAsync(Uri peer, string path)
     {
         // Its own time, never the turn's token: the turn may be stopped already, and the child should still go.
         using var deleteTimeout = new CancellationTokenSource(DeleteWithin, time);
         try
         {
-            using var delete = http.Request(HttpMethod.Delete,
-                new Uri(peer, $"v1/sessions/{Uri.EscapeDataString(sessionId)}"), null);
-            using var _ = await http.SendAsync(delete, deleteTimeout.Token);
+            using var delete = http.Request(HttpMethod.Delete, new Uri(peer, path), null);
+            using var _ = await http.SendAsync(delete, deleteTimeout.Token).WaitAsync(deleteTimeout.Token);
         }
         catch (Exception ex) when (ex is HttpRequestException || deleteTimeout.IsCancellationRequested)
         {

@@ -1,3 +1,5 @@
+using LouisAgent.Abstractions.Guardrails.Workspace;
+
 namespace LouisAgent.Abstractions.Tools.Listing;
 
 /// <summary>
@@ -14,29 +16,16 @@ public static class WorkspaceWalk
     public static IEnumerable<string> EnumerateFiles(string folder) =>
         EnumerateFiles(folder, WorkspaceFilter.ExcludedDirectories);
 
-    /// <summary>
-    /// The lines of a file the walk found below the root, none if the file or a folder between it and the root has
-    /// become a link since. Asked as the file is opened, which shortens the window for a swap but can't close it.
-    /// </summary>
-    public static IEnumerable<string> ReadLines(string root, string file)
-    {
-        // An iterator, so the check runs on the first read, just before the file is opened, not when this is called.
-        if (CrossesALink(root, file)) yield break;
-        foreach (string line in File.ReadLines(file)) yield return line;
-    }
+    /// <summary>The lines of a regular file opened inside the root.</summary>
+    public static IEnumerable<string> ReadLines(string root, string file) => ReadLines(root, file, long.MaxValue);
 
-    /// <summary>Whether the file, or any folder between it and the root, is a link.</summary>
-    private static bool CrossesALink(string root, string file)
+    /// <summary>The lines of a regular file opened inside the root, skipping files above the supplied byte limit.</summary>
+    public static IEnumerable<string> ReadLines(string root, string file, long maximumBytes)
     {
-        string top = Path.TrimEndingDirectorySeparator(Path.GetFullPath(root));
-        for (string? at = Path.GetFullPath(file);
-             at is not null && at.Length > top.Length;
-             at = Path.GetDirectoryName(at))
-        {
-            if (WorkspaceFilter.IsLink(at)) return true;
-        }
-
-        return false;
+        using FileStream? stream = WorkspaceRead.Open(root, file);
+        if (stream is null || stream.Length > maximumBytes) yield break;
+        using StreamReader reader = WorkspaceRead.TextOf(stream);
+        while (reader.ReadLine() is { } line) yield return line;
     }
 
     /// <summary>
@@ -44,6 +33,32 @@ public static class WorkspaceWalk
     /// skips. A link is never followed, whatever is named.
     /// </summary>
     public static IEnumerable<string> EnumerateFiles(string folder, IReadOnlySet<string> skipped)
+        => Walk(folder, skipped, null);
+
+    /// <summary>Walks only directories with a listed descendant, yielding only files present in that list.</summary>
+    public static IEnumerable<string> EnumerateListedFiles(string folder, IReadOnlySet<string> listed)
+    {
+        var comparer = OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
+        var directories = new HashSet<string>(comparer);
+        string root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder));
+        foreach (string file in listed)
+        {
+            string relative = Path.GetRelativePath(root, file);
+            if (Path.IsPathRooted(relative) || relative == ".." ||
+                relative.StartsWith($"..{Path.DirectorySeparatorChar}", StringComparison.Ordinal)) continue;
+            for (string? directory = Path.GetDirectoryName(file);
+                 directory is not null && !comparer.Equals(directory, root) && directories.Add(directory);
+                 directory = Path.GetDirectoryName(directory))
+            {
+            }
+        }
+
+        return Walk(folder, WorkspaceFilter.ExcludedDirectories, directories).Where(listed.Contains);
+    }
+
+    /// <summary>Visits ordinary directories admitted by both the exclusions and the optional directory list.</summary>
+    private static IEnumerable<string> Walk(string folder, IReadOnlySet<string> skipped,
+        IReadOnlySet<string>? directories)
     {
         var pending = new Stack<string>();
         pending.Push(folder);
@@ -64,7 +79,8 @@ public static class WorkspaceWalk
                     continue;
                 }
 
-                if (!skipped.Contains(Path.GetFileName(path))) pending.Push(path);
+                if (!skipped.Contains(Path.GetFileName(path)) && (directories is null || directories.Contains(path)))
+                    pending.Push(path);
             }
         }
     }

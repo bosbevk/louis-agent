@@ -19,11 +19,11 @@ internal sealed record OpeningOwner(ChatOwner Owner, string? Secret = null)
     /// <param name="opener">The signed-in person who opens it; none for anyone else.</param>
     /// <param name="visitor">Whether the door let a visitor open it.</param>
     public static async Task<OpeningOwner?> ForAsync(AgentSessions sessions, SessionCaller caller, string? parent,
-        SessionOpener? opener, bool visitor)
+        SessionOpener? opener, bool visitor, CancellationToken cancellationToken = default)
     {
         string? parentId = parent?.Split('#')[0];
         // A parent on another instance isn't here to ask: the chat answers to the key alone, as one it asks for does.
-        var held = parentId is null ? null : await sessions.GetAsync(parentId, SessionCaller.Operator);
+        var held = parentId is null ? null : await sessions.GetAsync(parentId, SessionCaller.Operator, cancellationToken);
         if (held is not null && !held.Owner.AnswersTo(caller)) return null;
         if (held is not null) return new OpeningOwner(held.Owner);
         if (opener is not null) return new OpeningOwner(ChatOwner.Person(opener.UserId));

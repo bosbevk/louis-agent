@@ -152,7 +152,9 @@ share, bounded by `Limits:Host:AuditLockTimeout`. A failed write stops every too
 again, which is the price of never writing past a line the disk may not hold.
 
 The chain proves less than it looks. It finds an edit, a removed line or a reordering, but a cut end, or a file
-written again from the start, needs a checkpoint outside the writer, which is later work, not F42.3. A read whose
+written again from the start, needs a checkpoint outside the writer. F194's recovery checkpoint records where to
+resume scanning and its retention anchor links the kept months to the prior hash. Neither establishes that external
+proof. A read whose
 process dies before its record is written leaves no trace, and a Windows file's first seconds after it is made are
 not proved to survive a power cut. The docs say each of these.
 

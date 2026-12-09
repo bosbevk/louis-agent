@@ -83,10 +83,10 @@ public sealed class WorkspaceSearchTools
 
         // From the folder asked for, held inside the workspace, until enough lines are found; hits keep their paths
         // from the workspace's root.
-        foreach (string path in WorkspaceWalk.EnumerateFiles(folder))
+        var files = listed ? WorkspaceWalk.EnumerateListedFiles(folder, shown) : WorkspaceWalk.EnumerateFiles(folder);
+        foreach (string path in files)
         {
             if (matches.Count == maxResults) break;
-            if (listed && !shown.Contains(path)) continue;
             if (!IsSearched(path)) continue;
             AddMatches(path, query, maxResults, matches);
         }
@@ -130,8 +130,10 @@ public sealed class WorkspaceSearchTools
 
         try
         {
-            var files = WorkspaceWalk.EnumerateFiles(directory)
-                .Where(file => !listed || shown.Contains(file))
+            var candidates = listed
+                ? WorkspaceWalk.EnumerateListedFiles(directory, shown)
+                : WorkspaceWalk.EnumerateFiles(directory);
+            var files = candidates
                 .Where(file => FileSystemName.MatchesSimpleExpression(pattern, Path.GetFileName(file)))
                 .OrderBy(file => file, StringComparer.OrdinalIgnoreCase)
                 .Take(MostFiles)
@@ -152,16 +154,15 @@ public sealed class WorkspaceSearchTools
         }
     }
 
-    /// <summary>Whether a text search reads this file: a searchable kind, not sensitive, and not too large.</summary>
+    /// <summary>Whether the name is searchable and does not name a sensitive file.</summary>
     private static bool IsSearched(string path) =>
-        WorkspaceFilter.IsSearchable(path) && !SensitiveFiles.IsSensitive(path) &&
-        new FileInfo(path).Length <= LargestSearched;
+        WorkspaceFilter.IsSearchable(path) && !SensitiveFiles.IsSensitive(path);
 
     /// <summary>Adds the file's matching lines as hits, until there are enough.</summary>
     private void AddMatches(string path, string query, int maxResults, List<string> matches)
     {
         int lineNumber = 0;
-        foreach (string line in WorkspaceWalk.ReadLines(_root, path))
+        foreach (string line in WorkspaceWalk.ReadLines(_root, path, LargestSearched))
         {
             lineNumber++;
             if (!line.Contains(query, StringComparison.OrdinalIgnoreCase)) continue;

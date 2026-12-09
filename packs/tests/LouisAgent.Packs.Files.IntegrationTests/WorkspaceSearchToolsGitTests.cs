@@ -70,6 +70,56 @@ public class WorkspaceSearchToolsGitTests
         });
     }
 
+    /// <summary>Find and search can return tracked files without opening an unrelated ignored directory.</summary>
+    [Test]
+    public void AListedWalk_DoesNotEnterAnIgnoredDirectory()
+    {
+        if (!OperatingSystem.IsLinux())
+        {
+            Outside.Tool(false, "Linux directory permissions");
+            return;
+        }
+        string ignored = Path.Combine(_root, "data");
+        UnixFileMode before = File.GetUnixFileMode(ignored);
+        try
+        {
+            File.SetUnixFileMode(ignored, UnixFileMode.None);
+            Assert.Multiple(() =>
+            {
+                Assert.That(Tools().FindFiles("*.cs"), Does.Contain("Tracked.cs"));
+                Assert.That(Tools().SearchWorkspace(Needle), Does.Contain("Tracked.cs"));
+            });
+        }
+        finally
+        {
+            File.SetUnixFileMode(ignored, before);
+        }
+    }
+
+    /// <summary>Without a usable Git list, find and search keep walking the workspace normally.</summary>
+    [TestCase(false)]
+    [TestCase(true)]
+    public void WithoutAGitList_OrdinaryFilesAreStillRead(bool brokenRepository)
+    {
+        var directory = Directory.CreateTempSubdirectory("search-without-list-");
+        try
+        {
+            if (brokenRepository)
+                File.WriteAllText(Path.Combine(directory.FullName, ".git"), "gitdir: unavailable-git-directory\n");
+            File.WriteAllText(Path.Combine(directory.FullName, "ordinary.txt"), Needle);
+            var tools = new WorkspaceSearchTools(directory.FullName, ChildAccount.Host);
+            Assert.Multiple(() =>
+            {
+                Assert.That(tools.FindFiles("*.txt"), Does.Contain("ordinary.txt"));
+                Assert.That(tools.SearchWorkspace(Needle), Does.Contain("ordinary.txt"));
+            });
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
+    }
+
     /// <summary>Asked for them, a find lists the ignored files too.</summary>
     [Test]
     public void AFindThatAsks_ListsTheIgnoredFilesToo()

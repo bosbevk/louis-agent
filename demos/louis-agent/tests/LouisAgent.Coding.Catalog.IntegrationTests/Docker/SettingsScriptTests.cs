@@ -39,9 +39,12 @@ public class SettingsScriptTests
     [Test]
     public void AFolderOutsideEveryRepository_GetsTheFile_AndTheCloneNone()
     {
-        string folder = Path.Combine(_clone.Elsewhere, "secrets");
+        const string apiValue = "fixture-private-api-value";
+        const string modelValue = "fixture-private-model-value";
+        string folder = Path.Combine(_clone.Elsewhere, "abc-secrets");
         WriteEnv($"SECRETS_FOLDER={folder}", $"REPOSITORIES_PATH={_clone.Repositories}");
-        WriteStore(TwoSecrets);
+        WriteStore(TwoSecrets.Replace("abc", apiValue, StringComparison.Ordinal)
+            .Replace("k2", modelValue, StringComparison.Ordinal));
 
         var run = RunSettings();
 
@@ -49,10 +52,11 @@ public class SettingsScriptTests
         {
             Assert.That(run.ExitCode, Is.Zero, run.Error);
             Assert.That(File.ReadAllLines(Path.Combine(folder, "secrets.env")),
-                Does.Contain("Api__ApiKey=abc").And.Contain("Llm__Profiles__anthropic__ApiKey=k2"));
+                Does.Contain($"Api__ApiKey={apiValue}").And.Contain($"Llm__Profiles__anthropic__ApiKey={modelValue}"));
             Assert.That(Directory.GetFiles(folder), Has.Length.EqualTo(1), "no temporary file is left beside it");
             Assert.That(Path.Combine(_clone.Clone, "demos", "louis-agent", "secrets"), Does.Not.Exist);
-            Assert.That(run.Output + run.Said, Does.Not.Contain("abc").And.Not.Contain("k2"), "no value is shown");
+            Assert.That(run.Output + run.Said, Does.Not.Contain(apiValue).And.Not.Contain(modelValue),
+                "no value is shown");
         });
     }
 

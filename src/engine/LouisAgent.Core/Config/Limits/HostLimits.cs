@@ -37,6 +37,10 @@ public sealed class HostLimits
     [SettingRange(typeof(TimeSpan), SettingBounds.OneSecond, SettingBounds.OneDay)]
     public TimeSpan AuditLockTimeout { get; set; } = TimeSpan.FromSeconds(30);
 
+    /// <summary>How many UTC audit months to keep, including the current month. Zero disables deletion.</summary>
+    [SettingRange(0, 1200)]
+    public int AuditRetentionMonths { get; set; }
+
     /// <summary>
     /// The most characters of a value the audit record may keep readable; a host may lower it, never raise it, since
     /// the value is the model's text before any tool checked it.

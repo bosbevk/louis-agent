@@ -1,6 +1,7 @@
 [
   "ANY /v1/{**path} (Key)",
   "DELETE /v1/git/branches/{**name} (Key)",
+  "DELETE /v1/sessions/operations/{operation:guid} (HostKey)",
   "DELETE /v1/sessions/{id} (Key)",
   "GET /health (Open)",
   "GET /v1/admin/imports (AdminKey)",

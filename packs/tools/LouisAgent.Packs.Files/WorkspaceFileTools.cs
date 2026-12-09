@@ -42,18 +42,20 @@ public sealed class WorkspaceFileTools
         }
 
         var missing = new FileNotFoundHoles(relativePath);
-        if (!File.Exists(path))
+        using FileStream? stream = WorkspaceRead.Open(_root, path);
+        if (stream is null)
         {
             return MessageText.Format(ToolMessage.FileNotFound, missing);
         }
 
-        if (new FileInfo(path).Length > LargestRead)
+        if (stream.Length > LargestRead)
         {
             var tooLarge = new FileTooLargeHoles(new ByteSize(LargestRead).Text);
             return MessageText.Format(WorkspaceToolMessage.FileTooLarge, tooLarge);
         }
 
-        return File.ReadAllText(path, Encoding.UTF8);
+        using StreamReader reader = WorkspaceRead.TextOf(stream);
+        return reader.ReadToEnd();
     }
 
     /// <summary>Writes a whole file, making its folders, and replaces what was there.</summary>

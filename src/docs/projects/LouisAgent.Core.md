@@ -875,10 +875,21 @@ names is left alone, because a process that is starting makes its file before it
 free. A writer still alive keeps its file, and a later start that finds it gone ends its starts and then removes it.
 A lock file that can't be taken or deleted is simply left for the next start; the cleanup never stops a host.
 
-Recovery still reads every month's file at each start, at about 50 MiB a second on a PC, so 100,000 lines take about
-two seconds. It reads inside the store's locked turn, so every other writer of the folder waits for it, and one that
-waits past `AuditLockTimeout` has its call refused. That puts a ceiling of about 1.5 GiB on the record before a start
-would make others wait too long.
+Recovery writes `recovery-checkpoint.json` in the append lock. A restart checks the saved line's sequence and hash
+before reading from the oldest unresolved start, or from just after the last settled line. A missing or incompatible
+checkpoint scans the retained record. The writer ids whose lock files remain travel with the checkpoint, so a dead
+writer can still be cleaned up when its last record predates the cursor.
+
+`Limits:Host:AuditRetentionMonths` counts UTC months including the current one. Zero, the default, keeps every
+month. Deletion runs only on filesystems where the store establishes durable data and directory entries. On opening
+the record, retention keeps the newest month and every month the recovery cursor still needs.
+It flushes and syncs a versioned `retention-anchor.json` before removing older months. Restart can finish a partially
+deleted prefix. Keep the anchor with backups of the retained files. The verifier reports their first retained sequence,
+and a writer whose original claim was retired appears without that claim. The anchor records the preceding hash and
+sequence, and the folder's durability guarantees apply to the anchor too.
+Retention checks the chain at the cutoff and defers deletion when it cannot establish that boundary. It does not
+verify every record in the old prefix. Corruption elsewhere in that prefix may be retired along with it. Run the
+full verifier and keep any needed export before enabling retention.
 
 Opening the record is where a writer says who it is. `OpenAsync`, in the store's one locked turn, reads the folder
 strictly first, then, once per folder in its process, writes this writer's claim: when it opened, its OS family

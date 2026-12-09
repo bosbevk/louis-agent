@@ -57,6 +57,12 @@ public class PeerSessionStopTests
     /// <summary>A peer that takes the create and never answers it, until the call gives up.</summary>
     private sealed class HungCreate : HttpMessageHandler
     {
+        /// <summary>The id that must be sent to cancellation when no session id came back.</summary>
+        public string? Operation { get; private set; }
+
+        /// <summary>The cleanup request waits for a peer which gives no response.</summary>
+        public TaskCompletionSource<string> Cancelling { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
         /// <summary>Set once the create has reached the peer.</summary>
         public TaskCompletionSource Creating { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -64,6 +70,15 @@ public class PeerSessionStopTests
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,
             CancellationToken cancellationToken)
         {
+            if (request.Method == HttpMethod.Delete)
+            {
+                Cancelling.TrySetResult(request.RequestUri!.AbsolutePath);
+                await Task.Delay(Timeout.Infinite, cancellationToken);
+                return new HttpResponseMessage(HttpStatusCode.NoContent);
+            }
+
+            Operation = request.Headers.GetValues(
+                LouisAgent.SessionStream.Wire.Requests.CreateSessionRequest.OperationHeader).Single();
             Creating.TrySetResult();
             await Task.Delay(Timeout.Infinite, cancellationToken);
             return new HttpResponseMessage(HttpStatusCode.InternalServerError);
@@ -121,6 +136,9 @@ public class PeerSessionStopTests
         // The stop, then the grace passes on the clock; a real wait bounds the test if the call doesn't end.
         await stop.CancelAsync();
         clock.Advance(PeerSession.CreateGraceAfterStop);
+        string cancellationPath = await handler.Cancelling.Task.WaitAsync(RealWait);
+        Assert.That(cancellationPath, Is.EqualTo($"/v1/sessions/operations/{handler.Operation}"));
+        clock.Advance(PeerSession.DeleteWithin);
 
         Assert.CatchAsync<OperationCanceledException>(() => asking.WaitAsync(RealWait));
     }

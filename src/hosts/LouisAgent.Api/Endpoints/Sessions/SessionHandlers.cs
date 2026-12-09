@@ -71,7 +71,7 @@ namespace LouisAgent.Api.Endpoints.Sessions;
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0045-typed-answers-and-a-shared-contract.md">ADR 0045: typed answers and a shared contract</seealso>
 /// <param name="host">The host the agent was built as.</param>
 /// <param name="limits">The API's limits: a tag's length, an attachment's and a page's.</param>
-internal sealed class SessionHandlers(AgentHostContext host, ApiLimits limits)
+internal sealed partial class SessionHandlers(AgentHostContext host, ApiLimits limits)
 {
     private readonly ReplayStore? _recordings = ReplayStore.From(host.Agent);
 
@@ -80,14 +80,13 @@ internal sealed class SessionHandlers(AgentHostContext host, ApiLimits limits)
 
     /// <summary>The API's log, for who opened which session.</summary>
     private static readonly ILogger Log = AgentLogging.LoggerFactory.CreateLogger("LouisAgent.Api.Sessions");
+    private readonly SessionCreateOperations<CreatedAnswer> _operations = new(limits.IdleChat, TimeProvider.System,
+        () => Log.Log(LogLevel.Warning, ApiLogMessage.PeerOperationCleanupFailed, tag: "API"));
 
-    /// <summary>
-    /// Opens a session. Every part of the body is optional and refused before any engine is built when it can't be
-    /// what a session does: a tag too long, an unknown time zone or stream format, a replay the rules refuse, or a
-    /// toolset, role or LLM profile this instance doesn't have.
-    /// </summary>
-    public async Task<CreatedAnswer> CreateSession(CreateSessionRequest? request, AgentSessions sessions,
-        ClaimsPrincipal principal, HttpContext context, OpenDoor door, AgentEngineFactory engines)
+    /// <summary>Validates the request and opens its session.</summary>
+    private async Task<CreatedAnswer> CreateSessionCore(CreateSessionRequest? request, AgentSessions sessions,
+        ClaimsPrincipal principal, HttpContext context, OpenDoor door, AgentEngineFactory engines,
+        CancellationToken cancellationToken = default)
     {
         // A visitor the door admitted gets the open identity it admitted, and that identity's own toolsets,
         // whatever the body asked.
@@ -114,11 +113,6 @@ internal sealed class SessionHandlers(AgentHostContext host, ApiLimits limits)
                 out string? refusal))
             return RefuseBadRequest(refusal!);
 
-        // A trial recorded again (the runner's one retry) starts afresh, so a replay sees the second attempt, not the
-        // first.
-        if (_recordings is not null && ReplayResolution.FreshTrial(request, replay) is { } fresh)
-            await _recordings.StartTrialAsync(fresh);
-
         // Who opened it, when a signed-in person did: read from the cookie's claims, never from the body.
         var opener = SessionOpener.Of(principal);
         // A visitor's session carries their day's tag, made here from the address the door counted, never
@@ -128,7 +122,15 @@ internal sealed class SessionHandlers(AgentHostContext host, ApiLimits limits)
             : new UsageTags(request.Task, request.Run, request.Service, request.Parent, door.VisitorTagOf(context));
         // Who it answers to besides the key; a parent here that isn't the caller's is as if there were none.
         bool visitor = admitted is not null && !OpenDoor.IsOperatorsRun(context);
-        if (await OpeningOwner.ForAsync(sessions, SessionCaller.Of(context), parent, opener, visitor) is not
+        var caller = SessionCaller.Of(context);
+        string? visitorKey = door.VisitorKeyOf(context);
+        Action<string>? admit = admitted is null ? null : door.AdmissionOf(context);
+
+        // A trial recorded again starts afresh, so a replay sees the second attempt.
+        if (_recordings is not null && ReplayResolution.FreshTrial(request, replay) is { } fresh)
+            await _recordings.StartTrialAsync(fresh, cancellationToken);
+
+        if (await OpeningOwner.ForAsync(sessions, caller, parent, opener, visitor, cancellationToken) is not
             { } owner)
             return RefuseUnknownSession(parent!);
         var asked = new SessionRequest(request?.Toolsets, tags, request?.Depth ?? 0, request?.RoleOrNull(),
@@ -137,14 +139,14 @@ internal sealed class SessionHandlers(AgentHostContext host, ApiLimits limits)
         AgentSession session;
         try
         {
-            session = await sessions.CreateAsync(asked, admitted, door.VisitorKeyOf(context));
+            session = await sessions.CreateAsync(asked, admitted, visitorKey, cancellationToken);
         }
         catch (Exception ex) when (ex is ToolsetException or RoleException or SessionLlmException)
         {
             return RefuseBadRequest(ex.Message);
         }
 
-        if (admitted is not null) door.Admit(session.Id, context);
+        if (!cancellationToken.IsCancellationRequested) admit?.Invoke(session.Id);
         if (opener is not null)
         {
             var openedBy = new SessionOpenedByHoles(session.Id, LogContent.Of(opener.UserId),

@@ -4,11 +4,11 @@ using LouisAgent.Core.Audit.Records;
 namespace LouisAgent.Core.Audit.Verification;
 
 /// <summary>
-/// What the verifier found: how many lines hold as one chain from the start, where that chain ends, the first place
+/// What the verifier found: how many available lines hold as one chain, where that chain ends, the first place
 /// it breaks, a torn last line, and what each writer claimed for its lines. A whole chain can still have lost its
 /// last lines, which no verdict can tell.
 /// </summary>
-/// <param name="Lines">The whole lines that hold, from the first, up to a break or the end.</param>
+/// <param name="Lines">The whole lines that hold, from the first retained line to a break or the end.</param>
 /// <param name="End">Where the chain that holds ends.</param>
 /// <param name="Break">The first place the chain breaks, or none.</param>
 /// <param name="Tear">
@@ -28,16 +28,21 @@ public sealed record AuditVerdict(long Lines, ChainTip End, ChainBreak? Break, T
     /// </summary>
     public IReadOnlyList<WriterLines> Writers { get; init; } = [];
 
+    /// <summary>The first retained sequence when older months have been retired.</summary>
+    public long? RetainedFromSequence { get; init; }
+
     /// <summary>What this verdict can't prove, which every verdict says.</summary>
-    public IReadOnlyList<AuditLimit> Limits => EveryLimit;
+    public IReadOnlyList<AuditLimit> Limits => RetainedFromSequence is null
+        ? EveryLimit
+        : [.. EveryLimit, AuditLimit.RetainedHeadNotProved];
 
     /// <summary>Two verdicts are the same when every field is, their writers compared entry by entry.</summary>
     public bool Equals(AuditVerdict? other) =>
         other is not null && Lines == other.Lines && End == other.End && Break == other.Break && Tear == other.Tear
-        && Writers.SequenceEqual(other.Writers);
+        && RetainedFromSequence == other.RetainedFromSequence && Writers.SequenceEqual(other.Writers);
 
     /// <inheritdoc />
-    public override int GetHashCode() => HashCode.Combine(Lines, End, Break, Tear, Writers.Count);
+    public override int GetHashCode() => HashCode.Combine(Lines, End, Break, Tear, Writers.Count, RetainedFromSequence);
 
     /// <summary>A writer's lines under one claim, or under none.</summary>
     /// <param name="Writer">The writer the lines name.</param>

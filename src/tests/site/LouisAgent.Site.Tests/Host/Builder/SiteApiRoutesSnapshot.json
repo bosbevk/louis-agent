@@ -4,6 +4,7 @@
   "DELETE /v1/admin/evals/runs/{id}",
   "DELETE /v1/admin/evals/runs/{id}/{conversation}/{repeat:int}/{turn:int}/criteria/{criterion:int}/flip",
   "DELETE /v1/git/branches/{**name}",
+  "DELETE /v1/sessions/operations/{operation:guid}",
   "DELETE /v1/sessions/{id}",
   "GET /health",
   "GET /v1/admin/budgets",
