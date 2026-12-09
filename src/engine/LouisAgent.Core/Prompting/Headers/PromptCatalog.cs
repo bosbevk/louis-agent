@@ -1,9 +1,11 @@
+using LouisAgent.Core.Prompting.Headers.Variants;
+
 namespace LouisAgent.Core.Prompting.Headers;
 
 /// <summary>
-/// Every built-in prompt (core's, and the identities' and packs' a host registered), read once with its header
-/// (CL27): the loader asks it for the body the model reads, a session for the toolsets a role always loads, the portal
-/// for the list. A folder's README is no prompt.
+/// Every built-in prompt (core's, and the identities' and packs' a host registered), read once with its header: the
+/// loader asks it for the body the model reads, a session for the toolsets a role always loads, the portal for the
+/// list. A folder's README is no prompt.
 /// </summary>
 /// <remarks>
 /// Lazy Load (Fowler, PoEAA) over <see cref="SkillFileSource"/>: read on the first ask, after the host has registered
@@ -22,11 +24,19 @@ public static class PromptCatalog
     /// <summary>The prompt at this path, or none when there is no built-in prompt there.</summary>
     public static PromptFile? Get(string path) => Files.Value.GetValueOrDefault(path);
 
-    /// <summary>Reads every markdown file the source embeds, each header with it.</summary>
-    private static IReadOnlyDictionary<string, PromptFile> Read() =>
-        SkillFileSource.EmbeddedFiles
+    /// <summary>
+    /// Reads every markdown file the source embeds, each header with it; a model's file beside a prompt that breaks
+    /// the rules of one stops the host.
+    /// </summary>
+    private static IReadOnlyDictionary<string, PromptFile> Read()
+    {
+        var files = SkillFileSource.EmbeddedFiles
             .Where(path => path.EndsWith(".md", StringComparison.Ordinal) &&
                            Path.GetFileName(path) != SkillFiles.FolderMarker)
             .ToDictionary(path => path, path => PromptHeaders.Split(path, SkillFileSource.ReadEmbedded(path)!),
                 StringComparer.Ordinal);
+        if (PromptVariantCheck.Problem(files) is { } problem) throw new PromptHeaderException(problem);
+
+        return files;
+    }
 }

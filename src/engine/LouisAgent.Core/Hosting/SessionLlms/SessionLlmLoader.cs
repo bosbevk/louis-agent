@@ -27,7 +27,8 @@ public static class SessionLlmLoader
         {
             var model = new SessionLlm(name, clientFactory.Create(profile), profile.ResolveSupportsTools(),
                 clientFactory.CreateUsageMapper(profile), profile.ResolveThinking(),
-                clientFactory.CreateOwedToolChoice(profile));
+                clientFactory.CreateOwedToolChoice(profile))
+            { Model = profile.Model };
             var loaded = new SessionLlmLoadedHoles(name, profile, model.SupportsTools ? "on" : "off",
                 model.Thinking?.Wire() ?? "off");
             Log.Log(LogLevel.Information, HostingLogMessage.SessionLlmLoaded, loaded);

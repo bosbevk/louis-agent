@@ -19,6 +19,7 @@ using LouisAgent.Core.Prompting.Headers.Agent.Running;
 using LouisAgent.Core.Prompting.Roles;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Logging;
+using LouisAgent.Core.Prompting.Headers.Variants;
 
 namespace LouisAgent.Core.Hosting.Engines;
 
@@ -76,7 +77,11 @@ internal sealed class ProfileEngineBuilder(AgentEngineFactoryParts parts, Toolse
         var guided = tool is null ? resolved : [];
         // ReadSkill comes only with an identity that has a skill to read on demand, and holds only its skills.
         var tools = ToolsetCatalog.BuildTools(resolved, context);
-        var skills = new SkillReadTools(SkillLoader.SkillsOf(options, role, level));
+        // The files written for this model, the session's own or the instance's, for the prompt and ReadSkill alike.
+        string? modelName = model is null ? parts.ModelName : model.Model;
+        var variant = PromptVariant.For(modelName);
+        LogPromptFiles(modelName, variant);
+        var skills = new SkillReadTools(SkillLoader.SkillsOf(options, role, level, variant));
         // Whom a mode may ask: its identity's Calls; below level 0 nobody, since agents is refused there.
         var calls = level == RoleLevel.Agent ? parts.Catalog.IdentityOf(role ?? defaultVoice)?.Calls : null;
         var profileParts = PartsFor(model) with
@@ -90,7 +95,7 @@ internal sealed class ProfileEngineBuilder(AgentEngineFactoryParts parts, Toolse
             // A trace names the agent: the role it plays, or the mode a session without one runs.
             Name = role ?? defaultVoice ?? AgentLogging.ServiceName
         };
-        var engine = AgentEngine.CreateBuilder(SkillLoader.Load(options, guided, role, level, calls),
+        var engine = AgentEngine.CreateBuilder(SkillLoader.Load(options, guided, role, level, calls, variant),
                 model?.Client ?? parts.Model, options, profileParts.Limits)
             .WithParts(profileParts)
             .Build();
@@ -126,6 +131,19 @@ internal sealed class ProfileEngineBuilder(AgentEngineFactoryParts parts, Toolse
     /// <summary>The toolsets' names as a message lists them, or <c>(none)</c>.</summary>
     public static string NamesOf(IReadOnlyList<ToolsetDefinition> toolsets) =>
         toolsets.Count == 0 ? "(none)" : string.Join(", ", toolsets.Select(t => t.Name));
+
+    /// <summary>Says which files an engine's prompt is read from, so a model's own files are seen to be used.</summary>
+    private static void LogPromptFiles(string? modelName, PromptVariant? variant)
+    {
+        if (modelName is null || variant is null)
+        {
+            Log.Log(LogLevel.Information, HostingLogMessage.PromptFilesForNoModel);
+            return;
+        }
+
+        var keys = new PromptFilesForModelHoles(modelName, variant.Exact, variant.Family);
+        Log.Log(LogLevel.Information, HostingLogMessage.PromptFilesForModel, keys);
+    }
 
     /// <summary>
     /// Logs the profile and an estimate of the fixed prefix every request of it sends: its system prompt and its tools.

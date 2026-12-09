@@ -163,6 +163,19 @@ picks 4k, 32k or 256k by available memory) and the agent sends ~26,000+
 a fragment of their instructions. [F15](features/F15-model-limits.md) sends the window to Ollama (`num_ctx`), so the
 default stops mattering, and [F13](features/F13-local-models.md) fits every request into it.
 
+### Fewer words for a small model
+
+A small local model follows a long prompt worse than Claude does. An identity can give it fewer or plainer words
+without touching what Claude reads: beside a voice or a skill, write a file named for the model, such as
+`voice.qwen3.5-4b.md` for `qwen3.5:4b` or `skills/writing/SKILL.qwen3.5.md` for every size of `qwen3.5`. The engine
+looks for the exact model's file first, then the family's, then reads the base file, and a skill's file may say
+`load: left-out` to drop that skill for the model. The name is the model's own, lower-cased, without anything up to
+its last `/` (`hf.co/someone/`), with `:` and any character a file name can't hold made `-`, and never two `-` in a
+row. So a file is named for the model's name as a file name holds it, not for the model itself: `qwen3.5:4b` and a
+model called `qwen3.5-4b` read the same files. A model's file names the level and the toolsets its base names, and
+the host refuses one that breaks the rules when it starts. Each engine's log says which model it was built for and
+the two names it looks for, or that no model was named and every prompt is its base file. How it works is in [core's design doc](projects/LouisAgent.Core.md#12-prompts-and-skills).
+
 ## Ollama's cloud
 
 Ollama also runs open models on its own servers, so you can use one without a GPU or Ollama installed. You pay per

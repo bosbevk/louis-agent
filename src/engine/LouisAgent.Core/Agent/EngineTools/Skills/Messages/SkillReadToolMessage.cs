@@ -5,8 +5,8 @@ using LouisAgent.Core.Agent.EngineTools.Skills.Messages.Holes;
 namespace LouisAgent.Core.Agent.EngineTools.Skills.Messages;
 
 /// <summary>
-/// What the model reads about an identity's on-demand skills (F129): the list in the prompt, and what
-/// <c>ReadSkill</c> answers.
+/// What the model reads about an identity's on-demand skills: the list in the prompt, and what <c>ReadSkill</c>
+/// answers.
 /// </summary>
 public enum SkillReadToolMessage
 {
@@ -19,6 +19,7 @@ public enum SkillReadToolMessage
     OnDemandIntro,
 
     [Description("- `{Name}`: {Description}")]
+    [Holes(typeof(OnDemandSkillHoles))]
     OnDemandSkill,
 
     [Description("There is no skill '{Name}' to read. The ones you can read: {Available}.")]

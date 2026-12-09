@@ -16,7 +16,7 @@
 
 | Kind | Done | Open |
 |---|---|---|
-| Features (`F`) | 201 | 84 |
+| Features (`F`) | 202 | 84 |
 | Fixes (`FX`) | 390 | 7 |
 | Cleanups (`CL`) | 64 | 33 |
 
@@ -162,10 +162,11 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | CL85 | The labels a tool builds in C# made message members (ADR 0009): a file's details, Python's and bash's info, the shell and dotnet tools' `--- output ---` and `Executable:` lines, the repository overview | Later |
 | CL86 | The shared chat's words, `ChatText`, made a `PartWords` dictionary factory (ADR 0132), so each word has its key and a site's copy is one map | Later |
 
-## Features (201 done)
+## Features (202 done)
 
 | Id | When | What |
 |---|---|---|
+| F197 | 2026-12-09 | A prompt file per model: `voice.{model}.md` and `SKILL.{model}.md` beside the base, found by the model's exact key, then its family, then the base; a skill's may say `load: left-out`; a model with no file reads the base to the byte; ADR 0114 amended |
 | F194 | 2026-12-09 | Audit recovery resumes from a checked checkpoint in the append lock. Optional monthly retention publishes a chain anchor before removing settled months, and the verifier identifies the retained sequence. |
 | F42.3.2 | 2026-12-08 | What a record says: each audit line names its kind and schema, read back by one strict reader that recovery and the verifier share; the lines kept in a folder named for their format, `format-2`, held by a frozen contract; every argument a typed entry with its keyed hash, readable only where the tool marks it `[ReadableInAudit]`, never a URL, never an undeclared key's name, never in a visitor's turn, which hashes under the process's key; `Agent:AuditHashKey` and `Limits:Host:AuditReadableCharacters`; a tool method with no `[ToolEffect]` refused; each writer's claim at open, and the verdict per writer with its three limits |
 | F42.3.1 | 2026-12-07 | The audit record: every tool call through the engine's registry recorded once, apart from the ledger and the logs; an effect's start flushed to the disk before it runs; no sink, no tool, and a host with no log folder and no sink doesn't start; an effect whose end is lost is unknown, recovered as such at the next start; a hash chain over each line's exact bytes and its verifier; monthly files under a gate and a cross-process lock, a torn line kept and the chain carried on in the next segment; each platform's guarantee as three facts; a played-back call recorded as played back; ADR 0144 |

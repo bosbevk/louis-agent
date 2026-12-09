@@ -48,6 +48,11 @@ internal sealed record AgentEngineFactoryParts(IChatClient Model, AgentOptions O
     /// </summary>
     public AgentEngineParts EngineDefaults { get; } = EngineDefaults;
 
+    /// <summary>
+    /// The name of the instance's model, whose own prompt files an engine on it reads; none reads only the base files.
+    /// </summary>
+    public string? ModelName { get; init; }
+
     /// <summary>The host's web, telemetry, discovery and providers; none is core alone.</summary>
     public HostServices Services { get; init; } = HostServices.None;
 

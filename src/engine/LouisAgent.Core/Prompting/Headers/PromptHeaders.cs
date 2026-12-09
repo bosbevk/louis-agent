@@ -10,7 +10,7 @@ using YamlDotNet.RepresentationModel;
 namespace LouisAgent.Core.Prompting.Headers;
 
 /// <summary>
-/// Reads a prompt's front matter (CL27): a YAML block between two <c>---</c> lines at the top of the file, with the
+/// Reads a prompt's front matter: a YAML block between two <c>---</c> lines at the top of the file, with the
 /// Agent Skills spec's <c>name</c> and <c>description</c> and ours under <c>metadata</c> (<c>level</c>,
 /// <c>toolsets</c>, <c>load</c>, and a skill's <c>script</c>), and gives it apart from the body the model reads:
 /// <code>
@@ -28,7 +28,7 @@ namespace LouisAgent.Core.Prompting.Headers;
 /// A strict reader (ADR 0049, no lenient reader): the YAML is read as YamlDotNet's node model, every key checked
 /// against the few it takes, so a misspelled <c>toolset</c> refuses the file instead of quietly loading nothing. Guard
 /// clauses (ADR 0051), each refusal naming the file. The metadata values are text, as the spec's map of strings is;
-/// the toolsets a comma list, as F33's line was.
+/// the toolsets a comma list.
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0049-nothing-is-compatible-before-a-sale.md">ADR 0049: nothing is backward compatible until something is sold</seealso>
 public static class PromptHeaders
@@ -87,13 +87,16 @@ public static class PromptHeaders
     }
 
     /// <summary>
-    /// The name a prompt's header must give: a skill's folder's for its <c>SKILL.md</c> (CL68.1, the shape Claude
-    /// Code's skills have), every other prompt's own file's.
+    /// The name a prompt's header must give: a skill's folder's for its <c>SKILL.md</c>, the shape Claude Code's skills
+    /// have, every other prompt's own file's, and a model's file beside a base its base's.
     /// </summary>
-    private static string NameFor(string path) =>
-        Path.GetFileName(path) == PromptFileName.Skill.Wire()
-            ? Path.GetFileName(Path.GetDirectoryName(path))!
-            : Path.GetFileNameWithoutExtension(path);
+    private static string NameFor(string path)
+    {
+        string named = SkillFiles.BaseOf(path);
+        return Path.GetFileName(named) == PromptFileName.Skill.Wire()
+            ? Path.GetFileName(Path.GetDirectoryName(named))!
+            : Path.GetFileNameWithoutExtension(named);
+    }
 
     /// <summary>The YAML's top mapping; an empty header is an empty one.</summary>
     private static YamlMappingNode RootOf(string path, string yaml)
@@ -132,7 +135,7 @@ public static class PromptHeaders
         throw Refuse(PromptHeaderMessage.LevelUnknown, unknown);
     }
 
-    /// <summary>How a skill loads (F129), by its wire name; none for a prompt that isn't a skill.</summary>
+    /// <summary>How a skill loads, by its wire name; none for a prompt that isn't a skill.</summary>
     private static SkillLoad? LoadOf(string path, YamlMappingNode? metadata)
     {
         if (metadata is null || Text(path, metadata, "load") is not { } load) return null;

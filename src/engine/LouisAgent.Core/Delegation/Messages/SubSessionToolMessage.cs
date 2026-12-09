@@ -243,5 +243,7 @@ public enum SubSessionToolMessage
     [Description("These are the addresses you may pass to `AskAgent`. Any other is refused.")]
     AgentsYouMayAskIntro,
 
-    [Description("- `{Address}`")] AgentYouMayAsk
+    [Description("- `{Address}`")]
+    [Holes(typeof(AgentYouMayAskHoles))]
+    AgentYouMayAsk
 }

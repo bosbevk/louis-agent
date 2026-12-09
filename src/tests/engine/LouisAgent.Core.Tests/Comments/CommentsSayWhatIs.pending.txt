@@ -45,7 +45,6 @@ packs/tests/LouisAgent.Packs.Files.Web.Tests/Views/FileViewerTests.cs
 packs/tests/LouisAgent.Packs.Git.Tests/Running/GitArgumentsTests.cs
 packs/tests/LouisAgent.Packs.Leads.Tests/LeadToolsTests.cs
 packs/tests/LouisAgent.Packs.Leads.Tests/ResendLeadSenderTests.cs
-packs/tests/LouisAgent.Packs.Rules.Tests/EveryPromptHasAHeaderTests.cs
 packs/tests/LouisAgent.Packs.Site.Tests/SitePackTests.cs
 packs/tests/LouisAgent.Packs.Site.Tests/Tools/AskForTests.cs
 packs/tests/LouisAgent.Packs.Site.Tests/Tools/CardCheckTests.cs
@@ -124,7 +123,6 @@ src/engine/LouisAgent.Core/Agent/EngineTools/Clock/PartOfDay.cs
 src/engine/LouisAgent.Core/Agent/EngineTools/OwnTools.cs
 src/engine/LouisAgent.Core/Agent/EngineTools/Skills/AgentSkillTools.cs
 src/engine/LouisAgent.Core/Agent/EngineTools/Skills/ListedSkillsFunction.cs
-src/engine/LouisAgent.Core/Agent/EngineTools/Skills/Messages/SkillReadToolMessage.cs
 src/engine/LouisAgent.Core/Agent/EngineTools/ToolSearch/FoundTools.cs
 src/engine/LouisAgent.Core/Agent/EngineTools/ToolSearch/ToolScore.cs
 src/engine/LouisAgent.Core/Agent/EngineTools/ToolSearch/ToolWords.cs
@@ -152,7 +150,6 @@ src/engine/LouisAgent.Core/Hosting/Builder/AgentHostRun.cs
 src/engine/LouisAgent.Core/Hosting/Builder/CatalogEntries.cs
 src/engine/LouisAgent.Core/Hosting/Discovery/IToolDiscovery.cs
 src/engine/LouisAgent.Core/Hosting/Engines/ProfileKey.cs
-src/engine/LouisAgent.Core/Hosting/Prompts/SkillLoader.cs
 src/engine/LouisAgent.Core/Llm/Caching/IPromptCachingStrategy.cs
 src/engine/LouisAgent.Core/Llm/Caching/PromptCachingChatClient.cs
 src/engine/LouisAgent.Core/Llm/Failures/AccountLimitException.cs
@@ -184,16 +181,10 @@ src/engine/LouisAgent.Core/Prompting/Headers/Agent/SkillParameters.cs
 src/engine/LouisAgent.Core/Prompting/Headers/Agent/SkillRefusedException.cs
 src/engine/LouisAgent.Core/Prompting/Headers/Agent/SkillState.cs
 src/engine/LouisAgent.Core/Prompting/Headers/Identities/IdentitySkill.cs
-src/engine/LouisAgent.Core/Prompting/Headers/Identities/IdentitySkills.cs
-src/engine/LouisAgent.Core/Prompting/Headers/PromptCatalog.cs
 src/engine/LouisAgent.Core/Prompting/Headers/PromptFile.cs
 src/engine/LouisAgent.Core/Prompting/Headers/PromptHeader.cs
 src/engine/LouisAgent.Core/Prompting/Headers/PromptHeaderException.cs
-src/engine/LouisAgent.Core/Prompting/Headers/PromptHeaders.cs
-src/engine/LouisAgent.Core/Prompting/Headers/SkillLoad.cs
 src/engine/LouisAgent.Core/Prompting/Languages/ScriptExtension.cs
-src/engine/LouisAgent.Core/Prompting/Messages/PromptHeaderMessage.cs
-src/engine/LouisAgent.Core/Prompting/Roles/RoleCatalog.cs
 src/engine/LouisAgent.Core/Prompting/Roles/RoleException.cs
 src/engine/LouisAgent.Core/Prompting/SkillFileSource.cs
 src/engine/LouisAgent.Core/Prompting/SkillFolder.cs

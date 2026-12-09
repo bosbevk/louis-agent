@@ -524,5 +524,29 @@ the line, and tried each again. One of its own jobs failed its first try, and th
 never asked for a skill, so another skill loaded. A test job is text a model reads too, and it can be wrong in
 the same ways as the skill it tests.
 
+## The same agent, its words sized to the model (F197, 2026-12-09)
+
+The guide's prompt works on Haiku, and its evals prove it. Run on a small local model, `qwen3.5:4b`, the same prompt
+went wrong in ways Haiku never does: it listed `Offer`'s choices in its answer above the buttons that already show
+them, wrote its answer once as plain text and again inside `Offer`, and ran long. The first idea was to add rules for
+small models. Louis turned it round: a small model should get fewer rules, not more, because more makes it worse.
+The research agrees. IFScale (arXiv 2507.11538) and ManyIFEval (arXiv 2509.21051) both measured instruction
+following falling as the number of instructions grows.
+
+So the change is a file per model beside a prompt, the way Codex keeps one instructions file per model and falls back
+to a default, and Aider keys its settings on the model's name. `voice.qwen3.5-4b.md` stands beside `voice.md`, and a
+skill may have `SKILL.qwen3.5.md` beside its `SKILL.md`. When an engine is built, its model's name gives an exact key
+and a family key, and each file is looked up exact, then family, then the base. A model's file can reword its base,
+or, for a skill, say `load: left-out` and drop it. Nothing else changes for any other model.
+
+The trade-off is that a reworded file is a second copy to keep in step with the base. Its gain is that the prompt a
+larger model already passes on stays exactly as it was. That is checkable: no model has a file in the guide today,
+and the prompt goldens of the coding agent and the framework's identity came out unchanged, to the byte.
+
+The lesson is that a prompt is written for a reader, and a 4-billion-parameter model is a different reader from
+Claude. Context engineering includes sizing the instructions to whoever reads them, and keeping the version that is
+proven out of harm's way while the other is tried. Nothing measures the small model on a shorter prompt yet: the
+guide's own files for it, and a run of its eval, are the next step.
+
 ---
 [Learning write-ups](README.md) · [Goal](../GOAL.md)

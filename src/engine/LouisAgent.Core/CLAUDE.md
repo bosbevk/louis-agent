@@ -39,9 +39,9 @@ The steps are [Build a pack](../../docs/guides/build-a-pack.md). What holds for 
   (ADR 0063). `PromptCatalog` reads it once and strips it before the model sees the file.
   `EveryPromptHasAHeaderTests` holds it.
 - **An identity's skills sit beside its voice**, in `agents/{identity}/skills/`, each a folder holding its
-  `SKILL.md`, named for the folder, with `metadata.load`, which is
-  `always` or `on-demand` (ADR 0114). `SkillLoader` puts the always ones after the voice and lists the others,
-  which the engine's `ReadSkill` reads.
+  `SKILL.md`, named for the folder, with `metadata.load`, `always` or `on-demand` (ADR 0114). `SkillLoader` puts the
+  always ones after the voice and lists the others, which the engine's `ReadSkill` reads. A model's file beside a
+  voice or skill (`SKILL.qwen3.5.md`) alone may say `left-out`; `PromptVariantCheck` holds its rules at start.
 - **The exception is a skill format we don't control.** A provider class of its own is only for reading someone
   else's skill format. A copy of `MarkdownSkillProvider` under another name is not one.
 
