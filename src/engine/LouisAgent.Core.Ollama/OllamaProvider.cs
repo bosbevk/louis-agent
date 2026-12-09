@@ -28,8 +28,9 @@ public sealed class OllamaProvider : ILlmProvider
     /// <summary>The word a profile names this provider by.</summary>
     public string Name => LlmOptions.Ollama;
 
-    /// <summary>The profile's model, through Ollama's own client.</summary>
-    public IChatClient Create(LlmOptions options) => new OllamaApiClient(CreateHttpClient(options), options.Model);
+    /// <summary>The profile's model, through Ollama's own client, told on every request whether to think.</summary>
+    public IChatClient Create(LlmOptions options) =>
+        new ExplicitThinkingChatClient(new OllamaApiClient(CreateHttpClient(options), options.Model));
 
     /// <summary>
     /// The HTTP client Ollama's talks through: the endpoint named, else localhost, and the profile's long wait. A
