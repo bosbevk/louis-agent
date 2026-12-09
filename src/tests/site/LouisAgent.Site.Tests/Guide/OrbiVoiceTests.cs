@@ -256,4 +256,44 @@ public class OrbiVoiceTests
         Assert.That(Voice() + Skill("writing"),
             Does.Contain("Your whole answer goes in `Offer`'s answer").And.Contain("Never an answer without words")
                 .And.Not.Contain("Write your words first"));
+
+    /// <summary>
+    /// A way on is one card of choices at most, never a second card beside it: the card holds two to four choices,
+    /// so "one next step at most" said against it.
+    /// </summary>
+    [Test]
+    public void AWayOn_IsOneCardOfChoicesAtMost() =>
+        Assert.That(Voice(),
+            Does.Contain("one card of choices at most").And.Not.Contain("one at most, and never twice"));
+
+    /// <summary>
+    /// How an answer is laid out is said once, in the writing skill: no headings, no bold labels, and a list only for
+    /// steps or choices; the voice no longer says no lists at all.
+    /// </summary>
+    [Test]
+    public void ALayoutRule_IsTheWritingSkillsAlone()
+    {
+        Assert.Multiple(() =>
+        {
+            Assert.That(Skill("writing"), Does.Contain("No headings and no bold labels")
+                .And.Contain("Lists only for steps or choices"));
+            Assert.That(Voice(), Does.Not.Contain("no bullet lists").And.Not.Contain("no headings"));
+        });
+    }
+
+    /// <summary>
+    /// The docs are read before an answer about the framework or what we sell, not before a greeting or small talk,
+    /// which no doc answers.
+    /// </summary>
+    [Test]
+    public void TheDocs_AreReadForAnAnswer_NotForAGreeting() =>
+        Assert.That(Voice(), Does.Contain("A greeting or small talk needs no doc")
+            .And.Not.Contain("Every answer comes from the docs"));
+
+    /// <summary>What the guide can do is said without a list of its tools, which went stale as tools came.</summary>
+    [Test]
+    public void TheVoice_SaysWhatItCanDo_WithoutAListOfTools() =>
+        Assert.That(Voice(), Does.Contain("never to change code")
+            .And.Not.Contain("no tools but the docs, the lead and the pages"));
 }
+
