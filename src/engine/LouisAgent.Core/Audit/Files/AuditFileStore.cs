@@ -1,4 +1,5 @@
 using LouisAgent.Abstractions.Messages;
+using LouisAgent.Core.Audit.Files.Checkpoints;
 using LouisAgent.Core.Audit.Files.Segments;
 using LouisAgent.Core.Audit.Integrity;
 using LouisAgent.Core.Audit.Messages;
@@ -117,7 +118,7 @@ public sealed class AuditFileStore : IAuditStore
     private int Open(Func<AuditEvent, ChainTip, AuditLine> lineOf)
     {
         IReadOnlyList<AuditEvent.ToolCall> abandoned =
-            AuditRecovery.Abandoned(_format, Writer, _locks, out IReadOnlyList<string> settled);
+            AuditRecovery.Abandoned(_format, Writer, _locks, out IReadOnlyList<string> settled, out AuditCheckpoint next);
 
         if (!_writer.Claimed)
         {
@@ -133,6 +134,12 @@ public sealed class AuditFileStore : IAuditStore
         }
 
         AuditRecovery.ClearLockFiles(_format, settled, _locks);
+        if (next.Resume is not null)
+        {
+            next = next with { Writers = AuditRecovery.RemainingWriters(_format, next.Writers) };
+            AuditMetadata.Write(_format, AuditCheckpoint.FileName, next, _folders);
+        }
+        AuditRetention.Apply(_format, next.Resume, _clock.GetUtcNow(), _limits.AuditRetentionMonths, _folders);
         return abandoned.Count;
     }
 

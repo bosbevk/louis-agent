@@ -116,7 +116,9 @@ waits, a page's size, how long a tool call waits for the audit file's lock, `Lim
 many characters of a marked argument the audit record keeps readable, `Limits:Host:AuditReadableCharacters`, 256,
 which a host may lower and never raise. Each
 is at its default in `appsettings.json`, with the range it must fall in; a value outside it
-stops the host, naming its key. Where a tool's description tells the model a limit, it says the host's own number.
+stops the host, naming its key. `Limits:Host:AuditRetentionMonths` defaults to zero, which keeps all audit months.
+Set a positive count to retire older months on startup when recovery no longer needs them. Back up the audit folder
+with its retention anchor. Where a tool's description tells the model a limit, it says the host's own number.
 
 ### `Api`: the HTTP API
 

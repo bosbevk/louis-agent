@@ -28,16 +28,19 @@ public sealed record AuditVerdict(long Lines, ChainTip End, ChainBreak? Break, T
     /// </summary>
     public IReadOnlyList<WriterLines> Writers { get; init; } = [];
 
+    /// <summary>The first retained sequence when older months have been retired.</summary>
+    public long? RetainedFromSequence { get; init; }
+
     /// <summary>What this verdict can't prove, which every verdict says.</summary>
     public IReadOnlyList<AuditLimit> Limits => EveryLimit;
 
     /// <summary>Two verdicts are the same when every field is, their writers compared entry by entry.</summary>
     public bool Equals(AuditVerdict? other) =>
         other is not null && Lines == other.Lines && End == other.End && Break == other.Break && Tear == other.Tear
-        && Writers.SequenceEqual(other.Writers);
+        && RetainedFromSequence == other.RetainedFromSequence && Writers.SequenceEqual(other.Writers);
 
     /// <inheritdoc />
-    public override int GetHashCode() => HashCode.Combine(Lines, End, Break, Tear, Writers.Count);
+    public override int GetHashCode() => HashCode.Combine(Lines, End, Break, Tear, Writers.Count, RetainedFromSequence);
 
     /// <summary>A writer's lines under one claim, or under none.</summary>
     /// <param name="Writer">The writer the lines name.</param>

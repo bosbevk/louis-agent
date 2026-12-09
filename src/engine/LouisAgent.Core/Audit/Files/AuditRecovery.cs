@@ -1,4 +1,5 @@
 using LouisAgent.Abstractions.Messages;
+using LouisAgent.Core.Audit.Files.Checkpoints;
 using LouisAgent.Core.Audit.Files.Segments;
 using LouisAgent.Core.Audit.Integrity;
 using LouisAgent.Core.Audit.Integrity.Reading;
@@ -23,10 +24,10 @@ internal static class AuditRecovery
     /// that will have nothing open once those are ended: every other writer a line names, but those still running.
     /// </summary>
     public static IReadOnlyList<AuditEvent.ToolCall> Abandoned(string folder, string self, IFileLock locks,
-        out IReadOnlyList<string> settled)
+        out IReadOnlyList<string> settled, out AuditCheckpoint next)
     {
-        IEnumerable<AuditEvent.ToolCall> open = OpenStarts(folder, out HashSet<string> named);
-        List<AuditEvent.ToolCall> others = [.. open.Where(start => start.Writer != self)];
+        var open = OpenStarts(folder, out HashSet<string> named, out AuditResume? last);
+        List<AuditEvent.ToolCall> others = [.. open.Values.Select(value => value.Start).Where(start => start.Writer != self)];
 
         // Each writer is asked once, and all before anything is written, so a failure leaves the folder as it was.
         Dictionary<string, bool> gone = [];
@@ -34,6 +35,9 @@ internal static class AuditRecovery
 
         var running = others.Where(start => !gone[start.Writer]).Select(start => start.Writer).ToHashSet();
         settled = [.. named.Where(writer => writer != self && !running.Contains(writer))];
+        AuditResume? oldest = open.Values.FirstOrDefault(value =>
+            value.Start.Writer == self || running.Contains(value.Start.Writer)).Position;
+        next = new AuditCheckpoint(oldest ?? last, [.. named]);
         return [.. others.Where(start => gone[start.Writer])];
     }
 
@@ -58,31 +62,57 @@ internal static class AuditRecovery
         }
     }
 
-    // Every file is read, oldest first, keeping each start until its end turns up, and every writer a line names; a
-    // line that doesn't read is the verifier's to name, and is passed over here.
-    private static IEnumerable<AuditEvent.ToolCall> OpenStarts(string folder, out HashSet<string> named)
+    /// <summary>Keeps only the recorded writer ids whose lock files still exist.</summary>
+    public static string[] RemainingWriters(string folder, IEnumerable<string> writers) =>
+        [.. writers.Where(writer => LockFileIn(folder, writer) is { } file && File.Exists(file))];
+
+    /// <summary>Reads from the checked cursor while retaining each start until its matching end.</summary>
+    private static OrderedDictionary<string, (AuditEvent.ToolCall Start, AuditResume Position)> OpenStarts(
+        string folder, out HashSet<string> named, out AuditResume? last)
     {
         named = new HashSet<string>(StringComparer.Ordinal);
-        OrderedDictionary<string, AuditEvent.ToolCall> open = [];
-        foreach (AuditEvent record in AuditSegments.All(folder).SelectMany(Records))
+        last = null;
+        OrderedDictionary<string, (AuditEvent.ToolCall Start, AuditResume Position)> open = [];
+        var segments = AuditRetention.Segments(folder);
+        var checkpoint = AuditMetadata.Read<AuditCheckpoint>(folder, AuditCheckpoint.FileName, requiredWhenPresent: false);
+        long? offset = checkpoint?.Resume?.Resolve(segments);
+        IEnumerable<string> toRead = segments;
+        if (checkpoint?.Resume is { } resume && offset is not null)
         {
-            named.Add(record.Writer);
-            if (record is not AuditEvent.ToolCall call) continue;
-            if (call.Stage == AuditStage.Started) open.TryAdd(call.Operation, call);
-            else open.Remove(call.Operation);
+            toRead = segments.SkipWhile(path => Path.GetFileName(path) != resume.Segment);
+            if (checkpoint.Writers is not null) named.UnionWith(checkpoint.Writers);
+            last = resume.After ? resume : null;
         }
 
-        return open.Values;
+        foreach (string segment in toRead)
+        {
+            foreach (var (record, position) in Records(segment, offset ?? 0))
+            {
+                last = position with { After = true };
+                named.Add(record.Writer);
+                if (record is not AuditEvent.ToolCall call) continue;
+                if (call.Stage == AuditStage.Started) open.TryAdd(call.Operation, (call, position));
+                else open.Remove(call.Operation);
+            }
+            offset = null;
+        }
+
+        return open;
     }
 
     // The records of one file's whole lines whose envelope reads, streamed. A torn tail and a bad envelope are the
     // verifier's to name, but a record inside a good envelope that doesn't read stops recovery, since what it hides
     // could be a call still running.
-    private static IEnumerable<AuditEvent> Records(string file) =>
-        AuditFileLines.Of(file)
-            .Select(line => line.Whole && AuditEnvelope.TryRead(line.Bytes, out AuditLine? read, out _) ? read : null)
-            .OfType<AuditLine>()
-            .Select(read => RecordOf(file, read));
+    private static IEnumerable<(AuditEvent Record, AuditResume Position)> Records(string file, long offset)
+    {
+        foreach (FileLine line in AuditFileLines.From(file, offset))
+        {
+            if (!line.Whole || !AuditEnvelope.TryRead(line.Bytes, out AuditLine? read, out _)) continue;
+            var position = new AuditResume(Path.GetFileName(file), line.Offset, read.Envelope.Sequence,
+                read.Tip.Hash, After: false);
+            yield return (RecordOf(file, read), position);
+        }
+    }
 
     // The line's record, or the refusal that names where it is and why it doesn't read.
     private static AuditEvent RecordOf(string file, AuditLine line)

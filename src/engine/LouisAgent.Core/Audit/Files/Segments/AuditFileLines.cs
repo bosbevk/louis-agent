@@ -10,13 +10,17 @@ internal static class AuditFileLines
     private const int BufferSize = 64 * 1024;
 
     /// <summary>The file's lines in order, its last one marked when no newline ended it.</summary>
-    public static IEnumerable<FileLine> Of(string path)
+    public static IEnumerable<FileLine> Of(string path) => From(path, 0);
+
+    /// <summary>Reads whole and torn lines beginning at a previously checked byte offset.</summary>
+    public static IEnumerable<FileLine> From(string path, long offset)
     {
         using var file = new FileStream(path, FileMode.Open, FileAccess.Read,
             FileShare.ReadWrite | FileShare.Delete, BufferSize);
+        file.Position = offset;
         using var line = new MemoryStream();
         int number = 0;
-        long start = 0;
+        long start = offset;
 
         for (int next = file.ReadByte(); next >= 0; next = file.ReadByte())
         {
