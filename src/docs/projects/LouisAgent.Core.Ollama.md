@@ -43,7 +43,16 @@ The client waits up to ten minutes for a reply. That's on purpose. A small GPU w
 so one reply can take minutes, and HttpClient's default of 100 seconds was cancelling replies Ollama was still busy
 writing.
 
-### 3. Usage and caching
+### 3. Thinking, said on every request
+
+A thinking model on Ollama, such as `qwen3.5`, thinks before every answer unless the request says `think: false`.
+Leaving it out isn't enough. So the client the provider builds is wrapped in `ExplicitThinkingChatClient`, which
+says it every time. A request that asks for an effort, because the profile's `Thinking` is `low`, `medium` or
+`high`, keeps that effort, and OllamaSharp sends it as `think` at that level. A request that asks for none, because
+`Thinking` is `off` or unset, is sent with the effort `None`, which OllamaSharp sends as `think: false`. A model that
+can't think ignores the word, so a non-thinking model such as `qwen3:4b-instruct` answers the same either way.
+
+### 4. Usage and caching
 
 Ollama reports its token usage in the standard fields, and it has no prompt cache to mark. So this provider adds
 nothing there, and the seam's defaults just hold. After the client is made, the provider is out of the picture: the
@@ -59,9 +68,10 @@ These are the types involved:
 
 ```
 src/engine/LouisAgent.Core.Ollama/
+├── ExplicitThinkingChatClient.cs  # tells Ollama on every request whether to think
 ├── OllamaPart.cs               # Ollama() on the builder (F140.1)
-└── OllamaProvider.cs           # ILlmProvider made real; CreateHttpClient for the timeout and the address
-src/tests/engine/LouisAgent.Core.Ollama.Tests/   # the timeout, the address, the seam's defaults
+└── OllamaProvider.cs           # ILlmProvider made real; CreateHttpClient for the timeout, the address and the key
+src/tests/engine/LouisAgent.Core.Ollama.Tests/   # the timeout, the address, the key, thinking, the seam's defaults
 ```
 
 ## Configuration
