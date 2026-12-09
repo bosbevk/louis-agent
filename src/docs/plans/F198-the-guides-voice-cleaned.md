@@ -218,6 +218,11 @@ Your approval of the plan.
   result on the twelve old conversations apart from the five new; step 1 reads the five new conversations' recorded
   tool calls by hand; the prompt's measure is taken the same way both times, cached and uncached input tokens
   together.
+- 2026-12-09, on a card in step 1: "A turn names its page (Recommended)". The eval sent a conversation's page with
+  its first ask only, so a chat that moves from the landing to a demo page couldn't be written. A turn of an eval may
+  now name the page the person has moved to, sent with that turn as the widget's next message would be
+  (`Turn.Page`, `ConversationPlayer`), test first, before the run. This adds evals code to a plan that was prompts
+  only.
 
 ---
 [Docs index](../README.md) · Related: [Plans](README.md), [ADR 0114](../adr/0114-an-identitys-skills-load-always-or-on-demand.md)

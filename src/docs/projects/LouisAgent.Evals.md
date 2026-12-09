@@ -206,8 +206,9 @@ refusal from the API is not caught here; stopping is the runner's.
 A conversation that names a page, such as the guide's on `/`, is sent that page as the site's widget would send it.
 `PageClient` asks the site's API for it, `GET /v1/site/page?address=`, over the same HTTP client the agent is asked
 with, once the play's session is open, since opening a session that records starts its trial afresh. The player
-sends the page with the first ask and with no later one, which is what the widget does for a visitor who stays on
-one page, and `SessionClient` puts it in the message's body under the wire's own key, leaving the key out when there
+sends the page with the first ask, and again only with a turn that names a page of its own (`"page"` on the turn),
+which is what the widget does: it sends the page once for a visitor who stays on it, and a new one when they have
+moved. So a conversation can start on the landing and carry on on a demo page, and `SessionClient` puts it in the message's body under the wire's own key, leaving the key out when there
 is none. A conversation may instead give its page in the eval file, as content (`GivenPage`: its url, its words and
 a title), which is sent with the first ask exactly as a page from the site would be, and the site is asked for
 nothing. That lets an eval hand the agent a page that is no page of the site, such as one with instructions hidden

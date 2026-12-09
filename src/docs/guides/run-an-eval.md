@@ -27,7 +27,9 @@ as `SITE_SECRETS_FOLDER`.
 
 A conversation may name a page, as the guide's does with `"page": "/"`. Its first ask then carries that page as a
 visitor's message would, read from the site's own `GET /v1/site/page?address=`, so the host must serve the site.
-A page the site doesn't have stops the run as could not finish, with its address.
+A page the site doesn't have stops the run as could not finish, with its address. A turn may name a page of its
+own, `"page": "/guesthouse-demo"`, when the person has moved there before it: that turn carries the new page, as the
+widget's next message would, and the turns after it carry none until another one moves.
 
 Every eval route asks for the admin key, `Api:Admin:Key`, or `Api:ApiKey` when there is none. Read it from the
 site's store into your shell without printing it:

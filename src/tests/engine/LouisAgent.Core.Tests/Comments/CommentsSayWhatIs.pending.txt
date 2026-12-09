@@ -237,7 +237,6 @@ src/evals/LouisAgent.Evals/Messages/EvalFileMessage.cs
 src/evals/LouisAgent.Evals/Messages/Holes/Stops/AccountLimitReachedHoles.cs
 src/evals/LouisAgent.Evals/Messages/Holes/Stops/BudgetReachedHoles.cs
 src/evals/LouisAgent.Evals/Messages/SessionMessage.cs
-src/evals/LouisAgent.Evals/Runs/ConversationPlayer.cs
 src/evals/LouisAgent.Evals/Runs/EvalRunner.cs
 src/evals/LouisAgent.Evals/Runs/Regrader.cs
 src/evals/LouisAgent.Evals/Runs/RunTrial.cs
@@ -541,7 +540,6 @@ src/tests/evals/LouisAgent.Evals.Tests/Grading/JudgeCostTests.cs
 src/tests/evals/LouisAgent.Evals.Tests/Grading/JudgeTests.cs
 src/tests/evals/LouisAgent.Evals.Tests/Grading/OneTurnGradedTests.cs
 src/tests/evals/LouisAgent.Evals.Tests/Grading/Turns/MarkReuseTests.cs
-src/tests/evals/LouisAgent.Evals.Tests/Runs/ConversationPlayerTests.cs
 src/tests/evals/LouisAgent.Evals.Tests/Runs/EvalRunnerTests.cs
 src/tests/evals/LouisAgent.Evals.Tests/Runs/FakeSessionsApi.cs
 src/tests/evals/LouisAgent.Evals.Tests/Sessions/PageClientTests.cs
