@@ -78,7 +78,9 @@ internal sealed class ProfileEngineBuilder(AgentEngineFactoryParts parts, Toolse
         // ReadSkill comes only with an identity that has a skill to read on demand, and holds only its skills.
         var tools = ToolsetCatalog.BuildTools(resolved, context);
         // The files written for this model, the session's own or the instance's, for the prompt and ReadSkill alike.
-        var variant = PromptVariant.For(model is null ? parts.ModelName : model.Model);
+        string? modelName = model is null ? parts.ModelName : model.Model;
+        var variant = PromptVariant.For(modelName);
+        LogPromptFiles(modelName, variant);
         var skills = new SkillReadTools(SkillLoader.SkillsOf(options, role, level, variant));
         // Whom a mode may ask: its identity's Calls; below level 0 nobody, since agents is refused there.
         var calls = level == RoleLevel.Agent ? parts.Catalog.IdentityOf(role ?? defaultVoice)?.Calls : null;
@@ -129,6 +131,19 @@ internal sealed class ProfileEngineBuilder(AgentEngineFactoryParts parts, Toolse
     /// <summary>The toolsets' names as a message lists them, or <c>(none)</c>.</summary>
     public static string NamesOf(IReadOnlyList<ToolsetDefinition> toolsets) =>
         toolsets.Count == 0 ? "(none)" : string.Join(", ", toolsets.Select(t => t.Name));
+
+    /// <summary>Says which files an engine's prompt is read from, so a model's own files are seen to be used.</summary>
+    private static void LogPromptFiles(string? modelName, PromptVariant? variant)
+    {
+        if (modelName is null || variant is null)
+        {
+            Log.Log(LogLevel.Information, HostingLogMessage.PromptFilesForNoModel);
+            return;
+        }
+
+        var keys = new PromptFilesForModelHoles(modelName, variant.Exact, variant.Family);
+        Log.Log(LogLevel.Information, HostingLogMessage.PromptFilesForModel, keys);
+    }
 
     /// <summary>
     /// Logs the profile and an estimate of the fixed prefix every request of it sends: its system prompt and its tools.

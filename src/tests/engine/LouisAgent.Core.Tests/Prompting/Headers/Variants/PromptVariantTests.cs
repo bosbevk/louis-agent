@@ -26,6 +26,15 @@ public class PromptVariantTests
         Assert.That((variant?.Exact, variant?.Family), Is.EqualTo((exact, family)));
     }
 
+    /// <summary>
+    /// A file is named for a model's name as a file name holds it, not for the model itself: two names that differ only
+    /// where a file name can't, a tag's colon against a dash, read the same files.
+    /// </summary>
+    [TestCase("qwen3.5:4b", "qwen3.5-4b")]
+    [TestCase("Qwen3.5:4B", "qwen3.5--4b")]
+    public void NamesAFileNameCantTellApart_ShareTheirFiles(string model, string sameFiles) =>
+        Assert.That(PromptVariant.For(model)!.Exact, Is.EqualTo(PromptVariant.For(sameFiles)!.Exact));
+
     /// <summary>With no model named there is nothing to look for.</summary>
     [TestCase(null)]
     [TestCase("")]

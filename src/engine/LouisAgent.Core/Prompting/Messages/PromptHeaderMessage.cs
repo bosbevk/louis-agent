@@ -56,6 +56,10 @@ public enum PromptHeaderMessage
     [Holes(typeof(VariantToolsetsDifferHoles))]
     VariantToolsetsDiffer,
 
+    [Description("{Path}: a model's file names the level its base {Base} names, since it stands in for that file.")]
+    [Holes(typeof(VariantLevelDiffersHoles))]
+    VariantLevelDiffers,
+
     [Description(
         "{Path}: the header needs a description of at most {Limit} characters: what the prompt does and when it is " +
         "loaded.")]

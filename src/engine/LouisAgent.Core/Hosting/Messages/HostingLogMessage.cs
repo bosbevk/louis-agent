@@ -32,6 +32,13 @@ public enum HostingLogMessage
     [Holes(typeof(SkillFileEmbeddedHoles))]
     SkillFileEmbedded,
 
+    [Description("Model {Model}: each prompt reads its {Exact} file, else its {Family} file, else the base")]
+    [Holes(typeof(PromptFilesForModelHoles))]
+    PromptFilesForModel,
+
+    [Description("No model named: each prompt reads its base file")]
+    PromptFilesForNoModel,
+
     [Description("""
         Toolsets {Toolsets}: {Tools} tools, a {PromptChars}-character system prompt, about {PrefixTokens} tokens of fixed prefix
         """)]

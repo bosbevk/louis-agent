@@ -43,7 +43,8 @@ split it (all always, all on demand, or both), **both**, with the skills beside 
   lookup agents' voices included, may have variants named `{stem}.{key}.md`. The engine's model gives an exact key (lower case, the part after the last `/`,
   each `:` and each character outside `[a-z0-9._-]` made `-`: `qwen3.5:4b` is `qwen3.5-4b`) and a family key (the
   part before the first `:`, `qwen3.5`), and each file is looked up exact, then family, then the base. A variant
-  replaces its base's text; it names the toolsets its base names, since a session opens with the base's, and only a
+  replaces its base's text; it names the level and the toolsets its base names, since it stands in for that file and
+  a session opens with the base's toolsets, and only a
   skill's variant may say `load: left-out`, so that model neither has the skill in the prompt nor can read it. Core's
   principles and every toolset's guide, core's or a pack's, have none, so core names no model (ADR 0027) and a pack's
   guide reads alike for every model. A variant needs its base, and is never a mode; the host refuses at start a

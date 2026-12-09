@@ -65,4 +65,13 @@ public class PromptVariantCheckTests
         Assert.That(ProblemOf(Prompt("agents/a/voice.md", "voice", "  level: agent\n  toolsets: web\n"),
                 Prompt("agents/a/voice.tiny.md", "voice", "  level: agent\n  toolsets: web, files\n")),
             Does.Contain("agents/a/voice.tiny.md").And.Contain("the toolsets its base agents/a/voice.md names"));
+
+    /// <summary>
+    /// A model's file stands in for its base at the base's level, so a mode's can't say it is a subagent.
+    /// </summary>
+    [Test]
+    public void AModelsVoiceAtAnotherLevel_IsRefused() =>
+        Assert.That(ProblemOf(Prompt("agents/a/voice.md", "voice"),
+                Prompt("agents/a/voice.tiny.md", "voice", "  level: subagent\n")),
+            Does.Contain("agents/a/voice.tiny.md").And.Contain("the level its base agents/a/voice.md names"));
 }

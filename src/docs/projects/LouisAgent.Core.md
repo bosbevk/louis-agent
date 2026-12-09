@@ -450,9 +450,12 @@ say `load: left-out`, so that model neither has the skill in its prompt nor can 
 skills have such files: the principles and every toolset's guide, core's or a pack's, are read alike by every model.
 A model no file is named for reads exactly the base files, so its prompt doesn't change by a byte. When the host
 starts, `PromptVariantCheck` refuses a model's file with no base beside it, one outside an identity's folder, one
-that names other toolsets than its base (a session opens with the base's), and `left-out` anywhere but a model's own
+that names another level or other toolsets than its base (it stands in for that file, and a session opens with the
+base's toolsets), and `left-out` anywhere but a model's own
 file of a skill, so a skill can never vanish for every model. A role's name can't hold a model's file, so one is
-never offered as a mode. `PromptVariant` holds the keys and the lookup.
+never offered as a mode. `PromptVariant` holds the keys and the lookup; a key is the name as a file name holds it,
+so two names a file name can't tell apart (`qwen3.5:4b`, `qwen3.5-4b`) share their files. `ProfileEngineBuilder`
+logs the model each engine was built for and its keys, or that none was named.
 
 *Decided in:* CL27, [ADR 0063](../adr/0063-a-prompt-says-what-it-is.md), F129,
 [ADR 0114](../adr/0114-an-identitys-skills-load-always-or-on-demand.md).

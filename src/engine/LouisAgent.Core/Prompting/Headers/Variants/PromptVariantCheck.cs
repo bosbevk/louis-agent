@@ -41,6 +41,12 @@ public static class PromptVariantCheck
         }
 
         if (leftOut && Path.GetFileName(basePath) != PromptFileName.Skill.Wire()) return LeftOutRefused(file.Path);
+        if (file.Header?.Level != based.Header?.Level)
+        {
+            var otherLevel = new VariantLevelDiffersHoles(file.Path, basePath);
+            return MessageText.Format(PromptHeaderMessage.VariantLevelDiffers, otherLevel);
+        }
+
         if (ToolsetsOf(file).SequenceEqual(ToolsetsOf(based))) return null;
 
         var differ = new VariantToolsetsDifferHoles(file.Path, basePath);
