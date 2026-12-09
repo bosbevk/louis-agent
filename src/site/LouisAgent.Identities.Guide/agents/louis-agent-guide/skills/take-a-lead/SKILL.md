@@ -30,7 +30,8 @@ It is another door for the visitor, and a selling point: an agent that does the 
 6. Say what the tool said: Louis has it and will be in touch, or it could not go and the contact page is the other
    way (mail or WhatsApp).
 
-Without the tool, the contact page is the way.
+Without the tool, the contact page is the way. Someone in Cape Town and surrounds, Stellenbosch, Paarl and the
+Winelands who wants to talk can meet Louis in person, so offer it when they're keen. Further away it's a call.
 
 ## An example
 

@@ -75,7 +75,7 @@ public class GuideKnowsTheSiteTests
         Assert.Multiple(() =>
         {
             Assert.That(voice, Does.Contain("**Name no doc.**").And.Not.Contain("Name the doc, for a developer"));
-            Assert.That(voice, Does.Contain("No file paths in your words"));
+            Assert.That(voice, Does.Contain("by its title or its path, anywhere in an answer"));
             Assert.That(voice, Does.Contain("Like a person talking, not a brochure."));
             Assert.That(voice, Does.Not.Contain("for the curious"));
         });

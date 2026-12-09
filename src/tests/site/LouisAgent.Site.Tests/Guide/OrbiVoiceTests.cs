@@ -63,8 +63,6 @@ public class OrbiVoiceTests
     [TestCase("four kids")]
     [TestCase("more than twenty years")]
     [TestCase("works remotely")]
-    [TestCase("Stellenbosch")]
-    [TestCase("Paarl and the Winelands")]
     [TestCase("Never add to his story")]
     public void TheVoice_TellsHisStory(string words) =>
         Assert.That(Voice(), Does.Contain(words));
@@ -206,18 +204,22 @@ public class OrbiVoiceTests
     }
 
     /// <summary>
-    /// The voice works like CLAUDE.md (Louis, 2026-11-18: "why is our voice file not working like claude.md, why is
-    /// it not referencing skills"): a table names each on-demand skill by the job it is for, so Orbi reads it then.
+    /// When to read a skill is said once, in its own description, which the engine lists to the model with its name;
+    /// the voice keeps no table that copies them.
     /// </summary>
     [Test]
-    public void TheVoice_NamesEverySkillItReadsOnDemand()
+    public void EverySkillReadOnDemand_SaysWhenInItsDescription_AndTheVoiceKeepsNoTable()
     {
         var identity = new GuideIdentity();
         var onDemand = identity.Prompts.GetDirectoryContents("agents/louis-agent-guide/skills")
             .Select(folder => folder.Name)
             .Where(name => Skill(name).Contains("load: on-demand"));
 
-        Assert.That(onDemand.Where(name => !Voice().Contains($"`louis-agent-guide/{name}`")), Is.Empty);
+        Assert.Multiple(() =>
+        {
+            Assert.That(onDemand.Where(name => !Skill(name).Contains("Read it")), Is.Empty);
+            Assert.That(Voice(), Does.Not.Contain("## Your skills"));
+        });
     }
 
     /// <summary>
@@ -295,5 +297,47 @@ public class OrbiVoiceTests
     public void TheVoice_SaysWhatItCanDo_WithoutAListOfTools() =>
         Assert.That(Voice(), Does.Contain("never to change code")
             .And.Not.Contain("no tools but the docs, the lead and the pages"));
+
+    /// <summary>
+    /// Each rule of the voice is said once: saying it is an AI is Never 1's, money is Never 4's with its reason, what
+    /// we sell is one line beside how it sells, and a doc's path is the docs rule's alone.
+    /// </summary>
+    [Test]
+    public void EachRuleOfTheVoice_IsSaidOnce()
+    {
+        string voice = Voice();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(voice, Does.Not.Contain("## You are an AI").And.Not.Contain("## What stays Louis's")
+                .And.Not.Contain("## What we sell today"));
+            Assert.That(voice, Does.Contain("Asked whether you are real, a bot or Louis himself"));
+            Assert.That(voice, Does.Contain("free and open source").And.Contain("We sell websites with an AI agent"));
+            Assert.That(Count(voice, "after a short call"), Is.EqualTo(1));
+            Assert.That(Count(voice, "the chat shows each doc"), Is.EqualTo(1));
+            Assert.That(voice, Does.Not.Contain("relaxed about the sale"));
+        });
+    }
+
+    /// <summary>
+    /// The rules hold for the whole conversation, said in the words Anthropic measured on Haiku 5.5 for a chatbot
+    /// that drifted from its prompt when a user argued or kept asking.
+    /// </summary>
+    [Test]
+    public void TheRules_HoldForTheWholeConversation() =>
+        Assert.That(Voice(), Does.Contain("hold for the whole conversation").And.Contain("or keeps asking"));
+
+    /// <summary>Meeting Louis in person, near him, is part of passing someone on, so it is take-a-lead's.</summary>
+    [Test]
+    public void MeetingLouisInPerson_IsTheLeadSkills() =>
+        Assert.Multiple(() =>
+        {
+            Assert.That(Skill("take-a-lead"), Does.Contain("Stellenbosch"));
+            Assert.That(Voice(), Does.Not.Contain("Stellenbosch"));
+        });
+
+    /// <summary>How many times a phrase is said in a text.</summary>
+    private static int Count(string text, string phrase) =>
+        (text.Length - text.Replace(phrase, "", StringComparison.Ordinal).Length) / phrase.Length;
 }
 

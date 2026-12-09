@@ -350,6 +350,6 @@ public class GuideSkillsTests
     /// <summary>The voice keeps who he is and how he answers, and no longer carries either map.</summary>
     [Test]
     public void TheVoice_KeepsWhoHeIs_WithoutTheMaps() =>
-        Assert.That(Read("voice.md").Body, Does.Contain("## How you answer").And.Contain("## What stays Louis's")
+        Assert.That(Read("voice.md").Body, Does.Contain("## How you answer").And.Contain("## Never")
             .And.Not.Contain("## Where things are").And.Not.Contain("## The site you sit on"));
 }
