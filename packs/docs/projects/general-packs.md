@@ -35,24 +35,26 @@ either, and `SearchWorkspace` reads each file through the walk's `ReadLines`, wh
 every folder between it and the workspace, as it opens it. A swap can still land between that check and the opening, so the window is shorter, not closed;
 a no-follow open would close it, and FX399 plans one. It also
 never goes into the folders the tools skip: `.git`, `.idea`, `.vs`, `bin`, `obj` and `node_modules`. A folder named
-`packages` is walked like any other, because source lives in one in a monorepo, and this repository keeps three test
+`packages` is walked like any other, because source lives in one in a monorepo, and this repository keeps three
 projects under `src/tests/packages/`; NuGet's own packages sit outside the workspace in `~/.nuget/packages`, and an old
-solution's `packages` folder is one git usually ignores, so the text search below leaves it out. `FindFiles` then
+solution's `packages` folder is one git usually ignores, so both searches below leave it out. `FindFiles` then
 matches each file's name against the pattern, `*` for any characters and `?` for one, with case ignored on every
 system, and lists at most 500. A text search stops as soon as it has the lines it was asked for.
 
-**Inside a git repository, a text search reads only what git would show.** That is the tracked files and new ones,
-never what the repository's `.gitignore` leaves out, such as logs, build output and local data, the way ripgrep,
-`git grep` and Claude Code's own Grep behave. Without it, a search of a repository counts whatever piled up beside
-the code, and the most lines a search returns, 100, can fill up before a real file is reached. The search asks git
+**Inside a git repository, both searches read only what git would show.** That is the tracked files and new ones,
+never what the repository's `.gitignore` leaves out, such as logs, build output, local data and other checkouts kept
+inside it, the way ripgrep, fd, `git grep` and Claude Code's own Grep behave. Without it, a search of a repository
+counts whatever piled up beside the code: the most lines a text search returns, 100, can fill up before a real file
+is reached, and a find by name, sorted by path and cut at 500, can list only copies under an ignored folder whose
+name sorts first, such as `.claude/worktrees/`. The search asks git
 with `git ls-files --cached --others --exclude-standard`, run in the folder being searched as the scripts' account,
 and walks the tree as before, skipping each file git didn't list. Git runs as a read, with the same switches the git
 pack's reads use (`GitReads` in `LouisAgent.Abstractions`): no file monitor the repository's configuration names, and
 no optional lock, so the index is never written. `RepositoryFiles` in the pack's `Listing/` folder does this. It asks
 git only when a `.git` sits in the searched folder or above it, no higher than the workspace's root, so a folder that
 isn't a repository, or one where git doesn't answer within ten seconds, is searched whole as before. The model can
-ask for the ignored files too, with `includeIgnored`. `FindFiles` still lists every file by name, as Claude Code's
-Glob does.
+ask for the ignored files too, with `includeIgnored`, on either search. The walk still goes into an ignored folder
+before it skips each file in it, so a large one still costs time.
 
 **The web pack holds only tools.** The browser, the search providers and the guards around every fetch stay in the engine,
 so a pack can't reach an internal address or skip a site's `robots.txt`. It keeps its own small PDF reader, because a pack

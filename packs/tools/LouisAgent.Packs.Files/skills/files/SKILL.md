@@ -17,7 +17,7 @@ Guidance for the `files` toolset: reading, writing and managing files in the wor
 - `ListWorkspaceFiles(relativePath)` — List files and directories in a folder
 - `ListDirectoryTree(relativePath, maxDepth)` — Show directory tree structure (depth 1-5)
 - `SearchWorkspace(query, maxResults)` — Search files for text patterns
-- `FindFiles(pattern, searchPath)` — Find files by name pattern (e.g., `*.cs`, `test*.txt`)
+- `FindFiles(pattern, searchPath, includeIgnored)` — Find files by name pattern (e.g., `*.cs`, `test*.txt`)
 - `PathExists(relativePath)` — Check if a file or directory exists
 
 ### Writing & Creating

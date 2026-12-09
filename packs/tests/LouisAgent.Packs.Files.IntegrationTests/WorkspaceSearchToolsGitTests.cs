@@ -57,6 +57,40 @@ public class WorkspaceSearchToolsGitTests
         });
     }
 
+    /// <summary>A find by name lists the tracked file and the new one, never one the repository ignores.</summary>
+    [Test]
+    public void AFind_SkipsWhatTheRepositoryIgnores()
+    {
+        string found = Tools().FindFiles("*");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(found, Does.Contain("Tracked.cs").And.Contain("New.cs"));
+            Assert.That(found, Does.Not.Contain("Ignored.json"));
+        });
+    }
+
+    /// <summary>Asked for them, a find lists the ignored files too.</summary>
+    [Test]
+    public void AFindThatAsks_ListsTheIgnoredFilesToo()
+    {
+        string found = Tools().FindFiles("*", includeIgnored: true);
+
+        Assert.That(found, Does.Contain("Tracked.cs").And.Contain("New.cs").And.Contain("Ignored.json"));
+    }
+
+    /// <summary>A find in a folder inside the repository skips what it ignores the same way.</summary>
+    [Test]
+    public void AFindInAFolderOfTheRepository_SkipsWhatItIgnores()
+    {
+        Write("src/Made.g.cs", "// made\n");
+        Write(".gitignore", "data/\n*.g.cs\n");
+
+        string found = Tools().FindFiles("*.cs", searchPath: "src");
+
+        Assert.That(found, Does.Contain("Tracked.cs").And.Not.Contain("Made.g.cs"));
+    }
+
     /// <summary>Asked for them, the search reads the ignored files too.</summary>
     [Test]
     public void ASearchThatAsks_ReadsTheIgnoredFilesToo()

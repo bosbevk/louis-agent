@@ -96,12 +96,16 @@ public sealed class WorkspaceSearchTools
             : string.Join(Environment.NewLine, matches);
     }
 
-    /// <summary>Every file under a folder whose name matches the pattern, up to the most listed.</summary>
+    /// <summary>
+    /// Every file under a folder whose name matches the pattern, up to the most listed; in a repository, only those git
+    /// would show.
+    /// </summary>
     [Description(
         """
         Recursively search the workspace for files whose name matches a wildcard pattern (* for any characters, ? for
         a single character), such as '*.cs' or 'test*.txt'; this matches file names only, not file content. Excluded
-        directories (.git, node_modules, bin, obj, etc.) are skipped and results are capped at 500 files. Use
+        directories (.git, node_modules, bin, obj, etc.) are skipped and results are capped at 500 files. Inside a git
+        repository, files its .gitignore leaves out are skipped too, unless includeIgnored is true. Use
         SearchWorkspace instead when you're looking for a piece of text inside files rather than files by name.
         """)]
     [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
@@ -109,7 +113,9 @@ public sealed class WorkspaceSearchTools
         [Description("File name pattern (e.g., '*.cs', 'test*.txt'). Use '*' for all files.")]
         string pattern,
         [Description("Workspace-relative directory to search in; use '.' for entire workspace.")]
-        string searchPath = ".")
+        string searchPath = ".",
+        [Description("Also list the files the repository's .gitignore leaves out, such as logs and local data.")]
+        bool includeIgnored = false)
     {
         string directory = _boundary.Resolve(searchPath);
         if (!Directory.Exists(directory))
@@ -118,9 +124,14 @@ public sealed class WorkspaceSearchTools
             return MessageText.Format(WorkspaceToolMessage.DirectoryNotFound, missing);
         }
 
+        // In a repository, only the files git shows, unless the model asked for the ignored ones too.
+        IReadOnlySet<string> shown = new HashSet<string>();
+        bool listed = !includeIgnored && RepositoryFiles.TryList(directory, _root, _account, out shown);
+
         try
         {
             var files = WorkspaceWalk.EnumerateFiles(directory)
+                .Where(file => !listed || shown.Contains(file))
                 .Where(file => FileSystemName.MatchesSimpleExpression(pattern, Path.GetFileName(file)))
                 .OrderBy(file => file, StringComparer.OrdinalIgnoreCase)
                 .Take(MostFiles)
