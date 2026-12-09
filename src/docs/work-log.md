@@ -372,7 +372,7 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 
 | Id | When | What |
 |---|---|---|
-| FX401 | 2026-12-09 | Repository searches enter only directories with Git-listed descendants. The ordinary walk still applies outside a repository, after a failed listing, and when ignored files were requested. |
+| FX401 | 2026-12-09 | Repository searches enter only directories with Git-listed descendants. The ordinary walk still applies outside a repository, after a failed listing, and when ignored files were requested. On a Linux fixture with 22,500 ignored files, five warm root searches took a median of 367.1 to 10.6 ms for `FindFiles` and 523.2 to 12.1 ms for `SearchWorkspace`. |
 | FX399 | 2026-12-09 | Workspace and docs reads validate a regular-file handle opened inside the root. A Linux FIFO with no writer is refused promptly. |
 | FX398 | 2026-12-09 | A peer create has a caller operation id that can be retried or cancelled when the session id never arrives. |
 | FX403 | 2026-12-09 | The stacks' doors, the build's ignore file and the file tools name the same secret files: an SSH key, `credentials.json`, `prod.env`, `.envrc`, act's `.secrets` and every secrets file, held to each other both ways |

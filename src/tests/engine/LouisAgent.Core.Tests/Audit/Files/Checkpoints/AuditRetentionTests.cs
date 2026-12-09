@@ -83,7 +83,10 @@ public class AuditRetentionTests
     private void AppendClaim(string segment)
     {
         var record = AuditEvent.WriterClaim.Of(Now, OsFamily.Linux, "ext4",
-            AuditGuarantee.For(linux: true, fileSystem: "ext4")) with { Writer = "fixture" };
+            AuditGuarantee.For(linux: true, fileSystem: "ext4")) with
+        {
+            Writer = "fixture"
+        };
         AuditLine line = AuditEnvelope.Write(_tip, AuditJson.BytesOf(record));
         File.AppendAllBytes(Path.Combine(_format, segment), [.. line.Bytes, (byte)'\n']);
         _tip = line.Tip;
