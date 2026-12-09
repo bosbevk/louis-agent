@@ -110,6 +110,8 @@ public class BuildContextTests
     [TestCase("secrets")]
     [TestCase("a/secrets.yaml")]
     [TestCase("secrets-dev.json")]
+    [TestCase("a/secrets2")]
+    [TestCase("a/secrets_prod.yaml")]
     [TestCase(".streamlit/secrets.toml")]
     public void AFileTheDoorsNameAsASecret_IsLeftOutOfTheBuild_AndFromTheTools(string path)
     {
@@ -126,6 +128,7 @@ public class BuildContextTests
     /// named by none of them, so the doors, the build and the tools agree the other way too.
     /// </summary>
     [TestCase("SecretStore.cs")]
+    [TestCase("a/secretsmanager.py")]
     [TestCase("src/tools/StackSecrets/StackSecrets.psd1")]
     [TestCase("appsettings.json")]
     [TestCase("config/.env.example")]

@@ -9,7 +9,8 @@ namespace LouisAgent.Coding.Tests.Host;
 /// </summary>
 /// <remarks>
 /// Docker's rules: <c>**</c> stands for any number of folders, <c>*</c> and <c>?</c> stay inside one name, a leading
-/// <c>/</c> is dropped, and a rule that starts with <c>!</c> lets back in what an earlier one left out.
+/// <c>/</c> is dropped, and a rule that starts with <c>!</c> lets back in what an earlier one left out. Bracketed
+/// character ranges match one character, with <c>^</c> excluding the range.
 /// </remarks>
 /// <seealso href="https://docs.docker.com/build/concepts/context/#dockerignore-files">Docker: .dockerignore files</seealso>
 internal sealed record DockerIgnore(IReadOnlyList<DockerIgnore.Rule> Rules)
@@ -50,11 +51,21 @@ internal sealed record DockerIgnore(IReadOnlyList<DockerIgnore.Rule> Rules)
                 '*' when glob[index..].StartsWith("**", StringComparison.Ordinal) => Skip(ref index, 1, ".*"),
                 '*' => "[^/]*",
                 '?' => "[^/]",
+                '[' => CharacterRange(glob, ref index),
                 var letter => Regex.Escape(letter.ToString())
             });
         }
 
         return new Rule(new Regex($"{pattern}$", RegexOptions.NonBacktracking), letsBackIn);
+    }
+
+    /// <summary>Copies a bracketed range, keeping a negated range inside a single path segment.</summary>
+    private static string CharacterRange(string glob, ref int index)
+    {
+        int end = glob.IndexOf(']', index + 1);
+        string range = glob[index..(end + 1)];
+        index = end;
+        return range.StartsWith("[^", StringComparison.Ordinal) ? range.Insert(2, "/") : range;
     }
 
     /// <summary>Moves past the characters a <c>**</c> took, and gives what it stands for.</summary>

@@ -14,7 +14,8 @@ demos/*/skills/drafts
 # it lies, and the old secrets folders, so none reaches a layer or the build cache; a template holds none, and goes
 # in.
 **/secrets/
-**/secrets*
+# A suffix starts with a digit or punctuation. A letter continues the name of an ordinary source file.
+**/secrets[^a-zA-Z]*
 **/.env
 **/.env.*
 **/*.env
