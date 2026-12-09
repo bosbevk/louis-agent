@@ -87,7 +87,7 @@ per session.
 | `POST /v1/sessions/{id}/budget/ask/go-on` | — | `204` when the chat may go on: the owner's own chat is granted one more of the limit, a visitor's needs the owner's approval first; `409` with the reason otherwise. The answer then carries on with a message of `"carryOn": true` |
 | `GET /v1/sessions/{id}` | — | `{ "session_id", "created_at", "last_activity", "busy", "toolsets", "depth", "role", "llm", "tools", "task", "run", "service", "sub_sessions", "usage" }`: `tools` is how many tools the session's engine has; `usage` totals the session's finished turns (the object below), `null` when the API records no usage |
 | `DELETE /v1/sessions/{id}` | — | `{ "deleted": true }` |
-| `DELETE /v1/sessions/operations/{operation:guid}` | Host key and the UUID sent in `X-Session-Operation` on create | `204`, marks the create cancelled and deletes its child if present |
+| `DELETE /v1/sessions/operations/{operation:guid}` | Host key and the UUID sent in `X-Session-Operation` on create | `204`, marks the create cancelled and revokes its child if already created. A failed deletion can be retried with the same ID. |
 | `GET /v1/toolsets` | — | `{ "default", "toolsets": [{ "name", "description", "available", "missing_settings" }] }`: what a session can load here, never the tool definitions |
 | `GET /v1/roles` | — | `{ "default", "agent": [...], "subagents": [...], "lookups": [...] }`: the roles a session can choose, by level |
 | `GET /v1/llm-profiles` | — | `{ "default": null, "profiles": [...] }`: the profiles a session may name besides the instance's model (F30) |

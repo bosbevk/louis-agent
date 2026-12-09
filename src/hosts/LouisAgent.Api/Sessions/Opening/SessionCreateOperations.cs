@@ -29,21 +29,17 @@ internal sealed class SessionCreateOperations<TResult>(TimeSpan remember, TimePr
     /// <summary>Records cancellation before a create or removes its child if it has already been published.</summary>
     public async Task<bool> CancelAsync(string caller, Guid id, Func<string, Task> remove)
     {
-        var (operation, session) = Locked(() =>
+        var operation = Locked(() =>
         {
             if (!TryGetOrAdd((caller, id), null, out Operation entry, out bool added))
-                return ((Operation?)null, (string?)null);
+                return (Operation?)null;
             entry.Cancelled = true;
             if (added) entry.Expires = clock.GetUtcNow() + remember;
-            return (entry, entry.Session);
+            return entry;
         });
 
         if (operation is null) return false;
-        if (session is not null)
-        {
-            await remove(session);
-            Locked(() => operation.Session = null);
-        }
+        await CleanAsync(operation, remove);
 
         return true;
     }
@@ -89,8 +85,14 @@ internal sealed class SessionCreateOperations<TResult>(TimeSpan remember, TimePr
             });
             if (published) return;
 
-            if (session is not null) await remove(session);
-            Locked(() => operation.Session = null);
+            try
+            {
+                await CleanAsync(operation, remove);
+            }
+            catch (Exception)
+            {
+                // Cleanup retains the child id for a later cancellation attempt.
+            }
             operation.Reply.TrySetResult(cancelled());
         }
         catch (Exception error)
@@ -102,6 +104,34 @@ internal sealed class SessionCreateOperations<TResult>(TimeSpan remember, TimePr
         finally
         {
             Locked(() => operation.Expires = clock.GetUtcNow() + remember);
+        }
+    }
+
+    /// <summary>Claims the child for one remover at a time and leaves failed cleanup available for retry.</summary>
+    private async Task CleanAsync(Operation operation, Func<string, Task> remove)
+    {
+        string? session = Locked(() =>
+        {
+            if (operation.Cleaning || operation.Session is null) return null;
+            operation.Cleaning = true;
+            return operation.Session;
+        });
+        if (session is null) return;
+
+        bool removed = false;
+        try
+        {
+            await remove(session);
+            removed = true;
+        }
+        finally
+        {
+            Locked(() =>
+            {
+                if (removed) operation.Session = null;
+                operation.Cleaning = false;
+                return removed;
+            });
         }
     }
 
@@ -117,6 +147,7 @@ internal sealed class SessionCreateOperations<TResult>(TimeSpan remember, TimePr
         public string? Request { get; } = request;
         public TaskCompletionSource<TResult> Reply { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public bool Cancelled { get; set; }
+        public bool Cleaning { get; set; }
         public string? Session { get; set; }
         public DateTimeOffset Expires { get; set; } = DateTimeOffset.MaxValue;
     }
