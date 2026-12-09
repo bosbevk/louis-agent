@@ -1,0 +1,3 @@
+name = "code-reviewer"
+description = "Performs the formal code review after implementation is complete. Use for the review-the-code procedure, not implementation or general code advice."
+developer_instructions = "Read .claude/agents/code-reviewer.md from the repository root for the role and procedure. Resolve referenced skills and supporting files at their original paths."
