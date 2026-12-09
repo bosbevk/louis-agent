@@ -5,8 +5,8 @@ using LouisAgent.Core.Prompting.Headers.Variants;
 namespace LouisAgent.Core.Prompting.Headers.Identities;
 
 /// <summary>
-/// The skills an identity keeps beside its voice (F129), each a folder in <c>agents/{identity}/skills/</c> holding its
-/// <c>SKILL.md</c> (CL68.1): the loader puts the always ones in the prompt and lists the on-demand ones, and
+/// The skills an identity keeps beside its voice, each a folder in <c>agents/{identity}/skills/</c> holding its
+/// <c>SKILL.md</c>: the loader puts the always ones in the prompt and lists the on-demand ones, and
 /// <c>ReadSkill</c> finds one by its name.
 /// </summary>
 /// <remarks>

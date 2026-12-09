@@ -27,8 +27,8 @@ public class EveryPromptHasAHeaderTests
                 .SelectMany(Directory.EnumerateDirectories));
 
     /// <summary>
-    /// Every prompt, by its path in its project, from the prompt folders its project file embeds (CL68.1), the
-    /// folders' READMEs aside.
+    /// Every prompt, by its path in its project, from the prompt folders its project file embeds, the folders'
+    /// READMEs aside.
     /// </summary>
     private static List<(string Path, string Text)> Prompts() =>
     [
@@ -39,8 +39,8 @@ public class EveryPromptHasAHeaderTests
     ];
 
     /// <summary>
-    /// The engine's own prompts and its tests' are read too (CL68.2, ADR 0133), so a subagent placed wrong anywhere in
-    /// the repository is caught, not only in an identity.
+    /// The engine's own prompts and its tests' are read too (ADR 0133), so a subagent placed wrong anywhere in the
+    /// repository is caught, not only in an identity.
     /// </summary>
     [Test]
     public void ThePromptsRead_IncludeTheEnginesAndItsTests()
@@ -52,7 +52,7 @@ public class EveryPromptHasAHeaderTests
     }
 
     /// <summary>
-    /// F97.1 step 17: no prompt names a tool that's gone, or the way a skill was run before UseSkill, so the model is
+    /// No prompt names a tool that's gone, or the way a skill was run before UseSkill, so the model is
     /// never sent to a call that fails.
     /// </summary>
     [TestCase("ExecuteSkill")]
@@ -78,9 +78,8 @@ public class EveryPromptHasAHeaderTests
     }
 
     /// <summary>
-    /// An identity's skill is a folder holding its <c>SKILL.md</c>, at <c>agents/{identity}/skills/{name}/</c>
-    /// (CL68.1, Louis: "each skill in it's folder, and SKILL.md"), never a loose file in <c>skills/</c>; a model's
-    /// own file, <c>SKILL.{model}.md</c>, may stand beside it.
+    /// An identity's skill is a folder holding its <c>SKILL.md</c>, at <c>agents/{identity}/skills/{name}/</c>,
+    /// never a loose file in <c>skills/</c>; a model's own file, <c>SKILL.{model}.md</c>, may stand beside it.
     /// </summary>
     [Test]
     public void EverySkill_IsAFolderWithItsSkillFile()
@@ -111,9 +110,9 @@ public class EveryPromptHasAHeaderTests
     /// <summary>
     /// The level a prompt's folders stand for, the deepest on its path (ADR 0133): an agent's voice is under
     /// <c>agents/</c>, its subagent's a few folders deeper, under <c>subagents/</c>, and its lookup agent's under
-    /// <c>lookups/</c>; the lookup agents' base, <c>lookup.md</c>, is theirs too (CL68.3); none outside them. A
+    /// <c>lookups/</c>; the lookup agents' base, <c>lookup.md</c>, is theirs too; none outside them. A
     /// <c>SKILL.md</c>'s own folder is the skill's name, never a level: the agents toolset's built-in skill is
-    /// <c>skills/agents/SKILL.md</c> (F97.1).
+    /// <c>skills/agents/SKILL.md</c>.
     /// </summary>
     private static RoleLevel? LevelOf(string path) => Path.GetFileName(path) == PromptFileName.Lookup.Wire()
         ? RoleLevel.Lookup

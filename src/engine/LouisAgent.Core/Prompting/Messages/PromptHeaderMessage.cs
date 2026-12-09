@@ -7,7 +7,7 @@ using LouisAgent.Core.Prompting.Messages.Holes.Reading;
 namespace LouisAgent.Core.Prompting.Messages;
 
 /// <summary>
-/// Why a prompt's header (CL27) refused its file: each names the file and what to change, since a refused prompt
+/// Why a prompt's header refused its file: each names the file and what to change, since a refused prompt
 /// stops the host that reads it.
 /// </summary>
 public enum PromptHeaderMessage

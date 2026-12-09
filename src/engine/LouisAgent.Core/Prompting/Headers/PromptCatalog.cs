@@ -3,9 +3,9 @@ using LouisAgent.Core.Prompting.Headers.Variants;
 namespace LouisAgent.Core.Prompting.Headers;
 
 /// <summary>
-/// Every built-in prompt (core's, and the identities' and packs' a host registered), read once with its header
-/// (CL27): the loader asks it for the body the model reads, a session for the toolsets a role always loads, the portal
-/// for the list. A folder's README is no prompt.
+/// Every built-in prompt (core's, and the identities' and packs' a host registered), read once with its header: the
+/// loader asks it for the body the model reads, a session for the toolsets a role always loads, the portal for the
+/// list. A folder's README is no prompt.
 /// </summary>
 /// <remarks>
 /// Lazy Load (Fowler, PoEAA) over <see cref="SkillFileSource"/>: read on the first ask, after the host has registered

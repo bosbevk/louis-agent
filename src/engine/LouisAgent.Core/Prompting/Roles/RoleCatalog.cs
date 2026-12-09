@@ -5,15 +5,14 @@ using LouisAgent.Choices;
 namespace LouisAgent.Core.Prompting.Roles;
 
 /// <summary>
-/// The roles a session can choose (F21): <c>agents/{name}.md</c> (level 0, a voice), a subagent inside its agent at
+/// The roles a session can choose: <c>agents/{name}.md</c> (level 0, a voice), a subagent inside its agent at
 /// <c>agents/{identity}/subagents/{name}/voice.md</c> (level 1, ADR 0133), a lookup agent at
-/// <c>agents/{identity}/lookups/{name}/voice.md</c> (level 2, F30, ADR 0021),
-/// at their project's root and read only from the assembly (CL8 step 4). At level 0 a role is a mode (CL9, ADR
-/// 0019): one file, its voice then its routing, in a folder per product (<c>agents/acme/voice-en.md</c>), named
-/// <c>{product}/{mode}</c>; an identity's default is the mode of a session that names none. At level 1 a subagent is
+/// <c>agents/{identity}/lookups/{name}/voice.md</c> (level 2, ADR 0021), at their project's root and read only from
+/// the assembly. At level 0 a role is a mode (ADR 0019): one file, its voice then its routing, in a folder per product
+/// (<c>agents/acme/voice-en.md</c>), named <c>{product}/{mode}</c>; an identity's default is the mode of a session that names none. At level 1 a subagent is
 /// named by its address, <c>{identity}.{name}</c>. A name is lowercase letters, digits and dashes, with one <c>/</c>
 /// between a product and its mode or one <c>.</c> between an identity and its subagent, so it never reaches outside its
-/// folder.
+/// folder, and never names a model's file beside a voice.
 /// </summary>
 public static partial class RoleCatalog
 {
@@ -24,8 +23,7 @@ public static partial class RoleCatalog
     private static readonly string SubagentsFolder = PromptFolder.Subagents.Wire();
 
     /// <summary>
-    /// Where an agent keeps its lookup agents, a folder each, apart from its subagents (CL68.3, Louis's pick B: "will
-    /// read better thinking of big identities").
+    /// Where an agent keeps its lookup agents, a folder each, apart from its subagents, so a big identity reads well.
     /// </summary>
     private static readonly string LookupsFolder = PromptFolder.Lookups.Wire();
 
@@ -38,7 +36,7 @@ public static partial class RoleCatalog
     private const int MaxNameLength = 40;
 
     /// <summary>
-    /// The base every lookup agent of an identity loads first (F30, CL68.3), so each is told once what a lookup agent
+    /// The base every lookup agent of an identity loads first, so each is told once what a lookup agent
     /// is: <c>acme.lookup</c>'s is <c>agents/acme/lookup.md</c>. None for a name that isn't an address.
     /// </summary>
     public static string? LookupBaseOf(string role) => role.Split('.') is [var identity, _]
@@ -62,10 +60,10 @@ public static partial class RoleCatalog
     };
 
     /// <summary>
-    /// The named roles at <paramref name="level"/>, all built in (CL8 step 4), sorted: at level 0 the modes,
+    /// The named roles at <paramref name="level"/>, all built in, sorted: at level 0 the modes,
     /// <c>agents/{product}/{mode}.md</c> (every product folder but the function skills'); at level 1 the subagents by
-    /// their addresses; at level 2 the lookup agents by their addresses, never a base (F30: the base frames every
-    /// lookup agent, it is no role itself).
+    /// their addresses; at level 2 the lookup agents by their addresses, never a base, which frames every lookup agent
+    /// and is no role itself.
     /// </summary>
     public static IReadOnlyList<string> Available(RoleLevel level) =>
         (level switch
@@ -79,7 +77,7 @@ public static partial class RoleCatalog
         .ToList();
 
     /// <summary>
-    /// The level that has a role by this name, or none (F127.3.1): a mode is the agent's, an address an agent's
+    /// The level that has a role by this name, or none: a mode is the agent's, an address an agent's
     /// subagent's or lookup agent's. A name is at one level only.
     /// </summary>
     public static RoleLevel? LevelOf(string? role)
@@ -94,7 +92,7 @@ public static partial class RoleCatalog
     /// <summary>
     /// A mode file's two parts: its voice (the first <c># </c> section) and its routing (from the second <c># </c>
     /// heading on, empty when there is none). A session below level 0 that names no role gets the default mode's voice
-    /// only: its toolsets were chosen for it (F21).
+    /// only: its toolsets were chosen for it.
     /// </summary>
     public static (string Voice, string Routing) ModeParts(string text)
     {
@@ -103,7 +101,7 @@ public static partial class RoleCatalog
     }
 
     /// <summary>
-    /// The language a mode speaks (CL9 step 6): <c>{product}/voice-{xx}</c>, a two-letter code, is how the product
+    /// The language a mode speaks: <c>{product}/voice-{xx}</c>, a two-letter code, is how the product
     /// talks in that language, and loads <see cref="SharedOf"/> after it; null for a whole mode
     /// (<c>louis-agent/voice</c>).
     /// </summary>
