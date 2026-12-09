@@ -4,7 +4,7 @@ using LouisAgent.Core.Prompting;
 using LouisAgent.Core.Prompting.Headers;
 using LouisAgent.Core.Prompting.Roles;
 
-namespace LouisAgent.Packs.Rules.Tests;
+namespace LouisAgent.Packs.Rules.Tests.Prompts;
 
 /// <summary>
 /// Every built-in prompt of every pack and every identity in this repository opens with its header: its name (the
@@ -14,29 +14,8 @@ namespace LouisAgent.Packs.Rules.Tests;
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0063-a-prompt-says-what-it-is.md">ADR 0063: a prompt says what it is</seealso>
 public class EveryPromptHasAHeaderTests
 {
-    /// <summary>
-    /// The projects that carry prompts of their own: the engine and its tests, the packs, and the identities.
-    /// </summary>
-    private static IEnumerable<string> ProjectFolders() =>
-        new[] { "src/engine/LouisAgent.Core", "src/tests/engine/LouisAgent.Core.Tests" }
-            .Select(project => Path.Combine(TestPaths.RepoRoot, project))
-            .Concat(new[] { "packs/tools", "src/site" }
-                .Select(folder => Path.Combine(TestPaths.RepoRoot, folder))
-                .Concat(TestPaths.Demos().Select(demo => Path.Combine(demo, "identity")))
-                .Where(Directory.Exists)
-                .SelectMany(Directory.EnumerateDirectories));
-
-    /// <summary>
-    /// Every prompt, by its path in its project, from the prompt folders its project file embeds, the folders'
-    /// READMEs aside.
-    /// </summary>
-    private static List<(string Path, string Text)> Prompts() =>
-    [
-        .. ProjectFolders()
-            .SelectMany(project => TestPaths.PromptFiles(project)
-                .Select(file => (Path: file, Text: File.ReadAllText(Path.Combine(project, file)))))
-            .Where(prompt => !prompt.Path.EndsWith("README.md", StringComparison.Ordinal))
-    ];
+    /// <summary>Every prompt, by its path in its project.</summary>
+    private static List<(string Path, string Text)> Prompts() => RepoPrompts.All();
 
     /// <summary>
     /// The engine's own prompts and its tests' are read too (ADR 0133), so a subagent placed wrong anywhere in the

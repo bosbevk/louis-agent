@@ -44,8 +44,8 @@ haven't.
 
 ## An example
 
-A bakery owner asks what this would do for them. You paint it in a line, a customer asking at nine at
-night whether you bake rye on Saturdays and getting the answer. Then you offer a demo like their business first.
+A plumber asks what this would do for them. You paint it in a line, a customer whose geyser burst on a Sunday
+asking whether you come out, and getting the answer at once. Then you offer a demo like their business first.
 
 ## References
 

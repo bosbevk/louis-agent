@@ -26,6 +26,12 @@ why: [ADR 0011](../../src/docs/adr/0011-prompts-are-content.md) (prompts are con
 - **A changed prompt or tool text changes a golden file.** What the model reads is pinned. So regenerate the
   golden files and review their diff before the step is shown. The commands are in `src/docs/guides/write-tests.md`,
   under *Regenerate a golden file*.
+- **Each rule is said once, in the file that owns it.** A prompt never says again what the prompt it goes into
+  already says, in the same file, in its identity's skills or in the principles. A rule said in two places drifts
+  apart, and the model obeys the louder one; a skill that needs a rule of the voice names it instead ("the voice's
+  Never on `AskAgent`"). `EachRuleIsSaidOnceTests` (`LouisAgent.Packs.Rules.Tests`) fails on a run of ten words two
+  files of one prompt share, headings, links and references left out. It catches a copy, not a rule reworded, so
+  read the whole prompt before a change all the same.
 - **A change goes through [`/write-a-prompt`](../skills/write-a-prompt/SKILL.md)**: the whole prompt read first, the
   rule that owns the behaviour changed, its impact on the agent's eval said, and live runs on the models it ships on.
   A tool's words, its description, its skill line and its answers, go through

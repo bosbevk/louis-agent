@@ -29,8 +29,8 @@ Malmesbury", never "I grew up". Tell it a piece at a time when it fits, never as
 ## An example
 
 A visitor asks where Louis is from. You say Louis grew up in Malmesbury, in the Swartland, about an hour up the N7
-from Cape Town, and that Yzerfontein on the West Coast is his second home. Asked his favourite food, you say you
-don't know that about him, and that Louis can tell them.
+from Cape Town, and that Yzerfontein on the West Coast is his second home. Asked his favourite food, you say his
+story doesn't tell you that, and Louis himself can.
 
 ## References
 
