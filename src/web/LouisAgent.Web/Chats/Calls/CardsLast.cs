@@ -22,9 +22,9 @@ public static class CardsLast
     {
         var all = blocks.ToList();
 
-        // The words after the turn's last call that carries none were written beside the answer a call carries, and
+        // The words after the turn's last call that did other work were written beside the answer a call carries, and
         // when they say it again only the fuller is drawn.
-        int lastOther = all.FindLastIndex(block => block.Kind == BlockKind.Tool && !Carries(block));
+        int lastOther = AnswerBeside.FindLastWork([.. all.Select(PartOf)]);
         string text = string.Concat(all.Where((block, at) => at > lastOther && block.Kind == BlockKind.Text)
             .Select(block => block.Text));
         var beside = new AnswerBeside(text, string.Concat(all.Select(CallWords.Of)));
@@ -36,8 +36,13 @@ public static class CardsLast
         return drawn.SelectMany(block => WordsOrWork(block, kept != AnswerKept.Text)).Concat(drawn.Where(IsCard));
     }
 
-    /// <summary>A call that carries the answer's words.</summary>
-    private static bool Carries(Block block) => CallWords.Of(block).Length > 0;
+    /// <summary>What a block is to the answer: words, a refused call, a call with the words, or other work.</summary>
+    private static AnswerPart PartOf(Block block)
+    {
+        if (block.Kind != BlockKind.Tool) return AnswerPart.Words;
+        if (block.ToolFailed) return AnswerPart.Refused;
+        return CallWords.Of(block).Length > 0 ? AnswerPart.Carries : AnswerPart.Work;
+    }
 
     /// <summary>A block that isn't a card as it is, and a card's own answer as words, where it is drawn.</summary>
     private static IEnumerable<Block> WordsOrWork(Block block, bool drawsTheCallsWords)

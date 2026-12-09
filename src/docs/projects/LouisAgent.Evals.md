@@ -183,7 +183,7 @@ of the answer, and thinking is never part of it. The stream opens a new block wh
 written after a tool call is a block of its own, and the transcript puts a blank line between two blocks, as the
 chat draws each block on its own: the last word before a call never runs into the first word after it. After them comes the `answer` a call that asks the person carries in its input, the name
 `EndsTurnAttribute.Answer` gives it, a blank line between, when the call wasn't refused: that is what the person read
-over the cards. Text written after the turn's last call that carries no answer may be that same answer said
+over the cards. Text written after the turn's last call that did other work, a refused call not counting as one, may be that same answer said
 beside the call, often in other words. `AnswerBeside` decides, as it does for the chat: when at least six in ten of
 the shorter one's words are in the other, only the one with more words is read; otherwise both are, the text first. Each tool call is its name and its input, and its result is the result block whole, failed when
 the stream says so. An `error` event is the turn's error. An agent the turn asked streams its own events nested

@@ -35,6 +35,17 @@ public sealed record AnswerBeside(string Text, string Carried)
         }
     }
 
+    /// <summary>
+    /// Where the turn's last call that did other work is, or -1: the text after it is the text beside the call that
+    /// carries the answer.
+    /// </summary>
+    public static int FindLastWork(IReadOnlyList<AnswerPart> parts)
+    {
+        for (int at = parts.Count - 1; at >= 0; at--)
+            if (parts[at] == AnswerPart.Work) return at;
+        return -1;
+    }
+
     /// <summary>A text's distinct words: each run of letters and digits, in lower case.</summary>
     private static HashSet<string> WordsOf(string text)
     {
