@@ -19,4 +19,7 @@ public enum AuditLimit
     /// lines only, even when every one of them verifies.
     /// </summary>
     EarlierFormatsNotRead,
+
+    /// <summary>The retained chain begins at a local anchor. Earlier records were not verified.</summary>
+    RetainedHeadNotProved,
 }

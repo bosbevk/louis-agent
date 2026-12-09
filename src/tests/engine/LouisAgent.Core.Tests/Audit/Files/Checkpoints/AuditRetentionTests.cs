@@ -76,6 +76,7 @@ public class AuditRetentionTests
             Assert.That(File.Exists(Path.Combine(_format, November)), Is.True);
             Assert.That(verdict.IsIntact, Is.True);
             Assert.That(verdict.RetainedFromSequence, Is.EqualTo(2));
+            Assert.That(verdict.Limits, Does.Contain(AuditLimit.RetainedHeadNotProved));
         });
     }
 

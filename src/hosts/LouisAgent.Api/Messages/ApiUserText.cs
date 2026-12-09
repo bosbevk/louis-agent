@@ -206,4 +206,16 @@ public enum ApiUserText
     [Description("This chat has used {Percent}% of its spending limit.")]
     [Holes(typeof(BudgetWarnedInThisChatHoles))]
     BudgetWarnedInThisChat,
+
+    [Description("A peer session operation requires a host key and UUID.")]
+    PeerOperationInvalid,
+
+    [Description("The peer session operation was cancelled.")]
+    PeerOperationCancelled,
+
+    [Description("The peer session operation id belongs to a different request.")]
+    PeerOperationConflict,
+
+    [Description("Too many peer session operations are retained.")]
+    PeerOperationsFull,
 }

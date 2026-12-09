@@ -30,9 +30,10 @@ internal sealed record AuditRetention(string FirstSegment, long Sequence, string
     /// <summary>Commits a whole-month cutoff when both its recovery position and chain boundary can be verified.</summary>
     public static void Apply(string folder, AuditResume? resume, DateTimeOffset now, int months, IFolderSync folders)
     {
+        if (months <= 0) return;
         var retained = Segments(folder, out AuditRetention? anchor);
         if (anchor is not null) DeletePrefix(folder, anchor, folders);
-        if (months <= 0 || resume is null || retained.Count < 2 ||
+        if (resume is null || retained.Count < 2 ||
             !AuditSegment.TryParse(resume.Segment, out AuditSegment? needed)) return;
 
         int earliestMonth = MonthOf(AuditSegment.Of(now)) - months + 1;

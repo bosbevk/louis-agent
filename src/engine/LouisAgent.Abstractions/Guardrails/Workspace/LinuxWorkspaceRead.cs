@@ -7,6 +7,7 @@ namespace LouisAgent.Abstractions.Guardrails.Workspace;
 internal static class LinuxWorkspaceRead
 {
     private const long OpenAt2 = 437;
+    private const int NoSuchSystemCall = 38;
     private const int CloseOnExec = 0x80000;
     private const int PathOnly = 0x200000;
     private const int NonBlocking = 0x800;
@@ -30,7 +31,7 @@ internal static class LinuxWorkspaceRead
         long descriptor = OpenBelow(OpenAt2, directoryHandle, relative, ref how, (nuint)Marshal.SizeOf<OpenHow>());
         if (descriptor < 0)
         {
-            if (Marshal.GetLastPInvokeError() == 38)
+            if (Marshal.GetLastPInvokeError() == NoSuchSystemCall)
                 throw new PlatformNotSupportedException("Workspace reads require Linux openat2.");
             return null;
         }

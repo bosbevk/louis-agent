@@ -1,9 +1,11 @@
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text.Json;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Api.Contracts;
 using LouisAgent.Api.Endpoints.Answers;
 using LouisAgent.Api.Endpoints.Routing;
+using LouisAgent.Api.Messages;
 using LouisAgent.Api.Sessions;
 using LouisAgent.Api.Sessions.Owners;
 using LouisAgent.Core.Hosting;
@@ -11,6 +13,9 @@ using LouisAgent.SessionStream.Wire.Replies;
 using LouisAgent.SessionStream.Wire.Requests;
 using CreatedAnswer = Microsoft.AspNetCore.Http.HttpResults.Results<
     LouisAgent.Api.Endpoints.Answers.CreatedJson<LouisAgent.SessionStream.Wire.Replies.SessionCreatedReply>,
+    Microsoft.AspNetCore.Http.HttpResults.JsonHttpResult<LouisAgent.Api.Contracts.ApiError>>;
+using CancelCreateAnswer = Microsoft.AspNetCore.Http.HttpResults.Results<
+    Microsoft.AspNetCore.Http.HttpResults.NoContent,
     Microsoft.AspNetCore.Http.HttpResults.JsonHttpResult<LouisAgent.Api.Contracts.ApiError>>;
 
 namespace LouisAgent.Api.Endpoints.Sessions;
@@ -28,25 +33,27 @@ internal sealed partial class SessionHandlers
             return CreateSessionCore(request, sessions, principal, context, door, engines);
         if (!AgentKeyGate.IsKeyed(context) || header.Count != 1 ||
             !Guid.TryParseExact(header[0], "D", out Guid operation) || operation == Guid.Empty)
-            return Task.FromResult<CreatedAnswer>(RefuseBadRequest("A peer session operation requires a host key and UUID."));
+            return Task.FromResult<CreatedAnswer>(RefuseBadRequest(MessageText.Format(ApiUserText.PeerOperationInvalid)));
 
         string fingerprint = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(request)));
         return _operations.CreateAsync(HostCaller, operation, fingerprint,
             () => CreateSessionCore(request, sessions, principal, context, door, engines),
             reply => (reply.Result as CreatedJson<SessionCreatedReply>)?.Value.SessionId,
             id => sessions.RemoveAsync(id, SessionCaller.Operator),
-            () => RefuseBadRequest("The peer session operation was cancelled."),
-            () => RefuseBadRequest("The peer session operation id belongs to a different request."),
-            () => RefuseBadRequest("Too many peer session operations are in progress or retained."),
+            () => RefuseBadRequest(MessageText.Format(ApiUserText.PeerOperationCancelled)),
+            () => RefuseBadRequest(MessageText.Format(ApiUserText.PeerOperationConflict)),
+            () => RefuseBadRequest(MessageText.Format(ApiUserText.PeerOperationsFull)),
             CancellationToken.None);
     }
 
     /// <summary>Cancels a peer create operation, even before its session exists.</summary>
-    public async Task<IResult> CancelCreate(Guid operation, AgentSessions sessions)
+    public async Task<CancelCreateAnswer> CancelCreate(Guid operation, AgentSessions sessions)
     {
-        if (operation == Guid.Empty) return RefuseBadRequest("A peer session operation requires a UUID.");
+        if (operation == Guid.Empty) return RefuseBadRequest(MessageText.Format(ApiUserText.PeerOperationInvalid));
         bool removed = await _operations.CancelAsync(HostCaller, operation,
             id => sessions.RemoveAsync(id, SessionCaller.Operator));
-        return removed ? TypedResults.NoContent() : RefuseBadRequest("Too many peer session operations are retained.");
+        return removed
+            ? TypedResults.NoContent()
+            : RefuseBadRequest(MessageText.Format(ApiUserText.PeerOperationsFull));
     }
 }

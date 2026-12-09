@@ -1,3 +1,4 @@
+using LouisAgent.Abstractions.Guardrails.Workspace;
 using LouisAgent.Abstractions.Tools;
 using LouisAgent.Testing.Secrets;
 
@@ -53,6 +54,8 @@ public class WorkspaceFileReadTests
         {
             File.WriteAllText(Path.Combine(target, "outside.txt"), "outside the workspace");
             FolderLink.Make(link, target);
+            using FileStream? opened = WorkspaceRead.Open(root, Path.Combine(link, "outside.txt"));
+            Assert.That(opened, Is.Null);
             var tools = new WorkspaceFileTools(root);
             Assert.That(() => tools.ReadWorkspaceFile("linked/outside.txt"), Throws.ArgumentException);
             string search = new WorkspaceSearchTools(root, ChildAccount.Host)
