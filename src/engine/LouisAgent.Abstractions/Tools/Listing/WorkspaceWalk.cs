@@ -1,3 +1,5 @@
+using LouisAgent.Abstractions.Guardrails.Workspace;
+
 namespace LouisAgent.Abstractions.Tools.Listing;
 
 /// <summary>
@@ -14,29 +16,16 @@ public static class WorkspaceWalk
     public static IEnumerable<string> EnumerateFiles(string folder) =>
         EnumerateFiles(folder, WorkspaceFilter.ExcludedDirectories);
 
-    /// <summary>
-    /// The lines of a file the walk found below the root, none if the file or a folder between it and the root has
-    /// become a link since. Asked as the file is opened, which shortens the window for a swap but can't close it.
-    /// </summary>
-    public static IEnumerable<string> ReadLines(string root, string file)
-    {
-        // An iterator, so the check runs on the first read, just before the file is opened, not when this is called.
-        if (CrossesALink(root, file)) yield break;
-        foreach (string line in File.ReadLines(file)) yield return line;
-    }
+    /// <summary>The lines of a regular file opened inside the root.</summary>
+    public static IEnumerable<string> ReadLines(string root, string file) => ReadLines(root, file, long.MaxValue);
 
-    /// <summary>Whether the file, or any folder between it and the root, is a link.</summary>
-    private static bool CrossesALink(string root, string file)
+    /// <summary>The lines of a regular file opened inside the root, skipping files above the supplied byte limit.</summary>
+    public static IEnumerable<string> ReadLines(string root, string file, long maximumBytes)
     {
-        string top = Path.TrimEndingDirectorySeparator(Path.GetFullPath(root));
-        for (string? at = Path.GetFullPath(file);
-             at is not null && at.Length > top.Length;
-             at = Path.GetDirectoryName(at))
-        {
-            if (WorkspaceFilter.IsLink(at)) return true;
-        }
-
-        return false;
+        using FileStream? stream = WorkspaceRead.Open(root, file);
+        if (stream is null || stream.Length > maximumBytes) yield break;
+        using StreamReader reader = WorkspaceRead.TextOf(stream);
+        while (reader.ReadLine() is { } line) yield return line;
     }
 
     /// <summary>

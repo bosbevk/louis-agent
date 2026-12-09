@@ -1,5 +1,4 @@
 using System.ComponentModel;
-using System.Text;
 using LouisAgent.Abstractions.Guardrails.Workspace;
 using LouisAgent.Abstractions.Measures;
 using LouisAgent.Abstractions.Messages;
@@ -80,13 +79,15 @@ public sealed class DocsTools
         string full = Resolve(path, out string? refused);
         if (refused is not null) return refused;
         var missing = new DocNotFoundHoles(path);
-        if (!File.Exists(full)) return MessageText.Format(DocsToolMessage.DocNotFound, missing);
+        using FileStream? stream = WorkspaceRead.Open(_root, full);
+        if (stream is null) return MessageText.Format(DocsToolMessage.DocNotFound, missing);
         var notADoc = new NotADocHoles(path);
         if (!IsDoc(full)) return MessageText.Format(DocsToolMessage.NotADoc, notADoc);
         var tooLarge = new DocTooLargeHoles(path, new ByteSize(MostBytes).Text);
-        if (new FileInfo(full).Length > MostBytes) return MessageText.Format(DocsToolMessage.DocTooLarge, tooLarge);
+        if (stream.Length > MostBytes) return MessageText.Format(DocsToolMessage.DocTooLarge, tooLarge);
 
-        return File.ReadAllText(full, Encoding.UTF8).ReplaceLineEndings("\n");
+        using StreamReader reader = WorkspaceRead.TextOf(stream);
+        return reader.ReadToEnd().ReplaceLineEndings("\n");
     }
 
     /// <summary>Every line of the docs that holds the text, case ignored, as path:line: text.</summary>
@@ -108,9 +109,8 @@ public sealed class DocsTools
         var docs = WorkspaceWalk.EnumerateFiles(_root, NoFolderSkipped).Where(IsDoc);
         foreach (string file in docs.OrderBy(Relative, StringComparer.Ordinal))
         {
-            if (new FileInfo(file).Length > MostBytes) continue;
             int lineNumber = 0;
-            foreach (string line in WorkspaceWalk.ReadLines(_root, file))
+            foreach (string line in WorkspaceWalk.ReadLines(_root, file, MostBytes))
             {
                 lineNumber++;
                 if (!line.Contains(query, StringComparison.OrdinalIgnoreCase)) continue;

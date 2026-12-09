@@ -152,16 +152,15 @@ public sealed class WorkspaceSearchTools
         }
     }
 
-    /// <summary>Whether a text search reads this file: a searchable kind, not sensitive, and not too large.</summary>
+    /// <summary>Whether the name is searchable and does not name a sensitive file.</summary>
     private static bool IsSearched(string path) =>
-        WorkspaceFilter.IsSearchable(path) && !SensitiveFiles.IsSensitive(path) &&
-        new FileInfo(path).Length <= LargestSearched;
+        WorkspaceFilter.IsSearchable(path) && !SensitiveFiles.IsSensitive(path);
 
     /// <summary>Adds the file's matching lines as hits, until there are enough.</summary>
     private void AddMatches(string path, string query, int maxResults, List<string> matches)
     {
         int lineNumber = 0;
-        foreach (string line in WorkspaceWalk.ReadLines(_root, path))
+        foreach (string line in WorkspaceWalk.ReadLines(_root, path, LargestSearched))
         {
             lineNumber++;
             if (!line.Contains(query, StringComparison.OrdinalIgnoreCase)) continue;
