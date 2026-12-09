@@ -6,11 +6,12 @@ that could reach one unseen and every folder it can't read, and which commands m
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-# A file named as secrets are kept: a .env of any kind, a secrets file ("secrets" as a whole stem, followed by
-# nothing or by anything but a letter, so code named SecretStore is not one), a key or a certificate; and the
-# examples, which hold none.
-$SecretFileName = '^(\.env(\..+)?|secrets([^a-z].*)?|.+\.(pem|key|pfx))$'
-$ExampleName = '\.(example|sample)$'
+# A file named as secrets are kept, the same names the file tools hide (SensitiveFiles) and the build leaves out
+# (.dockerignore): a .env of any kind, direnv's .envrc and act's .secrets, a secrets file ("secrets" as a whole
+# stem, followed by nothing or by anything but a letter, so code named SecretStore is not one), an SSH key,
+# credentials.json, a key or a certificate; and the templates, which hold none.
+$SecretFileName = '^(\.env(\..+)?|\.envrc|\.secrets|.+\.env|secrets([^a-z].*)?|id_rsa|id_ed25519|credentials\.json|.+\.(pem|key|pfx))$'
+$ExampleName = '\.(example|sample|template)$'
 
 # The folders a scan never goes into: git's own, and packages restored from the web, Node's and Python's.
 $SkippedFolders = @('.git', 'node_modules', 'site-packages')

@@ -4,12 +4,13 @@ Runs docker compose for the framework's two websites, the one way a repository w
 this stack's file and config/.env by their full paths, then your arguments, once every option before the command,
 the command and each of its options is one it knows, so none reaches a host file, a host folder or the environment.
 It checks SITE_SECRETS_FOLDER as settings.ps1 does and hands compose that folder as SITE_STACK_SECRETS_FOLDER, which
-only this script sets. While a file named like a secret (.env of any kind, secrets with no letter after it, *.pem,
-*.key, *.pfx; examples and a stack's config/.env aside), tracked by git or not, a link that could lead to one, or a
-folder it can't read, lies in this repository, it names each on stderr, never reading it, and runs only down, stop,
-config, ps, logs and images, since the build sends this repository to Docker. What lies elsewhere under the
-coding stack's REPOSITORIES_PATH is that stack's up.ps1 to find, since it alone mounts it. What compose prints and
-its exit code pass through; this script prints nothing of its own on stdout.
+only this script sets. While a file named like a secret (.env of any kind, *.env, .envrc, .secrets, secrets with
+no letter after it, an SSH key, credentials.json, *.pem, *.key, *.pfx; templates and a stack's config/.env
+aside), tracked by git or not, a link that could lead to one, or a folder it can't read, lies in this repository, it
+names each on stderr, never reading it, and runs only down, stop, config, ps, logs and images, since the build sends
+this repository to Docker. What lies elsewhere under the coding stack's REPOSITORIES_PATH is that stack's up.ps1 to
+find, since it alone mounts it. What compose prints and its exit code pass through; this script prints nothing of
+its own on stdout.
 
 .DESCRIPTION
   up.ps1 up -d --build                  builds and starts both sites
