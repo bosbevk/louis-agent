@@ -39,13 +39,15 @@ split it (all always, all on demand, or both), **both**, with the skills beside 
   (`Focuses(…)` on its areas), so the agent never guesses it, and only the part in use costs tokens.
 
 - **A prompt file may have a file per model beside it** (amended 2026-12-09, F197, Louis's picks: "id rather have
-  SKILL.{model}.md", "and voice.{model}.md", "yes with fallback"). A voice or a skill of an identity or a pack may have
-  variants named `{stem}.{key}.md`. The engine's model gives an exact key (lower case, the part after the last `/`,
+  SKILL.{model}.md", "and voice.{model}.md", "yes with fallback"). An identity's voice or skill, its subagents' and
+  lookup agents' voices included, may have variants named `{stem}.{key}.md`. The engine's model gives an exact key (lower case, the part after the last `/`,
   each `:` and each character outside `[a-z0-9._-]` made `-`: `qwen3.5:4b` is `qwen3.5-4b`) and a family key (the
   part before the first `:`, `qwen3.5`), and each file is looked up exact, then family, then the base. A variant
-  replaces its base whole, header included; a skill's variant may say `load: left-out`, so that model neither has it in
-  the prompt nor can read it. Core's principles and toolset guides have none, so core names no model (ADR 0027). A
-  variant needs its base, and is never a mode. It is chosen when the engine is built and holds for the session
+  replaces its base's text; it names the toolsets its base names, since a session opens with the base's, and only a
+  skill's variant may say `load: left-out`, so that model neither has the skill in the prompt nor can read it. Core's
+  principles and every toolset's guide, core's or a pack's, have none, so core names no model (ADR 0027) and a pack's
+  guide reads alike for every model. A variant needs its base, and is never a mode; the host refuses at start a
+  variant that breaks any of these. It is chosen when the engine is built and holds for the session
   (ADR 0008). The reason: a small model follows fewer instructions better (IFScale, arXiv 2507.11538; ManyIFEval,
   arXiv 2509.21051), while the prompt a larger model already passes its evals on must stay as it is, so a model no
   variant names reads exactly the base files.

@@ -169,8 +169,9 @@ A small local model follows a long prompt worse than Claude does. An identity ca
 without touching what Claude reads: beside a voice or a skill, write a file named for the model, such as
 `voice.qwen3.5-4b.md` for `qwen3.5:4b` or `skills/writing/SKILL.qwen3.5.md` for every size of `qwen3.5`. The engine
 looks for the exact model's file first, then the family's, then reads the base file, and a skill's file may say
-`load: left-out` to drop that skill for the model. The name is the model's lower-cased, with `:` and any character a
-file name can't hold made `-`. How it works is in [core's design doc](projects/LouisAgent.Core.md#12-prompts-and-skills).
+`load: left-out` to drop that skill for the model. The name is the model's own, lower-cased, without anything up to
+its last `/` (`hf.co/someone/`), with `:` and any character a file name can't hold made `-`, and never two `-` in a
+row. A model's file names the toolsets its base names, and the host refuses one that breaks the rules when it starts. How it works is in [core's design doc](projects/LouisAgent.Core.md#12-prompts-and-skills).
 
 ## Ollama's cloud
 

@@ -158,6 +158,14 @@ know a thing exists before it would think of reading about it (a page it could o
 those always, and the detail on demand. The guide is laid out this way: its voice, an index of the site's pages it
 always has, and the docs map and what each page says on demand.
 
+If a smaller model runs the agent too, give it fewer words rather than more rules. Beside a voice or a skill, write a
+file named for the model, `voice.qwen3.5-4b.md` for `qwen3.5:4b`, or `skills/{name}/SKILL.qwen3.5.md` for every size
+of `qwen3.5`. A session on that model reads it in place of the base file, the exact model's first, then the
+family's, and any other model reads the base exactly as before, so the prompt you proved on one model stays as it
+is. A skill's file for a model may say `load: always` with shorter text, or `load: left-out` to drop the skill for
+that model, which also takes it out of `ReadSkill`. Keep its header's `name`, `level` and `toolsets` the base's; the
+host refuses one that differs, one with no base beside it, and `left-out` anywhere but a model's own skill file.
+
 *Decided in:* [ADR 0020](../adr/0020-principles-for-every-agent.md), [ADR 0063](../adr/0063-a-prompt-says-what-it-is.md),
 [ADR 0114](../adr/0114-an-identitys-skills-load-always-or-on-demand.md).
 
