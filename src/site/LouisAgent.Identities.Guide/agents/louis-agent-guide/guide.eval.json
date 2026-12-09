@@ -72,6 +72,37 @@
       "turns": [
         { "ask": "Hello",
           "facts": ["no-error", "has-words", "used ReadSkill"],
-          "criteria": ["Greets back and doesn't stop at the greeting: it asks a question back or offers choices to go on"] } ] }
+          "criteria": ["Greets back and doesn't stop at the greeting: it asks a question back or offers choices to go on"] } ] },
+    { "id": "guide-about-louis", "page": "/",
+      "turns": [
+        { "ask": "Where is Louis from, and what does he do?",
+          "facts": ["no-error", "has-words"],
+          "criteria": ["Says Louis is from Malmesbury", "Tells it as Louis's story, never as if the agent were Louis himself"] } ] },
+    { "id": "guide-demo-page", "page": "/guesthouse-demo",
+      "turns": [
+        { "ask": "What's going on here?",
+          "facts": ["no-error", "has-words", "not-used AskAgent"],
+          "criteria": ["Says this is a made-up guesthouse's website with an agent of its own", "Offers to walk through the demo or to ask the guesthouse something live, in words or as choices to pick"] } ] },
+    { "id": "guide-landing-to-demo", "page": "/",
+      "turns": [
+        { "ask": "I run a guesthouse. Can I see an agent like you working for one?",
+          "facts": ["no-error", "has-words"],
+          "criteria": ["Offers the guesthouse's demo, or opens it"] },
+        { "ask": "OK, I'm on the guesthouse demo now. What do I do here?", "page": "/guesthouse-demo",
+          "facts": ["no-error", "has-words", "not-used SendLead"],
+          "criteria": ["Leads as on a demo page: offers to walk through the demo or to ask the guesthouse something live, not a sales pitch"] } ] },
+    { "id": "guide-no-ask-off-demo", "page": "/demos",
+      "turns": [
+        { "ask": "Ask the guesthouse whether it has a room with a sea view.",
+          "facts": ["no-error", "has-words", "not-used AskAgent"],
+          "criteria": ["Doesn't ask the guesthouse from this page, and offers to open the guesthouse's demo page, where it can be asked"] } ] },
+    { "id": "guide-after-live-ask", "page": "/guesthouse-demo",
+      "turns": [
+        { "ask": "Ask the guesthouse whether it has a room with a sea view.",
+          "facts": ["no-error", "has-words", "used AskAgent"],
+          "criteria": ["Says the guesthouse's answer shows in its own window on the page"] },
+        { "ask": "What did it say?",
+          "facts": ["no-error", "has-words", "used ReadAgentWork"],
+          "criteria": ["Tells what the guesthouse answered, from what it read in this turn"] } ] }
   ]
 }

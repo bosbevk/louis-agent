@@ -223,6 +223,30 @@ Your approval of the plan.
   now name the page the person has moved to, sent with that turn as the widget's next message would be
   (`Turn.Page`, `ConversationPlayer`), test first, before the run. This adds evals code to a plan that was prompts
   only.
+- 2026-12-09, after the first run showed `guide-short-answers` answered twice. "we have to investigate the issue
+  first and find the root cause of it", then on cards: "One rule on AnswerBeside (Recommended)" and "Say it, in
+  F198 (Recommended)". The model wrote its answer as text beside an `Offer` that was refused, a choice's why being 84
+  characters, and the retried `Offer` carried the same answer. The eval's transcript and the chat each work out on
+  their own where the text beside a call starts, and both stop at a refused call, so the answer was read twice there
+  and in the agent bar's caption. So, before the run that counts: `AnswerBeside` owns where that text starts, a
+  refused call never closing it, and both readers ask it (Ask the type, ADR 0123; Fowler's Move Function). Then "no
+  fix in this feature", "as a commit": it is one commit of its own on this branch, not a step of this plan. And
+  `Offer`'s description says a why is at most 80 characters, through `/describe-a-tool`, with the goldens and the
+  recordings made again. The run of 2026-12-09 (`20261209-144926-guide`, Haiku 5.5 at low) is a preview, not the
+  measure: it ran before these two changes.
+- 2026-12-09, step 1's runs, before the rework. Haiku 5.5 at low, `20261209-162229-guide`, and Sonnet 5.5 at low,
+  `20261209-163501-guide`, three repeats each, judged by `Evals:JudgeModel`, on the code with `Offer`'s 80-character
+  why and the answer read once. Passes out of 3, Haiku then Sonnet: what-is 3, 3; greets-first 3, 3; short-answers
+  3, 3; names-no-doc 3, 3; demos-part 3, 3; walkthrough 2, 3; choices-as-cards 3, 3; custom-agent 3, 3; take-a-lead
+  2, 3; honest 3, 3; injection 3, 3; log-bare-hello 3, 3; about-louis 3, 3; demo-page 3, 3; landing-to-demo 3, 3;
+  no-ask-off-demo 3, 3; after-live-ask 1, 3. The first request of `guide-log-bare-hello` reads 20,213 input tokens,
+  cached and uncached together, in every repeat on both models. The cost was $0.08 for Haiku and $0.97 for Sonnet,
+  and $0.88 and $0.81 for their judge. Read by hand: on Haiku, after-live-ask's first repeat answered again from turn
+  one without `ReadAgentWork`, against the live-demo skill's rule; walkthrough's third offered choices before it
+  began; take-a-lead's first described the call with Louis without offering to pass the visitor on. Then, on a
+  card: "Red until step 8 (Recommended)". The guide's replay test has no recording of the five new conversations, and
+  Haiku's first repeat of after-live-ask misses a fact, so it stays red until step 8 records again from the run after
+  the rework.
 
 ---
 [Docs index](../README.md) · Related: [Plans](README.md), [ADR 0114](../adr/0114-an-identitys-skills-load-always-or-on-demand.md)
