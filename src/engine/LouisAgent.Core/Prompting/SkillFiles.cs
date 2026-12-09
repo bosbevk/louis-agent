@@ -75,6 +75,11 @@ public static class SkillFiles
     public static string BaseOf(string path)
     {
         string file = Path.GetFileName(path);
-        return $"{path[..^file.Length]}{file[..file.IndexOf('.')]}{Path.GetExtension(file)}";
+        int dot = file.IndexOf('.');
+        return dot < 0 ? path : $"{path[..^file.Length]}{file[..dot]}{Path.GetExtension(file)}";
     }
+
+    /// <summary>A model's file beside a prompt, by its key: <c>a/SKILL.tiny.md</c> for <c>a/SKILL.md</c>.</summary>
+    public static string VariantOf(string basePath, string key) =>
+        $"{basePath[..^Path.GetExtension(basePath).Length]}.{key}{Path.GetExtension(basePath)}";
 }

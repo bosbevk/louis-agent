@@ -1,7 +1,4 @@
-using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Prompting.Headers.Variants;
-using LouisAgent.Core.Prompting.Messages;
-using LouisAgent.Core.Prompting.Messages.Holes.Prompts;
 
 namespace LouisAgent.Core.Prompting.Headers;
 
@@ -28,8 +25,8 @@ public static class PromptCatalog
     public static PromptFile? Get(string path) => Files.Value.GetValueOrDefault(path);
 
     /// <summary>
-    /// Reads every markdown file the source embeds, each header with it; a model's file with no base beside it stops
-    /// the host, since no model would ever read it.
+    /// Reads every markdown file the source embeds, each header with it; a model's file beside a prompt that breaks
+    /// the rules of one stops the host.
     /// </summary>
     private static IReadOnlyDictionary<string, PromptFile> Read()
     {
@@ -38,9 +35,8 @@ public static class PromptCatalog
                            Path.GetFileName(path) != SkillFiles.FolderMarker)
             .ToDictionary(path => path, path => PromptHeaders.Split(path, SkillFileSource.ReadEmbedded(path)!),
                 StringComparer.Ordinal);
-        if (PromptVariant.Orphans(files.Keys) is not [var orphan, ..]) return files;
+        if (PromptVariantCheck.Problem(files) is { } problem) throw new PromptHeaderException(problem);
 
-        var unbased = new VariantWithoutBaseHoles(orphan, SkillFiles.BaseOf(orphan));
-        throw new PromptHeaderException(MessageText.Format(PromptHeaderMessage.VariantWithoutBase, unbased));
+        return files;
     }
 }

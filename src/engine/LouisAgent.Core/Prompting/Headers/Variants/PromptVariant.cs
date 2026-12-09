@@ -12,7 +12,6 @@ namespace LouisAgent.Core.Prompting.Headers.Variants;
 /// <param name="Family">The name before its tag: <c>qwen3.5</c>.</param>
 public sealed record PromptVariant(string Exact, string Family)
 {
-    private const string Markdown = ".md";
     private const char Tag = ':', Folder = '/', Gap = '-';
 
     /// <summary>The keys of this model, or none when no model is named.</summary>
@@ -30,19 +29,9 @@ public sealed record PromptVariant(string Exact, string Family)
     /// <summary>The file this model reads for a prompt: the exact model's, else the family's, else the base.</summary>
     public string PathOf(string basePath)
     {
-        string stem = basePath[..^Markdown.Length];
         return new[] { Exact, Family }
-            .Select(key => $"{stem}.{key}{Markdown}")
+            .Select(key => SkillFiles.VariantOf(basePath, key))
             .FirstOrDefault(path => PromptCatalog.Get(path) is not null) ?? basePath;
-    }
-
-    /// <summary>The variants among these paths that have no base beside them.</summary>
-    public static IReadOnlyList<string> Orphans(IEnumerable<string> paths)
-    {
-        var all = paths.ToHashSet(StringComparer.Ordinal);
-        return all.Where(path => SkillFiles.IsVariant(path) && !all.Contains(SkillFiles.BaseOf(path)))
-            .Order(StringComparer.Ordinal)
-            .ToList();
     }
 
     /// <summary>

@@ -70,13 +70,4 @@ public class PromptVariantTests
         Assert.That(RoleCatalog.Available(RoleLevel.Agent), Does.Contain("testprod/voice-en"));
         Assert.That(RoleCatalog.Available(RoleLevel.Agent), Has.None.Contains("tiny"));
     }
-
-    /// <summary>A variant with no base beside it is named, so the host can refuse it when it starts.</summary>
-    [Test]
-    public void AVariantWithoutItsBase_IsNamed()
-    {
-        string[] paths = ["a/voice.md", "a/voice.tiny.md", "b/skills/x/SKILL.tiny.md"];
-
-        Assert.That(PromptVariant.Orphans(paths), Is.EqualTo(new[] { "b/skills/x/SKILL.tiny.md" }));
-    }
 }

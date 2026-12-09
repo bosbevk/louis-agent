@@ -41,6 +41,22 @@ public enum PromptHeaderMessage
     VariantWithoutBase,
 
     [Description(
+        "{Path}: only an identity's voice or skill, under agents/, has a model's file beside it; the principles and " +
+        "the toolset guides are read alike by every model.")]
+    [Holes(typeof(VariantOutsideAnIdentityHoles))]
+    VariantOutsideAnIdentity,
+
+    [Description(
+        "{Path}: load: left-out belongs in a model's own file beside a skill, such as SKILL.qwen3.5.md; a skill's " +
+        "SKILL.md says always or on-demand.")]
+    [Holes(typeof(LeftOutNotAModelsSkillHoles))]
+    LeftOutNotAModelsSkill,
+
+    [Description("{Path}: a model's file names the toolsets its base {Base} names, since a session opens with those.")]
+    [Holes(typeof(VariantToolsetsDifferHoles))]
+    VariantToolsetsDiffer,
+
+    [Description(
         "{Path}: the header needs a description of at most {Limit} characters: what the prompt does and when it is " +
         "loaded.")]
     [Holes(typeof(DescriptionMissingHoles))]

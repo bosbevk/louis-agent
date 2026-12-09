@@ -117,16 +117,14 @@ public static partial class RoleCatalog
 
     /// <summary>
     /// The modes in <c>agents/</c>, one per <c>{product}/{mode}.md</c>: not the function skills, not a product's shared
-    /// <c>voice.md</c> when it has language modes, not its lookup agents' base, <c>lookup.md</c>, and not a model's
-    /// file beside a voice.
+    /// <c>voice.md</c> when it has language modes, and not its lookup agents' base, <c>lookup.md</c>.
     /// </summary>
     private static IEnumerable<string> Modes()
     {
         var files = SkillFileSource.EmbeddedFiles
             .Where(f => f.StartsWith(Agents + "/", StringComparison.Ordinal) &&
                         f.EndsWith(".md", StringComparison.Ordinal)
-                        && Path.GetFileName(f) != LookupBase
-                        && !SkillFiles.IsVariant(f))
+                        && Path.GetFileName(f) != LookupBase)
             .Select(f => f[(Agents.Length + 1)..^".md".Length])
             .Where(n => n.Count(c => c == '/') == 1)
             .ToList();
