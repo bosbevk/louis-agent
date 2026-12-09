@@ -161,7 +161,7 @@ public class OrbiVoiceTests
         {
             Assert.That(voice, Does.Contain("never a choice that only says to type"));
             Assert.That(Skill("take-a-lead"), Does.Contain("one `AskFor` form, only what they haven't told you"));
-            Assert.That(voice, Does.Contain("ask for it with `AskFor`, one field The job (LongText)"));
+            Assert.That(Skill("take-a-lead"), Does.Contain("ask for it with `AskFor`, one field The job (LongText)"));
             Assert.That(voice, Does.Not.Contain("one thing at a time, as a person would"));
         });
     }
@@ -255,8 +255,8 @@ public class OrbiVoiceTests
     /// </summary>
     [Test]
     public void ACard_CarriesTheWholeAnswer_NeverAlone() =>
-        Assert.That(Voice() + Skill("writing"),
-            Does.Contain("Your whole answer goes in `Offer`'s answer").And.Contain("Never an answer without words")
+        Assert.That(Skill("writing"),
+            Does.Contain("your whole answer goes in the call's `answer`").And.Contain("Never an answer without words")
                 .And.Not.Contain("Write your words first"));
 
     /// <summary>
@@ -339,5 +339,38 @@ public class OrbiVoiceTests
     /// <summary>How many times a phrase is said in a text.</summary>
     private static int Count(string text, string phrase) =>
         (text.Length - text.Replace(phrase, "", StringComparison.Ordinal).Length) / phrase.Length;
+
+    /// <summary>
+    /// How a tool is used is the skill's for that job, and the voice says only who the guide is and what it never does:
+    /// opening a page is the site map's, a described job's offer and form are the lead skill's, and how a card carries
+    /// the answer is the writing skill's.
+    /// </summary>
+    [Test]
+    public void EachToolsSteps_AreTheSkillsForItsJob()
+    {
+        string voice = Voice();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(Skill("site-map"), Does.Contain("open it with `ShowPage`, once, wait for it to open"));
+            Assert.That(Skill("take-a-lead"), Does.Contain("(Pass it to Louis suggested, Tell me more, Not now)"));
+            Assert.That(voice, Does.Not.Contain("**You take them there.**")
+                .And.Not.Contain("**You light what you talk about.**")
+                .And.Not.Contain("Pass it to Louis suggested")
+                .And.Not.Contain("Your whole answer goes in `Offer`'s answer"));
+        });
+    }
+
+    /// <summary>
+    /// A skill no longer says again what the voice's Never list says: no price, no guessed page, no second ask to buy.
+    /// </summary>
+    [Test]
+    public void TheSkills_DontRepeatTheNeverList() =>
+        Assert.Multiple(() =>
+        {
+            Assert.That(Skill("what-we-sell"), Does.Not.Contain("Never name a price"));
+            Assert.That(Skill("site-pages"), Does.Not.Contain("Never open or name a page that isn't on this list"));
+            Assert.That(Skill("walk-a-page"), Does.Not.Contain("whether it's something they'd want"));
+        });
 }
 

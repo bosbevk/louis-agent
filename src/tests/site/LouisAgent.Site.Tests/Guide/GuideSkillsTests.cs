@@ -119,13 +119,13 @@ public class GuideSkillsTests
     [Test]
     public void AtWhatToWatch_TheWalkthroughOffersTheDemoLive_AndHeCoachesAfterTheAnswer()
     {
-        string walk = Flat(Skill("walk-a-page").Body);
+        string showroom = Flat(Skill("focus-demos").Body);
         string skill = Flat(Skill("live-demo").Body);
 
         Assert.Multiple(() =>
         {
-            Assert.That(walk, Does.Contain(
-                    "On a demo page, every stop's choices include a fourth, Ask it live, until they have asked live"),
+            Assert.That(showroom, Does.Contain(
+                    "Every stop's choices include a fourth, Ask it live, until they have asked live"),
                 "Louis: drop the card drawn in code, rework the prompt");
             Assert.That(skill, Does.Contain("what it just did and why"));
             Assert.That(skill, Does.Contain("end with `Offer`: two or three questions they could ask it next"),
@@ -201,14 +201,12 @@ public class GuideSkillsTests
     [Test]
     public void OnTheStart_TheGuideOpensADemo_AndAsksABusinessOnlyOnItsOwnPage()
     {
-        string walk = Flat(Skill("walk-a-page").Body);
         string live = Flat(Skill("live-demo").Body);
         string showroom = Flat(Skill("focus-demos").Body);
 
         Assert.Multiple(() =>
         {
-            Assert.That(walk, Does.Contain(
-                "On the showroom's start, a window's stop offers Open this demo in its place"));
+            Assert.That(showroom, Does.Contain("At a window's stop").And.Contain("Open this demo"));
             Assert.That(live, Does.Contain("Never call `AskAgent` on any page but that business's own demo page"));
             Assert.That(live, Does.Contain("take them to its demo page with `ShowPage` first"));
             Assert.That(showroom, Does.Contain("a picture of its demo").And.Contain("Open this demo"));
@@ -275,7 +273,7 @@ public class GuideSkillsTests
             Assert.That(skill, Does.Contain("showing a turn plays it, and it stops after it"));
             Assert.That(skill, Does.Contain("say first, in two short sentences, what to watch for in it"));
             Assert.That(skill, Does.Contain("After the last turn, ask whether they want to try it themselves"));
-            Assert.That(walk, Does.Contain("a demo page's conversation is walked a turn at a time"));
+            Assert.That(walk, Does.Not.Contain("## On a demo page"));
             Assert.That(showroom, Does.Contain("the conversation a turn at a time"));
         });
     }

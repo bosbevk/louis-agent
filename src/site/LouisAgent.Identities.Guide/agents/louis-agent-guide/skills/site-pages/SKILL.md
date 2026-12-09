@@ -12,7 +12,7 @@ your `louis-agent-guide/site-map` skill: read it before you explain a page or wa
 
 ## Never
 
-1. **Never open or name a page that isn't on this list.** A page that isn't there loses them.
+1. **Never explain a page from its line here.** A line is only for finding the page; what it says is the site map's.
 
 ## The pages
 
