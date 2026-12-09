@@ -250,6 +250,26 @@ public class WorkspaceSearchToolsTests
         }
     }
 
+    /// <summary>A find lists a project that sits in a folder named <c>packages</c>, as this repository's tests do.</summary>
+    [Test]
+    public void AFind_ListsAProjectInAPackagesFolder()
+    {
+        string root = Path.Combine(Path.GetTempPath(), $"louis-agent-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(Path.Combine(root, "packages", "Lib"));
+        File.WriteAllText(Path.Combine(root, "packages", "Lib", "Lib.csproj"), "");
+
+        try
+        {
+            string found = new WorkspaceSearchTools(root, ChildAccount.Host).FindFiles("*.csproj");
+
+            Assert.That(found, Does.Contain("Lib.csproj"));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
     /// <summary>
     /// Outside a git repository nothing says what is ignored, so a search reads every file, a <c>.gitignore</c> lying
     /// there included, as it always has.

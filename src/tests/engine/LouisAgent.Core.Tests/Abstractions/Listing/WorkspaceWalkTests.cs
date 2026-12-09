@@ -30,6 +30,29 @@ public class WorkspaceWalkTests
         }
     }
 
+    /// <summary>
+    /// A folder named <c>packages</c> is walked like any other, since source lives in one in a monorepo, and NuGet's
+    /// own packages sit outside the workspace or in a folder git ignores.
+    /// </summary>
+    [Test]
+    public void AWalk_GoesIntoAPackagesFolder()
+    {
+        string root = Path.Combine(Path.GetTempPath(), $"louis-agent-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(Path.Combine(root, "src", "packages", "Lib"));
+        File.WriteAllText(Path.Combine(root, "src", "packages", "Lib", "Lib.csproj"), "");
+
+        try
+        {
+            var found = WorkspaceWalk.EnumerateFiles(root).Select(Path.GetFileName);
+
+            Assert.That(found, Is.EqualTo(new[] { "Lib.csproj" }));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
     /// <summary>A walk given its own folders to skip skips only those, and goes into the rest of the usual ones.</summary>
     [Test]
     public void AWalk_GivenItsOwnFolders_SkipsOnlyThose()

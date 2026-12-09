@@ -34,7 +34,10 @@ asked again just before the walk opens it, so one swapped for a link while it wa
 either, and `SearchWorkspace` reads each file through the walk's `ReadLines`, which asks the same of the file, and of
 every folder between it and the workspace, as it opens it. A swap can still land between that check and the opening, so the window is shorter, not closed;
 a no-follow open would close it, and FX399 plans one. It also
-never goes into the folders the tools skip: `.git`, `.idea`, `.vs`, `bin`, `obj`, `node_modules` and `packages`. `FindFiles` then
+never goes into the folders the tools skip: `.git`, `.idea`, `.vs`, `bin`, `obj` and `node_modules`. A folder named
+`packages` is walked like any other, because source lives in one in a monorepo, and this repository keeps three test
+projects under `src/tests/packages/`; NuGet's own packages sit outside the workspace in `~/.nuget/packages`, and an old
+solution's `packages` folder is one git usually ignores, so the text search below leaves it out. `FindFiles` then
 matches each file's name against the pattern, `*` for any characters and `?` for one, with case ignored on every
 system, and lists at most 500. A text search stops as soon as it has the lines it was asked for.
 

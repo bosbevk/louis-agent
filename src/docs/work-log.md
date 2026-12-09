@@ -17,12 +17,12 @@
 | Kind | Done | Open |
 |---|---|---|
 | Features (`F`) | 200 | 85 |
-| Fixes (`FX`) | 380 | 11 |
+| Fixes (`FX`) | 381 | 10 |
 | Cleanups (`CL`) | 64 | 33 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
 
-## Open (129)
+## Open (128)
 
 The open rows are in build order. The focus is the framework, getting it ready for the bill checker, its first app,
 as [the roadmap](../../ROADMAP.md) says, and Puls is sidelined until further notice. So the framework's track and
@@ -96,7 +96,6 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | FX382 | The audit record's recovery reads every month's file at each start, and the writer lock files of processes long gone pile up in `audit/` | Later |
 | FX383 | The framework Orbi's eval at Haiku 5.5 low misses one or two wording criteria a run: explain-code, from-the-docs and opens-the-page each passed two of three live runs, and its 12/12 was one repeat; measure its pass over three repeats on `main` as the baseline, then loosen those criteria or the prompt | Later |
 | FX384 | The reviewer agents and the investigator keep Bash, and on native Windows Claude Code runs it unsandboxed, so having no Write or Edit doesn't make them read-only: a reviewer can write outside its worktree, and the investigator, which runs in the main checkout beside Louis's uncommitted work, can write anywhere, by an absolute path; neither is isolated until an OS boundary exists, and the investigator's should give it a read-only view of the source, a snapshot of uncommitted files where it needs them, and a scratchpad of its own. Close it with an OS boundary (Claude Code's sandbox under WSL2, strict and failing if unavailable, or a container), proved by a write to the main checkout that is refused while git and `dotnet test` in the worktree still run | Later |
-| FX397 | The files pack's `FindFiles` and `SearchWorkspace` skip every folder named `packages` (`WorkspaceFilter`), so this repo's own `src/tests/packages/` projects are never found; decide whether only NuGet's solution packages folder should be skipped | Later |
 | FX398 | A stopped ask whose peer hangs past the create's five-second grace leaves the child to the peer's idle timeout; the asker could name the child's session with an idempotency key (IETF draft-ietf-httpapi-idempotency-key-header), so it can delete a child whose reply it never read | Later |
 | FX399 | A FIFO named like a doc may block `SearchDocs`, `ReadDoc`, `SearchWorkspace` and `ReadFile` on open (fifo(7)), which take no token; reproduce it in a Linux container, then pick a maintained way to read a file's type (.NET's attributes have no FIFO flag) in a plan with a boundary review. The same way can open a walked file without following a link, closing the window `WorkspaceWalk.ReadLines` only shortens. Give the link check one home too: `WorkspaceFilter.IsLink`, `WorkspaceBoundary.PassesThroughSymbolicLink`, and `AuditFolder` and `AuditSegments`, which ask `LinkTarget` instead | Later |
 | F196 | The Git pack's Push, Pull and Fetch take any URL as the remote, so the agent can push the workspace to any address; refuse a remote that isn't a configured remote's name | Later |
@@ -372,10 +371,11 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (380 done)
+## Fixes (381 done)
 
 | Id | When | What |
 |---|---|---|
+| FX397 | 2026-12-09 | A folder named `packages` is walked like any other, so the tools find this repo's `src/tests/packages/` projects |
 | FX385 | 2026-12-09 | A tool call's log line folds the names its tool doesn't declare into one count and hash, stops at 2,000 characters, and no value the model sends can make it throw and stop the call |
 | FX61 | 2026-12-08 | A host without accounts that answers its own page is read as no accounts and nobody signed in, not a JSON error |
 | FX324 | 2026-12-08 | A stop that lands while a peer makes a child no longer loses it: the child is deleted |
