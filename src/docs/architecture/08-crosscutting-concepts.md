@@ -19,7 +19,8 @@ copied into an image (the root `.dockerignore` sees to that).
 
 A path the agent uses must be relative and stay inside the workspace, and symbolic links aren't followed. Secret files
 can't be read or written: `.env*` (but not templates such as `.env.example`), `*.env`, `*.pem`, `*.key`, `*.pfx`,
-`credentials.json`, `secrets.json` and SSH keys. Search skips them, and the web app never shows their git diffs. A
+`credentials.json`, a secrets file (`secrets.json`, `secrets.yaml`, act's `.secrets`) and SSH keys, the same names
+the stacks' doors stop on and the build leaves out. Search skips them, and the web app never shows their git diffs. A
 program's `appsettings` files are read like any other, since they are committed and a test holds that none carries a
 secret.
 

@@ -17,7 +17,7 @@
 | Kind | Done | Open |
 |---|---|---|
 | Features (`F`) | 200 | 85 |
-| Fixes (`FX`) | 383 | 10 |
+| Fixes (`FX`) | 385 | 10 |
 | Cleanups (`CL`) | 64 | 33 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
@@ -371,10 +371,12 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (383 done)
+## Fixes (385 done)
 
 | Id | When | What |
 |---|---|---|
+| FX403 | 2026-12-09 | The stacks' doors, the build's ignore file and the file tools name the same secret files: an SSH key, `credentials.json`, `prod.env`, `.envrc`, act's `.secrets` and every secrets file, held to each other both ways |
+| FX402 | 2026-12-09 | The stacks' doors take "secrets" as a whole stem in a file's name, so a test named `SecretSettingMessagesTests.cs` no longer stops every start, and no tracked file may be one they name |
 | FX400 | 2026-12-09 | A find by name in a git repository lists only what git would show, unless the model asks for the ignored files too, so an old solution's NuGet folder and other checkouts kept inside it no longer fill its 500 |
 | FX382 | 2026-12-09 | A gone writer's lock file is cleared away once its starts are ended, so the audit folder doesn't fill with them; what recovery reads at each start is bounded by F194's checkpoint |
 | FX397 | 2026-12-09 | A folder named `packages` is walked like any other, so the tools find this repo's `src/tests/packages/` projects |

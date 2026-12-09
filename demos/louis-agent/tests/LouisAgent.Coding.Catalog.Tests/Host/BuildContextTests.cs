@@ -22,23 +22,32 @@ public class BuildContextTests
     ];
 
     /// <summary>The names of files the stacks' doors call a secret, read from their shared module.</summary>
-    private static Regex DoorsSecretName
+    private static Regex DoorsSecretName => DoorsPattern("SecretFileName");
+
+    /// <summary>The names of the templates the doors let pass, read from the same module.</summary>
+    private static Regex DoorsTemplateName => DoorsPattern("ExampleName");
+
+    /// <summary>Whether the doors take the file for a template, which holds no secret.</summary>
+    private static bool IsDoorsTemplate(string path) => DoorsTemplateName.IsMatch(Path.GetFileName(path));
+
+    /// <summary>One of the module's name patterns, as PowerShell's -match reads it.</summary>
+    private static Regex DoorsPattern(string variable)
     {
-        get
-        {
-            string path = Path.Combine(TestPaths.RepoRoot, "src/tools/StackSecrets/StrayScan.psm1");
-            string module = File.ReadAllText(path);
-            const string setting = "$SecretFileName = '";
-            int start = module.IndexOf(setting, StringComparison.Ordinal) + setting.Length;
-            // PowerShell's -match, which the module uses, ignores case.
-            return new Regex(module[start..module.IndexOf('\'', start)], RegexOptions.IgnoreCase);
-        }
+        string path = Path.Combine(TestPaths.RepoRoot, "src/tools/StackSecrets/StrayScan.psm1");
+        string module = File.ReadAllText(path);
+        string setting = $"${variable} = '";
+        int start = module.IndexOf(setting, StringComparison.Ordinal) + setting.Length;
+        // PowerShell's -match, which the module uses, ignores case.
+        return new Regex(module[start..module.IndexOf('\'', start)], RegexOptions.IgnoreCase);
     }
 
     /// <summary>The repository root's ignore file.</summary>
     private static DockerIgnore RootIgnore =>
         DockerIgnore.Parse(File.ReadAllText(Path.Combine(TestPaths.RepoRoot, ".dockerignore")));
 
+    /// <summary>
+    /// The stacks' images are built from the root, and any other folder they build from holds no secrets.
+    /// </summary>
     [Test]
     public void EveryBuildContext_IsTheRoot_OrHoldsNoSecretsFolder()
     {
@@ -63,6 +72,9 @@ public class BuildContextTests
         });
     }
 
+    /// <summary>
+    /// The stacks' own secrets files never reach a build, while the site's ordinary config still does.
+    /// </summary>
     [Test]
     public void TheBuildContext_LeavesOutTheStacksSecretsFolders()
     {
@@ -88,6 +100,17 @@ public class BuildContextTests
     [TestCase("certs/server.pem")]
     [TestCase("certs/tls.key")]
     [TestCase("certs/site.pfx")]
+    [TestCase("a/prod.env")]
+    [TestCase("db.env")]
+    [TestCase("a/.envrc")]
+    [TestCase(".secrets")]
+    [TestCase("home/.ssh/id_rsa")]
+    [TestCase("id_ed25519")]
+    [TestCase("a/credentials.json")]
+    [TestCase("secrets")]
+    [TestCase("a/secrets.yaml")]
+    [TestCase("secrets-dev.json")]
+    [TestCase(".streamlit/secrets.toml")]
     public void AFileTheDoorsNameAsASecret_IsLeftOutOfTheBuild_AndFromTheTools(string path)
     {
         Assert.Multiple(() =>
@@ -99,12 +122,33 @@ public class BuildContextTests
     }
 
     /// <summary>
+    /// A file none of the three lists calls a secret, a template, a program's settings or code named like one, is
+    /// named by none of them, so the doors, the build and the tools agree the other way too.
+    /// </summary>
+    [TestCase("SecretStore.cs")]
+    [TestCase("src/tools/StackSecrets/StackSecrets.psd1")]
+    [TestCase("appsettings.json")]
+    [TestCase("config/.env.example")]
+    [TestCase("config/.env.template")]
+    [TestCase("secrets.example")]
+    public void AFileNoListCallsASecret_IsNamedByNone(string path)
+    {
+        Assert.Multiple(() =>
+        {
+            Assert.That(DoorsSecretName.IsMatch(Path.GetFileName(path)) && !IsDoorsTemplate(path), Is.False,
+                "the doors name it");
+            Assert.That(RootIgnore.LeavesOut(path), Is.False, "the build leaves it out");
+            Assert.That(SensitiveFiles.IsSensitive(path), Is.False, "the file tools hide it");
+        });
+    }
+
+    /// <summary>
     /// A secret's name in another case is one Docker's ignore rules can't leave out, since they match case exactly,
     /// so the doors name it, and refuse a build while it lies in the clone.
     /// </summary>
     [TestCase("demos/x/.ENV")]
     [TestCase("certs/server.KEY")]
-    [TestCase("a/Secrets.env")]
+    [TestCase("a/Secrets.json")]
     public void ASecretsNameInAnotherCase_IsTheDoorsToHold(string path)
     {
         Assert.Multiple(() =>
@@ -122,6 +166,33 @@ public class BuildContextTests
         Assert.That(RootIgnore.LeavesOut(path), Is.False);
     }
 
+    /// <summary>
+    /// "secrets" is a secret's name as a whole stem, in any case, whatever follows it but a letter: a secrets file
+    /// of any kind or number is named.
+    /// </summary>
+    [TestCase("secrets")]
+    [TestCase("secrets-dev.json")]
+    [TestCase("secrets_prod.yaml")]
+    [TestCase("secrets2.env")]
+    [TestCase("SECRETS.JSON")]
+    public void ASecretsStem_IsTheDoorsToName(string name)
+    {
+        Assert.That(DoorsSecretName.IsMatch(name), Is.True);
+    }
+
+    /// <summary>
+    /// A name that only starts with the letters of "secrets", as a type's or a test's does, is code, not a secret,
+    /// so the doors let a stack start beside it.
+    /// </summary>
+    [TestCase("SecretSettingMessagesTests.cs")]
+    [TestCase("SecretStore.cs")]
+    [TestCase("secretsmanager.py")]
+    public void ANameThatOnlyStartsLikeSecrets_IsNotTheDoorsToName(string name)
+    {
+        Assert.That(DoorsSecretName.IsMatch(name), Is.False);
+    }
+
+    /// <summary>Only the root's ignore file decides what a build leaves out; no image has one of its own.</summary>
     [Test]
     public void NoDockerfile_HasAnIgnoreFileOfItsOwn()
     {
@@ -133,6 +204,9 @@ public class BuildContextTests
         Assert.That(ownIgnores, Is.Empty);
     }
 
+    /// <summary>
+    /// Our reading of an ignore rule leaves out the same paths Docker's does, so the checks above are true.
+    /// </summary>
     [TestCase("**/secrets/", "a/b/secrets/x.env", true)]
     [TestCase("**/secrets/", "secrets/x.env", true)]
     [TestCase("**/config/.env.*\n!**/config/.env.example", "a/config/.env.example", false)]

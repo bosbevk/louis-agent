@@ -45,8 +45,11 @@ read `secrets.env` from that folder and stop when it, the file or the name is mi
 way stops.
 
 Last, it looks through the clone and everything under `REPOSITORIES_PATH` for a file named like a secret: a `.env` of
-any kind, `secrets*`, a `.pem`, `.key` or `.pfx`, in any case. Only templates (`.example`, `.sample`) are left alone,
-and this clone's two stacks' `config/.env`, the sites' one while it names only what the sites' compose file reads; a
+any kind or a name ending in `.env` (`prod.env`), direnv's `.envrc` and act's `.secrets`, `secrets` with nothing after
+it or anything but a letter (`secrets.env`, `secrets-dev.json`, but not `SecretStore.cs`), an SSH key (`id_rsa`,
+`id_ed25519`), `credentials.json`, a `.pem`, `.key` or `.pfx`, in any case: the same names the agent's file tools
+never read and the build leaves out. Only templates (`.example`, `.sample`, `.template`) are left alone, and
+this clone's two stacks' `config/.env`, the sites' one while it names only what the sites' compose file reads; a
 file git holds is named like any other, since being tracked doesn't make it empty. It names a link too when it is
 named like a secret or leads to a file that is, any link, a file's or a folder's, that leads out of what it scans,
 since nothing behind it was looked at, and a link it can't follow, as one made inside a Linux container looks on

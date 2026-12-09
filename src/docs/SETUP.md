@@ -172,7 +172,8 @@ The unit tests need no secrets, network or Docker.
 
 Never paste a key into a file of the repository, a commit, a pull request or a chat. Secret files are off limits to the
 agent too: its file tools can't read or write `.env*` files (but a template such as `.env.example`), any file ending
-in `.env`, such as `secrets.env`, `secrets.json`, or key and credential files. A program's `appsettings` files are
+in `.env`, such as `secrets.env`, a secrets file such as `secrets.json` or `secrets.yaml`, or key and credential
+files. A program's `appsettings` files are
 committed and hold no secret, so the agent may read and change them; a test fails if one ever holds a value under a
 secret's key.
 
