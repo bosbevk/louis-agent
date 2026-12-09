@@ -100,7 +100,18 @@ public static class ProcessRunner
         TimeSpan timeout,
         ChildAccount account,
         string? standardInput = null,
-        IReadOnlyDictionary<string, string>? environment = null)
+        IReadOnlyDictionary<string, string>? environment = null) =>
+        Run(fileName, args, workingDirectory, timeout, account, standardInput, environment, true);
+
+    /// <summary>Runs a program for a machine-readable stdout result, draining stderr separately.</summary>
+    public static Result RunStandardOutput(string fileName, IEnumerable<string> args, string workingDirectory,
+        TimeSpan timeout, ChildAccount account, IReadOnlyDictionary<string, string>? environment = null) =>
+        Run(fileName, args, workingDirectory, timeout, account, null, environment, false);
+
+    /// <summary>Runs a child with or without its diagnostic stream in the returned output.</summary>
+    private static Result Run(string fileName, IEnumerable<string> args, string workingDirectory, TimeSpan timeout,
+        ChildAccount account, string? standardInput, IReadOnlyDictionary<string, string>? environment,
+        bool includeStandardError)
     {
         try
         {
@@ -111,7 +122,10 @@ public static class ProcessRunner
             var output = new StringBuilder();
             object gate = new();
             process.OutputDataReceived += (_, e) => { if (e.Data is not null) lock (gate) output.AppendLine(e.Data); };
-            process.ErrorDataReceived += (_, e) => { if (e.Data is not null) lock (gate) output.AppendLine(e.Data); };
+            process.ErrorDataReceived += (_, e) =>
+            {
+                if (includeStandardError && e.Data is not null) lock (gate) output.AppendLine(e.Data);
+            };
 
             process.Start();
             process.BeginOutputReadLine();

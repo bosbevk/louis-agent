@@ -33,6 +33,32 @@ public static class WorkspaceWalk
     /// skips. A link is never followed, whatever is named.
     /// </summary>
     public static IEnumerable<string> EnumerateFiles(string folder, IReadOnlySet<string> skipped)
+        => Walk(folder, skipped, null);
+
+    /// <summary>Walks only directories with a listed descendant, yielding only files present in that list.</summary>
+    public static IEnumerable<string> EnumerateListedFiles(string folder, IReadOnlySet<string> listed)
+    {
+        var comparer = OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
+        var directories = new HashSet<string>(comparer);
+        string root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder));
+        foreach (string file in listed)
+        {
+            string relative = Path.GetRelativePath(root, file);
+            if (Path.IsPathRooted(relative) || relative == ".." ||
+                relative.StartsWith($"..{Path.DirectorySeparatorChar}", StringComparison.Ordinal)) continue;
+            for (string? directory = Path.GetDirectoryName(file);
+                 directory is not null && !comparer.Equals(directory, root) && directories.Add(directory);
+                 directory = Path.GetDirectoryName(directory))
+            {
+            }
+        }
+
+        return Walk(folder, WorkspaceFilter.ExcludedDirectories, directories).Where(listed.Contains);
+    }
+
+    /// <summary>Visits ordinary directories admitted by both the exclusions and the optional directory list.</summary>
+    private static IEnumerable<string> Walk(string folder, IReadOnlySet<string> skipped,
+        IReadOnlySet<string>? directories)
     {
         var pending = new Stack<string>();
         pending.Push(folder);
@@ -53,7 +79,8 @@ public static class WorkspaceWalk
                     continue;
                 }
 
-                if (!skipped.Contains(Path.GetFileName(path))) pending.Push(path);
+                if (!skipped.Contains(Path.GetFileName(path)) && (directories is null || directories.Contains(path)))
+                    pending.Push(path);
             }
         }
     }

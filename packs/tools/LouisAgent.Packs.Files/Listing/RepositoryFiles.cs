@@ -30,11 +30,11 @@ public static class RepositoryFiles
         if (!InARepository(folder, root)) return false;
 
         // A read, so a file monitor the repository's configuration names never runs and the index is never written.
-        var listed = ProcessRunner.Run("git", [.. GitReads.Switches, .. ListArguments], folder, ListTimeout, account,
-            environment: GitReads.Environment);
+        var listed = ProcessRunner.RunStandardOutput("git", [.. GitReads.Switches, .. ListArguments], folder,
+            ListTimeout, account, GitReads.Environment);
         if (listed.ExitCode != 0 || listed.TimedOut) return false;
 
-        // Git names each file from the folder it ran in; a warning on its error output matches no file.
+        // Git names each file from the folder it ran in. Its diagnostics are kept apart from the NUL list.
         var comparer = OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
         files = listed.Output.Split('\0')
             .Select(path => path.Trim('\r', '\n'))
