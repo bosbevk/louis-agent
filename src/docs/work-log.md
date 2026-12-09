@@ -17,7 +17,7 @@
 | Kind | Done | Open |
 |---|---|---|
 | Features (`F`) | 200 | 85 |
-| Fixes (`FX`) | 379 | 12 |
+| Fixes (`FX`) | 380 | 12 |
 | Cleanups (`CL`) | 64 | 33 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
@@ -373,10 +373,11 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (379 done)
+## Fixes (380 done)
 
 | Id | When | What |
 |---|---|---|
+| FX402 | 2026-12-09 | The stacks' doors take "secrets" as a whole stem in a file's name, so a test named `SecretSettingMessagesTests.cs` no longer stops every start, and no tracked file may be one they name |
 | FX61 | 2026-12-08 | A host without accounts that answers its own page is read as no accounts and nobody signed in, not a JSON error |
 | FX324 | 2026-12-08 | A stop that lands while a peer makes a child no longer loses it: the child is deleted |
 | FX323 | 2026-12-08 | The pack-as-a-package test restores into its own packages folder, never a stale 1.0.0 in the machine's cache |

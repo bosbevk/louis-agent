@@ -122,6 +122,32 @@ public class BuildContextTests
         Assert.That(RootIgnore.LeavesOut(path), Is.False);
     }
 
+    /// <summary>
+    /// "secrets" is a secret's name as a whole stem, in any case, whatever follows it but a letter: a secrets file
+    /// of any kind or number is named.
+    /// </summary>
+    [TestCase("secrets")]
+    [TestCase("secrets-dev.json")]
+    [TestCase("secrets_prod.yaml")]
+    [TestCase("secrets2.env")]
+    [TestCase("SECRETS.JSON")]
+    public void ASecretsStem_IsTheDoorsToName(string name)
+    {
+        Assert.That(DoorsSecretName.IsMatch(name), Is.True);
+    }
+
+    /// <summary>
+    /// A name that only starts with the letters of "secrets", as a type's or a test's does, is code, not a secret,
+    /// so the doors let a stack start beside it.
+    /// </summary>
+    [TestCase("SecretSettingMessagesTests.cs")]
+    [TestCase("SecretStore.cs")]
+    [TestCase("secretsmanager.py")]
+    public void ANameThatOnlyStartsLikeSecrets_IsNotTheDoorsToName(string name)
+    {
+        Assert.That(DoorsSecretName.IsMatch(name), Is.False);
+    }
+
     [Test]
     public void NoDockerfile_HasAnIgnoreFileOfItsOwn()
     {

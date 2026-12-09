@@ -6,9 +6,10 @@ that could reach one unseen and every folder it can't read, and which commands m
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-# A file named as secrets are kept: a .env of any kind, a secrets file, a key or a certificate; and the examples,
-# which hold none.
-$SecretFileName = '^(\.env(\..+)?|secrets.*|.+\.(pem|key|pfx))$'
+# A file named as secrets are kept: a .env of any kind, a secrets file ("secrets" as a whole stem, followed by
+# nothing or by anything but a letter, so code named SecretStore is not one), a key or a certificate; and the
+# examples, which hold none.
+$SecretFileName = '^(\.env(\..+)?|secrets([^a-z].*)?|.+\.(pem|key|pfx))$'
 $ExampleName = '\.(example|sample)$'
 
 # The folders a scan never goes into: git's own, and packages restored from the web, Node's and Python's.
