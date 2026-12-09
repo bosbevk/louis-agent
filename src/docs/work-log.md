@@ -16,13 +16,13 @@
 
 | Kind | Done | Open |
 |---|---|---|
-| Features (`F`) | 201 | 85 |
+| Features (`F`) | 202 | 84 |
 | Fixes (`FX`) | 390 | 7 |
 | Cleanups (`CL`) | 64 | 33 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
 
-## Open (125)
+## Open (124)
 
 The open rows are in build order. The focus is the framework, getting it ready for the bill checker, its first app,
 as [the roadmap](../../ROADMAP.md) says, and Puls is sidelined until further notice. So the framework's track and
@@ -38,7 +38,6 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | Id | What | Phase |
 |---|---|---|
 | F42 | Safety and audit, a parent with nine children: the framework specialist skill, one untrusted frame, the audit record (itself six: the record, what a record says, the packs' readable fields, who allowed it and why, every host writes it, a MongoDB audit store), rate limits, the browser's egress proxy, output guardrails, a sandbox for agent-written skills, repository protection and the injection suite | Now, before F39; F42.1, F42.2 and F42.3.1 done; F42.3.2 next |
-| F197 | A prompt file per model: `voice.{model}.md` and `SKILL.{model}.md` beside the base, found exact, then family, then the base, so a small model reads less while Claude's prompt stays the same | Now, being built |
 | F39 | Orchestration, Part A: delegation, typed results, a decision in code, hand-off, one policy | Now, after F42 |
 | F189 | The optimal way to organise agents, measured: the bench, responsibilities and authority, escalation, the message contract, the organisation, the third design run and written up; six children | Now, a learning goal Louis named; starts after F41.3 |
 | F106 | The framework's track, before the agents | Now |
@@ -163,10 +162,11 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | CL85 | The labels a tool builds in C# made message members (ADR 0009): a file's details, Python's and bash's info, the shell and dotnet tools' `--- output ---` and `Executable:` lines, the repository overview | Later |
 | CL86 | The shared chat's words, `ChatText`, made a `PartWords` dictionary factory (ADR 0132), so each word has its key and a site's copy is one map | Later |
 
-## Features (201 done)
+## Features (202 done)
 
 | Id | When | What |
 |---|---|---|
+| F197 | 2026-12-09 | A prompt file per model: `voice.{model}.md` and `SKILL.{model}.md` beside the base, found by the model's exact key, then its family, then the base; a skill's may say `load: left-out`; a model with no file reads the base to the byte; ADR 0114 amended |
 | F194 | 2026-12-09 | Audit recovery resumes from a checked checkpoint in the append lock. Optional monthly retention publishes a chain anchor before removing settled months, and the verifier identifies the retained sequence. |
 | F42.3.2 | 2026-12-08 | What a record says: each audit line names its kind and schema, read back by one strict reader that recovery and the verifier share; the lines kept in a folder named for their format, `format-2`, held by a frozen contract; every argument a typed entry with its keyed hash, readable only where the tool marks it `[ReadableInAudit]`, never a URL, never an undeclared key's name, never in a visitor's turn, which hashes under the process's key; `Agent:AuditHashKey` and `Limits:Host:AuditReadableCharacters`; a tool method with no `[ToolEffect]` refused; each writer's claim at open, and the verdict per writer with its three limits |
 | F42.3.1 | 2026-12-07 | The audit record: every tool call through the engine's registry recorded once, apart from the ledger and the logs; an effect's start flushed to the disk before it runs; no sink, no tool, and a host with no log folder and no sink doesn't start; an effect whose end is lost is unknown, recovered as such at the next start; a hash chain over each line's exact bytes and its verifier; monthly files under a gate and a cross-process lock, a torn line kept and the chain carried on in the next segment; each platform's guarantee as three facts; a played-back call recorded as played back; ADR 0144 |
