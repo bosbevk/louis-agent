@@ -130,7 +130,7 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | F182 | The evals, improved: what the old-against-new comparison found the new evals lack, in one feature | Later |
 | F186 | The engine owns its tool loop, in place of `FunctionInvokingChatClient` | Later, after F41 |
 | F191 | The outside text F42.2 left unframed, each weighed against F42.8's injection suite: what the files, git and shell tools return, the triage feed, a person's attachments, and the eval judge, which reads raw tool results with no principles | Later, after F42.8 |
-| F198 | The guide's voice cleaned: each rule once, in the file that owns it, tool steps in their skills, his story and the demos on demand, and a test that no prompt repeats itself; proved live on Haiku and Sonnet before and after; its own plan | Now, after F197 |
+| F198 | The guide's voice cleaned: each rule once, in the file that owns it, tool steps in their skills, his story and the demos on demand, and a test that no prompt repeats itself; proved live on Haiku and Sonnet before and after; its own plan | Now |
 | F187 | The guide explains /now: a tool tells a busy item's detail from the same cached round | Next, after milestone 1 |
 | CL34 | The work email out of git history | Cleanups |
 | CL35 | `Web/Browsing/RedirectBodies` goes when a PuppeteerSharp release awaits its own redirect body ta… | Cleanups |

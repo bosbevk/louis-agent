@@ -2,10 +2,9 @@
 
 ![F198 The guide's voice, cleaned: each rule of louis-agent.dev's guide written once, in the file that owns it, with tool steps in their skills, his story and the demos read on demand, and the change proved live before and after](diagrams/F198-the-guides-voice-cleaned-overview.svg)
 
-> **Plan, waiting for Louis's approval.** Ten steps, each one commit with its test. Louis picked the three choices
+> **Plan, approved by Louis on 2026-12-09.** Ten steps, each one commit with its test. Louis picked the three choices
 > it raised on 2026-12-09, each the recommended option, under *Your answers*. **Branch:**
-> `feature/F198-the-guides-voice-cleaned`, off `main`; step 1 starts once PR #710 (F197) is merged, since its last
-> step builds on F197.
+> `feature/F198-the-guides-voice-cleaned`, off `main`; step 10 waits for PR #710 (F197), which it builds on.
 
 ## Context
 
@@ -122,7 +121,10 @@ conversation's expected behaviour, and step 8 proves it.
    with thinking `low`, as the site runs it, and on Sonnet 5.5 at low, judged as the site's `Evals:JudgeModel` sets.
    Kept in the plan for each model: each conversation's passes out of three, the first request's input tokens of
    `guide-log-bare-hello` (the always-loaded prompt, measured from the usage ledger), and the cost. Paid, about $0.45
-   for the two models.
+   for the two models. The measure is taken the same way both times: the same model, effort and toolsets, the same
+   page and a fresh session, and the input tokens counted whole, cached and uncached added together, so a cache hit
+   on one run and a miss on the other can't change the number. The recorded tool calls of the five new
+   conversations are read by hand, not only their marks, so a criterion the judge passed is seen to hold.
 2. **The three conflicts.** One card of choices at most; lists only for steps or choices, in `writing`; read the
    docs before an answer about the framework, not before a greeting. Line 12 fixed.
 3. **One rule, one place, in the voice.** The AI section into Never 1, the money rules into Never 4, the pushing
@@ -157,7 +159,8 @@ conversation's expected behaviour, and step 8 proves it.
    `src/docs/learning/07-context-engineering.md`: one rule, one place, the test that holds it, and what the runs
    measured.
 10. **The small model's voice.** `voice.qwen3.5.md` beside the clean voice, on F197, and a free local run on
-    `qwen3.5:4b` against its 5/12 of 2026-12-09.
+    `qwen3.5:4b`. Its result is reported apart for the twelve conversations of 2026-12-09, against its 5/12 that
+    day, and for the five new ones, so the comparison is like for like.
 
 ### Which model does which work
 
@@ -210,6 +213,11 @@ Your approval of the plan.
   quarter, measured the same way before and after.
 
 ## Approved during the build
+
+- 2026-12-09, on a second outside review: "update with the last reconmendations and start". Step 10 reports qwen's
+  result on the twelve old conversations apart from the five new; step 1 reads the five new conversations' recorded
+  tool calls by hand; the prompt's measure is taken the same way both times, cached and uncached input tokens
+  together.
 
 ---
 [Docs index](../README.md) · Related: [Plans](README.md), [ADR 0114](../adr/0114-an-identitys-skills-load-always-or-on-demand.md)
