@@ -630,5 +630,12 @@ on keyed hashing; POPIA [section 10](https://popia.co.za/section-10-minimality/)
 [Logging Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html). The decisions are
 ADR 0144's four amendments and [ADR 0028](../adr/0028-packs-stay-convertible-to-mcp.md)'s.
 
+## F194. Checkpoints and retention
+
+A recovery checkpoint describes where work can resume. It points to the oldest unresolved start, or past a settled
+line if all the starts have ended. The retention anchor is a separate record. It must survive before deletion
+starts, since its hash and sequence let a verifier check the months that remain. The interrupted-sync test shows
+that the old files stay available until the anchor is durable.
+
 ---
 [Learning write-ups](README.md) · [Goal](../GOAL.md)

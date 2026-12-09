@@ -157,7 +157,6 @@ head, queued or running is pending and absent, cancelled or skipped is not run. 
 the tests that can be shown to have run. Pending and not run stay unverified, and no job is re-run to gather evidence.
 
 ## Checks before it is shown
-
 - No secret's value anywhere in it, and nothing was changed to gather it.
 - Every confirmed finding has its evidence; every other is marked a hypothesis.
 - Every finding names a place, a guard as the page reviewed names it (or "none names it") and a regression test.

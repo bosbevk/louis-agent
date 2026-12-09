@@ -76,7 +76,7 @@ public class WorkspaceSearchToolsGitTests
     {
         if (!OperatingSystem.IsLinux())
         {
-            Assert.Ignore("Linux directory permissions");
+            Outside.Tool(false, "Linux directory permissions");
             return;
         }
         string ignored = Path.Combine(_root, "data");

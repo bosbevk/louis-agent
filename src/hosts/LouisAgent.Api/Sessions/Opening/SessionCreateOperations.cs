@@ -12,16 +12,16 @@ internal sealed class SessionCreateOperations<TResult>(TimeSpan remember, TimePr
         Func<Task<TResult>> create, Func<TResult, string?> sessionOf, Func<string, Task> remove,
         Func<TResult> cancelled, Func<TResult> conflict, Func<TResult> full, CancellationToken waiting)
     {
-        Operation operation;
-        bool starts;
-        lock (_gate)
+        var (operation, starts, refusal) = Locked(() =>
         {
             var key = (caller, id);
-            if (!TryGetOrAdd(key, request, out operation, out starts)) return full();
-            if (operation.Cancelled) return cancelled();
-            if (!string.Equals(operation.Request, request, StringComparison.Ordinal)) return conflict();
-        }
+            if (!TryGetOrAdd(key, request, out Operation entry, out bool added)) return (entry, added, full);
+            if (entry.Cancelled) return (entry, added, cancelled);
+            if (!string.Equals(entry.Request, request, StringComparison.Ordinal)) return (entry, added, conflict);
+            return (entry, added, (Func<TResult>?)null);
+        });
 
+        if (refusal is not null) return refusal();
         if (starts) _ = CompleteAsync(operation, create, sessionOf, remove, cancelled);
         return await operation.Reply.Task.WaitAsync(waiting);
     }
@@ -29,20 +29,20 @@ internal sealed class SessionCreateOperations<TResult>(TimeSpan remember, TimePr
     /// <summary>Records cancellation before a create or removes its child if it has already been published.</summary>
     public async Task<bool> CancelAsync(string caller, Guid id, Func<string, Task> remove)
     {
-        string? session;
-        Operation operation;
-        lock (_gate)
+        var (operation, session) = Locked(() =>
         {
-            if (!TryGetOrAdd((caller, id), null, out operation, out bool added)) return false;
-            operation.Cancelled = true;
-            if (added) operation.Expires = clock.GetUtcNow() + remember;
-            session = operation.Session;
-        }
+            if (!TryGetOrAdd((caller, id), null, out Operation entry, out bool added))
+                return ((Operation?)null, (string?)null);
+            entry.Cancelled = true;
+            if (added) entry.Expires = clock.GetUtcNow() + remember;
+            return (entry, entry.Session);
+        });
 
+        if (operation is null) return false;
         if (session is not null)
         {
             await remove(session);
-            lock (_gate) operation.Session = null;
+            Locked(() => operation.Session = null);
         }
 
         return true;
@@ -80,19 +80,17 @@ internal sealed class SessionCreateOperations<TResult>(TimeSpan remember, TimePr
         {
             TResult result = await create();
             string? session = sessionOf(result);
-            lock (_gate)
+            bool published = Locked(() =>
             {
                 operation.Session = session;
-                if (!operation.Cancelled)
-                {
-                    operation.Expires = clock.GetUtcNow() + remember;
-                    operation.Reply.TrySetResult(result);
-                    return;
-                }
-            }
+                if (operation.Cancelled) return false;
+                operation.Expires = clock.GetUtcNow() + remember;
+                return operation.Reply.TrySetResult(result);
+            });
+            if (published) return;
 
             if (session is not null) await remove(session);
-            lock (_gate) operation.Session = null;
+            Locked(() => operation.Session = null);
             operation.Reply.TrySetResult(cancelled());
         }
         catch (Exception error)
@@ -103,8 +101,14 @@ internal sealed class SessionCreateOperations<TResult>(TimeSpan remember, TimePr
         }
         finally
         {
-            lock (_gate) operation.Expires = clock.GetUtcNow() + remember;
+            Locked(() => operation.Expires = clock.GetUtcNow() + remember);
         }
+    }
+
+    /// <summary>Changes registry state synchronously without holding the lock across network or store work.</summary>
+    private T Locked<T>(Func<T> action)
+    {
+        lock (_gate) return action();
     }
 
     /// <summary>A create's reply, child id and cancellation marker, guarded by the registry lock.</summary>
