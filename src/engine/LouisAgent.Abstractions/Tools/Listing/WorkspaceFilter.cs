@@ -8,9 +8,12 @@ namespace LouisAgent.Abstractions.Tools.Listing;
 /// </summary>
 public static class WorkspaceFilter
 {
-    /// <summary>The folders the tools skip unless a tool names its own.</summary>
+    /// <summary>
+    /// The folders the tools skip unless a tool names its own. A <c>packages</c> folder isn't one: source lives in one
+    /// in a monorepo, and NuGet's packages sit outside the workspace or in a folder git ignores.
+    /// </summary>
     public static readonly IReadOnlySet<string> ExcludedDirectories =
-        new[] { ".git", ".idea", ".vs", "bin", "obj", "node_modules", "packages" }
+        new[] { ".git", ".idea", ".vs", "bin", "obj", "node_modules" }
             .ToFrozenSet(StringComparer.OrdinalIgnoreCase);
 
     private static readonly HashSet<string> SearchableExtensions = new(StringComparer.OrdinalIgnoreCase)

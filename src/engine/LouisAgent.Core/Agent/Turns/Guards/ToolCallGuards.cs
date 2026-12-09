@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Runtime.CompilerServices;
-using System.Text.Json;
 using LouisAgent.Abstractions.Logging;
 using LouisAgent.Abstractions.Logging.Content;
 using LouisAgent.Abstractions.Messages;
@@ -9,6 +8,7 @@ using LouisAgent.Core.Agent.Messages.Holes;
 using LouisAgent.Core.Agent.Messages.Holes.Calls;
 using LouisAgent.Core.Agent.Messages.Holes.Summaries;
 using LouisAgent.Core.Agent.Tools;
+using LouisAgent.Core.Agent.Tools.Parameters;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Logging;
 using LouisAgent.Core.Usage.Records;
@@ -58,8 +58,9 @@ internal sealed class ToolCallGuards(ToolRegistry registry, IChatClient summaryC
     public async ValueTask<object?> InvokeAsync(FunctionInvocationContext context, CancellationToken cancellationToken)
     {
         string tool = context.Function.Name;
-        string arguments = JsonSerializer.Serialize(context.Arguments);
-        var call = new ToolCallHoles(tool, LogContent.OfArguments(context.Arguments));
+        string arguments = LogContent.JsonOf(context.Arguments);
+        var declared = DeclaredParameters.Of(context.Function);
+        var call = new ToolCallHoles(tool, LogContent.OfArguments(context.Arguments, declared));
         Log.Log(LogLevel.Information, AgentLogMessage.ToolCall, call, tag: Tag);
 
         if (context.CallContent.AdditionalProperties?.ContainsKey(TruncatedCallKey) == true)

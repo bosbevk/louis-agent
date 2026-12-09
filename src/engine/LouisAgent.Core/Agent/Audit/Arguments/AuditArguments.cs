@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using LouisAgent.Core.Agent.Audit.Arguments.Drafts;
+using LouisAgent.Core.Agent.Tools.Parameters;
 using LouisAgent.Core.Audit.Hashing;
 using LouisAgent.Core.Audit.Records.Arguments;
 using LouisAgent.Core.Config.Limits;
@@ -34,7 +35,7 @@ internal sealed record AuditArguments(IReadOnlyList<AuditArgument> Declared, Und
         JsonSerializerOptions options = rules?.Options ?? AIJsonUtilities.DefaultOptions;
         IReadOnlyList<string> readable = rules?.Readable ?? [];
         IReadOnlyList<ReadableDraft> drafts = rules?.Drafts ?? [];
-        var names = DeclaredNamesOf(tool);
+        var names = DeclaredParameters.Of(tool);
         var known = new HashSet<string>(names, StringComparer.Ordinal);
 
         // Each argument, then a draft's marked fields after its whole hash, as the method received them.
@@ -50,16 +51,6 @@ internal sealed record AuditArguments(IReadOnlyList<AuditArgument> Declared, Und
 
         var undeclared = arguments.Keys.Where(name => !known.Contains(name)).ToList();
         return new AuditArguments(declared, undeclared.Count == 0 ? null : Summed(undeclared, arguments, options, key));
-    }
-
-    /// <summary>The names the tool's schema declares, in its order; the binder matches them exactly.</summary>
-    private static List<string> DeclaredNamesOf(AIFunction tool)
-    {
-        if (tool.JsonSchema.ValueKind != JsonValueKind.Object
-            || !tool.JsonSchema.TryGetProperty("properties", out var properties)
-            || properties.ValueKind != JsonValueKind.Object)
-            return [];
-        return [.. properties.EnumerateObject().Select(property => property.Name)];
     }
 
     /// <summary>One declared argument: a marked flag or text kept, every other value hashed by its kind.</summary>

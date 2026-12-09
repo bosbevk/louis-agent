@@ -12,7 +12,10 @@
 Every tool call is logged to stderr, as `[TOOL] -> Name(args)` when it starts and `[TOOL] <- Name: result` (or
 `failed: …`) when it ends. By default the arguments, the result and a failure's quoted reason show only as hashes and
 lengths (`area=#3f9c0a1b2d4e (10)`). So a log tells you what ran and how it ended, but never what the user typed.
-`Agent:LogContent` set to `full` shows the values, and is for your own machine only.
+A name the tool doesn't declare is the model's own words, and could be an email address, so those names are never
+written: they show as one count and one hash after the rest, as `undeclared(2)=#9b1e04c7a2f3 (31)`. The arguments'
+part of a line stops at 2,000 characters and ends with `...` where it was cut. `Agent:LogContent` set to `full`
+shows the values, and is for your own machine only.
 
 In Docker the logs are kept in `logs/`, and `docker logs louis_agent_api` shows the API's. With `Agent:LogDirectory` set,
 each process writes its run file there. The orchestrator's lines are tagged `[orchestrator]`, and louis-agent's
@@ -91,7 +94,10 @@ while it runs.
 
 The record lives in the audit folder: the one `Agent:AuditDirectory` names, or, when that is blank, an `audit/` folder
 of the folder `Agent:LogDirectory` names. Inside it, the lines of this build are in a folder named for their format,
-`format-2/`, one file a month, `audit-YYYY-MM.jsonl`, with the lock files beside them. Files at the audit folder's top,
+`format-2/`, one file a month, `audit-YYYY-MM.jsonl`, with the lock files beside them: one for each process that has
+the record open, plus `append.lock`. A gone process's lock file stays until the next start clears it away, once a
+line names that process and its file can be taken; one that died before its first line keeps its file. Files at the
+audit folder's top,
 `audit-YYYY-MM.jsonl` with no format folder around them, are format 1, written before format 2; no build of today reads
 them, and they are safe to delete once no older build runs. The host refuses to start when a link lies anywhere on the
 way to that folder, naming the link, since the record would be written wherever the link leads. A file that ends in a

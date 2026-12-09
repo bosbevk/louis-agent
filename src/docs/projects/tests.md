@@ -225,7 +225,10 @@ The stacks' PowerShell scripts are tested by running them with `pwsh`, which is 
 sites' `settings.ps1` and `up.ps1`, and `LouisAgent.Coding.Catalog.IntegrationTests`, in the demo's `tests/`, runs
 the coding stack's two. Each test works on a copy of the scripts in a temporary folder, with a fake user-secrets store
 in a temporary home and a stand-in `docker` first on the `PATH` that writes down what it was handed, so no real store,
-container or repository is touched. `StackClone`, in `LouisAgent.Testing`, builds that copy for both.
+container or repository is touched. `StackClone`, in `LouisAgent.Testing`, builds that copy for both. One test reads
+this repository itself, and only reads it: `TrackedFilesTests` runs the shared module's own name check over every file
+git tracks here, so a file named like a secret, or code whose name only looks like one, fails in CI before it can stop
+a stack's start.
 
 The framework as a product installs it is tested from outside the repository. `LouisAgent.Packages.IntegrationTests`,
 in `src/tests/packages/`, packs the framework's packages into a folder at a version of its own, checks that a package names its

@@ -1,3 +1,4 @@
+using System.Text.Json;
 using LouisAgent.Abstractions.Logging.Content;
 using LouisAgent.Abstractions.Tools;
 using LouisAgent.Core.Config.Limits;
@@ -52,6 +53,43 @@ public class ToolCallLogTests
 
         Assert.That(stderr.ToString(), Does.Contain("[TOOL] -> Ping({\"to\":\"Louis\"})"));
         Assert.That(stderr.ToString(), Does.Contain("[TOOL] <- Ping: pong to Louis"));
+    }
+
+    /// <summary>
+    /// A model can make up a key, an email address for one, and send a value .NET can't turn back into text. The
+    /// call still runs, and its line names neither the key nor the value.
+    /// </summary>
+    [Test]
+    public async Task AMadeUpKeyWithAValueNoSerializerWrites_StillRuns_AndItsNameIsNeverLogged()
+    {
+        TextWriter original = Console.Error;
+        var stderr = new StringWriter();
+        Console.SetError(stderr);
+        try
+        {
+            AgentLogging.Configure(null, LogContentMode.Hashed);
+            using var sent = JsonDocument.Parse("""{"to":"Louis","louis@example.com":"\uD800"}""");
+            var arguments = sent.RootElement.EnumerateObject()
+                .ToDictionary(p => p.Name, p => (object?)p.Value.Clone());
+            var client = new FakeChatClient(
+                _ => new ChatResponse(new ChatMessage(ChatRole.Assistant,
+                    [new FunctionCallContent("call_1", "Ping", arguments)])),
+                _ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "done")));
+            var skills = new MarkdownSkillProvider(TestPaths.SampleSkills);
+            var engine = AgentEngine.CreateBuilder(skills, client, TestPaths.Agent(), new EngineLimits())
+                .WithToolsets([new PingTools()])
+                .WithAudit(InMemoryAuditSink.Shared).Build();
+
+            await engine.ProcessPromptAsync(engine.StartConversation(), "ping Louis");
+        }
+        finally
+        {
+            Console.SetError(original);
+        }
+
+        Assert.That(stderr.ToString(), Does.Contain("[TOOL] -> Ping(to=#").And.Contain(", undeclared(1)=#"));
+        Assert.That(stderr.ToString(), Does.Not.Contain("louis@example.com"));
+        Assert.That(stderr.ToString(), Does.Contain("[TOOL] <- Ping: #"), "the tool ran and answered");
     }
 
     /// <summary>One tool that fails its first call and answers the next, so a log shows both endings.</summary>

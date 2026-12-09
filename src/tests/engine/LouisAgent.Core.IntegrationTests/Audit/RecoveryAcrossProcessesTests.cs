@@ -37,10 +37,15 @@ public class RecoveryAcrossProcessesTests
             int onceKilled = await RecoveredOnceGoneAsync(sink);
             int again = await sink.OpenAsync(CancellationToken.None);
 
+            // On the OS's own locks, the killed writer's lock file is cleared away and the live one's stays.
+            bool killedsStays = HasLockFile(folder.FullName, WriterOf(folder.FullName, "killed-1"));
+            bool alivesStays = HasLockFile(folder.FullName, WriterOf(folder.FullName, "alive-1"));
+
             Assert.Multiple(() =>
             {
                 Assert.That((whileBothLive, onceKilled, again), Is.EqualTo((0, 1, 0)));
                 Assert.That(Records(folder.FullName).Last(), Is.EqualTo(("killed-1", "ended", "unknown")));
+                Assert.That((killedsStays, alivesStays), Is.EqualTo((false, true)));
             });
         }
         finally
@@ -73,15 +78,27 @@ public class RecoveryAcrossProcessesTests
     /// <summary>Each call's operation, stage and outcome, in the order written; the writers' claims left out.</summary>
     private static List<(string?, string?, string?)> Records(string folder) =>
     [
-        .. Directory.GetFiles(AuditFormat.FolderIn(folder), "audit-*.jsonl").Order(StringComparer.Ordinal)
+        .. Calls(folder).Select(record => (record.GetProperty("operation").GetString(),
+            record.GetProperty("stage").GetString(), record.GetProperty("outcome").GetString())),
+    ];
+
+    /// <summary>The writer whose start is that operation's.</summary>
+    private static string WriterOf(string folder, string operation) =>
+        Calls(folder).First(record => record.GetProperty("operation").GetString() == operation)
+            .GetProperty("writer").GetString()!;
+
+    /// <summary>Whether that writer's lock file is still in the format's folder.</summary>
+    private static bool HasLockFile(string folder, string writer) =>
+        File.Exists(Path.Combine(AuditFormat.FolderIn(folder), $"writer-{writer}.lock"));
+
+    /// <summary>Every call record in the folder, in the order written.</summary>
+    private static IEnumerable<JsonElement> Calls(string folder) =>
+        Directory.GetFiles(AuditFormat.FolderIn(folder), "audit-*.jsonl").Order(StringComparer.Ordinal)
             .SelectMany(File.ReadAllLines)
             .Select(line =>
             {
                 using JsonDocument envelope = JsonDocument.Parse(line);
                 return envelope.RootElement.GetProperty("record").Clone();
             })
-            .Where(record => record.GetProperty("kind").GetString() == "call")
-            .Select(record => (record.GetProperty("operation").GetString(), record.GetProperty("stage").GetString(),
-                record.GetProperty("outcome").GetString())),
-    ];
+            .Where(record => record.GetProperty("kind").GetString() == "call");
 }
