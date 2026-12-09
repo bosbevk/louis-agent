@@ -190,7 +190,6 @@ src/engine/LouisAgent.Core/Prompting/Headers/PromptFile.cs
 src/engine/LouisAgent.Core/Prompting/Headers/PromptHeader.cs
 src/engine/LouisAgent.Core/Prompting/Headers/PromptHeaderException.cs
 src/engine/LouisAgent.Core/Prompting/Headers/PromptHeaders.cs
-src/engine/LouisAgent.Core/Prompting/Headers/SkillLoad.cs
 src/engine/LouisAgent.Core/Prompting/Languages/ScriptExtension.cs
 src/engine/LouisAgent.Core/Prompting/Messages/PromptHeaderMessage.cs
 src/engine/LouisAgent.Core/Prompting/Roles/RoleCatalog.cs

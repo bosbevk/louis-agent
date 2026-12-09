@@ -12,6 +12,7 @@ using LouisAgent.Core.Logging;
 using LouisAgent.Core.Prompting;
 using LouisAgent.Core.Prompting.Headers;
 using LouisAgent.Core.Prompting.Headers.Identities;
+using LouisAgent.Core.Prompting.Headers.Variants;
 using LouisAgent.Core.Prompting.Providers;
 using LouisAgent.Core.Prompting.Roles;
 using Microsoft.Extensions.Logging;
@@ -48,8 +49,12 @@ public static class SkillLoader
     /// The addresses the session's identity may ask (F127.3.1), listed after the agents guide when it has that
     /// toolset.
     /// </param>
+    /// <param name="variant">
+    /// The keys of the session's model: its own file beside a role or a skill is read instead, and none for core's
+    /// principles and guides (ADR 0114).
+    /// </param>
     public static ISkillProvider Load(AgentOptions agent, IEnumerable<ToolsetDefinition> toolsets, string? role = null,
-        RoleLevel level = RoleLevel.Agent, IReadOnlyList<string>? calls = null)
+        RoleLevel level = RoleLevel.Agent, IReadOnlyList<string>? calls = null, PromptVariant? variant = null)
     {
         var composite = new CompositeSkillProvider();
 
@@ -59,22 +64,23 @@ public static class SkillLoader
         string? roleFile = RoleFiles.FileOf(agent, role, level);
         // A lookup agent's base frames its role (F30): what every lookup agent is, then what this one does
         if (level == RoleLevel.Lookup && role is not null && RoleCatalog.LookupBaseOf(role) is { } lookupBase)
-            AddBuiltIn(agent, composite, lookupBase);
+            AddBuiltIn(agent, composite, ReadFor(lookupBase, variant));
         if (roleFile is null)
         {
             // No role and no identity's default: only the principles and the guides.
         }
-        else if (role is null && level != RoleLevel.Agent && Read(agent, roleFile) is { } mode)
+        else if (role is null && level != RoleLevel.Agent && Read(agent, ReadFor(roleFile, variant)) is { } mode)
             composite.AddProvider(MarkdownSkillProvider.FromText(RoleCatalog.ModeParts(mode).Voice));
         else
-            AddBuiltIn(agent, composite, roleFile);
+            AddBuiltIn(agent, composite, ReadFor(roleFile, variant));
 
         // A language mode ({product}/voice-{xx}) says how it talks; its product's shared voice.md routes (CL9 step 6)
         if (level == RoleLevel.Agent && (role ?? agent.DefaultVoice) is { } named &&
             RoleCatalog.LanguageOf(named) is not null)
-            AddBuiltIn(agent, composite, RoleCatalog.FileName(RoleCatalog.SharedOf(named), RoleLevel.Agent));
+            AddBuiltIn(agent, composite,
+                ReadFor(RoleCatalog.FileName(RoleCatalog.SharedOf(named), RoleLevel.Agent), variant));
         // The identity's skills beside its voice (F129, ADR 0114): the always ones whole, the on-demand ones listed
-        AddSkills(composite, SkillsOf(agent, role, level));
+        AddSkills(composite, SkillsOf(agent, role, level, variant));
 
         // The guides of this profile's toolsets only, so the prompt never describes tools the session doesn't have
         var profile = toolsets.ToList();
@@ -116,8 +122,14 @@ public static class SkillLoader
     /// The skills of the identity a session speaks for (F129): its mode's, named or the default, at level 0 only,
     /// since below it a role is no identity's voice. The prompt carries them, and its engine's ReadSkill reads them.
     /// </summary>
-    public static IReadOnlyList<IdentitySkill> SkillsOf(AgentOptions agent, string? role, RoleLevel level) =>
-        level == RoleLevel.Agent && (role ?? agent.DefaultVoice) is { } mode ? IdentitySkills.OfMode(mode) : [];
+    public static IReadOnlyList<IdentitySkill> SkillsOf(AgentOptions agent, string? role, RoleLevel level,
+        PromptVariant? variant = null) =>
+        level == RoleLevel.Agent && (role ?? agent.DefaultVoice) is { } mode
+            ? IdentitySkills.OfMode(mode, variant)
+            : [];
+
+    /// <summary>The model's own file beside a prompt when it has one, else the prompt's.</summary>
+    private static string ReadFor(string fileName, PromptVariant? variant) => variant?.PathOf(fileName) ?? fileName;
 
     /// <summary>
     /// Puts an identity's always skills in the prompt, then one short list of the on-demand ones, each by its name and
