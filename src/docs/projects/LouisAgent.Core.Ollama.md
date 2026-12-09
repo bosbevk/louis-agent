@@ -29,6 +29,8 @@ Here's how a client gets made.
 
 When core asks it for a client with `Create(options)`, it builds OllamaSharp's client over an `HttpClient`. The
 address is the profile's `Endpoint`, or Ollama's own port on this machine, `http://localhost:11434`, when that's not set.
+When the profile has an `ApiKey`, as Ollama's cloud at `https://ollama.com` needs, the client sends it on every call
+as `Authorization: Bearer`; a local Ollama asks for none, so a profile without a key sends no such header.
 
 Only this library knows OllamaSharp. Core asks for a client by the provider's name, and the registry,
 `LlmClientFactory`, finds this one and wraps what it builds.
@@ -65,7 +67,8 @@ src/tests/engine/LouisAgent.Core.Ollama.Tests/   # the timeout, the address, the
 ## Configuration
 
 A model profile under `Llm:Profiles` picks it with `"Provider": "ollama"`, and names the model with `Model`. Its
-`Endpoint` says where Ollama is; when it's not set, that's `http://localhost:11434`. The coding programs list two such
+`Endpoint` says where Ollama is; when it's not set, that's `http://localhost:11434`. Its `ApiKey` is for Ollama's
+cloud, and [Models](../MODELS.md#ollamas-cloud) says how to set one up. The coding programs list two such
 profiles, `ollama` and `ollama-triage`, and `Llm:Profile` names the one a host runs.
 
 Core's `LlmOptions` reads these. A profile has to name this provider, since one that names none gets Anthropic. Core

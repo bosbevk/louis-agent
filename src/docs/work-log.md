@@ -17,7 +17,7 @@
 | Kind | Done | Open |
 |---|---|---|
 | Features (`F`) | 201 | 84 |
-| Fixes (`FX`) | 388 | 7 |
+| Fixes (`FX`) | 389 | 7 |
 | Cleanups (`CL`) | 64 | 33 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
@@ -368,10 +368,11 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (388 done)
+## Fixes (389 done)
 
 | Id | When | What |
 |---|---|---|
+| FX404 | 2026-12-09 | An Ollama profile with a key sends it as a bearer token, so a profile can use Ollama's cloud at `https://ollama.com` |
 | FX401 | 2026-12-09 | Repository searches enter only directories with Git-listed descendants when Git returns a list. Outside a repository, after a failed listing, or when ignored files are requested, the full walk still applies. With Git available on a Linux fixture with 22,500 ignored files, five warm root searches took a median of 367.1 to 10.6 ms for `FindFiles` and 523.2 to 12.1 ms for `SearchWorkspace`. |
 | FX399 | 2026-12-09 | Workspace and docs reads validate a regular-file handle opened inside the root. A Linux FIFO with no writer is refused promptly. |
 | FX398 | 2026-12-09 | A peer create has a caller operation id that can be retried or cancelled when the session id never arrives. |
