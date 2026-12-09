@@ -151,9 +151,10 @@ the commit reviewed, since one run holds several jobs and its own state is their
    runs on the lowest number's `headRefOid`, said to be from a later commit.
 
 `gh pr checks` shows only a pull request's current head, which may not be the commit reviewed. The job's success
-counts as evidence, by its name; its failure is a finding; queued or running is pending. A job cancelled, skipped or
-absent for the commit takes step 3's later head instead, and is not run only if that one didn't finish either. Pending
-and not run are never counted as checked, and no job is re-run to gather evidence.
+counts as evidence, by its name; its failure is a finding; queued or running is pending. For a job cancelled, skipped
+or absent at the reviewed commit, check that same job on step 3's later head and name that head's SHA. On the later
+head, queued or running is pending and absent, cancelled or skipped is not run. A passing job establishes only
+the tests that can be shown to have run. Pending and not run stay unverified, and no job is re-run to gather evidence.
 
 ## Checks before it is shown
 
