@@ -57,8 +57,8 @@ public static class LogContent
     }
 
     /// <summary>
-    /// A tool call's arguments as JSON, which never throws: a value .NET can't write again, such as an escaped lone
-    /// surrogate or arrays nested as deep as the serializer goes, is written as the JSON the model sent.
+    /// A tool call's arguments as JSON. When .NET cannot serialize a model-supplied JSON value, such as an escaped
+    /// lone surrogate or a deeply nested array, the fallback can write its original JSON as a string.
     /// </summary>
     public static string JsonOf(IDictionary<string, object?>? arguments)
     {
