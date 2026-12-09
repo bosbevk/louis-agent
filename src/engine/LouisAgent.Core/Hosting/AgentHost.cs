@@ -156,6 +156,7 @@ public static class AgentHost
         }.WithRecordings(recordings);
         var parts = new AgentEngineFactoryParts(chatClient, agent, defaults)
         {
+            ModelName = llm.Model,
             Services = host,
             Rates = rates,
             SessionLlms = sessionLlms,

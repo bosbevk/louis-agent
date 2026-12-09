@@ -17,4 +17,8 @@ public sealed record SessionLlm(
     bool SupportsTools = true,
     IUsageMapper? UsageMapper = null,
     ReasoningEffort? Thinking = null,
-    IOwedToolChoice? OwedToolChoice = null);
+    IOwedToolChoice? OwedToolChoice = null)
+{
+    /// <summary>The model the profile names, whose own prompt files a session on it reads; none when unknown.</summary>
+    public string? Model { get; init; }
+}

@@ -19,6 +19,7 @@ using LouisAgent.Core.Prompting.Headers.Agent.Running;
 using LouisAgent.Core.Prompting.Roles;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Logging;
+using LouisAgent.Core.Prompting.Headers.Variants;
 
 namespace LouisAgent.Core.Hosting.Engines;
 
@@ -76,7 +77,9 @@ internal sealed class ProfileEngineBuilder(AgentEngineFactoryParts parts, Toolse
         var guided = tool is null ? resolved : [];
         // ReadSkill comes only with an identity that has a skill to read on demand, and holds only its skills.
         var tools = ToolsetCatalog.BuildTools(resolved, context);
-        var skills = new SkillReadTools(SkillLoader.SkillsOf(options, role, level));
+        // The files written for this model, the session's own or the instance's, for the prompt and ReadSkill alike.
+        var variant = PromptVariant.For(model is null ? parts.ModelName : model.Model);
+        var skills = new SkillReadTools(SkillLoader.SkillsOf(options, role, level, variant));
         // Whom a mode may ask: its identity's Calls; below level 0 nobody, since agents is refused there.
         var calls = level == RoleLevel.Agent ? parts.Catalog.IdentityOf(role ?? defaultVoice)?.Calls : null;
         var profileParts = PartsFor(model) with
@@ -90,7 +93,7 @@ internal sealed class ProfileEngineBuilder(AgentEngineFactoryParts parts, Toolse
             // A trace names the agent: the role it plays, or the mode a session without one runs.
             Name = role ?? defaultVoice ?? AgentLogging.ServiceName
         };
-        var engine = AgentEngine.CreateBuilder(SkillLoader.Load(options, guided, role, level, calls),
+        var engine = AgentEngine.CreateBuilder(SkillLoader.Load(options, guided, role, level, calls, variant),
                 model?.Client ?? parts.Model, options, profileParts.Limits)
             .WithParts(profileParts)
             .Build();
