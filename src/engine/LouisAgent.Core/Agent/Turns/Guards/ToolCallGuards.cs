@@ -8,6 +8,7 @@ using LouisAgent.Core.Agent.Messages.Holes;
 using LouisAgent.Core.Agent.Messages.Holes.Calls;
 using LouisAgent.Core.Agent.Messages.Holes.Summaries;
 using LouisAgent.Core.Agent.Tools;
+using LouisAgent.Core.Agent.Tools.Parameters;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Logging;
 using LouisAgent.Core.Usage.Records;

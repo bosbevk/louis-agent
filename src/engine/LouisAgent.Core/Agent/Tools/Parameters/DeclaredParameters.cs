@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Microsoft.Extensions.AI;
 
-namespace LouisAgent.Core.Agent.Turns.Guards;
+namespace LouisAgent.Core.Agent.Tools.Parameters;
 
 /// <summary>
 /// The argument names a tool declares, in its schema's order. A name the model sends beyond them is its own words, so
