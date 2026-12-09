@@ -881,7 +881,8 @@ checkpoint scans the retained record. The writer ids whose lock files remain tra
 writer can still be cleaned up when its last record predates the cursor.
 
 `Limits:Host:AuditRetentionMonths` counts UTC months including the current one. Zero, the default, keeps every
-month. On opening the record, retention keeps the newest month and every month the recovery cursor still needs.
+month. Deletion runs only on filesystems where the store establishes durable data and directory entries. On opening
+the record, retention keeps the newest month and every month the recovery cursor still needs.
 It flushes and syncs a versioned `retention-anchor.json` before removing older months. Restart can finish a partially
 deleted prefix. Keep the anchor with backups of the retained files. The verifier reports their first retained sequence,
 and a writer whose original claim was retired appears without that claim. The anchor records the preceding hash and

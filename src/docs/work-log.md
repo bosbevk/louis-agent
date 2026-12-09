@@ -16,13 +16,13 @@
 
 | Kind | Done | Open |
 |---|---|---|
-| Features (`F`) | 200 | 85 |
-| Fixes (`FX`) | 385 | 10 |
+| Features (`F`) | 201 | 84 |
+| Fixes (`FX`) | 388 | 7 |
 | Cleanups (`CL`) | 64 | 33 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
 
-## Open (128)
+## Open (124)
 
 The open rows are in build order. The focus is the framework, getting it ready for the bill checker, its first app,
 as [the roadmap](../../ROADMAP.md) says, and Puls is sidelined until further notice. So the framework's track and
@@ -95,11 +95,7 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | FX60 | A child session's `parent` tag is set once, when it opens, so a continued ask's turns keep naming the first asking turn: its ledger rows, the lookup cap counted per user turn (`LookupAsk`, which then counts across the whole chat), and a visitor's own turns in a business's window, which the budgets leave out of every total but the session's. Louis's pick A′: each message to a child says the turn that asked for it (`SendMessageRequest.Parent`), accepted only from the key holder and only under the stored parent chat, and a message with none has no parent; its own branch and a short plan, with a boundary review | Next |
 | FX383 | The framework Orbi's eval at Haiku 5.5 low misses one or two wording criteria a run: explain-code, from-the-docs and opens-the-page each passed two of three live runs, and its 12/12 was one repeat; measure its pass over three repeats on `main` as the baseline, then loosen those criteria or the prompt | Later |
 | FX384 | The reviewer agents and the investigator keep Bash, and on native Windows Claude Code runs it unsandboxed, so having no Write or Edit doesn't make them read-only: a reviewer can write outside its worktree, and the investigator, which runs in the main checkout beside Louis's uncommitted work, can write anywhere, by an absolute path; neither is isolated until an OS boundary exists, and the investigator's should give it a read-only view of the source, a snapshot of uncommitted files where it needs them, and a scratchpad of its own. Close it with an OS boundary (Claude Code's sandbox under WSL2, strict and failing if unavailable, or a container), proved by a write to the main checkout that is refused while git and `dotnet test` in the worktree still run | Later |
-| FX398 | A stopped ask whose peer hangs past the create's five-second grace leaves the child to the peer's idle timeout; the asker could name the child's session with an idempotency key (IETF draft-ietf-httpapi-idempotency-key-header), so it can delete a child whose reply it never read | Later |
-| FX401 | `FindFiles` and `SearchWorkspace` still walk into a folder git ignores before skipping each file in it: on this repository a find from the root takes about 7 s where git's own list takes 0.25 s. Enter only the folders that hold a file git listed, a `WorkspaceWalk` that takes the folders to enter, built from `RepositoryFiles`' list | Later |
-| FX399 | A FIFO named like a doc may block `SearchDocs`, `ReadDoc`, `SearchWorkspace` and `ReadFile` on open (fifo(7)), which take no token; reproduce it in a Linux container, then pick a maintained way to read a file's type (.NET's attributes have no FIFO flag) in a plan with a boundary review. The same way can open a walked file without following a link, closing the window `WorkspaceWalk.ReadLines` only shortens. Give the link check one home too: `WorkspaceFilter.IsLink`, `WorkspaceBoundary.PassesThroughSymbolicLink`, and `AuditFolder` and `AuditSegments`, which ask `LinkTarget` instead | Later |
 | F196 | The Git pack's Push, Pull and Fetch take any URL as the remote, so the agent can push the workspace to any address; refuse a remote that isn't a configured remote's name | Later |
-| F194 | Monthly retention of the audit record: months older than a set age are deleted, and the verifier starts from the deleted month's last hash, since the chain runs across months; with a checkpoint recovery writes in its locked turn (the segment, sequence and hash of the oldest start still open), which bounds what recovery reads at each start and which months may be deleted, since today's whole read holds `append.lock` at about 50 MiB/s against the 30 s `AuditLockTimeout` | Later |
 | F195 | The engine's own tools mark what names their target (`UseSkill.name`, `AskAgent.address`, `ReadAgentWork.address`), so the audit record shows which skill ran and which agent was asked, once a visitor's turn keeps nothing readable | Later |
 | CL88 | Review .NET 11's Blazor analyzer warnings, BL0012 (4 calls) and BL0016 (15 calls), each by its callers, with both rules kept on | Later |
 | FX348 | The agent's containers can write what the host runs: `/workspace` is the clone, read-write, with each stack's `config/.env`, `up.ps1`, its module, the compose files, `.git`'s hooks and config, and `.claude` | Now, with F42; its fix needs an ADR |
@@ -166,10 +162,11 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | CL85 | The labels a tool builds in C# made message members (ADR 0009): a file's details, Python's and bash's info, the shell and dotnet tools' `--- output ---` and `Executable:` lines, the repository overview | Later |
 | CL86 | The shared chat's words, `ChatText`, made a `PartWords` dictionary factory (ADR 0132), so each word has its key and a site's copy is one map | Later |
 
-## Features (200 done)
+## Features (201 done)
 
 | Id | When | What |
 |---|---|---|
+| F194 | 2026-12-09 | Audit recovery resumes from a checked checkpoint in the append lock. Optional monthly retention publishes a chain anchor before removing settled months, and the verifier identifies the retained sequence. |
 | F42.3.2 | 2026-12-08 | What a record says: each audit line names its kind and schema, read back by one strict reader that recovery and the verifier share; the lines kept in a folder named for their format, `format-2`, held by a frozen contract; every argument a typed entry with its keyed hash, readable only where the tool marks it `[ReadableInAudit]`, never a URL, never an undeclared key's name, never in a visitor's turn, which hashes under the process's key; `Agent:AuditHashKey` and `Limits:Host:AuditReadableCharacters`; a tool method with no `[ToolEffect]` refused; each writer's claim at open, and the verdict per writer with its three limits |
 | F42.3.1 | 2026-12-07 | The audit record: every tool call through the engine's registry recorded once, apart from the ledger and the logs; an effect's start flushed to the disk before it runs; no sink, no tool, and a host with no log folder and no sink doesn't start; an effect whose end is lost is unknown, recovered as such at the next start; a hash chain over each line's exact bytes and its verifier; monthly files under a gate and a cross-process lock, a torn line kept and the chain carried on in the next segment; each platform's guarantee as three facts; a played-back call recorded as played back; ADR 0144 |
 | F42.2 | 2026-12-06 | One untrusted frame: pages, search results, an asked agent's answer, a lookup's, `ReadAgentWork`'s result, a sequence's steps and the guard's summary and cut reach the model inside a frame they can't close, its boundary made from the text; the principles say outside text is data and every model core hands out reads them first; a sequence step's input bounded (`Limits:Delegation:SequenceStepInputCharacters`) |
@@ -371,10 +368,13 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (385 done)
+## Fixes (388 done)
 
 | Id | When | What |
 |---|---|---|
+| FX401 | 2026-12-09 | Repository searches enter only directories with Git-listed descendants. The ordinary walk still applies outside a repository, after a failed listing, and when ignored files were requested. |
+| FX399 | 2026-12-09 | Workspace and docs reads validate a regular-file handle opened inside the root. A Linux FIFO with no writer is refused promptly. |
+| FX398 | 2026-12-09 | A peer create has a caller operation id that can be retried or cancelled when the session id never arrives. |
 | FX403 | 2026-12-09 | The stacks' doors, the build's ignore file and the file tools name the same secret files: an SSH key, `credentials.json`, `prod.env`, `.envrc`, act's `.secrets` and every secrets file, held to each other both ways |
 | FX402 | 2026-12-09 | The stacks' doors take "secrets" as a whole stem in a file's name, so a test named `SecretSettingMessagesTests.cs` no longer stops every start, and no tracked file may be one they name |
 | FX400 | 2026-12-09 | A find by name in a git repository lists only what git would show, unless the model asks for the ignored files too, so an old solution's NuGet folder and other checkouts kept inside it no longer fill its 500 |

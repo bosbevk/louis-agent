@@ -59,16 +59,16 @@ public class AuditRetentionTests
         AppendClaim(October);
         AppendClaim(November);
         var sync = new InterruptedAnchorSync { Interrupt = interrupt };
-        var sink = Sink(1, sync);
+        await Sink().OpenAsync(CancellationToken.None);
+        var checkpoint = AuditMetadata.Read<AuditCheckpoint>(_format, AuditCheckpoint.FileName, false)!;
         if (interrupt)
         {
-            Assert.CatchAsync<AuditUnavailableException>(() => sink.OpenAsync(CancellationToken.None));
+            Assert.Throws<IOException>(() => AuditRetention.Apply(_format, checkpoint.Resume, Now, 1, sync));
             Assert.That(File.Exists(Path.Combine(_format, October)), Is.True);
             Assert.That(AuditVerifier.Verify(_root).RetainedFromSequence, Is.EqualTo(2));
-            sink = Sink(1);
         }
 
-        await sink.OpenAsync(CancellationToken.None);
+        AuditRetention.Apply(_format, checkpoint.Resume, Now, 1, new RecordingFolderSync());
         var verdict = AuditVerifier.Verify(_root);
         Assert.Multiple(() =>
         {

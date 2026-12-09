@@ -139,7 +139,8 @@ public sealed class AuditFileStore : IAuditStore
             next = next with { Writers = AuditRecovery.RemainingWriters(_format, next.Writers) };
             AuditMetadata.Write(_format, AuditCheckpoint.FileName, next, _folders);
         }
-        AuditRetention.Apply(_format, next.Resume, _clock.GetUtcNow(), _limits.AuditRetentionMonths, _folders);
+        if (Guarantee is { ReachesPersistentMedia: true, NewNamesDurable: true })
+            AuditRetention.Apply(_format, next.Resume, _clock.GetUtcNow(), _limits.AuditRetentionMonths, _folders);
         return abandoned.Count;
     }
 
