@@ -18,7 +18,15 @@ public abstract record SessionEvent(string Type, JsonElement Data)
 /// and session_role.
 /// </summary>
 public sealed record MessageStarted(JsonElement Data, IReadOnlyList<string> Toolsets, string? Role)
-    : SessionEvent("message_start", Data);
+    : SessionEvent("message_start", Data)
+{
+    /// <summary>The session the turn is answered on, which an asked agent's start names; none when none is.</summary>
+    public string? SessionId =>
+        Data.TryGetProperty("message", out var message) && message.ValueKind == JsonValueKind.Object &&
+        message.TryGetProperty("session_id", out var id) && id.ValueKind == JsonValueKind.String
+            ? id.GetString()
+            : null;
+}
 
 /// <summary>A block of the answer begins: text, thinking, or a tool call.</summary>
 public sealed record ContentBlockStarted(JsonElement Data) : SessionEvent("content_block_start", Data);
@@ -37,7 +45,14 @@ public sealed record MessageStopped(JsonElement Data) : SessionEvent("message_st
 
 /// <summary>A subagent's event, nested: <see cref="Inner"/> is what the subagent sent.</summary>
 public sealed record SubSessionStreamed(JsonElement Data, string ToolUseId, SessionEvent Inner)
-    : SessionEvent("sub_session", Data);
+    : SessionEvent("sub_session", Data)
+{
+    /// <summary>The address of the agent that was asked; none when the event names none.</summary>
+    public string? Agent =>
+        Data.TryGetProperty("agent", out var agent) && agent.ValueKind == JsonValueKind.String
+            ? agent.GetString()
+            : null;
+}
 
 /// <summary>
 /// A failed turn's error: the message, and what kind of failure it was; no kind when the event names none this reader
@@ -128,7 +143,7 @@ public sealed record SkillDrafted(JsonElement Data) : SessionEvent("skill_drafte
             ? description.GetString()
             : null;
 
-    /// <summary>The hash of the version announced, which a decision about it carries; none when there is none.</summary>
+    /// <summary>The hash of the version announced, which a decision about it carries; none when none is.</summary>
     public string? Hash => Data.TryGetProperty("hash", out var hash) && hash.ValueKind == JsonValueKind.String
         ? hash.GetString()
         : null;

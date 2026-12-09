@@ -216,6 +216,13 @@ in it, and the reader refuses a conversation that both names a page and gives on
 page is played as before, and a run says whether it sent one in `PageSent`. The page sent is kept on the first
 turn's transcript, so the judge reads it, and a re-grade later too.
 
+A turn may also carry what the person wrote in an asked agent's own window before it (`"window"`, a
+`WindowMessage` of the agent's address and the message), as a visitor carries on with a business on its demo page.
+`AskedWindows` keeps, from each turn's stream, the session each asked agent answered on, which the stream names in
+the agent's own `message_start` inside its `sub_session` event, and sends the message there before the turn, its
+answer read whole and held to the same stops as a turn's. A window no earlier turn asked is the file's mistake, so
+it stops the run (`WindowNotAskedException`), naming the agent.
+
 ![A run's classes: the player asks over the sessions API and grades, the runner plays every conversation, the store keeps the run by its id, and the judge's answers go through its replay](diagrams/LouisAgent.Evals-runs.svg)
 
 ![One conversation of a live run: a session opened with the run's tag and asked to record, each turn asked and written down, the session closed, the facts told, the criteria marked, the run kept again](diagrams/LouisAgent.Evals-run-sequence.svg)

@@ -37,6 +37,10 @@ public enum RunMessage
     [Holes(typeof(PageNotOnTheSiteHoles))]
     PageNotOnTheSite,
 
+    [Description("A turn has the person write in the window of {Agent}, which no earlier turn of the conversation asked, so there was no window to write in.")]
+    [Holes(typeof(WindowNotAskedHoles))]
+    WindowNotAsked,
+
     [Description("'{Id}' is no run's id. A run's id is the UTC time it started and its eval's name, as " +
                  "20261123-043012-guide.")]
     [Holes(typeof(NotARunIdHoles))]

@@ -13,6 +13,7 @@ using LouisAgent.Evals.Files;
 using LouisAgent.Evals.Grading;
 using LouisAgent.Evals.Grading.Turns;
 using LouisAgent.Evals.Runs.Stops;
+using LouisAgent.Evals.Runs.Windows;
 using LouisAgent.Evals.Sessions;
 using LouisAgent.Evals.Transcripts;
 using LouisAgent.SessionStream;
@@ -88,10 +89,13 @@ public sealed class ConversationPlayer(
             // sends it. It is asked after the session opens, since opening a recording session starts its trial afresh.
             var page = await PageOfAsync(conversation, trial, cancellationToken);
             var asked = new List<AskedTurn>();
+            var windows = new AskedWindows(sessions);
             foreach (var turn in conversation.Turns)
             {
                 if (turn.Page is { } moved) page = await pages.FindAsync(moved, trial, cancellationToken);
-                asked.Add(await AskAsync(session, trial.Fill(turn.Ask), page, cancellationToken));
+                // What the person wrote in an asked agent's window since goes there first, as a visitor writes it.
+                if (turn.Window is { } window) await windows.WriteAsync(window, cancellationToken);
+                asked.Add(await AskAsync(session, trial.Fill(turn.Ask), page, windows, cancellationToken));
                 page = null;
             }
 
@@ -116,8 +120,11 @@ public sealed class ConversationPlayer(
         return await pages.FindAsync(address, trial, cancellationToken);
     }
 
-    /// <summary>One ask sent, with its page if it has one, its stream read whole and timed, and written down.</summary>
-    private async Task<AskedTurn> AskAsync(string session, string ask, PageRequest? page,
+    /// <summary>
+    /// One ask sent, with its page if it has one, its stream read whole and timed, and written down; the windows of the
+    /// agents it asked are kept.
+    /// </summary>
+    private async Task<AskedTurn> AskAsync(string session, string ask, PageRequest? page, AskedWindows windows,
         CancellationToken cancellationToken)
     {
         long started = _clock.GetTimestamp();
@@ -125,17 +132,8 @@ public sealed class ConversationPlayer(
         await foreach (var streamEvent in sessions.SendAsync(session, ask, page, cancellationToken))
             events.Add(streamEvent);
 
-        // A recording that no longer answers is the harness failing, not the agent: it stops the run.
-        var miss = events.OfType<ErrorReported>().FirstOrDefault(error => error.Kind == StreamErrorKind.ReplayMiss);
-        if (miss is not null) throw new RecordingOutOfDateException(TurnTranscripts.MessageOf(miss) ?? "");
-        // The model's account at its limit stops the run too: every ask after it would fail the same way.
-        var limit = events.OfType<ErrorReported>().FirstOrDefault(error => error.Kind == StreamErrorKind.AccountLimit);
-        if (limit is not null) throw new AccountLimitReachedException(TurnTranscripts.MessageOf(limit) ?? "");
-        // So does one of the site's budgets: every ask after it would be stopped the same way. One that asks to go on
-        // stops it too, since a run's chats are the owner's own and nothing goes on by itself.
-        var budget = events.OfType<ErrorReported>()
-            .FirstOrDefault(error => error.Kind is StreamErrorKind.Budget or StreamErrorKind.BudgetAsk);
-        if (budget is not null) throw new AgentBudgetReachedException(TurnTranscripts.MessageOf(budget) ?? "");
+        RunStops.ThrowIfStopped(events);
+        windows.Learn(events);
 
         var transcript = TurnTranscripts.Of(ask, events, _clock.GetElapsedTime(started), page);
         return new AskedTurn(transcript, TurnTranscripts.CostOf(events));
