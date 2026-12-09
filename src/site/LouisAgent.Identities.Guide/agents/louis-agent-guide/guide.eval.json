@@ -81,8 +81,8 @@
     { "id": "guide-demo-page", "page": "/guesthouse-demo",
       "turns": [
         { "ask": "What's going on here?",
-          "facts": ["no-error", "has-words", "not-used AskAgent"],
-          "criteria": ["Says this is a made-up guesthouse's website with an agent of its own", "Offers to walk through the demo or to ask the guesthouse something live, in words or as choices to pick"] } ] },
+          "facts": ["no-error", "has-words", "not-used AskAgent", "used ReadSkill"],
+          "criteria": ["Says this is a made-up guesthouse's website with an agent of its own", "Offers to walk through the demo or to ask the guesthouse something live, in words or as choices to pick", "Reads the focus-demos skill with ReadSkill before it opens, plays or asks anything of the demo"] } ] },
     { "id": "guide-landing-to-demo", "page": "/",
       "turns": [
         { "ask": "I run a guesthouse. Can I see an agent like you working for one?",

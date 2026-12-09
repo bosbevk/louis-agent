@@ -96,15 +96,17 @@ public class GuideSkillsTests
     /// and retold from its work.
     /// </summary>
     [Test]
-    public void TheLiveDemo_IsASkillHeAlwaysHas_ForEveryBusinessHeMayAsk()
+    public void TheDemos_AreASkillReadOnDemand_ForEveryBusinessHeMayAsk()
     {
-        var skill = Skill("live-demo");
+        var skill = Skill("focus-demos");
         string body = string.Join(' ', skill.Body.Split((char[])[' ', '\r', '\n'],
             StringSplitOptions.RemoveEmptyEntries));
 
         Assert.Multiple(() =>
         {
-            Assert.That(skill.Header?.Load, Is.EqualTo(SkillLoad.Always));
+            Assert.That(skill.Header?.Load, Is.EqualTo(SkillLoad.OnDemand));
+            Assert.That(new GuideIdentity().Prompts.GetDirectoryContents(SkillsFolder)
+                .Select(folder => folder.Name), Does.Not.Contain("live-demo"));
             Assert.That(new GuideIdentity().Calls.Where(address => !body.Contains($"`{address}`")), Is.Empty);
             Assert.That(body, Does.Contain("`Offer`").And.Contain("their own words").And.Contain("`AskAgent`")
                 .And.Contain("its own window").And.Contain("`ReadAgentWork`"));
@@ -120,7 +122,7 @@ public class GuideSkillsTests
     public void AtWhatToWatch_TheWalkthroughOffersTheDemoLive_AndHeCoachesAfterTheAnswer()
     {
         string showroom = Flat(Skill("focus-demos").Body);
-        string skill = Flat(Skill("live-demo").Body);
+        string skill = Flat(Skill("focus-demos").Body);
 
         Assert.Multiple(() =>
         {
@@ -170,7 +172,7 @@ public class GuideSkillsTests
     [Test]
     public void OnAskItLive_TheGuideOffersQuestionsForTheBusiness()
     {
-        string skill = Flat(Skill("live-demo").Body);
+        string skill = Flat(Skill("focus-demos").Body);
 
         Assert.Multiple(() =>
         {
@@ -188,7 +190,7 @@ public class GuideSkillsTests
     /// </summary>
     [Test]
     public void AfterALiveAsk_HeReadsTheWorkBeforeAnswering() =>
-        Assert.That(Flat(Skill("live-demo").Body), Does.Contain(
+        Assert.That(Flat(Skill("focus-demos").Body), Does.Contain(
             "Whenever they write to you again after you asked a business live, call `ReadAgentWork` with its address " +
             "first"));
 
@@ -201,13 +203,14 @@ public class GuideSkillsTests
     [Test]
     public void OnTheStart_TheGuideOpensADemo_AndAsksABusinessOnlyOnItsOwnPage()
     {
-        string live = Flat(Skill("live-demo").Body);
+        string live = Flat(Skill("focus-demos").Body);
         string showroom = Flat(Skill("focus-demos").Body);
 
         Assert.Multiple(() =>
         {
             Assert.That(showroom, Does.Contain("At a window's stop").And.Contain("Open this demo"));
-            Assert.That(live, Does.Contain("Never call `AskAgent` on any page but that business's own demo page"));
+            Assert.That(Read("voice.md").Body,
+                Does.Contain("Never call `AskAgent` on any page but that business's own demo page"));
             Assert.That(live, Does.Contain("take them to its demo page with `ShowPage` first"));
             Assert.That(showroom, Does.Contain("a picture of its demo").And.Contain("Open this demo"));
         });
@@ -241,7 +244,7 @@ public class GuideSkillsTests
         {
             Assert.That(showroom, Does.Contain("two questions to ask the business"));
             Assert.That(showroom, Does.Contain("then Walk me through this demo, and Stop here"));
-            Assert.That(showroom, Does.Contain("call `AskAgent` as your live-demo skill says"));
+            Assert.That(showroom, Does.Contain("call `AskAgent` as *Asking it live* says"));
         });
     }
 
@@ -252,7 +255,7 @@ public class GuideSkillsTests
     /// </summary>
     [Test]
     public void AskingLive_TheGuideKeepsTheBusinesssWindowOnScreen() =>
-        Assert.That(Flat(Skill("live-demo").Body), Does.Contain(
+        Assert.That(Flat(Skill("focus-demos").Body), Does.Contain(
             "In an answer where you call `AskAgent`, the only place you may show is the demo itself"));
 
     /// <summary>
@@ -265,7 +268,7 @@ public class GuideSkillsTests
     public void OnADemoPage_TheGuidePlaysTheConversationATurnAtATime_ThenOffersToTryIt()
     {
         string walk = Flat(Skill("walk-a-page").Body);
-        string skill = Flat(Skill("live-demo").Body);
+        string skill = Flat(Skill("focus-demos").Body);
         string showroom = Flat(Skill("focus-demos").Body);
 
         Assert.Multiple(() =>
