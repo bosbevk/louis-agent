@@ -1,7 +1,7 @@
 # ADR 0114: An identity's skills load always or on demand
 
 **Status:** Accepted (2026-11-10, F129) · Amended by [0121](0121-every-part-of-the-web-is-ready-for-an-agent.md)
-(2026-11-12, F127.7: a focus skill per part of a site)
+(2026-11-12, F127.7: a focus skill per part of a site) · Amended 2026-12-09 (F197: a prompt file per model)
 
 ## Context
 
@@ -37,6 +37,18 @@ split it (all always, all on demand, or both), **both**, with the skills beside 
   the part of the site the visitor is on, each part's rules are an on-demand skill, `focus-{part}`, and the voice says
   to read it when the page block names that part, the first time and whenever it changes. The part comes from the site
   (`Focuses(…)` on its areas), so the agent never guesses it, and only the part in use costs tokens.
+
+- **A prompt file may have a file per model beside it** (amended 2026-12-09, F197, Louis's picks: "id rather have
+  SKILL.{model}.md", "and voice.{model}.md", "yes with fallback"). A voice or a skill of an identity or a pack may have
+  variants named `{stem}.{key}.md`. The engine's model gives an exact key (lower case, the part after the last `/`,
+  each `:` and each character outside `[a-z0-9._-]` made `-`: `qwen3.5:4b` is `qwen3.5-4b`) and a family key (the
+  part before the first `:`, `qwen3.5`), and each file is looked up exact, then family, then the base. A variant
+  replaces its base whole, header included; a skill's variant may say `load: left-out`, so that model neither has it in
+  the prompt nor can read it. Core's principles and toolset guides have none, so core names no model (ADR 0027). A
+  variant needs its base, and is never a mode. It is chosen when the engine is built and holds for the session
+  (ADR 0008). The reason: a small model follows fewer instructions better (IFScale, arXiv 2507.11538; ManyIFEval,
+  arXiv 2509.21051), while the prompt a larger model already passes its evals on must stay as it is, so a model no
+  variant names reads exactly the base files.
 
 ## Consequences
 
