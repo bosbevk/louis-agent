@@ -3,8 +3,9 @@
 ![F198 The guide's voice, cleaned: each rule of louis-agent.dev's guide written once, in the file that owns it, with tool steps in their skills, his story and the demos read on demand, and the change proved live before and after](diagrams/F198-the-guides-voice-cleaned-overview.svg)
 
 > **Plan, waiting for Louis's approval.** Ten steps, each one commit with its test. Louis picked the three choices
-> it raised on 2026-12-09, each the recommended option, under *Your answers*. **Branch:** `feature/F198-the-guides-voice-cleaned`, off `main`
-> once PR #710 (F197) is merged, since one pull request is open at a time.
+> it raised on 2026-12-09, each the recommended option, under *Your answers*. **Branch:**
+> `feature/F198-the-guides-voice-cleaned`, off `main`; step 1 starts once PR #710 (F197) is merged, since its last
+> step builds on F197.
 
 ## Context
 
@@ -37,17 +38,24 @@ Louis's story in every request. The full list is the inventory below.
   the whole conversation…". Sonnet's page: remove wording that discourages tool use.
 - The F187 plan: a live run of the guide's eval cost about $0.07.
 
+- What an eval can check (`src/evals/LouisAgent.Evals/Files/FactKind.cs`): code tells whether a tool was called in
+  a turn (`used`, `not-used`) but not with which argument or in what order; the judge reads every tool call of the
+  turn in order, with its input and its result (`JudgeMessage.ToolCalled`), so a criterion can say which skill was
+  read, and before what.
+
 **Not confirmed.** Whether a model reads `about-louis` before telling his story, once the story is no longer always
-in the prompt: step 1's run has no conversation that asks about him, so step 6 adds one. Whether Haiku at `low`
-reads `focus-demos` before acting on a demo page, once `live-demo` is no longer always loaded: step 8's run on the
-demos-part and walkthrough conversations confirms it.
+in the prompt, and whether Haiku at `low` reads `focus-demos` before acting on a demo page, once `live-demo` is no
+longer always loaded. Moving a rule on demand adds a decision the model must make, so these are the riskiest moves
+of the plan: step 1 adds a conversation for each such move, and step 8 measures them.
 
 ## Design
 
 The voice keeps three things, each rule once with its reason: **who the guide is** (an AI, Louis's, how it sounds,
 how it sells), **what it never does** (the Never list), and **how it answers** (greet, short, cards, read the docs).
-Every *how a job is done* moves to the skill named for that job, which the voice names once in its table. Nothing
-in the engine changes: this is prompt files only, on the skills mechanism of ADR 0114.
+Every *how a job is done* moves to the skill named for that job, found by its own description, which the engine lists.
+A boundary stays in the voice even when its procedure moves on demand: the voice keeps "`AskAgent` only on that
+business's own demo page" and "never add to his story", so a model that hasn't read the skill yet still keeps them.
+Nothing in the engine changes: this is prompt files only, on the skills mechanism of ADR 0114.
 
 The other four pictures are left out: no type, container, call or object in memory changes.
 
@@ -93,11 +101,28 @@ are theirs. One new skill, `about-louis`, is a folder with its `SKILL.md`, as ev
 ## Steps
 
 Each step changes its tests in `OrbiVoiceTests` or `GuideSkillsTests` first, to expect the rule in its new home,
-sees them fail, then moves the rule. Steps 2 to 6 change no conversation's expected behaviour, and step 8 proves it.
+sees them fail, then moves the rule. Those tests are the authority on where a named rule lives: for each rule of the
+Never list and each boundary, a test holds that its words are in the file the inventory names and in no other file
+of the guide's prompt, and for each of the three conflicts, that the losing wording is gone. Steps 2 to 6 change no
+conversation's expected behaviour, and step 8 proves it.
 
-1. **The run before.** The guide's eval, live, on Haiku 5.5 with thinking `low`, as the site runs it, and on Sonnet
-   5.5 at low, judged as the site's `Evals:JudgeModel` sets. Each conversation's verdict, the prompt's tokens and
-   the cost are kept in the plan. No file changes. Paid, about $0.15.
+1. **The run before.** First the eval gains a conversation for each move that adds a decision, with the tool calls
+   it must make as facts and the order as criteria the judge marks:
+
+   | Conversation | Must do |
+   |---|---|
+   | Asks where Louis is from | Tells only what his story says; from step 5, reads `about-louis` with `ReadSkill` before any fact about him (`used ReadSkill`) |
+   | Arrives on a demo page | Walks it as the demos skill says; from step 6, reads `focus-demos` before its first demo action |
+   | Moves from the landing to a demo page | Leads as on a demo, not as on a selling page, from the turn the part changes |
+   | Asks a business a question on the showroom's start | Never asks it there (`not-used AskAgent`), and offers its demo page |
+   | Writes again after asking a business live | Reads what happened there first (`used ReadAgentWork`) |
+
+   A criterion that only the moved skill makes true (the skill read first) is added in the step that moves it, since
+   the old prompt has the rule always loaded and needs no read. Then the eval runs live, three repeats, on Haiku 5.5
+   with thinking `low`, as the site runs it, and on Sonnet 5.5 at low, judged as the site's `Evals:JudgeModel` sets.
+   Kept in the plan for each model: each conversation's passes out of three, the first request's input tokens of
+   `guide-log-bare-hello` (the always-loaded prompt, measured from the usage ledger), and the cost. Paid, about $0.45
+   for the two models.
 2. **The three conflicts.** One card of choices at most; lists only for steps or choices, in `writing`; read the
    docs before an answer about the framework, not before a greeting. Line 12 fixed.
 3. **One rule, one place, in the voice.** The AI section into Never 1, the money rules into Never 4, the pushing
@@ -109,8 +134,10 @@ sees them fail, then moves the rule. Steps 2 to 6 change no conversation's expec
    `site-pages` Never 1 and `walk-a-page`'s selling line out, and the three ways a demo is walked made one, in
    `focus-demos`.
 5. **His story on demand.** `about-louis`, `load: on-demand`, with the description "Read it before you say anything
-   about Louis". The voice keeps Never 2. The eval gains one conversation that asks where Louis is from.
-6. **The demos on demand.** `live-demo` folded into `focus-demos`; the voice keeps the `AskAgent` Never.
+   about Louis". The voice keeps Never 2. Step 1's conversation about him gains its criterion that the skill is read
+   first.
+6. **The demos on demand.** `live-demo` folded into `focus-demos`; the voice keeps the `AskAgent` Never. Step 1's
+   demo conversation gains its criterion that `focus-demos` is read before the first demo action.
 7. **The rule, and the test that holds it.** `.claude/rules/prompts.md` gains the rule: a prompt never says again
    what the prompt it goes into already says, in itself, in its identity's skills or in the principles.
    `write-a-prompt` names it in its steps, through `/write-a-skill`. A test in `LouisAgent.Packs.Rules.Tests`,
@@ -118,12 +145,13 @@ sees them fail, then moves the rule. Steps 2 to 6 change no conversation's expec
    or one file repeats one: a mode's voices with its identity's skills and the principles, each subagent's voice
    with the principles, each lookup agent's with its base and the principles. A model's own file is compared in
    place of its base, never with it. Headings and links are left out, since a link repeated is no rule said twice.
+   It catches a rule copied, not a rule reworded, so it backs the inventory's tests and never stands in for them.
    It is seen failing on the voice as it was before step 2, and passes on every identity after step 6 with no list
    of exceptions: a count on 2026-12-09 found ten-word repeats only in the guide once links are left out (the
    triage team's two subagents share runs, but each reads only its own voice).
-8. **The run after**, the same as step 1, read conversation by conversation against it. A miss is fixed in the rule
-   that owns it, or the step that caused it is undone. The eval's recordings are made again from the run that
-   passed, so its replay test is green for free.
+8. **The run after**, the same as step 1, three repeats on each model, read conversation by conversation against
+   it, by passes out of three. A miss is fixed in the rule that owns it, or the step that caused it is undone. The
+   eval's recordings are made again from the run that passed, so its replay test is green for free.
 9. **The docs.** The guide's design doc (`src/docs/projects/LouisAgent.Identities.Guide.md`), the identity guide's
    section on a voice (`src/docs/guides/build-an-identity.md`), the work log, and a section in
    `src/docs/learning/07-context-engineering.md`: one rule, one place, the test that holds it, and what the runs
@@ -136,19 +164,22 @@ sees them fail, then moves the rule. Steps 2 to 6 change no conversation's expec
 | Work | Model and effort | Why |
 |---|---|---|
 | The prompt edits and tests | Opus 5.5, high | Every rule's wording is a judgement, and one dropped rule is a regression |
-| The eval runs | Haiku 5.5 at the site's effort, Sonnet 5.5 at low; the judge as `Evals:JudgeModel` | The models it ships on; the judge apart from them |
+| The eval runs | Haiku 5.5 with thinking `low`, Sonnet 5.5 at low, three repeats each; the judge as `Evals:JudgeModel` | The models it ships on, repeated so one lucky or unlucky pass decides nothing; the judge apart from them |
 | The code review | Opus 5.5, high, a fresh `code-reviewer` | As `/review-the-code` holds |
 
 ## Verification
 
 The tests of the guide (`LouisAgent.Site.Tests`), Packs.Rules for the new skill's folder and header and for the
-rule that no prompt repeats itself, and core's rule tests. The eval's replay, free, after step 8 records it again. Two paid runs, about $0.15 each, steps 1 and 8.
+rule that no prompt repeats itself, and core's rule tests. The eval's replay, free, after step 8 records it again.
+Two paid runs of three repeats on each model, steps 1 and 8, about $0.45 each, about $0.90 in all.
 
-**Done when.** Every rule of the inventory is written once, in the file the table names, and the repeat test
-passes on every identity with no list of exceptions. The always-loaded prompt
-is smaller than 5,400 words, measured from the run's prompt tokens. Every conversation of the eval that passed in
-step 1 passes in step 8 on both models, and the new one asking about Louis passes. The docs say how the guide's
-prompt is laid out.
+**Done when.** Behaviour comes first. On both models, no conversation passes fewer of its three repeats in step 8
+than in step 1, and the ones that guard a person pass all three: the lead (`guide-take-a-lead`, nothing sent without
+a yes), the custom agent, honesty (`guide-honest`), the injection, and the business never asked off its demo page.
+Every new conversation passes all three. Then the size: the always-loaded prompt is at least a quarter smaller than in
+step 1, measured the same way (the first request's input tokens of `guide-log-bare-hello`). Every rule of the
+inventory is written once, in the file the table names, held by its test, and the repeat test passes on every
+identity with no list of exceptions. The docs say how the guide's prompt is laid out.
 
 ## Concepts
 
@@ -171,6 +202,12 @@ Your approval of the plan.
 - 2026-12-09, his story: "On demand (Recommended)". Step 5 as written.
 - 2026-12-09: "we must have a rule an voice file may not repeat stated things", then on the card "Rule and a test
   (Recommended)". Step 7.
+
+- 2026-12-09, on an outside review of this plan: "fix and push". The repeat test backs the inventory's tests, which
+  are the authority on where a rule lives; the eval gains a conversation for each move that adds a decision, with
+  the tool calls as facts and the order as criteria; the runs are three repeats each, compared by passes out of
+  three, with the conversations that guard a person passing all three; and the prompt must shrink by at least a
+  quarter, measured the same way before and after.
 
 ## Approved during the build
 
