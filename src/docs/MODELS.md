@@ -12,6 +12,7 @@ programs list three:
 | `anthropic` (default) | Claude Haiku 5.5; needs the profile's `ApiKey` in your user secrets |
 | `ollama` | `llama3.1` on a local Ollama, free |
 | `ollama-triage` | `qwen3:4b-instruct-2507-q4_K_M` on a local Ollama, for the triage team's sessions, free |
+| `ollama-cloud` | `gpt-oss:120b` on Ollama's cloud, paid per token; needs the profile's `ApiKey` in your user secrets |
 
 ```bash
 # in the program's appsettings.Development.json: "Llm": { "Profile": "ollama" }
@@ -28,6 +29,7 @@ and dashes, with every setting of a profile written out.
 |---|---|---|
 | Anthropic Claude (default) | `anthropic` | The profile's `ApiKey` |
 | Ollama (local) | `ollama` | `Endpoint` (the profiles use `http://host.docker.internal:11434`); the model pulled |
+| Ollama's cloud | `ollama` | `Endpoint` `https://ollama.com` and the profile's `ApiKey`, an Ollama key |
 | OpenAI-compatible (LM Studio, vLLM, …) | `openai-compatible` | `Endpoint` (e.g. `http://localhost:8000/v1`), `ApiKey` if the server wants one |
 
 ## Claude (recommended)
@@ -160,6 +162,30 @@ picks 4k, 32k or 256k by available memory) and the agent sends ~26,000+
 (system prompt and tools); Ollama keeps the start and drops the rest without an error. Local models therefore run on
 a fragment of their instructions. [F15](features/F15-model-limits.md) sends the window to Ollama (`num_ctx`), so the
 default stops mattering, and [F13](features/F13-local-models.md) fits every request into it.
+
+## Ollama's cloud
+
+Ollama also runs open models on its own servers, so you can use one without a GPU or Ollama installed. You pay per
+token from credits on your ollama.com account, so the balance on its dashboard must be above zero. It's the same
+`ollama` provider as a local model: point a profile's `Endpoint` at `https://ollama.com` and give it an Ollama API
+key as its `ApiKey`, and every call carries the key as `Authorization: Bearer`. A profile with no key sends none, as
+a local Ollama wants. The model is a name from Ollama's cloud list (`https://ollama.com/api/tags`), such as
+`gpt-oss:120b`, without the `-cloud` ending a signed-in local Ollama uses.
+
+The coding programs' `appsettings.json` hold such a profile, `ollama-cloud`, on `gpt-oss:120b` with its `ApiKey`
+empty. The key itself never goes in a file of the repository. Put it in your user secrets, and run
+`settings.ps1` so the compose stack's `secrets.env` carries it too:
+
+```bash
+dotnet user-secrets set "Llm:Profiles:ollama-cloud:ApiKey" "your Ollama key" --id louis-agent
+pwsh demos/louis-agent/docker/settings.ps1
+```
+
+Then run the profile: `Llm__Profile=ollama-cloud dotnet run`, or `LLM_PROFILE=ollama-cloud` in compose's
+`config/.env`.
+
+Ollama's cloud models take tools when they were trained for them, but not structured outputs
+([Ollama's cloud docs](https://docs.ollama.com/cloud)).
 
 ## OpenAI-compatible servers
 

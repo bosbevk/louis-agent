@@ -53,6 +53,27 @@ public class OllamaProviderTests
         Assert.That(http.BaseAddress, Is.EqualTo(new Uri(expected)));
     }
 
+    /// <summary>A profile with a key, such as Ollama's cloud, sends it as a bearer token on every call.</summary>
+    [Test]
+    public void AProfileWithAKey_SendsItAsABearerToken()
+    {
+        var options = Options("https://ollama.com");
+        options.ApiKey = "the-key";
+
+        using var http = OllamaProvider.CreateHttpClient(options);
+
+        Assert.That(http.DefaultRequestHeaders.Authorization?.ToString(), Is.EqualTo("Bearer the-key"));
+    }
+
+    /// <summary>A local Ollama has no key, so no authorization is sent.</summary>
+    [Test]
+    public void AProfileWithNoKey_SendsNoAuthorization()
+    {
+        using var http = OllamaProvider.CreateHttpClient(Options());
+
+        Assert.That(http.DefaultRequestHeaders.Authorization, Is.Null);
+    }
+
     /// <summary>It answers to its word, reads usage the standard way, and marks no cache.</summary>
     [Test]
     public void ItIsNamedForTheSetting_WithTheStandardMapper_AndNoCache()
