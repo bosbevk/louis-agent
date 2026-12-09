@@ -70,7 +70,7 @@ public class ToolDescriptionNumbersTests
             Whole(typeof(PythonTools), "MostSeconds")
         ],
         ["PythonTools.PythonInstallPackages"] = [Minutes(typeof(PythonTools), "InstallTimeout")],
-        ["CardTools.Offer"] = [OfferCheck.LabelLength],
+        ["CardTools.Offer"] = [OfferCheck.LabelLength, OfferCheck.WhyLength],
         ["CardTools.ShowReceipt"] = [ReceiptCheck.TitleLength, ReceiptCheck.LineLength],
         ["CardTools.AskFor"] = [FormCheck.LabelLength],
         ["WebTools.WebSearch"] = [Whole(typeof(WebTools), "MostResults")],

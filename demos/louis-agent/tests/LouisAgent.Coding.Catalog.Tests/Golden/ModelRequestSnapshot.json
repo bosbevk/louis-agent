@@ -1084,7 +1084,7 @@
             "type": "string"
           },
           "choices": {
-            "description": "Two to four choices: a label of up to 40 characters, a button's words as the visitor would say\nthem, such as Book it; an optional why of one line under it; suggested true on the one you\nrecommend, at most one; and writes, a kind (Name, Phone, Email, Text or LongText), on a choice that\nis their own words. That choice holds a box they write in and send from the card,\nso its label asks them, in your voice, such as Tell me about your business, and its why says what\nyou will do with what they write: never a choice that only says to type.",
+            "description": "Two to four choices: a label of up to 40 characters, a button's words as the visitor would say\nthem, such as Book it; an optional why under it, one line of up to 80 characters; suggested true\non the one you recommend, at most one; and writes, a kind (Name, Phone, Email, Text or LongText), on a choice that\nis their own words. That choice holds a box they write in and send from the card,\nso its label asks them, in your voice, such as Tell me about your business, and its why says what\nyou will do with what they write: never a choice that only says to type.",
             "type": "array",
             "items": {
               "type": "object",
