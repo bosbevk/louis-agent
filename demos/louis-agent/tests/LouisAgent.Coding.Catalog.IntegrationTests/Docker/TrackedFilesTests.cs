@@ -1,5 +1,5 @@
-using System.Diagnostics;
 using LouisAgent.Testing;
+using LouisAgent.Testing.Secrets;
 
 namespace LouisAgent.Coding.Catalog.IntegrationTests.Docker;
 
@@ -10,45 +10,64 @@ namespace LouisAgent.Coding.Catalog.IntegrationTests.Docker;
 [Category("Integration")]
 public class TrackedFilesTests
 {
-    /// <summary>How long the module and git get to list them.</summary>
-    private static readonly TimeSpan Patience = TimeSpan.FromMinutes(2);
-
-    // The scan's own name check, from its own file, over git's own list, each path a line of output; the paths come
-    // in through the environment, never inside the command.
+    // The scan's own name check, from its own file, over git's own list read whole with -z, since git quotes a path
+    // with an unusual character otherwise; the paths come in through the environment, never inside the command.
     private const string Command =
         """
-        Import-Module (Join-Path $env:REPO_ROOT 'src/tools/StackSecrets/StrayScan.psm1') -Force
-        git -C $env:REPO_ROOT ls-files | Where-Object { Test-SecretName (Split-Path $_ -Leaf) }
+        Import-Module $env:SCAN_MODULE -Force
+        (git -C $env:LISTED_ROOT ls-files -z) -split "`0" |
+            Where-Object { $_ -and (Test-SecretName (Split-Path $_ -Leaf)) }
         """;
 
+    /// <summary>The scan's module in this repository.</summary>
+    private static string ScanModule =>
+        Path.Combine(TestPaths.RepoRoot, "src", "tools", "StackSecrets", "StrayScan.psm1");
+
+    /// <summary>A clone to run in, made fresh and removed after.</summary>
+    private StackClone _clone = null!;
+
+    /// <summary>A fresh clone, so the run gets a home of its own and the shared runner.</summary>
+    [SetUp]
+    public void SetUp() => _clone = StackClone.Create();
+
+    /// <summary>Removes the clone.</summary>
+    [TearDown]
+    public void TearDown() => _clone.Dispose();
+
+    /// <summary>Not one file this repository tracks is named by the doors.</summary>
     [Test]
     public void NoTrackedFile_IsOneTheDoorsName()
     {
-        Outside.Tool(IsOnPath("pwsh") && IsOnPath("git"), "pwsh or git isn't installed");
-        var start = new ProcessStartInfo("pwsh")
-        {
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            UseShellExecute = false
-        };
-        foreach (string arg in new[] { "-NoProfile", "-NonInteractive", "-Command", Command })
-            start.ArgumentList.Add(arg);
-        start.Environment["REPO_ROOT"] = TestPaths.RepoRoot;
+        string[] named = Named(TestPaths.RepoRoot);
 
-        using var process = Process.Start(start)!;
-        var output = process.StandardOutput.ReadToEndAsync();
-        var error = process.StandardError.ReadToEndAsync();
-        bool ended = process.WaitForExit(Patience);
-        if (!ended) process.Kill(entireProcessTree: true);
-        var named = output.Result.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
-
-        Assert.That((ended, process.ExitCode, error.Result.Trim()), Is.EqualTo((true, 0, "")));
         Assert.That(named, Is.Empty, "a tracked file the doors would refuse a start beside");
     }
 
-    /// <summary>Whether a program by that name is on the PATH.</summary>
-    private static bool IsOnPath(string program) =>
-        (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator)
-        .Any(folder => File.Exists(Path.Combine(folder, program))
-            || File.Exists(Path.Combine(folder, $"{program}.exe")));
+    /// <summary>
+    /// A tracked secret under a folder with an accented name is still named, since git's list is read whole.
+    /// </summary>
+    [Test]
+    public void ATrackedSecretUnderAnAccentedFolder_IsNamed()
+    {
+        string secret = _clone.InClone(Path.Combine("données", ".env"));
+        Directory.CreateDirectory(Path.GetDirectoryName(secret)!);
+        File.WriteAllText(secret, "KEY=value\n");
+        _clone.Run("git", ["-C", _clone.Clone, "add", "-A"]);
+
+        string[] named = Named(_clone.Clone);
+
+        Assert.That(named, Has.Length.EqualTo(1).And.All.EndsWith("/.env"));
+    }
+
+    /// <summary>The files git tracks under that root which the doors name, one path each.</summary>
+    private string[] Named(string root)
+    {
+        _clone.Inherited["SCAN_MODULE"] = ScanModule;
+        _clone.Inherited["LISTED_ROOT"] = root;
+
+        ScriptRun run = _clone.Run("pwsh", ["-NoProfile", "-NonInteractive", "-Command", Command]);
+
+        Assert.That((run.ExitCode, run.Said), Is.EqualTo((0, "")), "the scan ran");
+        return run.Output.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+    }
 }
