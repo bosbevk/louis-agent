@@ -1,3 +1,8 @@
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Core.Prompting.Headers.Variants;
+using LouisAgent.Core.Prompting.Messages;
+using LouisAgent.Core.Prompting.Messages.Holes.Prompts;
+
 namespace LouisAgent.Core.Prompting.Headers;
 
 /// <summary>
@@ -22,11 +27,20 @@ public static class PromptCatalog
     /// <summary>The prompt at this path, or none when there is no built-in prompt there.</summary>
     public static PromptFile? Get(string path) => Files.Value.GetValueOrDefault(path);
 
-    /// <summary>Reads every markdown file the source embeds, each header with it.</summary>
-    private static IReadOnlyDictionary<string, PromptFile> Read() =>
-        SkillFileSource.EmbeddedFiles
+    /// <summary>
+    /// Reads every markdown file the source embeds, each header with it; a model's file with no base beside it stops
+    /// the host, since no model would ever read it.
+    /// </summary>
+    private static IReadOnlyDictionary<string, PromptFile> Read()
+    {
+        var files = SkillFileSource.EmbeddedFiles
             .Where(path => path.EndsWith(".md", StringComparison.Ordinal) &&
                            Path.GetFileName(path) != SkillFiles.FolderMarker)
             .ToDictionary(path => path, path => PromptHeaders.Split(path, SkillFileSource.ReadEmbedded(path)!),
                 StringComparer.Ordinal);
+        if (PromptVariant.Orphans(files.Keys) is not [var orphan, ..]) return files;
+
+        var unbased = new VariantWithoutBaseHoles(orphan, SkillFiles.BaseOf(orphan));
+        throw new PromptHeaderException(MessageText.Format(PromptHeaderMessage.VariantWithoutBase, unbased));
+    }
 }

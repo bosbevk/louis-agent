@@ -62,4 +62,19 @@ public static class SkillFiles
     /// </summary>
     public static string SkillsOf(string identity) =>
         $"{PromptFolder.Agents.Wire()}/{identity}/{PromptFolder.Skills.Wire()}/";
+
+    /// <summary>
+    /// Whether a prompt is a model's file beside a base, <c>voice.qwen3.5.md</c> beside <c>voice.md</c>: only those
+    /// have a dot in the name (ADR 0114).
+    /// </summary>
+    public static bool IsVariant(string path) => Path.GetFileNameWithoutExtension(path).Contains('.');
+
+    /// <summary>
+    /// The base file a path stands beside: <c>a/SKILL.md</c> for <c>a/SKILL.tiny.md</c>, else the path.
+    /// </summary>
+    public static string BaseOf(string path)
+    {
+        string file = Path.GetFileName(path);
+        return $"{path[..^file.Length]}{file[..file.IndexOf('.')]}{Path.GetExtension(file)}";
+    }
 }

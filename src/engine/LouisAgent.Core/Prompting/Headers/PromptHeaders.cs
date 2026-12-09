@@ -87,13 +87,16 @@ public static class PromptHeaders
     }
 
     /// <summary>
-    /// The name a prompt's header must give: a skill's folder's for its <c>SKILL.md</c> (CL68.1, the shape Claude
-    /// Code's skills have), every other prompt's own file's.
+    /// The name a prompt's header must give: a skill's folder's for its <c>SKILL.md</c>, the shape Claude Code's skills
+    /// have, every other prompt's own file's, and a model's file beside a base its base's.
     /// </summary>
-    private static string NameFor(string path) =>
-        Path.GetFileName(path) == PromptFileName.Skill.Wire()
-            ? Path.GetFileName(Path.GetDirectoryName(path))!
-            : Path.GetFileNameWithoutExtension(path);
+    private static string NameFor(string path)
+    {
+        string named = SkillFiles.BaseOf(path);
+        return Path.GetFileName(named) == PromptFileName.Skill.Wire()
+            ? Path.GetFileName(Path.GetDirectoryName(named))!
+            : Path.GetFileNameWithoutExtension(named);
+    }
 
     /// <summary>The YAML's top mapping; an empty header is an empty one.</summary>
     private static YamlMappingNode RootOf(string path, string yaml)

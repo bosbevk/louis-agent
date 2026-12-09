@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Prompting.Messages.Holes.Fields;
+using LouisAgent.Core.Prompting.Messages.Holes.Prompts;
 using LouisAgent.Core.Prompting.Messages.Holes.Reading;
 
 namespace LouisAgent.Core.Prompting.Messages;
@@ -31,9 +32,13 @@ public enum PromptHeaderMessage
 
     [Description(
         "{Path}: the header's name '{Name}' must be '{Expected}': the file's own, or a skill's folder's for its " +
-        "SKILL.md.")]
+        "SKILL.md, a model's file beside it naming its base's.")]
     [Holes(typeof(NameNotTheFilesHoles))]
     NameNotTheFiles,
+
+    [Description("{Path}: a model's file stands beside its base, and there is no {Base}: add it, or rename this one.")]
+    [Holes(typeof(VariantWithoutBaseHoles))]
+    VariantWithoutBase,
 
     [Description(
         "{Path}: the header needs a description of at most {Limit} characters: what the prompt does and when it is " +
