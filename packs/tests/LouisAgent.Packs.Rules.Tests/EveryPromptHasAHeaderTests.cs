@@ -79,7 +79,8 @@ public class EveryPromptHasAHeaderTests
 
     /// <summary>
     /// An identity's skill is a folder holding its <c>SKILL.md</c>, at <c>agents/{identity}/skills/{name}/</c>
-    /// (CL68.1, Louis: "each skill in it's folder, and SKILL.md"), never a loose file in <c>skills/</c>.
+    /// (CL68.1, Louis: "each skill in it's folder, and SKILL.md"), never a loose file in <c>skills/</c>; a model's
+    /// own file, <c>SKILL.{model}.md</c>, may stand beside it.
     /// </summary>
     [Test]
     public void EverySkill_IsAFolderWithItsSkillFile()
@@ -89,7 +90,8 @@ public class EveryPromptHasAHeaderTests
                                              && string.Join('/', parts).StartsWith(SkillFiles.SkillsOf(parts[1]),
                                                  StringComparison.Ordinal))
             .ToList();
-        var loose = skills.Where(parts => parts.Length != 5 || parts[4] != PromptFileName.Skill.Wire())
+        var loose = skills
+            .Where(parts => parts.Length != 5 || SkillFiles.BaseOf(parts[4]) != PromptFileName.Skill.Wire())
             .Select(parts => string.Join('/', parts));
 
         Assert.That(skills, Is.Not.Empty, "the identities' skills were found");
