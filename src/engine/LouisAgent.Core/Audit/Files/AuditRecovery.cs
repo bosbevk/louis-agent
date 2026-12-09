@@ -111,11 +111,14 @@ internal static class AuditRecovery
         }
     }
 
-    // A writer's lock file, or none when the id a line gives would put it outside the folder.
+    // A writer's lock file, or none when the id a line gives would put it outside the folder or under another name,
+    // as one that walks out of its file name with a separator would.
     private static string? LockFileIn(string folder, string writer)
     {
-        string lockFile = Path.GetFullPath(Path.Combine(folder, WriterLock.FileName(writer)));
-        return AuditFolder.Comparer.Equals(Path.GetDirectoryName(lockFile), folder) ? lockFile : null;
+        string name = WriterLock.FileName(writer);
+        string lockFile = Path.GetFullPath(Path.Combine(folder, name));
+        bool inFolder = AuditFolder.Comparer.Equals(Path.GetDirectoryName(lockFile), folder);
+        return inFolder && Path.GetFileName(lockFile) == name ? lockFile : null;
     }
 
     // The refusal that names the start and the lock file that couldn't be looked at.

@@ -13,6 +13,11 @@ internal sealed class HeldLocks : IFileLock
     /// <summary>The names of the lock files another process holds.</summary>
     public HashSet<string> HeldElsewhere { get; } = [];
 
+    /// <summary>
+    /// The names of the lock files that answer their first look and then fail as a file the OS won't open would.
+    /// </summary>
+    public HashSet<string> FailingAfterFirstLook { get; } = [];
+
     /// <summary>Every lock file looked at for whether its writer lives, in order.</summary>
     public List<string> Probed { get; } = [];
 
@@ -22,8 +27,12 @@ internal sealed class HeldLocks : IFileLock
     /// <inheritdoc />
     public IDisposable? TryTakeExisting(string path)
     {
+        string name = Path.GetFileName(path);
+        bool lookedAtBefore = Probed.Contains(path);
         Probed.Add(path);
-        return HeldElsewhere.Contains(Path.GetFileName(path)) ? null : _os.TryTakeExisting(path);
+        if (lookedAtBefore && FailingAfterFirstLook.Contains(name))
+            throw new IOException($"The process cannot access the file '{path}'.");
+        return HeldElsewhere.Contains(name) ? null : _os.TryTakeExisting(path);
     }
 
     /// <summary>Waits, as the OS's lock does, until a lock held elsewhere is let go or the wait is cancelled.</summary>

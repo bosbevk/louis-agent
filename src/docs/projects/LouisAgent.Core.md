@@ -878,8 +878,7 @@ A lock file that can't be taken or deleted is simply left for the next start; th
 Recovery still reads every month's file at each start, at about 50 MiB a second on a PC, so 100,000 lines take about
 two seconds. It reads inside the store's locked turn, so every other writer of the folder waits for it, and one that
 waits past `AuditLockTimeout` has its call refused. That puts a ceiling of about 1.5 GiB on the record before a start
-would make others wait too long. Keeping the record under it is the job of the retention still to come, whose
-checkpoint will also tell recovery where to start reading.
+would make others wait too long.
 
 Opening the record is where a writer says who it is. `OpenAsync`, in the store's one locked turn, reads the folder
 strictly first, then, once per folder in its process, writes this writer's claim: when it opened, its OS family
@@ -1117,7 +1116,9 @@ yet, so every pack argument is hashed until F42.3.6. No program prints the verif
 folder by hand means calling `AuditVerifier.Verify` from code. The chain can't find a cut end or a file written
 again from the start, and the MCP server's skill documentation tool isn't recorded (part 20). A writer's claim keeps
 what it asserted at open, never what the disk did, so every verdict says a line's durability is unproved beyond
-that, and the folder's file system today is never taken as evidence of it.
+that, and the folder's file system today is never taken as evidence of it. Nothing yet keeps the record under the
+ceiling recovery's reading puts on it; that is F194's retention, whose checkpoint will also tell recovery where to
+start reading.
 
 Totals convert at the one rate a host loaded when it started. That's fine for a single session, but a report over
 months (F7) will have to convert each record at the rate of its own date.

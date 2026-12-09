@@ -3,6 +3,7 @@ using System.Text.Json;
 using LouisAgent.Core.Audit.Files;
 using LouisAgent.Core.Audit.Files.Segments;
 using LouisAgent.Core.Audit.Integrity;
+using LouisAgent.Core.Audit.Platform;
 using LouisAgent.Core.Audit.Records;
 using LouisAgent.Core.Audit.Sinks;
 using LouisAgent.Core.Config.Limits;
@@ -260,6 +261,76 @@ public class AuditRecoveryTests
         await Sink().OpenAsync(CancellationToken.None);
 
         Assert.That(HasLockFile("starting"), Is.True);
+    }
+
+    /// <summary>
+    /// A writer id that isn't a plain name, one that walks out of its file name, never steers the clean-up at another
+    /// file: the append lock and a lock file under another name stay.
+    /// </summary>
+    [TestCase("x/../append")]
+    [TestCase("x/../writer-other")]
+    public async Task AWriterIdThatWalksOutOfItsName_DeletesNothing(string writer)
+    {
+        LockFileOf("other");
+        WriteAs(writer, November, Start("op-1") with
+        {
+            Stage = AuditStage.Ended,
+            Outcome = AuditOutcome.Ran
+        });
+        ChainedAuditSink sink = Sink();
+        await sink.WriteAsync(Start("op-2"), CancellationToken.None);
+
+        await Sink().OpenAsync(CancellationToken.None);
+
+        bool appendLockStays = File.Exists(Path.Combine(_format, "append.lock"));
+        Assert.That((appendLockStays, HasLockFile("other")), Is.EqualTo((true, true)));
+        Assert.That(_locks.Probed, Is.Empty, "no lock under another name is even taken, on any system");
+    }
+
+    /// <summary>
+    /// A start whose writer id walks out of its file name can't be asked whether it lives, so it is refused.
+    /// </summary>
+    [Test]
+    public void AStartWhoseWriterIdWalksOutOfItsName_IsRefused()
+    {
+        WriteAs("x/../append", November, Start("op-1"));
+
+        AuditUnavailableException? failed =
+            Assert.CatchAsync<AuditUnavailableException>(() => Sink().OpenAsync(CancellationToken.None));
+
+        Assert.That(failed?.Message, Does.Contain("op-1"));
+        Assert.That(_locks.Probed, Is.Empty);
+    }
+
+    /// <summary>
+    /// A gone writer that opened the record and called no tool is named only by its claim, and loses its lock file
+    /// too.
+    /// </summary>
+    [Test]
+    public async Task AGoneWriterNamedOnlyByItsClaim_LosesItsLockFile()
+    {
+        LockFileOf("gone");
+        WriteAs("gone", November,
+            AuditEvent.WriterClaim.Of(Now, OsFamily.Linux, null, AuditGuarantee.For(linux: true, fileSystem: null)));
+
+        await Sink().OpenAsync(CancellationToken.None);
+
+        Assert.That(HasLockFile("gone"), Is.False);
+    }
+
+    /// <summary>
+    /// A lock file that can't be taken when it is cleared up is left, and the opening still succeeds.
+    /// </summary>
+    [Test]
+    public async Task ALockFileThatCantBeTaken_IsLeft_AndTheOpeningSucceeds()
+    {
+        LockFileOf("gone");
+        WriteAs("gone", November, Start("op-1"));
+        _locks.FailingAfterFirstLook.Add(WriterLock.FileName("gone"));
+
+        int ended = await Sink().OpenAsync(CancellationToken.None);
+
+        Assert.That((ended, HasLockFile("gone")), Is.EqualTo((1, true)));
     }
 
     /// <summary>
