@@ -221,6 +221,13 @@ design review recommends it, since it decides what the evals expose. It would ne
   `/evals` on every site naming `.Evals()`, the code-review app too, with no reader behind it (ADR 0092: nobody is
   made to take what they don't use). Its namespaces follow its folders, and its tests are
   `LouisAgent.Web.Evals.Public.Tests`.
+- 2026-12-10, step 4, the investigator's pick A under Louis's "findings go for investigation": the prerendered
+  `/evals` reads the run through `ISiteFiles` (`LouisAgent.Api.Contracts.Site`), the site's own files by path. The
+  framework fills it on the server from the web root, where `PagePrerenderer` already adds its other stand-ins, and
+  the area falls back to reading over the site's address in the browser, so no site wires it (ADR 0120). Rejected: the
+  prerenderer's client given a base address (the place index and the eval page read render at `localhost` and would
+  fail, `/now` would freeze) and the run embedded in the assembly (every visitor downloads it). ADR 0109's list of
+  what the framework adds gains the site's files: Louis, 2026-12-10, "agree continue".
 
 ---
 [Docs index](../README.md) · Related: [Plans](README.md) · [LouisAgent.Web.Evals](../projects/LouisAgent.Web.Evals.md)
