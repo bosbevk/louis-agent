@@ -76,6 +76,7 @@ public class PublicEvalsPageTests
         string run = page.Find("#the-run").TextContent;
 
         Assert.That(run, Does.Contain("A published snapshot, not a live test.").And.Contain("9 December 2026")
+            .And.Contain("Its figures count this one run, and another run can score differently.")
             .And.Contain("aa5e1bcc4").And.Contain("Two misses the judge explains well.")
             .And.Contain("claude-haiku-5-5").And.Contain("claude-sonnet-5-5"));
     }
@@ -90,6 +91,7 @@ public class PublicEvalsPageTests
         string run = page.Find("#the-run").TextContent;
 
         Assert.That(run, Does.Contain("A published snapshot, not a live test.").And.Contain("9 December 2026")
+            .And.Contain("Its figures count this one run, and another run can score differently.")
             .And.Not.Contain("commit"));
     }
 

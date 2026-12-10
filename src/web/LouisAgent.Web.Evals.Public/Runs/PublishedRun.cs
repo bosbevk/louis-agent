@@ -31,10 +31,11 @@ public sealed class PublishedRun(ISiteFiles files, string eval)
     /// <summary>The note's file, beside the run's.</summary>
     public string NotePath => $"{Folder}/{eval}.note.json";
 
-    /// <summary>The run the site publishes and its note, or that it publishes none, or that it couldn't be read.</summary>
+    /// <summary>The run the site publishes and its note, or that it publishes none, or that it can't be read.</summary>
     public async Task<PublishedRunResult> ReadAsync()
     {
-        // A site that fails when asked, or a file that isn't a run, is unreadable, never a site with none.
+        // A site that fails when asked or takes too long, a file the site can't open, or a file that isn't a run, is
+        // unreadable, never a site with none. A read the caller called off is the caller's, and comes through.
         try
         {
             if (await FindRunAsync() is not { } run) return PublishedRunResult.NonePublished;
@@ -46,6 +47,18 @@ public sealed class PublishedRun(ISiteFiles files, string eval)
             return PublishedRunResult.Unreadable;
         }
         catch (JsonException)
+        {
+            return PublishedRunResult.Unreadable;
+        }
+        catch (IOException)
+        {
+            return PublishedRunResult.Unreadable;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return PublishedRunResult.Unreadable;
+        }
+        catch (OperationCanceledException e) when (e.InnerException is TimeoutException)
         {
             return PublishedRunResult.Unreadable;
         }

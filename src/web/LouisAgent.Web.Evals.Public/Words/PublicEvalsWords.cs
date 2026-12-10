@@ -56,8 +56,14 @@ public static class PublicEvalsWords
                 """,
             PublicEvalsPart.RunTopic => "A real run",
             PublicEvalsPart.RunTitle => "One run, as it came out.",
-            PublicEvalsPart.Snapshot => "A published snapshot, not a live test. It ran on {0}, on commit {1}. {2}",
-            PublicEvalsPart.SnapshotWithoutNote => "A published snapshot, not a live test. It ran on {0}.",
+            PublicEvalsPart.Snapshot =>
+                """
+                A published snapshot, not a live test. Its figures count this one run, and another run can score differently. It ran on {0}, on commit {1}. {2}
+                """,
+            PublicEvalsPart.SnapshotWithoutNote =>
+                """
+                A published snapshot, not a live test. Its figures count this one run, and another run can score differently. It ran on {0}.
+                """,
             PublicEvalsPart.Models => "The agent answered on {0}, and {1} judged it.",
             PublicEvalsPart.Loading => "Reading the run.",
             PublicEvalsPart.NoRun =>

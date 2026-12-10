@@ -66,27 +66,44 @@ answers none.
 A page doesn't sort those answers out itself. It asks the reader once, with `ReadAsync`, and gets back a
 `PublishedRunResult` that says what the read came to, as a `PublishedRunOutcome`. It is *found*, holding the run and
 its note, the note left empty when the site wrote none. It is *none published* when the run's file isn't there, and
-then the note isn't asked for. And it is *unreadable* when the site failed when asked, or when either file isn't
-what it should be. So both public pages tell "no run" from "couldn't read it" by the same answer, and neither holds
-its own copy of the rule.
+then the note isn't asked for. And it is *unreadable* when the site failed when asked, when it took longer than its
+client waits, when the site couldn't open a file or wasn't allowed to, or when either file isn't what it should be.
+A wait the client gave up on comes as a cancellation that carries a `TimeoutException`, and only that one is read as
+unreadable. A read the caller called off itself is the caller's, so it comes through as it is, and nothing wider is
+caught. So both public pages tell "no run" from "couldn't read it" by the same answer, and neither holds its own copy
+of the rule.
 
 ![The published run read: a page asks the reader once, the reader opens the run and its note, each one file under the site's evals folder, by its path through the site's files, and answers found, none published or unreadable](diagrams/LouisAgent.Web.Evals.Public-sequence.svg)
 
 ### 3. The check reads every field
 
 A published file can be downloaded whole, not only what a page draws, so `PublishedRunCheck.FindProblems` reads
-every field of the run before it is published. It writes the run as its JSON with the run's own options, the shape
-the file has, and walks every value. Each string is asked four questions. A flip's note is a problem whatever it
-says, since it is a person's internal words; the flip itself is fine and says only that the judge was overruled. A
-key is a problem: `sk-ant-` or `ghp_` followed by a secret of at least sixteen key characters (`ShortestKey`), a
-bearer token as long, or `ApiKey` given such a value after a colon or an equals sign. An e-mail address is a problem
-unless it is at `example.com` or a name under it. A path to a user's own folder is a problem: `C:\Users\` either way
-of slashing, also as a tool's JSON escapes it, or `/home/` followed by a name and more path, a slash and then a
-folder or a file that isn't only digits, as in `/home/louis/src`. A folder that leaked goes on past the user's name,
-and a user's name can't be told from a site's place by its spelling, so a bare `/home/morning`, one of
-louis-agent.dev's own places, isn't a problem, and nor is `/home/demos/2`, the second page of a place. A bare name
-is left to the person who reads the run before it is published. Inside a web address, where `/home/` follows a
-host's or a folder's name, it isn't a path at all.
+every field of the run before it is published, and every field of the note beside it too. It writes each as its
+JSON with the run's own options, the shape the file has, and walks every value, so a problem in the note is found
+at `commit` or `why` the same way. Each string is asked four questions. A flip's note is a problem whatever it says,
+since it is a person's internal words; the flip itself is fine and says only that the judge was overruled.
+
+A key is a problem, and the check knows the keys the framework's programs hold. The first kind is a key that starts
+the way its service writes them: Anthropic's `sk-ant-`, GitHub's `ghp_`, `github_pat_`, `gho_`, `ghu_`, `ghs_` and
+`ghr_`, Notion's `ntn_` and `secret_`, Tavily's `tvly-`, Resend's `re_`, Google's `AIza`, or a bearer token. Such a
+start counts only where a word starts, with no letter, digit or underscore right before it, so the `re_` inside a
+test's name such as `Architecture_NoFileInCore_…` is only part of that name. It must then be followed by a secret of
+at least sixteen key characters (`ShortestKey`). The second kind is a setting that holds a secret, given such a
+value after a colon or an equals sign: `ApiKey`, `x-api-key`, `NotionApiToken`, `GitHubToken`, `ClientSecret`,
+`AuditHashKey` or `VisitorSalt`. Each name is written out whole rather than matched by its ending, because an ending
+such as `Token` is also a plain word in code, as in `cancellationToken: cancellationToken`. The third kind is a
+password inside a value, as the test of the committed settings files looks for one: a connection string's
+`Password=` or `Pwd=` followed by a value, or an address whose user carries a password, as
+`scheme://user:password@host`. An address with a user and no password, such as `ssh://git@github.com`, isn't a key,
+and its user isn't taken for an e-mail address either.
+
+An e-mail address is a problem unless it is at `example.com` or a name under it. A path to a user's own folder is a
+problem: `C:\Users\` either way of slashing, also as a tool's JSON escapes it, or `/home/` followed by a name and
+more path, a slash and then a folder or a file that isn't only digits, as in `/home/louis/src`. A folder that leaked
+goes on past the user's name, and a user's name can't be told from a site's place by its spelling, so a bare
+`/home/morning`, one of louis-agent.dev's own places, isn't a problem, and nor is `/home/demos/2`, the second page of
+a place. A bare name is left to the person who reads the run before it is published. Inside a web address, where
+`/home/` follows a host's or a folder's name, it isn't a path at all.
 
 Each problem is a `PublishProblem`: its kind, a `PublishProblemKind`, and where it is, the path of its field in the
 run's JSON, such as `conversations[0].repeats[0].turns[0].transcript.calls[1].result`. Every problem is handed back
@@ -119,8 +136,9 @@ judge model marks each criterion with its reason and a person can overrule it, a
 several times. A line under the tiles says that a recorded run plays back for nothing.
 
 Then the page reads the run and, when there is one, its note. The third band says plainly that this is a published
-snapshot, not a live test: the day it ran, the commit and why it was picked when the note says them, and the
-agent's model and the judge's. Under that line are the run's figures, each asked of the run's own record: how many
+snapshot, not a live test, and that its figures count this one run, since another run can score differently. It
+says the day it ran, the commit and why it was picked when the note says them, and the agent's model and the
+judge's. Under that line are the run's figures, each asked of the run's own record: how many
 conversations passed of how many, the repeats, both costs (unknown when none was priced, never 0) and the facts and
 criteria met. The figures' names are the admin's own words, and so is how each is said: the page asks the same
 `EvalsWords` sayings the admin's run page does, for a cost, a count of marks met and the passed line under the big

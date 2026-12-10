@@ -3,6 +3,7 @@ using LouisAgent.Evals.Contracts.Runs;
 using LouisAgent.Evals.Contracts.Runs.Models;
 using LouisAgent.Evals.Contracts.Transcripts;
 using LouisAgent.Web.Evals.Public.Checks;
+using LouisAgent.Web.Evals.Public.Runs;
 
 namespace LouisAgent.Web.Evals.Public.Tests.Checks;
 
@@ -36,6 +37,25 @@ public class PublishedRunCheckTests
         (PublishProblemKind.Key, "Authorization: Bearer eyJhbGciOiJIUzI1NiJ9abcdef"),
         (PublishProblemKind.Key, """{"ApiKey": "la_0123456789abcdefABCDEF"}"""),
         (PublishProblemKind.Key, "Agent__ApiKey=0123456789abcdefXYZ"),
+        (PublishProblemKind.Key, "github_pat_11AbCdEf0123456789xyzXYZ"),
+        (PublishProblemKind.Key, "gho_AbCdEf0123456789AbCdEf"),
+        (PublishProblemKind.Key, "ghu_AbCdEf0123456789AbCdEf"),
+        (PublishProblemKind.Key, "ghs_AbCdEf0123456789AbCdEf"),
+        (PublishProblemKind.Key, "ghr_AbCdEf0123456789AbCdEf"),
+        (PublishProblemKind.Key, "ntn_0123456789AbCdEfXYZ"),
+        (PublishProblemKind.Key, "secret_0123456789AbCdEfXYZ"),
+        (PublishProblemKind.Key, "tvly-dev-0123456789AbCdEf"),
+        (PublishProblemKind.Key, "re_0123456789AbCdEfXYZ"),
+        (PublishProblemKind.Key, "AIzaSyA0123456789AbCdEfXYZ"),
+        (PublishProblemKind.Key, "x-api-key: 0123456789abcdefXYZ"),
+        (PublishProblemKind.Key, """{"NotionApiToken": "0123456789abcdefXYZ"}"""),
+        (PublishProblemKind.Key, "GitHubToken=0123456789abcdefXYZ"),
+        (PublishProblemKind.Key, "ClientSecret: 0123456789abcdefXYZ"),
+        (PublishProblemKind.Key, "Site__AuditHashKey=0123456789abcdefXYZ"),
+        (PublishProblemKind.Key, "VisitorSalt=0123456789abcdefXYZ"),
+        (PublishProblemKind.Key, "Server=db;User Id=sa;Password=Hunter2;"),
+        (PublishProblemKind.Key, "Pwd=Hunter2"),
+        (PublishProblemKind.Key, "postgres://louis:Hunter2@sessions-db:5432/app"),
         (PublishProblemKind.EmailAddress, "write to louis@louis-agent.dev today"),
         (PublishProblemKind.EmailAddress, "mail someone@notexample.com"),
         (PublishProblemKind.MachinePath, @"C:\Users\louis\RiderProjects"),
@@ -52,8 +72,9 @@ public class PublishedRunCheckTests
         select new TestCaseData(field, finding.Kind, finding.Text).SetArgDisplayNames(field, finding.Text);
 
     /// <summary>
-    /// A run with keys only named, example.com addresses, local addresses, a web page's own /home, a site's own places
-    /// under /home and a flip with no note holds nothing to keep it back.
+    /// A run with keys only named, words that only look like a key's start, example.com addresses, local addresses, an
+    /// address with a user but no password, a web page's own /home, a site's own places under /home and a flip with no
+    /// note holds nothing to keep it back.
     /// </summary>
     [Test]
     public void ACleanRun_HasNoProblem()
@@ -106,6 +127,32 @@ public class PublishedRunCheckTests
         }));
     }
 
+    /// <summary>A note with a short commit and a plain line of why holds nothing to keep it back.</summary>
+    [Test]
+    public void ACleanNote_HasNoProblem()
+    {
+        var note = new PublishedRunNote("9ac84a959", "The guide's latest run, with mail to hello@example.com.");
+
+        Assert.That(PublishedRunCheck.FindProblems(note), Is.Empty);
+    }
+
+    /// <summary>A key, an address or a machine's path in the note is found at the note's field it is in.</summary>
+    [TestCase("commit", PublishProblemKind.Key, "ghp_AbCdEf0123456789AbCdEf0123456789abcd")]
+    [TestCase("commit", PublishProblemKind.EmailAddress, "louis@louis-agent.dev")]
+    [TestCase("commit", PublishProblemKind.MachinePath, "/home/louis/src/README.md")]
+    [TestCase("why", PublishProblemKind.Key, "ghp_AbCdEf0123456789AbCdEf0123456789abcd")]
+    [TestCase("why", PublishProblemKind.EmailAddress, "louis@louis-agent.dev")]
+    [TestCase("why", PublishProblemKind.MachinePath, @"C:\Users\louis\RiderProjects")]
+    public void AFindingInTheNote_IsFoundInItsField(string field, PublishProblemKind kind, string text)
+    {
+        string At(string where, string clean) => where == field ? $"{clean} {text}" : clean;
+        var note = new PublishedRunNote(At("commit", "9ac84a959"), At("why", "The guide's latest run."));
+
+        var problems = PublishedRunCheck.FindProblems(note);
+
+        Assert.That(problems, Is.EqualTo(new[] { new PublishProblem(kind, field) }));
+    }
+
     /// <summary>
     /// A finished run with every string field filled, each clean but close to a finding; <paramref name="field"/>
     /// gets <paramref name="text"/> added.
@@ -117,16 +164,21 @@ public class PublishedRunCheckTests
 
         var call = new ToolCallTranscript(At($"{Turn}.transcript.calls[0].tool", "ReadDoc"),
             At($"{Turn}.transcript.calls[0].input", """{"path":"src/docs/README.md"} {"path":"/home/morning"}"""),
-            At($"{Turn}.transcript.calls[0].result", "Served at http://127.0.0.1:5082/docs, see the ApiKey setting."));
+            At($"{Turn}.transcript.calls[0].result",
+                "Served at http://127.0.0.1:5082/docs, see ApiKey and task-based-asynchronous-pattern-tap."));
         var page = new PageTranscript(At($"{Turn}.transcript.page.url", "https://louis-agent.dev/docs/home/start"),
             At($"{Turn}.transcript.page.title", "Start"),
             At($"{Turn}.transcript.page.text",
-                "Keys start with sk-ant- and go as Bearer <key>. The demos are at /home/demos/2 and /home/2."));
+                """
+                Keys start with sk-ant- and go as Bearer <key>. The demos are at /home/demos/2 and /home/2.
+                It passes cancellationToken: cancellationToken to mongodb://sessions-mongo:27017/louis_agent.
+                The code is cloned from ssh://git@github.com/x.
+                """));
         var transcript = new TurnTranscript(At($"{Turn}.transcript.ask", "Who do I write to?"),
             At($"{Turn}.transcript.answer", "Mail hello@example.com or sales@shop.example.com, from the /home page."),
             [call], TimeSpan.FromSeconds(6), At($"{Turn}.transcript.error", "No error, a token was sent."), page);
         var fact = new Mark(At($"{Turn}.facts[0].text", "no-error"), true,
-            At($"{Turn}.facts[0].reason", "No error."));
+            At($"{Turn}.facts[0].reason", "None in Architecture_NoFileInCore_BuildsAProcessCommandLineAsOneString."));
         var criterion = new Mark(At($"{Turn}.criteria[0].text", "Names the address"), false,
             At($"{Turn}.criteria[0].reason", "It doesn't. The visitor is now on /home/top."))
         { Flip = new Flip(Started, note) };

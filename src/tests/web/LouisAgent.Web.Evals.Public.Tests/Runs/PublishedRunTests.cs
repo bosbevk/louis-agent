@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Net;
 using System.Text.Json;
 using LouisAgent.Evals.Contracts.Grading;
@@ -134,6 +135,46 @@ public class PublishedRunTests
         Assert.That(read.Run, Is.Null);
     }
 
+    /// <summary>A file the site can't open, or isn't allowed to, is unreadable, never a crash of the page.</summary>
+    [Test]
+    public async Task ARead_OfAFileTheSiteCantOpen_IsUnreadable()
+    {
+        Exception[] failures = [new IOException("The disk failed."), new UnauthorizedAccessException("No access.")];
+
+        foreach (var failure in failures)
+        {
+            var read = await new PublishedRun(new SiteFilesThatThrow(failure), "guide").ReadAsync();
+
+            Assert.That(read.Outcome, Is.EqualTo(PublishedRunOutcome.Unreadable), failure.GetType().Name);
+            Assert.That(read.Run, Is.Null);
+        }
+    }
+
+    /// <summary>A site that takes longer than its client waits is unreadable.</summary>
+    [Test]
+    public async Task ARead_OfASiteThatTakesTooLong_IsUnreadable()
+    {
+        var http = new HttpClient(new NeverAnswers())
+        {
+            BaseAddress = new Uri("http://localhost/"),
+            Timeout = TimeSpan.FromMilliseconds(50)
+        };
+
+        var read = await new PublishedRun(new SiteFilesOverHttp(http), "guide").ReadAsync();
+
+        Assert.That(read.Outcome, Is.EqualTo(PublishedRunOutcome.Unreadable));
+        Assert.That(read.Run, Is.Null);
+    }
+
+    /// <summary>A read the caller called off is the caller's, and comes through, never as a failing site.</summary>
+    [Test]
+    public void ARead_TheCallerCalledOff_Throws()
+    {
+        var published = new PublishedRun(new SiteFilesThatThrow(new OperationCanceledException()), "guide");
+
+        Assert.ThrowsAsync<OperationCanceledException>(published.ReadAsync);
+    }
+
     /// <summary>The site's files, holding these paths and their text.</summary>
     private static SiteFilesFake Files(params (string Path, string Text)[] files) =>
         new(files.ToDictionary(file => file.Path, file => file.Text));
@@ -151,5 +192,17 @@ public class PublishedRunTests
             Status = RunStatus.Finished,
             EndedAt = Started.AddSeconds(33)
         };
+    }
+
+    /// <summary>A site that never answers, so only the client's own wait ends the request.</summary>
+    private sealed class NeverAnswers : HttpMessageHandler
+    {
+        /// <inheritdoc />
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,
+            CancellationToken cancellationToken)
+        {
+            await Task.Delay(Timeout.Infinite, cancellationToken);
+            throw new UnreachableException();
+        }
     }
 }

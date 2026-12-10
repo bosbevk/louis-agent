@@ -69,6 +69,21 @@ public class PublishedGuideRunTests
         });
     }
 
+    /// <summary>
+    /// The note passes the check too, and its why is a visitor's words, with no colon and no semicolon in them.
+    /// </summary>
+    [Test]
+    public void TheNote_HoldsNothingTheCheckKeepsBack()
+    {
+        var note = Read<PublishedRunNote>(Reader.NotePath);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(PublishedRunCheck.FindProblems(note), Is.Empty);
+            Assert.That(note.Why, Does.Not.Contain(':').And.Not.Contain(';'));
+        });
+    }
+
     /// <summary>The site's reader finds the run and its note where the page asks for them.</summary>
     [Test]
     public async Task TheSitesReader_FindsTheRunAndItsNote()
