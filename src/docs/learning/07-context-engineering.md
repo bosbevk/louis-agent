@@ -582,6 +582,20 @@ nobody made. The recordings showed it plainly. Haiku at low effort copied the pa
 it made in the request after reading the skill, a request with no thinking, and in none of the calls it made
 beside the read.
 
+Code that speaks to the model is a prompt too. The note first said "someone else wrote to it, such as the
+visitor", and in two of three plays Haiku told the visitor that someone else had asked about parking. Only the
+person can write in a business's window, so the note now says it was the person, in that window, and the next run
+passed the window conversation three times out of three. The note also had to be recorded. A free replay plays
+every tool's answer back, so the business never runs there and its server can't be asked; the note is now kept
+with the recording like a fetch or the clock, and the replay hands it back, so ADR 0134's "a replay is a whole run
+that costs nothing" still holds. The last run on Haiku 5.5 at low passed 52 of 54 plays, for $0.10 of the guide's
+own calls and $1.26 for the judge.
+
+A small local model reads a shorter voice of its own, `voice.qwen3.5.md`, the same eight Nevers in under half the
+words. On `qwen3.5:4b` with thinking off it passed 4 of 18 conversations in one free run, against 5 of the 12 the
+eval held before. One repeat on a 4B model is noisy, so that says the short voice didn't break it, not that it
+helped.
+
 The lesson is about where a rule lives, not only how it reads. Always loaded or read on demand, a prompt or code:
 each place changes how hard the model weighs it, and a run with recordings shows which one it needed.
 
