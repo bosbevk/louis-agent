@@ -342,7 +342,10 @@ What a page asks of a run, its counts, cost, time, first miss and order, is `Run
 `LouisAgent.Evals.Tests`. The admin's eval pages are `LouisAgent.Web.Evals.Tests`, in `src/tests/web/`: the client
 over a stub of the API, its starts and stops, the addresses, and each page with bUnit over `EvalPagesHost`, a stub of
 every route the pages read and call, with a fake clock the tests move, so a going run is followed and stopped
-without waiting. The design is in [LouisAgent.Web.Evals](LouisAgent.Web.Evals.md).
+without waiting. The design is in [LouisAgent.Web.Evals](LouisAgent.Web.Evals.md). A run a site publishes is
+`LouisAgent.Web.Evals.Public.Tests`, beside it: the run and its note read over a stub of the site, the check that
+puts each kind of finding in every field of a run, the public addresses, and the area, which never brings the
+admin's pages. The design is in [LouisAgent.Web.Evals.Public](LouisAgent.Web.Evals.Public.md).
 
 ## Structure
 

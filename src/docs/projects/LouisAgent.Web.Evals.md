@@ -1,7 +1,8 @@
 # LouisAgent.Web.Evals — design
 
 > **Kind:** Razor library (`net11.0`, runs in the browser) · **Path:** `src/web/LouisAgent.Web.Evals/` ·
-> **References:** LouisAgent.Web, LouisAgent.Web.Docs, LouisAgent.Evals.Contracts · **Used by:** LouisAgent.Site, naming `.Evals()` among its areas
+> **References:** LouisAgent.Web, LouisAgent.Web.Docs, LouisAgent.Evals.Contracts · **Used by:** LouisAgent.Site, naming `.Evals()` among its areas, and
+> [LouisAgent.Web.Evals.Public](LouisAgent.Web.Evals.Public.md), whose public addresses answer its `IRunAddresses`
 
 ![The admin's eval pages: the routes read and every address in one place, the evals' page that starts a run, and the words its code picks](diagrams/LouisAgent.Web.Evals.svg)
 

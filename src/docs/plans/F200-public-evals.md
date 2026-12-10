@@ -213,6 +213,14 @@ design review recommends it, since it decides what the evals expose. It would ne
   under Louis's "findings go for investigation".
 - 2026-12-10, Louis: "paid run and adr approved". Step 8's live runs, about $6, may go ahead, and ADR 0134 has its
   line: a public page shows only a run published with its site, picked by a person and passed by the check.
+- 2026-12-10, step 3, the investigator's picks under Louis's "findings go for investigation". The check reads every
+  field by walking the run as `RunJson` writes it, "where" being the JSON path, so a field added later is read with no
+  list to keep; and `RunJson.Options` refuses a key written twice, so a hand-edited file can't hold text the record
+  never shows. The public pages, the reader, the check and `PublicEvalsArea` move to a project of their own,
+  `LouisAgent.Web.Evals.Public` (not packable, on `LouisAgent.Web.Evals`), since one shared assembly would route
+  `/evals` on every site naming `.Evals()`, the code-review app too, with no reader behind it (ADR 0092: nobody is
+  made to take what they don't use). Its namespaces follow its folders, and its tests are
+  `LouisAgent.Web.Evals.Public.Tests`.
 
 ---
 [Docs index](../README.md) · Related: [Plans](README.md) · [LouisAgent.Web.Evals](../projects/LouisAgent.Web.Evals.md)
