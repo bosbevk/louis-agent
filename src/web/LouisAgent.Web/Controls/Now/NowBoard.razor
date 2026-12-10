@@ -5,6 +5,10 @@
 @using LouisAgent.Web.Controls.Now.Parts
 @using LouisAgent.Web.Now
 <div class="now-board row g-4">
+    @if (!InABand && !Report.GitHubActivityAvailable)
+    {
+        <p class="col-12 small text-body-secondary" role="status">@Said[NowPart.GitHubActivityUnavailable]</p>
+    }
     <section id="@PlaceOf(BusyPlace)" class="now-busy @BusyColumn">
         @if (!InABand)
         {
@@ -18,6 +22,10 @@
                       Delay="@delay"><span class="@IdClasses">@item.Id</span>@if (LastWorkedOnOf(item) is { } worked)
                     {
                         <text>, @worked</text>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(item.Detail))
+                    {
+                        <span class="d-block small text-body-secondary mt-2">@item.Detail</span>
                     }</Tile>
             }
         </TileRow>
@@ -33,12 +41,39 @@
                         <TimelineEntry>
                             <When>@NowWords.FormatDay(day.Day)</When>
                             <ChildContent>
-                                <ul>
-                                    @foreach (var shipped in day.Items)
-                                    {
-                                        <li>@shipped.Headline <span class="@IdClasses">@shipped.Id</span></li>
-                                    }
-                                </ul>
+                                @if (day.Items.Any(item => !item.IsFix))
+                                {
+                                    <ul>
+                                        @foreach (var shipped in day.Items.Where(item => !item.IsFix))
+                                        {
+                                            <li>@shipped.Headline <span class="@IdClasses">@shipped.Id</span>
+                                                @if (!string.IsNullOrWhiteSpace(shipped.Detail))
+                                                {
+                                                    <span class="d-block small text-body-secondary">
+                                                        @shipped.Detail
+                                                    </span>
+                                                }
+                                            </li>
+                                        }
+                                    </ul>
+                                }
+                                @if (day.Items.Any(item => item.IsFix))
+                                {
+                                    <p class="mb-1 small fw-semibold">@Said[NowPart.FixNotesTitle]</p>
+                                    <ul>
+                                        @foreach (var shipped in day.Items.Where(item => item.IsFix))
+                                        {
+                                            <li>@shipped.Headline <span class="@IdClasses">@shipped.Id</span>
+                                                @if (!string.IsNullOrWhiteSpace(shipped.Detail))
+                                                {
+                                                    <span class="d-block small text-body-secondary">
+                                                        @shipped.Detail
+                                                    </span>
+                                                }
+                                            </li>
+                                        }
+                                    </ul>
+                                }
                                 <TagList Tags="@NowWords.SayChips(Said, day)"/>
                             </ChildContent>
                         </TimelineEntry>

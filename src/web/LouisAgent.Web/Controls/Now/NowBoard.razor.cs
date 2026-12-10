@@ -9,10 +9,9 @@ namespace LouisAgent.Web.Controls.Now;
 
 /// <summary>
 /// What we are busy with and what landed lately, drawn from a now report: the busy work as tiles, each with its badge,
-/// its id and the day it was last worked on and a bar for its parts, beside what shipped, newest day first, each
-/// day's headlines and its chips, and under both where it's going, the roadmap's milestones as numbered steps. On a
-/// page that asks, each of the three parts has its own address. In a band it draws only the first three tiles, in a
-/// row, as a taste of the page.
+/// its id and the day it was last worked on and a bar for its parts, beside what shipped, newest day first, with short
+/// progress details and fix examples, and under both where it's going, the roadmap's milestones as numbered steps. On
+/// a page that asks, each part has its own address. In a band it draws only the first three tiles, in a row.
 /// </summary>
 /// <remarks>
 /// Composite, in Razor, as <see cref="TileRow"/> and <see cref="History.Timeline"/> are: the board only lays out the

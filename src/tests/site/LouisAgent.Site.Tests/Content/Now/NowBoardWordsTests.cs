@@ -54,6 +54,20 @@ public class NowBoardWordsTests
         });
     }
 
+    [Test]
+    public void TheSiteWords_KeepThePartialReportNotice()
+    {
+        using var ctx = new BunitContext();
+        var report = SampleNow.Report with { GitHubActivityAvailable = false };
+
+        var text = ctx.Render<NowBoard>(parameters => parameters
+                .Add(board => board.Report, report)
+                .Add(board => board.Words, NowBoardWords.Words))
+            .Find("[role='status']").TextContent;
+
+        Assert.That(text, Does.Contain("only shows Notion work"));
+    }
+
     /// <summary>The board in the site's words still shows each busy piece's id beside it.</summary>
     [Test]
     public void TheBoard_StillShowsTheIds()

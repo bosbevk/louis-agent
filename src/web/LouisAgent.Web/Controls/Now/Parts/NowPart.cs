@@ -18,6 +18,9 @@ public enum NowPart
     /// <summary>The heading over what landed lately, day by day.</summary>
     ShippedTitle,
 
+    /// <summary>A brief status line when the recent GitHub activity could not be read.</summary>
+    GitHubActivityUnavailable,
+
     /// <summary>A busy tile's badge when its work names parts: how many are in, of how many.</summary>
     PartsIn,
 
@@ -44,6 +47,9 @@ public enum NowPart
 
     /// <summary>A day's chip that counts the features and cleanups that landed.</summary>
     Shipped,
+
+    /// <summary>The short list of examples from a day's fixes.</summary>
+    FixNotesTitle,
 
     /// <summary>A day's chip when one fix landed.</summary>
     Fix,

@@ -7,7 +7,7 @@ namespace LouisAgent.Site.Pages.About;
 
 /// <summary>
 /// The work going on behind the site, at <c>/now</c>: what we are busy with, what was finished day by day and what
-/// comes next, as the site's host last read it from GitHub, with when that was. When the host has no report, the page
+/// comes next, as the site's host last read it from Notion and GitHub, with when that was. When the host has no report, the page
 /// says the work couldn't be fetched and links the records on GitHub.
 /// </summary>
 /// <remarks>
