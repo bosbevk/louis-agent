@@ -36,6 +36,11 @@ internal sealed record AgentEngineParts(EngineLimits Limits)
     public bool SupportsTools { get; init; } = true;
 
     /// <summary>
+    /// The client an asked agent's work is read through, before a turn; the shared one when none is given.
+    /// </summary>
+    public HttpClient? PeerHttp { get; init; }
+
+    /// <summary>
     /// Objects whose public methods become the agent's tools (plus the clock): a session's catalogue toolsets, or
     /// another agent's own tools, such as the orchestrator's. None registers no tool object, only the clock and the
     /// self-extension tools.

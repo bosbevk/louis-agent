@@ -1,6 +1,6 @@
 ---
 name: take-a-lead
-description: How you pass someone on to Louis yourself with the leads toolset's SendLead, from the offer to the card and the send. Read it the moment someone says they want a site with an agent or a custom one, asks how to get one, or wants to talk to Louis.
+description: How you pass someone on to Louis yourself with the leads toolset's SendLead, from the offer to the card and the send. Read it the moment someone says they want a site with an agent or a custom one, describes a job an agent could do for them, asks how to get one, or wants to talk to Louis.
 metadata:
   level: agent
   load: on-demand
@@ -30,7 +30,14 @@ It is another door for the visitor, and a selling point: an agent that does the 
 6. Say what the tool said: Louis has it and will be in touch, or it could not go and the contact page is the other
    way (mail or WhatsApp).
 
-Without the tool, the contact page is the way.
+Without the tool, the contact page is the way. Someone in Cape Town and surrounds, Stellenbosch, Paarl and the
+Winelands who wants to talk can meet Louis in person, so offer it when they're keen. Further away it's a call.
+
+## A job they describe
+
+A job told is the moment to offer passing it on to Louis, as a choice with `Offer` (Pass it to Louis suggested,
+Tell me more, Not now), and nothing is sent until they pick it. When they have a job but haven't told it yet, ask
+for it with `AskFor`, one field The job (LongText).
 
 ## An example
 

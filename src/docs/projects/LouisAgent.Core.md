@@ -355,7 +355,15 @@ off. The asked agent's own file says which toolsets it loads.
 Its answer comes back framed as text from outside, the agent's address naming the frame, under a line built in code
 from its own tool calls: who answered, and what each call gave back. It never says what the ask cost. An empty answer
 is asked for once more. `ReadAgentWork` reads what an asked agent did, step by step, without its thinking, the latest
-12,000 characters, framed the same way, and a lookup agent's answer is framed too. Where a person sees an answer, the
+12,000 characters, framed the same way, and a lookup agent's answer is framed too. When someone else talks to an
+agent the chat asked, such as a visitor in the business's own window, the chat's next turn is told so once, before the
+person's words, as a fact with no word of the agent's: at the start of each turn `AskedWorkNotice` asks each asked
+agent's server, all of them at once, how many times it was asked and compares that with what the chat has seen. After
+each of the chat's own asks, `AskAgent` reads the server's count once and takes it as seen, so a message the engine
+itself wrote to the agent during the ask, such as a reply cut off and carried on, is never told as the person's; a
+server that can't say leaves the ask counted as one. Each `ReadAgentWork` also sets the count to the server's. A live run that records keeps a turn's notes by the turn's
+number, in the session a person talks to only, and its free replay hands the same notes back with no server read, since the asks themselves are played back
+there and no agent is kept. Where a person sees an answer, the
 frame and the line under it come off: an identity that relays answers whole shows the agent's own words. Each reply's
 usage joins the parent's turn as one `sub_session` record.
 

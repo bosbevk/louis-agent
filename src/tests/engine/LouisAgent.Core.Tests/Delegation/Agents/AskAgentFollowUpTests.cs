@@ -91,15 +91,16 @@ public class AskAgentFollowUpTests
         var answers = await AskInOneChat(Tools(handler), chat, ("testprod", "Is a dog allowed?"),
             ("TestProd", "Book the garden room for Friday."));
 
-        using var followUp = JsonDocument.Parse(handler.Requests[2].Body!);
+        using var followUp = JsonDocument.Parse(handler.Requests[3].Body!);
         Assert.Multiple(() =>
         {
             Assert.That(Calls(handler),
                 Is.EqualTo(new[]
                 {
                     "POST /v1/sessions", "POST /v1/sessions/sess_child/messages",
-                    "POST /v1/sessions/sess_child/messages"
-                }));
+                    "GET /v1/sessions/sess_child/work", "POST /v1/sessions/sess_child/messages",
+                    "GET /v1/sessions/sess_child/work"
+                }), "after each ask its work is read, so what the engine wrote there is seen with it");
             Assert.That(followUp.RootElement.GetProperty("message").GetString(),
                 Is.EqualTo("Book the garden room for Friday."));
             Assert.That(chat.Open.Single().Address?.ToString(), Is.EqualTo("testprod"));
@@ -126,7 +127,29 @@ public class AskAgentFollowUpTests
             Assert.That(answers[1], Does.Contain("\">\nBooked for Friday.").And.EndWith("did: SendLead: Sent.]"));
             Assert.That(work.Calls().Select(call => call.Name), Is.EqualTo(new[] { "SendLead" }));
             Assert.That(work.Events.Count(e => e.Type == "message_stop"), Is.EqualTo(2), "both replies");
+            Assert.That(chat.Open.Single().SeenAsks, Is.EqualTo(2), "this chat saw both of its own asks");
         });
+    }
+
+    /// <summary>
+    /// What the engine itself wrote to the agent during this chat's own ask, a reply cut off and carried on, is seen
+    /// with the ask, so the next turn isn't told someone else wrote there.
+    /// </summary>
+    [Test]
+    public async Task TheEnginesOwnNoticesDuringAnAsk_AreSeenWithIt()
+    {
+        const string work = """
+                            {"session_id":"sess_child","steps":[{"kind":"asked","text":"Is a dog allowed?"},
+                            {"kind":"asked","text":"Carry on from where you stopped."},{"kind":"said","text":"Yes."}]}
+                            """;
+        var handler = new StubHandler(request => request.Method == HttpMethod.Get
+            ? Json(HttpStatusCode.OK, work)
+            : Answer(request));
+        var chat = new SubSessionRegistry(new DelegationLimits());
+
+        await AskInOneChat(Tools(handler), chat, ("testprod", "Is a dog allowed?"));
+
+        Assert.That(chat.Open.Single().SeenAsks, Is.EqualTo(2));
     }
 
     /// <summary>Each address has a conversation of its own, and a later ask picks the one with its address.</summary>

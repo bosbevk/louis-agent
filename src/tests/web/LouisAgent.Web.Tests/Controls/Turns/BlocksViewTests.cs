@@ -127,6 +127,42 @@ public class BlocksViewTests
     }
 
     /// <summary>
+    /// Words written before a refused call, beside the call that then carried the same answer, are drawn once: the
+    /// refused call showed the visitor nothing.
+    /// </summary>
+    [Test]
+    public void WordsBeforeARefusedCall_BesideTheCallThatCarriesThem_AreDrawnOnce()
+    {
+        using var ctx = new BunitContext();
+        ctx.Services.AddSingleton(new ChatText());
+        const string offer = """{"answer":"Two ways in.","question":"Next?","choices":[{"label":"A"},{"label":"B"}]}""";
+        Block[] blocks =
+        [
+            new() { Kind = BlockKind.Text, Text = "Two ways in." },
+            new()
+            {
+                Kind = BlockKind.Tool,
+                ToolName = "Offer",
+                ToolInput = offer,
+                ToolResult = "Error: not offered.",
+                ToolFailed = true
+            },
+            new()
+            {
+                Kind = BlockKind.Tool,
+                ToolName = "Offer",
+                ToolInput = offer,
+                ToolResult = "Offered."
+            }
+        ];
+
+        var cut = ctx.Render<BlocksView>(p => p.Add(x => x.Blocks, [.. blocks]).Add(x => x.ShowWork, false));
+
+        Assert.That(cut.FindAll(".markdown").Select(words => words.TextContent.Trim()),
+            Is.EqualTo(new[] { "Two ways in." }));
+    }
+
+    /// <summary>
     /// Words written beside the call that carries the answer, after the turn's last other call, are drawn from the
     /// call alone, once; words before that other call stay.
     /// </summary>

@@ -27,7 +27,16 @@ as `SITE_SECRETS_FOLDER`.
 
 A conversation may name a page, as the guide's does with `"page": "/"`. Its first ask then carries that page as a
 visitor's message would, read from the site's own `GET /v1/site/page?address=`, so the host must serve the site.
-A page the site doesn't have stops the run as could not finish, with its address.
+A page the site doesn't have stops the run as could not finish, with its address. A turn may name a page of its
+own, `"page": "/guesthouse-demo"`, when the person has moved there before it: that turn carries the new page, as the
+widget's next message would, and the turns after it carry none until another one moves.
+
+A turn may also say what the person wrote in an asked agent's own window before it, as a visitor carries on with a
+business on its demo page: `"window": {"agent": "seemeeu-guesthouse", "message": "Is there parking?"}`. The run
+sends that message to the session the business answered on when an earlier turn asked it, and asks the turn after.
+A window no earlier turn asked stops the run as could not finish, naming the agent. A replay sends nothing to the
+window, since the business's answers are played back and it never runs: the guide's turn after it gets what the live
+run told it, from the recording.
 
 Every eval route asks for the admin key, `Api:Admin:Key`, or `Api:ApiKey` when there is none. Read it from the
 site's store into your shell without printing it:

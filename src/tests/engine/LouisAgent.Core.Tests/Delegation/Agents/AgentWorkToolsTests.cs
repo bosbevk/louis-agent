@@ -73,11 +73,13 @@ public class AgentWorkToolsTests
     {
         var server = Server(HttpStatusCode.OK, ServerWork);
 
-        string text = await ReadAsync("testprod", Booking, new HttpClient(server));
+        var chat = Chat();
+        string text = await ReadAsync("testprod", Booking, new HttpClient(server), chat: chat);
 
         Assert.Multiple(() =>
         {
             Assert.That(text, Does.Contain("Asked: Book it"));
+            Assert.That(chat.Open.Single().SeenAsks, Is.EqualTo(2), "the chat has now seen both asks");
             Assert.That(text, Does.Contain("SendLead").And.Contain("Sent: the owner has it."));
             Assert.That(text, Does.Not.Contain("No email set."));
             Assert.That(server.Requests.Single().Url, Is.EqualTo("http://self.test/v1/sessions/sess_1/work"));
@@ -90,11 +92,14 @@ public class AgentWorkToolsTests
         Assert.That(await ReadAsync("testprod", Booking, new HttpClient(Server(HttpStatusCode.Conflict))),
             Does.Contain("Garden room, R150 a dog.").And.Contain("No email set."));
 
+    /// <summary>A chat with no agent asked yet.</summary>
+    private static SubSessionRegistry Chat() => new(new DelegationLimits());
+
     /// <summary>Reads as the chat whose registry keeps one asked agent, testprod, with this work.</summary>
     private static async Task<string> ReadAsync(string address, IReadOnlyList<SubSessionEvent> events,
-        HttpClient? http = null, DelegationLimits? limits = null)
+        HttpClient? http = null, DelegationLimits? limits = null, SubSessionRegistry? chat = null)
     {
-        var chat = new SubSessionRegistry(new DelegationLimits());
+        chat ??= Chat();
         await chat.AddAsync(new OpenSubSession(new Uri("http://self.test/"), "sess_1", "self", [],
             "testprod/voice-en", () => Task.CompletedTask)
         {

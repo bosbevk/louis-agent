@@ -20,10 +20,18 @@ a regex. ADR 0012 left open whether the real orchestrator keeps core or moves to
   local triage and the shared ledger. Louis answered *yes* (question 8, 2026-10-19).
 - **MCP is for tools**; A2A comes later at the edge, as an adapter behind `IChildTransport`.
 - **Credentials per peer and an allow-list** of who may delegate to whom (OWASP Agentic ASI03 and ASI07).
+- **The engine keeps an asker current with the agents it asked** (amended 2026-12-09, F198). When someone else talks
+  to an agent a chat asked, a visitor carrying on in the business's own window, the engine tells the asker once, at
+  the start of its next turn, as a fact; the agent's words come only through `ReadAgentWork`. A rule in the asker's
+  prompt didn't hold: Haiku 5.5 discounts instructions it read in a tool result, and an on-demand skill is one. So
+  code holds what a prompt couldn't ([0080](0080-a-tool-when-it-improves-the-prompt.md)), as Claude Code's
+  notifications and Microsoft Agent Framework's context providers keep a parent agent current with its children.
 
 ## Consequences
 
 - Puls's delegation and voorman share one tested path.
+- Each turn of a chat that asked an agent reads that agent's work from its server once, within the host's wait for a
+  read, and a server that can't say leaves the asker as it was.
 - What would reopen the tier: Phase 6 showing core's loop failing at something the Tool Runner does well that can't be
   fixed in core.
 
@@ -31,7 +39,8 @@ a regex. ADR 0012 left open whether the real orchestrator keeps core or moves to
 
 [Platform plan](../../../ROADMAP.md) (Phase 6) · [0012](../../../demos/louis-agent/docs/adr/0012-one-orchestrator-per-microservice.md) ·
 [0021](0021-minions-one-task-one-tool.md) · [0027](0027-engine-identities-and-packs.md) ·
-[0117](0117-one-address-for-every-agent-call.md) (amends the tools: one address for every agent call)
+[0117](0117-one-address-for-every-agent-call.md) (amends the tools: one address for every agent call) ·
+[0080](0080-a-tool-when-it-improves-the-prompt.md)
 
 ---
 [Docs index](../README.md) · Related: [Architecture](../architecture/README.md) · [Plans](../plans/README.md)

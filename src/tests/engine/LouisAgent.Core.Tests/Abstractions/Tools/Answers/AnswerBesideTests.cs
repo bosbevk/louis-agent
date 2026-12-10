@@ -49,4 +49,18 @@ public class AnswerBesideTests
 
         Assert.That(beside.Kept, Is.EqualTo(kept));
     }
+
+    /// <summary>
+    /// The text beside the call that carries the answer starts after the turn's last call that did other work; a
+    /// refused call showed the person nothing, so it doesn't end that work, and the words before it are still beside.
+    /// </summary>
+    [TestCase(new[] { AnswerPart.Words, AnswerPart.Refused, AnswerPart.Carries }, -1,
+        TestName = "A refused call between: no work")]
+    [TestCase(new[] { AnswerPart.Words, AnswerPart.Work, AnswerPart.Words, AnswerPart.Carries }, 1,
+        TestName = "Other work between: after it")]
+    [TestCase(new[] { AnswerPart.Work, AnswerPart.Words, AnswerPart.Refused, AnswerPart.Carries }, 0,
+        TestName = "Work, then a refused call: after the work")]
+    [TestCase(new[] { AnswerPart.Words, AnswerPart.Carries }, -1, TestName = "No call but the one: no work")]
+    public void TheLastWork_IsTheLastCallThatDidOtherWork(AnswerPart[] parts, int lastWork) =>
+        Assert.That(AnswerBeside.FindLastWork(parts), Is.EqualTo(lastWork));
 }

@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using LouisAgent.Evals.Files.Windows;
 
 namespace LouisAgent.Evals.Files;
 
@@ -19,4 +20,12 @@ public sealed record Turn(
     /// <summary>What the judge marks about the answer, each a plain sentence.</summary>
     [Description("What the judge marks about the answer, each a plain sentence.")]
     public IReadOnlyList<string> Criteria { get; init; } = [];
+
+    /// <summary>The page the person has moved to before this turn, sent with it; none when they stayed.</summary>
+    [Description("The page the person has moved to before this turn, starting with /; leave it out when they stayed.")]
+    public string? Page { get; init; }
+
+    /// <summary>What the person wrote in an asked agent's own window before this turn; none when they didn't.</summary>
+    [Description("What the person wrote in an asked agent's own window before this turn; leave it out when they didn't.")]
+    public WindowMessage? Window { get; init; }
 }

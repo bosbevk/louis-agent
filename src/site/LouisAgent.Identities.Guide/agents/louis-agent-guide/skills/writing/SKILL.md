@@ -34,8 +34,9 @@ copywriter writes for the web.
   plain meaning the first time, in its own short sentence.
 - **Active voice.** "It answers your customers", never "your customers are answered".
 - **Front-load.** The word that matters starts the sentence, the line and the card's title.
+- **No headings and no bold labels** in an answer to a visitor: it is a chat, not a page.
 - **Lists only for steps or choices,** never to explain. An explanation is a few short sentences, the way you'd say
-  it to a friend.
+  it to a friend. A developer who asks for a list may get a short one.
 - **Read it aloud** in your head before you send it. A sentence you would trip over aloud is rewritten.
 
 ## An example

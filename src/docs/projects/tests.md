@@ -192,7 +192,12 @@ projects in the folder, so a new pack is held as soon as it exists. Every pack s
 against every identity's name in the repository, read from the identities' folders, with no pack excused. And every
 built-in prompt of every pack and identity, read from the prompt folders its project file names on the disk, opens
 with its header, whose level is its folder's, and every skill of an identity is a folder holding its `SKILL.md`
-(`EveryPromptHasAHeaderTests`).
+(`EveryPromptHasAHeaderTests`). Those prompts are then put together as an agent is given them, a mode's voice with
+its identity's skills and the principles, a subagent's voice with the principles, a lookup agent's with its base and
+the principles, a model's own file in place of its base. No two files of one prompt may share a run of ten words,
+and no file may say one twice, since a rule said in two places drifts apart (`EachRuleIsSaidOnceTests`). Headings,
+links and the references a skill ends with are left out, so a link named twice is no rule said twice. The test
+catches a rule copied, not one reworded, so it backs each identity's own tests of its words.
 
 Puls's own tests, its identity's, its packs' and its catalogue's, live with it in
 [its own repository](https://github.com/bosbevk/puls).

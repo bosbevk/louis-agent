@@ -82,7 +82,11 @@ public sealed class AgentWorkTools(
         if (AgentLine.Pick(kept, parsed) is not { } open)
             return MessageText.Format(SubSessionToolMessage.AgentWorkNotAsked, notAsked);
 
-        var steps = await _server.ReadAsync(open) ?? open.Work.Steps();
+        var server = await _server.ReadAsync(open);
+        // What the server gave is now what this chat has seen of it.
+        if (server is not null) kept.Update(open.Handle, seen => seen with { SeenAsks = AgentWork.AsksIn(server) });
+
+        var steps = server ?? open.Work.Steps();
         return Latest(new OutsideSource(OutsideSourceKind.AgentAnswer, parsed.ToString()), Retell(steps));
     }
 

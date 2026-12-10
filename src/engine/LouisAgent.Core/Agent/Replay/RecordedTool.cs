@@ -22,9 +22,9 @@ namespace LouisAgent.Core.Agent.Replay;
 /// Decorator (Gang of Four), on Microsoft.Extensions.AI's own <see cref="DelegatingAIFunction"/>, which hands the
 /// tool's name, schema and method through, so the guards and the model see the same tool. It is the shape the web's
 /// seams take (<c>RecordedSearchProvider</c>), and Fowler's self-initializing fake, as the model's replay is: one
-/// pattern for every seam. Louis's picks (FX235): record tool results, a decorator on each tool rather than a step
-/// inside the guards or a subclass of the tool loop, and played back only with the model, as
-/// <c>ModelReplayChatClient</c> is, since a recorded answer belongs to the recorded model's call.
+/// pattern for every seam. It wraps each tool rather than a step inside the guards or a subclass of the tool loop, and
+/// plays back only with the model, as <c>ModelReplayChatClient</c> does, since a recorded answer belongs to the
+/// recorded model's call.
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0134-an-eval-is-one-file-of-conversations.md">ADR 0134: an eval is one file of conversations</seealso>
 public sealed class RecordedTool(AIFunction inner, ReplayStore store) : DelegatingAIFunction(inner)
@@ -50,8 +50,7 @@ public sealed class RecordedTool(AIFunction inner, ReplayStore store) : Delegati
     /// The trial a call now would be played back from, or none when the tool would run: what the audit asks before
     /// the call, so it never records as run a call that won't.
     /// </summary>
-    public string? PlayingBack() =>
-        ReplayTrial.Current is { Replaying: true } trial && SessionReplay.Current is { Model: true } ? trial.Of : null;
+    public string? PlayingBack() => ReplayTrial.PlayingBackTheModel?.Of;
 
     /// <summary>Records, plays back or just runs the call, by what the session's trial is doing.</summary>
     protected override async ValueTask<object?> InvokeCoreAsync(AIFunctionArguments arguments,

@@ -548,5 +548,66 @@ Claude. Context engineering includes sizing the instructions to whoever reads th
 proven out of harm's way while the other is tried. Nothing measures the small model on a shorter prompt yet: the
 guide's own files for it, and a run of its eval, are the next step.
 
+## One rule, one place, and code for what a prompt can't hold (F198, 2026-12-10)
+
+The guide's voice had grown by a line for every miss, until the same rule stood in three places, said three ways.
+A model doesn't see that as one rule said loudly. It sees three rules that nearly agree, and it obeys whichever
+it read last. So F198 cleaned it the way you'd clean a cupboard: each rule went back to the one file that owns it,
+the steps of each tool moved into the skill for that job, and Louis's story and the demos became skills the guide
+reads only when it needs them. A test now holds it. `EachRuleIsSaidOnceTests` reads every prompt as the model
+gets it, the voice with its skills and the principles, and fails on any run of ten words two of those files share.
+It catches a copy, not a rule reworded, so a person still reads the whole prompt before a change.
+
+It made the prompt smaller, which was the point. The guide's own always-loaded part (its voice, the skills that
+load always and the list of those read on demand) went from 9,896 tokens to 6,525, a third less, counted with
+Anthropic's free token counter for `claude-haiku-5-5`. Every chat pays for that part on every request, so a third
+off is a third off forever. The plan had asked for a quarter off the whole first request, which also carries the
+principles, the tools and the page, and that went from 20,213 tokens to 16,965 in the ledger: 16%, so the plan's own
+measure fell short of what it asked.
+
+The runs then showed the price of moving a rule out of the always-loaded part. A skill read on demand reaches the
+model as a tool result, and Haiku 5.5 is trained to weigh instructions in tool results less, since that is where
+prompt injection hides. Two rules about asking a showroom business live had moved into such a skill, and both
+slipped. The first, read the business's window before answering, turned out not to be a prompt's job at all. The
+guide can't see the window, so no wording could make it know when the visitor wrote there. The engine can: at
+the start of each turn it asks the business's server how many times it was asked, and when that number moved
+without the guide, it tells the guide once, as a fact, the way Claude Code tells its model what changed outside its
+view. That is ADR 0080 at work, a tool or code where it does the job better than another rule, and ADR 0031 now
+says it.
+
+The second rule, send the visitor's own question and nothing else, stayed a prompt's, because turning "ask them
+whether it has a sea view" into "Do you have a room with a sea view?" is judgement. It held only once three
+things were true together. The rule lived in the voice, so it was always loaded. The skill stopped pulling the
+other way, since "run it live" had invited the page's recorded question. And the rule said why: the business's
+window shows the message as the visitor's own words, so a copied "two of us and a dog" is a booking request
+nobody made. The recordings showed it plainly. Haiku at low effort copied the page's question in half the calls
+it made in the request after reading the skill, a request with no thinking, and in none of the calls it made
+beside the read.
+
+Code that speaks to the model is a prompt too. The note first said "someone else wrote to it, such as the
+visitor", and in two of three plays Haiku told the visitor that someone else had asked about parking. Only the
+person can write in a business's window, so the note now says it was the person, in that window, and the next run
+passed the window conversation three times out of three. The note also had to be recorded. A free replay plays
+every tool's answer back, so the business never runs there and its server can't be asked; the note is now kept
+with the recording like a fetch or the clock, and the replay hands it back, so ADR 0134's "a replay is a whole run
+that costs nothing" still holds.
+
+One rule had quietly said two things. "Two that answer, then the question" stood beside "answer the first in three
+short sentences" for when a visitor asks several things at once, and after the rework Haiku read the second: asked
+what it is, what it costs and who made it, it wrote three answers and then its question, and `guide-short-answers`
+fell to one or two passes in three. The rule now says two sentences and the question in both places. The last runs,
+three repeats each, are Haiku 5.5 at low 54 of 54 ($0.09 of the guide's own calls, $1.14 for the judge), and Sonnet
+5.5 at low 52 of 54 ($1.14 and $1.13). Sonnet's two misses were in conversations the last change didn't touch, one
+asking the guesthouse from the demos page and one not retelling the window's answer, and the run before it passed
+all 54.
+
+A small local model reads a shorter voice of its own, `voice.qwen3.5.md`, the same eight Nevers in under half the
+words. On `qwen3.5:4b` with thinking off it passed 4 of 18 conversations in one free run, against 5 of the 12 the
+eval held before. One repeat on a 4B model is noisy, so that says the short voice didn't break it, not that it
+helped.
+
+The lesson is about where a rule lives, not only how it reads. Always loaded or read on demand, a prompt or code:
+each place changes how hard the model weighs it, and a run with recordings shows which one it needed.
+
 ---
 [Learning write-ups](README.md) · [Goal](../GOAL.md)

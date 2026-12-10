@@ -69,6 +69,10 @@ public sealed class AskAgentTools(
 
     private readonly PeerSession _session = SessionOf(http, apiKey, usageSink, time, peers, peerKeys);
 
+    /// <summary>Reads a kept agent's whole work from its server, after this chat's own ask.</summary>
+    private readonly SessionWorkReader _work = new(new PeerHttp(http ?? PeerHttp.Shared, apiKey,
+        PeerHttp.KeysByPeer(peers, peerKeys ?? new Dictionary<string, string>())), limits.PeerWorkTimeout);
+
     /// <summary>
     /// A lookup agent's address goes here, on a path built the same way, with this instance's models for
     /// lookup agents.
@@ -156,13 +160,31 @@ public sealed class AskAgentTools(
             // The call that asked, so a host can show the agent's work under it.
             FunctionInvokingChatClient.CurrentContext?.CallContent.CallId, Asker()?.RelaysAnswersWhole == true);
         if (_slots.Take(ask.Scope, out string? parent) is { } limit) return limit;
+        string answer;
         if (SubSessionRegistry.Current is not { } kept || AgentLine.Pick(kept, agent.Address) is not { } open)
-            return await StartAsync(ask, peer, name, parent, SubSessionToolMessage.AgentAnswer, cancellationToken);
+            answer = await StartAsync(ask, peer, name, parent, SubSessionToolMessage.AgentAnswer, cancellationToken);
+        else
+            // Asked before in this chat: the message goes on that conversation, and one the peer dropped starts again.
+            answer = await _session.ContinueAsync(kept, open, ask.Message,
+                KindOf(ask, SubSessionToolMessage.AgentAnswer), ask.ToolUseId, ask.Scope, limits.PeerTimeout,
+                cancellationToken,
+                () => StartAsync(ask, peer, name, parent, SubSessionToolMessage.AgentAnswerAnew, cancellationToken));
 
-        // Asked before in this chat: the message goes on that conversation, and one the peer dropped starts again.
-        return await _session.ContinueAsync(kept, open, ask.Message, KindOf(ask, SubSessionToolMessage.AgentAnswer),
-            ask.ToolUseId, ask.Scope, limits.PeerTimeout, cancellationToken,
-            () => StartAsync(ask, peer, name, parent, SubSessionToolMessage.AgentAnswerAnew, cancellationToken));
+        await SeeAllAsksAsync(agent.Address, cancellationToken);
+        return answer;
+    }
+
+    /// <summary>
+    /// Counts as seen every ask the kept agent's server holds after this chat's own, the engine's own notices to it
+    /// among them, so only a later write in its window is told; a server that can't say leaves the count as it is.
+    /// </summary>
+    private async Task SeeAllAsksAsync(AgentAddress address, CancellationToken cancellationToken)
+    {
+        if (SubSessionRegistry.Current is not { } kept || AgentLine.Pick(kept, address) is not { } open) return;
+        if (await _work.ReadAsync(open, cancellationToken) is not { } steps) return;
+
+        int asks = AgentWork.AsksIn(steps);
+        kept.Update(open.Handle, seen => seen with { SeenAsks = Math.Max(seen.SeenAsks, asks) });
     }
 
     /// <summary>

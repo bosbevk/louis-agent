@@ -183,7 +183,7 @@ of the answer, and thinking is never part of it. The stream opens a new block wh
 written after a tool call is a block of its own, and the transcript puts a blank line between two blocks, as the
 chat draws each block on its own: the last word before a call never runs into the first word after it. After them comes the `answer` a call that asks the person carries in its input, the name
 `EndsTurnAttribute.Answer` gives it, a blank line between, when the call wasn't refused: that is what the person read
-over the cards. Text written after the turn's last call that carries no answer may be that same answer said
+over the cards. Text written after the turn's last call that did other work, a refused call not counting as one, may be that same answer said
 beside the call, often in other words. `AnswerBeside` decides, as it does for the chat: when at least six in ten of
 the shorter one's words are in the other, only the one with more words is read; otherwise both are, the text first. Each tool call is its name and its input, and its result is the result block whole, failed when
 the stream says so. An `error` event is the turn's error. An agent the turn asked streams its own events nested
@@ -206,14 +206,24 @@ refusal from the API is not caught here; stopping is the runner's.
 A conversation that names a page, such as the guide's on `/`, is sent that page as the site's widget would send it.
 `PageClient` asks the site's API for it, `GET /v1/site/page?address=`, over the same HTTP client the agent is asked
 with, once the play's session is open, since opening a session that records starts its trial afresh. The player
-sends the page with the first ask and with no later one, which is what the widget does for a visitor who stays on
-one page, and `SessionClient` puts it in the message's body under the wire's own key, leaving the key out when there
+sends the page with the first ask, and again only with a turn that names a page of its own (`"page"` on the turn),
+which is what the widget does: it sends the page once for a visitor who stays on it, and a new one when they have
+moved. So a conversation can start on the landing and carry on on a demo page, and `SessionClient` puts it in the message's body under the wire's own key, leaving the key out when there
 is none. A conversation may instead give its page in the eval file, as content (`GivenPage`: its url, its words and
 a title), which is sent with the first ask exactly as a page from the site would be, and the site is asked for
 nothing. That lets an eval hand the agent a page that is no page of the site, such as one with instructions hidden
 in it, and the reader refuses a conversation that both names a page and gives one. A conversation that names no
 page is played as before, and a run says whether it sent one in `PageSent`. The page sent is kept on the first
 turn's transcript, so the judge reads it, and a re-grade later too.
+
+A turn may also carry what the person wrote in an asked agent's own window before it (`"window"`, a
+`WindowMessage` of the agent's address and the message), as a visitor carries on with a business on its demo page.
+`AskedWindows` keeps, from each turn's stream, the session each asked agent answered on, which the stream names in
+the agent's own `message_start` inside its `sub_session` event, and sends the message there before the turn, its
+answer read whole and held to the same stops as a turn's. A window no earlier turn asked is the file's mistake, so
+it stops the run (`WindowNotAskedException`), naming the agent. A replay writes in no window: the asked agent's
+answers are played back there, so it never runs and has no session to write in, and what the person wrote reaches the
+asker only through what the live run recorded of it (part 9).
 
 ![A run's classes: the player asks over the sessions API and grades, the runner plays every conversation, the store keeps the run by its id, and the judge's answers go through its replay](diagrams/LouisAgent.Evals-runs.svg)
 
@@ -277,7 +287,9 @@ back from the trial too, and the page route is never asked. The result is a run
 like any other, of the kind replay, with `ReplayOf` naming the live run, in a file of its own.
 
 What the agent's tools answered is played back too, so a replay never reads the world again: a doc that changed
-since the live run, or a file that has gone, hands the model what it got then. A recording answers only the request
+since the live run, or a file that has gone, hands the model what it got then. So is what the engine told a turn
+about the agents it asked, when someone wrote in one's window since: the live turn's notes are kept by the turn's
+number, and its replay is handed the same notes without asking any server. A recording answers only the request
 it was made from. When a prompt, a tool or a criterion's words have changed, it holds no answer, and the replay
 stops as could not finish: the recording is out of date and a live run is needed. The agent's miss ends its turn in the stream's `replay_miss_error`, which the player turns into a
 `RecordingOutOfDateException`, the one place a harness failure is told apart from the agent's own error; the judge's

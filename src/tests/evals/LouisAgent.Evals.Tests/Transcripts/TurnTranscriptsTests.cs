@@ -85,6 +85,25 @@ public class TurnTranscriptsTests
     }
 
     /// <summary>
+    /// A refused call that would have carried the answer is no other call: words written before it, beside the call
+    /// that then carried the same answer, are still the answer said twice, read once.
+    /// </summary>
+    [Test]
+    public void WordsBeforeARefusedCall_BesideTheCallThatCarriesThem_AreReadOnce()
+    {
+        SessionEvent[] events =
+        [
+            Started(), Text("Two ways in."), ToolUse("t1", "Offer", """{"answer":"Two ways in.","question":"Q?"}"""),
+            ToolResult("t1", "Error: not offered.", failed: true),
+            ToolUse("t2", "Offer", """{"answer":"Two ways in.","question":"Q?"}"""), ToolResult("t2", "Offered.")
+        ];
+
+        var transcript = TurnTranscripts.Of(Ask, events, Took);
+
+        Assert.That(transcript.Answer, Is.EqualTo("Two ways in."));
+    }
+
+    /// <summary>
     /// Words written beside the call that carries the answer, after the turn's last other call, are the answer said
     /// twice: the person reads the call's own, once. Words before that other call stay.
     /// </summary>

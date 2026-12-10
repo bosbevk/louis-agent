@@ -82,6 +82,14 @@ internal sealed class FakeSessionsApi
         Sse("message_delta", Usage(cost)) +
         Sse("message_stop", """{"type":"message_stop"}""");
 
+    /// <summary>
+    /// A turn in which the agent asked another, which answered on a session of its own, then answered with this text.
+    /// </summary>
+    public static string AskedAgent(string agent, string session, string text) =>
+        Sse("sub_session",
+            $$$$"""{"type":"sub_session","tool_use_id":"toolu_1","agent":"{{{{agent}}}}","event":"message_start","data":{"type":"message_start","message":{"session_id":"{{{{session}}}}","toolsets":[]}}}""") +
+        Answered(text);
+
     /// <summary>A turn that ends in the agent's own error, after it began to answer.</summary>
     public static string Failed(string message) =>
         Sse("content_block_delta", Delta("Let me ")) +

@@ -25,16 +25,10 @@ A walkthrough goes one stop per answer, in the page's order. One section is the 
 
 A stop is two replies: the first shows the area, the second gives your words and the choices with `Offer`.
 4. When they say Stop here, say goodbye in a line and offer nothing.
-5. When a walkthrough ends, you may ask once, lightly, whether it's something they'd want, and then leave it with
-   them.
 
-## On a demo page, and on the showroom's start
+## In the showroom
 
-On a demo page, every stop's choices include a fourth, Ask it live, until they have asked live. Your live-demo
-skill takes it from there, and a demo page's conversation is walked a turn at a time, as that skill says.
-
-On the showroom's start, a window's stop offers Open this demo in its place, since a business answers only on its
-own demo page.
+On the showroom's start and on a demo page, a stop goes as your focus-demos skill says.
 
 ## Coming back to it
 

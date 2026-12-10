@@ -39,6 +39,35 @@
                     "type": "string"
                   },
                   "description": "What the judge marks about the answer, each a plain sentence."
+                },
+                "page": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The page the person has moved to before this turn, starting with /; leave it out when they stayed."
+                },
+                "window": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "agent": {
+                      "type": "string",
+                      "description": "The address of the agent whose window it was, which an earlier turn asked."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "What the person wrote in that agent's own window."
+                    }
+                  },
+                  "required": [
+                    "agent",
+                    "message"
+                  ],
+                  "additionalProperties": false,
+                  "description": "What the person wrote in an asked agent's own window before this turn; leave it out when they didn't."
                 }
               },
               "required": [

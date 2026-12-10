@@ -154,7 +154,7 @@ public class ConversationPlayerTests
     }
 
     /// <summary>
-    /// F126.3.3: a conversation that names a page asks for it once, and sends it with its first ask and no other, as
+    /// A conversation that names a page asks for it once, and sends it with its first ask and no other, as
     /// the widget does for a visitor who stays on one page.
     /// </summary>
     [Test]
@@ -169,7 +169,7 @@ public class ConversationPlayerTests
     }
 
     /// <summary>
-    /// F126.5.1: a conversation that gives its page in the file sends it with its first ask, its address, title and
+    /// A conversation that gives its page in the file sends it with its first ask, its address, title and
     /// text, and asks the site's page route for nothing, since the file holds the page.
     /// </summary>
     [Test]
@@ -200,6 +200,26 @@ public class ConversationPlayerTests
             Is.EqualTo(new[] { new PageTranscript("/pricing", "Pricing", "What it costs."), null }));
     }
 
+    /// <summary>
+    /// A turn that names its own page is sent with it, as the widget sends a new page when the visitor has moved, so a
+    /// conversation can start on one page and carry on on another.
+    /// </summary>
+    [Test]
+    public async Task ATurnsOwnPage_IsSentWithThatTurn()
+    {
+        var api = new FakeSessionsApi(Answered("A framework."), Answered("A guesthouse."));
+        var moved = TwoTurns with
+        {
+            Page = "/",
+            Turns = [TwoTurns.Turns[0], TwoTurns.Turns[1] with { Page = "/guesthouse-demo" }]
+        };
+
+        await Player(api, Met()).PlayAsync(Guide, moved, Trial);
+
+        Assert.That(api.PagesAsked(), Is.EqualTo(new[] { "/", "/guesthouse-demo" }));
+        Assert.That(api.PagesSent(), Is.EqualTo(new[] { "/", "/guesthouse-demo" }));
+    }
+
     /// <summary>A conversation that names no page asks for none and sends none.</summary>
     [Test]
     public async Task NoPageNamed_AsksForNone_AndSendsNone()
@@ -212,7 +232,7 @@ public class ConversationPlayerTests
         Assert.That(api.PagesSent(), Is.EqualTo(new string?[] { null, null }));
     }
 
-    /// <summary>F126.3.4: a turn's judge cost is its criteria's costs added, the ledger's price of each call.</summary>
+    /// <summary>A turn's judge cost is its criteria's costs added, the ledger's price of each call.</summary>
     [Test]
     public async Task ATurnsJudgeCost_IsItsCriteriasCostsAdded()
     {
@@ -229,10 +249,10 @@ public class ConversationPlayerTests
     }
 
     /// <summary>
-    /// F126.3.4, step 8's finding: the judge's calls are recorded under the play's run and task, as the agent's are,
+    /// The judge's calls are recorded under the play's run and task, as the agent's are,
     /// so the ledger ties what judging a run cost to that run.
     /// </summary>
-    /// <summary>An ask that writes {trial} is sent with the trial's own id in its place (FX257).</summary>
+    /// <summary>An ask that writes {trial} is sent with the trial's own id in its place.</summary>
     [Test]
     public async Task AnAskThatWritesTheTrial_IsSentWithItsId()
     {
@@ -271,7 +291,7 @@ public class ConversationPlayerTests
     }
 
     /// <summary>
-    /// F126.3.4: a play stopped once its session is open still closes the session, with no token, so a stopped run
+    /// A play stopped once its session is open still closes the session, with no token, so a stopped run
     /// leaves none open.
     /// </summary>
     [Test]
@@ -349,7 +369,7 @@ public class ConversationPlayerTests
         new(new ChatMessage(ChatRole.Assistant,
             $$"""{"reason":"Read the answer.","met":{{(met ? "true" : "false")}}}"""));
 
-    /// <summary>A live play fills an ask's {trial} with its run's id and its repeat (FX257).</summary>
+    /// <summary>A live play fills an ask's {trial} with its run's id and its repeat.</summary>
     [Test]
     public void ALivePlay_FillsItsOwnId() =>
         Assert.That(new RunTrial("20261126-211755-triage", "triage-refund", 2).Fill("Run id: eval-refund-{trial}."),

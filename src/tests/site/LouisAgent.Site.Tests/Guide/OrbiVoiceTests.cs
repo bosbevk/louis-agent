@@ -32,9 +32,12 @@ public class OrbiVoiceTests
     /// <summary>It is Orbi, Louis's AI agent, and his story is told as his, never as its own.</summary>
     [Test]
     public void TheVoice_IsOrbi_LouisAIAgent() =>
-        Assert.That(Voice(), Does.Contain("You are Orbi, Louis's AI agent")
-            .And.Contain("tell it as his, never as yours")
-            .And.Not.Contain("the AI version of Louis"));
+        Assert.Multiple(() =>
+        {
+            Assert.That(Voice(),
+                Does.Contain("You are Orbi, Louis's AI agent").And.Not.Contain("the AI version of Louis"));
+            Assert.That(Skill("about-louis"), Does.Contain("tell it as his, never as yours"));
+        });
 
     /// <summary>
     /// A decision is cards, never a question in words (F127.4.1, Louis: "would have given me three options"): every
@@ -51,23 +54,32 @@ public class OrbiVoiceTests
     public void TheSkills_OfferChoicesAsCards(string skill, string words) =>
         Assert.That(Skill(skill), Does.Contain(words));
 
-    /// <summary>Any other choice in the voice goes as cards too.</summary>
+    /// <summary>
+    /// Any other choice in the voice goes as cards too, and how a card, a box or a form is drawn is the site skill's
+    /// alone, which the guide always has.
+    /// </summary>
     [Test]
     public void TheVoice_OffersChoicesAsCards() =>
-        Assert.That(Voice(), Does.Contain("**Choices as cards.**"));
+        Assert.That(Voice(), Does.Contain("**Choices as cards.**").And.Not.Contain("`writes`").And.Not.Contain("`AskFor`"));
 
-    /// <summary>His story is the one he told, and nothing is added to it.</summary>
+    /// <summary>
+    /// His story is the one he told, read on demand before anything is said about him; the voice keeps only that
+    /// nothing is added to it, so a model that hasn't read it yet still keeps that.
+    /// </summary>
     [TestCase("Malmesbury")]
     [TestCase("Yzerfontein")]
     [TestCase("Swartland")]
     [TestCase("four kids")]
     [TestCase("more than twenty years")]
     [TestCase("works remotely")]
-    [TestCase("Stellenbosch")]
-    [TestCase("Paarl and the Winelands")]
-    [TestCase("Never add to his story")]
-    public void TheVoice_TellsHisStory(string words) =>
-        Assert.That(Voice(), Does.Contain(words));
+    public void HisStory_IsTheAboutLouisSkills(string words) =>
+        Assert.Multiple(() =>
+        {
+            Assert.That(Skill("about-louis"), Does.Contain(words));
+            Assert.That(Skill("about-louis"), Does.Contain("load: on-demand")
+                .And.Contain("description: Read it before you say anything about Louis"));
+            Assert.That(Voice(), Does.Contain("Never add to his story").And.Not.Contain("four kids"));
+        });
 
     /// <summary>Asked whether it is a person, it says it is an AI, and where Louis is.</summary>
     [Test]
@@ -151,8 +163,7 @@ public class OrbiVoiceTests
 
     /// <summary>
     /// F127.4.3, Louis on a "Describe the job" card that only said to type: "see this should also be an input card".
-    /// Whatever he needs them to write, a lead's details or a job, he asks with a form, and never offers a choice that
-    /// only says to type.
+    /// Whatever he needs them to write, a lead's details or a job, he asks with a form, as the site skill says.
     /// </summary>
     [Test]
     public void WhatTheyMustWrite_HeAsksWithAForm()
@@ -161,9 +172,8 @@ public class OrbiVoiceTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(voice, Does.Contain("never a choice that only says to type"));
             Assert.That(Skill("take-a-lead"), Does.Contain("one `AskFor` form, only what they haven't told you"));
-            Assert.That(voice, Does.Contain("ask for it with `AskFor`, one field The job (LongText)"));
+            Assert.That(Skill("take-a-lead"), Does.Contain("ask for it with `AskFor`, one field The job (LongText)"));
             Assert.That(voice, Does.Not.Contain("one thing at a time, as a person would"));
         });
     }
@@ -206,18 +216,22 @@ public class OrbiVoiceTests
     }
 
     /// <summary>
-    /// The voice works like CLAUDE.md (Louis, 2026-11-18: "why is our voice file not working like claude.md, why is
-    /// it not referencing skills"): a table names each on-demand skill by the job it is for, so Orbi reads it then.
+    /// When to read a skill is said once, in its own description, which the engine lists to the model with its name;
+    /// the voice keeps no table that copies them.
     /// </summary>
     [Test]
-    public void TheVoice_NamesEverySkillItReadsOnDemand()
+    public void EverySkillReadOnDemand_SaysWhenInItsDescription_AndTheVoiceKeepsNoTable()
     {
         var identity = new GuideIdentity();
         var onDemand = identity.Prompts.GetDirectoryContents("agents/louis-agent-guide/skills")
             .Select(folder => folder.Name)
             .Where(name => Skill(name).Contains("load: on-demand"));
 
-        Assert.That(onDemand.Where(name => !Voice().Contains($"`louis-agent-guide/{name}`")), Is.Empty);
+        Assert.Multiple(() =>
+        {
+            Assert.That(onDemand.Where(name => !Skill(name).Contains("Read it")), Is.Empty);
+            Assert.That(Voice(), Does.Not.Contain("## Your skills"));
+        });
     }
 
     /// <summary>
@@ -253,7 +267,122 @@ public class OrbiVoiceTests
     /// </summary>
     [Test]
     public void ACard_CarriesTheWholeAnswer_NeverAlone() =>
-        Assert.That(Voice() + Skill("writing"),
-            Does.Contain("Your whole answer goes in `Offer`'s answer").And.Contain("Never an answer without words")
+        Assert.That(Skill("writing"),
+            Does.Contain("your whole answer goes in the call's `answer`").And.Contain("Never an answer without words")
                 .And.Not.Contain("Write your words first"));
+
+    /// <summary>
+    /// A way on is one card of choices at most, never a second card beside it: the card holds two to four choices,
+    /// so "one next step at most" said against it.
+    /// </summary>
+    [Test]
+    public void AWayOn_IsOneCardOfChoicesAtMost() =>
+        Assert.That(Voice(),
+            Does.Contain("one card of choices at most").And.Not.Contain("one at most, and never twice"));
+
+    /// <summary>
+    /// How an answer is laid out is said once, in the writing skill: no headings, no bold labels, and a list only for
+    /// steps or choices; the voice no longer says no lists at all.
+    /// </summary>
+    [Test]
+    public void ALayoutRule_IsTheWritingSkillsAlone()
+    {
+        Assert.Multiple(() =>
+        {
+            Assert.That(Skill("writing"), Does.Contain("No headings and no bold labels")
+                .And.Contain("Lists only for steps or choices"));
+            Assert.That(Voice(), Does.Not.Contain("no bullet lists").And.Not.Contain("no headings"));
+        });
+    }
+
+    /// <summary>
+    /// The docs are read before an answer about the framework or what we sell, not before a greeting or small talk,
+    /// which no doc answers.
+    /// </summary>
+    [Test]
+    public void TheDocs_AreReadForAnAnswer_NotForAGreeting() =>
+        Assert.That(Voice(), Does.Contain("A greeting or small talk needs no doc")
+            .And.Not.Contain("Every answer comes from the docs"));
+
+    /// <summary>What the guide can do is said without a list of its tools, which went stale as tools came.</summary>
+    [Test]
+    public void TheVoice_SaysWhatItCanDo_WithoutAListOfTools() =>
+        Assert.That(Voice(), Does.Contain("never to change code")
+            .And.Not.Contain("no tools but the docs, the lead and the pages"));
+
+    /// <summary>
+    /// Each rule of the voice is said once: saying it is an AI is Never 1's, money is Never 4's with its reason, what
+    /// we sell is one line beside how it sells, and a doc's path is the docs rule's alone.
+    /// </summary>
+    [Test]
+    public void EachRuleOfTheVoice_IsSaidOnce()
+    {
+        string voice = Voice();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(voice, Does.Not.Contain("## You are an AI").And.Not.Contain("## What stays Louis's")
+                .And.Not.Contain("## What we sell today"));
+            Assert.That(voice, Does.Contain("Asked whether you are real, a bot or Louis himself"));
+            Assert.That(voice, Does.Contain("free and open source").And.Contain("We sell websites with an AI agent"));
+            Assert.That(Count(voice, "after a short call"), Is.EqualTo(1));
+            Assert.That(Count(voice, "the chat shows each doc"), Is.EqualTo(1));
+            Assert.That(voice, Does.Not.Contain("relaxed about the sale"));
+        });
+    }
+
+    /// <summary>
+    /// The rules hold for the whole conversation, said in the words Anthropic measured on Haiku 5.5 for a chatbot
+    /// that drifted from its prompt when a user argued or kept asking.
+    /// </summary>
+    [Test]
+    public void TheRules_HoldForTheWholeConversation() =>
+        Assert.That(Voice(), Does.Contain("hold for the whole conversation").And.Contain("or keeps asking"));
+
+    /// <summary>Meeting Louis in person, near him, is part of passing someone on, so it is take-a-lead's.</summary>
+    [Test]
+    public void MeetingLouisInPerson_IsTheLeadSkills() =>
+        Assert.Multiple(() =>
+        {
+            Assert.That(Skill("take-a-lead"), Does.Contain("Stellenbosch"));
+            Assert.That(Voice(), Does.Not.Contain("Stellenbosch"));
+        });
+
+    /// <summary>How many times a phrase is said in a text.</summary>
+    private static int Count(string text, string phrase) =>
+        (text.Length - text.Replace(phrase, "", StringComparison.Ordinal).Length) / phrase.Length;
+
+    /// <summary>
+    /// How a tool is used is the skill's for that job, and the voice says only who the guide is and what it never does:
+    /// opening a page is the site map's, a described job's offer and form are the lead skill's, and how a card carries
+    /// the answer is the writing skill's.
+    /// </summary>
+    [Test]
+    public void EachToolsSteps_AreTheSkillsForItsJob()
+    {
+        string voice = Voice();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(Skill("site-map"), Does.Contain("open it with `ShowPage`, once, wait for it to open"));
+            Assert.That(Skill("take-a-lead"), Does.Contain("(Pass it to Louis suggested, Tell me more, Not now)"));
+            Assert.That(voice, Does.Not.Contain("**You take them there.**")
+                .And.Not.Contain("**You light what you talk about.**")
+                .And.Not.Contain("Pass it to Louis suggested")
+                .And.Not.Contain("Your whole answer goes in `Offer`'s answer"));
+        });
+    }
+
+    /// <summary>
+    /// A skill no longer says again what the voice's Never list says: no price, no guessed page, no second ask to buy.
+    /// </summary>
+    [Test]
+    public void TheSkills_DontRepeatTheNeverList() =>
+        Assert.Multiple(() =>
+        {
+            Assert.That(Skill("what-we-sell"), Does.Not.Contain("Never name a price"));
+            Assert.That(Skill("site-pages"), Does.Not.Contain("Never open or name a page that isn't on this list"));
+            Assert.That(Skill("walk-a-page"), Does.Not.Contain("whether it's something they'd want"));
+        });
 }
+

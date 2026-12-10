@@ -47,7 +47,8 @@ public static class TurnTranscripts
 
         // The person reads the text, then the answer a call that asks them carries, as the chat draws it.
         var carried = calls.Select(call => call.Failed ? "" : CarriedOf(call)).ToList();
-        string answer = AnswerOf(WrittenAfterCalls(events).ToList(), carried);
+        var parts = calls.Select((call, at) => PartOf(call, carried[at])).ToList();
+        string answer = AnswerOf(WrittenAfterCalls(events).ToList(), carried, parts);
         string? error = events.OfType<ErrorReported>().Select(MessageOf).LastOrDefault();
         var shown = page is null ? null : new PageTranscript(page.Url, page.Title, page.Text);
         return new TurnTranscript(ask, answer, calls, took, error, shown);
@@ -84,6 +85,13 @@ public static class TurnTranscripts
             result.GetProperty("is_error").GetBoolean());
     }
 
+    /// <summary>What a call is to the answer: refused, carrying the words the person reads, or other work.</summary>
+    private static AnswerPart PartOf(ToolCallTranscript call, string carried)
+    {
+        if (call.Failed) return AnswerPart.Refused;
+        return carried.Length > 0 ? AnswerPart.Carries : AnswerPart.Work;
+    }
+
     /// <summary>The answer a call that asks the person carries in its input; none for any other call.</summary>
     private static string CarriedOf(ToolCallTranscript call)
     {
@@ -97,12 +105,13 @@ public static class TurnTranscripts
     /// The answer as the chat draws it: the text, then what the calls carried, the text written beside the call read
     /// only when it says more than the call's answer.
     /// </summary>
-    private static string AnswerOf(List<(int Calls, string Text)> written, List<string> carried)
+    private static string AnswerOf(List<(int Calls, string Text)> written, List<string> carried,
+        List<AnswerPart> parts)
     {
         string carriedWords = Paragraphs(carried);
         if (carriedWords.Length == 0) return Paragraphs(written.Select(said => said.Text));
 
-        int lastOther = carried.FindLastIndex(words => words.Length == 0) + 1;
+        int lastOther = AnswerBeside.FindLastWork(parts) + 1;
         string before = Paragraphs(written.Where(said => said.Calls < lastOther).Select(said => said.Text));
         string beside = Paragraphs(written.Where(said => said.Calls >= lastOther).Select(said => said.Text));
         var both = new AnswerBeside(beside, carriedWords);

@@ -33,6 +33,12 @@ public sealed class Conversation
     /// <summary>Everything said so far, the system prompt first.</summary>
     public IReadOnlyList<ChatMessage> Messages => _messages;
 
+    /// <summary>
+    /// How many messages so far are the person's side of the chat, theirs and the engine's own, which numbers the next
+    /// turn the same on a live run and its replay.
+    /// </summary>
+    internal int PersonTurns => _messages.Count(message => message.Role == ChatRole.User);
+
     /// <summary>The tools every request of this chat sends: the engine's, as they were at its first turn.</summary>
     internal IReadOnlyList<AITool>? Tools { get; private set; }
 

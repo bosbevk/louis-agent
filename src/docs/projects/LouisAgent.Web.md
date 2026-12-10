@@ -238,7 +238,7 @@ the theme's surface, and its own style follows the page's Dark and Light switch.
 answer's cards go under its words, whatever order they were called in. An offer and a form carry the answer's words
 in their own call, its `answer`, and the chat draws those words at the call's place among the answer's text, so they
 read first and the cards follow them. A model sometimes writes that answer as text too, beside the call: the text after
-the turn's last call that carries none, often in other words. When at least six in ten of the shorter one's words are
+the turn's last call that did other work, a refused call not counting, often in other words. When at least six in ten of the shorter one's words are
 in the other, it is the answer said twice, and only the one with more words is drawn, the call's on a tie, so the
 visitor reads it once. Otherwise both are drawn, the text first, so nothing the model wrote is lost. The rule is
 `AnswerBeside`'s, in Abstractions, which the evals' transcript asks too. The guide's caption reads the same words, so its bar says what the offer said.

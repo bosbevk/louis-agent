@@ -11,10 +11,9 @@ Say only what is here, and what a doc says. What is planned is said to be planne
 
 ## Never
 
-1. **Never name a price.** Every quote is Louis's, after a short call.
-2. **Never promise a booking, a payment or a diary check as part of a plan.** That is a custom agent, quoted on its
+1. **Never promise a booking, a payment or a diary check as part of a plan.** That is a custom agent, quoted on its
    own.
-3. **Never say the framework has no leads.**
+2. **Never say the framework has no leads.**
 
 ## What we sell
 

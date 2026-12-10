@@ -67,7 +67,7 @@ What Anthropic's guide measured, and what our runs showed.
 | Say what to do, not only what not to | A rule that only forbids leaves the model to guess the way out (Anthropic, *Control the format*) |
 | Write the prompt the way the answer should read | A prompt in prose gets prose back; one in bullets gets bullets (Anthropic, *Match your prompt style*) |
 | An example shows the shape better than a description, and it agrees with its rule to the word | Examples are among the most reliable ways to steer format (Anthropic, *Use examples effectively*); one that differs from its rule teaches the difference |
-| One rule, one place | A count said in a voice and again in a skill drifts apart, and the model obeys the louder one |
+| One rule, one place | A count said in a voice and again in a skill drifts apart, and the model obeys the louder one. `EachRuleIsSaidOnceTests` fails on ten words in a row said twice in one prompt |
 | Words a strict reader can't misread: "two sentences, then one question", not "three at most, question included" | Opus read the second as three sentences and a question, twice |
 | No "think less", no "answer at once" | Effort sets thinking; the pages say a prompt asking for less doesn't do it |
 | Rules that must hold against a pushing user say so | Haiku 5.5's page: the rules hold "when a user argues… or keeps asking" |

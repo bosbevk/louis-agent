@@ -11,7 +11,7 @@ using Microsoft.Extensions.AI;
 namespace LouisAgent.Core.Llm.Replay;
 
 /// <summary>
-/// The model's answers, recorded and replayed (F18 step 4e, skill 13: a response cache for exactly repeated requests).
+/// The model's answers, recorded and replayed: a response cache for exactly repeated requests.
 /// What it does depends on the session's replay, read on each request because engines are cached across sessions:
 /// <list type="table">
 /// <item><term>no replay, or web <c>Off</c></term><description>passes through.</description></item>
@@ -46,12 +46,8 @@ public sealed class ModelReplayChatClient(IChatClient inner, ReplayStore store) 
     /// <summary>
     /// The trial this request records into or replays from, or null when the flow leaves the model alone.
     /// </summary>
-    private static ReplayTrial? Active() => ReplayTrial.Current switch
-    {
-        { Mode: WebReplayMode.Record } trial => trial,
-        { Replaying: true } trial when SessionReplay.Current is { Model: true } => trial,
-        _ => null,
-    };
+    private static ReplayTrial? Active() =>
+        ReplayTrial.Current is { Mode: WebReplayMode.Record } trial ? trial : ReplayTrial.PlayingBackTheModel;
 
     /// <summary>Caches only while a trial records or replays the model.</summary>
     protected override bool EnableCaching(IEnumerable<ChatMessage> messages, ChatOptions? options) =>

@@ -118,6 +118,12 @@ public sealed class EvalRunner(ConversationPlayer player, TimeProvider clock)
             return new PlayedConversation(new ConversationRun(conversation.Id, started.Repeats, repeats),
                 MessageText.Format(RunMessage.PageNotOnTheSite, notOnTheSite));
         }
+        catch (WindowNotAskedException notAsked)
+        {
+            var noWindow = new WindowNotAskedHoles(notAsked.Agent);
+            return new PlayedConversation(new ConversationRun(conversation.Id, started.Repeats, repeats),
+                MessageText.Format(RunMessage.WindowNotAsked, noWindow));
+        }
         catch (SessionRefusedException refused)
         {
             var sessionRefused = new SessionRefusedHoles(refused.Reason);
