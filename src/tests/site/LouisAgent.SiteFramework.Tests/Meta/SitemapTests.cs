@@ -1,13 +1,13 @@
 using System.Xml.Linq;
 using LouisAgent.Web.Components.Areas;
 using LouisAgent.Web.Controls.Site.Addresses;
-using LouisAgent.Web.Framework;
+using LouisAgent.Web.Docs.Contents;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace LouisAgent.SiteFramework.Tests.Meta;
 
 /// <summary>
-/// The framework's site lists every page by its own address (F164.1, FX216), in the menu's reading order, so a search
+/// The framework's site lists every page of its menu by its own address, in the menu's reading order, so a search
 /// engine finds them all and only the originals; its robots.txt lets every crawler in and names the sitemap. The file
 /// is held to the pages, and must say the same. <c>LOUIS_UPDATE_GOLDEN=1</c> writes it, as it writes the golden files.
 /// </summary>
@@ -41,8 +41,8 @@ public class SitemapTests
             Does.Contain("User-agent: *").And.Contain($"Sitemap: {Site}/sitemap.xml"));
 
     /// <summary>
-    /// The pages in the menu's order, each by its own address. A section's address answers its page and names the
-    /// page as the original (FX216), so a sitemap that listed it would only point Google at a copy.
+    /// The pages in the site's menu, in its order, each by its own address. A section's address answers its page and
+    /// names the page as the original, so a sitemap that listed it would only point Google at a copy.
     /// </summary>
     private static List<string> Addresses()
     {
@@ -50,7 +50,8 @@ public class SitemapTests
         services.AddSiteAreas(FrameworkAreas.Name);
         using var provider = services.BuildServiceProvider();
         var rule = provider.GetRequiredService<SiteAddresses>();
-        return FrameworkContents.All.Pages.Select(entry => rule.Address(entry.Address, null)).Distinct().ToList();
+        return provider.GetRequiredService<DocsContents>().Pages.Select(entry => rule.Address(entry.Address, null))
+            .Distinct().ToList();
     }
 
     /// <summary>Writes the sitemap from the pages.</summary>

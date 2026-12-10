@@ -1,7 +1,7 @@
 # LouisAgent.Web.Evals.Public — design
 
 > **Kind:** Razor library (`net11.0`, runs in the browser) · **Path:** `src/web/LouisAgent.Web.Evals.Public/` ·
-> **References:** LouisAgent.Web.Evals · **Used by:** LouisAgent.Site
+> **References:** LouisAgent.Web.Evals · **Used by:** LouisAgent.Site, LouisAgent.SiteFramework
 > **Also shows:** `activity`, `sequence`
 
 ![What a site needs to show one of its runs in public: the page that explains the evals and shows the run, the run it publishes, read from its own files, the check that run passes first, and the public addresses of its conversations](diagrams/LouisAgent.Web.Evals.Public.svg)
@@ -214,8 +214,8 @@ part has its words, the page's name a site's menu shows among them, that none ho
 
 ## Limits and plans
 
-louis-agent.dev names it, with the guide's run ([LouisAgent.Site](LouisAgent.Site.md)). The framework's site names
-none yet. It is not a package
+louis-agent.dev names it, with the guide's run ([LouisAgent.Site](LouisAgent.Site.md)), and the framework's site
+with the framework Orbi's ([LouisAgent.SiteFramework](LouisAgent.SiteFramework.md)). It is not a package
 ([ADR 0130](../adr/0130-the-framework-is-published-as-packages-one-tag-each.md)).
 
 ## Related docs

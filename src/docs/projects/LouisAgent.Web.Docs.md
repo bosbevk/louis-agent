@@ -90,6 +90,12 @@ The contents are a value the site's pages' package brings with its area. The fra
 `.Framework()`. The menu and the page turns redraw whenever the visitor goes to another page, so the mark and the
 turns follow them.
 
+Contents never change once made, so a site that adds a page of its own asks for new ones. `InsertAfter` takes the
+address of a page the contents hold and the page to add, and gives back contents with the new page right after that
+one, in the same group, every other group as it was. It looks the address up among the pages' own addresses, never a
+section's, and an address no page has is refused with an error that names it and the page that was to go after it,
+since a page put nowhere would vanish from the menu without a word.
+
 These are the types involved:
 
 ![The types: Docs() registers the one address every link asks, and the menu and the page turns read one list of pages](diagrams/LouisAgent.Web.Docs-interface.svg)
@@ -104,7 +110,7 @@ src/web/LouisAgent.Web.Docs/
 ├── DocsArea.cs           # .Docs(address), the area a site names
 ├── Links/                # DocLink, DocLinks, each with its styles beside it
 ├── Contents/             # DocsContents, DocsGroup, DocsEntry; DocsMenu and PageTurn, each with its styles
-├── Messages/             # DocsErrorMessage: what the link says when a site names no docs' address
+├── Messages/             # DocsErrorMessage: what the link says when a site names no docs' address, and the contents when a page is put after no page; Holes/, its holes
 └── _Imports.razor
 src/tests/web/LouisAgent.Web.Docs.Tests/   # the same folders
 ```
@@ -126,7 +132,9 @@ The tests are in `src/tests/web/LouisAgent.Web.Docs.Tests`. `DocsAddressTests` h
 on GitHub, with or without a leading slash, a path under a docs site's own address, and a site naming its docs once.
 `DocLinkTests` hold a link to its doc, the links standing together, and a site with no address being told how to name
 one. `DocsContentsTests` hold the page an address is on, a section's and the root's among them, an address of no page
-finding none, and the page before and after following the reading order. `DocsMenuTests` hold the groups and their
+finding none, the page before and after following the reading order, a page put after another standing right behind
+it in its group with the contents it came from unchanged, and a page put after no page refused with that address
+named. `DocsMenuTests` hold the groups and their
 pages, the page being read marked, also at one of its sections, and the page turns, with none after the last.
 
 `DocPathsTests`, in the framework's pages' tests, holds every path a page names to a file in the repo.

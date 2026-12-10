@@ -1,10 +1,12 @@
-using LouisAgent.Web.Framework;
+using LouisAgent.Web.Components.Areas;
+using LouisAgent.Web.Docs.Contents;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace LouisAgent.SiteFramework.Tests.Pages;
 
 /// <summary>
-/// The framework Orbi's list of the site's pages names every page in the menu, since Orbi never opens a page that
-/// isn't on its list: a page added to the menu and left off the list is one Orbi can't show.
+/// The framework Orbi's list of the site's pages names every page in the site's menu, since Orbi never opens a page
+/// that isn't on its list: a page added to the menu and left off the list is one Orbi can't show.
 /// </summary>
 public class OrbiPageListTests
 {
@@ -17,8 +19,9 @@ public class OrbiPageListTests
     public void OrbisList_NamesEveryPageInTheMenu()
     {
         string list = File.ReadAllText(Path.Combine(TestPaths.RepoRoot, PageList)).ReplaceLineEndings("\n");
+        using var site = new ServiceCollection().AddSiteAreas(FrameworkAreas.Name).BuildServiceProvider();
 
-        var missing = FrameworkContents.All.Pages.Select(page => page.Address)
+        var missing = site.GetRequiredService<DocsContents>().Pages.Select(page => page.Address)
             .Where(address => !list.Contains($"\n- `{address}`", StringComparison.Ordinal));
 
         Assert.That(missing, Is.Empty);

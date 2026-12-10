@@ -239,6 +239,13 @@ design review recommends it, since it decides what the evals expose. It would ne
   rest). Rejected: the site's `SiteAddresses` handed in (its `Read` takes any id under the home word, so it would pass
   `/home/louis`, and the framework site's docs say `/home/welcome` under another home word) and renaming the home word
   (public addresses changed for a private check). A bare `/home/{name}` is left to the person's read.
+- 2026-12-10, step 7, the investigator's pick under Louis's "findings go for investigation": the framework site adds
+  Evals to its own menu through `.Framework(contents => …)`, after *Cost and evals*, so the page turn at the foot of
+  /cost-and-evals leads there (ADR 0084: the eval pages' links are the site's choice; ADR 0120). No band links in the
+  shared page; the done-when asks only for the link where each site lists its pages. The menu line, the sitemap, the
+  card and the framework Orbi's skill lines move to step 8, since a skill change turns the replay red until its
+  re-record. Rejected: the line in `FrameworkContents` (breaks `TheFramework_BringsItsContents_EachAPageOfIt`, and
+  a dead link on any site without `.PublicEvals`) and the area bringing its own menu line (a seam with one user).
 
 ---
 [Docs index](../README.md) · Related: [Plans](README.md) · [LouisAgent.Web.Evals](../projects/LouisAgent.Web.Evals.md)

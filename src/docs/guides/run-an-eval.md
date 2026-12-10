@@ -256,11 +256,12 @@ note a person wrote on a flip, with the path of its field in the JSON. On Linux 
 past the user's name, as `/home/louis/src` does, since a bare `/home/morning` reads the same as one of a site's own
 places. A bare user's name is yours to find when you read the file. The site's tests run it on the file the site
 publishes, so a file with any of those can't be committed green: on louis-agent.dev that is
-`PublishedGuideRunTests`, which also reads the file as a finished run of the eval with the run's own options, and
-reads the note.
+`PublishedGuideRunTests`, and on the framework's site `PublishedFrameworkRunTests`. Each also reads the file as a
+finished run of the eval with the run's own options, and reads the note.
 
 ```sh
 dotnet test src/tests/site/LouisAgent.Site.Tests --filter "FullyQualifiedName~PublishedGuideRunTests"
+dotnet test src/tests/site/LouisAgent.SiteFramework.Tests --filter "FullyQualifiedName~PublishedFrameworkRunTests"
 ```
 
 The commit that publishes the run says in its message who read it. How the page reads the file and draws the run

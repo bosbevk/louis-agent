@@ -1,7 +1,8 @@
 # LouisAgent.SiteFramework — design
 
 > **Kind:** web app (Blazor WebAssembly), and its host `LouisAgent.SiteFrameworkApi` · **Path:** `src/site/` ·
-> **References:** LouisAgent.Web, LouisAgent.Web.Themes, LouisAgent.Web.Framework, LouisAgent.Web.Places; the
+> **References:** LouisAgent.Web, LouisAgent.Web.Themes, LouisAgent.Web.Framework, LouisAgent.Web.Places,
+> LouisAgent.Web.Evals, LouisAgent.Web.Evals.Public, LouisAgent.Web.Budgets; the
 > host also the framework's API, core's web, telemetry and Anthropic, LouisAgent.SiteNow, the framework Orbi's
 > identity, and the docs and site packs · **Runs:** framework.louis-agent.dev, the Azure app `louis-agent-framework-app`, and the review copy
 > on 127.0.0.1:5084
@@ -37,14 +38,24 @@ page is drawn in, part 3 the ways the developer asks its agent, and part 4 the h
 The whole site is named in one place, `FrameworkAreas.Name`:
 
 ```csharp
-areas.Flat().Framework().Docs(DocsAddress.GitHub("bosbevk/louis-agent", "main"))
+areas.Flat().Framework().Docs(DocsAddress.GitHub(Repository, "main"))
+    .Admin(typeof(AdminLayout)).Evals().Budgets().PublicEvals(PublishedEval)
     .Places(Home, typeof(App).Assembly);
 ```
 
 It wears the flat theme alone, so it always opens flat, in light, and the visitor's look switch offers only light or
 dark. It turns on the framework's pages. It says the pages' doc links lead to the repo on GitHub, until the docs have
-a site of their own. And it gives every place on its pages an address of its own, the Overview's under the word
-`overview`, as in `/overview/the-engine`.
+a site of their own. It has an admin, behind the admin key, with the evals' pages and the budgets'. It shows every
+visitor one run of the framework Orbi's eval at `/evals`. And it gives every place on its pages an address of its
+own, the Overview's under the word `overview`, as in `/overview/the-engine`.
+
+The run at `/evals` is the framework's public evals page, which `.PublicEvals("framework")` brings
+([LouisAgent.Web.Evals.Public](LouisAgent.Web.Evals.Public.md)): how an agent is tested here, then one real run of the
+Orbi, misses and all, each conversation opening on a page of its own at `/evals/run/{conversation}`. The live site
+runs no evals, so the run is a file published with the site's own files, `wwwroot/evals/framework.json`, a run from
+the PC copied in as it is. Beside it, `framework.note.json` says the commit the run was made on and why it was
+picked, which the page shows above the run. How a run is picked, read by a person and checked before it is copied in
+is [Publish a run](../guides/run-an-eval.md#publish-a-run).
 
 That one method is the site's Composition Root, the one place where it says which parts it uses. The browser's
 program hands it to `AddSiteAreas`, the host hands it to the same call when it draws a page itself, and the tests
@@ -192,6 +203,7 @@ The place to look a file up.
 | `LouisAgent.SiteFramework/Errors/NotFound.razor` | The page for an address the site has no page for |
 | `LouisAgent.SiteFramework/Styles/app.scss`, `layout/_footer.scss` | The framework's Sass and the flat theme, then the site's one partial, its footer's links; the build makes `wwwroot/css/app.css` |
 | `LouisAgent.SiteFramework/wwwroot/` | `index.html` with its first paint, the icon, `sitemap.xml` and `robots.txt`; `social-card.png`, the site's own share card, and `social-cards/`, each page's card and its words, drawn by the card tool |
+| `LouisAgent.SiteFramework/wwwroot/evals/` | `framework.json`, the framework Orbi's run the site shows at `/evals`, and `framework.note.json`, its commit and why it was picked |
 | `LouisAgent.SiteFrameworkApi/Program.cs` | The host |
 | `LouisAgent.Agents.Framework/FrameworkAgent.cs` | What the host runs: `AddFrameworkOrbi()`, the framework Orbi's identity and the docs and site packs it asks for by type |
 | `LouisAgent.SiteFrameworkApi/FrameworkPageServices.cs` | What a page the host draws asks for |
@@ -234,7 +246,11 @@ the compose service and the run profile to the docs, the door, Orbi and the eval
 `Host/FrameworkEvalRoutesTests` hold that the program takes the evals behind the admin key, and `Admin/FrameworkAdminTests`
 that the admin holds the evals' card, link and pages, in a layout with this site's name. `Evals/FrameworkEvalFileTests`
 hold Orbi's eval to a conversation per rule and its injection case, and `Evals/FrameworkEvalReplayTests` replay every
-conversation from its recordings over no docs. `Layout/FrameworkLayoutTests` hold that the
+conversation from its recordings over no docs. `Evals/PublishedFrameworkRunTests` hold the published run to a whole
+finished run of Orbi's eval, read with the run's own options, with nothing in it the check before publishing keeps
+back, and to its note, and hold that the site's reader finds both. `Pages/PublicEvalsTests` hold that the router has
+the Evals page and a conversation's page, and that `/evals`, drawn by the host for a crawler, holds the run's
+conversations, each linking to its own page. `Layout/FrameworkLayoutTests` hold that the
 doc links lead to GitHub, that the site opens in flat and offers flat alone, that it wears the docs layout, that Orbi
 stands docked beside the page, and that the search, Ask Orbi and Ask about this page are where they belong.
 `Styles/StylesheetTests` hold that the site's styles carry the chat's rules. `Meta/SitemapTests` hold

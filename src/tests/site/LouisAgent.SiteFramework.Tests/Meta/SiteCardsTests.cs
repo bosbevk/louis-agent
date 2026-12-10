@@ -5,7 +5,7 @@ using LouisAgent.Api.Site.Rendering;
 using LouisAgent.SiteFrameworkApi;
 using LouisAgent.Web.Components.Areas;
 using LouisAgent.Web.Controls.Site.Addresses;
-using LouisAgent.Web.Framework;
+using LouisAgent.Web.Docs.Contents;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.FileProviders;
 
@@ -49,7 +49,8 @@ public class SiteCardsTests
         var rule = provider.GetRequiredService<SiteAddresses>();
         var routes = SiteRoutes.Of(typeof(App).Assembly, FrameworkPageServices.Register, FrameworkAreas.Home);
 
-        return FrameworkContents.All.Pages.Select(entry => rule.Address(entry.Address, null)).Distinct()
+        return provider.GetRequiredService<DocsContents>().Pages.Select(entry => rule.Address(entry.Address, null))
+            .Distinct()
             .Where(route => route != "/")
             .Select(route => new TestCaseData(route, routes.PageFor(route)!.Value.Page).SetArgDisplayNames(route))
             .ToList();

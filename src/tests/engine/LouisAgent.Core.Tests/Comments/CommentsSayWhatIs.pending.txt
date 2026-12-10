@@ -399,7 +399,6 @@ src/site/LouisAgent.SiteApi/MovedPages.cs
 src/site/LouisAgent.SiteApi/Resumes/ResumeHandlers.cs
 src/site/LouisAgent.SiteApi/Resumes/StoredResumeSource.cs
 src/site/LouisAgent.SiteFramework/Components/Orbi/OrbiAsks.cs
-src/site/LouisAgent.SiteFramework/FrameworkAreas.cs
 src/tests/engine/LouisAgent.Choices.Tests/SettingChoiceErrorTests.cs
 src/tests/engine/LouisAgent.Choices.Tests/SettingChoiceTests.cs
 src/tests/engine/LouisAgent.Choices.Tests/SettingChoiceWireNameTests.cs
@@ -668,7 +667,6 @@ src/tests/site/LouisAgent.SiteFramework.Tests/Admin/FrameworkAdminTests.cs
 src/tests/site/LouisAgent.SiteFramework.Tests/Host/FrameworkEvalRoutesTests.cs
 src/tests/site/LouisAgent.SiteFramework.Tests/Layout/FrameworkLayoutTests.cs
 src/tests/site/LouisAgent.SiteFramework.Tests/Meta/SiteIconsTests.cs
-src/tests/site/LouisAgent.SiteFramework.Tests/Meta/SitemapTests.cs
 src/tests/site/LouisAgent.SiteFramework.Tests/Pages/SiteMapTests.cs
 src/tests/site/LouisAgent.SiteFramework.Tests/Styles/StylesheetTests.cs
 src/tests/site/LouisAgent.SiteNow.Tests/Reading/ItemIdTests.cs
@@ -784,7 +782,6 @@ src/tests/web/LouisAgent.Web.Budgets.Tests/Admin/BudgetsCardTests.cs
 src/tests/web/LouisAgent.Web.Budgets.Tests/Pages/BudgetsApiStub.cs
 src/tests/web/LouisAgent.Web.Budgets.Tests/Pages/BudgetsPageTests.cs
 src/tests/web/LouisAgent.Web.Budgets.Tests/Words/BudgetsWordsTests.cs
-src/tests/web/LouisAgent.Web.Docs.Tests/Contents/DocsContentsTests.cs
 src/tests/web/LouisAgent.Web.Docs.Tests/Contents/DocsMenuTests.cs
 src/tests/web/LouisAgent.Web.Docs.Tests/DocsAddressTests.cs
 src/tests/web/LouisAgent.Web.Docs.Tests/Links/DocLinkTests.cs
@@ -797,7 +794,6 @@ src/tests/web/LouisAgent.Web.Evals.Tests/Pages/EvalsPageTests.cs
 src/tests/web/LouisAgent.Web.Evals.Tests/Pages/Flips/RunPageFlipTests.cs
 src/tests/web/LouisAgent.Web.Framework.Tests/Content/Examples/ExampleHomeTests.cs
 src/tests/web/LouisAgent.Web.Framework.Tests/DocPathsTests.cs
-src/tests/web/LouisAgent.Web.Framework.Tests/FrameworkAreaTests.cs
 src/tests/web/LouisAgent.Web.Framework.Tests/Pages/Decide/ComparisonPageTests.cs
 src/tests/web/LouisAgent.Web.Framework.Tests/Pages/Decide/CostAndEvalsPageTests.cs
 src/tests/web/LouisAgent.Web.Framework.Tests/Pages/Decide/ExamplesPageTests.cs
@@ -1190,7 +1186,6 @@ src/web/LouisAgent.Web.Docs/Contents/DocsMenu.razor.cs
 src/web/LouisAgent.Web.Docs/Contents/PageTurn.razor.cs
 src/web/LouisAgent.Web.Docs/DocsArea.cs
 src/web/LouisAgent.Web.Docs/Links/RepositoryLink.razor.cs
-src/web/LouisAgent.Web.Docs/Messages/DocsErrorMessage.cs
 src/web/LouisAgent.Web.Evals/Client/EvalAddress.cs
 src/web/LouisAgent.Web.Evals/Client/EvalsApi.cs
 src/web/LouisAgent.Web.Framework/Content/Comparison/ComparisonClaim.cs
@@ -1202,7 +1197,6 @@ src/web/LouisAgent.Web.Framework/Content/Examples/FrameworkExample.cs
 src/web/LouisAgent.Web.Framework/Content/Features/FeatureArea.cs
 src/web/LouisAgent.Web.Framework/Content/Features/FrameworkFeature.cs
 src/web/LouisAgent.Web.Framework/Content/HowItWorks.cs
-src/web/LouisAgent.Web.Framework/FrameworkArea.cs
 src/web/LouisAgent.Web.Framework/FrameworkContents.cs
 src/web/LouisAgent.Web.Framework/Graphs/Decide/CostPath.cs
 src/web/LouisAgent.Web.Framework/Graphs/Decide/ExamplesAtAGlance.cs

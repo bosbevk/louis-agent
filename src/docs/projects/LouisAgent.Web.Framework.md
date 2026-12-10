@@ -42,6 +42,13 @@ can't name a package of pages built on it. It does two things. It brings the pag
 to the site's router, so every page answers at its address. And it registers the pages' reading order,
 `FrameworkContents.All`, which the docs layout's menu and page turns read.
 
+A site that shows a page of its own among the framework's pages grows that reading order as it names the area, with
+the other overload, `Framework(contents => …)`. The site is handed the framework's contents and gives back the ones
+its menu shows, such as `contents.InsertAfter("/cost-and-evals", entry)`, which puts its page right after Cost and
+evals in the same group. The area registers what comes back, so the site never registers contents of its own, and the
+menu, the page turns and every test that reads the site's contents read the same list. `.Framework()` with nothing
+handed registers the framework's contents as they are.
+
 The site's host draws the same pages for a search engine, with no word of them in the host: the framework's web tells
 the host which page assemblies the areas brought ([LouisAgent.Api](LouisAgent.Api.md)).
 
@@ -182,7 +189,8 @@ of picture the engine lacks is added to the diagram engine, never drawn another 
 
 The tests are in `src/tests/web/LouisAgent.Web.Framework.Tests`, on NUnit with bUnit. Each page's test renders it and
 holds its heading, its sections in order and what it says to the repo, as the table in part 4 shows.
-`FrameworkAreaTests` hold that the area brings the pages and their contents, each entry a page of it.
+`FrameworkAreaTests` hold that the area brings the pages and their contents, each entry a page of it, and that a
+site's own page, put in as it names the area, shows in the contents registered, none of the framework's lost.
 
 The now page's tests give it a sample report (`SampleNow`) through a stand-in host. `NowPageTests` hold that the page
 draws the report in its words with each part of the board at its own address, that a refusal says GitHub couldn't be

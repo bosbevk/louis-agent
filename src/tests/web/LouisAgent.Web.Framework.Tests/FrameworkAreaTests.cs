@@ -6,8 +6,8 @@ using Microsoft.Extensions.DependencyInjection;
 namespace LouisAgent.Web.Framework.Tests;
 
 /// <summary>
-/// F164.1: the framework's pages are a package a site turns on with <c>.Framework()</c>, as it turns on the accounts
-/// (Louis: "the framework must be a package like accounts"): one area, which brings its pages to the site's router.
+/// The framework's pages are a package a site turns on with <c>.Framework()</c>, as it turns on the accounts: one
+/// area, which brings its pages to the site's router and their contents to its menu.
 /// </summary>
 public class FrameworkAreaTests
 {
@@ -47,6 +47,26 @@ public class FrameworkAreaTests
             Assert.That(contents.Groups.SelectMany(group => group.Entries).Select(entry => entry.Address),
                 Is.SubsetOf(routes));
             Assert.That(contents.FindEntry("/")?.Title, Is.EqualTo("Overview"));
+        });
+    }
+
+    /// <summary>
+    /// A site that grows the framework's contents gets them grown in the menu: its own page among the framework's,
+    /// none of theirs lost.
+    /// </summary>
+    [Test]
+    public void ASitesOwnPage_JoinsTheFrameworksContents()
+    {
+        var evals = new DocsEntry("Evals", "/evals");
+        var services = new ServiceCollection();
+        services.AddSiteAreas(areas => areas.Framework(contents => contents.InsertAfter("/cost-and-evals", evals)));
+
+        var contents = services.BuildServiceProvider().GetRequiredService<DocsContents>();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(contents.FindAfter("/cost-and-evals"), Is.EqualTo(evals));
+            Assert.That(contents.Pages, Has.Count.EqualTo(FrameworkContents.All.Pages.Count + 1));
         });
     }
 }

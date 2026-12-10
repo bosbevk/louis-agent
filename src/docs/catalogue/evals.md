@@ -69,7 +69,7 @@ read it on. A path is under `src/evals/LouisAgent.Evals/` unless it names anothe
 | A published run | A run a site publishes with its own files, `evals/{eval}.json`, and its note of the commit and why it was picked, read from the site's own address as strictly as every reader of a run | Built | `src/web/LouisAgent.Web.Evals.Public/Runs/PublishedRun.cs` |
 | The check before publishing | Every field of a run read, and every key, e-mail address outside example.com, path on someone's machine and flip note handed back with where it is | Built | `src/web/LouisAgent.Web.Evals.Public/Checks/PublishedRunCheck.cs` |
 | The public area | A site adds the public evals with `.PublicEvals(eval)` among its areas, with no admin and none of the admin's pages | Built | `src/web/LouisAgent.Web.Evals.Public/PublicEvalsArea.cs` |
-| The public Evals section | How an agent is tested, and one published run read-only, on both sites | Partial: louis-agent.dev shows the guide's run at `/evals` and links it in its menu; the framework site's is planned (F200) | `src/site/LouisAgent.Site/LouisAgentDevAreas.cs`, `src/site/LouisAgent.Site/wwwroot/evals/` |
+| The public Evals section | How an agent is tested, and one published run read-only, on both sites | Partial: louis-agent.dev shows the guide's run at `/evals` and links it in its menu; the framework's site shows the framework Orbi's run at `/evals`, its link from the menu planned (F200) | `src/site/LouisAgent.Site/LouisAgentDevAreas.cs`, `src/site/LouisAgent.Site/wwwroot/evals/`, `src/site/LouisAgent.SiteFramework/FrameworkAreas.cs`, `src/site/LouisAgent.SiteFramework/wwwroot/evals/` |
 
 ---
 [Docs index](../README.md) · Related: [the catalogue](README.md), [LouisAgent.Evals](../projects/LouisAgent.Evals.md),

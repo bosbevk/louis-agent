@@ -1,3 +1,7 @@
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Web.Docs.Messages;
+using LouisAgent.Web.Docs.Messages.Holes;
+
 namespace LouisAgent.Web.Docs.Contents;
 
 /// <summary>
@@ -22,6 +26,19 @@ public sealed record DocsContents(IReadOnlyList<DocsGroup> Groups)
     {
         string path = "/" + address.Trim('/');
         return Pages.Where(page => page.Holds(path)).MaxBy(page => page.Address.Length);
+    }
+
+    /// <summary>These contents with a page put right after the page at an address, in that page's group.</summary>
+    public DocsContents InsertAfter(string address, DocsEntry entry)
+    {
+        var page = Pages.FirstOrDefault(page => page.Address == address);
+        if (page is null)
+        {
+            var missing = new PageAfterNoPageHoles(address, entry.Title);
+            throw new ArgumentException(MessageText.Format(DocsErrorMessage.PageAfterNoPage, missing), nameof(address));
+        }
+
+        return new DocsContents([.. Groups.Select(group => group.InsertAfter(page, entry))]);
     }
 
     /// <summary>The page before the one this address is on, in reading order.</summary>
