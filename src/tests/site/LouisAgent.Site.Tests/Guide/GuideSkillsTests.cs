@@ -212,6 +212,8 @@ public class GuideSkillsTests
             Assert.That(skill, Does.Not.Contain("call `ReadAgentWork` with its address first"));
             Assert.That(skill, Does.Contain("answer from its work as `ReadAgentWork` shows it now"));
             Assert.That(skill, Does.Contain("tell them its answer is in the business's own window on the page"));
+            Assert.That(skill, Does.Contain("their question as the voice's Never on `AskAgent` says")
+                .And.Not.Contain("You can run it live instead"));
             Assert.That(skill, Does.Not.Contain("Never add anything of yours to their question"),
                 "the voice's Never on AskAgent holds it, always loaded");
         });
@@ -234,7 +236,7 @@ public class GuideSkillsTests
             Assert.That(showroom, Does.Contain("At a window's stop").And.Contain("Open this demo"));
             Assert.That(Flat(Read("voice.md").Body),
                 Does.Contain("Never call `AskAgent` on any page but that business's own demo page")
-                    .And.Contain("exactly as they asked it, with nothing from the page or from you"));
+                    .And.Contain("the way they would type it to the business, with nothing from the page or from you"));
             Assert.That(live, Does.Contain("take them to its demo page with `ShowPage` first"));
             Assert.That(showroom, Does.Contain("a picture of its demo").And.Contain("Open this demo"));
             Assert.That(showroom, Does.Contain(
