@@ -41,6 +41,10 @@ public partial class PublicConversationPage
     [Inject]
     private PublicRunAddresses Addresses { get; set; } = null!;
 
+    /// <summary>The site the page is on, whose name its title ends with.</summary>
+    [Inject]
+    private PublicEvalsSite Site { get; set; } = null!;
+
     /// <summary>The public addresses, as the seam the admin's parts read their links through.</summary>
     private IRunAddresses Links => Addresses;
 
@@ -56,8 +60,9 @@ public partial class PublicConversationPage
     /// <summary>The run's id, which each turn is told.</summary>
     private string RunId => Run?.Id ?? "";
 
-    /// <summary>The page's title, by the conversation it shows.</summary>
-    private string PageTitleWords => PublicEvalsWords.Fill(PublicEvalsPart.ConversationPageTitle, Conversation);
+    /// <summary>The page's title, by the conversation it shows, ending with the site's name.</summary>
+    private string PageTitleWords =>
+        PublicEvalsWords.Fill(PublicEvalsPart.ConversationPageTitle, Conversation, Site.Name);
 
     /// <summary>The heading of the repeat's figures.</summary>
     private static string ThisRepeatTitle => EvalsWords.Words[EvalsPart.ThisRepeat];

@@ -32,8 +32,15 @@ public partial class PublicEvalsPage
     [Inject]
     private PublicRunAddresses Addresses { get; set; } = null!;
 
+    /// <summary>The site the page is on, whose names its title is made of.</summary>
+    [Inject]
+    private PublicEvalsSite Site { get; set; } = null!;
+
     /// <summary>The public addresses, as the seam the admin's parts read their links through.</summary>
     private IRunAddresses Links => Addresses;
+
+    /// <summary>The page's title: the name the site gives it, then the site's own.</summary>
+    private string PageTitleWords => PublicEvalsWords.Fill(PublicEvalsPart.PageTitle, Site.PageName, Site.Name);
 
     /// <summary>The figure's name for how many times each conversation was played.</summary>
     private static string RepeatsName => EvalsWords.Words[EvalsPart.RepeatsLabel];

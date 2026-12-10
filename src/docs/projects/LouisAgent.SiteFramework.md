@@ -38,20 +38,25 @@ page is drawn in, part 3 the ways the developer asks its agent, and part 4 the h
 The whole site is named in one place, `FrameworkAreas.Name`:
 
 ```csharp
-areas.Flat().Framework().Docs(DocsAddress.GitHub(Repository, "main"))
-    .Admin(typeof(AdminLayout)).Evals().Budgets().PublicEvals(PublishedEval)
+areas.Flat().Framework(contents => contents.InsertAfter(CostAndEvals, EvalsInTheMenu))
+    .Docs(DocsAddress.GitHub(Repository, "main"))
+    .Admin(typeof(AdminLayout)).Evals().Budgets().PublicEvals(PublishedEval, EvalsSite)
     .Places(Home, typeof(App).Assembly);
 ```
 
 It wears the flat theme alone, so it always opens flat, in light, and the visitor's look switch offers only light or
-dark. It turns on the framework's pages. It says the pages' doc links lead to the repo on GitHub, until the docs have
+dark. It turns on the framework's pages, and adds one line of its own to their menu: Evals, right after Cost and
+evals, so the page turn at the foot of that page leads on to the run. The framework's contents don't hold that line
+themselves, since a site that doesn't show a run would then link a page it hasn't got. It says the pages' doc links lead to the repo on GitHub, until the docs have
 a site of their own. It has an admin, behind the admin key, with the evals' pages and the budgets'. It shows every
 visitor one run of the framework Orbi's eval at `/evals`. And it gives every place on its pages an address of its
 own, the Overview's under the word `overview`, as in `/overview/the-engine`.
 
-The run at `/evals` is the framework's public evals page, which `.PublicEvals("framework")` brings
+The run at `/evals` is the framework's public evals page, which `.PublicEvals("framework", EvalsSite)` brings
 ([LouisAgent.Web.Evals.Public](LouisAgent.Web.Evals.Public.md)): how an agent is tested here, then one real run of the
-Orbi, misses and all, each conversation opening on a page of its own at `/evals/run/{conversation}`. The live site
+Orbi, misses and all, each conversation opening on a page of its own at `/evals/run/{conversation}`. The site hands
+in its own name with the page's, its menu name "Evals", since every page here is titled by its menu name, so the tab
+reads "Evals · louis-agent" and the page's share card sits beside the others in the same shape. The live site
 runs no evals, so the run is a file published with the site's own files, `wwwroot/evals/framework.json`, a run from
 the PC copied in as it is. Beside it, `framework.note.json` says the commit the run was made on and why it was
 picked, which the page shows above the run. How a run is picked, read by a person and checked before it is copied in

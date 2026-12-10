@@ -2,6 +2,7 @@ using System.Reflection;
 using LouisAgent.Api.Site.Rendering;
 using LouisAgent.SiteFrameworkApi;
 using LouisAgent.Web.Components.Areas;
+using LouisAgent.Web.Docs.Contents;
 using LouisAgent.Web.Evals.Public.Pages;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
@@ -38,6 +39,31 @@ public class PublicEvalsTests
             Assert.That(routes, Does.Contain((typeof(PublicEvalsPage), "/evals")));
             Assert.That(routes, Does.Contain((typeof(PublicConversationPage), "/evals/run/{Conversation}")));
         });
+    }
+
+    /// <summary>
+    /// The menu lists Evals right after Cost and evals, so the page turn at the foot of that page leads to the run.
+    /// </summary>
+    [Test]
+    public void TheMenu_ListsEvals_AfterCostAndEvals()
+    {
+        using var site = new ServiceCollection().AddSiteAreas(FrameworkAreas.Name).BuildServiceProvider();
+
+        var next = site.GetRequiredService<DocsContents>().FindAfter("/cost-and-evals");
+
+        Assert.That(next, Is.EqualTo(new DocsEntry("Evals", "/evals")));
+    }
+
+    /// <summary>The Evals page is titled by its menu name, as every page of the site is, then the site's.</summary>
+    [Test]
+    public async Task TheEvalsPage_IsTitledByItsMenuName()
+    {
+        var prerenderer = new PagePrerenderer(FrameworkPageServices.Register, new PhysicalFileProvider(WebRoot));
+
+        var rendered = await prerenderer.RenderAsync(typeof(PublicEvalsPage),
+            new Uri("https://framework.louis-agent.dev/evals"));
+
+        Assert.That(rendered?.Title, Is.EqualTo("Evals · louis-agent"));
     }
 
     /// <summary>

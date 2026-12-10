@@ -107,7 +107,9 @@ The whole site is named in one place, `LouisAgentDevAreas.Name`. It turns on the
 demos. It names the part of the site each page is, so the guide knows how to lead: it sells on every page, and
 guides on `/demos` and on each demo's page. It gives the guide's bar its four chips, and opens the bar when the
 pointer is on it. It turns on the admin with the overview counting leads, and adds the CV's area. It shows the
-guide's eval in public, with `.PublicEvals("guide")`, so every visitor can read at `/evals` how the guide is tested
+guide's eval in public, with `.PublicEvals("guide", EvalsSite)`, handing in its own name with the page's, "How an AI
+agent is tested", since the site names each page for what the visitor gets, so the tab reads "How an AI agent is
+tested · louis-agent" like the rest of its pages, and every visitor can read at `/evals` how the guide is tested
 and one real run of it (part 8 tells what that page shows). It gives every place on the pages its own address. It offers the framework's three themes, After hours first, so After hours is
 what a first visit gets, then glass, then flat, which a visitor picks on the look switch and the browser remembers.
 And it names its style by the visitor's clock, `StyleByClock()`: until a visitor picks a style, the page opens dark,

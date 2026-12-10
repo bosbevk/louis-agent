@@ -27,12 +27,19 @@ conversation's page reads one repeat.
 
 ### 1. A site takes it with one word
 
-A site names `.PublicEvals("guide")` among its areas, with the name of the eval whose run it publishes, and
-`PublicEvalsArea` does the rest. It hands the site's router this library's own assembly, `PublicEvalsLibrary`, and
-never the admin's, so a site that names only the public evals has none of the admin's pages. It registers the
-reader of the published run for that eval, over the site's own files, and the public addresses. The area has
+A site names `.PublicEvals("guide", site)` among its areas, with the name of the eval whose run it publishes and a
+`PublicEvalsSite`, and `PublicEvalsArea` does the rest. The `PublicEvalsSite` holds two names: the site's own, which
+every page's title ends with, and what the site calls the Evals page by its own rule for naming pages. The framework's
+site names its pages by their menu names, so it hands in "Evals". louis-agent.dev names a page for what the visitor
+gets there, so it hands in "How an AI agent is tested". Both words stay in the library's dictionary, so the library
+names no site and a site only picks. Both names are required, not options, since the pages can't be titled without
+them (required for existence, ADR 0040).
+
+The area hands the site's router this library's own assembly, `PublicEvalsLibrary`, and never the admin's, so a site
+that names only the public evals has none of the admin's pages. It registers the reader of the published run for that
+eval, over the site's own files, the public addresses, and the `PublicEvalsSite` the titles are made of. The area has
 no link or card in the admin, so it needs no admin frame: a site with no admin can name it. A site that names both
-`.Evals()` and `.PublicEvals(eval)` has each library's pages once.
+`.Evals()` and `.PublicEvals(eval, site)` has each library's pages once.
 
 ### 2. The run and its note are read from the site's own files
 
@@ -126,7 +133,9 @@ passed only because a person overruled the judge says "Passed after a person's f
 visitor is never told it was their flip. A site that publishes no run says so in a line and draws no conversations.
 A run that can't be fetched, or a file that isn't a run, says that it couldn't be read, never that there is none.
 The page's title and its description for search come from the same words, `PublicEvalsWords`, keyed by
-`PublicEvalsPart`, as every word on it does.
+`PublicEvalsPart`, as every word on it does. The title's words are two holes, the page's name the site
+handed in and then the site's own, so it reads "Evals · louis-agent" on the framework's site and "How an AI agent is
+tested · louis-agent" on louis-agent.dev.
 
 ![The Evals page: the explainer's bands, the run's band with the snapshot's line and its figures, and the admin's conversations part handed the public addresses](diagrams/LouisAgent.Web.Evals.Public-components-evals-page.svg)
 
@@ -160,7 +169,8 @@ words, as the Evals page's figures are.
 
 Each band has an id, as on the Evals page, so a link can point into the page. The conversation and each of its
 repeats have an address of their own, but its bands don't get addresses of their own beneath it, since `SiteAddresses` gives places only to
-pages whose route takes no parameter. The page's title names the conversation, and its description for search comes
+pages whose route takes no parameter. The page's title names the conversation and ends with the site's name, as in
+"guide-pricing, a conversation the agent was tested on · louis-agent", and its description for search comes
 from `PublicEvalsWords`, with the band headings and the way back.
 
 ![A conversation's public page: the first band with how it went and the way back, the turns band with the admin's repeat switch and turn cards handed the public addresses and no flip, and the repeat's figures](diagrams/LouisAgent.Web.Evals.Public-components-conversation-page.svg)
@@ -175,8 +185,9 @@ The place to look things up.
 
 ```
 src/web/LouisAgent.Web.Evals.Public/
-├── PublicEvalsArea.cs     # .PublicEvals(eval): the router's pages, the reader, the addresses
+├── PublicEvalsArea.cs     # .PublicEvals(eval, site): the router's pages, the reader, the addresses, the site
 ├── PublicEvalsLibrary.cs  # the assembly the router is handed
+├── PublicEvalsSite.cs     # the site's name and what it calls the Evals page, which the titles are made of
 ├── _Imports.razor         # the folders the page uses
 ├── Pages/                 # PublicEvalsPage: /evals, the explainer and the published run; PublicConversationPage: a conversation, turn by turn
 ├── Words/                 # PublicEvalsWords, and Parts/PublicEvalsPart: every word on the page

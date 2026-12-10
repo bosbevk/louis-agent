@@ -18,9 +18,13 @@ public class PublicEvalsAreaTests
     /// <summary>The admin's layout a site gives its admin pages.</summary>
     private sealed class AdminLayout;
 
+    /// <summary>The test site, by its name and what it calls the Evals page.</summary>
+    private static readonly PublicEvalsSite Site = new("a-test-site", "A test page");
+
     /// <summary>
-    /// Named with the guide's eval, the area registers its pages, the guide run's reader and its links; given none of
-    /// the site's files, as in the browser, the reader asks the site's own address.
+    /// Named with the guide's eval and the site, the area registers its pages, the guide run's reader, its links and
+    /// the site the titles are named by; given none of the site's files, as in the browser, the reader asks the site's
+    /// own address.
     /// </summary>
     [Test]
     public async Task ThePublicEvals_AreAnArea_WithTheirPagesReaderAndAddresses()
@@ -29,7 +33,7 @@ public class PublicEvalsAreaTests
         var services = new ServiceCollection();
         services.AddScoped(_ => new HttpClient(stub) { BaseAddress = new Uri("http://localhost/") });
 
-        services.AddSiteAreas(areas => areas.PublicEvals("guide"));
+        services.AddSiteAreas(areas => areas.PublicEvals("guide", Site));
 
         using var provider = services.BuildServiceProvider();
         using var scope = provider.CreateScope();
@@ -41,6 +45,7 @@ public class PublicEvalsAreaTests
             Assert.That(stub.Requests.Single().Url, Is.EqualTo("http://localhost/evals/guide.json"));
             Assert.That(scope.ServiceProvider.GetRequiredService<PublicRunAddresses>(),
                 Is.InstanceOf<IRunAddresses>());
+            Assert.That(scope.ServiceProvider.GetService<PublicEvalsSite>(), Is.EqualTo(Site));
         });
     }
 
@@ -57,7 +62,7 @@ public class PublicEvalsAreaTests
         services.AddScoped(_ => new HttpClient(stub) { BaseAddress = new Uri("http://localhost/") });
         services.AddSingleton<ISiteFiles>(files);
 
-        services.AddSiteAreas(areas => areas.PublicEvals("guide"));
+        services.AddSiteAreas(areas => areas.PublicEvals("guide", Site));
 
         using var provider = services.BuildServiceProvider();
         using var scope = provider.CreateScope();
@@ -75,7 +80,7 @@ public class PublicEvalsAreaTests
     {
         var services = new ServiceCollection();
 
-        Assert.DoesNotThrow(() => services.AddSiteAreas(areas => areas.PublicEvals("framework")));
+        Assert.DoesNotThrow(() => services.AddSiteAreas(areas => areas.PublicEvals("framework", Site)));
     }
 
     /// <summary>The public evals alone never put the admin's eval pages in a site's router.</summary>
@@ -84,7 +89,7 @@ public class PublicEvalsAreaTests
     {
         var services = new ServiceCollection();
 
-        services.AddSiteAreas(areas => areas.PublicEvals("guide"));
+        services.AddSiteAreas(areas => areas.PublicEvals("guide", Site));
 
         Assert.That(AreasOf(services).PageAssemblies, Does.Not.Contain(EvalsLibrary.Assembly));
     }
@@ -106,7 +111,7 @@ public class PublicEvalsAreaTests
     {
         var services = new ServiceCollection();
 
-        services.AddSiteAreas(areas => areas.Admin(typeof(AdminLayout)).Evals().PublicEvals("guide"));
+        services.AddSiteAreas(areas => areas.Admin(typeof(AdminLayout)).Evals().PublicEvals("guide", Site));
 
         var evalsPages = AreasOf(services).PageAssemblies
             .Where(pages => pages == EvalsLibrary.Assembly || pages == PublicEvalsLibrary.Assembly);

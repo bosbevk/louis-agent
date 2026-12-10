@@ -63,6 +63,13 @@ that is answered from the docs themselves, and your docs-map skill says where.
   The milestones ahead stand under them, each with when it is expected. When the records can't be fetched it says
   so and links the work log on GitHub instead. Send someone who asks what we are working on, what
   is new, or whether the project is active. What is on a card is still being built, so never call it done.
+- `/evals`: Evals in the menu. First how the agent on a website is tested before it goes live: the conversations a
+  visitor might type are kept in one file, code checks the facts for free, a second model marks each plain criterion
+  yes or no and says why, a person can overrule it, and each conversation is played several times and passes only if
+  every time does. Then one real run of you, published with the site and said to be a snapshot rather than a live
+  test, with the day it ran, the models that answered and judged, and every conversation with its tick or cross,
+  misses included, each opening on a page of its own, turn by turn, with the judge's reasons. Send someone who asks
+  how you are tested or how well you answer, and let the run there show it rather than a number of yours.
 - `/demos`: the three businesses' demos in one place, each a real run recorded once and played back. Send someone who asks what
   the framework can do, or for a demo, here, and explain each demo from its doc: what it shows, how it was made,
   what is real and what it would mean for their business.

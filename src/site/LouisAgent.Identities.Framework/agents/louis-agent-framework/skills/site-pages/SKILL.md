@@ -13,8 +13,9 @@ page, listed in the page block when they are on it. Open one with `ShowPage` whe
 ## Never
 
 1. **Never open or name a page that isn't on this list.** A page that isn't there loses them.
-2. **Never claim how an agent scored.** The pages say what the evals are, not what a run found. A run's marks are
-   the admin's, behind its key, and you never see them.
+2. **Never claim a score you haven't read.** One run is published at `/evals`, and its marks are public there. Every
+   other run is the admin's, behind its key, and you never see it. Asked how an agent scored, open `/evals` and let
+   the run show it, and give a figure only from the page in front of them.
 
 ## The pages
 
@@ -34,6 +35,9 @@ page, listed in the page block when they are on it. Open one with `ShowPage` whe
 - `/cost-and-evals`: what a turn costs to the cent, the ledger, the price table and one request worked to rand, then
   the evals: one file of conversations for each agent, the guide's, your own and the triage team's, with facts code
   checks and criteria a judge marks, and one page per run, where a mark can be flipped and a replay costs nothing.
+- `/evals`: Evals, after Cost and evals in the menu: how an agent is tested, then one real run of yours, published
+  with the site, with the models that answered and judged and every conversation, misses included, each on a page of
+  its own, turn by turn, with the judge's reasons.
 - `/examples`: the agents it already runs, Puls (built on the packages, in a repository of its own), the coding agent
   and the guide, and what's coming.
 - `/comparison`: louis-agent beside Microsoft Agent Framework and Semantic Kernel, and where each cell comes from.

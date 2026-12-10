@@ -4,6 +4,7 @@ using LouisAgent.Site.Pages.About;
 using LouisAgent.Site.Pages.Agents;
 using LouisAgent.SiteApi;
 using LouisAgent.SiteApi.Resumes;
+using LouisAgent.Web.Evals.Public.Pages;
 using Microsoft.Extensions.FileProviders;
 
 namespace LouisAgent.Site.Tests.Pages.Meta;
@@ -37,6 +38,7 @@ public class PageTitlesTests
     [TestCase(typeof(TrustPage), "/trust", "Trust and security · louis-agent")]
     [TestCase(typeof(WorkWithUsPage), "/work-with-us", "Work with us · louis-agent")]
     [TestCase(typeof(NowPage), "/now", "What's new · louis-agent")]
+    [TestCase(typeof(PublicEvalsPage), "/evals", "How an AI agent is tested · louis-agent")]
     public async Task ABusinessPage_IsNamedForWhatItSells(Type page, string address, string title) =>
         Assert.That(await TitleOf(page, address), Is.EqualTo(title));
 }

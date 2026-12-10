@@ -246,6 +246,19 @@ design review recommends it, since it decides what the evals expose. It would ne
   card and the framework Orbi's skill lines move to step 8, since a skill change turns the replay red until its
   re-record. Rejected: the line in `FrameworkContents` (breaks `TheFramework_BringsItsContents_EachAPageOfIt`, and
   a dead link on any site without `.PublicEvals`) and the area bringing its own menu line (a seam with one user).
+- 2026-12-10, step 8, the investigator's picks under Louis's "findings go for investigation". The public pages end
+  their titles with the site's name, which the site hands in as a required argument, `.PublicEvals(eval, siteName)`,
+  so `/evals` is branded like every other page and the card tool draws its card. Rejected: a card tool that takes an
+  unbranded title (it removes the guard that caught this) and no card (a rule test bent to get green). The published
+  framework run stays the Haiku run, unedited: its walkthrough cites a doc that doesn't exist and corrects itself next
+  turn, an honest miss the judge didn't mark. Rejected: the Sonnet run (not the site's model) and a fresh run (picking
+  a run for how it looks). A work-log row holds "an answer ends only with a doc it read". Step 8 lands as two
+  commits, so each note names the commit that holds the prompt its run measured.
+- 2026-12-10, step 8, the investigator's pick under Louis's "findings go for investigation": each site names the
+  `/evals` page by its own rule, handed in with its name. The framework site's titles are its menu names, so its
+  title is "Evals · louis-agent" and its share card fits; louis-agent.dev names a business page for what the visitor
+  gets, so it keeps "How an AI agent is tested · louis-agent". Rejected: one shared "Evals" title (jargon on the
+  business site) and a card tool that shrinks or wraps a long name (a redesign for one page).
 
 ---
 [Docs index](../README.md) · Related: [Plans](README.md) · [LouisAgent.Web.Evals](../projects/LouisAgent.Web.Evals.md)

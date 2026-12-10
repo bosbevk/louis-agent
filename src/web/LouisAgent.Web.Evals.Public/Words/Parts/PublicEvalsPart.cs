@@ -13,6 +13,9 @@ public enum PublicEvalsPart
     /// <summary>The page's name, where a site lists its pages.</summary>
     Name,
 
+    /// <summary>The page's name said as what a visitor learns there, for a site that names its pages that way.</summary>
+    NameInPlainWords,
+
     /// <summary>The small label over the page's first band.</summary>
     TopTopic,
 

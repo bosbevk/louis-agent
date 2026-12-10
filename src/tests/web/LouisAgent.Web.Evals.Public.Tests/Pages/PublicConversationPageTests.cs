@@ -24,6 +24,9 @@ public class PublicConversationPageTests
 {
     private const string Pricing = "guide-pricing";
 
+    /// <summary>The name the test site's pages' titles end with.</summary>
+    private const string SiteName = "a-test-site";
+
     private static readonly DateTimeOffset Started = new(2026, 12, 9, 12, 0, 0, TimeSpan.Zero);
     private static readonly ResolvedModel OnHaiku = new("anthropic", "claude-haiku-5-5", "low");
 
@@ -158,7 +161,10 @@ public class PublicConversationPageTests
         Assert.That(page.FindAll("#the-turns"), Is.Empty);
     }
 
-    /// <summary>The page says what it is to a search engine, under a title that names the conversation.</summary>
+    /// <summary>
+    /// The page says what it is to a search engine, under a title that names the conversation and ends with the site's
+    /// name.
+    /// </summary>
     [Test]
     public void ThePage_HasATitleAndADescriptionForSearch()
     {
@@ -167,7 +173,7 @@ public class PublicConversationPageTests
 
         var title = ctx.Render(page.FindComponent<PageTitle>().Instance.ChildContent!);
 
-        Assert.That(title.Markup, Is.EqualTo("guide-pricing · A conversation the agent was tested on"));
+        Assert.That(title.Markup, Is.EqualTo($"guide-pricing, a conversation the agent was tested on · {SiteName}"));
         Assert.That(page.FindComponent<PageHead>().Instance.Description,
             Is.EqualTo(PublicEvalsWords.Words[PublicEvalsPart.ConversationPageDescription]));
         Assert.That(page.Markup, Does.Not.Contain("/admin"));
@@ -186,6 +192,7 @@ public class PublicConversationPageTests
         { BaseAddress = new Uri("http://localhost/") };
         ctx.Services.AddSingleton(new PublishedRun(new SiteFilesOverHttp(http), "guide"));
         ctx.Services.AddSingleton<PublicRunAddresses>();
+        ctx.Services.AddSingleton(new PublicEvalsSite(SiteName, "A test page"));
 
         var page = ctx.Render<PublicConversationPage>(parameters => parameters
             .Add(p => p.Conversation, conversation)

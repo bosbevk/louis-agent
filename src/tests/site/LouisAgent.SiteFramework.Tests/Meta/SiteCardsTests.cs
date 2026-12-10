@@ -85,7 +85,7 @@ public class SiteCardsTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(pictures, Has.Count.EqualTo(10), "the site's own card and nine pages' cards");
+            Assert.That(pictures, Has.Count.EqualTo(11), "the site's own card and ten pages' cards");
             Assert.That(index, Does.Contain($"<meta property=\"og:image:width\" content=\"{Width}\""));
             Assert.That(index, Does.Contain($"<meta property=\"og:image:height\" content=\"{Height}\""));
             foreach (string picture in pictures)

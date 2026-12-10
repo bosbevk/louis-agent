@@ -4,6 +4,8 @@ using LouisAgent.Site.Admin;
 using LouisAgent.Web.Budgets;
 using LouisAgent.Web.Evals;
 using LouisAgent.Web.Evals.Public;
+using LouisAgent.Web.Evals.Public.Words;
+using LouisAgent.Web.Evals.Public.Words.Parts;
 using LouisAgent.Site.Components.Showroom;
 using LouisAgent.Site.Layout;
 using LouisAgent.Web.Components.Areas;
@@ -40,11 +42,21 @@ public static class LouisAgentDevAreas
     public static void Name(SiteAreasBuilder areas) => areas.Showroom(SiteDemos.All).Focuses(Focuses)
         .Suggestions(GuideSuggestions).BarOpens(BarOpens.Hover)
         .Admin(typeof(AdminLayout)).Overview(count => count.Tool(LeadTool, "leads")).Add(ResumeArea.Area).Evals()
-        .Budgets().PublicEvals(PublishedEval).Places(Home, typeof(App).Assembly).AfterHours().Glass().Flat()
+        .Budgets().PublicEvals(PublishedEval, EvalsSite).Places(Home, typeof(App).Assembly).AfterHours().Glass().Flat()
         .StyleByClock();
 
     /// <summary>The eval whose run the site publishes at <c>/evals</c>: the guide's, the agent every visitor meets.</summary>
     private const string PublishedEval = "guide";
+
+    /// <summary>The name every page's title ends with, the Evals page's too.</summary>
+    private const string SiteName = "louis-agent";
+
+    /// <summary>
+    /// The site the Evals pages are titled by: its name, and the page named for what a visitor learns there, as every
+    /// page here is named for what the visitor gets.
+    /// </summary>
+    private static readonly PublicEvalsSite EvalsSite =
+        new(SiteName, PublicEvalsWords.Words[PublicEvalsPart.NameInPlainWords]);
 
     /// <summary>The word the landing's places sit under, as in <c>/home/welcome</c>.</summary>
     public const string Home = "home";

@@ -10,6 +10,7 @@ using LouisAgent.Web.Evals.Public.Pages;
 using LouisAgent.Web.Evals.Public.Runs;
 using LouisAgent.Web.Evals.Public.Words;
 using LouisAgent.Web.Evals.Public.Words.Parts;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace LouisAgent.Web.Evals.Public.Tests.Pages;
@@ -21,6 +22,12 @@ namespace LouisAgent.Web.Evals.Public.Tests.Pages;
 public class PublicEvalsPageTests
 {
     // Noon, so the day is the same in any browser's own time.
+    /// <summary>The name the test site's pages' titles end with.</summary>
+    private const string SiteName = "a-test-site";
+
+    /// <summary>What the test site calls the Evals page.</summary>
+    private const string PageName = "A test page";
+
     private static readonly DateTimeOffset Started = new(2026, 12, 9, 12, 0, 0, TimeSpan.Zero);
     private static readonly ResolvedModel OnHaiku = new("anthropic", "claude-haiku-5-5", "low");
     private static readonly ResolvedModel JudgeOnSonnet = new("anthropic", "claude-sonnet-5-5", "high");
@@ -160,13 +167,18 @@ public class PublicEvalsPageTests
             .And.Not.Contain(PublicEvalsWords.Words[PublicEvalsPart.NoRun]));
     }
 
-    /// <summary>The page says what it is to a search engine, in its head.</summary>
+    /// <summary>
+    /// The page says what it is to a search engine, under a title of the name the site gives it and the site's own.
+    /// </summary>
     [Test]
-    public void ThePage_HasADescriptionForSearch()
+    public void ThePage_HasATitleAndADescriptionForSearch()
     {
         using var ctx = new BunitContext();
         var page = Render(ctx, Run(), Note);
 
+        var title = ctx.Render(page.FindComponent<PageTitle>().Instance.ChildContent!);
+
+        Assert.That(title.Markup, Is.EqualTo($"{PageName} · {SiteName}"));
         Assert.That(page.FindComponent<PageHead>().Instance.Description,
             Is.EqualTo(PublicEvalsWords.Words[PublicEvalsPart.PageDescription]));
     }
@@ -188,6 +200,7 @@ public class PublicEvalsPageTests
         var http = new HttpClient(new StubHandler(answer)) { BaseAddress = new Uri("http://localhost/") };
         ctx.Services.AddSingleton(new PublishedRun(new SiteFilesOverHttp(http), "guide"));
         ctx.Services.AddSingleton<PublicRunAddresses>();
+        ctx.Services.AddSingleton(new PublicEvalsSite(SiteName, PageName));
 
         var page = ctx.Render<PublicEvalsPage>();
         page.WaitForState(() => page.FindAll("[data-part=public-run-loading]").Count == 0, TimeSpan.FromSeconds(10));

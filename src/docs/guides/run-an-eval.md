@@ -217,28 +217,31 @@ old run's files, read every new file before you stage it, since the repository i
 
 ## Publish a run
 
-A site that names `.PublicEvals(eval)` among its areas shows one run of that eval to every visitor at `/evals`, as
-louis-agent.dev does with `.PublicEvals("guide")`. The live sites run no evals, so the run they show is a file
+A site that names `.PublicEvals(eval, site)` among its areas shows one run of that eval to every visitor at
+`/evals`, as louis-agent.dev does with `.PublicEvals("guide", EvalsSite)`. The live sites run no evals, so the run they show is a file
 published with the site's own files. You pick a run here, copy it in, write a note beside it, and the site's next
 deploy shows it.
 
 Pick a finished live run on the prompt that is on `main`, misses and all, since a run with its misses is what makes
-the score believable. Copy its file as it is, byte for byte, into the site's `wwwroot/evals/`, named for the eval:
+the score believable. Pick it on the model the site runs on, Haiku 5.5 at low for both sites today, so a visitor
+reads the agent they would meet. Copy its file as it is, byte for byte, into the site's `wwwroot/evals/`, named for
+the eval:
 
 ```sh
-cp src/site/data/evals/runs/20261210-132947-guide.json src/site/LouisAgent.Site/wwwroot/evals/guide.json
+cp src/site/data/evals/runs/20261210-184443-guide.json src/site/LouisAgent.Site/wwwroot/evals/guide.json
 ```
 
 Beside it, write `guide.note.json`, the note the page shows above the run. It has two fields, read as strictly as
 the run, so a field it doesn't know or a missing one makes the page say the run couldn't be read. `commit` is the
 commit the run was made on. A run doesn't record its commit, so find it in the git history at the run's `startedAt`:
-it is the commit that holds the prompt the run measured, often the one whose message names the run's id. `why` is
-one plain sentence a visitor reads, with no colon or semicolon, saying why this run was picked.
+it is the commit that holds the prompt the run measured, often the one whose message names the run's id. A run made
+on a prompt that wasn't committed yet measured the commit that then commits that prompt. `why` is one plain sentence
+a visitor reads, with no colon or semicolon, saying why this run was picked.
 
 ```json
 {
-  "commit": "1aea49af3",
-  "why": "The guide's latest run, after it learned to ask again when a visitor's answer says nothing."
+  "commit": "46094e44c",
+  "why": "The guide's latest run on the model the site runs on, made when it learned to send a visitor to this page."
 }
 ```
 

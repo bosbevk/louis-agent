@@ -83,8 +83,11 @@ The voice ends with a table of which skill goes with which job, and the skills s
 folder named for the skill that holds its `SKILL.md`, and each in the same shape: its rules first, then its steps or its detail, a worked example, and the docs it rests on.
 
 Two are always in the prompt. `site-pages` lists the site's pages in reading order, with what each section
-covers, so it knows which page to open without searching; it never opens a page that isn't on that list, and says of
-the evals only what their redesign plans, never how they work today. `writing` says how it writes for a narrow panel beside the page: the answer
+covers, so it knows which page to open without searching, and it never opens a page that isn't on that list.
+`OrbiPageListTests` holds that every page in the site's menu is a line of it, `/evals` among them. That page shows one
+run of the Orbi's own eval, published with the site, its marks public. Every other run is the admin's, behind its key,
+so the Orbi never claims a score it hasn't read: asked how an agent scored, it opens `/evals` and lets the run show
+it. `writing` says how it writes for a narrow panel beside the page: the answer
 first, sentences of about 14 words and never more than 25, at most three sentences to a paragraph, code only in a
 fenced block, and lists only for steps and choices.
 

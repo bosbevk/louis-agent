@@ -15,12 +15,13 @@ public static class PublicEvalsWords
     public static readonly PartWords<PublicEvalsPart, string> Words = PartWords<PublicEvalsPart, string>.Of(part =>
         part switch
         {
-            PublicEvalsPart.PageTitle => "How an AI agent is tested · Evals",
+            PublicEvalsPart.PageTitle => "{0} · {1}",
             PublicEvalsPart.PageDescription =>
                 """
                 How an AI agent is tested before it goes on a website, and one real run of it, misses included.
                 """,
             PublicEvalsPart.Name => "Evals",
+            PublicEvalsPart.NameInPlainWords => "How an AI agent is tested",
             PublicEvalsPart.TopTopic => "Evals",
             PublicEvalsPart.TopTitle => "How we test the agent you'd put on your site.",
             PublicEvalsPart.TopSummary =>
@@ -70,7 +71,7 @@ public static class PublicEvalsWords
                 """
                 Each row says whether the conversation passed and what a visitor asked first. A miss names the first mark it missed, and the figure says how many repeats passed.
                 """,
-            PublicEvalsPart.ConversationPageTitle => "{0} · A conversation the agent was tested on",
+            PublicEvalsPart.ConversationPageTitle => "{0}, a conversation the agent was tested on · {1}",
             PublicEvalsPart.ConversationPageDescription =>
                 """
                 One conversation an AI agent was tested on, turn by turn, with every mark and the judge's reason.

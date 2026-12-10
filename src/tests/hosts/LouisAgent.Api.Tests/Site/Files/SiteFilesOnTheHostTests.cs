@@ -28,6 +28,9 @@ public class SiteFilesOnTheHostTests
 
     private const string Conversation = "asks-for-a-quote";
 
+    /// <summary>The site, by its name and what it calls the Evals page.</summary>
+    private static readonly PublicEvalsSite Site = new("a-test-site", "A test page");
+
     private static readonly DateTimeOffset Started = new(2026, 12, 9, 6, 36, 33, TimeSpan.Zero);
 
     /// <summary>The Evals page answers with the published run in its HTML, under its own title.</summary>
@@ -44,7 +47,7 @@ public class SiteFilesOnTheHostTests
         {
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
             Assert.That(response.Content.Headers.ContentType?.MediaType, Is.EqualTo("text/html"));
-            Assert.That(html, Does.Contain("<title>How an AI agent is tested · Evals</title>"));
+            Assert.That(html, Does.Contain($"<title>{Site.PageName} · {Site.Name}</title>"));
             Assert.That(html, Does.Contain(Conversation));
         });
         Directory.Delete(root, recursive: true);
@@ -99,7 +102,7 @@ public class SiteFilesOnTheHostTests
         var app = builder.Build();
         app.UseStaticFiles();
         app.MapLouisAgentSite(typeof(SiteFilesOnTheHostTests).Assembly,
-            services => services.AddSiteAreas(areas => areas.PublicEvals("sample")), new Uri("https://site.test/"));
+            services => services.AddSiteAreas(areas => areas.PublicEvals("sample", Site)), new Uri("https://site.test/"));
         await app.StartAsync();
 
         var client = app.GetTestClient();
