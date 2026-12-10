@@ -9,7 +9,6 @@ using LouisAgent.Web.Evals.Components.Marks;
 using LouisAgent.Web.Evals.Words;
 using LouisAgent.Web.Evals.Words.Parts;
 using LouisAgent.Web.Storage;
-using LouisAgent.Web.Usage;
 using Microsoft.AspNetCore.Components;
 
 namespace LouisAgent.Web.Evals.Pages;
@@ -102,9 +101,6 @@ public partial class ConversationPage
     /// <summary>A part's words.</summary>
     private static string Word(EvalsPart part) => EvalsWords.Words[part];
 
-    /// <summary>How many marks were met, of how many.</summary>
-    private static string MetOf(MarkCount count) => EvalsWords.Fill(EvalsPart.MetOf, count.Met, count.Of);
-
     /// <summary>The way back to the run, by when it started once it is read, by its id until then.</summary>
     private string RunCrumb => _run is { } read
         ? EvalsWords.Fill(EvalsPart.RunOfDate, EvalsWords.FormatLocal(read.StartedAt))
@@ -154,11 +150,6 @@ public partial class ConversationPage
 
         await LoadAsync();
     }
-
-    /// <summary>What this repeat's turns cost the agent, or unknown when none was priced, never 0 (ADR 0007).</summary>
-    private string Cost => Open?.SumCost() is { } cost
-        ? UsageFormat.Money(cost, _run?.FindCurrency())
-        : EvalsWords.Words[EvalsPart.Unknown];
 
     /// <summary>Loads the admin key, then reads the run when the address names one not read yet.</summary>
     protected override async Task OnParametersSetAsync()

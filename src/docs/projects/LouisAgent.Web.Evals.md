@@ -111,15 +111,21 @@ A line under them says which agent was asked, and whether its message carried th
 
 Every one of those figures is the run's own answer, asked of its records: the counts are `CountFacts` and
 `CountCriteria`, the time is `MeasureTimeSoFar`, and the costs are `SumCost` and `SumJudgeCost` in the currency
-`FindCurrency` names. A cost with no price reads "unknown", never 0.
+`FindCurrency` names. A cost with no price reads "unknown", never 0. How each is said is one saying of `EvalsWords`
+(section 11), so the run's page, the conversation's page, a turn's card and the public page say a figure alike.
 
 The conversations follow, in `RunConversations`, in the run's order: the failed ones first, then those that passed
 only after a person's flip, then the rest. Each is a `ConversationRow`, and the whole row links to the
 conversation's own address. It shows a tick or a cross, the conversation's id, its first ask, and
 how many of its repeats passed, "2 of 3 repeats". A failed one adds a line in the danger colour saying which repeat
 failed first and on what, in that repeat's first miss's own words: "Repeat 2, not met:" and the criterion, or
-"fact not met:" and the fact. A row is tagged "passed after your flip" in the theme's blue, and "now passes" or
-"now fails" against the run before.
+"fact not met:" and the fact. A conversation that passed only after a flip gets a line in the theme's blue, and
+a row is tagged "now passes" or "now fails" against the run before.
+
+That blue line is the one thing the page that draws the rows decides. By itself a row says "Passed after a person's
+flip", since a row can't know who reads it. The run's page hands `RunConversations` the admin's own line, "Passed
+after your flip", which it hands each row, so the admin reads as it always has. A page that hands nothing, such as
+the public Evals page, keeps the row's own words, and a visitor never reads "your".
 
 Under the conversations, `RunRows` lists the eval's runs as the API sends them, newest first. Each is a link with
 when it started, its kind, its repeats, the judge that marked it and how many conversations passed, so a change of
@@ -246,7 +252,10 @@ repeat's figures count the flips.
 
 The words the code picks are `EvalsWords`, one entry for each part of `EvalsPart`, as every page's words are
 (ADR 0132): a count says "1 repeat" or "3 repeats", a date is said in the browser's own time, and a length of
-time in its two largest parts, "33 s", "6 min 12 s" or "1 h 2 min". `MarkDot` is a mark
+time in its two largest parts, "33 s", "6 min 12 s" or "1 h 2 min". It also holds how a figure is said, so no page
+works one out where it stands (ADR 0123). `SayCost` gives a known cost as money and one no one knows as "unknown",
+never 0 (ADR 0007). `SayMet` gives a count of marks as "2 of 3". `SayPassedOf` gives the line under a run's big
+number, "of 4 passed", or "of 4 graded passed" for a run that didn't finish. `MarkDot` is a mark
 of a fact or a criterion, a tick or a cross with its words for a screen reader, so a mark is never told by colour
 alone.
 
@@ -288,8 +297,9 @@ pages run over `EvalPagesHost`, a stub of every route they read and call, with a
 `Microsoft.Extensions.TimeProvider.Testing`, which also answers flips and re-grades and keeps more than one run.
 `Pages/Flips` holds a flip on a conversation's page and a run's row (`ConversationFlipTests`, `RunPageFlipTests`),
 `Components/Changes` a re-grade and better or worse (`RegradeTests`, `BetterOrWorseTests`), and
-`Components/Conversations` the copy (`CopyAsConversationTests`). It holds the runs list (`RunRowsTests`), a mark (`MarkDotTests`), the
-words (`EvalsWordsTests`), the area (`EvalsAreaTests`) and the admin's link and card (`EvalsLinksTests`,
+`Components/Conversations` the copy (`CopyAsConversationTests`). It holds the runs list (`RunRowsTests`), a mark (`MarkDotTests`),
+a conversation's row (`ConversationRowTests`: where it links, and its flipped line, a person's by default or the one
+handed down), the words and their sayings (`EvalsWordsTests`), the area (`EvalsAreaTests`) and the admin's link and card (`EvalsLinksTests`,
 `EvalsCardTests`). louis-agent.dev's own tests hold that its admin draws the evals' link and card.
 
 ## Limits and plans

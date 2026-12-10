@@ -1,7 +1,7 @@
 {
   "kind": "cards",
   "title": "LouisAgent.Web.Evals.Public: the overview",
-  "caption": "What a site needs to show one of its runs in public: the run it publishes, read from its own address, the check that run passes first, and the public addresses of its conversations, all taken with one word among the site's areas.",
+  "caption": "What a site needs to show one of its runs in public: the page that explains the evals and shows the run, the run it publishes, read from its own files, the check that run passes first, and the public addresses of its conversations, all taken with one word among the site's areas.",
   "cards": {
     "rows": [
       {
@@ -19,11 +19,18 @@
       {
         "cards": [
           {
+            "id": "page",
+            "icon": "browser",
+            "title": "The Evals page",
+            "code": "PublicEvalsPage",
+            "text": "/evals: how an agent is tested, then the published run, read-only."
+          },
+          {
             "id": "run",
             "icon": "file",
             "title": "The published run",
-            "code": "PublishedRun, PublishedRunNote",
-            "text": "evals/{eval}.json and its note, read from the site's own address, as strictly as every reader of a run."
+            "code": "PublishedRun, PublishedRunNote, ISiteFiles",
+            "text": "evals/{eval}.json and its note, read from the site's own files, the web root on the server or its address in the browser, as strictly as every reader of a run."
           },
           {
             "id": "check",
@@ -43,6 +50,10 @@
       }
     ],
     "links": [
+      {
+        "from": "top",
+        "to": "page"
+      },
       {
         "from": "top",
         "to": "run"

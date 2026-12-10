@@ -29,7 +29,7 @@ public static class SitePages
         // A program may name the site's address; else the API's settings do, when the host serves the API.
         publicUrl ??= app.Services.GetService<SiteAddressOptions>()?.Address;
         var routes = SiteRoutes.Of(site, services, home);
-        var prerenderer = new PagePrerenderer(services);
+        var prerenderer = new PagePrerenderer(services, app.Environment.WebRootFileProvider);
         var handler = new SitePageHandler(routes, prerenderer, publicUrl, app.Environment);
         // The site's places, for the agent's tools to find, when this host runs agents, and for its search, on one
         // index rendered once.

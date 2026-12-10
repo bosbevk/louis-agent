@@ -1,0 +1,60 @@
+@page "/evals"
+
+@* The public Evals page: how an agent is tested, each part a band at its own address, then the run the site
+   publishes under the line that says it is a snapshot, and its conversations drawn with the admin's own parts. The
+   parts are handed the public addresses and no flip, so nothing here changes a mark. Drawn with the framework's
+   controls (ADR 0125), its words from one dictionary (ADR 0132). *@
+
+<PageTitle>@Word(PublicEvalsPart.PageTitle)</PageTitle>
+<PageHead Description="@Word(PublicEvalsPart.PageDescription)"/>
+
+<Band Id="top" Topic="@Word(PublicEvalsPart.TopTopic)" Title="@Word(PublicEvalsPart.TopTitle)"
+      Summary="@Word(PublicEvalsPart.TopSummary)"/>
+
+<Band Id="how-it-works" Topic="@Word(PublicEvalsPart.PartsTopic)" Title="@Word(PublicEvalsPart.PartsTitle)"
+      Note="@Word(PublicEvalsPart.ReplayNote)">
+    <TileRow Columns="2">
+        <Tile Title="@Word(PublicEvalsPart.VisitorWordsTitle)" Text="@Word(PublicEvalsPart.VisitorWordsText)"/>
+        <Tile Title="@Word(PublicEvalsPart.FactsTitle)" Text="@Word(PublicEvalsPart.FactsText)" Delay="1"/>
+        <Tile Title="@Word(PublicEvalsPart.JudgeTitle)" Text="@Word(PublicEvalsPart.JudgeText)" Delay="2"/>
+        <Tile Title="@Word(PublicEvalsPart.RepeatsTitle)" Text="@Word(PublicEvalsPart.RepeatsText)" Delay="3"/>
+    </TileRow>
+</Band>
+
+<Band Id="the-run" Topic="@Word(PublicEvalsPart.RunTopic)" Title="@Word(PublicEvalsPart.RunTitle)">
+    @if (_loading)
+    {
+        <ToneText Part="public-run-loading" Text="@Word(PublicEvalsPart.Loading)" Tone="Tone.Quiet" Line="true"/>
+    }
+    else if (_unread)
+    {
+        <ToneText Part="public-run-unread" Text="@Word(PublicEvalsPart.CouldNotRead)" Line="true"/>
+    }
+    else if (_run is { } run)
+    {
+        <ToneText Part="public-run-snapshot" Text="@SnapshotOf(run)" Line="true"/>
+        <ToneText Part="public-run-models" Text="@ModelsOf(run)" Tone="Tone.Quiet" Line="true"/>
+        <Figures>
+            <Figure Part="public-run-passed" Value="@PassedOf(run)" Name="@EvalsWords.SayPassedOf(run)"/>
+            <Figure Name="@RepeatsName" Value="@RepeatsOf(run)"/>
+            <Figure Name="@AgentCostName" Value="@EvalsWords.SayCost(run.SumCost(), run.FindCurrency())"/>
+            <Figure Name="@JudgeCostName" Value="@EvalsWords.SayCost(run.SumJudgeCost(), run.FindCurrency())"/>
+            <Figure Name="@FactsMetName" Value="@EvalsWords.SayMet(run.CountFacts())"/>
+            <Figure Name="@CriteriaMetName" Value="@EvalsWords.SayMet(run.CountCriteria())"/>
+        </Figures>
+    }
+    else
+    {
+        <ToneText Part="public-run-none" Text="@Word(PublicEvalsPart.NoRun)" Line="true"/>
+    }
+</Band>
+
+@if (_run is { } shown)
+{
+    <Band Id="the-conversations" Topic="@Word(PublicEvalsPart.ConversationsTopic)"
+          Title="@Word(PublicEvalsPart.ConversationsTitle)" Summary="@Word(PublicEvalsPart.ConversationsSummary)">
+        <CascadingValue Value="Links" IsFixed="true">
+            <RunConversations Run="shown"/>
+        </CascadingValue>
+    </Band>
+}

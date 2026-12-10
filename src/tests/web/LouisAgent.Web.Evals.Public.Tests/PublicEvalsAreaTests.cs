@@ -1,7 +1,9 @@
 using System.Net;
+using LouisAgent.Api.Contracts.Site;
 using LouisAgent.Web.Components.Areas;
 using LouisAgent.Web.Evals.Client.Addresses;
 using LouisAgent.Web.Evals.Public.Runs;
+using LouisAgent.Web.Evals.Public.Tests.Runs;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace LouisAgent.Web.Evals.Public.Tests;
@@ -16,7 +18,10 @@ public class PublicEvalsAreaTests
     /// <summary>The admin's layout a site gives its admin pages.</summary>
     private sealed class AdminLayout;
 
-    /// <summary>Named with the guide's eval, the area registers its pages, the guide run's reader and its links.</summary>
+    /// <summary>
+    /// Named with the guide's eval, the area registers its pages, the guide run's reader and its links; given none of
+    /// the site's files, as in the browser, the reader asks the site's own address.
+    /// </summary>
     [Test]
     public async Task ThePublicEvals_AreAnArea_WithTheirPagesReaderAndAddresses()
     {
@@ -36,6 +41,31 @@ public class PublicEvalsAreaTests
             Assert.That(stub.Requests.Single().Url, Is.EqualTo("http://localhost/evals/guide.json"));
             Assert.That(scope.ServiceProvider.GetRequiredService<PublicRunAddresses>(),
                 Is.InstanceOf<IRunAddresses>());
+        });
+    }
+
+    /// <summary>
+    /// Where the framework gives the site's own files, as the server's prerender does, the run is read through them
+    /// and the site's address is never asked.
+    /// </summary>
+    [Test]
+    public async Task WithTheSitesFilesGiven_TheRunIsReadThroughThem()
+    {
+        var stub = new StubHandler(_ => new HttpResponseMessage(HttpStatusCode.NotFound));
+        var files = new SiteFilesFake(new Dictionary<string, string>());
+        var services = new ServiceCollection();
+        services.AddScoped(_ => new HttpClient(stub) { BaseAddress = new Uri("http://localhost/") });
+        services.AddSingleton<ISiteFiles>(files);
+
+        services.AddSiteAreas(areas => areas.PublicEvals("guide"));
+
+        using var provider = services.BuildServiceProvider();
+        using var scope = provider.CreateScope();
+        await scope.ServiceProvider.GetRequiredService<PublishedRun>().FindRunAsync();
+        Assert.Multiple(() =>
+        {
+            Assert.That(files.Asked, Is.EqualTo(new[] { "evals/guide.json" }));
+            Assert.That(stub.Requests, Is.Empty, "no request goes over the site's address");
         });
     }
 

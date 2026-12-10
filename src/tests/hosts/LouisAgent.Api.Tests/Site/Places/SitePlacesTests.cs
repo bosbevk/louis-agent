@@ -13,6 +13,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Components.Rendering;
+using Microsoft.Extensions.FileProviders;
 
 namespace LouisAgent.Api.Tests.Site.Places;
 
@@ -42,7 +43,8 @@ public class SitePlacesTests
 
     /// <summary>The index over this assembly's routed pages, the landing's places under the home word.</summary>
     private static SitePlaces Index() =>
-        new(SiteRoutes.Of(typeof(SitePlacesTests).Assembly, "home"), new PagePrerenderer(_ => { }));
+        new(SiteRoutes.Of(typeof(SitePlacesTests).Assembly, "home"),
+            new PagePrerenderer(_ => { }, new NullFileProvider()));
 
     /// <summary>Each section, piece and card of a page is a place at its own address, by its heading.</summary>
     [Test]

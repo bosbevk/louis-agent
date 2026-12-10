@@ -57,6 +57,7 @@
         "kind": "component",
         "members": [
           "ConversationRun Conversation",
+          "string PassedAfterAFlipLine",
           "the first failed repeat and its miss"
         ]
       },
@@ -100,7 +101,10 @@
         "members": [
           "PartWords<EvalsPart, string> Words",
           "string Count(count, one, many)",
-          "string FormatLocal(at)"
+          "string FormatLocal(at)",
+          "string SayCost(cost, currency)",
+          "string SayMet(count)",
+          "string SayPassedOf(run)"
         ]
       },
       {

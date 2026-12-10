@@ -5,7 +5,8 @@
     <ChildContent>
         @foreach (var conversation in Run.OrderFailedFirst())
         {
-            <ConversationRow @key="conversation.Id" Conversation="conversation" Change="Change"/>
+            <ConversationRow @key="conversation.Id" Conversation="conversation" Change="Change"
+                             PassedAfterAFlipLine="@PassedAfterAFlipLine"/>
         }
     </ChildContent>
 </Panel>

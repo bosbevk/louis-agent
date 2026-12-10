@@ -9,7 +9,6 @@ using LouisAgent.Web.Evals.Client.Addresses;
 using LouisAgent.Web.Evals.Words;
 using LouisAgent.Web.Evals.Words.Parts;
 using LouisAgent.Web.Storage;
-using LouisAgent.Web.Usage;
 using Microsoft.AspNetCore.Components;
 
 namespace LouisAgent.Web.Evals.Pages;
@@ -93,7 +92,7 @@ public partial class RunPage
     /// <summary>How long it has gone, by the page's clock while it goes, or unknown before it is read.</summary>
     private string Time => _run is { } run
         ? EvalsWords.FormatTime(run.MeasureTimeSoFar(Clock.GetUtcNow()))
-        : Unknown;
+        : Word(EvalsPart.Unknown);
 
     /// <summary>The page's title: the eval, and when its run started once it is read.</summary>
     private string Title => _run is { } shown
@@ -106,11 +105,6 @@ public partial class RunPage
     /// <summary>A run the harness could not finish: how many were graded of how many.</summary>
     private string CouldNotGoOnHead => EvalsWords.Fill(EvalsPart.CouldNotGoOnHead, Graded, Held);
 
-    /// <summary>Under the run's big number: of how many, passed, or graded passed when it didn't finish.</summary>
-    private static string OfLine(EvalRun run) => EvalsWords.Fill(
-        run.Status == RunStatus.Finished ? EvalsPart.OfThatPassed : EvalsPart.OfThatGradedPassed,
-        run.Conversations.Count);
-
     /// <summary>Who the run asked, and whether with the page a visitor's message carries.</summary>
     private static string AskedLine(EvalRun run) => EvalsWords.Fill(
         run.PageSent ? EvalsPart.AskedWithThePage : EvalsPart.AskedWithoutThePage, run.Agent);
@@ -120,9 +114,6 @@ public partial class RunPage
 
     /// <summary>How many times the run asked each conversation.</summary>
     private static string RepeatsOf(EvalRun run) => $"{run.Repeats}";
-
-    /// <summary>How many marks were met, of how many.</summary>
-    private static string MetOf(MarkCount count) => EvalsWords.Fill(EvalsPart.MetOf, count.Met, count.Of);
 
     /// <summary>A run this host doesn't have.</summary>
     private string NoRun => EvalsWords.Fill(EvalsPart.NoRun, Run);
@@ -144,17 +135,6 @@ public partial class RunPage
 
     /// <summary>A stopped run's head: how many were graded of how many before it stopped.</summary>
     private string StoppedHead => EvalsWords.Fill(EvalsPart.RunStoppedHead, Graded, Held);
-
-    /// <summary>What judging its turns cost so far, or unknown when none is known, never 0 (ADR 0007).</summary>
-    private string JudgeCost => _run?.SumJudgeCost() is { } cost
-        ? UsageFormat.Money(cost, _run.FindCurrency())
-        : Unknown;
-
-    /// <summary>What the agent's turns cost, or unknown when none was priced, never 0 (ADR 0007).</summary>
-    private string Cost => _run?.SumCost() is { } cost ? UsageFormat.Money(cost, _run.FindCurrency()) : Unknown;
-
-    /// <summary>A figure no one knows yet, never 0.</summary>
-    private static string Unknown => EvalsWords.Words[EvalsPart.Unknown];
 
     /// <summary>
     /// Loads the admin key, then reads the run when the address names one not read yet: Blazor keeps this page when

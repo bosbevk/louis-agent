@@ -1,50 +1,48 @@
-using System.Net;
-using System.Net.Http.Json;
+using System.Text.Json;
+using LouisAgent.Api.Contracts.Site;
 using LouisAgent.Evals.Contracts.Runs;
 using LouisAgent.Evals.Contracts.Runs.Json;
 
 namespace LouisAgent.Web.Evals.Public.Runs;
 
 /// <summary>
-/// Reads the run a site publishes with its own files, and the note beside it, from the site's own address, with the
-/// run's own JSON options, strict as every reader of a run. A site with no such file has none.
+/// Reads the run a site publishes with its own files, and the note beside it, with the run's own JSON options, strict
+/// as every reader of a run. A site with no such file has none.
 /// </summary>
 /// <remarks>
-/// A Gateway (Fowler) over the two files, so the public pages ask one reader and never join an address by hand. A
-/// file that is there but isn't a run is refused, never half-read, and a site that can't be reached throws, since a
-/// page must not say "no run" when it only failed to ask. A client with no address, the server's own, asks nothing.
+/// A Gateway (Fowler) over the two files, so the public pages ask one reader and never join a path by hand. It reads
+/// through the site's files, which the framework fills from the web root on the server and from the site's address in
+/// the browser, so the page reads the same file wherever it is drawn. A file that is there but isn't a run is refused,
+/// never half-read.
 /// </remarks>
-/// <param name="http">The site's client, on its own address.</param>
+/// <param name="files">The site's own published files.</param>
 /// <param name="eval">The eval whose run the site publishes.</param>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0049-nothing-is-compatible-before-a-sale.md">ADR 0049: nothing is compatible before a sale</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0134-an-eval-is-one-file-of-conversations.md">ADR 0134: an eval is one file of conversations</seealso>
-public sealed class PublishedRun(HttpClient? http, string eval)
+/// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0120-nothing-is-hand-wired-from-the-framework.md">ADR 0120: nothing is hand-wired from the framework</seealso>
+public sealed class PublishedRun(ISiteFiles files, string eval)
 {
     /// <summary>The folder of the site's own files a run is published in.</summary>
     public const string Folder = "evals";
 
-    /// <summary>The published run's file, under the site's own address.</summary>
-    public string RunAddress => $"{Folder}/{Uri.EscapeDataString(eval)}.json";
+    /// <summary>The published run's file, by its path under the site's web root.</summary>
+    public string RunPath => $"{Folder}/{eval}.json";
 
     /// <summary>The note's file, beside the run's.</summary>
-    public string NoteAddress => $"{Folder}/{Uri.EscapeDataString(eval)}.note.json";
+    public string NotePath => $"{Folder}/{eval}.note.json";
 
     /// <summary>The run the site publishes; none when it publishes none.</summary>
-    public Task<EvalRun?> FindRunAsync() => FindAsync<EvalRun>(RunAddress);
+    public Task<EvalRun?> FindRunAsync() => FindAsync<EvalRun>(RunPath);
 
     /// <summary>The note beside the run: its commit and why it was picked; none when there is none.</summary>
-    public Task<PublishedRunNote?> FindNoteAsync() => FindAsync<PublishedRunNote>(NoteAddress);
+    public Task<PublishedRunNote?> FindNoteAsync() => FindAsync<PublishedRunNote>(NotePath);
 
-    /// <summary>One of the site's files, read strictly; none when the site doesn't have it or can't be asked.</summary>
-    private async Task<T?> FindAsync<T>(string address) where T : class
+    /// <summary>One of the site's files, read strictly; none when the site doesn't have it.</summary>
+    private async Task<T?> FindAsync<T>(string path) where T : class
     {
-        // A client with no address is the server's own, with nowhere to ask.
-        if (http?.BaseAddress is null) return null;
+        await using var file = await files.OpenReadAsync(path);
+        if (file is null) return null;
 
-        using var answer = await http.GetAsync(address);
-        if (answer.StatusCode == HttpStatusCode.NotFound) return null;
-
-        answer.EnsureSuccessStatusCode();
-        return await answer.Content.ReadFromJsonAsync<T>(RunJson.Options);
+        return await JsonSerializer.DeserializeAsync<T>(file, RunJson.Options);
     }
 }

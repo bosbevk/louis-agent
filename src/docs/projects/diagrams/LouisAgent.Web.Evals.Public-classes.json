@@ -1,7 +1,7 @@
 {
   "kind": "classes",
   "title": "LouisAgent.Web.Evals.Public: the classes",
-  "caption": "The area registers the reader of the run a site publishes and the public addresses, which answer the admin's own seam; the check hands back a problem for each thing it finds.",
+  "caption": "The area registers the reader of the run a site publishes, over the site's files the host gives or else over its address, and the public addresses, which answer the admin's own seam; the check hands back a problem for each thing it finds.",
   "classes": {
     "types": [
       {
@@ -21,11 +21,23 @@
         "name": "PublishedRun",
         "kind": "class",
         "members": [
-          "string RunAddress",
-          "string NoteAddress",
+          "string RunPath",
+          "string NotePath",
           "Task<EvalRun?> FindRunAsync()",
           "Task<PublishedRunNote?> FindNoteAsync()"
         ]
+      },
+      {
+        "id": "files",
+        "name": "ISiteFiles",
+        "kind": "interface, LouisAgent.Api.Contracts",
+        "members": [ "Task<Stream?> OpenReadAsync(string path)" ]
+      },
+      {
+        "id": "overhttp",
+        "name": "SiteFilesOverHttp",
+        "kind": "class",
+        "members": [ "Task<Stream?> OpenReadAsync(string path)" ]
       },
       {
         "id": "note",
@@ -66,6 +78,9 @@
     ],
     "relations": [
       { "from": "area", "to": "run", "kind": "creates" },
+      { "from": "area", "to": "overhttp", "kind": "creates" },
+      { "from": "run", "to": "files", "kind": "uses" },
+      { "from": "overhttp", "to": "files", "kind": "implements" },
       { "from": "area", "to": "addresses", "kind": "creates" },
       { "from": "area", "to": "library", "kind": "uses" },
       { "from": "addresses", "to": "seam", "kind": "implements" },

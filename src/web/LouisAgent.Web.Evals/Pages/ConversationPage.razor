@@ -94,9 +94,10 @@ else if (Held is { } conversation && Open is { } repeat)
         <ChildContent>
             <Figures>
                 <Figure Name="@Word(EvalsPart.Took)" Value="@EvalsWords.FormatTime(repeat.SumTime())"/>
-                <Figure Name="@Word(EvalsPart.AgentCostName)" Value="@Cost"/>
-                <Figure Name="@Word(EvalsPart.FactsMet)" Value="@MetOf(repeat.CountFacts())"/>
-                <Figure Name="@Word(EvalsPart.CriteriaMet)" Value="@MetOf(repeat.CountCriteria())"/>
+                <Figure Name="@Word(EvalsPart.AgentCostName)"
+                        Value="@EvalsWords.SayCost(repeat.SumCost(), _run?.FindCurrency())"/>
+                <Figure Name="@Word(EvalsPart.FactsMet)" Value="@EvalsWords.SayMet(repeat.CountFacts())"/>
+                <Figure Name="@Word(EvalsPart.CriteriaMet)" Value="@EvalsWords.SayMet(repeat.CountCriteria())"/>
                 @if (repeat.CountFlips() > 0)
                 {
                     <Figure Part="conversation-flips" Name="@Word(EvalsPart.YourFlips)" Value="@FlipsOf(repeat)"/>

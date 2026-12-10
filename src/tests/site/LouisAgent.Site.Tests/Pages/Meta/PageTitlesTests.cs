@@ -4,20 +4,25 @@ using LouisAgent.Site.Pages.About;
 using LouisAgent.Site.Pages.Agents;
 using LouisAgent.SiteApi;
 using LouisAgent.SiteApi.Resumes;
+using Microsoft.Extensions.FileProviders;
 
 namespace LouisAgent.Site.Tests.Pages.Meta;
 
 /// <summary>
-/// The pages a business reads are named for what it buys (F128.1, Louis: "the page names must change now"): the
-/// title a browser tab and a search result show, as the site's host serves it.
+/// The pages a business reads are named for what it buys: the title a browser tab and a search result show, as the
+/// site's host serves it.
 /// </summary>
 public class PageTitlesTests
 {
+    /// <summary>The site's own files, which the host hands a page as its web root.</summary>
+    private static readonly string WebRoot = Path.Combine(TestPaths.RepoRoot, "src/site/LouisAgent.Site/wwwroot");
+
     /// <summary>The page comes out of the host's prerenderer, with the services the host gives it.</summary>
     private static async Task<string> TitleOf(Type page, string address)
     {
-        // The host's own list (FX155), with no folder for the CV, so it is the built-in one.
-        var prerenderer = new PagePrerenderer(services => SitePageServices.Register(services, new ResumeStore(null)));
+        // The host's own list, with no folder for the CV, so it is the built-in one.
+        var prerenderer = new PagePrerenderer(services => SitePageServices.Register(services, new ResumeStore(null)),
+            new PhysicalFileProvider(WebRoot));
 
         var rendered = await prerenderer.RenderAsync(page, new Uri(new Uri("https://louis-agent.dev"), address));
 

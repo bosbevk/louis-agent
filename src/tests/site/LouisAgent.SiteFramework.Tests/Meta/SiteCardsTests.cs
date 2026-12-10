@@ -12,7 +12,7 @@ using Microsoft.Extensions.FileProviders;
 namespace LouisAgent.SiteFramework.Tests.Meta;
 
 /// <summary>
-/// The framework's site wears a share card on every page (F169.6): its own on the Overview, and on every other page a
+/// The framework's site wears a share card on every page: its own on the Overview, and on every other page a
 /// card of the page's own, drawn by the card tool and kept beside the site's files. A card is a picture of the page's
 /// words, so this holds the words beside each card to the page as the host draws it today, and a heading that changes
 /// fails here until the cards are drawn again. It asks the host's own <see cref="PageCards"/>, so the tool and the
@@ -63,7 +63,8 @@ public class SiteCardsTests
     public async Task APagesCard_SaysThePagesWords(string route, Type page)
     {
         var card = new PageCards(new PhysicalFileProvider(WebRoot)).For(route);
-        var rendered = await new PagePrerenderer(FrameworkPageServices.Register).RenderAsync(page, new Uri(Site));
+        var rendered = await new PagePrerenderer(FrameworkPageServices.Register, new PhysicalFileProvider(WebRoot))
+            .RenderAsync(page, new Uri(Site));
 
         Assert.That(card, Is.Not.Null, $"{route} has no card: {Redraw}");
         Assert.That(rendered, Is.Not.Null, "the page renders with the host's services");

@@ -1,6 +1,3 @@
-using System.Net;
-using System.Net.Http.Json;
-using System.Text;
 using System.Text.Json;
 using LouisAgent.Evals.Contracts.Grading;
 using LouisAgent.Evals.Contracts.Runs;
@@ -12,7 +9,7 @@ using LouisAgent.Web.Evals.Public.Runs;
 namespace LouisAgent.Web.Evals.Public.Tests.Runs;
 
 /// <summary>
-/// The public page reads the run published with the site, and its note, from the site's own address, as strictly as
+/// The public page reads the run published with the site, and its note, from the site's own files, as strictly as
 /// every reader of a run; a site with no published file has none.
 /// </summary>
 public class PublishedRunTests
@@ -24,11 +21,11 @@ public class PublishedRunTests
     public async Task TheRun_IsReadFromTheSitesEvalsFolder_Whole()
     {
         var run = Run();
-        var (published, stub) = Published(_ => Json(run));
+        var files = Files(("evals/guide.json", JsonSerializer.Serialize(run, RunJson.Options)));
 
-        var found = await published.FindRunAsync();
+        var found = await new PublishedRun(files, "guide").FindRunAsync();
 
-        Assert.That(stub.Requests.Single().Url, Is.EqualTo("http://localhost/evals/guide.json"));
+        Assert.That(files.Asked, Is.EqualTo(new[] { "evals/guide.json" }));
         Assert.That(JsonSerializer.Serialize(found, RunJson.Options),
             Is.EqualTo(JsonSerializer.Serialize(run, RunJson.Options)));
     }
@@ -38,19 +35,30 @@ public class PublishedRunTests
     public async Task TheNote_IsReadFromBesideTheRun()
     {
         var note = new PublishedRunNote("aa5e1bcc4", "Two misses the judge explains well.");
-        var (published, stub) = Published(_ => Json(note));
+        var files = Files(("evals/guide.note.json", JsonSerializer.Serialize(note, RunJson.Options)));
 
-        var found = await published.FindNoteAsync();
+        var found = await new PublishedRun(files, "guide").FindNoteAsync();
 
-        Assert.That(stub.Requests.Single().Url, Is.EqualTo("http://localhost/evals/guide.note.json"));
+        Assert.That(files.Asked, Is.EqualTo(new[] { "evals/guide.note.json" }));
         Assert.That(found, Is.EqualTo(note));
+    }
+
+    /// <summary>The run's file is asked for by its own name under the web root, never an escaped address.</summary>
+    [Test]
+    public async Task TheRunsFile_IsAskedForByItsOwnName()
+    {
+        var files = Files();
+
+        await new PublishedRun(files, "the guide").FindRunAsync();
+
+        Assert.That(files.Asked, Is.EqualTo(new[] { "evals/the guide.json" }));
     }
 
     /// <summary>A site that publishes no run, or no note, has none, not an exception.</summary>
     [Test]
     public async Task AMissingFile_IsNone()
     {
-        var (published, _) = Published(_ => new HttpResponseMessage(HttpStatusCode.NotFound));
+        var published = new PublishedRun(Files(), "guide");
 
         Assert.That(await published.FindRunAsync(), Is.Null);
         Assert.That(await published.FindNoteAsync(), Is.Null);
@@ -62,46 +70,15 @@ public class PublishedRunTests
     {
         string run = JsonSerializer.Serialize(Run(), RunJson.Options);
         string withMore = $$"""{"secret":"x",{{run.TrimStart()[1..]}}""";
-        var (published, _) = Published(_ => new HttpResponseMessage(HttpStatusCode.OK)
-        {
-            Content = new StringContent(withMore, Encoding.UTF8, "application/json")
-        });
+        var published = new PublishedRun(Files(("evals/guide.json", withMore)), "guide");
 
-        Assert.ThrowsAsync<JsonException>(published.FindRunAsync);
+        var thrown = Assert.ThrowsAsync<JsonException>(published.FindRunAsync);
+        Assert.That(thrown!.Message, Does.Contain("secret"));
     }
 
-    /// <summary>A site whose files can't be reached says so, rather than showing no run.</summary>
-    [Test]
-    public void AnUnreachableSite_Throws()
-    {
-        var (published, _) = Published(_ => new HttpResponseMessage(HttpStatusCode.InternalServerError));
-
-        Assert.ThrowsAsync<HttpRequestException>(published.FindRunAsync);
-    }
-
-    /// <summary>A client with no address, the server's own, has nowhere to ask, so it asks nothing.</summary>
-    [Test]
-    public async Task AClientWithNoAddress_AsksNothing()
-    {
-        var stub = new StubHandler(_ => Json(Run()));
-        var published = new PublishedRun(new HttpClient(stub), "guide");
-
-        Assert.That(await published.FindRunAsync(), Is.Null);
-        Assert.That(stub.Requests, Is.Empty);
-    }
-
-    /// <summary>The guide's published run, read over a stub of the site.</summary>
-    private static (PublishedRun Published, StubHandler Stub) Published(
-        Func<HttpRequestMessage, HttpResponseMessage> answer)
-    {
-        var stub = new StubHandler(answer);
-        var http = new HttpClient(stub) { BaseAddress = new Uri("http://localhost/") };
-        return (new PublishedRun(http, "guide"), stub);
-    }
-
-    /// <summary>An answer of this value, written as a run is written.</summary>
-    private static HttpResponseMessage Json<T>(T value) =>
-        new(HttpStatusCode.OK) { Content = JsonContent.Create(value, options: RunJson.Options) };
+    /// <summary>The site's files, holding these paths and their text.</summary>
+    private static SiteFilesFake Files(params (string Path, string Text)[] files) =>
+        new(files.ToDictionary(file => file.Path, file => file.Text));
 
     /// <summary>A finished run with a flipped mark.</summary>
     private static EvalRun Run()

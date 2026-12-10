@@ -165,8 +165,11 @@ public enum EvalsPart
     /// <summary>The button that puts the judge's answer back.</summary>
     UndoTheFlip,
 
-    /// <summary>A conversation that passed only because of a person's flip.</summary>
+    /// <summary>A conversation that passed only because of the reader's own flip, as the admin says it.</summary>
     PassedAfterYourFlip,
+
+    /// <summary>A conversation that passed only because of a person's flip, as anyone else is told it.</summary>
+    PassedAfterAPersonsFlip,
 
     /// <summary>A conversation that passed.</summary>
     Passed,

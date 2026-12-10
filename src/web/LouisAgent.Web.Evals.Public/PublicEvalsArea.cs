@@ -1,3 +1,4 @@
+using LouisAgent.Api.Contracts.Site;
 using LouisAgent.Web.Components.Areas;
 using LouisAgent.Web.Evals.Public.Runs;
 using Microsoft.Extensions.DependencyInjection;
@@ -10,7 +11,11 @@ namespace LouisAgent.Web.Evals.Public;
 /// this library's pages, and the services the reader of the run the site publishes for that eval and the public
 /// addresses. A site that names none ships none; it needs no admin, and brings none of the admin's pages.
 /// </summary>
-/// <remarks>The repo's own area, as the admin's evals are (ADR 0084, ADR 0120).</remarks>
+/// <remarks>
+/// The repo's own area, as the admin's evals are (ADR 0084, ADR 0120). Its reader takes the site's files the
+/// framework gives, from the web root on the server, or else asks the site's address in the browser, so no site
+/// wires it.
+/// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0120-nothing-is-hand-wired-from-the-framework.md">ADR 0120: nothing is hand-wired from the framework</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0134-an-eval-is-one-file-of-conversations.md">ADR 0134: an eval is one file of conversations</seealso>
 public static class PublicEvalsArea
@@ -19,8 +24,10 @@ public static class PublicEvalsArea
     public static SiteAreasBuilder PublicEvals(this SiteAreasBuilder areas, string eval) =>
         areas.Add(new SiteArea("public-evals", services =>
         {
-            // The site's own client, on its own address in the browser; the server's has none and asks nothing.
-            services.TryAddScoped(provider => new PublishedRun(provider.GetService<HttpClient>(), eval));
+            // The site's files the framework gives, as the server's prerender does from the web root; else, in the
+            // browser, the site's own address.
+            services.TryAddScoped(provider => new PublishedRun(
+                provider.GetService<ISiteFiles>() ?? new SiteFilesOverHttp(provider.GetService<HttpClient>()), eval));
             services.TryAddSingleton<PublicRunAddresses>();
         }, [PublicEvalsLibrary.Assembly]));
 }

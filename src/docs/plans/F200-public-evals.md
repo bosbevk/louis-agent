@@ -228,6 +228,11 @@ design review recommends it, since it decides what the evals expose. It would ne
   prerenderer's client given a base address (the place index and the eval page read render at `localhost` and would
   fail, `/now` would freeze) and the run embedded in the assembly (every visitor downloads it). ADR 0109's list of
   what the framework adds gains the site's files: Louis, 2026-12-10, "agree continue".
+- 2026-12-10, step 4, two more from the investigator. The conversation row's line for a conversation that passed
+  only after a flip is handed down by the page, "Passed after a person's flip" by default and the admin's "Passed after
+  your flip" from `RunPage`, so the admin draws as before and a visitor never reads "your". The figures' sayings (a
+  cost or "unknown", a count of marks met, a run's passed line) move to `EvalsWords` and every page calls them, as ADR
+  0123 settles. Step 5's conversation page passes no `History`, whose line says "you".
 
 ---
 [Docs index](../README.md) · Related: [Plans](README.md) · [LouisAgent.Web.Evals](../projects/LouisAgent.Web.Evals.md)

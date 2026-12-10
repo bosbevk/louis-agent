@@ -1,22 +1,23 @@
 {
   "kind": "sequence",
   "title": "LouisAgent.Web.Evals.Public: the published run read",
-  "caption": "A page asks the reader for the run and its note; each is one file under the site's own evals folder, read with the run's own options, and a file the site doesn't have is none.",
+  "caption": "A page asks the reader for the run and its note; each is one file under the site's own evals folder, opened by its path through the site's files (the web root on the server, the site's address in the browser), read with the run's own options, and a file the site doesn't have is none.",
   "sequence": {
     "participants": [
       { "id": "P", "label": "A page", "icon": "browser", "tone": "blue" },
       { "id": "R", "label": "PublishedRun", "icon": "file", "tone": "violet" },
-      { "id": "S", "label": "The site", "icon": "server", "tone": "teal" }
+      { "id": "F", "label": "ISiteFiles", "icon": "server", "tone": "teal" }
     ],
     "steps": [
       { "step": "message", "from": "P", "to": "R", "text": "FindRunAsync()" },
-      { "step": "message", "from": "R", "to": "S", "text": "GET evals/guide.json" },
-      { "step": "reply", "from": "S", "to": "R", "text": "200, the run's JSON" },
+      { "step": "message", "from": "R", "to": "F", "text": "OpenReadAsync(\"evals/guide.json\")" },
+      { "step": "note", "over": ["F"], "text": "WebRootFiles on the server, SiteFilesOverHttp in the browser" },
+      { "step": "reply", "from": "F", "to": "R", "text": "the run's JSON" },
       { "step": "note", "over": ["R"], "text": "read with RunJson.Options, strict" },
       { "step": "reply", "from": "R", "to": "P", "text": "the run" },
       { "step": "message", "from": "P", "to": "R", "text": "FindNoteAsync()" },
-      { "step": "message", "from": "R", "to": "S", "text": "GET evals/guide.note.json" },
-      { "step": "reply", "from": "S", "to": "R", "text": "404" },
+      { "step": "message", "from": "R", "to": "F", "text": "OpenReadAsync(\"evals/guide.note.json\")" },
+      { "step": "reply", "from": "F", "to": "R", "text": "none" },
       { "step": "reply", "from": "R", "to": "P", "text": "none" }
     ]
   }

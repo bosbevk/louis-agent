@@ -22,6 +22,13 @@ public partial class ConversationRow
     [CascadingParameter]
     public IRunAddresses Addresses { get; set; } = null!;
 
+    /// <summary>
+    /// What the row says of a conversation that passed only after a flip. A person's flip, unless the page that
+    /// draws it says the reader's own.
+    /// </summary>
+    [Parameter]
+    public string PassedAfterAFlipLine { get; set; } = EvalsWords.Words[EvalsPart.PassedAfterAPersonsFlip];
+
     /// <summary>The run against the one before, so a row says it now passes or now fails; or none.</summary>
     [Parameter]
     public RunChange? Change { get; set; }
@@ -58,9 +65,6 @@ public partial class ConversationRow
     /// <summary>"fact not met" for a fact, "not met" for a criterion, whose own words say what it asked.</summary>
     private string MissWords =>
         EvalsWords.Words[FirstMiss?.Kind == MarkKind.Fact ? EvalsPart.FactNotMet : EvalsPart.NotMet];
-
-    /// <summary>That it passed only after a person's flip.</summary>
-    private static string PassedAfterYourFlip => EvalsWords.Words[EvalsPart.PassedAfterYourFlip];
 
     /// <summary>How many of its repeats passed, of how many.</summary>
     private string RepeatsPassed => EvalsWords.Fill(EvalsPart.RepeatsPassed, Conversation.CountPassedRepeats(),
