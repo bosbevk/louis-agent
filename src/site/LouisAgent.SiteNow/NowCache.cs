@@ -184,7 +184,11 @@ public sealed class NowCache(GitHubRepo gitHub, NotionRepo notion, TimeProvider 
             var readAt = time.GetUtcNow();
             var kept = new MemoryCacheEntryOptions { Priority = CacheItemPriority.NeverRemove };
             var commits = commitsTask.IsCompletedSuccessfully ? commitsTask.Result : Array.Empty<Commit>();
-            _cache.Set(Entry.LastGoodReport, copyTask.Result.ToReport(commits, readAt), kept);
+            var report = copyTask.Result.ToReport(commits, readAt) with
+            {
+                GitHubActivityAvailable = commitsFailure is null
+            };
+            _cache.Set(Entry.LastGoodReport, report, kept);
             if (commitsFailure is null)
             {
                 askAgainAt = readAt + KeptFor;

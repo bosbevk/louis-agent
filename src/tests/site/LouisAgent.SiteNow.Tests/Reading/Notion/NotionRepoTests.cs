@@ -111,6 +111,20 @@ public class NotionRepoTests
     }
 
     [Test]
+    public async Task ReadAsync_CauseDetailsStopBeforeTheFollowingFixSection()
+    {
+        const string details = "Symptom: A leak. Cause: The parser crossed fields. " +
+                               "Fix: Keep the fix private. Tests: passed.";
+        var fix = Work("FX306", "Fix", "Done", "", "FX306 · Safe detail", 1, "2026-12-09", fixDetails: details);
+        var handler = new NotionHandler(Response(Page(fix)));
+
+        var copy = await Repository(handler).ReadAsync(CancellationToken.None);
+        var report = copy.ToReport([], new DateTimeOffset(2026, 12, 10, 12, 0, 0, TimeSpan.Zero));
+
+        Assert.That(report.Shipped.Single().Items.Single().Detail, Is.EqualTo("The parser crossed fields."));
+    }
+
+    [Test]
     public async Task ReadAsync_RejectsAnotherPageWithoutItsCursor()
     {
         var handler = new NotionHandler(Response(Page([], true, null)));
@@ -179,6 +193,31 @@ public class NotionRepoTests
         Assert.ThrowsAsync<HttpRequestException>(async () => await repo.ReadAsync(CancellationToken.None));
 
         Assert.That(handler.Requests, Has.Count.EqualTo(1));
+    }
+
+    [Test]
+    public async Task ReadAsync_RetriesA429RateLimitReasonThatIsNotConnectionBlocked()
+    {
+        var limited = Response(
+            "{\"code\":\"rate_limited\",\"additional_data\":{\"rate_limit_reason\":\"rate_limited\"}}",
+            HttpStatusCode.TooManyRequests);
+        limited.Headers.RetryAfter = new System.Net.Http.Headers.RetryConditionHeaderValue(TimeSpan.Zero);
+        var handler = new NotionHandler(limited, Response(Page([])));
+
+        await Repository(handler).ReadAsync(CancellationToken.None);
+
+        Assert.That(handler.Requests, Has.Count.EqualTo(2));
+    }
+
+    [Test]
+    public async Task ReadAsync_RetriesNotion529ServerErrors()
+    {
+        var unavailable = Response("{\"code\":\"internal_server_error\"}", (HttpStatusCode)529);
+        var handler = new NotionHandler(unavailable, Response(Page([])));
+
+        await Repository(handler).ReadAsync(CancellationToken.None);
+
+        Assert.That(handler.Requests, Has.Count.EqualTo(2));
     }
 
     [Test]

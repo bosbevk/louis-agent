@@ -18,6 +18,9 @@ public enum NowPart
     /// <summary>The heading over what landed lately, day by day.</summary>
     ShippedTitle,
 
+    /// <summary>A brief status line when the recent GitHub activity could not be read.</summary>
+    GitHubActivityUnavailable,
+
     /// <summary>A busy tile's badge when its work names parts: how many are in, of how many.</summary>
     PartsIn,
 

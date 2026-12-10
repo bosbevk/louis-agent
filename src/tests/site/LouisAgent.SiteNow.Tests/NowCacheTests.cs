@@ -77,6 +77,7 @@ public class NowCacheTests
             Assert.That(report, Is.Not.Null);
             Assert.That(report!.Busy.Select(item => item.Id), Does.Contain("F41"));
             Assert.That(report.Shipped.SelectMany(day => day.Items).Select(item => item.Id), Does.Contain("F41.1"));
+            Assert.That(report.GitHubActivityAvailable, Is.False);
             Assert.That(gitHub.Rounds, Is.EqualTo(1));
         });
     }
@@ -208,6 +209,7 @@ public class NowCacheTests
         Assert.Multiple(() =>
         {
             Assert.That(report?.Busy.Select(item => item.Id).FirstOrDefault(), Is.EqualTo("F41"));
+            Assert.That(report?.GitHubActivityAvailable, Is.True);
             Assert.That(report?.Shipped, Is.Not.Empty);
             Assert.That(report?.CurrentMilestone?.Name, Is.EqualTo("The engine and the API"));
             Assert.That(report?.Milestones.FirstOrDefault()?.Name, Is.EqualTo("The web and the phone"));

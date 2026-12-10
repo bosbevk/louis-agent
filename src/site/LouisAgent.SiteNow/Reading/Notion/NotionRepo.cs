@@ -112,7 +112,10 @@ public sealed class NotionRepo(HttpClient http, NowOptions options)
         return pages;
     }
 
-    /// <summary>Retries transient workspace throttling, honoring Notion's Retry-After value when supplied.</summary>
+    /// <summary>
+    /// Retries HTTP 429 responses except the documented <c>public_api_request_blocked</c> refusal, and HTTP 529
+    /// responses, honoring Notion's Retry-After value when supplied.
+    /// </summary>
     private async Task<HttpResponseMessage> SendAsync(Func<HttpRequestMessage> requestFactory,
         CancellationToken cancellationToken)
     {

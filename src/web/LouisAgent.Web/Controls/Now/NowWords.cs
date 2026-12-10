@@ -30,6 +30,7 @@ public static class NowWords
         NowPart.BusyTitle => "Busy with",
         NowPart.BusyInMilestone => "{0} {1}, expected {2}",
         NowPart.ShippedTitle => "Shipped lately",
+        NowPart.GitHubActivityUnavailable => "Recent GitHub activity is temporarily unavailable, so this report only shows Notion work.",
         NowPart.PartsIn => "{0} of {1} parts in",
         NowPart.PhaseNow => "Now",
         NowPart.PhaseNext => "Next",

@@ -21,6 +21,7 @@ public static class NowBoardWords
         NowPart.BusyTitle => "What we're working on",
         NowPart.BusyInMilestone => "{0}, {1}, expected {2}",
         NowPart.ShippedTitle => "Just finished",
+        NowPart.GitHubActivityUnavailable => NowWords.Words[part],
         NowPart.AheadTitle => "What comes next",
         NowPart.PartsIn => "{0} of {1} parts done",
         NowPart.PhaseFixes => "A small fix",

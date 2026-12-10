@@ -17,4 +17,7 @@ public sealed record NowReport(
     /// then the heading only says what we're busy with.
     /// </summary>
     public Milestone? CurrentMilestone { get; init; }
+
+    /// <summary>Whether this report includes the recent GitHub activity used for its shipped section.</summary>
+    public bool GitHubActivityAvailable { get; init; } = true;
 }

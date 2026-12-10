@@ -333,6 +333,25 @@ public class NowBoardTests
         });
     }
 
+    [Test]
+    public void WithGitHubActivityUnavailable_TheWholeBoardExplainsThePartialReport()
+    {
+        using var ctx = new BunitContext();
+        var report = Sample with { GitHubActivityAvailable = false };
+
+        var notice = ctx.Render<NowBoard>(parameters => parameters.Add(board => board.Report, report))
+            .Find("[role='status']");
+        var band = ctx.Render<NowBoard>(parameters => parameters
+                .Add(board => board.Report, report)
+                .Add(board => board.InABand, true));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(notice.TextContent, Does.Contain("only shows Notion work"));
+            Assert.That(band.FindAll("[role='status']"), Is.Empty);
+        });
+    }
+
     /// <summary>
     /// A site's words replace the framework's, in the headings and in the phrases the board fills in.
     /// </summary>
@@ -380,7 +399,7 @@ public class NowBoardTests
             string mark = $"marked {marked}";
             var words = PartWords<NowPart, string>.Of(part => part == marked ? mark : NowWords.Words[part]);
             var cut = ctx.Render<NowBoard>(parameters => parameters
-                .Add(board => board.Report, Sample)
+                .Add(board => board.Report, Sample with { GitHubActivityAvailable = false })
                 .Add(board => board.Words, words));
             return !cut.Find(".now-board").TextContent.Contains(mark);
         });
