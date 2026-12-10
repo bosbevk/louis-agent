@@ -50,6 +50,13 @@ An eval is one file of conversations, and the old evals are gone.
   and the page draws.
 - **A live run records as it goes, the judge's answers too,** so a replay is a whole run that costs nothing, and a
   recording that no longer answers stops the replay.
+- **A public page shows only a run published with its site** (amended 2026-12-10, F200). A person picks the run and
+  copies it into the site's own files with a note of the commit it ran on and why it was picked, and it is published
+  only once a check in code finds nothing in any field that a stranger shouldn't read: a key, an e-mail address
+  outside `example.com`, a path on someone's machine, or a person's note on a flip. The page says it is a published
+  snapshot, not a live test, and offers no flip. A run is a working record of everything the agent read and did, so
+  nothing reaches a visitor that a person and the check haven't both passed, and no public route reaches the runs
+  the admin keeps.
 
 ## Consequences
 
@@ -63,7 +70,7 @@ An eval is one file of conversations, and the old evals are gone.
 
 ## Links
 
-- F126, F126.1, F126.2, F126.3.1, F126.4; [ADR 0049](0049-nothing-is-compatible-before-a-sale.md), nothing is compatible before a sale;
+- F126, F126.1, F126.2, F126.3.1, F126.4, F200; [ADR 0049](0049-nothing-is-compatible-before-a-sale.md), nothing is compatible before a sale;
   [ADR 0011](0011-prompts-are-content.md), prompts are content
 - Michael Nygard, [Documenting Architecture Decisions](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions):
   a decision that is replaced stays, marked superseded

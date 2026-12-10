@@ -2,7 +2,7 @@
 
 ![F200 How AI is tested, in public: a section on both sites that explains the evals and shows one real run read-only, from a file published with the site, drawn by the admin's own parts](diagrams/F200-public-evals-overview.svg)
 
-> **Plan, waiting for Louis's approval, revised after the design review of PR #713.** Nine steps, each one commit
+> **Plan, approved 2026-12-10, revised after the design review of PR #713.** Nine steps, each one commit
 > with its test, and nine is the limit: anything more is a new row in the work log, not a tenth step. **Branch:**
 > `feature/F200-public-evals`, off `main`.
 
@@ -203,7 +203,16 @@ design review recommends it, since it decides what the evals expose. It would ne
 
 ## Approved during the build
 
-Nothing yet.
+- 2026-12-10, the plan approved by Louis's "finish unattended findings go for investigation, and delegate the steps
+  to agents with the model and effort required by the step, then check the work and move to the next step". Step
+  8's paid run and the ADR 0134 line waited for his word.
+- 2026-12-10, step 1: `IRunAddresses` and `AdminRunAddresses` live in `LouisAgent.Web.Evals/Client/Addresses/`
+  (namespace `LouisAgent.Web.Evals.Client.Addresses`), not `Client/`, which would hold seven source files, over
+  `FolderSizeTests`' six. The interface sits beside its admin implementation and `PublicRunAddresses` stays with the
+  public area in `Public/`, as `IAccountMenu` and `AccountMenu` are placed (ADR 0010). The investigator's pick A,
+  under Louis's "findings go for investigation".
+- 2026-12-10, Louis: "paid run and adr approved". Step 8's live runs, about $6, may go ahead, and ADR 0134 has its
+  line: a public page shows only a run published with its site, picked by a person and passed by the check.
 
 ---
 [Docs index](../README.md) · Related: [Plans](README.md) · [LouisAgent.Web.Evals](../projects/LouisAgent.Web.Evals.md)
