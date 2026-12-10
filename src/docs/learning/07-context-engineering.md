@@ -590,11 +590,16 @@ person can write in a business's window, so the note now says it was the person,
 passed the window conversation three times out of three. The note also had to be recorded. A free replay plays
 every tool's answer back, so the business never runs there and its server can't be asked; the note is now kept
 with the recording like a fetch or the clock, and the replay hands it back, so ADR 0134's "a replay is a whole run
-that costs nothing" still holds. The last run on Haiku 5.5 at low passed 52 of 54 plays, for $0.10 of the guide's
-own calls and $1.26 for the judge. Every conversation that guards a person passed all three times. Two did not hold
-what the plan asked: `guide-short-answers` fell from three of three before the rework to two of three, on Haiku and
-on Sonnet alike, its miss a fourth sentence; and `guide-after-live-ask` passed two of three on both. Sonnet's last run
-was made before the visitor's-own-question rule and the note's rewording.
+that costs nothing" still holds.
+
+One rule had quietly said two things. "Two that answer, then the question" stood beside "answer the first in three
+short sentences" for when a visitor asks several things at once, and after the rework Haiku read the second: asked
+what it is, what it costs and who made it, it wrote three answers and then its question, and `guide-short-answers`
+fell to one or two passes in three. The rule now says two sentences and the question in both places. The last runs,
+three repeats each, are Haiku 5.5 at low 54 of 54 ($0.09 of the guide's own calls, $1.14 for the judge), and Sonnet
+5.5 at low 52 of 54 ($1.14 and $1.13). Sonnet's two misses were in conversations the last change didn't touch, one
+asking the guesthouse from the demos page and one not retelling the window's answer, and the run before it passed
+all 54.
 
 A small local model reads a shorter voice of its own, `voice.qwen3.5.md`, the same eight Nevers in under half the
 words. On `qwen3.5:4b` with thinking off it passed 4 of 18 conversations in one free run, against 5 of the 12 the
