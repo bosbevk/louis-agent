@@ -69,6 +69,8 @@ public class AskedWorkNoticeTests
             Assert.That(first, Does.StartWith("<system-reminder>").And.Contain("seemeeu-guesthouse")
                 .And.Contain("ReadAgentWork").And.EndWith("What did it say?"));
             Assert.That(first, Does.Not.Contain("Answer 2"), "the agent's words come only through ReadAgentWork");
+            Assert.That(first, Does.Contain("the person you are talking with").And.Not.Contain("someone else"),
+                "the one who writes in an asked agent's window is the person, so the model tells them it was them");
             Assert.That(second, Is.EqualTo("What did it say?"), "told once");
             Assert.That(chat.Open.Single().SeenAsks, Is.EqualTo(2));
         });

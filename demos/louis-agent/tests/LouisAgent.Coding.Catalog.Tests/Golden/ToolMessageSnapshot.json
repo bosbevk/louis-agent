@@ -15,7 +15,7 @@
   "AgentWorkCalled": "Called <Tool> with <Input>",
   "AgentWorkCut": "[The earliest <Cut> characters are left out. What follows is the latest part.]",
   "AgentWorkFailed": "<Tool> failed: <Text>",
-  "AgentWorkMovedNote": "Since you last saw the work of <Address>, someone else wrote to it, such as the visitor in its own window, so what you last saw of it is out of date. ReadAgentWork shows what happened there.",
+  "AgentWorkMovedNote": "Since you last saw the work of <Address>, it was written to outside your asks, as the person you are talking with does when they carry on in its own window, so what you last saw of it is out of date. ReadAgentWork shows what happened there.",
   "AgentWorkNoneAsked": "Error: no agent was asked in this chat, so there is no work to read.",
   "AgentWorkNotAsked": "Error: no agent was asked at '<Address>' in this chat, so it has no work to read. Asked: <Asked>.",
   "AgentWorkReturned": "<Tool> returned: <Text>",

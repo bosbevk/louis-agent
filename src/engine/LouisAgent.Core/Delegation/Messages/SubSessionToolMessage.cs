@@ -234,7 +234,7 @@ public enum SubSessionToolMessage
     AgentWorkNoneAsked,
 
     [Description(
-        "Since you last saw the work of {Address}, someone else wrote to it, such as the visitor in its own window, so what you last saw of it is out of date. ReadAgentWork shows what happened there.")]
+        "Since you last saw the work of {Address}, it was written to outside your asks, as the person you are talking with does when they carry on in its own window, so what you last saw of it is out of date. ReadAgentWork shows what happened there.")]
     [Holes(typeof(AgentWorkMovedHoles))]
     AgentWorkMovedNote,
 
