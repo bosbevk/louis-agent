@@ -1,4 +1,4 @@
 {
-  "commit": "1aea49af3",
-  "why": "The guide's latest run, after it learned to ask again when a visitor's answer says nothing."
+  "commit": "9ac84a959",
+  "why": "The guide's latest run on the model the site runs on, made when it learned to send a visitor to this page."
 }

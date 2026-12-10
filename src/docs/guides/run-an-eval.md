@@ -240,7 +240,7 @@ a visitor reads, with no colon or semicolon, saying why this run was picked.
 
 ```json
 {
-  "commit": "46094e44c",
+  "commit": "9ac84a959",
   "why": "The guide's latest run on the model the site runs on, made when it learned to send a visitor to this page."
 }
 ```
