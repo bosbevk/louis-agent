@@ -50,14 +50,15 @@ public class SiteFilesOnTheHostTests
         Directory.Delete(root, recursive: true);
     }
 
-    /// <summary>A conversation's deep link answers with the run in its page too.</summary>
-    [Test]
-    public async Task AConversationsDeepLink_HasTheRun()
+    /// <summary>A conversation's deep link, and a repeat's, answers with the run in its page too.</summary>
+    [TestCase("")]
+    [TestCase("/1")]
+    public async Task AConversationsDeepLink_HasTheRun(string repeat)
     {
         var (app, client, root) = await StartAsync();
         await using var _ = app;
 
-        var response = await client.GetAsync($"/evals/run/{Conversation}");
+        var response = await client.GetAsync($"/evals/run/{Conversation}{repeat}");
 
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         Assert.That(await response.Content.ReadAsStringAsync(), Does.Contain(Conversation));

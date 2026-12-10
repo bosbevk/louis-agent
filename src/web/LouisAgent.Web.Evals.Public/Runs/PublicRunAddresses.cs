@@ -9,6 +9,9 @@ namespace LouisAgent.Web.Evals.Public.Runs;
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0107-every-section-has-an-address.md">ADR 0107: every section has an address</seealso>
 public sealed record PublicRunAddresses : IRunAddresses
 {
+    /// <summary>The public Evals page, which every conversation's page leads back to.</summary>
+    public const string EvalsPage = "/evals";
+
     /// <summary>Where the published run's conversations are.</summary>
     public const string ConversationsPage = "/evals/run";
 

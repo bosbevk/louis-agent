@@ -23,6 +23,7 @@
         "members": [
           "string RunPath",
           "string NotePath",
+          "Task<PublishedRunResult> ReadAsync()",
           "Task<EvalRun?> FindRunAsync()",
           "Task<PublishedRunNote?> FindNoteAsync()"
         ]
@@ -44,6 +45,12 @@
         "name": "PublishedRunNote",
         "kind": "record",
         "members": [ "string Commit", "string Why" ]
+      },
+      {
+        "id": "result",
+        "name": "PublishedRunResult",
+        "kind": "record",
+        "members": [ "PublishedRunOutcome Outcome", "EvalRun? Run", "PublishedRunNote? Note" ]
       },
       {
         "id": "addresses",
@@ -86,6 +93,7 @@
       { "from": "addresses", "to": "seam", "kind": "implements" },
       { "from": "run", "to": "evalrun", "kind": "creates" },
       { "from": "run", "to": "note", "kind": "creates" },
+      { "from": "run", "to": "result", "kind": "creates" },
       { "from": "check", "to": "evalrun", "kind": "uses" },
       { "from": "check", "to": "problem", "kind": "creates" }
     ]

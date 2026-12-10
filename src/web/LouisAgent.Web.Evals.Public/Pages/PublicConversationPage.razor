@@ -1,0 +1,60 @@
+@page "/evals/run/{Conversation}"
+@page "/evals/run/{Conversation}/{Repeat:int}"
+
+@* A conversation of the run the site publishes: one repeat at a time, turn by turn, each mark with the judge's
+   reason, a switch to the other repeats, and the repeat's own figures. The admin's parts draw it, handed the public
+   addresses and no flip, so nothing here changes a mark. A run, a conversation or a repeat the site doesn't publish
+   is one line, beside the way back. Drawn with the framework's controls (ADR 0125), its words from one dictionary
+   (ADR 0132). *@
+
+<PageTitle>@PageTitleWords</PageTitle>
+<PageHead Description="@Word(PublicEvalsPart.ConversationPageDescription)"/>
+
+<Band Id="top" Topic="@Word(PublicEvalsPart.ConversationTopic)" Title="@Conversation" Summary="@Head">
+    <Sentence>
+        <PlainLink Part="conversation-back" Text="@Word(PublicEvalsPart.BackToEvals)" Href="@EvalsPage"/>
+    </Sentence>
+    @if (Loading)
+    {
+        <ToneText Part="public-run-loading" Text="@Word(PublicEvalsPart.Loading)" Tone="Tone.Quiet" Line="true"/>
+    }
+    else if (Unreadable)
+    {
+        <ToneText Part="public-run-unread" Text="@Word(PublicEvalsPart.CouldNotRead)" Line="true"/>
+    }
+    else if (Run is null)
+    {
+        <ToneText Part="public-run-none" Text="@Word(PublicEvalsPart.NoConversationToShow)" Line="true"/>
+    }
+    else if (Missing is { } missing)
+    {
+        <ToneText Part="conversation-missing" Text="@missing" Line="true"/>
+    }
+</Band>
+
+@if (Held is { } conversation && Open is { } repeat)
+{
+    <Band Id="the-turns" Topic="@Word(PublicEvalsPart.TurnsTopic)" Title="@Word(PublicEvalsPart.TurnsTitle)">
+        @if (conversation.Repeats.Count > 1)
+        {
+            <CascadingValue Value="Links" IsFixed="true">
+                <RepeatSwitch Conversation="conversation" Open="repeat.Number"/>
+            </CascadingValue>
+        }
+
+        @foreach (var (turn, number) in repeat.Turns.Select((turn, at) => (turn, at + 1)))
+        {
+            <TurnCard @key="number" Number="number" Turn="turn" Run="@RunId" Conversation="@Conversation"
+                      Repeat="repeat.Number"/>
+        }
+    </Band>
+
+    <Band Id="this-repeat" Title="@ThisRepeatTitle">
+        <Figures>
+            <Figure Name="@TookName" Value="@EvalsWords.FormatTime(repeat.SumTime())"/>
+            <Figure Name="@AgentCostName" Value="@EvalsWords.SayCost(repeat.SumCost(), Run?.FindCurrency())"/>
+            <Figure Name="@FactsMetName" Value="@EvalsWords.SayMet(repeat.CountFacts())"/>
+            <Figure Name="@CriteriaMetName" Value="@EvalsWords.SayMet(repeat.CountCriteria())"/>
+        </Figures>
+    </Band>
+}

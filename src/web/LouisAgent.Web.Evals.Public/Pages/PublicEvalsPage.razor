@@ -22,15 +22,15 @@
 </Band>
 
 <Band Id="the-run" Topic="@Word(PublicEvalsPart.RunTopic)" Title="@Word(PublicEvalsPart.RunTitle)">
-    @if (_loading)
+    @if (Loading)
     {
         <ToneText Part="public-run-loading" Text="@Word(PublicEvalsPart.Loading)" Tone="Tone.Quiet" Line="true"/>
     }
-    else if (_unread)
+    else if (Unreadable)
     {
         <ToneText Part="public-run-unread" Text="@Word(PublicEvalsPart.CouldNotRead)" Line="true"/>
     }
-    else if (_run is { } run)
+    else if (Run is { } run)
     {
         <ToneText Part="public-run-snapshot" Text="@SnapshotOf(run)" Line="true"/>
         <ToneText Part="public-run-models" Text="@ModelsOf(run)" Tone="Tone.Quiet" Line="true"/>
@@ -49,7 +49,7 @@
     }
 </Band>
 
-@if (_run is { } shown)
+@if (Run is { } shown)
 {
     <Band Id="the-conversations" Topic="@Word(PublicEvalsPart.ConversationsTopic)"
           Title="@Word(PublicEvalsPart.ConversationsTitle)" Summary="@Word(PublicEvalsPart.ConversationsSummary)">

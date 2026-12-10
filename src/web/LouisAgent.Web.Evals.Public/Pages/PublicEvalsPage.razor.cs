@@ -1,4 +1,3 @@
-using System.Text.Json;
 using LouisAgent.Evals.Contracts.Runs;
 using LouisAgent.Web.Evals.Client.Addresses;
 using LouisAgent.Web.Evals.Public.Runs;
@@ -23,9 +22,7 @@ namespace LouisAgent.Web.Evals.Public.Pages;
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0125-a-site-is-configured-framework-components.md">ADR 0125: a site is configured framework components</seealso>
 public partial class PublicEvalsPage
 {
-    private EvalRun? _run;
-    private PublishedRunNote? _note;
-    private bool _loading = true, _unread;
+    private PublishedRunResult? _read;
 
     /// <summary>The run the site publishes, and the note beside it.</summary>
     [Inject]
@@ -53,28 +50,17 @@ public partial class PublicEvalsPage
     /// <summary>The figure's name for the criteria met.</summary>
     private static string CriteriaMetName => EvalsWords.Words[EvalsPart.CriteriaMet];
 
-    /// <summary>
-    /// Reads the run the site publishes, and its note when there is a run. A file that can't be fetched or isn't a
-    /// run is said in a line, never as no run.
-    /// </summary>
-    protected override async Task OnInitializedAsync()
-    {
-        try
-        {
-            _run = await Published.FindRunAsync();
-            if (_run is not null) _note = await Published.FindNoteAsync();
-        }
-        catch (HttpRequestException)
-        {
-            _unread = true;
-        }
-        catch (JsonException)
-        {
-            _unread = true;
-        }
+    /// <summary>The run while it is being read.</summary>
+    private bool Loading => _read is null;
 
-        _loading = false;
-    }
+    /// <summary>A run that couldn't be fetched or isn't a run, said in a line, never as no run.</summary>
+    private bool Unreadable => _read?.Outcome == PublishedRunOutcome.Unreadable;
+
+    /// <summary>The run the site publishes, once it is read.</summary>
+    private EvalRun? Run => _read?.Run;
+
+    /// <summary>Reads the run the site publishes, and its note.</summary>
+    protected override async Task OnInitializedAsync() => _read = await Published.ReadAsync();
 
     /// <summary>A part's words.</summary>
     private static string Word(PublicEvalsPart part) => PublicEvalsWords.Words[part];
@@ -83,7 +69,7 @@ public partial class PublicEvalsPage
     private string SnapshotOf(EvalRun run)
     {
         string day = PublicEvalsWords.FormatDay(run.StartedAt);
-        return _note is { } note
+        return _read?.Note is { } note
             ? PublicEvalsWords.Fill(PublicEvalsPart.Snapshot, day, note.Commit, note.Why)
             : PublicEvalsWords.Fill(PublicEvalsPart.SnapshotWithoutNote, day);
     }

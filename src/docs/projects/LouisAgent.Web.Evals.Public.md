@@ -12,14 +12,16 @@ This project lets a site show one real run of its own agent to any visitor, read
 evals, so a run can't be fetched from them the way the admin's pages fetch one. Instead a person picks a run, copies
 it into the site's own files as `evals/{eval}.json`, writes a short note beside it, and publishes it with the site.
 This project reads that file back, checks it holds nothing a stranger shouldn't read, and draws it on the site's
-Evals page at `/evals`, under a plain explanation of how an agent is tested.
+Evals page at `/evals`, under a plain explanation of how an agent is tested. Each of the run's conversations opens
+on a page of its own, turn by turn, with every mark and the judge's reason.
 
 It sits apart from [LouisAgent.Web.Evals](LouisAgent.Web.Evals.md), the admin's eval pages, so a site can show a
 public run without the admin's pages ever reaching its router. It references that project for the parts both
 share: a run's records, the seam a run's links are built through, and the parts a run is drawn with.
 
 The doc follows a run from the site's files to a page: how a site takes the project, how the run and its note are
-read, how the check reads every field, where a conversation's link goes, and how the Evals page draws it all.
+read, how the check reads every field, where a conversation's link goes, how the Evals page draws it all, and how a
+conversation's page reads one repeat.
 
 ## How it works
 
@@ -54,7 +56,14 @@ browser that is a `404`. Any other failure there, such as a site that can't be r
 say "no run" when it only failed to ask. A client with no base address has nowhere to ask, so it asks nothing and
 answers none.
 
-![The published run read: a page asks the reader for the run and its note, each one file under the site's evals folder, opened by its path through the site's files, and a file the site doesn't have is none](diagrams/LouisAgent.Web.Evals.Public-sequence.svg)
+A page doesn't sort those answers out itself. It asks the reader once, with `ReadAsync`, and gets back a
+`PublishedRunResult` that says what the read came to, as a `PublishedRunOutcome`. It is *found*, holding the run and
+its note, the note left empty when the site wrote none. It is *none published* when the run's file isn't there, and
+then the note isn't asked for. And it is *unreadable* when the site failed when asked, or when either file isn't
+what it should be. So both public pages tell "no run" from "couldn't read it" by the same answer, and neither holds
+its own copy of the rule.
+
+![The published run read: a page asks the reader once, the reader opens the run and its note, each one file under the site's evals folder, by its path through the site's files, and answers found, none published or unreadable](diagrams/LouisAgent.Web.Evals.Public-sequence.svg)
 
 ### 3. The check reads every field
 
@@ -121,6 +130,41 @@ The page's title and its description for search come from the same words, `Publi
 [ADR 0125](../adr/0125-a-site-is-configured-framework-components.md), on a page of the framework's controls;
 [ADR 0132](../adr/0132-words-come-from-a-dictionary-factory.md), on the page's words.
 
+### 6. A conversation's page reads one repeat, turn by turn
+
+A row on the Evals page leads to `PublicConversationPage`, at `/evals/run/{conversation}`, or one level deeper at
+`/evals/run/{conversation}/{repeat}`. It reads the published run through the same `ReadAsync`, once, so moving to
+another repeat changes only the address. The repeat it opens is the conversation's own answer, the one the admin's
+page asks too: the repeat the address names, or else the first that failed, since that is the one worth reading
+first, or else the first.
+
+The first band names the conversation and says how it went, in the admin's own sentence: passed, failed, or passed
+after a person's flip, how many repeats passed, and which repeat is on show. Under it is the way back to `/evals`,
+always there, whatever the page found. A site that publishes no run, a run that can't be read, a conversation the
+run doesn't hold and a repeat the conversation doesn't hold are each one plain line in that band, beside the way
+back, and the page draws no turns. With no run, the line says there is no conversation to show, in this page's own
+words. The lines for a missing conversation or repeat are the ones the admin's page shows.
+
+The second band is the repeat, drawn by the admin's own parts. When the conversation was asked more than once, the
+admin's `RepeatSwitch` comes first, handed the public addresses as a cascading `IRunAddresses`, so each repeat links
+to its public page. Then a `TurnCard` per turn: what was asked, the tool calls folded away, the answer, what it cost
+and each mark with the judge's reason. The page hands the cards no flip, no undo and no history of runs, so no mark
+offers Flip or Undo, a flipped mark says only that a person overruled the judge and never shows the person's note,
+and nothing says "you". The admin's copy of a conversation isn't drawn here. The last band is the repeat's figures:
+how long it took, what the agent's turns cost, and the facts and criteria met, named and said by the admin's own
+words, as the Evals page's figures are.
+
+Each band has an id, as on the Evals page, so a link can point into the page. The conversation and each of its
+repeats have an address of their own, but its bands don't get addresses of their own beneath it, since `SiteAddresses` gives places only to
+pages whose route takes no parameter. The page's title names the conversation, and its description for search comes
+from `PublicEvalsWords`, with the band headings and the way back.
+
+![A conversation's public page: the first band with how it went and the way back, the turns band with the admin's repeat switch and turn cards handed the public addresses and no flip, and the repeat's figures](diagrams/LouisAgent.Web.Evals.Public-components-conversation-page.svg)
+
+*Decided in:* [ADR 0107](../adr/0107-every-section-has-an-address.md), on a conversation's and a repeat's address;
+[ADR 0123](../adr/0123-ask-the-type.md), on which repeat opens and how a figure is said;
+[ADR 0125](../adr/0125-a-site-is-configured-framework-components.md), on a page of the framework's controls.
+
 ## Structure
 
 The place to look things up.
@@ -130,9 +174,9 @@ src/web/LouisAgent.Web.Evals.Public/
 ├── PublicEvalsArea.cs     # .PublicEvals(eval): the router's pages, the reader, the addresses
 ├── PublicEvalsLibrary.cs  # the assembly the router is handed
 ├── _Imports.razor         # the folders the page uses
-├── Pages/                 # PublicEvalsPage: /evals, the explainer and the published run
+├── Pages/                 # PublicEvalsPage: /evals, the explainer and the published run; PublicConversationPage: a conversation, turn by turn
 ├── Words/                 # PublicEvalsWords, and Parts/PublicEvalsPart: every word on the page
-├── Runs/                  # PublishedRun, PublishedRunNote, SiteFilesOverHttp, PublicRunAddresses: the run read, and its links
+├── Runs/                  # PublishedRun, PublishedRunNote, PublishedRunResult, PublishedRunOutcome, SiteFilesOverHttp, PublicRunAddresses: the run read, and its links
 └── Checks/                # PublishedRunCheck, PublishProblem, PublishProblemKind: what keeps a run back
 src/tests/web/LouisAgent.Web.Evals.Public.Tests/   # the area, the reader, the addresses, the check, the page
 ```
@@ -147,8 +191,9 @@ eval's name comes from the site's areas.
 `LouisAgent.Web.Evals.Public.Tests` holds the area (`PublicEvalsAreaTests`): what it registers, that it needs no
 admin, that it brings none of the admin's pages and `.Evals()` none of its own, and that a site naming both has
 each library's pages once. It holds the reader over a fake of the site's files (`PublishedRunTests`): a run and its
-note read whole, each asked for by its plain path, a missing file as none, and a file that isn't a run refused. It
-holds the browser's files over a stub of the site (`SiteFilesOverHttpTests`): a file read back, each part of a path
+note read whole, each asked for by its plain path, a missing file as none, and a file that isn't a run refused,
+and a page's read, which finds the run and its note, is none published with no file and asks for no note then, and
+is unreadable for a site that fails or a file that isn't a run. It holds the browser's files over a stub of the site (`SiteFilesOverHttpTests`): a file read back, each part of a path
 escaped into the address, a missing file as none, a site that fails, and a client with no address. It holds the addresses (`PublicRunAddressesTests`), and the check (`PublishedRunCheckTests`), which
 puts each kind of finding in every string field of a run and finds it there, finds a flip's note, hands back every
 problem at once, and finds nothing in a clean run that comes close to each.
@@ -156,12 +201,16 @@ problem at once, and finds nothing in a clean run that comes close to each.
 The page is held with bUnit over a stub of the site (`PublicEvalsPageTests`): each band's id, the four tiles, the
 snapshot's line with and without a note, the figures as the run's own answers, the rows linking to public addresses
 with nothing that flips, a flipped conversation said as a person's flip with no "your" among the conversations, a site
-with no run, and a run that can't be read. `PublicEvalsWordsTests` holds that every
+with no run, and a run that can't be read. A conversation's page is held the same way
+(`PublicConversationPageTests`): each band's id, the ask, the answer, the marks and the judge's reasons drawn, the
+repeat switch linking each repeat's public address, the first failed repeat opening when none is named, nothing to
+press that flips, undoes or copies, no flip's note and no "you" or "your", the way back to `/evals`, a conversation
+or a repeat the run doesn't hold, a site with no run, and the page's description for search. `PublicEvalsWordsTests` holds that every
 part has its words, that none holds a colon or a semicolon, the description's length and how a day is written.
 
 ## Limits and plans
 
-No site names it yet. A conversation's link leads to a page this project doesn't have yet. It is not a package
+No site names it yet. It is not a package
 ([ADR 0130](../adr/0130-the-framework-is-published-as-packages-one-tag-each.md)).
 
 ## Related docs

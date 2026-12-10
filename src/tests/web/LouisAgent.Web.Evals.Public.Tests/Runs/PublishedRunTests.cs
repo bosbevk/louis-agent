@@ -1,3 +1,4 @@
+using System.Net;
 using System.Text.Json;
 using LouisAgent.Evals.Contracts.Grading;
 using LouisAgent.Evals.Contracts.Runs;
@@ -74,6 +75,63 @@ public class PublishedRunTests
 
         var thrown = Assert.ThrowsAsync<JsonException>(published.FindRunAsync);
         Assert.That(thrown!.Message, Does.Contain("secret"));
+    }
+
+    /// <summary>A page's read finds the run and the note beside it, each whole.</summary>
+    [Test]
+    public async Task ARead_FindsTheRunAndItsNote()
+    {
+        var run = Run();
+        var note = new PublishedRunNote("aa5e1bcc4", "Two misses the judge explains well.");
+        var files = Files(("evals/guide.json", JsonSerializer.Serialize(run, RunJson.Options)),
+            ("evals/guide.note.json", JsonSerializer.Serialize(note, RunJson.Options)));
+
+        var read = await new PublishedRun(files, "guide").ReadAsync();
+
+        Assert.That(read.Outcome, Is.EqualTo(PublishedRunOutcome.Found));
+        Assert.That(JsonSerializer.Serialize(read.Run, RunJson.Options),
+            Is.EqualTo(JsonSerializer.Serialize(run, RunJson.Options)));
+        Assert.That(read.Note, Is.EqualTo(note));
+    }
+
+    /// <summary>A site with no run's file publishes none, and no note is asked for.</summary>
+    [Test]
+    public async Task ARead_WithNoFile_IsNonePublished()
+    {
+        var files = Files();
+
+        var read = await new PublishedRun(files, "guide").ReadAsync();
+
+        Assert.That(read.Outcome, Is.EqualTo(PublishedRunOutcome.NonePublished));
+        Assert.That(read.Run, Is.Null);
+        Assert.That(files.Asked, Is.EqualTo(new[] { "evals/guide.json" }));
+    }
+
+    /// <summary>A site that fails when asked is unreadable, never a site that publishes none.</summary>
+    [Test]
+    public async Task ARead_OfAFailingSite_IsUnreadable()
+    {
+        var http = new HttpClient(new StubHandler(_ => new HttpResponseMessage(HttpStatusCode.InternalServerError)))
+        {
+            BaseAddress = new Uri("http://localhost/")
+        };
+
+        var read = await new PublishedRun(new SiteFilesOverHttp(http), "guide").ReadAsync();
+
+        Assert.That(read.Outcome, Is.EqualTo(PublishedRunOutcome.Unreadable));
+        Assert.That(read.Run, Is.Null);
+    }
+
+    /// <summary>A file that isn't a run is unreadable, never half-read.</summary>
+    [Test]
+    public async Task ARead_OfAFileThatIsntARun_IsUnreadable()
+    {
+        var files = Files(("evals/guide.json", """{"secret":"x"}"""));
+
+        var read = await new PublishedRun(files, "guide").ReadAsync();
+
+        Assert.That(read.Outcome, Is.EqualTo(PublishedRunOutcome.Unreadable));
+        Assert.That(read.Run, Is.Null);
     }
 
     /// <summary>The site's files, holding these paths and their text.</summary>

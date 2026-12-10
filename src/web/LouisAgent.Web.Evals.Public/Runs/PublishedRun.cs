@@ -31,6 +31,26 @@ public sealed class PublishedRun(ISiteFiles files, string eval)
     /// <summary>The note's file, beside the run's.</summary>
     public string NotePath => $"{Folder}/{eval}.note.json";
 
+    /// <summary>The run the site publishes and its note, or that it publishes none, or that it couldn't be read.</summary>
+    public async Task<PublishedRunResult> ReadAsync()
+    {
+        // A site that fails when asked, or a file that isn't a run, is unreadable, never a site with none.
+        try
+        {
+            if (await FindRunAsync() is not { } run) return PublishedRunResult.NonePublished;
+
+            return PublishedRunResult.Of(run, await FindNoteAsync());
+        }
+        catch (HttpRequestException)
+        {
+            return PublishedRunResult.Unreadable;
+        }
+        catch (JsonException)
+        {
+            return PublishedRunResult.Unreadable;
+        }
+    }
+
     /// <summary>The run the site publishes; none when it publishes none.</summary>
     public Task<EvalRun?> FindRunAsync() => FindAsync<EvalRun>(RunPath);
 

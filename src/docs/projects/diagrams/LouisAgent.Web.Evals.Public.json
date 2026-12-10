@@ -21,9 +21,9 @@
           {
             "id": "page",
             "icon": "browser",
-            "title": "The Evals page",
-            "code": "PublicEvalsPage",
-            "text": "/evals: how an agent is tested, then the published run, read-only."
+            "title": "The Evals pages",
+            "code": "PublicEvalsPage, PublicConversationPage",
+            "text": "/evals: how an agent is tested, then the published run, read-only. Each conversation on its own page, turn by turn, with the judge's reasons."
           },
           {
             "id": "run",

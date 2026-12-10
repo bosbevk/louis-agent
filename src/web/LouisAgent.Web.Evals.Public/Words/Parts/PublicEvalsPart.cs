@@ -83,5 +83,26 @@ public enum PublicEvalsPart
     ConversationsTitle,
 
     /// <summary>What the conversations' rows say.</summary>
-    ConversationsSummary
+    ConversationsSummary,
+
+    /// <summary>A conversation's page title, in the browser's tab and a search result, by the conversation's id.</summary>
+    ConversationPageTitle,
+
+    /// <summary>What a conversation's page is about, under its title in a search result.</summary>
+    ConversationPageDescription,
+
+    /// <summary>The small label over a conversation's page's first band.</summary>
+    ConversationTopic,
+
+    /// <summary>A conversation's page on a site that publishes no run.</summary>
+    NoConversationToShow,
+
+    /// <summary>The link from a conversation's page back to the Evals page.</summary>
+    BackToEvals,
+
+    /// <summary>The label over the band of a repeat's turns.</summary>
+    TurnsTopic,
+
+    /// <summary>The heading of the band of a repeat's turns.</summary>
+    TurnsTitle
 }

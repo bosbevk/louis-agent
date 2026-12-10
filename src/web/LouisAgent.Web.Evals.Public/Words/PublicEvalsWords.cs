@@ -69,6 +69,17 @@ public static class PublicEvalsWords
                 """
                 Each row says whether the conversation passed and what a visitor asked first. A miss names the first mark it missed, and the figure says how many repeats passed.
                 """,
+            PublicEvalsPart.ConversationPageTitle => "{0} · A conversation the agent was tested on",
+            PublicEvalsPart.ConversationPageDescription =>
+                """
+                One conversation an AI agent was tested on, turn by turn, with every mark and the judge's reason.
+                """,
+            PublicEvalsPart.ConversationTopic => "A conversation",
+            PublicEvalsPart.NoConversationToShow =>
+                "No run is published here yet, so there is no conversation to show.",
+            PublicEvalsPart.BackToEvals => "‹ Back to how the agent is tested",
+            PublicEvalsPart.TurnsTopic => "Turn by turn",
+            PublicEvalsPart.TurnsTitle => "What was asked, and how each answer was marked.",
             _ => throw new ArgumentOutOfRangeException(nameof(part), part, null)
         });
 
