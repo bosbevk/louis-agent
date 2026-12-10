@@ -120,8 +120,8 @@ The conversations follow, in `RunConversations`, in the run's order: the failed 
 only after a person's flip, then the rest. Each is a `ConversationRow`, and the whole row links to the
 conversation's own address. It shows a tick or a cross, the conversation's id, its first ask, and
 how many of its repeats passed, "2 of 3 repeats". A failed one adds a line in the danger colour saying which repeat
-failed first and on what, in that repeat's first miss's own words: "Repeat 2, not met:" and the criterion, or
-"fact not met:" and the fact. A conversation that passed only after a flip gets a line in the theme's blue, and
+failed first and on what, in that repeat's first miss's own words, "Repeat 2 · not met · " and the criterion, or
+"fact not met" and the fact, with no colon, since a visitor reads the same row on the public page. A conversation that passed only after a flip gets a line in the theme's blue, and
 a row is tagged "now passes" or "now fails" against the run before.
 
 That blue line is the one thing the page that draws the rows decides. By itself a row says "Passed after a person's
@@ -227,7 +227,9 @@ cross, the open one filled and marked with `aria-current`; a conversation of one
 repeat is a `TurnCard`: what was asked, a fold that says how many tool calls and names the tools, holding each
 call's input and result, the answer as the agent sent it, a quiet line with what the turn cost the agent and what
 judging it cost, the agent's error when the turn ended in one, and the turn's marks two to a row on a wide screen. A mark is a `MarkLine`: a fact in code type, "checked in code", or a
-criterion in words with the judge's line of why. The repeat's own figures close the page: how long its turns took,
+criterion in words with the judge's line of why, `The judge said "…"` in the judge's own words. Its tick is in the
+framework's green (`--web-ok`), which every theme sets in its light and its dark, and its cross in the red
+(`--bs-danger`). The repeat's own figures close the page: how long its turns took,
 their cost, and its facts and criteria met. A run, a conversation or a repeat the host doesn't have is one line
 that names it.
 
@@ -252,7 +254,7 @@ back with one press: "Flip to met?" (or "to not met?") with what a flip does, a 
 (ADR 0042). A refusal is a line in the API's words.
 
 A flipped mark is set off by a rule in the theme's blue (`--bs-info`): what it was flipped to, what the judge said
-and why, the note, how often its criterion was flipped in the last runs, and Undo the flip, which puts the judge's
+and why (`The judge said not met, "…"`), the note, how often its criterion was flipped in the last runs, and Undo the flip, which puts the judge's
 answer back.
 
 Flip, Undo and the note are drawn only where the page handles them. A mark shows Flip only when it was handed a

@@ -225,6 +225,9 @@ public enum EvalsPart
     /// <summary>A repeat by its number, as a conversation's miss names it.</summary>
     RepeatNumber,
 
+    /// <summary>A failed conversation's first miss: which repeat, not met or fact not met, and the mark's own words.</summary>
+    MissLine,
+
     /// <summary>How many of a conversation's repeats passed, of how many.</summary>
     RepeatsPassed,
 

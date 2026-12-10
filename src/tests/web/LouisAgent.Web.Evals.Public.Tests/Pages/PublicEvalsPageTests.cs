@@ -125,6 +125,21 @@ public class PublicEvalsPageTests
     }
 
     /// <summary>
+    /// The conversations' rows hold no colon, a failed row's miss too: the test's asks and marks hold none, so a colon
+    /// there could only be ours.
+    /// </summary>
+    [Test]
+    public void TheConversationsRows_HoldNoColon()
+    {
+        using var ctx = new BunitContext();
+        var page = Render(ctx, Run(), Note);
+
+        string rows = page.Find("#the-conversations").TextContent;
+
+        Assert.That(rows, Does.Contain("Names the page").And.Not.Contain(": "));
+    }
+
+    /// <summary>
     /// A conversation that passed only after a person flipped a mark says so to a visitor, and nothing among the
     /// conversations speaks to the visitor as the one who flipped it.
     /// </summary>

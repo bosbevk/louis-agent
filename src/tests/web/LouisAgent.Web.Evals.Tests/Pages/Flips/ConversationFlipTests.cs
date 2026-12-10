@@ -93,7 +93,7 @@ public class ConversationFlipTests
 
         var mark = page.Find(".check-line.is-changed");
         Assert.That(mark.TextContent, Does.Contain("You flipped this to met.")
-            .And.Contain("The judge said not met: \"The answer does not say the area is lit.\"")
+            .And.Contain("The judge said not met, \"The answer does not say the area is lit.\"")
             .And.Contain("Your note: The judge read the words."));
 
         page.Find("[data-part=mark-undo]").Click();

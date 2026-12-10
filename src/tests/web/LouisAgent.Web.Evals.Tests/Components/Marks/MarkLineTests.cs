@@ -54,7 +54,7 @@ public class MarkLineTests
 
         var mark = line.Find(".check-line.is-changed").TextContent;
         Assert.That(mark, Does.Contain("A person flipped this to met.")
-            .And.Contain("The judge said not met: \"The answer does not say.\""));
+            .And.Contain("The judge said not met, \"The answer does not say.\""));
         Assert.That(mark, Does.Not.Contain("You flipped"));
         AssertReadOnly(line);
     }

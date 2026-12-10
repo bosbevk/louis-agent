@@ -4,6 +4,7 @@
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 let listeners = [];
 let activeClass = "active";
+let follows = false;
 const on = (target, type, fn, opts) => {
     target.addEventListener(type, fn, opts);
     listeners.push(() => target.removeEventListener(type, fn, opts));
@@ -38,7 +39,8 @@ const spy = () => {
     });
     if (links.length && scrollY + innerHeight >= document.documentElement.scrollHeight - 2) active = links.length - 1;
     links.forEach((a, k) => a.classList.toggle(activeClass, k === active));
-    if (active >= 0 && !within(document.getElementById(links[active].dataset.section))) follow(links[active].getAttribute("href"));
+    if (!follows || active < 0) return;
+    if (!within(document.getElementById(links[active].dataset.section))) follow(links[active].getAttribute("href"));
 };
 
 // The address already names a place inside the section in view (ADR 0107): an open card in it, or a page of it paged
@@ -57,17 +59,20 @@ const within = (section) => {
 // the section's own address, /proof/rand, so one someone copies opens on that section. It replaces the entry and
 // keeps the router's state, so the back button still goes to the page before, and the router never hears of it.
 // While the frame holds the address (a page arriving on a place, a card just opened, a page just turned) it waits.
+// It follows only on a page whose places have addresses: elsewhere a link is "#id", which only scrolls, and the bar
+// stays on the page's own address.
 const follow = (href) => {
     if (Number(document.documentElement.dataset.addressHeld ?? 0) > Date.now()) return;
-    const address = href.startsWith("#") ? location.pathname + href : href;
-    if (location.pathname + location.hash === address || location.pathname === address) return;
-    history.replaceState(history.state, "", address);
+    if (location.pathname === href) return;
+    history.replaceState(history.state, "", href);
 };
 
 // Hangs the listeners once, under the class the component's styles light, and marks what is in view now; called
 // after every draw, since a mark made while the page was still short points at the wrong link once it has grown.
-export function attach(cls) {
+// It is told whether the address bar follows the section in view on this page.
+export function attach(cls, barFollows) {
     activeClass = cls;
+    follows = barFollows;
     if (listeners.length === 0) {
         on(window, "scroll", spy, { passive: true });
         on(window, "resize", spy);

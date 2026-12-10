@@ -895,7 +895,14 @@ section is `/about/team/2`. The landing's places sit under the site's home word,
 is the rule. A site names `.Places(home, site)` among its areas to have its places open from their addresses: the
 catch-all route that opens any place, and the layout it draws a place in, are a package of their own,
 [LouisAgent.Web.Places](LouisAgent.Web.Places.md). The address bar follows the visitor. Only the pages anyone may
-open have places: a page behind a sign-in (`[Authorize]`) or under `/admin` has none.
+open have places: a page behind a sign-in (`[Authorize]`) or under `/admin` has none, and nor has a page whose route
+takes a parameter, such as `/evals/run/{conversation}`.
+
+The bar follows only where `SiteAddresses` can read the page's address. There the frame hands its module the start
+of the page's places, and the section index tells its own module the bar follows, so a click on a section, a card
+that opens and the section in view as the visitor scrolls each put their address in the bar. On a page it can't
+read, the frame hands no start and the index says the bar doesn't follow. Its links are then the sections on this
+page, `#the-turns`, which only scroll, and the bar stays on the page's own address.
 
 **The guide knows the page, and can go to a place on it.** The guide's widget sends the page it reads with every
 place by its address, and the place on the visitor's screen. The guide's page tool, `ShowPage`, takes an address.
@@ -1496,7 +1503,8 @@ a piece of a line or a block named by its part so a test finds what it holds, wi
 is `Links/`'s `PlainLink`, `ChipLink`, `Breadcrumbs` or `TurnLinks`, and a button that stays on the page is
 `Actions/Buttons/`'s `PressButton`, drawn by the same `ButtonKind` as `LinkButton`, both asking `ButtonKinds` for
 its classes. A row in a list is `Rows/`'s `RowLink`, `SignedRow` or `ToneText`, words in the colour of what they
-mean, a status a screen reader reads out when asked. A check that met or missed is `Checks/`'s `CheckLine`. A
+mean, a status a screen reader reads out when asked. A check that met or missed is `Checks/`'s `CheckLine`, its tick in the framework's green
+(`--web-ok`) and its cross in the red (`--bs-danger`), never Bootstrap's success, which is a visitor's messages. A
 choice of a few is `Switches/`'s `ChoicePills` or `LinkSwitch`, and a field takes any values (`ChoiceField`), an
 enum's members by default. A workspace tool draws with `Workspace/` (`SplitView`, `FileView`, `CodeView`,
 `DiffLines`) and `Explorer/` (a tree of folders and files, a side pane). Counts over days are `Charts/`'s

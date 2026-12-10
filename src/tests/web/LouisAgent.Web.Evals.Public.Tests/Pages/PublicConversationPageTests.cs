@@ -128,6 +128,22 @@ public class PublicConversationPageTests
         Assert.That(page.Find("#this-repeat").TextContent, Does.Not.Contain("your").IgnoreCase);
     }
 
+    /// <summary>
+    /// The page's own words hold no colon, a flipped repeat's and a failed one's: the test's asks, answers, marks and
+    /// the judge's reasons hold none, so a colon on the page could only be ours.
+    /// </summary>
+    [TestCase(1)]
+    [TestCase(2)]
+    public void ThePagesOwnWords_HoldNoColon(int repeat)
+    {
+        using var ctx = new BunitContext();
+        var page = Render(ctx, Run(), Pricing, repeat);
+
+        string words = string.Join(" ", page.FindAll("section.band").Select(band => band.TextContent));
+
+        Assert.That(words, Does.Not.Contain(": "));
+    }
+
     /// <summary>The page leads back to the Evals page.</summary>
     [Test]
     public void ThePage_LeadsBackToTheEvalsPage()

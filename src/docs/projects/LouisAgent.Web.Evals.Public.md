@@ -170,7 +170,9 @@ words, as the Evals page's figures are.
 Each band has an id, as on the Evals page, so a link can point into the page, and a name in words, which a
 layout's list of the page's places shows: the figures' band, which has no topic, gives its title as that name. The conversation and each of its
 repeats have an address of their own, but its bands don't get addresses of their own beneath it, since `SiteAddresses` gives places only to
-pages whose route takes no parameter. The page's title names the conversation and ends with the site's name, as in
+pages whose route takes no parameter. So the address bar stays on `/evals/run/{conversation}` while the visitor
+scrolls or picks a band in the index: the index's links are the bands on this page, `#the-turns`, which only
+scroll, and the frame writes no place into the bar on a page the site's addresses can't read. The page's title names the conversation and ends with the site's name, as in
 "guide-pricing, a conversation the agent was tested on · louis-agent", and its description for search comes
 from `PublicEvalsWords`, with the band headings and the way back.
 
@@ -216,11 +218,12 @@ problem at once, and finds nothing in a clean run that comes close to each.
 
 The page is held with bUnit over a stub of the site (`PublicEvalsPageTests`): each band's id, the four tiles, the
 snapshot's line with and without a note, the figures as the run's own answers, the rows linking to public addresses
-with nothing that flips, a flipped conversation said as a person's flip with no "your" among the conversations, a site
+with nothing that flips, the rows' own words holding no colon, a flipped conversation said as a person's flip with no "your" among the conversations, a site
 with no run, and a run that can't be read. A conversation's page is held the same way
 (`PublicConversationPageTests`): each band's id, each band named in words in the page's index, the ask, the answer, the marks and the judge's reasons drawn, the
 repeat switch linking each repeat's public address, the first failed repeat opening when none is named, nothing to
-press that flips, undoes or copies, no flip's note and no "you" or "your", the way back to `/evals`, a conversation
+press that flips, undoes or copies, no flip's note and no "you" or "your", no colon in the page's own words on a
+flipped repeat or a failed one, the way back to `/evals`, a conversation
 or a repeat the run doesn't hold, a site with no run, and the page's description for search. `PublicEvalsWordsTests` holds that every
 part has its words, the page's name a site's menu shows among them, that none holds a colon or a semicolon, the description's length and how a day is written.
 

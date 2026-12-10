@@ -59,8 +59,11 @@ public partial class ConversationRow
 
     /// <summary>Which repeat failed and on what; none when none did.</summary>
     private string? MissLine => FirstMiss is { } miss
-        ? $"{EvalsWords.Fill(EvalsPart.RepeatNumber, FailedRepeat?.Number ?? 0)}, {MissWords}: {miss.Mark.Text}"
+        ? EvalsWords.Fill(EvalsPart.MissLine, FailedRepeatName, MissWords, miss.Mark.Text)
         : null;
+
+    /// <summary>The failed repeat by its number: "Repeat 2".</summary>
+    private string FailedRepeatName => EvalsWords.Fill(EvalsPart.RepeatNumber, FailedRepeat?.Number ?? 0);
 
     /// <summary>"fact not met" for a fact, "not met" for a criterion, whose own words say what it asked.</summary>
     private string MissWords =>

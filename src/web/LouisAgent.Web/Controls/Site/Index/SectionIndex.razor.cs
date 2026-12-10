@@ -25,7 +25,8 @@ public partial class SectionIndex : IAsyncDisposable
     private const string ActiveClass = "active";
 
     /// <summary>The page's areas, from the frame.</summary>
-    [CascadingParameter] public PageAreas? Areas { get; set; }
+    [CascadingParameter]
+    public PageAreas? Areas { get; set; }
 
     [Inject] private IJSRuntime JS { get; set; } = default!;
 
@@ -60,13 +61,19 @@ public partial class SectionIndex : IAsyncDisposable
     }
 
     /// <summary>
+    /// Whether the address bar follows the section in view: only on a page whose places have addresses. On a page
+    /// the site's addresses can't read, such as one whose route takes a parameter, it stays on the page's own address.
+    /// </summary>
+    private bool BarFollows => Services.GetService<SiteAddresses>()?.Read(Nav.Uri) is not null;
+
+    /// <summary>
     /// After every draw, marks the link in view (the page may have grown since the last mark, so a mark made on a
     /// shorter page is wrong now) and puts the list in the order the sections stand on the page.
     /// </summary>
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (Areas is null) return;
-        await Module.InvokeVoidAsync("attach", ActiveClass);
+        await Module.InvokeVoidAsync("attach", ActiveClass, BarFollows);
 
         // The browser's own order of the sections; a test's browser answers nothing, and the list keeps its order.
         string[] ids = Areas.Items.Select(entry => entry.Id).ToArray();
