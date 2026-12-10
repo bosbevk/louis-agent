@@ -34,6 +34,8 @@ public sealed class NotionRepo(HttpClient http, NowOptions options)
         foreach (var page in pages)
         {
             if (!page.TryGetProperty("properties", out var properties)) continue;
+            if (!Select(properties, "Public on /now").Equals("Public", StringComparison.OrdinalIgnoreCase)) continue;
+
             string kind = Select(properties, "Kind");
             string name = Text(properties, "Name");
             if (kind.Equals("Milestone", StringComparison.OrdinalIgnoreCase))
@@ -42,21 +44,32 @@ public sealed class NotionRepo(HttpClient http, NowOptions options)
                 if (number is null) continue;
 
                 milestones.Add(new NotionMilestone(number.Value, MilestoneName(number.Value, name),
-                    Text(properties, "Expected"), [.. ItemId.AllIn(Text(properties, "Roadmap references"))]));
+                    Select(properties, "Status"), Text(properties, "Expected"),
+                    [.. ItemId.AllIn(Text(properties, "Roadmap references"))]));
                 continue;
             }
+
+            if (!IsWorkKind(kind)) continue;
 
             string workId = Text(properties, "Work ID");
             if (!ItemId.TryParse(workId, out var id)) continue;
             string status = Select(properties, "Status");
             if (status.Length == 0) continue;
 
+            string detail = NowDetailReader.Read(status, kind, Text(properties, "Phase detail"),
+                Text(properties, "Fix details")) ?? "";
             work.Add(new NotionWorkItem(id, name, status, CompletedOn(properties),
-                Number(properties, "Children planned") ?? 0, Phase(Select(properties, "Phase"))));
+                Number(properties, "Children planned") ?? 0, Phase(Select(properties, "Phase")), detail));
         }
 
         return new NotionCopy(work, milestones);
     }
+
+    /// <summary>Accepts only the task kinds the public report knows how to describe.</summary>
+    private static bool IsWorkKind(string kind) =>
+        kind.Equals("Feature", StringComparison.OrdinalIgnoreCase) ||
+        kind.Equals("Fix", StringComparison.OrdinalIgnoreCase) ||
+        kind.Equals("Cleanup", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Follows Notion's start cursor until every page is read.</summary>
     private async Task<IReadOnlyList<JsonElement>> PagesAsync(string token, string dataSourceId,
@@ -99,7 +112,10 @@ public sealed class NotionRepo(HttpClient http, NowOptions options)
         return pages;
     }
 
-    /// <summary>Retries transient workspace throttling, honoring Notion's Retry-After value when supplied.</summary>
+    /// <summary>
+    /// Retries HTTP 429 responses except the documented <c>public_api_request_blocked</c> refusal, and HTTP 529
+    /// responses, honoring Notion's Retry-After value when supplied.
+    /// </summary>
     private async Task<HttpResponseMessage> SendAsync(Func<HttpRequestMessage> requestFactory,
         CancellationToken cancellationToken)
     {
@@ -110,6 +126,9 @@ public sealed class NotionRepo(HttpClient http, NowOptions options)
             bool limited = response.StatusCode == HttpStatusCode.TooManyRequests ||
                            response.StatusCode == GatewayTimeout529;
             if (!limited) return response;
+            if (response.StatusCode == HttpStatusCode.TooManyRequests &&
+                await NotionRateLimit.IsConnectionBlockedAsync(response, cancellationToken)) return response;
+
             if (attempt >= RetryCount)
             {
                 DateTimeOffset retryAt = DateTimeOffset.UtcNow + RetryDelay(response, attempt);
@@ -133,7 +152,8 @@ public sealed class NotionRepo(HttpClient http, NowOptions options)
             return until > TimeSpan.Zero ? until : TimeSpan.Zero;
         }
 
-        return TimeSpan.FromSeconds(Math.Pow(2, attempt));
+        double milliseconds = Math.Min(Math.Pow(2, attempt) * 1000 + Random.Shared.Next(250), 30_000);
+        return TimeSpan.FromMilliseconds(milliseconds);
     }
 
     private static string DataSourceId(string? value)

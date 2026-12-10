@@ -129,6 +129,33 @@ public class NowBoardTests
         });
     }
 
+    [Test]
+    public void TheBoard_ShowsCurrentDetailAndSomeFixNotes()
+    {
+        using var ctx = new BunitContext();
+        var report = Sample with
+        {
+            Busy = [new BusyItem("F42", "Safety and audit", new DateOnly(2026, 11, 22), 2, 9,
+                WorkPhase.Now, "F42.3.2 is next")],
+            Shipped =
+            [
+                new ShippedDay(new DateOnly(2026, 11, 22),
+                    [new ShippedItem("FX407", "The fix", "The wording was out of date.", true)], 11)
+            ]
+        };
+
+        var board = ctx.Render<NowBoard>(parameters => parameters.Add(component => component.Report, report));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(board.Find(".now-busy article").TextContent, Does.Contain("F42.3.2 is next"));
+            Assert.That(board.Find(".now-shipped").TextContent, Does.Contain("A few fixes"));
+            Assert.That(board.Find(".now-shipped").TextContent, Does.Contain("The wording was out of date."));
+            Assert.That(board.FindAll(".now-shipped .tag").Select(tag => tag.TextContent),
+                Does.Contain("11 fixes"));
+        });
+    }
+
     /// <summary>
     /// A piece that names no parts and has no phase the reader knew draws no badge, rather than a plan made
     /// up, and no bar.
@@ -306,6 +333,25 @@ public class NowBoardTests
         });
     }
 
+    [Test]
+    public void WithGitHubActivityUnavailable_TheWholeBoardExplainsThePartialReport()
+    {
+        using var ctx = new BunitContext();
+        var report = Sample with { GitHubActivityAvailable = false };
+
+        var notice = ctx.Render<NowBoard>(parameters => parameters.Add(board => board.Report, report))
+            .Find("[role='status']");
+        var band = ctx.Render<NowBoard>(parameters => parameters
+                .Add(board => board.Report, report)
+                .Add(board => board.InABand, true));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(notice.TextContent, Does.Contain("only shows Notion work"));
+            Assert.That(band.FindAll("[role='status']"), Is.Empty);
+        });
+    }
+
     /// <summary>
     /// A site's words replace the framework's, in the headings and in the phrases the board fills in.
     /// </summary>
@@ -353,7 +399,7 @@ public class NowBoardTests
             string mark = $"marked {marked}";
             var words = PartWords<NowPart, string>.Of(part => part == marked ? mark : NowWords.Words[part]);
             var cut = ctx.Render<NowBoard>(parameters => parameters
-                .Add(board => board.Report, Sample)
+                .Add(board => board.Report, Sample with { GitHubActivityAvailable = false })
                 .Add(board => board.Words, words));
             return !cut.Find(".now-board").TextContent.Contains(mark);
         });

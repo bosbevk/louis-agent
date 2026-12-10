@@ -33,7 +33,8 @@ public static class NowPageWords
         NowPagePart.Title => "What we're building right now, and what we just finished.",
         NowPagePart.Summary =>
             """
-            This is the work going on behind this site, as it happens. You can see what we're busy with, what we finished in the last three weeks and what comes next. It keeps itself up to date, so nobody writes this page by hand.
+            Follow the active milestone and the work moving through it. Recent features and fixes appear by day, with short notes on current progress and what recent fixes changed.
+            The update refreshes itself from our project records.
             """,
         _ => throw new ArgumentOutOfRangeException(nameof(part), part, null)
     });

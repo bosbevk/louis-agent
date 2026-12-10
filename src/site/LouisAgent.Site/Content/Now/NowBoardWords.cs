@@ -21,10 +21,12 @@ public static class NowBoardWords
         NowPart.BusyTitle => "What we're working on",
         NowPart.BusyInMilestone => "{0}, {1}, expected {2}",
         NowPart.ShippedTitle => "Just finished",
+        NowPart.GitHubActivityUnavailable => NowWords.Words[part],
         NowPart.AheadTitle => "What comes next",
         NowPart.PartsIn => "{0} of {1} parts done",
         NowPart.PhaseFixes => "A small fix",
         NowPart.Shipped => "{0} finished",
+        NowPart.FixNotesTitle => "A few fixes",
         NowPart.Fix => "{0} small fix",
         NowPart.Fixes => "{0} small fixes",
         NowPart.LastWorkedOn or NowPart.MilestoneName or NowPart.MilestoneExpected or NowPart.PhaseNow
