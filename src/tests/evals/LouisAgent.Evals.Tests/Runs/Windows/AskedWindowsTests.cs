@@ -70,6 +70,26 @@ public class AskedWindowsTests
         });
     }
 
+    /// <summary>
+    /// A replay has no window to write in, since the asked agent's answers are played back and it never runs; what the
+    /// person wrote there reaches the asker only through what the live run recorded, so nothing is sent.
+    /// </summary>
+    [Test]
+    public async Task AReplay_WritesInNoWindow_AndPlaysOn()
+    {
+        var api = new FakeSessionsApi(Answered("Yes, two rooms."), Answered("They asked about parking."));
+        var replay = Trial with { Run = "20261210-120000-guide", ReplayOf = Trial.Run };
+
+        await Player(api).PlayAsync(Guide, WroteInItsWindow, replay);
+
+        Assert.That(api.Calls(),
+            Is.EqualTo(new[]
+            {
+                "POST /v1/sessions", "POST /v1/sessions/s-1/messages", "POST /v1/sessions/s-1/messages",
+                "DELETE /v1/sessions/s-1"
+            }));
+    }
+
     /// <summary>A player over the fake API, with a judge that meets every criterion.</summary>
     private static ConversationPlayer Player(FakeSessionsApi api) =>
         new(api.Client(), api.Pages(), new Judge(new FakeChatClient(_ =>

@@ -359,7 +359,9 @@ is asked for once more. `ReadAgentWork` reads what an asked agent did, step by s
 agent the chat asked, such as a visitor in the business's own window, the chat's next turn is told so once, before the
 person's words, as a fact with no word of the agent's: at the start of each turn `AskedWorkNotice` asks each asked
 agent's server how many times it was asked and compares that with what the chat has seen, which each ask raises by one
-and each `ReadAgentWork` sets to the server's count. Where a person sees an answer, the
+and each `ReadAgentWork` sets to the server's count. A live run that records keeps a turn's notes by the turn's
+number, and its free replay hands the same notes back with no server read, since the asks themselves are played back
+there and no agent is kept. Where a person sees an answer, the
 frame and the line under it come off: an identity that relays answers whole shows the agent's own words. Each reply's
 usage joins the parent's turn as one `sub_session` record.
 

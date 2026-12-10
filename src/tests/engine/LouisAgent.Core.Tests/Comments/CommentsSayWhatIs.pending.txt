@@ -192,7 +192,6 @@ src/engine/LouisAgent.Core/Sessions/Files/SessionFiles.cs
 src/engine/LouisAgent.Core/Sessions/Files/TurnSessionFiles.cs
 src/engine/LouisAgent.Core/Sessions/Replay/ReplayClock.cs
 src/engine/LouisAgent.Core/Sessions/Replay/ReplayTrial.cs
-src/engine/LouisAgent.Core/Sessions/Replay/Store/ReplayKind.cs
 src/engine/LouisAgent.Core/Sessions/SessionAttachments.cs
 src/engine/LouisAgent.Core/Sessions/SubSessions/AgentWork.cs
 src/engine/LouisAgent.Core/Sessions/SubSessions/SubSessionEvent.cs

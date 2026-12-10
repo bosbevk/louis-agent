@@ -2,10 +2,13 @@ using System.Net;
 using System.Text;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Hosting.Prompts;
 using LouisAgent.Core.Delegation.Addresses;
 using LouisAgent.Core.Delegation.SubSessions;
+using LouisAgent.Core.Sessions.Replay;
+using LouisAgent.Core.Sessions.Replay.Store;
 using LouisAgent.Core.Sessions.SubSessions;
 using Microsoft.Extensions.AI;
 
@@ -47,10 +50,10 @@ public class AskedWorkNoticeTests
     private static async Task<string> NextMessage(SubSessionRegistry chat, StubHandler server)
     {
         var conversation = new Conversation([new ChatMessage(ChatRole.System, "You are the guide.")]);
-        var notice = new AskedWorkNotice(new AgentOptions(), new DelegationLimits(), new HttpClient(server));
+        var notice = new AskedWorkNotice(new AgentOptions(), new DelegationLimits(), new HttpClient(server), null);
 
         using var _ = SubSessionRegistry.Use(chat);
-        foreach (string note in await notice.NotesAsync()) conversation.Note(note);
+        foreach (string note in await notice.NotesAsync(1)) conversation.Note(note);
         return conversation.MessagesFor("What did it say?").Last().Text;
     }
 
@@ -126,6 +129,45 @@ public class AskedWorkNoticeTests
 
         Assert.That(model.Requests[0].Messages.Last(m => m.Role == ChatRole.User).Text,
             Does.StartWith("<system-reminder>").And.Contain("seemeeu-guesthouse").And.EndWith("What did it say?"));
+    }
+
+    /// <summary>
+    /// A recorded turn's notes come back on its free replay with no server asked, since a replay never reads the
+    /// world again; a turn that had none, and one the recording never saw, get none.
+    /// </summary>
+    [Test]
+    public async Task ARecordedTurnsNotes_ComeBackOnItsReplay_WithNoServerAsked()
+    {
+        string folder = Directory.CreateTempSubdirectory("asked-work-replay").FullName;
+        var store = new ReplayStore(folder);
+        var live = Server(HttpStatusCode.OK, Work(2));
+        var silent = Server(HttpStatusCode.OK, Work(3));
+        var recording = new SessionReplay(WebReplayMode.Record, "run/window.1", Model: false);
+        var replaying = new SessionReplay(WebReplayMode.Replay, "run/window.1", Model: true);
+
+        // The live run: turn 1 had nothing to tell, turn 2 told that the window moved.
+        IReadOnlyList<string> recorded;
+        using (SessionReplay.Use(recording))
+        using (SubSessionRegistry.Use(await AskedOnce()))
+        {
+            var notice = new AskedWorkNotice(new AgentOptions(), new DelegationLimits(), new HttpClient(live), store);
+            recorded = await notice.NotesAsync(2);
+        }
+
+        // The replay keeps no asked session, as AskAgent is played back, and asks no server.
+        var replay = new AskedWorkNotice(new AgentOptions(), new DelegationLimits(), new HttpClient(silent), store);
+        using var _ = SessionReplay.Use(replaying);
+        var played = await replay.NotesAsync(2);
+        var unrecorded = await replay.NotesAsync(3);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(recorded, Has.Count.EqualTo(1));
+            Assert.That(played, Is.EqualTo(recorded));
+            Assert.That(unrecorded, Is.Empty);
+            Assert.That(silent.Requests, Is.Empty);
+        });
+        Directory.Delete(folder, recursive: true);
     }
 
     /// <summary>The asks in a session's work are counted the same wherever they are asked about.</summary>

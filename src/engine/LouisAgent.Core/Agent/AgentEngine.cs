@@ -171,7 +171,7 @@ public sealed class AgentEngine
         chatClient = search.Around(chatClient);
         var owedChoice = parts.OwedToolChoice ?? ForcedToolChoice.Instance;
         _staleThinking = parts.StaleThinking ?? StripStaleThinking.Instance;
-        _askedWork = new AskedWorkNotice(options, Limits.Delegation, parts.PeerHttp);
+        _askedWork = new AskedWorkNotice(options, Limits.Delegation, parts.PeerHttp, parts.Replay);
         // An audit record says when a call really happened, a played-back one too, so it reads the real clock, never
         // the agent's, which a replay sets to the recording's. Its key is read from the engine's own settings, once, so
         // every tool it audits hashes under the same one. Its readable cap is held here too, since limits made in code
@@ -371,7 +371,7 @@ public sealed class AgentEngine
     /// </summary>
     private async Task NoteAskedWorkAsync(Conversation conversation, CancellationToken cancellationToken)
     {
-        foreach (string note in await _askedWork.NotesAsync(cancellationToken)) conversation.Note(note);
+        foreach (string note in await _askedWork.NotesAsync(conversation.PersonTurns, cancellationToken)) conversation.Note(note);
     }
 
     /// <summary>

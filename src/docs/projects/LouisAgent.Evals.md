@@ -221,7 +221,9 @@ A turn may also carry what the person wrote in an asked agent's own window befor
 `AskedWindows` keeps, from each turn's stream, the session each asked agent answered on, which the stream names in
 the agent's own `message_start` inside its `sub_session` event, and sends the message there before the turn, its
 answer read whole and held to the same stops as a turn's. A window no earlier turn asked is the file's mistake, so
-it stops the run (`WindowNotAskedException`), naming the agent.
+it stops the run (`WindowNotAskedException`), naming the agent. A replay writes in no window: the asked agent's
+answers are played back there, so it never runs and has no session to write in, and what the person wrote reaches the
+asker only through what the live run recorded of it (part 9).
 
 ![A run's classes: the player asks over the sessions API and grades, the runner plays every conversation, the store keeps the run by its id, and the judge's answers go through its replay](diagrams/LouisAgent.Evals-runs.svg)
 
@@ -285,7 +287,9 @@ back from the trial too, and the page route is never asked. The result is a run
 like any other, of the kind replay, with `ReplayOf` naming the live run, in a file of its own.
 
 What the agent's tools answered is played back too, so a replay never reads the world again: a doc that changed
-since the live run, or a file that has gone, hands the model what it got then. A recording answers only the request
+since the live run, or a file that has gone, hands the model what it got then. So is what the engine told a turn
+about the agents it asked, when someone wrote in one's window since: the live turn's notes are kept by the turn's
+number, and its replay is handed the same notes without asking any server. A recording answers only the request
 it was made from. When a prompt, a tool or a criterion's words have changed, it holds no answer, and the replay
 stops as could not finish: the recording is out of date and a live run is needed. The agent's miss ends its turn in the stream's `replay_miss_error`, which the player turns into a
 `RecordingOutOfDateException`, the one place a harness failure is told apart from the agent's own error; the judge's

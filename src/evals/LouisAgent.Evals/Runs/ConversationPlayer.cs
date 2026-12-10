@@ -94,7 +94,9 @@ public sealed class ConversationPlayer(
             {
                 if (turn.Page is { } moved) page = await pages.FindAsync(moved, trial, cancellationToken);
                 // What the person wrote in an asked agent's window since goes there first, as a visitor writes it.
-                if (turn.Window is { } window) await windows.WriteAsync(window, cancellationToken);
+                // A replay writes nothing: the asked agent never runs there, and the asker's recording holds the rest.
+                if (turn.Window is { } window && trial.Replayed is null)
+                    await windows.WriteAsync(window, cancellationToken);
                 asked.Add(await AskAsync(session, trial.Fill(turn.Ask), page, windows, cancellationToken));
                 page = null;
             }
