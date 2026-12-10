@@ -5,6 +5,7 @@ using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Delegation.Messages;
 using LouisAgent.Core.Delegation.Messages.Holes.Work.Reading;
 using LouisAgent.Core.Delegation.SubSessions.Peers;
+using LouisAgent.Core.Sessions;
 using LouisAgent.Core.Sessions.Replay;
 using LouisAgent.Core.Sessions.Replay.Store;
 using LouisAgent.Core.Sessions.SubSessions;
@@ -48,7 +49,10 @@ internal sealed class AskedWorkNotice(
 
         var notes = await ReadAsync(cancellationToken);
         // Only a turn that was told something is kept: a replay that finds none tells nothing, as the live turn did.
-        if (notes.Count > 0 && store is not null && ReplayTrial.Current is { Mode: WebReplayMode.Record } trial)
+        // Only the session a person talks to keeps them: a child shares its parent's trial and turn numbers, and is
+        // never run on a replay, since its parent's ask is played back whole.
+        if (notes.Count > 0 && TurnDepth.Current == 0 && store is not null &&
+            ReplayTrial.Current is { Mode: WebReplayMode.Record } trial)
             await store.SaveAnswerAsync(trial.Of, ask, notes, cancellationToken);
         return notes;
     }
@@ -72,11 +76,16 @@ internal sealed class AskedWorkNotice(
     {
         if (SubSessionRegistry.Current is not { } kept) return [];
 
+        // The asked agents are read together, so one slow server holds back none of the others; the notes keep the
+        // chat's order, so a recording of them stays the same.
+        var asked = kept.Open.Where(open => open is { Kind: OpenSubSession.AgentKind, Address: not null }).ToList();
+        var works = await Task.WhenAll(asked.Select(open => _server.ReadAsync(open, cancellationToken)));
+
         var notes = new List<string>();
-        foreach (var open in kept.Open.Where(open => open is { Kind: OpenSubSession.AgentKind, Address: not null }))
+        foreach (var (open, steps) in asked.Zip(works))
         {
             // A server that can't say, still answering or gone, leaves the model with what it knows.
-            if (await _server.ReadAsync(open, cancellationToken) is not { } steps) continue;
+            if (steps is null) continue;
             int asks = AgentWork.AsksIn(steps);
             if (asks <= open.SeenAsks) continue;
 

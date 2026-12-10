@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Net;
 using System.Text;
 using LouisAgent.Core.Agent;
@@ -7,6 +8,7 @@ using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Hosting.Prompts;
 using LouisAgent.Core.Delegation.Addresses;
 using LouisAgent.Core.Delegation.SubSessions;
+using LouisAgent.Core.Sessions;
 using LouisAgent.Core.Sessions.Replay;
 using LouisAgent.Core.Sessions.Replay.Store;
 using LouisAgent.Core.Sessions.SubSessions;
@@ -25,12 +27,20 @@ public class AskedWorkNoticeTests
         $$"""{"session_id":"sess_1","steps":[{{string.Join(',', Enumerable.Range(1, asks).Select(n =>
             $$"""{"kind":"asked","text":"Question {{n}}"},{"kind":"said","text":"Answer {{n}}"}"""))}}]}""";
 
+    /// <summary>The server's answer: this status, with this body as JSON.</summary>
+    private static HttpResponseMessage Reply(HttpStatusCode status, string body = "") =>
+        new(status) { Content = new StringContent(body, Encoding.UTF8, "application/json") };
+
     /// <summary>A server that answers the work with this status and body.</summary>
-    private static StubHandler Server(HttpStatusCode status, string body = "") =>
-        new(_ => new HttpResponseMessage(status)
-        {
-            Content = new StringContent(body, Encoding.UTF8, "application/json")
-        });
+    private static StubHandler Server(HttpStatusCode status, string body = "") => new(_ => Reply(status, body));
+
+    /// <summary>A server that takes its time, answering each read when the given work is done.</summary>
+    private sealed class GatedHandler(Func<Task<HttpResponseMessage>> respond) : HttpMessageHandler
+    {
+        /// <summary>Answers once the work is done.</summary>
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,
+            CancellationToken cancellationToken) => respond().WaitAsync(cancellationToken);
+    }
 
     /// <summary>A chat that asked the guesthouse once, as AskAgent keeps it.</summary>
     private static async Task<SubSessionRegistry> AskedOnce(string kind = OpenSubSession.AgentKind)
@@ -116,10 +126,7 @@ public class AskedWorkNoticeTests
         var model = new FakeChatClient(_ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "It said yes.")));
         var options = new AgentOptions { WorkspaceRoot = TestPaths.RepoRoot };
         var engine = new AgentEngine(SkillLoader.Load(options), model, options,
-            new AgentEngineParts(new EngineLimits())
-            {
-                PeerHttp = new HttpClient(Server(HttpStatusCode.OK, Work(2)))
-            });
+            new AgentEngineParts(new EngineLimits()) { PeerHttp = new HttpClient(Server(HttpStatusCode.OK, Work(2))) });
         var chat = await AskedOnce();
 
         using var _ = SubSessionRegistry.Use(chat);
@@ -175,6 +182,108 @@ public class AskedWorkNoticeTests
         {
             Directory.Delete(folder, recursive: true);
         }
+    }
+
+    /// <summary>A chat that asked two agents, each once, on the servers given.</summary>
+    private static async Task<SubSessionRegistry> AskedTwo(Uri first, Uri second)
+    {
+        var chat = new SubSessionRegistry(new DelegationLimits());
+        foreach (var (peer, name) in new[] { (first, "seemeeu-guesthouse"), (second, "kloof-bakery") })
+        {
+            await chat.AddAsync(new OpenSubSession(peer, $"sess_{name}", "self", [], null, () => Task.CompletedTask)
+            {
+                Kind = OpenSubSession.AgentKind,
+                Address = new AgentAddress(name, null),
+                SeenAsks = 1
+            });
+        }
+
+        return chat;
+    }
+
+    /// <summary>
+    /// The asked agents are read together, so one slow server doesn't hold back the others: this server answers only
+    /// once both reads have reached it, which reads one after another never would within the wait.
+    /// </summary>
+    [Test]
+    public async Task TheAskedAgents_AreReadTogether()
+    {
+        var bothArrived = new TaskCompletionSource();
+        int arrived = 0;
+        var server = new GatedHandler(async () =>
+        {
+            if (Interlocked.Increment(ref arrived) == 2) bothArrived.SetResult();
+            await bothArrived.Task;
+            return Reply(HttpStatusCode.OK, Work(2));
+        });
+        var limits = new DelegationLimits { PeerWorkTimeout = TimeSpan.FromSeconds(2) };
+        var chat = await AskedTwo(new Uri("http://self.test/"), new Uri("http://self.test/"));
+
+        using var _ = SubSessionRegistry.Use(chat);
+        var notice = new AskedWorkNotice(new AgentOptions(), limits, new HttpClient(server), null);
+        var notes = await notice.NotesAsync(1);
+
+        Assert.That(notes,
+            Has.Count.EqualTo(2).And.Some.Contain("seemeeu-guesthouse").And.Some.Contain("kloof-bakery"));
+    }
+
+    /// <summary>
+    /// Only the session a person talks to keeps its notes in the recording: a child's turns share its parent's
+    /// trial and turn numbers, and a child is never run on a replay, since its parent's ask is played back whole.
+    /// </summary>
+    [Test]
+    public async Task AChildsNotes_AreToldButNotRecorded()
+    {
+        string folder = Directory.CreateTempSubdirectory("asked-work-child").FullName;
+        try
+        {
+            var store = new ReplayStore(folder);
+            var notice = new AskedWorkNotice(new AgentOptions(), new DelegationLimits(),
+                new HttpClient(Server(HttpStatusCode.OK, Work(2))), store);
+
+            using var recording = SessionReplay.Use(new SessionReplay(WebReplayMode.Record, "run/child.1", false));
+            using var chat = SubSessionRegistry.Use(await AskedOnce());
+            using var child = TurnDepth.Use(1);
+            var notes = await notice.NotesAsync(2);
+
+            Assert.Multiple(async () =>
+            {
+                Assert.That(notes, Has.Count.EqualTo(1));
+                Assert.That(await store.AsksAsync("run/child.1", ReplayKind.AskedWork), Is.Empty);
+            });
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    /// <summary>
+    /// A read carries the key of the peer it goes to, its own where it has one and the instance's otherwise, as every
+    /// request to a peer does.
+    /// </summary>
+    [Test]
+    public async Task EachRead_CarriesItsPeersOwnKey()
+    {
+        var partner = new Uri("http://partner.test/");
+        var keys = new ConcurrentBag<string>();
+        var server = new StubHandler(request =>
+        {
+            keys.Add($"{request.RequestUri!.Host} {request.Headers.GetValues("x-api-key").Single()}");
+            return Reply(HttpStatusCode.OK, Work(1));
+        });
+        var options = new AgentOptions
+        {
+            AgentPeers = new Dictionary<string, Uri> { ["partner"] = partner },
+            PeerKeys = new Dictionary<string, string> { ["partner"] = "partner-key" },
+            DefaultPeerApiKey = "own-key"
+        };
+
+        using var _ = SubSessionRegistry.Use(await AskedTwo(partner, new Uri("http://self.test/")));
+        var notice = new AskedWorkNotice(options, new DelegationLimits(), new HttpClient(server), null);
+        await notice.NotesAsync(1);
+
+        Assert.That(keys, Is.EquivalentTo(new[] { "partner.test partner-key", "self.test own-key" }));
     }
 
     /// <summary>The asks in a session's work are counted the same wherever they are asked about.</summary>

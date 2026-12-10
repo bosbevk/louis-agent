@@ -418,13 +418,13 @@ an address on another server is asked, the agents guide has the model tell the p
 The chat keeps one conversation per address (at most 3; the oldest closed when a fourth starts), so asking the same
 address again carries on where it left off, with its context and cached prefix. If that agent is still answering an
 earlier message (`409`), the asker is told to wait; if its session is gone (`404`), a new one starts in the same call
-and the answer says so. `ReadAgentWork(address)` reads what an asked agent did, step by step (what it was asked, also
-by a person carrying on in its window, what it said, each tool call with what it sent and what came back, never its
-thinking), from its server's `GET /v1/sessions/{id}/work`, the latest 12,000 characters when it is long. At the start
-of each of the chat's turns the engine reads the same route for each agent it asked, and when someone else wrote to one
-since the chat last saw its work, the turn is told so once, before the person's words, with no word of the agent's. The
-chat's session deletes its kept agents on the peer when it is deleted or dropped as idle; `GET /v1/sessions/{id}`
-lists them. Outside a chat (an MCP call) the session is deleted at once.
+and the answer says so. `ReadAgentWork(address)` reads what an asked agent did, step by step (what it was asked, also by
+a person carrying on in its window, what it said, each tool call with what it sent and what came back, never its
+thinking), from its server's `GET /v1/sessions/{id}/work`, the latest 12,000 characters when it is long. At the start of
+each of the chat's turns the engine reads the same route for each agent it asked, all at once, and when the person wrote
+to one in its own window since the chat last saw its work, the turn is told so once, before the person's words, with no
+word of the agent's. The chat's session deletes its kept agents on the peer when it is deleted or dropped as idle; `GET
+/v1/sessions/{id}` lists them. Outside a chat (an MCP call) the session is deleted at once.
 
 A lookup agent is asked the same way (F127.5): `AskAgent(address, message, tool: "FetchUrl")` with its identity's
 lookup agent, `puls.find-recipe` for `agents/puls/lookups/find-recipe/voice.md`, and one of the asker's own tools.

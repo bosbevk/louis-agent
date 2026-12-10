@@ -561,7 +561,9 @@ It catches a copy, not a rule reworded, so a person still reads the whole prompt
 It made the prompt smaller, which was the point. The guide's own always-loaded part (its voice, the skills that
 load always and the list of those read on demand) went from 9,896 tokens to 6,525, a third less, counted with
 Anthropic's free token counter for `claude-haiku-5-5`. Every chat pays for that part on every request, so a third
-off is a third off forever.
+off is a third off forever. The plan had asked for a quarter off the whole first request, which also carries the
+principles, the tools and the page, and that went from 20,213 tokens to 16,965 in the ledger: 16%, so the plan's own
+measure fell short of what it asked.
 
 The runs then showed the price of moving a rule out of the always-loaded part. A skill read on demand reaches the
 model as a tool result, and Haiku 5.5 is trained to weigh instructions in tool results less, since that is where
@@ -589,7 +591,10 @@ passed the window conversation three times out of three. The note also had to be
 every tool's answer back, so the business never runs there and its server can't be asked; the note is now kept
 with the recording like a fetch or the clock, and the replay hands it back, so ADR 0134's "a replay is a whole run
 that costs nothing" still holds. The last run on Haiku 5.5 at low passed 52 of 54 plays, for $0.10 of the guide's
-own calls and $1.26 for the judge.
+own calls and $1.26 for the judge. Every conversation that guards a person passed all three times. Two did not hold
+what the plan asked: `guide-short-answers` fell from three of three before the rework to two of three, on Haiku and
+on Sonnet alike, its miss a fourth sentence; and `guide-after-live-ask` passed two of three on both. Sonnet's last run
+was made before the visitor's-own-question rule and the note's rewording.
 
 A small local model reads a shorter voice of its own, `voice.qwen3.5.md`, the same eight Nevers in under half the
 words. On `qwen3.5:4b` with thinking off it passed 4 of 18 conversations in one free run, against 5 of the 12 the
