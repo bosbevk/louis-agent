@@ -4,21 +4,86 @@
   "caption": "The page reads the run published with the site from the site's own address, draws the explainer and the run with the admin's parts, and a conversation's row leads to its public page.",
   "sequence": {
     "participants": [
-      { "id": "you", "label": "Visitor", "actor": true, "tone": "blue" },
-      { "id": "page", "label": "PublicEvalsPage", "icon": "message", "tone": "violet" },
-      { "id": "reader", "label": "PublishedRun", "icon": "box", "tone": "green" },
-      { "id": "site", "label": "The site's own address", "icon": "cloud", "tone": "green" },
-      { "id": "parts", "label": "The admin's parts", "icon": "checks", "tone": "violet" }
+      {
+        "id": "you",
+        "label": "Visitor",
+        "actor": true,
+        "tone": "blue"
+      },
+      {
+        "id": "page",
+        "label": "PublicEvalsPage",
+        "icon": "message",
+        "tone": "violet"
+      },
+      {
+        "id": "reader",
+        "label": "PublishedRun",
+        "icon": "box",
+        "tone": "green"
+      },
+      {
+        "id": "site",
+        "label": "The site's own address",
+        "icon": "cloud",
+        "tone": "green"
+      },
+      {
+        "id": "parts",
+        "label": "The admin's parts",
+        "icon": "checks",
+        "tone": "violet"
+      }
     ],
     "steps": [
-      { "step": "message", "from": "you", "to": "page", "text": "opens /evals" },
-      { "step": "message", "from": "page", "to": "reader", "text": "ReadAsync" },
-      { "step": "message", "from": "reader", "to": "site", "text": "GET evals/guide.json" },
-      { "step": "reply", "from": "site", "to": "reader", "text": "the published run" },
-      { "step": "reply", "from": "reader", "to": "page", "text": "EvalRun, read strictly" },
-      { "step": "message", "from": "page", "to": "parts", "text": "the run, PublicRunAddresses handed down, no OnFlip" },
-      { "step": "reply", "from": "parts", "to": "you", "text": "the score, the figures, a row each, no Flip" },
-      { "step": "message", "from": "you", "to": "page", "text": "opens a row: /evals/run/guide-refuses-rubbish" }
+      {
+        "step": "message",
+        "from": "you",
+        "to": "page",
+        "text": "opens /evals"
+      },
+      {
+        "step": "message",
+        "from": "page",
+        "to": "reader",
+        "text": "ReadAsync"
+      },
+      {
+        "step": "message",
+        "from": "reader",
+        "to": "site",
+        "text": "GET evals/guide.json and guide.note.json"
+      },
+      {
+        "step": "reply",
+        "from": "site",
+        "to": "reader",
+        "text": "the published run and its note"
+      },
+      {
+        "step": "reply",
+        "from": "reader",
+        "to": "page",
+        "text": "EvalRun, read strictly"
+      },
+      {
+        "step": "message",
+        "from": "page",
+        "to": "parts",
+        "text": "the run under the snapshot's line, PublicRunAddresses handed down, no flip or undo handler"
+      },
+      {
+        "step": "reply",
+        "from": "parts",
+        "to": "you",
+        "text": "the score, the figures, a row each, no Flip, no Undo"
+      },
+      {
+        "step": "message",
+        "from": "you",
+        "to": "page",
+        "text": "opens a row: /evals/run/guide-refuses-rubbish"
+      }
     ]
   }
 }

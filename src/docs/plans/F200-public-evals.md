@@ -2,8 +2,9 @@
 
 ![F200 How AI is tested, in public: a section on both sites that explains the evals and shows one real run read-only, from a file published with the site, drawn by the admin's own parts](diagrams/F200-public-evals-overview.svg)
 
-> **Plan, waiting for Louis's approval.** Nine steps, each one commit with its test. **Branch:**
-> `feature/F200-public-evals`, off `main`. Its pull request opens after #712 (FX406) has merged, one at a time.
+> **Plan, waiting for Louis's approval, revised after the design review of PR #713.** Nine steps, each one commit
+> with its test, and nine is the limit: anything more is a new row in the work log, not a tenth step. **Branch:**
+> `feature/F200-public-evals`, off `main`.
 
 ## Context
 
@@ -35,9 +36,17 @@ no run. louis-agent.dev says nothing of them.
   prefer to define separate methods"), and Microsoft's
   [Blazor cascading values and parameters](https://learn.microsoft.com/aspnet/core/blazor/components/cascading-values-and-parameters).
 
-**Not confirmed.** Whether a page that reads a file from the site's own address prerenders for search the way the
-site's other pages do: step 4 proves it, and the plan stops there to ask if it doesn't. What a re-record of the two
-agents' evals costs: about $6 by today's runs, reported after step 8.
+**What the review found, checked in the code.** A run is an internal record. `TurnCard` shows each tool call's whole
+input and result, and `MarkLine` shows a flipped mark's note and an Undo with no check for a handler. The guide's last
+run is 875 KB. Scanned on 2026-12-10, it holds local addresses from the docs it read (`127.0.0.1:5082`), a frame's
+random boundary, `example.com` addresses and the public WhatsApp number, and nothing secret, but nothing checked
+that either. So publishing has a gate of its own (*A run is checked before it is published*, below).
+
+**Not confirmed.** Whether a page that reads a file from the site's own address prerenders, survives a refresh and
+opens on a deep link the way the site's other pages do: step 4 proves it on the host, step 9 on the live sites, and
+the plan stops to ask if it doesn't. Whether 875 KB is too much for a phone: step 4 measures what the page loads,
+and a smaller published form is a new row, not more of this plan. What a re-record of the two agents' evals costs:
+about $6 by today's runs, reported after step 8.
 
 ## Design
 
@@ -51,8 +60,18 @@ conversation opens on its own page, turn by turn, with what was asked, what the 
 called and every mark with the judge's reason.
 
 **A run published with the site.** The run is a file in the site's own `wwwroot/evals/`, `guide.json` and
-`framework.json`, copied from a run on this PC and committed, the way the showroom's recorded chats are. A person
-picks which run to publish, and the page shows the date it ran. The page reads it from the site's own address with
+`framework.json`, copied from a run on this PC and committed, the way the showroom's recorded chats are. Beside it,
+`guide.note.json` says the commit the run was made on and, in a line, why this run was picked. The page says plainly
+that it shows a published snapshot, not a live test: when it ran, on which commit, the agent's model and the judge's,
+and the line of why.
+
+**A run is checked before it is published.** The whole file can be downloaded, not only what the page draws, so the
+check reads every field: each ask, answer, tool input and result, error and note. `PublishedRunCheck` hands back
+every problem it finds, each with where it is: a key-shaped string (`sk-ant-`, `ghp_`, a bearer token, an
+`ApiKey` value), an e-mail address outside `example.com`, a path on a person's machine (`C:\Users`, `/home/{user}`),
+and a person's flip note, which is internal words. Each site's tests run it on the file that site publishes, so a
+file with a problem can't be committed green. What code can't judge, a person does: *Publish a run* in the guide
+lists what to read before copying, and the plan's step 6 and 7 commits name who read it. The page reads it from the site's own address with
 `RunJson`'s options, so it is as strict as every reader of a run. No route, no key and no store is added, since the
 live sites run no evals.
 
@@ -60,8 +79,9 @@ live sites run no evals.
 can't drift apart. Two things differ. First, a link: a conversation's row and the repeat switch build their address
 from a small interface, `IRunAddresses`, that each page hands down once as a cascading value. The admin's
 implementation gives today's `/admin/evals/…` addresses, and the public one gives `/evals/run/{conversation}` and
-`/evals/run/{conversation}/{repeat}`. Second, Flip: a mark shows it only when the page gave a flip handler, so the
-public page, which gives none, shows marks with no Flip. The admin pages change in what they hand down, never in
+`/evals/run/{conversation}/{repeat}`. Second, Flip and Undo: a mark shows Flip only when the page gave a flip
+handler, and Undo and a flip's note only when it gave an undo handler. The public page gives neither, so a mark is
+read-only whether or not it was flipped, and a flipped one says only that a person overruled the judge. The admin pages change in what they hand down, never in
 what they draw, and their tests hold that.
 
 **One word a site names.** `.PublicEvals("guide")` among a site's areas gives the router the public pages and
@@ -89,7 +109,8 @@ prompt changes are what step 8 re-records.
 | `ConversationRow`, `RepeatSwitch` (changed) | `Components/Runs/`, `Components/Conversations/` | as today | 1 |
 | `RunPage`, `ConversationPage` (changed: hand the addresses down) | `Pages/` | `LouisAgent.Web.Evals.Pages` | 1 |
 | `MarkLine`, `TurnCard` (changed: Flip only with a handler) | `Components/Marks/`, `Components/Conversations/` | as today | 2 |
-| `PublishedRun` | `LouisAgent.Web.Evals/Public/` | `LouisAgent.Web.Evals.Public` | 3 |
+| `PublishedRun`, `PublishedRunNote` (record) | `LouisAgent.Web.Evals/Public/` | `LouisAgent.Web.Evals.Public` | 3 |
+| `PublishedRunCheck`, `PublishProblem` (record) | `LouisAgent.Web.Evals/Public/` | `LouisAgent.Web.Evals.Public` | 3 |
 | `PublicRunAddresses` | `LouisAgent.Web.Evals/Public/` | `LouisAgent.Web.Evals.Public` | 3 |
 | `PublicEvalsArea` (`.PublicEvals(eval)`) | `LouisAgent.Web.Evals/` | `LouisAgent.Web.Evals` | 3 |
 | `PublicEvalsPage` (`/evals`) | `LouisAgent.Web.Evals/Public/Pages/` | `LouisAgent.Web.Evals.Public.Pages` | 4 |
@@ -109,25 +130,32 @@ places that give each band its address; Bootstrap for layout. No new package.
 1. **A run's addresses, as a Strategy.** `IRunAddresses` and `AdminRunAddresses`; `RunPage` and
    `ConversationPage` hand it down, and `ConversationRow` and `RepeatSwitch` read it. Test first: a row and the
    switch link where the addresses they are handed say. The admin's tests stay as they are and pass.
-2. **Flip only where a page gives a handler.** `MarkLine` and `TurnCard` show Flip only with an `OnFlip`. Test
-   first: a mark drawn with no handler has no Flip, and the admin's flip tests pass unchanged.
-3. **A published run, and the area.** `PublishedRun` reads `evals/{eval}.json` from the site's own address, strictly,
-   and answers none when there is no file; `PublicRunAddresses`; `.PublicEvals(eval)`. Tests first, over a stub
-   handler: a run read, a missing file, a file that isn't a run.
+2. **Flip and Undo only where a page gives a handler.** `MarkLine` and `TurnCard` show Flip only with an
+   `OnFlip`, and Undo and the note only with an `OnUndo`. Tests first, for every state of a mark: a fact, an
+   unflipped criterion and a flipped one, each with no handlers, show neither Flip nor Undo nor the note; the admin's
+   flip tests pass unchanged.
+3. **A published run, its check, and the area.** `PublishedRun` reads `evals/{eval}.json` and its note from the
+   site's own address, strictly, and answers none when there is no file; `PublishedRunCheck`; `PublicRunAddresses`;
+   `.PublicEvals(eval)`. Tests first: a run read, a missing file, a file that isn't a run, and the check finding each
+   kind of problem in every field, and none in a clean run.
 4. **The Evals page.** `/evals`: the explainer, each band with its own address, then the published run's figures and
-   conversations, read-only, with the date it ran; a page title and description for search. Tests first, with
-   bUnit. Then the prerender check (*Not confirmed*), and a stop to ask if it fails.
+   conversations, read-only, under the snapshot's line (when, which commit, which models, why this run); a page title
+   and description for search. Tests first, with bUnit. Then on the site's host, in process: `/evals` and a
+   conversation's deep link answer 200 with the run in the prerendered page, and the file answers 200 as JSON. If
+   it doesn't prerender, a stop to ask.
 5. **A conversation's public page.** `/evals/run/{conversation}` and `…/{repeat}`: the repeat switch, the turns with
    their marks and the judge's reasons, no Flip, no copy, a way back to `/evals`. Tests first.
 6. **louis-agent.dev shows it.** `.PublicEvals("guide")`, the header's Evals link, `sitemap.xml`, and
-   `wwwroot/evals/guide.json` from the last guide run on `main`'s prompt. Tests first: the site draws the page, and
-   the published file reads with `RunJson`.
+   `wwwroot/evals/guide.json` with its note, from the last guide run on `main`'s prompt, read by a person first.
+   Tests first: the site draws the page, the published file reads with `RunJson`, and `PublishedRunCheck` finds no
+   problem in it.
 7. **The framework site shows it.** `.PublicEvals("framework")`, Evals in the *Decide* group, links from
    `/cost-and-evals`' two eval bands, and `wwwroot/evals/framework.json`. Tests first, as step 6.
 8. **The two agents know the page.** The guide's and the framework Orbi's site maps name `/evals`, through
    `/write-a-prompt`; both evals run live on Haiku 5.5 and Sonnet 5.5 at low, and their recordings are taken again.
    Paid, about $6. The published files are then taken from those runs.
-9. **Looked at, and the docs.** `/check-a-page` at 1920 and 390 on both sites, light and dark; the design doc of
+9. **Looked at, and the docs.** `/check-a-page` at 1920 and 390 on both sites, light and dark; after the deploy,
+   `/evals`, a deep link and a refresh on each live site; the design doc of
    `LouisAgent.Web.Evals`, both sites' docs, the catalogue's row, *Publish a run* in
    [Run an eval](../guides/run-an-eval.md), the write-up, the work log, and this plan folded and deleted.
 
@@ -145,9 +173,11 @@ The tests of each step, written first and seen failing. The full suite of unit t
 `main` merged in. The pages looked at by hand on `:5080` and `:5084` at 1920 and 390. Step 8's paid runs.
 
 **Done when.** Both sites have an Evals section at `/evals`, linked from where each site lists its pages, that
-explains how the evals test an agent and shows one real run of that site's agent read-only, each conversation
-openable turn by turn with the judge's reasons; the admin's pages draw exactly as before; and the two agents can send
-a visitor there.
+explains how the evals test an agent and shows one real run of that site's agent read-only, said to be a published
+snapshot with its date, commit, models and why it was picked, each conversation openable turn by turn with the
+judge's reasons, on a deep link and after a refresh on the live site; no mark offers Flip or Undo or shows a note;
+each published file passes the check; the admin's pages draw exactly as before; and the two agents can send a
+visitor there.
 
 ## Concepts
 
@@ -159,7 +189,8 @@ and *Skill 3, prompt design*, in [GOAL.md](../GOAL.md).
 ## Waiting for you
 
 Your approval of this plan. One more: whether the decision "a public page shows a run published with the site, a
-person picking which" should be a line in ADR 0134, which owns the evals. It would need your word as a new rule.
+person picking which, and only after it passes the check" should be a line in ADR 0134, which owns the evals. The
+design review recommends it, since it decides what the evals expose. It would need your word as a new rule.
 
 ## Your answers
 
