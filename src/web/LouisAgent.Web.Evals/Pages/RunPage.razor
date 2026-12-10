@@ -2,10 +2,11 @@
 @layout AdminFrame
 @implements IDisposable
 
-@* A run's page (F126.3.2): the number first, then what the run ran with, then its conversations, the failed ones
-   first, and the eval's other runs at the foot. A run that ended early says how first; a going run is read again
-   every few seconds and can be stopped (F126.3.4); one that has ended can be re-graded, and a re-grade says what it
-   did (F126.4); a run the host doesn't have is one line. Drawn with the framework's controls (ADR 0125). *@
+@* A run's page: the number first, then what the run ran with, then its conversations, the failed ones first, and
+   the eval's other runs at the foot. A run that ended early says how first; a going run is read again every few
+   seconds and can be stopped; one that has ended can be re-graded, and a re-grade says what it did; a run the host
+   doesn't have is one line. The conversations' rows link at the admin's addresses, handed down. Drawn with the
+   framework's controls (ADR 0125). *@
 
 <PageTitle>@Eval · Run · Admin</PageTitle>
 
@@ -89,7 +90,9 @@ else if (_run is { } run)
         </ChildContent>
     </Panel>
 
-    <RunConversations Eval="@Eval" Run="run" Change="Change"/>
+    <CascadingValue Value="Addresses">
+        <RunConversations Run="run" Change="Change"/>
+    </CascadingValue>
     <RunTrend Eval="@Eval" Rows="_runs" Current="@run.Id"/>
     <RunRows Eval="@Eval" Rows="_runs" Open="@run.Id"/>
 }

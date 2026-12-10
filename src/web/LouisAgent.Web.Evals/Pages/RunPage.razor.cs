@@ -5,6 +5,7 @@ using LouisAgent.Evals.Contracts.Runs;
 using LouisAgent.Evals.Contracts.Runs.Answers;
 using LouisAgent.Web.Api;
 using LouisAgent.Web.Evals.Client;
+using LouisAgent.Web.Evals.Client.Addresses;
 using LouisAgent.Web.Evals.Words;
 using LouisAgent.Web.Evals.Words.Parts;
 using LouisAgent.Web.Storage;
@@ -44,16 +45,25 @@ public partial class RunPage
     [Parameter]
     public string Run { get; set; } = "";
 
-    [Inject] private EvalsApi Api { get; set; } = null!;
-    [Inject] private ChatStore Store { get; set; } = null!;
+    /// <summary>The evals' routes, read with the admin key.</summary>
+    [Inject]
+    private EvalsApi Api { get; set; } = null!;
+
+    /// <summary>Where the admin key is kept in the browser.</summary>
+    [Inject]
+    private ChatStore Store { get; set; } = null!;
 
     /// <summary>The clock the page follows a run by, the one the evals' area registers.</summary>
     [Inject]
     private TimeProvider Clock { get; set; } = null!;
 
+    /// <summary>Where the run's conversations link, at the admin's addresses.</summary>
+    private IRunAddresses Addresses => new AdminRunAddresses(Eval, Run);
+
     /// <summary>Whether the run is going, so the page follows it and offers to stop it.</summary>
     private bool Going => _run is { Status: RunStatus.Running };
 
+    /// <summary>How many of the run's conversations passed.</summary>
     private int Passed => _run?.Passed ?? 0;
 
     /// <summary>
@@ -143,7 +153,6 @@ public partial class RunPage
     /// <summary>What the agent's turns cost, or unknown when none was priced, never 0 (ADR 0007).</summary>
     private string Cost => _run?.SumCost() is { } cost ? UsageFormat.Money(cost, _run.FindCurrency()) : Unknown;
 
-
     /// <summary>A figure no one knows yet, never 0.</summary>
     private static string Unknown => EvalsWords.Words[EvalsPart.Unknown];
 
@@ -193,6 +202,7 @@ public partial class RunPage
         StateHasChanged();
     }
 
+    /// <summary>Stops reading the run by itself.</summary>
     private void StopFollowing()
     {
         _timer?.Dispose();

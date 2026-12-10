@@ -12,10 +12,6 @@ namespace LouisAgent.Web.Evals.Components.Runs;
 /// </summary>
 public partial class RunConversations
 {
-    /// <summary>The eval the run belongs to.</summary>
-    [Parameter, EditorRequired]
-    public string Eval { get; set; } = "";
-
     /// <summary>The run.</summary>
     [Parameter, EditorRequired]
     public EvalRun Run { get; set; } = null!;
@@ -24,5 +20,6 @@ public partial class RunConversations
     [Parameter]
     public RunChange? Change { get; set; }
 
+    /// <summary>The panel's title.</summary>
     private static string Title => EvalsWords.Words[EvalsPart.ConversationsTitle];
 }

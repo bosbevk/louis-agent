@@ -1205,7 +1205,6 @@ src/web/LouisAgent.Web.Docs/Messages/DocsErrorMessage.cs
 src/web/LouisAgent.Web.Evals/Client/EvalAddress.cs
 src/web/LouisAgent.Web.Evals/Client/EvalsApi.cs
 src/web/LouisAgent.Web.Evals/Components/Conversations/TurnCard.razor.cs
-src/web/LouisAgent.Web.Evals/Components/Runs/ConversationRow.razor.cs
 src/web/LouisAgent.Web.Framework/Content/Comparison/ComparisonClaim.cs
 src/web/LouisAgent.Web.Framework/Content/Comparison/Comparisons.cs
 src/web/LouisAgent.Web.Framework/Content/Cost/CostAndEvals.cs

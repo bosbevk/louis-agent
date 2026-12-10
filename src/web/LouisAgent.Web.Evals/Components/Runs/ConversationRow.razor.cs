@@ -1,6 +1,6 @@
 using LouisAgent.Evals.Contracts.Runs;
 using LouisAgent.Evals.Contracts.Runs.Answers;
-using LouisAgent.Web.Evals.Client;
+using LouisAgent.Web.Evals.Client.Addresses;
 using LouisAgent.Web.Evals.Words;
 using LouisAgent.Web.Evals.Words.Parts;
 using LouisAgent.Web.Controls.Rows;
@@ -14,19 +14,15 @@ namespace LouisAgent.Web.Evals.Components.Runs;
 /// </summary>
 public partial class ConversationRow
 {
-    /// <summary>The eval the run belongs to.</summary>
-    [Parameter, EditorRequired]
-    public string Eval { get; set; } = "";
-
-    /// <summary>The run's id.</summary>
-    [Parameter, EditorRequired]
-    public string Run { get; set; } = "";
-
     /// <summary>The conversation this row draws.</summary>
     [Parameter, EditorRequired]
     public ConversationRun Conversation { get; set; } = null!;
 
-    /// <summary>The run against the one before, so a row says it now passes or now fails (F126.4); or none.</summary>
+    /// <summary>Where the page that draws the row links a conversation.</summary>
+    [CascadingParameter]
+    public IRunAddresses Addresses { get; set; } = null!;
+
+    /// <summary>The run against the one before, so a row says it now passes or now fails; or none.</summary>
     [Parameter]
     public RunChange? Change { get; set; }
 
@@ -43,7 +39,7 @@ public partial class ConversationRow
     private static string NowFailsTag => EvalsWords.Words[EvalsPart.NowFailsTag];
 
     /// <summary>The conversation's own page, which the whole row links to.</summary>
-    private string Open => EvalAddress.ConversationPageOf(Eval, Run, Conversation.Id);
+    private string Open => Addresses.ConversationPageOf(Conversation.Id);
 
     /// <summary>The conversation's first ask, in quotes; none for a conversation that asked nothing.</summary>
     private string? AskLine => Conversation.FindFirstAsk() is { } ask ? $"\"{ask}\"" : null;

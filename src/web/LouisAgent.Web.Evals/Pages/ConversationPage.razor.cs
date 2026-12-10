@@ -4,6 +4,7 @@ using LouisAgent.Evals.Contracts.Runs;
 using LouisAgent.Evals.Contracts.Runs.Answers;
 using LouisAgent.Web.Api;
 using LouisAgent.Web.Evals.Client;
+using LouisAgent.Web.Evals.Client.Addresses;
 using LouisAgent.Web.Evals.Components.Marks;
 using LouisAgent.Web.Evals.Words;
 using LouisAgent.Web.Evals.Words.Parts;
@@ -46,8 +47,13 @@ public partial class ConversationPage
     [Parameter]
     public int? Repeat { get; set; }
 
-    [Inject] private EvalsApi Api { get; set; } = null!;
-    [Inject] private ChatStore Store { get; set; } = null!;
+    /// <summary>The evals' routes, read and changed with the admin key.</summary>
+    [Inject]
+    private EvalsApi Api { get; set; } = null!;
+
+    /// <summary>Where the admin key is kept in the browser.</summary>
+    [Inject]
+    private ChatStore Store { get; set; } = null!;
 
     /// <summary>The conversation the address names, once the run is read.</summary>
     private ConversationRun? Held => _run?.Conversations.FirstOrDefault(c => c.Id == Conversation);
@@ -77,17 +83,26 @@ public partial class ConversationPage
     /// </summary>
     private RunRow? Before => _runs.FirstOrDefault(row => row.Id == Run) is { } row ? History.FindBefore(row) : null;
 
+    /// <summary>Where the repeats' switch links, at the admin's addresses.</summary>
+    private IRunAddresses Addresses => new AdminRunAddresses(Eval, Run);
+
+    /// <summary>The run's own page, the way back from its conversation.</summary>
     private string RunPage => EvalAddress.RunPageOf(Eval, Run);
 
+    /// <summary>Another conversation of this run, for Previous and Next failed.</summary>
     private string PageOf(ConversationRun conversation) => EvalAddress.ConversationPageOf(Eval, Run, conversation.Id);
 
+    /// <summary>This conversation in the run before.</summary>
     private string BeforePageOf(RunRow before) => EvalAddress.ConversationPageOf(Eval, before.Id, Conversation);
 
+    /// <summary>"3 repeats", how many times the run asked this conversation.</summary>
     private string Repeats =>
         EvalsWords.Count(Held?.Asked ?? 0, EvalsPart.Repeat, EvalsPart.Repeats);
 
+    /// <summary>A part's words.</summary>
     private static string Word(EvalsPart part) => EvalsWords.Words[part];
 
+    /// <summary>How many marks were met, of how many.</summary>
     private static string MetOf(MarkCount count) => EvalsWords.Fill(EvalsPart.MetOf, count.Met, count.Of);
 
     /// <summary>The way back to the run, by when it started once it is read, by its id until then.</summary>
