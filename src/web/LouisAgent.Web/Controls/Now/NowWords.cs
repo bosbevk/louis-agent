@@ -39,6 +39,7 @@ public static class NowWords
         NowPart.PhaseWaiting => "Waiting",
         NowPart.LastWorkedOn => "last worked on {0}",
         NowPart.Shipped => "{0} shipped",
+        NowPart.FixNotesTitle => "A few fixes",
         NowPart.Fix => "{0} fix",
         NowPart.Fixes => "{0} fixes",
         NowPart.AheadTitle => "Where it's going",
@@ -90,7 +91,8 @@ public static class NowWords
     public static IReadOnlyList<string> SayChips(PartWords<NowPart, string> words, ShippedDay day)
     {
         var chips = new List<string>();
-        if (day.Items.Count > 0) chips.Add(Fill(words, NowPart.Shipped, day.Items.Count));
+        int shipped = day.Items.Count(item => !item.IsFix);
+        if (shipped > 0) chips.Add(Fill(words, NowPart.Shipped, shipped));
         if (day.Fixes > 0) chips.Add(Fill(words, day.Fixes == 1 ? NowPart.Fix : NowPart.Fixes, day.Fixes));
         return chips;
     }

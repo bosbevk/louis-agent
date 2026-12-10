@@ -25,6 +25,7 @@ public static class NowBoardWords
         NowPart.PartsIn => "{0} of {1} parts done",
         NowPart.PhaseFixes => "A small fix",
         NowPart.Shipped => "{0} finished",
+        NowPart.FixNotesTitle => "A few fixes",
         NowPart.Fix => "{0} small fix",
         NowPart.Fixes => "{0} small fixes",
         NowPart.LastWorkedOn or NowPart.MilestoneName or NowPart.MilestoneExpected or NowPart.PhaseNow

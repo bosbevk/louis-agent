@@ -29,24 +29,34 @@ public sealed record NotionCopy(
         var shipped = visible.GroupBy(item => item.CompletedOn!.Value)
             .OrderByDescending(day => day.Key)
             .Select(day => new ShippedDay(day.Key,
-                [.. day.Where(item => !item.Id.IsFix)
-                    .Select(item => new ShippedItem(item.Id.Text, item.Headline))],
+                [.. day.Where(item => !item.Id.IsFix).Select(Shipped),
+                    .. day.Where(item => item.Id.IsFix).Take(2).Select(Shipped)],
                 day.Count(item => item.Id.IsFix)))
             .ToArray();
 
         var orderedMilestones = Milestones.OrderBy(milestone => milestone.Number).ToArray();
-        var current = orderedMilestones.FirstOrDefault();
-        var open = Work.Where(item => !item.Status.Equals("Done", StringComparison.OrdinalIgnoreCase)).ToList();
+        var current = orderedMilestones.FirstOrDefault(milestone =>
+            IsStatus(milestone.Status, "In progress"));
+        var future = orderedMilestones
+            .Where(milestone => IsStatus(milestone.Status, "Not started") &&
+                                (current is null || milestone.Number > current.Number))
+            .Select(milestone => milestone.ToPublic()).ToArray();
+        var open = Work.Where(item => IsStatus(item.Status, "Not started") ||
+                                      IsStatus(item.Status, "In progress")).ToList();
         var busy = current is null
             ? Array.Empty<BusyItem>()
             : Busy(current, open, done, worked);
 
         return new NowReport(readAt, busy, shipped,
-            orderedMilestones.Skip(1).Select(milestone => milestone.ToPublic()).ToArray())
+            future)
         {
             CurrentMilestone = current?.ToPublic()
         };
     }
+
+    /// <summary>Checks a Notion status without treating an unknown value as one of the known states.</summary>
+    private static bool IsStatus(string actual, string expected) =>
+        actual.Equals(expected, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Maps the current milestone's ordered source references to exact or nearest ancestor open tasks.</summary>
     private static IReadOnlyList<BusyItem> Busy(NotionMilestone milestone, IReadOnlyList<NotionWorkItem> open,
@@ -63,11 +73,15 @@ public sealed record NotionCopy(
 
             var days = worked.Where(item => row.Id.Holds(item.Key)).Select(item => (DateOnly?)item.Value);
             var childrenIn = row.Children > 0 ? done.Count(item => row.Id.HasChild(item.Id)) : 0;
-            result.Add(new BusyItem(row.Id.Text, row.Headline, days.Max(), childrenIn, row.Children, row.Phase));
+            result.Add(new BusyItem(row.Id.Text, row.Headline, days.Max(), childrenIn, row.Children, row.Phase,
+                row.Detail));
         }
 
         return result;
     }
+
+    private static ShippedItem Shipped(NotionWorkItem item) =>
+        new(item.Id.Text, item.Headline, item.Detail, item.Id.IsFix);
 }
 
 /// <summary>One feature, fix, or cleanup task as recorded in Notion.</summary>
@@ -77,7 +91,8 @@ public sealed record NotionWorkItem(
     string Status,
     DateOnly? CompletedOn,
     int Children,
-    WorkPhase? Phase)
+    WorkPhase? Phase,
+    string? Detail = null)
 {
     /// <summary>The short heading shown on the /now page.</summary>
     public string Headline
@@ -95,6 +110,7 @@ public sealed record NotionWorkItem(
 public sealed record NotionMilestone(
     int Number,
     string Name,
+    string Status,
     string Expected,
     IReadOnlyList<ItemId> WorkIds)
 {

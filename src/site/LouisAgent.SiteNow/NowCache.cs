@@ -3,6 +3,7 @@ using LouisAgent.SiteNow.GitHub;
 using LouisAgent.SiteNow.Messages;
 using LouisAgent.SiteNow.Messages.Holes;
 using LouisAgent.SiteNow.Reading;
+using LouisAgent.SiteNow.Reading.Commits;
 using LouisAgent.SiteNow.Reading.Notion;
 using LouisAgent.Web.Now;
 using Microsoft.Extensions.Caching.Memory;
@@ -157,8 +158,8 @@ public sealed class NowCache(GitHubRepo gitHub, NotionRepo notion, TimeProvider 
     private NowReport? LastGoodReport => _cache.Get<NowReport>(Entry.LastGoodReport);
 
     /// <summary>
-    /// One round: Notion and GitHub were read and the report kept, or the failure logged and the last report left; then the wait
-    /// before the next round, counted from when this one ended.
+    /// One round reads Notion and GitHub, then keeps the report or logs a failure and leaves the last report. The wait
+    /// before the next round starts when this one ends. Notion still supplies a report if GitHub alone fails.
     /// </summary>
     private async Task ReadAsync()
     {
@@ -168,13 +169,32 @@ public sealed class NowCache(GitHubRepo gitHub, NotionRepo notion, TimeProvider 
             var recent = RecentDays.For(DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime));
             var copyTask = notion.ReadAsync(_stopping.Token);
             var commitsTask = gitHub.ReadCommitsAsync(recent.Start, _stopping.Token);
-            await Task.WhenAll(copyTask, commitsTask);
+            Exception? commitsFailure = null;
+            try
+            {
+                await Task.WhenAll(copyTask, commitsTask);
+            }
+            catch when (copyTask.IsCompletedSuccessfully && !_stopping.IsCancellationRequested)
+            {
+                commitsFailure = commitsTask.Exception?.GetBaseException();
+                if (commitsFailure is null) throw;
+            }
 
             // The report carries the moment its round ended, and the wait counts from it.
             var readAt = time.GetUtcNow();
             var kept = new MemoryCacheEntryOptions { Priority = CacheItemPriority.NeverRemove };
-            _cache.Set(Entry.LastGoodReport, copyTask.Result.ToReport(commitsTask.Result, readAt), kept);
-            askAgainAt = readAt + KeptFor;
+            var commits = commitsTask.IsCompletedSuccessfully ? commitsTask.Result : Array.Empty<Commit>();
+            _cache.Set(Entry.LastGoodReport, copyTask.Result.ToReport(commits, readAt), kept);
+            if (commitsFailure is null)
+            {
+                askAgainAt = readAt + KeptFor;
+            }
+            else
+            {
+                askAgainAt = AskAgainAt(commitsFailure, readAt + KeptFor);
+                var unread = SourceUnreadHoles.Of(askAgainAt, commitsFailure);
+                log.Log(LogLevel.Warning, NowLogMessage.DataUnread, unread);
+            }
         }
         // Stopped because the cache is going: the sources didn't fail, so nothing is logged and no wait is set.
         catch (OperationCanceledException) when (_stopping.IsCancellationRequested)

@@ -129,6 +129,33 @@ public class NowBoardTests
         });
     }
 
+    [Test]
+    public void TheBoard_ShowsCurrentDetailAndSomeFixNotes()
+    {
+        using var ctx = new BunitContext();
+        var report = Sample with
+        {
+            Busy = [new BusyItem("F42", "Safety and audit", new DateOnly(2026, 11, 22), 2, 9,
+                WorkPhase.Now, "F42.3.2 is next")],
+            Shipped =
+            [
+                new ShippedDay(new DateOnly(2026, 11, 22),
+                    [new ShippedItem("FX407", "The fix", "The wording was out of date.", true)], 11)
+            ]
+        };
+
+        var board = ctx.Render<NowBoard>(parameters => parameters.Add(component => component.Report, report));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(board.Find(".now-busy article").TextContent, Does.Contain("F42.3.2 is next"));
+            Assert.That(board.Find(".now-shipped").TextContent, Does.Contain("A few fixes"));
+            Assert.That(board.Find(".now-shipped").TextContent, Does.Contain("The wording was out of date."));
+            Assert.That(board.FindAll(".now-shipped .tag").Select(tag => tag.TextContent),
+                Does.Contain("11 fixes"));
+        });
+    }
+
     /// <summary>
     /// A piece that names no parts and has no phase the reader knew draws no badge, rather than a plan made
     /// up, and no bar.

@@ -13,4 +13,5 @@ public sealed record BusyItem(
     DateOnly? LastWorkedOn,
     int PartsIn,
     int PartsPlanned,
-    WorkPhase? Phase);
+    WorkPhase? Phase,
+    string? Detail = null);

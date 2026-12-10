@@ -63,6 +63,24 @@ public class NowCacheTests
         });
     }
 
+    /// <summary>A first report can show Notion work when GitHub is unavailable.</summary>
+    [Test]
+    public async Task AFirstRoundWithGitHubDown_KeepsTheNotionReport()
+    {
+        var (gitHub, _, cache) = Built();
+        gitHub.Failure = FakeGitHub.ServerError;
+
+        var report = await cache.ReportAsync(CancellationToken.None);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(report, Is.Not.Null);
+            Assert.That(report!.Busy.Select(item => item.Id), Does.Contain("F41"));
+            Assert.That(report.Shipped.SelectMany(day => day.Items).Select(item => item.Id), Does.Contain("F41.1"));
+            Assert.That(gitHub.Rounds, Is.EqualTo(1));
+        });
+    }
+
     /// <summary>
     /// A visitor who comes after the wait, with a report kept, gets it at once, while GitHub is still answering the
     /// refresh behind it.

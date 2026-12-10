@@ -45,6 +45,9 @@ public enum NowPart
     /// <summary>A day's chip that counts the features and cleanups that landed.</summary>
     Shipped,
 
+    /// <summary>The short list of examples from a day's fixes.</summary>
+    FixNotesTitle,
+
     /// <summary>A day's chip when one fix landed.</summary>
     Fix,
 
