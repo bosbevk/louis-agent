@@ -141,11 +141,10 @@ public class NowCacheTests
     }
 
     /// <summary>
-    /// A refresh that fails keeps the report that was there, and waits like any failure, so the visitors after it
-    /// get the kept report with no call.
+    /// A refresh with GitHub down keeps fresh Notion work, marks the missing activity, and waits before another call.
     /// </summary>
     [Test]
-    public async Task ARefreshThatFails_KeepsTheReport_AndWaits()
+    public async Task AGitHubRefreshFailure_UsesNotionReport_AndWaits()
     {
         var (gitHub, time, cache) = Built();
         var good = await cache.ReportAsync(CancellationToken.None);
@@ -154,13 +153,17 @@ public class NowCacheTests
 
         await cache.ReportAsync(CancellationToken.None);
         await cache.Refreshing;
+        var partial = await cache.ReportAsync(CancellationToken.None);
         time.Advance(Kept - TimeSpan.FromSeconds(1));
         var within = await cache.ReportAsync(CancellationToken.None);
         await cache.Refreshing;
 
         Assert.Multiple(() =>
         {
-            Assert.That(within, Is.SameAs(good));
+            Assert.That(partial, Is.Not.SameAs(good));
+            Assert.That(partial?.ReadAt, Is.EqualTo(Start + Kept));
+            Assert.That(partial?.GitHubActivityAvailable, Is.False);
+            Assert.That(within, Is.SameAs(partial));
             Assert.That(gitHub.Rounds, Is.EqualTo(2));
         });
     }
@@ -216,9 +219,9 @@ public class NowCacheTests
         });
     }
 
-    /// <summary>When GitHub answers a server error, the last good report stays, with the time it was read.</summary>
+    /// <summary>When GitHub answers a server error, the new Notion report is kept without GitHub activity.</summary>
     [Test]
-    public async Task OnAServerError_TheLastGoodReportStays_WithItsTime()
+    public async Task OnAServerError_TheNotionReportStays_WithItsTime()
     {
         var (gitHub, time, cache) = Built();
         var good = await cache.ReportAsync(CancellationToken.None);
@@ -232,8 +235,9 @@ public class NowCacheTests
         Assert.Multiple(() =>
         {
             Assert.That(gitHub.Rounds, Is.EqualTo(2));
-            Assert.That(afterFailure, Is.SameAs(good));
-            Assert.That(afterFailure?.ReadAt, Is.EqualTo(Start));
+            Assert.That(afterFailure, Is.Not.SameAs(good));
+            Assert.That(afterFailure?.ReadAt, Is.EqualTo(Start + Kept));
+            Assert.That(afterFailure?.GitHubActivityAvailable, Is.False);
         });
     }
 
@@ -265,27 +269,31 @@ public class NowCacheTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(beforeReset?.ReadAt, Is.EqualTo(Start));
+            Assert.That(beforeReset?.ReadAt, Is.EqualTo(Start + Kept));
+            Assert.That(beforeReset?.GitHubActivityAvailable, Is.False);
             Assert.That(callsBeforeReset, Is.EqualTo(callsWhenRefused));
             Assert.That(afterReset?.ReadAt, Is.EqualTo(resetAt));
+            Assert.That(afterReset?.GitHubActivityAvailable, Is.True);
         });
     }
 
-    /// <summary>With no good report ever read, a server error or a network that is down leaves none.</summary>
+    /// <summary>With both sources down and no report read before, there is no report.</summary>
     [Test]
     public async Task WithNoReportEverRead_ThereIsNone()
     {
-        var (serverDown, _, afterServerError) = Built();
-        serverDown.Failure = FakeGitHub.ServerError;
-        var (networkDown, _, afterNetworkError) = Built();
-        networkDown.Failure = () => throw new HttpRequestException("The network is down.");
+        var server = Built();
+        server.GitHub.Failure = FakeGitHub.ServerError;
+        server.Notion.Failure = FakeNotion.ServerError;
+        var network = Built();
+        network.GitHub.Failure = () => throw new HttpRequestException("The network is down.");
+        network.Notion.Failure = FakeNotion.ServerError;
 
-        var none = await afterServerError.ReportAsync(CancellationToken.None);
-        var stillNone = await afterNetworkError.ReportAsync(CancellationToken.None);
+        var none = await server.Cache.ReportAsync(CancellationToken.None);
+        var stillNone = await network.Cache.ReportAsync(CancellationToken.None);
 
         Assert.Multiple(() =>
         {
-            Assert.That(serverDown.Rounds, Is.EqualTo(1));
+            Assert.That(server.GitHub.Rounds, Is.EqualTo(1));
             Assert.That(none, Is.Null);
             Assert.That(stillNone, Is.Null);
         });
@@ -330,6 +338,7 @@ public class NowCacheTests
         int roundsWithin = gitHub.Rounds;
         time.Advance(TimeSpan.FromSeconds(1));
         await cache.ReportAsync(CancellationToken.None);
+        await cache.Refreshing;
 
         Assert.Multiple(() =>
         {
@@ -385,11 +394,10 @@ public class NowCacheTests
     }
 
     /// <summary>
-    /// A round that fails in a way nobody planned for, here a commit GitHub sent with no message, keeps the last good
-    /// report and waits like any failure, so it can't make every visitor start a round.
+    /// A GitHub response that cannot become commit data falls back to fresh Notion work and still observes the wait.
     /// </summary>
     [Test]
-    public async Task AnUnexpectedFailure_KeepsTheLastReport_AndWaits()
+    public async Task AnUnexpectedGitHubResponse_UsesNotionReport_AndWaits()
     {
         var (gitHub, time, cache) = Built();
         var good = await cache.ReportAsync(CancellationToken.None);
@@ -405,8 +413,10 @@ public class NowCacheTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(afterFailure, Is.SameAs(good));
-            Assert.That(within, Is.SameAs(good));
+            Assert.That(afterFailure, Is.Not.SameAs(good));
+            Assert.That(afterFailure?.ReadAt, Is.EqualTo(Start + Kept));
+            Assert.That(afterFailure?.GitHubActivityAvailable, Is.False);
+            Assert.That(within, Is.SameAs(afterFailure));
             Assert.That(gitHub.Rounds, Is.EqualTo(2));
         });
     }
