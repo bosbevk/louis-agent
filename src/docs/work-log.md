@@ -16,8 +16,8 @@
 
 | Kind | Done | Open |
 |---|---|---|
-| Features (`F`) | 203 | 87 |
-| Fixes (`FX`) | 392 | 8 |
+| Features (`F`) | 204 | 86 |
+| Fixes (`FX`) | 392 | 9 |
 | Cleanups (`CL`) | 64 | 33 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
@@ -37,8 +37,7 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 
 | Id | What | Phase |
 |---|---|---|
-| F200 | How AI is tested, in public: an Evals section on louis-agent.dev and the framework site that explains the evals and shows one real run of the site's agent read-only, from a file published with the site | Now, a one-time frontend exception (Louis, 2026-12-10); after FX406 |
-| F201 | Our design system, for mockups: a Design System artifact drawn from the themes and controls, so a design canvas starts in the sites' look | Later, a draft plan; after F200 |
+| F201 | Our design system, for mockups: a Design System artifact drawn from the themes and controls, so a design canvas starts in the sites' look | Later, a draft plan |
 | F42 | Safety and audit, a parent with nine children: the framework specialist skill, one untrusted frame, the audit record (itself six: the record, what a record says, the packs' readable fields, who allowed it and why, every host writes it, a MongoDB audit store), rate limits, the browser's egress proxy, output guardrails, a sandbox for agent-written skills, repository protection and the injection suite | Now, before F39; F42.1, F42.2 and F42.3.1 done; F42.3.2 next |
 | F39 | Orchestration, Part A: delegation, typed results, a decision in code, hand-off, one policy | Now, after F42 |
 | F189 | The optimal way to organise agents, measured: the bench, responsibilities and authority, escalation, the message contract, the organisation, the third design run and written up; six children | Now, a learning goal Louis named; starts after F41.3 |
@@ -97,6 +96,7 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | FX60 | A child session's `parent` tag is set once, when it opens, so a continued ask's turns keep naming the first asking turn: its ledger rows, the lookup cap counted per user turn (`LookupAsk`, which then counts across the whole chat), and a visitor's own turns in a business's window, which the budgets leave out of every total but the session's. Louis's pick A′: each message to a child says the turn that asked for it (`SendMessageRequest.Parent`), accepted only from the key holder and only under the stored parent chat, and a message with none has no parent; its own branch and a short plan, with a boundary review | Next |
 | FX383 | The framework Orbi's eval at Haiku 5.5 low misses one or two wording criteria a run: explain-code, from-the-docs and opens-the-page each passed two of three live runs, and its 12/12 was one repeat; measure its pass over three repeats on `main` as the baseline, then loosen those criteria or the prompt | Later |
 | FX408 | The framework Orbi's answer ends only with a doc it read: a fact in code that the closing path is one the conversation opened or its prompt names; and the voice ('a page's answer ends with no path') and walk-a-page ('each stop ends with the doc it was written from') agree | Later |
+| FX409 | louis-agent.dev names `.Overview()` and not `.Packs()`, and the framework site names `.Admin()` alone, yet both hand the router the framework's page assembly, so `/admin/packs`, `/admin/imports` and `/admin/screens/{Name}` route there with `PackViews` unregistered and fail when drawn | Later |
 | FX384 | The reviewer agents and the investigator keep Bash, and on native Windows Claude Code runs it unsandboxed, so having no Write or Edit doesn't make them read-only: a reviewer can write outside its worktree, and the investigator, which runs in the main checkout beside Louis's uncommitted work, can write anywhere, by an absolute path; neither is isolated until an OS boundary exists, and the investigator's should give it a read-only view of the source, a snapshot of uncommitted files where it needs them, and a scratchpad of its own. Close it with an OS boundary (Claude Code's sandbox under WSL2, strict and failing if unavailable, or a container), proved by a write to the main checkout that is refused while git and `dotnet test` in the worktree still run | Later |
 | F196 | The Git pack's Push, Pull and Fetch take any URL as the remote, so the agent can push the workspace to any address; refuse a remote that isn't a configured remote's name | Later |
 | F195 | The engine's own tools mark what names their target (`UseSkill.name`, `AskAgent.address`, `ReadAgentWork.address`), so the audit record shows which skill ran and which agent was asked, once a visitor's turn keeps nothing readable | Later |
@@ -166,10 +166,11 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | CL85 | The labels a tool builds in C# made message members (ADR 0009): a file's details, Python's and bash's info, the shell and dotnet tools' `--- output ---` and `Executable:` lines, the repository overview | Later |
 | CL86 | The shared chat's words, `ChatText`, made a `PartWords` dictionary factory (ADR 0132), so each word has its key and a site's copy is one map | Later |
 
-## Features (203 done)
+## Features (204 done)
 
 | Id | When | What |
 |---|---|---|
+| F200 | 2026-12-10 | How AI is tested, in public: `/evals` on louis-agent.dev and the framework site explains the evals and shows one real run of the site's agent read-only, its misses included, from a file published with the site and its note (commit, why picked), each conversation on its own page turn by turn; `LouisAgent.Web.Evals.Public` with `.PublicEvals(eval, site)`, `PublishedRunCheck` on every field before a file is committed, the admin's parts reused through `IRunAddresses` and Flip only with a handler, the run read on the server through `ISiteFiles` (ADR 0109); the guide and the framework Orbi name the page, their evals re-recorded on Haiku 5.5 and Sonnet 5.5; ADR 0134 amended |
 | F198 | 2026-12-10 | The guide's voice cleaned: each rule once, in the file that owns it, tool steps in their skills, his story (`about-louis`) and the demos read on demand, a test that no prompt repeats ten words (`EachRuleIsSaidOnceTests`); its own always-loaded part a third smaller (the whole first request 16%); Haiku 5.5 low 54/54, Sonnet 5.5 low 52/54; the engine tells an asker once when the person wrote in the window of an agent it asked (ADR 0031 amended); an eval turn can write in an asked agent's window; a small model's own voice, `voice.qwen3.5.md` |
 | F197 | 2026-12-09 | A prompt file per model: `voice.{model}.md` and `SKILL.{model}.md` beside the base, found by the model's exact key, then its family, then the base; a skill's may say `load: left-out`; a model with no file reads the base to the byte; ADR 0114 amended |
 | F194 | 2026-12-09 | Audit recovery resumes from a checked checkpoint in the append lock. Optional monthly retention publishes a chain anchor before removing settled months, and the verifier identifies the retained sequence. |

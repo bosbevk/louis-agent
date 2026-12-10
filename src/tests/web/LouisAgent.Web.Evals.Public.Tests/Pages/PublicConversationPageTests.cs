@@ -5,6 +5,7 @@ using LouisAgent.Evals.Contracts.Runs;
 using LouisAgent.Evals.Contracts.Runs.Json;
 using LouisAgent.Evals.Contracts.Runs.Models;
 using LouisAgent.Evals.Contracts.Transcripts;
+using LouisAgent.Web.Controls.Bands;
 using LouisAgent.Web.Controls.Site.Meta;
 using LouisAgent.Web.Evals.Components.Conversations;
 using LouisAgent.Web.Evals.Public.Pages;
@@ -40,6 +41,20 @@ public class PublicConversationPageTests
         var ids = page.FindAll("section.band").Select(band => band.Id).ToList();
 
         Assert.That(ids, Is.EqualTo(new[] { "top", "the-turns", "this-repeat" }));
+    }
+
+    /// <summary>The page's index names each band in words, never by its id, as a site's "on this page" list shows it.</summary>
+    [Test]
+    public void EachBand_IsNamedInWordsInThePagesIndex()
+    {
+        using var ctx = new BunitContext();
+        var areas = new PageAreas();
+        Render(ctx, Run(), Pricing, 1, areas);
+
+        var unnamed = areas.Items.Where(entry => entry.Label == entry.Id).Select(entry => entry.Id);
+
+        Assert.That(areas.Items, Has.Count.EqualTo(3));
+        Assert.That(unnamed, Is.Empty);
     }
 
     /// <summary>A turn shows what was asked, what the agent answered, and each mark with the judge's reason.</summary>
@@ -179,9 +194,12 @@ public class PublicConversationPageTests
         Assert.That(page.Markup, Does.Not.Contain("/admin"));
     }
 
-    /// <summary>The page for a conversation and a repeat, over a stub of the site that publishes this run, or none.</summary>
+    /// <summary>
+    /// The page for a conversation and a repeat, over a stub of the site that publishes this run, or none, inside a
+    /// frame that lists the page's areas when one is given.
+    /// </summary>
     private static IRenderedComponent<PublicConversationPage> Render(BunitContext ctx, EvalRun? run,
-        string conversation, int? repeat)
+        string conversation, int? repeat, PageAreas? areas = null)
     {
         ctx.JSInterop.Mode = JSRuntimeMode.Loose;
         var http = new HttpClient(new StubHandler(request => request.RequestUri!.AbsolutePath switch
@@ -194,9 +212,11 @@ public class PublicConversationPageTests
         ctx.Services.AddSingleton<PublicRunAddresses>();
         ctx.Services.AddSingleton(new PublicEvalsSite(SiteName, "A test page"));
 
-        var page = ctx.Render<PublicConversationPage>(parameters => parameters
-            .Add(p => p.Conversation, conversation)
-            .Add(p => p.Repeat, repeat));
+        var page = ctx.Render<PublicConversationPage>(parameters =>
+        {
+            parameters.Add(p => p.Conversation, conversation).Add(p => p.Repeat, repeat);
+            if (areas is not null) parameters.AddCascadingValue(areas);
+        });
         page.WaitForState(() => page.FindAll("[data-part=public-run-loading]").Count == 0, TimeSpan.FromSeconds(10));
         return page;
     }

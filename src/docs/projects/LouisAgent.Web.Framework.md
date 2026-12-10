@@ -68,7 +68,7 @@ address under its page.
 | Understand | Features | `/features` | The 39 things it does, in seven areas: the engine, the models, where it runs, the web, its guards, what it measures and the code |
 | Build | Build your own | `/build-your-own` | An identity, a pack and a site of your own, each in a few steps, handed on to the guide that walks it through |
 | Build | Run it | `/run-it` | The Docker stacks of your own machine with the commands that start them, the dashboard that watches them, and the two sites released to Azure on every merge |
-| Decide | Cost and evals | `/cost-and-evals` | The ledger and the price table, one request worked through to rand, and the evals' places, each saying what the evals' redesign plans, with its plan linked |
+| Decide | Cost and evals | `/cost-and-evals` | The ledger and the price table, one request worked through to rand, and the evals' two places, an eval as one file and a run's page in the admin, each linking the evals' ADR and how to run one |
 | Decide | Examples | `/examples` | Puls (built elsewhere, linked to its repository), the coding agent and the guide, by their identities, and what's coming |
 | Decide | Comparison | `/comparison` | louis-agent beside Microsoft Agent Framework and Semantic Kernel |
 | Decide | Now | `/now` | What we are building, read live from the repository on GitHub: the work busy now and how far each piece is, what landed day by day in the last three weeks, and where the roadmap goes next |
@@ -110,8 +110,10 @@ is open and what landed. Its words, and the band's, are one dictionary keyed by 
 
 The other pages are built the same way. Features opens on its areas at a glance and gives each area a section of
 its own. Comparison sets three columns side by side in a `ComparisonTable`. Cost and evals opens on a request's path
-to rand. Its evals' places say what the evals' redesign plans, as planned, link its plan, and claim nothing about
-how today's evals work.
+to rand. Then two places tell of the evals: one says an eval is one file of conversations, checked by code and
+marked by a judge model, and the other says each run has a page in the admin where a person can flip the judge's
+mark. Both link the evals' ADR and the guide to running one. A site that shows a run in public adds its Evals page
+right after this one in its menu, as the framework's site does, so the page turn at its foot leads there.
 
 ### 4. What a page says is held to the repo
 
@@ -210,8 +212,8 @@ words and that none holds a colon or a semicolon.
 ## Limits
 
 The pages run no agent of their own. The framework's site docks one beside them, the framework Orbi
-([LouisAgent.Identities.Framework](LouisAgent.Identities.Framework.md)). The evals' sections say only what their
-redesign plans, as planned. The doc links lead to GitHub, since the docs have no site of their own.
+([LouisAgent.Identities.Framework](LouisAgent.Identities.Framework.md)). They show no run of the evals: a site
+that shows one names the public Evals page ([LouisAgent.Web.Evals.Public](LouisAgent.Web.Evals.Public.md)). The doc links lead to GitHub, since the docs have no site of their own.
 
 ## Related docs
 

@@ -49,7 +49,7 @@
         }
     </Band>
 
-    <Band Id="this-repeat" Title="@ThisRepeatTitle">
+    <Band Id="this-repeat" Short="@ThisRepeatTitle" Title="@ThisRepeatTitle">
         <Figures>
             <Figure Name="@TookName" Value="@EvalsWords.FormatTime(repeat.SumTime())"/>
             <Figure Name="@AgentCostName" Value="@EvalsWords.SayCost(repeat.SumCost(), Run?.FindCurrency())"/>

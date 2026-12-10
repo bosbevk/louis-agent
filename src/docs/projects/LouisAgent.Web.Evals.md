@@ -1,7 +1,7 @@
 # LouisAgent.Web.Evals — design
 
 > **Kind:** Razor library (`net11.0`, runs in the browser) · **Path:** `src/web/LouisAgent.Web.Evals/` ·
-> **References:** LouisAgent.Web, LouisAgent.Web.Docs, LouisAgent.Evals.Contracts · **Used by:** LouisAgent.Site, naming `.Evals()` among its areas, and
+> **References:** LouisAgent.Web, LouisAgent.Web.Docs, LouisAgent.Evals.Contracts · **Used by:** LouisAgent.Site, LouisAgent.SiteFramework and LouisAgent.CodeReview, each naming `.Evals()` among its areas, and
 > [LouisAgent.Web.Evals.Public](LouisAgent.Web.Evals.Public.md), whose public addresses answer its `IRunAddresses`
 
 ![The admin's eval pages: the routes read and every address in one place, the evals' page that starts a run, and the words its code picks](diagrams/LouisAgent.Web.Evals.svg)
@@ -18,7 +18,9 @@ and copy the conversation back to the eval file. It reads and calls what
 [LouisAgent.Evals.Contracts](LouisAgent.Evals.Contracts.md) holds them, and runs in the browser like the rest of the
 admin.
 
-A site takes it with one word among its areas, `.Evals()`, and louis-agent.dev does.
+A site takes it with one word among its areas, `.Evals()`, and louis-agent.dev, the framework's site and the
+code-review app do. A site that shows a run to every visitor takes the public pages apart, from
+[LouisAgent.Web.Evals.Public](LouisAgent.Web.Evals.Public.md), which draws the run with this project's parts.
 
 The doc follows a page from its data to what it draws: how a site takes the pages, how the routes are read, the
 evals' page and its cards, how a card starts a run, a run's page, better or worse, a re-grade, a conversation's
@@ -52,7 +54,7 @@ plain line.
 is escaped, so a name can't change an address's shape. A repeat is part of a conversation's address, never a `#`, so
 a repeat can be linked and the browser's Back works.
 
-![Its classes: the page reads the evals through the client, which reads the routes the addresses name; each eval is a card, and the words come from one place](diagrams/LouisAgent.Web.Evals-classes.svg)
+![Its classes: the page reads the evals through the client, which reads the routes the addresses name; each eval is a card, a run's row links where the page's IRunAddresses say, and the words come from one place](diagrams/LouisAgent.Web.Evals-classes.svg)
 
 ### 3. The evals' page
 
@@ -126,6 +128,14 @@ That blue line is the one thing the page that draws the rows decides. By itself 
 flip", since a row can't know who reads it. The run's page hands `RunConversations` the admin's own line, "Passed
 after your flip", which it hands each row, so the admin reads as it always has. A page that hands nothing, such as
 the public Evals page, keeps the row's own words, and a visitor never reads "your".
+
+Where a row links is the page's to say too. A row, and the repeat switch on a conversation's page, draw the same on
+every page, but the admin's conversation is at `/admin/evals/{eval}/runs/{run}/…` and a public one somewhere else.
+So each asks a small interface, `IRunAddresses`, for a conversation's address and a repeat's, and never builds one
+itself. The page hands its own down once, as a cascading value, which is how Blazor passes a value to every part
+beneath without each one passing it on. The run's page and the conversation's page hand `AdminRunAddresses`, which
+answers with `EvalAddress`'s admin addresses for this eval and run. This is the Strategy pattern: what varies, where
+a link goes, is one object the page chooses, so no part takes a flag and branches on which page it sits in.
 
 Under the conversations, `RunRows` lists the eval's runs as the API sends them, newest first. Each is a link with
 when it started, its kind, its repeats, the judge that marked it and how many conversations passed, so a change of
@@ -243,7 +253,13 @@ back with one press: "Flip to met?" (or "to not met?") with what a flip does, a 
 
 A flipped mark is set off by a rule in the theme's blue (`--bs-info`): what it was flipped to, what the judge said
 and why, the note, how often its criterion was flipped in the last runs, and Undo the flip, which puts the judge's
-answer back. How often it was flipped counts only the last eight runs that this run's judge marked
+answer back.
+
+Flip, Undo and the note are drawn only where the page handles them. A mark shows Flip only when it was handed a
+handler for a flip (`OnFlip`), and Undo and the person's note only when it was handed one for an undo (`OnUndo`),
+each through `TurnCard`. The conversation's page hands both, so the admin draws as it always has. A page that hands
+neither, such as the public conversation page, draws every mark read-only: a flipped one says only what it was
+flipped to and what the judge said, never the note, which is a person's internal words. How often it was flipped counts only the last eight runs that this run's judge marked
 (`RunHistory.FindJudgedBy`), "You flipped this criterion in 1 of the last 2 runs", since a flip corrects one
 judge's mark and another judge's runs are another measure. Its tick is the answer that counts. The head says "Passed after your flip" when that is so, and the
 repeat's figures count the flips.
@@ -269,7 +285,8 @@ src/web/LouisAgent.Web.Evals/
 ├── EvalsArea.cs   # .Evals(), the clock, and EvalsLibrary, the assembly the router is handed
 ├── Admin/         # EvalsLinks and EvalsCard: the sidebar's link and the home's card
 ├── Client/        # EvalsApi, RunStart, EvalAddress, MarkPlace, FlipBody: the routes read and called, and every
-│                  # address
+│   │              # address
+│   └── Addresses/ # IRunAddresses and AdminRunAddresses: where a run's links go, handed down by the page
 ├── Pages/         # EvalsPage, RunPage, ConversationPage
 ├── Components/    # each part with its styles, in a folder for the page it draws
 │   ├── Evals/     # EvalCard, RunAsk, NoEvalsCard: the evals' page and the ask before a live run

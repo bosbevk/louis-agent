@@ -40,4 +40,4 @@ matches that page on the running site in colours and fonts, and changing a theme
 shows the new value.
 
 ---
-[Plans](README.md) · Related: [F200 How AI is tested, in public](F200-public-evals.md)
+[Plans](README.md) · Related: [LouisAgent.Web.Evals.Public](../projects/LouisAgent.Web.Evals.Public.md), the Evals page F200 built
