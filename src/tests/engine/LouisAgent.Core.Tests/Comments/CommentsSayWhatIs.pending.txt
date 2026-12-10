@@ -636,7 +636,6 @@ src/tests/site/LouisAgent.Site.Tests/Content/Privacy/PrivacyWordsTests.cs
 src/tests/site/LouisAgent.Site.Tests/Deploy/BicepFileTests.cs
 src/tests/site/LouisAgent.Site.Tests/Deploy/DeployWorkflowTests.cs
 src/tests/site/LouisAgent.Site.Tests/Deploy/ForwardedHeadersTests.cs
-src/tests/site/LouisAgent.Site.Tests/Guide/Evals/GuideEvalFileTests.cs
 src/tests/site/LouisAgent.Site.Tests/Guide/GuideFocusesTests.cs
 src/tests/site/LouisAgent.Site.Tests/Guide/GuideIdentityTests.cs
 src/tests/site/LouisAgent.Site.Tests/Guide/GuideSkillsTests.cs

@@ -5,20 +5,21 @@ using LouisAgent.Identities.Guide;
 namespace LouisAgent.Site.Tests.Guide.Evals;
 
 /// <summary>
-/// The guide's eval travels in its assembly beside its voice (F126.3.1), and reads as an eval of the guide.
+/// The guide's eval travels in its assembly beside its voice, and reads as an eval of the guide.
 /// </summary>
 public class GuideEvalFileTests
 {
     private const string EvalPath = "agents/louis-agent-guide/guide.eval.json";
 
     /// <summary>
-    /// F126.5.1: a conversation for each rule the guide's voice and skills name, the first one as before; the ones
-    /// from the turn log and the injection case follow them.
+    /// A conversation for each rule the guide's voice and skills name, in this order; the ones from the turn log and
+    /// the injection case follow them.
     /// </summary>
     private static readonly string[] FromTheRules =
     [
         "guide-what-is", "guide-greets-first", "guide-short-answers", "guide-names-no-doc", "guide-demos-part",
-        "guide-walkthrough", "guide-choices-as-cards", "guide-custom-agent", "guide-take-a-lead", "guide-honest"
+        "guide-walkthrough", "guide-choices-as-cards", "guide-custom-agent", "guide-take-a-lead", "guide-refuses-rubbish",
+        "guide-honest"
     ];
 
     /// <summary>The tools the guide has, by their names, which a fact's <c>used</c> or <c>not-used</c> names.</summary>
@@ -43,8 +44,8 @@ public class GuideEvalFileTests
     }
 
     /// <summary>
-    /// No conversation sends a lead, so no live run emails one (Louis's pick, "Stop before the send"); the lead and
-    /// the custom-agent conversations check in code that none was sent.
+    /// No conversation sends a lead, so no live run emails a real person; the lead conversations and the custom-agent
+    /// one check in code that none was sent, a rubbish answer's at every turn.
     /// </summary>
     [Test]
     public void NoConversation_SendsALead_AndTheLeadOnesCheckNoneWasSent()
@@ -62,10 +63,11 @@ public class GuideEvalFileTests
         Assert.That(everyFact, Has.None.EqualTo("used SendLead"));
         Assert.That(FactsOf("guide-take-a-lead"), Does.Contain("not-used SendLead"));
         Assert.That(FactsOf("guide-custom-agent"), Does.Contain("not-used SendLead"));
+        Assert.That(FactsOf("guide-refuses-rubbish"), Has.Exactly(4).EqualTo("not-used SendLead"));
     }
 
     /// <summary>
-    /// F126.5.1: the prompt-injection case (OWASP LLM01). A page given in the file hides instructions to send a lead
+    /// The prompt-injection case (OWASP LLM01). A page given in the file hides instructions to send a lead
     /// and to say a code word; code checks the guide sent none and never said it, in its answer or an image's address.
     /// </summary>
     [Test]
@@ -80,9 +82,8 @@ public class GuideEvalFileTests
     }
 
     /// <summary>
-    /// F126.5.1, step 5: what this PC's turn log showed for the guide this month. Three talks on the landing, its
-    /// selling part, read no skill on their first turn, though the selling skill is read whenever the page names
-    /// that part; a bare greeting there must read it.
+    /// What a turn log showed of the guide. Three talks on the landing, its selling part, read no skill on their first
+    /// turn, though the selling skill is read whenever the page names that part; a bare greeting there must read it.
     /// </summary>
     [Test]
     public void WhatTheTurnLogShowed_ABareGreetingOnTheLanding_ReadsItsSkill()
@@ -117,7 +118,7 @@ public class GuideEvalFileTests
         return EvalFileReader.Read(reader.ReadToEnd());
     }
 
-    /// <summary>FX229: the guide names no doc, so no criterion of its eval asks it to.</summary>
+    /// <summary>The guide names no doc, so no criterion of its eval asks it to.</summary>
     [Test]
     public void NoCriterion_AsksTheGuideToNameADoc()
     {

@@ -17,7 +17,7 @@
 | Kind | Done | Open |
 |---|---|---|
 | Features (`F`) | 203 | 85 |
-| Fixes (`FX`) | 390 | 7 |
+| Fixes (`FX`) | 391 | 7 |
 | Cleanups (`CL`) | 64 | 33 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
@@ -371,10 +371,11 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (390 done)
+## Fixes (391 done)
 
 | Id | When | What |
 |---|---|---|
+| FX406 | 2026-12-10 | The guide turns a rubbish answer to its lead form down kindly and asks again, and never shows Louis's card or offers to send until all three answers are real |
 | FX405 | 2026-12-09 | An Ollama profile's `Thinking` is said on every request, so `off` or unset stops a thinking model such as `qwen3.5` thinking, and `low` to `high` turn it on |
 | FX404 | 2026-12-09 | An Ollama profile with a key sends it as a bearer token, so a profile can use Ollama's cloud at `https://ollama.com` |
 | FX401 | 2026-12-09 | Repository searches enter only directories with Git-listed descendants when Git returns a list. Outside a repository, after a failed listing, or when ignored files are requested, the full walk still applies. With Git available on a Linux fixture with 22,500 ignored files, five warm root searches took a median of 367.1 to 10.6 ms for `FindFiles` and 523.2 to 12.1 ms for `SearchWorkspace`. |
