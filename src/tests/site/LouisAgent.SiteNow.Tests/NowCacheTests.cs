@@ -271,14 +271,21 @@ public class NowCacheTests
         });
     }
 
-    /// <summary>With no good report ever read, a server error or a network that is down leaves none.</summary>
+    /// <summary>
+    /// With no good report ever read, Notion failing beside a GitHub server error or a network that is down leaves
+    /// none, since Notion's part is what a report without GitHub stands on.
+    /// </summary>
     [Test]
     public async Task WithNoReportEverRead_ThereIsNone()
     {
-        var (serverDown, _, afterServerError) = Built();
+        var serverDownSetup = Built();
+        var (serverDown, _, afterServerError) = serverDownSetup;
         serverDown.Failure = FakeGitHub.ServerError;
-        var (networkDown, _, afterNetworkError) = Built();
+        serverDownSetup.Notion.Failure = FakeNotion.ServerError;
+        var networkDownSetup = Built();
+        var (networkDown, _, afterNetworkError) = networkDownSetup;
         networkDown.Failure = () => throw new HttpRequestException("The network is down.");
+        networkDownSetup.Notion.Failure = FakeNotion.ServerError;
 
         var none = await afterServerError.ReportAsync(CancellationToken.None);
         var stillNone = await afterNetworkError.ReportAsync(CancellationToken.None);
@@ -330,6 +337,8 @@ public class NowCacheTests
         int roundsWithin = gitHub.Rounds;
         time.Advance(TimeSpan.FromSeconds(1));
         await cache.ReportAsync(CancellationToken.None);
+        // Notion's part was kept from the first round, so the next round runs behind the visitor.
+        await cache.Refreshing;
 
         Assert.Multiple(() =>
         {

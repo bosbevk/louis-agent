@@ -129,6 +129,7 @@ public class NowBoardTests
         });
     }
 
+    /// <summary>A piece in progress shows what it's on now, and a day's fixes sit under their own title.</summary>
     [Test]
     public void TheBoard_ShowsCurrentDetailAndSomeFixNotes()
     {
@@ -393,13 +394,21 @@ public class NowBoardTests
     public void EveryPartOfTheWords_IsOneTheBoardSays()
     {
         using var ctx = new BunitContext();
+        // A day with a fix in it, so the fixes' title is drawn too.
+        var dayWithAFix = new ShippedDay(new DateOnly(2026, 11, 21),
+            [new ShippedItem("FX407", "The fix", IsFix: true)], 1);
+        var report = Sample with
+        {
+            GitHubActivityAvailable = false,
+            Shipped = [.. Sample.Shipped, dayWithAFix]
+        };
 
         var unsaid = Enum.GetValues<NowPart>().Where(marked =>
         {
             string mark = $"marked {marked}";
             var words = PartWords<NowPart, string>.Of(part => part == marked ? mark : NowWords.Words[part]);
             var cut = ctx.Render<NowBoard>(parameters => parameters
-                .Add(board => board.Report, Sample with { GitHubActivityAvailable = false })
+                .Add(board => board.Report, report)
                 .Add(board => board.Words, words));
             return !cut.Find(".now-board").TextContent.Contains(mark);
         });

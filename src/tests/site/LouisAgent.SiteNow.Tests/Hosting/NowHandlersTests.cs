@@ -63,7 +63,8 @@ public class NowHandlersTests
     [Test]
     public async Task WithNoReportEverRead_TheAnswerIsA503()
     {
-        using var cache = CacheOver(new FakeGitHub { Failure = FakeGitHub.ServerError });
+        var notionDown = new FakeNotion { Failure = FakeNotion.ServerError };
+        using var cache = CacheOver(new FakeGitHub { Failure = FakeGitHub.ServerError }, notionDown);
 
         var answer = await new NowHandlers(cache).ReportAsync(CancellationToken.None);
 
@@ -75,15 +76,15 @@ public class NowHandlersTests
         });
     }
 
-    /// <summary>A cache over this fake GitHub, at a fixed time.</summary>
-    private static NowCache CacheOver(FakeGitHub gitHub)
+    /// <summary>A cache over this fake GitHub and a fake Notion, at a fixed time.</summary>
+    private static NowCache CacheOver(FakeGitHub gitHub, FakeNotion? notionFake = null)
     {
         var options = new NowOptions
         {
             NotionApiToken = "test-token",
             TasksDataSourceId = "432c96bc-6641-8076-87b2-000b56bcd16a"
         };
-        var notion = new NotionRepo(new FakeNotion().Client(), options);
+        var notion = new NotionRepo((notionFake ?? new FakeNotion()).Client(), options);
         return new NowCache(new GitHubRepo(gitHub.Client(), NullLogger<GitHubRepo>.Instance), notion,
             new FakeTimeProvider(Start), NullLogger<NowCache>.Instance);
     }
