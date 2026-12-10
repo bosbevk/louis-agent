@@ -1,6 +1,7 @@
 using System.Reflection;
 using LouisAgent.Site.Admin;
 using LouisAgent.Web.Components.Areas;
+using LouisAgent.Web.Evals.Public.Pages;
 using LouisAgent.Web.Places;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
@@ -8,10 +9,9 @@ using Microsoft.Extensions.DependencyInjection;
 namespace LouisAgent.Site.Tests.Layout;
 
 /// <summary>
-/// A section's own address opens from outside the app too (FX124): a link, a reload or a search result at
-/// <c>/home/for-you</c> showed "Not found" when the router knew no place page. Since F127.8 the site's router takes
-/// the pages its areas bring, its admin among them, so the framework's place page comes with them and the site keeps
-/// no copy of its own.
+/// A section's own address opens from outside the app too: a link, a reload or a search result at
+/// <c>/home/for-you</c> reaches the router's place page. The site's router takes the pages its areas bring, its admin
+/// among them, so the framework's place page comes with them and the site keeps no copy of its own.
 /// </summary>
 public class SiteRouterTests
 {
@@ -41,12 +41,28 @@ public class SiteRouterTests
     }
 
     /// <summary>
-    /// The admin's pages are the framework's, behind the admin key (F127.8). The site writes one of its own, for the
-    /// one area that is only this site's: the editor for Louis's CV (F142, "this belongs to .site only").
+    /// The admin's pages are the framework's, behind the admin key. The site writes one of its own, for the one area
+    /// that is only this site's: the editor for Louis's CV.
     /// </summary>
     [Test]
     public void TheAdminsPages_AreTheFrameworks_ButForTheCvsEditor() =>
         Assert.That(Routes().Where(route => route.Template.StartsWith("/admin"))
                 .Where(route => route.Page.Assembly == typeof(App).Assembly).Select(route => route.Page),
             Is.EqualTo(new[] { typeof(ResumeEditor) }));
+
+    /// <summary>
+    /// The site shows its guide's published run in public: the Evals page and a conversation's own page are the
+    /// framework's public eval pages, which the site's areas bring.
+    /// </summary>
+    [Test]
+    public void TheEvalsPages_AreTheFrameworksPublicOnes()
+    {
+        var routes = Routes();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(routes, Does.Contain((typeof(PublicEvalsPage), "/evals")));
+            Assert.That(routes, Does.Contain((typeof(PublicConversationPage), "/evals/run/{Conversation}")));
+        });
+    }
 }

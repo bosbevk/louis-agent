@@ -7,6 +7,7 @@ using LouisAgent.SiteApi;
 using LouisAgent.SiteApi.Resumes;
 using LouisAgent.Web.Components.Site.Showroom;
 using LouisAgent.Web.Controls.Site.Showroom;
+using LouisAgent.Web.Evals.Public.Pages;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.FileProviders;
 
@@ -53,6 +54,18 @@ public class PagesForACrawlerTests
     [TestCaseSource(nameof(Pages))]
     public async Task EveryPage_IsDrawn(Type page, string route) =>
         Assert.That(await BodyAt(page, route), Is.Not.Null, "the page renders with the host's services");
+
+    /// <summary>
+    /// The Evals page reaches a crawler with the guide's published run: its conversations, each linking to its own
+    /// public page.
+    /// </summary>
+    [Test]
+    public async Task TheEvalsPage_HasTheGuidesRun()
+    {
+        string? body = await BodyAt(typeof(PublicEvalsPage), "/evals");
+
+        Assert.That(body ?? "", Does.Contain("href=\"/evals/run/guide-what-is\""));
+    }
 
     /// <summary>
     /// The showroom's start reaches a crawler with its demos: each business named, with its window's look at its

@@ -642,8 +642,6 @@ src/tests/site/LouisAgent.Site.Tests/Guide/SiteBarOpensUnderThePointerTests.cs
 src/tests/site/LouisAgent.Site.Tests/Guide/SiteNamesItsFocusesTests.cs
 src/tests/site/LouisAgent.Site.Tests/Host/MovedPagesTests.cs
 src/tests/site/LouisAgent.Site.Tests/Layout/ShowroomLayoutTests.cs
-src/tests/site/LouisAgent.Site.Tests/Layout/SiteLayoutTests.cs
-src/tests/site/LouisAgent.Site.Tests/Layout/SiteRouterTests.cs
 src/tests/site/LouisAgent.Site.Tests/Pages/About/CvPageTests.cs
 src/tests/site/LouisAgent.Site.Tests/Pages/About/PrivacyPageTests.cs
 src/tests/site/LouisAgent.Site.Tests/Pages/About/TrustPageTests.cs
@@ -653,8 +651,6 @@ src/tests/site/LouisAgent.Site.Tests/Pages/Claims/WhatIsTrueTests.cs
 src/tests/site/LouisAgent.Site.Tests/Pages/Meta/PageDescriptionsTests.cs
 src/tests/site/LouisAgent.Site.Tests/Pages/Meta/SiteFactsTests.cs
 src/tests/site/LouisAgent.Site.Tests/Pages/Meta/SiteIconsTests.cs
-src/tests/site/LouisAgent.Site.Tests/Pages/Meta/SitemapTests.cs
-src/tests/site/LouisAgent.Site.Tests/Pages/SiteLinksTests.cs
 src/tests/site/LouisAgent.Site.Tests/Pages/SitePageContext.cs
 src/tests/site/LouisAgent.Site.Tests/Pages/SitePagesTests.cs
 src/tests/site/LouisAgent.Site.Tests/Pages/WorkWithUsPageTests.cs

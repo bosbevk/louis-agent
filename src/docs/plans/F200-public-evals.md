@@ -233,6 +233,12 @@ design review recommends it, since it decides what the evals expose. It would ne
   your flip" from `RunPage`, so the admin draws as before and a visitor never reads "your". The figures' sayings (a
   cost or "unknown", a count of marks met, a run's passed line) move to `EvalsWords` and every page calls them, as ADR
   0123 settles. Step 5's conversation page passes no `History`, whose line says "you".
+- 2026-12-10, step 6, the investigator's pick under Louis's "findings go for investigation": a Linux machine path is
+  `/home/{user}/` and more path, a page number alone excepted, since a leaked folder goes on past the user's name and a
+  user's name can't be told from a place's by its spelling (louis-agent.dev's landing is `/home/morning` and the
+  rest). Rejected: the site's `SiteAddresses` handed in (its `Read` takes any id under the home word, so it would pass
+  `/home/louis`, and the framework site's docs say `/home/welcome` under another home word) and renaming the home word
+  (public addresses changed for a private check). A bare `/home/{name}` is left to the person's read.
 
 ---
 [Docs index](../README.md) · Related: [Plans](README.md) · [LouisAgent.Web.Evals](../projects/LouisAgent.Web.Evals.md)

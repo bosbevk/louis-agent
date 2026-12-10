@@ -2,6 +2,7 @@ using System.Reflection;
 using AngleSharp.Dom;
 using LouisAgent.Site.Layout;
 using LouisAgent.Site.Pages;
+using LouisAgent.Web.Components.Areas;
 using LouisAgent.Web.Controls.Site.Addresses;
 using LouisAgent.Web.Storage;
 using LouisAgent.Web.Text;
@@ -12,7 +13,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace LouisAgent.Site.Tests.Pages;
 
 /// <summary>
-/// Every link on the site leads to a place on it (F128.1): when pages move, as the framework's did under
+/// Every link on the site leads to a place on it: when pages move, as the framework's did under
 /// <c>/framework</c>, no page or menu is left pointing where nothing answers.
 /// </summary>
 public class SiteLinksTests
@@ -54,11 +55,12 @@ public class SiteLinksTests
         links.Select(link => (where, Href: link.GetAttribute("href")!))
             .Where(link => !link.Href.Split('/')[^1].Contains('.'));
 
-    /// <summary>Each link names a page of the site, or a place on one.</summary>
+    /// <summary>Each link names a page of the site or of an area it names, or a place on one.</summary>
     [Test]
     public void EveryLink_LeadsToAPlace()
     {
-        var addresses = SiteAddresses.From("home", typeof(HomePage).Assembly);
+        using var provider = new ServiceCollection().AddSiteAreas(LouisAgentDevAreas.Name).BuildServiceProvider();
+        var addresses = provider.GetRequiredService<SiteAddresses>();
 
         var links = ThePagesLinks().Concat(TheFramesLinks()).ToList();
         var dead = links.Where(link => addresses.Read(link.Href) is null)

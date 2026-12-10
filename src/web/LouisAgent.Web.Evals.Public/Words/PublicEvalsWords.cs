@@ -20,6 +20,7 @@ public static class PublicEvalsWords
                 """
                 How an AI agent is tested before it goes on a website, and one real run of it, misses included.
                 """,
+            PublicEvalsPart.Name => "Evals",
             PublicEvalsPart.TopTopic => "Evals",
             PublicEvalsPart.TopTitle => "How we test the agent you'd put on your site.",
             PublicEvalsPart.TopSummary =>

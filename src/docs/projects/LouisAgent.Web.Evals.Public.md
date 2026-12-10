@@ -1,7 +1,7 @@
 # LouisAgent.Web.Evals.Public — design
 
 > **Kind:** Razor library (`net11.0`, runs in the browser) · **Path:** `src/web/LouisAgent.Web.Evals.Public/` ·
-> **References:** LouisAgent.Web.Evals · **Used by:** no site yet
+> **References:** LouisAgent.Web.Evals · **Used by:** LouisAgent.Site
 > **Also shows:** `activity`, `sequence`
 
 ![What a site needs to show one of its runs in public: the page that explains the evals and shows the run, the run it publishes, read from its own files, the check that run passes first, and the public addresses of its conversations](diagrams/LouisAgent.Web.Evals.Public.svg)
@@ -74,8 +74,12 @@ says, since it is a person's internal words; the flip itself is fine and says on
 key is a problem: `sk-ant-` or `ghp_` followed by a secret of at least sixteen key characters (`ShortestKey`), a
 bearer token as long, or `ApiKey` given such a value after a colon or an equals sign. An e-mail address is a problem
 unless it is at `example.com` or a name under it. A path to a user's own folder is a problem: `C:\Users\` either way
-of slashing, also as a tool's JSON escapes it, or `/home/` followed by a name, though not inside a web address,
-where `/home/` follows a host's or a folder's name.
+of slashing, also as a tool's JSON escapes it, or `/home/` followed by a name and more path, a slash and then a
+folder or a file that isn't only digits, as in `/home/louis/src`. A folder that leaked goes on past the user's name,
+and a user's name can't be told from a site's place by its spelling, so a bare `/home/morning`, one of
+louis-agent.dev's own places, isn't a problem, and nor is `/home/demos/2`, the second page of a place. A bare name
+is left to the person who reads the run before it is published. Inside a web address, where `/home/` follows a
+host's or a folder's name, it isn't a path at all.
 
 Each problem is a `PublishProblem`: its kind, a `PublishProblemKind`, and where it is, the path of its field in the
 run's JSON, such as `conversations[0].repeats[0].turns[0].transcript.calls[1].result`. Every problem is handed back
@@ -206,11 +210,12 @@ with no run, and a run that can't be read. A conversation's page is held the sam
 repeat switch linking each repeat's public address, the first failed repeat opening when none is named, nothing to
 press that flips, undoes or copies, no flip's note and no "you" or "your", the way back to `/evals`, a conversation
 or a repeat the run doesn't hold, a site with no run, and the page's description for search. `PublicEvalsWordsTests` holds that every
-part has its words, that none holds a colon or a semicolon, the description's length and how a day is written.
+part has its words, the page's name a site's menu shows among them, that none holds a colon or a semicolon, the description's length and how a day is written.
 
 ## Limits and plans
 
-No site names it yet. It is not a package
+louis-agent.dev names it, with the guide's run ([LouisAgent.Site](LouisAgent.Site.md)). The framework's site names
+none yet. It is not a package
 ([ADR 0130](../adr/0130-the-framework-is-published-as-packages-one-tag-each.md)).
 
 ## Related docs

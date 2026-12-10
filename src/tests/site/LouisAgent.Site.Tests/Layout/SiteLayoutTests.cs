@@ -2,6 +2,8 @@ using LouisAgent.Site.Components.Landing;
 using LouisAgent.Site.Content;
 using LouisAgent.Site.Content.Now;
 using LouisAgent.Site.Content.Now.Parts;
+using LouisAgent.Web.Evals.Public.Words;
+using LouisAgent.Web.Evals.Public.Words.Parts;
 using LouisAgent.Web.Storage;
 using LouisAgent.Web.Text;
 using LouisAgent.Web.Usage;
@@ -13,7 +15,7 @@ namespace LouisAgent.Site.Tests.Layout;
 
 /// <summary>
 /// The site's frame leads everywhere the site goes: to every page of the menu, to the coding agent's chat at
-/// <c>/chat</c> once it opens (closed today, FX88), and, in its corner, to the guide (F109.3).
+/// <c>/chat</c> once it opens (closed today), and, in its corner, to the guide.
 /// </summary>
 public class SiteLayoutTests
 {
@@ -32,8 +34,8 @@ public class SiteLayoutTests
     }
 
     /// <summary>
-    /// The menu marks the page the visitor is on (FX162, Louis: "must stay selected if I'm on that page"): its link,
-    /// and only its, is the active one, in the menu's row or in a group's list, so the rail can draw it pressed.
+    /// The menu marks the page the visitor is on, and keeps it marked while they stay: its link, and only its, is the
+    /// active one, in the menu's row or in a group's list, so the rail can draw it pressed.
     /// </summary>
     [TestCase("/contact", "Contact")]
     [TestCase("/work-with-us", "Work with us")]
@@ -50,8 +52,7 @@ public class SiteLayoutTests
     }
 
     /// <summary>
-    /// Every page's footer links to Louis's LinkedIn profile with LinkedIn's mark (FX103, Louis: "my linked in can also
-    /// be added here"), after the rights line.
+    /// Every page's footer links to Louis's LinkedIn profile with LinkedIn's mark, after the rights line.
     /// </summary>
     [Test]
     public void TheFooter_LinksToLinkedIn()
@@ -70,9 +71,8 @@ public class SiteLayoutTests
     }
 
     /// <summary>
-    /// The settings hold only the look switches, behind the three-line button (FX163). The CV mark that stood there
-    /// went once the landing showed who builds it (Louis, 2026-11-18: "we can remove that now"): the face band leads
-    /// to the CV instead.
+    /// The settings hold only the look switches, behind the three-line button. There is no CV mark among them: the
+    /// band that shows who builds the site leads to the CV instead.
     /// </summary>
     [Test]
     public void TheSettings_HoldOnlyTheLooks()
@@ -95,6 +95,7 @@ public class SiteLayoutTests
     [TestCase("/")]
     [TestCase("/framework/theme")]
     [TestCase("/now")]
+    [TestCase("/evals")]
     public void TheMenu_LeadsToThePage(string address)
     {
         using var ctx = Context();
@@ -107,9 +108,10 @@ public class SiteLayoutTests
     /// <summary>
     /// The menu leads with what the site sells: Demos, Theme and Contact, with no Pricing, no What we build, and no
     /// framework group, since the framework's pages have a site of their own; a link of its own leads there instead,
-    /// between Demos and Theme. Home comes first, since the name alone isn't seen as a way home. Work with us stands
-    /// before Contact, the page before the step it ends on. What's new, the work going on behind the site, closes
-    /// what a visitor looks at, before what they do.
+    /// between Demos and Theme. Home comes first, since the name alone isn't seen as a way home. Evals, how the agent
+    /// is tested, follows the theme, among what a visitor looks at. Work with us stands before Contact, the page
+    /// before the step it ends on. What's new, the work going on behind the site, closes what a visitor looks at,
+    /// before what they do.
     /// </summary>
     [Test]
     public void TheMenu_LeadsWithWhatWeSell()
@@ -122,13 +124,24 @@ public class SiteLayoutTests
             .Select(item => (item.QuerySelector(".site-drop-label") ?? item).TextContent.Trim());
         Assert.That(items, Is.EqualTo(new[]
         {
-            "Home", "Demos", "Framework", "Theme", "What's new", "Work with us", "Contact"
+            "Home", "Demos", "Framework", "Theme", "Evals", "What's new", "Work with us", "Contact"
         }));
     }
 
+    /// <summary>The menu's Evals is the public Evals page, by that page's own name.</summary>
+    [Test]
+    public void TheMenusEvals_IsTheEvalsPage_ByItsName()
+    {
+        using var ctx = Context();
+
+        var cut = ctx.Render<SiteLayout>();
+
+        var link = cut.Find(".site-nav a[href='/evals']");
+        Assert.That(link.TextContent.Trim(), Is.EqualTo(PublicEvalsWords.Words[PublicEvalsPart.Name]));
+    }
+
     /// <summary>
-    /// The menu's Framework leads to the framework's own site, framework.louis-agent.dev (F164.3), once and only
-    /// there.
+    /// The menu's Framework leads to the framework's own site, framework.louis-agent.dev, once and only there.
     /// </summary>
     [Test]
     public void TheMenusFramework_LeadsToTheFrameworksSite()
@@ -143,8 +156,7 @@ public class SiteLayoutTests
     }
 
     /// <summary>
-    /// The Demos are back beside Contact once the demos are fixed (FX195, Louis: "when you are done with the demos,
-    /// enabled the menu item again"), and nothing in the menu is hidden.
+    /// The Demos are shown in the menu, and nothing in the menu is hidden.
     /// </summary>
     [Test]
     public void TheDemosMenu_IsShown()
@@ -157,11 +169,11 @@ public class SiteLayoutTests
             .Select(item => (item.QuerySelector(".site-drop-label") ?? item).TextContent.Trim());
         Assert.That(shown, Is.EqualTo(new[]
         {
-            "Home", "Demos", "Framework", "Theme", "What's new", "Work with us", "Contact"
+            "Home", "Demos", "Framework", "Theme", "Evals", "What's new", "Work with us", "Contact"
         }));
     }
 
-    /// <summary>No page of the site answers at /what-we-build any more (FX171).</summary>
+    /// <summary>No page of the site answers at /what-we-build any more.</summary>
     [Test]
     public void NoPage_AnswersAtWhatWeBuild()
     {
@@ -173,8 +185,7 @@ public class SiteLayoutTests
     }
 
     /// <summary>
-    /// The header ends with the settings' three-line button and no ask button (Louis: "we should have a 3 line menu
-    /// there which will open a sticky menu then we put those buttons there. ask button can go").
+    /// The header ends with the settings' three-line button, which opens the settings, and no ask button.
     /// </summary>
     [Test]
     public void TheHeader_EndsWithTheSettingsButton()
@@ -191,8 +202,7 @@ public class SiteLayoutTests
     }
 
     /// <summary>
-    /// The slogan sits under the brand (FX79, Louis: "this is our slogan under our brand"), and says what the site
-    /// is to a business owner when the name doesn't (the brand research of 2026-11-18).
+    /// The slogan sits under the brand, and says what the site is to a business owner when the name doesn't.
     /// </summary>
     [Test]
     public void TheSlogan_SitsUnderTheBrand()
@@ -205,7 +215,7 @@ public class SiteLayoutTests
     }
 
     /// <summary>
-    /// Every page's footer leads to the privacy page (F145.1), so a visitor can find what happens to what they type
+    /// Every page's footer leads to the privacy page, so a visitor can find what happens to what they type
     /// from anywhere on the site.
     /// </summary>
     [Test]
@@ -220,7 +230,7 @@ public class SiteLayoutTests
     }
 
     /// <summary>
-    /// Every page's footer leads to the trust page too (F165), beside Privacy, so a business owner finds the technical
+    /// Every page's footer leads to the trust page too, beside Privacy, so a business owner finds the technical
     /// facts from anywhere on the site.
     /// </summary>
     [Test]
@@ -268,7 +278,7 @@ public class SiteLayoutTests
     }
 
     /// <summary>
-    /// The brand is the name with the mark as its o (F151.6), and a screen reader hears "louis-agent". The old
+    /// The brand is the name with the mark as its o, and a screen reader hears "louis-agent". The old
     /// mark's picture is gone from the name.
     /// </summary>
     [Test]
@@ -310,9 +320,8 @@ public class SiteLayoutTests
     }
 
     /// <summary>
-    /// The demos are a menu of their own (F122, Louis: "add this to a menu called demos and list them there, then take
-    /// these buttons out"): the index and each demo, and no "Watch it work" beside the menu; never /chat, which stays
-    /// closed to visitors (FX88).
+    /// The demos are a menu of their own: the index and each demo, and no "Watch it work" beside the menu; never
+    /// /chat, which stays closed to visitors.
     /// </summary>
     [Test]
     public void TheHeader_ListsTheDemos_InAMenu()
@@ -333,8 +342,8 @@ public class SiteLayoutTests
     }
 
     /// <summary>
-    /// The guide stands on every page as the bar at its foot, the one the showroom has (F151.6, Louis: "we will use
-    /// the same guide as in design chat widget everywhere"): no tour button floats in the corner.
+    /// The guide stands on every page as the bar at its foot, the one the showroom has, the same guide
+    /// everywhere: no tour button floats in the corner.
     /// </summary>
     [Test]
     public void TheCorner_HoldsTheGuide_AsTheBar()

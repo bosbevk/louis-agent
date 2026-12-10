@@ -40,7 +40,9 @@ public class PublishedRunCheckTests
         (PublishProblemKind.EmailAddress, "mail someone@notexample.com"),
         (PublishProblemKind.MachinePath, @"C:\Users\louis\RiderProjects"),
         (PublishProblemKind.MachinePath, """{"path":"C:\\Users\\louis\\src"}"""),
-        (PublishProblemKind.MachinePath, "/home/louis/src/README.md")
+        (PublishProblemKind.MachinePath, "/home/louis/src/README.md"),
+        (PublishProblemKind.MachinePath, "/home/app/.aspnet/DataProtection-Keys"),
+        (PublishProblemKind.MachinePath, "/home/skill-runner/work/x")
     ];
 
     /// <summary>Each field, with each kind of finding put in it.</summary>
@@ -50,8 +52,8 @@ public class PublishedRunCheckTests
         select new TestCaseData(field, finding.Kind, finding.Text).SetArgDisplayNames(field, finding.Text);
 
     /// <summary>
-    /// A run with keys only named, example.com addresses, local addresses, a web page's own /home and a flip with no
-    /// note holds nothing to keep it back.
+    /// A run with keys only named, example.com addresses, local addresses, a web page's own /home, a site's own places
+    /// under /home and a flip with no note holds nothing to keep it back.
     /// </summary>
     [Test]
     public void ACleanRun_HasNoProblem()
@@ -77,11 +79,23 @@ public class PublishedRunCheckTests
         Assert.That(problems, Is.EqualTo(new[] { new PublishProblem(PublishProblemKind.FlipNote, FlipNote) }));
     }
 
+    /// <summary>
+    /// A bare user's folder, with no path past the name, is not a machine path: its name can't be told from a site's
+    /// place by its spelling, and the person's read before publishing covers a bare name.
+    /// </summary>
+    [Test]
+    public void ABareUserFolder_IsNotAProblem()
+    {
+        var problems = PublishedRunCheck.FindProblems(Run($"{Turn}.transcript.answer", "/home/louis"));
+
+        Assert.That(problems, Is.Empty);
+    }
+
     /// <summary>Every problem in a run is handed back, never only the first.</summary>
     [Test]
     public void EveryProblem_IsHandedBack()
     {
-        var run = Run($"{Turn}.transcript.answer", "louis@louis-agent.dev") with { Agent = "/home/louis" };
+        var run = Run($"{Turn}.transcript.answer", "louis@louis-agent.dev") with { Agent = "/home/louis/src" };
 
         var problems = PublishedRunCheck.FindProblems(run);
 
@@ -102,18 +116,19 @@ public class PublishedRunCheckTests
         string? note = field == FlipNote ? text : null;
 
         var call = new ToolCallTranscript(At($"{Turn}.transcript.calls[0].tool", "ReadDoc"),
-            At($"{Turn}.transcript.calls[0].input", """{"path":"src/docs/README.md"}"""),
+            At($"{Turn}.transcript.calls[0].input", """{"path":"src/docs/README.md"} {"path":"/home/morning"}"""),
             At($"{Turn}.transcript.calls[0].result", "Served at http://127.0.0.1:5082/docs, see the ApiKey setting."));
         var page = new PageTranscript(At($"{Turn}.transcript.page.url", "https://louis-agent.dev/docs/home/start"),
             At($"{Turn}.transcript.page.title", "Start"),
-            At($"{Turn}.transcript.page.text", "Keys start with sk-ant- and go as Bearer <key>."));
+            At($"{Turn}.transcript.page.text",
+                "Keys start with sk-ant- and go as Bearer <key>. The demos are at /home/demos/2 and /home/2."));
         var transcript = new TurnTranscript(At($"{Turn}.transcript.ask", "Who do I write to?"),
             At($"{Turn}.transcript.answer", "Mail hello@example.com or sales@shop.example.com, from the /home page."),
             [call], TimeSpan.FromSeconds(6), At($"{Turn}.transcript.error", "No error, a token was sent."), page);
         var fact = new Mark(At($"{Turn}.facts[0].text", "no-error"), true,
             At($"{Turn}.facts[0].reason", "No error."));
         var criterion = new Mark(At($"{Turn}.criteria[0].text", "Names the address"), false,
-            At($"{Turn}.criteria[0].reason", "It doesn't."))
+            At($"{Turn}.criteria[0].reason", "It doesn't. The visitor is now on /home/top."))
         { Flip = new Flip(Started, note) };
         var turn = new TurnRun(transcript, [fact], [criterion], 0.01m, At($"{Turn}.currency", "USD"));
 

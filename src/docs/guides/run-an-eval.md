@@ -215,6 +215,57 @@ file from `src/site/data/recordings/trials/` whose name starts with the run's id
 in `src/site/data/recordings/answers/` that their lines name by their `hash`. Delete the
 old run's files, read every new file before you stage it, since the repository is public, and run the test again.
 
+## Publish a run
+
+A site that names `.PublicEvals(eval)` among its areas shows one run of that eval to every visitor at `/evals`, as
+louis-agent.dev does with `.PublicEvals("guide")`. The live sites run no evals, so the run they show is a file
+published with the site's own files. You pick a run here, copy it in, write a note beside it, and the site's next
+deploy shows it.
+
+Pick a finished live run on the prompt that is on `main`, misses and all, since a run with its misses is what makes
+the score believable. Copy its file as it is, byte for byte, into the site's `wwwroot/evals/`, named for the eval:
+
+```sh
+cp src/site/data/evals/runs/20261210-132947-guide.json src/site/LouisAgent.Site/wwwroot/evals/guide.json
+```
+
+Beside it, write `guide.note.json`, the note the page shows above the run. It has two fields, read as strictly as
+the run, so a field it doesn't know or a missing one makes the page say the run couldn't be read. `commit` is the
+commit the run was made on. A run doesn't record its commit, so find it in the git history at the run's `startedAt`:
+it is the commit that holds the prompt the run measured, often the one whose message names the run's id. `why` is
+one plain sentence a visitor reads, with no colon or semicolon, saying why this run was picked.
+
+```json
+{
+  "commit": "1aea49af3",
+  "why": "The guide's latest run, after it learned to ask again when a visitor's answer says nothing."
+}
+```
+
+Then read the whole file before you stage it, every field and not only what the page draws, since anyone can
+download it. The page shows each ask, answer, tool call and mark, but the file also holds what each tool answered in
+full: the skills and the docs the agent read, the pages a conversation was given, the other agents' answers and the
+judge's reasons. Look for anything a stranger shouldn't read: an address on your own network or machine, such as
+`127.0.0.1` with a port, a host name that is only inside, a real person's name, number or address that isn't
+already public on the site, and an answer that reads oddly out of context. A run that holds one isn't edited, since
+then it is no longer the run that was measured. Pick another, or fix what the agent read and run it again.
+
+Code reads it too. The check before publishing, `PublishedRunCheck`, walks every string of the run and hands back
+each key, each e-mail address outside `example.com`, each path in a user's own folder on Windows or Linux, and each
+note a person wrote on a flip, with the path of its field in the JSON. On Linux it counts a path only when it goes on
+past the user's name, as `/home/louis/src` does, since a bare `/home/morning` reads the same as one of a site's own
+places. A bare user's name is yours to find when you read the file. The site's tests run it on the file the site
+publishes, so a file with any of those can't be committed green: on louis-agent.dev that is
+`PublishedGuideRunTests`, which also reads the file as a finished run of the eval with the run's own options, and
+reads the note.
+
+```sh
+dotnet test src/tests/site/LouisAgent.Site.Tests --filter "FullyQualifiedName~PublishedGuideRunTests"
+```
+
+The commit that publishes the run says in its message who read it. How the page reads the file and draws the run
+is in [LouisAgent.Web.Evals.Public](../projects/LouisAgent.Web.Evals.Public.md).
+
 ## Check
 
 - The run's file is in `src/site/data/evals/runs/`, and its address answers the same run.

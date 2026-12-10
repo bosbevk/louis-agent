@@ -163,10 +163,23 @@ public static class PublishedRunCheck
         {
             // Inside a web address, /home/ follows the host's or a folder's name, which a user's folder never does.
             bool startsAPath = at == 0 || (!IsDomainCharacter(text[at - 1]) && text[at - 1] != '_');
-            if (startsAPath && CountWhile(text, at + LinuxUserFolders.Length, IsAddressCharacter) > 0) return true;
+            if (startsAPath && GoesPastTheUsersName(text, at + LinuxUserFolders.Length)) return true;
         }
 
         return false;
+    }
+
+    /// <summary>
+    /// A user's name, then a slash and a folder or a file in it, not a page's number. A leaked folder goes on past the
+    /// user's name, and a user's name can't be told from a site's place by its spelling.
+    /// </summary>
+    private static bool GoesPastTheUsersName(string text, int name)
+    {
+        int slash = name + CountWhile(text, name, IsAddressCharacter);
+        if (slash == name || slash >= text.Length || text[slash] != '/') return false;
+
+        int inside = CountWhile(text, slash + 1, IsAddressCharacter);
+        return inside > 0 && !text.Substring(slash + 1, inside).All(char.IsAsciiDigit);
     }
 
     /// <summary>How many characters from <paramref name="at"/> on are of the kind asked.</summary>

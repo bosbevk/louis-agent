@@ -10,6 +10,9 @@ public enum PublicEvalsPart
     /// <summary>What the page is about, under its title in a search result.</summary>
     PageDescription,
 
+    /// <summary>The page's name, where a site lists its pages.</summary>
+    Name,
+
     /// <summary>The small label over the page's first band.</summary>
     TopTopic,
 

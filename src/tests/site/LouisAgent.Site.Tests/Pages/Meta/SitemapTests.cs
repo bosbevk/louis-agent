@@ -1,13 +1,14 @@
 using System.Reflection;
 using System.Xml.Linq;
-using Microsoft.AspNetCore.Components;
 using LouisAgent.Site.Pages;
 using LouisAgent.Web.Controls.Site.Addresses;
+using LouisAgent.Web.Evals.Public;
+using Microsoft.AspNetCore.Components;
 
 namespace LouisAgent.Site.Tests.Pages.Meta;
 
 /// <summary>
-/// The site's sitemap lists every page by its own address (F119, FX216), so a search engine finds them all and only
+/// The site's sitemap lists every page by its own address, so a search engine finds them all and only
 /// the originals: a section's address answers its page and names the page as its canonical. The file is held to the
 /// pages, and must say the same. <c>LOUIS_UPDATE_GOLDEN=1</c> writes it, as it writes the golden files.
 /// </summary>
@@ -42,15 +43,17 @@ public class SitemapTests
     }
 
     /// <summary>
-    /// The site's pages, each by its own address. A section's address answers its page and names the page as the
-    /// original (FX216), so a sitemap that listed it would only point Google at a copy.
+    /// The site's pages and the public Evals page its areas bring, each by its own address. A section's address answers
+    /// its page and names the page as the original, so a sitemap that listed it would only point Google at a copy.
     /// </summary>
     private static List<string> Addresses()
     {
         var routes = typeof(HomePage).Assembly.GetTypes()
             .Where(type => type.Namespace?.StartsWith(typeof(HomePage).Namespace!) == true)
-            .Select(type => type.GetCustomAttributes<RouteAttribute>().FirstOrDefault()?.Template)
-            .OfType<string>()
+            .Concat(PublicEvalsLibrary.Assembly.GetTypes())
+            .SelectMany(type => type.GetCustomAttributes<RouteAttribute>().Take(1))
+            .Select(route => route.Template)
+            .Where(route => !route.Contains('{'))
             .OrderBy(route => route == "/" ? "" : route, StringComparer.Ordinal)
             .ToList();
         var rule = new SiteAddresses("home", routes);
