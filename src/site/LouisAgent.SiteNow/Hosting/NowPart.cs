@@ -1,74 +1,57 @@
 using LouisAgent.Api.Hosting;
 using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Hosting.Builder;
+using LouisAgent.SiteNow.Reading.Notion;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
 
 namespace LouisAgent.SiteNow.Hosting;
 
-/// <summary>
-/// The /now report as a part of a site's host: one cache that reads GitHub at most once in fifteen minutes, the
-/// reader it asks, and the route the page reads it from, on the API's group.
-/// </summary>
-/// <remarks>
-/// A part a library adds through the builder's services, so a host takes it with one line and reads its setting from
-/// its own section. The reader's client is a singleton the host's container makes and lets go, held under the
-/// reader's type so no other part is handed it, its connections renewed every fifteen minutes as Microsoft advises for
-/// a long-lived client.
-/// </remarks>
-/// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0137-a-host-composes-through-one-builder.md">ADR 0137: a host composes through one builder</seealso>
-/// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0038-the-browser-says-what-it-is.md">ADR 0038: the browser says what it is</seealso>
-/// <seealso href="https://learn.microsoft.com/dotnet/fundamentals/networking/http/httpclient-guidelines">Microsoft: guidelines for using HttpClient</seealso>
-/// <seealso href="https://learn.microsoft.com/dotnet/core/extensions/dependency-injection-guidelines#disposal-of-services">Microsoft: the disposal of services</seealso>
+/// <summary>Registers the cached /now route, its Notion project reader, and its public GitHub commit reader.</summary>
 public static class NowPart
 {
-    /// <summary>The key the reader's client is held under in the host: the reader's own type.</summary>
-    private static readonly Type ClientKey = typeof(GitHubRepo);
-
-    /// <summary>
-    /// Who reads GitHub, in the form GitHub asks for: our product's name, with the page a reader can learn about us
-    /// on and what it reads for.
-    /// </summary>
+    private static readonly Type GitHubClientKey = typeof(GitHubRepo);
+    private static readonly Type NotionClientKey = typeof(NotionRepo);
     private const string UserAgent =
-        "louis-agent/1.0 (+https://github.com/bosbevk/louis-agent; reads its own repository for the /now page)";
-
-    /// <summary>How long a connection to GitHub is kept before a new one is opened.</summary>
+        "louis-agent/1.0 (+https://github.com/bosbevk/louis-agent; reads public commit history for the /now page)";
     private static readonly TimeSpan ConnectionsLastFor = TimeSpan.FromMinutes(15);
 
-    /// <summary>Takes the /now report: its setting, the cache, the reader of GitHub, and the route.</summary>
     public static LouisAgentBuilder SiteNow(this LouisAgentBuilder agent)
     {
-        // Its setting, the host's Now section.
         SettingsSection.Bind<NowOptions>(agent.Services, NowOptions.Section);
-
-        // The host's own clock when it has one, so the cache and the rest of the host read the same time.
         agent.Services.TryAddSingleton(TimeProvider.System);
-        agent.Services.AddKeyedSingleton(ClientKey, GitHubClient);
-        agent.Services.AddSingleton(Reader);
+        agent.Services.AddKeyedSingleton(GitHubClientKey, GitHubClient);
+        agent.Services.AddKeyedSingleton(NotionClientKey, NotionClient);
+        agent.Services.AddSingleton(GitHubReader);
+        agent.Services.AddSingleton(NotionReader);
         agent.Services.AddSingleton<NowCache>();
         return agent.Routes(v1 => v1.MapSiteNow());
     }
 
-    /// <summary>The reader of GitHub, on the client the host holds for it, with the host's log and setting.</summary>
-    private static GitHubRepo Reader(IServiceProvider services)
+    private static GitHubRepo GitHubReader(IServiceProvider services)
     {
-        var client = services.GetRequiredKeyedService<HttpClient>(ClientKey);
+        var client = services.GetRequiredKeyedService<HttpClient>(GitHubClientKey);
         var log = services.GetRequiredService<ILogger<GitHubRepo>>();
         var options = services.GetRequiredService<NowOptions>();
         return new GitHubRepo(client, log) { Options = options };
     }
 
-    /// <summary>
-    /// The reader's client, made by the host's container the first time the reader is built: honest about who it is,
-    /// its connections renewed as they age.
-    /// </summary>
+    private static NotionRepo NotionReader(IServiceProvider services)
+    {
+        var client = services.GetRequiredKeyedService<HttpClient>(NotionClientKey);
+        var options = services.GetRequiredService<NowOptions>();
+        return new NotionRepo(client, options);
+    }
+
     private static HttpClient GitHubClient(IServiceProvider services, object? key)
     {
-        var renewed = new SocketsHttpHandler { PooledConnectionLifetime = ConnectionsLastFor };
-        var client = new HttpClient(renewed);
+        var handler = new SocketsHttpHandler { PooledConnectionLifetime = ConnectionsLastFor };
+        var client = new HttpClient(handler);
         client.DefaultRequestHeaders.UserAgent.ParseAdd(UserAgent);
         return client;
     }
+
+    private static HttpClient NotionClient(IServiceProvider services, object? key) =>
+        new(new SocketsHttpHandler { PooledConnectionLifetime = ConnectionsLastFor });
 }

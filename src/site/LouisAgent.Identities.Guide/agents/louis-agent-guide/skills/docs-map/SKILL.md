@@ -22,8 +22,8 @@ The docs root is laid out as the repository is, so a link in one doc leads to th
 
 ## The map
 
-- `README.md` at the top: what the framework is and what runs on it; `ROADMAP.md`: where it is going.
-- `src/docs/work-log.md`: what is still open, one row per item, then everything finished, newest first.
+- Notion Tasks: current and completed features, fixes, cleanups and milestones; Notion Docs: plans and supporting detail.
+- `README.md` at the top: what the framework is and what runs on it.
 - `src/docs/`: the framework's docs. `src/docs/README.md` is the index of everything; `CLAUDE.md` there says how
   the project is worked on.
 - `src/docs/architecture/`: what the system is, part by part (the building block view is the map of every project).

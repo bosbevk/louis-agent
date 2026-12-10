@@ -42,7 +42,7 @@ Do this first, and write the plan from what you found.
 - **How others solved it**, for anything new to this repo. Look for two or three who built the same thing, and
   say what each did and what it cost them.
 - **What a mockup or a brief leaves open.** Each gap is a finding for Louis, not a detail for the build.
-- **An older draft, for its ideas only.** A draft or a feature doc (`src/docs/features/`) written before the
+- **An older draft, for its ideas only.** A draft or feature doc in Notion Docs written before the
   code moved, as Phase 7's was before the packs left core, names files, types and counts that may be gone. Take its ideas, and every path, type and count from
   today's code, opened that day. The plan's *Context* says the draft was stale where it was.
 
@@ -51,18 +51,15 @@ will confirm it.
 
 ## Where the plan goes
 
-One file in `src/docs/plans/`, named for what it plans: `Fnn-name.md` for a feature, `FXnn-name.md` for a fix,
-`CLn-name.md` for a cleanup. A one-step fix has no plan.
+Create a page in the Notion Docs database, name it for the work and set Type to Plan. Relate it to the task in
+Notion Tasks. A one-step fix has no plan.
 
-Work that already has a row in the work log keeps that id, as a draft's `F36` does. Only new work takes the next
-free number of its kind, and a number a plan names with no row yet is not free. Take it from
-`src/docs/work-log.md` on `origin/main`, after `git fetch origin main`, since another branch may have taken one
-since this clone was made. A plan drafted
-in the project's files takes its id the same way, so two plans never share one.
+Work that already has a task keeps its id. For new work, check every Notion Tasks record before assigning the next
+free number of its kind, so two tasks never share one.
 
 Its branch is off `main` and carries the plan's id. The names are in `/ship-it`.
 
-The plan is saved and committed on that branch before step 1, so it is in the same pull request as the work.
+The plan is saved in Notion and approved before step 1. Its approved changes stay under *Approved during the build*.
 
 ## What it holds
 
@@ -104,13 +101,12 @@ A design choice the plan would have to make is put to Louis before the plan is w
 
 ## The records that go with it
 
-- Its row in the index of `src/docs/plans/README.md`.
-- Its row in the work log's open table, `src/docs/work-log.md`, the count in that table's heading, and its kind's
-  Open count in the counts table at the top. A parent's row says how many children it has and names them.
+- Its task record in Notion Tasks, with kind, status, phase, order, expected date, planned child count and parent links.
+- Its plan page in Notion Docs, related to its parent plan when it has one.
 
 ## When the work is done
 
-The plan is deleted in the pull request that finishes its work. Before that, its lasting parts move: a decision
+The plan is marked Done in Notion when its work finishes. Before that, its lasting parts move: a decision
 that later work must follow into an ADR, which needs Louis's approval before it is written, the rest into the
 project's design doc or the write-up.
 
@@ -124,7 +120,7 @@ write-up, and the plan and its pictures were deleted.
 
 ## References
 
-- [The plans' README](../../../src/docs/plans/README.md), the sections and the index
+- Notion Docs and Tasks, for the plan page and its related work record
 - `/draw-a-diagram`, for the pictures, and `/ship-it`, for the branch's name
 - The patterns: [Refactoring.Guru](https://refactoring.guru/design-patterns), Fowler's
   [catalog of patterns](https://martinfowler.com/eaaCatalog/), and Microsoft's

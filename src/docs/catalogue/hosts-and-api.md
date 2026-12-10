@@ -1,7 +1,7 @@
 # Hosts and the API
 
 > **Reference.** Every way the engine is put in front of people and programs: the one builder, the CLI, Rider's ACP
-> host, the MCP server, the HTTP API with every route, accounts and stored chats. Each feature, how far it is built,
+> host, the MCP server, the HTTP API with every route, accounts and stored chats. Each capability and where its code lives,
 > and where it lives. **Elsewhere:** how each host works inside in [projects/](../projects/README.md); the builder's
 > rule in [ADR 0137](../adr/0137-a-host-composes-through-one-builder.md); the guards on these routes in
 > [Safety](safety.md).
@@ -19,45 +19,43 @@ another folder.
 
 ## The builder
 
-| Feature | What it does | Status | Where it lives |
-|---|---|---|---|
-| One builder | Every host composes with `builder.AddLouisAgent(agent => …)` on .NET's `IHostApplicationBuilder`, and a web host maps its routes with `app.UseLouisAgent()` | Built | `src/engine/LouisAgent.Core/Hosting/Builder/` |
-| Parts a host opts into | `.Anthropic()`, `.OpenAi()`, `.Ollama()`, `.Web()`, `.Telemetry()`, `.Api()`, `.Budgets()`, `.Evals()`, `.Accounts()`, `.Acp()`, `.Mcp()`, `.Console()`, `.Approvals()`, `.Discovery()` | Built | each part's own project |
-| The catalogue | `.AddIdentity()`, `.AddPack()` and `.AddCatalog()` name what the agent is and can do; only a program's catalogue knows them all | Built | `src/engine/LouisAgent.Core/Hosting/Builder/CatalogEntries.cs`, `src/engine/LouisAgent.Core/Agent/Catalog/` |
-| Settings checked at start | Every setting is a key of its section, bound once and checked as the host starts; a bad one stops it and names the key ([ADR 0139](../adr/0139-a-hosts-settings-are-options-appsettings-their-defaults.md)) | Built | `src/engine/LouisAgent.Core/Config/` |
-| A pack's settings | A pack asks for its settings by type, and the host binds them from its own configuration | Built | `src/engine/LouisAgent.Core/Hosting/Builder/PackSettings/` |
-| A host with no model | `AgentHost.BuildToolHost` builds an engine that only serves tools, as the MCP server does | Built | `src/engine/LouisAgent.Core/Hosting/AgentHost.cs` |
-| An agent as one package | An agent ships as one package with one `Add` method a host calls in one line | Built | `src/site/LouisAgent.Agents.*`, `src/tests/packages/LouisAgent.Agents.Sample` |
-| Graceful stop | A host stops within `ShutdownTimeout` (30 s), flushing its traces | Built | `src/engine/LouisAgent.Core/Hosting/Builder/` |
+| Feature | What it does | Where it lives |
+| --- | --- | --- |
+| One builder | Every host composes with `builder.AddLouisAgent(agent => …)` on .NET's `IHostApplicationBuilder`, and a web host maps its routes with `app.UseLouisAgent()` | `src/engine/LouisAgent.Core/Hosting/Builder/` |
+| Parts a host opts into | `.Anthropic()`, `.OpenAi()`, `.Ollama()`, `.Web()`, `.Telemetry()`, `.Api()`, `.Budgets()`, `.Evals()`, `.Accounts()`, `.Acp()`, `.Mcp()`, `.Console()`, `.Approvals()`, `.Discovery()` | each part's own project |
+| The catalogue | `.AddIdentity()`, `.AddPack()` and `.AddCatalog()` name what the agent is and can do; only a program's catalogue knows them all | `src/engine/LouisAgent.Core/Hosting/Builder/CatalogEntries.cs`, `src/engine/LouisAgent.Core/Agent/Catalog/` |
+| Settings checked at start | Every setting is a key of its section, bound once and checked as the host starts; a bad one stops it and names the key ([ADR 0139](../adr/0139-a-hosts-settings-are-options-appsettings-their-defaults.md)) | `src/engine/LouisAgent.Core/Config/` |
+| A pack's settings | A pack asks for its settings by type, and the host binds them from its own configuration | `src/engine/LouisAgent.Core/Hosting/Builder/PackSettings/` |
+| A host with no model | `AgentHost.BuildToolHost` builds an engine that only serves tools, as the MCP server does | `src/engine/LouisAgent.Core/Hosting/AgentHost.cs` |
+| An agent as one package | An agent ships as one package with one `Add` method a host calls in one line | `src/site/LouisAgent.Agents.*`, `src/tests/packages/LouisAgent.Agents.Sample` |
+| Graceful stop | A host stops within `ShutdownTimeout` (30 s), flushing its traces | `src/engine/LouisAgent.Core/Hosting/Builder/` |
 
 ## The CLI
 
-| Feature | What it does | Status | Where it lives |
-|---|---|---|---|
-| A chat in the terminal | An interactive chat, or one prompt and its answer for a script | Built | `LouisAgent.Cli/ConsoleChat.cs` |
-| What it shows | The answer on stdout; thinking, tool status and the usage line in grey on stderr, so a script reads only the answer | Built | `LouisAgent.Cli/ConsoleChat.cs`, `ConsoleAnswer.cs` |
-| Approvals | A call the policy asks about is put to you as a question | Built | `LouisAgent.Cli/ConsoleAsk.cs` |
-| Commands | `/skills`, `/approve`, `/reject` and `/usage` | Built | the engine's `Agent/Commands/` |
-| Ctrl+C | Stops the answer in progress; with none running it leaves the chat | Built | `LouisAgent.Cli/ConsoleChat.cs` |
-| On the agent API | The CLI talks to the API instead of running its own engine | Planned (F47) | |
+| Feature | What it does | Where it lives |
+| --- | --- | --- |
+| A chat in the terminal | An interactive chat, or one prompt and its answer for a script | `LouisAgent.Cli/ConsoleChat.cs` |
+| What it shows | The answer on stdout; thinking, tool status and the usage line in grey on stderr, so a script reads only the answer | `LouisAgent.Cli/ConsoleChat.cs`, `ConsoleAnswer.cs` |
+| Approvals | A call the policy asks about is put to you as a question | `LouisAgent.Cli/ConsoleAsk.cs` |
+| Commands | `/skills`, `/approve`, `/reject` and `/usage` | the engine's `Agent/Commands/` |
+| Ctrl+C | Stops the answer in progress; with none running it leaves the chat | `LouisAgent.Cli/ConsoleChat.cs` |
 
 ## Rider, through ACP
 
 The Agent Client Protocol (ACP) is how an editor talks to an agent: JSON-RPC lines over the agent's stdin and stdout.
 
-| Feature | What it does | Status | Where it lives |
-|---|---|---|---|
-| Rider's AI chat | Speaks ACP version 1 to Rider, which starts it as a child process | Built | `LouisAgent.Acp/AcpServer.cs`, `Protocol/` |
-| Several sessions | Each Rider chat is its own session with its own history, kept in memory until Rider closes the host | Built | `LouisAgent.Acp/Turns/` |
-| Streaming | The answer, the thinking and each tool call as a card with its status, as they come | Built | `LouisAgent.Acp/Protocol/Updates/` |
-| Permissions | A call the policy asks about becomes Rider's own permission request | Built | `LouisAgent.Acp/Protocol/Permissions/` |
-| Cancel | Rider's stop ends the turn | Built | `LouisAgent.Acp/Turns/` |
-| Attached files | A file you attach is read from disk and cut at `Acp:Limits`; a file merely open in the editor is left out | Built | `LouisAgent.Acp/Prompting/PromptBuilder.cs` |
-| Container paths | A path on your Windows machine is found inside the agent's mounted folders when it runs in Docker | Built | `LouisAgent.Acp/Paths/ContainerPaths.cs` |
-| Usage in the chat | A usage line after each answer when `Agent:UsageInChat` is on | Built | `LouisAgent.Acp/Turns/PromptHandler.cs` |
-| Rider's own tools | Found from Rider's MCP server and logged; an agent can't call them yet | Partial (F36) | `LouisAgent.Acp/Rider/` |
-| Sessions that survive | A session loaded again after the host restarts (`loadSession`) | Planned (F43) | |
-| Images in the prompt | Rider's image content blocks | Not offered: the host tells Rider it takes none | `LouisAgent.Acp/Protocol/AcpCapabilities.cs` |
+| Feature | What it does | Where it lives |
+| --- | --- | --- |
+| Rider's AI chat | Speaks ACP version 1 to Rider, which starts it as a child process | `LouisAgent.Acp/AcpServer.cs`, `Protocol/` |
+| Several sessions | Each Rider chat is its own session with its own history, kept in memory until Rider closes the host | `LouisAgent.Acp/Turns/` |
+| Streaming | The answer, the thinking and each tool call as a card with its status, as they come | `LouisAgent.Acp/Protocol/Updates/` |
+| Permissions | A call the policy asks about becomes Rider's own permission request | `LouisAgent.Acp/Protocol/Permissions/` |
+| Cancel | Rider's stop ends the turn | `LouisAgent.Acp/Turns/` |
+| Attached files | A file you attach is read from disk and cut at `Acp:Limits`; a file merely open in the editor is left out | `LouisAgent.Acp/Prompting/PromptBuilder.cs` |
+| Container paths | A path on your Windows machine is found inside the agent's mounted folders when it runs in Docker | `LouisAgent.Acp/Paths/ContainerPaths.cs` |
+| Usage in the chat | A usage line after each answer when `Agent:UsageInChat` is on | `LouisAgent.Acp/Turns/PromptHandler.cs` |
+| Rider's own tools | Found from Rider's MCP server and logged; an agent can't call them yet | `LouisAgent.Acp/Rider/` |
+| Images in the prompt | Rider's image content blocks | `LouisAgent.Acp/Protocol/AcpCapabilities.cs` |
 
 ## The MCP server
 
@@ -65,16 +63,14 @@ The Model Context Protocol (MCP) lets another AI client, such as Claude Desktop 
 hands such a client the agent's raw tools, never a model: the client brings its own
 ([ADR 0028](../adr/0028-packs-stay-convertible-to-mcp.md)).
 
-| Feature | What it does | Status | Where it lives |
-|---|---|---|---|
-| Two transports | stdio, for a client that starts it, and streamable HTTP, for one on the network | Built | `LouisAgent.Mcp/Transport/` |
-| The engine's tools | Every tool of the catalogue's packs, published with its effect as MCP's read-only, destructive, idempotent and open-world hints | Built | `LouisAgent.Mcp/Tools/EngineToolSync.cs` |
-| Kept in step | When the engine's tools change (a skill approved, a reload), the server sends `tools/list_changed` and the client sees it without reconnecting | Built | `LouisAgent.Mcp/Tools/EngineToolSync.cs` |
-| The agent's guidance | A read-only tool hands the client's model the guidance the agent itself reads, so it uses the tools the same way | Built | `LouisAgent.Mcp/Tools/SkillsToolProvider.cs` |
-| Feeds as resources | Each pack's data feed is a resource at `feeds://{name}`, the same feed the API serves | Built | `LouisAgent.Mcp/Resources/FeedResources.cs` |
-| A key over HTTP | Over HTTP every request shows the key; over stdio none is needed | Built | `LouisAgent.Mcp/McpKeyGate.cs` |
-| Skills as MCP resources | MCP's own `skill://` resources (SEP-2640) | Planned (F178) | |
-| Other MCP servers as packs | An agent calls tools from another MCP server | Planned (F36) | |
+| Feature | What it does | Where it lives |
+| --- | --- | --- |
+| Two transports | stdio, for a client that starts it, and streamable HTTP, for one on the network | `LouisAgent.Mcp/Transport/` |
+| The engine's tools | Every tool of the catalogue's packs, published with its effect as MCP's read-only, destructive, idempotent and open-world hints | `LouisAgent.Mcp/Tools/EngineToolSync.cs` |
+| Kept in step | When the engine's tools change (a skill approved, a reload), the server sends `tools/list_changed` and the client sees it without reconnecting | `LouisAgent.Mcp/Tools/EngineToolSync.cs` |
+| The agent's guidance | A read-only tool hands the client's model the guidance the agent itself reads, so it uses the tools the same way | `LouisAgent.Mcp/Tools/SkillsToolProvider.cs` |
+| Feeds as resources | Each pack's data feed is a resource at `feeds://{name}`, the same feed the API serves | `LouisAgent.Mcp/Resources/FeedResources.cs` |
+| A key over HTTP | Over HTTP every request shows the key; over stdio none is needed | `LouisAgent.Mcp/McpKeyGate.cs` |
 
 ## The HTTP API
 
@@ -217,30 +213,28 @@ and they expose part of git, not every command: nothing here pushes, pulls or re
 
 ## Stored chats
 
-| Feature | What it does | Status | Where it lives |
-|---|---|---|---|
-| Where chats are kept | `Api:Sessions:Store` is `memory` (the default) or `mongo`, with `Api:Sessions:Url` | Built | `LouisAgent.Api/Config/SessionStoreOptions.cs` |
-| Surviving a restart | In MongoDB a chat's opening (`sessions`) and each turn (`turns`) are kept, and a chat is read back after a restart | Built | `LouisAgent.Api/Sessions/Store/Mongo/` |
-| Kept for a while | A chat is dropped 30 days after its last message (`Retention`), by a TTL index in MongoDB | Built | `MongoSessionStore.cs` |
-| The turn log | A line per finished turn in `turns-YYYY-MM.jsonl`, which the admin's overview reads | Built | `LouisAgent.Api/Sessions/Log/TurnLog.cs` |
-| Long chats | A chat too long for the model's window, compacted | Planned (F9) | |
+| Feature | What it does | Where it lives |
+| --- | --- | --- |
+| Where chats are kept | `Api:Sessions:Store` is `memory` (the default) or `mongo`, with `Api:Sessions:Url` | `LouisAgent.Api/Config/SessionStoreOptions.cs` |
+| Surviving a restart | In MongoDB a chat's opening (`sessions`) and each turn (`turns`) are kept, and a chat is read back after a restart | `LouisAgent.Api/Sessions/Store/Mongo/` |
+| Kept for a while | A chat is dropped 30 days after its last message (`Retention`), by a TTL index in MongoDB | `MongoSessionStore.cs` |
+| The turn log | A line per finished turn in `turns-YYYY-MM.jsonl`, which the admin's overview reads | `LouisAgent.Api/Sessions/Log/TurnLog.cs` |
 
 ## Accounts
 
 `LouisAgent.Accounts` adds sign-in to a site, on ASP.NET Core Identity with SQL Server through EF Core. Without
 `Accounts:SqlUrl` every account call is a quiet no, so a site without accounts still runs.
 
-| Feature | What it does | Status | Where it lives |
-|---|---|---|---|
-| Identity's own routes | Register, sign in, confirm an email, resend it, forget and reset a password, under `/account` | Built | `LouisAgent.Accounts/AccountsStartup.cs` |
-| The person | `/account/me`, `PUT /account/profile`, `/account/password`, `/account/logout`, and `DELETE /account` to delete it | Built | `LouisAgent.Accounts/Endpoints/AccountRoutes.cs` |
-| Sign in elsewhere | Google, Microsoft and LinkedIn (through OpenID Connect), linked and unlinked at `/account/external/{provider}` | Built | `LouisAgent.Accounts/` |
-| Passkeys | Add, list and remove passkeys, and sign in with one, under `/account/passkeys` | Built | `LouisAgent.Accounts/Endpoints/AccountRoutes.cs` |
-| Two-factor | An authenticator app (TOTP) and recovery codes | Built | `src/web/LouisAgent.Web.Accounts` |
-| Tenants | Every account belongs to a tenant, found from the site's host name, so one email can have an account on two sites | Built | `LouisAgent.Accounts/Store/` |
-| Migrations | The database is brought up to date as the host starts | Built | `LouisAgent.Accounts/Store/AccountsMigrator.cs` |
-| Mail | A sender behind Identity's `IEmailSender`; the one shipped logs the mail instead of sending it | Partial: no real mail sender yet | `LouisAgent.Accounts/Mail/LogEmailSender.cs` |
-| Accounts in the agent API | A chat, a budget and a tenant tied to a signed-in person | Planned (F43) | |
+| Feature | What it does | Where it lives |
+| --- | --- | --- |
+| Identity's own routes | Register, sign in, confirm an email, resend it, forget and reset a password, under `/account` | `LouisAgent.Accounts/AccountsStartup.cs` |
+| The person | `/account/me`, `PUT /account/profile`, `/account/password`, `/account/logout`, and `DELETE /account` to delete it | `LouisAgent.Accounts/Endpoints/AccountRoutes.cs` |
+| Sign in elsewhere | Google, Microsoft and LinkedIn (through OpenID Connect), linked and unlinked at `/account/external/{provider}` | `LouisAgent.Accounts/` |
+| Passkeys | Add, list and remove passkeys, and sign in with one, under `/account/passkeys` | `LouisAgent.Accounts/Endpoints/AccountRoutes.cs` |
+| Two-factor | An authenticator app (TOTP) and recovery codes | `src/web/LouisAgent.Web.Accounts` |
+| Tenants | Every account belongs to a tenant, found from the site's host name, so one email can have an account on two sites | `LouisAgent.Accounts/Store/` |
+| Migrations | The database is brought up to date as the host starts | `LouisAgent.Accounts/Store/AccountsMigrator.cs` |
+| Mail | A sender behind Identity's `IEmailSender`; the one shipped logs the mail instead of sending it | `LouisAgent.Accounts/Mail/LogEmailSender.cs` |
 
 These are the accounts' routes. The first ten are ASP.NET Core Identity's own, mapped by `MapIdentityApi` in
 `LouisAgent.Accounts/AccountsStartup.cs`, and the rest are ours, in `LouisAgent.Accounts/Endpoints/AccountRoutes.cs`.

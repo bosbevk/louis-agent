@@ -38,7 +38,7 @@ public class NowPageWordsTests
         string line = LiveNowWords.SayReadAt(NowPageWords.Reading,
             new DateTimeOffset(2026, 11, 22, 12, 10, 0, TimeSpan.Zero), twoHoursAhead);
 
-        Assert.That(line, Is.EqualTo("Read from GitHub on 22 Nov 2026 at 14:10."));
+        Assert.That(line, Is.EqualTo("Read live on 22 Nov 2026 at 14:10."));
     }
 
     /// <summary>The page's title is its menu name, then the site's, as the framework's other pages end.</summary>
