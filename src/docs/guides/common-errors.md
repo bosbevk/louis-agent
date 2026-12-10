@@ -1,8 +1,7 @@
 # Common errors
 
 > **How-to.** Fix the errors you're most likely to meet, by the message you see. **Elsewhere:** every fix's symptom
-> and cause in the [fixes table](../fixes/README.md); the known limitations in the
-> [work log](../work-log.md#known-limitations).
+> and cause in the related Notion task and Docs record; the known limitations in the Notion Docs page *Work log · Known limitations*.
 
 ![Common errors, in five groups: keys and start-up, the model, skills and bash, prices and the web, the build](diagrams/common-errors.svg)
 
@@ -18,7 +17,7 @@ secret is set in your user secrets, `dotnet user-secrets set "<key>" "<value>" -
 | Skill not found | `UseSkill` answers with the skills it may use instead | Check that the session has the `skills` toolset, that the skill's folder is in `demos/louis-agent/skills/` (a draft, in `drafts/`, is only its own chat's), that its folder name and its `SKILL.md`'s `name` match exactly, and, for one you dropped in by hand, that `ReloadSkills` has run since |
 | "fatal: ambiguous argument 'origin\main;.claude\skills\…'" from `git show origin/main:<path>` in Git Bash on Windows | Git Bash rewrote the argument as a list of Windows paths before git saw it | Set `MSYS_NO_PATHCONV=1` for that command, as `MSYS_NO_PATHCONV=1 git show origin/main:<path>` |
 | bash not found on Windows | No bash was found | Install Git for Windows, or set `Agent:Scripts:BashPath` to `bash.exe`. WSL's bash is never used |
-| 400 "Invalid `signature` in `thinking` block … bound to a different conversation" | The system prompt or the tool list changed under earlier thinking. Since [FX4](../fixes/README.md) a chat keeps the ones it started with, and a resumed chat whose turns, any of them, were sent other tools strips or drops the stale thinking, so this means something edited a request after the engine built it | Find what changed the request: a middleware or adapter that rewrites the tools or the system prompt |
+| 400 "Invalid `signature` in `thinking` block … bound to a different conversation" | The system prompt or the tool list changed under earlier thinking. Since FX4 a chat keeps the ones it started with, and a resumed chat whose turns, any of them, were sent other tools strips or drops the stale thinking, so this means something edited a request after the engine built it | Find what changed the request: a middleware or adapter that rewrites the tools or the system prompt |
 | "Price table …" stopping start-up: not valid, empty, a negative price, or a bad `long_prompt.above_tokens` | The price table can't be used | Fix `config/prices.json`, or the table `Agent:PricesFile` or `Agent:PricesUrl` points at. Every model needs all five prices, and none may be negative |
 | "No price table: Agent:PricesFile is unset …" or "No price table at …" | There is no price table, so costs are recorded as unknown | Set `Agent:PricesFile` to a table, such as the demo's `config/prices.json`, to price them |
 | "…'s robots.txt disallows reading …", "…'s robots.txt couldn't be read …" or "… says no to AI readers …" | The site or the page said no to automated readers, or its `robots.txt` was down. Every fetch and browser visit obeys that ([ADR 0068](../adr/0068-every-fetch-obeys-robots-txt.md)) | Nothing to fix: that page isn't read. A replay that ends in "couldn't be read" is an old recording with no `robots.txt` in it |

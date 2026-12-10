@@ -20,7 +20,6 @@ public static class QuestionWords
                 """
                 Most agents today are built around workflows, and we believe that can't be optimal. Agents should work the way people do. Each has a role, work it owns and decisions it may make, inside a hierarchy. It's a belief, not a result yet. The plan is to measure it on the framework against workflows and single agents, and publish the numbers either way.
                 """,
-            QuestionPart.RoadmapLink => "The question, and how it's measured",
             _ => throw new ArgumentOutOfRangeException(nameof(part), part, null)
         });
 }

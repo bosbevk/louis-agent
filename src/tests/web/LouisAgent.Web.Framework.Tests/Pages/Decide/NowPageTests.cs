@@ -12,8 +12,8 @@ namespace LouisAgent.Web.Framework.Tests.Pages.Decide;
 
 /// <summary>
 /// What we are building, at <c>/now</c>: the page's heading, then the framework's live now board in the page's words,
-/// its parts at addresses under the page's own; when the host can't answer, the page's words say GitHub couldn't be
-/// reached and its links lead to the docs there. How the board reads, waits and draws is the board's own test.
+/// its parts at addresses under the page's own; when the host can't answer, the page says the live update is unavailable
+/// without linking to its private records. How the board reads, waits and draws is the board's own test.
 /// </summary>
 public class NowPageTests
 {
@@ -69,11 +69,10 @@ public class NowPageTests
     }
 
     /// <summary>
-    /// A refusal from the host says GitHub couldn't be reached, in the page's words, and links the work log, which
-    /// holds what is open and what landed, where the site's docs live.
+    /// A refusal from the host says the live update is unavailable, in the page's words, without exposing a private record.
     /// </summary>
     [Test]
-    public void ARefusal_SaysGitHubCouldNotBeReached_AndLinksTheRecords()
+    public void ARefusal_SaysTheLiveUpdateIsUnavailable_AndDoesNotLinkPrivateRecords()
     {
         using var ctx = Context();
         ctx.Services.AddSingleton(SampleNow.Browser(SampleNow.Refusing()));
@@ -82,10 +81,7 @@ public class NowPageTests
 
         cut.WaitForAssertion(() =>
             Assert.That(cut.Markup, Does.Contain(NowPageWords.Reading[LiveNowPart.Unreachable])));
-        Assert.That(cut.FindAll("a.doc-link").Select(link => link.GetAttribute("href")), Is.EqualTo(new[]
-        {
-            "https://github.com/bosbevk/louis-agent/blob/main/src/docs/work-log.md"
-        }));
+        Assert.That(cut.FindAll("a.doc-link"), Is.Empty);
     }
 
     /// <summary>

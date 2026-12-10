@@ -3,6 +3,7 @@ using LouisAgent.SiteNow.GitHub;
 using LouisAgent.SiteNow.Messages;
 using LouisAgent.SiteNow.Messages.Holes;
 using LouisAgent.SiteNow.Reading;
+using LouisAgent.SiteNow.Reading.Notion;
 using LouisAgent.Web.Now;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
@@ -10,13 +11,13 @@ using Microsoft.Extensions.Logging;
 namespace LouisAgent.SiteNow;
 
 /// <summary>
-/// Hands out the /now report, asking GitHub at most once in fifteen minutes. A visitor gets the last good report at
-/// once, and an old one is refreshed behind them; with none ever read there is none, and the route says so.
+/// Hands out the /now report, refreshing Notion work records and GitHub commits at most once in fifteen minutes. A
+/// visitor gets the last good report at once, and an old one is refreshed behind them; with none ever read there is none.
 /// </summary>
 /// <remarks>
-/// Cache-Aside with stale-while-revalidate, in front of a slow source with a small rate limit: nobody waits on GitHub
+/// Cache-Aside with stale-while-revalidate, in front of slow sources: nobody waits on Notion or GitHub
 /// while there is a report to show, and an outage costs one round in fifteen minutes, not one a visitor. How a round
-/// is shared, waited for and stopped is told in the project's design doc, *The cache in front of GitHub*.
+/// is shared, waited for and stopped is told in the project's design doc, *The cache in front of the sources*.
 /// </remarks>
 /// <seealso href="https://learn.microsoft.com/azure/architecture/patterns/cache-aside">Microsoft: the Cache-Aside pattern</seealso>
 /// <seealso href="https://www.rfc-editor.org/rfc/rfc5861#section-3">RFC 5861: stale-while-revalidate</seealso>
@@ -24,9 +25,9 @@ namespace LouisAgent.SiteNow;
 /// <seealso href="https://learn.microsoft.com/dotnet/standard/design-guidelines/dispose-pattern">Microsoft: the dispose pattern's design guidelines</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0046-dates-are-utc.md">ADR 0046: dates are UTC</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0040-records-for-values-classes-for-things.md">ADR 0040: records for values, classes for things</seealso>
-public sealed class NowCache(GitHubRepo repo, TimeProvider time, ILogger<NowCache> log) : IAsyncDisposable, IDisposable
+public sealed class NowCache(GitHubRepo gitHub, NotionRepo notion, TimeProvider time, ILogger<NowCache> log) : IAsyncDisposable, IDisposable
 {
-    /// <summary>How long a round's report is kept before GitHub is asked again.</summary>
+    /// <summary>How long a round's report is kept before both sources are asked again.</summary>
     public static readonly TimeSpan KeptFor = TimeSpan.FromMinutes(15);
 
     /// <summary>The two entries the cache holds in the memory cache.</summary>
@@ -149,14 +150,14 @@ public sealed class NowCache(GitHubRepo repo, TimeProvider time, ILogger<NowCach
         return new MemoryCache(onTheCachesTime);
     }
 
-    /// <summary>GitHub was asked lately, or refused us, and isn't to be asked yet.</summary>
+    /// <summary>The project data sources were asked lately, or refused us, and isn't to be asked yet.</summary>
     private bool IsWaiting => _cache.TryGetValue(Entry.Wait, out _);
 
     /// <summary>The last report a round read, kept whatever happened after.</summary>
     private NowReport? LastGoodReport => _cache.Get<NowReport>(Entry.LastGoodReport);
 
     /// <summary>
-    /// One round: GitHub read and the report kept, or the failure logged and the last report left; then the wait
+    /// One round: Notion and GitHub were read and the report kept, or the failure logged and the last report left; then the wait
     /// before the next round, counted from when this one ended.
     /// </summary>
     private async Task ReadAsync()
@@ -165,15 +166,17 @@ public sealed class NowCache(GitHubRepo repo, TimeProvider time, ILogger<NowCach
         try
         {
             var recent = RecentDays.For(DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime));
-            var copy = await repo.ReadAsync(recent, _stopping.Token);
+            var copyTask = notion.ReadAsync(_stopping.Token);
+            var commitsTask = gitHub.ReadCommitsAsync(recent.Start, _stopping.Token);
+            await Task.WhenAll(copyTask, commitsTask);
 
             // The report carries the moment its round ended, and the wait counts from it.
             var readAt = time.GetUtcNow();
             var kept = new MemoryCacheEntryOptions { Priority = CacheItemPriority.NeverRemove };
-            _cache.Set(Entry.LastGoodReport, copy.ToReport(readAt), kept);
+            _cache.Set(Entry.LastGoodReport, copyTask.Result.ToReport(commitsTask.Result, readAt), kept);
             askAgainAt = readAt + KeptFor;
         }
-        // Stopped because the cache is going: GitHub didn't fail, so nothing is logged and no wait is set.
+        // Stopped because the cache is going: the sources didn't fail, so nothing is logged and no wait is set.
         catch (OperationCanceledException) when (_stopping.IsCancellationRequested)
         {
             return;
@@ -182,8 +185,8 @@ public sealed class NowCache(GitHubRepo repo, TimeProvider time, ILogger<NowCach
         catch (Exception failure)
         {
             askAgainAt = AskAgainAt(failure, time.GetUtcNow() + KeptFor);
-            var unread = GitHubUnreadHoles.Of(askAgainAt, failure);
-            log.Log(LogLevel.Warning, NowLogMessage.GitHubUnread, unread);
+            var unread = SourceUnreadHoles.Of(askAgainAt, failure);
+            log.Log(LogLevel.Warning, NowLogMessage.DataUnread, unread);
         }
 
         _cache.Set(Entry.Wait, askAgainAt, askAgainAt);
@@ -196,6 +199,7 @@ public sealed class NowCache(GitHubRepo repo, TimeProvider time, ILogger<NowCach
         failure switch
         {
             GitHubLimitedException { Limit.ResetAt: var resetAt } when resetAt > afterTheWait => resetAt,
+            NotionLimitedException { RetryAt: var retryAt } when retryAt > afterTheWait => retryAt,
             _ => afterTheWait
         };
 }

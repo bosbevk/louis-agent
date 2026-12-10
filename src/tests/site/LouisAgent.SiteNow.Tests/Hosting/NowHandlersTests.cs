@@ -7,6 +7,8 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Time.Testing;
+using LouisAgent.SiteNow.Reading.Notion;
+using LouisAgent.SiteNow.Tests.Reading.Notion;
 
 namespace LouisAgent.SiteNow.Tests.Hosting;
 
@@ -74,9 +76,17 @@ public class NowHandlersTests
     }
 
     /// <summary>A cache over this fake GitHub, at a fixed time.</summary>
-    private static NowCache CacheOver(FakeGitHub gitHub) =>
-        new(new GitHubRepo(gitHub.Client(), NullLogger<GitHubRepo>.Instance), new FakeTimeProvider(Start),
-            NullLogger<NowCache>.Instance);
+    private static NowCache CacheOver(FakeGitHub gitHub)
+    {
+        var options = new NowOptions
+        {
+            NotionApiToken = "test-token",
+            TasksDataSourceId = "432c96bc-6641-8076-87b2-000b56bcd16a"
+        };
+        var notion = new NotionRepo(new FakeNotion().Client(), options);
+        return new NowCache(new GitHubRepo(gitHub.Client(), NullLogger<GitHubRepo>.Instance), notion,
+            new FakeTimeProvider(Start), NullLogger<NowCache>.Instance);
+    }
 
     /// <summary>What an answer writes to the response, as a host would send it.</summary>
     private static async Task<string> BodyOf(IResult answer)

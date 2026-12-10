@@ -16,6 +16,4 @@ public enum QuestionPart
     /// <summary>The words under the heading.</summary>
     Summary,
 
-    /// <summary>The band's link to the roadmap's section on the question.</summary>
-    RoadmapLink
 }

@@ -42,6 +42,10 @@ properties:
           # Its name in Application Insights, as the compose file names it.
           - name: OTEL_SERVICE_NAME
             value: louis-agent-site-framework
+          - name: Now__TasksDataSourceId
+            value: 432c96bc-6641-8076-87b2-000b56bcd16a
+          - name: Now__DocsDataSourceId
+            value: 432c96bc-6641-8095-9152-000bdd4997e5
           # Container Apps ends https at its ingress, so the app reads the visitor's scheme from X-Forwarded-Proto,
           # and a page's canonical address is https.
           - name: ASPNETCORE_FORWARDEDHEADERS_ENABLED
