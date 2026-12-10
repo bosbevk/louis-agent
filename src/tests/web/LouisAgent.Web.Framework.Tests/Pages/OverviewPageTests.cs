@@ -235,11 +235,10 @@ public class OverviewPageTests
     }
 
     /// <summary>
-    /// The question behind the framework follows what we're building, says it is a belief still to be measured, and
-    /// links the roadmap's section that holds it, its experiments a row in the work log.
+    /// The question behind the framework follows what we're building and says it is a belief still to be measured.
     /// </summary>
     [Test]
-    public void TheQuestionBand_FollowsTheBuildingBand_AndLinksTheRoadmapThatHoldsIt()
+    public void TheQuestionBand_FollowsTheBuildingBand_WithoutLinkingGitTrackingFiles()
     {
         using var ctx = Context();
 
@@ -251,12 +250,7 @@ public class OverviewPageTests
         {
             Assert.That(bands.IndexOf("the-question"), Is.EqualTo(bands.IndexOf("built-in-the-open") + 1));
             Assert.That(question.TextContent, Does.Contain("not a result yet"), "a belief, never claimed as proved");
-            Assert.That(question.QuerySelector("nav.doc-links a.doc-link")!.GetAttribute("href"),
-                Does.EndWith("ROADMAP.md"));
-            Assert.That(File.ReadAllText(Path.Combine(TestPaths.RepoRoot, "ROADMAP.md")),
-                Does.Contain("## The question behind it"));
-            Assert.That(File.ReadAllText(Path.Combine(TestPaths.RepoRoot, "src/docs/work-log.md")),
-                Does.Contain("| F189 |"));
+            Assert.That(question.QuerySelectorAll("nav.doc-links a.doc-link"), Is.Empty);
         });
     }
 

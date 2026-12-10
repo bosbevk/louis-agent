@@ -19,14 +19,12 @@ first.
 
 A cleanup (`CL`) finishes by the same list, and so does each child of a parent (`F49.1`).
 
-1. **The work log:** delete the feature's open row, and add its done row (id, date, what in a few
-   words) under *Features* (or *Cleanups* for a `CL`) in the [work log](../../../src/docs/work-log.md), newest first, with the
-   count above (`WorkLogTests` holds the counts).
-2. **The features folder** (`src/docs/features/`): if the feature has a doc there, it is folded and its row leaves that folder's table (step 10).
+1. **The task record:** update its Notion Tasks row to Done, set its completion date and keep its source details and
+   relation links. The task stays in the database as history.
+2. **The feature detail:** if a Notion Docs page describes the feature, fold lasting details into the project doc and mark the page Done.
 3. **Spec:** if a spec in `src/docs/specs/` lists the feature in its *Implementation* map, mark it done there, and
    change anything the build proved different (for example F4's two cache markers instead of three).
-4. **Limitations:** if the feature removes a known limitation (F10: tool rounds), delete it from the
-   work log's [Known limitations](../../../src/docs/work-log.md#known-limitations) (the one list).
+4. **Limitations:** if the feature removes a known limitation, update the Notion Docs page *Work log · Known limitations*.
 5. **Measure:** for a feature that changes cost or quality, run its eval on Louis's go, since a live run spends
    money, and the write-up names the run and its numbers. The evals are being rebuilt
    ([ADR 0134](../../../src/docs/adr/0134-an-eval-is-one-file-of-conversations.md)), so until they run again the
@@ -37,7 +35,7 @@ A cleanup (`CL`) finishes by the same list, and so does each child of a parent (
    to extend it. Its pictures too: one that no longer shows the code is changed in its JSON and redrawn with the tool
    ([Draw a diagram](../../../src/docs/guides/draw-a-diagram.md)), never by hand. Then what users see (settings in
    [SETUP](../../../src/docs/SETUP.md)), and the lists no single feature owns, when the feature adds a project, a pack, a host or a
-   setting: the README's *Where it stands*, the [ROADMAP](../../../ROADMAP.md)'s *What exists*, the indexes
+   setting: the README's *Where it stands*, the relevant project pages, the indexes
    ([docs](../../../src/docs/README.md), [projects](../../../src/docs/projects/README.md), [guides](../../../src/docs/guides/README.md)) and the project
    structure in the [development guide](../../rules/repo-map.md). Last, the
    [feature catalogue](../../../src/docs/catalogue/README.md): the feature's row on its area's page says what it
@@ -56,10 +54,8 @@ A cleanup (`CL`) finishes by the same list, and so does each child of a parent (
    on 2026-11-13 are listed in it, and that list only shrinks.
 10. **Fold and delete** (Louis, 2026-10-28): move what lasts in the feature's plan, and in its doc if it has one (how
     it works, its settings, its limits, its open items), into its project's design doc in
-    [docs/projects/](../../../src/docs/projects/README.md), its numbers and lessons into the write-up, and any open item into the
-    work log's open table; then delete the plan, its pictures and the doc with `git rm`, and take the plan's row
-    out of the plans' index and the doc's out of that folder's table. If the session refuses `git rm`, stop and
-    give Louis the command; the commit waits until they are gone. The work log's row (step 1) is what stays.
+    [docs/projects/](../../../src/docs/projects/README.md), its numbers and lessons into the write-up, and any open item into
+    Notion Tasks. Mark the Notion plan and feature detail Done after those records are updated.
 
 ## Then
 
@@ -73,7 +69,7 @@ of its plans went into the projects' design docs, and the plans were deleted in 
 
 ## References
 
-- [The work log](../../../src/docs/work-log.md), held by `WorkLogTests`
+- Notion Tasks and Docs, the system of record for work status and plans
 - [The write-ups](../../../src/docs/learning/README.md), held by `WriteUpsTests`
 - [ADR 0013: the documentation's structure](../../../src/docs/adr/0013-documentation-structure.md), why a done plan
   is deleted

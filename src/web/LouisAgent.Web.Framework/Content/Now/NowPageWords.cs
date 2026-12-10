@@ -6,7 +6,7 @@ namespace LouisAgent.Web.Framework.Content.Now;
 
 /// <summary>
 /// What the /now page says around the board, and its band on the Overview: its name, heading and summary, when the
-/// report was read, what it says while it waits or when GitHub couldn't be reached, and its links to the records.
+/// report was read, and what it says while the report is loading or unavailable.
 /// </summary>
 /// <remarks>
 /// The page's words as data, so the page only configures the framework's parts (ADR 0125), each a dictionary factory
@@ -26,20 +26,19 @@ public static class NowPageWords
         NowPagePart.Name => "Now",
         NowPagePart.Description =>
             """
-            What the louis-agent framework is busy with right now, what landed in the last three weeks and where it's going next, read live from its repository on GitHub.
+            What the louis-agent framework is busy with right now, what landed in the last three weeks and where it's going next.
             """,
         NowPagePart.Topic => "Now",
         NowPagePart.Title => "What we are building, and what just landed.",
         NowPagePart.Summary =>
             """
-            The work moving right now, everything that landed in the last three weeks, and where it's going next. It's read from the project's work log and roadmap on GitHub, so nobody writes this page by hand.
+            The work moving right now, everything that landed in the last three weeks, and where it's going next. This page is updated from the project's live records.
             """,
-        NowPagePart.WorkLog => "The work log",
         NowPagePart.BandTopic => "Lately",
         NowPagePart.BandTitle => "Built in the open, every day.",
         NowPagePart.BandSummary =>
             """
-            This is what's moving right now, read live from the project's work log on GitHub.
+            This is what's moving right now, read live from the project's records.
             """,
         NowPagePart.BandLink => "See everything we're building",
         _ => throw new ArgumentOutOfRangeException(nameof(part), part, null)
@@ -51,11 +50,11 @@ public static class NowPageWords
     public static readonly PartWords<LiveNowPart, string> Reading = PartWords<LiveNowPart, string>.Of(part =>
         part switch
         {
-            LiveNowPart.Waiting => "Reading the latest from GitHub.",
-            LiveNowPart.ReadAt => "Read from GitHub on {0} at {1}.",
+            LiveNowPart.Waiting => "Reading the latest project update.",
+            LiveNowPart.ReadAt => "Read live on {0} at {1}.",
             LiveNowPart.Unreachable =>
                 """
-                GitHub couldn't be reached right now, so there's nothing to show here yet. The work log on GitHub says what landed and what's open.
+                The live project update is unavailable right now. Please check back shortly.
                 """,
             _ => throw new ArgumentOutOfRangeException(nameof(part), part, null)
         });

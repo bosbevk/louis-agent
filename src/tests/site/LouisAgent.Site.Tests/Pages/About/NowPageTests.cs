@@ -11,7 +11,7 @@ namespace LouisAgent.Site.Tests.Pages.About;
 /// <summary>
 /// The work going on behind the site, at <c>/now</c>: the page's heading, then the framework's live now board in the
 /// site's words, its parts at addresses under the page's own; when the host can't answer, the site's words say the
-/// work couldn't be fetched and its links lead to the records on GitHub. How the board reads, waits and draws is the
+/// live update is unavailable without linking to private records. How the board reads, waits and draws is the
 /// framework's own test.
 /// </summary>
 public class NowPageTests
@@ -65,11 +65,10 @@ public class NowPageTests
     }
 
     /// <summary>
-    /// A refusal from the host says the work couldn't be fetched, in the site's words, and links the work log on
-    /// GitHub, which holds what is open and what was finished.
+    /// A refusal from the host says the live update is unavailable, in the site's words, without exposing a private record.
     /// </summary>
     [Test]
-    public void ARefusal_SaysTheWorkCouldNotBeFetched_AndLinksTheRecords()
+    public void ARefusal_SaysTheLiveUpdateIsUnavailable_AndDoesNotLinkPrivateRecords()
     {
         using var ctx = SitePageContext.Create();
         ctx.Services.AddSingleton(SampleNow.Browser(SampleNow.Refusing()));
@@ -78,10 +77,7 @@ public class NowPageTests
 
         cut.WaitForAssertion(() =>
             Assert.That(cut.Markup, Does.Contain(NowPageWords.Reading[LiveNowPart.Unreachable])));
-        Assert.That(cut.FindAll("a.doc-link").Select(link => link.GetAttribute("href")), Is.EqualTo(new[]
-        {
-            "https://github.com/bosbevk/louis-agent/blob/main/src/docs/work-log.md"
-        }));
+        Assert.That(cut.FindAll("a.doc-link"), Is.Empty);
     }
 
     /// <summary>

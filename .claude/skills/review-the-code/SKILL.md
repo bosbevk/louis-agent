@@ -37,8 +37,8 @@ says what is wrong, what is missing and what is good. Seven stops come first.
 1. **Check and say the pair** (stops 1 and 2).
 2. **Say what is reviewed**: the commit, the branch or the pull request, its base, and what is left out. Run
    `git fetch origin main`, and read the change as `git diff origin/main...HEAD`, never from a summary of it.
-3. **Read what the change answers to**: its plan in `src/docs/plans/` or its fix doc in `src/docs/fixes/`, its
-   open row, Louis's picks in the thread, and the commit messages.
+3. **Read what the change answers to**: its plan and task in Notion Docs and Tasks, Louis's picks in the thread,
+   and the commit messages.
 4. **Read the rules that apply, that day**: `.claude/rules/design-rules.md`, the rules file of each kind of
    file the change touches (`.claude/README.md` has the table), and each ADR those name for this change. List
    the ADRs with `git ls-tree --name-only origin/main src/docs/adr/`.

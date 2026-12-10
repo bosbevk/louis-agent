@@ -12,22 +12,29 @@ using Microsoft.Extensions.DependencyInjection;
 namespace LouisAgent.SiteNow.Tests.Hosting;
 
 /// <summary>
-/// One line on a host's builder gives it the /now report: the cache and what it reads GitHub with, ready to be asked,
+/// One line on a host's builder gives it the /now report: the cache, its Notion and GitHub readers, ready to be asked,
 /// and the route, open to anyone, on the API's group in the routes stage. Nothing here calls GitHub.
 /// </summary>
 public class NowPartTests
 {
-    /// <summary>The reader takes its token from the part's own section of the host's configuration, trimmed.</summary>
+    /// <summary>Both readers take their tokens from the part's own section of the host's configuration, trimmed.</summary>
     [Test]
     public async Task TheReader_TakesItsTokenFromTheNowSection()
     {
         var web = WebApplication.CreateBuilder();
-        web.Configuration.AddInMemoryCollection([KeyValuePair.Create<string, string?>("Now:GitHubToken", " t ")]);
+        web.Configuration.AddInMemoryCollection([
+            KeyValuePair.Create<string, string?>("Now:GitHubToken", " t "),
+            KeyValuePair.Create<string, string?>("Now:NotionApiToken", " ntn_read_only ")
+        ]);
         new LouisAgentBuilder(web.Services, web.Configuration).SiteNow();
 
         await using var app = web.Build();
 
-        Assert.That(app.Services.GetRequiredService<GitHubRepo>().Options.GitHubToken, Is.EqualTo("t"));
+        Assert.Multiple(() =>
+        {
+            Assert.That(app.Services.GetRequiredService<GitHubRepo>().Options.GitHubToken, Is.EqualTo("t"));
+            Assert.That(app.Services.GetRequiredService<NowOptions>().NotionApiToken, Is.EqualTo("ntn_read_only"));
+        });
     }
 
     /// <summary>The /now reader's section is recorded with its options type.</summary>
@@ -69,14 +76,17 @@ public class NowPartTests
         new LouisAgentBuilder(web.Services, web.Configuration).SiteNow();
         var app = web.Build();
         var clients = web.Services.Where(service => service.ServiceType == typeof(HttpClient)).ToList();
-        Assert.That(clients, Has.Count.EqualTo(1).And.All.Property(nameof(ServiceDescriptor.IsKeyedService)).True);
-        var client = app.Services.GetRequiredKeyedService<HttpClient>(clients[0].ServiceKey);
+        Assert.That(clients, Has.Count.EqualTo(2).And.All.Property(nameof(ServiceDescriptor.IsKeyedService)).True);
+        var heldClients = clients.Select(descriptor => app.Services.GetRequiredKeyedService<HttpClient>(descriptor.ServiceKey)).ToArray();
         app.Services.GetRequiredService<NowCache>();
 
         await app.DisposeAsync();
 
-        using var anyCall = new HttpRequestMessage(HttpMethod.Get, "https://api.github.com/");
-        Assert.That(() => client.SendAsync(anyCall), Throws.InstanceOf<ObjectDisposedException>());
+        foreach (var client in heldClients)
+        {
+            using var anyCall = new HttpRequestMessage(HttpMethod.Get, "https://api.github.com/");
+            Assert.That(() => client.SendAsync(anyCall), Throws.InstanceOf<ObjectDisposedException>());
+        }
     }
 
     /// <summary>The part's route is added in the routes stage, where the API's group is handed out.</summary>

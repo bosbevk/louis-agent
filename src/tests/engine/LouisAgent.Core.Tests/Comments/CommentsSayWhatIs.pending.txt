@@ -670,7 +670,6 @@ src/tests/site/LouisAgent.SiteFramework.Tests/Meta/SiteIconsTests.cs
 src/tests/site/LouisAgent.SiteFramework.Tests/Pages/SiteMapTests.cs
 src/tests/site/LouisAgent.SiteFramework.Tests/Styles/StylesheetTests.cs
 src/tests/site/LouisAgent.SiteNow.Tests/Reading/ItemIdTests.cs
-src/tests/site/LouisAgent.SiteNow.Tests/Reading/WorkLog/WorkLogReaderTests.cs
 src/tests/tools/LouisAgent.DocDiagrams.Tests/BothFamiliesDrawTests.cs
 src/tests/tools/LouisAgent.DocDiagrams.Tests/Clearance.cs
 src/tests/tools/LouisAgent.DocDiagrams.Tests/DiagramSyncTests.cs

@@ -7,7 +7,7 @@ namespace LouisAgent.Site.Content.Now;
 /// <summary>
 /// What the site's /now page says around the framework's now board, to a business owner: its name, heading and
 /// summary, when the work was last read, and what it says while it waits or when the work couldn't be fetched, with
-/// where the records are kept on GitHub.
+/// when the live update is unavailable.
 /// </summary>
 /// <remarks>
 /// The page's words as data, so the page only configures the framework's parts (ADR 0125), each a dictionary factory
@@ -18,12 +18,6 @@ namespace LouisAgent.Site.Content.Now;
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0132-words-come-from-a-dictionary-factory.md">ADR 0132: words come from a dictionary factory</seealso>
 public static class NowPageWords
 {
-    /// <summary>Where the project's records are kept, on GitHub's main branch.</summary>
-    private const string Records = "https://github.com/bosbevk/louis-agent/blob/main";
-
-    /// <summary>The work log on GitHub: what is still open, and what was finished, day by day.</summary>
-    public const string WorkLogOnGitHub = $"{Records}/src/docs/work-log.md";
-
     /// <summary>The site's name, which ends every page's title.</summary>
     private const string SiteName = "louis-agent";
 
@@ -41,8 +35,6 @@ public static class NowPageWords
             """
             This is the work going on behind this site, as it happens. You can see what we're busy with, what we finished in the last three weeks and what comes next. It keeps itself up to date, so nobody writes this page by hand.
             """,
-        NowPagePart.Records => "Our records on GitHub",
-        NowPagePart.WorkLog => "The work log on GitHub",
         _ => throw new ArgumentOutOfRangeException(nameof(part), part, null)
     });
 
@@ -56,7 +48,7 @@ public static class NowPageWords
             LiveNowPart.ReadAt => "Updated on {0} at {1}.",
             LiveNowPart.Unreachable =>
                 """
-                We couldn't fetch the latest work just now, so there's nothing to show here yet. Our records on GitHub list what we finished and what's still to do.
+                The live project update is unavailable right now. Please check back shortly.
                 """,
             _ => throw new ArgumentOutOfRangeException(nameof(part), part, null)
         });

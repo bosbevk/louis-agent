@@ -2,47 +2,81 @@ using Microsoft.Extensions.Configuration;
 
 namespace LouisAgent.SiteNow.Tests;
 
-/// <summary>
-/// The /now reader's one setting, the GitHub token, is read from the host's <c>Now</c> section: set, it is kept;
-/// blank or missing, there is none. The options never show the token when they are written out.
-/// </summary>
 public class NowOptionsTests
 {
-    /// <summary>The token the host was given is the one the reader sends, without the spaces around it.</summary>
     [Test]
-    public void TheToken_IsReadFromItsSetting()
+    public void TheGitHubToken_IsReadAndTrimmed()
     {
-        var options = Bound(" a-read-only-token ");
+        var options = Bound(NowOptions.GitHubTokenSetting, " a-read-only-token ");
 
         Assert.That(options.GitHubToken, Is.EqualTo("a-read-only-token"));
     }
 
-    /// <summary>A blank or missing setting means no token, so GitHub is read as anyone reads it.</summary>
+    [Test]
+    public void TheNotionToken_IsReadAndTrimmed()
+    {
+        var options = Bound(NowOptions.NotionApiTokenSetting, " ntn_read_only ");
+
+        Assert.That(options.NotionApiToken, Is.EqualTo("ntn_read_only"));
+    }
+
     [TestCase(null)]
     [TestCase("")]
     [TestCase("   ")]
-    public void ABlankSetting_IsNoToken(string? value)
+    public void BlankTokens_AreUnset(string? value)
     {
-        var options = Bound(value);
+        var options = Bound(NowOptions.NotionApiTokenSetting, value);
 
-        Assert.That(options.GitHubToken, Is.Null);
+        Assert.That(options.NotionApiToken, Is.Null);
     }
 
-    /// <summary>
-    /// Written out, as a log or a debugger would, the options say a token is set but never what it is.
-    /// </summary>
     [Test]
-    public void WrittenOut_TheTokenIsNotShown()
+    public void DataSourceIds_AreBound()
     {
-        var options = new NowOptions { GitHubToken = "a-read-only-token" };
+        var options = new ConfigurationBuilder()
+            .AddInMemoryCollection([
+                new(NowOptions.TasksDataSourceIdSetting, "432c96bc-6641-8076-87b2-000b56bcd16a"),
+                new(NowOptions.DocsDataSourceIdSetting, "432c96bc-6641-8095-9152-000bdd4997e5")
+            ])
+            .Build()
+            .GetSection(NowOptions.Section).Get<NowOptions>() ?? NowOptions.Unset;
 
-        Assert.That(options.ToString(), Does.Not.Contain("a-read-only-token"));
+        Assert.Multiple(() =>
+        {
+            Assert.That(options.TasksDataSourceId, Is.EqualTo("432c96bc-6641-8076-87b2-000b56bcd16a"));
+            Assert.That(options.DocsDataSourceId, Is.EqualTo("432c96bc-6641-8095-9152-000bdd4997e5"));
+        });
     }
 
-    /// <summary>The options bound, as the part binds them, from a configuration holding only the token.</summary>
-    private static NowOptions Bound(string? value) =>
+    [TestCase(null)]
+    [TestCase("")]
+    [TestCase("   ")]
+    public void BlankDataSourceIds_AreUnset(string? value)
+    {
+        var options = new NowOptions { TasksDataSourceId = value, DocsDataSourceId = value };
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(options.TasksDataSourceId, Is.Null);
+            Assert.That(options.DocsDataSourceId, Is.Null);
+        });
+    }
+
+    [Test]
+    public void WrittenOut_NeitherTokenIsShown()
+    {
+        var options = new NowOptions { GitHubToken = "gh_secret", NotionApiToken = "ntn_secret" };
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(options.ToString(), Does.Not.Contain("gh_secret"));
+            Assert.That(options.ToString(), Does.Not.Contain("ntn_secret"));
+        });
+    }
+
+    private static NowOptions Bound(string setting, string? value) =>
         new ConfigurationBuilder()
-            .AddInMemoryCollection([new KeyValuePair<string, string?>(NowOptions.GitHubTokenSetting, value)])
+            .AddInMemoryCollection([new KeyValuePair<string, string?>(setting, value)])
             .Build()
             .GetSection(NowOptions.Section).Get<NowOptions>() ?? NowOptions.Unset;
 }

@@ -1,6 +1,8 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Time.Testing;
+using LouisAgent.SiteNow.Reading.Notion;
+using LouisAgent.SiteNow.Tests.Reading.Notion;
 
 namespace LouisAgent.SiteNow.Tests;
 
@@ -26,7 +28,10 @@ public class NowCacheTests
         """[{ "commit": { "message": null, "committer": { "date": "2026-11-30T08:00:00Z" } } }]""";
 
     /// <summary>The fake GitHub, the fake time, and the cache over them.</summary>
-    internal sealed record Setup(FakeGitHub GitHub, FakeTimeProvider Time, NowCache Cache);
+    internal sealed record Setup(FakeGitHub GitHub, FakeTimeProvider Time, NowCache Cache)
+    {
+        public required FakeNotion Notion { get; init; }
+    }
 
     /// <summary>
     /// The first ask reads GitHub; another within fifteen minutes is answered from what is kept, with no call; one at
@@ -160,8 +165,8 @@ public class NowCacheTests
         var afterTheRefresh = await cache.ReportAsync(CancellationToken.None);
         await cache.Refreshing;
 
-        // Each round asks three times, the two files and one page of commits, so it takes eighteen minutes.
-        var aRound = aSlowCall * 3;
+        // A round reads the Notion page and one page of commits, so the slow GitHub request takes six minutes.
+        var aRound = aSlowCall;
         Assert.Multiple(() =>
         {
             Assert.That(first?.ReadAt, Is.EqualTo(Start + aRound));
@@ -393,10 +398,17 @@ public class NowCacheTests
     internal static Setup Built(ILogger<NowCache>? log = null)
     {
         var gitHub = new FakeGitHub();
+        var notion = new FakeNotion();
         var time = new FakeTimeProvider(Start);
 
         var reader = new GitHubRepo(gitHub.Client(), NullLogger<GitHubRepo>.Instance);
-        var cache = new NowCache(reader, time, log ?? NullLogger<NowCache>.Instance);
-        return new Setup(gitHub, time, cache);
+        var notionOptions = new NowOptions
+        {
+            NotionApiToken = "test-token",
+            TasksDataSourceId = "432c96bc-6641-8076-87b2-000b56bcd16a"
+        };
+        var notionReader = new NotionRepo(notion.Client(), notionOptions);
+        var cache = new NowCache(reader, notionReader, time, log ?? NullLogger<NowCache>.Instance);
+        return new Setup(gitHub, time, cache) { Notion = notion };
     }
 }

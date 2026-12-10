@@ -21,9 +21,4 @@ public enum NowPagePart
     /// <summary>The words under the heading.</summary>
     Summary,
 
-    /// <summary>The name a screen reader says for the links to the records, when there is no report.</summary>
-    Records,
-
-    /// <summary>The link to the work log on GitHub, when there is no report.</summary>
-    WorkLog
 }
