@@ -112,7 +112,7 @@ the right folder. `site-map` says what each page claims and which docs it was wr
 claim goes to its source. Splitting those two off made its fixed prefix about 14% smaller, measured live. `take-a-lead`
 passes someone on to Louis, from the offer to the card and the send, and `about-louis` holds his story. `walk-a-page`
 walks a page one stop per answer, and `what-we-sell` holds what is sold today, what it does for a business, and why it
-is safe. The three focus skills are part 6.
+is safe. The two focus skills are part 6.
 
 *Decided in:* F129, [ADR 0114](../adr/0114-an-identitys-skills-load-always-or-on-demand.md), F109.4.
 
@@ -143,9 +143,9 @@ on another page, it calls `FindPlace` first, then `ShowPage` with the address it
 ### 8. Where its knowledge comes from
 
 Everything it knows comes from the `docs` toolset, over `Packs:Docs:Root`. The site's image carries the docs at
-`/app/docs`, and on the PC the host's development settings point it at `../../..`, the repo itself. So an answer can
-always name the doc it read. The guide is an identity, not a role, and it reads the docs with a tool, not from an index
-or a digest.
+`/app/docs`, and on the PC the host's development settings point it at `../../..`, the repo itself. So an answer rests
+on the docs it read, though it names none of them, by title or by path. The guide is an identity, not a role, and it
+reads the docs with a tool, not from an index or a digest.
 
 ### 9. Asking the showroom's businesses
 

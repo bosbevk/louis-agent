@@ -139,35 +139,42 @@ public class AskedWorkNoticeTests
     public async Task ARecordedTurnsNotes_ComeBackOnItsReplay_WithNoServerAsked()
     {
         string folder = Directory.CreateTempSubdirectory("asked-work-replay").FullName;
-        var store = new ReplayStore(folder);
-        var live = Server(HttpStatusCode.OK, Work(2));
-        var silent = Server(HttpStatusCode.OK, Work(3));
-        var recording = new SessionReplay(WebReplayMode.Record, "run/window.1", Model: false);
-        var replaying = new SessionReplay(WebReplayMode.Replay, "run/window.1", Model: true);
-
-        // The live run: turn 1 had nothing to tell, turn 2 told that the window moved.
-        IReadOnlyList<string> recorded;
-        using (SessionReplay.Use(recording))
-        using (SubSessionRegistry.Use(await AskedOnce()))
+        try
         {
-            var notice = new AskedWorkNotice(new AgentOptions(), new DelegationLimits(), new HttpClient(live), store);
-            recorded = await notice.NotesAsync(2);
+            var store = new ReplayStore(folder);
+            var live = Server(HttpStatusCode.OK, Work(2));
+            var silent = Server(HttpStatusCode.OK, Work(3));
+            var recording = new SessionReplay(WebReplayMode.Record, "run/window.1", Model: false);
+            var replaying = new SessionReplay(WebReplayMode.Replay, "run/window.1", Model: true);
+
+            // The live run: turn 1 had nothing to tell, turn 2 told that the window moved.
+            IReadOnlyList<string> recorded;
+            using (SessionReplay.Use(recording))
+            using (SubSessionRegistry.Use(await AskedOnce()))
+            {
+                var notice = new AskedWorkNotice(new AgentOptions(), new DelegationLimits(), new HttpClient(live),
+                    store);
+                recorded = await notice.NotesAsync(2);
+            }
+
+            // The replay keeps no asked session, as AskAgent is played back, and asks no server.
+            var replay = new AskedWorkNotice(new AgentOptions(), new DelegationLimits(), new HttpClient(silent), store);
+            using var _ = SessionReplay.Use(replaying);
+            var played = await replay.NotesAsync(2);
+            var unrecorded = await replay.NotesAsync(3);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(recorded, Has.Count.EqualTo(1));
+                Assert.That(played, Is.EqualTo(recorded));
+                Assert.That(unrecorded, Is.Empty);
+                Assert.That(silent.Requests, Is.Empty);
+            });
         }
-
-        // The replay keeps no asked session, as AskAgent is played back, and asks no server.
-        var replay = new AskedWorkNotice(new AgentOptions(), new DelegationLimits(), new HttpClient(silent), store);
-        using var _ = SessionReplay.Use(replaying);
-        var played = await replay.NotesAsync(2);
-        var unrecorded = await replay.NotesAsync(3);
-
-        Assert.Multiple(() =>
+        finally
         {
-            Assert.That(recorded, Has.Count.EqualTo(1));
-            Assert.That(played, Is.EqualTo(recorded));
-            Assert.That(unrecorded, Is.Empty);
-            Assert.That(silent.Requests, Is.Empty);
-        });
-        Directory.Delete(folder, recursive: true);
+            Directory.Delete(folder, recursive: true);
+        }
     }
 
     /// <summary>The asks in a session's work are counted the same wherever they are asked about.</summary>

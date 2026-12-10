@@ -126,7 +126,6 @@ src/engine/LouisAgent.Core/Agent/EngineTools/Skills/ListedSkillsFunction.cs
 src/engine/LouisAgent.Core/Agent/EngineTools/ToolSearch/FoundTools.cs
 src/engine/LouisAgent.Core/Agent/EngineTools/ToolSearch/ToolScore.cs
 src/engine/LouisAgent.Core/Agent/EngineTools/ToolSearch/ToolWords.cs
-src/engine/LouisAgent.Core/Agent/Replay/RecordedTool.cs
 src/engine/LouisAgent.Core/Agent/Replay/ToolKey.cs
 src/engine/LouisAgent.Core/Agent/Toolsets/CoreToolset.cs
 src/engine/LouisAgent.Core/Agent/Toolsets/SitePlacesSlot.cs
@@ -161,7 +160,6 @@ src/engine/LouisAgent.Core/Llm/Failures/RetryingChatClient.cs
 src/engine/LouisAgent.Core/Llm/ILlmClientFactory.cs
 src/engine/LouisAgent.Core/Llm/Messages/Holes/Failures/ModelAskedAgainHoles.cs
 src/engine/LouisAgent.Core/Llm/Replay/ModelAsk.cs
-src/engine/LouisAgent.Core/Llm/Replay/ModelReplayChatClient.cs
 src/engine/LouisAgent.Core/Llm/Replay/ModelReplayMissException.cs
 src/engine/LouisAgent.Core/Llm/Replay/ReplayMiss.cs
 src/engine/LouisAgent.Core/Llm/ToolSearch/IToolSearch.cs
@@ -191,7 +189,6 @@ src/engine/LouisAgent.Core/Prompting/SkillFolder.cs
 src/engine/LouisAgent.Core/Sessions/Files/SessionFiles.cs
 src/engine/LouisAgent.Core/Sessions/Files/TurnSessionFiles.cs
 src/engine/LouisAgent.Core/Sessions/Replay/ReplayClock.cs
-src/engine/LouisAgent.Core/Sessions/Replay/ReplayTrial.cs
 src/engine/LouisAgent.Core/Sessions/SessionAttachments.cs
 src/engine/LouisAgent.Core/Sessions/SubSessions/AgentWork.cs
 src/engine/LouisAgent.Core/Sessions/SubSessions/SubSessionEvent.cs

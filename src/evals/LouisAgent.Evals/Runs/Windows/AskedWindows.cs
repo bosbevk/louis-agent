@@ -15,13 +15,16 @@ internal sealed class AskedWindows(SessionClient sessions)
     /// <summary>The session each asked agent answered on, by its address as the stream names it.</summary>
     private readonly Dictionary<string, string> _sessions = new(StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>Keeps the session each asked agent answered on, from a turn's events.</summary>
+    /// <summary>
+    /// Keeps the session each asked agent answered on, from a turn's events; a later one wins, since an agent whose
+    /// session ended is asked again on a new one.
+    /// </summary>
     public void Learn(IEnumerable<SessionEvent> events)
     {
         foreach (var asked in events.OfType<SubSessionStreamed>())
         {
             if (asked is { Agent: { } agent, Inner: MessageStarted { SessionId: { } session } })
-                _sessions.TryAdd(agent, session);
+                _sessions[agent] = session;
         }
     }
 

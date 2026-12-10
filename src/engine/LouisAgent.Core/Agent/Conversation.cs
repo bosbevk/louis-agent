@@ -34,7 +34,8 @@ public sealed class Conversation
     public IReadOnlyList<ChatMessage> Messages => _messages;
 
     /// <summary>
-    /// How many turns the person has taken so far, which numbers the next one the same on a live run and its replay.
+    /// How many messages so far are the person's side of the chat, theirs and the engine's own, which numbers the next
+    /// turn the same on a live run and its replay.
     /// </summary>
     internal int PersonTurns => _messages.Count(message => message.Role == ChatRole.User);
 

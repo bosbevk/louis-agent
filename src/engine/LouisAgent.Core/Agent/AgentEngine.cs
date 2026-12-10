@@ -371,7 +371,8 @@ public sealed class AgentEngine
     /// </summary>
     private async Task NoteAskedWorkAsync(Conversation conversation, CancellationToken cancellationToken)
     {
-        foreach (string note in await _askedWork.NotesAsync(conversation.PersonTurns, cancellationToken)) conversation.Note(note);
+        var notes = await _askedWork.NotesAsync(conversation.PersonTurns, cancellationToken);
+        foreach (string note in notes) conversation.Note(note);
     }
 
     /// <summary>

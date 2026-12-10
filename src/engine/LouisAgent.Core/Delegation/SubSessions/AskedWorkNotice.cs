@@ -1,10 +1,10 @@
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Delegation.Messages;
 using LouisAgent.Core.Delegation.Messages.Holes.Work.Reading;
 using LouisAgent.Core.Delegation.SubSessions.Peers;
-using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Sessions.Replay;
 using LouisAgent.Core.Sessions.Replay.Store;
 using LouisAgent.Core.Sessions.SubSessions;
@@ -26,7 +26,10 @@ namespace LouisAgent.Core.Delegation.SubSessions;
 /// <param name="limits">The host's limits on asking, among them how long a server gets to give the work.</param>
 /// <param name="http">The client a read goes through; the shared one when none is given.</param>
 /// <param name="store">Where a turn's notes are recorded and played back, when the engine keeps recordings.</param>
-internal sealed class AskedWorkNotice(AgentOptions options, DelegationLimits limits, HttpClient? http,
+internal sealed class AskedWorkNotice(
+    AgentOptions options,
+    DelegationLimits limits,
+    HttpClient? http,
     ReplayStore? store)
 {
     /// <summary>Asks an asked session's server for its whole work, within the host's wait for it.</summary>
@@ -54,8 +57,7 @@ internal sealed class AskedWorkNotice(AgentOptions options, DelegationLimits lim
     /// The trial this turn's notes come back from, or none when the servers are read: only when the model is replayed
     /// too, since then the asks themselves were played back and no asked session is kept.
     /// </summary>
-    private static string? PlayingBack() =>
-        ReplayTrial.Current is { Replaying: true } trial && SessionReplay.Current is { Model: true } ? trial.Of : null;
+    private static string? PlayingBack() => ReplayTrial.PlayingBackTheModel?.Of;
 
     /// <summary>The notes the live run gave this turn, or none when it gave none.</summary>
     private static async Task<IReadOnlyList<string>> PlayedBackAsync(ReplayStore recordings, string trial,
