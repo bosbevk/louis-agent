@@ -17,7 +17,7 @@
 | Kind | Done | Open |
 |---|---|---|
 | Features (`F`) | 203 | 87 |
-| Fixes (`FX`) | 391 | 7 |
+| Fixes (`FX`) | 392 | 7 |
 | Cleanups (`CL`) | 64 | 33 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
@@ -373,10 +373,11 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (391 done)
+## Fixes (392 done)
 
 | Id | When | What |
 |---|---|---|
+| FX407 | 2026-12-10 | The framework's Getting started and Build your own pages say it ships as NuGet packages on GitHub Packages, never that packaging is planned |
 | FX406 | 2026-12-10 | The guide turns a rubbish answer to its lead form down kindly and asks again, and never shows Louis's card or offers to send until all three answers are real |
 | FX405 | 2026-12-09 | An Ollama profile's `Thinking` is said on every request, so `off` or unset stops a thinking model such as `qwen3.5` thinking, and `low` to `high` turn it on |
 | FX404 | 2026-12-09 | An Ollama profile with a key sends it as a bearer token, so a profile can use Ollama's cloud at `https://ollama.com` |

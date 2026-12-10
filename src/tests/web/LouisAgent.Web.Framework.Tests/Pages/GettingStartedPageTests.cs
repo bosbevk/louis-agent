@@ -113,6 +113,24 @@ public class GettingStartedPageTests
     }
 
     /// <summary>
+    /// Whose is what says the framework's parts ship as NuGet packages, as they do on GitHub Packages, and never that
+    /// packaging them is still to come.
+    /// </summary>
+    [Test]
+    public void WhoseIsWhat_SaysTheFrameworkShipsAsPackages()
+    {
+        using var ctx = Context();
+
+        string whose = ctx.Render<GettingStartedPage>().Find("section#whose-is-what").TextContent;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(whose, Does.Contain("NuGet packages on GitHub Packages"));
+            Assert.That(whose, Does.Not.Contain("planned"));
+        });
+    }
+
+    /// <summary>
     /// It ends with where to go once the agent answers: the guides that change who it is, give it tools and put it on
     /// a website.
     /// </summary>

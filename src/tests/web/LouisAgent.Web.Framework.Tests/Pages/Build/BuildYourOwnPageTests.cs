@@ -74,6 +74,20 @@ public class BuildYourOwnPageTests
         });
     }
 
+    /// <summary>
+    /// A site says why its template works only inside this repo, and never that the framework isn't a package, since
+    /// it ships as packages on GitHub Packages.
+    /// </summary>
+    [Test]
+    public void ASite_NeverSaysTheFrameworkIsNotAPackage()
+    {
+        using var ctx = Context();
+
+        string site = ctx.Render<BuildYourOwnPage>().Find("section#a-site").TextContent;
+
+        Assert.That(site, Does.Not.Contain("isn't a package"));
+    }
+
     /// <summary>The addresses a section's doc links lead to.</summary>
     private static IEnumerable<string?> Guide(IRenderedComponent<BuildYourOwnPage> cut, string section) =>
         cut.FindAll($"section#{section} a.doc-link").Select(link => link.GetAttribute("href"));

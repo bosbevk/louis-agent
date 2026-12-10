@@ -16,8 +16,8 @@ else is the framework's, so a fix there reaches it.
 
 ![Making a site: install the template, make the site, build it, add it to the solution, then serve it from a program](diagrams/spawn-a-site-flow.svg)
 
-For now it works only inside this repository. The framework isn't a package yet, so a site's project points at the
-framework by a relative path, and the site has to sit at `demos/{site}/web/{site}/`, at that depth.
+For now it works only inside this repository. The template's project points at the framework's projects by a relative
+path, not at its packages, so the site has to sit at `demos/{site}/web/{site}/`, at that depth.
 
 1. **Install the template, make the site and build it:**
 
