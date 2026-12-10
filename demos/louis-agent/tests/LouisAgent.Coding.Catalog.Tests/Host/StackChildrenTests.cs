@@ -225,13 +225,14 @@ public class StackChildrenTests
 
     /// <summary>
     /// The repository's files of these kinds under src, demos and packs, as paths from its root: build output, the
-    /// tests, which read these files on purpose, recorded answers, runs' data and the fixes' records, which tell what
-    /// was, aside.
+    /// tests, which read these files on purpose, recorded answers, the runs a site publishes, runs' data and the
+    /// fixes' records, which tell what was, aside.
     /// </summary>
     private static IEnumerable<string> FilesOfKinds(params string[] kinds)
     {
         string[] records = ["src/docs/fixes/", "src/docs/learning/", "src/docs/plans/"];
-        string[] skipped = ["/bin/", "/obj/", "/node_modules/", "/tests/", "/recordings/evals/", "/data/"];
+        string[] skipped =
+            ["/bin/", "/obj/", "/node_modules/", "/tests/", "/recordings/evals/", "/wwwroot/evals/", "/data/"];
         string[] roots = ["src", "demos", "packs"];
         return roots
             .SelectMany(root => Directory.EnumerateFiles(Path.Combine(TestPaths.RepoRoot, root), "*",

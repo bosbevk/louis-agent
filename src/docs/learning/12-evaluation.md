@@ -851,7 +851,7 @@ model the site really runs on, never by its score. Both sites run Haiku 5.5 at l
 even where the Sonnet run would have looked the same or better. Second, the run goes up as it came out, misses
 included. The framework Orbi's published run is 11 of 12. In one walkthrough it cites a doc that doesn't exist and
 corrects itself the next turn, and the judge didn't mark it. Hiding that would have been easy. It stays, and the
-miss became its own fix row (FX408) instead of an edit to the file. Third, the page says plainly what it is: a
+miss became its own fix row (FX413) instead of an edit to the file. Third, the page says plainly what it is: a
 published snapshot, not a live test, with the day it ran, the commit its prompts were on, both models, and a line
 saying why this run was picked. That line lives in a small note file beside the run, so the "why" is written down
 when the choice is made, not reconstructed later.
