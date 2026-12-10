@@ -393,13 +393,19 @@ public class NowBoardTests
     public void EveryPartOfTheWords_IsOneTheBoardSays()
     {
         using var ctx = new BunitContext();
+        var shipped = Sample.Shipped.ToArray();
+        shipped[0] = shipped[0] with
+        {
+            Items = [.. shipped[0].Items, new ShippedItem("FX900", "A sample fix", IsFix: true)]
+        };
+        var report = Sample with { GitHubActivityAvailable = false, Shipped = shipped };
 
         var unsaid = Enum.GetValues<NowPart>().Where(marked =>
         {
             string mark = $"marked {marked}";
             var words = PartWords<NowPart, string>.Of(part => part == marked ? mark : NowWords.Words[part]);
             var cut = ctx.Render<NowBoard>(parameters => parameters
-                .Add(board => board.Report, Sample with { GitHubActivityAvailable = false })
+                .Add(board => board.Report, report)
                 .Add(board => board.Words, words));
             return !cut.Find(".now-board").TextContent.Contains(mark);
         });

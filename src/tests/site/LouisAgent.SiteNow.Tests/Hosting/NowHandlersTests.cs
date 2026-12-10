@@ -13,8 +13,8 @@ using LouisAgent.SiteNow.Tests.Reading.Notion;
 namespace LouisAgent.SiteNow.Tests.Hosting;
 
 /// <summary>
-/// The /now route answers the cache's report, written as the page reads it, and a 503 in the API's error shape when
-/// GitHub was never read, so the page can say it couldn't reach GitHub rather than show a report made up.
+/// The /now route answers the cache's report, written as the page reads it, and returns a 503 only when neither source
+/// can provide a report.
 /// </summary>
 public class NowHandlersTests
 {
@@ -59,11 +59,28 @@ public class NowHandlersTests
         });
     }
 
-    /// <summary>With no report ever read, the answer is a 503 in the API's error shape, and no report.</summary>
+    /// <summary>GitHub alone failing still returns the Notion report with its missing-activity flag.</summary>
     [Test]
-    public async Task WithNoReportEverRead_TheAnswerIsA503()
+    public async Task WithOnlyGitHubDown_TheAnswerIsTheNotionReport()
     {
         using var cache = CacheOver(new FakeGitHub { Failure = FakeGitHub.ServerError });
+
+        var answer = await new NowHandlers(cache).ReportAsync(CancellationToken.None);
+
+        var report = answer.Result as JsonHttpResult<NowReport>;
+        Assert.Multiple(() =>
+        {
+            Assert.That(report?.Value, Is.Not.Null);
+            Assert.That(report?.Value?.GitHubActivityAvailable, Is.False);
+        });
+    }
+
+    /// <summary>With no report ever read and Notion down too, the answer is a 503 and no report.</summary>
+    [Test]
+    public async Task WithBothSourcesDown_TheAnswerIsA503()
+    {
+        using var cache = CacheOver(new FakeGitHub { Failure = FakeGitHub.ServerError },
+            new FakeNotion { Failure = FakeNotion.ServerError });
 
         var answer = await new NowHandlers(cache).ReportAsync(CancellationToken.None);
 
@@ -76,15 +93,15 @@ public class NowHandlersTests
     }
 
     /// <summary>A cache over this fake GitHub, at a fixed time.</summary>
-    private static NowCache CacheOver(FakeGitHub gitHub)
+    private static NowCache CacheOver(FakeGitHub gitHub, FakeNotion? notion = null)
     {
         var options = new NowOptions
         {
             NotionApiToken = "test-token",
             TasksDataSourceId = "432c96bc-6641-8076-87b2-000b56bcd16a"
         };
-        var notion = new NotionRepo(new FakeNotion().Client(), options);
-        return new NowCache(new GitHubRepo(gitHub.Client(), NullLogger<GitHubRepo>.Instance), notion,
+        var notionRepo = new NotionRepo((notion ?? new FakeNotion()).Client(), options);
+        return new NowCache(new GitHubRepo(gitHub.Client(), NullLogger<GitHubRepo>.Instance), notionRepo,
             new FakeTimeProvider(Start), NullLogger<NowCache>.Instance);
     }
 

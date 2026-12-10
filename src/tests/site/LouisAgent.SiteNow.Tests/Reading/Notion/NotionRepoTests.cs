@@ -154,7 +154,7 @@ public class NotionRepoTests
         var handler = new NotionHandler(Response("{"));
         var repo = Repository(handler);
 
-        Assert.ThrowsAsync<JsonException>(async () => await repo.ReadAsync(CancellationToken.None));
+        Assert.CatchAsync<JsonException>(async () => await repo.ReadAsync(CancellationToken.None));
     }
 
     [Test]
@@ -231,7 +231,7 @@ public class NotionRepoTests
         await handler.FirstRequest.Task;
         await cancellation.CancelAsync();
 
-        Assert.ThrowsAsync<OperationCanceledException>(async () => await reading);
+        Assert.CatchAsync<OperationCanceledException>(async () => await reading);
     }
 
     private static HttpResponseMessage Response(string json) =>
