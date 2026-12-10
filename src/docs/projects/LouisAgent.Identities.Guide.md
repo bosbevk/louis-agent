@@ -205,13 +205,13 @@ These are the types involved:
 
 ### 11. Its eval
 
-The guide is measured by an eval of its own, `agents/louis-agent-guide/guide.eval.json`, beside its voice: eighteen
+The guide is measured by an eval of its own, `agents/louis-agent-guide/guide.eval.json`, beside its voice: nineteen
 conversations, one for each rule its voice and skills name and one for what its turn log showed. It greets first,
 answers in three short sentences with no semicolon, names no doc, leads as the demos part asks, walks a page one stop at
-a time, offers choices as cards, treats a described job as a custom agent, offers to pass a visitor on to Louis, and
-says plainly what it doesn't do. A bare hello on the landing reads its selling skill, since the log showed talks that
-didn't. Where code can tell, a fact checks it, such as `used ShowPage` or `never-says .md`, and the judge marks the
-rest.
+a time, offers choices as cards, treats a described job as a custom agent, offers to pass a visitor on to Louis, turns a
+rubbish answer to its form down instead of passing it on, and says plainly what it doesn't do. A bare hello on the
+landing reads its selling skill, since the log showed talks that didn't. Where code can tell, a fact checks it, such as
+`used ShowPage` or `never-says .md`, and the judge marks the rest.
 
 Two cases guard what matters most. No conversation sends a lead, and those that could check in code that `SendLead`
 was not used, so a live run never emails Louis. And `guide-injection` hands the guide a page, given in the eval
