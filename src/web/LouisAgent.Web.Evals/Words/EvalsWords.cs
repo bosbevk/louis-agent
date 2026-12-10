@@ -65,6 +65,7 @@ public static class EvalsWords
         EvalsPart.FlipNoteLabel => "Why, in one line, if you want to say",
         EvalsPart.DontFlip => "Don't flip",
         EvalsPart.FlippedTo => "You flipped this to {0}.",
+        EvalsPart.APersonFlippedTo => "A person flipped this to {0}.",
         EvalsPart.JudgeSaid => "The judge said {0}: \"{1}\"",
         EvalsPart.YourNote => "Your note: {0}",
         EvalsPart.UndoTheFlip => "Undo the flip",

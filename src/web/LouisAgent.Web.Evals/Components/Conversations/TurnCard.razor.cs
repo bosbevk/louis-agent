@@ -35,15 +35,15 @@ public partial class TurnCard
     [Parameter, EditorRequired]
     public int Repeat { get; set; }
 
-    /// <summary>Hands up a flip of one of its criteria (F126.4).</summary>
+    /// <summary>Hands up a flip of one of its criteria; none, and its marks show no Flip.</summary>
     [Parameter]
     public EventCallback<FlipAsk> OnFlip { get; set; }
 
-    /// <summary>Hands up an undo of one of its criteria's flip.</summary>
+    /// <summary>Hands up an undo of one of its criteria's flip; none, and its marks show no Undo and no note.</summary>
     [Parameter]
     public EventCallback<MarkPlace> OnUndo { get; set; }
 
-    /// <summary>The eval's runs, so a flipped mark says how often it was flipped lately (F126.4); or none.</summary>
+    /// <summary>The eval's runs, so a flipped mark says how often it was flipped lately; or none.</summary>
     [Parameter]
     public RunHistory? History { get; set; }
 
@@ -63,7 +63,7 @@ public partial class TurnCard
     /// <summary>What the turn cost the agent, or unknown, never 0.</summary>
     private string AgentCost => MoneyOf(Turn.Cost);
 
-    /// <summary>What judging the turn's criteria cost, or unknown, never 0 (F126.3.4).</summary>
+    /// <summary>What judging the turn's criteria cost, or unknown, never 0.</summary>
     private string JudgeCost => MoneyOf(Turn.JudgeCost);
 
     /// <summary>An amount in the turn's currency, or unknown.</summary>

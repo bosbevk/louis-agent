@@ -153,6 +153,9 @@ public enum EvalsPart
     /// <summary>What a flipped mark was flipped to: met or not met.</summary>
     FlippedTo,
 
+    /// <summary>What a flipped mark was flipped to, on a page where no one can undo it, so not said as yours.</summary>
+    APersonFlippedTo,
+
     /// <summary>What the judge said of a flipped mark, and why.</summary>
     JudgeSaid,
 
