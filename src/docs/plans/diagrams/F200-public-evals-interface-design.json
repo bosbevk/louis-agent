@@ -1,0 +1,189 @@
+{
+  "kind": "classes",
+  "title": "F200 how AI is tested, in public: the interface design",
+  "caption": "Each page hands down the addresses its links use; the admin's and the public's implementation behind one interface, the published run and its note, the check every published file passes, and the parts that read them.",
+  "classes": {
+    "types": [
+      {
+        "id": "addresses",
+        "name": "IRunAddresses",
+        "kind": "interface, step 1",
+        "members": [
+          "string RunPage",
+          "string ConversationPageOf(string conversation, int? repeat)"
+        ]
+      },
+      {
+        "id": "admin",
+        "name": "AdminRunAddresses",
+        "kind": "step 1",
+        "members": [
+          "AdminRunAddresses(string eval, string run)",
+          "/admin/evals/{eval}/runs/{run}/…"
+        ]
+      },
+      {
+        "id": "public",
+        "name": "PublicRunAddresses",
+        "kind": "step 3",
+        "members": [
+          "/evals",
+          "/evals/run/{conversation}/{repeat}"
+        ]
+      },
+      {
+        "id": "row",
+        "name": "ConversationRow, RepeatSwitch",
+        "kind": "today; changed step 1",
+        "tone": "plain",
+        "members": [
+          "[CascadingParameter] IRunAddresses Addresses"
+        ]
+      },
+      {
+        "id": "mark",
+        "name": "MarkLine, TurnCard",
+        "kind": "today; changed step 2",
+        "tone": "plain",
+        "members": [
+          "EventCallback<FlipAsk> OnFlip",
+          "EventCallback<MarkPlace> OnUndo",
+          "Flip, Undo and the note only with handlers"
+        ]
+      },
+      {
+        "id": "adminpages",
+        "name": "RunPage, ConversationPage",
+        "kind": "today; changed step 1",
+        "tone": "plain",
+        "members": [
+          "hand down AdminRunAddresses",
+          "give OnFlip and OnUndo"
+        ]
+      },
+      {
+        "id": "published",
+        "name": "PublishedRun",
+        "kind": "step 3",
+        "members": [
+          "Task<PublishedRunRead?> ReadAsync(CancellationToken)",
+          "reads the run and its note"
+        ]
+      },
+      {
+        "id": "area",
+        "name": "PublicEvalsArea",
+        "kind": "static, step 3",
+        "members": [
+          "SiteAreasBuilder PublicEvals(this SiteAreasBuilder, string eval)"
+        ]
+      },
+      {
+        "id": "publicpages",
+        "name": "PublicEvalsPage, PublicConversationPage",
+        "kind": "steps 4 and 5",
+        "members": [
+          "hand down PublicRunAddresses",
+          "give no OnFlip, no OnUndo"
+        ]
+      },
+      {
+        "id": "run",
+        "name": "EvalRun",
+        "kind": "record, today",
+        "tone": "plain",
+        "members": [
+          "read with RunJson's options"
+        ]
+      },
+      {
+        "id": "note",
+        "name": "PublishedRunNote",
+        "kind": "record, step 3",
+        "members": [
+          "string Commit",
+          "string Why"
+        ]
+      },
+      {
+        "id": "check",
+        "name": "PublishedRunCheck",
+        "kind": "static, step 3",
+        "members": [
+          "IReadOnlyList<PublishProblem> FindProblems(EvalRun run)",
+          "keys, e-mails, a machine's paths, flip notes"
+        ]
+      }
+    ],
+    "relations": [
+      {
+        "from": "admin",
+        "to": "addresses",
+        "kind": "implements"
+      },
+      {
+        "from": "public",
+        "to": "addresses",
+        "kind": "implements"
+      },
+      {
+        "from": "row",
+        "to": "addresses",
+        "kind": "uses",
+        "word": "links by"
+      },
+      {
+        "from": "adminpages",
+        "to": "admin",
+        "kind": "creates"
+      },
+      {
+        "from": "adminpages",
+        "to": "mark",
+        "kind": "uses"
+      },
+      {
+        "from": "publicpages",
+        "to": "public",
+        "kind": "creates"
+      },
+      {
+        "from": "publicpages",
+        "to": "published",
+        "kind": "uses",
+        "word": "reads"
+      },
+      {
+        "from": "publicpages",
+        "to": "row",
+        "kind": "uses"
+      },
+      {
+        "from": "publicpages",
+        "to": "mark",
+        "kind": "uses"
+      },
+      {
+        "from": "published",
+        "to": "run",
+        "kind": "creates"
+      },
+      {
+        "from": "area",
+        "to": "published",
+        "kind": "creates"
+      },
+      {
+        "from": "published",
+        "to": "note",
+        "kind": "creates"
+      },
+      {
+        "from": "check",
+        "to": "run",
+        "kind": "uses",
+        "word": "reads every field of"
+      }
+    ]
+  }
+}

@@ -16,13 +16,13 @@
 
 | Kind | Done | Open |
 |---|---|---|
-| Features (`F`) | 203 | 85 |
+| Features (`F`) | 203 | 87 |
 | Fixes (`FX`) | 391 | 7 |
 | Cleanups (`CL`) | 64 | 33 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
 
-## Open (125)
+## Open (127)
 
 The open rows are in build order. The focus is the framework, getting it ready for the bill checker, its first app,
 as [the roadmap](../../ROADMAP.md) says, and Puls is sidelined until further notice. So the framework's track and
@@ -37,6 +37,8 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 
 | Id | What | Phase |
 |---|---|---|
+| F200 | How AI is tested, in public: an Evals section on louis-agent.dev and the framework site that explains the evals and shows one real run of the site's agent read-only, from a file published with the site | Now, a one-time frontend exception (Louis, 2026-12-10); after FX406 |
+| F201 | Our design system, for mockups: a Design System artifact drawn from the themes and controls, so a design canvas starts in the sites' look | Later, a draft plan; after F200 |
 | F42 | Safety and audit, a parent with nine children: the framework specialist skill, one untrusted frame, the audit record (itself six: the record, what a record says, the packs' readable fields, who allowed it and why, every host writes it, a MongoDB audit store), rate limits, the browser's egress proxy, output guardrails, a sandbox for agent-written skills, repository protection and the injection suite | Now, before F39; F42.1, F42.2 and F42.3.1 done; F42.3.2 next |
 | F39 | Orchestration, Part A: delegation, typed results, a decision in code, hand-off, one policy | Now, after F42 |
 | F189 | The optimal way to organise agents, measured: the bench, responsibilities and authority, escalation, the message contract, the organisation, the third design run and written up; six children | Now, a learning goal Louis named; starts after F41.3 |

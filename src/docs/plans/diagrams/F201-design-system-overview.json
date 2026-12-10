@@ -1,0 +1,26 @@
+{
+  "kind": "cards",
+  "title": "F201 Our design system, for mockups",
+  "caption": "A Design System artifact drawn from the framework's own themes and controls, so a mockup made in a Claude design canvas looks like the site it plans.",
+  "cards": {
+    "rows": [
+      { "cards": [
+        { "id": "ds", "icon": "box", "title": "A Design System artifact", "code": "tokens.json", "look": "highlight",
+          "text": "The colours, fonts, spacing and the controls' look, in the shape a design canvas reads." }
+      ] },
+      { "cards": [
+        { "id": "themes", "icon": "checks", "title": "From the themes", "code": "LouisAgent.Web.Themes",
+          "text": "Glass, flat and after-hours, light and dark: the values every theme sets for the framework's colour names." },
+        { "id": "controls", "icon": "branch", "title": "From the controls", "code": "LouisAgent.Web/Controls",
+          "text": "Bands, tiles, cards, buttons and the rest, so a mockup's parts are ones the site can draw." },
+        { "id": "mockups", "icon": "search", "title": "Used by every mockup", "code": "/design-a-page",
+          "text": "A page's mockup starts from it, as F200's Evals page would have." }
+      ] }
+    ],
+    "links": [
+      { "from": "themes", "to": "ds" },
+      { "from": "controls", "to": "ds" },
+      { "from": "ds", "to": "mockups" }
+    ]
+  }
+}
