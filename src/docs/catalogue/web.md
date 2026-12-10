@@ -80,6 +80,7 @@ A site names its areas with `AddSiteAreas`, and nothing is wired by hand from th
 | Accounts | Register, sign in, confirm, reset, profile, external sign-in, passkeys, two-factor and recovery codes | `LouisAgent.Web.Accounts` |
 | Budgets | The budget page and the visitors' asks | `LouisAgent.Web.Budgets` |
 | Evals | The evals, a run and a conversation | `LouisAgent.Web.Evals` |
+| Public evals | A run a site publishes, read and checked, and its public addresses | `LouisAgent.Web.Evals.Public` |
 | Docs | A doc linked by its path, opened beside the page, and the pages' reading order | `LouisAgent.Web.Docs` |
 | The framework's pages | Overview, getting started, how it works, features, cost and evals, examples and comparison, each a page a site opts into | `LouisAgent.Web.Framework` |
 | A pack's own views | The Git pack's changes and branches, and the Files pack's workspace | `packs/web/` |

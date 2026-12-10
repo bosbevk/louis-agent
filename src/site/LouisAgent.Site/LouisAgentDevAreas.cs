@@ -3,6 +3,9 @@ using LouisAgent.Identities.Guide;
 using LouisAgent.Site.Admin;
 using LouisAgent.Web.Budgets;
 using LouisAgent.Web.Evals;
+using LouisAgent.Web.Evals.Public;
+using LouisAgent.Web.Evals.Public.Words;
+using LouisAgent.Web.Evals.Public.Words.Parts;
 using LouisAgent.Site.Components.Showroom;
 using LouisAgent.Site.Layout;
 using LouisAgent.Web.Components.Areas;
@@ -19,8 +22,8 @@ namespace LouisAgent.Site;
 /// What louis-agent.dev is made of: its showroom, with the site's own demos, the part of the site each page is, what
 /// its guide offers to be asked as the showroom's bar, that bar opening under the pointer, and its admin with the
 /// overview counting the guide's leads and the site's own Resume area, where Louis edits his CV, named through the
-/// framework's builder, every place on its pages with an address of its own (ADR 0107); the guide in its corner runs
-/// on the chat's plumbing, which every site gets.
+/// framework's builder, every place on its pages with an address of its own (ADR 0107), and the guide's published run
+/// at <c>/evals</c> for every visitor; the guide in its corner runs on the chat's plumbing, which every site gets.
 /// It offers the framework's three themes, After hours first, so After hours is what a first visit gets, then glass,
 /// then flat, which a visitor picks on the switch; and its style follows the visitor's clock until they pick one,
 /// night in the evening and dusk by day.
@@ -39,7 +42,21 @@ public static class LouisAgentDevAreas
     public static void Name(SiteAreasBuilder areas) => areas.Showroom(SiteDemos.All).Focuses(Focuses)
         .Suggestions(GuideSuggestions).BarOpens(BarOpens.Hover)
         .Admin(typeof(AdminLayout)).Overview(count => count.Tool(LeadTool, "leads")).Add(ResumeArea.Area).Evals()
-        .Budgets().Places(Home, typeof(App).Assembly).AfterHours().Glass().Flat().StyleByClock();
+        .Budgets().PublicEvals(PublishedEval, EvalsSite).Places(Home, typeof(App).Assembly).AfterHours().Glass().Flat()
+        .StyleByClock();
+
+    /// <summary>The eval whose run the site publishes at <c>/evals</c>: the guide's, the agent every visitor meets.</summary>
+    private const string PublishedEval = "guide";
+
+    /// <summary>The name every page's title ends with, the Evals page's too.</summary>
+    private const string SiteName = "louis-agent";
+
+    /// <summary>
+    /// The site the Evals pages are titled by: its name, and the page named for what a visitor learns there, as every
+    /// page here is named for what the visitor gets.
+    /// </summary>
+    private static readonly PublicEvalsSite EvalsSite =
+        new(SiteName, PublicEvalsWords.Words[PublicEvalsPart.NameInPlainWords]);
 
     /// <summary>The word the landing's places sit under, as in <c>/home/welcome</c>.</summary>
     public const string Home = "home";

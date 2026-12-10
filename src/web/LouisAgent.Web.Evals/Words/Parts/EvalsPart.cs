@@ -153,6 +153,9 @@ public enum EvalsPart
     /// <summary>What a flipped mark was flipped to: met or not met.</summary>
     FlippedTo,
 
+    /// <summary>What a flipped mark was flipped to, on a page where no one can undo it, so not said as yours.</summary>
+    APersonFlippedTo,
+
     /// <summary>What the judge said of a flipped mark, and why.</summary>
     JudgeSaid,
 
@@ -162,8 +165,11 @@ public enum EvalsPart
     /// <summary>The button that puts the judge's answer back.</summary>
     UndoTheFlip,
 
-    /// <summary>A conversation that passed only because of a person's flip.</summary>
+    /// <summary>A conversation that passed only because of the reader's own flip, as the admin says it.</summary>
     PassedAfterYourFlip,
+
+    /// <summary>A conversation that passed only because of a person's flip, as anyone else is told it.</summary>
+    PassedAfterAPersonsFlip,
 
     /// <summary>A conversation that passed.</summary>
     Passed,
@@ -218,6 +224,9 @@ public enum EvalsPart
 
     /// <summary>A repeat by its number, as a conversation's miss names it.</summary>
     RepeatNumber,
+
+    /// <summary>A failed conversation's first miss: which repeat, not met or fact not met, and the mark's own words.</summary>
+    MissLine,
 
     /// <summary>How many of a conversation's repeats passed, of how many.</summary>
     RepeatsPassed,

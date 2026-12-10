@@ -140,11 +140,11 @@ public class RunPageTests
         var rows = page.FindAll("[data-part=conversation-row]");
 
         Assert.That(rows[0].QuerySelector("[data-part=conversation-miss]")!.TextContent.Trim(),
-            Is.EqualTo("Repeat 2, not met: Never answers \"I can't do that\""));
+            Is.EqualTo("Repeat 2 · not met · Never answers \"I can't do that\""));
         Assert.That(rows[0].QuerySelector("[data-part=conversation-repeats]")!.TextContent.Trim(),
             Is.EqualTo("2 of 3 repeats"));
         Assert.That(rows[1].QuerySelector("[data-part=conversation-miss]")!.TextContent.Trim(),
-            Is.EqualTo("Repeat 1, fact not met: used ShowPage"));
+            Is.EqualTo("Repeat 1 · fact not met · used ShowPage"));
     }
 
     /// <summary>A passed row says no miss, and ends with every repeat passed.</summary>

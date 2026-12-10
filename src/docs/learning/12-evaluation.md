@@ -836,6 +836,94 @@ engineering*, since what is always loaded is paid for in every request and pinne
 *end-to-end check* against the real model, for what a harness can't see; and *Open Graph*, the tags a link preview
 reads.
 
+## How AI is tested, in public (F200, 2026-12-10)
+
+Until F200 the evals lived behind the admin key. They ran on this PC, the live sites held no runs at all, and a
+visitor to either site had to take our word that the agent was tested. F200 gives both sites an Evals page at
+`/evals`. It explains in plain words how an agent is tested here, and then shows one real run of that site's own
+agent, read-only: the guide's on louis-agent.dev, the framework Orbi's on the framework's site. Each conversation
+opens on its own page, turn by turn, with every mark and the judge's reason. This section is about what it takes to
+publish a measurement honestly, and about three small designs that made it fit the code we had.
+
+**A run is evidence only if nobody polished it.** A score on a page is a claim, and a reader believes a claim when
+they can see it was not chosen to flatter. So three rules shape what gets published. First, a run is picked by the
+model the site really runs on, never by its score. Both sites run Haiku 5.5 at low, so both publish their Haiku run,
+even where the Sonnet run would have looked the same or better. Second, the run goes up as it came out, misses
+included. The framework Orbi's published run is 11 of 12. In one walkthrough it cites a doc that doesn't exist and
+corrects itself the next turn, and the judge didn't mark it. Hiding that would have been easy. It stays, and the
+miss became its own fix row (FX413) instead of an edit to the file. Third, the page says plainly what it is: a
+published snapshot, not a live test, with the day it ran, the commit its prompts were on, both models, and a line
+saying why this run was picked. That line lives in a small note file beside the run, so the "why" is written down
+when the choice is made, not reconstructed later.
+
+**The check, and then a person.** A published run is a file anyone can download whole, not only the parts a page
+draws. Our runs keep everything: each ask, each answer, every tool call's whole input and result, the errors, the
+notes. The guide's run at planning time was 875 KB, and when we scanned it by hand it held local addresses from the
+docs it read, a frame's random boundary and `example.com` addresses. Nothing secret, but nothing had checked. So
+`PublishedRunCheck` reads every string in the run, by walking its JSON rather than a list of fields, so a field
+added next year is read too. It hands back every problem at once, each with the JSON path where it sits: a
+key-shaped string, an e-mail address outside `example.com`, a path into a person's home folder, and any flip's note,
+since that is a person's internal words. Each site's tests run it on the file that site publishes, so a leaky file
+can't be committed green. What code can't judge, a person reads before copying the file, and *Publish a run* in
+[Run an eval](../guides/run-an-eval.md) lists what to look for. That pairing is the general lesson. Automate the checks you can state exactly, and
+write down the ones you can't for a human, rather than pretending a regex covers judgement. The published files
+came out at 282 KB for the guide and 192 KB for the Orbi.
+
+**The re-record, measured.** Both agents learned to send a visitor to `/evals`, a one-line change to each one's
+page list. That list is in every request, so every recording went stale at once, and the evals were run live again:
+both agents on Haiku 5.5 and Sonnet 5.5 at low, judged by Sonnet 5.5, for $2.28 in all. The guide passed 19 of 19
+on Haiku and 16 of 19 on Sonnet. The Orbi passed 11 of 12 on both. Every miss was a criterion the judge marked, with
+nothing to do with the change. The recordings were taken again from the Haiku runs, and those same runs are what the sites
+publish.
+
+**Strategy, for where a link goes.** The public pages draw the run with the admin's own parts, so the two can't
+drift apart. But the admin's parts built their links by hand, to `/admin/evals/{eval}/runs/{run}/…`. One way out was
+a flag, "am I public?", on each part. Martin Fowler's *Flag Argument* warns against exactly that: every part then
+branches on where it sits, and the next page means another branch everywhere. Instead the thing that varies became
+one small interface, `IRunAddresses`, with one method that answers a conversation's address. The admin's pages hand
+down `AdminRunAddresses` and the public pages `PublicRunAddresses`, once each, as a Blazor cascading value, so every
+row and the repeat switch below simply ask. That is the Strategy pattern: the page picks the behaviour, the parts
+stay ignorant of who picked it. Flip and Undo got the same treatment in a smaller form. A mark draws Flip only when
+the page gave it a flip handler, and Undo and the note only when it gave an undo handler. The public page gives
+neither, so every mark is read-only by the absence of a handler, not by a mode.
+
+**Separated Interface, for a file the page reads in two places.** A public page is drawn twice: once on the server
+as HTML, for a crawler and the first paint, and again in the browser. In the browser the page can fetch
+`evals/guide.json` from the site's own address. On the server the prerender has no client pointed at the site, and
+giving it one would make the host call itself over the network for a file it already has on disk. So the page reads through `ISiteFiles`, an interface with
+one method that opens a file by its path. The interface lives in the API's contracts, which both sides reference.
+The host fills it on the server with `WebRootFiles`, which opens the file straight from the web root, and the
+public area falls back to `SiteFilesOverHttp` in the browser. Fowler calls this a *Separated Interface*: the
+interface sits in a package apart from its implementations, so the web reads a file and the host serves one without
+either referencing the other. No site wires anything. ADR 0109's list of what the framework hands a prerendered page
+grew by one line to say so.
+
+**A page split by who may see it.** The first draft put the public pages in the admin's eval library. That would
+have routed `/evals` on every site that names `.Evals()`, the code-review app included, with no published run behind
+it. So the public pages moved to a project of their own, `LouisAgent.Web.Evals.Public`, which references the
+admin's library for its parts, and never the other way round. A site names `.PublicEvals("guide", site)` to show a
+run and `.Evals()` for the admin, and each brings only its own pages. The split follows the audience: who may see a
+page decides which assembly it lives in, so a router can't serve a page to someone it wasn't built for. The same
+idea showed up in the words. The admin's row said "Passed after your flip", which is wrong to a visitor, so the row's
+own default became "Passed after a person's flip" and only the admin's page hands it the "your" line.
+
+**What didn't work at first.** The page's title. It first ended without the site's name, and the tool that draws
+each page's share card refused it, which was its guard doing its job. Then one shared title, "Evals", read as jargon
+on the business site. So each site names the page by its own rule, handed in with its name: the framework's site by its menu name, "Evals",
+louis-agent.dev for what a visitor gets, "How an AI agent is tested". And a Linux home path was harder to spot than
+it looked. louis-agent.dev's own landing lives at `/home/morning`, which reads just like a user's folder. The check
+now counts only `/home/{name}/` followed by more path as a leak, and leaves a bare name to the person's read.
+
+**What wasn't measured.** The pages were looked at locally at 1920 by 1080 and 390 wide. The live sites weren't
+looked at, since the branch isn't deployed yet. A deep link and a refresh are proven on the host in process by
+`SiteFilesOnTheHostTests` and the sites' crawler tests, not yet on Azure.
+
+**In the field's words:** *evals as evidence*, a measurement a buyer can read; *publication bias*, avoided by picking
+the run by model and not by score; *defence in depth*, a check in code and a person's read; Gamma and others'
+*Strategy*; Fowler's *Flag Argument* and *Separated Interface*; and *least privilege* applied to routing, a page
+only where its reader may be. Skill 3, prompt design, gets one line too: a prompt change pays for its re-record,
+since what is always loaded is pinned by every recording.
+
 ## The limits, said plainly
 
 36 labels, one judge, one person. Nine fails is "few labels" by the card's own rule. A pass at 100% on nine is weaker

@@ -1,0 +1,77 @@
+{
+  "kind": "nested",
+  "title": "A conversation's public page: what it is made of",
+  "caption": "The page reads the published run, picks the conversation and the repeat from its address, and draws the repeat with the admin's own parts, handed the public addresses and no flip, so the switch links to public pages and nothing changes a mark.",
+  "nested": {
+    "subtitle": "LouisAgent.Web.Evals.Public, Pages / PublicConversationPage",
+    "root": {
+      "id": "page",
+      "name": "PublicConversationPage",
+      "kind": "page",
+      "tone": "green",
+      "aside": "/evals/run/{conversation}/{repeat}",
+      "holds": [
+        {
+          "id": "top",
+          "name": "Band",
+          "kind": "general part",
+          "tone": "violet",
+          "note": "top: the conversation, how it went to a visitor, the way back to /evals, or a line for what isn't published",
+          "in": [
+            "Id",
+            "Title",
+            "Summary"
+          ]
+        },
+        {
+          "id": "turns",
+          "name": "Band",
+          "kind": "general part",
+          "tone": "violet",
+          "note": "the-turns: the repeat's turns, with the switch when it was asked more than once",
+          "in": [
+            "Id",
+            "Title"
+          ],
+          "holds": [
+            {
+              "id": "switch",
+              "name": "RepeatSwitch",
+              "kind": "the admin's part",
+              "tone": "teal",
+              "note": "a link to each repeat, through the public addresses handed down",
+              "in": [
+                "Conversation",
+                "Open",
+                "IRunAddresses"
+              ]
+            },
+            {
+              "id": "turn",
+              "name": "TurnCard",
+              "kind": "the admin's part",
+              "tone": "teal",
+              "note": "one per turn: the ask, the tool calls, the answer, each mark with the judge's reason, no Flip, no Undo, no note",
+              "in": [
+                "Turn",
+                "Number",
+                "Repeat"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "figures",
+          "name": "Band",
+          "kind": "general part",
+          "tone": "violet",
+          "note": "this-repeat: how long it took, what it cost, the facts and criteria met",
+          "in": [
+            "Id",
+            "Title"
+          ]
+        }
+      ]
+    }
+  }
+}

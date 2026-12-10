@@ -4,7 +4,6 @@ using LouisAgent.Web.Evals.Client;
 using LouisAgent.Web.Evals.Components.Marks;
 using LouisAgent.Web.Evals.Words;
 using LouisAgent.Web.Evals.Words.Parts;
-using LouisAgent.Web.Usage;
 using Microsoft.AspNetCore.Components;
 
 namespace LouisAgent.Web.Evals.Components.Conversations;
@@ -35,15 +34,15 @@ public partial class TurnCard
     [Parameter, EditorRequired]
     public int Repeat { get; set; }
 
-    /// <summary>Hands up a flip of one of its criteria (F126.4).</summary>
+    /// <summary>Hands up a flip of one of its criteria; none, and its marks show no Flip.</summary>
     [Parameter]
     public EventCallback<FlipAsk> OnFlip { get; set; }
 
-    /// <summary>Hands up an undo of one of its criteria's flip.</summary>
+    /// <summary>Hands up an undo of one of its criteria's flip; none, and its marks show no Undo and no note.</summary>
     [Parameter]
     public EventCallback<MarkPlace> OnUndo { get; set; }
 
-    /// <summary>The eval's runs, so a flipped mark says how often it was flipped lately (F126.4); or none.</summary>
+    /// <summary>The eval's runs, so a flipped mark says how often it was flipped lately; or none.</summary>
     [Parameter]
     public RunHistory? History { get; set; }
 
@@ -61,14 +60,10 @@ public partial class TurnCard
     private static string ErrorOf(string error) => EvalsWords.Fill(EvalsPart.AgentsError, error);
 
     /// <summary>What the turn cost the agent, or unknown, never 0.</summary>
-    private string AgentCost => MoneyOf(Turn.Cost);
+    private string AgentCost => EvalsWords.SayCost(Turn.Cost, Turn.Currency);
 
-    /// <summary>What judging the turn's criteria cost, or unknown, never 0 (F126.3.4).</summary>
-    private string JudgeCost => MoneyOf(Turn.JudgeCost);
-
-    /// <summary>An amount in the turn's currency, or unknown.</summary>
-    private string MoneyOf(decimal? cost) =>
-        cost is { } amount ? UsageFormat.Money(amount, Turn.Currency) : EvalsWords.Words[EvalsPart.Unknown];
+    /// <summary>What judging the turn's criteria cost, or unknown, never 0.</summary>
+    private string JudgeCost => EvalsWords.SayCost(Turn.JudgeCost, Turn.Currency);
 
     /// <summary>"2 tool calls · ReadDoc, ShowPage": how many, and the tools by name, each once.</summary>
     private string CallsSummary =>

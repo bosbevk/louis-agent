@@ -1,12 +1,13 @@
 using LouisAgent.Web.Components.Areas;
+using LouisAgent.Web.Docs.Contents;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace LouisAgent.Web.Framework;
 
 /// <summary>
-/// The framework's pages as an area a site names (F164.1, Louis: "the framework must be a package like accounts"):
-/// <c>.Framework()</c> brings the pages to the site's router, and their contents in reading order to the docs
-/// layout's menu and page turns.
+/// The framework's pages as an area a site names, as it names the accounts: <c>.Framework()</c> brings the pages to
+/// the site's router, and their contents in reading order to the docs layout's menu and page turns. A site that shows
+/// a page of its own among them grows those contents as it names the area.
 /// </summary>
 /// <remarks>
 /// An extension on the framework's <see cref="SiteAreasBuilder"/>, from this library, since the framework's web
@@ -17,7 +18,10 @@ namespace LouisAgent.Web.Framework;
 public static class FrameworkArea
 {
     /// <summary>The framework's pages, on the site's router, with their contents.</summary>
-    public static SiteAreasBuilder Framework(this SiteAreasBuilder areas) =>
-        areas.Add(new SiteArea("framework", services => services.AddSingleton(FrameworkContents.All),
+    public static SiteAreasBuilder Framework(this SiteAreasBuilder areas) => areas.Framework(contents => contents);
+
+    /// <summary>The framework's pages, with the contents a site grows from theirs, such as a page of its own.</summary>
+    public static SiteAreasBuilder Framework(this SiteAreasBuilder areas, Func<DocsContents, DocsContents> contents) =>
+        areas.Add(new SiteArea("framework", services => services.AddSingleton(contents(FrameworkContents.All)),
             [FrameworkLibrary.Assembly]));
 }

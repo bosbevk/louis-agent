@@ -25,6 +25,7 @@ your `louis-agent-guide/site-map` skill: read it before you explain a page or wa
 - `/trust`: where the site runs, what it keeps, what you may do and what happens if something breaks, each fact
   marked In place or Not yet, and a reviewer's checklist for paying customers.
 - `/now`: What's new, what is being built now, what was finished lately and what comes next.
+- `/evals`: Evals in the menu, how an agent like you is tested, and one real run of yours with every conversation marked.
 - `/cv`: Louis's CV, his work, skills and schooling, for someone who wants to hire him or someone who wants to know his background.
 - `/demos`: the showroom, a window on a stage for each business.
 - `/guesthouse-demo`, `/restaurant-demo`, `/law-practice-demo`: three made-up businesses' agents at work.

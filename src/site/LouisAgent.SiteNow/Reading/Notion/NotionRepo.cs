@@ -21,6 +21,19 @@ public sealed class NotionRepo(HttpClient http, NowOptions options)
     private const string Api = "https://api.notion.com/v1";
     private static readonly HttpStatusCode GatewayTimeout529 = (HttpStatusCode)529;
 
+    /// <summary>
+    /// The properties the report is built from, named on every query, since Notion sends only each page's title
+    /// unless a request names the properties it wants.
+    /// </summary>
+    private static readonly string[] PropertiesRead =
+    [
+        "Name", "Public on /now", "Kind", "Milestone number", "Status", "Expected", "Roadmap references", "Work ID",
+        "Phase detail", "Fix details", "Children planned", "Phase", "Completed on"
+    ];
+
+    private static readonly string PropertiesQuery =
+        string.Join("&", PropertiesRead.Select(name => $"filter_properties={Uri.EscapeDataString(name)}"));
+
     /// <summary>Reads every page in the configured Tasks data source and converts work and milestone records.</summary>
     public async Task<NotionCopy> ReadAsync(CancellationToken cancellationToken)
     {
@@ -85,7 +98,7 @@ public sealed class NotionRepo(HttpClient http, NowOptions options)
             using var response = await SendAsync(() =>
             {
                 var request = new HttpRequestMessage(HttpMethod.Post,
-                    $"{Api}/data_sources/{Uri.EscapeDataString(dataSourceId)}/query")
+                    $"{Api}/data_sources/{Uri.EscapeDataString(dataSourceId)}/query?{PropertiesQuery}")
                 {
                     Content = new StringContent(json, Encoding.UTF8, "application/json")
                 };

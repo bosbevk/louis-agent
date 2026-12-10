@@ -1,0 +1,23 @@
+{
+  "kind": "sequence",
+  "title": "LouisAgent.Web.Evals.Public: the published run read",
+  "caption": "A page asks the reader once; the reader opens the run and then its note, each one file under the site's own evals folder, by its path through the site's files (the web root on the server, the site's address in the browser), read with the run's own options, and answers what the read came to: found, none published, or unreadable.",
+  "sequence": {
+    "participants": [
+      { "id": "P", "label": "A page", "icon": "browser", "tone": "blue" },
+      { "id": "R", "label": "PublishedRun", "icon": "file", "tone": "violet" },
+      { "id": "F", "label": "ISiteFiles", "icon": "server", "tone": "teal" }
+    ],
+    "steps": [
+      { "step": "message", "from": "P", "to": "R", "text": "ReadAsync()" },
+      { "step": "message", "from": "R", "to": "F", "text": "OpenReadAsync(\"evals/guide.json\")" },
+      { "step": "note", "over": ["F"], "text": "WebRootFiles on the server, SiteFilesOverHttp in the browser" },
+      { "step": "reply", "from": "F", "to": "R", "text": "the run's JSON" },
+      { "step": "note", "over": ["R"], "text": "read with RunJson.Options, strict" },
+      { "step": "message", "from": "R", "to": "F", "text": "OpenReadAsync(\"evals/guide.note.json\")" },
+      { "step": "reply", "from": "F", "to": "R", "text": "none" },
+      { "step": "reply", "from": "R", "to": "P", "text": "found: the run, no note" },
+      { "step": "note", "over": ["R"], "text": "no run's file: none published; a failing site or a file that isn't a run: unreadable" }
+    ]
+  }
+}

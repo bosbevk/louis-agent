@@ -3,8 +3,8 @@ using LouisAgent.Web.Docs.Contents;
 namespace LouisAgent.Web.Docs.Tests.Contents;
 
 /// <summary>
-/// F164.1: a docs site's contents, its pages in reading order under their groups, is the one list both the menu and a
-/// page's previous and next are read from, so the two can't disagree.
+/// A docs site's contents, its pages in reading order under their groups, is the one list both the menu and a page's
+/// previous and next are read from, so the two can't disagree.
 /// </summary>
 public class DocsContentsTests
 {
@@ -39,5 +39,36 @@ public class DocsContentsTests
             Assert.That(Book.FindBefore("/how-it-works/the-turn")?.Title, Is.EqualTo("Getting started"));
             Assert.That(Book.FindAfter("/how-it-works"), Is.Null, "nothing after the last");
         });
+    }
+
+    /// <summary>
+    /// A page put after another lands right behind it, in that page's group, and the contents it came from keep
+    /// what they had.
+    /// </summary>
+    [Test]
+    public void APagePutAfterAnother_StandsRightBehindIt_InItsGroup()
+    {
+        var evals = new DocsEntry("Evals", "/evals");
+
+        var grown = Book.InsertAfter("/", evals);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(grown.Groups[0].Entries.Select(entry => entry.Address),
+                Is.EqualTo(new[] { "/", "/evals", "/getting-started" }));
+            Assert.That(grown.Groups[1], Is.EqualTo(Book.Groups[1]));
+            Assert.That(Book.Pages, Has.Count.EqualTo(3), "the contents it came from are unchanged");
+        });
+    }
+
+    /// <summary>A page can't go after one the contents don't hold, and the refusal names that address.</summary>
+    [Test]
+    public void APagePutAfterNoPage_IsRefused_NamingTheAddress()
+    {
+        var evals = new DocsEntry("Evals", "/evals");
+
+        var refused = Assert.Throws<ArgumentException>(() => Book.InsertAfter("/contact", evals));
+
+        Assert.That(refused!.Message, Does.Contain("no page at '/contact'"));
     }
 }

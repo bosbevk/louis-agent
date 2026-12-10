@@ -1,0 +1,60 @@
+{
+  "kind": "nested",
+  "title": "The Evals page: what it is made of",
+  "caption": "The page explains the evals in two bands, then reads the published run and its note, says it is a snapshot over the run's figures, and hands the admin's conversations part the public addresses and no flip, so every row links to a public page and nothing changes a mark.",
+  "nested": {
+    "subtitle": "LouisAgent.Web.Evals.Public, Pages / PublicEvalsPage",
+    "root": {
+      "id": "page",
+      "name": "PublicEvalsPage",
+      "kind": "page",
+      "tone": "green",
+      "aside": "/evals",
+      "holds": [
+        {
+          "id": "explainer",
+          "name": "Band",
+          "kind": "general part",
+          "tone": "violet",
+          "note": "top and how-it-works, each at its own address, the four tiles of what an eval is made of",
+          "in": [
+            "Id",
+            "Title",
+            "Summary"
+          ]
+        },
+        {
+          "id": "run",
+          "name": "Band",
+          "kind": "general part",
+          "tone": "violet",
+          "note": "the-run: the snapshot's line, the models and the run's figures, or a line with no run",
+          "in": [
+            "Id",
+            "Title"
+          ],
+          "holds": [
+            {
+              "id": "figures",
+              "name": "Figures",
+              "kind": "general part",
+              "tone": "violet",
+              "note": "passed of how many, repeats, both costs, the marks met"
+            }
+          ]
+        },
+        {
+          "id": "conversations",
+          "name": "RunConversations",
+          "kind": "the admin's part",
+          "tone": "teal",
+          "note": "the-conversations: each a row, failed first, linking through the public addresses handed down, a flipped one saying a person's flip",
+          "in": [
+            "Run",
+            "IRunAddresses"
+          ]
+        }
+      ]
+    }
+  }
+}

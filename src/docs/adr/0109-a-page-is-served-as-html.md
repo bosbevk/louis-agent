@@ -29,7 +29,9 @@ them into git).
   memory until the process restarts, which is a deploy. Nothing is written to disk or to git.
 - **What a crawler sees is what the page says before the app starts.** No script runs and no `OnAfterRender`: the
   page's words, its sections and its links. The services a page injects come from the site (one registration callback
-  in the program); the framework adds a navigation that stays put and a script runtime that does nothing.
+  in the program); the framework adds a navigation that stays put, a script runtime that does nothing, and the site's
+  own files, read from its web root (amended 2026-12-10, F200), so a page that reads a file the site ships, such as a
+  published eval run, shows it to a crawler without the site wiring a reader.
 - **Only a page that declares a description is served as HTML.** A chat, an admin screen or an account page has
   nothing a search engine wants, and some can't render without their live services, so they answer the plain shell.
   A page that throws while rendering answers the plain shell too, logged once. An address that names no page answers

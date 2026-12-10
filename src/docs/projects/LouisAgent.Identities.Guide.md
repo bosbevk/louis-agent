@@ -109,7 +109,9 @@ model is given with the list of skills, so the voice keeps no table of them. How
 job: opening a page with `ShowPage` is the site map's, a described job's offer and form are `take-a-lead`'s, and how a
 card carries the answer is the writing skill's. `docs-map` says where things are in the docs root, so a search goes to
 the right folder. `site-map` says what each page claims and which docs it was written from, so a question about a page's
-claim goes to its source. Splitting those two off made its fixed prefix about 14% smaller, measured live. `take-a-lead`
+claim goes to its source. Both name `/evals`, the page that tells how an agent is tested and shows one real run of the
+guide, so someone who asks how it is tested or how well it answers is sent there to read the run for themselves,
+rather than given a number of the guide's own. Splitting those two off made its fixed prefix about 14% smaller, measured live. `take-a-lead`
 passes someone on to Louis, from the offer to the card and the send, and `about-louis` holds his story. `walk-a-page`
 walks a page one stop per answer, and `what-we-sell` holds what is sold today, what it does for a business, and why it
 is safe. The two focus skills are part 6.

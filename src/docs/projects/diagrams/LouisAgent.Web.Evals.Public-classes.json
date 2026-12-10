@@ -1,0 +1,101 @@
+{
+  "kind": "classes",
+  "title": "LouisAgent.Web.Evals.Public: the classes",
+  "caption": "The area registers the reader of the run a site publishes, over the site's files the host gives or else over its address, and the public addresses, which answer the admin's own seam; the check hands back a problem for each thing it finds.",
+  "classes": {
+    "types": [
+      {
+        "id": "area",
+        "name": "PublicEvalsArea",
+        "kind": "static",
+        "members": [ "PublicEvals(SiteAreasBuilder areas, string eval)" ]
+      },
+      {
+        "id": "library",
+        "name": "PublicEvalsLibrary",
+        "kind": "static",
+        "members": [ "static Assembly Assembly" ]
+      },
+      {
+        "id": "run",
+        "name": "PublishedRun",
+        "kind": "class",
+        "members": [
+          "string RunPath",
+          "string NotePath",
+          "Task<PublishedRunResult> ReadAsync()",
+          "Task<EvalRun?> FindRunAsync()",
+          "Task<PublishedRunNote?> FindNoteAsync()"
+        ]
+      },
+      {
+        "id": "files",
+        "name": "ISiteFiles",
+        "kind": "interface, LouisAgent.Api.Contracts",
+        "members": [ "Task<Stream?> OpenReadAsync(string path)" ]
+      },
+      {
+        "id": "overhttp",
+        "name": "SiteFilesOverHttp",
+        "kind": "class",
+        "members": [ "Task<Stream?> OpenReadAsync(string path)" ]
+      },
+      {
+        "id": "note",
+        "name": "PublishedRunNote",
+        "kind": "record",
+        "members": [ "string Commit", "string Why" ]
+      },
+      {
+        "id": "result",
+        "name": "PublishedRunResult",
+        "kind": "record",
+        "members": [ "PublishedRunOutcome Outcome", "EvalRun? Run", "PublishedRunNote? Note" ]
+      },
+      {
+        "id": "addresses",
+        "name": "PublicRunAddresses",
+        "kind": "record",
+        "members": [ "string ConversationPageOf(string conversation, int? repeat)" ]
+      },
+      {
+        "id": "seam",
+        "name": "IRunAddresses",
+        "kind": "interface, LouisAgent.Web.Evals",
+        "members": [ "string ConversationPageOf(string conversation, int? repeat)" ]
+      },
+      {
+        "id": "check",
+        "name": "PublishedRunCheck",
+        "kind": "static",
+        "members": [ "static IReadOnlyList<PublishProblem> FindProblems(EvalRun run)" ]
+      },
+      {
+        "id": "problem",
+        "name": "PublishProblem",
+        "kind": "record",
+        "members": [ "PublishProblemKind Kind", "string Where" ]
+      },
+      {
+        "id": "evalrun",
+        "name": "EvalRun",
+        "kind": "record, LouisAgent.Evals.Contracts",
+        "members": [ "IReadOnlyList<ConversationRun> Conversations" ]
+      }
+    ],
+    "relations": [
+      { "from": "area", "to": "run", "kind": "creates" },
+      { "from": "area", "to": "overhttp", "kind": "creates" },
+      { "from": "run", "to": "files", "kind": "uses" },
+      { "from": "overhttp", "to": "files", "kind": "implements" },
+      { "from": "area", "to": "addresses", "kind": "creates" },
+      { "from": "area", "to": "library", "kind": "uses" },
+      { "from": "addresses", "to": "seam", "kind": "implements" },
+      { "from": "run", "to": "evalrun", "kind": "creates" },
+      { "from": "run", "to": "note", "kind": "creates" },
+      { "from": "run", "to": "result", "kind": "creates" },
+      { "from": "check", "to": "evalrun", "kind": "uses" },
+      { "from": "check", "to": "problem", "kind": "creates" }
+    ]
+  }
+}

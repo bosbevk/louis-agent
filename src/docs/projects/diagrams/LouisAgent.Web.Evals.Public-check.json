@@ -1,0 +1,34 @@
+{
+  "kind": "flow",
+  "type": "activity",
+  "title": "LouisAgent.Web.Evals.Public: the check, step by step",
+  "caption": "The run is written as its JSON and every value read; each string is asked four questions, and each yes is a problem with the path of the field it is in, so every problem comes back at once.",
+  "flow": {
+    "direction": "down",
+    "nodes": [
+      { "id": "run", "label": "FindProblems(run)", "icon": "user", "tone": "blue", "shape": "terminal" },
+      { "id": "json", "label": "The run as its JSON,\nwith RunJson.Options", "icon": "code", "tone": "violet" },
+      { "id": "next", "label": "A string left?", "icon": "branch", "tone": "green", "shape": "decision" },
+      { "id": "note", "label": "A flip's note?", "icon": "branch", "tone": "green", "shape": "decision" },
+      { "id": "key", "label": "A key?", "icon": "branch", "tone": "green", "shape": "decision" },
+      { "id": "mail", "label": "An address outside\nexample.com?", "icon": "branch", "tone": "green", "shape": "decision" },
+      { "id": "path", "label": "A user's folder?", "icon": "branch", "tone": "green", "shape": "decision" },
+      { "id": "problem", "label": "A problem kept,\nat the field's path", "icon": "shield", "tone": "red" },
+      { "id": "done", "label": "Every problem found", "icon": "checks", "tone": "teal", "shape": "terminal" }
+    ],
+    "edges": [
+      { "from": "run", "to": "json" },
+      { "from": "json", "to": "next" },
+      { "from": "next", "to": "note", "word": "yes" },
+      { "from": "next", "to": "done", "word": "no" },
+      { "from": "note", "to": "key", "word": "then" },
+      { "from": "key", "to": "mail", "word": "then" },
+      { "from": "mail", "to": "path", "word": "then" },
+      { "from": "path", "to": "next", "word": "then" },
+      { "from": "note", "to": "problem", "word": "yes" },
+      { "from": "key", "to": "problem", "word": "yes" },
+      { "from": "mail", "to": "problem", "word": "yes" },
+      { "from": "path", "to": "problem", "word": "yes" }
+    ]
+  }
+}

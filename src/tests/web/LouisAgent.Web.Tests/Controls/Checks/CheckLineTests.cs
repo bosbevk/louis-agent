@@ -1,5 +1,6 @@
 using LouisAgent.Web.Controls.Actions;
 using LouisAgent.Web.Controls.Checks;
+using LouisAgent.Web.Tests.Rules.Styles;
 
 namespace LouisAgent.Web.Tests.Controls.Checks;
 
@@ -9,6 +10,7 @@ namespace LouisAgent.Web.Tests.Controls.Checks;
 /// </summary>
 public class CheckLineTests
 {
+    /// <summary>A tick and a cross each carry their state's class, and say in words what they are.</summary>
     [Test]
     public void AMark_SaysInWordsWhatItIs()
     {
@@ -26,6 +28,19 @@ public class CheckLineTests
         });
     }
 
+    /// <summary>
+    /// A met tick wears the framework's green, which every theme sets apart from a visitor's messages, so it shows in
+    /// dark as in light.
+    /// </summary>
+    [Test]
+    public void AMetTick_WearsTheFrameworksGreen()
+    {
+        string styles = string.Concat(FrameworkStylesTests.Rules().Select(File.ReadAllText));
+
+        Assert.That(styles, Does.Contain(".check-mark.is-met { color: var(--web-ok); }"));
+    }
+
+    /// <summary>A checked line shows its mark, its text and why, set apart once a person changed it.</summary>
     [Test]
     public void ALine_ShowsItsMarkTextAndWhy_AndWhatFollows()
     {
@@ -49,6 +64,7 @@ public class CheckLineTests
         });
     }
 
+    /// <summary>A line checked in code shows its text as code.</summary>
     [Test]
     public void ALineInCode_ShowsItsTextAsCode()
     {
@@ -61,6 +77,7 @@ public class CheckLineTests
         Assert.That(line.Find("code.check-line-text").TextContent, Is.EqualTo("ShowPage"));
     }
 
+    /// <summary>A press can name its part, so a test finds it.</summary>
     [Test]
     public void APress_CanNameItsPart()
     {

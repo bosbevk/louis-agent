@@ -5,7 +5,7 @@
   "classes": {
     "types": [
       { "id": "area", "name": "FrameworkArea", "kind": "static, what a site calls",
-        "members": [ "+Framework(areas) SiteAreasBuilder" ] },
+        "members": [ "+Framework(areas) SiteAreasBuilder", "+Framework(areas, contents) SiteAreasBuilder" ] },
       { "id": "library", "name": "FrameworkLibrary", "kind": "static, the pages' assembly",
         "members": [ "+Assembly" ] },
       { "id": "contents", "name": "FrameworkContents", "kind": "static, the reading order",

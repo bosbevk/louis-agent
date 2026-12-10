@@ -9,9 +9,9 @@ using Microsoft.AspNetCore.Components;
 namespace LouisAgent.Web.Evals.Components.Marks;
 
 /// <summary>
-/// One mark of a turn. A fact is checked in code, so it reads as code; a criterion is the judge's, so it carries the
-/// judge's line of why and a Flip, which opens the box under it. A flipped mark says what it was flipped to, what the
-/// judge said and the note, and puts the judge's answer back with one press.
+/// One mark of a turn: a fact reads as code, a criterion carries the judge's line of why, and a flipped one says what
+/// it was flipped to and what the judge said. It offers Flip, Undo and the flip's note only to a page that handles
+/// them, so a page that hands down neither shows every mark read-only.
 /// </summary>
 /// <remarks>
 /// State down, events up: the line holds only whether its box is open, and hands a flip or an undo up to the page,
@@ -31,15 +31,15 @@ public partial class MarkLine
     [Parameter, EditorRequired]
     public MarkKind Kind { get; set; }
 
-    /// <summary>Where a criterion's mark is in its run, so it can be flipped; none draws no Flip.</summary>
+    /// <summary>Where a criterion's mark is in its run, so it can be flipped; none draws no Flip and no Undo.</summary>
     [Parameter]
     public MarkPlace? Place { get; set; }
 
-    /// <summary>Hands up a flip of this mark, with its note.</summary>
+    /// <summary>Hands up a flip of this mark, with its note; none draws no Flip.</summary>
     [Parameter]
     public EventCallback<FlipAsk> OnFlip { get; set; }
 
-    /// <summary>Hands up an undo of this mark's flip.</summary>
+    /// <summary>Hands up an undo of this mark's flip; none draws no Undo and no note.</summary>
     [Parameter]
     public EventCallback<MarkPlace> OnUndo { get; set; }
 
@@ -67,6 +67,12 @@ public partial class MarkLine
         }
     }
 
+    /// <summary>A person on this page can flip the mark: it has a place and the page handles a flip.</summary>
+    private bool CanFlip => Place is not null && OnFlip.HasDelegate;
+
+    /// <summary>A person on this page can undo the flip: it has a place and the page handles an undo.</summary>
+    private bool CanUndo => Place is not null && OnUndo.HasDelegate;
+
     /// <summary>Why a fact is marked so: code checked it.</summary>
     private static string FactInCode => EvalsWords.Words[EvalsPart.FactInCode];
 
@@ -79,8 +85,11 @@ public partial class MarkLine
     /// <summary>The judge's line of why, for a mark no one flipped.</summary>
     private string TheJudge => EvalsWords.Fill(EvalsPart.TheJudge, Mark.Reason);
 
-    /// <summary>What a flipped mark was flipped to.</summary>
-    private string FlippedTo => EvalsWords.Fill(EvalsPart.FlippedTo, MetWords(!Mark.Met));
+    /// <summary>
+    /// What a flipped mark was flipped to: yours where you can undo it, and only that a person did where you can't.
+    /// </summary>
+    private string FlippedTo =>
+        EvalsWords.Fill(CanUndo ? EvalsPart.FlippedTo : EvalsPart.APersonFlippedTo, MetWords(!Mark.Met));
 
     /// <summary>What the judge said before the flip, and why.</summary>
     private string JudgeSaid => EvalsWords.Fill(EvalsPart.JudgeSaid, MetWords(Mark.Met), Mark.Reason);

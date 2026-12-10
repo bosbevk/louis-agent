@@ -6,7 +6,8 @@
    figures under its turns. Previous and Next failed walk the run in its page's order, and one link opens the same
    conversation in the run before. A criterion's mark is flipped where it stands, and the run read again; how often
    it was flipped lately counts only the runs this run's judge marked. A run or a conversation the host doesn't have
-   is one line. Drawn with the framework's controls (ADR 0125). *@
+   is one line. The repeats' switch links at the admin's addresses, handed down. Drawn with the framework's controls
+   (ADR 0125). *@
 
 <PageTitle>@Conversation · Admin</PageTitle>
 
@@ -70,7 +71,9 @@ else if (Held is { } conversation && Open is { } repeat)
 {
     @if (conversation.Repeats.Count > 1)
     {
-        <RepeatSwitch Eval="@Eval" Run="@Run" Conversation="conversation" Open="repeat.Number"/>
+        <CascadingValue Value="Addresses">
+            <RepeatSwitch Conversation="conversation" Open="repeat.Number"/>
+        </CascadingValue>
     }
 
     @foreach (var (turn, number) in repeat.Turns.Select((turn, at) => (turn, at + 1)))
@@ -91,9 +94,10 @@ else if (Held is { } conversation && Open is { } repeat)
         <ChildContent>
             <Figures>
                 <Figure Name="@Word(EvalsPart.Took)" Value="@EvalsWords.FormatTime(repeat.SumTime())"/>
-                <Figure Name="@Word(EvalsPart.AgentCostName)" Value="@Cost"/>
-                <Figure Name="@Word(EvalsPart.FactsMet)" Value="@MetOf(repeat.CountFacts())"/>
-                <Figure Name="@Word(EvalsPart.CriteriaMet)" Value="@MetOf(repeat.CountCriteria())"/>
+                <Figure Name="@Word(EvalsPart.AgentCostName)"
+                        Value="@EvalsWords.SayCost(repeat.SumCost(), _run?.FindCurrency())"/>
+                <Figure Name="@Word(EvalsPart.FactsMet)" Value="@EvalsWords.SayMet(repeat.CountFacts())"/>
+                <Figure Name="@Word(EvalsPart.CriteriaMet)" Value="@EvalsWords.SayMet(repeat.CountCriteria())"/>
                 @if (repeat.CountFlips() > 0)
                 {
                     <Figure Part="conversation-flips" Name="@Word(EvalsPart.YourFlips)" Value="@FlipsOf(repeat)"/>

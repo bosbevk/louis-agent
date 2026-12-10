@@ -1,7 +1,8 @@
 # LouisAgent.Web.Evals — design
 
 > **Kind:** Razor library (`net11.0`, runs in the browser) · **Path:** `src/web/LouisAgent.Web.Evals/` ·
-> **References:** LouisAgent.Web, LouisAgent.Web.Docs, LouisAgent.Evals.Contracts · **Used by:** LouisAgent.Site, naming `.Evals()` among its areas
+> **References:** LouisAgent.Web, LouisAgent.Web.Docs, LouisAgent.Evals.Contracts · **Used by:** LouisAgent.Site, LouisAgent.SiteFramework and LouisAgent.CodeReview, each naming `.Evals()` among its areas, and
+> [LouisAgent.Web.Evals.Public](LouisAgent.Web.Evals.Public.md), whose public addresses answer its `IRunAddresses`
 
 ![The admin's eval pages: the routes read and every address in one place, the evals' page that starts a run, and the words its code picks](diagrams/LouisAgent.Web.Evals.svg)
 
@@ -17,7 +18,9 @@ and copy the conversation back to the eval file. It reads and calls what
 [LouisAgent.Evals.Contracts](LouisAgent.Evals.Contracts.md) holds them, and runs in the browser like the rest of the
 admin.
 
-A site takes it with one word among its areas, `.Evals()`, and louis-agent.dev does.
+A site takes it with one word among its areas, `.Evals()`, and louis-agent.dev, the framework's site and the
+code-review app do. A site that shows a run to every visitor takes the public pages apart, from
+[LouisAgent.Web.Evals.Public](LouisAgent.Web.Evals.Public.md), which draws the run with this project's parts.
 
 The doc follows a page from its data to what it draws: how a site takes the pages, how the routes are read, the
 evals' page and its cards, how a card starts a run, a run's page, better or worse, a re-grade, a conversation's
@@ -51,7 +54,7 @@ plain line.
 is escaped, so a name can't change an address's shape. A repeat is part of a conversation's address, never a `#`, so
 a repeat can be linked and the browser's Back works.
 
-![Its classes: the page reads the evals through the client, which reads the routes the addresses name; each eval is a card, and the words come from one place](diagrams/LouisAgent.Web.Evals-classes.svg)
+![Its classes: the page reads the evals through the client, which reads the routes the addresses name; each eval is a card, a run's row links where the page's IRunAddresses say, and the words come from one place](diagrams/LouisAgent.Web.Evals-classes.svg)
 
 ### 3. The evals' page
 
@@ -110,15 +113,29 @@ A line under them says which agent was asked, and whether its message carried th
 
 Every one of those figures is the run's own answer, asked of its records: the counts are `CountFacts` and
 `CountCriteria`, the time is `MeasureTimeSoFar`, and the costs are `SumCost` and `SumJudgeCost` in the currency
-`FindCurrency` names. A cost with no price reads "unknown", never 0.
+`FindCurrency` names. A cost with no price reads "unknown", never 0. How each is said is one saying of `EvalsWords`
+(section 11), so the run's page, the conversation's page, a turn's card and the public page say a figure alike.
 
 The conversations follow, in `RunConversations`, in the run's order: the failed ones first, then those that passed
 only after a person's flip, then the rest. Each is a `ConversationRow`, and the whole row links to the
 conversation's own address. It shows a tick or a cross, the conversation's id, its first ask, and
 how many of its repeats passed, "2 of 3 repeats". A failed one adds a line in the danger colour saying which repeat
-failed first and on what, in that repeat's first miss's own words: "Repeat 2, not met:" and the criterion, or
-"fact not met:" and the fact. A row is tagged "passed after your flip" in the theme's blue, and "now passes" or
-"now fails" against the run before.
+failed first and on what, in that repeat's first miss's own words, "Repeat 2 · not met · " and the criterion, or
+"fact not met" and the fact, with no colon, since a visitor reads the same row on the public page. A conversation that passed only after a flip gets a line in the theme's blue, and
+a row is tagged "now passes" or "now fails" against the run before.
+
+That blue line is the one thing the page that draws the rows decides. By itself a row says "Passed after a person's
+flip", since a row can't know who reads it. The run's page hands `RunConversations` the admin's own line, "Passed
+after your flip", which it hands each row, so the admin reads as it always has. A page that hands nothing, such as
+the public Evals page, keeps the row's own words, and a visitor never reads "your".
+
+Where a row links is the page's to say too. A row, and the repeat switch on a conversation's page, draw the same on
+every page, but the admin's conversation is at `/admin/evals/{eval}/runs/{run}/…` and a public one somewhere else.
+So each asks a small interface, `IRunAddresses`, for a conversation's address and a repeat's, and never builds one
+itself. The page hands its own down once, as a cascading value, which is how Blazor passes a value to every part
+beneath without each one passing it on. The run's page and the conversation's page hand `AdminRunAddresses`, which
+answers with `EvalAddress`'s admin addresses for this eval and run. This is the Strategy pattern: what varies, where
+a link goes, is one object the page chooses, so no part takes a flag and branches on which page it sits in.
 
 Under the conversations, `RunRows` lists the eval's runs as the API sends them, newest first. Each is a link with
 when it started, its kind, its repeats, the judge that marked it and how many conversations passed, so a change of
@@ -210,7 +227,9 @@ cross, the open one filled and marked with `aria-current`; a conversation of one
 repeat is a `TurnCard`: what was asked, a fold that says how many tool calls and names the tools, holding each
 call's input and result, the answer as the agent sent it, a quiet line with what the turn cost the agent and what
 judging it cost, the agent's error when the turn ended in one, and the turn's marks two to a row on a wide screen. A mark is a `MarkLine`: a fact in code type, "checked in code", or a
-criterion in words with the judge's line of why. The repeat's own figures close the page: how long its turns took,
+criterion in words with the judge's line of why, `The judge said "…"` in the judge's own words. Its tick is in the
+framework's green (`--web-ok`), which every theme sets in its light and its dark, and its cross in the red
+(`--bs-danger`). The repeat's own figures close the page: how long its turns took,
 their cost, and its facts and criteria met. A run, a conversation or a repeat the host doesn't have is one line
 that names it.
 
@@ -235,8 +254,14 @@ back with one press: "Flip to met?" (or "to not met?") with what a flip does, a 
 (ADR 0042). A refusal is a line in the API's words.
 
 A flipped mark is set off by a rule in the theme's blue (`--bs-info`): what it was flipped to, what the judge said
-and why, the note, how often its criterion was flipped in the last runs, and Undo the flip, which puts the judge's
-answer back. How often it was flipped counts only the last eight runs that this run's judge marked
+and why (`The judge said not met, "…"`), the note, how often its criterion was flipped in the last runs, and Undo the flip, which puts the judge's
+answer back.
+
+Flip, Undo and the note are drawn only where the page handles them. A mark shows Flip only when it was handed a
+handler for a flip (`OnFlip`), and Undo and the person's note only when it was handed one for an undo (`OnUndo`),
+each through `TurnCard`. The conversation's page hands both, so the admin draws as it always has. A page that hands
+neither, such as the public conversation page, draws every mark read-only: a flipped one says only what it was
+flipped to and what the judge said, never the note, which is a person's internal words. How often it was flipped counts only the last eight runs that this run's judge marked
 (`RunHistory.FindJudgedBy`), "You flipped this criterion in 1 of the last 2 runs", since a flip corrects one
 judge's mark and another judge's runs are another measure. Its tick is the answer that counts. The head says "Passed after your flip" when that is so, and the
 repeat's figures count the flips.
@@ -245,7 +270,10 @@ repeat's figures count the flips.
 
 The words the code picks are `EvalsWords`, one entry for each part of `EvalsPart`, as every page's words are
 (ADR 0132): a count says "1 repeat" or "3 repeats", a date is said in the browser's own time, and a length of
-time in its two largest parts, "33 s", "6 min 12 s" or "1 h 2 min". `MarkDot` is a mark
+time in its two largest parts, "33 s", "6 min 12 s" or "1 h 2 min". It also holds how a figure is said, so no page
+works one out where it stands (ADR 0123). `SayCost` gives a known cost as money and one no one knows as "unknown",
+never 0 (ADR 0007). `SayMet` gives a count of marks as "2 of 3". `SayPassedOf` gives the line under a run's big
+number, "of 4 passed", or "of 4 graded passed" for a run that didn't finish. `MarkDot` is a mark
 of a fact or a criterion, a tick or a cross with its words for a screen reader, so a mark is never told by colour
 alone.
 
@@ -259,7 +287,8 @@ src/web/LouisAgent.Web.Evals/
 ├── EvalsArea.cs   # .Evals(), the clock, and EvalsLibrary, the assembly the router is handed
 ├── Admin/         # EvalsLinks and EvalsCard: the sidebar's link and the home's card
 ├── Client/        # EvalsApi, RunStart, EvalAddress, MarkPlace, FlipBody: the routes read and called, and every
-│                  # address
+│   │              # address
+│   └── Addresses/ # IRunAddresses and AdminRunAddresses: where a run's links go, handed down by the page
 ├── Pages/         # EvalsPage, RunPage, ConversationPage
 ├── Components/    # each part with its styles, in a folder for the page it draws
 │   ├── Evals/     # EvalCard, RunAsk, NoEvalsCard: the evals' page and the ask before a live run
@@ -287,8 +316,9 @@ pages run over `EvalPagesHost`, a stub of every route they read and call, with a
 `Microsoft.Extensions.TimeProvider.Testing`, which also answers flips and re-grades and keeps more than one run.
 `Pages/Flips` holds a flip on a conversation's page and a run's row (`ConversationFlipTests`, `RunPageFlipTests`),
 `Components/Changes` a re-grade and better or worse (`RegradeTests`, `BetterOrWorseTests`), and
-`Components/Conversations` the copy (`CopyAsConversationTests`). It holds the runs list (`RunRowsTests`), a mark (`MarkDotTests`), the
-words (`EvalsWordsTests`), the area (`EvalsAreaTests`) and the admin's link and card (`EvalsLinksTests`,
+`Components/Conversations` the copy (`CopyAsConversationTests`). It holds the runs list (`RunRowsTests`), a mark (`MarkDotTests`),
+a conversation's row (`ConversationRowTests`: where it links, and its flipped line, a person's by default or the one
+handed down), the words and their sayings (`EvalsWordsTests`), the area (`EvalsAreaTests`) and the admin's link and card (`EvalsLinksTests`,
 `EvalsCardTests`). louis-agent.dev's own tests hold that its admin draws the evals' link and card.
 
 ## Limits and plans

@@ -12,10 +12,6 @@ namespace LouisAgent.Web.Evals.Components.Runs;
 /// </summary>
 public partial class RunConversations
 {
-    /// <summary>The eval the run belongs to.</summary>
-    [Parameter, EditorRequired]
-    public string Eval { get; set; } = "";
-
     /// <summary>The run.</summary>
     [Parameter, EditorRequired]
     public EvalRun Run { get; set; } = null!;
@@ -24,5 +20,13 @@ public partial class RunConversations
     [Parameter]
     public RunChange? Change { get; set; }
 
+    /// <summary>
+    /// What a row says of a conversation that passed only after a flip. A person's flip, unless the page says the
+    /// reader's own.
+    /// </summary>
+    [Parameter]
+    public string PassedAfterAFlipLine { get; set; } = EvalsWords.Words[EvalsPart.PassedAfterAPersonsFlip];
+
+    /// <summary>The panel's title.</summary>
     private static string Title => EvalsWords.Words[EvalsPart.ConversationsTitle];
 }

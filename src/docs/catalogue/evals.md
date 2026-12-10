@@ -63,7 +63,12 @@ read it on. A path is under `src/evals/LouisAgent.Evals/` unless it names anothe
 | A run | Its progress while it goes, its marks, its cost, the last eight runs as bars and the criteria missed most, with how often each was flipped | `src/web/LouisAgent.Web.Evals/Pages/RunPage.razor`, `Components/Changes/` |
 | A conversation | Each turn's answer, tool calls, facts and criteria, with the flip on each mark | `src/web/LouisAgent.Web.Evals/Pages/ConversationPage.razor` |
 | An area a site names | A site adds the pages with `.Evals()` among its areas, behind the admin | `src/web/LouisAgent.Web.Evals/EvalsArea.cs` |
+| A published run | A run a site publishes with its own files, `evals/{eval}.json`, and its note of the commit and why it was picked, read from the web root when the host draws the page and from the site's own address in the browser, as strictly as every reader of a run | `src/web/LouisAgent.Web.Evals.Public/Runs/PublishedRun.cs` |
+| The check before publishing | Every field of a run read, and every key, e-mail address outside example.com, path on someone's machine and flip note handed back with where it is | `src/web/LouisAgent.Web.Evals.Public/Checks/PublishedRunCheck.cs` |
+| The public area | A site adds the public evals with `.PublicEvals(eval, site)` among its areas, handing in its name and what it calls the page for the titles, with no admin and none of the admin's pages | `src/web/LouisAgent.Web.Evals.Public/PublicEvalsArea.cs` |
+| The public Evals section | How an agent is tested, and one published run read-only: louis-agent.dev shows the guide's run at `/evals` and the framework's site the framework Orbi's, each linked in its menu | `src/site/LouisAgent.Site/LouisAgentDevAreas.cs`, `src/site/LouisAgent.Site/wwwroot/evals/`, `src/site/LouisAgent.SiteFramework/FrameworkAreas.cs`, `src/site/LouisAgent.SiteFramework/wwwroot/evals/` |
 
 ---
 [Docs index](../README.md) · Related: [the catalogue](README.md), [LouisAgent.Evals](../projects/LouisAgent.Evals.md),
-[LouisAgent.Web.Evals](../projects/LouisAgent.Web.Evals.md), [Hosts and the API](hosts-and-api.md)
+[LouisAgent.Web.Evals](../projects/LouisAgent.Web.Evals.md),
+[LouisAgent.Web.Evals.Public](../projects/LouisAgent.Web.Evals.Public.md), [Hosts and the API](hosts-and-api.md)

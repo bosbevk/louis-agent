@@ -1,0 +1,71 @@
+{
+  "kind": "cards",
+  "title": "LouisAgent.Web.Evals.Public: the overview",
+  "caption": "What a site needs to show one of its runs in public: the page that explains the evals and shows the run, the run it publishes, read from its own files, the check that run passes first, and the public addresses of its conversations, all taken with one word among the site's areas.",
+  "cards": {
+    "rows": [
+      {
+        "cards": [
+          {
+            "id": "top",
+            "icon": "checks",
+            "title": "LouisAgent.Web.Evals.Public",
+            "code": ".PublicEvals(eval)",
+            "text": "One run a site publishes with its own files, read-only, for any visitor.",
+            "look": "highlight"
+          }
+        ]
+      },
+      {
+        "cards": [
+          {
+            "id": "page",
+            "icon": "browser",
+            "title": "The Evals pages",
+            "code": "PublicEvalsPage, PublicConversationPage",
+            "text": "/evals: how an agent is tested, then the published run, read-only. Each conversation on its own page, turn by turn, with the judge's reasons."
+          },
+          {
+            "id": "run",
+            "icon": "file",
+            "title": "The published run",
+            "code": "PublishedRun, PublishedRunNote, ISiteFiles",
+            "text": "evals/{eval}.json and its note, read from the site's own files, the web root on the server or its address in the browser, as strictly as every reader of a run."
+          },
+          {
+            "id": "check",
+            "icon": "shield",
+            "title": "The check",
+            "code": "PublishedRunCheck",
+            "text": "Every string of the run read, and every key, address, machine path and flip note handed back with where it is."
+          },
+          {
+            "id": "addresses",
+            "icon": "world",
+            "title": "The public addresses",
+            "code": "PublicRunAddresses",
+            "text": "A conversation at /evals/run/{conversation}, and a repeat one level deeper."
+          }
+        ]
+      }
+    ],
+    "links": [
+      {
+        "from": "top",
+        "to": "page"
+      },
+      {
+        "from": "top",
+        "to": "run"
+      },
+      {
+        "from": "top",
+        "to": "check"
+      },
+      {
+        "from": "top",
+        "to": "addresses"
+      }
+    ]
+  }
+}

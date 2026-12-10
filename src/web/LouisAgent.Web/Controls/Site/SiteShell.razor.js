@@ -35,8 +35,9 @@ const follow = (e) => {
     const target = id ? document.getElementById(id) : null;
     if (!target) return;
     // A section's own address (ADR 0107) is a move within this page: no router, the address bar shows where it went.
+    // A page whose places have no addresses has no base, and its "#id" links only scroll.
     e.preventDefault();
-    if (a.dataset.section) show(href);
+    if (a.dataset.section && base) show(href);
     goTo(target);
 };
 

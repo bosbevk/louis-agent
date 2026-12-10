@@ -5,15 +5,18 @@ using LouisAgent.Site.Pages;
 using LouisAgent.SiteApi;
 using LouisAgent.SiteApi.Resumes;
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.FileProviders;
 
 namespace LouisAgent.Site.Tests.Pages.Meta;
 
 /// <summary>
-/// FX125: every page the site serves has one h1, its main heading, as the host's prerender gives it to a search
-/// engine. The live check on 2026-11-10 found it on two pages of nineteen.
+/// Every page the site serves has one h1, its main heading, as the host's prerender gives it to a search engine.
 /// </summary>
 public partial class PageHeadingsTests
 {
+    /// <summary>The site's own files, which the host hands a page as its web root.</summary>
+    private static readonly string WebRoot = Path.Combine(TestPaths.RepoRoot, "src/site/LouisAgent.Site/wwwroot");
+
     /// <summary>Every page of the site, by its address.</summary>
     private static IEnumerable<TestCaseData> Pages() =>
         typeof(HomePage).Assembly.GetTypes()
@@ -26,8 +29,9 @@ public partial class PageHeadingsTests
     [TestCaseSource(nameof(Pages))]
     public async Task EveryPage_HasOneH1(Type page, string address)
     {
-        // The host's own list (FX155), with no folder for the CV, so it is the built-in one.
-        var prerenderer = new PagePrerenderer(services => SitePageServices.Register(services, new ResumeStore(null)));
+        // The host's own list, with no folder for the CV, so it is the built-in one.
+        var prerenderer = new PagePrerenderer(services => SitePageServices.Register(services, new ResumeStore(null)),
+            new PhysicalFileProvider(WebRoot));
 
         var rendered = await prerenderer.RenderAsync(page, new Uri(new Uri("https://louis-agent.dev"), address));
 

@@ -123,6 +123,16 @@ program hands it, finds the `SitePageAssemblies` the framework's web registered 
 pages of those assemblies beside the site's own, the first page of a route winning. `SitePageAssemblies` is a record in
 `LouisAgent.Api.Contracts`, which both the web and the API reference, so neither has to reference the other.
 
+**A page can read the site's own files.** Some pages show a file the site publishes beside them, such as the run the
+public Evals page reads from `evals/` in the web root. Such a page asks for the file by its path under the web root,
+through `ISiteFiles`, and gets nothing back when the site has no such file. The path is the file's own name, such as
+`evals/the guide.json`, never an address with its characters escaped. When the host draws the page,
+`PagePrerenderer` hands it `WebRootFiles`, which reads the file straight from the web root that `MapLouisAgentSite`
+passes it, the program's own `WebRootFileProvider`. So a search engine reads the page with the file's contents in it,
+and the host never asks itself over the network. In the browser no `ISiteFiles` is registered, and the public evals'
+area falls back to asking the site's own address, so the visitor reads the same file and no site wires either.
+`ISiteFiles` sits in `LouisAgent.Api.Contracts` beside `SitePageAssemblies`, for the same reason.
+
 **A page behind a sign-in is never drawn.** A route with a parameter is no page of its own, and neither is one under
 `/admin`, behind the admin key. A page behind a sign-in says so with Blazor's `[Authorize]`, as the profile page does,
 and is left out too, so it is never rendered for a search engine or offered to the guide as a place. The public
@@ -580,7 +590,7 @@ written in the sessions API's snake case.
 | `Endpoints/Sessions/ApprovalHandlers.cs` | `GET /v1/sessions/{id}/approvals` (where each request stands, read under the turn lock), `POST /v1/sessions/{id}/approvals/{requestId}/answer` (records one answer, a JSON receipt, runs nothing), `POST /v1/sessions/{id}/approvals/continue` (the turn the answers send, as SSE, refused while a request waits) and `POST /v1/sessions/{id}/skills/{name}/decide` (a decision about a skill the agent made); each finds the chat for its caller, and a visitor's own chat gets a 403 from each |
 | `Sessions/Requests/TurnInput.cs` | What opens a turn: the person's words, or their kept answers, and the engine's stream for it |
 | `Endpoints/ApiErrors.cs` | The one error body every endpoint returns |
-| `Site/` | A site's pages as HTML (F121): `SitePages.MapLouisAgentSite`, the one call; `SiteRoutes`, the page an address names, among the site's pages and those its areas bring through `SitePageAssemblies` (F164.1) (an address under `/admin` names none: a site's own admin page is never rendered for a search engine or listed for the guide, F142; nor does a page with `[Authorize]`, F164.1); `SitePageHandler`, the endpoint with the rendered pages it keeps; `PageShell`, the page put into `index.html`; `Cards/`, a page's own share card found by where its file is (`PageCards`, `PageCard`, F169.6); `Rendering/`, the page rendered with `HtmlRenderer` and a `HeadOutlet` (`PagePrerenderer`, `PrerenderRoot`, `RenderedPage`, and the stand-ins for navigation and scripts); `Places/` (F127.7, ADR 0121), every section, card and piece of the site's pages, read from those renders (`SitePlaces`, rendered once when first asked; `PlaceReader` and `HtmlTag`, plain string reading; `PlaceSearch`, word matching), which `MapLouisAgentSite` hands the engines' context for the site pack's `FindPlace`, and `SitePlaceSearch`, the open route a visitor's search asks (F164.2); `MarkupText`, the words of some markup both readers ask; `Reading/` (F126.3.3), a page as a message carries it (`PageReader`, `PageLinks`, `VisibleMarkup`, `ReadPages`, and `SitePageRoute`, the open route an eval's run asks) |
+| `Site/` | A site's pages as HTML (F121): `SitePages.MapLouisAgentSite`, the one call; `SiteRoutes`, the page an address names, among the site's pages and those its areas bring through `SitePageAssemblies` (F164.1) (an address under `/admin` names none: a site's own admin page is never rendered for a search engine or listed for the guide, F142; nor does a page with `[Authorize]`, F164.1); `SitePageHandler`, the endpoint with the rendered pages it keeps; `PageShell`, the page put into `index.html`; `Cards/`, a page's own share card found by where its file is (`PageCards`, `PageCard`, F169.6); `Rendering/`, the page rendered with `HtmlRenderer` and a `HeadOutlet` (`PagePrerenderer`, `PrerenderRoot`, `RenderedPage`, and the stand-ins for navigation and scripts); `Files/`, the site's own files a drawn page reads from the web root (`WebRootFiles`, the server's `ISiteFiles`); `Places/` (F127.7, ADR 0121), every section, card and piece of the site's pages, read from those renders (`SitePlaces`, rendered once when first asked; `PlaceReader` and `HtmlTag`, plain string reading; `PlaceSearch`, word matching), which `MapLouisAgentSite` hands the engines' context for the site pack's `FindPlace`, and `SitePlaceSearch`, the open route a visitor's search asks (F164.2); `MarkupText`, the words of some markup both readers ask; `Reading/` (F126.3.3), a page as a message carries it (`PageReader`, `PageLinks`, `VisibleMarkup`, `ReadPages`, and `SitePageRoute`, the open route an eval's run asks) |
 | `Endpoints/Workspace/WorkspaceEndpoints.cs` | `GET /v1/workspace/entries`, `GET /v1/workspace/file` (text within the host's `Api:Limits:WorkspaceFileBytes`, 1 MB by default; secret files listed but not readable) |
 | `Endpoints/Git/Changes/GitChangesEndpoints.cs` | `GET /v1/git/status`, `GET /v1/git/diff`, `POST /v1/git/stage` · `unstage` · `discard`: the working tree and the index |
 | `Endpoints/Git/Commits/GitCommitsEndpoints.cs` | `POST /v1/git/commits` (`201` with `Location`), `GET /v1/git/commits?count=` (the log across branches), `GET /v1/git/commits/{sha}` |
@@ -671,6 +681,12 @@ with none wears the site's own. `PageCardsTests` hold where a card is looked for
 root and a page with neither file have none. `SiteAddressOptionsTests` hold which settings count as an address. `SitePlaceSearchTests`
 hold the search: a word finds its places, a word too short finds none, and the route is open. `PlaceReaderTests` hold
 how a place's words are read.
+
+For the site's own files, `WebRootFilesTests` read a file back from a temporary web root, find one with a space in its
+name by that name, and find none where there is no file, and `PagePrerendererTests` draw a page that shows a file's text from the web root it was given.
+`SiteFilesOnTheHostTests` start a test server whose web root holds a published run, with the public evals among the
+site's areas, and check that `/evals` and a conversation's deep link answer with the run in the page, and that the
+run's file answers as JSON.
 
 A streamed turn is still checked by hand, in the browser.
 

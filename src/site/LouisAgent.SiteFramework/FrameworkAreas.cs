@@ -2,7 +2,12 @@ using LouisAgent.SiteFramework.Layout;
 using LouisAgent.Web.Budgets;
 using LouisAgent.Web.Components.Areas;
 using LouisAgent.Web.Docs;
+using LouisAgent.Web.Docs.Contents;
 using LouisAgent.Web.Evals;
+using LouisAgent.Web.Evals.Public;
+using LouisAgent.Web.Evals.Public.Runs;
+using LouisAgent.Web.Evals.Public.Words;
+using LouisAgent.Web.Evals.Public.Words.Parts;
 using LouisAgent.Web.Framework;
 using LouisAgent.Web.Places;
 using LouisAgent.Web.Themes.Flat;
@@ -11,9 +16,8 @@ namespace LouisAgent.SiteFramework;
 
 /// <summary>
 /// What the framework's own site is made of: the flat theme alone, so the site always opens flat and the visitor picks
-/// only light or dark (Louis: "this ones default will be the flat white theme", then "this must always load flat so no
-/// glass theme here yet"), the framework's pages, the package it turns on as a site turns on the accounts, and an
-/// admin behind the admin key, the framework's frame with this site's name, holding the evals' pages (F126.5.2).
+/// only light or dark, the framework's pages, an admin with the evals' pages behind the admin key, and the framework
+/// Orbi's published run for every visitor.
 /// </summary>
 /// <remarks>
 /// Composition Root (Seemann): the one place the site says which parts it uses. The browser's program, the host's
@@ -36,12 +40,32 @@ public static class FrameworkAreas
     public const string LicenceAddress = RepositoryAddress + "#licence";
 
     /// <summary>
-    /// Names the site's areas: flat, the framework's pages, where their doc links lead, the repo on GitHub
-    /// until the docs have a site of their own, the admin with the evals' pages, and every place on the pages with its
-    /// own address, the Overview's under its home word.
+    /// Names the site's areas: flat, the framework's pages with Evals in the menu after Cost and evals, where their doc
+    /// links lead, the repo on GitHub until the docs have a site of their own, the admin with the evals' pages, the
+    /// framework Orbi's published run at <c>/evals</c> for every visitor, and every place on the pages with its own
+    /// address, the Overview's under its home word.
     /// </summary>
     public static void Name(SiteAreasBuilder areas) =>
-        areas.Flat().Framework().Docs(DocsAddress.GitHub(Repository, "main"))
-            .Admin(typeof(AdminLayout)).Evals().Budgets()
+        areas.Flat().Framework(contents => contents.InsertAfter(CostAndEvals, EvalsInTheMenu))
+            .Docs(DocsAddress.GitHub(Repository, "main"))
+            .Admin(typeof(AdminLayout)).Evals().Budgets().PublicEvals(PublishedEval, EvalsSite)
             .Places(Home, typeof(App).Assembly);
+
+    /// <summary>
+    /// The eval whose run the site publishes at <c>/evals</c>: the framework Orbi's, the agent beside every page.
+    /// </summary>
+    private const string PublishedEval = "framework";
+
+    /// <summary>The name every page's title ends with, the Evals page's too.</summary>
+    private const string SiteName = "louis-agent";
+
+    /// <summary>The site the Evals pages are titled by: its name, and the page's menu name, as every page here is.</summary>
+    private static readonly PublicEvalsSite EvalsSite = new(SiteName, PublicEvalsWords.Words[PublicEvalsPart.Name]);
+
+    /// <summary>The framework's page that tells of the evals, which the Evals page follows in the menu.</summary>
+    private const string CostAndEvals = "/cost-and-evals";
+
+    /// <summary>The Evals page's line in the menu, by the name the page gives itself.</summary>
+    private static readonly DocsEntry EvalsInTheMenu =
+        new(PublicEvalsWords.Words[PublicEvalsPart.Name], PublicRunAddresses.EvalsPage);
 }

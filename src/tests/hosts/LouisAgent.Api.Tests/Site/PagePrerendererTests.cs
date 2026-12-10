@@ -1,14 +1,16 @@
+using LouisAgent.Api.Contracts.Site;
 using LouisAgent.Api.Site.Rendering;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.FileProviders;
 
 namespace LouisAgent.Api.Tests.Site;
 
 /// <summary>
-/// The framework renders a site's page to HTML on the server (F121), so a search engine that runs no script gets the
-/// page's own title, description and words: the page beside a head outlet, its scripts never run.
+/// The framework renders a site's page to HTML on the server, so a search engine that runs no script gets the page's
+/// own title, description and words: the page beside a head outlet, its scripts never run, the site's files at hand.
 /// </summary>
 public class PagePrerendererTests
 {
@@ -56,7 +58,7 @@ public class PagePrerendererTests
         protected override void OnInitialized() => throw new InvalidOperationException("broken");
     }
 
-    private static PagePrerenderer Prerenderer() => new(_ => { });
+    private static PagePrerenderer Prerenderer() => new(_ => { }, new NullFileProvider());
 
     /// <summary>
     /// The page comes out with its own title and description, and its words in the body, never its head.
@@ -75,13 +77,13 @@ public class PagePrerendererTests
             Assert.That(page.Body, Does.Not.Contain("<title>").And.Not.Contain("name=\"description\""));
             Assert.That(page.Schemas,
                 Is.EqualTo(new[] { "<script type=\"application/ld+json\">{\"@type\":\"WebSite\"}</script>" }),
-                "its structured data comes out of the head whole (F123)");
+                "its structured data comes out of the head whole");
         });
     }
 
     /// <summary>
     /// Blazor keeps only the last head a page writes, so a second one pushes the description out and the page would be
-    /// served as the plain shell (F123): why a page writes its whole head through the framework's one <c>PageHead</c>.
+    /// served as the plain shell: why a page writes its whole head through the framework's one <c>PageHead</c>.
     /// </summary>
     [Test]
     public async Task TwoHeads_OnlyTheLastReachesTheHead()
@@ -115,11 +117,28 @@ public class PagePrerendererTests
     [Test]
     public async Task TheSitesServices_ReachThePage()
     {
-        var prerenderer = new PagePrerenderer(services => services.AddSingleton(new SiteWord("from the site")));
+        var prerenderer = new PagePrerenderer(services => services.AddSingleton(new SiteWord("from the site")),
+            new NullFileProvider());
 
         var page = await prerenderer.RenderAsync(typeof(WordPage), Address);
 
         Assert.That(page!.Body, Does.Contain("from the site"));
+    }
+
+    /// <summary>A page that reads one of the site's own files gets it from the web root the host names.</summary>
+    [Test]
+    public async Task ThePagesSiteFiles_AreReadFromTheWebRoot()
+    {
+        string root = Path.Combine(Path.GetTempPath(), $"prerender-files-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(Path.Combine(root, "evals"));
+        await File.WriteAllTextAsync(Path.Combine(root, "evals", "guide.json"), "a published run");
+        using var webRoot = new PhysicalFileProvider(root);
+
+        var page = await new PagePrerenderer(_ => { }, webRoot).RenderAsync(typeof(FilePage), Address);
+
+        Assert.That(page, Is.Not.Null, "the page renders with the site's files");
+        Assert.That(page!.Body, Does.Contain("a published run"));
+        Directory.Delete(root, recursive: true);
     }
 
     /// <summary>A service a site registers.</summary>
@@ -131,5 +150,23 @@ public class PagePrerendererTests
         [Inject] private SiteWord Word { get; set; } = null!;
 
         protected override void BuildRenderTree(RenderTreeBuilder builder) => builder.AddContent(0, Word.Text);
+    }
+
+    /// <summary>A page that shows the text of one of the site's own files.</summary>
+    private sealed class FilePage : ComponentBase
+    {
+        private string _text = "";
+
+        [Inject] private ISiteFiles Files { get; set; } = null!;
+
+        /// <summary>Reads the file before the page is drawn.</summary>
+        protected override async Task OnInitializedAsync()
+        {
+            await using var stream = await Files.OpenReadAsync("evals/guide.json");
+            using var reader = new StreamReader(stream!);
+            _text = await reader.ReadToEndAsync();
+        }
+
+        protected override void BuildRenderTree(RenderTreeBuilder builder) => builder.AddContent(0, _text);
     }
 }

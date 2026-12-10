@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text;
 using System.Text.Json;
+using System.Web;
 using LouisAgent.SiteNow;
 using LouisAgent.SiteNow.Reading.Notion;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -9,6 +10,33 @@ namespace LouisAgent.SiteNow.Tests.Reading.Notion;
 
 public class NotionRepoTests
 {
+    /// <summary>
+    /// Notion's query sends only each page's title unless the request names the properties it wants, so every page of
+    /// the query names each property the report is built from.
+    /// </summary>
+    [Test]
+    public async Task ReadAsync_NamesEveryPropertyItReads()
+    {
+        string[] read =
+        [
+            "Name", "Public on /now", "Kind", "Milestone number", "Status", "Expected", "Roadmap references",
+            "Work ID", "Phase detail", "Fix details", "Children planned", "Phase", "Completed on"
+        ];
+        var handler = new NotionHandler(Response(Page([], true, "next-page")), Response(Page()));
+        var repo = Repository(handler);
+
+        await repo.ReadAsync(CancellationToken.None);
+
+        var named = handler.Requests
+            .Select(request => HttpUtility.ParseQueryString(request.Address!.Query).GetValues("filter_properties") ?? [])
+            .ToArray();
+        Assert.Multiple(() =>
+        {
+            Assert.That(named, Has.Length.EqualTo(2));
+            Assert.That(named, Has.All.EquivalentTo(read));
+        });
+    }
+
     [Test]
     public async Task ReadAsync_UsesTheReadOnlyConnectionAndFollowsEveryCursor()
     {
@@ -319,7 +347,7 @@ public class NotionRepoTests
     {
         private readonly Queue<HttpResponseMessage> _responses = new(responses);
 
-        public List<(string? Version, string? Authorization, string Body)> Requests { get; } = [];
+        public List<(string? Version, string? Authorization, string Body, Uri? Address)> Requests { get; } = [];
         public TaskCompletionSource FirstRequest { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,
@@ -327,7 +355,7 @@ public class NotionRepoTests
         {
             var body = await request.Content!.ReadAsStringAsync(cancellationToken);
             Requests.Add((request.Headers.TryGetValues("Notion-Version", out var versions) ? versions.Single() : null,
-                request.Headers.Authorization?.ToString(), body));
+                request.Headers.Authorization?.ToString(), body, request.RequestUri));
             FirstRequest.TrySetResult();
             return _responses.Dequeue();
         }

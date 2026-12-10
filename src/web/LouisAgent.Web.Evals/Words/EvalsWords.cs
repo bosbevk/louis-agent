@@ -1,12 +1,16 @@
 using System.Globalization;
+using LouisAgent.Evals.Contracts.Runs;
+using LouisAgent.Evals.Contracts.Runs.Answers;
 using LouisAgent.Evals.Contracts.Runs.Models;
 using LouisAgent.Web.Evals.Words.Parts;
+using LouisAgent.Web.Usage;
 using LouisAgent.Web.Words;
 
 namespace LouisAgent.Web.Evals.Words;
 
 /// <summary>
-/// The words the eval pages' code picks, one entry a part, and how a count and a time are said on them.
+/// The words the eval pages' code picks, one entry a part, and how a count, a time, a cost and a count of marks are
+/// said on them.
 /// </summary>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0132-words-come-from-a-dictionary-factory.md">ADR 0132: words come from a dictionary factory</seealso>
 public static class EvalsWords
@@ -65,16 +69,18 @@ public static class EvalsWords
         EvalsPart.FlipNoteLabel => "Why, in one line, if you want to say",
         EvalsPart.DontFlip => "Don't flip",
         EvalsPart.FlippedTo => "You flipped this to {0}.",
-        EvalsPart.JudgeSaid => "The judge said {0}: \"{1}\"",
+        EvalsPart.APersonFlippedTo => "A person flipped this to {0}.",
+        EvalsPart.JudgeSaid => "The judge said {0}, \"{1}\"",
         EvalsPart.YourNote => "Your note: {0}",
         EvalsPart.UndoTheFlip => "Undo the flip",
         EvalsPart.PassedAfterYourFlip => "Passed after your flip",
+        EvalsPart.PassedAfterAPersonsFlip => "Passed after a person's flip",
         EvalsPart.Passed => "Passed",
         EvalsPart.Failed => "Failed",
         EvalsPart.ConversationHead => "{0}. {1} of {2} passed. This is repeat {3}.",
         EvalsPart.YourFlips => "Your flips",
         EvalsPart.FactInCode => "Fact, checked in code",
-        EvalsPart.TheJudge => "The judge: {0}",
+        EvalsPart.TheJudge => "The judge said \"{0}\"",
         EvalsPart.ThisRepeat => "This repeat",
         EvalsPart.FactsMet => "Facts met",
         EvalsPart.CriteriaMet => "Criteria met",
@@ -87,6 +93,7 @@ public static class EvalsWords
         EvalsPart.NoConversation => "This run has no conversation {0}.",
         EvalsPart.NoRepeat => "This conversation has no repeat {0}.",
         EvalsPart.RepeatNumber => "Repeat {0}",
+        EvalsPart.MissLine => "{0} · {1} · {2}",
         EvalsPart.RepeatsPassed => "{0} of {1}",
         EvalsPart.RunsTitle => "This eval's runs",
         EvalsPart.RunPassed => "{0} of {1} passed",
@@ -188,6 +195,18 @@ public static class EvalsWords
     public static string SayModel(ResolvedModel? model) => model is null
         ? Words[EvalsPart.NoJudge]
         : Fill(EvalsPart.ModelLine, model.Provider, model.Model, model.Thinking);
+
+    /// <summary>A cost as money, or "unknown" when no one knows it, never 0 (ADR 0007).</summary>
+    public static string SayCost(decimal? cost, string? currency) =>
+        cost is { } amount ? UsageFormat.Money(amount, currency) : Words[EvalsPart.Unknown];
+
+    /// <summary>How many marks were met, of how many: "2 of 3".</summary>
+    public static string SayMet(MarkCount count) => Fill(EvalsPart.MetOf, count.Met, count.Of);
+
+    /// <summary>Under a run's big number: "of 4 passed", or "of 4 graded passed" for a run that didn't finish.</summary>
+    public static string SayPassedOf(EvalRun run) => Fill(
+        run.Status == RunStatus.Finished ? EvalsPart.OfThatPassed : EvalsPart.OfThatGradedPassed,
+        run.Conversations.Count);
 
     /// <summary>A part's words with its holes filled, in order, the same in every culture.</summary>
     public static string Fill(EvalsPart part, params object[] holes) =>

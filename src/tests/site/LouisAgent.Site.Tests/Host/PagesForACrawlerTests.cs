@@ -7,14 +7,16 @@ using LouisAgent.SiteApi;
 using LouisAgent.SiteApi.Resumes;
 using LouisAgent.Web.Components.Site.Showroom;
 using LouisAgent.Web.Controls.Site.Showroom;
+using LouisAgent.Web.Evals.Public.Pages;
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.FileProviders;
 
 namespace LouisAgent.Site.Tests.Host;
 
 /// <summary>
-/// FX155: a search engine runs no script, so it reads the page the host renders itself. That page is drawn with the
-/// services the host hands it, and the host's list lacked the site's demos. So the showroom's start reached a crawler
-/// with no demo in it. These tests draw each page with the host's own list, the one the program uses.
+/// A search engine runs no script, so it reads the page the host renders itself, drawn with the services the host
+/// hands it. These tests draw each page with the host's own list, the one the program uses, so a page that needs a
+/// service the list lacks fails here rather than reaching a crawler empty.
 /// </summary>
 /// <remarks>
 /// What is read here is what the host serves: a page drawn once, at its own route, and without its layout. So a
@@ -22,6 +24,9 @@ namespace LouisAgent.Site.Tests.Host;
 /// </remarks>
 public class PagesForACrawlerTests
 {
+    /// <summary>The site's own files, which the host hands a page as its web root.</summary>
+    private static readonly string WebRoot = Path.Combine(TestPaths.RepoRoot, "src/site/LouisAgent.Site/wwwroot");
+
     /// <summary>Every page of the site, by its address.</summary>
     private static IEnumerable<TestCaseData> Pages() =>
         typeof(HomePage).Assembly.GetTypes()
@@ -36,7 +41,8 @@ public class PagesForACrawlerTests
     private static async Task<string?> BodyAt(Type page, string route)
     {
         // No folder: the CV is the built-in one, as on a host where none was saved.
-        var prerenderer = new PagePrerenderer(services => SitePageServices.Register(services, new ResumeStore(null)));
+        var prerenderer = new PagePrerenderer(services => SitePageServices.Register(services, new ResumeStore(null)),
+            new PhysicalFileProvider(WebRoot));
         var rendered = await prerenderer.RenderAsync(page, new Uri(new Uri("https://louis-agent.dev"), route));
         return rendered?.Body;
     }
@@ -48,6 +54,18 @@ public class PagesForACrawlerTests
     [TestCaseSource(nameof(Pages))]
     public async Task EveryPage_IsDrawn(Type page, string route) =>
         Assert.That(await BodyAt(page, route), Is.Not.Null, "the page renders with the host's services");
+
+    /// <summary>
+    /// The Evals page reaches a crawler with the guide's published run: its conversations, each linking to its own
+    /// public page.
+    /// </summary>
+    [Test]
+    public async Task TheEvalsPage_HasTheGuidesRun()
+    {
+        string? body = await BodyAt(typeof(PublicEvalsPage), "/evals");
+
+        Assert.That(body ?? "", Does.Contain("href=\"/evals/run/guide-what-is\""));
+    }
 
     /// <summary>
     /// The showroom's start reaches a crawler with its demos: each business named, with its window's look at its

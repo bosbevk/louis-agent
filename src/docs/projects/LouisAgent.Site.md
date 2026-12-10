@@ -1,7 +1,8 @@
 # LouisAgent.Site — design
 
 > **Kind:** web app (Blazor WebAssembly), and its host `LouisAgent.SiteApi` · **Path:** `src/site/` · **References:**
-> `LouisAgent.Web`, `LouisAgent.Web.Themes`, `LouisAgent.Web.Places`, the guide (`LouisAgent.Identities.Guide`); the
+> `LouisAgent.Web`, `LouisAgent.Web.Themes`, `LouisAgent.Web.Places`, the public evals
+> (`LouisAgent.Web.Evals.Public`), the guide (`LouisAgent.Identities.Guide`); the
 > host also the framework's API, core's web, telemetry, Anthropic and Ollama, `LouisAgent.SiteNow`, the showroom's identities
 > (`LouisAgent.Identities.Showroom`), and the docs, leads and site packs · **Runs:** louis-agent.dev, the review copy
 > on 127.0.0.1:5080, and Rider's run profile on 127.0.0.1:5083
@@ -105,8 +106,11 @@ hold the script, both apps' yaml and the workflow. The how-to is [Deploy the sit
 The whole site is named in one place, `LouisAgentDevAreas.Name`. It turns on the showroom with the site's three
 demos. It names the part of the site each page is, so the guide knows how to lead: it sells on every page, and
 guides on `/demos` and on each demo's page. It gives the guide's bar its four chips, and opens the bar when the
-pointer is on it. It turns on the admin with the overview counting leads, and adds the CV's area. It gives every
-place on the pages its own address. It offers the framework's three themes, After hours first, so After hours is
+pointer is on it. It turns on the admin with the overview counting leads, and adds the CV's area. It shows the
+guide's eval in public, with `.PublicEvals("guide", EvalsSite)`, handing in its own name with the page's, "How an AI
+agent is tested", since the site names each page for what the visitor gets, so the tab reads "How an AI agent is
+tested · louis-agent" like the rest of its pages, and every visitor can read at `/evals` how the guide is tested
+and one real run of it (part 8 tells what that page shows). It gives every place on the pages its own address. It offers the framework's three themes, After hours first, so After hours is
 what a first visit gets, then glass, then flat, which a visitor picks on the look switch and the browser remembers.
 And it names its style by the visitor's clock, `StyleByClock()`: until a visitor picks a style, the page opens dark,
 the street at night, from five in the afternoon until eight in the morning, and light, at dusk, by day. Its
@@ -130,7 +134,7 @@ Every page is built from `Band`s, one per section, each with an id in words. So 
 address, and the guide can take a visitor straight there. The site names its places among its areas, with
 `.Places(Home, typeof(App).Assembly)`, the landing's under the word `home`, as in `/home/welcome`. The router draws a
 place opened afresh in its own page's layout ([LouisAgent.Web.Places](LouisAgent.Web.Places.md)). The sitemap lists
-the pages, one address each, and a test writes it from the pages. A section's address answers its page, and names the
+the pages, one address each, the public Evals page at `/evals` among them, and a test writes it from the pages. A section's address answers its page, and names the
 page as the original, so a search engine isn't handed a copy of the page at every section (ADR 0128).
 
 A grid where each item had a summary and a story is a deck of cards that open.
@@ -158,10 +162,21 @@ The films aren't on the site any more either, which leaves their export tool stu
 ### 8. The landing: selling first, the framework as proof
 
 The site sells first, and the framework is the proof, told on the framework's own site. The menu reads Home, Demos,
-Framework, Theme, What's new, Work with us and Contact. Home is there so every page has a plain way back to the landing, since
+Framework, Theme, Evals, What's new, Work with us and Contact. Home is there so every page has a plain way back to the landing, since
 the name in the corner doesn't look like a link. Demos opens a short menu: all demos, then each of the three
 businesses. Framework leads to framework.louis-agent.dev. Theme leads to `/framework/theme`, where every button,
-switch and card the site is built from stands working, to press and try, in the look the visitor picked. At the
+switch and card the site is built from stands working, to press and try, in the look the visitor picked.
+
+Evals leads to `/evals`, the framework's public Evals page, by the name that page's own words give it. It explains
+how an AI agent is tested here, then shows one real run of the guide's eval as it came out, misses included, and
+each conversation opens on a page of its own, turn by turn, with the judge's reasons. The run is a file the site
+publishes with its own files, `wwwroot/evals/guide.json`, copied from a run on this PC, with
+`wwwroot/evals/guide.note.json` beside it saying the commit the run was made on and why it was picked. The live site
+runs no evals, so nothing there changes it: a new run is published by copying a new file and deploying the site
+([Run an eval](../guides/run-an-eval.md#publish-a-run) says how, and what to read in it first). How the page reads
+the file and draws the run is in [LouisAgent.Web.Evals.Public](LouisAgent.Web.Evals.Public.md).
+
+At the
 header's end a three-line button opens the settings, a thin glass bar under the header that holds the look switches
 alone. The CV is reached from the Work with us page's band about who builds it.
 
@@ -314,7 +329,7 @@ The facts are data in `Content/Trust/`, and every one in place names the file of
 opens. So the page can only say what the code does. One `FactBand` draws each part from its list. The footer links
 Trust right after Privacy, and the guide sends someone who asks about security or backups there.
 
-Right after Trust, the footer links *What's new* at `/now`, and the menu has it too, between Theme and Work with us.
+Right after Trust, the footer links *What's new* at `/now`, and the menu has it too, between Evals and Work with us.
 It shows the work going on behind the site as it happens: what we're working on and how far each piece is, what we
 finished in the last three weeks, day by day, and what comes next. Nobody writes it. The page is the framework's
 live now board under the page's heading, and the board asks the site's own host for the report, which the host read
@@ -558,9 +573,9 @@ The place to look a file up. The site is `src/site/LouisAgent.Site/`, and its ho
 | `Resumes/` | The CV's records by concern (`Basics/`, `History/`, `Skills/`, `Privacy/`), `ResumeReader`, `ResumeDates`, where a page gets it (`Sources/`) and the editor's draft (`Drafts/`) |
 | `Admin/` | The site's own area of the admin: `ResumeArea`, its link and card, `ResumeEditor` at `/admin/resume`, the page inside it (`ResumeSheet`) and `Forms/OffPageForm`; outside `Pages/`, so the page rules don't count it |
 | `Content/` | `SiteFacts`, the site's facts for search engines; `Cv` and `cv.json`, the CV the site is built with; `Trust/` (`TrustFact`, `TrustFacts`, `DataHandlers`), what the trust page says; `WorkWithUs/` (`WorkWithUsWords`, `WorkTile`, `PaymentShare`, and their parts' enums in `Parts/`), what the Work with us page says; `Landing/` (`LandingWords`, `DrawnStep`, and its parts' enums in `Parts/`), what the landing's lists say; `Now/` (`NowPageWords`, `NowBoardWords`, and the page's parts' enum in `Parts/`), what What's new says |
-| `LouisAgentDevAreas.cs` | The site's areas: the showroom, the focuses, the guide's chips, the bar opening under the pointer, the admin and the CV's area, its places, and glass, flat and After hours |
+| `LouisAgentDevAreas.cs` | The site's areas: the showroom, the focuses, the guide's chips, the bar opening under the pointer, the admin and the CV's area, the public evals with the guide's run, its places, and glass, flat and After hours |
 | `Styles/app.scss` | The framework's Sass, the three themes, the paper sheets and the landing's street, `landing/_street.scss` ([ADR 0085](../adr/0085-styles-are-written-in-sass.md)); the build makes `wwwroot/css/app.css` |
-| `wwwroot/` | `index.html` with its link card, the brand, the icons, the showroom's photos and the demos' website pictures, the landing's streets and step drawings in `images/landing/`, the recordings, `sitemap.xml` and `robots.txt`; the CSS is built, and isn't in git |
+| `wwwroot/` | `index.html` with its link card, the brand, the icons, the showroom's photos and the demos' website pictures, the landing's streets and step drawings in `images/landing/`, the recordings, the guide's published run and its note in `evals/`, `sitemap.xml` and `robots.txt`; the CSS is built, and isn't in git |
 | `LouisAgent.SiteApi/Program.cs` | The host |
 | `LouisAgent.Agents.Guide/`, `LouisAgent.Agents.Showroom/` | What the host runs: `AddGuide()` and the three businesses' Add methods, each an identity and the packs it asks for |
 | `LouisAgent.SiteApi/SitePageServices.cs` | What a page the host draws asks for |
@@ -650,6 +665,13 @@ records, and that on the server it draws its heading and says it is fetching. `C
 that the headings are the site's own while the board still shows the ids, and that the page's title is its menu name,
 then the site's. `Layout/SiteLayoutTests` hold the menu link and the footer link right after Trust, and
 `Pages/Meta/PageTitlesTests` and `Pages/SitePagesTests` the page's title and heading.
+
+The public Evals page is held in four places. `Layout/SiteLayoutTests` holds the menu's Evals, by the page's own
+name, and `Layout/SiteRouterTests` that `/evals` and a conversation's page are the framework's public ones.
+`Host/PagesForACrawlerTests` holds that the host draws `/evals` with the guide's run in it, each conversation linked.
+And `Guide/Evals/PublishedGuideRunTests` reads the published file as a finished run of the guide's eval, with the
+run's own strict options, runs the check before publishing over every field of it and expects no problem, reads the
+note's commit and reason, and holds that the site's reader finds both.
 
 `Components/Guide/GuideKnowsTheSiteTests` holds the guide's voice to every page, and holds this doc to the offer in
 part 9. `Guide/*Tests` hold the guide's identity, skills, focuses and bar. `Styles/StylesheetTests` reads what the

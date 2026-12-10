@@ -20,7 +20,7 @@
         }
         @if (Conversation.PassedAfterAFlip())
         {
-            <ToneText Part="conversation-flipped" Text="@PassedAfterYourFlip" Tone="Tone.Info"/>
+            <ToneText Part="conversation-flipped" Text="@PassedAfterAFlipLine" Tone="Tone.Info"/>
         }
         @if (MissLine is { } miss)
         {

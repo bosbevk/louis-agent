@@ -13,8 +13,9 @@
         "members": [ "+Path string", "+ChildContent RenderFragment" ] },
       { "id": "links", "name": "DocLinks", "kind": "the line a section ends with" },
       { "id": "contents", "name": "DocsContents", "kind": "record, the pages in reading order",
-        "members": [ "+Groups, Pages", "+FindEntry(address) DocsEntry?", "+FindBefore, FindAfter" ] },
-      { "id": "group", "name": "DocsGroup", "kind": "record, a group of the menu" },
+        "members": [ "+Groups, Pages", "+FindEntry(address) DocsEntry?", "+FindBefore, FindAfter", "+InsertAfter(address, entry) DocsContents" ] },
+      { "id": "group", "name": "DocsGroup", "kind": "record, a group of the menu",
+        "members": [ "+Label, Entries", "+InsertAfter(page, entry) DocsGroup" ] },
       { "id": "entry", "name": "DocsEntry", "kind": "record, one page", "members": [ "+Title, Address", "+Holds(path) bool" ] },
       { "id": "menu", "name": "DocsMenu", "kind": "the left column" },
       { "id": "turn", "name": "PageTurn", "kind": "a page's foot" }

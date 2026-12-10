@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <!-- The public eval pages: a run a site publishes with its own files, read from the site's own address, the check
+       it passes before it is published, and the public addresses of its conversations. A site that names the public
+       evals among its areas takes it; a site that doesn't ships none of it, and the admin's eval pages are never in
+       its router through it. -->
+  <PropertyGroup>
+    <RootNamespace>LouisAgent.Web.Evals.Public</RootNamespace>
+    <!-- Not a package yet (ADR 0130): no product outside this repository publishes a run. -->
+    <IsPackable>false</IsPackable>
+    <!-- A component Razor can't find would be drawn as a plain HTML tag, and the build would still pass. -->
+    <WarningsAsErrors>$(WarningsAsErrors);RZ10012</WarningsAsErrors>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <SupportedPlatform Include="browser" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The admin's eval parts the public pages draw a run with, the addresses they hand down, and through it the
+         framework's web and a run's records. -->
+    <ProjectReference Include="..\LouisAgent.Web.Evals\LouisAgent.Web.Evals.csproj" />
+
+    <!-- This project's design doc, shown under docs/ in the IDE's solution explorer; nothing is built or copied. -->
+    <None Include="..\..\docs\projects\LouisAgent.Web.Evals.Public.md" Link="docs\LouisAgent.Web.Evals.Public.md" />
+  </ItemGroup>
+
+</Project>

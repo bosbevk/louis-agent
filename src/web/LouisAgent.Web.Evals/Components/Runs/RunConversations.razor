@@ -1,12 +1,12 @@
 @* A run's conversations, failed first, then those passed after a flip, then the rest, each a row that says whether it
-   now passes or now fails against the run before (F126.4). Drawn with the framework's controls (ADR 0125). *@
+   now passes or now fails against the run before. Drawn with the framework's controls (ADR 0125). *@
 <Panel Part="run-conversations">
     <Title>@Title</Title>
     <ChildContent>
         @foreach (var conversation in Run.OrderFailedFirst())
         {
-            <ConversationRow @key="conversation.Id" Eval="@Eval" Run="@Run.Id" Conversation="conversation"
-                             Change="Change"/>
+            <ConversationRow @key="conversation.Id" Conversation="conversation" Change="Change"
+                             PassedAfterAFlipLine="@PassedAfterAFlipLine"/>
         }
     </ChildContent>
 </Panel>

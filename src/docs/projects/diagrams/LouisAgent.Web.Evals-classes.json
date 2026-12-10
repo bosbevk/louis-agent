@@ -1,7 +1,7 @@
 {
   "kind": "classes",
   "title": "LouisAgent.Web.Evals: its classes",
-  "caption": "The pages read through the client, which reads the routes the addresses name; each eval is a card, each conversation of a run a row, and the words come from one place.",
+  "caption": "The pages read through the client, which reads the routes the addresses name; each eval is a card, each conversation of a run a row that links where the page's addresses say, and the words come from one place.",
   "classes": {
     "types": [
       {
@@ -57,6 +57,7 @@
         "kind": "component",
         "members": [
           "ConversationRun Conversation",
+          "string PassedAfterAFlipLine",
           "the first failed repeat and its miss"
         ]
       },
@@ -94,13 +95,32 @@
         ]
       },
       {
+        "id": "addresses",
+        "name": "IRunAddresses",
+        "kind": "interface",
+        "members": [
+          "string ConversationPageOf(conversation, repeat)"
+        ]
+      },
+      {
+        "id": "admin-addresses",
+        "name": "AdminRunAddresses",
+        "kind": "record",
+        "members": [
+          "string Eval, string Run"
+        ]
+      },
+      {
         "id": "words",
         "name": "EvalsWords",
         "kind": "static",
         "members": [
           "PartWords<EvalsPart, string> Words",
           "string Count(count, one, many)",
-          "string FormatLocal(at)"
+          "string FormatLocal(at)",
+          "string SayCost(cost, currency)",
+          "string SayMet(count)",
+          "string SayPassedOf(run)"
         ]
       },
       {
@@ -170,8 +190,23 @@
         "kind": "creates"
       },
       {
-        "from": "row",
+        "from": "run",
+        "to": "admin-addresses",
+        "kind": "creates"
+      },
+      {
+        "from": "admin-addresses",
+        "to": "addresses",
+        "kind": "implements"
+      },
+      {
+        "from": "admin-addresses",
         "to": "address",
+        "kind": "uses"
+      },
+      {
+        "from": "row",
+        "to": "addresses",
         "kind": "uses"
       }
     ]

@@ -234,7 +234,21 @@ public partial class SiteShell
     {
         var here = Here;
         string? arrive = here.Section is null ? null : here.Turn is { } turn ? $"{here.Section}/{turn}" : here.Section;
-        await Motion.InvokeVoidAsync("attach", Addresses?.Base(here.Page), arrive);
+        await Motion.InvokeVoidAsync("attach", PlaceBase, arrive);
+    }
+
+    /// <summary>
+    /// What a place's address on this page starts with; none on a site without addresses, or on a page they can't
+    /// read, such as one whose route takes a parameter, where the address bar stays on the page's own address.
+    /// </summary>
+    private string? PlaceBase
+    {
+        get
+        {
+            var addresses = Addresses;
+            if (addresses?.Read(Nav.Uri) is not { } read) return null;
+            return addresses.Base(read.Page);
+        }
     }
 
     /// <summary>
