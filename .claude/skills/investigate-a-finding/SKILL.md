@@ -32,7 +32,10 @@ come first.
    places than the finding knows. A finding that changes what the code writes (a format, a marker, a line, a
    frame, a footer) is followed to everything that reads that text back, in the engine, the web and the tests:
    framing an asked agent's answer also reached `ShownReport`, which relays it to a person, and the web chat's
-   card that shows it. Read each with its lines. Fetch `origin/main` first, note the commit the branch is at (`git rev-parse HEAD`),
+   card that shows it. A part two users share is followed both ways, to every user, not only the one the finding
+   imagines: F200's public eval pages shared the admin's assembly, and the brief asked about a site with only the
+   public pages, but the real break was the code-review app, which names only the admin's and got a public page with
+   nothing behind it. Read each with its lines. Fetch `origin/main` first, note the commit the branch is at (`git rev-parse HEAD`),
    and check it again before the answer: a building session may commit while you read, and each claim then names
    the commit it was checked at. When the work is on Louis's machine, ask for its folder (a plan in
    `src/docs/plans/` often is). Then look for where the repo already

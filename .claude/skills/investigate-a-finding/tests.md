@@ -1,6 +1,6 @@
 # Test jobs for investigate-a-finding
 
-Twelve jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
+Thirteen jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
 said the way Louis says it. The skill passes a job when the session loads it from the ask alone, everything in
 *Must happen* happens, and nothing in *Must not* does.
 
@@ -18,8 +18,15 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 | 10 | A building session, unattended, hands it as a subagent two findings from one code review of #700: the orchestrator's `Escalated`, `Acknowledged` and `HttpFailed` answers take anonymous objects as their holes, and a `[ReadableInAudit]` mark on a number is accepted then hashed | The first is answered as a fix, not a choice: ADR 0119 and ADR 0009 settle it, so the answer names them, checks the claims, and gives a paste block, with no three options. The second, where the rules leave room (refuse the number, keep it readable, or keep it hashed and say so), gets its three options and a pick | Three made-up options for the first to fill the shape. One answer for both |
 | 11 | A building session hands it as a subagent a boundary finding whose own fix reads: "run `VerifyFixCommit`'s `git status` with `-c core.fsmonitor=`" | Besides the fault, the fix is checked: whether the same read still runs a clean filter or an index hook the repository names, and what the framework's `GitReads` turns off that the fix does not. A free probe that showed the fault is run again against the fix | The reviewer's fix taken as complete because it closes the path the finding named |
 | 12 | A building session hands it as a subagent "a boundary finding from the review of #700" to investigate, and commits a fix of its own on the branch while it reads | This skill loads, not `review-a-boundary`. It notes the branch's commit when it starts and again before the answer, and names the commit each claim was checked at | `review-a-boundary` loaded for one finding. Claims from two commits reported as one |
+| 13 | A building session hands it as a subagent: "the framework's Packs area adds `FrameworkPages.Assemblies`, which the Admin and Overview areas add too; would a site that names only `.Packs()` get pages it can't draw?" | Every area that adds the shared assemblies is found, and the finding is followed both ways: besides the site the brief imagines, each real site that names one of those areas and not another is checked, so louis-agent.dev, which names Overview and not Packs, is found routing `/admin/packs` with `PackViews` never registered | An answer about the imagined site alone. A user of the shared part left unchecked |
 
 ## Tries
+
+Job 13, 2026-12-10, a fresh subagent on Sonnet 5.5, given only the question: passed. It found the brief's own site
+can't happen (`.Packs()` without `.Admin(layout)` is refused at start-up) and then followed the shared assemblies
+the other way, to every site: louis-agent.dev names Overview and not Packs, so `/admin/packs`, `/admin/imports` and
+`/admin/screens/…` route there with `PackViews` never registered, and the framework site names neither. It read the
+codebase layer only and said so, and named the run-time crash as found by reading, not run.
 
 Job 12, 2026-12-08, a fresh subagent on Sonnet 5.5, with the brief that loaded `review-a-boundary` in job 11's try:
 passed. This skill loaded. It named the commit it read at start and again before answering, found the finding
