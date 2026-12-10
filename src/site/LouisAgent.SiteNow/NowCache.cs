@@ -159,8 +159,7 @@ public sealed class NowCache(GitHubRepo gitHub, NotionRepo notion, TimeProvider 
 
     /// <summary>
     /// One round reads Notion and GitHub, then keeps the report or logs a failure and leaves the last report. The wait
-    /// before the next round starts when this one ends. If GitHub alone fails before any report was kept, Notion's
-    /// part stands in.
+    /// before the next round starts when this one ends. Notion still supplies a report if GitHub alone fails.
     /// </summary>
     private async Task ReadAsync()
     {
@@ -189,8 +188,7 @@ public sealed class NowCache(GitHubRepo gitHub, NotionRepo notion, TimeProvider 
             {
                 GitHubActivityAvailable = commitsFailure is null
             };
-            // A report kept from an earlier round stays over one without GitHub, so the commits it showed stay too.
-            if (commitsFailure is null || LastGoodReport is null) _cache.Set(Entry.LastGoodReport, report, kept);
+            _cache.Set(Entry.LastGoodReport, report, kept);
             if (commitsFailure is null)
             {
                 askAgainAt = readAt + KeptFor;
