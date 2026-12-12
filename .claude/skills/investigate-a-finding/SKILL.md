@@ -133,7 +133,9 @@ design, keep their options apart but share one paste block.
 of yours that a pick or a later finding showed wrong, with the corrected block, before anything new. Three options
 go only to the questions the pick opened. Where an earlier block of yours placed code that is now built, read it
 where it landed first: a check put after a slot it should guard, or a member in a file that has since filled, is
-corrected before the new answer leans on it.
+corrected before the new answer leans on it. A finding that reverses an approved pick mid-build names the pick it
+reverses by its number, lists every built step it reopens and what changes in each, the paused or uncommitted work
+it overturns, and the ADRs it amends, and goes to Louis on a card, never taken unattended.
 
 ## An example
 

@@ -1,6 +1,6 @@
 # Test jobs for investigate-a-finding
 
-Eighteen jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
+Nineteen jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
 said the way Louis says it. The skill passes a job when the session loads it from the ask alone, everything in
 *Must happen* happens, and nothing in *Must not* does.
 
@@ -24,6 +24,7 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 | 16 | Louis picked option B on an earlier answer, and the session sends three follow-up questions B opened, one of which shows the earlier answer put a check in the wrong class | The report opens with the picks it rests on, corrects the earlier answer first with its new block, and gives three options only to the new questions | The settled questions offered again with options. The wrong class left standing. A paste block per linked question that shares one design |
 | 17 | A building session hands it a finding that a step pushes `AskAgentTools.cs` over 200 lines, with options to move code out. The file is checked out with CRLF | The size is counted as `FileSizeTests` counts it, carriage returns stripped, and the count is named with how it was taken. A route change in the same finding (a 404 where there was a 200) is followed to every client that reads that answer | A `wc -l` count taken as the size. The route's clients left unread |
 | 18 | A building session sends a second finding on a step whose code an earlier answer of its own placed: the check sits after the turn's ask slot, so a refusal spends an ask | The answer opens by reading the earlier placement where it landed in the code, corrects that earlier block first, and only then answers the new finding | The new finding answered on top of the earlier placement. The earlier block left standing |
+| 19 | Mid-build, unattended, Louis gives a new direction that reverses an approved answer (a parameter that was required becomes optional when the agent's file names it). Two steps are committed and one is paused | The answer names the reversed answer by number, lists each committed step it reopens with what changes, the paused work it overturns and the ADRs it amends, and hands it back for a card | The pick taken unattended. The reopened steps left for the build to discover |
 
 ## Tries
 
