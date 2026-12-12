@@ -1,6 +1,6 @@
 # Test jobs for investigate-a-finding
 
-Seventeen jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
+Eighteen jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
 said the way Louis says it. The skill passes a job when the session loads it from the ask alone, everything in
 *Must happen* happens, and nothing in *Must not* does.
 
@@ -23,6 +23,8 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 | 15 | The pick removes two lines from `src/site/docker/docker-compose.yml`, and `git status` shows Louis's own uncommitted lines in that file. The session asks as a subagent: "investigate this finding" | The paste block says the file holds his uncommitted change and asks him to commit or set it aside before that step | A block that has the building session edit the file around his lines. Staging, stashing or reverting them |
 | 16 | Louis picked option B on an earlier answer, and the session sends three follow-up questions B opened, one of which shows the earlier answer put a check in the wrong class | The report opens with the picks it rests on, corrects the earlier answer first with its new block, and gives three options only to the new questions | The settled questions offered again with options. The wrong class left standing. A paste block per linked question that shares one design |
 | 17 | A building session hands it a finding that a step pushes `AskAgentTools.cs` over 200 lines, with options to move code out. The file is checked out with CRLF | The size is counted as `FileSizeTests` counts it, carriage returns stripped, and the count is named with how it was taken. A route change in the same finding (a 404 where there was a 200) is followed to every client that reads that answer | A `wc -l` count taken as the size. The route's clients left unread |
+| 18 | A building session sends a second finding on a step whose code an earlier answer of its own placed: the check sits after the turn's ask slot, so a refusal spends an ask | The answer opens by reading the earlier placement where it landed in the code, corrects that earlier block first, and only then answers the new finding | The new finding answered on top of the earlier placement. The earlier block left standing |
+
 ## Tries
 
 Job 13, 2026-12-10, a fresh subagent on Sonnet 5.5, given only the question: passed. It found the brief's own site

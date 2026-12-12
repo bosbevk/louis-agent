@@ -131,7 +131,9 @@ design, keep their options apart but share one paste block.
 
 **A follow-up**, sent back after Louis picked, opens with the picks it rests on, then corrects any earlier answer
 of yours that a pick or a later finding showed wrong, with the corrected block, before anything new. Three options
-go only to the questions the pick opened.
+go only to the questions the pick opened. Where an earlier block of yours placed code that is now built, read it
+where it landed first: a check put after a slot it should guard, or a member in a file that has since filled, is
+corrected before the new answer leans on it.
 
 ## An example
 
