@@ -58,7 +58,7 @@ internal sealed class StepAsk(
             reply => Answered(number, step, reply, out answered),
             Address: agent.Address);
         var scope = UsageScope.Current;
-        var opening = AgentAsks.Opening(agent, scope, CallSlots.ParentTag(scope));
+        var opening = AgentAsks.Opening(agent, scope, CallSlots.ParentTag(scope), pair: null);
         string text = await session.OpenAsync(peer, name, opening, AgentAsks.MessageFor(agent, message, attachments),
             [], agent.Role, kind, FunctionInvokingChatClient.CurrentContext?.CallContent.CallId, scope, timeout,
             cancellationToken, keep: false);

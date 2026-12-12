@@ -24,8 +24,8 @@ public class PeerSessionBodiesTests
         // FakePeer's, named in full: inside the Peers namespace, a bare Peers is the namespace.
         var testprod = new FakeIdentity("testprod", voice: "testprod/voice-en");
         await new AskAgentTools(FakePeer.Peers, [Guide, testprod], "the-key", new DelegationLimits(),
-                http: new HttpClient(handler))
-            .AskAgent("testprod", "Find the price.");
+                http: new HttpClient(handler), pairs: TestPairs.Host)
+            .AskAgent("testprod", "Find the price.", TestPairs.Model, TestPairs.Effort);
     }
 
     /// <summary>The opening it sends reads as a <see cref="CreateSessionRequest"/> and writes back the same.</summary>

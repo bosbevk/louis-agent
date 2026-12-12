@@ -56,13 +56,41 @@ public class AskAgentServerTests
         return (handler, arrived);
     }
 
-    /// <summary>Asks as the guide, outside a chat.</summary>
-    private static async Task<string> AskAsync(StubHandler handler, string address)
+    /// <summary>Asks as the guide, outside a chat, on this host's default pair unless the test names another.</summary>
+    private static async Task<string> AskAsync(StubHandler handler, string address, string model = TestPairs.Model,
+        string effort = TestPairs.Effort)
     {
         using var _ = TurnIdentity.Use(TurnIdentity.Of(Guide));
         return await new AskAgentTools(Servers, Identities, "own-key", new DelegationLimits(),
-                http: new HttpClient(handler), peerKeys: Keys)
-            .AskAgent(address, "Is a dog allowed?");
+                http: new HttpClient(handler), peerKeys: Keys, pairs: TestPairs.Host)
+            .AskAgent(address, "Is a dog allowed?", model, effort);
+    }
+
+    /// <summary>One word of an opening, none when it is left out or null.</summary>
+    private static string? Word(JsonElement opening, string name) =>
+        opening.TryGetProperty(name, out var word) && word.ValueKind == JsonValueKind.String ? word.GetString() : null;
+
+    /// <summary>
+    /// A pair this host lacks goes to the partner as given, for the partner to resolve or refuse; the same pair for
+    /// an agent here is refused before anything is sent.
+    /// </summary>
+    [Test]
+    public async Task APairThisHostLacks_GoesToAPartnersAgentAsGiven()
+    {
+        var (handler, _) = TwoServers();
+        var (here, arrivedHere) = TwoServers();
+
+        await AskAsync(handler, "partner:shop", "sonnet", "high");
+        string refused = await AskAsync(here, "testprod", "sonnet", "high");
+
+        using var opening = JsonDocument.Parse(handler.Requests.Single(r => r.Url.EndsWith("/v1/sessions")).Body!);
+        Assert.Multiple(() =>
+        {
+            Assert.That((Word(opening.RootElement, "model"), Word(opening.RootElement, "effort")),
+                Is.EqualTo(("sonnet", "high")));
+            Assert.That(refused, Does.StartWith("Error").And.Contain("'sonnet at high'"));
+            Assert.That(arrivedHere, Is.Empty);
+        });
     }
 
     /// <summary>

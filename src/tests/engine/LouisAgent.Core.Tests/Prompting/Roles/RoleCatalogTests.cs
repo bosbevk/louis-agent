@@ -220,7 +220,8 @@ public class RoleCatalogTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(guide, Does.Contain("`AskAgent(address, message)`").And.Contain("`ReadAgentWork(address)`"));
+            Assert.That(guide, Does.Contain("`AskAgent(address, message, model, effort)`")
+                .And.Contain("the pair your voice gives").And.Contain("`ReadAgentWork(address)`"));
             Assert.That(guide, Does.Contain("Asking the same address again carries on"));
             Assert.That(guide, Does.Not.Contain("puls").IgnoreCase.And.Not.Contain("seemeeu").IgnoreCase);
             Assert.That(SkillFileSource.ReadEmbedded("toolsets/subagents.md"), Is.Null);
@@ -238,7 +239,8 @@ public class RoleCatalogTests
     {
         string guide = SkillFileSource.ReadEmbedded(PackToolset.SkillFile(CoreToolset.Agents.Wire()))!;
 
-        Assert.That(guide, Does.Contain("`AskAgent(address, message, tool, stronger)`"));
+        Assert.That(guide, Does.Contain("`AskAgent(address, message, tool, stronger)`")
+            .And.Contain("never a model or an effort"));
         Assert.That(guide, Does.Not.Contain("puls").IgnoreCase.And.Not.Contain("Malmesbury"));
         Assert.That(SkillFileSource.ReadEmbedded("toolsets/lookup agents.md"), Is.Null);
     }

@@ -55,13 +55,16 @@ public sealed class AskAgentTools(
     /// <summary>An asked agent's kind on the registry.</summary>
     public const string Kind = OpenSubSession.AgentKind;
 
-    /// <summary>The limits <c>AskAgent</c>'s description tells the model, the host's own.</summary>
+    /// <summary>
+    /// The limits <c>AskAgent</c>'s description tells the model, the host's own, and the effort words it may name.
+    /// </summary>
     IReadOnlyDictionary<string, string> IToolDescriptionValues.DescriptionValues => new Dictionary<string, string>
     {
         ["AsksPerTurn"] = limits.AsksPerTurn.ToString(CultureInfo.InvariantCulture),
         ["PeerWait"] = new Duration(limits.PeerTimeout).Text,
         ["LookupsPerTurn"] = limits.LookupsPerTurn.ToString(CultureInfo.InvariantCulture),
-        ["LookupWait"] = new Duration(limits.LookupTimeout).Text
+        ["LookupWait"] = new Duration(limits.LookupTimeout).Text,
+        ["Efforts"] = ModelPair.Efforts
     };
 
     /// <summary>The asks one turn may make; outside a turn (an MCP call), the most a minute may.</summary>
@@ -119,7 +122,7 @@ public sealed class AskAgentTools(
     /// visitor's there, so it can't win the asked agent anything the visitor couldn't approve.
     /// </summary>
     [Description("""
-                 Asks another agent by its address and waits for its answer: an agent in its own voice ("acme") or one of its subagents ("acme.cook"), on another server after its name ("partner:acme"), only one the agents guide lists. It sees your message and the files you name, never this conversation; asked again in this chat, it carries on the conversation you have with it. At most {AsksPerTurn} asks per turn, {PeerWait} each. A lookup agent's address ("acme.lookup") also takes one of your own tools, and answers once: at most {LookupsPerTurn} a user turn, {LookupWait} each.
+                 Asks another agent by its address and waits for its answer: an agent in its own voice ("acme") or one of its subagents ("acme.cook"), on another server after its name ("partner:acme"), only one the agents guide lists. It sees your message and the files you name, never this conversation; asked again in this chat, it carries on the conversation you have with it. An agent's address also takes the model and the effort it runs on, the pair your voice gives for the work, the effort one of {Efforts}; this server refuses a pair it doesn't run. At most {AsksPerTurn} asks per turn, {PeerWait} each. A lookup agent's address ("acme.lookup") also takes one of your own tools, and answers once: at most {LookupsPerTurn} a user turn, {LookupWait} each.
                  """)]
     [ToolEffect(Destructive = false, Idempotent = false, OpenWorld = true)]
     public async Task<string> AskAgent(
@@ -129,6 +132,14 @@ public sealed class AskAgentTools(
                      The question or task, self-contained: the agent sees none of this conversation, only what you asked it before.
                      """)]
         string message,
+        [Description("""
+                     Only for an agent's address, never a lookup agent's: the model word of the pair your voice gives for this work.
+                     """)]
+        string? model = null,
+        [Description("""
+                     Only for an agent's address, never a lookup agent's: the effort word of that pair, such as "low".
+                     """)]
+        string? effort = null,
         [Description("Names of files the user attached in this conversation that the agent needs.")]
         string[]? attachments = null,
         [Description("""
@@ -141,10 +152,16 @@ public sealed class AskAgentTools(
         bool stronger = false,
         CancellationToken cancellationToken = default)
     {
+        // The address is read once, and the pair it names right after, before a sequence or a lookup is taken.
+        if (!AgentAddress.TryParse(address, out var parsed))
+            return Named(SubSessionToolMessage.AddressInvalid, address);
+        var asked = AskedPair.Read(parsed, model, effort, pairs ?? ModelPairs.None);
+        if (asked.Refusal is { } wrongPair) return wrongPair;
+
         bool extras = !string.IsNullOrWhiteSpace(tool) || stronger;
-        if (await SequenceAsync(address, message, attachments, extras, cancellationToken) is { } sequenced)
+        if (await SequenceAsync(parsed, message, attachments, extras, cancellationToken) is { } sequenced)
             return sequenced;
-        if (Reach(address, tool, out string? refusal) is not { } agent) return refusal!;
+        if (Reach(parsed, address, tool, out string? refusal) is not { } agent) return refusal!;
         if (AgentAsks.OutOfBounds(agent, TurnChain.Current, limits.MaxDepth) is { } bound) return bound;
         if (ForwardedAttachments.Take(attachments, out var forwarded) is { } unknownAttachment)
             return unknownAttachment;
@@ -159,8 +176,9 @@ public sealed class AskAgentTools(
                 name, cancellationToken);
 
         // The call that asked goes with it, so a host can show the agent's work under it.
-        var ask = new AgentConversations.Ask(agent, AgentAsks.MessageFor(agent, message, forwarded), UsageScope.Current,
-            FunctionInvokingChatClient.CurrentContext?.CallContent.CallId, Asker()?.RelaysAnswersWhole == true);
+        var ask = new AgentConversations.Ask(agent, asked.Pair, AgentAsks.MessageFor(agent, message, forwarded),
+            UsageScope.Current, FunctionInvokingChatClient.CurrentContext?.CallContent.CallId,
+            Asker()?.RelaysAnswersWhole == true);
         if (_slots.Take(ask.Scope, out string? parent) is { } limit) return limit;
         string answer = await _conversations.AskAsync(ask, peer, name, parent, cancellationToken);
 
@@ -186,12 +204,12 @@ public sealed class AskAgentTools(
     /// turn's asks, and a later step is refused. Nothing for an address in no sequence, which is asked as one agent.
     /// </summary>
     /// <remarks>
-    /// Guard clauses (Fowler): an asker and an address, the sequence's rules, the files, the turn's ask.
+    /// Guard clauses (Fowler): an asker, the sequence's rules, the files, the turn's ask.
     /// </remarks>
-    private async Task<string?> SequenceAsync(string address, string message, string[]? attachments, bool extras,
-        CancellationToken cancellationToken)
+    private async Task<string?> SequenceAsync(AgentAddress parsed, string message, string[]? attachments,
+        bool extras, CancellationToken cancellationToken)
     {
-        if (Asker() is not { } asker || !AgentAddress.TryParse(address, out var parsed)) return null;
+        if (Asker() is not { } asker) return null;
         var sequences = IdentitySequences.Of(asker);
         if (sequences.AskRefusal(parsed, extras) is { } refused) return refused;
         if (sequences.StartedBy(parsed) is not { } sequence) return null;
@@ -209,12 +227,10 @@ public sealed class AskAgentTools(
     /// lookup agent, so a tool with a server is refused before the server is named in <c>Calls</c>: a lookup agent
     /// runs here.
     /// </remarks>
-    private AddressedAgent? Reach(string address, string? tool, out string? refusal)
+    private AddressedAgent? Reach(AgentAddress parsed, string address, string? tool, out string? refusal)
     {
         refusal = null;
         bool withTool = !string.IsNullOrWhiteSpace(tool);
-        if (!AgentAddress.TryParse(address, out var parsed))
-            return Refuse(SubSessionToolMessage.AddressInvalid, address, out refusal);
         if (withTool && parsed.Peer is not null)
             return Refuse(SubSessionToolMessage.LookupOnAnotherServer, address, out refusal);
         if (Asker() is not { } asker)
@@ -234,9 +250,15 @@ public sealed class AskAgentTools(
     /// <summary>No agent, with the reason naming the address as the model wrote it.</summary>
     private static AddressedAgent? Refuse(SubSessionToolMessage message, string address, out string? refusal)
     {
-        var named = new AddressHoles(address);
-        refusal = MessageText.Format(message, named);
+        refusal = Named(message, address);
         return null;
+    }
+
+    /// <summary>The reason, naming the address as the model wrote it.</summary>
+    private static string Named(SubSessionToolMessage message, string address)
+    {
+        var named = new AddressHoles(address);
+        return MessageText.Format(message, named);
     }
 
     /// <summary>The identity the running turn speaks for, if this instance runs it.</summary>

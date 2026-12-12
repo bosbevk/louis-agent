@@ -119,6 +119,13 @@ public class LookupAskTests
         /// <summary>Asks the lookup agent at the address with one of the caller's tools.</summary>
         public Task<string> AskLookupAgent(string address, string tool, string task, bool stronger = false) =>
             tools.AskAgent(address, task, tool: tool, stronger: stronger);
+
+        /// <summary>
+        /// Hands a tool to an address that is no lookup agent's here, on the host's default pair, so what is refused
+        /// is the tool.
+        /// </summary>
+        public Task<string> AskAgentWithATool(string address, string tool, string task) =>
+            tools.AskAgent(address, task, TestPairs.Model, TestPairs.Effort, tool: tool);
     }
 
     /// <summary>
@@ -288,9 +295,9 @@ public class LookupAskTests
                 "only one of its own: the parent's toolbox is the ceiling");
             Assert.That(await tools.AskLookupAgent(Address, "ReloadSkills", "a page"),
                 Does.StartWith("Error:").And.Contain("never"));
-            Assert.That(await tools.AskLookupAgent("testprod.researcher", "FetchUrl", "a page"),
+            Assert.That(await tools.AskAgentWithATool("testprod.researcher", "FetchUrl", "a page"),
                 Does.StartWith("Error:").And.Contain("testprod.researcher"), "a subagent is no lookup agent");
-            Assert.That(await tools.AskLookupAgent("testprod", "FetchUrl", "a page"),
+            Assert.That(await tools.AskAgentWithATool("testprod", "FetchUrl", "a page"),
                 Does.StartWith("Error:").And.Contain("only a lookup agent"), "an identity alone is no lookup agent");
             Assert.That(await tools.AskLookupAgent("not an address", "FetchUrl", "a page"), Does.StartWith("Error:"));
         }
@@ -326,9 +333,9 @@ public class LookupAskTests
 
         using (CooksTurn())
         {
-            Assert.That(await tools.AskLookupAgent("testprod.summary", "FetchUrl", "a page"),
+            Assert.That(await tools.AskAgentWithATool("testprod.summary", "FetchUrl", "a page"),
                 Does.StartWith("Error:").And.Contain("testprod.summary").And.Contain(Address));
-            Assert.That(await tools.AskLookupAgent("partner:testprod.lookup", "FetchUrl", "a page"),
+            Assert.That(await tools.AskAgentWithATool("partner:testprod.lookup", "FetchUrl", "a page"),
                 Does.StartWith("Error:").And.Contain("this instance"));
         }
 

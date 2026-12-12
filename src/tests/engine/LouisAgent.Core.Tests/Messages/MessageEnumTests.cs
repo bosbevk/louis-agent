@@ -6,6 +6,7 @@ using LouisAgent.Core.Config;
 using System.Reflection;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Config.Messages;
+using LouisAgent.Core.Delegation.Messages;
 using LouisAgent.Testing.Messages;
 using LouisAgent.Core.Prompting.Messages;
 using LouisAgent.Core.Web.Abstractions.Messages;
@@ -45,10 +46,11 @@ public class MessageEnumTests
         Assert.That(MessageEnums.Select(t => t.Name),
             Is.EquivalentTo(new[]
             {
-                "AgentErrorMessage", "AgentLogMessage", "AgentToolMessage", "AuditErrorMessage", "BuilderErrorMessage",
-                "BuilderLogMessage", "ClockToolMessage", "ConfigErrorMessage", "ConfigLogMessage", "ErrorMessage",
-                "ScreenMessage", "GuardrailErrorMessage", "GuardrailToolMessage", "HostingErrorMessage",
-                "HostingLogMessage", "LlmErrorMessage", "LlmLogMessage", "LoggingErrorMessage", "LoggingLogMessage",
+                "AgentErrorMessage", "AgentLogMessage", "AgentToolMessage", "AuditErrorMessage",
+                "BuilderErrorMessage", "BuilderLogMessage", "ClockToolMessage", "ConfigErrorMessage",
+                "ConfigLogMessage", "ErrorMessage", "ScreenMessage", "GuardrailErrorMessage",
+                "GuardrailToolMessage", "HostingErrorMessage", "HostingLogMessage", "LlmErrorMessage",
+                "LlmLogMessage", "LoggingErrorMessage", "LoggingLogMessage", "ModelPairToolMessage",
                 "PricingErrorMessage", "PricingLogMessage", "PromptHeaderMessage", "AnthropicErrorMessage",
                 "OpenAiErrorMessage", "SequenceToolMessage", "SessionErrorMessage", "RunnerToolMessage",
                 "SkillErrorMessage", "SkillLogMessage", "SkillReadToolMessage", "SkillToolMessage",
@@ -123,6 +125,7 @@ public class MessageEnumTests
         typeof(WebToolMessage),
         typeof(ToolMessage),
         typeof(WebLogMessage),
+        typeof(ModelPairToolMessage),
     ];
 
     /// <summary>In an enum that has its holes, a member with holes in its template names the record for them.</summary>

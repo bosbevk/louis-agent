@@ -28,17 +28,17 @@ public class AskAgentLimitsTests
     private static readonly IReadOnlyList<IAgentIdentity> Identities =
         [Guide, new FakeIdentity("testprod", voice: "testprod/voice-en")];
 
-    /// <summary>The tools on this peer, with the test's clock, ledger and limits.</summary>
+    /// <summary>The tools on this peer and the host's pairs, with the test's clock, ledger and limits.</summary>
     private static AskAgentTools Tools(HttpMessageHandler handler, DelegationLimits? limits = null,
         TimeProvider? time = null, IUsageSink? sink = null) =>
         new(Peers, Identities, "the-key", limits ?? new DelegationLimits(), http: new HttpClient(handler), time: time,
-            usageSink: sink);
+            usageSink: sink, pairs: TestPairs.Host);
 
-    /// <summary>Asks an address as the guide.</summary>
+    /// <summary>Asks an address as the guide, on the host's default pair.</summary>
     private static async Task<string> AskAsync(AskAgentTools tools, string address = "testprod")
     {
         using var _ = TurnIdentity.Use(TurnIdentity.Of(Guide));
-        return await tools.AskAgent(address, "Is a dog allowed?");
+        return await tools.AskAgent(address, "Is a dog allowed?", TestPairs.Model, TestPairs.Effort);
     }
 
     /// <summary>

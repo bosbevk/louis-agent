@@ -46,11 +46,15 @@ public class AskAgentFollowUpTests
 
                                          """;
 
-    /// <summary>The tools on the stub peer.</summary>
+    /// <summary>The tools on the stub peer and the host's pairs.</summary>
     private static AskAgentTools Tools(StubHandler handler) =>
-        new(Peers, Identities, "the-key", new DelegationLimits(), http: new HttpClient(handler));
+        new(Peers, Identities, "the-key", new DelegationLimits(), http: new HttpClient(handler),
+            pairs: TestPairs.Host);
 
-    /// <summary>Asks each address in turn as the guide, in one chat and one turn, and gives back the answers.</summary>
+    /// <summary>
+    /// Asks each address in turn as the guide, in one chat and one turn, on the host's default pair, and gives back
+    /// the answers.
+    /// </summary>
     private static async Task<List<string>> AskInOneChat(AskAgentTools tools, SubSessionRegistry chat,
         params (string Address, string Message)[] asks)
     {
@@ -59,7 +63,7 @@ public class AskAgentFollowUpTests
         using var turn = UsageScope.Begin(session: "sess_guide", turn: 1);
         using var who = TurnIdentity.Use(TurnIdentity.Of(Guide));
         foreach (var (address, message) in asks)
-            answers.Add(await tools.AskAgent(address, message));
+            answers.Add(await tools.AskAgent(address, message, TestPairs.Model, TestPairs.Effort));
         return answers;
     }
 

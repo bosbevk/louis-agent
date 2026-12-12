@@ -26,16 +26,20 @@ public class AskAgentSequenceTests
     private static readonly IReadOnlyList<IAgentIdentity> Identities =
         [Triage, new FakeIdentity("testprod", voice: "testprod/voice-en")];
 
-    /// <summary>The tool on the pretend servers.</summary>
+    /// <summary>The tool on the pretend servers and the host's pairs.</summary>
     private static AskAgentTools Tools(SequencePeer peer) =>
-        new(SequencePeer.Servers, Identities, "own-key", new DelegationLimits(), http: new HttpClient(peer.Handler));
+        new(SequencePeer.Servers, Identities, "own-key", new DelegationLimits(), http: new HttpClient(peer.Handler),
+            pairs: TestPairs.Host);
 
-    /// <summary>Asks an address as the asker, with the tool's other arguments as given.</summary>
+    /// <summary>
+    /// Asks an address as the asker, on the host's default pair, with the tool's other arguments as given.
+    /// </summary>
     private static async Task<string> AskAsync(AskAgentTools tools, string address, string? tool = null,
         bool stronger = false)
     {
         using var _ = TurnIdentity.Use(TurnIdentity.Of(Triage));
-        return await tools.AskAgent(address, "The build fails on main.", tool: tool, stronger: stronger);
+        return await tools.AskAgent(address, "The build fails on main.", TestPairs.Model, TestPairs.Effort, tool: tool,
+            stronger: stronger);
     }
 
     /// <summary>

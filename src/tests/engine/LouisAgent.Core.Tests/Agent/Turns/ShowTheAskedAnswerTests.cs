@@ -5,6 +5,7 @@ using LouisAgent.Core.Agent;
 using LouisAgent.Core.Delegation.Agents;
 using LouisAgent.Core.Prompting.Providers;
 using Microsoft.Extensions.AI;
+using LouisAgent.Core.Tests.Delegation;
 using static LouisAgent.Core.Tests.Delegation.FakePeer;
 
 namespace LouisAgent.Core.Tests.Agent.Turns;
@@ -19,7 +20,9 @@ public class ShowTheAskedAnswerTests
     /// <summary>What the asked agent answers.</summary>
     private const string Answer = "Fixed the null check; 14/14 tests pass.";
 
-    /// <summary>A model that asks testprod, and would retype the answer if it were asked again.</summary>
+    /// <summary>
+    /// A model that asks testprod on the host's default pair, and would retype the answer if it were asked again.
+    /// </summary>
     private static FakeChatClient Asks() => new(
         _ => new ChatResponse(new ChatMessage(ChatRole.Assistant,
         [
@@ -28,7 +31,9 @@ public class ShowTheAskedAnswerTests
                 new Dictionary<string, object?>
                 {
                     ["address"] = "testprod",
-                    ["message"] = "Do the task."
+                    ["message"] = "Do the task.",
+                    ["model"] = TestPairs.Model,
+                    ["effort"] = TestPairs.Effort
                 })
         ])),
         _ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "Retyped: " + Answer)));
@@ -42,7 +47,7 @@ public class ShowTheAskedAnswerTests
             .CreateBuilder(new CompositeSkillProvider(), client, TestPaths.Agent(), new EngineLimits())
             .WithToolsets([
                 new AskAgentTools(Peers, identities, "the-key", new DelegationLimits(),
-                    http: new HttpClient(Peer()))
+                    http: new HttpClient(Peer()), pairs: TestPairs.Host)
             ]).WithAudit(InMemoryAuditSink.Shared).Build();
 
         using var _ = TurnIdentity.Use(TurnIdentity.Of(asker));

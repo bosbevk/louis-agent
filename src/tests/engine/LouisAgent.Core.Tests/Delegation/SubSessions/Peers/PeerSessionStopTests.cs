@@ -61,7 +61,8 @@ public class PeerSessionStopTests
         public string? Operation { get; private set; }
 
         /// <summary>The cleanup request waits for a peer which gives no response.</summary>
-        public TaskCompletionSource<string> Cancelling { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public TaskCompletionSource<string> Cancelling { get; } =
+            new(TaskCreationOptions.RunContinuationsAsynchronously);
 
         /// <summary>Set once the create has reached the peer.</summary>
         public TaskCompletionSource Creating { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -93,11 +94,12 @@ public class PeerSessionStopTests
         var handler = new StoppedWhileCreating(stop);
         var testprod = new FakeIdentity("testprod", voice: "testprod/voice-en");
         var tools = new AskAgentTools(FakePeer.Peers, [Guide, testprod], "the-key", new DelegationLimits(),
-            http: new HttpClient(handler));
+            http: new HttpClient(handler), pairs: TestPairs.Host);
 
         using (TurnIdentity.Use(TurnIdentity.Of(Guide)))
             Assert.CatchAsync<OperationCanceledException>(() =>
-                tools.AskAgent("testprod", "Find the price.", cancellationToken: stop.Token));
+                tools.AskAgent("testprod", "Find the price.", TestPairs.Model, TestPairs.Effort,
+                    cancellationToken: stop.Token));
 
         Assert.That(handler.Deleted, Is.True);
     }
@@ -109,11 +111,12 @@ public class PeerSessionStopTests
         using var stop = new CancellationTokenSource();
         var testprod = new FakeIdentity("testprod", voice: "testprod/voice-en");
         var tools = new AskAgentTools(FakePeer.Peers, [Guide, testprod], "the-key", new DelegationLimits(),
-            http: new HttpClient(new RefusedWhileStopping(stop)));
+            http: new HttpClient(new RefusedWhileStopping(stop)), pairs: TestPairs.Host);
 
         using (TurnIdentity.Use(TurnIdentity.Of(Guide)))
             Assert.CatchAsync<OperationCanceledException>(() =>
-                tools.AskAgent("testprod", "Find the price.", cancellationToken: stop.Token));
+                tools.AskAgent("testprod", "Find the price.", TestPairs.Model, TestPairs.Effort,
+                    cancellationToken: stop.Token));
     }
 
     /// <summary>A stop while the peer never answers the create ends the call once the grace is up.</summary>
@@ -125,12 +128,13 @@ public class PeerSessionStopTests
         var handler = new HungCreate();
         var testprod = new FakeIdentity("testprod", voice: "testprod/voice-en");
         var tools = new AskAgentTools(FakePeer.Peers, [Guide, testprod], "the-key", new DelegationLimits(),
-            http: new HttpClient(handler), time: clock);
+            http: new HttpClient(handler), time: clock, pairs: TestPairs.Host);
 
         // The ask starts, and the peer takes the create and never answers it.
         Task<string> asking;
         using (TurnIdentity.Use(TurnIdentity.Of(Guide)))
-            asking = tools.AskAgent("testprod", "Find the price.", cancellationToken: stop.Token);
+            asking = tools.AskAgent("testprod", "Find the price.", TestPairs.Model, TestPairs.Effort,
+                cancellationToken: stop.Token);
         await handler.Creating.Task.WaitAsync(RealWait);
 
         // The stop, then the grace passes on the clock; a real wait bounds the test if the call doesn't end.
@@ -152,12 +156,13 @@ public class PeerSessionStopTests
         var handler = new HungDelete(stop);
         var testprod = new FakeIdentity("testprod", voice: "testprod/voice-en");
         var tools = new AskAgentTools(FakePeer.Peers, [Guide, testprod], "the-key", new DelegationLimits(),
-            http: new HttpClient(handler), time: clock);
+            http: new HttpClient(handler), time: clock, pairs: TestPairs.Host);
 
         // The peer makes the child as the turn is stopped, then never answers the delete.
         Task<string> asking;
         using (TurnIdentity.Use(TurnIdentity.Of(Guide)))
-            asking = tools.AskAgent("testprod", "Find the price.", cancellationToken: stop.Token);
+            asking = tools.AskAgent("testprod", "Find the price.", TestPairs.Model, TestPairs.Effort,
+                cancellationToken: stop.Token);
         await handler.Deleting.Task.WaitAsync(RealWait);
 
         // The delete's time passes on the clock; a real wait bounds the test if the call doesn't end.

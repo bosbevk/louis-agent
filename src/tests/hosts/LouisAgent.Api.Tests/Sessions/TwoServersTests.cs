@@ -1,4 +1,5 @@
 using LouisAgent.Abstractions.Sessions;
+using LouisAgent.Api.Testing;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Delegation.Agents;
 using Microsoft.AspNetCore.Builder;
@@ -23,19 +24,22 @@ public class TwoServersTests
     /// <summary>The asker on this side, who may ask the partner's shop and a bakery it doesn't have.</summary>
     private static readonly FakeIdentity Guide = new("guide", calls: ["partner:shop", "partner:bakery"]);
 
-    /// <summary>The partner's server: its key, its shop, and a model that says when the shop is open.</summary>
+    /// <summary>
+    /// The partner's server: its key, its shop, its own models with haiku at low the one it runs, and a model that
+    /// says when the shop is open.
+    /// </summary>
     private static WebApplication Partner() =>
-        ApiTestHost.Build(PartnerKey, moreIdentities: [Shop],
+        ApiTestHost.Build(PartnerKey, moreIdentities: [Shop], llm: TestModels.HaikuAndQwen(),
             model: new FakeChatClient(_ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "Open until five."))));
 
-    /// <summary>Asks the partner as the guide would, with this key for the partner.</summary>
+    /// <summary>Asks the partner as the guide would, with this key for the partner, on the partner's own pair.</summary>
     private static async Task<string> AskAsync(WebApplication partner, string address, string key)
     {
         var tools = new AskAgentTools(new Dictionary<string, Uri> { ["partner"] = new("http://partner.test/") },
             [Guide], "own-key", new DelegationLimits(), http: new HttpClient(partner.GetTestServer().CreateHandler()),
             peerKeys: new Dictionary<string, string> { ["partner"] = key });
         using var _ = TurnIdentity.Use(TurnIdentity.Of(Guide));
-        return await tools.AskAgent(address, "When are you open today?");
+        return await tools.AskAgent(address, "When are you open today?", "haiku", "low");
     }
 
     /// <summary>With the partner's key the shop is found in its identities and answers in its own session.</summary>

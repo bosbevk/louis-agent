@@ -1,0 +1,47 @@
+using System.ComponentModel;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Core.Delegation.Messages.Holes.Addresses;
+using LouisAgent.Core.Delegation.Messages.Holes.Pairs;
+
+namespace LouisAgent.Core.Delegation.Messages;
+
+/// <summary>
+/// Why the ask tool refused the model and effort an ask named: none, or half, for an agent; any for a lookup agent; an
+/// effort that isn't one; a pair this server doesn't run; or one off the default in a visitor's chat.
+/// </summary>
+/// <remarks>
+/// Its own enum beside <see cref="SubSessionToolMessage"/>, which holds one ask's texts and has no room left under
+/// the size limit. A refusal that lists pairs lists this server's, the default marked, so the model can ask again.
+/// </remarks>
+/// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0009-message-text-as-enum-templates.md">ADR 0009: message text as enum templates</seealso>
+/// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0117-one-address-for-every-agent-call.md">ADR 0117: one address for every agent call</seealso>
+public enum ModelPairToolMessage
+{
+    [Description("""
+                 Error: asking '{Address}' needs the model and effort it runs on: name both in model and effort, the pair your voice gives for this work. The pairs here: {Pairs}.
+                 """)]
+    [Holes(typeof(AskNeedsPairHoles))]
+    AskNeedsPair,
+
+    [Description("""
+                 Error: '{Address}' is a lookup agent, which runs on the models this instance sets for it. Ask it without model and effort.
+                 """)]
+    [Holes(typeof(AddressHoles))]
+    PairOnlyForAgents,
+
+    [Description("Error: '{Effort}' is no effort. Name one of: {Efforts}.")]
+    [Holes(typeof(EffortUnknownHoles))]
+    EffortUnknown,
+
+    [Description("""
+                 Error: this server runs no model at '{Pair}', so nothing was asked. Name one of its pairs, as your voice gives them: {Pairs}.
+                 """)]
+    [Holes(typeof(PairNotHereHoles))]
+    PairNotHere,
+
+    [Description("""
+                 Error: in a visitor's chat other agents are asked only on this server's default pair, so '{Pair}' can't be used and nothing was asked. Ask on the default: {Pairs}.
+                 """)]
+    [Holes(typeof(PairNotForVisitorsHoles))]
+    PairNotForVisitors
+}

@@ -11,6 +11,9 @@ public sealed record ModelPair(string Model, ThinkingEffort Effort)
     /// <summary>The pair as people say it, such as <c>haiku at low</c>.</summary>
     public string Text => $"{Model} at {Effort.Wire()}";
 
+    /// <summary>The effort words a pair may name, as a list for a person: <c>off, low, medium, high</c>.</summary>
+    public static string Efforts => string.Join(", ", SettingChoice.Names<ThinkingEffort>());
+
     /// <summary>Reads a pair from its two words; half a pair, a blank word or an effort that isn't one is no pair.</summary>
     public static bool TryParse(string? model, string? effort, out ModelPair? pair)
     {

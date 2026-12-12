@@ -1,5 +1,6 @@
 using LouisAgent.Abstractions.Guardrails.Frames;
 using LouisAgent.Abstractions.Messages;
+using LouisAgent.Core.Config.Models;
 using LouisAgent.Core.Delegation.Addresses;
 using LouisAgent.Core.Delegation.Agents;
 using LouisAgent.Core.Delegation.Messages;
@@ -47,7 +48,7 @@ internal sealed class AgentConversations(PeerSession session, TimeSpan timeout)
     private Task<string> StartAsync(Ask ask, Uri peer, string name, string? parent, SubSessionToolMessage footer,
         CancellationToken cancellationToken)
     {
-        var opening = AgentAsks.Opening(ask.Agent, ask.Scope, parent);
+        var opening = AgentAsks.Opening(ask.Agent, ask.Scope, parent, ask.Pair);
         return session.OpenAsync(peer, name, opening, ask.Message, [], ask.Agent.Role, KindOf(ask, footer),
             ask.ToolUseId, ask.Scope, timeout, cancellationToken);
     }
@@ -87,11 +88,12 @@ internal sealed class AgentConversations(PeerSession session, TimeSpan timeout)
     }
 
     /// <summary>
-    /// One ask as it was checked: who answers, what is sent, the turn it belongs to, and whether the asker relays the
-    /// answer whole.
+    /// One ask as it was checked: who answers, on which pair, what is sent, the turn it belongs to, and whether the
+    /// asker relays the answer whole.
     /// </summary>
     internal sealed record Ask(
         AddressedAgent Agent,
+        ModelPair? Pair,
         SendMessageRequest Message,
         UsageScope? Scope,
         string? ToolUseId,
