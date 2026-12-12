@@ -120,7 +120,7 @@ public sealed class LookupAsk
         // One level below the asker; no toolsets: the API loads the one that builds the lookup agent's tool.
         var createBody = new CreateSessionRequest($"lookup:{role}", scope?.Tags.Run, scope?.Tags.Service,
             Depth: TurnDepth.Current + 1, Parent: CallSlots.ParentTag(scope), Location: UserPlace.Current?.Location,
-            TimeZone: UserPlace.Current?.TimeZone, Llm: llm, Tool: tool, Role: role,
+            TimeZone: UserPlace.Current?.TimeZone, Tool: tool, Role: role,
             Replay: SessionReplay.ForSubSession());
         string model = llm ?? InstanceLlm;
 

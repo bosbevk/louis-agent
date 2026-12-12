@@ -17,8 +17,8 @@ public class SessionRequestJsonTests
         """
         {
           "task": "sub-session:alpha", "run": "run-1", "service": "svc", "toolsets": ["alpha"], "depth": 1,
-          "parent": "turn-1", "location": "Cape Town", "time_zone": "Africa/Johannesburg", "llm": null,
-          "tool": null, "role": "alpha-cook", "stream": null,
+          "parent": "turn-1", "location": "Cape Town", "time_zone": "Africa/Johannesburg", "model": null,
+          "effort": null, "tool": null, "role": "alpha-cook", "stream": null,
           "replay": { "web": "record", "of": "run-1/task-1", "model": false }, "identity": null
         }
         """);
@@ -28,7 +28,8 @@ public class SessionRequestJsonTests
         """
         {
           "task": null, "run": null, "service": null, "toolsets": ["alpha"], "depth": 0, "parent": null,
-          "location": null, "time_zone": "Africa/Johannesburg", "llm": null, "tool": null, "role": null,
+          "location": null, "time_zone": "Africa/Johannesburg", "model": null, "effort": null, "tool": null,
+          "role": null,
           "stream": null, "replay": null, "identity": "alpha-guide"
         }
         """);

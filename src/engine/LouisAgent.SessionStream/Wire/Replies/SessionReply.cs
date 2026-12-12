@@ -1,8 +1,8 @@
 namespace LouisAgent.SessionStream.Wire.Replies;
 
 /// <summary>
-/// A session now: whether it's busy, its tools, the subagents it keeps open by handle (never the peer's session id)
-/// and its usage in the stream format's shape (null when the API doesn't record usage).
+/// A session now: whether it's busy, its tools, the model and effort it runs on, the subagents it keeps open by handle
+/// (never the peer's session id) and its usage in the stream format's shape (null when the API doesn't record usage).
 /// </summary>
 public sealed record SessionReply(
     string SessionId,
@@ -13,7 +13,8 @@ public sealed record SessionReply(
     int Depth,
     string? Role,
     string? Identity,
-    string? Llm,
+    string? Model,
+    string? Effort,
     string? Tool,
     int Tools,
     string? Task,

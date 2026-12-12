@@ -22,19 +22,15 @@ using LouisAgent.Api.Sessions.Work;
 using LouisAgent.SessionStream.Wire.Replies.Work;
 using LouisAgent.Choices;
 using LouisAgent.Core.Agent.Toolsets;
-using LouisAgent.Core.Config;
-using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Hosting.SessionLlms;
 using LouisAgent.Core.Prompting.Roles;
 using LouisAgent.Core.Sessions;
-using LouisAgent.Core.Sessions.Replay;
 using LouisAgent.Core.Sessions.Replay.Store;
 using LouisAgent.Core.Usage.Budgets;
 using LouisAgent.Core.Usage.Records;
 using LouisAgent.SessionStream.Wire.Requests;
 using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.Extensions.DependencyInjection;
 using CreatedAnswer = Microsoft.AspNetCore.Http.HttpResults.Results<
     LouisAgent.Api.Endpoints.Answers.CreatedJson<LouisAgent.SessionStream.Wire.Replies.SessionCreatedReply>,
     Microsoft.AspNetCore.Http.HttpResults.JsonHttpResult<LouisAgent.Api.Contracts.ApiError>>;
@@ -80,6 +76,7 @@ internal sealed partial class SessionHandlers(AgentHostContext host, ApiLimits l
 
     /// <summary>The API's log, for who opened which session.</summary>
     private static readonly ILogger Log = AgentLogging.LoggerFactory.CreateLogger("LouisAgent.Api.Sessions");
+
     private readonly SessionCreateOperations<CreatedAnswer> _operations = new(limits.IdleChat, TimeProvider.System,
         () => Log.Log(LogLevel.Warning, ApiLogMessage.PeerOperationCleanupFailed, tag: "API"));
 
@@ -112,6 +109,7 @@ internal sealed partial class SessionHandlers(AgentHostContext host, ApiLimits l
         if (!ReplayResolution.TryResolve(request, host.Agent.WebReplay, host.Agent.KeepsRecordings, out var replay,
                 out string? refusal))
             return RefuseBadRequest(refusal!);
+        if (!request.TryReadPair(out var pair, out string? unreadable)) return RefuseBadRequest(unreadable!);
 
         // Who opened it, when a signed-in person did: read from the cookie's claims, never from the body.
         var opener = SessionOpener.Of(principal);
@@ -134,7 +132,7 @@ internal sealed partial class SessionHandlers(AgentHostContext host, ApiLimits l
             { } owner)
             return RefuseUnknownSession(parent!);
         var asked = new SessionRequest(request?.Toolsets, tags, request?.Depth ?? 0, request?.RoleOrNull(),
-            request?.Place(), request?.Llm, request?.Tool, format, replay, opener, request?.IdentityOrNull(),
+            request?.Place(), pair, request?.Tool, format, replay, opener, request?.IdentityOrNull(),
             owner.Owner);
         AgentSession session;
         try

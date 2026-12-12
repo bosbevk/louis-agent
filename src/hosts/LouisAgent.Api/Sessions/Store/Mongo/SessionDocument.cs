@@ -2,6 +2,7 @@ using LouisAgent.Api.Sessions.Owners;
 using LouisAgent.Api.Sessions.Opening;
 using LouisAgent.Api.Sessions.Streaming;
 using LouisAgent.Choices;
+using LouisAgent.Core.Config.Models;
 using LouisAgent.Core.Sessions;
 using LouisAgent.Core.Usage.Records;
 using MongoDB.Bson.Serialization.Attributes;
@@ -10,8 +11,8 @@ namespace LouisAgent.Api.Sessions.Store.Mongo;
 
 /// <summary>
 /// How a chat opened, as the <c>sessions</c> collection keeps it: the request's fields one by one, a visitor's
-/// day tag and who the chat answers to among them, the stream's format by its wire name, the system prompt it opened
-/// with, and the chat's last activity, which its TTL index reads.
+/// day tag, who the chat answers to and the pair it runs on among them, the stream's format by its wire name, the
+/// system prompt it opened with, and the chat's last activity, which its TTL index reads.
 /// </summary>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0048-mongo-through-records.md">ADR 0048: MongoDB goes through records</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0046-dates-are-utc.md">ADR 0046: dates are UTC</seealso>
@@ -22,7 +23,8 @@ internal sealed record SessionDocument(
     [property: BsonElement("role")] string? Role,
     [property: BsonElement("location")] string? Location,
     [property: BsonElement("time_zone")] string? TimeZone,
-    [property: BsonElement("llm")] string? Llm,
+    [property: BsonElement("model")] string? Model,
+    [property: BsonElement("effort")] string? Effort,
     [property: BsonElement("tool")] string? Tool,
     [property: BsonElement("format")] string Format,
     [property: BsonElement("task")] string? Task,
@@ -52,7 +54,8 @@ internal sealed record SessionDocument(
         var request = session.Opening;
         var tags = request.Tags ?? UsageTags.None;
         return new SessionDocument(session.Id, request.Toolsets?.ToList(), request.Depth, request.Role,
-            request.Place?.Location, request.Place?.TimeZone, request.Llm, request.Tool, request.Format.Wire(),
+            request.Place?.Location, request.Place?.TimeZone, request.Pair?.Model, request.Pair?.Effort.Wire(),
+            request.Tool, request.Format.Wire(),
             tags.Task, tags.Run, tags.Service, tags.Parent, tags.Visitor, request.Opener?.UserId,
             request.Opener?.TenantId,
             request.Identity, session.AdmittedAs, session.VisitorKey, request.Owner?.UserId, request.Owner?.SecretHash,
@@ -68,7 +71,9 @@ internal sealed record SessionDocument(
         var place = Location is null && TimeZone is null ? null : new UserPlace(Location, TimeZone);
         var opener = OpenerUser is null ? null : new SessionOpener(OpenerUser, OpenerTenant ?? string.Empty);
         var tags = new UsageTags(Task, Run, Service, Parent, Visitor);
-        var request = new SessionRequest(Toolsets, tags, Depth, Role, place, Llm, Tool, format ?? StreamFormat.Claude,
+        // A chat opened on a host that names no profile kept no pair, and opens on whatever the host runs.
+        var pair = ModelPair.TryParse(Model, Effort, out var read) ? read : null;
+        var request = new SessionRequest(Toolsets, tags, Depth, Role, place, pair, Tool, format ?? StreamFormat.Claude,
             null, opener, Identity, new ChatOwner(OwnerUser, OwnerSecretHash));
         return new StoredSession(Id, request, new DateTimeOffset(OpenedAt, TimeSpan.Zero), SystemPrompt, AdmittedAs,
             VisitorKey);

@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using LouisAgent.Core.Config;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.TestHost;
 
@@ -39,14 +40,33 @@ public class InfoReplyJsonTests
         Assert.That(Names(json.RootElement), Is.EqualTo("default,agent,subagents,lookups"));
     }
 
-    /// <summary>The LLM profiles: no default (the instance's own model), then the profiles' names.</summary>
+    /// <summary>The pairs a chat may open on, one for each profile, the one the instance runs itself marked.</summary>
     [Test]
-    public async Task TheLlmProfiles_HaveNoDefault()
+    public async Task TheLlmProfiles_AreThePairs_TheDefaultMarked()
     {
-        using var json = JsonDocument.Parse(await BodyAsync("/v1/llm-profiles"));
+        using var json = JsonDocument.Parse(await BodyAsync("/v1/llm-profiles", TestModels.HaikuAndQwen()));
+        var pairs = json.RootElement.GetProperty("pairs").EnumerateArray().Select(PairRow);
 
-        Assert.That(Names(json.RootElement), Is.EqualTo("default,profiles"));
-        Assert.That(json.RootElement.GetProperty("default").ValueKind, Is.EqualTo(JsonValueKind.Null));
+        Assert.That(Names(json.RootElement), Is.EqualTo("pairs"));
+        Assert.That(pairs,
+            Is.EqualTo(new[]
+            {
+                "model,effort,default: haiku at low, True", "model,effort,default: qwen at off, False"
+            }));
+    }
+
+    /// <summary>A pair's row as one line: its names, then its pair and whether it is the default.</summary>
+    private static string PairRow(JsonElement row) =>
+        $"{Names(row)}: {row.GetProperty("model")} at {row.GetProperty("effort")}, {row.GetProperty("default")}";
+
+    /// <summary>A host that names no profile of its own offers no pair, even with profiles listed.</summary>
+    [Test]
+    public async Task AHostWithNoProfileOfItsOwn_OffersNoPair()
+    {
+        var listedButNoneNamed = TestModels.HaikuAndQwen();
+        listedButNoneNamed.Profile = "";
+
+        Assert.That(await BodyAsync("/v1/llm-profiles", listedButNoneNamed), Is.EqualTo("""{"pairs":[]}"""));
     }
 
     /// <summary>The toolsets: the default list, then each toolset with whether it can load here and why not.</summary>
@@ -70,10 +90,10 @@ public class InfoReplyJsonTests
             Is.EqualTo("display_currency,display_symbol,base,rate_as_of,symbols"));
     }
 
-    /// <summary>Asks the API (no key) and hands back the body of its 200.</summary>
-    private static async Task<string> BodyAsync(string path)
+    /// <summary>Asks the API (no key), on the profiles given, and hands back the body of its 200.</summary>
+    private static async Task<string> BodyAsync(string path, LlmSettings? llm = null)
     {
-        await using WebApplication app = ApiTestHost.Build();
+        await using WebApplication app = ApiTestHost.Build(llm: llm);
         await app.StartAsync();
 
         using var response = await app.GetTestClient().GetAsync(path);

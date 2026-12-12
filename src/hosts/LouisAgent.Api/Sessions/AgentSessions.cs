@@ -1,5 +1,8 @@
 using LouisAgent.Api.Sessions.Owners;
+using LouisAgent.Abstractions.Logging;
 using LouisAgent.Api.Config.Limits;
+using LouisAgent.Api.Messages;
+using LouisAgent.Api.Messages.Holes.Pairs;
 using LouisAgent.Api.Endpoints.Routing;
 using LouisAgent.Api.Sessions.Opening;
 using LouisAgent.Api.Sessions.Prompts;
@@ -9,6 +12,8 @@ using LouisAgent.Choices;
 using LouisAgent.Core.Agent.Toolsets;
 using System.Collections.Concurrent;
 using LouisAgent.Core.Hosting;
+using LouisAgent.Core.Hosting.SessionLlms;
+using LouisAgent.Core.Logging;
 
 namespace LouisAgent.Api.Sessions;
 
@@ -28,6 +33,9 @@ internal sealed class AgentSessions(AgentEngineFactory engines, ApiLimits limits
     /// Where the sessions are kept beyond this process: the host's, or one in memory when none is given.
     /// </summary>
     private readonly ISessionStore _store = store ?? new InMemorySessionStore();
+
+    /// <summary>The API's log, for a stored chat this host can't bring back.</summary>
+    private static readonly ILogger Log = AgentLogging.LoggerFactory.CreateLogger("LouisAgent.Api.Sessions");
 
     /// <summary>What a session created without <c>toolsets</c> loads: self-extension only.</summary>
     public static readonly IReadOnlyList<string> DefaultToolsets = [CoreToolset.Skills.Wire()];
@@ -49,7 +57,9 @@ internal sealed class AgentSessions(AgentEngineFactory engines, ApiLimits limits
     /// <param name="visitorKey">
     /// The visitor's stable key, which the store keeps so a restart can't give the chat to someone else.
     /// </param>
-    /// <param name="cancellationToken">Stops the store's write. A peer create still receives the allocated id for cleanup.</param>
+    /// <param name="cancellationToken">
+    /// Stops the store's write. A peer create still receives the allocated id for cleanup.
+    /// </param>
     public async Task<AgentSession> CreateAsync(SessionRequest request, string? admittedAs = null,
         string? visitorKey = null, CancellationToken cancellationToken = default)
     {
@@ -62,8 +72,9 @@ internal sealed class AgentSessions(AgentEngineFactory engines, ApiLimits limits
         if (request.Replay is null)
         {
             string systemPrompt = session.Conversation.Messages[0].Text;
-            var stored = new StoredSession(session.Id, request, session.CreatedAt, systemPrompt, admittedAs,
-                visitorKey);
+            // The pair it opened on is kept, the host's own too, so a later change of the host's model can't move it.
+            var stored = new StoredSession(session.Id, request with { Pair = session.Pair }, session.CreatedAt,
+                systemPrompt, admittedAs, visitorKey);
             try
             {
                 await _store.SaveOpeningAsync(stored, cancellationToken);
@@ -82,15 +93,39 @@ internal sealed class AgentSessions(AgentEngineFactory engines, ApiLimits limits
     public AgentSession? Get(string id) => _sessions.GetValueOrDefault(id);
 
     /// <summary>
+    /// Who a chat answers to besides the key, from memory or from how it opened in the store, without opening it;
+    /// none when neither has it.
+    /// </summary>
+    public async Task<ChatOwner?> FindOwnerAsync(string id, CancellationToken cancellationToken = default)
+    {
+        if (Get(id) is { } held) return held.Owner;
+        if (await _store.LoadAsync(id, cancellationToken) is not { } saved) return null;
+        return saved.Session.Opening.Owner ?? ChatOwner.KeyOnly;
+    }
+
+    /// <summary>
     /// The session by its id: from memory, or read back from the store after a restart or an idle drop, opened
-    /// again from the request it opened with, under the same id, its turns restored; none when neither has it.
+    /// again from the request it opened with, under the same id, its turns restored; none when neither has it, or
+    /// when this host no longer has the pair it was stored on.
     /// </summary>
     private async Task<AgentSession?> GetAsync(string id, CancellationToken cancellationToken)
     {
         if (Get(id) is { } held) return held;
         if (await _store.LoadAsync(id, cancellationToken) is not { } saved) return null;
 
-        var session = new SessionOpening(engines, saved.Session.Opening, Get, limits).Open(saved.Session.Id);
+        AgentSession session;
+        try
+        {
+            session = new SessionOpening(engines, saved.Session.Opening, Get, limits).Open(saved.Session.Id);
+        }
+        catch (SessionLlmException)
+        {
+            // Its pair has left this host: it answers as a chat that never was, and the operator is told why.
+            var gone = new StoredChatPairGoneHoles(id, saved.Session.Opening.Pair?.Text ?? "none");
+            Log.Log(LogLevel.Warning, ApiLogMessage.StoredChatPairGone, gone, tag: "API");
+            return null;
+        }
+
         session.Restore(saved);
         // Two messages for the same chat at once resume it once: the first one kept is the one both get.
         return _sessions.GetOrAdd(session.Id, session);
@@ -107,12 +142,15 @@ internal sealed class AgentSessions(AgentEngineFactory engines, ApiLimits limits
     }
 
     /// <summary>
-    /// Ends a session the caller may end; false when there is none by that id that answers to them.
+    /// Ends a session the caller may end, one that can't be opened again too; false when there is none by that id
+    /// that answers to them.
     /// </summary>
     public async Task<bool> RemoveAsync(string id, SessionCaller caller, CancellationToken cancellationToken = default)
     {
-        if (await GetAsync(id, caller, cancellationToken) is null) return false;
-        return await RemoveAsync(id, cancellationToken);
+        if (await FindOwnerAsync(id, cancellationToken) is not { } owner) return false;
+        if (!owner.AnswersTo(caller)) return false;
+        await RemoveAsync(id, cancellationToken);
+        return true;
     }
 
     /// <summary>
@@ -127,14 +165,12 @@ internal sealed class AgentSessions(AgentEngineFactory engines, ApiLimits limits
     }
 
     /// <summary>
-    /// Ends a session and the sub-sessions it kept, and forgets it in the store; false when there was none by that id.
+    /// Ends a session and the sub-sessions it kept, when this instance holds it, and forgets it in the store.
     /// </summary>
-    private async Task<bool> RemoveAsync(string id, CancellationToken cancellationToken)
+    private async Task RemoveAsync(string id, CancellationToken cancellationToken)
     {
-        if (!_sessions.TryRemove(id, out var session)) return false;
-        Forget(session);
+        if (_sessions.TryRemove(id, out var session)) Forget(session);
         await _store.DeleteAsync(id, cancellationToken);
-        return true;
     }
 
     /// <summary>

@@ -18,6 +18,7 @@ using LouisAgent.Core.Agent;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Config.Limits;
+using LouisAgent.Core.Config.Models;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Hosting.Engines;
 using LouisAgent.Core.Sessions.Replay;
@@ -60,28 +61,31 @@ public class AgentSessionsTests
 
     /// <summary>
     /// Fresh sessions on the test agent's catalogue, with a model that's never called; a test of the depth setting
-    /// gives its own deepest level, a test of the API's limits its own, today's otherwise, and a test of a restored
-    /// chat its own store.
+    /// gives its own deepest level, a test of the API's limits its own, today's otherwise, a test of a restored
+    /// chat its own store, and a test of the model a chat runs on the host's profiles.
     /// </summary>
     internal static AgentSessions Sessions(IReadOnlyList<SessionLlm>? llms = null, int? maxDepth = null,
-        ApiLimits? apiLimits = null, ISessionStore? store = null)
+        ApiLimits? apiLimits = null, ISessionStore? store = null, LlmSettings? models = null)
     {
         var limits = new EngineLimits();
         if (maxDepth is { } deepest) limits.Delegation.MaxDepth = deepest;
-        return new AgentSessions(Engines(TestOptions(), llms, limits), apiLimits ?? new ApiLimits(), store);
+        return new AgentSessions(Engines(TestOptions(), llms, limits, models), apiLimits ?? new ApiLimits(), store);
     }
 
     /// <summary>
-    /// An engine factory on a model that's never called, over these settings and limits and the test catalogue.
+    /// An engine factory on a model that's never called, over these settings and limits and the test catalogue, with
+    /// the profiles given as models a chat may name.
     /// </summary>
     private static AgentEngineFactory Engines(AgentOptions options, IReadOnlyList<SessionLlm>? llms = null,
-        EngineLimits? limits = null)
+        EngineLimits? limits = null, LlmSettings? models = null)
     {
         var defaults = new AgentEngineParts(limits ?? new EngineLimits());
+        models ??= new LlmSettings();
         var parts = new AgentEngineFactoryParts(new NoModel(), options, defaults)
         {
             Services = new HostServices(WebAccess.Create),
-            SessionLlms = llms ?? [],
+            SessionLlms = llms ?? TestModels.SessionLlmsOf(models, new NoModel()),
+            Pairs = models.Pairs(),
             Catalog = TestCatalog()
         };
         return new AgentEngineFactory(parts);
@@ -443,34 +447,34 @@ public class AgentSessionsTests
     }
 
     /// <summary>
-    /// A session can run on another model by naming its profile, and gets its own engine for it.
+    /// A session can run on another model by naming its pair, and gets its own engine for it; one that names none
+    /// runs on the host's own pair.
     /// </summary>
     [Test]
-    public async Task ASessionNamingAnLlmProfile_KeepsIt_AndOneWithout_HasNone()
+    public async Task ASessionNamingAPair_KeepsIt_AndOneWithout_HasTheHostsOwn()
     {
-        // A price lookup runs on the local model, the chat that asked for it on the instance's.
-        var sessions = Sessions([new SessionLlm("ollama-puls", new NoModel())]);
+        var sessions = Sessions(models: TestModels.HaikuAndQwen());
 
-        var local = (await sessions.CreateAsync(new SessionRequest([TestToolset.Web.Wire()], Depth: 1,
-            Llm: "ollama-puls")));
-        var own = (await sessions.CreateAsync(new SessionRequest([TestToolset.Web.Wire()], Depth: 1)));
+        var local = await sessions.CreateAsync(new SessionRequest([TestToolset.Web.Wire()], Depth: 1,
+            Pair: new ModelPair("qwen", ThinkingEffort.Off)));
+        var own = await sessions.CreateAsync(new SessionRequest([TestToolset.Web.Wire()], Depth: 1));
 
-        Assert.That(local.Llm, Is.EqualTo("ollama-puls"));
-        Assert.That(own.Llm, Is.Null);
+        Assert.That(local.Pair, Is.EqualTo(new ModelPair("qwen", ThinkingEffort.Off)));
+        Assert.That(own.Pair, Is.EqualTo(new ModelPair("haiku", ThinkingEffort.Low)));
         Assert.That(local.Engine, Is.Not.SameAs(own.Engine), "one engine per model");
     }
 
     /// <summary>
-    /// A model profile we don't have is refused, and the refusal names the ones we do.
+    /// A pair we don't have is refused, and the refusal names the ones we do.
     /// </summary>
     [Test]
-    public void AnUnknownLlmProfile_IsRefused_NamingTheOnesThereAre()
+    public void AnUnknownPair_IsRefused_NamingTheOnesThereAre()
     {
-        var sessions = Sessions([new SessionLlm("ollama-puls", new NoModel())]);
+        var sessions = Sessions(models: TestModels.HaikuAndQwen());
 
-        var ex = Assert.ThrowsAsync<SessionLlmException>(async () =>
-            await sessions.CreateAsync(new SessionRequest([TestToolset.Web.Wire()], Llm: "gpt-9")));
-        Assert.That(ex!.Message, Does.Contain("gpt-9").And.Contain("ollama-puls"));
+        var ex = Assert.ThrowsAsync<SessionLlmException>(async () => await sessions.CreateAsync(
+            new SessionRequest([TestToolset.Web.Wire()], Pair: new ModelPair("gpt", ThinkingEffort.Low))));
+        Assert.That(ex!.Message, Does.Contain("gpt at low").And.Contain("haiku at low (default), qwen at off"));
     }
 
     /// <summary>

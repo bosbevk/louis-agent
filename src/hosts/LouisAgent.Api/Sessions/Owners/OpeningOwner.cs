@@ -18,14 +18,16 @@ internal sealed record OpeningOwner(ChatOwner Owner, string? Secret = null)
     /// <param name="parent">The chat it is asked for from, by its id, maybe with a call; none for a first.</param>
     /// <param name="opener">The signed-in person who opens it; none for anyone else.</param>
     /// <param name="visitor">Whether the door let a visitor open it.</param>
+    /// <param name="cancellationToken">Stops reading the parent from the store.</param>
     public static async Task<OpeningOwner?> ForAsync(AgentSessions sessions, SessionCaller caller, string? parent,
         SessionOpener? opener, bool visitor, CancellationToken cancellationToken = default)
     {
         string? parentId = parent?.Split('#')[0];
-        // A parent on another instance isn't here to ask: the chat answers to the key alone, as one it asks for does.
-        var held = parentId is null ? null : await sessions.GetAsync(parentId, SessionCaller.Operator, cancellationToken);
-        if (held is not null && !held.Owner.AnswersTo(caller)) return null;
-        if (held is not null) return new OpeningOwner(held.Owner);
+        // The parent's owner is read without opening it, so one whose pair has left this host still hands it on. A
+        // parent on another instance isn't here to ask: the chat answers to the key alone, as one it asks for does.
+        var held = parentId is null ? null : await sessions.FindOwnerAsync(parentId, cancellationToken);
+        if (held is not null && !held.AnswersTo(caller)) return null;
+        if (held is not null) return new OpeningOwner(held);
         if (opener is not null) return new OpeningOwner(ChatOwner.Person(opener.UserId));
         if (!visitor) return new OpeningOwner(ChatOwner.KeyOnly);
         return new OpeningOwner(ChatOwner.Visitor(out string secret), secret);

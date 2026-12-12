@@ -152,8 +152,6 @@ public class LookupAskTests
         Assert.That(body.GetProperty("depth").GetInt32(), Is.EqualTo(2));
         Assert.That(body.GetProperty("role").GetString(), Is.EqualTo(Role), "CL14: the body says role");
         Assert.That(body.GetProperty("tool").GetString(), Is.EqualTo("FetchUrl"));
-        Assert.That(body.GetProperty("llm").GetString(), Is.EqualTo("ollama-puls"),
-            "the cheapest model in the role's list first");
         Assert.That(body.GetProperty("parent").GetString(), Is.EqualTo("sess_cook#2"),
             "the subagent's turn, so the ledger chains Puls → cook → lookup agent");
         Assert.That(body.GetProperty("task").GetString(), Is.EqualTo($"lookup:{Role}"));
@@ -305,9 +303,9 @@ public class LookupAskTests
         {
             await tools.AskLookupAgent(Address, "FetchUrl", "a page", stronger: true);
             Assert.That(
-                creates.Single().RootElement.TryGetProperty("llm", out var llm) &&
-                llm.ValueKind == JsonValueKind.String, Is.False,
-                "'instance' is the subagent's own model: no llm in the body");
+                creates.Single().RootElement.TryGetProperty("model", out var model) &&
+                model.ValueKind == JsonValueKind.String, Is.False,
+                "'instance' is the subagent's own model: no model in the body");
 
             var oneModel = Tools(Peer(creates),
                 new Dictionary<string, IReadOnlyList<string>> { ["*"] = ["ollama-puls"] });
@@ -329,8 +327,8 @@ public class LookupAskTests
         {
             await Tools(Peer(creates), llms).AskLookupAgent(Address, "FetchUrl", "a page");
             Assert.That(
-                creates.Single().RootElement.TryGetProperty("llm", out var llm) &&
-                llm.ValueKind == JsonValueKind.String, Is.False);
+                creates.Single().RootElement.TryGetProperty("model", out var model) &&
+                model.ValueKind == JsonValueKind.String, Is.False);
 
             var noListForIt = new Dictionary<string, IReadOnlyList<string>> { ["another-lookup"] = ["instance"] };
             string refused = await Tools(Peer(creates), noListForIt).AskLookupAgent(Address, "FetchUrl", "a page");

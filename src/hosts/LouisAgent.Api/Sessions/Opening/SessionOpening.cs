@@ -7,7 +7,6 @@ using LouisAgent.Api.Messages;
 using LouisAgent.Api.Messages.Holes.Lookups;
 using LouisAgent.Api.Messages.Holes.Opening;
 using LouisAgent.Core.Agent.Toolsets;
-using LouisAgent.Core.Delegation;
 using LouisAgent.Core.Delegation.Addresses;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Sessions.SubSessions;
@@ -63,7 +62,8 @@ internal sealed class SessionOpening(
 
         // A sub-session's role is named by its parent; with none it gets the default mode's voice, no routing.
         if (string.IsNullOrEmpty(_role)) _role = null;
-        string? llm = string.IsNullOrWhiteSpace(request.Llm) ? null : request.Llm;
+        // The profile its pair opens on: none for the host's own pair, and a pair this host lacks is refused here.
+        string? llm = engines.Resolve(request.Pair);
         // Who it runs as, and the chain of asks it opens in: an agent already in it is refused.
         var runsAs = RunsAs();
         var chain = Chain(AgentAddresses.ChainKeyOf(_role, runsAs?.Name));
@@ -72,7 +72,8 @@ internal sealed class SessionOpening(
         // The agents it keeps open for a follow-up, as many as the host's limit.
         var kept = new SubSessionRegistry(engines.Context.Limits.Delegation);
         return new AgentSession(id ?? $"sess_{Guid.NewGuid():N}", engine, _toolsets, request.Depth,
-            request.Tags ?? UsageTags.None, kept, limits, _role, request.Place, llm, _tool, request.Format,
+            request.Tags ?? UsageTags.None, kept, limits, _role, request.Place, request.Pair ?? engines.Pairs.Default,
+            _tool, request.Format,
             request.Replay, request.Opener, runsAs)
         {
             Chain = chain,

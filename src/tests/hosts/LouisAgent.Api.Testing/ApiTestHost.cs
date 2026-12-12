@@ -46,7 +46,7 @@ internal static class ApiTestHost
     /// message gives the model that answers it, one that upgrades the skills gives their seed, and a process that owns
     /// a skills folder gives it, and listens on a port. A library a site's API maps beside the API's own adds its
     /// services and its routes on the API's group, as the site's program does; a test that plays a signed-in person
-    /// puts them on the request before the gate.
+    /// puts them on the request before the gate, and one about the model a chat runs on names the host's profiles.
     /// </summary>
     public static WebApplication Build(string? apiKey = null, string? workspaceRoot = null, string? adminKey = null,
         IChatClient? model = null, IReadOnlyList<IAgentPack>? morePacks = null,
@@ -55,12 +55,12 @@ internal static class ApiTestHost
         Action<WebApplicationBuilder, AgentHostContext>? services = null, Action<IEndpointRouteBuilder>? routes = null,
         string? replayDirectory = null, AgentHostContext? host = null,
         Action<IApplicationBuilder>? beforeTheGate = null, string? skillsSeed = null, string? skillsFolder = null,
-        bool onAPort = false)
+        bool onAPort = false, LlmSettings? llm = null)
     {
         // The same services as ApiStartup, on an in-memory test server instead of a port; a test that built its
         // own host, a product's catalogue on its own settings, gives it whole.
         host ??= HostContext(workspaceRoot ?? RepoRoot, model ?? new NoModel(), morePacks, moreIdentities,
-            agentPeers, streamPace, replayDirectory, skillsSeed, skillsFolder);
+            agentPeers, streamPace, replayDirectory, skillsSeed, skillsFolder, llm);
         var builder = WebApplication.CreateBuilder();
         // A process of its own listens on a free port of this machine; every other test needs none.
         if (onAPort) builder.WebHost.UseUrls("http://127.0.0.1:0");
@@ -117,13 +117,15 @@ internal static class ApiTestHost
     /// <summary>
     /// The agent the test API runs: the test agent and any identity a test adds, no product, on the test agent's
     /// packs, the tests' own tools and any a test adds, with this workspace and model, the peers a test names (none by
-    /// default), its words paced when a test says so, and its recordings kept where a test says.
+    /// default), its words paced when a test says so, its recordings kept where a test says, and the profiles a test
+    /// names, each answering with the test's model (none by default, so it offers no pair).
     /// </summary>
     private static AgentHostContext HostContext(string workspaceRoot, IChatClient model,
         IReadOnlyList<IAgentPack>? morePacks = null, IReadOnlyList<IAgentIdentity>? moreIdentities = null,
         IReadOnlyDictionary<string, Uri>? agentPeers = null, bool streamPace = false, string? replayDirectory = null,
-        string? skillsSeed = null, string? skillsFolder = null)
+        string? skillsSeed = null, string? skillsFolder = null, LlmSettings? llm = null)
     {
+        llm ??= new LlmSettings();
         var options = new AgentOptions
         {
             WorkspaceRoot = workspaceRoot,
@@ -149,11 +151,13 @@ internal static class ApiTestHost
         var parts = new AgentEngineFactoryParts(model, options, defaults)
         {
             Services = services,
-            Catalog = catalog
+            Catalog = catalog,
+            SessionLlms = TestModels.SessionLlmsOf(llm, model),
+            Pairs = llm.Pairs()
         };
         var engines = new AgentEngineFactory(parts);
         var engine = engines.GetOrCreate(engines.Available);
-        return new AgentHostContext(engine, new LlmOptions(), options, PriceTable.Empty, ExchangeRates.Empty,
+        return new AgentHostContext(engine, llm.HostProfile(), options, PriceTable.Empty, ExchangeRates.Empty,
             DisplayCurrency.Charged("USD"), engines);
     }
 

@@ -5,6 +5,7 @@ using LouisAgent.Api.Messages.Holes.Budgets;
 using LouisAgent.Api.Messages.Holes.Door;
 using LouisAgent.Api.Messages.Holes.Feeds;
 using LouisAgent.Api.Messages.Holes.Files;
+using LouisAgent.Api.Messages.Holes.Pairs;
 using LouisAgent.Api.Messages.Holes.Replay;
 using LouisAgent.Api.Messages.Holes.Routes;
 using LouisAgent.Api.Messages.Holes.Screens;
@@ -122,6 +123,10 @@ public enum ApiUserText
     [Description("Unknown stream format '{Format}'. Use one of: {Supported}.")]
     [Holes(typeof(UnknownStreamFormatHoles))]
     UnknownStreamFormat,
+
+    [Description("Name a session's model with both 'model' and 'effort', the effort one of: {Efforts}.")]
+    [Holes(typeof(PairUnreadableHoles))]
+    PairUnreadable,
 
     [Description("'{Name}' is a file of kind '{Kind}', which a model can't read. Send one of: {Supported}.")]
     [Holes(typeof(UnknownFileKindHoles))]

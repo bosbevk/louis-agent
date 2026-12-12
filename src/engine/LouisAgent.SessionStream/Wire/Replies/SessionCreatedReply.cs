@@ -1,8 +1,8 @@
 namespace LouisAgent.SessionStream.Wire.Replies;
 
 /// <summary>
-/// What a session opened with: its id and time, its toolsets, depth, role, LLM profile and lookup agent tool, and the
-/// usage tags it puts on every record, and a visitor's chat's secret.
+/// What a session opened with: its id and time, its toolsets, depth, role, the model and effort it runs on and its
+/// lookup agent tool, and the usage tags it puts on every record, and a visitor's chat's secret.
 /// </summary>
 /// <remarks>
 /// Shared: the API writes it, and core's sub-sessions, the browser, the eval runner and the orchestrator
@@ -16,7 +16,8 @@ public sealed record SessionCreatedReply(
     int Depth,
     string? Role,
     string? Identity,
-    string? Llm,
+    string? Model,
+    string? Effort,
     string? Tool,
     string? Task,
     string? Run,

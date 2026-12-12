@@ -30,6 +30,9 @@ public sealed class ModelPairs
         return new ModelPairs(byProfile, byProfile[settings.Profile]);
     }
 
+    /// <summary>Every pair the host offers, one for each profile.</summary>
+    public IReadOnlyCollection<ModelPair> All => _byProfile.Values;
+
     /// <summary>The profile a pair names, when the host has it.</summary>
     public bool TryResolve(ModelPair pair, out string? profile) => _byPair.TryGetValue(pair, out profile);
 

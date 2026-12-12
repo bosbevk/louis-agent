@@ -18,10 +18,10 @@ namespace LouisAgent.Api.Tests.Endpoints;
 public class SessionReplyJsonTests
 {
     private const string CreatedNames =
-        "session_id,created_at,toolsets,depth,role,identity,llm,tool,task,run,service,parent,secret";
+        "session_id,created_at,toolsets,depth,role,identity,model,effort,tool,task,run,service,parent,secret";
 
     private const string SessionNames =
-        "session_id,created_at,last_activity,busy,toolsets,depth,role,identity,llm,tool,tools,"
+        "session_id,created_at,last_activity,busy,toolsets,depth,role,identity,model,effort,tool,tools,"
         + "task,run,service,sub_sessions,usage";
 
     /// <summary>Opening a session answers 201 with what it opened with.</summary>

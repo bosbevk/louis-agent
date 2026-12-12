@@ -52,6 +52,17 @@ public class ModelPairsTests
     public void PairOf_AnswersAProfilesPair() =>
         Assert.That(Host().PairOf("ollama").Text, Is.EqualTo("qwen at off"));
 
+    /// <summary>
+    /// Every pair the host offers, one for each profile, and none when it names no profile of its own.
+    /// </summary>
+    [Test]
+    public void All_IsEveryPairTheHostOffers() =>
+        Assert.Multiple(() =>
+        {
+            Assert.That(Host().All.Select(pair => pair.Text), Is.EquivalentTo(new[] { "haiku at low", "qwen at off" }));
+            Assert.That(Host(profile: "").All, Is.Empty);
+        });
+
     /// <summary>The list reads each pair, the default marked.</summary>
     [Test]
     public void Text_ListsThePairsWithTheDefaultMarked() =>

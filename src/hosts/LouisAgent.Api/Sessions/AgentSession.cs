@@ -11,6 +11,7 @@ using System.Collections.Concurrent;
 using LouisAgent.Abstractions.Sessions;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Tools;
+using LouisAgent.Core.Config.Models;
 using LouisAgent.Core.Sessions;
 using LouisAgent.Core.Sessions.Replay;
 using LouisAgent.Core.Usage.Sessions;
@@ -34,7 +35,7 @@ internal sealed class AgentSession(
     ApiLimits limits,
     string? role = null,
     UserPlace? place = null,
-    string? llm = null,
+    ModelPair? pair = null,
     string? tool = null,
     StreamFormat format = StreamFormat.Claude,
     SessionReplay? replay = null,
@@ -150,8 +151,10 @@ internal sealed class AgentSession(
     /// </summary>
     public SessionReplay? Replay { get; } = replay;
 
-    /// <summary>The LLM profile the session runs on, or null for the instance's own model.</summary>
-    public string? Llm { get; } = llm;
+    /// <summary>
+    /// The pair the session runs on: the one it asked for, or the host's own; none on a host that names no profile.
+    /// </summary>
+    public ModelPair? Pair { get; } = pair;
 
     /// <summary>A lookup agent's one tool (at depth 2); null for every other session, which has toolsets.</summary>
     public string? Tool { get; } = tool;
