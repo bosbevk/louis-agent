@@ -1,8 +1,6 @@
 using System.Globalization;
-using LouisAgent.Core.Delegation.Messages.Holes.Asks;
 using LouisAgent.Core.Delegation.Messages.Holes.Addresses;
 using System.ComponentModel;
-using LouisAgent.Abstractions.Guardrails.Frames;
 using LouisAgent.Abstractions.Measures;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Packs;
@@ -33,10 +31,10 @@ namespace LouisAgent.Core.Delegation.Agents;
 /// <remarks>
 /// Every check is in code, before anything is sent: the address is read once (<see cref="AgentAddress"/>), the asker
 /// must name it in its <c>Calls</c> (<see cref="AgentCalls"/>), and it must reach an agent here
-/// (<see cref="AgentAddresses"/>). The child opens one level down, on the same path as a subagent
-/// (<see cref="PeerSession"/>): the peer's key, the host's limit of asks a turn, the timeout, the roll-up and
-/// the live events. A lookup agent's address takes one of the asker's tools and goes to <see cref="LookupAsk"/>, on
-/// its own limits, so one tool serves every call an agent makes. The first step of one of the asker's sequences runs
+/// (<see cref="AgentAddresses"/>). The child opens one level down, or carries on (<see cref="AgentConversations"/>),
+/// on the same path as a subagent (<see cref="PeerSession"/>): the peer's key, the host's limit of asks a turn, the
+/// timeout, the roll-up and the live events. A lookup agent's address takes one of the asker's tools and goes to
+/// <see cref="LookupAsk"/>, on its own limits, so one tool serves every call an agent makes. The first step of one of the asker's sequences runs
 /// the whole sequence through <see cref="SequenceRunner"/>, for one ask; a later step is refused
 /// (<see cref="IdentitySequences"/>).
 /// </remarks>
@@ -69,7 +67,9 @@ public sealed class AskAgentTools(
     /// <summary>The asks one turn may make; outside a turn (an MCP call), the most a minute may.</summary>
     private readonly CallSlots _slots = new(limits.AsksPerTurn, CallSlots.NoTurnWindow, time ?? TimeProvider.System);
 
-    private readonly PeerSession _session = SessionOf(http, apiKey, usageSink, time, peers, peerKeys);
+    /// <summary>The conversation with an asked agent, new or kept, on the host's wait for a peer.</summary>
+    private readonly AgentConversations _conversations =
+        new(SessionOf(http, apiKey, usageSink, time, peers, peerKeys), limits.PeerTimeout);
 
     /// <summary>Reads a kept agent's whole work from its server, after this chat's own ask.</summary>
     private readonly SessionWorkReader _work = new(new PeerHttp(http ?? PeerHttp.Shared, apiKey,
@@ -158,19 +158,11 @@ public sealed class AskAgentTools(
             return await _lookups.AskAsync(agent, tool, new SendMessageRequest(message, forwarded), stronger, peer,
                 name, cancellationToken);
 
-        var ask = new Ask(agent, AgentAsks.MessageFor(agent, message, forwarded), UsageScope.Current,
-            // The call that asked, so a host can show the agent's work under it.
+        // The call that asked goes with it, so a host can show the agent's work under it.
+        var ask = new AgentConversations.Ask(agent, AgentAsks.MessageFor(agent, message, forwarded), UsageScope.Current,
             FunctionInvokingChatClient.CurrentContext?.CallContent.CallId, Asker()?.RelaysAnswersWhole == true);
         if (_slots.Take(ask.Scope, out string? parent) is { } limit) return limit;
-        string answer;
-        if (SubSessionRegistry.Current is not { } kept || AgentLine.Pick(kept, agent.Address) is not { } open)
-            answer = await StartAsync(ask, peer, name, parent, SubSessionToolMessage.AgentAnswer, cancellationToken);
-        else
-            // Asked before in this chat: the message goes on that conversation, and one the peer dropped starts again.
-            answer = await _session.ContinueAsync(kept, open, ask.Message,
-                KindOf(ask, SubSessionToolMessage.AgentAnswer), ask.ToolUseId, ask.Scope, limits.PeerTimeout,
-                cancellationToken,
-                () => StartAsync(ask, peer, name, parent, SubSessionToolMessage.AgentAnswerAnew, cancellationToken));
+        string answer = await _conversations.AskAsync(ask, peer, name, parent, cancellationToken);
 
         await SeeAllAsksAsync(agent.Address, cancellationToken);
         return answer;
@@ -206,39 +198,6 @@ public sealed class AskAgentTools(
         if (ForwardedAttachments.Take(attachments, out var forwarded) is { } unknown) return unknown;
         if (_slots.Take(UsageScope.Current, out _) is { } limit) return limit;
         return await _sequences.RunAsync(sequence, message, cancellationToken, forwarded);
-    }
-
-    /// <summary>
-    /// Opens a new conversation with the agent, one level down, as the identity in the role resolved: no toolsets
-    /// sent, so a voice loads its own packs.
-    /// </summary>
-    private Task<string> StartAsync(Ask ask, Uri peer, string name, string? parent, SubSessionToolMessage footer,
-        CancellationToken cancellationToken)
-    {
-        var opening = AgentAsks.Opening(ask.Agent, ask.Scope, parent);
-        return _session.OpenAsync(peer, name, opening, ask.Message, [], ask.Agent.Role, KindOf(ask, footer),
-            ask.ToolUseId, ask.Scope, limits.PeerTimeout, cancellationToken);
-    }
-
-    /// <summary>How the path names an asked agent and writes its answer, under the line given.</summary>
-    private static SubSessionKind KindOf(Ask ask, SubSessionToolMessage footer)
-    {
-        string label = ask.Agent.Address.ToString();
-        return new SubSessionKind(Kind, label, $"agent:{label}", (_, reply) => Answered(ask, footer, label, reply),
-            reply => Answered(ask, footer, label, reply), Address: ask.Agent.Address);
-    }
-
-    /// <summary>
-    /// The answer, and for an asker that relays answers whole, the end of the turn, so its model isn't asked to write
-    /// the answer out again (ADR 0079). An empty answer stays with the model, which says what to do about it.
-    /// </summary>
-    private static string Answered(Ask ask, SubSessionToolMessage footer, string address,
-        SubSessionMessenger.SubSessionReply reply)
-    {
-        if (ask.Relays && !string.IsNullOrWhiteSpace(reply.Text) &&
-            FunctionInvokingChatClient.CurrentContext is { } call)
-            call.Terminate = true;
-        return Answer(footer, address, reply);
     }
 
     /// <summary>
@@ -282,27 +241,4 @@ public sealed class AskAgentTools(
 
     /// <summary>The identity the running turn speaks for, if this instance runs it.</summary>
     private IAgentIdentity? Asker() => AgentAsks.AskerOf(identities);
-
-    /// <summary>
-    /// The answer framed as the agent's, under the line that names who gave it and what this reply did; never what it
-    /// used.
-    /// </summary>
-    private static string Answer(SubSessionToolMessage footer, string address,
-        SubSessionMessenger.SubSessionReply reply)
-    {
-        string framed = new OutsideText(new OutsideSource(OutsideSourceKind.AgentAnswer, address), reply.Text).Framed();
-        var answered = new AgentAnswerHoles(framed, address, DidLine.Of(new AgentWork(reply.Events).Calls()));
-        return MessageText.Format(footer, answered);
-    }
-
-    /// <summary>
-    /// One ask as it was checked: who answers, what is sent, the turn it belongs to, and whether the asker relays the
-    /// answer whole.
-    /// </summary>
-    private sealed record Ask(
-        AddressedAgent Agent,
-        SendMessageRequest Message,
-        UsageScope? Scope,
-        string? ToolUseId,
-        bool Relays);
 }
