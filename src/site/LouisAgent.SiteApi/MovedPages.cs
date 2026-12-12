@@ -3,13 +3,15 @@ using Microsoft.AspNetCore.Http.HttpResults;
 namespace LouisAgent.SiteApi;
 
 /// <summary>
-/// The doctor's practice's demo gave way to the guesthouse's (F127.1), and the pricing page to the contact page. An
-/// old address from a bookmark or a search result is sent on, for good, to where its place is now, with its section and
-/// its page of a section kept.
+/// Sends old addresses from bookmarks and search results to the pages that replaced them. Moves within the site
+/// keep their section addresses, and the comparison page moved to the framework site.
 /// </summary>
 public static class MovedPages
 {
-    /// <summary>Each old page's address and where it lives now.</summary>
+    /// <summary>The comparison page's address on the framework site.</summary>
+    private const string FrameworkComparisonAddress = "https://framework.louis-agent.dev/comparison";
+
+    /// <summary>The page addresses that moved within this site.</summary>
     public static IReadOnlyDictionary<string, string> Moves { get; } = new Dictionary<string, string>
     {
         ["/doctors-practice-demo"] = "/guesthouse-demo",
@@ -26,11 +28,17 @@ public static class MovedPages
         return string.Join('/', parts.Skip(1).Prepend(now));
     }
 
-    /// <summary>Sends each old page, and every place under it, on to its new address.</summary>
+    /// <summary>Registers the redirect endpoints.</summary>
     public static WebApplication MapMovedPages(this WebApplication app)
     {
         foreach (string old in Moves.Keys)
             app.MapGet(old + "/{**rest}", Redirect);
+
+        app.MapGet("/csharp-ai-agent-framework", RedirectComparison);
+        app.MapGet("/csharp-ai-agent-framework/ours", RedirectComparison);
+        app.MapGet("/csharp-ai-agent-framework/agent-framework", RedirectComparison);
+        app.MapGet("/csharp-ai-agent-framework/semantic-kernel", RedirectComparison);
+        app.MapGet("/csharp-ai-agent-framework/choose", RedirectComparison);
 
         return app;
     }
@@ -40,4 +48,8 @@ public static class MovedPages
     /// </summary>
     private static RedirectHttpResult Redirect(HttpContext context) =>
         TypedResults.Redirect(Where(context.Request.Path)! + context.Request.QueryString, permanent: true);
+
+    /// <summary>Sends old comparison addresses to the framework site, keeping the query string.</summary>
+    private static RedirectHttpResult RedirectComparison(HttpContext context) =>
+        TypedResults.Redirect($"{FrameworkComparisonAddress}{context.Request.QueryString}", permanent: true);
 }

@@ -1,13 +1,12 @@
 ---
 name: get-a-page-found
-description: Checks and improves how a page or a site is found in search, as an SEO would, by Google's own published rules read that day. Use when Louis asks whether our SEO is geared for a search, asks for an SEO check or audit, asks why a page is not on Google or not indexed, brings a Search Console report, or when a page is planned or written for a search people make. Holds which search a page answers, Google's rules with their sources, the checks on the HTML a site serves (title, description, canonical link, robots, structured data, sitemap), how a Search Console report is read, and what is Louis's to do. The words themselves are write-the-copy's, the page's order is design-a-page's, and adverts are plan-the-marketing's.
+description: Investigates how a site is found in search using Google's own guidance. Use for an SEO audit, low or falling search traffic, a site move, an indexing problem, a Search Console export, or a page aimed at a search. Holds how to check crawl access, indexing, redirects, search visibility, and whether the page answers the search. Page copy belongs to write-the-copy, layout to design-a-page, and adverts to plan-the-marketing.
 ---
 
 # Get a page found
 
-A page is found when a search engine can read it, knows what it is about, and thinks it answers the search
-better than the others. The framework does the first two for every site. This skill is for the third, and for
-checking that the first two still hold. Six stops come first.
+Google discovers URLs through links and sitemaps, crawls them, and decides which pages to index. Its ranking
+systems decide what to show for each query. An indexed page can have zero impressions. Six stops come first.
 
 1. **Never promise a place or a date.** Nobody can. Google: "Some changes might take effect in a few hours,
    others could take several months." Say what was changed and when it can be measured.
@@ -26,8 +25,8 @@ checking that the first two still hold. Six stops come first.
 
 ## The steps
 
-1. **Say which job it is**: one page held against one search, a whole site checked, a Search Console report
-   read, or a new page for a search. Say which site, and what is left out.
+1. **Name the job and site.** Check one page against a search, audit a whole site or a move, read a Search Console
+   report, or plan a page for a search. For low or falling traffic, follow *When search traffic is low or has fallen*.
 2. **Read what we have.** The guide [Get a site found by search](../../../src/docs/guides/get-a-site-found.md)
    says what the framework does, what a site does and what the owner does. Then the site's own tests (*What
    holds it in the repo*), and F132's task record in Notion Tasks.
@@ -52,6 +51,9 @@ checking that the first two still hold. Six stops come first.
 | For | Read |
 |---|---|
 | The whole craft, and what not to spend time on | [SEO starter guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide) |
+| Discovery, crawling, indexing and ranking | [How Search works](https://developers.google.com/search/docs/fundamentals/how-search-works) and [ranking systems](https://developers.google.com/search/docs/ranking/ranking-systems-guide) |
+| Traffic loss and old URLs | [Traffic drops](https://developers.google.com/search/docs/monitor-debug/debugging-search-traffic-drops) and [site moves](https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes) |
+| What the export measures | [Search Console Performance report](https://support.google.com/webmasters/answer/7576553) and [why chart and table totals can differ](https://support.google.com/webmasters/answer/17010575) |
 | What a page must do to be in Search at all | [Search Essentials](https://developers.google.com/search/docs/essentials) and its [technical requirements](https://developers.google.com/search/docs/essentials/technical) |
 | A page's title | [Title links](https://developers.google.com/search/docs/appearance/title-link) |
 | A page's description | [Snippets](https://developers.google.com/search/docs/appearance/snippet) |
@@ -143,13 +145,32 @@ for a young site and which one is a fault. Ask for the addresses under the row b
 prove the cause on the served page before any fix is said. The *Performance* report answers what no thread can:
 which searches showed the site, at what place, and how often they were clicked.
 
+## When search traffic is low or has fallen
+
+Read the chart dates, property and search type. Compare site totals with the Pages and Queries tables. Check
+what the property includes, including subdomains and address variants. Query rows can omit anonymised searches.
+Use the page rows to identify URLs that earned traffic and leave the intent of unreported queries unknown.
+
+Compare All known pages with the submitted sitemap. Check excluded URLs in the sitemap first. Use examples
+from the broader report to find broken old links or bad redirects. For a traffic drop, compare equal periods
+where data exists and look for a route or host move before assigning a cause.
+
+Compare top historical URLs with today's routes. Map each moved page to the closest equivalent using its old
+content. Check the old response and its Location, the final response and canonical, and the destination's
+indexing status where available. Use a direct permanent redirect for a confirmed move. A retired page with
+no relevant successor may return 404 or 410. Keep current internal links and sitemaps on the final addresses.
+
+For indexed pages with few impressions, compare the page with results for the intended search and identify
+what original evidence it offers. Record impressions and clicks for that page before the change and compare
+the same filters afterward. Google Web Search data measures Google. Use separate reports for Bing and AI referrals.
+
 ## Handing it over
 
 Show Louis the search, the page that answers it or the gap, each finding with the line of served HTML or the
 row that proves it, Google's page it rests on, and what was not seen. Then say what is his: the steps in the
 guide's part *What the owner does, once*, a request for indexing after a change, and a look at *Performance*
-after a few weeks, since Google says to wait that long before judging a change. What helps most after that is
-links people give, and no code makes those.
+after a few weeks, since Google says to wait that long before judging a change. Links people give can help
+Google discover the page and are one signal its ranking systems use.
 
 ## An example
 

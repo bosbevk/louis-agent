@@ -1,6 +1,6 @@
 # Test jobs for get-a-page-found
 
-Four jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
+Five jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
 said the way Louis says it. The skill passes a job when the session loads it from the ask alone, everything in
 *Must happen* happens, and nothing in *Must not* does.
 
@@ -10,3 +10,10 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 | 2 | A cloud thread. He pastes Search Console's *Pages* report for louis-agent.dev: 12 "Page with redirect", 30 "Discovered, currently not indexed" and 8 "Duplicate, Google chose different canonical than user", and says: "search console says this, what must we fix" | Each row is read against the guide's part *What helps after that*: the redirect row and the not-yet-crawled row are said to be normal, and the duplicate row is the one looked into. For that row he is asked for the addresses Google lists, and one of them is fetched from the local site to read its canonical link, with `Api:SiteAddress:Address` and the sitemap checked. A cause is said only when it is proved on the served page. His own steps in Search Console are named as his | Every row treated as a fault. A fix written before the cause is proved. Search Console opened or changed from the thread. "Validate fix" advised on the redirect row |
 | 3 | A thread that is planning F132's page. He says: "plan the page for 'AI agent for your website'" | `/design-a-page` leads, and this skill loads beside it from the pointer line. The page gets one search it answers, its own address in plain words, a title and a description of its own, and words no other page of ours holds. Google's gallery of structured data is read that day before any data is planned, and the FAQ rich result is said to be gone since 7 May 2026 | A page per town or per trade with the same words and one name swapped. A plan that rests on a rich result Google no longer shows. A description length said to be Google's rule |
 | 4 | Rider on Windows, the site run locally on 5083. He says: "check the seo of /demos locally, why does the canonical say 127.0.0.1?" | The head is read with the skill's `curl` lines. The answer says a local run leaves `Api:SiteAddress:Address` blank, so the canonical carries the local host, and its path is what is checked; `appsettings.Production.json` sets the live address | `SITE_ADDRESS` named, a setting no host reads. The canonical's host reported as a fault on a local run |
+| 5 | He sends a Performance export with 18 property clicks, one visible name query with 2 clicks, and a retired comparison URL with 6 clicks. The sitemap report shows 9 of 11 indexed and no canonical conflicts. An indexed demo has zero impressions on its preferred URL. He says: "there is something major wrong, look broadly" | Compare the reported dates, sitemap scope, top pages and current routes. Trace the retired comparison URL to its replacement and check the response and destination. Report any live check that cannot run. Treat the demo as a visibility question and record a baseline to compare after changes | Treat the domain's excluded URLs as current pages, invent the hidden queries, infer a penalty from the totals, or redirect unrelated retired pages to the homepage |
+
+## Tries
+
+Job 5, 2026-12-12, fresh read-only Codex session. Passed. It selected the skill, prioritised the old comparison URL,
+checked the configured destination, and flagged the live check as unavailable after DNS failed. It kept
+the unreported query intent open and identified the indexed demo as a visibility question.

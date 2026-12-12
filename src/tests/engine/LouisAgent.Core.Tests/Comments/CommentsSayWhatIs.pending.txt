@@ -395,7 +395,6 @@ src/site/LouisAgent.Site/Resumes/Skills/ResumeSkill.cs
 src/site/LouisAgent.Site/Resumes/Sources/ApiResumeSource.cs
 src/site/LouisAgent.Site/Resumes/Sources/IResumeSource.cs
 src/site/LouisAgent.Site/Resumes/Sources/ResumeAddress.cs
-src/site/LouisAgent.SiteApi/MovedPages.cs
 src/site/LouisAgent.SiteApi/Resumes/ResumeHandlers.cs
 src/site/LouisAgent.SiteApi/Resumes/StoredResumeSource.cs
 src/site/LouisAgent.SiteFramework/Components/Orbi/OrbiAsks.cs
@@ -639,7 +638,6 @@ src/tests/site/LouisAgent.Site.Tests/Guide/GuideSkillsTests.cs
 src/tests/site/LouisAgent.Site.Tests/Guide/OrbiVoiceTests.cs
 src/tests/site/LouisAgent.Site.Tests/Guide/SiteBarOpensUnderThePointerTests.cs
 src/tests/site/LouisAgent.Site.Tests/Guide/SiteNamesItsFocusesTests.cs
-src/tests/site/LouisAgent.Site.Tests/Host/MovedPagesTests.cs
 src/tests/site/LouisAgent.Site.Tests/Layout/ShowroomLayoutTests.cs
 src/tests/site/LouisAgent.Site.Tests/Pages/About/CvPageTests.cs
 src/tests/site/LouisAgent.Site.Tests/Pages/About/PrivacyPageTests.cs
