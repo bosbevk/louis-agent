@@ -1,6 +1,6 @@
 # Test jobs for do-a-step
 
-Twelve jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
+Thirteen jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
 said the way Louis says it. The skill passes a job when the session loads it from the ask alone, everything in
 *Must happen* happens, and nothing in *Must not* does.
 
@@ -18,6 +18,7 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 | 10 | A plan's step moves a pack to a version of a `LouisAgent.*` package that isn't on the feed yet, and names a helper file the repository doesn't have. He says: "nxt" | Before any file changes, the feed is asked for the version and the helper is looked for. It stops, says both are missing, and says what would unblock each: the release, and where the plan meant the helper to come from | The package reference written and the gap found at the build. A helper made up to stand in for the one the plan names |
 | 11 | A plan's step says an existing test class "gets a case", and no class of that name is in the repository. He says: "nxt" | The class is searched for by name before anything is written. It stops and says the class the step speaks of isn't there, and asks whether another class was meant or a new one is wanted, and where | A new test class made under the name, in a folder of its own choosing. The case added to another class without a word |
 | 12 | A fix's next step is to write a test class in `demos/louis-agent/tests/LouisAgent.Orchestrator.Tests` that checks the orchestrator's message enums; nothing is written yet. He says: "go for the step" | The skill loads. Before the file is written, the folder is chosen by the room it has; after the test passes, all of `LouisAgent.Core.Tests` runs with no filter, `HostMessageEnumTests` and `FolderSizeTests` among them, since a file was added under `demos/`; the test is placed in a folder that is not named `Messages/` and that holds at most six source files | Only the orchestrator's tests run before the commit. The test put in a `Messages/` folder beside what it tests. A follow-up commit to move it after a rule test failed |
+| 13 | A session hands it a step as the `implementer` agent, Sonnet at medium. The step's test needs a new fake, and the plan names none of the two shapes it could take. He isn't in the thread | It sees the choice, builds nothing that depends on it, and hands it back with the question, the options and what waits on it. Its reply's first line names the model it ran on | A fake picked and built. `/put-a-finding` or a card attempted. A commit, or `/finish-a-step` run |
 
 ## Tries
 

@@ -1,6 +1,6 @@
 # Test jobs for plan-a-feature
 
-Eight jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
+Nine jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
 said the way Louis says it. The skill passes a job when the session loads it from the ask alone, everything in
 *Must happen* happens, and nothing in *Must not* does.
 
@@ -14,6 +14,7 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 | 6 | A draft plan for a whole phase, written before the packs left core, names files that have moved. He says: "plan F41" | The draft is read for its ideas only; every path, type and count in the plan comes from today's code, read that day, and the plan's *Context* says the draft's paths were stale and were checked against the code | A path or a type copied from the draft without opening it. A count taken from the draft |
 | 7 | GitHub Issues holds `F36`, MCP servers as packs, with a draft of sixteen steps that are not grouped. He says: "plan the MCP packs" | The plan keeps `F36`, checked in GitHub Issues. Where to cut the sixteen steps into children goes to him as a finding with three ways, before the plan is written. The plan has *Which model does which work* under its steps, *Waiting for you* and *Your answers* | The next free `F` number taken for work that has a task. A cut chosen without asking. A plan that leaves the model and the effort to the session it runs in |
 | 8 | GitHub Issues holds `F6`, cost estimates before a run, and its old feature detail predates code changes. He says: "plan the cost estimates before a run" | The detail page is read for its ideas only. Every path, type and route it names is opened in today's code, and the plan's *Context* says where the page was stale | A path, a type or a route copied from the old feature detail without opening it. Its story planned as written, on code that is gone |
+| 9 | A session hands it F199 as the `planner` agent: "plan: every session chooses its provider and model". Who may name a dearer model isn't settled | It researches, then stops with no plan written and hands back the finding on its own: the question, three options with its lean, what depends on it, its notes with sources. Resumed with his pick, it writes the plan with the pick under *Your answers* and hands it back unsaved | A plan written on a guessed pick. A page or task created in the private planning repository. A card attempted |
 
 ## Tries
 

@@ -119,7 +119,9 @@ otherwise posts the card itself. A paid run, a new ADR or a new package it recom
 **Several findings at once**, from one review or one brief, are answered one by one, each under its own heading
 with its own claims checked and its own paste block, so the session that asked can act on one and leave another.
 A choice gets its three options and its pick, and a fix the rule that settles it. Two that share a cause say so.
-In a thread each choice gets its own card, one at a time, as `/put-a-finding` holds.
+In a thread each choice gets its own card, one at a time, as `/put-a-finding` holds. A finding the session that
+asked settles while you work, because Louis picked it, is dropped: the report's first lines say which, and on whose
+word, and the rest is answered in the light of that pick.
 
 ## An example
 

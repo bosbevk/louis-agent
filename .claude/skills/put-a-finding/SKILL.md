@@ -13,8 +13,10 @@ A design choice is never Claude's call. Four stops come first.
 3. **Never add a package before asking.** Louis: "when choosing a package ask me first as a rule give me three
    options pros and cons". That holds for a test project's package too. Never `dotnet add package` first and ask
    later.
-4. **Research before you ask.** A finding put without research is a guess. The repo may already hold the thing you
-   were about to build, and then the first option is to use it.
+4. **Research before you ask, by the investigator first.** A finding put without research is a guess. Every
+   finding, in a plan, a step or anything else, goes to the `investigator` agent before Louis sees it, without
+   being asked; its recommendation becomes the card's first option. The repo may already hold the thing you were
+   about to build, and then the first option is to use it.
 
 ## Is it a finding?
 

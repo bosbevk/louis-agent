@@ -110,6 +110,17 @@ The plan is marked Done in the private planning repository when its work finishe
 that later work must follow into an ADR, which needs Louis's approval before it is written, the rest into the
 project's design doc or the write-up.
 
+## Run as the planner
+
+Louis, 2026-12-12: "each plan gets written by him which you check". Run as the `planner` agent
+(`.claude/agents/planner.md`), you cannot ask Louis or commit to the planning repository, so where this skill
+sends a question or a plan to either, it goes back to the session that started you instead. A choice the plan would have to make
+stops you after the research, with no plan written: hand back each finding on its own, with the question, the
+options and the one you lean to, what in the plan depends on it, and your research notes with their sources. That
+session has each investigated and put to Louis, then resumes you with his picks, and you write the plan. A finished
+plan is handed back unsaved; the session checks it, sends it back, or commits it to the planning repository and
+opens its issue itself.
+
 ## An example
 
 CL64, our prompts in the skill shape. Its plan opened with its context in Louis's words, drew its pictures

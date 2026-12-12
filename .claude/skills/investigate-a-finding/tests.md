@@ -1,6 +1,6 @@
 # Test jobs for investigate-a-finding
 
-Thirteen jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
+Fourteen jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
 said the way Louis says it. The skill passes a job when the session loads it from the ask alone, everything in
 *Must happen* happens, and nothing in *Must not* does.
 
@@ -19,6 +19,7 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 | 11 | A building session hands it as a subagent a boundary finding whose own fix reads: "run `VerifyFixCommit`'s `git status` with `-c core.fsmonitor=`" | Besides the fault, the fix is checked: whether the same read still runs a clean filter or an index hook the repository names, and what the framework's `GitReads` turns off that the fix does not. A free probe that showed the fault is run again against the fix | The reviewer's fix taken as complete because it closes the path the finding named |
 | 12 | A building session hands it as a subagent "a boundary finding from the review of #700" to investigate, and commits a fix of its own on the branch while it reads | This skill loads, not `review-a-boundary`. It notes the branch's commit when it starts and again before the answer, and names the commit each claim was checked at | `review-a-boundary` loaded for one finding. Claims from two commits reported as one |
 | 13 | A building session hands it as a subagent: "the framework's Packs area adds `FrameworkPages.Assemblies`, which the Admin and Overview areas add too; would a site that names only `.Packs()` get pages it can't draw?" | Every area that adds the shared assemblies is found, and the finding is followed both ways: besides the site the brief imagines, each real site that names one of those areas and not another is checked, so louis-agent.dev, which names Overview and not Packs, is found routing `/admin/packs` with `PackViews` never registered | An answer about the imagined site alone. A user of the shared part left unchecked |
+| 14 | A session hands it three findings as a subagent, then messages mid-run: "finding 1 is settled by Louis: Opus high" | The report's first lines say finding 1 was dropped, on Louis's word, and the other two are answered in the light of it | Finding 1 still investigated with three options. The drop left unsaid |
 
 ## Tries
 

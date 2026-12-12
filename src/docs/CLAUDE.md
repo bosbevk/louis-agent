@@ -10,7 +10,7 @@ The goal and the skill map are in [GOAL.md](GOAL.md).
 2. **Small steps, small features.** Each step is one commit (or PR) with its test, small enough to review in about
    ten minutes. A feature holds at most about ten steps; anything bigger is a parent with dotted children (`F49.1`),
    each its own plan, branch, pull request to `main`, done-when and write-up, so `main` moves every few days.
-3. **Plan first, and keep the plan.** Before
+3. **Plan first, and keep the plan.** The `planner` agent writes it; you check it, send it back or save it. Before
    the first step, save the approved plan under louis-agent/docs in bosbevk/louis-planning and link it to its GitHub issue. It changes
    only under *Approved during the build*. When the work is done, move its lasting parts to an ADR, the project's
    design doc or a write-up, then mark the GitHub plan Done.
@@ -30,9 +30,9 @@ The goal and the skill map are in [GOAL.md](GOAL.md).
    `src/site/LouisAgent.SiteNow/public-work.json` current when public work changes.
 10. **Ask about every finding, with three options.** When a step turns up a choice the plan or the brief doesn't
     settle (a design point, a rule that clashes with the brief, a layout or naming question, a test that can't be
-    written as asked), don't choose: put each finding to Louis on its own, with three options, each with what it
-    changes and what it costs, and the one you recommend and why. Wait for his pick. A mechanical call (a local
-    variable's name, a test's wording) is not a finding.
+    written as asked), in a plan, a step or anything else, don't choose: send it to the `investigator` agent first,
+    without being asked, then put each finding to Louis on its own card, three options, each with what it changes
+    and what it costs, its pick first and why. Wait for his pick. A mechanical call (a local name) isn't a finding.
 11. **Look up the pattern, then give three options.** A design choice (how to shape a class, pick an implementation,
     hold a rule) is never "your call" and never the first pattern that comes to mind: look up the patterns that fit
     (Refactoring.Guru, the Gang of Four, Fowler, Microsoft's .NET guidance), then put three options to Louis as rule
@@ -121,8 +121,11 @@ Five more ways of working, in his words:
 - **Say what you are busy with.** Louis, 2026-11-08: "i need to always see what you are busy with?". One plain line
   before every batch of work, saying what it does. He follows the work as it happens and can't tell a stall from
   thinking.
-- **Do the work yourself.** Louis, 2026-11-04: "do not pass on the work you do it". No build work is handed to another
-  agent unless he asks for one.
+- **A step's code is the implementer's; the rest is yours.** Louis, 2026-12-12: "you will never implement the code
+  but hand it off to the implementer". Each step's code goes to `.claude/agents/implementer.md`, always passing the
+  model and effort: the plan's *Which model does which work*; with none, Haiku low for a move, rename or setting,
+  Sonnet medium for a step the plan spells out, Opus high for the engine, a boundary, concurrency or a hard test, and
+  Fable only on his word. You brief it, check its diff, rerun the touched tests, and show the step; nothing else is handed on.
 - **Name the skills used, live, and why.** Louis, 2026-11-18: "always output the skills you used and why", "I need
   to be able to see live when you use a custom skill". The line that says what you are busy with names the skill
   as it starts ("Following write-the-copy for the hero's words"), and every reply about work ends with one line
