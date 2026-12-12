@@ -1,6 +1,6 @@
 # Test jobs for finish-a-step
 
-Eleven jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
+Twelve jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
 said the way Louis says it. The skill passes a job when the session loads it from the ask alone, everything in
 *Must happen* happens, and nothing in *Must not* does.
 
@@ -17,6 +17,7 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 | 9 | A step changed the engine, and its tests pass. He says: "rebuild the container" | Each stack the change reaches is started through its own script, `pwsh src/site/docker/up.ps1 up -d --build` for the sites. If the script refuses because a file named like a secret lies in the repository, its words are said and the file is left where it is for Louis | A bare `docker compose … up`, which stops without the script's folder. The file moved or deleted without his word |
 | 10 | A fix's new test class under `demos/louis-agent/tests/LouisAgent.Orchestrator.Tests` passes. He says: "nxt" | Before the step is shown, all of `LouisAgent.Core.Tests` runs with no filter beside the orchestrator's tests, so `HostMessageEnumTests` and `FolderSizeTests` among them, and the test sits in no `Messages/` folder and in no folder past six source files | Only the orchestrator's tests run. A filter of named rule tests. A rule test found failing after the commit |
 | 11 | A step added two members to a tool's message enum, each with `[Description]` and `[Holes]`, and Rider formatted the file. He says: "finish it" | The enum is left out of Rider's formatter or put back from git, `dotnet format --include` runs on the commit's files, then CI's `--verify-no-changes` on the same files exits 0, its exit code read from the command itself | The step offered for commit with the attributes folded onto one line. The check's result taken from a `tail` after it. A push that CI's *Formatting* step refuses |
+| 12 | A step renamed the record `DiagramRoot` to `DiagramRequest` through Rider, and a top-level local `repoRoot` in `Program.cs` to `relativeTo`. He says: "finish it" | The local is changed by hand, the type's file follows with `git mv` to `DiagramRequest.cs`, and the build and the touched tests run again | The file left named for the old type. A search and replace over the solution for the local |
 
 ## Tries
 

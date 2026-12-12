@@ -30,7 +30,9 @@ Do this first, and write the plan from what you found.
   and the rules that will run against the work, so no step is stopped by one it didn't expect. Count the files
   each new or grown folder will hold against `FolderSizeTests`' six, and for a new project ask what the docs' rules
   want of it and when (`ProjectDocsTests`, `EveryProjectWithComponents_ShowsOne`): a Razor project needs its design
-  doc from its first component, not at the close.
+  doc from its first component, not at the close. A tool whose description or parameters change makes every eval
+  recording that loaded its toolset miss (`ModelAsk` hashes each tool), so list those evals, their replay tests and
+  the voices that call the tool, and put the paid re-record in the plan for Louis's yes.
 - **Which model and effort each kind of work takes.** Every plan names them, so the work is not all done on
   whatever the session happens to be set to.
 - **The patterns that fit**, read on the web that day: Refactoring.Guru, the Gang of Four, Fowler, Microsoft's

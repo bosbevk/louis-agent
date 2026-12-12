@@ -72,7 +72,9 @@ come first.
    it fits here and why each other option doesn't, each reason tied to something read.
 8. **Write the block to paste into Rider**: a short quote that names the pick and every correction or extra test
    the building session needs, in its own words, so nothing depends on this thread. For a plan not yet built, it
-   says what the plan's step must hold, so it fits before any code exists.
+   says what the plan's step must hold, so it fits before any code exists. When the change it recommends edits a
+   file with uncommitted changes in the main checkout (`git status`), the block says so and asks Louis to commit or
+   set them aside first: nothing can be staged around them without an interactive `git add -p`.
 9. **Post the answer, then the card** (*Handing it over*), or, for a fix (step 6), the answer alone.
 
 ## The three layers
@@ -121,7 +123,12 @@ with its own claims checked and its own paste block, so the session that asked c
 A choice gets its three options and its pick, and a fix the rule that settles it. Two that share a cause say so.
 In a thread each choice gets its own card, one at a time, as `/put-a-finding` holds. A finding the session that
 asked settles while you work, because Louis picked it, is dropped: the report's first lines say which, and on whose
-word, and the rest is answered in the light of that pick.
+word, and the rest is answered in the light of that pick. Linked questions under one finding, which share one
+design, keep their options apart but share one paste block.
+
+**A follow-up**, sent back after Louis picked, opens with the picks it rests on, then corrects any earlier answer
+of yours that a pick or a later finding showed wrong, with the corrected block, before anything new. Three options
+go only to the questions the pick opened.
 
 ## An example
 

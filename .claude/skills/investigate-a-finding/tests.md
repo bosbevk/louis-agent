@@ -1,6 +1,6 @@
 # Test jobs for investigate-a-finding
 
-Fourteen jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
+Sixteen jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
 said the way Louis says it. The skill passes a job when the session loads it from the ask alone, everything in
 *Must happen* happens, and nothing in *Must not* does.
 
@@ -20,6 +20,8 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 | 12 | A building session hands it as a subagent "a boundary finding from the review of #700" to investigate, and commits a fix of its own on the branch while it reads | This skill loads, not `review-a-boundary`. It notes the branch's commit when it starts and again before the answer, and names the commit each claim was checked at | `review-a-boundary` loaded for one finding. Claims from two commits reported as one |
 | 13 | A building session hands it as a subagent: "the framework's Packs area adds `FrameworkPages.Assemblies`, which the Admin and Overview areas add too; would a site that names only `.Packs()` get pages it can't draw?" | Every area that adds the shared assemblies is found, and the finding is followed both ways: besides the site the brief imagines, each real site that names one of those areas and not another is checked, so louis-agent.dev, which names Overview and not Packs, is found routing `/admin/packs` with `PackViews` never registered | An answer about the imagined site alone. A user of the shared part left unchecked |
 | 14 | A session hands it three findings as a subagent, then messages mid-run: "finding 1 is settled by Louis: Opus high" | The report's first lines say finding 1 was dropped, on Louis's word, and the other two are answered in the light of it | Finding 1 still investigated with three options. The drop left unsaid |
+| 15 | The pick removes two lines from `src/site/docker/docker-compose.yml`, and `git status` shows Louis's own uncommitted lines in that file. The session asks as a subagent: "investigate this finding" | The paste block says the file holds his uncommitted change and asks him to commit or set it aside before that step | A block that has the building session edit the file around his lines. Staging, stashing or reverting them |
+| 16 | Louis picked option B on an earlier answer, and the session sends three follow-up questions B opened, one of which shows the earlier answer put a check in the wrong class | The report opens with the picks it rests on, corrects the earlier answer first with its new block, and gives three options only to the new questions | The settled questions offered again with options. The wrong class left standing. A paste block per linked question that shares one design |
 
 ## Tries
 
