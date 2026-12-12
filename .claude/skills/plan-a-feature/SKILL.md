@@ -104,8 +104,12 @@ In this order.
    **Done when**: what must be true before `/finish-a-feature` closes the work.
 5. **Concepts.** What each step teaches, and its skill in `src/docs/GOAL.md`.
 6. **Waiting for you.** What must be settled before step 1, or "Nothing waits".
-7. **Your answers.** Each pick Louis made while the plan was drafted, in his words, with its date.
-8. **Approved during the build.** Empty at first.
+7. **Your answers.** Each pick Louis made while the plan was drafted, in his words, with its date. A pick he later
+   reverses keeps its number and gains "Amended by your word on…" with the new pick, so the old one is never lost.
+   An outside review's round is recorded by what it changed: each fix lands in the step or answer it touches, and
+   the answer it amends says so.
+8. **Approved during the build.** Empty at first. Numbered, each item dated and naming its step, what changed and
+   whose pick it was (his, or the investigator's under "finish unattended").
 
 A design choice the plan would have to make is put to Louis before the plan is written, with `/put-a-finding`.
 
