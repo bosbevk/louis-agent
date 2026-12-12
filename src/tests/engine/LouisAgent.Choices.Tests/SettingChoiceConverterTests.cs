@@ -35,7 +35,7 @@ public class SettingChoiceConverterTests
     private static TypeConverter Converter => TypeDescriptor.GetConverter(typeof(Lock));
 
     /// <summary>
-    /// A name in any case, its wire name, or a blank (the first member, the default), as SettingChoice reads them.
+    /// A name in any case, its wire name, or empty text (the first member, the default), as SettingChoice reads them.
     /// </summary>
     [TestCase("shut", Lock.Shut)]
     [TestCase(" SHUT ", Lock.Shut)]
@@ -45,10 +45,11 @@ public class SettingChoiceConverterTests
     public void AChoice_ReadsAsSettingChoiceReadsIt(string text, Lock expected) =>
         Assert.That(Converter.ConvertFromInvariantString(text), Is.EqualTo(expected));
 
-    /// <summary>A number names nothing anyone wrote, so it is refused like an unknown word, naming the enum.</summary>
+    /// <summary>A number names nothing anyone wrote, and white space names nothing at all, so each is refused like an unknown word, naming the enum.</summary>
     [TestCase("1")]
     [TestCase("7")]
     [TestCase("ajar")]
+    [TestCase("  ")]
     public void ANumberOrAnUnknownWord_IsRefused(string text) =>
         Assert.That(() => Converter.ConvertFromInvariantString(text),
             Throws.TypeOf<FormatException>().With.Message.Contains(text).And.Message.Contains(nameof(Lock)));
