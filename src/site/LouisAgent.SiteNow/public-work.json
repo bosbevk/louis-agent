@@ -400,7 +400,7 @@
   },
   {
     "Id": "FX337",
-    "Name": "FX337 · The sites' secrets have a folder of their own, src/site/secrets/, so the stack's containers find it empty and still see the tracked src/site/config/ whole",
+    "Name": "FX337 · The sites' secrets have a folder of their own, so the stack's containers find it empty and still see the tracked src/site/config/ whole",
     "Status": "Done",
     "Kind": "Fix",
     "Completed": "2026-12-03"
