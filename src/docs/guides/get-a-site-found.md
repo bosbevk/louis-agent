@@ -7,9 +7,11 @@
 
 ![Getting found: what the framework does, what a site does, what the owner does once, and the links that help after that](diagrams/get-a-site-found.svg)
 
-Nobody can promise a place on page one. Google ranks a page mostly by how many good sites link to it, and that comes
-from people, not code. What the framework does is make sure that when a search engine looks, it reads every page
-whole, knows what each one is about, and can find them all.
+Nobody can promise a place on page one. Google uses many signals to rank pages for each search. Links help
+Google discover pages and are one of its ranking signals. The framework serves the page as HTML, gives it a
+preferred address, and lists pages in a sitemap. These help Google find and read the site. See
+[how Google Search works](https://developers.google.com/search/docs/fundamentals/how-search-works) and
+[Google's ranking systems](https://developers.google.com/search/docs/ranking/ranking-systems-guide).
 
 ## What the framework already does
 
@@ -66,7 +68,8 @@ permanent redirect there. Without the setting, the www copy would be a second si
 
 ## What helps after that
 
-What helps most is links from other sites: a LinkedIn profile and posts that link the site, an article about
+Links from other sites can help people and search engines discover the site. Examples include a LinkedIn profile
+and posts that link the site, an article about
 building agents in C# that links the comparison page, a helpful answer where someone asks which C# agent framework to
 use. Never pay for links or post the same link everywhere, because search engines count that against a site.
 
