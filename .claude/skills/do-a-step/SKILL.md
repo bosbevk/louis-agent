@@ -52,8 +52,9 @@ A step that changes behaviour starts with its test (ADR 0014).
    `dotnet test <project> --filter "FullyQualifiedName~MyTests"`. Give a new member a stub,
    `throw new NotImplementedException()`, so the test compiles. A thrown stub is an exception, not a failed
    assertion, so give it a wrong answer next, such as the naive version, until every new case fails on its check;
-   a case whose right answer is what an empty stand-in gives needs that second stand-in to fail at all. Keep the
-   output.
+   a case whose right answer is what an empty stand-in gives needs that second stand-in to fail at all. A "never
+   happens" case (a check never asked on another path) fails only against a stand-in that does the thing in the
+   wrong place, such as the check put on that path too. Keep the output.
    A test that can only run on Linux, such as one that makes a symbolic link to a file, is seen failing there in
    seconds: build here, then run the built DLL alone in the SDK's image, never a copy of the repository, which takes
    ten minutes to copy and build (Louis, 2026-12-08: "we cannot wait 10mins for 1 test").
