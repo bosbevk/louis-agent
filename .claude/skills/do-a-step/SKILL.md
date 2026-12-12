@@ -50,7 +50,10 @@ A step that changes behaviour starts with its test (ADR 0014).
    `src/engine/LouisAgent.Core.Web/Robots/RobotsPolicy.cs`. A fix starts with a test that reproduces the bug.
 2. **See it fail for the right reason.** Run just that test, with
    `dotnet test <project> --filter "FullyQualifiedName~MyTests"`. Give a new member a stub,
-   `throw new NotImplementedException()`, so the test compiles and fails on its assertion. Keep the output.
+   `throw new NotImplementedException()`, so the test compiles. A thrown stub is an exception, not a failed
+   assertion, so give it a wrong answer next, such as the naive version, until every new case fails on its check;
+   a case whose right answer is what an empty stand-in gives needs that second stand-in to fail at all. Keep the
+   output.
    A test that can only run on Linux, such as one that makes a symbolic link to a file, is seen failing there in
    seconds: build here, then run the built DLL alone in the SDK's image, never a copy of the repository, which takes
    ten minutes to copy and build (Louis, 2026-12-08: "we cannot wait 10mins for 1 test").
@@ -121,6 +124,19 @@ is shown.
 ## Then
 
 Finish the step with `/finish-a-step`.
+
+## Who builds it
+
+The step's code is built by the `implementer` agent (`.claude/agents/implementer.md`), never by the session that
+talks to Louis (`src/docs/CLAUDE.md`, *A step's code is the implementer's*). The session reads the step as *Read
+before you write* says, then starts the agent with the model and the effort the plan's *Which model does which work*
+names for that kind of step, or the default `src/docs/CLAUDE.md` gives. Both are set on the call and written, with
+why, as the brief's first line: Claude Code's label shows the model but not the effort, and the agent hands back
+unbuilt a brief that names neither. The brief names the step, the plan and its revision in bosbevk/louis-planning,
+the checkout and branch it works in, what is already committed, and what to hand back; it repeats "the Edit tool
+only, never `sed` or a script" and the file not to touch. The session then reads the whole diff, reruns the touched
+tests and CI's format check itself, and sends each finding to the investigator before it reaches Louis. A finding
+the plan already settles goes back to the agent as a fix, not to the investigator.
 
 ## Run as the implementer
 
