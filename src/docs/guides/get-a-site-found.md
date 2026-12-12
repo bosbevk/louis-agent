@@ -7,9 +7,11 @@
 
 ![Getting found: what the framework does, what a site does, what the owner does once, and the links that help after that](diagrams/get-a-site-found.svg)
 
-Nobody can promise a place on page one. Google ranks a page mostly by how many good sites link to it, and that comes
-from people, not code. What the framework does is make sure that when a search engine looks, it reads every page
-whole, knows what each one is about, and can find them all.
+Nobody can promise a place on page one. Google uses many signals to rank pages for each search. Links help
+Google discover pages and are one of its ranking signals. The framework serves the page as HTML, gives it a
+preferred address, and lists pages in a sitemap. These help Google find and read the site. See
+[how Google Search works](https://developers.google.com/search/docs/fundamentals/how-search-works) and
+[Google's ranking systems](https://developers.google.com/search/docs/ranking/ranking-systems-guide).
 
 ## What the framework already does
 

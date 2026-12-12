@@ -51,9 +51,10 @@ any of them without a key. The door counts sessions per address per day across a
 (`Api:Door:SessionsPerDay`). The guide asks a business on the same container, through `Agent:AgentPeers`, which names
 the host itself.
 
-Two old addresses are sent on, for good, before any other route: `/doctors-practice-demo` goes to the guesthouse's
-demo, and `/pricing` to the contact page. A section or a page after the old address comes along, and so does the
-question. `MovedPages` holds the list, and `MovedPagesTests` holds it to that.
+The host permanently redirects `/doctors-practice-demo` to the guesthouse demo and `/pricing` to the contact
+page. These moves preserve section addresses and query strings. The old comparison page at
+`/csharp-ai-agent-framework` redirects to `https://framework.louis-agent.dev/comparison` and preserves its query
+string. `MovedPages` defines these redirects and `MovedPagesTests` checks them.
 
 *Decided in:* F121.
 
@@ -579,7 +580,7 @@ The place to look a file up. The site is `src/site/LouisAgent.Site/`, and its ho
 | `LouisAgent.SiteApi/Program.cs` | The host |
 | `LouisAgent.Agents.Guide/`, `LouisAgent.Agents.Showroom/` | What the host runs: `AddGuide()` and the three businesses' Add methods, each an identity and the packs it asks for |
 | `LouisAgent.SiteApi/SitePageServices.cs` | What a page the host draws asks for |
-| `LouisAgent.SiteApi/MovedPages.cs` | The two old addresses and where they're sent |
+| `LouisAgent.SiteApi/MovedPages.cs` | Permanent redirects from old page addresses |
 | `LouisAgent.SiteApi/Resumes/` | The CV's store and its routes, and the source a page drawn on the host reads |
 | `src/site/recordings/` | `record-showroom.sh`, which records the three demos, and `pages/`, the places each was sent |
 | `docker/Dockerfile`, `docker/docker-compose.yml` | The image, the `site` service, and the `sessions-mongo` service its chats are kept in |
@@ -676,7 +677,7 @@ note's commit and reason, and holds that the site's reader finds both.
 `Components/Guide/GuideKnowsTheSiteTests` holds the guide's voice to every page, and holds this doc to the offer in
 part 9. `Guide/*Tests` hold the guide's identity, skills, focuses and bar. `Styles/StylesheetTests` reads what the
 build made. `Host/SiteCatalogTests` and `Host/SiteImageTests` hold the host and its image, `Host/MovedPagesTests` the
-two old addresses sent on, and `Host/PagesForACrawlerTests` every page drawn for a search engine.
+permanent page redirects, and `Host/PagesForACrawlerTests` every page drawn for a search engine.
 
 The CV has its own: `Resumes/*Tests` (the strict read, the dates, what's private, the draft), `Components/Cv/` (the
 view's golden file, and `Editing/` for every change made on the page), `Admin/*Tests` (the area, and the editor

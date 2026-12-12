@@ -1,6 +1,10 @@
+using System.Net;
 using System.Reflection;
 using LouisAgent.SiteApi;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.TestHost;
 
 namespace LouisAgent.Site.Tests.Host;
 
@@ -10,6 +14,24 @@ namespace LouisAgent.Site.Tests.Host;
 /// </summary>
 public class MovedPagesTests
 {
+    /// <summary>The former comparison page redirects permanently to its new host and keeps the query.</summary>
+    [Test]
+    public async Task TheOldComparison_RedirectsPermanentlyToTheFrameworkSite()
+    {
+        var builder = WebApplication.CreateBuilder();
+        builder.WebHost.UseTestServer();
+        await using var app = builder.Build();
+        app.MapMovedPages();
+        await app.StartAsync();
+        using var client = app.GetTestClient();
+
+        using var response = await client.GetAsync("/csharp-ai-agent-framework?utm_source=search");
+
+        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.MovedPermanently));
+        Assert.That(response.Headers.Location?.AbsoluteUri,
+            Is.EqualTo("https://framework.louis-agent.dev/comparison?utm_source=search"));
+    }
+
     /// <summary>An old address leads to its new one, with its section and its page of a section kept.</summary>
     [TestCase("/doctors-practice-demo", "/guesthouse-demo")]
     [TestCase("/doctors-practice-demo/booking", "/guesthouse-demo/booking")]

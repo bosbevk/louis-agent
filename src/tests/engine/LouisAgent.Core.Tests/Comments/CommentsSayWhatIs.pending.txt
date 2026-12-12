@@ -395,7 +395,6 @@ src/site/LouisAgent.Site/Resumes/Skills/ResumeSkill.cs
 src/site/LouisAgent.Site/Resumes/Sources/ApiResumeSource.cs
 src/site/LouisAgent.Site/Resumes/Sources/IResumeSource.cs
 src/site/LouisAgent.Site/Resumes/Sources/ResumeAddress.cs
-src/site/LouisAgent.SiteApi/MovedPages.cs
 src/site/LouisAgent.SiteApi/Resumes/ResumeHandlers.cs
 src/site/LouisAgent.SiteApi/Resumes/StoredResumeSource.cs
 src/site/LouisAgent.SiteFramework/Components/Orbi/OrbiAsks.cs
