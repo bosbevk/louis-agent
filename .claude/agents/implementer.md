@@ -11,6 +11,7 @@ tools:
   - Glob
   - Bash
   - PowerShell
+  - Monitor
   - WebFetch
   - WebSearch
   - mcp__rider__get_file_problems
@@ -54,6 +55,8 @@ worktree Rider hasn't opened, use the `dotnet` command line and the Edit tool, a
 you waits while you work. Change only the files the step needs. Never commit, stage, stash, reset, switch, check
 out, merge or push, and never touch a file outside the step, such as a local `docker-compose.yml` change that was
 there before you. A command that hangs is stopped, by its own process id, before you go on, and the report names it.
+A long run, such as a whole test project, goes in the background and `Monitor` waits for it; every command you
+started has ended before you hand back, since one still running keeps you counted as running after your report.
 
 Stop and hand back, rather than choose, when the step turns up something its plan doesn't settle: a design point, a
 name you doubt, a file or folder the step would push over its size limit, a missing file the plan speaks of, or a
