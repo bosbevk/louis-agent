@@ -1,5 +1,5 @@
 event: message_start
-data: {"type":"message_start","message":{"session_id":"sess_golden","role":"assistant","toolsets":["web"],"session_role":null}}
+data: {"type":"message_start","message":{"session_id":"sess_golden","role":"assistant","toolsets":["web"],"session_role":null,"model":null,"effort":null}}
 
 event: content_block_start
 data: {"type":"content_block_start","index":0,"content_block":{"type":"thinking","thinking":""}}
@@ -50,7 +50,7 @@ event: sub_session
 data: {"type":"sub_session","tool_use_id":"call_sub","agent":"puls","event":"message_start","data":{"type":"message_start","message":{"session_id":"sess_peer","role":"assistant","toolsets":["web"]}}}
 
 event: message_start
-data: {"type":"message_start","message":{"session_id":"sess_golden","role":"assistant","toolsets":["web"],"session_role":null}}
+data: {"type":"message_start","message":{"session_id":"sess_golden","role":"assistant","toolsets":["web"],"session_role":null,"model":null,"effort":null}}
 
 event: content_block_start
 data: {"type":"content_block_start","index":0,"content_block":{"type":"text","text":""}}
@@ -68,7 +68,7 @@ event: message_stop
 data: {"type":"message_stop"}
 
 event: message_start
-data: {"type":"message_start","message":{"session_id":"sess_golden","role":"assistant","toolsets":["web"],"session_role":null}}
+data: {"type":"message_start","message":{"session_id":"sess_golden","role":"assistant","toolsets":["web"],"session_role":null,"model":null,"effort":null}}
 
 event: content_block_start
 data: {"type":"content_block_start","index":0,"content_block":{"type":"tool_use","id":"call_3","name":"Draft","input":{}}}
@@ -101,7 +101,7 @@ event: message_stop
 data: {"type":"message_stop"}
 
 event: message_start
-data: {"type":"message_start","message":{"session_id":"sess_golden","role":"assistant","toolsets":["web"],"session_role":null}}
+data: {"type":"message_start","message":{"session_id":"sess_golden","role":"assistant","toolsets":["web"],"session_role":null,"model":null,"effort":null}}
 
 event: message_delta
 data: {"type":"message_delta","delta":{"stop_reason":"cancelled"},"usage":{"input_tokens":0,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":0,"requests":1,"cost":null,"currency":null,"unpriced":1,"display_cost":null,"display_currency":null,"display_symbol":null,"rate_as_of":null}}
@@ -110,7 +110,7 @@ event: message_stop
 data: {"type":"message_stop"}
 
 event: message_start
-data: {"type":"message_start","message":{"session_id":"sess_golden","role":"assistant","toolsets":["web"],"session_role":null}}
+data: {"type":"message_start","message":{"session_id":"sess_golden","role":"assistant","toolsets":["web"],"session_role":null,"model":null,"effort":null}}
 
 event: content_block_start
 data: {"type":"content_block_start","index":0,"content_block":{"type":"tool_use","id":"call_2","name":"ReadNote","input":{"name":"recipe"}}}

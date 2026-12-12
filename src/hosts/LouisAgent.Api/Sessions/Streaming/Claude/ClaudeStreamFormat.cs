@@ -3,6 +3,7 @@ using System.Text.Json;
 using LouisAgent.Api.Contracts;
 using LouisAgent.Choices;
 using LouisAgent.Core.Agent.Approvals;
+using LouisAgent.Core.Config.Models;
 using LouisAgent.Core.Pricing.Rates;
 using LouisAgent.Core.Sessions.SubSessions;
 using LouisAgent.Core.Usage.Reports;
@@ -24,7 +25,8 @@ namespace LouisAgent.Api.Sessions.Streaming.Claude;
 internal sealed class ClaudeStreamFormat(
     string sessionId,
     IReadOnlyList<string>? toolsets = null,
-    string? sessionRole = null) : ITurnStreamFormat
+    string? sessionRole = null,
+    ModelPair? pair = null) : ITurnStreamFormat
 {
     // Relaxed escaping keeps quotes and backticks readable instead of '-style escapes; the data is JSON, never
     // embedded in HTML.
@@ -71,11 +73,12 @@ internal sealed class ClaudeStreamFormat(
     /// <summary>
     /// The turn's start, with the toolsets the session loaded (an asked agent's card shows what it has) and its role
     /// (a follow-up's work line knows the role while it works); <c>session_role</c>, since <c>role</c> is Claude's
-    /// speaker.
+    /// speaker, and the model and effort it runs on.
     /// </summary>
     public SseItem<string> Start() =>
         Event("message_start",
-            new MessageStartEvent(new MessageStartBody(sessionId, "assistant", toolsets ?? [], sessionRole)));
+            new MessageStartEvent(new MessageStartBody(sessionId, "assistant", toolsets ?? [], sessionRole, pair?.Model,
+                pair?.Effort.Wire())));
 
     /// <summary>
     /// One piece of what the agent said or did: thinking and text arrive as deltas, a tool call and its result each as

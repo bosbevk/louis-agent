@@ -31,5 +31,8 @@ public enum FactKind
     [WireName("routed-to")] RoutedTo,
 
     /// <summary>It asked that agent in this turn, and in an earlier turn of the conversation too.</summary>
-    [WireName("continued")] Continued
+    [WireName("continued")] Continued,
+
+    /// <summary>Every agent asked in this turn ran on that model and effort, and there was at least one.</summary>
+    [WireName("asked-on")] AskedOn
 }

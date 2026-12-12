@@ -4,6 +4,8 @@ description: The triage team's reviewer. Reads a fix on its branch against the c
 metadata:
   level: subagent
   toolsets: triage, files, git
+  model: haiku
+  effort: medium
 ---
 # Triage subagent: Reviewer
 

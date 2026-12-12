@@ -204,6 +204,20 @@ public class SessionStreamReaderTests
         var started = (MessageStarted)events.Single();
         Assert.That(started.Toolsets, Is.Empty);
         Assert.That(started.Role, Is.Null);
+        Assert.That(started.Model, Is.Null);
+        Assert.That(started.Effort, Is.Null);
+    }
+
+    [Test]
+    public async Task MessageStartedCarriesTheModelAndEffortTheSessionRuns()
+    {
+        var events = await ReadAsync(
+            "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"session_id\":\"s\"," +
+            "\"model\":\"haiku\",\"effort\":\"low\"}}\n\n");
+
+        var started = (MessageStarted)events.Single();
+        Assert.That(started.Model, Is.EqualTo("haiku"));
+        Assert.That(started.Effort, Is.EqualTo("low"));
     }
 
     [Test]

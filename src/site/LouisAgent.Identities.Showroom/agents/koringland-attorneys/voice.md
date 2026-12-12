@@ -3,6 +3,8 @@ name: voice
 description: Koringland Attorneys' agent, a made-up law practice, for louis-agent.dev's demos.
 metadata:
   level: agent
+  model: haiku
+  effort: low
 ---
 # Koringland Attorneys
 

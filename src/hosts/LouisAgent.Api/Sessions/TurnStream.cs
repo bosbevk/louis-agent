@@ -68,7 +68,8 @@ internal static class TurnStream
         AgentEngine engine, AgentSession session, TurnInput input, CancellationTokenSource turn, TurnLog? log,
         TurnSave? save, IBudgetCheck? check, UsageTags? tags)
     {
-        var stream = StreamFormats.Create(session.StreamFormat, session.Id, session.Toolsets, session.Role);
+        var stream = StreamFormats.Create(session.StreamFormat, session.Id, session.Toolsets, session.Role,
+            session.Pair);
         UsageScope? usage = null;
         var tools = new List<string>();
         // The turn's number as it starts: its usage and its log line carry it, though the answers kept first move

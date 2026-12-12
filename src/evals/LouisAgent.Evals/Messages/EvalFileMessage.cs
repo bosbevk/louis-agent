@@ -2,6 +2,7 @@ using System.ComponentModel;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Evals.Messages.Holes.Facts;
 using LouisAgent.Evals.Messages.Holes.Files;
+using LouisAgent.Evals.Messages.Holes.Pairs;
 
 namespace LouisAgent.Evals.Messages;
 
@@ -32,6 +33,10 @@ public enum EvalFileMessage
     [Description("'{Words}': {Kind} names an agent's address, as '{Kind} acme' or '{Kind} acme.cook'.")]
     [Holes(typeof(FactNeedsAnAddressHoles))]
     FactNeedsAnAddress,
+
+    [Description("'{Words}': {Kind} names a pair, as '{Kind} haiku at low'. Efforts: {Efforts}.")]
+    [Holes(typeof(FactNeedsAPairHoles))]
+    FactNeedsAPair,
 
     [Description("'{Words}' is no agent's address. Write an identity, as 'acme', or one of its roles, as 'acme.cook'.")]
     [Holes(typeof(NotAnAddressHoles))]

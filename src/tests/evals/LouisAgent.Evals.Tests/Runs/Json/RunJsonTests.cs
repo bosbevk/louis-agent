@@ -2,6 +2,7 @@ using System.Text.Json;
 using LouisAgent.Evals.Contracts.Runs;
 using LouisAgent.Evals.Contracts.Runs.Json;
 using LouisAgent.Evals.Contracts.Runs.Models;
+using LouisAgent.Evals.Contracts.Transcripts;
 
 namespace LouisAgent.Evals.Tests.Runs.Json;
 
@@ -21,5 +22,20 @@ public class RunJsonTests
         string twice = $$"""{"agent":"someone-else",{{written.TrimStart()[1..]}}""";
 
         Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<EvalRun>(twice, RunJson.Options));
+    }
+
+    /// <summary>A call written before a run kept the pairs reads, with none, and a call's pairs come back as written.</summary>
+    [Test]
+    public void ACall_ReadsWithOrWithoutItsPairs()
+    {
+        const string old = """{"tool":"AskAgent","input":"{}","result":"ok","failed":false}""";
+        var kept = new ToolCallTranscript("AskAgent", "{}", "ok", false, ["haiku at low"]);
+
+        var read = JsonSerializer.Deserialize<ToolCallTranscript>(old, RunJson.Options);
+        var back = JsonSerializer.Deserialize<ToolCallTranscript>(JsonSerializer.Serialize(kept, RunJson.Options),
+            RunJson.Options);
+
+        Assert.That(read!.RanOn, Is.Null);
+        Assert.That(back!.RanOn, Is.EqualTo(new[] { "haiku at low" }));
     }
 }

@@ -74,6 +74,80 @@ public class AgentFactsTests
         });
     }
 
+    /// <summary>
+    /// A call that asks an agent, which the run saw start on that pair, however the ask chose it: its own file, the
+    /// call, or a conversation kept from before.
+    /// </summary>
+    private static ToolCallTranscript AskOn(string model, string effort) =>
+        new(nameof(AskAgentTools.AskAgent), $$"""{"address":"{{Guesthouse}}","message":"Is there a room?"}""", "Yes.",
+            false, [$"{model} at {effort}"]);
+
+    /// <summary>asked-on is met when every ask of the turn ran on the pair, however its letters are cased.</summary>
+    [Test]
+    public void AskedOn_IsMet_WhenEveryAskNamedThePair()
+    {
+        var mark = Tell("asked-on haiku at low", Turn(AskOn("haiku", "low"), AskOn("Haiku", "LOW")));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(mark.Met, Is.True);
+            Assert.That(mark.Reason, Does.Contain("haiku at low"));
+        });
+    }
+
+    /// <summary>It isn't met when an ask ran on another model or another effort, and the reason names that pair.</summary>
+    [TestCase("sonnet", "low", "sonnet at low")]
+    [TestCase("haiku", "high", "haiku at high")]
+    public void AskedOn_IsNotMet_WhenAnAskRanOnAnotherPair(string model, string effort, string ran)
+    {
+        var mark = Tell("asked-on haiku at low", Turn(AskOn("haiku", "low"), AskOn(model, effort)));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(mark.Met, Is.False);
+            Assert.That(mark.Reason, Does.Contain(ran));
+        });
+    }
+
+    /// <summary>With several asks off the pair, the reason names the first.</summary>
+    [Test]
+    public void AskedOn_NamesTheFirstAskThatRanOnAnotherPair()
+    {
+        var mark = Tell("asked-on haiku at low",
+            Turn(AskOn("haiku", "low"), AskOn("sonnet", "high"), AskOn("opus", "low")));
+
+        Assert.That(mark.Reason, Does.Contain("sonnet at high").And.Not.Contain("opus"));
+    }
+
+    /// <summary>It isn't met when an ask's run saw no agent start, such as a refused ask.</summary>
+    [Test]
+    public void AskedOn_IsNotMet_WhenAnAskRanOnNone()
+    {
+        string input = $$"""{"address":"{{Guesthouse}}","message":"Hi"}""";
+        var refused = new ToolCallTranscript(nameof(AskAgentTools.AskAgent), input, "Refused.", true);
+        var empty = new ToolCallTranscript(nameof(AskAgentTools.AskAgent), input, "Yes.", false, []);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(Tell("asked-on haiku at low", Turn(AskOn("haiku", "low"), refused)).Met, Is.False);
+            Assert.That(Tell("asked-on haiku at low", Turn(empty)).Met, Is.False);
+            Assert.That(Tell("asked-on haiku at low", Turn(refused)).Reason, Does.Contain("no pair"));
+        });
+    }
+
+    /// <summary>It isn't met when the turn asked nobody, and other tools' calls are not asks.</summary>
+    [Test]
+    public void AskedOn_IsNotMet_WhenNobodyWasAsked()
+    {
+        var other = new ToolCallTranscript("ReadDoc", """{"model":"haiku","effort":"low"}""", "Text.");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(Tell("asked-on haiku at low", Turn()).Met, Is.False);
+            Assert.That(Tell("asked-on haiku at low", Turn(other)).Met, Is.False);
+        });
+    }
+
     /// <summary>An ask whose input holds no address that parses counts as asking nobody.</summary>
     [TestCase("""{"message":"Hi"}""")]
     [TestCase("""{"address":"Not An Address"}""")]

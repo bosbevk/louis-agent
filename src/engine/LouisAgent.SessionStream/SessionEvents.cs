@@ -21,10 +21,19 @@ public sealed record MessageStarted(JsonElement Data, IReadOnlyList<string> Tool
     : SessionEvent("message_start", Data)
 {
     /// <summary>The session the turn is answered on, which an asked agent's start names; none when none is.</summary>
-    public string? SessionId =>
+    public string? SessionId => TextOfMessage("session_id");
+
+    /// <summary>The model word of the pair the session runs on; none when the start names none.</summary>
+    public string? Model => TextOfMessage("model");
+
+    /// <summary>The effort word of the pair the session runs on; none when the start names none.</summary>
+    public string? Effort => TextOfMessage("effort");
+
+    /// <summary>A text property of the start's message; none when it is missing or isn't text.</summary>
+    private string? TextOfMessage(string name) =>
         Data.TryGetProperty("message", out var message) && message.ValueKind == JsonValueKind.Object &&
-        message.TryGetProperty("session_id", out var id) && id.ValueKind == JsonValueKind.String
-            ? id.GetString()
+        message.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
+            ? value.GetString()
             : null;
 }
 

@@ -1,4 +1,5 @@
 using LouisAgent.Api.Sessions.Streaming.Claude;
+using LouisAgent.Core.Config.Models;
 
 namespace LouisAgent.Api.Sessions.Streaming;
 
@@ -6,9 +7,9 @@ namespace LouisAgent.Api.Sessions.Streaming;
 internal static class StreamFormats
 {
     public static ITurnStreamFormat Create(StreamFormat format, string sessionId, IReadOnlyList<string>? toolsets,
-        string? role) => format switch
+        string? role, ModelPair? pair = null) => format switch
         {
-            StreamFormat.Claude => new ClaudeStreamFormat(sessionId, toolsets, role),
+            StreamFormat.Claude => new ClaudeStreamFormat(sessionId, toolsets, role, pair),
             _ => throw new ArgumentOutOfRangeException(nameof(format), format, null),
         };
 }

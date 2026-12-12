@@ -29,9 +29,9 @@
                   "type": "array",
                   "items": {
                     "type": "string",
-                    "pattern": "^(no-error|has-words|used|not-used|under|never-says|routed-to|continued)( .+)?$"
+                    "pattern": "^(no-error|has-words|used|not-used|under|never-says|routed-to|continued|asked-on)( .+)?$"
                   },
-                  "description": "What code checks about the turn: no-error, used {tool}, not-used {tool}, under {n}s, never-says {text}, routed-to {address} or continued {address}."
+                  "description": "What code checks about the turn: no-error, used {tool}, not-used {tool}, under {n}s, never-says {text}, routed-to {address}, continued {address} or asked-on {model} at {effort}."
                 },
                 "criteria": {
                   "type": "array",

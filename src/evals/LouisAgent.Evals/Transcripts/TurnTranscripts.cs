@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Json;
 using LouisAgent.Abstractions.Tools;
 using LouisAgent.Abstractions.Tools.Answers;
+using LouisAgent.Core.Config.Models;
 using LouisAgent.Evals.Contracts.Transcripts;
 using LouisAgent.SessionStream;
 using LouisAgent.SessionStream.Wire.Requests;
@@ -17,7 +18,8 @@ namespace LouisAgent.Evals.Transcripts;
 /// It reads only this turn's own events. An asked agent's events come nested under the call that asked it
 /// (<c>sub_session</c>), and they are that agent's work: the call to it is already among this turn's calls, with
 /// its answer as the result, and that is what the facts about another agent read. The events are read as the web's
-/// chat reads them (<c>TurnStream</c>), from the shared reader's records.
+/// chat reads them (<c>TurnStream</c>), from the shared reader's records. The one thing taken from them is the model
+/// and effort each asked agent's own start names, kept on the call that asked it.
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0007-measure-every-request.md">ADR 0007: measure every request</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0134-an-eval-is-one-file-of-conversations.md">ADR 0134: an eval is one file of conversations</seealso>
@@ -41,8 +43,10 @@ public static class TurnTranscripts
             .ToList();
         var results = blocks.Where(block => TypeOf(block) == ToolResult)
             .ToLookup(block => block.GetProperty("tool_use_id").GetString() ?? "");
+        var pairs = PairsOfAskedAgents(events);
         var calls = blocks.Where(block => TypeOf(block) == ToolUse)
-            .Select(call => CallOf(call, results[call.GetProperty("id").GetString() ?? ""].LastOrDefault()))
+            .Select(call => CallOf(call, results[call.GetProperty("id").GetString() ?? ""].LastOrDefault(),
+                pairs[call.GetProperty("id").GetString() ?? ""].ToList()))
             .ToList();
 
         // The person reads the text, then the answer a call that asks them carries, as the chat draws it.
@@ -74,15 +78,31 @@ public static class TurnTranscripts
         return new TurnCost(amount, currency);
     }
 
-    /// <summary>One tool call with its result, empty when no result came back.</summary>
-    private static ToolCallTranscript CallOf(JsonElement call, JsonElement result)
+    /// <summary>
+    /// The pair each asked agent started on, as people say it, under the call that asked it; an agent whose start
+    /// names no pair is left out.
+    /// </summary>
+    private static ILookup<string, string> PairsOfAskedAgents(IReadOnlyList<SessionEvent> events) =>
+        events.OfType<SubSessionStreamed>()
+            .Where(asked => asked.Inner is MessageStarted)
+            .Select(asked => (Call: asked.ToolUseId, Pair: PairOf((MessageStarted)asked.Inner)))
+            .Where(asked => asked.Pair is not null)
+            .ToLookup(asked => asked.Call, asked => asked.Pair!);
+
+    /// <summary>The pair a start names, as people say it; none when it names half a pair or none.</summary>
+    private static string? PairOf(MessageStarted started) =>
+        ModelPair.TryParse(started.Model, started.Effort, out var pair) ? pair!.Text : null;
+
+    /// <summary>One tool call with its result, empty when no result came back, and the pairs its asks ran on.</summary>
+    private static ToolCallTranscript CallOf(JsonElement call, JsonElement result, List<string> ranOn)
     {
         string tool = call.GetProperty("name").GetString() ?? "";
         string input = call.GetProperty("input").GetRawText();
-        if (result.ValueKind != JsonValueKind.Object) return new ToolCallTranscript(tool, input, "");
+        var pairs = ranOn.Count == 0 ? null : ranOn;
+        if (result.ValueKind != JsonValueKind.Object) return new ToolCallTranscript(tool, input, "", false, pairs);
 
         return new ToolCallTranscript(tool, input, result.GetProperty("content").GetString() ?? "",
-            result.GetProperty("is_error").GetBoolean());
+            result.GetProperty("is_error").GetBoolean(), pairs);
     }
 
     /// <summary>What a call is to the answer: refused, carrying the words the person reads, or other work.</summary>

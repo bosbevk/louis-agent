@@ -25,7 +25,9 @@ internal sealed record MessageStartBody(
     string SessionId,
     string Role,
     IReadOnlyList<string> Toolsets,
-    string? SessionRole);
+    string? SessionRole,
+    string? Model,
+    string? Effort);
 
 /// <summary>A subagent's own event, nested under the call that opened its session.</summary>
 internal sealed record SubSessionEventData(string? ToolUseId, string Agent, string Event, JsonElement Data)
