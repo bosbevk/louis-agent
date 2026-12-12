@@ -160,6 +160,7 @@ public static class AgentHost
             Services = host,
             Rates = rates,
             SessionLlms = sessionLlms,
+            Pairs = models.Pairs(),
             Catalog = catalog
         };
         var engines = new AgentEngineFactory(parts);

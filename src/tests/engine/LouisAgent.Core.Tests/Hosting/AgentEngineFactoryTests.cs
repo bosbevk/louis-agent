@@ -5,6 +5,7 @@ using LouisAgent.Core.Agent;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Config.Limits;
+using LouisAgent.Core.Config.Models;
 using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Hosting.Engines;
@@ -24,12 +25,12 @@ namespace LouisAgent.Core.Tests.Hosting;
 public class AgentEngineFactoryTests
 {
     /// <summary>
-    /// A factory over this model and settings, with the catalogue, cache size and profiles given, recording, as the
-    /// host does, to the store its settings name.
+    /// A factory over this model and settings, with the catalogue, cache size, profiles and pairs given, recording, as
+    /// the host does, to the store its settings name.
     /// </summary>
     private static AgentEngineFactory FactoryOver(IChatClient model, AgentOptions options,
         AgentCatalog? catalog = null, int? capacity = null,
-        IReadOnlyList<SessionLlm>? sessionLlms = null)
+        IReadOnlyList<SessionLlm>? sessionLlms = null, ModelPairs? pairs = null)
     {
         var limits = new EngineLimits();
         if (capacity is { } engines) limits.Host.Engines = engines;
@@ -40,8 +41,22 @@ public class AgentEngineFactoryTests
             Catalog = catalog ?? AgentCatalog.CoreOnly,
             SessionLlms = sessionLlms ?? []
         };
+        if (pairs is not null) parts = parts with { Pairs = pairs };
         return new AgentEngineFactory(parts);
     }
+
+    /// <summary>A host that runs haiku at low and also offers qwen at off, each profile with its alias.</summary>
+    private static ModelPairs HaikuAndQwen() => BoundSettings.Llm(("Profile", "anthropic"),
+        ("Profiles:anthropic:Alias", "haiku"), ("Profiles:anthropic:Thinking", "low"),
+        ("Profiles:ollama:Provider", "ollama"), ("Profiles:ollama:Alias", "qwen")).Pairs();
+
+    /// <summary>
+    /// A factory on the host's own model with those two pairs, every profile loaded as a model a chat may name, as the
+    /// host loads them.
+    /// </summary>
+    private static AgentEngineFactory PairedFactory(IChatClient own, IChatClient local) =>
+        FactoryOver(own, Options(), TestTools.Catalog,
+            sessionLlms: [new SessionLlm("anthropic", own), new SessionLlm("ollama", local)], pairs: HaikuAndQwen());
 
     /// <summary>Settings over the repo, its skills, a peer if given, and no rates download.</summary>
     private static AgentOptions Options(Uri? peer = null) => new()
@@ -245,6 +260,69 @@ public class AgentEngineFactoryTests
         Assert.That(refused.Message, Does.Contain("gpt-local").And.Contain("ollama-puls"),
             "named, with what this instance has");
         Assert.That(factory.Profiles, Is.Empty);
+    }
+
+    /// <summary>A pair the host has opens on its profile's model.</summary>
+    [Test]
+    public async Task APair_OpensOnItsProfilesModel()
+    {
+        var factory = PairedFactory(new FakeChatClient(_ => Answer("haiku")), new FakeChatClient(_ => Answer("qwen")));
+
+        string? profile = factory.Resolve(new ModelPair("qwen", ThinkingEffort.Off));
+        var engine = factory.GetOrCreate([], llm: profile);
+        string answer = await engine.ProcessPromptAsync(engine.StartConversation(), "prices?");
+
+        Assert.That((profile, answer), Is.EqualTo(("ollama", "qwen")));
+    }
+
+    /// <summary>The host's own pair and no pair both run on the instance's one engine, keyed as before.</summary>
+    [Test]
+    public void TheDefaultPairAndNoPair_ShareTheInstancesOneEngine()
+    {
+        var factory = PairedFactory(new FakeChatClient(), new FakeChatClient());
+
+        string? onDefault = factory.Resolve(new ModelPair("haiku", ThinkingEffort.Low));
+        string? onNone = factory.Resolve(null);
+        var engine = factory.GetOrCreate([TestToolset.Files.Wire()], llm: onDefault);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(onDefault, Is.Null, "the default names no profile, so the key's LLM stays empty");
+            Assert.That(onNone, Is.Null, "no pair names no profile either");
+            Assert.That(factory.GetOrCreate([TestToolset.Files.Wire()], llm: onNone), Is.SameAs(engine));
+            Assert.That(factory.Profiles, Is.EqualTo(new[] { TestToolset.Files.Wire() }), "the key reads as before");
+        });
+    }
+
+    /// <summary>A pair the host doesn't have is refused, naming the host's pairs, and nothing is built.</summary>
+    [Test]
+    public void AnUnknownPair_IsRefused_WithTheHostsPairs_AndBuildsNothing()
+    {
+        var factory = PairedFactory(new FakeChatClient(), new FakeChatClient());
+        var sonnet = new ModelPair("sonnet", ThinkingEffort.Low);
+
+        var refused = Assert.Throws<SessionLlmException>(() => factory.GetOrCreate([], llm: factory.Resolve(sonnet)))!;
+
+        Assert.That(refused.Message,
+            Is.EqualTo("Unknown model pair 'sonnet at low'. Available: haiku at low (default), qwen at off."));
+        Assert.That(factory.Profiles, Is.Empty);
+    }
+
+    /// <summary>
+    /// A host that names no profile has no pair to offer, even with profiles listed, so every pair is refused,
+    /// listing none.
+    /// </summary>
+    [Test]
+    public void AHostWithNoNamedProfile_RefusesEveryPair_ListingNone()
+    {
+        var listedButNoneNamed = BoundSettings.Llm(("Profiles:anthropic:Alias", "haiku"),
+            ("Profiles:anthropic:Thinking", "low")).Pairs();
+        var factory = FactoryOver(new FakeChatClient(), Options(), pairs: listedButNoneNamed);
+        var haiku = new ModelPair("haiku", ThinkingEffort.Low);
+
+        var refused = Assert.Throws<SessionLlmException>(() => factory.Resolve(haiku))!;
+
+        Assert.That(refused.Message, Is.EqualTo("Unknown model pair 'haiku at low'. Available: none."));
     }
 
     /// <summary>An empty list of enabled roles means every role is on.</summary>

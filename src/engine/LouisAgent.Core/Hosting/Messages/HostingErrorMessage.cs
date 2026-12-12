@@ -25,4 +25,8 @@ public enum HostingErrorMessage
     [Description("Unknown LLM profile '{Name}'. Available: {Available}.")]
     [Holes(typeof(UnknownSessionLlmHoles))]
     UnknownSessionLlm,
+
+    [Description("Unknown model pair '{Pair}'. Available: {Available}.")]
+    [Holes(typeof(UnknownSessionPairHoles))]
+    UnknownSessionPair,
 }

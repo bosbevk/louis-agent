@@ -20,13 +20,17 @@ public class ModelPairsTests
     public void TheDefault_IsTheHostsProfilesPair() =>
         Assert.That(Host().Default!.Text, Is.EqualTo("haiku at low"));
 
-    /// <summary>A host with no named profile offers no default, and no pair at all when it lists none.</summary>
+    /// <summary>A host with no named profile offers no pair at all, even with profiles listed.</summary>
     [Test]
-    public void NoNamedProfile_HasNoDefault()
+    public void NoNamedProfile_OffersNoPair_EvenWithProfilesListed()
     {
-        var pairs = BoundSettings.Llm().Pairs();
+        var pairs = Host(profile: "");
 
-        Assert.That((pairs.Default, pairs.Text), Is.EqualTo(((ModelPair?)null, "none")));
+        Assert.Multiple(() =>
+        {
+            Assert.That((pairs.Default, pairs.Text), Is.EqualTo(((ModelPair?)null, "none")));
+            Assert.That(pairs.TryResolve(new ModelPair("qwen", ThinkingEffort.Off), out _), Is.False);
+        });
     }
 
     /// <summary>A pair the host has names its profile; one it hasn't names none.</summary>

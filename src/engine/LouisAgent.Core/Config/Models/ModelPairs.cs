@@ -1,7 +1,8 @@
 namespace LouisAgent.Core.Config.Models;
 
 /// <summary>
-/// The pairs a host offers, one for each profile it lists, and which of them the host runs itself.
+/// The pairs a host offers, one for each profile it lists once it names one of its own, and which of them the host
+/// runs itself.
 /// </summary>
 public sealed class ModelPairs
 {
@@ -18,12 +19,15 @@ public sealed class ModelPairs
     /// <summary>The pair of the profile the host runs; none when it names no profile.</summary>
     public ModelPair? Default { get; }
 
-    /// <summary>The pairs of these settings' profiles.</summary>
+    /// <summary>
+    /// The pairs of these settings' profiles. A host that names no profile of its own offers none, even with profiles
+    /// listed.
+    /// </summary>
     public static ModelPairs From(LlmSettings settings)
     {
+        if (settings.Profile.Length == 0) return new ModelPairs([], null);
         var byProfile = settings.Profiles.ToDictionary(entry => entry.Key, entry => ModelPair.Of(entry.Value));
-        var defaultPair = settings.Profile.Length == 0 ? null : byProfile[settings.Profile];
-        return new ModelPairs(byProfile, defaultPair);
+        return new ModelPairs(byProfile, byProfile[settings.Profile]);
     }
 
     /// <summary>The profile a pair names, when the host has it.</summary>

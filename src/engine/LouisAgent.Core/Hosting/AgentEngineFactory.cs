@@ -4,6 +4,7 @@ using LouisAgent.Core.Hosting.SessionLlms;
 using LouisAgent.Core.Agent.Toolsets;
 using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Agent;
+using LouisAgent.Core.Config.Models;
 using LouisAgent.Core.Hosting.Messages;
 using LouisAgent.Core.Hosting.Messages.Holes;
 using LouisAgent.Core.Hosting.Messages.Holes.Llms;
@@ -79,6 +80,21 @@ public sealed class AgentEngineFactory
     /// </summary>
     public IReadOnlyList<string> SessionLlms => [.. _sessionLlms.Keys];
 
+    /// <summary>The pairs a session may open on, one for each profile, and the one the host runs itself.</summary>
+    public ModelPairs Pairs => _parts.Pairs;
+
+    /// <summary>
+    /// The profile a session's pair opens on, called before <see cref="GetOrCreate"/>: the host's own pair, or none,
+    /// opens on the instance's engine, and a pair this host doesn't have is refused, listing the ones it does.
+    /// </summary>
+    public string? Resolve(ModelPair? pair)
+    {
+        if (pair is null || pair == Pairs.Default) return null;
+        if (Pairs.TryResolve(pair, out string? profile)) return profile;
+        var unknown = new UnknownSessionPairHoles(pair.Text, Pairs.Text);
+        throw new SessionLlmException(MessageText.Format(HostingErrorMessage.UnknownSessionPair, unknown));
+    }
+
     /// <summary>The named roles a session at <paramref name="level"/> can choose, all built in.</summary>
     public IReadOnlyList<string> AvailableRoles(RoleLevel level) => RoleFiles.Enabled(_parts.Options, level);
 
@@ -131,7 +147,6 @@ public sealed class AgentEngineFactory
     }
 
     /// <summary>The LLM profile a session names; none for the instance's own model, an unknown one refused.</summary>
-    /// <remarks>Guard clauses: no name, a known one, then the refusal.</remarks>
     private SessionLlm? FindLlm(string? llm)
     {
         if (llm is null) return null;

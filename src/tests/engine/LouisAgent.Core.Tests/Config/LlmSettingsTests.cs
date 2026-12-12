@@ -141,10 +141,10 @@ public class LlmSettingsTests
     [Test]
     public void OnAnthropic_AnUnsetEffortIsMedium_ForTheirPairs()
     {
-        var apart = BoundSettings.Llm(("Profiles:one:Alias", "haiku"), ("Profiles:one:Thinking", "low"),
-            ("Profiles:two:Alias", "haiku"));
+        var apart = BoundSettings.Llm(("Profile", "one"), ("Profiles:one:Alias", "haiku"),
+            ("Profiles:one:Thinking", "low"), ("Profiles:two:Alias", "haiku"));
 
-        Assert.That(apart.Pairs().Text, Is.EqualTo("haiku at low, haiku at medium"));
+        Assert.That(apart.Pairs().Text, Is.EqualTo("haiku at low (default), haiku at medium"));
         Assert.That(() => BoundSettings.Llm(("Profiles:one:Alias", "haiku"), ("Profiles:two:Alias", "haiku"),
                 ("Profiles:two:Thinking", "medium")),
             Throws.TypeOf<OptionsValidationException>().With.Message.Contains("haiku at medium"));
