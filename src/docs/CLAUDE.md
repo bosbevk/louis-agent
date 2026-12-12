@@ -10,9 +10,10 @@ The goal and the skill map are in [GOAL.md](GOAL.md).
 2. **Small steps, small features.** Each step is one commit (or PR) with its test, small enough to review in about
    ten minutes. A feature holds at most about ten steps; anything bigger is a parent with dotted children (`F49.1`),
    each its own plan, branch, pull request to `main`, done-when and write-up, so `main` moves every few days.
-3. **Plan first, and keep the plan.** Before the first step, save the approved plan in the Notion Docs database
-   and link it to its task in Tasks. It changes only under *Approved during the build*. When the work is done, move
-   its lasting parts to an ADR, the project's design doc or a write-up, then mark the Notion plan Done.
+3. **Plan first, and keep the plan.** Before
+   the first step, save the approved plan under louis-agent/docs in bosbevk/louis-planning and link it to its GitHub issue. It changes
+   only under *Approved during the build*. When the work is done, move its lasting parts to an ADR, the project's
+   design doc or a write-up, then mark the GitHub plan Done.
 4. **Explain every change** in plain words, the way a friend would: what it means first, then what changed, why this
    design and not the alternatives, and what to look at closely; say what a term means the first time; name code only
    where Louis needs to find it. This holds for every explanation: a step, a finding, a review, an answer.
@@ -23,9 +24,10 @@ The goal and the skill map are in [GOAL.md](GOAL.md).
    ([learning/](learning/)) and with the docs and diagrams of every project it touched matching the code again.
    A doc talks like a friend, in paragraphs, never a list of dense points; a doc touched that doesn't is rewritten in
    the same change ([the docs rules](../../.claude/rules/docs.md#what-every-doc-is)).
-9. **Source of truth:** Notion Tasks holds every feature, fix, cleanup and milestone with its status; Notion Docs
-   holds plans, feature and fix detail, and known limitations. Update those records. The project docs and ADRs in
-   this repository explain how the code works and why; they do not mirror work status.
+9. **Source of truth.** [GitHub Issues](https://github.com/bosbevk/louis-planning/issues?q=is%3Aissue+label%3Alouis-agent) tracks live work.
+   [Private planning](https://github.com/bosbevk/louis-planning/tree/main/louis-agent) holds approved plans, history and limitations.
+   This repository holds technical docs and ADRs. Keep the reviewed public feed in
+   `src/site/LouisAgent.SiteNow/public-work.json` current when public work changes.
 10. **Ask about every finding, with three options.** When a step turns up a choice the plan or the brief doesn't
     settle (a design point, a rule that clashes with the brief, a layout or naming question, a test that can't be
     written as asked), don't choose: put each finding to Louis on its own, with three options, each with what it
@@ -188,7 +190,7 @@ The how-tos are in [guides/](guides/README.md): [Add a skill](guides/add-a-skill
 [Build an identity](guides/build-an-identity.md#modes-subagents-and-lookup-agents-the-rules),
 [Debug and logs](guides/debug-and-logs.md), [Common errors](guides/common-errors.md).
 
-**Known limitations** live in the Notion Docs record *Work log · Known limitations*; when work removes one, update it there.
+**Known limitations** live in the private planning repository record *Work log · Known limitations*; when work removes one, update it there.
 **Further reading:** [the architecture](architecture/README.md), a program's `appsettings.json` (every setting, at its default), [the coding agent's mode](../../demos/louis-agent/identity/LouisAgent.Identities.Coding/agents/louis-agent/voice.md).
 
 ---

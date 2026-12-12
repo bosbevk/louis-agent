@@ -1,7 +1,7 @@
 # Common errors
 
 > **How-to.** Fix the errors you're most likely to meet, by the message you see. **Elsewhere:** every fix's symptom
-> and cause in the related Notion task and Docs record; the known limitations in the Notion Docs page *Work log · Known limitations*.
+> and cause in the related GitHub issue and planning file; the known limitations in the private planning repository page *Work log · Known limitations*.
 
 ![Common errors, in five groups: keys and start-up, the model, skills and bash, prices and the web, the build](diagrams/common-errors.svg)
 

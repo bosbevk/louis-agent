@@ -37,7 +37,7 @@ $Sites = @(
 # The settings' keys of the names the old .env files used for a secret; a name with __ is a key already.
 $Renamed = @{
     ANTHROPIC_API_KEY = 'Llm:Profiles:anthropic:ApiKey'; AGENT_API_KEY = 'Api:ApiKey'; ADMIN_API_KEY = 'Api:Admin:Key'
-    RESEND_API_KEY = 'Packs:Leads:ApiKey'; VISITOR_SALT = 'Api:Door:VisitorSalt'; NOW_GITHUB_TOKEN = 'Now:GitHubToken'; NOW_NOTION_API_TOKEN = 'Now:NotionApiToken'
+    RESEND_API_KEY = 'Packs:Leads:ApiKey'; VISITOR_SALT = 'Api:Door:VisitorSalt'; NOW_GITHUB_TOKEN = 'Now:GitHubToken'
     SESSION_STORE_URL = 'Api:Sessions:Url'; CHATS_DATABASE_PASSWORD = 'Deploy:ChatsDatabasePassword'
     AUTH_GOOGLE_CLIENT_ID = 'Accounts:Google:ClientId'; AUTH_GOOGLE_CLIENT_SECRET = 'Accounts:Google:ClientSecret'
     AUTH_MICROSOFT_CLIENT_ID = 'Accounts:Microsoft:ClientId'; AUTH_MICROSOFT_CLIENT_SECRET = 'Accounts:Microsoft:ClientSecret'

@@ -2,7 +2,7 @@
 
 > **Reference.** Every capability the framework has today, what it does and where it lives
 > in the code. **Elsewhere:** how each project works inside in [projects/](../projects/README.md); why it is built
-> this way in [adr/](../adr/README.md). Notion Tasks and Docs hold project tracking and plans.
+> this way in [adr/](../adr/README.md). GitHub Issues and the private planning repository hold project tracking and plans.
 
 ![The framework's features: the engine in the middle, what it runs on, the hosts that put it in front of people, and what proves and ships it](diagrams/catalogue.svg)
 

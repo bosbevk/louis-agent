@@ -347,7 +347,7 @@ public class NowBoardTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(notice.TextContent, Does.Contain("only shows Notion work"));
+            Assert.That(notice.TextContent, Does.Contain("only shows published work"));
             Assert.That(band.FindAll("[role='status']"), Is.Empty);
         });
     }

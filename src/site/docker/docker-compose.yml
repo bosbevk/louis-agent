@@ -22,8 +22,6 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Docker
       DOTNET_ENVIRONMENT: Docker
-      Now__TasksDataSourceId: 432c96bc-6641-8076-87b2-000b56bcd16a
-      Now__DocsDataSourceId: 432c96bc-6641-8095-9152-000bdd4997e5
       OTEL_EXPORTER_OTLP_ENDPOINT: http://host.docker.internal:4317
       OTEL_SERVICE_NAME: louis-agent-site
       # The model profile from the shell: anthropic, or ollama for the Ollama on this PC.
@@ -68,8 +66,6 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Docker
       DOTNET_ENVIRONMENT: Docker
-      Now__TasksDataSourceId: 432c96bc-6641-8076-87b2-000b56bcd16a
-      Now__DocsDataSourceId: 432c96bc-6641-8095-9152-000bdd4997e5
       OTEL_EXPORTER_OTLP_ENDPOINT: http://host.docker.internal:4317
       OTEL_SERVICE_NAME: louis-agent-site-framework
       # The model profile from the shell: anthropic, or ollama for the Ollama on this PC.

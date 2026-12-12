@@ -41,4 +41,7 @@
     <None Include="..\..\..\docs\guides\write-tests.md" Link="docs\write-tests.md" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="../../../site/LouisAgent.SiteNow/public-work.json" Link="public-work.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

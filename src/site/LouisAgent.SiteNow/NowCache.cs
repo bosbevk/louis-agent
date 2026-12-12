@@ -4,7 +4,7 @@ using LouisAgent.SiteNow.Messages;
 using LouisAgent.SiteNow.Messages.Holes;
 using LouisAgent.SiteNow.Reading;
 using LouisAgent.SiteNow.Reading.Commits;
-using LouisAgent.SiteNow.Reading.Notion;
+using LouisAgent.SiteNow.Reading.Planning;
 using LouisAgent.Web.Now;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
@@ -12,11 +12,11 @@ using Microsoft.Extensions.Logging;
 namespace LouisAgent.SiteNow;
 
 /// <summary>
-/// Hands out the /now report, refreshing Notion work records and GitHub commits at most once in fifteen minutes. A
+/// Hands out the /now report, refreshing Planning work records and GitHub commits at most once in fifteen minutes. A
 /// visitor gets the last good report at once, and an old one is refreshed behind them; with none ever read there is none.
 /// </summary>
 /// <remarks>
-/// Cache-Aside with stale-while-revalidate, in front of slow sources: nobody waits on Notion or GitHub
+/// Cache-Aside with stale-while-revalidate, in front of slow sources: nobody waits on The public work feed or commit history
 /// while there is a report to show, and an outage costs one round in fifteen minutes, not one a visitor. How a round
 /// is shared, waited for and stopped is told in the project's design doc, *The cache in front of the sources*.
 /// </remarks>
@@ -26,7 +26,7 @@ namespace LouisAgent.SiteNow;
 /// <seealso href="https://learn.microsoft.com/dotnet/standard/design-guidelines/dispose-pattern">Microsoft: the dispose pattern's design guidelines</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0046-dates-are-utc.md">ADR 0046: dates are UTC</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0040-records-for-values-classes-for-things.md">ADR 0040: records for values, classes for things</seealso>
-public sealed class NowCache(GitHubRepo gitHub, NotionRepo notion, TimeProvider time, ILogger<NowCache> log) : IAsyncDisposable, IDisposable
+public sealed class NowCache(GitHubRepo gitHub, PlanningRepo planning, TimeProvider time, ILogger<NowCache> log) : IAsyncDisposable, IDisposable
 {
     /// <summary>How long a round's report is kept before both sources are asked again.</summary>
     public static readonly TimeSpan KeptFor = TimeSpan.FromMinutes(15);
@@ -158,8 +158,8 @@ public sealed class NowCache(GitHubRepo gitHub, NotionRepo notion, TimeProvider 
     private NowReport? LastGoodReport => _cache.Get<NowReport>(Entry.LastGoodReport);
 
     /// <summary>
-    /// One round reads Notion and GitHub, then keeps the report or logs a failure and leaves the last report. The wait
-    /// before the next round starts when this one ends. Notion still supplies a report if GitHub alone fails.
+    /// One round reads the published plan and GitHub, then keeps the report or logs a failure and leaves the last report. The wait
+    /// before the next round starts when this one ends. Planning still supplies a report if GitHub alone fails.
     /// </summary>
     private async Task ReadAsync()
     {
@@ -167,7 +167,7 @@ public sealed class NowCache(GitHubRepo gitHub, NotionRepo notion, TimeProvider 
         try
         {
             var recent = RecentDays.For(DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime));
-            var copyTask = notion.ReadAsync(_stopping.Token);
+            var copyTask = planning.ReadAsync(_stopping.Token);
             var commitsTask = gitHub.ReadCommitsAsync(recent.Start, _stopping.Token);
             Exception? commitsFailure = null;
             try
@@ -223,7 +223,6 @@ public sealed class NowCache(GitHubRepo gitHub, NotionRepo notion, TimeProvider 
         failure switch
         {
             GitHubLimitedException { Limit.ResetAt: var resetAt } when resetAt > afterTheWait => resetAt,
-            NotionLimitedException { RetryAt: var retryAt } when retryAt > afterTheWait => retryAt,
             _ => afterTheWait
         };
 }

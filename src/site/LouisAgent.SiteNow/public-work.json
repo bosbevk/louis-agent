@@ -1,0 +1,1028 @@
+[
+  {
+    "Id": "FX416",
+    "Name": "FX416 · /now names the Notion properties it reads",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-10",
+    "Detail": "on 2026-12-10 live /now showed empty columns; /v1/site/now answered busy [], shipped [], milestones [] with GitHub read."
+  },
+  {
+    "Id": "FX407",
+    "Name": "FX407 · The framework's pages say it ships as NuGet packages, never that packaging is planned",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-10",
+    "Detail": "On 2026-12-10, while the framework site's evals were made public, Getting started said: “Today your project references them from this repo, and packaging them for NuGet is planned”"
+  },
+  {
+    "Id": "M4",
+    "Name": "Milestone 4 · The hosted platform",
+    "Status": "Not started",
+    "Kind": "Milestone",
+    "Phase": "Later",
+    "Number": 4,
+    "Expected": "From March 2027",
+    "References": "F42, F108, F51"
+  },
+  {
+    "Id": "M1",
+    "Name": "Milestone 1 · The engine and the API",
+    "Status": "In progress",
+    "Kind": "Milestone",
+    "Phase": "Now",
+    "Number": 1,
+    "Expected": "Around 2026-12-21",
+    "References": "F41.3, FX305, F42, F39, F106.3.3, F106.3.5, F106.2, F106.4, F74"
+  },
+  {
+    "Id": "M2",
+    "Name": "Milestone 2 · The web and the phone",
+    "Status": "Not started",
+    "Kind": "Milestone",
+    "Phase": "Next",
+    "Number": 2,
+    "Expected": "Early January 2027",
+    "References": "F171.6"
+  },
+  {
+    "Id": "M3",
+    "Name": "Milestone 3 · The first app",
+    "Status": "Not started",
+    "Kind": "Milestone",
+    "Phase": "Later",
+    "Number": 3,
+    "Expected": "In the stores in mid-February 2027",
+    "References": "F171.2, F171.8, F43, F157, F181, F11, F183, F6, F180, F184, F190"
+  },
+  {
+    "Id": "CL78",
+    "Name": "CL78 · A comment and a doc say what is, never what made it: ADR 0050 amended, the summaries' and docs' rules, rule 11, put-a-finding and write-the-docs; an ADR keeps its history",
+    "Status": "Done",
+    "Kind": "Cleanup",
+    "Completed": "2026-11-30"
+  },
+  {
+    "Id": "CL83.2",
+    "Name": "CL83.2 · NowCache under the comment cap: its comments halved, how it works inside left to its design doc",
+    "Status": "Done",
+    "Kind": "Cleanup",
+    "Completed": "2026-12-01"
+  },
+  {
+    "Id": "CL77",
+    "Name": "CL77 · The architecture tests read the code: Roslyn's syntax tree for C#, XML for project files, one Dependency record the rules ask, a fixture for each bypass",
+    "Status": "Done",
+    "Kind": "Cleanup",
+    "Completed": "2026-11-30"
+  },
+  {
+    "Id": "CL82",
+    "Name": "CL82 · A comment has a cap: a summary two sentences at most, never how the thing works inside, a remarks only for a design pattern; ADR 0050 amended",
+    "Status": "Done",
+    "Kind": "Cleanup",
+    "Completed": "2026-12-01"
+  },
+  {
+    "Id": "CL80",
+    "Name": "CL80 · A clean engine factory: its parts one record the host fills, the engines' defaults composed in it whole, ProfileEngineBuilder for one engine; ADR 0040's construction ru",
+    "Status": "Done",
+    "Kind": "Cleanup",
+    "Completed": "2026-11-30"
+  },
+  {
+    "Id": "CL79",
+    "Name": "CL79 · The engine, one way in and one job each: the builder the only way to make an engine, its parts one record (AgentEngineParts), its skills and tool search classes of thei",
+    "Status": "Done",
+    "Kind": "Cleanup",
+    "Completed": "2026-11-30"
+  },
+  {
+    "Id": "CL83.3",
+    "Name": "CL83.3 · The work log is the one record: /now reads its open table, TODO.md goes, the known limitations move to its end",
+    "Status": "Done",
+    "Kind": "Cleanup",
+    "Completed": "2026-12-01"
+  },
+  {
+    "Id": "CL83.1",
+    "Name": "CL83.1 · No test says how it was first written, and a ratchet lists the files whose comments still name an id",
+    "Status": "Done",
+    "Kind": "Cleanup",
+    "Completed": "2026-12-01"
+  },
+  {
+    "Id": "CL81",
+    "Name": "CL81 · Every setting a key of its section in appsettings.json, bound and checked at start; every limit a host should tune a setting; secrets in user secrets and the vault, no ",
+    "Status": "Done",
+    "Kind": "Cleanup",
+    "Completed": "2026-12-02"
+  },
+  {
+    "Id": "CL87",
+    "Name": "CL87 · Onto .NET 11: the framework named once in Directory.Build.props, the Microsoft packages at 11.0, the images on 11.0's Ubuntu 26.04, CI on the 11.0 SDK",
+    "Status": "Done",
+    "Kind": "Cleanup",
+    "Completed": "2026-12-02"
+  },
+  {
+    "Id": "CL90",
+    "Name": "CL90 · The feature catalogue kept true: CatalogueTests fails on a pack, tool, package or route it doesn't name, the routes read from the hosts' route snapshots, and the lists ",
+    "Status": "Done",
+    "Kind": "Cleanup",
+    "Completed": "2026-12-03"
+  },
+  {
+    "Id": "CL92",
+    "Name": "CL92 · The framework's skills take what Nagwag's copies learned in their trial and first work: twelve skills, each with a test job for its change, tried alone in a fresh session",
+    "Status": "Done",
+    "Kind": "Cleanup",
+    "Completed": "2026-12-06"
+  },
+  {
+    "Id": "CL91",
+    "Name": "CL91 · The fixes' lessons go: a fix's record is its row in the fixes table, and WriteUpsTests, /fix-a-bug and the docs rule ask for no lesson",
+    "Status": "Done",
+    "Kind": "Cleanup",
+    "Completed": "2026-12-03"
+  },
+  {
+    "Id": "CL93",
+    "Name": "CL93 · Five gaps the skills' own tries found are closed, each with a test job tried in a fresh session: plan-a-feature, write-the-framework, write-a-skill, do-a-step and",
+    "Status": "Done",
+    "Kind": "Cleanup",
+    "Completed": "2026-12-06"
+  },
+  {
+    "Id": "FX281",
+    "Name": "FX281 · The ACP server stops waiting for stdin on a stop and joins its requests on every way out; -32600 for a line that is no request",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-11-30"
+  },
+  {
+    "Id": "FX282",
+    "Name": "FX282 · The framework Orbi explains a listing's lines and never what its calls do inside; measured live, 12 of 12",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-11-30"
+  },
+  {
+    "Id": "FX284",
+    "Name": "FX284 · A cancellation while the API client reads an error's body comes through as itself, never as an API error",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-11-30"
+  },
+  {
+    "Id": "FX285",
+    "Name": "FX285 · Each console host has one way in, the builder's: the hand-built RunAsync of the CLI, ACP and MCP hosts removed",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-11-30"
+  },
+  {
+    "Id": "FX283",
+    "Name": "FX283 · The framework Orbi's explain-code case shows the builder's listing, and its recordings are a live run's again",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-11-30"
+  },
+  {
+    "Id": "FX295",
+    "Name": "FX295 · A button keeps its fill, its line and its words with the keyboard on it, and its words while pressed",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-11-30"
+  },
+  {
+    "Id": "FX289",
+    "Name": "FX289 · The code reader keeps every namespace a build could compile a file into, and the layout rule checks each",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-11-30"
+  },
+  {
+    "Id": "FX288",
+    "Name": "FX288 · The architecture tests' code reader names a nested block namespace in full",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-11-30"
+  },
+  {
+    "Id": "FX293",
+    "Name": "FX293 · A purple button and a menu's item keep their white words under the pointer: the press says its ink again in its hover rule",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-11-30"
+  },
+  {
+    "Id": "FX287",
+    "Name": "FX287 · The architecture tests' code reader reads every branch a build could compile, a using under #if DEBUG too",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-11-30"
+  },
+  {
+    "Id": "FX292",
+    "Name": "FX292 · The guide's answer follows the visitor when its own page move takes its window off screen: the folded guide opens where the page went, once per answer",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-11-30"
+  },
+  {
+    "Id": "FX291",
+    "Name": "FX291 · The code reader's namespace contract: every legal shape in one table, an enclosing namespace that holds a type among them",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-11-30"
+  },
+  {
+    "Id": "FX312",
+    "Name": "FX312 · The /now reader's GitHub client is the host's, and the host lets it go",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-01"
+  },
+  {
+    "Id": "FX311",
+    "Name": "FX311 · The /now cache, let go, stops and waits for any round out, a first read or a refresh",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-01"
+  },
+  {
+    "Id": "FX316",
+    "Name": "FX316 · The ask budgets' waiting list test hands its spend tally a fixed clock, so its spend stays in the month on any day",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-01"
+  },
+  {
+    "Id": "FX308",
+    "Name": "FX308 · The chat stops asking about its approvals when its page goes, and lets each asking's source go",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-01"
+  },
+  {
+    "Id": "FX313",
+    "Name": "FX313 · A busy tile with no parts says its TODO phase, not \"Planned this week\"",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-01"
+  },
+  {
+    "Id": "FX315",
+    "Name": "FX315 · What /now is busy with is the roadmap's current milestone, each id folded to its open row, in the roadmap's order",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-01"
+  },
+  {
+    "Id": "FX317",
+    "Name": "FX317 · /now's busy heading names the milestone the work belongs to and when it is expected, and the milestones row shows only the ones ahead",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-01"
+  },
+  {
+    "Id": "FX318",
+    "Name": "FX318 · The guide's site map names only the work log as /now's fallback, since the to-do list is gone",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-01"
+  },
+  {
+    "Id": "FX314",
+    "Name": "FX314 · A parent's parts bar on /now counts only a total its TODO row states",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-01"
+  },
+  {
+    "Id": "FX309",
+    "Name": "FX309 · A run read as ended frees the eval desk at once; a lock guards synchronous work only, every lock in an async method moved out",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-01"
+  },
+  {
+    "Id": "FX319",
+    "Name": "FX319 · FindFiles and SearchWorkspace share one walk that never follows a link and skips build output",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-02"
+  },
+  {
+    "Id": "FX321",
+    "Name": "FX321 · The appsettings golden and the blank-settings test refuse two settings types on one section, naming both, instead of keeping one",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-02"
+  },
+  {
+    "Id": "FX331",
+    "Name": "FX331 · The skill door's arguments are typed as a JSON object in the schema, with no default that says null",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-02"
+  },
+  {
+    "Id": "FX325",
+    "Name": "FX325 · An overview card's code name breaks after its commas onto pills inside its card, and a title under its badge stands clear of them",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-02"
+  },
+  {
+    "Id": "FX330",
+    "Name": "FX330 · The work log's tests read it with LF line endings, so a Windows checkout's CRLF no longer fails them",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-02"
+  },
+  {
+    "Id": "FX328",
+    "Name": "FX328 · Every engine of a host shares one skills library, so one lock guards a draft's check and act, and an approval reaches every engine",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-02"
+  },
+  {
+    "Id": "FX320",
+    "Name": "FX320 · A blank Rider endpoint is Rider's default port, and Rider's settings are bound and checked at start like every part's",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-02"
+  },
+  {
+    "Id": "FX305",
+    "Name": "FX305 · A chat answers only to who opened it: every chat route finds it for its caller, the key, its person or its visitor's secret, and anyone else gets 404",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-02"
+  },
+  {
+    "Id": "FX326",
+    "Name": "FX326 · CreateSkill's parameters and example are typed objects in the schema, and either sent as text is a problem of its own field; the trap eval drafts cleanly in four calls, o",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-03"
+  },
+  {
+    "Id": "FX329",
+    "Name": "FX329 · One process owns the skills: the API alone opens the skills folder, every other host asks it over /v1/skills and runs a snapshot of the version a hash names, failing cl",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-03"
+  },
+  {
+    "Id": "FX336",
+    "Name": "FX336 · The orchestrator's image runs its git and dotnet as the runner, in a service mounted at /service and git trusts that alone, with a /state the runner owns so a replaye",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-03"
+  },
+  {
+    "Id": "FX338",
+    "Name": "FX338 · A golden's element reference reads ID whether Blazor had given it its GUID yet or not, so the chat page's golden no longer fails on a fast render",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-03"
+  },
+  {
+    "Id": "FX332",
+    "Name": "FX332 · No old secrets file stays in the demo's config/, which every container can read: settings.ps1 deletes the one it wrote, by name, and stops on any other file git doesn",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-03"
+  },
+  {
+    "Id": "FX337",
+    "Name": "FX337 · The sites' secrets have a folder of their own, src/site/secrets/, so the stack's containers find it empty and still see the tracked src/site/config/ whole",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-03"
+  },
+  {
+    "Id": "FX333",
+    "Name": "FX333 · A first planting of the skills seed cut off part way is finished at the next start, adding only what is missing and writing the seed's version last",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-03"
+  },
+  {
+    "Id": "FX339",
+    "Name": "FX339 · Both stacks' secrets live in a folder outside every repository the agent can reach, and each stack starts only through its up.ps1, which refuses while a stray secret li",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-04"
+  },
+  {
+    "Id": "FX334",
+    "Name": "FX334 · The skills library reads its folder under the lock its changes take, so a reader never meets a folder half moved and an approval never fails on a file a reader holds open",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-03"
+  },
+  {
+    "Id": "FX335",
+    "Name": "FX335 · The stack's runner takes the person's ids from compose's .env as build arguments, so on a Linux host it can write the repo and the repositories; a base-image user at th",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-03"
+  },
+  {
+    "Id": "FX310",
+    "Name": "FX310 · The lock rule's test sees all of the rule: a Monitor taken or a blocking Wait in async code, and a lock in top-level statements that await; two tests that waited bloc",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-03"
+  },
+  {
+    "Id": "FX327",
+    "Name": "FX327 · The demo's stack sends its API's self peer the API's own key, so the triage agent's asks of its investigator in the container no longer come back 401",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-03"
+  },
+  {
+    "Id": "FX344",
+    "Name": "FX344 · The door's scan names a secret-named link, a file link to a secret, any link out of the scan, a link it can't follow and a folder it can't read, and lets only a template ",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-04"
+  },
+  {
+    "Id": "FX346",
+    "Name": "FX346 · The mount check sees every container, stopped ones too, refuses a mount it can't compare, and stops settings.ps1 when Docker is missing or can't list its containers",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-04"
+  },
+  {
+    "Id": "FX340",
+    "Name": "FX340 · The orchestrator's runner owns no part of /state, and the orchestrator refuses to start when it could write it",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-04"
+  },
+  {
+    "Id": "FX342",
+    "Name": "FX342 · Each image refuses to build with a git older than 2.46, so the runner's git always reads /repositories",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-04"
+  },
+  {
+    "Id": "FX347",
+    "Name": "FX347 · The orchestrator's link check walks /state one folder at a time and never goes into a link",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-04"
+  },
+  {
+    "Id": "FX350",
+    "Name": "FX350 · The mount check compares the host folder behind a volume, and refuses a mount it can't compare",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-04"
+  },
+  {
+    "Id": "FX349",
+    "Name": "FX349 · The file-link test of the door's scan makes its link's folder first",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-04"
+  },
+  {
+    "Id": "FX341",
+    "Name": "FX341 · A replay writes its log under /replay, the runner's, whatever the state volume's age",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-04"
+  },
+  {
+    "Id": "FX345",
+    "Name": "FX345 · No build while a found secret lies in the clone, whatever its name's case",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-04"
+  },
+  {
+    "Id": "FX343",
+    "Name": "FX343 · The door takes only the options it knows before compose's command, runs only the commands it knows, each with only the options it knows, and runs config with its env fi",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-04"
+  },
+  {
+    "Id": "FX355",
+    "Name": "FX355 · The safety page's Where it lives paths are checked to be in the repo, so a guard's moved code can't leave its row pointing nowhere",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-05"
+  },
+  {
+    "Id": "FX363",
+    "Name": "FX363 · An answer an ending call carries is read once: the chat, its caption and the evals' transcript read the answer a model also wrote beside the call once, and keep text that",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-07"
+  },
+  {
+    "Id": "FX364",
+    "Name": "FX364 · The guide names the right next stop and asks nothing in words; the framework Orbi says what the docs don't mention, writes code only from listings (write-code) and expl",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-07"
+  },
+  {
+    "Id": "FX356",
+    "Name": "FX356 · The git tools leave a secret file's content alone: a diff lists it and shows none of it, and a blame of one never runs",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-06"
+  },
+  {
+    "Id": "FX353",
+    "Name": "FX353 · The API's own git runs as the runner with the cleaned environment, and its reads run nothing the repository names (ADR 0141 amended)",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-04"
+  },
+  {
+    "Id": "FX354",
+    "Name": "FX354 · The orchestrator's state folder is refused when it is itself a link, and a socket's file proves the walk asks IsLink",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-04"
+  },
+  {
+    "Id": "FX357",
+    "Name": "FX357 · A turn never ends as cards with no words: a tool that ends the turn is refused until the model has written something in it",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-06"
+  },
+  {
+    "Id": "FX351",
+    "Name": "FX351 · The state folder's walk counts every reparse point as a link",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-04"
+  },
+  {
+    "Id": "FX362",
+    "Name": "FX362 · Offer and AskFor carry the visitor's whole answer in a required answer, drawn by the chat from the call, so it reaches them as written on every model; the engine's ",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-06"
+  },
+  {
+    "Id": "FX365",
+    "Name": "FX365 · Every eval run is judged on one model at one effort, its own: Anthropic's Sonnet 5.5 thinking high, whatever model, provider or effort the agent ran on",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-07"
+  },
+  {
+    "Id": "FX375",
+    "Name": "FX375 · The trend of an eval's last runs draws a group for each judge, its bars and its missed criteria its own, counted against the runs it marked",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-07"
+  },
+  {
+    "Id": "FX380",
+    "Name": "FX380 · A chat brought back from the store knows its tools moved when any of its turns was sent other tools, not only its last, so the older turns' thinking is dropped or strippe",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-07"
+  },
+  {
+    "Id": "FX379",
+    "Name": "FX379 · The guide's ask of a business's agent is sent with the site's own key to its peer self alone, and a host whose peer has no key doesn't start, naming the setting",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-07"
+  },
+  {
+    "Id": "FX376",
+    "Name": "FX376 · A conversation's page counts how often a criterion was flipped only over the last runs its run's judge marked",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-07"
+  },
+  {
+    "Id": "FX373",
+    "Name": "FX373 · A replay records the models of the live run it plays back, the agent's and the judge's, not the host's: its answers and its marks are theirs",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-07"
+  },
+  {
+    "Id": "FX381",
+    "Name": "FX381 · A blank peer key counts as none, so the default stands in or the start names it, and the site's secrets file names its self peer's key once",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-07"
+  },
+  {
+    "Id": "FX378",
+    "Name": "FX378 · Both sites run Haiku 5.5 at low effort, and their review copies take the anthropic model and effort from the shell (ANTHROPIC_MODEL, ANTHROPIC_THINKING) for an eval t",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-07"
+  },
+  {
+    "Id": "FX377",
+    "Name": "FX377 · A re-grade under another judge keeps no mark: every criterion counts as a judge call, an identical answer too",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-07"
+  },
+  {
+    "Id": "FX366",
+    "Name": "FX366 · The eval judge reads the page the person was on: a turn's transcript keeps the page its ask was sent with",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-07"
+  },
+  {
+    "Id": "FX374",
+    "Name": "FX374 · A run is compared only under one judge: under another the pages link the run before but count no change and say a new baseline starts, and every run in a list names its j",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-07"
+  },
+  {
+    "Id": "FX368",
+    "Name": "FX368 · The agents' voices are rewritten whole through /write-a-prompt, and the misses a Sonnet 5.5 judge found are fixed where their rule lives: a demo one click from the show",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-07"
+  },
+  {
+    "Id": "FX371",
+    "Name": "FX371 · Every eval run records the agent's and the judge's model as resolved (provider, model id, thinking), a re-grade keeps the graded run's agent, and a re-grade under another",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-07"
+  },
+  {
+    "Id": "FX367",
+    "Name": "FX367 · The triage agent's reply quotes the runbook's rule, and it briefs the investigator when it decides to investigate",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-07"
+  },
+  {
+    "Id": "FX372",
+    "Name": "FX372 · An eval's transcript reads each block of text as its own paragraph, as the chat draws it, so words written before a tool call and after it no longer run together",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-07"
+  },
+  {
+    "Id": "FX369",
+    "Name": "FX369 · The coding eval's replay runs the demo's rule for its tools, so a shell call runs as it does in the container",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-07"
+  },
+  {
+    "Id": "FX370",
+    "Name": "FX370 · A refused call of an answer's ending tool still owes the tool, so the model is asked again and the turn fails clearly if none works",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-07"
+  },
+  {
+    "Id": "FX360",
+    "Name": "FX360 · An answer that owes its identity's ending tool is asked for it the way its model takes: made to call it, or, where a model refuses that, left to choose with only that too",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-06"
+  },
+  {
+    "Id": "FX358",
+    "Name": "FX358 · In a git repository, a text search skips what its .gitignore leaves out, unless the model asks for it with includeIgnored",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-06"
+  },
+  {
+    "Id": "FX361",
+    "Name": "FX361 · An oversized result's summary is asked for as a typed record of its facts and checked in code; one that greets, answers the person or talks about itself is never passed o",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-06"
+  },
+  {
+    "Id": "FX359",
+    "Name": "FX359 · The framework Orbi's eval asks about the coding agent's program as it is today, and the CLI's docs show its real Program.cs",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-06"
+  },
+  {
+    "Id": "FX387",
+    "Name": "FX387 · A [ReadableInAudit] mark holds only on a string, a flag or an enum; one on a number stops the host instead of doing nothing",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-08"
+  },
+  {
+    "Id": "FX391",
+    "Name": "FX391 · Debug and logs says how calls are matched by their hashes, and how a known value is hashed under a configured key",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-08"
+  },
+  {
+    "Id": "FX393",
+    "Name": "FX393 · The orchestrator's check of a fix reads git with every program the service repository names turned off, so it is truly read-only",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-08"
+  },
+  {
+    "Id": "FX392",
+    "Name": "FX392 · A draft whose marked field throws when read is kept as its whole hash, and its call is still recorded",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-08"
+  },
+  {
+    "Id": "FX394",
+    "Name": "FX394 · The audit's readable cap is held to 1 to 256 when an engine is built, limits made in code too",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-08"
+  },
+  {
+    "Id": "FX389",
+    "Name": "FX389 · [ReadableInAudit]'s remarks say what to mark as ADR 0144 does, a workspace-relative path or a branch",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-08"
+  },
+  {
+    "Id": "FX395",
+    "Name": "FX395 · The MCP and API docs say a caller with no key is recorded as the operator, and F42.3.3 owns what such a caller counts as",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-08"
+  },
+  {
+    "Id": "FX388",
+    "Name": "FX388 · An audit line holding a null among its arguments, or a broken summary of its undeclared keys, is refused in words of its own",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-08"
+  },
+  {
+    "Id": "FX390",
+    "Name": "FX390 · An argument's keyed hash is checked by the chain hash's one shape check, not a copy of it",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-08"
+  },
+  {
+    "Id": "FX386",
+    "Name": "FX386 · The orchestrator's answers to its model each name their own holes record, held by a test over its message enums",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-08"
+  },
+  {
+    "Id": "FX402",
+    "Name": "FX402 · The stacks' doors take \"secrets\" as a whole stem in a file's name, so a test named SecretSettingMessagesTests.cs no longer stops every start, and no tracked file may be",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-09"
+  },
+  {
+    "Id": "FX397",
+    "Name": "FX397 · A folder named packages is walked like any other, so the tools find this repo's src/tests/packages/ projects",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-09"
+  },
+  {
+    "Id": "FX382",
+    "Name": "FX382 · A gone writer's lock file is cleared away once its starts are ended, so the audit folder doesn't fill with them; what recovery reads at each start is bounded by F194's ch",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-09"
+  },
+  {
+    "Id": "FX400",
+    "Name": "FX400 · A find by name in a git repository lists only what git would show, unless the model asks for the ignored files too, so an old solution's NuGet folder and other checkouts ",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-09"
+  },
+  {
+    "Id": "FX385",
+    "Name": "FX385 · A tool call's log line folds the names its tool doesn't declare into one count and hash, stops at 2,000 characters, and no value the model sends can make it throw and sto",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-09"
+  },
+  {
+    "Id": "FX324",
+    "Name": "FX324 · A stop that lands while a peer makes a child no longer loses it: the child is deleted",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-08"
+  },
+  {
+    "Id": "FX323",
+    "Name": "FX323 · The pack-as-a-package test restores into its own packages folder, never a stale 1.0.0 in the machine's cache",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-08"
+  },
+  {
+    "Id": "FX396",
+    "Name": "FX396 · The orchestrator's progress lines fill their holes from their named records, not anonymous objects",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-08"
+  },
+  {
+    "Id": "FX61",
+    "Name": "FX61 · A host without accounts that answers its own page is read as no accounts and nobody signed in, not a JSON error",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-08"
+  },
+  {
+    "Id": "FX322",
+    "Name": "FX322 · DotNetListProjects and SearchDocs walk with WorkspaceWalk, so a link never leads them outside their folder",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-08"
+  },
+  {
+    "Id": "FX399",
+    "Name": "FX399 · Workspace and docs reads validate a regular-file handle opened inside the root. A Linux FIFO with no writer is refused promptly.",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-09"
+  },
+  {
+    "Id": "FX401",
+    "Name": "FX401 · Repository searches enter only directories with Git-listed descendants when Git returns a list. Outside a repository, after a failed listing, or when ignored files are re",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-09"
+  },
+  {
+    "Id": "FX404",
+    "Name": "FX404 · An Ollama profile with a key sends it as a bearer token, so a profile can use Ollama's cloud at https://ollama.com",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-09"
+  },
+  {
+    "Id": "FX398",
+    "Name": "FX398 · A peer create has a caller operation id that can be retried or cancelled when the session id never arrives.",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-09"
+  },
+  {
+    "Id": "FX405",
+    "Name": "FX405 · An Ollama profile's Thinking is said on every request, so off or unset stops a thinking model such as qwen3.5 thinking, and low to high turn it on",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-09"
+  },
+  {
+    "Id": "FX403",
+    "Name": "FX403 · The stacks' doors, the build's ignore file and the file tools name the same secret files: an SSH key, credentials.json, prod.env, .envrc, act's .secrets and every",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-09"
+  },
+  {
+    "Id": "FX406",
+    "Name": "FX406 · The guide turns a rubbish answer to its lead form down kindly and asks again, and never shows Louis's card or offers to send until all three answers are real",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-10"
+  },
+  {
+    "Id": "F41.3.1",
+    "Name": "F41.3.1 · The shared contracts hold only what a pack and the engine share: LouisAgent.Composition renamed LouisAgent.Abstractions, the web contracts it doesn't name in `LouisAg",
+    "Status": "Done",
+    "Kind": "Feature",
+    "Completed": "2026-12-02"
+  },
+  {
+    "Id": "F42.3.1",
+    "Name": "F42.3.1 · The audit record: every tool call through the engine's registry recorded once, apart from the ledger and the logs; an effect's start flushed to the disk before it runs; n",
+    "Status": "Done",
+    "Kind": "Feature",
+    "Completed": "2026-12-07"
+  },
+  {
+    "Id": "F41.3.2",
+    "Name": "F41.3.2 · The skill as a typed draft: SkillDraft as CreateSkill's one parameter, checked in stages that each list every problem, proved aside and published whole; the person's de",
+    "Status": "Done",
+    "Kind": "Feature",
+    "Completed": "2026-12-02"
+  },
+  {
+    "Id": "F188",
+    "Name": "F188 · A loader a page shows while it waits: the framework's Loader draws the outline of what is coming in one of three named shapes, Lines, Window or Board, its words r",
+    "Status": "Done",
+    "Kind": "Feature",
+    "Completed": "2026-12-01"
+  },
+  {
+    "Id": "F42.2",
+    "Name": "F42.2 · One untrusted frame: pages, search results, an asked agent's answer, a lookup's, ReadAgentWork's result, a sequence's steps and the guard's summary and cut reach the mo",
+    "Status": "Done",
+    "Kind": "Feature",
+    "Completed": "2026-12-06"
+  },
+  {
+    "Id": "F41",
+    "Name": "F41 · Drafts and approvals: each tool's effect declared, approval per effect in the chat bound to its exact call, and the skill the agent makes a typed draft checked whole and ",
+    "Status": "Done",
+    "Kind": "Feature",
+    "Completed": "2026-12-02"
+  },
+  {
+    "Id": "F197",
+    "Name": "F197 · A prompt file per model: voice.{model}.md and SKILL.{model}.md beside the base, found by the model's exact key, then its family, then the base; a skill's may say `loa",
+    "Status": "Done",
+    "Kind": "Feature",
+    "Completed": "2026-12-09"
+  },
+  {
+    "Id": "F41.3",
+    "Name": "F41.3 · Typed drafts: the shared contracts made small first (F41.3.1), then the skill the agent makes as the first typed draft (F41.3.2)",
+    "Status": "Done",
+    "Kind": "Feature",
+    "Completed": "2026-12-02"
+  },
+  {
+    "Id": "F194",
+    "Name": "F194 · Audit recovery resumes from a checked checkpoint in the append lock. Optional monthly retention publishes a chain anchor before removing settled months, and the verifier ",
+    "Status": "Done",
+    "Kind": "Feature",
+    "Completed": "2026-12-09"
+  },
+  {
+    "Id": "F42.3.2",
+    "Name": "F42.3.2 · What a record says: each audit line names its kind and schema, read back by one strict reader that recovery and the verifier share; the lines kept in a folder named for t",
+    "Status": "Done",
+    "Kind": "Feature",
+    "Completed": "2026-12-08"
+  },
+  {
+    "Id": "F198",
+    "Name": "F198 · The guide's voice cleaned: each rule once, in the file that owns it, tool steps in their skills, his story (about-louis) and the demos read on demand, a test that no pr",
+    "Status": "Done",
+    "Kind": "Feature",
+    "Completed": "2026-12-10"
+  },
+  {
+    "Id": "F42.1",
+    "Name": "F42.1 · /review-a-boundary: a skill that follows a change across its boundaries, the safety page's guards each with an id and the test that holds them (SafetyPageTests), trie",
+    "Status": "Done",
+    "Kind": "Feature",
+    "Completed": "2026-12-04"
+  },
+  {
+    "Id": "F74",
+    "Name": "F74 · The packages hardened for the engine release (Stage A); a release as each feature lands; its own repo after the engine features",
+    "Status": "Not started",
+    "Kind": "Feature",
+    "Phase": "Now",
+    "Detail": "Now, after F106's example, docs and side-by-side"
+  },
+  {
+    "Id": "F39",
+    "Name": "F39 · Orchestration, Part A: delegation, typed results, a decision in code, hand-off, one policy",
+    "Status": "Not started",
+    "Kind": "Feature",
+    "Phase": "Now",
+    "Detail": "Now, after F42"
+  },
+  {
+    "Id": "F42",
+    "Name": "F42 · Safety and audit, a parent with nine children: the framework specialist skill, one untrusted frame, the audit record (itself six: the record, what a record says, the pack",
+    "Status": "In progress",
+    "Kind": "Feature",
+    "Phase": "Now",
+    "Children": 9,
+    "Detail": "Now, before F39; F42.1, F42.2 and F42.3.1 done; F42.3.2 next"
+  }
+]

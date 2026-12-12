@@ -26,7 +26,7 @@ answer is a report he can read in ten minutes, with a verdict and a next step. S
 
 ## The steps
 
-1. **Read memory and the repo.** Continue an earlier study instead of repeating it. Read the Notion Tasks records
+1. **Read memory and the repo.** Continue an earlier study instead of repeating it. Read the GitHub Issues records
    and roadmap milestone pages, plus `src/docs/GOAL.md` in the repo, for current work and what Louis is learning.
 2. **Say the idea as a hypothesis**, in Kevin Hale's three parts: the problem (who has it, and how often), the
    solution (what we would build), and the insight (why it would work, and why us). Say which reading of his
@@ -139,5 +139,5 @@ read, and the report listed all three.
 - Gary Klein, [Performing a Project Premortem](https://hbr.org/2007/09/performing-a-project-premortem) (HBR, 2007)
 - NN/g, [competitive usability evaluations](https://www.nngroup.com/articles/competitive-usability-evaluations/):
   "2 to 4 competitors"
-- [GOAL.md](../../../src/docs/GOAL.md), the skill map, and Notion Tasks, the current build order
+- [GOAL.md](../../../src/docs/GOAL.md), the skill map, and GitHub Issues, the current build order
 - `/research-the-market` for a product we have, `/plan-the-marketing` for selling it, `/plan-a-feature` after a yes

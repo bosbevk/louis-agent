@@ -8,7 +8,7 @@ public enum NowLogMessage
 {
     [Description(
         """
-        Notion or GitHub couldn't be read, so /now keeps the last report it read, if any, and asks again at {AskAgainAt}: {Reason}
+        The public work feed or commit history couldn't be read, so /now keeps the last report it read, if any, and asks again at {AskAgainAt}: {Reason}
         """)]
     [Holes(typeof(SourceUnreadHoles))]
     DataUnread,

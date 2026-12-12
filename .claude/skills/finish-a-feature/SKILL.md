@@ -19,12 +19,12 @@ first.
 
 A cleanup (`CL`) finishes by the same list, and so does each child of a parent (`F49.1`).
 
-1. **The task record:** update its Notion Tasks row to Done, set its completion date and keep its source details and
+1. **The task record:** close its GitHub issue and mark the board item Done, set its completion date and keep its source details and
    relation links. The task stays in the database as history.
-2. **The feature detail:** if a Notion Docs page describes the feature, fold lasting details into the project doc and mark the page Done.
+2. **The feature detail:** if a private planning repository page describes the feature, fold lasting details into the project doc and mark the page Done.
 3. **Spec:** if a spec in `src/docs/specs/` lists the feature in its *Implementation* map, mark it done there, and
    change anything the build proved different (for example F4's two cache markers instead of three).
-4. **Limitations:** if the feature removes a known limitation, update the Notion Docs page *Work log · Known limitations*.
+4. **Limitations:** if the feature removes a known limitation, update the private planning repository page *Work log · Known limitations*.
 5. **Measure:** for a feature that changes cost or quality, run its eval on Louis's go, since a live run spends
    money, and the write-up names the run and its numbers. The evals are being rebuilt
    ([ADR 0134](../../../src/docs/adr/0134-an-eval-is-one-file-of-conversations.md)), so until they run again the
@@ -55,7 +55,7 @@ A cleanup (`CL`) finishes by the same list, and so does each child of a parent (
 10. **Fold and delete** (Louis, 2026-10-28): move what lasts in the feature's plan, and in its doc if it has one (how
     it works, its settings, its limits, its open items), into its project's design doc in
     [docs/projects/](../../../src/docs/projects/README.md), its numbers and lessons into the write-up, and any open item into
-    Notion Tasks. Mark the Notion plan and feature detail Done after those records are updated.
+    GitHub Issues. Mark the GitHub plan and feature detail Done after those records are updated.
 
 ## Then
 
@@ -69,7 +69,7 @@ of its plans went into the projects' design docs, and the plans were deleted in 
 
 ## References
 
-- Notion Tasks and Docs, the system of record for work status and plans
+- GitHub Issues and the private planning repository, the system of record for work status and plans
 - [The write-ups](../../../src/docs/learning/README.md), held by `WriteUpsTests`
 - [ADR 0013: the documentation's structure](../../../src/docs/adr/0013-documentation-structure.md), why a done plan
   is deleted

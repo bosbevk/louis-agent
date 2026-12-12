@@ -12,7 +12,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace LouisAgent.SiteNow.Tests.Hosting;
 
 /// <summary>
-/// One line on a host's builder gives it the /now report: the cache, its Notion and GitHub readers, ready to be asked,
+/// One line on a host's builder gives it the /now report: the cache, its the published plan and GitHub readers, ready to be asked,
 /// and the route, open to anyone, on the API's group in the routes stage. Nothing here calls GitHub.
 /// </summary>
 public class NowPartTests
@@ -24,7 +24,6 @@ public class NowPartTests
         var web = WebApplication.CreateBuilder();
         web.Configuration.AddInMemoryCollection([
             KeyValuePair.Create<string, string?>("Now:GitHubToken", " t "),
-            KeyValuePair.Create<string, string?>("Now:NotionApiToken", " ntn_read_only ")
         ]);
         new LouisAgentBuilder(web.Services, web.Configuration).SiteNow();
 
@@ -33,7 +32,6 @@ public class NowPartTests
         Assert.Multiple(() =>
         {
             Assert.That(app.Services.GetRequiredService<GitHubRepo>().Options.GitHubToken, Is.EqualTo("t"));
-            Assert.That(app.Services.GetRequiredService<NowOptions>().NotionApiToken, Is.EqualTo("ntn_read_only"));
         });
     }
 
