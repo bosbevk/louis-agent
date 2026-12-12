@@ -59,7 +59,14 @@ free number of its kind, so two tasks never share one.
 
 Its branch is off `main` and carries the plan's id. The names are in `/ship-it`.
 
-The plan is saved in the private planning repository and approved before step 1. Its approved changes stay under *Approved during the build*.
+A plan is laid out as Nagwag's are, beside it in the same repository (Louis's pick, 2026-12-12). Its file is
+`louis-agent/docs/<id>-<short-name>.md`, and its pictures are `louis-agent/docs/diagrams/<id>-<short-name>.json`,
+with `-<kind>` for each picture after the overview, each beside its SVG. It opens with one line of links: the plan
+library (`README.md`), the overview, its issue, its work record (`../work/<id>.md`) and its parent plan. Under the
+title, **Status: Draft, waiting for your approval.** The draft is committed on the planning repository's `main`, in
+one commit with its line in `louis-agent/docs/README.md`, the link from its work record, and what its picks settle
+under its parents' *Approved during the build*. It is reviewed at that commit. On Louis's approval its status line
+says approved, with the date, before step 1; a push waits for his word, as every push does. Its approved changes stay under *Approved during the build*.
 
 ## What it holds
 
@@ -69,7 +76,8 @@ In this order.
    source, and *Not confirmed*, with the step that will confirm each.
 2. **Design.** What changes and why. It always has these:
    - **An overview, and the pictures that fit** (Louis's pick, 2026-11-30), each a JSON in `diagrams/` beside
-     the plan, drawn by our tool. Use `/draw-a-diagram`. No doc holds Mermaid. A picture too big to read is split
+     the plan in the planning repository (`louis-agent/docs/diagrams/`, never the shared `assets/`), drawn by our
+     tool. Use `/draw-a-diagram`. No doc holds Mermaid. A picture too big to read is split
      in two. The overview is always drawn. Each of the other four is drawn when the plan changes what it shows,
      and one left out is named in a line that says why, so he can ask for it.
      - *Overview*, a `cards` picture under the plan's opening line, as every doc opens

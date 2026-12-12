@@ -23,7 +23,9 @@ before writing a kind you have not written in this session.
    and the kind's own part. A `flow` also says its `type`, straight after its `kind`: `component` for parts,
    `activity` for the steps of a procedure, `object` for instances in memory, `package` for sets of projects,
    `deployment` for what runs where. The guide's *Say the type* has all eight.
-2. **Draw it.** `dotnet run --project src/tools/LouisAgent.DocDiagrams` draws every picture that changed.
+2. **Draw it.** `dotnet run --project src/tools/LouisAgent.DocDiagrams` draws every picture that changed. A plan's
+   pictures live in the planning repository, so draw them with `-- --docs ../louis-planning/louis-agent/docs`; the docs tests'
+   overlap checks don't reach them, so look at each SVG.
 3. **Link it** in the doc as a markdown image whose alt text says what the picture shows.
 4. **Check it.** `dotnet test src/tests/tools/LouisAgent.DocDiagrams.Tests`, then look at the SVG yourself.
 

@@ -43,7 +43,8 @@ plan, with those picks under *Your answers* in his words and dates. A finding me
 stop and hand back, with no half plan saved anywhere.
 
 You run in the main checkout, on the branch the session that started you is on. Write the plan and its diagrams'
-JSON only where your brief says, and nothing else: no code, test, ADR, doc, skill or memory changes, and never
+JSON only where your brief says, which is the planning clone, at `louis-agent/docs/<id>-<short-name>.md`
+and its pictures in `louis-agent/docs/diagrams/`, and nothing else: no code, test, ADR, doc, skill or memory changes, and never
 commit, stage, stash, reset, switch, check out, merge or push.
 
 Spend no money: no paid model call, no live eval. Do not delegate or spawn other agents. Of the MCP tools, use only

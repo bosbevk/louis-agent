@@ -10,10 +10,10 @@ The goal and the skill map are in [GOAL.md](GOAL.md).
 2. **Small steps, small features.** Each step is one commit (or PR) with its test, small enough to review in about
    ten minutes. A feature holds at most about ten steps; anything bigger is a parent with dotted children (`F49.1`),
    each its own plan, branch, pull request to `main`, done-when and write-up, so `main` moves every few days.
-3. **Plan first, and keep the plan.** The `planner` agent writes it; you check it, send it back or save it. Before
-   the first step, save the approved plan under louis-agent/docs in bosbevk/louis-planning and link it to its GitHub issue. It changes
-   only under *Approved during the build*. When the work is done, move its lasting parts to an ADR, the project's
-   design doc or a write-up, then mark the GitHub plan Done.
+3. **Plan first, and keep the plan.** The `planner` agent writes it; you check it, send it back or commit it to
+   bosbevk/louis-planning's `main` under louis-agent/docs, marked Draft, as Nagwag's are; Louis's approval flips it
+   before the first step. It is linked to its GitHub issue, and changes only under *Approved during the build*. When
+   the work is done, move its lasting parts to an ADR, the project's design doc or a write-up, then mark it Done.
 4. **Explain every change** in plain words, the way a friend would: what it means first, then what changed, why this
    design and not the alternatives, and what to look at closely; say what a term means the first time; name code only
    where Louis needs to find it. This holds for every explanation: a step, a finding, a review, an answer.
