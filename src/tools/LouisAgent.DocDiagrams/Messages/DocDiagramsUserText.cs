@@ -7,14 +7,16 @@ namespace LouisAgent.DocDiagrams.Messages;
 /// <summary>What the docs' diagram tool says (ADR 0009: a text is a member of a message enum).</summary>
 public enum DocDiagramsUserText
 {
-    [Holes(typeof(PathHoles))] [Description("{Path} written.")]
+    [Holes(typeof(PathHoles))]
+    [Description("{Path} written.")]
     Written,
 
     [Holes(typeof(PathHoles))]
     [Description("{Path} is not what its JSON draws: run the tool and commit what it writes.")]
     Stale,
 
-    [Holes(typeof(UnreadableHoles))] [Description("{Path} can't be drawn: {Reason}")]
+    [Holes(typeof(UnreadableHoles))]
+    [Description("{Path} can't be drawn: {Reason}")]
     Unreadable,
 
     [Holes(typeof(SummaryHoles))]
@@ -31,6 +33,7 @@ public enum DocDiagramsUserText
     [Description("--docs needs a folder after it.")]
     DocsNeedsFolder,
 
-    [Holes(typeof(DocsFolderMissingHoles))] [Description("The folder {Path} given to --docs does not exist.")]
+    [Holes(typeof(DocsFolderMissingHoles))]
+    [Description("The folder {Path} given to --docs does not exist.")]
     DocsFolderMissing
 }
