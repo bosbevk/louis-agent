@@ -84,6 +84,7 @@ named is really the guard, which stays a person's review.
 | HK5 | Who owns a chat | A chat opened without the key gets a secret, sent back as `X-Chat-Secret`; only its hash is kept, and every later call on the chat must show it | `src/hosts/LouisAgent.Api/Sessions/Owners/ChatOwner.cs` | `ChatOwnerTests.AVisitorsChat_AnswersToItsSecretOnly` |
 | HK6 | The open door | A site can let a visitor with no key and no sign-in open chats with the identities it names, a set number a day from one address; shut unless the settings open it | `src/hosts/LouisAgent.Api/Config/OpenDoorOptions.cs` | `OpenDoorTests.AShutDoor_ChangesNothing`, `OpenDoorTests.TheCap_CountsAcrossTheOpenIdentities` |
 | HK7 | The visitor's tag | A visitor's day is tagged on the ledger by a hash made with a secret salt; with no salt, nobody is tagged | `OpenDoorOptions.cs` | `VisitorTagTests.NoKey_MakesNoTag` |
+| HK8 | Who may leave the default model | Only a keyed chat of the operator's own may open on a pair other than the host's default, and an open identity only in an eval run; a visitor, a signed-in person and the chats asked for from theirs are refused, told the default pair, before anything is made; a stored chat coming back keeps its pair | `src/hosts/LouisAgent.Api/Sessions/Opening/ModelGate.cs` | `ModelGateTests.AnotherPair_IsRefused_NamingOnlyTheDefault`, `ModelGateTests.AKeyedChat_OnAnotherPair_Opens_AndSurvivesARestart` |
 
 ## What the model reads
 

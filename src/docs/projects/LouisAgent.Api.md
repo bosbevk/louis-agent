@@ -393,7 +393,14 @@ eval didn't send. A recording without `of` is written to `{run tag}/{task}`. A s
 and keeps it, so it never works out a key of its own. A child of a parent that said `off` is sent nothing, and stays
 live. The session keeps the result, and `TurnStream` sets it for each turn, the same way it sets the user's place.
 
-*Decided in:* F18.
+A recording that names no `of` is a new attempt at its trial, so it starts the trial afresh: what an earlier attempt
+recorded under that key is removed, and a replay meets only the new one. That clearing waits until every check of
+the create has passed and the session has opened, and it happens before the session can be reached. So a create
+refused for any reason, a parent that isn't the caller's, a pair the caller may not open or this host doesn't have,
+a depth past the limit or an identity it doesn't run, leaves the recording it named as it was, for a replay to meet.
+A sub-session, sent its parent's `of`, never clears it.
+
+*Decided in:* F18, F199.
 
 ### 13. Streaming the answer
 
@@ -531,6 +538,19 @@ so the agent an eval measures is the one visitors get. But it keeps its run tag,
 not counted against the day's cap, and isn't tagged `open-door` on the ledger. A keyed request that names no run, as
 the guide's own calls to the showroom's businesses, is narrowed as a visitor's is.
 
+Which model a chat runs on is a right of its own, since another model can cost more. A chat names its model as a
+pair, `model` and `effort`, and only the operator's own chat may name one other than the host's default. Two checks
+in the create handler hold that (`ModelGate`), and both run before anything is made. The first runs at the door,
+before a visitor's request is narrowed, because the narrowing would otherwise drop the pair without a word. An
+opening the door let in that names another pair is refused unless it is an operator's run: a keyed one is told to
+send its run tag, anyone else that only the operator may. The second runs once the chat's owner is known. Another
+pair passes only when the call brought the key, the chat isn't tagged `open-door`, and it answers to the key alone. A
+chat asked for from another takes its parent's owner, read from the store when the parent can't open, so the chats
+and lookups a signed-in person's chat or a visitor's asks for are held to the default too, even when the agent that
+asks brings the key. Each refusal is a 400 that names the default pair, the one pair the caller may open, and a chat
+is never moved onto it quietly. Neither check runs when a stored chat comes back: it keeps the pair it was stored
+on, and who may bring it back is still its owner's rule.
+
 The door's list of the sessions it let in lives in memory, so a restart forgets it, while the sessions themselves
 come back from the store. So the door asks the host about a session it didn't let in, in memory or in the store. One
 the host has nowhere goes on to its handler, which answers that it is gone (a 404), and the page ends the chat with
@@ -541,7 +561,7 @@ A session knows who it runs as (`AgentSession.Who`), and each turn sets that in 
 the user's place and the rest, in `Sessions/Streaming/TurnAmbience`). That way a pack can tell a demonstration's turn
 from a real one.
 
-*Decided in:* F109.3, F127.2, F127.4.2, FX157, F126.3.1, [ADR 0117](../adr/0117-one-address-for-every-agent-call.md),
+*Decided in:* F109.3, F127.2, F127.4.2, FX157, F126.3.1, F199, [ADR 0117](../adr/0117-one-address-for-every-agent-call.md),
 [ADR 0099](../adr/0099-the-guide-answers-without-a-sign-in-within-a-cap.md),
 [ADR 0116](../adr/0116-a-showrooms-demos-can-be-tried-live-through-the-open-door.md).
 
@@ -609,7 +629,7 @@ written in the sessions API's snake case.
 | `Sessions/Store/Mongo/` | `MongoSessionStore`, its two collections and TTL indexes, and their records, `SessionDocument` (the chat's owner among its fields, `owner_user` and `owner_secret_hash`, so a chat read back answers to the same caller) and `TurnDocument` |
 | `Config/SessionStoreOptions.cs`, `SessionStoreKind.cs` | `Api:Sessions`: `Store`, `Url` and `Retention`; a setting that can't be read stops the host |
 | `Sessions/Files/SessionFileStore.cs` | F171.1: a chat's photos and PDFs, kept by name in memory for a tool to read; checks a message's files before it keeps any (a kind a model reads, the host's file size each and its total a chat, 10 MB and 20 MB by default), refusing with its reason; what core's `SessionFiles` hands a tool for the turn |
-| `Sessions/Opening/` | How a session opens (part 8): `SessionRequest`, what is asked for, as one record; `SessionOpening`, its steps in order, from the identity to the engine; `LookupChecks`, a lookup agent's five checks |
+| `Sessions/Opening/` | How a session opens (part 8): `SessionRequest`, what is asked for, as one record; `SessionOpening`, its steps in order, from the identity to the engine; `LookupChecks`, a lookup agent's five checks; `ModelGate`, who may open a chat on a pair other than the default (part 16) |
 | `Sessions/Streaming/` | The stream formats (F18): `ITurnStreamFormat`, the writer's seam; `StreamFormat`, the enum `"stream"` names; `StreamFormats`, which makes a turn's format; `TurnUsage`, a turn's usage computed once from the ledger; `Claude/ClaudeStreamFormat.cs`, the Claude-style events |
 | `Sessions/TurnStream.cs` | A turn as the API streams it: the prompt from the message, its attachments and the page the visitor is reading (F115, ADR 0104, one block cut at `Api:Limits:PageCharacters`, 6,000 characters by default), the engine's updates as Claude-style events, a sub-session's events live among them, the usage at the end, and (F127.8) the turn's line in the turn log |
 | `Sessions/Facts/` | `IChatFacts` (F7.3): the one public seam through which a library outside the API learns of a chat by its id, whether it is there and the caller's, whether it's a visitor's and its tags, as `ChatFacts`; `SessionChatFacts` answers it from the sessions, read back from the store after a restart, so the sessions themselves stay the API's own |

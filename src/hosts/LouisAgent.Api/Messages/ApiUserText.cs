@@ -128,6 +128,18 @@ public enum ApiUserText
     [Holes(typeof(PairUnreadableHoles))]
     PairUnreadable,
 
+    [Description("""
+        Only the operator, with the API key, may open a chat of their own on a pair other than the host's default. Leave out 'model' and 'effort', or name the default: {DefaultPair}.
+        """)]
+    [Holes(typeof(PairNeedsTheOperatorHoles))]
+    PairNeedsTheOperator,
+
+    [Description("""
+        An open identity runs on a pair other than the host's default only in an eval run: send its 'run' tag with the key. Without one, leave out 'model' and 'effort', or name the default: {DefaultPair}.
+        """)]
+    [Holes(typeof(PairNeedsARunHoles))]
+    PairNeedsARun,
+
     [Description("'{Name}' is a file of kind '{Kind}', which a model can't read. Send one of: {Supported}.")]
     [Holes(typeof(UnknownFileKindHoles))]
     UnknownFileKind,

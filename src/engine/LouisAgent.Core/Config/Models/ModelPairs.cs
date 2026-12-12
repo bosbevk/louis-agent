@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace LouisAgent.Core.Config.Models;
 
 /// <summary>
@@ -32,6 +34,9 @@ public sealed class ModelPairs
         var byProfile = settings.Profiles.ToDictionary(entry => entry.Key, entry => ModelPair.Of(entry.Value));
         return new ModelPairs(byProfile, byProfile[settings.Profile]);
     }
+
+    /// <summary>Whether a session asking for this pair runs on the host's own: it names the default, or none.</summary>
+    public bool IsDefault([NotNullWhen(false)] ModelPair? pair) => pair is null || pair == Default;
 
     /// <summary>Every pair the host offers, one for each profile.</summary>
     public IReadOnlyCollection<ModelPair> All => _byProfile.Values;

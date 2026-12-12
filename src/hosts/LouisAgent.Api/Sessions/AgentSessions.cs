@@ -57,15 +57,19 @@ internal sealed class AgentSessions(AgentEngineFactory engines, ApiLimits limits
     /// <param name="visitorKey">
     /// The visitor's stable key, which the store keeps so a restart can't give the chat to someone else.
     /// </param>
+    /// <param name="freshTrial">The eval's trial it records again, started afresh once it opens; none for any other.</param>
     /// <param name="cancellationToken">
     /// Stops the store's write. A peer create still receives the allocated id for cleanup.
     /// </param>
     public async Task<AgentSession> CreateAsync(SessionRequest request, string? admittedAs = null,
-        string? visitorKey = null, CancellationToken cancellationToken = default)
+        string? visitorKey = null, string? freshTrial = null, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var opening = new SessionOpening(engines, request, Get, limits);
         var session = opening.Open();
+        // Only once it has opened, and before anyone can reach it, so a refused retry leaves its recording as it was.
+        if (freshTrial is not null && engines.Context.Replay is { } recordings)
+            await recordings.StartTrialAsync(freshTrial, cancellationToken);
 
         DropIdle(DateTimeOffset.UtcNow);
         _sessions[session.Id] = session;

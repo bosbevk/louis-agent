@@ -92,7 +92,7 @@ public sealed class AgentEngineFactory
     /// </summary>
     public string? Resolve(ModelPair? pair)
     {
-        if (pair is null || pair == Pairs.Default) return null;
+        if (Pairs.IsDefault(pair)) return null;
         if (Pairs.TryResolve(pair, out string? profile)) return profile;
         var unknown = new UnknownSessionPairHoles(pair.Text, Pairs.Text);
         throw new SessionLlmException(MessageText.Format(HostingErrorMessage.UnknownSessionPair, unknown));
