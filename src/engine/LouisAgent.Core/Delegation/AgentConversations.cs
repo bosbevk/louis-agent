@@ -5,6 +5,7 @@ using LouisAgent.Core.Delegation.Addresses;
 using LouisAgent.Core.Delegation.Agents;
 using LouisAgent.Core.Delegation.Messages;
 using LouisAgent.Core.Delegation.Messages.Holes.Asks;
+using LouisAgent.Core.Delegation.Messages.Holes.Pairs;
 using LouisAgent.Core.Delegation.SubSessions;
 using LouisAgent.Core.Delegation.SubSessions.Peers;
 using LouisAgent.Core.Delegation.SubSessions.Streams;
@@ -26,6 +27,20 @@ namespace LouisAgent.Core.Delegation;
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0117-one-address-for-every-agent-call.md">ADR 0117: one address for every agent call</seealso>
 internal sealed class AgentConversations(PeerSession session, TimeSpan timeout)
 {
+    /// <summary>
+    /// Why an ask can't go on the conversation this chat kept with the agent: that conversation runs on the pair it
+    /// was opened on, and the ask names another. Nothing when the chat keeps none, or it is on the same pair.
+    /// </summary>
+    public static string? KeptOnAnotherPair(Ask ask)
+    {
+        if (SubSessionRegistry.Current is not { } kept || AgentLine.Pick(kept, ask.Agent.Address) is not { } open)
+            return null;
+        if (open.Pair is not { } own || own == ask.Pair) return null;
+
+        var keptOn = new KeptOnAnotherPairHoles(ask.Agent.Address.ToString(), own.Text);
+        return MessageText.Format(ModelPairToolMessage.KeptOnAnotherPair, keptOn);
+    }
+
     /// <summary>
     /// Asks the agent and gives back its answer: on the conversation this chat already has with it, else a new one.
     /// </summary>
@@ -59,7 +74,7 @@ internal sealed class AgentConversations(PeerSession session, TimeSpan timeout)
         string label = ask.Agent.Address.ToString();
         return new SubSessionKind(AskAgentTools.Kind, label, $"agent:{label}",
             (_, reply) => Answered(ask, footer, label, reply),
-            reply => Answered(ask, footer, label, reply), Address: ask.Agent.Address);
+            reply => Answered(ask, footer, label, reply), Address: ask.Agent.Address, Pair: ask.Pair);
     }
 
     /// <summary>

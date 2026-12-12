@@ -31,7 +31,8 @@ public class SequenceInputTests
         var runner = new SequenceRunner(SequencePeer.Servers, Identities, "own-key", limits,
             http: new HttpClient(peer.Handler));
 
-        return await runner.RunAsync(new AgentSequence("fix-an-error", ThreeSteps, input), firstMessage);
+        return await runner.RunAsync(new AgentSequence("fix-an-error", ThreeSteps, input), firstMessage,
+            TestPairs.Host.Default);
     }
 
     /// <summary>Runs the three steps with the input given, and gives back what each step was sent.</summary>

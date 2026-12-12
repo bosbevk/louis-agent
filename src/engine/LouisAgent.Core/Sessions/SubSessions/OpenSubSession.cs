@@ -1,3 +1,4 @@
+using LouisAgent.Core.Config.Models;
 using LouisAgent.Core.Delegation.Addresses;
 
 namespace LouisAgent.Core.Sessions.SubSessions;
@@ -49,4 +50,9 @@ public sealed record OpenSubSession(
     /// model.
     /// </summary>
     public string? Llm { get; init; }
+
+    /// <summary>
+    /// The model and effort an asked agent was opened on, which its conversation keeps; none for a lookup agent.
+    /// </summary>
+    public ModelPair? Pair { get; init; }
 }

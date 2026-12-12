@@ -2,6 +2,7 @@ using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Packs;
 using LouisAgent.Abstractions.Packs.Sequences;
 using LouisAgent.Core.Config.Limits;
+using LouisAgent.Core.Config.Models;
 using LouisAgent.Core.Delegation.Addresses.Peers;
 using LouisAgent.Core.Delegation.Agents;
 using LouisAgent.Core.Delegation.Messages;
@@ -57,14 +58,14 @@ public sealed class SequenceRunner
     }
 
     /// <summary>
-    /// Runs the sequence for the turn's identity, the first step on <paramref name="message"/>, and gives back the
-    /// answer its model reads.
+    /// Runs the sequence for the turn's identity, the first step on <paramref name="message"/> and every step on the
+    /// pair its ask named, and gives back the answer its model reads.
     /// </summary>
     /// <remarks>
     /// Guard clauses (Fowler): an identity to run it for, a sequence that keeps the rules, a first message a step can
     /// hold, a chain it isn't in already, then the steps.
     /// </remarks>
-    public async Task<string> RunAsync(AgentSequence sequence, string message,
+    public async Task<string> RunAsync(AgentSequence sequence, string message, ModelPair? pair,
         CancellationToken cancellationToken = default, List<AttachmentRequest>? attachments = null)
     {
         if (AgentAsks.AskerOf(_identities) is not { } owner) return MessageText.Format(SubSessionToolMessage.AskerNone);
@@ -91,7 +92,7 @@ public sealed class SequenceRunner
             int number = index + 1;
             string step = sequence.Steps[index], input = StepMessage.For(_limits, sequence.Input, message, done);
             var outcome = await AskAsync(sequence.Failure,
-                () => _steps.AskAsync(owner, number, step, input, chain, attachments ?? [], cancellationToken));
+                () => _steps.AskAsync(owner, number, step, input, pair, chain, attachments ?? [], cancellationToken));
             // A step left out is kept, so the answer's line names it; any other failure ends the sequence here.
             if (outcome.Failed && sequence.Failure != StepFailure.Skip)
                 return SequenceAnswer.Stopped(sequence, outcome, done);

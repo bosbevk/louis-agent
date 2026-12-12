@@ -1,5 +1,6 @@
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Packs;
+using LouisAgent.Core.Config.Models;
 using LouisAgent.Core.Delegation.Addresses;
 using LouisAgent.Core.Delegation.Addresses.Peers;
 using LouisAgent.Core.Delegation.Agents;
@@ -36,9 +37,13 @@ internal sealed class StepAsk(
     TimeSpan timeout,
     int maxDepth)
 {
-    /// <summary>Asks the step at <paramref name="number"/> with the message given, from the chain given.</summary>
+    /// <summary>
+    /// Asks the step at <paramref name="number"/> with the message given, on the sequence's pair, from the chain
+    /// given.
+    /// </summary>
     public async Task<StepOutcome> AskAsync(IAgentIdentity owner, int number, string step, string message,
-        IReadOnlyList<string> chain, List<AttachmentRequest> attachments, CancellationToken cancellationToken)
+        ModelPair? pair, IReadOnlyList<string> chain, List<AttachmentRequest> attachments,
+        CancellationToken cancellationToken)
     {
         if (Reach(owner, step, out string? refusal) is not { } agent)
             return StepOutcome.Refused(number, step, refusal!);
@@ -58,7 +63,7 @@ internal sealed class StepAsk(
             reply => Answered(number, step, reply, out answered),
             Address: agent.Address);
         var scope = UsageScope.Current;
-        var opening = AgentAsks.Opening(agent, scope, CallSlots.ParentTag(scope), pair: null);
+        var opening = AgentAsks.Opening(agent, scope, CallSlots.ParentTag(scope), pair);
         string text = await session.OpenAsync(peer, name, opening, AgentAsks.MessageFor(agent, message, attachments),
             [], agent.Role, kind, FunctionInvokingChatClient.CurrentContext?.CallContent.CallId, scope, timeout,
             cancellationToken, keep: false);

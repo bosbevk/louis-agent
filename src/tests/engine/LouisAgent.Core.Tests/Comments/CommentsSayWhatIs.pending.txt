@@ -142,7 +142,6 @@ src/engine/LouisAgent.Core/Delegation/Agents/DidLine.cs
 src/engine/LouisAgent.Core/Delegation/CallSlots.cs
 src/engine/LouisAgent.Core/Delegation/SubSessions/Streams/SubSessionMessenger.cs
 src/engine/LouisAgent.Core/Delegation/SubSessions/Streams/SubSessionStream.cs
-src/engine/LouisAgent.Core/Delegation/SubSessions/SubSessionKind.cs
 src/engine/LouisAgent.Core/Delegation/SubSessions/SubSessionUsage.cs
 src/engine/LouisAgent.Core/Delegation/SubSessions/UsageRollUp.cs
 src/engine/LouisAgent.Core/Hosting/Builder/AgentHostRun.cs

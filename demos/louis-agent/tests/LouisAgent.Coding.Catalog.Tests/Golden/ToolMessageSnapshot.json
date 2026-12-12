@@ -144,6 +144,7 @@
   "GoogleRejected": "Google rejected the request (<Detail>). Check Agent:GoogleSearchApiKey, Agent:GoogleSearchEngineId and that the Custom Search API is enabled.",
   "HitLineCut": "<Shown> [the line is <Length> characters, cut here; read the file for all of it]",
   "InvalidFilePath": "Invalid file path.",
+  "KeptOnAnotherPair": "Error: this chat's conversation with '<Address>' runs on '<Pair>' and can go on only on that pair, so nothing was asked. Ask again with model and effort set to that pair.",
   "ListTruncated": "[truncated at <Most> entries]",
   "Logged": "Not mailed: this instance has no mail key, so the lead went to the log only (<Name>, <Contact>, about <Wants>). Tell them to use the contact page.",
   "LoggedDemo": "Not mailed: this instance has no mail key, so the lead went to the log only (<Name>, <Contact>, about <Wants>). This is a demonstration business, so no real owner would have had it. Tell them so.",

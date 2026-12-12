@@ -5,6 +5,8 @@ using LouisAgent.Core.Agent.Tools;
 using LouisAgent.Core.Audit.Hashing;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Delegation.Agents;
+using LouisAgent.Core.Sessions.SubSessions;
+using LouisAgent.Core.Usage.Records;
 using Microsoft.Extensions.AI;
 using static LouisAgent.Core.Tests.Delegation.FakePeer;
 
@@ -12,7 +14,8 @@ namespace LouisAgent.Core.Tests.Delegation.Agents.Pairs;
 
 /// <summary>
 /// An ask of an agent names the model and the effort it runs on, the pair the asker's voice gives; a lookup agent
-/// takes none. The pair is checked in code before anything is sent, and goes in the child's opening.
+/// takes none. The pair is checked in code before anything is sent, goes in the child's opening, and a kept agent
+/// carries on only on the pair it was first asked on.
 /// </summary>
 public class AskAgentPairTests
 {
@@ -42,6 +45,20 @@ public class AskAgentPairTests
         var guide = TurnIdentity.Of(Guide) with { IsVisitor = visitor };
         using var _ = TurnIdentity.Use(guide);
         return await Tools(handler).AskAgent(address, "Is a dog allowed?", model, effort);
+    }
+
+    /// <summary>Asks testprod as the guide once for each pair given, in one chat and one turn.</summary>
+    private static async Task<List<string>> AskInOneChatAsync(StubHandler handler, SubSessionRegistry chat,
+        params (string Model, string Effort)[] pairs)
+    {
+        var tools = Tools(handler);
+        var answers = new List<string>();
+        using var _ = SubSessionRegistry.Use(chat);
+        using var turn = UsageScope.Begin(session: "sess_guide", turn: 1);
+        using var who = TurnIdentity.Use(TurnIdentity.Of(Guide));
+        foreach (var (model, effort) in pairs)
+            answers.Add(await tools.AskAgent("testprod", "Is a dog allowed?", model, effort));
+        return answers;
     }
 
     /// <summary>The model and effort the child's opening was sent, each none when it carries none.</summary>
@@ -166,6 +183,81 @@ public class AskAgentPairTests
         {
             Assert.That(answer, Does.StartWith("Error").And.Contain("visitor").And.Contain(HostPairs));
             Assert.That(handler.Requests, Is.Empty);
+        });
+    }
+
+    /// <summary>
+    /// A kept agent asked again on another pair is refused, naming the pair its conversation runs on and no other;
+    /// nothing is sent to it, and the chat still keeps it.
+    /// </summary>
+    [Test]
+    public async Task AKeptAgent_AskedOnAnotherPair_IsRefused_NamingItsOwn()
+    {
+        var handler = Peer();
+        var chat = new SubSessionRegistry(new DelegationLimits());
+
+        var answers = await AskInOneChatAsync(handler, chat, (TestPairs.Model, TestPairs.Effort), ("qwen", "off"));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(answers[1], Does.StartWith("Error").And.Contain("'testprod'").And.Contain("'haiku at low'")
+                .And.Not.Contain("qwen"));
+            Assert.That(Calls(handler).Count(call => call.EndsWith("/messages")), Is.EqualTo(1));
+            Assert.That(Calls(handler), Has.None.StartsWith("DELETE"));
+            Assert.That(chat.Open, Has.Count.EqualTo(1));
+        });
+    }
+
+    /// <summary>
+    /// A kept agent's refusal for another pair costs the turn none of its asks and sends nothing, not even a read of
+    /// its work: with two asks a turn, both still go out after it.
+    /// </summary>
+    [Test]
+    public async Task AKeptAgent_AskedOnAnotherPair_TakesNoneOfTheTurnsAsks_AndSendsNothing()
+    {
+        var handler = Peer();
+        var chat = new SubSessionRegistry(new DelegationLimits());
+        var tools = new AskAgentTools(Peers, Identities, "the-key", new DelegationLimits { AsksPerTurn = 2 },
+            http: new HttpClient(handler), pairs: TestPairs.Host);
+        using var _ = SubSessionRegistry.Use(chat);
+        using var who = TurnIdentity.Use(TurnIdentity.Of(Guide));
+        using (UsageScope.Begin(session: "sess_guide", turn: 1))
+            await tools.AskAgent("testprod", "Is a dog allowed?", TestPairs.Model, TestPairs.Effort);
+
+        // The next turn asks on another pair first, then twice on the kept agent's own.
+        using var nextTurn = UsageScope.Begin(session: "sess_guide", turn: 2);
+        int sentBefore = handler.Requests.Count;
+        string refused = await tools.AskAgent("testprod", "Is a cat allowed?", "qwen", "off");
+        int sentWith = handler.Requests.Count - sentBefore;
+        string[] after =
+        [
+            await tools.AskAgent("testprod", "And a bird?", TestPairs.Model, TestPairs.Effort),
+            await tools.AskAgent("testprod", "And a fish?", TestPairs.Model, TestPairs.Effort)
+        ];
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(refused, Does.StartWith("Error: this chat's conversation with 'testprod'"));
+            Assert.That(sentWith, Is.Zero);
+            Assert.That(after, Has.None.StartsWith("Error"));
+        });
+    }
+
+    /// <summary>A kept agent asked again on its own pair carries on its conversation, which keeps that pair.</summary>
+    [Test]
+    public async Task AKeptAgent_AskedOnItsOwnPair_CarriesOn()
+    {
+        var handler = Peer();
+        var chat = new SubSessionRegistry(new DelegationLimits());
+
+        var answers = await AskInOneChatAsync(handler, chat, ("qwen", "off"), ("qwen", "off"));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(answers, Has.None.StartsWith("Error"));
+            Assert.That(Calls(handler).Where(call => call.EndsWith("/messages")),
+                Is.EqualTo(new[] { "POST /v1/sessions/sess_child/messages", "POST /v1/sessions/sess_child/messages" }));
+            Assert.That(chat.Open.Single().Pair?.Text, Is.EqualTo("qwen at off"));
         });
     }
 

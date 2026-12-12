@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text.Json;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Sessions.SubSessions;
@@ -104,6 +103,7 @@ internal sealed class PeerSession(PeerHttp http, SubSessionMessenger messenger, 
                     Kind = kind.Kind,
                     Llm = kind.Llm,
                     Address = kind.Address,
+                    Pair = kind.Pair,
                     Work = new AgentWork(reply.Events),
                     SeenAsks = 1
                 };
@@ -116,18 +116,18 @@ internal sealed class PeerSession(PeerHttp http, SubSessionMessenger messenger, 
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
-            return AnswerTimedOut(kind, timeout);
+            return kind.TimedOut(timeout);
         }
         catch (HttpRequestException ex)
         {
             // A stopped turn ends as a stop, whatever went wrong with the peer as it stopped.
             cancellationToken.ThrowIfCancellationRequested();
-            return AnswerFailed(kind, ex);
+            return kind.Failed(ex.Message);
         }
         catch (Exception ex) when (IsUnreadable(ex))
         {
             cancellationToken.ThrowIfCancellationRequested();
-            return AnswerUnreadable(kind, ex);
+            return kind.Unreadable(ex.Message);
         }
         finally
         {
@@ -197,20 +197,24 @@ internal sealed class PeerSession(PeerHttp http, SubSessionMessenger messenger, 
             keep = true;
             // What it did for this message joins what it did before, in the chat's own copy.
             registry.Update(open.Handle,
-                kept => kept with { Work = kept.Work.Then(reply.Events), SeenAsks = kept.SeenAsks + 1 });
+                kept => kept with
+                {
+                    Work = kept.Work.Then(reply.Events),
+                    SeenAsks = kept.SeenAsks + 1
+                });
             return kind.KeptAnswer(open, reply);
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
-            return AnswerTimedOut(kind, timeout);
+            return kind.TimedOut(timeout);
         }
         catch (HttpRequestException ex)
         {
-            return AnswerFailed(kind, ex);
+            return kind.Failed(ex.Message);
         }
         catch (Exception ex) when (IsUnreadable(ex))
         {
-            return AnswerUnreadable(kind, ex);
+            return kind.Unreadable(ex.Message);
         }
         finally
         {
@@ -221,31 +225,9 @@ internal sealed class PeerSession(PeerHttp http, SubSessionMessenger messenger, 
         }
     }
 
-    /// <summary>The answer for a child that didn't finish in the time it had.</summary>
-    private static string AnswerTimedOut(SubSessionKind kind, TimeSpan timeout)
-    {
-        var late = new SubSessionTimedOutHoles(kind.Label,
-            timeout.TotalMinutes.ToString("0.##", CultureInfo.InvariantCulture));
-        return MessageText.Format(SubSessionToolMessage.SubSessionTimedOut, late);
-    }
-
-    /// <summary>The answer for a peer that couldn't be reached.</summary>
-    private static string AnswerFailed(SubSessionKind kind, HttpRequestException failure)
-    {
-        var failed = new SubSessionFailedHoles(kind.Label, failure.Message);
-        return MessageText.Format(SubSessionToolMessage.SubSessionFailed, failed);
-    }
-
     /// <summary>Whether a failure says the peer answered something other than its API's JSON.</summary>
     private static bool IsUnreadable(Exception failure) =>
         failure is JsonException or KeyNotFoundException or InvalidOperationException or FormatException;
-
-    /// <summary>The answer for a reply that couldn't be read.</summary>
-    private static string AnswerUnreadable(SubSessionKind kind, Exception failure)
-    {
-        var unreadable = new SubSessionUnreadableHoles(kind.Label, failure.Message);
-        return MessageText.Format(SubSessionToolMessage.SubSessionUnreadable, unreadable);
-    }
 
     /// <summary>
     /// Deletes a child on its peer; a peer that can't be reached, or doesn't answer in time, is left to its own idle

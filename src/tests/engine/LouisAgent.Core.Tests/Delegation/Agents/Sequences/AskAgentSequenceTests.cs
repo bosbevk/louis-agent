@@ -1,3 +1,4 @@
+using System.Text.Json;
 using LouisAgent.Abstractions.Packs;
 using LouisAgent.Abstractions.Packs.Sequences;
 using LouisAgent.Abstractions.Sessions;
@@ -61,6 +62,28 @@ public class AskAgentSequenceTests
             Assert.That(answer, Does.StartWith($"{last}\n\n[Answered by the sequence fix-an-error, in this order: "));
         });
     }
+
+    /// <summary>Every step of the sequence, here and on the partner, opens on the pair the first ask named.</summary>
+    [Test]
+    public async Task EveryStep_OpensOnTheFirstAsksPair()
+    {
+        var peer = new SequencePeer();
+
+        using (TurnIdentity.Use(TurnIdentity.Of(Triage)))
+            await Tools(peer).AskAgent("testprod", "The build fails on main.", "qwen", "off");
+
+        var pairs = peer.Handler.Requests
+            .Where(request => request.Method == HttpMethod.Post && new Uri(request.Url).AbsolutePath == "/v1/sessions")
+            .Select(request => PairOf(JsonDocument.Parse(request.Body!).RootElement));
+        Assert.That(pairs, Is.EqualTo(new[] { "qwen at off", "qwen at off", "qwen at off" }));
+    }
+
+    /// <summary>The pair an opening names, as people say it; a word it leaves out reads as nothing.</summary>
+    private static string PairOf(JsonElement opening) => $"{Word(opening, "model")} at {Word(opening, "effort")}";
+
+    /// <summary>One word of an opening, nothing when it is left out.</summary>
+    private static string Word(JsonElement opening, string name) =>
+        opening.TryGetProperty(name, out var word) ? $"{word}" : "";
 
     /// <summary>
     /// The sequence takes one of the turn's three asks, and its steps take none: two more asks go, a third is

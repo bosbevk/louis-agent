@@ -159,7 +159,7 @@ public sealed class AskAgentTools(
         if (asked.Refusal is { } wrongPair) return wrongPair;
 
         bool extras = !string.IsNullOrWhiteSpace(tool) || stronger;
-        if (await SequenceAsync(parsed, message, attachments, extras, cancellationToken) is { } sequenced)
+        if (await SequenceAsync(parsed, message, asked.Pair, attachments, extras, cancellationToken) is { } sequenced)
             return sequenced;
         if (Reach(parsed, address, tool, out string? refusal) is not { } agent) return refusal!;
         if (AgentAsks.OutOfBounds(agent, TurnChain.Current, limits.MaxDepth) is { } bound) return bound;
@@ -179,6 +179,7 @@ public sealed class AskAgentTools(
         var ask = new AgentConversations.Ask(agent, asked.Pair, AgentAsks.MessageFor(agent, message, forwarded),
             UsageScope.Current, FunctionInvokingChatClient.CurrentContext?.CallContent.CallId,
             Asker()?.RelaysAnswersWhole == true);
+        if (AgentConversations.KeptOnAnotherPair(ask) is { } otherPair) return otherPair;
         if (_slots.Take(ask.Scope, out string? parent) is { } limit) return limit;
         string answer = await _conversations.AskAsync(ask, peer, name, parent, cancellationToken);
 
@@ -200,14 +201,15 @@ public sealed class AskAgentTools(
     }
 
     /// <summary>
-    /// An ask of an address in one of the asker's sequences: the first step runs the whole sequence, for one of the
-    /// turn's asks, and a later step is refused. Nothing for an address in no sequence, which is asked as one agent.
+    /// An ask of an address in one of the asker's sequences: the first step runs the whole sequence on the pair it
+    /// names, for one of the turn's asks, and a later step is refused. Nothing for an address in no sequence, which is
+    /// asked as one agent.
     /// </summary>
     /// <remarks>
     /// Guard clauses (Fowler): an asker, the sequence's rules, the files, the turn's ask.
     /// </remarks>
-    private async Task<string?> SequenceAsync(AgentAddress parsed, string message, string[]? attachments,
-        bool extras, CancellationToken cancellationToken)
+    private async Task<string?> SequenceAsync(AgentAddress parsed, string message, ModelPair? pair,
+        string[]? attachments, bool extras, CancellationToken cancellationToken)
     {
         if (Asker() is not { } asker) return null;
         var sequences = IdentitySequences.Of(asker);
@@ -215,7 +217,7 @@ public sealed class AskAgentTools(
         if (sequences.StartedBy(parsed) is not { } sequence) return null;
         if (ForwardedAttachments.Take(attachments, out var forwarded) is { } unknown) return unknown;
         if (_slots.Take(UsageScope.Current, out _) is { } limit) return limit;
-        return await _sequences.RunAsync(sequence, message, cancellationToken, forwarded);
+        return await _sequences.RunAsync(sequence, message, pair, cancellationToken, forwarded);
     }
 
     /// <summary>
