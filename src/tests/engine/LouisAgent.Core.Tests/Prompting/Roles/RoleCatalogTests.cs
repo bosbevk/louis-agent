@@ -221,7 +221,8 @@ public class RoleCatalogTests
         Assert.Multiple(() =>
         {
             Assert.That(guide, Does.Contain("`AskAgent(address, message, model, effort)`")
-                .And.Contain("the pair your voice gives").And.Contain("`ReadAgentWork(address)`"));
+                .And.Contain("only to run it on another pair than its file's")
+                .And.Contain("`ReadAgentWork(address)`"));
             Assert.That(guide, Does.Contain("Asking the same address again carries on"));
             Assert.That(guide, Does.Not.Contain("puls").IgnoreCase.And.Not.Contain("seemeeu").IgnoreCase);
             Assert.That(SkillFileSource.ReadEmbedded("toolsets/subagents.md"), Is.Null);

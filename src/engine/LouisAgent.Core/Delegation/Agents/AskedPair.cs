@@ -9,42 +9,81 @@ using LouisAgent.Core.Delegation.Messages.Holes.Pairs;
 namespace LouisAgent.Core.Delegation.Agents;
 
 /// <summary>
-/// The model and effort an ask names, read once: the pair an agent opens on, or the reason the model reads instead.
-/// A lookup agent takes neither, since the host sets its models.
+/// The model and effort an ask runs an agent on, read once: the pair the ask names, else the one the chat's kept
+/// conversation with it runs on, else the one its own file names; or the reason the model reads instead. A lookup
+/// agent takes none, since the host sets its models.
 /// </summary>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0117-one-address-for-every-agent-call.md">ADR 0117: one address for every agent call</seealso>
 internal sealed record AskedPair(ModelPair? Pair, string? Refusal)
 {
-    /// <summary>A lookup agent's ask, which names no pair and is refused nothing for it.</summary>
-    private static readonly AskedPair ForLookup = new(null, null);
+    /// <summary>An ask that sends no pair, so the asked host's own default runs, and is refused nothing for it.</summary>
+    private static readonly AskedPair NoneSent = new(null, null);
+
+    /// <summary>Whether the ask named the pair itself, rather than taking the agent's own.</summary>
+    public bool Named { get; private init; }
 
     /// <summary>
-    /// Reads the pair an ask of this address names. An agent on this host must be asked on one of its pairs, and a
-    /// visitor's turn only on the default; an agent on another server gets the pair as given, for that server to answer.
+    /// Reads the pair an ask of this address runs on. A pair named for an agent on this host must be one of its
+    /// pairs, and in a visitor's turn the default; an agent on another server gets the pair as given, for that server
+    /// to answer.
     /// </summary>
-    public static AskedPair Read(AgentAddress address, string? model, string? effort, ModelPairs pairs)
+    public static AskedPair Read(AgentAddress address, string? model, string? effort, ModelPairs pairs,
+        ModelPair? kept, ModelPair? file)
     {
-        bool named = !string.IsNullOrWhiteSpace(model) || !string.IsNullOrWhiteSpace(effort);
+        bool modelNamed = !string.IsNullOrWhiteSpace(model), effortNamed = !string.IsNullOrWhiteSpace(effort);
         bool lookup = AgentAddresses.IsLookup(address);
-        if (lookup && named)
+        if (lookup && (modelNamed || effortNamed))
         {
             var lookupAddress = new AddressHoles(address.ToString());
             return Refused(ModelPairToolMessage.PairOnlyForAgents, lookupAddress);
         }
 
-        if (lookup) return ForLookup;
-        if (string.IsNullOrWhiteSpace(model) || string.IsNullOrWhiteSpace(effort))
+        if (lookup) return NoneSent;
+        if (!modelNamed && !effortNamed)
+            return kept is not null ? new AskedPair(kept, null) : Own(address, pairs, file);
+        if (modelNamed != effortNamed)
+        {
+            var half = new HalfAPairHoles(address.ToString(), pairs.Text);
+            return Refused(ModelPairToolMessage.HalfAPair, half);
+        }
+
+        if (!ModelPair.TryParse(model, effort, out var pair) || pair is null)
+        {
+            var noEffort = new EffortUnknownHoles(effort!.Trim(), ModelPair.Efforts);
+            return Refused(ModelPairToolMessage.EffortUnknown, noEffort);
+        }
+
+        return Checked(address, pair, pairs) with { Named = true };
+    }
+
+    /// <summary>
+    /// The pair a sequence's step runs on: the one the ask named, already read, else the one the step's own file
+    /// names, on the same rules as one ask.
+    /// </summary>
+    public static AskedPair ForStep(AgentAddress address, ModelPair? named, ModelPairs pairs, ModelPair? file) =>
+        named is not null ? new AskedPair(named, null) { Named = true } : Own(address, pairs, file);
+
+    /// <summary>
+    /// The pair an ask that names none runs on: none for an agent on another server, whose own default runs; else its
+    /// file's, set aside in a visitor's turn, where the default runs; and with no file pair, the reason.
+    /// </summary>
+    private static AskedPair Own(AgentAddress address, ModelPairs pairs, ModelPair? file)
+    {
+        if (address.Peer is not null) return NoneSent;
+        if (file is null)
         {
             var unnamed = new AskNeedsPairHoles(address.ToString(), pairs.Text);
             return Refused(ModelPairToolMessage.AskNeedsPair, unnamed);
         }
 
-        if (!ModelPair.TryParse(model, effort, out var pair) || pair is null)
-        {
-            var noEffort = new EffortUnknownHoles(effort.Trim(), ModelPair.Efforts);
-            return Refused(ModelPairToolMessage.EffortUnknown, noEffort);
-        }
+        return TurnIdentity.Current is { IsVisitor: true } ? NoneSent : Checked(address, file, pairs);
+    }
 
+    /// <summary>
+    /// The pair, once an agent on this host is known to run it and a visitor's turn asks only on the default.
+    /// </summary>
+    private static AskedPair Checked(AgentAddress address, ModelPair pair, ModelPairs pairs)
+    {
         if (address.Peer is null && !pairs.TryResolve(pair, out _))
         {
             var notHere = new PairNotHereHoles(pair.Text, pairs.Text);

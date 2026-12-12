@@ -1,6 +1,7 @@
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Hosting.SessionLlms;
 using LouisAgent.Core.Llm;
+using LouisAgent.Core.Prompting.Headers;
 using LouisAgent.Core.Tests.Config.Settings;
 using Microsoft.Extensions.AI;
 
@@ -8,7 +9,8 @@ namespace LouisAgent.Core.Tests.Hosting.SessionLlms;
 
 /// <summary>
 /// The models a chat may name are the profiles in <c>Llm:Profiles</c>, each built from its own section alone, so the
-/// host's own model and every other profile stay as they were.
+/// host's own model and every other profile stay as they were; every pair a lookup agent or a voice names must be one
+/// of them, or the host doesn't start.
 /// </summary>
 public class SessionLlmLoaderTests
 {
@@ -97,6 +99,46 @@ public class SessionLlmLoaderTests
         Assert.That(ex.Message,
             Does.Contain("Agent:LookupLlms:cook-lookup").And.Contain("ollama-puls").And.Contain("Llm:Profile"));
         Assert.DoesNotThrow(() => SessionLlmLoader.CheckLookupLlms(instance, llm));
+    }
+
+    /// <summary>
+    /// A voice whose header names a pair the host offers passes; one naming a pair it doesn't stops start-up, naming
+    /// the file, the pair and the host's pairs with the default marked.
+    /// </summary>
+    [Test]
+    public void AVoicesPair_TheHostDoesntOffer_StopsStartUp_NamingTheFileThePairAndTheHostsPairs()
+    {
+        var pairs = BoundSettings.Llm(("Profile", "anthropic"), ("Profiles:anthropic:Alias", "haiku"),
+            ("Profiles:anthropic:Thinking", "low")).Pairs();
+        var offered = Voice("agents/acme/voice.md", "haiku", "low");
+        var lacking = Voice("agents/acme/subagents/cook/voice.md", "sonnet", "high");
+
+        var ex = Assert.Throws<SessionLlmException>(() => SessionLlmLoader.CheckVoicePairs([offered, lacking], pairs))!;
+
+        Assert.That(ex.Message, Does.Contain("agents/acme/subagents/cook/voice.md").And.Contain("'sonnet at high'")
+            .And.Contain("haiku at low (default)").And.Not.Contain("agents/acme/voice.md"));
+        Assert.DoesNotThrow(() => SessionLlmLoader.CheckVoicePairs([offered, Voice("agents/acme/x.md")], pairs));
+    }
+
+    /// <summary>A host that names no profile of its own offers no pair, so a voice naming any stops it.</summary>
+    [Test]
+    public void AHostThatNamesNoProfile_IsStoppedByAnyVoicesPair()
+    {
+        var pairs = BoundSettings.Llm(("Profiles:anthropic:Alias", "haiku"), ("Profiles:anthropic:Thinking", "low"))
+            .Pairs();
+
+        var ex = Assert.Throws<SessionLlmException>(() =>
+            SessionLlmLoader.CheckVoicePairs([Voice("agents/acme/voice.md", "haiku", "low")], pairs))!;
+
+        Assert.That(ex.Message, Does.Contain("agents/acme/voice.md").And.Contain("'haiku at low'").And.Contain("none"));
+    }
+
+    /// <summary>An agent's voice as the host reads it, naming this model and effort, or neither when none is given.</summary>
+    private static PromptFile Voice(string path, string? model = null, string? effort = null)
+    {
+        string pair = model is null ? "" : $"  model: {model}\n  effort: {effort}\n";
+        return PromptHeaders.Split(path,
+            $"---\nname: {Path.GetFileNameWithoutExtension(path)}\ndescription: A voice.\nmetadata:\n  level: agent\n{pair}---\n# Voice\n");
     }
 
     /// <summary>Records the settings each client was built from; the client itself is a stand-in.</summary>

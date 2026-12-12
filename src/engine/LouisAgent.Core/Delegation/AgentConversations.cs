@@ -28,14 +28,19 @@ namespace LouisAgent.Core.Delegation;
 internal sealed class AgentConversations(PeerSession session, TimeSpan timeout)
 {
     /// <summary>
+    /// The pair this chat's kept conversation with the agent at this address was opened on; none when the chat keeps
+    /// none, or it opened naming none.
+    /// </summary>
+    public static ModelPair? KeptPair(AgentAddress address) =>
+        SubSessionRegistry.Current is { } kept && AgentLine.Pick(kept, address) is { } open ? open.Pair : null;
+
+    /// <summary>
     /// Why an ask can't go on the conversation this chat kept with the agent: that conversation runs on the pair it
     /// was opened on, and the ask names another. Nothing when the chat keeps none, or it is on the same pair.
     /// </summary>
     public static string? KeptOnAnotherPair(Ask ask)
     {
-        if (SubSessionRegistry.Current is not { } kept || AgentLine.Pick(kept, ask.Agent.Address) is not { } open)
-            return null;
-        if (open.Pair is not { } own || own == ask.Pair) return null;
+        if (KeptPair(ask.Agent.Address) is not { } own || own == ask.Pair) return null;
 
         var keptOn = new KeptOnAnotherPairHoles(ask.Agent.Address.ToString(), own.Text);
         return MessageText.Format(ModelPairToolMessage.KeptOnAnotherPair, keptOn);

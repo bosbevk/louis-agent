@@ -179,7 +179,6 @@ src/engine/LouisAgent.Core/Prompting/Headers/Agent/SkillRefusedException.cs
 src/engine/LouisAgent.Core/Prompting/Headers/Agent/SkillState.cs
 src/engine/LouisAgent.Core/Prompting/Headers/Identities/IdentitySkill.cs
 src/engine/LouisAgent.Core/Prompting/Headers/PromptFile.cs
-src/engine/LouisAgent.Core/Prompting/Headers/PromptHeader.cs
 src/engine/LouisAgent.Core/Prompting/Headers/PromptHeaderException.cs
 src/engine/LouisAgent.Core/Prompting/Languages/ScriptExtension.cs
 src/engine/LouisAgent.Core/Prompting/Roles/RoleException.cs
@@ -479,7 +478,6 @@ src/tests/engine/LouisAgent.Core.Tests/Projects/PublishWorkflowTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Projects/TestPathsTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Prompting/Headers/Agent/Library/SkillListingTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Prompting/Headers/PromptCatalogTests.cs
-src/tests/engine/LouisAgent.Core.Tests/Prompting/Headers/PromptHeadersTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Prompting/PromptFolderTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Prompting/Providers/MarkdownSkillProviderTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Prompting/Roles/LookupRolesTests.cs

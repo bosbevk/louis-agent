@@ -13,9 +13,9 @@ using static LouisAgent.Core.Tests.Delegation.FakePeer;
 namespace LouisAgent.Core.Tests.Delegation.Agents.Pairs;
 
 /// <summary>
-/// An ask of an agent names the model and the effort it runs on, the pair the asker's voice gives; a lookup agent
-/// takes none. The pair is checked in code before anything is sent, goes in the child's opening, and a kept agent
-/// carries on only on the pair it was first asked on.
+/// An ask of an agent may name the model and the effort it runs on; a lookup agent takes none. The pair is checked in
+/// code before anything is sent, goes in the child's opening, and a kept agent carries on only on the pair it was
+/// first asked on.
 /// </summary>
 public class AskAgentPairTests
 {
@@ -73,24 +73,24 @@ public class AskAgentPairTests
         opening.TryGetProperty(name, out var word) && word.ValueKind == JsonValueKind.String ? word.GetString() : null;
 
     /// <summary>
-    /// An agent's address with no pair, or only half of one, is refused, listing the host's pairs with the default
-    /// marked, and nothing is sent.
+    /// An agent's address with only half a pair is refused, asking for both or neither and listing the host's pairs
+    /// with the default marked, and nothing is sent, even to an agent whose file names a pair.
     /// </summary>
-    [TestCase(null, null)]
-    [TestCase("haiku", null)]
-    [TestCase(null, "low")]
-    [TestCase("haiku", "  ")]
-    public async Task AnAgentsAddress_WithNoPairOrHalfOfOne_IsRefused_ListingTheHostsPairs(string? model,
+    [TestCase("testprod", "haiku", null)]
+    [TestCase("testprod", null, "low")]
+    [TestCase("testprod", "haiku", "  ")]
+    [TestCase("testprod.researcher", "haiku", null)]
+    public async Task AnAgentsAddress_WithHalfAPair_IsRefused_ListingTheHostsPairs(string address, string? model,
         string? effort)
     {
         var handler = Peer();
 
-        string answer = await AskAsync(handler, "testprod", model, effort);
+        string answer = await AskAsync(handler, address, model, effort);
 
         Assert.Multiple(() =>
         {
-            Assert.That(answer, Does.StartWith("Error").And.Contain("'testprod'").And.Contain("model and effort")
-                .And.Contain(HostPairs));
+            Assert.That(answer, Does.StartWith("Error").And.Contain($"'{address}'")
+                .And.Contain("both model and effort, or neither").And.Contain(HostPairs));
             Assert.That(handler.Requests, Is.Empty);
         });
     }
@@ -263,10 +263,10 @@ public class AskAgentPairTests
 
     /// <summary>
     /// What the model reads of <c>AskAgent</c> lists none of the host's pairs, so it doesn't move with the host's
-    /// profiles, and it names the effort words.
+    /// profiles, names the effort words, and says a pair is named only to run the agent on another than its file's.
     /// </summary>
     [Test]
-    public void TheDescription_ListsNoPair_AndNamesTheEffortWords()
+    public void TheDescription_ListsNoPair_AndSaysAPairIsNamedOnlyToRunOnAnother()
     {
         var registry = new ToolRegistry(InMemoryAuditSink.Shared, AuditHashKey.Process, new HostLimits());
         registry.AddPublicMethods(Tools(Peer()));
@@ -276,7 +276,10 @@ public class AskAgentPairTests
         Assert.Multiple(() =>
         {
             Assert.That(read, Does.Not.Contain("haiku").And.Not.Contain("qwen"));
-            Assert.That(askAgent.Description, Does.Contain("off, low, medium, high"));
+            Assert.That(askAgent.Description, Does.Contain("off, low, medium, high")
+                .And.Contain("runs on the model and effort its own file names")
+                .And.Contain("only to run it on another pair"));
+            Assert.That($"{askAgent.JsonSchema}", Does.Contain("only to run the agent on another pair than its file"));
         });
     }
 }

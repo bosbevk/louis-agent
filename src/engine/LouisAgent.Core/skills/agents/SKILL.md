@@ -14,8 +14,9 @@ you get back its answer, never its tools or its conversation.
 - **`AskAgent(address, message, model, effort)`**: asks the agent at the address and waits for its answer. An address
   is an agent's name (`acme`), or its name and one of its roles after a dot (`acme.cook`), and on another company's
   server that server's name before a colon (`partner:acme`). You may ask only the agents you are told you may call;
-  any other address is refused with the ones you may. The model and the effort are the pair the agent runs on: name
-  the pair your voice gives for the work. A pair this server doesn't run is refused with the ones it does.
+  any other address is refused with the ones you may. An agent runs on the model and effort its own file names: name
+  `model` and `effort` together only to run it on another pair than its file's. A pair this server doesn't run is
+  refused with the ones it does.
 - **`AskAgent(address, message, tool, stronger)`**: asks a lookup agent (*Lookup agents* below): its address, the
   task as the message, and one of your own tools for it to use; never a model or an effort, since the instance sets a
   lookup agent's models.

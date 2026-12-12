@@ -67,6 +67,30 @@ public class PromptVariantCheckTests
             Does.Contain("agents/a/voice.tiny.md").And.Contain("the toolsets its base agents/a/voice.md names"));
 
     /// <summary>
+    /// An ask runs the agent on the pair its base voice names, so a model's voice names the same pair, or none when
+    /// its base names none; one beside a base on that pair passes.
+    /// </summary>
+    [TestCase("  level: agent\n  model: qwen\n  effort: off\n", "  level: agent\n  model: haiku\n  effort: low\n")]
+    [TestCase("  level: agent\n  model: haiku\n  effort: low\n", "  level: agent\n")]
+    [TestCase("  level: agent\n", "  level: agent\n  model: haiku\n  effort: low\n")]
+    public void AModelsVoiceOnAnotherPair_IsRefused(string baseMetadata, string variantMetadata)
+    {
+        const string samePair = "  level: agent\n  model: haiku\n  effort: low\n";
+        var onTheSame = ProblemOf(Prompt("agents/a/voice.md", "voice", samePair),
+            Prompt("agents/a/voice.tiny.md", "voice", samePair));
+
+        string? problem = ProblemOf(Prompt("agents/a/voice.md", "voice", baseMetadata),
+            Prompt("agents/a/voice.tiny.md", "voice", variantMetadata));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(problem, Does.StartWith("agents/a/voice.tiny.md")
+                .And.Contain("the model and effort its base agents/a/voice.md names"));
+            Assert.That(onTheSame, Is.Null);
+        });
+    }
+
+    /// <summary>
     /// A model's file stands in for its base at the base's level, so a mode's can't say it is a subagent.
     /// </summary>
     [Test]

@@ -23,9 +23,25 @@ public class AskAgentSequenceTests
     private static readonly FakeIdentity Triage = new("triage", calls: [.. ThreeSteps, "partner:bakery"],
         sequences: [new AgentSequence("fix-an-error", ThreeSteps)]);
 
+    /// <summary>
+    /// An asker whose sequence starts with afprod, whose voice names <c>haiku at low</c>, then the researcher, whose
+    /// file names <c>qwen at off</c>, then the partner's shop.
+    /// </summary>
+    private static readonly FakeIdentity Sorter = Asker("sorter", ["afprod", "testprod.researcher", "partner:shop"]);
+
+    /// <summary>An asker whose sequence reaches testprod, whose voice names no pair, after afprod.</summary>
+    private static readonly FakeIdentity Checker = Asker("checker", ["afprod", "testprod"]);
+
     /// <summary>The identities this instance runs.</summary>
     private static readonly IReadOnlyList<IAgentIdentity> Identities =
-        [Triage, new FakeIdentity("testprod", voice: "testprod/voice-en")];
+    [
+        Triage, Sorter, Checker, new FakeIdentity("testprod", voice: "testprod/voice-en"),
+        new FakeIdentity("afprod", voice: "testprod/voice-af")
+    ];
+
+    /// <summary>An asker that may call each of these steps and runs them as one sequence.</summary>
+    private static FakeIdentity Asker(string name, string[] steps) =>
+        new(name, calls: steps, sequences: [new AgentSequence("sort-a-report", steps)]);
 
     /// <summary>The tool on the pretend servers and the host's pairs.</summary>
     private static AskAgentTools Tools(SequencePeer peer) =>
@@ -72,11 +88,48 @@ public class AskAgentSequenceTests
         using (TurnIdentity.Use(TurnIdentity.Of(Triage)))
             await Tools(peer).AskAgent("testprod", "The build fails on main.", "qwen", "off");
 
-        var pairs = peer.Handler.Requests
-            .Where(request => request.Method == HttpMethod.Post && new Uri(request.Url).AbsolutePath == "/v1/sessions")
-            .Select(request => PairOf(JsonDocument.Parse(request.Body!).RootElement));
-        Assert.That(pairs, Is.EqualTo(new[] { "qwen at off", "qwen at off", "qwen at off" }));
+        Assert.That(PairsOpened(peer), Is.EqualTo(new[] { "qwen at off", "qwen at off", "qwen at off" }));
     }
+
+    /// <summary>
+    /// With no pair asked, each step here opens on the pair its own file names, and the partner's step on none, so
+    /// the partner's own default runs.
+    /// </summary>
+    [Test]
+    public async Task WithNoPairAsked_EachStepOpensOnItsOwnFilesPair()
+    {
+        var peer = new SequencePeer();
+
+        using (TurnIdentity.Use(TurnIdentity.Of(Sorter)))
+            await Tools(peer).AskAgent("afprod", "The build fails on main.");
+
+        Assert.That(PairsOpened(peer), Is.EqualTo(new[] { "haiku at low", "qwen at off", " at " }));
+    }
+
+    /// <summary>
+    /// With no pair asked, a step whose file names none is refused when the sequence reaches it, saying so, and
+    /// nothing is opened for it.
+    /// </summary>
+    [Test]
+    public async Task WithNoPairAsked_AStepWhoseFileNamesNone_IsRefusedWhenReached()
+    {
+        var peer = new SequencePeer();
+
+        string answer;
+        using (TurnIdentity.Use(TurnIdentity.Of(Checker)))
+            answer = await Tools(peer).AskAgent("afprod", "The build fails on main.");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(peer.Opened, Is.EqualTo(new[] { "self afprod" }));
+            Assert.That(answer, Does.Contain("'testprod'").And.Contain("names no model and effort"));
+        });
+    }
+
+    /// <summary>The pair each session was opened on, here and on the partner, in order.</summary>
+    private static IEnumerable<string> PairsOpened(SequencePeer peer) => peer.Handler.Requests
+        .Where(request => request.Method == HttpMethod.Post && new Uri(request.Url).AbsolutePath == "/v1/sessions")
+        .Select(request => PairOf(JsonDocument.Parse(request.Body!).RootElement));
 
     /// <summary>The pair an opening names, as people say it; a word it leaves out reads as nothing.</summary>
     private static string PairOf(JsonElement opening) => $"{Word(opening, "model")} at {Word(opening, "effort")}";

@@ -89,7 +89,7 @@ public sealed class AskAgentTools(
     /// The address that starts one of the asker's sequences goes here, on the same peers, keys, clock and limits.
     /// </summary>
     private readonly SequenceRunner _sequences = new(peers, identities, apiKey,
-        limits, http, time, usageSink, peerKeys);
+        limits, http, time, usageSink, peerKeys, pairs);
 
     /// <summary>The name this instance goes by among its peers, when the host names more than one.</summary>
     public const string Self = "self";
@@ -122,7 +122,7 @@ public sealed class AskAgentTools(
     /// visitor's there, so it can't win the asked agent anything the visitor couldn't approve.
     /// </summary>
     [Description("""
-                 Asks another agent by its address and waits for its answer: an agent in its own voice ("acme") or one of its subagents ("acme.cook"), on another server after its name ("partner:acme"), only one the agents guide lists. It sees your message and the files you name, never this conversation; asked again in this chat, it carries on the conversation you have with it. An agent's address also takes the model and the effort it runs on, the pair your voice gives for the work, the effort one of {Efforts}; this server refuses a pair it doesn't run. At most {AsksPerTurn} asks per turn, {PeerWait} each. A lookup agent's address ("acme.lookup") also takes one of your own tools, and answers once: at most {LookupsPerTurn} a user turn, {LookupWait} each.
+                 Asks another agent by its address and waits for its answer: an agent in its own voice ("acme") or one of its subagents ("acme.cook"), on another server after its name ("partner:acme"), only one the agents guide lists. It sees your message and the files you name, never this conversation; asked again in this chat, it carries on the conversation you have with it. An agent runs on the model and effort its own file names; name model and effort only to run it on another pair than that, the effort one of {Efforts}, and this server refuses a pair it doesn't run. At most {AsksPerTurn} asks per turn, {PeerWait} each. A lookup agent's address ("acme.lookup") also takes one of your own tools, and answers once: at most {LookupsPerTurn} a user turn, {LookupWait} each.
                  """)]
     [ToolEffect(Destructive = false, Idempotent = false, OpenWorld = true)]
     public async Task<string> AskAgent(
@@ -133,11 +133,11 @@ public sealed class AskAgentTools(
                      """)]
         string message,
         [Description("""
-                     Only for an agent's address, never a lookup agent's: the model word of the pair your voice gives for this work.
+                     Only for an agent's address, never a lookup agent's, and only to run the agent on another pair than its file names: the model word of that pair, given with effort.
                      """)]
         string? model = null,
         [Description("""
-                     Only for an agent's address, never a lookup agent's: the effort word of that pair, such as "low".
+                     Only with model: the effort word of that pair, such as "low".
                      """)]
         string? effort = null,
         [Description("Names of files the user attached in this conversation that the agent needs.")]
@@ -152,14 +152,18 @@ public sealed class AskAgentTools(
         bool stronger = false,
         CancellationToken cancellationToken = default)
     {
-        // The address is read once, and the pair it names right after, before a sequence or a lookup is taken.
+        // The address is read once, and the pair it runs on right after, before a sequence or a lookup is taken: the
+        // one named, else the kept conversation's, else the agent's own file's.
         if (!AgentAddress.TryParse(address, out var parsed))
             return Named(SubSessionToolMessage.AddressInvalid, address);
-        var asked = AskedPair.Read(parsed, model, effort, pairs ?? ModelPairs.None);
+        var asked = AskedPair.Read(parsed, model, effort, pairs ?? ModelPairs.None,
+            AgentConversations.KeptPair(parsed), AgentAddresses.PairOf(parsed, identities));
         if (asked.Refusal is { } wrongPair) return wrongPair;
 
+        // A sequence runs every step on a pair the ask named, else each step on its own file's.
         bool extras = !string.IsNullOrWhiteSpace(tool) || stronger;
-        if (await SequenceAsync(parsed, message, asked.Pair, attachments, extras, cancellationToken) is { } sequenced)
+        var sequencePair = asked.Named ? asked.Pair : null;
+        if (await SequenceAsync(parsed, message, sequencePair, attachments, extras, cancellationToken) is { } sequenced)
             return sequenced;
         if (Reach(parsed, address, tool, out string? refusal) is not { } agent) return refusal!;
         if (AgentAsks.OutOfBounds(agent, TurnChain.Current, limits.MaxDepth) is { } bound) return bound;
@@ -201,9 +205,8 @@ public sealed class AskAgentTools(
     }
 
     /// <summary>
-    /// An ask of an address in one of the asker's sequences: the first step runs the whole sequence on the pair it
-    /// names, for one of the turn's asks, and a later step is refused. Nothing for an address in no sequence, which is
-    /// asked as one agent.
+    /// An ask of an address in one of the asker's sequences: the first step runs the whole sequence, for one of the
+    /// turn's asks, and a later step is refused. Nothing for an address in no sequence, which is asked as one agent.
     /// </summary>
     /// <remarks>
     /// Guard clauses (Fowler): an asker, the sequence's rules, the files, the turn's ask.

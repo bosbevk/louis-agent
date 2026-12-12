@@ -4,6 +4,8 @@ description: The test product's researcher, which always loads the web where the
 metadata:
   level: subagent
   toolsets: web?
+  model: qwen
+  effort: off
 ---
 # Testprod researcher
 

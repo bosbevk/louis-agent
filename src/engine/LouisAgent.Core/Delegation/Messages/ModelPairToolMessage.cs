@@ -6,9 +6,9 @@ using LouisAgent.Core.Delegation.Messages.Holes.Pairs;
 namespace LouisAgent.Core.Delegation.Messages;
 
 /// <summary>
-/// Why the ask tool refused the model and effort an ask named: none, or half, for an agent; any for a lookup agent; an
-/// effort that isn't one; a pair this server doesn't run; one off the default in a visitor's chat; or another pair for
-/// an agent this chat kept.
+/// Why the ask tool refused the model and effort an ask named: none for an agent whose file names none, or half; any
+/// for a lookup agent; an effort that isn't one; a pair this server doesn't run; one off the default in a visitor's
+/// chat; or another pair for an agent this chat kept.
 /// </summary>
 /// <remarks>
 /// Its own enum beside <see cref="SubSessionToolMessage"/>, which holds one ask's texts and has no room left under
@@ -20,10 +20,16 @@ namespace LouisAgent.Core.Delegation.Messages;
 public enum ModelPairToolMessage
 {
     [Description("""
-                 Error: asking '{Address}' needs the model and effort it runs on: name both in model and effort, the pair your voice gives for this work. The pairs here: {Pairs}.
+                 Error: the file of '{Address}' names no model and effort for it to run on, so the ask must: name both in model and effort. The pairs here: {Pairs}.
                  """)]
     [Holes(typeof(AskNeedsPairHoles))]
     AskNeedsPair,
+
+    [Description("""
+                 Error: asking '{Address}' takes both model and effort, or neither to run it on the pair its file names. The pairs here: {Pairs}.
+                 """)]
+    [Holes(typeof(HalfAPairHoles))]
+    HalfAPair,
 
     [Description("""
                  Error: '{Address}' is a lookup agent, which runs on the models this instance sets for it. Ask it without model and effort.
@@ -48,7 +54,7 @@ public enum ModelPairToolMessage
     PairNotForVisitors,
 
     [Description("""
-                 Error: this chat's conversation with '{Address}' runs on '{Pair}' and can go on only on that pair, so nothing was asked. Ask again with model and effort set to that pair.
+                 Error: this chat's conversation with '{Address}' runs on '{Pair}' and can go on only on that pair, so nothing was asked. Ask again with model and effort set to that pair, or with neither.
                  """)]
     [Holes(typeof(KeptOnAnotherPairHoles))]
     KeptOnAnotherPair

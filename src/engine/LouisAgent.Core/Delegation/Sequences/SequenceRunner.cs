@@ -36,8 +36,8 @@ public sealed class SequenceRunner
     private readonly StepAsk _steps;
 
     /// <summary>
-    /// The runner on this instance's peers, their keys and its identities, with the host's limits: the wait for one
-    /// ask and the deepest level an ask may open.
+    /// The runner on this instance's peers, their keys, its identities and its pairs, with the host's limits: the wait
+    /// for one ask and the deepest level an ask may open.
     /// </summary>
     public SequenceRunner(IReadOnlyDictionary<string, Uri> peers,
         IReadOnlyList<IAgentIdentity> identities,
@@ -46,7 +46,8 @@ public sealed class SequenceRunner
         HttpClient? http = null,
         TimeProvider? time = null,
         IUsageSink? usageSink = null,
-        IReadOnlyDictionary<string, string>? peerKeys = null)
+        IReadOnlyDictionary<string, string>? peerKeys = null,
+        ModelPairs? pairs = null)
     {
         _identities = identities;
         _limits = limits;
@@ -54,12 +55,13 @@ public sealed class SequenceRunner
         var clock = time ?? TimeProvider.System;
         var keys = PeerHttp.KeysByPeer(peers, peerKeys ?? new Dictionary<string, string>());
         _steps = new StepAsk(peers, identities, PeerSession.For(client, apiKey, usageSink, clock, keys),
-            new PeerIdentities(new PeerHttp(client, apiKey, keys), clock), limits.PeerTimeout, limits.MaxDepth);
+            new PeerIdentities(new PeerHttp(client, apiKey, keys), clock), limits.PeerTimeout, limits.MaxDepth,
+            pairs ?? ModelPairs.None);
     }
 
     /// <summary>
     /// Runs the sequence for the turn's identity, the first step on <paramref name="message"/> and every step on the
-    /// pair its ask named, and gives back the answer its model reads.
+    /// pair its ask named, else each on the pair its own file names, and gives back the answer its model reads.
     /// </summary>
     /// <remarks>
     /// Guard clauses (Fowler): an identity to run it for, a sequence that keeps the rules, a first message a step can

@@ -1,8 +1,10 @@
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Packs;
+using LouisAgent.Core.Config.Models;
 using LouisAgent.Core.Delegation.Messages;
 using LouisAgent.Core.Delegation.Messages.Holes.Addresses;
 using LouisAgent.Core.Prompting;
+using LouisAgent.Core.Prompting.Headers;
 using LouisAgent.Core.Prompting.Roles;
 
 namespace LouisAgent.Core.Delegation.Addresses;
@@ -10,7 +12,7 @@ namespace LouisAgent.Core.Delegation.Addresses;
 /// <summary>
 /// Finds who an address reaches on this instance: the identity's voice, or one of its subagents, named by the address
 /// itself (<c>acme.cook</c>, ADR 0133), or, when a tool is handed, one of its lookup agents, by its address too
-/// (<c>acme.lookup</c>), or says why it reaches no one.
+/// (<c>acme.lookup</c>), or says why it reaches no one; and the model and effort the file it opens names.
 /// </summary>
 /// <remarks>
 /// It takes the identities this instance runs, not the catalogue: delegation sits below the agent in core's layers
@@ -90,6 +92,26 @@ public static class AgentAddresses
     /// <summary>The same, for the agent an address reaches here.</summary>
     public static string ChainKeyOf(AddressedAgent agent) =>
         agent.Kind == AddressKind.Identity ? agent.Address.Identity : agent.Role ?? agent.Address.Identity;
+
+    /// <summary>
+    /// The model and effort the agent's own file names, which an ask that names none runs it on; none for an agent on
+    /// another server, whose voice that server picks, or a lookup agent, which runs on its host's models.
+    /// </summary>
+    public static ModelPair? PairOf(AddressedAgent agent) => agent switch
+    {
+        { Address.Peer: not null } => null,
+        { Kind: AddressKind.Identity, Role: { } voice } => PairIn(RoleCatalog.FileName(voice, RoleLevel.Agent)),
+        { Kind: AddressKind.Subagent, Role: { } subagent } =>
+            PairIn(RoleCatalog.FileName(subagent, RoleLevel.Subagent)),
+        _ => null
+    };
+
+    /// <summary>The same for an address, when it reaches an agent here.</summary>
+    public static ModelPair? PairOf(AgentAddress address, IReadOnlyList<IAgentIdentity> identities) =>
+        address.Peer is null && Resolve(address, identities, out _) is { } agent ? PairOf(agent) : null;
+
+    /// <summary>The pair a built-in prompt's header names, none when it names none.</summary>
+    private static ModelPair? PairIn(string file) => PromptCatalog.Get(file)?.Header?.Pair;
 
     /// <summary>Whether the address names one of this instance's lookup agents.</summary>
     public static bool IsLookup(AgentAddress address) =>
