@@ -9,14 +9,17 @@ using Microsoft.AspNetCore.TestHost;
 namespace LouisAgent.Site.Tests.Host;
 
 /// <summary>
-/// A page that gave way to another (the doctor's practice's demo to the guesthouse's, F127.1) still answers an old
-/// address, from a bookmark or a search result, with where its place is now.
+/// Old addresses from bookmarks and search results still lead to the pages that replaced them.
 /// </summary>
 public class MovedPagesTests
 {
-    /// <summary>The former comparison page redirects permanently to its new host and keeps the query.</summary>
-    [Test]
-    public async Task TheOldComparison_RedirectsPermanentlyToTheFrameworkSite()
+    /// <summary>The former comparison page and its sections redirect to the new page and keep the query.</summary>
+    [TestCase("/csharp-ai-agent-framework")]
+    [TestCase("/csharp-ai-agent-framework/ours")]
+    [TestCase("/csharp-ai-agent-framework/agent-framework")]
+    [TestCase("/csharp-ai-agent-framework/semantic-kernel")]
+    [TestCase("/csharp-ai-agent-framework/choose")]
+    public async Task TheOldComparison_RedirectsPermanentlyToTheFrameworkSite(string address)
     {
         var builder = WebApplication.CreateBuilder();
         builder.WebHost.UseTestServer();
@@ -25,7 +28,7 @@ public class MovedPagesTests
         await app.StartAsync();
         using var client = app.GetTestClient();
 
-        using var response = await client.GetAsync("/csharp-ai-agent-framework?utm_source=search");
+        using var response = await client.GetAsync($"{address}?utm_source=search");
 
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.MovedPermanently));
         Assert.That(response.Headers.Location?.AbsoluteUri,
@@ -48,7 +51,7 @@ public class MovedPagesTests
     public void AnAddressThatNeverMoved_StaysWhereItIs(string address) =>
         Assert.That(MovedPages.Where(address), Is.Null);
 
-    /// <summary>Every new address is a page of the site, so no old link leads nowhere.</summary>
+    /// <summary>Every move within the site leads to a page on that site.</summary>
     [Test]
     public void EveryNewAddress_IsAPage()
     {
@@ -59,8 +62,7 @@ public class MovedPagesTests
     }
 
     /// <summary>
-    /// The site's host sends the old addresses on before the pages answer: its moved pages are a pages part named
-    /// before the site, and within the pages stage the order named is the order run (F140.2).
+    /// The site's host maps redirects for moved pages before it maps the site's pages.
     /// </summary>
     [Test]
     public void TheProgram_MapsTheMovedPages()

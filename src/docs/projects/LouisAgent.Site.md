@@ -53,8 +53,11 @@ the host itself.
 
 The host permanently redirects `/doctors-practice-demo` to the guesthouse demo and `/pricing` to the contact
 page. These moves preserve section addresses and query strings. The old comparison page at
-`/csharp-ai-agent-framework` redirects to `https://framework.louis-agent.dev/comparison` and preserves its query
-string. `MovedPages` defines these redirects and `MovedPagesTests` checks them.
+`/csharp-ai-agent-framework` and its four former sitemap sections all redirect to
+`https://framework.louis-agent.dev/comparison`, which collects their comparison in one place. They preserve the
+query string. `MovedPages` defines these redirects and `MovedPagesTests` checks them. This mapping runs in the business
+site's host. The framework's fallback still returns 404 for addresses it cannot match, as described in
+[ADR 0128](../adr/0128-a-site-names-one-address-per-page.md).
 
 *Decided in:* F121.
 

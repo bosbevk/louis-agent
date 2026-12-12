@@ -68,7 +68,8 @@ permanent redirect there. Without the setting, the www copy would be a second si
 
 ## What helps after that
 
-What helps most is links from other sites: a LinkedIn profile and posts that link the site, an article about
+Links from other sites can help people and search engines discover the site. Examples include a LinkedIn profile
+and posts that link the site, an article about
 building agents in C# that links the comparison page, a helpful answer where someone asks which C# agent framework to
 use. Never pay for links or post the same link everywhere, because search engines count that against a site.
 

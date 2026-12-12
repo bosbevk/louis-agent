@@ -148,7 +148,7 @@ which searches showed the site, at what place, and how often they were clicked.
 ## When search traffic is low or has fallen
 
 Read the chart dates, property and search type. Compare site totals with the Pages and Queries tables. Check
-what the property includes, including subdomains and address variants. Query rows can omit anonymized searches.
+what the property includes, including subdomains and address variants. Query rows can omit anonymised searches.
 Use the page rows to identify URLs that earned traffic and leave the intent of unreported queries unknown.
 
 Compare All known pages with the submitted sitemap. Check excluded URLs in the sitemap first. Use examples
@@ -169,8 +169,8 @@ the same filters afterward. Google Web Search data measures Google. Use separate
 Show Louis the search, the page that answers it or the gap, each finding with the line of served HTML or the
 row that proves it, Google's page it rests on, and what was not seen. Then say what is his: the steps in the
 guide's part *What the owner does, once*, a request for indexing after a change, and a look at *Performance*
-after a few weeks, since Google says to wait that long before judging a change. What helps most after that is
-links people give, and no code makes those.
+after a few weeks, since Google says to wait that long before judging a change. Links people give can help
+Google discover the page and are one signal its ranking systems use.
 
 ## An example
 

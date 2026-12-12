@@ -8,6 +8,9 @@ namespace LouisAgent.SiteApi;
 /// </summary>
 public static class MovedPages
 {
+    /// <summary>The comparison page's address on the framework site.</summary>
+    private const string FrameworkComparisonAddress = "https://framework.louis-agent.dev/comparison";
+
     /// <summary>The page addresses that moved within this site.</summary>
     public static IReadOnlyDictionary<string, string> Moves { get; } = new Dictionary<string, string>
     {
@@ -25,15 +28,17 @@ public static class MovedPages
         return string.Join('/', parts.Skip(1).Prepend(now));
     }
 
-    /// <summary>Sends old pages to their new addresses, including their section addresses for moves within the site.</summary>
+    /// <summary>Registers the redirect endpoints.</summary>
     public static WebApplication MapMovedPages(this WebApplication app)
     {
         foreach (string old in Moves.Keys)
             app.MapGet(old + "/{**rest}", Redirect);
 
-        app.MapGet("/csharp-ai-agent-framework", (HttpContext context) =>
-            TypedResults.Redirect("https://framework.louis-agent.dev/comparison" + context.Request.QueryString,
-                permanent: true));
+        app.MapGet("/csharp-ai-agent-framework", RedirectComparison);
+        app.MapGet("/csharp-ai-agent-framework/ours", RedirectComparison);
+        app.MapGet("/csharp-ai-agent-framework/agent-framework", RedirectComparison);
+        app.MapGet("/csharp-ai-agent-framework/semantic-kernel", RedirectComparison);
+        app.MapGet("/csharp-ai-agent-framework/choose", RedirectComparison);
 
         return app;
     }
@@ -43,4 +48,8 @@ public static class MovedPages
     /// </summary>
     private static RedirectHttpResult Redirect(HttpContext context) =>
         TypedResults.Redirect(Where(context.Request.Path)! + context.Request.QueryString, permanent: true);
+
+    /// <summary>Sends old comparison addresses to the framework site, keeping the query string.</summary>
+    private static RedirectHttpResult RedirectComparison(HttpContext context) =>
+        TypedResults.Redirect($"{FrameworkComparisonAddress}{context.Request.QueryString}", permanent: true);
 }
