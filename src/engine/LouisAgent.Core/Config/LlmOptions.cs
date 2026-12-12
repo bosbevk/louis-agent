@@ -1,5 +1,6 @@
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Settings;
+using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Config.Messages;
 using LouisAgent.Core.Config.Messages.Holes.Llm;
 using Microsoft.Extensions.AI;
@@ -34,6 +35,12 @@ public sealed class LlmOptions
     /// <summary>The model, by the provider's own name for it.</summary>
     public string Model { get; set; } = "claude-haiku-5-5";
 
+    /// <summary>
+    /// The host's own word for this model, such as <c>haiku</c>: what a session names it by, with an effort. Lower-case
+    /// letters, digits and dashes, and never shared by two profiles at one effort.
+    /// </summary>
+    public string Alias { get; set; } = "";
+
     /// <summary>The provider's address; none takes the provider's own.</summary>
     public string? Endpoint { get; set; }
 
@@ -50,20 +57,22 @@ public sealed class LlmOptions
     /// How hard the model reasons before it answers: off, low, medium or high; none is medium on Anthropic and off on
     /// the others.
     /// </summary>
-    public string? Thinking { get; set; }
+    public ThinkingEffort? Thinking { get; set; }
 
-    /// <summary>How hard the model should reason before answering; none turns thinking off.</summary>
-    /// <remarks>A switch expression on the word, one arm a value, read like a table (ADR 0051).</remarks>
-    public ReasoningEffort? ResolveThinking() =>
-        (Thinking ?? (Provider.Equals(Anthropic, StringComparison.OrdinalIgnoreCase) ? "medium" : "off"))
-            .ToLowerInvariant() switch
-        {
-            "low" => ReasoningEffort.Low,
-            "medium" => ReasoningEffort.Medium,
-            "high" => ReasoningEffort.High,
-            "off" or "none" or "false" => null,
-            var other => throw UnknownThinking(other)
-        };
+    /// <summary>The effort the model runs at: the one set, else medium on Anthropic and off elsewhere.</summary>
+    public ThinkingEffort ResolveEffort() => Thinking ??
+                                             (Provider.Equals(Anthropic, StringComparison.OrdinalIgnoreCase)
+                                                 ? ThinkingEffort.Medium
+                                                 : ThinkingEffort.Off);
+
+    /// <summary>How hard the model should reason before answering, as Microsoft.Extensions.AI says it; none is off.</summary>
+    public ReasoningEffort? ResolveThinking() => ResolveEffort() switch
+    {
+        ThinkingEffort.Low => ReasoningEffort.Low,
+        ThinkingEffort.Medium => ReasoningEffort.Medium,
+        ThinkingEffort.High => ReasoningEffort.High,
+        _ => null
+    };
 
     /// <summary>
     /// Whether requests are marked for the provider's prompt cache: on or off, on when none is given. Only a provider
@@ -127,13 +136,6 @@ public sealed class LlmOptions
         string endpoint = Endpoint ?? "default";
         string key = string.IsNullOrEmpty(ApiKey) ? "unset" : "set";
         return $"{Provider}:{Model} (endpoint={endpoint}, apiKey={key})";
-    }
-
-    /// <summary>A thinking word we don't know stops the host, saying which.</summary>
-    private static ArgumentException UnknownThinking(string word)
-    {
-        var unknown = new UnknownThinkingHoles(word);
-        return new ArgumentException(MessageText.Format(ConfigErrorMessage.UnknownThinking, unknown));
     }
 
     /// <summary>A cache setting we don't know stops the host, saying which.</summary>

@@ -89,6 +89,7 @@ public class ReadingThroughTheApiTests
         var llm = new LlmOptions
         {
             Provider = LlmOptions.Anthropic,
+            Alias = "haiku",
             Model = Model,
             ApiKey = key
         };

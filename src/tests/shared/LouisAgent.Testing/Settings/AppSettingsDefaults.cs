@@ -77,6 +77,15 @@ public static class AppSettingsDefaults
         return listed.Count == 0 ? chosen.Length == 0 : listed.Contains(chosen, StringComparer.OrdinalIgnoreCase);
     }
 
+    /// <summary>The names of the file's <c>Llm:Profiles</c> that set no alias.</summary>
+    public static IReadOnlyList<string> ProfilesWithoutAnAlias(string file)
+    {
+        var profiles = Find(At(Parse(file), "Llm"), "Profiles") as JsonObject;
+        return profiles?.Where(entry => string.IsNullOrWhiteSpace(
+                Find(entry.Value as JsonObject, "Alias")?.GetValue<string>()))
+            .Select(entry => entry.Key).ToList() ?? [];
+    }
+
     /// <summary>The provider each of the file's <c>Llm:Profiles</c> names, to ask whether the host has it.</summary>
     public static IReadOnlyList<string> ListedProviders(string file)
     {

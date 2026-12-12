@@ -25,6 +25,11 @@ The profiles are in git, since they hold no secret; a profile's key lives in you
 `Llm:Profiles:anthropic:ApiKey`. A new profile is a new entry under `Llm:Profiles`, named in lowercase letters, digits
 and dashes, with every setting of a profile written out.
 
+Each profile also has an `Alias`, its model word, such as `haiku` or `qwen`, in the same plain letters, digits and
+dashes. A model is chosen as a pair: the alias and the effort the profile runs at, such as `haiku at low`. So two
+profiles may share an alias but never an alias and an effort, and a host with a missing or odd alias, or two profiles
+on one pair, doesn't start and says which key or which two profiles.
+
 | Provider | `Provider` | Needs |
 |---|---|---|
 | Anthropic Claude (default) | `anthropic` | The profile's `ApiKey` |
@@ -47,8 +52,8 @@ for ids and pricing, and run `src/tools/LouisAgent.UsageProbe` before relying on
 also needs its prices in `config/prices.json` (matched by longest prefix); until then the usage ledger records its
 cost as unknown.
 
-**Thinking.** A profile's `Thinking` (`off` / `low` / `medium` / `high`, default `medium` for Anthropic) sets how much
-the model reasons; the reasoning is streamed to Rider, the web app and the CLI. Thinking uses output tokens and adds a
+**Thinking.** A profile's `Thinking` (`off` / `low` / `medium` / `high`, empty for the provider's own: `medium` for
+Anthropic, `off` for the others) sets how much the model reasons. Any other word, such as `none`, stops the host; the reasoning is streamed to Rider, the web app and the CLI. Thinking uses output tokens and adds a
 short pause before the answer; use `low` for speed. Haiku 5.5 and other current models use adaptive thinking: they
 decide per request whether to think at all, and `off` leaves the model's own default rather than turning thinking off.
 Claude models before 4.6 (including Haiku 4.5) get a fixed thinking budget (2,048 / 4,096 / 8,192 tokens) instead.

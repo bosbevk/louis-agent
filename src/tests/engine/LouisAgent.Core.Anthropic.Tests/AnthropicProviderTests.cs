@@ -61,6 +61,7 @@ public class AnthropicProviderTests
         {
             ["Llm:Profile"] = "anthropic",
             ["Llm:Profiles:anthropic:Provider"] = LlmOptions.Anthropic,
+            ["Llm:Profiles:anthropic:Alias"] = "haiku",
             ["Llm:Profiles:anthropic:Model"] = "m",
             ["Llm:Profiles:anthropic:ApiKey"] = ""
         }).Build();

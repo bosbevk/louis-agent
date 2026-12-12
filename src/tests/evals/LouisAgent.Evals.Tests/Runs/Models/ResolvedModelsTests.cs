@@ -1,4 +1,5 @@
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Choices;
 using LouisAgent.Evals.Contracts.Runs.Models;
 using LouisAgent.Evals.Runs;
 
@@ -16,7 +17,7 @@ public sealed class ResolvedModelsTests
         {
             Provider = "anthropic",
             Model = "claude-sonnet-5-5",
-            Thinking = "High"
+            Thinking = ThinkingEffort.High
         };
 
         var onSonnet = new ResolvedModel("anthropic", "claude-sonnet-5-5", "high");

@@ -1,0 +1,39 @@
+namespace LouisAgent.Core.Config.Models;
+
+/// <summary>
+/// The pairs a host offers, one for each profile it lists, and which of them the host runs itself.
+/// </summary>
+public sealed class ModelPairs
+{
+    private readonly Dictionary<string, ModelPair> _byProfile;
+    private readonly Dictionary<ModelPair, string> _byPair;
+
+    private ModelPairs(Dictionary<string, ModelPair> byProfile, ModelPair? defaultPair)
+    {
+        _byProfile = byProfile;
+        _byPair = byProfile.ToDictionary(entry => entry.Value, entry => entry.Key);
+        Default = defaultPair;
+    }
+
+    /// <summary>The pair of the profile the host runs; none when it names no profile.</summary>
+    public ModelPair? Default { get; }
+
+    /// <summary>The pairs of these settings' profiles.</summary>
+    public static ModelPairs From(LlmSettings settings)
+    {
+        var byProfile = settings.Profiles.ToDictionary(entry => entry.Key, entry => ModelPair.Of(entry.Value));
+        var defaultPair = settings.Profile.Length == 0 ? null : byProfile[settings.Profile];
+        return new ModelPairs(byProfile, defaultPair);
+    }
+
+    /// <summary>The profile a pair names, when the host has it.</summary>
+    public bool TryResolve(ModelPair pair, out string? profile) => _byPair.TryGetValue(pair, out profile);
+
+    /// <summary>The pair a profile has.</summary>
+    public ModelPair PairOf(string profile) => _byProfile[profile];
+
+    /// <summary>The pairs as a list for a person, the default marked; <c>none</c> when the host has none.</summary>
+    public string Text => _byProfile.Count == 0
+        ? "none"
+        : string.Join(", ", _byProfile.Values.Select(pair => pair == Default ? $"{pair.Text} (default)" : pair.Text));
+}

@@ -18,8 +18,9 @@ public class SessionLlmLoaderTests
     {
         // The host runs Claude with thinking on; none of that belongs to the local profile.
         var llm = BoundSettings.Llm(("Profile", "anthropic"),
+            ("Profiles:anthropic:Alias", "haiku"),
             ("Profiles:anthropic:Model", "claude-haiku-5-5"), ("Profiles:anthropic:Thinking", "high"),
-            ("Profiles:ollama-puls:Provider", "ollama"),
+            ("Profiles:ollama-puls:Provider", "ollama"), ("Profiles:ollama-puls:Alias", "qwen"),
             ("Profiles:ollama-puls:Model", "qwen3:4b-instruct-2507-q4_K_M"),
             ("Profiles:ollama-puls:Endpoint", "http://host.docker.internal:11434"));
         var factory = new RecordingFactory();
@@ -40,7 +41,8 @@ public class SessionLlmLoaderTests
     {
         var factory = new RecordingFactory();
 
-        SessionLlmLoader.Load(BoundSettings.Llm(("Profiles:sonnet:Model", "claude-sonnet-5-5"),
+        SessionLlmLoader.Load(BoundSettings.Llm(("Profiles:sonnet:Alias", "sonnet"),
+            ("Profiles:sonnet:Model", "claude-sonnet-5-5"),
             ("Profiles:sonnet:ApiKey", "sk-test")), factory);
 
         Assert.That(factory.Built.Single().ApiKey, Is.EqualTo("sk-test"));

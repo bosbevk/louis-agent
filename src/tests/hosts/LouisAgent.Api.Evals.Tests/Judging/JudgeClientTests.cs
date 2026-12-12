@@ -2,6 +2,7 @@ using LouisAgent.Api.Evals;
 using LouisAgent.Api.Evals.Config;
 using LouisAgent.Api.Testing;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Llm;
 using LouisAgent.Core.Usage.Budgets;
 using LouisAgent.Core.Usage.Records;
@@ -35,7 +36,8 @@ public class JudgeClientTests
     }
 
     /// <summary>The judge's client over a host whose ledger is this running total, thinking as it's told.</summary>
-    private static IChatClient JudgeOver(FakeChatClient model, SpendTally spending, string? thinking = null)
+    private static IChatClient JudgeOver(FakeChatClient model, SpendTally spending,
+        ThinkingEffort? thinking = null)
     {
         var evals = new EvalsOptions
         {
@@ -84,9 +86,9 @@ public class JudgeClientTests
     /// <summary>
     /// Every request the judge sends thinks as its own setting says: on Anthropic's, with none, at medium.
     /// </summary>
-    [TestCase("high", ReasoningEffort.High)]
+    [TestCase(ThinkingEffort.High, ReasoningEffort.High)]
     [TestCase(null, ReasoningEffort.Medium)]
-    public async Task TheJudge_ThinksAsItsOwnSettingSays(string? thinking, ReasoningEffort sent)
+    public async Task TheJudge_ThinksAsItsOwnSettingSays(ThinkingEffort? thinking, ReasoningEffort sent)
     {
         var model = new FakeChatClient(_ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "met")));
         var judge = JudgeOver(model, new SpendTally(new ListUsageSink(), TimeProvider.System), thinking);

@@ -465,7 +465,8 @@ public class LookupAskTests
     [Test]
     public void ALookupAgentModel_ThatIsntAProfileOrTheInstance_StopsStartUp()
     {
-        var llm = BoundSettings.Llm(("Profiles:ollama-puls:Provider", "ollama"));
+        var llm = BoundSettings.Llm(("Profiles:ollama-puls:Provider", "ollama"),
+            ("Profiles:ollama-puls:Alias", "puls"));
         var agent = new AgentOptions
         {
             LookupLlms = new Dictionary<string, IReadOnlyList<string>> { ["*"] = ["ollama-puls", "gpt-local"] }

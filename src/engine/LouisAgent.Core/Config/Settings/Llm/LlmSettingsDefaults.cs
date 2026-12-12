@@ -16,10 +16,10 @@ internal sealed class LlmSettingsDefaults : IPostConfigureOptions<LlmSettings>
         foreach (var profile in options.Profiles.Values)
         {
             profile.Provider = profile.Provider.Trim().ToLowerInvariant();
+            profile.Alias = profile.Alias.Trim();
             profile.Endpoint = SettingText.Given(profile.Endpoint);
             profile.ApiKey = SettingText.Given(profile.ApiKey);
             profile.WorkspaceId = SettingText.Given(profile.WorkspaceId);
-            profile.Thinking = SettingText.Given(profile.Thinking);
             profile.Cache = SettingText.Given(profile.Cache);
             profile.CacheTtl = SettingText.Given(profile.CacheTtl);
         }

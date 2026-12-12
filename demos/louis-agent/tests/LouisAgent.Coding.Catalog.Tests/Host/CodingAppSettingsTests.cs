@@ -79,6 +79,7 @@ public class CodingAppSettingsTests
         {
             Assert.That(kept, Is.EqualTo(rendered));
             Assert.That(AppSettingsDefaults.RunsAListedProfile(kept), Is.True, "Llm:Profile names a listed profile");
+            Assert.That(AppSettingsDefaults.ProfilesWithoutAnAlias(kept), Is.Empty, "every profile names its alias");
         });
     }
 

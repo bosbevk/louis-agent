@@ -23,7 +23,7 @@ public class UserSecretsTests
 
     /// <summary>The secret the test writes, as a key a developer sets with <c>dotnet user-secrets set</c>.</summary>
     private const string Secrets = """
-                                   { "Llm": { "Profiles": { "anthropic": { "ApiKey": "sk-from-user-secrets" } } } }
+                                   { "Llm": { "Profiles": { "anthropic": { "Alias": "haiku", "ApiKey": "sk-from-user-secrets" } } } }
                                    """;
 
     private string _home = null!;

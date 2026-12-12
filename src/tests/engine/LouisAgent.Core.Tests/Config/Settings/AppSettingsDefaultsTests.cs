@@ -78,6 +78,20 @@ public class AppSettingsDefaultsTests
         public int Count { get; set; } = 1;
     }
 
+    /// <summary>A file's profiles with a blank or missing alias are named, and one with an alias is not.</summary>
+    [Test]
+    public void ProfilesWithoutAnAlias_NamesTheOnesThatLackOne()
+    {
+        string file = """
+                      { "Llm": { "Profiles": {
+                        "anthropic": { "Alias": "haiku" },
+                        "ollama": { "Alias": "" },
+                        "local": { "Model": "m" } } } }
+                      """;
+
+        Assert.That(AppSettingsDefaults.ProfilesWithoutAnAlias(file), Is.EqualTo(new[] { "ollama", "local" }));
+    }
+
     /// <summary>Another settings type, with a setting of its own.</summary>
     private sealed class OtherOptions
     {
