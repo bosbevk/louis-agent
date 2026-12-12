@@ -34,7 +34,9 @@ A step is one commit with its test, small enough for Louis to review in about te
   `FileSizeTests`' 200 (blank and comment lines don't count) and the folder's source files against
   `FolderSizeTests`' six, where a component's markup and its code-behind count once. A file or a folder the step
   would push over is a finding to put before the code, with where the new part could go instead, never found
-  after the test passes.
+  after the test passes. Run Rider's reformat on the file first and count after it, since the formatter can
+  lengthen lines the step never touches, such as a two-property initializer split one property to a line; a
+  file within a few lines of the limit has less room than it shows.
 - **What the step waits on outside the repository**, such as a package version on its feed, a tag or a token, is
   checked first. A missing one stops the step before any file changes, and is said with what would unblock it.
 - **The docs of what the step rests on, on the web.** A library call, an API, a platform's limit or a tool's flag
