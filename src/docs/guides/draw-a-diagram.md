@@ -648,6 +648,16 @@ SVGs that changed.
 To see whether anything is stale without writing, add `-- --check`. It writes nothing and fails, naming any stale
 picture.
 
+**Pictures in another repository.** The planning repository keeps its own diagrams, so the tool can be pointed at
+one folder instead of this repository's docs. From louis-agent's root, run
+`dotnet run --project src/tools/LouisAgent.DocDiagrams -- --docs ../louis-planning/louis-agent/docs`, and add
+`--check` to only look for stale pictures. A project's plans and pictures live under `louis-agent/docs/` there. It
+draws or checks every `diagrams/*.json` under that folder and nothing else, never looks for this repository's
+solution, and prints each path relative to the folder you gave. A `--docs` with no folder after it,
+or a folder that isn't there, is refused with the reason. Pictures drawn this way don't get the docs tests' overlap
+check (the clearance between labels and boxes), because those tests only read this repository's docs, so open the SVG
+and look at it yourself.
+
 **If someone brings in a doc with a Mermaid diagram.** No doc keeps a Mermaid block
 ([ADR 0118](../adr/0118-a-diagram-is-data-our-renderer-draws.md)), so it is read once into JSON. Run the tool with
 `-- import <doc>`. For each Mermaid flowchart, sequence or class diagram in the doc, it writes a JSON beside the
