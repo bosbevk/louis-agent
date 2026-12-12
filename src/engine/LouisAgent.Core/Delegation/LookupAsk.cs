@@ -1,4 +1,6 @@
+using LouisAgent.Choices;
 using LouisAgent.Core.Config.Limits;
+using LouisAgent.Core.Config.Models;
 using LouisAgent.Core.Delegation.Addresses;
 using System.Collections.Concurrent;
 using LouisAgent.Abstractions.Guardrails.Frames;
@@ -64,6 +66,7 @@ public sealed class LookupAsk
 
     private readonly PeerSession _session;
     private readonly IReadOnlyDictionary<string, IReadOnlyList<string>> _llms;
+    private readonly ModelPairs _pairs;
     private readonly DelegationLimits _limits;
     private readonly ConcurrentDictionary<string, int> _perTree = new(StringComparer.Ordinal);
 
@@ -72,10 +75,11 @@ public sealed class LookupAsk
     /// limits: how many one user turn may open, and how long each may run, inside the asker's own wait.
     /// </summary>
     internal LookupAsk(PeerSession session, IReadOnlyDictionary<string, IReadOnlyList<string>> llms,
-        DelegationLimits limits)
+        ModelPairs? pairs, DelegationLimits limits)
     {
         _session = session;
         _llms = llms;
+        _pairs = pairs ?? ModelPairs.None;
         _limits = limits;
     }
 
@@ -117,11 +121,13 @@ public sealed class LookupAsk
         string? toolUseId = FunctionInvokingChatClient.CurrentContext?.CallContent.CallId;
         if (TakeSlot(scope) is { } limit) return limit;
 
-        // One level below the asker; no toolsets: the API loads the one that builds the lookup agent's tool.
+        // One level below the asker; no toolsets: the API loads the one that builds the lookup agent's tool. The
+        // profile's pair is what the peer opens on; the instance's own model sends none.
+        ModelPair? pair = llm is null ? null : _pairs.PairOf(llm);
         var createBody = new CreateSessionRequest($"lookup:{role}", scope?.Tags.Run, scope?.Tags.Service,
             Depth: TurnDepth.Current + 1, Parent: CallSlots.ParentTag(scope), Location: UserPlace.Current?.Location,
-            TimeZone: UserPlace.Current?.TimeZone, Tool: tool, Role: role,
-            Replay: SessionReplay.ForSubSession());
+            TimeZone: UserPlace.Current?.TimeZone, Model: pair?.Model, Effort: pair?.Effort.Wire(),
+            Tool: tool, Role: role, Replay: SessionReplay.ForSubSession());
         string model = llm ?? InstanceLlm;
 
         // The answer framed as the lookup agent's, and the footer after it, which names the lookup agent, never what

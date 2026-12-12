@@ -10,6 +10,7 @@ using LouisAgent.Abstractions.Tools;
 using LouisAgent.Core.Delegation.Addresses.Peers;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Limits;
+using LouisAgent.Core.Config.Models;
 using LouisAgent.Core.Delegation.Addresses;
 using LouisAgent.Core.Delegation.Messages;
 using LouisAgent.Core.Delegation.Sequences;
@@ -50,7 +51,8 @@ public sealed class AskAgentTools(
     TimeProvider? time = null,
     IUsageSink? usageSink = null,
     IReadOnlyDictionary<string, string>? peerKeys = null,
-    IReadOnlyDictionary<string, IReadOnlyList<string>>? lookupLlms = null) : IToolDescriptionValues
+    IReadOnlyDictionary<string, IReadOnlyList<string>>? lookupLlms = null,
+    ModelPairs? pairs = null) : IToolDescriptionValues
 {
     /// <summary>An asked agent's kind on the registry.</summary>
     public const string Kind = OpenSubSession.AgentKind;
@@ -78,7 +80,7 @@ public sealed class AskAgentTools(
     /// lookup agents.
     /// </summary>
     private readonly LookupAsk _lookups = new(SessionOf(http, apiKey, usageSink, time, peers, peerKeys),
-        lookupLlms ?? new Dictionary<string, IReadOnlyList<string>>(), limits);
+        lookupLlms ?? new Dictionary<string, IReadOnlyList<string>>(), pairs, limits);
 
     /// <summary>
     /// The address that starts one of the asker's sequences goes here, on the same peers, keys, clock and limits.
@@ -99,9 +101,9 @@ public sealed class AskAgentTools(
     /// The toolset as the engine builds it, from the instance's peers, their keys and its identities.
     /// </summary>
     public AskAgentTools(AgentOptions options, IReadOnlyList<IAgentIdentity> identities, DelegationLimits limits,
-        IUsageSink? usageSink = null)
+        IUsageSink? usageSink = null, ModelPairs? pairs = null)
         : this(options.AgentPeers, identities, options.DefaultPeerApiKey, limits: limits, usageSink: usageSink,
-            peerKeys: options.PeerKeys, lookupLlms: options.LookupLlms)
+            peerKeys: options.PeerKeys, lookupLlms: options.LookupLlms, pairs: pairs)
     {
     }
 

@@ -41,6 +41,7 @@ public static class SessionLlmLoader
     /// <summary>
     /// Every model <c>Agent:LookupLlms</c> names is a profile in <c>Llm:Profiles</c> or <c>instance</c>; another stops
     /// start-up (<see cref="SessionLlmException"/>), so a typo never leaves a lookup agent with no model at run time.
+    /// A profile also needs the host to name its own <c>Llm:Profile</c>, since a lookup agent opens on a pair.
     /// </summary>
     internal static void CheckLookupLlms(AgentOptions agent, LlmSettings llm)
     {
@@ -49,10 +50,18 @@ public static class SessionLlmLoader
         {
             string? unknown = models.FirstOrDefault(model =>
                 model != LookupAsk.InstanceLlm && !llm.Profiles.ContainsKey(model));
-            if (unknown is null) continue;
+            if (unknown is not null)
+            {
+                var notAProfile = new LookupLlmUnknownHoles(unknown, role, available);
+                throw new SessionLlmException(MessageText.Format(HostingErrorMessage.LookupLlmUnknown, notAProfile));
+            }
 
-            var notAProfile = new LookupLlmUnknownHoles(unknown, role, available);
-            throw new SessionLlmException(MessageText.Format(HostingErrorMessage.LookupLlmUnknown, notAProfile));
+            // A lookup agent opens on its profile's pair, and a host that names no profile of its own offers no pair.
+            string? profile = models.FirstOrDefault(model => model != LookupAsk.InstanceLlm);
+            if (profile is null || llm.Profile.Length > 0) continue;
+
+            var needsProfile = new LookupLlmNeedsProfileHoles(role, profile);
+            throw new SessionLlmException(MessageText.Format(HostingErrorMessage.LookupLlmNeedsProfile, needsProfile));
         }
     }
 }

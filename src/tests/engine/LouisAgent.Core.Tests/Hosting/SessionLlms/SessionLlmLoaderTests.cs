@@ -53,6 +53,52 @@ public class SessionLlmLoaderTests
     public void NoProfiles_IsNoModelAChatMayName() =>
         Assert.That(SessionLlmLoader.Load(BoundSettings.Llm(), new RecordingFactory()), Is.Empty);
 
+    /// <summary>A lookup agent model that is neither a known profile nor the instance's own stops start-up.</summary>
+    [Test]
+    public void ALookupAgentModel_ThatIsntAProfileOrTheInstance_StopsStartUp()
+    {
+        var llm = BoundSettings.Llm(("Profile", "ollama-puls"), ("Profiles:ollama-puls:Provider", "ollama"),
+            ("Profiles:ollama-puls:Alias", "puls"));
+        var agent = new AgentOptions
+        {
+            LookupLlms = new Dictionary<string, IReadOnlyList<string>> { ["*"] = ["ollama-puls", "gpt-local"] }
+        };
+        var known = new AgentOptions
+        {
+            LookupLlms = new Dictionary<string, IReadOnlyList<string>> { ["*"] = ["instance", "ollama-puls"] }
+        };
+
+        var ex = Assert.Throws<SessionLlmException>(() => SessionLlmLoader.CheckLookupLlms(agent, llm))!;
+
+        Assert.That(ex.Message, Does.Contain("gpt-local").And.Contain("ollama-puls").And.Contain("instance"));
+        Assert.DoesNotThrow(() => SessionLlmLoader.CheckLookupLlms(known, llm));
+    }
+
+    /// <summary>
+    /// A lookup agent given a profile needs the host to name its own profile, since the lookup opens on a pair; the
+    /// instance's own model needs none.
+    /// </summary>
+    [Test]
+    public void ALookupAgentProfile_OnAHostThatNamesNoProfile_StopsStartUp_ButTheInstanceDoesNot()
+    {
+        var llm = BoundSettings.Llm(("Profiles:ollama-puls:Provider", "ollama"),
+            ("Profiles:ollama-puls:Alias", "puls"));
+        var profiled = new AgentOptions
+        {
+            LookupLlms = new Dictionary<string, IReadOnlyList<string>> { ["cook-lookup"] = ["ollama-puls"] }
+        };
+        var instance = new AgentOptions
+        {
+            LookupLlms = new Dictionary<string, IReadOnlyList<string>> { ["*"] = ["instance"] }
+        };
+
+        var ex = Assert.Throws<SessionLlmException>(() => SessionLlmLoader.CheckLookupLlms(profiled, llm))!;
+
+        Assert.That(ex.Message,
+            Does.Contain("Agent:LookupLlms:cook-lookup").And.Contain("ollama-puls").And.Contain("Llm:Profile"));
+        Assert.DoesNotThrow(() => SessionLlmLoader.CheckLookupLlms(instance, llm));
+    }
+
     /// <summary>Records the settings each client was built from; the client itself is a stand-in.</summary>
     private sealed class RecordingFactory : ILlmClientFactory
     {

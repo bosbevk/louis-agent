@@ -16,6 +16,9 @@ public sealed class ModelPairs
         Default = defaultPair;
     }
 
+    /// <summary>The pairs of a host that offers none.</summary>
+    public static ModelPairs None { get; } = From(new LlmSettings());
+
     /// <summary>The pair of the profile the host runs; none when it names no profile.</summary>
     public ModelPair? Default { get; }
 
@@ -36,7 +39,7 @@ public sealed class ModelPairs
     /// <summary>The profile a pair names, when the host has it.</summary>
     public bool TryResolve(ModelPair pair, out string? profile) => _byPair.TryGetValue(pair, out profile);
 
-    /// <summary>The pair a profile has.</summary>
+    /// <summary>The pair a profile has; the start check guarantees a lookup agent's profile is there.</summary>
     public ModelPair PairOf(string profile) => _byProfile[profile];
 
     /// <summary>The pairs as a list for a person, the default marked; <c>none</c> when the host has none.</summary>

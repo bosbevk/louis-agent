@@ -22,6 +22,12 @@ public enum HostingErrorMessage
     [Holes(typeof(LookupLlmUnknownHoles))]
     LookupLlmUnknown,
 
+    [Description("""
+        Agent:LookupLlms:{Role} names the profile '{Name}', but Llm:Profile names none, so a lookup agent has no model pair to open on. Set Llm:Profile, or give '{Role}' only 'instance'.
+        """)]
+    [Holes(typeof(LookupLlmNeedsProfileHoles))]
+    LookupLlmNeedsProfile,
+
     [Description("Unknown LLM profile '{Name}'. Available: {Available}.")]
     [Holes(typeof(UnknownSessionLlmHoles))]
     UnknownSessionLlm,

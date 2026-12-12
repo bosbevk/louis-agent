@@ -63,7 +63,7 @@ internal sealed record AgentEngineFactoryParts(IChatClient Model, AgentOptions O
     public IReadOnlyList<SessionLlm> SessionLlms { get; init; } = [];
 
     /// <summary>The pairs a session may open on, one for each profile; none when the host lists no profile.</summary>
-    public ModelPairs Pairs { get; init; } = ModelPairs.From(new LlmSettings());
+    public ModelPairs Pairs { get; init; } = ModelPairs.None;
 
     /// <summary>The identities and packs this instance can load; core alone when the host names none.</summary>
     public AgentCatalog Catalog { get; init; } = AgentCatalog.CoreOnly;

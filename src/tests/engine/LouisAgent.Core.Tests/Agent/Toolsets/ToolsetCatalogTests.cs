@@ -163,6 +163,33 @@ public class ToolsetCatalogTests
     public void Normalise_KeepsTheMark_AndARequiredNameWins(string[] names, string[] expected) =>
         Assert.That(ToolsetCatalog.Normalise(names), Is.EqualTo(expected));
 
+    /// <summary>
+    /// No lookup agents toolset any more: the agents toolset asks lookup agents too, and needs only its peers (a lookup
+    /// agent without models is refused when it is asked). A tool still names the toolset it belongs to.
+    /// </summary>
+    [Test]
+    public void TheLookupAgentsToolset_IsGone_TheAgentsToolsetAsksLookupAgents_AndATool_NamesItsToolset()
+    {
+        var agents = ToolsetCatalog.Find(CoreToolset.Agents.Wire())!;
+        var without = new ToolsetContext(new AgentOptions { RatesUrl = null },
+            new WebParts(new NoSearch(), new WebLimits()), new EngineLimits());
+        var peered = new AgentOptions
+        {
+            RatesUrl = null,
+            AgentPeers = new Dictionary<string, Uri> { ["coder"] = new("http://coder.test/") }
+        };
+        var with = new ToolsetContext(peered, new WebParts(new NoSearch(), new WebLimits()), new EngineLimits());
+
+        Assert.That(ToolsetCatalog.All.Select(t => t.Name),
+            Is.EqualTo(new[] { CoreToolset.Agents.Wire(), CoreToolset.Skills.Wire() }));
+        Assert.That(agents.MissingSettings(without), Is.EqualTo(new[] { "Agent:AgentPeers" }));
+        Assert.That(agents.IsAvailable(with), Is.True);
+        Assert.That(agents.Skill, Is.EqualTo(CoreToolset.Agents.Wire()));
+        Assert.That(TestTools.Catalog.ToolsetOf("FetchUrl"), Is.EqualTo(TestToolset.Web.Wire()));
+        Assert.That(TestTools.Catalog.ToolsetOf("ReadWorkspaceFile"), Is.EqualTo(TestToolset.Files.Wire()));
+        Assert.That(AgentCatalog.CoreOnly.ToolsetOf("CreateSkill"), Is.Null, "engine-provided: no toolset builds it");
+    }
+
     /// <summary>An optional toolset's name is the name without its mark.</summary>
     [TestCase(OptionalBeta, SampleToolset.Beta)]
     [TestCase(SampleToolset.Alpha, SampleToolset.Alpha)]

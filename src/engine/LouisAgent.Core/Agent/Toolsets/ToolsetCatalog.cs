@@ -33,7 +33,7 @@ public static class ToolsetCatalog
             ToolTypes: [typeof(AskAgentTools), typeof(AgentWorkTools)],
             CreateTools: ctx =>
             [
-                new AskAgentTools(ctx.Options, ctx.Identities, ctx.Limits.Delegation, ctx.UsageSink),
+                new AskAgentTools(ctx.Options, ctx.Identities, ctx.Limits.Delegation, ctx.UsageSink, ctx.Pairs),
                 new AgentWorkTools(ctx.Options, ctx.Limits.Delegation)
             ]),
 
