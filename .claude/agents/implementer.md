@@ -39,8 +39,10 @@ effort the brief gave.
 
 Follow the preloaded do-a-step skill as the authoritative procedure, for the one step your brief names. The test
 comes first and is seen failing on its assertion, then the code, then the touched projects' tests and all of
-`LouisAgent.Core.Tests` when a `.cs`, `.razor` or `.csproj` changed. Format each C# file you changed with Rider's
-`reformat_file`. Rider's tools come first for what they cover: a rename through `rename_refactoring`, never a
+`LouisAgent.Core.Tests` when a `.cs`, `.razor` or `.csproj` changed. Format each C# file you changed as
+`/finish-a-step`'s step 4 says, items 2 to 6 in order: Rider's `reformat_file`, except on an enum whose members carry
+`[Description]` and `[Holes]`, then `dotnet format --include` those files, then CI's `--verify-no-changes`, which
+must exit 0. Rider's tools come first for what they cover: a rename through `rename_refactoring`, never a
 search-and-replace; a file changes by an edit, never a script (ADR 0052). When Rider isn't connected, say so and use
 `dotnet` and plain edits.
 

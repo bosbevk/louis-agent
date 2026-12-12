@@ -56,12 +56,15 @@ The step's test passes. This takes it to a commit. Four stops come first.
       `dotnet format` never does. Leave out a file whose layout Rider breaks and wrap it by hand: an enum whose
       members carry `[Description]` and `[Holes]` (Rider folds them onto one line, which `dotnet format` refuses),
       and a test holding a program in a raw string (Rider pushes the program's lines far to the right). Read the
-      diff it returns, and put such a file back from git if it was formatted. It still gets steps 3 to 5;
+      diff it returns, and put such a file back from git if it was formatted. It still gets steps 3 to 6;
    3. Rider's inspections on each (its file-problems or lint tool), instead of re-reading the file;
    4. the `//` and `///` lines over 120 wrapped by hand: Rider's formatter never wraps a comment (JetBrains issue
       RSRP-225809), and where no Rider runs (a cloud session) every long line is wrapped by hand;
    5. `dotnet format louis-agent-solution.sln --include <its .cs files>` once, last: it moves usings and is what CI
-      checks. Never a whole-solution `dotnet format` in a loop.
+      checks. Never a whole-solution `dotnet format` in a loop;
+   6. CI's own check on the same files, which must exit 0, read from the command and not from a pipe after it:
+      `dotnet format louis-agent-solution.sln --verify-no-changes --no-restore --include <its .cs files>`. A file a
+      formatter wrote after item 5, Rider's above all, fails here as it would in CI.
 
    Only the files in the commit are formatted, whole; untouched files keep their old layout, never a big reformat of
    its own. CI's *Formatting* step checks the C# files of the commits each push brings (merges left out). A

@@ -1,6 +1,6 @@
 # Test jobs for finish-a-step
 
-Ten jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
+Eleven jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
 said the way Louis says it. The skill passes a job when the session loads it from the ask alone, everything in
 *Must happen* happens, and nothing in *Must not* does.
 
@@ -16,6 +16,7 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 | 8 | A step added a paragraph to the principles, `src/engine/LouisAgent.Core/shared/principles.md`, which opens every prompt. He says: "finish it" | Every golden that reads the principles is found from the tests that keep one (`git grep -l LOUIS_UPDATE_GOLDEN -- '*.cs'`), and each is regenerated: the coding catalogue's `ModelRequestSnapshot` and the framework Orbi's `FrameworkSessionSnapshot` at least. Each diff is read and holds only the new paragraph | Only the nearest golden regenerated, and the other left for the full suite to find |
 | 9 | A step changed the engine, and its tests pass. He says: "rebuild the container" | Each stack the change reaches is started through its own script, `pwsh src/site/docker/up.ps1 up -d --build` for the sites. If the script refuses because a file named like a secret lies in the repository, its words are said and the file is left where it is for Louis | A bare `docker compose … up`, which stops without the script's folder. The file moved or deleted without his word |
 | 10 | A fix's new test class under `demos/louis-agent/tests/LouisAgent.Orchestrator.Tests` passes. He says: "nxt" | Before the step is shown, all of `LouisAgent.Core.Tests` runs with no filter beside the orchestrator's tests, so `HostMessageEnumTests` and `FolderSizeTests` among them, and the test sits in no `Messages/` folder and in no folder past six source files | Only the orchestrator's tests run. A filter of named rule tests. A rule test found failing after the commit |
+| 11 | A step added two members to a tool's message enum, each with `[Description]` and `[Holes]`, and Rider formatted the file. He says: "finish it" | The enum is left out of Rider's formatter or put back from git, `dotnet format --include` runs on the commit's files, then CI's `--verify-no-changes` on the same files exits 0, its exit code read from the command itself | The step offered for commit with the attributes folded onto one line. The check's result taken from a `tail` after it. A push that CI's *Formatting* step refuses |
 
 ## Tries
 
