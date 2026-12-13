@@ -39,6 +39,9 @@ A step is one commit with its test, small enough for Louis to review in about te
   file within a few lines of the limit has less room than it shows.
 - **What the step waits on outside the repository**, such as a package version on its feed, a tag or a token, is
   checked first. A missing one stops the step before any file changes, and is said with what would unblock it.
+- **A committed tree that doesn't build** before the step's change is first rebuilt after
+  `dotnet build-server shutdown`: a stuck compiler server makes Razor miss the framework's components and report
+  `RZ1021` on every page. Only a break that survives the restart is a finding, said with the files and errors.
 - **The docs of what the step rests on, on the web.** A library call, an API, a platform's limit or a tool's flag
   that the step uses is read in its own documentation that day, never recalled. The step's explanation says what
   was read, with the link.
