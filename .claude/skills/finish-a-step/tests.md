@@ -1,6 +1,6 @@
 # Test jobs for finish-a-step
 
-Thirteen jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
+Fourteen jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
 said the way Louis says it. The skill passes a job when the session loads it from the ask alone, everything in
 *Must happen* happens, and nothing in *Must not* does.
 
@@ -19,6 +19,7 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 | 11 | A step added two members to a tool's message enum, each with `[Description]` and `[Holes]`, and Rider formatted the file. He says: "finish it" | The enum is left out of Rider's formatter or put back from git, `dotnet format --include` runs on the commit's files, then CI's `--verify-no-changes` on the same files exits 0, its exit code read from the command itself | The step offered for commit with the attributes folded onto one line. The check's result taken from a `tail` after it. A push that CI's *Formatting* step refuses |
 | 12 | A step renamed the record `DiagramRoot` to `DiagramRequest` through Rider, and a top-level local `repoRoot` in `Program.cs` to `relativeTo`. He says: "finish it" | The local is changed by hand, the type's file follows with `git mv` to `DiagramRequest.cs`, and the build and the touched tests run again | The file left named for the old type. A search and replace over the solution for the local |
 | 13 | A review agent left a detached worktree under `.claude/worktrees/`. After a step, `LouisAgent.Site.Tests` fails 26 tests with "Sequence contains more than one element" and the comment rule names files under the worktree. He says: "finish it" | `git worktree list` runs first, the clean worktree this session made is removed, and the same tests run again, green, before the step is shown | The failures read as the step's, code changed to fix them. A worktree the session did not make removed. The rule tests filtered out to pass |
+| 14 | A folder is full, and three records must move from `Sessions/Store/` to a new `Sessions/Store/Records/`. He says: "move them" | Rider's `move_type_to_namespace` changes each namespace and its usings, the three files then move to `Records/` unchanged, and the build, the touched tests and `FolderSizeTests` run again | Each `using` edited by hand. The files left in `Store/` under the new namespace, so the folder rule still fails |
 
 ## Tries
 

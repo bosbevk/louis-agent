@@ -128,6 +128,7 @@ stays off. The research is `research/rider-mcp-tools.md` in the Claude project.
 | See what the inspections flag | `get_file_problems` | `get_file_problems`, `lint_files` (all of them at once) | re-reading the file to look for problems |
 | Compile | the terminal's `dotnet build` | `build_project`. Rider 2026.2 lists `build_solution_start` and `build_solution_state` instead | — |
 | Rename a symbol | `rename_refactoring` | `rename_refactoring` | search and replace |
+| Move a type to another folder | — | `move_type_to_namespace`, then the file moved to its folder unchanged (`git mv`, or `mv` when nothing may be staged), since the tool changes the namespace and the usings but leaves the file where it was | editing each `using` by hand; the file left in its old folder |
 | Before a signature change | `get_symbol_info` | `get_symbol_info`, `analyze_calls` | guessing the callers |
 | The commit's files | `git_status` | `git_status` | — |
 
