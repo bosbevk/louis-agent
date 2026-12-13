@@ -5,6 +5,7 @@ using LouisAgent.Core.Delegation.Addresses;
 using System.Collections.Concurrent;
 using LouisAgent.Abstractions.Guardrails.Frames;
 using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Sessions;
 using LouisAgent.Core.Delegation.Agents;
 using LouisAgent.Core.Sessions;
 using LouisAgent.Core.Sessions.Replay;
@@ -122,12 +123,13 @@ public sealed class LookupAsk
         if (TakeSlot(scope) is { } limit) return limit;
 
         // One level below the asker; no toolsets: the API loads the one that builds the lookup agent's tool. The
-        // profile's pair is what the peer opens on; the instance's own model sends none.
+        // profile's pair is what the peer opens on; the instance's own model sends none. A held turn opens it held.
         ModelPair? pair = llm is null ? null : _pairs.PairOf(llm);
         var createBody = new CreateSessionRequest($"lookup:{role}", scope?.Tags.Run, scope?.Tags.Service,
             Depth: TurnDepth.Current + 1, Parent: CallSlots.ParentTag(scope), Location: UserPlace.Current?.Location,
             TimeZone: UserPlace.Current?.TimeZone, Model: pair?.Model, Effort: pair?.Effort.Wire(),
-            Tool: tool, Role: role, Replay: SessionReplay.ForSubSession());
+            Tool: tool, Role: role, Replay: SessionReplay.ForSubSession(),
+            DefaultPairOnly: TurnIdentity.Current?.HeldToTheDefault ?? false);
         string model = llm ?? InstanceLlm;
 
         // The answer framed as the lookup agent's, and the footer after it, which names the lookup agent, never what

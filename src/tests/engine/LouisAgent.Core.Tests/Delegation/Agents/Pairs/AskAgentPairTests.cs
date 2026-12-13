@@ -38,11 +38,17 @@ public class AskAgentPairTests
         new(Peers, Identities, "the-key", new DelegationLimits(), http: new HttpClient(handler),
             pairs: TestPairs.Host);
 
-    /// <summary>Asks as the guide, in its own turn, or a visitor's turn with it when the test says.</summary>
+    /// <summary>
+    /// Asks as the guide, in its own turn, or a visitor's turn or one held to the default with it when the test says.
+    /// </summary>
     private static async Task<string> AskAsync(StubHandler handler, string address, string? model, string? effort,
-        bool visitor = false)
+        bool visitor = false, bool held = false)
     {
-        var guide = TurnIdentity.Of(Guide) with { IsVisitor = visitor };
+        var guide = TurnIdentity.Of(Guide) with
+        {
+            IsVisitor = visitor,
+            HeldToTheDefault = held
+        };
         using var _ = TurnIdentity.Use(guide);
         return await Tools(handler).AskAgent(address, "Is a dog allowed?", model, effort);
     }
@@ -184,6 +190,23 @@ public class AskAgentPairTests
             Assert.That(answer, Does.StartWith("Error").And.Contain("visitor").And.Contain(HostPairs));
             Assert.That(handler.Requests, Is.Empty);
         });
+    }
+
+    /// <summary>
+    /// A turn held to the default opens the agent it asks held too, so the host that answers keeps it there; a turn
+    /// that isn't held sends no mark.
+    /// </summary>
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task AHeldTurn_OpensTheAgentHeld(bool held)
+    {
+        var handler = Peer();
+
+        await AskAsync(handler, "testprod", TestPairs.Model, TestPairs.Effort, held: held);
+
+        var opening = JsonDocument.Parse(handler.Requests[0].Body!).RootElement;
+        bool sentHeld = opening.TryGetProperty("default_pair_only", out var mark) && mark.GetBoolean();
+        Assert.That(sentHeld, Is.EqualTo(held));
     }
 
     /// <summary>

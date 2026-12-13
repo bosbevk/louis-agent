@@ -224,6 +224,25 @@ public class LookupAskTests
     }
 
     /// <summary>
+    /// A turn held to the default opens its lookup agent held too, so the host that answers keeps it there; a turn
+    /// that isn't held sends no mark.
+    /// </summary>
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task AHeldTurn_OpensItsLookupAgentHeld(bool held)
+    {
+        var creates = new List<JsonDocument>();
+
+        using (CooksTurn())
+        using (TurnIdentity.Use(TurnIdentity.Of(Testprod) with { HeldToTheDefault = held }))
+            await Tools(Peer(creates)).AskLookupAgent(Address, "FetchUrl", "a page");
+
+        var body = creates.Single().RootElement;
+        bool sentHeld = body.TryGetProperty("default_pair_only", out var mark) && mark.GetBoolean();
+        Assert.That(sentHeld, Is.EqualTo(held));
+    }
+
+    /// <summary>
     /// A lookup agent's answer reads the same whatever it used: on a replay its usage is zero, and the subagent's next
     /// request must still match its recording.
     /// </summary>
