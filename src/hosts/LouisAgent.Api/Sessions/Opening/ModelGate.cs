@@ -1,10 +1,8 @@
 using LouisAgent.Abstractions.Messages;
-using LouisAgent.Api.Endpoints.Routing;
 using LouisAgent.Api.Messages;
 using LouisAgent.Api.Messages.Holes.Pairs;
 using LouisAgent.Api.Sessions.Owners;
 using LouisAgent.Core.Config.Models;
-using LouisAgent.Core.Usage.Records;
 
 namespace LouisAgent.Api.Sessions.Opening;
 
@@ -34,14 +32,13 @@ internal static class ModelGate
     }
 
     /// <summary>
-    /// Once its owner is known: only a keyed chat answering to the key alone, and marked as no visitor's, leaves the
-    /// default, so a person's chat and a visitor's hold the chats asked for from them to it too.
+    /// Once its owner is known: only a keyed chat that isn't held to the default leaves it, so a person's chat, a
+    /// visitor's and one asked for held, here or from another server, hold the chats asked for from them to it too.
     /// </summary>
-    public static string? CheckOpening(ModelPair? pair, ModelPairs pairs, SessionCaller caller, UsageTags? tags,
-        ChatOwner owner)
+    public static string? CheckOpening(SessionRequest asked, ModelPairs pairs, SessionCaller caller)
     {
-        if (pairs.IsDefault(pair)) return null;
-        bool operatorsOwn = caller.Keyed && tags?.Service != OpenDoor.LedgerService && owner == ChatOwner.KeyOnly;
+        if (pairs.IsDefault(asked.Pair)) return null;
+        bool operatorsOwn = caller.Keyed && !asked.HeldToTheDefault;
         return operatorsOwn ? null : NeedsTheOperator(pairs);
     }
 

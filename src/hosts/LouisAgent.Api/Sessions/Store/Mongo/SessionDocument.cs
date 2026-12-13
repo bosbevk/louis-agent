@@ -12,8 +12,9 @@ namespace LouisAgent.Api.Sessions.Store.Mongo;
 
 /// <summary>
 /// How a chat opened, as the <c>sessions</c> collection keeps it: the request's fields one by one, a visitor's
-/// day tag, who the chat answers to and the pair it runs on among them, the stream's format by its wire name, the
-/// system prompt it opened with, and the chat's last activity, which its TTL index reads.
+/// day tag, who the chat answers to, the pair it runs on and whether it was asked for held to the default among them,
+/// the stream's format by its wire name, the system prompt it opened with, and the chat's last activity, which its
+/// TTL index reads.
 /// </summary>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0048-mongo-through-records.md">ADR 0048: MongoDB goes through records</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0046-dates-are-utc.md">ADR 0046: dates are UTC</seealso>
@@ -42,6 +43,8 @@ internal sealed record SessionDocument(
     [property: BsonElement("owner_user")] string? OwnerUser,
     [property: BsonElement("owner_secret_hash")]
     string? OwnerSecretHash,
+    [property: BsonElement("default_pair_only")]
+    bool DefaultPairOnly,
     [property: BsonElement("system_prompt")]
     string SystemPrompt,
     [property: BsonElement("opened_at"), BsonDateTimeOptions(Kind = DateTimeKind.Utc)]
@@ -60,7 +63,7 @@ internal sealed record SessionDocument(
             tags.Task, tags.Run, tags.Service, tags.Parent, tags.Visitor, request.Opener?.UserId,
             request.Opener?.TenantId,
             request.Identity, session.AdmittedAs, session.VisitorKey, request.Owner?.UserId, request.Owner?.SecretHash,
-            session.SystemPrompt,
+            request.DefaultPairOnly, session.SystemPrompt,
             session.OpenedAt.UtcDateTime,
             session.OpenedAt.UtcDateTime);
     }
@@ -78,7 +81,8 @@ internal sealed record SessionDocument(
         ModelPair.TryParse(Model, Effort, out var pair);
         // A format that doesn't read only fills the request's place: the chat it names never opens again.
         var request = new SessionRequest(Toolsets, tags, Depth, Role, place, pair, Tool, format ?? StreamFormat.Claude,
-            null, opener, Identity, new ChatOwner(OwnerUser, OwnerSecretHash));
+            null, opener, Identity, new ChatOwner(OwnerUser, OwnerSecretHash))
+        { DefaultPairOnly = DefaultPairOnly };
         return new StoredSession(Id, request, new DateTimeOffset(OpenedAt, TimeSpan.Zero), SystemPrompt, AdmittedAs,
             VisitorKey)
         { Unreadable = UnreadableOf(formatRead) };

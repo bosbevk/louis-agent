@@ -127,11 +127,11 @@ internal sealed partial class SessionHandlers(AgentHostContext host, ApiLimits l
         if (await OpeningOwner.ForAsync(sessions, caller, parent, opener, visitor, cancellationToken) is not
             { } owner)
             return RefuseUnknownSession(parent!);
-        if (ModelGate.CheckOpening(pair, engines.Pairs, caller, tags, owner.Owner) is { } held)
-            return RefuseBadRequest(held);
         var asked = new SessionRequest(request?.Toolsets, tags, request?.Depth ?? 0, request?.RoleOrNull(),
             request?.Place(), pair, request?.Tool, format, replay, opener, request?.IdentityOrNull(),
-            owner.Owner);
+            owner.Owner)
+        { DefaultPairOnly = request?.DefaultPairOnly ?? false };
+        if (ModelGate.CheckOpening(asked, engines.Pairs, caller) is { } held) return RefuseBadRequest(held);
         AgentSession session;
         try
         {
@@ -283,11 +283,12 @@ internal sealed partial class SessionHandlers(AgentHostContext host, ApiLimits l
         List<string> toolsets = who is null ? [] : [.. engines.Catalog.ToolsetsOf(who)];
         // Optional: an instance with no Agent:AgentPeers leaves it out, and the visitor still gets the identity.
         if (who is { Calls.Count: > 0 }) toolsets.Add($"{AgentSessions.AgentsToolset}{ToolsetCatalog.OptionalMark}");
-        // An operator's run (an eval) keeps its run, its task and its recording, and is no visitor's session.
+        // An operator's run (an eval) keeps its run, its task and its recording, and is no visitor's session; a run
+        // asked for held stays held, since the mark only narrows.
         if (operatorsRun)
             return new CreateSessionRequest(request?.Task, request?.Run, null, toolsets, Location: request?.Location,
                 TimeZone: request?.TimeZone, Model: request?.Model, Effort: request?.Effort, Replay: request?.Replay,
-                Identity: identity);
+                Identity: identity, DefaultPairOnly: request?.DefaultPairOnly ?? false);
 
         return new CreateSessionRequest(null, null, OpenDoor.LedgerService, toolsets, Location: request?.Location,
             TimeZone: request?.TimeZone, Identity: identity);

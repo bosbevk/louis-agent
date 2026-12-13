@@ -20,8 +20,9 @@ namespace LouisAgent.Api.Tests.Sessions.Opening;
 
 /// <summary>
 /// Only the operator, with the key, may open a chat on a pair other than the host's default, and an open identity only
-/// in an eval run; a visitor, a signed-in person and the chats asked for from theirs stay on the default, each told why
-/// and which pair they may use, and a chat of theirs brought back off the default answers as gone.
+/// in an eval run; a visitor, a signed-in person, the chats asked for from theirs and a chat asked for held stay on the
+/// default, each told why and which pair they may use, and a chat of theirs brought back off the default answers as
+/// gone.
 /// </summary>
 public class ModelGateTests
 {
@@ -42,7 +43,9 @@ public class ModelGateTests
         KeyedChildOfAPersonsChat,
         KeyedLookupUnderAPersonsChat,
         KeyedChildOfAVisitorsChat,
-        KeyedChildOfAPersonsGoneChat
+        KeyedChildOfAPersonsGoneChat,
+        KeyedOpeningMarkedHeld,
+        KeyedRunAtTheDoorMarkedHeld
     }
 
     /// <summary>
@@ -56,6 +59,8 @@ public class ModelGateTests
     [TestCase(Opener.KeyedLookupUnderAPersonsChat, "Only the operator")]
     [TestCase(Opener.KeyedChildOfAVisitorsChat, "Only the operator")]
     [TestCase(Opener.KeyedChildOfAPersonsGoneChat, "Only the operator")]
+    [TestCase(Opener.KeyedOpeningMarkedHeld, "Only the operator")]
+    [TestCase(Opener.KeyedRunAtTheDoorMarkedHeld, "Only the operator")]
     public async Task AnotherPair_IsRefused_NamingOnlyTheDefault(Opener opener, string reason)
     {
         await using var app = await StartAsync(new InMemorySessionStore());
@@ -75,6 +80,8 @@ public class ModelGateTests
     [TestCase(Opener.KeyedLookupUnderAPersonsChat)]
     [TestCase(Opener.KeyedChildOfAVisitorsChat)]
     [TestCase(Opener.KeyedChildOfAPersonsGoneChat)]
+    [TestCase(Opener.KeyedOpeningMarkedHeld)]
+    [TestCase(Opener.KeyedRunAtTheDoorMarkedHeld)]
     public async Task NamingTheDefault_Opens(Opener opener)
     {
         await using var app = await StartAsync(new InMemorySessionStore());
@@ -166,6 +173,15 @@ public class ModelGateTests
                 {
                     Depth = 1,
                     Parent = await PersonsGoneChatAsync(app)
+                }, keyed: true),
+            Opener.KeyedOpeningMarkedHeld => await SendAsync(app, Files(model, effort) with { DefaultPairOnly = true },
+                keyed: true),
+            Opener.KeyedRunAtTheDoorMarkedHeld => await SendAsync(app,
+                Guided(model, effort) with
+                {
+                    Task = "task_1",
+                    Run = "eval_1",
+                    DefaultPairOnly = true
                 }, keyed: true),
             _ => throw new ArgumentOutOfRangeException(nameof(opener), opener, null)
         };

@@ -23,6 +23,18 @@ public class SessionRequestJsonTests
         }
         """);
 
+    /// <summary>A held sub-session's opening on the wire: every field, and the mark last, by its own name.</summary>
+    private static readonly string HeldSubSessionJson = Compact(
+        """
+        {
+          "task": "sub-session:alpha", "run": "run-1", "service": "svc", "toolsets": ["alpha"], "depth": 1,
+          "parent": "turn-1", "location": "Cape Town", "time_zone": "Africa/Johannesburg", "model": null,
+          "effort": null, "tool": null, "role": "alpha-cook", "stream": null,
+          "replay": { "web": "record", "of": "run-1/task-1", "model": false }, "identity": null,
+          "default_pair_only": true
+        }
+        """);
+
     /// <summary>The browser's opening on the wire: its own fields, the rest null.</summary>
     private static readonly string BrowserJson = Compact(
         """
@@ -76,6 +88,24 @@ public class SessionRequestJsonTests
     [Test]
     public void ASubSessionsOpening_WritesTheNamesTheApiReads() =>
         Assert.That(Written(SubSession()), Is.EqualTo(SubSessionJson));
+
+    /// <summary>
+    /// An opening held to the default pair says so as <c>default_pair_only</c>, and reads back held; one that isn't
+    /// leaves the mark out, as the opening above shows.
+    /// </summary>
+    [Test]
+    public void AHeldOpening_WritesTheMark_AndReadsBackHeld()
+    {
+        string json = Written(SubSession() with { DefaultPairOnly = true });
+
+        var read = JsonSerializer.Deserialize<CreateSessionRequest>(json, JsonSerializerOptions.Web);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(json, Is.EqualTo(HeldSubSessionJson));
+            Assert.That(read!.DefaultPairOnly, Is.True);
+        });
+    }
 
     /// <summary>The browser's opening: the toolsets, where the user is and who answers; the rest left null.</summary>
     [Test]

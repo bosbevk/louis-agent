@@ -40,6 +40,22 @@ public class SessionDocumentTests
         });
     }
 
+    /// <summary>
+    /// A chat opened held to the default pair reads back held, so brought back it still runs its agents on the
+    /// default; one that wasn't reads back free.
+    /// </summary>
+    [Test]
+    public void TheDocument_ReadsBackHeld_AsItWasOpened()
+    {
+        var held = OnSonnet() with { Opening = OnSonnet().Opening with { DefaultPairOnly = true } };
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(SessionDocument.Of(held).ToStored().Opening.DefaultPairOnly, Is.True);
+            Assert.That(SessionDocument.Of(OnSonnet()).ToStored().Opening.DefaultPairOnly, Is.False);
+        });
+    }
+
     /// <summary>A document with neither pair word, or with both read, reads back with nothing unreadable.</summary>
     [Test]
     public void ADocumentOnNoPairOrOnAPair_HasNothingUnreadable()

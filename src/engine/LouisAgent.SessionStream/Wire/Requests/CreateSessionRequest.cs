@@ -5,7 +5,8 @@ namespace LouisAgent.SessionStream.Wire.Requests;
 /// <summary>
 /// What you send to open a session: its toolsets, its role, the model it runs on as a model word and an effort word,
 /// who answers, where the user is, and tags for the usage ledger, kept short and printable. Depth is 1 when another
-/// agent opens it as a sub-session, 2 for a lookup agent.
+/// agent opens it as a sub-session, 2 for a lookup agent; <c>default_pair_only</c>, sent only when true, holds the
+/// session and every agent it asks to the host's default pair.
 /// </summary>
 /// <remarks>
 /// Data Transfer Object (Fowler, PoEAA), shared: the API reads it, and core's sub-sessions and the browser write it,
@@ -30,7 +31,10 @@ public sealed record CreateSessionRequest(
     string? Role = null,
     string? Stream = null,
     ReplayRequest? Replay = null,
-    string? Identity = null)
+    string? Identity = null,
+    [property: JsonPropertyName("default_pair_only")]
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    bool DefaultPairOnly = false)
 {
     /// <summary>The caller's UUID on an idempotent peer session create.</summary>
     public const string OperationHeader = "X-Session-Operation";
