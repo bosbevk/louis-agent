@@ -837,6 +837,38 @@ raw bytes as `unreadable`. Keys the tool doesn't declare are counted and hashed,
 what the model sent, captured before the tool checked it, so it may be refused, it may hold a person's details, and
 it proves neither that the tool accepted it nor that anything ran.
 
+A call's line also says who acted, for whom, under what, and why. When a turn starts, the engine opens a
+`TurnAuthority` for it: the agent whose turn it is, and the host's approval policy by its class name, or none. The
+call's `attribution` then holds four things. The agent. The principal, whom the call was for, read from
+`TurnPrincipal`, which the host sets around a turn as it sets the visitor mark: a visitor, a shared key, an account,
+or the person at this machine, and *unattributed* when the host named no one, since the engine never guesses; a
+visitor's turn always records a visitor. The authority, what let the call run: the policy, no policy, a person's
+answer with its request's id, an approval remembered for the chat with the id of the first request it stands on, or
+*ungated* when no tool loop stood in front of the call, as when the MCP server calls a tool. A rule's yes is never
+written as a person's, and an approval names only the first call it lets run in its turn, so a model that repeats the
+same call later in that turn runs under the policy. And the cause, why the turn ran, from `UsageTags.Cause`, which the
+host sets on the turn's scope; the same tag goes on the turn's ledger rows, every message the engine sends another
+agent carries it on, and it is never the session's id.
+
+Decisions about a call are lines of their own, `decision`, each written where it happens and before anything it
+allows. A call the policy refuses is a `refused` line, or `refusedToVisitor` for an ask in a visitor's turn, written
+by `RefusedTool` through the audit inside the tool before the model hears the refusal; a refusal the record can't take
+tells the model the audit is unavailable. Once one call of a round needs a person, Microsoft's tool loop turns every
+call of that round into a request for approval, and `TurnDecisions` writes an `asked` line for each before a host is
+shown it or the chat keeps it, a request the record can't take stopping the turn. A request can name a tool the turn
+doesn't have, when the model misspells one; its line comes from the registry's own sink, its arguments all counted and
+hashed, and the made-up name kept in `tool` only when it has a tool name's shape, otherwise only its hash, in
+`toolHash`. A request whose call isn't a function call has no line the record can write, so it stops the turn. When a
+person's answers take effect, `GivenAnswers` holds each with whom the host named and when, by the audit's clock, and
+the next turn writes an `approved`, `approvedForThisChat`, `rejected` or `writtenOver` line for each, with
+`answeredAt`, before the model is asked or any approved call runs. An answer whose line can't be written stops its
+own turn, and its call never runs; a later turn writes it after closing that call, and while it still can't, logs a
+warning and goes on, since the answer can allow nothing more. A call let through by an approval for the chat, which
+`ApprovedForThisChat` keeps by tool and arguments with the first request that approved it, is a `remembered` line
+naming that `firstRequest`, and its call's line names the same. A decision line keeps a refusal's or an ask's
+arguments the way a call's line does, and the strict reader refuses one whose `answeredAt`, `firstRequest`, `tool` or
+`toolHash` is out of place.
+
 The hashes are HMAC-SHA-256 under one key, `AuditHashKey`. An operator's turn hashes under `Agent:AuditHashKey`, 32 to
 64 random bytes in base64, when the host sets it, and under a key made for the process otherwise. A visitor's turn,
 which the API marks before the engine runs, hashes every value, marked or not, and always under the process's key,
@@ -865,13 +897,14 @@ an envelope, `{"v":1,"seq":n,"prev":"…","record":{…},"hash":"…"}`. Its has
 line's own bytes from its first brace to the end of the record, so the sequence, the previous hash and the record
 are all covered, and nothing is ever serialised again to check it. One strict reader reads a line back, in its fixed
 order, refusing a duplicate key or anything after it. Inside the envelope each record names its `kind` and its kind's
-`schema` first: `call` for a tool call's start or end, `writer` for a writer's claim, both schema 1. `AuditEventReader`
+`schema` first: `call` for a tool call's start or end at schema 2, `decision` for a decision about a call and
+`writer` for a writer's claim, both at schema 1. `AuditEventReader`
 is the one way a record is read back, and it refuses a kind, a schema, a field or a missing field it doesn't know,
 saying why. A record is turned into bytes before the store's turn, so one that can't be written refuses its one call
 and the sink goes on. A write that fails marks the sink broken, and every tool of the process is refused until it
 starts again, so nothing is ever written past a line the disk may not hold. The format's contract,
-`format-2.contract.json` beside core's tests, pins every kind's shape, and no update switch rewrites it: a change to
-what a line may hold raises `AuditFormat` in the same commit.
+`format-3.contract.json` beside core's tests, pins every kind's shape, and no update switch rewrites it: a change to
+what a line may hold raises `AuditFormat` in the same commit. Format 2's contract and fixture stay beside it, frozen.
 
 The sink also remembers the last line its process wrote, counted once the store has taken it. If the store's end is
 ever below that line, the record went back under the process, as it does when its folder is moved aside and a fresh
@@ -879,9 +912,9 @@ one laid in its place, so the sink breaks the same way, naming the line it had r
 exact copy laid back, or a cut made while no process runs, isn't caught.
 
 The default store, `AuditFileStore`, is given an audit folder and keeps its files in the folder of its format inside
-it, `format-2/`, named by `AuditFormat`. Lines of another shape get a folder of their own, so two shapes never share
-one chain, and lines of an earlier format at the audit folder's top are left as they are and never read. In
-`format-2/` the store writes monthly files, `audit-YYYY-MM.jsonl`, and the chain runs on across months. Before it
+it, `format-3/`, named by `AuditFormat`. Lines of another shape get a folder of their own, so two shapes never share
+one chain, and lines of an earlier format, at the audit folder's top or in `format-2/`, are left as they are and
+never read. In `format-3/` the store writes monthly files, `audit-YYYY-MM.jsonl`, and the chain runs on across months. Before it
 makes or opens anything, it walks the format's folder and each folder above it, and refuses one that is a link or a
 reparse point, naming it, since the record would be written wherever the link leads. A segment that is a file link,
 one leading nowhere among them, is refused the same way whenever the segments are read, at opening, before every
@@ -938,17 +971,17 @@ Waiting is bounded, the work is not. A writer that can't get `append.lock` withi
 process holds it and is paused, refuses: at start the host doesn't start, and during a call the model reads that the
 audit is unavailable. That refusal never marks the sink broken, since nothing was written.
 
-`AuditVerifier.Verify` is given an audit folder, reads its `format-2/` back and names the first place its chain
+`AuditVerifier.Verify` is given an audit folder, reads its `format-3/` back and names the first place its chain
 breaks: an edited line, a removed one, a reordering, or torn bytes no later segment names. A copy of the audit folder
-verifies as the original does. An audit folder with no `format-2/`, or one whose `format-2/` holds no segment, is
-refused, naming it, rather than called intact, and so is a `format-2/` that is a link. Each record of the chain is
+verifies as the original does. An audit folder with no `format-3/`, or one whose `format-3/` holds no segment, is
+refused, naming it, rather than called intact, and so is a `format-3/` that is a link. Each record of the chain is
 read through `AuditEventReader`, so a whole, chained line whose record doesn't read breaks the chain there, as
 `RecordUnreadable`, with the reader's reason. A verdict lists each writer's lines under the claim it had stated by
 then; its lines before the claim, and a sink's never opened, have none. A copied folder still names the file system
 its writer read it as. Every verdict also says what it can't prove. A chain finds an edit, but not a cut end or a
 whole file written again, which needs a checkpoint outside the writer. A line's durability is only what its writer
-asserted at open. And lines of an earlier format, at the audit folder's top, aren't examined, even when every
-`format-2` line verifies.
+asserted at open. And lines of an earlier format, at the audit folder's top or in `format-2/`, aren't examined,
+even when every `format-3` line verifies.
 
 What the disk guarantees differs by where the audit folder is, and the sink says which, as three facts. On Linux, on
 a supported file system (ext2, ext3, ext4, xfs or btrfs), all three hold: the data was acknowledged, it reached
@@ -1052,7 +1085,7 @@ This part is for looking things up: every folder and file of core, and what's in
 | `Audit/Hashing/` | `AuditHashKey`, the key values hash under (`Agent:AuditHashKey`, else the process's own) and its id, and `AuditHashKeySource` |
 | `Audit/Integrity/` | `AuditEnvelope` and `AuditLine` (a line's exact bytes), `ChainHash`, `ChainTip` (where a chain ends) and `TornBytes`; in `Reading/` the strict `EnvelopeReader`, `TornReader` and `EnvelopeProblem`, and `AuditEventReader`, the one strict reader of a line's record |
 | `Audit/Sinks/` | `IAuditSink`, what an engine is handed; `ChainedAuditSink`, the chain and the broken rule over an `IAuditStore`; `NoAuditSink`, never ready; `AuditUnavailableException` |
-| `Audit/Files/` | The default store: `AuditFileStore`, `AuditFormat` (`format-2`, the folder its lines are kept in), `AuditFolder` (the folder's full path, and its refusal of a link on the way to it), `AuditGate` (one per folder in a process), `WriterLock` and `AuditRecovery`; in `Segments/` the files' names, their refusal of a segment that is a link, and their lines as on the disk |
+| `Audit/Files/` | The default store: `AuditFileStore`, `AuditFormat` (`format-3`, the folder its lines are kept in), `AuditFolder` (the folder's full path, and its refusal of a link on the way to it), `AuditGate` (one per folder in a process), `WriterLock` and `AuditRecovery`; in `Segments/` the files' names, their refusal of a segment that is a link, and their lines as on the disk |
 | `Audit/Verification/` | `AuditVerifier.Verify(audit)`, its `AuditVerdict` with each writer's `WriterLines`, the `ChainBreak` and `ChainProblem` it names, `TornTail` and the `AuditLimit`s every verdict carries |
 | `Audit/Platform/` | `IFileLock` and `OsFileLock`, `IFolderSync` and `OsFolderSync`, and `AuditGuarantee`, the three facts a flushed write gives in a folder, by its OS and its file system, read with `FileSystemOf`; `OsFamily`, the OS a writer's claim names |
 | `Hosting/Audit/AuditRecord.cs` | `Open`: the program's own sink, else the file in `FolderOf` the settings (`Agent:AuditDirectory`, else `Agent:LogDirectory`'s `audit/`), opened at start with its writer's claim and its guarantee logged; neither stops the host |
@@ -1157,10 +1190,12 @@ The browser's address check can be beaten by DNS rebinding. The check looks a na
 again, so the second answer can differ from the one we checked. A Web Worker's socket isn't blocked either. One
 egress proxy that looks a name up only once would close both holes; that's F42.
 
-The audit record says which tool ran, with what, and what became of it, but not yet who allowed it or why the turn
-ran; that is F42.3.5, and every host passing who decided is F42.3.3. Until then, a host with its `Auth` off records
-a caller with no key whom no open door let in as the operator, so the fields the packs mark `[ReadableInAudit]` are
-kept readable for that caller too. No program prints the verifier's verdict yet, so checking a
+No host names a principal yet, so every line's principal is *unattributed* outside a visitor's turn, until every host
+passes who called; that is F42.3.3. Until then, too, a host with its `Auth` off records a caller with no key whom no
+open door let in as the operator, so the fields the packs mark `[ReadableInAudit]` are kept readable for that caller
+too. After a restart, an answer the host had saved whose line wasn't written yet is never written, so the record
+shows the request with no answer, though its call never runs; and a remembered line in a chat brought back names no
+one, since the saved chat doesn't keep who first answered. No program prints the verifier's verdict yet, so checking a
 folder by hand means calling `AuditVerifier.Verify` from code. The chain can't find a cut end or a file written
 again from the start, and the MCP server's skill documentation tool isn't recorded (part 20). A writer's claim keeps
 what it asserted at open, never what the disk did, so every verdict says a line's durability is unproved beyond

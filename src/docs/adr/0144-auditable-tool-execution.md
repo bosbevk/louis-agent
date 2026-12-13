@@ -6,7 +6,9 @@ the parent, his picks A to I for F42.3.1, and his weaker contract for Windows af
 and the verifier can't establish the guarantee a record was written under; his pick on the boundary review of #697:
 the audit store is mounted apart from every path the agent's tools can change); 2026-12-08 (F42.3.2, Louis's picks
 7, 11 and 15: what is kept of an argument, each record's kind and schema, the format's folder, and the writer's
-claim) · **Builds on**
+claim); 2026-12-13 (F42.3.5, Louis's answers of that day and his picks during its build: decisions on the record
+where they happen, the attribution on every line, the cause per turn, a made-up tool name readable only when
+tool-shaped and its hash in a field of its own, and a late answer retried without stopping a turn) · **Builds on**
 [0004](0004-arguments-as-data.md) and [0005](0005-guard-the-context.md)
 
 ![0144 at a glance: every tool call goes through one audit record, kept apart from the ledger and the logs; an effect's start is on the disk before it runs; with no sink no tool runs; an effect whose end is lost is unknown, never failed; the chain finds an edit but not a cut end; a record is not an approval](diagrams/0144-auditable-tool-execution.svg)
@@ -61,6 +63,20 @@ and the logs. The host only says where.
   visitors' equal values can be linked while their process runs, and so can a visitor's and an operator's when the
   host sets no key. `Agent:AuditHashKey` sets the operators' key, 32 to 64 random bytes in base64; the key is split
   so a line's key id is never the hash of a value, and it is never written or logged.
+- **Every decision about a call is on the record before anything it allows runs.** A refusal is written when the
+  call comes, a request for approval before a person is shown it, and a person's answer when it takes effect,
+  before the model is asked; a decision that can't be written stops what it would allow. A request names a tool
+  the turn may not have, since the tool loop puts every call of a round to the person once one needs approval, so
+  its line keeps a made-up name readable only when it has a tool name's shape, letters, digits, `_` and `-` up to
+  64, and otherwise its keyed hash in a field of its own, never in the name's place. An answer whose line can't be
+  written stops its own turn and its call never runs; a later turn writes it after closing that call, keeping when
+  the person answered, and while it still can't, the turn goes on with a warning, since the answer can allow
+  nothing more.
+- **Every line says who acted, for whom, under what, and why.** Every line says the agent that acted; the principal
+  its host named, never inferred, and in a visitor's turn always a visitor; the authority, a named policy, no
+  policy, an answer, or a remembered approval by its first request's id, or no gate; and the turn's cause when its
+  host set one, never the session's id in its place. A shared key is a shared credential, never a person, and a
+  remembered approval keeps its first authority. An approval names only the first call it lets run in a turn.
 - **Every effect is known.** A tool method the engine describes is refused, when its function is made, unless it
   declares its effect with `[ToolEffect]`. A function the engine didn't describe, such as one a host's discovery
   hands in, keeps the worst case, and its line says the effect was assumed.
