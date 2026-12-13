@@ -152,6 +152,15 @@ renderer's event-handler numbers, a thinking block's seconds, and the line break
 page split into components keeps its golden. A space between tags stays, since it can be seen. They run with the
 invariant culture, so they never depend on the machine.
 
+**Two goldens are never rewritten by the switch.** Each is a security contract, so a change to it is edited by hand,
+in the commit that makes it, where a reviewer reads it line by line. The first is the audit record's contract,
+`format-2.contract.json` beside `AuditContractTests` in `src/tests/engine/LouisAgent.Core.Tests/Audit/Records/`: it
+pins what a line of the record may hold, and a change to that is a new format, with a contract file of its own. The
+second is the packs' readable fields, `ReadableFields.golden.txt` beside `ReadableFieldsTests` in
+`packs/tests/LouisAgent.Packs.Rules.Tests/Audit/`: every argument a pack's tool lets the audit keep readable, one line
+each. Neither test reads `LOUIS_UPDATE_GOLDEN`. Each writes what this build found to `louis-agent-audit/` under the
+temp folder and names that file when it fails, so the hand edit can start from a copy.
+
 ## Keep the rule tests green
 
 A few tests check the code's shape, not its behaviour. When one fails, the change broke a rule; fix the change, not the

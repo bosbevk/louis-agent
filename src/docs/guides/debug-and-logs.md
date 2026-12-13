@@ -81,7 +81,9 @@ whether that was declared or assumed, what it was given, and how it ended, but n
 mostly hashes. Each argument the tool declares is a typed entry with its keyed hash and its length in bytes, and its
 value is kept readable only where the tool marks it `[ReadableInAudit]`, up to 256 characters, never a value holding
 `://`, and never anything in a visitor's turn. Keys the tool doesn't declare are only counted and hashed. The packs
-mark nothing yet, so today every pack argument is a hash.
+mark the fields that name what a call worked on, such as a workspace path, a branch, a project or a run's id, so
+those read as plain text in an operator's turn, while a file's contents, a message or a search's words stay hashes.
+Each pack's design doc lists what its tools keep readable.
 
 You can still match calls without any key: under one `hashKeyId`, two equal hashes mean the two calls sent the same
 value. Checking a value you already know is another matter, and it works only when the host set `Agent:AuditHashKey`.

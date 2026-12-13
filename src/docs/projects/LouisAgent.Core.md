@@ -1158,8 +1158,9 @@ again, so the second answer can differ from the one we checked. A Web Worker's s
 egress proxy that looks a name up only once would close both holes; that's F42.
 
 The audit record says which tool ran, with what, and what became of it, but not yet who allowed it or why the turn
-ran; that is F42.3.5, and every host passing who decided is F42.3.3. No pack marks an argument `[ReadableInAudit]`
-yet, so every pack argument is hashed until F42.3.6. No program prints the verifier's verdict yet, so checking a
+ran; that is F42.3.5, and every host passing who decided is F42.3.3. Until then, a host with its `Auth` off records
+a caller with no key whom no open door let in as the operator, so the fields the packs mark `[ReadableInAudit]` are
+kept readable for that caller too. No program prints the verifier's verdict yet, so checking a
 folder by hand means calling `AuditVerifier.Verify` from code. The chain can't find a cut end or a file written
 again from the start, and the MCP server's skill documentation tool isn't recorded (part 20). A writer's claim keeps
 what it asserted at open, never what the disk did, so every verdict says a line's durability is unproved beyond

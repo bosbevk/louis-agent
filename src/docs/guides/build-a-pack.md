@@ -139,8 +139,11 @@ paragraph a pack, so the next reader can check each answer.
 
 The engine reads the attribute once, when it makes the tool's function, and puts a `ToolEffect` on the function. The
 MCP server publishes it as the tool's four annotations, and an approval policy reads the same thing; neither looks at
-the attribute itself. A tool with no `[ToolEffect]` reads as MCP's defaults, destructive and open-world, so a
-forgotten declaration gets more care, never less. `EveryToolDeclaresItsEffectTests` fails on such a tool all the same.
+the attribute itself. A method with no `[ToolEffect]` is refused when the engine makes its function, and the error
+names the tool and its class, so a forgotten declaration never runs with its effect unknown. Only a function the
+engine didn't describe from a method keeps MCP's defaults, destructive and open-world, and its audit line says the
+effect was assumed. `EveryToolDeclaresItsEffectTests` catches a forgotten declaration in your pack's tests, before
+any host meets it.
 
 The effect also decides how the engine's audit record writes each call down
 ([ADR 0144](../adr/0144-auditable-tool-execution.md)). A read gets one record when it ends. Anything that isn't
@@ -155,6 +158,51 @@ failure.
 
 `ParallelSafe`, on the toolset in step 4, answers a different question: whether a round's calls may run at once. It
 says nothing about what a tool does to the world, and no code reads one from the other.
+
+### Say what the audit may keep readable
+
+Every call's line in the audit record keeps each argument as a keyed hash and its length. A keyed hash is a
+fingerprint: two calls that sent the same value show the same hash, but the line never shows the value. That's
+enough to match calls, and not enough for a person to see what a call touched. So a tool may let one field be kept
+as it was sent, by marking its parameter `[ReadableInAudit]` (`LouisAgent.Abstractions.Tools.Audit`):
+
+```csharp
+public string SwitchBranch([Description("Name of the branch to switch to")] [ReadableInAudit] string branchName)
+```
+
+Mark a parameter only when it names the operation's target in the agent's own world. A workspace-relative path, a
+branch or a ref, a remote's name, a project and its configuration, a script's path, a doc's path and a run's id all
+qualify: each says what the call worked on, and none copies what it used. A flag that says how the operation ran is
+marked; a flag that is a verdict is not. So git's `force` on a push and `abort` on a rebase are marked, while the
+triage pack's `happy` on a review stays hashed. Never mark a free text, a person's words or details, a file's
+contents, a commit or stash message, a config value, a search's words, a URL or a secret. A spreadsheet's sheet name
+counts as the file's contents, so `ReadTable` keeps its path readable and hashes its `sheet`.
+
+The engine holds part of that rule for you. It reads the marks once, when it makes the tool's function, and stops
+the host, naming the tool and the field, on a mark that sits on anything but a string, a flag or an enum, or on a
+field named for a secret (`key`, `token`, `password` and the rest, as whole words). So a number, a date or a list can't be marked at all. A marked
+text is kept up to `Limits:Host:AuditReadableCharacters`, 256 characters at most, and a longer one is cut on a whole
+character with the whole value's hash beside it. A value holding `://` is hashed whole, in every turn, since a URL
+can carry a password: a remote of `https://x-access-token:…@github.com/…` keeps no part of its token. A remote given
+as an address without `://` (git's scp-like `user@host:path`, a remote helper's `transport::address`, or a local
+path) is kept readable as the model sent it, up to the cap; only a value holding `://` is hashed. And in a visitor's
+turn, every value is hashed, marked or not.
+
+A readable value is what the model sent, before your tool checked it. The tool may still refuse it, so its presence
+on a line proves neither that the call was accepted nor that anything ran. Who counts as a visitor is the host's to
+say, too. A host run with its `Auth` setting `off` records a caller with no key as the operator, so the fields you
+mark are kept readable for that caller as well. That holds until every host says who called (F42.3.3).
+
+Every readable field of every pack is listed in one file, `ReadableFields.golden.txt` in
+`packs/tests/LouisAgent.Packs.Rules.Tests/Audit/`, one sorted line each as `pack: Class.Method: field`. Its test,
+`ReadableFieldsTests.EveryReadableField_IsInTheGolden`, reads the marks from each tool's function as the engine makes
+it and compares. When you add a mark or take one off, it fails naming each line added and each removed, and writes
+the list it found to `louis-agent-audit/ReadableFields.golden.txt` under the temp folder. The update switch never
+rewrites this file. Edit it by hand in the commit that changes the mark, so the reviewer reads the change as a line.
+`PackArgumentsTests`, beside it, is where a case goes that reads a call of your tool's real function the way the
+audit does, without ever running the tool, and checks the marked value is kept and its neighbours hashed.
+
+The rule and its reasons are [ADR 0144](../adr/0144-auditable-tool-execution.md)'s.
 
 ## 3. Write the guide
 
@@ -396,9 +444,10 @@ Last is a golden of the pack's texts, so a changed word the model reads is a cha
 (`Messages/CalculatorToolMessageSnapshotTests.cs` and its JSON). Regenerate it with `LOUIS_UPDATE_GOLDEN=1`, and
 review the diff.
 
-Three checks come for free once the pack is in `EveryPack`, all in `packs/tests/LouisAgent.Packs.Rules.Tests`.
+Four checks come for free once the pack is in `EveryPack`, all in `packs/tests/LouisAgent.Packs.Rules.Tests`.
 `PackConvertibilityTests` checks the shapes in step 2 against the MCP SDK, `EveryToolDeclaresItsEffectTests` fails
-on a tool with no `[ToolEffect]`, and `EveryPromptHasAHeaderTests` checks that its guide opens with its header. A
+on a tool with no `[ToolEffect]`, `ReadableFieldsTests` fails when the `[ReadableInAudit]` marks and its golden differ,
+and `EveryPromptHasAHeaderTests` checks that its guide opens with its header. A
 test in the pack's own tests that holds the effects that matter most is worth writing too, as git's holds `Push`
 open-world and destructive (`GitEffectsTests`). `ArchitectureTests` checks its
 references. Run them with the rest:
@@ -446,6 +495,8 @@ eval is one file of conversations beside the identity it proves: facts told in c
   the pack's design doc says why.
 - [ ] An effect throws `EffectNotAppliedException` only from a check made before anything changed, since the audit
   record then says it failed rather than unknown.
+- [ ] A parameter is marked `[ReadableInAudit]` only when it names the operation's target in the agent's own world,
+  every such one is, and `ReadableFields.golden.txt` in `LouisAgent.Packs.Rules.Tests/Audit` lists each, edited by hand.
 - [ ] Session input (the user's place) also arrives as a parameter.
 - [ ] Outside data is framed as data; output is bounded.
 - [ ] Every text is a message enum member, with a golden of the model-facing ones.

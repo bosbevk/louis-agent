@@ -59,6 +59,12 @@ first.
 Nothing. `Calculate` works out sums in memory and changes no state, so its `[ToolEffect]` says read-only, idempotent
 and closed-world: a policy runs it without asking, and the MCP server says the same to a client.
 
+## What the audit keeps readable
+
+Nothing. The audit record keeps each argument of a call as a keyed hash unless the tool marks it
+`[ReadableInAudit]`, and a list such as `sums` can't be marked at all. The sums are a person's own figures, too, so
+they stay a hash ([Build a pack](../../../src/docs/guides/build-a-pack.md#say-what-the-audit-may-keep-readable)).
+
 ## Who uses it
 
 Puls's cook, for scaling a recipe's amounts: its role file asks for the `calculator` toolset, and Puls names the pack. The
