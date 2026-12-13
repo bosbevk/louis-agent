@@ -111,8 +111,7 @@ records, links, and how big a file that Claude loads may be.
 - **A write-up** (`src/docs/learning/`) closes every piece of work (Louis, 2026-11-13). A feature and a cleanup
   end with their section in the write-up of the GOAL.md skill they teach. A fix ends with its row in the fixes
   table, its symptom and its cause, and no lesson (Louis, 2026-12-03). Claude writes them, for Louis to read
-  afterwards (Louis, 2026-10-19). `WriteUpsTests` holds it. The ones that were owed on that day are listed in the
-  test, so the list can only shrink.
+  afterwards (Louis, 2026-10-19). No test holds it, so the write-up's row in the list is read back by hand.
 
 The docs folded on 2026-10-29 are at the tag `pre-cl24`.
 

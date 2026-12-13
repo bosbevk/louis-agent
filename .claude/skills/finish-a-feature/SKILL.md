@@ -50,8 +50,7 @@ A cleanup (`CL`) finishes by the same list, and so does each child of a parent (
 9. **Write-up** (Louis, 2026-11-13): every feature and cleanup adds its section to the write-up of the skill it teaches
    in [docs/learning/](../../../src/docs/learning) (a new file when the skill has none yet), and its words to that write-up's row
    in the [list](../../../src/docs/learning/README.md): what was built, what was measured, the trade-offs, what didn't work. Claude
-   writes it, for Louis to read afterwards. `WriteUpsTests` fails for a done row no write-up names; the ones owed
-   on 2026-11-13 are listed in it, and that list only shrinks.
+   writes it, for Louis to read afterwards. No test checks it, so read the row back in the list before the commit.
 10. **Fold and delete** (Louis, 2026-10-28): move what lasts in the feature's plan, and in its doc if it has one (how
     it works, its settings, its limits, its open items), into its project's design doc in
     [docs/projects/](../../../src/docs/projects/README.md), its numbers and lessons into the write-up, and any open item into
@@ -70,7 +69,7 @@ of its plans went into the projects' design docs, and the plans were deleted in 
 ## References
 
 - GitHub Issues and the private planning repository, the system of record for work status and plans
-- [The write-ups](../../../src/docs/learning/README.md), held by `WriteUpsTests`
+- [The write-ups](../../../src/docs/learning/README.md), and the list of them
 - [ADR 0013: the documentation's structure](../../../src/docs/adr/0013-documentation-structure.md), why a done plan
   is deleted
 - [The goal's skill map](../../../src/docs/GOAL.md)
