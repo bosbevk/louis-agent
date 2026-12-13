@@ -64,6 +64,31 @@ public class SiteSettingsScriptTests
     }
 
     /// <summary>
+    /// Each site's file gives its sonnet profile the key the store holds for its anthropic profile, so the sonnet
+    /// profile runs on the key the site has for Anthropic.
+    /// </summary>
+    [Test]
+    public void EachSitesFile_GivesTheSonnetProfileTheAnthropicKey()
+    {
+        string folder = Path.Combine(_clone.Elsewhere, "site-secrets");
+        _clone.WriteStore(SiteStore, """{ "Api:ApiKey": "site-key", "Llm:Profiles:anthropic:ApiKey": "model-key" }""");
+        _clone.WriteStore(FrameworkStore,
+            """{ "Api:ApiKey": "framework-key", "Llm:Profiles:anthropic:ApiKey": "model-key" }""");
+        _clone.WriteLines(EnvFile, $"SITE_SECRETS_FOLDER={folder}");
+
+        var run = _clone.RunScript(Script);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(run.ExitCode, Is.Zero, run.Error);
+            Assert.That(File.ReadAllText(Path.Combine(folder, "secrets.site.env")),
+                Does.Contain("Llm__Profiles__sonnet__ApiKey=model-key\n"));
+            Assert.That(File.ReadAllText(Path.Combine(folder, "secrets.framework.env")),
+                Does.Contain("Llm__Profiles__sonnet__ApiKey=model-key\n"));
+        });
+    }
+
+    /// <summary>
     /// A folder that isn't absolute, or sits in the clone or in another repository, or none at all, stops the
     /// script, naming the setting, and nothing is written.
     /// </summary>

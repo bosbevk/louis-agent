@@ -97,6 +97,33 @@ public class SiteAppSettingsTests
     }
 
     /// <summary>
+    /// The file lists a sonnet profile on Anthropic's Sonnet at low effort, the model the site's sonnet runs, with no key
+    /// in the repository.
+    /// </summary>
+    [Test]
+    public void TheAppSettings_ListSonnetAtLow()
+    {
+        using var settings = JsonDocument.Parse(System.IO.File.ReadAllText(File),
+            new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip });
+        var profiles = settings.RootElement.GetProperty("Llm").GetProperty("Profiles");
+        var sonnet = profiles.TryGetProperty("sonnet", out var listed) ? listed : default;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(ValueOf(sonnet, "Provider"), Is.EqualTo("anthropic"));
+            Assert.That(ValueOf(sonnet, "Model"), Is.EqualTo("claude-sonnet-5-5"));
+            Assert.That(ValueOf(sonnet, "Alias"), Is.EqualTo("sonnet"));
+            Assert.That(ValueOf(sonnet, "Thinking"), Is.EqualTo("low"));
+        });
+    }
+
+    /// <summary>A string setting of a profile, or none when the profile doesn't list it.</summary>
+    private static string? ValueOf(JsonElement profile, string name) =>
+        profile.ValueKind == JsonValueKind.Object && profile.TryGetProperty(name, out var value)
+            ? value.GetString()
+            : null;
+
+    /// <summary>
     /// Every profile the file lists can be run, its provider composed by the host: Anthropic's for the site, Ollama's
     /// for a local model.
     /// </summary>
@@ -107,7 +134,7 @@ public class SiteAppSettingsTests
         SiteApiComposition.Compose(agent);
 
         var composed = agent.BuildServices().Providers?.Select(provider => provider.Name) ?? [];
-        var listed = AppSettingsDefaults.ListedProviders(System.IO.File.ReadAllText(File));
+        var listed = AppSettingsDefaults.ListedProviders(System.IO.File.ReadAllText(File)).Distinct();
 
         Assert.Multiple(() =>
         {

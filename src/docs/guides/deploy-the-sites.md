@@ -154,7 +154,7 @@ that is deleted straight after.
 
 | Vault secret | From | Read by |
 |---|---|---|
-| `anthropic-api-key` | `Llm:Profiles:anthropic:ApiKey` in `louis-agent-site` | Both sites' model calls, as `Llm__Profiles__anthropic__ApiKey`; the framework's store leaves it out, so its `secrets` keeps this one as it is |
+| `anthropic-api-key` | `Llm:Profiles:anthropic:ApiKey` in `louis-agent-site` | Both sites' model calls, as `Llm__Profiles__anthropic__ApiKey` and, for the `sonnet` profile, `Llm__Profiles__sonnet__ApiKey`; the framework's store leaves it out, so its `secrets` keeps this one as it is |
 | `agent-api-key-louis-agent`, `admin-api-key-louis-agent` | `Api:ApiKey`, `Api:Admin:Key` in `louis-agent-site` | louis-agent.dev's key gate and admin |
 | `resend-api-key` | `Packs:Leads:ApiKey` in `louis-agent-site` | louis-agent.dev's lead mail (F112); named in its yaml only once the vault holds it |
 | `visitor-salt-louis-agent`, `visitor-salt-framework` | `Api:Door:VisitorSalt` in each app's store | The salt a visitor's address is hashed with; named in the yaml only once the vault holds it |

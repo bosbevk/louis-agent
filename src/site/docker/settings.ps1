@@ -110,6 +110,12 @@ $files = foreach ($site in $Sites) {
         Assert-Plain $key $secrets[$key]
         "$($key.Replace(':', '__'))=$($secrets[$key])"
     }
+    # The sonnet profile runs on the anthropic profile's key, written from the store's one copy, so a key rotated in
+    # the store reaches both profiles.
+    if ($secrets.Contains('Llm:Profiles:anthropic:ApiKey')) {
+        Assert-Plain 'Llm:Profiles:sonnet:ApiKey' $secrets['Llm:Profiles:anthropic:ApiKey']
+        $lines = @($lines) + "Llm__Profiles__sonnet__ApiKey=$($secrets['Llm:Profiles:anthropic:ApiKey'])"
+    }
     # A site that asks itself sends that peer alone its API's key, written from the store's one copy, so a key
     # rotated in the store reaches both.
     if ($site.AsksItself -and $secrets.Contains('Api:ApiKey')) {
