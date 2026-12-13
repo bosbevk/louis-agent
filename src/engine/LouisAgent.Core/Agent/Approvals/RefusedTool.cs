@@ -35,7 +35,7 @@ internal sealed class RefusedTool(AIFunction inner, DecisionKind reason) : Deleg
 
         try
         {
-            await audit.DecideAsync(reason, arguments, cancellationToken);
+            await audit.DecideAsync(reason, AuditedTool.ModelCallId, request: null, arguments, cancellationToken);
         }
         catch (AuditUnavailableException)
         {

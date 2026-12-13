@@ -1,6 +1,7 @@
 using LouisAgent.Core.Agent.Approvals;
 using LouisAgent.Core.Agent.Approvals.Answers;
 using LouisAgent.Core.Agent.Audit.Authority;
+using LouisAgent.Core.Agent.Audit.Decisions;
 using LouisAgent.Core.Delegation;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
@@ -58,6 +59,9 @@ internal sealed class TurnRunner(
 {
     /// <summary>The turn's own lines: a reply cut off by the output limit.</summary>
     private static readonly ILogger Log = AgentLogging.For<TurnRunner>();
+
+    /// <summary>Puts each request for approval on the record before the person is shown it.</summary>
+    private readonly TurnDecisions _decisions = new(registry);
 
     /// <summary>What a model without tools is told, as the conversation's second system message.</summary>
     internal static string NoToolsNotice => MessageText.Format(AgentToolMessage.NoToolsNotice);
@@ -121,6 +125,10 @@ internal sealed class TurnRunner(
             ChatResponse response = await chatClient.GetResponseAsync(ToolLoopHistory.From(conversation.Messages),
                 chatOptions, cancellationToken);
 
+            // Each request for approval is on the record before the chat keeps it, so one the record can't take
+            // stops the turn with the request never kept or shown.
+            await _decisions.AskedAsync(response.Messages.SelectMany(message => message.Contents), cancellationToken);
+
             // Includes assistant tool-call and tool-result messages so follow-up turns keep their context.
             conversation.AddRange(response.Messages);
             if (ShownReport.In([.. response.Messages.SelectMany(message => message.Contents)]) is not { } report)
@@ -175,7 +183,7 @@ internal sealed class TurnRunner(
             await using var stream = chatClient
                 .GetStreamingResponseAsync(ToolLoopHistory.From(conversation.Messages), chatOptions, cancellationToken)
                 .GetAsyncEnumerator(cancellationToken);
-            while (await NextAsync(stream, span, tools))
+            while (await NextAsync(stream, span, tools, cancellationToken))
             {
                 updates.Add(stream.Current);
                 yield return stream.Current;
@@ -220,17 +228,19 @@ internal sealed class TurnRunner(
     }
 
     /// <summary>
-    /// Moves the stream on with the turn's span and tools current, and records a failure on the span before it
-    /// reaches the host.
+    /// Moves the stream on with the turn's span and tools current, each request for approval in the next update on
+    /// the record before the update is handed on, and records a failure on the span before it reaches the host.
     /// </summary>
-    private static async ValueTask<bool> NextAsync(IAsyncEnumerator<ChatResponseUpdate> stream, Activity? span,
-        TurnTools tools)
+    private async ValueTask<bool> NextAsync(IAsyncEnumerator<ChatResponseUpdate> stream, Activity? span,
+        TurnTools tools, CancellationToken cancellationToken)
     {
         Resume(span);
         tools.Resume();
         try
         {
-            return await stream.MoveNextAsync();
+            if (!await stream.MoveNextAsync()) return false;
+            await _decisions.AskedAsync(stream.Current.Contents, cancellationToken);
+            return true;
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {

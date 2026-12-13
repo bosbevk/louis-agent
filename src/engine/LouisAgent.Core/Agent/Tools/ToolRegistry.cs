@@ -10,8 +10,12 @@ using LouisAgent.Core.Agent.Messages;
 using LouisAgent.Core.Agent.Messages.Holes.Discovery;
 using LouisAgent.Core.Agent.Messages.Holes.Toolsets;
 using LouisAgent.Core.Agent.Audit;
+using LouisAgent.Core.Agent.Audit.Arguments;
+using LouisAgent.Core.Agent.Audit.Decisions;
 using LouisAgent.Core.Agent.Replay;
 using LouisAgent.Core.Audit.Hashing;
+using LouisAgent.Core.Audit.Records;
+using LouisAgent.Core.Audit.Records.Decisions;
 using LouisAgent.Core.Audit.Sinks;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Sessions.Replay.Store;
@@ -105,6 +109,21 @@ internal sealed class ToolRegistry(
     {
         foreach (var other in Live.Where(t => !string.Equals(t.Name, name, StringComparison.Ordinal)).ToList())
             Remove(other);
+    }
+
+    /// <summary>
+    /// Writes a decision about the model's call to a name no tool here has on the record every tool here writes to,
+    /// each of its arguments a key no tool declares. A decision the record can't take throws.
+    /// </summary>
+    internal Task DecideUnknownAsync(DecisionKind decided, FunctionCallContent call, string request,
+        CancellationToken cancellationToken)
+    {
+        AuditHashKey key = AuditedTool.KeyFor(hashKey);
+        var arguments = new AIFunctionArguments(call.Arguments);
+        AuditArguments kept = AuditArguments.OfUndeclared(arguments, key);
+        AuditEvent.Decision decision = AuditedTool.DecisionOf(UnknownToolName.Kept(call.Name, key), decided,
+            call.CallId, request, kept, key, (clock ?? TimeProvider.System).GetUtcNow());
+        return audit.WriteAsync(decision, cancellationToken);
     }
 
     /// <summary>

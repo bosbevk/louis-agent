@@ -21,6 +21,9 @@ internal sealed class RecordingAuditSink : IAuditSink
     /// <summary>The stage whose write fails, as a write to a full disk does; none writes every stage.</summary>
     public AuditStage? Fails { get; set; }
 
+    /// <summary>What a test looks at as each decision is written, before it is kept.</summary>
+    public Action<AuditEvent.Decision>? OnDecision { get; set; }
+
     /// <summary>Refuses, as a sink that can't write does.</summary>
     public void EnsureReady()
     {
@@ -36,6 +39,7 @@ internal sealed class RecordingAuditSink : IAuditSink
         EnsureReady();
         if (record is AuditEvent.Decision decision)
         {
+            OnDecision?.Invoke(decision);
             Decisions.Add(decision);
             return Task.CompletedTask;
         }

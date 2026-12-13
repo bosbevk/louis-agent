@@ -50,21 +50,36 @@ public sealed class AuditedTool(
     internal static AuditedTool? Inside(AITool tool) => tool.GetService<AuditedTool>();
 
     /// <summary>
-    /// Writes a decision about a call to this tool before anything it allows runs, its arguments kept as the call's
-    /// own line would keep them. A decision the record can't take throws, so what it would allow stops.
+    /// Writes a decision about the model's call to this tool before anything it allows runs, its arguments kept as
+    /// the call's own line would keep them. A decision the record can't take throws, so what it would allow stops.
     /// </summary>
-    internal async Task DecideAsync(DecisionKind decided, AIFunctionArguments arguments,
+    internal async Task DecideAsync(DecisionKind decided, string? call, string? request, AIFunctionArguments arguments,
         CancellationToken cancellationToken)
     {
-        UsageScope? turn = UsageScope.Current;
         (AuditArguments kept, AuditHashKey key) = Kept(arguments);
-        var decision = new AuditEvent.Decision(turn?.Session, turn?.Turn, turn?.Host, ModelCallId, Request: null,
-            Name, decided, FirstRequest: null, AttributionOf(turn), kept.Declared, key.Id, clock.GetUtcNow())
-        {
-            Undeclared = kept.Undeclared
-        };
+        AuditEvent.Decision decision = DecisionOf(Name, decided, call, request, kept, key, clock.GetUtcNow());
         await sink.WriteAsync(decision, cancellationToken);
     }
+
+    /// <summary>
+    /// A decision's line about a call in the running turn, with its arguments as kept, and who it was for and what
+    /// decided it.
+    /// </summary>
+    internal static AuditEvent.Decision DecisionOf(string tool, DecisionKind decided, string? call, string? request,
+        AuditArguments kept, AuditHashKey key, DateTimeOffset at)
+    {
+        UsageScope? turn = UsageScope.Current;
+        return new AuditEvent.Decision(turn?.Session, turn?.Turn, turn?.Host, call, request, tool, decided,
+            FirstRequest: null, AttributionOf(turn), kept.Declared, key.Id, at)
+        { Undeclared = kept.Undeclared };
+    }
+
+    /// <summary>
+    /// The key a call's values hash under in this turn: the one made for this process in a visitor's, since a visitor
+    /// agreed to nothing readable being kept, so no lasting key ever reaches their values; else the record's own.
+    /// </summary>
+    internal static AuditHashKey KeyFor(AuditHashKey recordKey) =>
+        TurnIdentity.Current?.IsVisitor ?? false ? AuditHashKey.Process : recordKey;
 
     /// <summary>Whether this audits that tool, itself or the recording around it.</summary>
     internal bool Wraps(AITool tool) =>
@@ -186,15 +201,14 @@ public sealed class AuditedTool(
     }
 
     /// <summary>The model's id for the call being made, when a model's tool loop is making it.</summary>
-    private static string? ModelCallId => FunctionInvokingChatClient.CurrentContext?.CallContent.CallId;
+    internal static string? ModelCallId => FunctionInvokingChatClient.CurrentContext?.CallContent.CallId;
 
     /// <summary>A call's arguments as the record may keep them, and the key their values hash under.</summary>
     private (AuditArguments Kept, AuditHashKey Key) Kept(AIFunctionArguments arguments)
     {
-        // A visitor agreed to nothing readable being kept, so every value of theirs is hashed, and under the key
-        // made for this process, so no lasting key ever reaches it.
+        // A visitor's every value is hashed, under the process's key, so nothing of theirs is kept readable.
         bool visitor = TurnIdentity.Current?.IsVisitor ?? false;
-        AuditHashKey key = visitor ? AuditHashKey.Process : hashKey;
+        AuditHashKey key = KeyFor(hashKey);
         AuditArgumentRules? rules = visitor ? null : AuditArgumentRules.Of(this);
         return (AuditArguments.Of(this, arguments, rules, key, limits), key);
     }
