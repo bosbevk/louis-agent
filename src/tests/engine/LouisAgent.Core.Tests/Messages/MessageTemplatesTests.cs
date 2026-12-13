@@ -28,6 +28,31 @@ public class MessageTemplatesTests
         [Description("{Na{X}me} {Name}")] HoleInsideAHole,
     }
 
+    /// <summary>A message enum whose members share values, with one member that has a value and text of its own.</summary>
+    private enum SharedMessage
+    {
+        [Description("Valid")] First,
+
+        Missing = First,
+
+        [Description("Its own")] Second,
+
+        OwnText = Second,
+
+        [Description("Alone")] Lone,
+    }
+
+    /// <summary>A member sharing another's value has no text of its own, so each group is named once.</summary>
+    [Test]
+    public void AMemberSharingAnotherMembersValue_IsAbsent() =>
+        Assert.That(MessageTemplates.FindAbsent([typeof(SharedMessage)]),
+            Has.Exactly(2).Items
+                .And.One.Matches<string>(line =>
+                    line.Contains("SharedMessage.First") && line.Contains("SharedMessage.Missing"))
+                .And.One.Matches<string>(line =>
+                    line.Contains("SharedMessage.Second") && line.Contains("SharedMessage.OwnText"))
+                .And.None.Contain("SharedMessage.Lone"));
+
     /// <summary>A member with no text, and one with an empty text, are named; the others are not.</summary>
     [Test]
     public void AMemberWithNoText_IsAbsent() =>

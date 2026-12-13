@@ -7,8 +7,8 @@ using LouisAgent.Packs.Leads.Messages.Holes;
 namespace LouisAgent.Packs.Leads.Sending;
 
 /// <summary>
-/// Sends a lead through Resend's HTTP API : one JSON post with the key as a bearer token, and
-/// no package between us and the wire.
+/// Sends a lead through Resend's HTTP API: one JSON post with the key as a bearer token, and no package between us
+/// and the wire.
 /// </summary>
 /// <remarks>
 /// The real Strategy behind <see cref="ILeadSender"/>. A refusal from the service becomes an

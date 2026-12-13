@@ -1,6 +1,4 @@
-using System.Reflection;
 using LouisAgent.Abstractions.Messages;
-using DescriptionAttribute = System.ComponentModel.DescriptionAttribute;
 
 namespace LouisAgent.Abstractions.Testing.Messages;
 
@@ -10,27 +8,43 @@ namespace LouisAgent.Abstractions.Testing.Messages;
 /// </summary>
 public static class MessageTemplates
 {
+    private const string SharedValueReason = "a message is found by its value, so each needs a value of its own";
+
     /// <summary>
-    /// The members of <paramref name="messageEnums"/> with no <c>[Description]</c>, or an empty one, one line each.
+    /// The members of <paramref name="messageEnums"/> with no text of their own: none, an empty one, or one shared
+    /// through a shared value. A member with a text of its own is never named, and one line names each group that
+    /// shares a value.
     /// </summary>
-    public static IReadOnlyList<string> FindAbsent(IEnumerable<Type> messageEnums) =>
-        ListMembers(messageEnums).Where(member => string.IsNullOrEmpty(ReadText(member))).Select(SpellName).ToList();
+    public static IReadOnlyList<string> FindAbsent(IEnumerable<Type> messageEnums)
+    {
+        var members = MessageMembers.List(messageEnums);
+        var groups = MessageMembers.ListSharingAValue(members);
+        var sharing = groups.SelectMany(group => group).ToHashSet();
+
+        // A member in a shared group is named by its group's line, not once more on its own.
+        var withNoText = members.Where(member => !sharing.Contains(member) && string.IsNullOrEmpty(member.Text))
+            .Select(member => member.Name);
+        var sharedValues = groups.Select(group => group.Select(member => member.Name))
+            .Select(names => $"{string.Join(", ", names)} share one value: {SharedValueReason}");
+
+        return withNoText.Concat(sharedValues).ToList();
+    }
 
     /// <summary>
     /// The members of <paramref name="messageEnums"/> whose template has a brace that belongs to no named hole, one
-    /// line each with the template. A member with no text is left to the check for absent texts.
+    /// line each with the template.
     /// </summary>
     public static IReadOnlyList<string> FindMalformed(IEnumerable<Type> messageEnums) =>
-        ListMembers(messageEnums).Where(member => ReadText(member) is not null)
+        MessageMembers.List(messageEnums).Where(member => member.Text is not null)
             .Select(FindProblem).OfType<string>().ToList();
 
     /// <summary>One member's problem: a brace left once its named holes are taken out; none if it is clean.</summary>
-    private static string? FindProblem(Enum member)
+    private static string? FindProblem(MessageMember member)
     {
-        var template = MessageText.Template(member);
+        var template = member.Text!;
         if (!HasStrayBrace(template)) return null;
 
-        return $"{SpellName(member)}: \"{template}\"";
+        return $"{member.Name}: \"{template}\"";
     }
 
     /// <summary>
@@ -44,7 +58,7 @@ public static class MessageTemplates
         var at = 0;
         while (at < template.Length)
         {
-            var holeLength = LengthOfHoleAt(template, at, holeTexts);
+            var holeLength = MeasureHoleAt(template, at, holeTexts);
             if (holeLength > 0)
             {
                 // A whole named hole: step over it.
@@ -61,18 +75,7 @@ public static class MessageTemplates
     }
 
     /// <summary>How long the named hole starting at <paramref name="at"/> is; 0 when none starts there.</summary>
-    private static int LengthOfHoleAt(string template, int at, IEnumerable<string> holeTexts) =>
+    private static int MeasureHoleAt(string template, int at, IEnumerable<string> holeTexts) =>
         holeTexts.Where(text => string.CompareOrdinal(template, at, text, 0, text.Length) == 0)
             .Select(text => text.Length).FirstOrDefault();
-
-    /// <summary>Every member of the enums.</summary>
-    private static IEnumerable<Enum> ListMembers(IEnumerable<Type> messageEnums) =>
-        messageEnums.SelectMany(type => Enum.GetValues(type).Cast<Enum>());
-
-    /// <summary>The member's <c>[Description]</c> text; null when it has none.</summary>
-    private static string? ReadText(Enum member) =>
-        member.GetType().GetField(member.ToString())!.GetCustomAttribute<DescriptionAttribute>()?.Description;
-
-    /// <summary>A member as a person reads it: <c>ToolMessage.FileNotFound</c>.</summary>
-    private static string SpellName(Enum member) => $"{member.GetType().Name}.{member}";
 }

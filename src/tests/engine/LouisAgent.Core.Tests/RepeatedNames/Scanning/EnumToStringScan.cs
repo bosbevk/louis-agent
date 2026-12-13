@@ -94,14 +94,14 @@ public static class EnumToStringScan
         {
             var code = ReadCode(body, ref position);
             if (held is not null && (code == OpCodes.Call || code == OpCodes.Callvirt) &&
-                IsTextCall(reader, Token(body, position)))
+                IsTextCall(reader, ReadToken(body, position)))
                 found.Add(held);
 
             // A box or a constrained prefix names the value's type for the instruction that follows it.
             held = code == OpCodes.Box || code == OpCodes.Constrained
-                ? NameTypeOf(reader, Token(body, position))
+                ? NameTypeOf(reader, ReadToken(body, position))
                 : null;
-            position += OperandSize(code, body, position);
+            position += CountOperandBytes(code, body, position);
         }
 
         return found;
@@ -120,7 +120,7 @@ public static class EnumToStringScan
     }
 
     /// <summary>How many bytes follow the instruction, by the kind of its operand.</summary>
-    private static int OperandSize(OpCode code, byte[] body, int position) =>
+    private static int CountOperandBytes(OpCode code, byte[] body, int position) =>
         code.OperandType switch
         {
             OperandType.InlineNone => 0,
@@ -132,7 +132,7 @@ public static class EnumToStringScan
         };
 
     /// <summary>The metadata token an instruction carries as its operand.</summary>
-    private static EntityHandle Token(byte[] body, int position) =>
+    private static EntityHandle ReadToken(byte[] body, int position) =>
         MetadataTokens.EntityHandle(BitConverter.ToInt32(body, position));
 
     /// <summary>Whether the call names ToString on Object or Enum, which a boxed or constrained enum reaches.</summary>

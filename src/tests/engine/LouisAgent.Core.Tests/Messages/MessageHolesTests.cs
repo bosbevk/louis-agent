@@ -60,7 +60,7 @@ public class MessageHolesTests
             Has.One.Contain("SampleMessage.Missing")
                 .And.None.Contain(nameof(SampleMessage.Matching)).And.None.Contain(nameof(SampleMessage.Plain)));
 
-    /// <summary>A member with no text is for the check of absent texts to name, not this one.</summary>
+    /// <summary>A member with no text never counts as a record that disagrees with its template.</summary>
     [Test]
     public void AMemberWithNoText_IsNotNamedAsAProblem()
     {
@@ -68,7 +68,7 @@ public class MessageHolesTests
         Assert.That(MessageHoles.FindProblems([typeof(UndescribedMessage)]), Is.Empty);
     }
 
-    /// <summary>A member with no text is for the check of absent texts to name, not this one.</summary>
+    /// <summary>A member with no text never counts as one whose holes name no record.</summary>
     [Test]
     public void AMemberWithNoText_IsNotNamedAsMissing()
     {
