@@ -57,6 +57,15 @@ public sealed record EvalRun(
     /// <summary>The run a re-grade graded again, or none for a live run or a replay.</summary>
     public string? RegradeOf { get; init; }
 
+    /// <summary>
+    /// The model word of the pair the run was asked for, such as <c>sonnet</c>; none when it ran on the host's own. A
+    /// replay and a re-grade keep the pair of the run they played or graded.
+    /// </summary>
+    public string? AskedModel { get; init; }
+
+    /// <summary>The effort word of the pair the run was asked for, such as <c>low</c>; none with no pair.</summary>
+    public string? AskedEffort { get; init; }
+
     /// <summary>Whether the page a visitor is on was sent with each ask; never yet, so a run says so plainly.</summary>
     public bool PageSent { get; init; }
 

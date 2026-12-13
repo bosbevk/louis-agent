@@ -2,6 +2,8 @@ using System.Net.Http.Json;
 using LouisAgent.Api.Evals.Config;
 using LouisAgent.Api.Site;
 using LouisAgent.Api.Testing;
+using LouisAgent.Core.Config;
+using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Sessions.Replay.Store;
 using LouisAgent.Evals.Contracts.Api;
 using LouisAgent.Evals.Contracts.Runs;
@@ -67,7 +69,7 @@ internal sealed class EvalsTestHost : IAsyncDisposable
     /// </summary>
     public static async Task<EvalsTestHost> StartAsync(IChatClient agentModel, IChatClient? judgeModel = null,
         bool withDataFolder = true, bool withRecordings = true, string? criterion = null,
-        EvalsTestHost? sameFoldersAs = null, string? page = null)
+        EvalsTestHost? sameFoldersAs = null, string? page = null, LlmSettings? llm = null)
     {
         var folders = sameFoldersAs?.Kept ?? new Folders(
             withDataFolder ? Directory.CreateTempSubdirectory("evals-data-").FullName : null,
@@ -79,25 +81,37 @@ internal sealed class EvalsTestHost : IAsyncDisposable
         var options = new EvalsOptions { DataFolder = folders.Data };
         var app = ApiTestHost.Build(adminKey: AdminKey, model: agentModel, moreIdentities: [Identity(criterion, page)],
             services: (builder, host) => builder.AddLouisAgentEvals(host, replaying, JudgeModel, options,
-                services => ((TestServer)services.GetRequiredService<IServer>()).CreateClient()),
-            routes: api => api.MapLouisAgentEvals(AdminKey), replayDirectory: folders.Recordings);
+                services => ((TestServer)services.GetRequiredService<IServer>()).CreateClient(), llm),
+            routes: api => api.MapLouisAgentEvals(AdminKey), replayDirectory: folders.Recordings, llm: llm);
         // A conversation that names a page needs a site to read it from: this assembly's pages.
         if (page is not null) app.MapLouisAgentSite(typeof(EvalsTestHost).Assembly, _ => { });
         await app.StartAsync();
         return new EvalsTestHost(app, folders, ownsFolders: sameFoldersAs is null);
     }
 
-    /// <summary>Starts a run of the eval, live with one repeat unless a test says otherwise.</summary>
-    public Task<HttpResponseMessage> StartRunAsync(int repeats = 1, RunKind kind = RunKind.Live)
+    /// <summary>
+    /// The profiles the host's engines have been built on so far: each one's key, which names its model profile after
+    /// <c>llm:</c> when it isn't the host's own.
+    /// </summary>
+    public IReadOnlyCollection<string> BuiltProfiles =>
+        _app.Services.GetRequiredService<AgentHostContext>().Engines.Profiles;
+
+    /// <summary>
+    /// Starts a run of the eval, live with one repeat unless a test says otherwise, on the pair a test names or on
+    /// the host's own.
+    /// </summary>
+    public Task<HttpResponseMessage> StartRunAsync(int repeats = 1, RunKind kind = RunKind.Live,
+        string? model = null, string? effort = null)
     {
-        var request = new StartRunRequest(kind, repeats);
+        var request = new StartRunRequest(kind, repeats, model, effort);
         return Client.PostAsJsonAsync($"/v1/admin/evals/{Eval}/runs", request, RunJson.Options);
     }
 
     /// <summary>A run started and read until it has ended; the start must be accepted.</summary>
-    public async Task<EvalRun> RunToTheEndAsync(RunKind kind = RunKind.Live)
+    public async Task<EvalRun> RunToTheEndAsync(RunKind kind = RunKind.Live, string? model = null,
+        string? effort = null)
     {
-        using var started = await StartRunAsync(kind: kind);
+        using var started = await StartRunAsync(kind: kind, model: model, effort: effort);
         Assert.That(started.IsSuccessStatusCode, Is.True, await started.Content.ReadAsStringAsync());
         return await EndedAsync(started.Headers.Location!);
     }

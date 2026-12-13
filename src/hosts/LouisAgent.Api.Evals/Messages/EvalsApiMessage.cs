@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Api.Evals.Messages.Holes;
+using LouisAgent.Api.Evals.Messages.Holes.Pairs;
 using LouisAgent.Api.Evals.Messages.Holes.Runs;
 
 namespace LouisAgent.Api.Evals.Messages;
@@ -77,5 +78,23 @@ public enum EvalsApiMessage
 
     [Description("{Setting} names '{Name}', which is no profile in Llm:Profiles ({Available}).")]
     [Holes(typeof(JudgeProfileUnknownHoles))]
-    JudgeProfileUnknown
+    JudgeProfileUnknown,
+
+    [Description("A run's pair is a model word and an effort word together, and the effort is one of {Efforts}.")]
+    [Holes(typeof(PairUnreadableHoles))]
+    PairUnreadable,
+
+    [Description("This host has no model {Pair}. Its pairs are: {Available}.")]
+    [Holes(typeof(PairNotHereHoles))]
+    PairNotHere,
+
+    [Description("A replay plays a live run back, and this eval has no live run on {Pair} that finished.")]
+    [Holes(typeof(NoLiveRunOnPairHoles))]
+    NoLiveRunOnPair,
+
+    [Description("""
+                 The run was played on {Pair}, which answered on {Recorded} then and answers on {Now} now, so it can't be replayed. Run it live again.
+                 """)]
+    [Holes(typeof(ReplayModelMovedHoles))]
+    ReplayModelMoved
 }

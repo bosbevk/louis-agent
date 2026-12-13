@@ -2,13 +2,21 @@ namespace LouisAgent.Evals.Runs;
 
 /// <summary>
 /// Which play this is: of which run, which conversation, and which repeat of it, and the live run it replays when
-/// it is a replay. Its recordings are kept under its trial's name.
+/// it is a replay, and the model and effort its session opens on. Its recordings are kept under its trial's name.
 /// </summary>
 /// <param name="Run">The run's id.</param>
 /// <param name="Conversation">The conversation's id in the eval file.</param>
 /// <param name="Repeat">Which repeat, from 1.</param>
 /// <param name="ReplayOf">The live run this play replays, or none for a live play.</param>
-public sealed record RunTrial(string Run, string Conversation, int Repeat, string? ReplayOf = null)
+/// <param name="Model">The model word its session opens on, or none for the host's own.</param>
+/// <param name="Effort">The effort word its session opens on, or none for the host's own.</param>
+public sealed record RunTrial(
+    string Run,
+    string Conversation,
+    int Repeat,
+    string? ReplayOf = null,
+    string? Model = null,
+    string? Effort = null)
 {
     /// <summary>The play's own name within its run, as a session's task: <c>guide-what-is.1</c>.</summary>
     public string Task => $"{Conversation}.{Repeat}";

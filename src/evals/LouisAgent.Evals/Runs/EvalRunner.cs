@@ -74,7 +74,8 @@ public sealed class EvalRunner(ConversationPlayer player, TimeProvider clock)
         {
             for (int repeat = 1; repeat <= started.Repeats; repeat++)
             {
-                var trial = new RunTrial(started.Id, conversation.Id, repeat, started.ReplayOf);
+                var trial = new RunTrial(started.Id, conversation.Id, repeat, started.ReplayOf, started.AskedModel,
+                    started.AskedEffort);
                 var graded = await player.PlayAsync(file.Agent, conversation, trial, cancellationToken);
                 // A replay keeps the live run's flips where the agent answered the same (F126.4).
                 repeats.Add(MarkReuse.CarryFlips(graded, live?.FindRepeat(repeat)));

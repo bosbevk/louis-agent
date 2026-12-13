@@ -52,6 +52,9 @@ public static class EvalsWords
         EvalsPart.JudgeCostName => "The judge's cost",
         EvalsPart.AgentModelName => "The agent's model",
         EvalsPart.JudgeModelName => "The judge",
+        EvalsPart.AgentPairName => "The agent's pair",
+        EvalsPart.PairLine => "{0} at {1}",
+        EvalsPart.HostsOwnPair => "the host's own",
         EvalsPart.ModelLine => "{0} · {1} · thinking {2}",
         EvalsPart.NoJudge => "none",
         EvalsPart.StopTheRun => "Stop the run",
@@ -195,6 +198,11 @@ public static class EvalsWords
     public static string SayModel(ResolvedModel? model) => model is null
         ? Words[EvalsPart.NoJudge]
         : Fill(EvalsPart.ModelLine, model.Provider, model.Model, model.Thinking);
+
+    /// <summary>The pair a run was asked for, "sonnet at low", or the host's own for a run that named none.</summary>
+    public static string SayPair(EvalRun run) => run.AskedModel is null || run.AskedEffort is null
+        ? Words[EvalsPart.HostsOwnPair]
+        : Fill(EvalsPart.PairLine, run.AskedModel, run.AskedEffort);
 
     /// <summary>A cost as money, or "unknown" when no one knows it, never 0 (ADR 0007).</summary>
     public static string SayCost(decimal? cost, string? currency) =>
