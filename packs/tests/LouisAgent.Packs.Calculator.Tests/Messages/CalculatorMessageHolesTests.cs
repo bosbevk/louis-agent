@@ -1,5 +1,5 @@
 using LouisAgent.Packs.Calculator.Messages;
-using LouisAgent.Testing.Messages;
+using LouisAgent.Abstractions.Testing.Messages;
 
 namespace LouisAgent.Packs.Calculator.Tests.Messages;
 
@@ -12,5 +12,5 @@ public class CalculatorMessageHolesTests
     /// <summary>Each of the calculator's texts with holes has a matching record.</summary>
     [Test]
     public void EveryMessageWithHoles_NamesItsRecord() =>
-        Assert.That(MessageHoles.Problems([typeof(CalculatorToolMessage)]), Is.Empty);
+        Assert.That(MessageHoles.FindProblems([typeof(CalculatorToolMessage)]), Is.Empty);
 }

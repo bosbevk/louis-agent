@@ -7,7 +7,7 @@ using System.Reflection;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Config.Messages;
 using LouisAgent.Core.Delegation.Messages;
-using LouisAgent.Testing.Messages;
+using LouisAgent.Abstractions.Testing.Messages;
 using LouisAgent.Core.Prompting.Messages;
 using LouisAgent.Core.Web.Abstractions.Messages;
 using LouisAgent.Core.Web.Messages;
@@ -113,7 +113,7 @@ public class MessageEnumTests
     /// </summary>
     [Test]
     public void EveryHolesRecord_MatchesItsTemplate() =>
-        Assert.That(MessageHoles.Problems(MessageEnums), Is.Empty);
+        Assert.That(MessageHoles.FindProblems(MessageEnums), Is.Empty);
 
     /// <summary>
     /// The enums whose every member with holes names its record (ADR 0119); an enum joins when it is touched, and

@@ -1,5 +1,5 @@
 using LouisAgent.Packs.Leads.Messages;
-using LouisAgent.Testing.Messages;
+using LouisAgent.Abstractions.Testing.Messages;
 
 namespace LouisAgent.Packs.Leads.Tests.Messages;
 
@@ -12,5 +12,5 @@ public class LeadsMessageHolesTests
     /// <summary>Each of the leads pack's texts with holes has a matching record.</summary>
     [Test]
     public void EveryMessageWithHoles_NamesItsRecord() =>
-        Assert.That(MessageHoles.Problems([typeof(LeadsToolMessage)]), Is.Empty);
+        Assert.That(MessageHoles.FindProblems([typeof(LeadsToolMessage)]), Is.Empty);
 }

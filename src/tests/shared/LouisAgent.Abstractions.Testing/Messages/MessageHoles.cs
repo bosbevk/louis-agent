@@ -1,7 +1,7 @@
 using System.Reflection;
 using LouisAgent.Abstractions.Messages;
 
-namespace LouisAgent.Testing.Messages;
+namespace LouisAgent.Abstractions.Testing.Messages;
 
 /// <summary>
 /// Every message member whose <c>[Holes]</c> record doesn't match its template, one line each; empty when they all do
@@ -10,11 +10,14 @@ namespace LouisAgent.Testing.Messages;
 public static class MessageHoles
 {
     /// <summary>The members of <paramref name="messageEnums"/> whose holes record and template disagree.</summary>
-    public static IReadOnlyList<string> Problems(IEnumerable<Type> messageEnums) =>
-        messageEnums.SelectMany(type => Enum.GetValues(type).Cast<Enum>()).Select(Problem).OfType<string>().ToList();
+    public static IReadOnlyList<string> FindProblems(IEnumerable<Type> messageEnums) =>
+        messageEnums.SelectMany(type => Enum.GetValues(type).Cast<Enum>())
+            .Select(FindProblem).OfType<string>().ToList();
 
-    /// <summary>One member's problem: its record's properties aren't its template's holes; none without a record.</summary>
-    private static string? Problem(Enum member)
+    /// <summary>
+    /// One member's problem: its record's properties aren't its template's holes; none without a record.
+    /// </summary>
+    private static string? FindProblem(Enum member)
     {
         var holes = member.GetType().GetField(member.ToString())?.GetCustomAttribute<HolesAttribute>();
         if (holes is null) return null;

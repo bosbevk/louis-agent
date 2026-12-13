@@ -1,4 +1,4 @@
-using LouisAgent.Testing.Messages;
+using LouisAgent.Abstractions.Testing.Messages;
 using LouisAgent.Web.Components.Admin;
 using LouisAgent.Web.Components.Areas;
 using LouisAgent.Web.Controls.Cards;
@@ -65,5 +65,5 @@ public class AdminAreasTests
     /// <summary>ADR 0119: the web's messages each match their holes record.</summary>
     [Test]
     public void EveryHolesRecord_MatchesItsTemplate() =>
-        Assert.That(MessageHoles.Problems([typeof(WebErrorMessage), typeof(WordsErrorMessage)]), Is.Empty);
+        Assert.That(MessageHoles.FindProblems([typeof(WebErrorMessage), typeof(WordsErrorMessage)]), Is.Empty);
 }

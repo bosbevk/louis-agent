@@ -1,5 +1,5 @@
 using LouisAgent.Evals.Messages;
-using LouisAgent.Testing.Messages;
+using LouisAgent.Abstractions.Testing.Messages;
 
 namespace LouisAgent.Evals.Tests.Messages;
 
@@ -12,7 +12,7 @@ public class EvalMessagesTests
     /// <summary>Each of the evals' message enums, with its holes records.</summary>
     [Test]
     public void EveryMessage_NamesItsHolesRecord_AndItMatches() =>
-        Assert.That(MessageHoles.Problems([
+        Assert.That(MessageHoles.FindProblems([
             typeof(EvalFileMessage), typeof(FactMessage),
             typeof(JudgeMessage), typeof(SessionMessage), typeof(RunMessage),
             typeof(CatalogMessage)

@@ -1,5 +1,5 @@
 using LouisAgent.Packs.Shell.Messages;
-using LouisAgent.Testing.Messages;
+using LouisAgent.Abstractions.Testing.Messages;
 
 namespace LouisAgent.Packs.Shell.Tests.Messages;
 
@@ -12,5 +12,5 @@ public class ShellMessageHolesTests
     /// <summary>Each of the shell toolset's texts with holes has a matching record.</summary>
     [Test]
     public void EveryMessageWithHoles_NamesItsRecord() =>
-        Assert.That(MessageHoles.Problems([typeof(ShellToolMessage)]), Is.Empty);
+        Assert.That(MessageHoles.FindProblems([typeof(ShellToolMessage)]), Is.Empty);
 }

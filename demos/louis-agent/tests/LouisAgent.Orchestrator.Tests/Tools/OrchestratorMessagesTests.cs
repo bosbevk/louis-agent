@@ -1,7 +1,7 @@
 using System.Reflection;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Orchestrator.Messages;
-using LouisAgent.Testing.Messages;
+using LouisAgent.Abstractions.Testing.Messages;
 
 namespace LouisAgent.Orchestrator.Tests.Tools;
 
@@ -13,7 +13,7 @@ public class OrchestratorMessagesTests
     [Test]
     public void EveryHolesRecord_MatchesItsTemplate()
     {
-        var problems = MessageHoles.Problems([typeof(OrchestratorToolMessage), typeof(OrchestratorLogMessage)]);
+        var problems = MessageHoles.FindProblems([typeof(OrchestratorToolMessage), typeof(OrchestratorLogMessage)]);
 
         Assert.That(problems, Is.Empty);
     }

@@ -1,5 +1,5 @@
 using LouisAgent.Abstractions.Messages;
-using LouisAgent.Testing.Messages;
+using LouisAgent.Abstractions.Testing.Messages;
 using DescriptionAttribute = System.ComponentModel.DescriptionAttribute;
 
 namespace LouisAgent.Core.Tests.Messages;
@@ -34,14 +34,21 @@ public class MessageHolesTests
     /// <summary>A record whose properties are the template's holes passes; a member with no holes needs none.</summary>
     [Test]
     public void AMatchingRecord_HasNoProblem() =>
-        Assert.That(MessageHoles.Problems([typeof(SampleMessage)]), Has.None.Contain(nameof(SampleMessage.Matching))
-            .And.None.Contain(nameof(SampleMessage.Plain)));
+        Assert.That(MessageHoles.FindProblems([typeof(SampleMessage)]),
+            Has.None.Contain(nameof(SampleMessage.Matching)).And.None.Contain(nameof(SampleMessage.Plain)));
 
-    /// <summary>A record that misspells a hole is named, with what the template wants and what the record has.</summary>
+    /// <summary>
+    /// A record that misspells a hole is named, with what the template wants and what the record has.
+    /// </summary>
     [Test]
     public void AMisspeltRecord_IsNamed() =>
-        Assert.That(MessageHoles.Problems([typeof(SampleMessage)]),
+        Assert.That(MessageHoles.FindProblems([typeof(SampleMessage)]),
             Has.One.Contain("SampleMessage.Misspelt").And.Contain("Count, Tool").And.Contain("Tol"));
+
+    /// <summary>The check ships in its own package, so a product can take it without core.</summary>
+    [Test]
+    public void TheCheck_ShipsInTheMessageChecksPackage() =>
+        Assert.That(typeof(MessageHoles).Assembly.GetName().Name, Is.EqualTo("LouisAgent.Abstractions.Testing"));
 
     /// <summary>A record's values fill the template by name, as the anonymous objects did.</summary>
     [Test]

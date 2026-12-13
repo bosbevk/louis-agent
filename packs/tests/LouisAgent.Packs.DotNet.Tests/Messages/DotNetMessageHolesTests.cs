@@ -1,5 +1,5 @@
 using LouisAgent.Packs.DotNet.Messages;
-using LouisAgent.Testing.Messages;
+using LouisAgent.Abstractions.Testing.Messages;
 
 namespace LouisAgent.Packs.DotNet.Tests.Messages;
 
@@ -12,5 +12,5 @@ public class DotNetMessageHolesTests
     /// <summary>Each of the .NET toolset's texts with holes has a matching record.</summary>
     [Test]
     public void EveryMessageWithHoles_NamesItsRecord() =>
-        Assert.That(MessageHoles.Problems([typeof(DotNetToolMessage)]), Is.Empty);
+        Assert.That(MessageHoles.FindProblems([typeof(DotNetToolMessage)]), Is.Empty);
 }

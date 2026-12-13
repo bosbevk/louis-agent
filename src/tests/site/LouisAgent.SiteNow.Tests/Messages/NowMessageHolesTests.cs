@@ -1,5 +1,5 @@
 using LouisAgent.SiteNow.Messages;
-using LouisAgent.Testing.Messages;
+using LouisAgent.Abstractions.Testing.Messages;
 
 namespace LouisAgent.SiteNow.Tests.Messages;
 
@@ -12,6 +12,6 @@ public class NowMessageHolesTests
     /// <summary>Each of the reader's texts with holes has a matching record.</summary>
     [Test]
     public void EveryMessageWithHoles_NamesItsRecord() =>
-        Assert.That(MessageHoles.Problems([typeof(NowLogMessage), typeof(NowErrorMessage), typeof(NowUserText)]),
+        Assert.That(MessageHoles.FindProblems([typeof(NowLogMessage), typeof(NowErrorMessage), typeof(NowUserText)]),
             Is.Empty);
 }

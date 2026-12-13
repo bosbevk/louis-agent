@@ -1,6 +1,6 @@
 using LouisAgent.Packs.Files.Documents.Messages;
 using LouisAgent.Packs.Files.Messages;
-using LouisAgent.Testing.Messages;
+using LouisAgent.Abstractions.Testing.Messages;
 
 namespace LouisAgent.Packs.Files.Tests.Messages;
 
@@ -13,5 +13,5 @@ public class FilesMessageHolesTests
     /// <summary>The workspace's texts and the documents' each have a matching holes record.</summary>
     [Test]
     public void EveryMessageWithHoles_NamesItsRecord() =>
-        Assert.That(MessageHoles.Problems([typeof(WorkspaceToolMessage), typeof(DocumentToolMessage)]), Is.Empty);
+        Assert.That(MessageHoles.FindProblems([typeof(WorkspaceToolMessage), typeof(DocumentToolMessage)]), Is.Empty);
 }

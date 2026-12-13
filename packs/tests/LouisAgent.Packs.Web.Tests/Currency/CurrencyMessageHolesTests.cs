@@ -1,5 +1,5 @@
 using LouisAgent.Packs.Web.Currency.Messages;
-using LouisAgent.Testing.Messages;
+using LouisAgent.Abstractions.Testing.Messages;
 
 namespace LouisAgent.Packs.Web.Tests.Currency;
 
@@ -12,5 +12,5 @@ public class CurrencyMessageHolesTests
     /// <summary>Each of the currency tool's texts with holes has a matching record.</summary>
     [Test]
     public void EveryMessageWithHoles_NamesItsRecord() =>
-        Assert.That(MessageHoles.Problems([typeof(CurrencyToolMessage)]), Is.Empty);
+        Assert.That(MessageHoles.FindProblems([typeof(CurrencyToolMessage)]), Is.Empty);
 }

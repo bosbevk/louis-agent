@@ -2,7 +2,7 @@ using System.Reflection;
 using System.Text.RegularExpressions;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Api.Messages;
-using LouisAgent.Testing.Messages;
+using LouisAgent.Abstractions.Testing.Messages;
 using TemplateText = System.ComponentModel.DescriptionAttribute;
 
 namespace LouisAgent.Api.Tests.Messages;
@@ -29,7 +29,7 @@ public partial class ApiErrorMessageHolesTests
     /// <summary>Every record a member names matches the holes of its template.</summary>
     [Test]
     public void EveryRecord_MatchesItsTemplate() =>
-        Assert.That(MessageHoles.Problems([typeof(ApiErrorMessage)]), Is.Empty);
+        Assert.That(MessageHoles.FindProblems([typeof(ApiErrorMessage)]), Is.Empty);
 
     /// <summary>A named hole in a template: matches <c>{Max}</c>, not <c>{</c> alone.</summary>
     [GeneratedRegex(@"\{\w+\}")]
