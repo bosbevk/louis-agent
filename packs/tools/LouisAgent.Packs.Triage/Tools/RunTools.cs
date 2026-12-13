@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Globalization;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Tools;
+using LouisAgent.Abstractions.Tools.Audit;
 using LouisAgent.Choices;
 using LouisAgent.Packs.Triage.Messages;
 using LouisAgent.Packs.Triage.Messages.Holes.Cases;
@@ -34,7 +35,8 @@ public sealed class RunTools(
         "ended if it has. Use it to explain what is happening in a run, or to see what came before you.")]
     [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public async Task<string> ReadTriageRun(
-        [Description("The run id.")] string runId,
+        [Description("The run id.")] [ReadableInAudit]
+        string runId,
         CancellationToken cancellationToken = default)
     {
         var badId = new BadRunIdHoles(runId, PlainId.Longest);
@@ -55,7 +57,7 @@ public sealed class RunTools(
         "money or data, or when no rule allows an automatic fix. Say what the case is and why a person is needed.")]
     [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = false)]
     public async Task<string> RaiseToPerson(
-        [Description("The run id you were given.")]
+        [Description("The run id you were given.")] [ReadableInAudit]
         string runId,
         [Description("What the case is, in a sentence or two.")]
         string summary,

@@ -2,10 +2,12 @@ using System.ComponentModel;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Pricing;
 using LouisAgent.Abstractions.Tools;
+using LouisAgent.Abstractions.Tools.Audit;
 using LouisAgent.Packs.Web.Currency.Messages;
 using LouisAgent.Packs.Web.Currency.Messages.Holes;
 
 namespace LouisAgent.Packs.Web.Currency;
+
 /// <summary>
 /// Converting amounts at the day's rates: listed by the web toolset, since a
 /// price found on the web is what gets converted, but no web of its own.
@@ -22,9 +24,9 @@ public sealed class CurrencyTools(ICurrencyRates? rates = null)
     [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string ConvertCurrency(
         [Description("The amount to convert")] decimal amount,
-        [Description("The currency it's in, e.g. ZAR")]
+        [Description("The currency it's in, e.g. ZAR")] [ReadableInAudit]
         string from,
-        [Description("The currency to convert to, e.g. USD")]
+        [Description("The currency to convert to, e.g. USD")] [ReadableInAudit]
         string to)
     {
         if (_rates is null || _rates.IsEmpty) return MessageText.Format(CurrencyToolMessage.RatesUnavailable);

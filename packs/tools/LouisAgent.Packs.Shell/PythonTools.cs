@@ -5,6 +5,7 @@ using LouisAgent.Abstractions.Guardrails.Workspace;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Messages.Holes.Processes;
 using LouisAgent.Abstractions.Tools;
+using LouisAgent.Abstractions.Tools.Audit;
 using LouisAgent.Abstractions.Tools.Scripts;
 using LouisAgent.Packs.Shell.Messages;
 using LouisAgent.Packs.Shell.Messages.Holes;
@@ -60,7 +61,7 @@ public sealed partial class PythonTools
     public string PythonRun(
         [Description("Inline Python source to run (leave empty when using scriptPath)")]
         string code = "",
-        [Description("Workspace-relative path to a .py file to run (leave empty when using code)")]
+        [Description("Workspace-relative path to a .py file to run (leave empty when using code)")] [ReadableInAudit]
         string scriptPath = "",
         [Description(
             "Arguments for the script (sys.argv[1:]), space separated; wrap an argument in double quotes to keep spaces")]

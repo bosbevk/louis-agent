@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Text.Json;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Tools;
+using LouisAgent.Abstractions.Tools.Audit;
 using LouisAgent.Choices;
 using LouisAgent.Packs.Triage.Messages;
 using LouisAgent.Packs.Triage.Messages.Holes.Cases;
@@ -40,7 +41,7 @@ public sealed class TriageTools(
                  """)]
     [ToolEffect(Destructive = false, Idempotent = false, OpenWorld = false)]
     public async Task<string> SortCase(
-        [Description("The run id you were given.")]
+        [Description("The run id you were given.")] [ReadableInAudit]
         string runId,
         [Description("The department's name, exactly as given.")]
         string department,
@@ -66,7 +67,7 @@ public sealed class TriageTools(
                  """)]
     [ToolEffect(Destructive = false, Idempotent = false, OpenWorld = false)]
     public async Task<string> ReportInvestigation(
-        [Description("The run id you were given.")]
+        [Description("The run id you were given.")] [ReadableInAudit]
         string runId,
         [Description("Where the cause is, such as 'OrderApi.GetOrderTotal in Api/OrderTotal.cs'.")]
         string where,
@@ -98,7 +99,7 @@ public sealed class TriageTools(
                  """)]
     [ToolEffect(Destructive = false, Idempotent = false, OpenWorld = false)]
     public async Task<string> ReportReview(
-        [Description("The run id you were given.")]
+        [Description("The run id you were given.")] [ReadableInAudit]
         string runId,
         [Description("True when the fix is good enough to keep.")]
         bool happy,
@@ -126,7 +127,7 @@ public sealed class TriageTools(
                  """)]
     [ToolEffect(Destructive = false, Idempotent = false, OpenWorld = false)]
     public async Task<string> DecideCase(
-        [Description("The run id you were given.")]
+        [Description("The run id you were given.")] [ReadableInAudit]
         string runId,
         [Description("The decision: ignore, investigate, person, auto-fix or hand-off.")]
         string kind,

@@ -4,6 +4,7 @@ using LouisAgent.Abstractions.Guardrails.Workspace;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Messages.Holes.Processes;
 using LouisAgent.Abstractions.Tools;
+using LouisAgent.Abstractions.Tools.Audit;
 using LouisAgent.Abstractions.Tools.Scripts;
 using LouisAgent.Packs.Shell.Messages;
 using LouisAgent.Packs.Shell.Messages.Holes;
@@ -48,7 +49,7 @@ public sealed class PowerShellTools
     public string PowerShellRun(
         [Description("Inline PowerShell script to run (leave empty when using scriptPath)")]
         string script = "",
-        [Description("Workspace-relative path to a .ps1 file to run (leave empty when using script)")]
+        [Description("Workspace-relative path to a .ps1 file to run (leave empty when using script)")] [ReadableInAudit]
         string scriptPath = "",
         [Description(
             "Arguments for the script ($args / param block), space separated; wrap an argument in double quotes to keep spaces")]

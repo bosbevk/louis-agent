@@ -4,6 +4,7 @@ using LouisAgent.Abstractions.Guardrails.Workspace;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Messages.Holes.Processes;
 using LouisAgent.Abstractions.Tools;
+using LouisAgent.Abstractions.Tools.Audit;
 using LouisAgent.Abstractions.Tools.Scripts;
 using LouisAgent.Packs.Shell.Messages;
 using LouisAgent.Packs.Shell.Messages.Holes;
@@ -60,7 +61,7 @@ public sealed class BashTools
     public string BashRun(
         [Description("Inline bash script to run (leave empty when using scriptPath)")]
         string script = "",
-        [Description("Workspace-relative path to a .sh file to run (leave empty when using script)")]
+        [Description("Workspace-relative path to a .sh file to run (leave empty when using script)")] [ReadableInAudit]
         string scriptPath = "",
         [Description(
             "Arguments passed as $1, $2, ...; space separated, wrap an argument in double quotes to keep spaces")]
@@ -70,6 +71,7 @@ public sealed class BashTools
         [Description("Maximum seconds to run before the process is killed (default 60, max 600)")]
         int timeoutSeconds = 60,
         [Description("Run with 'set -euo pipefail' so the first failing command stops the script (default true)")]
+        [ReadableInAudit]
         bool strict = true)
     {
         bool hasScript = !string.IsNullOrWhiteSpace(script);

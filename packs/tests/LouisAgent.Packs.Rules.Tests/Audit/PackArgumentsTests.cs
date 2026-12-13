@@ -4,9 +4,17 @@ using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Audit.Hashing;
 using LouisAgent.Core.Audit.Records.Arguments;
 using LouisAgent.Core.Config.Limits;
+using LouisAgent.Packs.Docs.Tools;
+using LouisAgent.Packs.DotNet;
 using LouisAgent.Packs.Files;
 using LouisAgent.Packs.Files.Documents;
 using LouisAgent.Packs.Git;
+using LouisAgent.Packs.Leads.Tools;
+using LouisAgent.Packs.Shell;
+using LouisAgent.Packs.Site.Tools;
+using LouisAgent.Packs.Triage.Tools;
+using LouisAgent.Packs.Web;
+using LouisAgent.Packs.Web.Currency;
 using Microsoft.Extensions.AI;
 
 namespace LouisAgent.Packs.Rules.Tests.Audit;
@@ -134,6 +142,119 @@ public class PackArgumentsTests
     public void SearchCommits_HashesTheAuthor() =>
         Assert.That(IsHashed(Read(typeof(GitHistoryTools), nameof(GitHistoryTools.SearchCommits),
             """{"author":"Jane Doe"}"""), "author"), Is.True);
+
+    /// <summary>Running a program keeps which project and configuration, and hides what it was given and read.</summary>
+    [Test]
+    public void DotNetRun_KeepsTheProjectAndConfiguration_AndHashesWhatItWasGiven()
+    {
+        var entries = Read(typeof(DotNetTools), nameof(DotNetTools.DotNetRun),
+            """{"project":"src/App","configuration":"Release","arguments":"--token abc","standardInput":"secret"}""");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(KeptValue(entries, "project"), Is.EqualTo("src/App"));
+            Assert.That(KeptValue(entries, "configuration"), Is.EqualTo("Release"));
+            Assert.That(IsHashed(entries, "arguments"), Is.True);
+            Assert.That(IsHashed(entries, "standardInput"), Is.True);
+        });
+    }
+
+    /// <summary>Running a script file keeps its path and whether it ran strict, and hides an inline script.</summary>
+    [Test]
+    public void BashRun_KeepsTheScriptPathAndStrict_AndHashesTheScript()
+    {
+        var entries = Read(typeof(BashTools), nameof(BashTools.BashRun),
+            """{"script":"echo hi","scriptPath":"tools/run.sh","strict":false}""");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(KeptValue(entries, "scriptPath"), Is.EqualTo("tools/run.sh"));
+            Assert.That(KeptValue(entries, "strict"), Is.EqualTo("false"));
+            Assert.That(IsHashed(entries, "script"), Is.True);
+        });
+    }
+
+    /// <summary>A pip specifier may be an address or carry credentials, so it is hashed.</summary>
+    [Test]
+    public void PythonInstallPackages_HashesThePackages() =>
+        Assert.That(IsHashed(Read(typeof(PythonTools), nameof(PythonTools.PythonInstallPackages),
+            """{"packages":"requests numpy>=2"}"""), "packages"), Is.True);
+
+    /// <summary>A search keeps how recent it asked for, and hides its words and the site it was narrowed to.</summary>
+    [Test]
+    public void WebSearch_KeepsTheFreshness_AndHashesTheQueryAndSite()
+    {
+        var entries = Read(typeof(WebTools), nameof(WebTools.WebSearch),
+            """{"query":"private words","site":"example.com","freshness":"week"}""");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(KeptValue(entries, "freshness"), Is.EqualTo("week"));
+            Assert.That(IsHashed(entries, "query"), Is.True);
+            Assert.That(IsHashed(entries, "site"), Is.True);
+        });
+    }
+
+    /// <summary>An address may carry a token or name a private page, so fetching one keeps nothing of it.</summary>
+    [Test]
+    public void FetchUrl_HashesTheUrl() =>
+        Assert.That(IsHashed(Read(typeof(WebTools), nameof(WebTools.FetchUrl),
+            """{"url":"example.com/page"}"""), "url"), Is.True);
+
+    /// <summary>Converting money keeps the two currency codes.</summary>
+    [Test]
+    public void ConvertCurrency_KeepsTheTwoCodes()
+    {
+        var entries = Read(typeof(CurrencyTools), nameof(CurrencyTools.ConvertCurrency),
+            """{"amount":12.5,"from":"ZAR","to":"USD"}""");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(KeptValue(entries, "from"), Is.EqualTo("ZAR"));
+            Assert.That(KeptValue(entries, "to"), Is.EqualTo("USD"));
+        });
+    }
+
+    /// <summary>Reading a doc keeps its path.</summary>
+    [Test]
+    public void ReadDoc_KeepsThePath() =>
+        Assert.That(KeptValue(Read(typeof(DocsTools), nameof(DocsTools.ReadDoc),
+            """{"path":"adr/0001-a.md"}"""), "path"), Is.EqualTo("adr/0001-a.md"));
+
+    /// <summary>Showing a page keeps its address.</summary>
+    [Test]
+    public void ShowPage_KeepsThePath() =>
+        Assert.That(KeptValue(Read(typeof(SiteTools), nameof(SiteTools.ShowPage),
+            """{"path":"/framework/packs"}"""), "path"), Is.EqualTo("/framework/packs"));
+
+    /// <summary>A card is the agent's words to a visitor, so it keeps nothing.</summary>
+    [Test]
+    public void ShowCard_KeepsNothing() =>
+        Assert.That(Read(typeof(CardTools), nameof(CardTools.ShowCard),
+                """{"topic":"BOOKING","title":"The garden room","subtitle":"Karoo"}""").Select(entry => entry.Value),
+            Has.All.Null);
+
+    /// <summary>Sorting a case keeps which run, and hides the department it chose and why.</summary>
+    [Test]
+    public void SortCase_KeepsTheRunId_AndHashesTheDepartmentAndTheReason()
+    {
+        var entries = Read(typeof(TriageTools), nameof(TriageTools.SortCase),
+            """{"runId":"run-1","department":"billing","why":"it names an invoice"}""");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(KeptValue(entries, "runId"), Is.EqualTo("run-1"));
+            Assert.That(IsHashed(entries, "department"), Is.True);
+            Assert.That(IsHashed(entries, "why"), Is.True);
+        });
+    }
+
+    /// <summary>A lead is a person's name, how to reach them and what they want, so it keeps nothing.</summary>
+    [Test]
+    public void SendLead_KeepsNothing() =>
+        Assert.That(Read(typeof(LeadTools), nameof(LeadTools.SendLead),
+                """{"name":"Jane","contact":"jane@example.com","wants":"a room on Friday"}""")
+            .Select(entry => entry.Value), Has.All.Null);
 
     /// <summary>The entries a call of this tool's real function would leave, with the call never made.</summary>
     private static IReadOnlyList<AuditArgument> Read(Type tools, string method, string sent)
