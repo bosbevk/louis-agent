@@ -1,5 +1,6 @@
 using System.Text.Json;
 using LouisAgent.Abstractions.Messages;
+using LouisAgent.Core.Agent.Approvals.Answers.Remembered;
 using LouisAgent.Core.Agent.Audit.Decisions;
 using LouisAgent.Core.Agent.Messages;
 using LouisAgent.Core.Agent.Messages.Holes.Approvals;
@@ -42,7 +43,7 @@ internal sealed class ApprovalAnswers
     public const string WrittenOverMark = "written_over";
 
     /// <summary>The calls approved for the rest of this chat, each its tool and its exact arguments.</summary>
-    private readonly HashSet<CallKey> _approvedForThisChat = [];
+    private readonly ApprovedForThisChat _approvedForThisChat = new();
 
     /// <summary>
     /// The kept answers, by their request's id, that approve their call for this chat once the set goes on.
@@ -101,8 +102,7 @@ internal sealed class ApprovalAnswers
     }
 
     /// <summary>The request is for a call approved for this chat; asked under the lock.</summary>
-    private bool IsRemembered(ToolApprovalRequestContent request) =>
-        request.ToolCall is FunctionCallContent call && _approvedForThisChat.Contains(CallKey.Of(call));
+    private bool IsRemembered(ToolApprovalRequestContent request) => _approvedForThisChat.Remembers(request);
 
     /// <summary>Every request that waits has its answer kept, so the set can go on.</summary>
     public bool IsWhole(IReadOnlyList<ChatMessage> history)
@@ -206,18 +206,11 @@ internal sealed class ApprovalAnswers
 
     /// <summary>
     /// Remembers the calls the answers among these messages approved for this chat, as they join the chat's history,
-    /// a saved history brought back after a restart among them; a set left half answered left no answer in the
-    /// history, so it remembers nothing.
+    /// a saved history brought back after a restart among them.
     /// </summary>
     public void RememberFrom(IReadOnlyList<ChatMessage> history)
     {
-        lock (_gate)
-        {
-            var marked = history.SelectMany(message => message.Contents).OfType<ToolApprovalResponseContent>()
-                .Where(answer => answer.Approved && IsMarked(answer, ForThisChatMark))
-                .Select(answer => answer.ToolCall).OfType<FunctionCallContent>();
-            foreach (var call in marked) _approvedForThisChat.Add(CallKey.Of(call));
-        }
+        lock (_gate) _approvedForThisChat.RememberFrom(history);
     }
 
     /// <summary>
@@ -241,7 +234,7 @@ internal sealed class ApprovalAnswers
     /// <summary>
     /// The answer carries the mark: as written, or as read back from JSON, where the value comes back a JSON true.
     /// </summary>
-    private static bool IsMarked(ToolApprovalResponseContent answer, string mark) =>
+    internal static bool IsMarked(ToolApprovalResponseContent answer, string mark) =>
         answer.AdditionalProperties?.TryGetValue(mark, out var value) == true &&
         value is true or JsonElement { ValueKind: JsonValueKind.True };
 
