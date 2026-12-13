@@ -4,7 +4,7 @@
   "cards": {
     "rows": [
       { "cards": [
-        { "id": "packages", "icon": "box", "title": "31 packages", "code": "IsPackable",
+        { "id": "packages", "icon": "box", "title": "29 packages", "code": "IsPackable",
           "look": "highlight",
           "text": "The projects a product builds on are NuGet packages on GitHub Packages, moving to nuget.org at 1.0." }
       ] },

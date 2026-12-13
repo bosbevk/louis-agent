@@ -2,6 +2,9 @@
 
 **Status:** Accepted · **Date:** 2026-11-21 · **Recorded:** 2026-11-21
 
+**Amended:** 13 December 2026 (CL95): 29 packages are published after it, with the message checks as
+`LouisAgent.Abstractions.Testing`; the 31 of the *Decision* was the count on the day.
+
 ![The 31 packages, a version from a tag, one commit's tags as one batch, and a guard that refuses what can't be restored](diagrams/0130-the-framework-is-published-as-packages-one-tag-each.svg)
 
 ## Context

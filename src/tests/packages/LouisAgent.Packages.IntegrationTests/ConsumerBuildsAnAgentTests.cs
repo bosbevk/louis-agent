@@ -14,7 +14,7 @@ namespace LouisAgent.Packages.IntegrationTests;
 public class ConsumerBuildsAnAgentTests
 {
     /// <summary>How many packages the framework ships (PackagesTests holds which).</summary>
-    private const int PackageCount = 28;
+    private const int PackageCount = 29;
 
     /// <summary>What the outside project's agent answers, through the fake chat client.</summary>
     private const string Answer = "hello from the packages";
@@ -35,7 +35,7 @@ public class ConsumerBuildsAnAgentTests
     private string _feed = null!;
 
     /// <summary>
-    /// The 27 packed once for the class into a folder of its own, at a version no other run has.
+    /// The 29 packed once for the class into a folder of its own, at a version no other run has.
     /// </summary>
     [OneTimeSetUp]
     public void Pack()
@@ -43,7 +43,7 @@ public class ConsumerBuildsAnAgentTests
         _root = Directory.CreateTempSubdirectory("louis-packages-").FullName;
         _version = $"0.0.0-local.{Guid.NewGuid():N}"[..28];
         _feed = Path.Combine(_root, "feed");
-        Dotnet(TestPaths.RepoRoot, "pack", "louis-agent-solution.sln", "-o", _feed,
+        RunDotnet(TestPaths.RepoRoot, "pack", "louis-agent-solution.sln", "-o", _feed,
             $"-p:MinVerVersionOverride={_version}");
     }
 
@@ -52,7 +52,7 @@ public class ConsumerBuildsAnAgentTests
     public void Tidy() => Directory.Delete(_root, recursive: true);
 
     /// <summary>
-    /// The 27 pack; a package's framework dependency names the version of the project it referenced, as "this one or
+    /// The 29 pack; a package's framework dependency names the version of the project it referenced, as "this one or
     /// higher"; and a project outside restores the packages from the folder and runs an agent that answers.
     /// </summary>
     [Test]
@@ -60,10 +60,10 @@ public class ConsumerBuildsAnAgentTests
     {
         var packages = Directory.EnumerateFiles(_feed, "*.nupkg").ToList();
         Assert.That(packages, Has.Count.EqualTo(PackageCount));
-        Assert.That(DependencyVersion(_feed, "LouisAgent.Web", "LouisAgent.Abstractions"), Is.EqualTo(_version));
+        Assert.That(ReadDependencyVersion(_feed, "LouisAgent.Web", "LouisAgent.Abstractions"), Is.EqualTo(_version));
 
         string consumer = WriteConsumer(_feed);
-        string output = Dotnet(consumer, "run");
+        string output = RunDotnet(consumer, "run");
 
         Assert.That(output, Does.Contain(Answer));
     }
@@ -78,9 +78,9 @@ public class ConsumerBuildsAnAgentTests
     public void AProjectOutside_InstallsAnAgent_AndAddsItWithOneLine()
     {
         string consumer = WriteAgentConsumer(_feed);
-        string output = Dotnet(consumer, "run");
+        string output = RunDotnet(consumer, "run");
 
-        var restored = RestoredPackages(consumer);
+        var restored = ListRestoredPackages(consumer);
         Assert.Multiple(() =>
         {
             Assert.That(output, Does.Contain(AgentAnswer));
@@ -135,14 +135,14 @@ public class ConsumerBuildsAnAgentTests
             """);
         File.WriteAllText(Path.Combine(site, "Styles", "app.scss"), "@forward \"web/settings/colours\";\n");
 
-        Dotnet(site, "build");
+        RunDotnet(site, "build");
 
         Assert.That(File.Exists(Path.Combine(site, "wwwroot", "css", "app.css")), Is.True,
             "the site's styles compiled");
     }
 
     /// <summary>The version a package's nuspec names for one of its dependencies.</summary>
-    private string DependencyVersion(string feed, string package, string dependency)
+    private string ReadDependencyVersion(string feed, string package, string dependency)
     {
         using var archive = ZipFile.OpenRead(Path.Combine(feed, $"{package}.{_version}.nupkg"));
         using var nuspec = archive.GetEntry($"{package}.nuspec")!.Open();
@@ -251,7 +251,7 @@ public class ConsumerBuildsAnAgentTests
     /// The packages a project restored, each as "id/version", read from its <c>obj/project.assets.json</c>, where NuGet
     /// writes every library it resolved and whether it came as a package or a project.
     /// </summary>
-    private static IReadOnlyList<string> RestoredPackages(string project)
+    private static IReadOnlyList<string> ListRestoredPackages(string project)
     {
         using var assets = JsonDocument.Parse(File.ReadAllText(Path.Combine(project, "obj", "project.assets.json")));
         return
@@ -277,7 +277,7 @@ public class ConsumerBuildsAnAgentTests
     /// build helper is left behind: MSBuild otherwise keeps a worker alive for 15 minutes, and that worker holds our
     /// output pipes open, so reading them doesn't end until the worker does.
     /// </summary>
-    private static string Dotnet(string folder, params string[] arguments)
+    private static string RunDotnet(string folder, params string[] arguments)
     {
         var start = new ProcessStartInfo("dotnet")
         {

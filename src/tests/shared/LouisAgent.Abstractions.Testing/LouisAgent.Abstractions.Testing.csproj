@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The checks on a product's message enums: a holes record matches its template, and every template with holes
+       has a record. They stand apart from LouisAgent.Testing so a product outside the repository takes them with the
+       contracts alone, without core, the web or a test framework: each check returns its problem lines and the test
+       that calls it asserts the list is empty. -->
+  <PropertyGroup>
+    <RootNamespace>LouisAgent.Abstractions.Testing</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <!-- A package too: a product built on the framework checks its messages with the same code. -->
+    <IsPackable>true</IsPackable>
+    <IsTestProject>false</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\engine\LouisAgent.Abstractions\LouisAgent.Abstractions.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- This project's design doc and how-to, shown under docs/ in the IDE's solution explorer; nothing is
+         built or copied. -->
+    <None Include="..\..\..\docs\projects\tests.md" Link="docs\tests.md" />
+    <None Include="..\..\..\docs\guides\write-tests.md" Link="docs\write-tests.md" />
+  </ItemGroup>
+
+</Project>
