@@ -334,6 +334,14 @@ every chat stored on the old pair, and switching `Llm:Profile` to another listed
 person's chat stored on the old default, while the operator's own chats on it still come back. A host that names no
 profile of its own offers no pairs, keeps none, and opens every chat on whatever it runs.
 
+A chat whose stored words no longer read back is gone the same way. The store keeps the pair as its two words and the
+stream's format by its wire name, and it reads them back strictly. Neither pair word means the chat opened on no pair,
+and both read make the pair. Anything else, such as half a pair or an effort that isn't one, marks the pair as
+unreadable, and a format that isn't one marks the format (`StoredSession.Unreadable`). Such a chat answers `404` to
+every route that would open it, and the host logs a warning that names the chat, the part (`model and effort` or
+`format`) and the words the store holds there. Its owner can still delete it, since deleting only reads who it answers
+to.
+
 ### 9. Toolsets per session
 
 `POST /v1/sessions` takes `toolsets`; with none, the session gets `skills` only. It gets that profile's engine from
@@ -644,7 +652,8 @@ written in the sessions API's snake case.
 | `Sessions/SessionOpener.cs` | Who opened a session when a signed-in person did: their id and tenant, read from the cookie's claims; a session a key opened has none (ADR 0088) |
 | `Sessions/Prompts/` | `TurnPrompt`, the message a turn sends the model, opened by our words asking it to carry on when the message carries on past a budget (`CarryOn`, F7.3), `PageBlock`, the page the visitor is reading, cut at the host's page length, and `AttachmentCut`, the one rule that cuts an attached text, as the prompt shows it and the session keeps it |
 | `Sessions/AgentSession.cs`, `AgentSessions.cs` | One conversation (id, engine, toolsets, depth, role, place, attachments, files, history, turn lock, cancellation), and the sessions in memory, read back from the store when one isn't there (part 8) |
-| `Sessions/Store/` | Where a session is kept beyond the process (part 8): `ISessionStore`, the seam; `InMemorySessionStore`; `StoredSession`, `StoredTurn`, `SavedSession`, what is kept; `TurnSave`, a turn's append |
+| `Sessions/Store/` | Where a session is kept beyond the process (part 8): `ISessionStore`, the seam; `InMemorySessionStore`; `TurnSave`, a turn's append |
+| `Sessions/Store/Records/` | What is kept: `StoredSession` (how a chat opened), `StoredTurn` (a finished turn), `SavedSession` (a chat read back whole), and `UnreadableStored` with its `StoredField`, the part of a stored chat whose words don't read back |
 | `Sessions/Store/Mongo/` | `MongoSessionStore`, its two collections and TTL indexes, and their records, `SessionDocument` (the chat's owner among its fields, `owner_user` and `owner_secret_hash`, so a chat read back answers to the same caller) and `TurnDocument` |
 | `Config/SessionStoreOptions.cs`, `SessionStoreKind.cs` | `Api:Sessions`: `Store`, `Url` and `Retention`; a setting that can't be read stops the host |
 | `Sessions/Files/SessionFileStore.cs` | F171.1: a chat's photos and PDFs, kept by name in memory for a tool to read; checks a message's files before it keeps any (a kind a model reads, the host's file size each and its total a chat, 10 MB and 20 MB by default), refusing with its reason; what core's `SessionFiles` hands a tool for the turn |

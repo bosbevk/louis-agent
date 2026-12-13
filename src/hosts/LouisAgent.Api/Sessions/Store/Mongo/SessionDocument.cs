@@ -65,18 +65,33 @@ internal sealed record SessionDocument(
             session.OpenedAt.UtcDateTime);
     }
 
-    /// <summary>The chat as the store hands it back: its request rebuilt as it was asked for.</summary>
+    /// <summary>
+    /// The chat as the store hands it back: its request rebuilt as it was asked for, and the part whose stored words
+    /// don't read back, which keeps it from opening again.
+    /// </summary>
     public StoredSession ToStored()
     {
-        SettingChoice.TryParse(Format, out StreamFormat? format);
+        bool formatRead = SettingChoice.TryParse(Format, out StreamFormat? format) && format is not null;
         var place = Location is null && TimeZone is null ? null : new UserPlace(Location, TimeZone);
         var opener = OpenerUser is null ? null : new SessionOpener(OpenerUser, OpenerTenant ?? string.Empty);
         var tags = new UsageTags(Task, Run, Service, Parent, Visitor);
-        // A chat opened on a host that names no profile kept no pair, and opens on whatever the host runs.
-        var pair = ModelPair.TryParse(Model, Effort, out var read) ? read : null;
+        ModelPair.TryParse(Model, Effort, out var pair);
+        // A format that doesn't read only fills the request's place: the chat it names never opens again.
         var request = new SessionRequest(Toolsets, tags, Depth, Role, place, pair, Tool, format ?? StreamFormat.Claude,
             null, opener, Identity, new ChatOwner(OwnerUser, OwnerSecretHash));
         return new StoredSession(Id, request, new DateTimeOffset(OpenedAt, TimeSpan.Zero), SystemPrompt, AdmittedAs,
-            VisitorKey);
+            VisitorKey)
+        { Unreadable = UnreadableOf(formatRead) };
+    }
+
+    /// <summary>The part whose stored words don't read back, the pair before the format; none when all read.</summary>
+    private UnreadableStored? UnreadableOf(bool formatRead)
+    {
+        // A chat opened on a host that names no profile kept neither pair word, and opens on whatever the host runs.
+        bool noPair = string.IsNullOrEmpty(Model) && string.IsNullOrEmpty(Effort);
+        if (!noPair && !ModelPair.TryParse(Model, Effort, out _))
+            return new UnreadableStored(StoredField.Pair, ModelPair.Say(Model, Effort));
+        if (!formatRead) return new UnreadableStored(StoredField.Format, Format);
+        return null;
     }
 }

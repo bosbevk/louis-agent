@@ -2,7 +2,11 @@ using System.Net;
 using System.Security.Claims;
 using System.Text;
 using LouisAgent.Api.Contracts;
+using LouisAgent.Api.Sessions.Opening;
+using LouisAgent.Api.Sessions.Owners;
 using LouisAgent.Api.Sessions.Store;
+using LouisAgent.Api.Sessions.Store.Mongo;
+using LouisAgent.Api.Sessions.Store.Records;
 using LouisAgent.Choices;
 using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Logging;
@@ -16,7 +20,8 @@ namespace LouisAgent.Api.Tests.Sessions.Store;
 
 /// <summary>
 /// A stored chat whose pair this host no longer has is gone: every route that would bring it back answers 404 and
-/// logs why, while its owner can still delete it, a stranger can't, and a chat asked for from it keeps its owner.
+/// logs why, while its owner can still delete it, a stranger can't, and a chat asked for from it keeps its owner. A
+/// chat whose stored words don't read back is gone the same way.
 /// </summary>
 /// <remarks>Not run beside other tests: the warning is read from the console, which every test shares.</remarks>
 [NonParallelizable]
@@ -26,6 +31,9 @@ public class GoneChatTests
 
     /// <summary>The header the test's own middleware reads the signed-in person from.</summary>
     private const string PersonHeader = "x-test-person";
+
+    /// <summary>The id of a chat kept as a document of the <c>sessions</c> collection.</summary>
+    private const string KeptId = "sess_kept";
 
     /// <summary>The owner's Delete answers what Delete answers today, and the stored chat is gone with it.</summary>
     [Test]
@@ -107,6 +115,76 @@ public class GoneChatTests
         using var strangers = await CallAsync(app, HttpMethod.Get, $"/v1/sessions/{child.SessionId}", "bob");
         Assert.That((owners.StatusCode, strangers.StatusCode),
             Is.EqualTo((HttpStatusCode.OK, HttpStatusCode.NotFound)));
+    }
+
+    /// <summary>
+    /// A chat whose stored pair or format doesn't read back answers its owner 404, and logs the part and the words
+    /// the store holds for it.
+    /// </summary>
+    [TestCase("haiku", null, "claude", "model and effort 'haiku at '")]
+    [TestCase("haiku", "hihg", "claude", "model and effort 'haiku at hihg'")]
+    [TestCase(null, null, "xml", "format 'xml'")]
+    public async Task AChatStoredInWordsThatDontRead_Answers404_AndLogsThePartAndItsWords(string? model,
+        string? effort, string format, string named)
+    {
+        var store = await KeptAsync(document => document with
+        {
+            Model = model,
+            Effort = effort,
+            Format = format
+        });
+        await using var app = await StartAsync(store, ThinkingEffort.Low);
+        var console = new StringWriter();
+
+        HttpStatusCode status = await WhileReadingTheConsoleAsync(console,
+            async () => (await CallAsync(app, HttpMethod.Get, $"/v1/sessions/{KeptId}", "ann")).StatusCode);
+
+        Assert.That(status, Is.EqualTo(HttpStatusCode.NotFound));
+        Assert.That(console.ToString(), Does.Contain($"Chat {KeptId} was stored with {named}"));
+    }
+
+    /// <summary>A chat whose stored words don't read back can still be deleted by its owner.</summary>
+    [Test]
+    public async Task AChatStoredInWordsThatDontRead_ItsOwnerCanStillDelete()
+    {
+        var store = await KeptAsync(document => document with { Effort = "hihg" });
+        await using var app = await StartAsync(store, ThinkingEffort.Low);
+
+        using var deleted = await CallAsync(app, HttpMethod.Delete, $"/v1/sessions/{KeptId}", "ann");
+
+        Assert.That(deleted.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+        Assert.That(await store.LoadAsync(KeptId), Is.Null, "the stored record is gone");
+    }
+
+    /// <summary>A chat stored with neither pair word opens again on the host's own model.</summary>
+    [Test]
+    public async Task AChatStoredWithNeitherPairWord_OpensOnTheHostsModel()
+    {
+        var store = await KeptAsync(document => document with
+        {
+            Model = null,
+            Effort = null
+        });
+        await using var app = await StartAsync(store, ThinkingEffort.Low);
+
+        using var read = await CallAsync(app, HttpMethod.Get, $"/v1/sessions/{KeptId}", "ann");
+        var reply = await read.Content.ReadFromJsonAsync<SessionReply>(SessionJson.SnakeCase);
+
+        Assert.That((read.StatusCode, reply?.Model), Is.EqualTo((HttpStatusCode.OK, "haiku")));
+    }
+
+    /// <summary>
+    /// A chat Ann opened on the files, kept as the <c>sessions</c> collection's document with this change, and read
+    /// back into a store a host reads.
+    /// </summary>
+    private static async Task<InMemorySessionStore> KeptAsync(Func<SessionDocument, SessionDocument> change)
+    {
+        var opening = new SessionRequest([TestToolset.Files.Wire()], Owner: ChatOwner.Person("ann"));
+        var document = change(SessionDocument.Of(new StoredSession(KeptId, opening, DateTimeOffset.UtcNow, "Help.")));
+
+        var store = new InMemorySessionStore();
+        await store.SaveOpeningAsync(document.ToStored());
+        return store;
     }
 
     /// <summary>

@@ -127,10 +127,17 @@ internal sealed class AgentSessions(AgentEngineFactory engines, ApiLimits limits
 
     /// <summary>
     /// A stored chat opened again from the request it opened with, its turns restored; none, with the operator told
-    /// why, when it may no longer run on the pair it was stored on.
+    /// why, when the store holds a part of it that doesn't read back or it may no longer run on its pair.
     /// </summary>
     private AgentSession? Resume(SavedSession saved, ChatOwner owner)
     {
+        if (saved.Session.Unreadable is { } unreadable)
+        {
+            var notRead = new StoredChatUnreadableHoles(saved.Session.Id, unreadable.Field.Wire(), unreadable.Words);
+            Log.Log(LogLevel.Warning, ApiLogMessage.StoredChatUnreadable, notRead, tag: "API");
+            return null;
+        }
+
         var pair = saved.Session.Opening.Pair;
         if (!engines.Pairs.Offers(pair) || !ModelGate.KeepsOnReturn(owner, pair, engines.Pairs))
         {
