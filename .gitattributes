@@ -16,3 +16,4 @@ src/site/recordings/evals/** -text
 
 # The audit format's fixture is a folder of chained lines, each hashed with its newline: read back byte for byte.
 src/tests/engine/LouisAgent.Core.Tests/Audit/Records/format-2.fixture/** -text
+src/tests/engine/LouisAgent.Core.Tests/Audit/Records/format-3.fixture/** -text

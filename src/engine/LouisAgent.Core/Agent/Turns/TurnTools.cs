@@ -1,3 +1,4 @@
+using LouisAgent.Core.Agent.Audit.Authority;
 using LouisAgent.Core.Prompting.Headers.Agent.Library;
 using Microsoft.Extensions.AI;
 
@@ -23,10 +24,11 @@ internal sealed class TurnTools : IDisposable
     private readonly TurnTools? _outer;
 
     /// <summary>A scope over the conversation's tools and the chat, inside whatever scope was current.</summary>
-    private TurnTools(IReadOnlyList<AITool> tools, Conversation chat, TurnTools? outer)
+    private TurnTools(IReadOnlyList<AITool> tools, Conversation chat, TurnAuthority authority, TurnTools? outer)
     {
         Tools = tools;
         Chat = chat;
+        Authority = authority;
         _outer = outer;
     }
 
@@ -42,6 +44,9 @@ internal sealed class TurnTools : IDisposable
     /// </summary>
     public Conversation Chat { get; }
 
+    /// <summary>What the turn's calls run under, which each call's line in the audit record says.</summary>
+    public TurnAuthority Authority { get; }
+
     /// <summary>
     /// The tool the turn's answer owes while the model is asked for it; while it is set, no other tool runs.
     /// </summary>
@@ -51,11 +56,12 @@ internal sealed class TurnTools : IDisposable
     public IReadOnlyDictionary<string, SkillDraftHash> Drafts => Chat.Drafts;
 
     /// <summary>
-    /// Opens the turn's scope over its conversation's tools and the chat; dispose it when the turn ends.
+    /// Opens the turn's scope over its conversation's tools, the chat and what its calls run under; dispose it when
+    /// the turn ends.
     /// </summary>
-    public static TurnTools Begin(IReadOnlyList<AITool> tools, Conversation chat)
+    public static TurnTools Begin(IReadOnlyList<AITool> tools, Conversation chat, TurnAuthority authority)
     {
-        var scope = new TurnTools(tools, chat, Current);
+        var scope = new TurnTools(tools, chat, authority, Current);
         CurrentScope.Value = scope;
         return scope;
     }

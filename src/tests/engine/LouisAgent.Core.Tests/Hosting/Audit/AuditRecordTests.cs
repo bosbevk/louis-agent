@@ -3,6 +3,7 @@ using LouisAgent.Core.Audit.Hashing;
 using LouisAgent.Core.Audit.Integrity;
 using LouisAgent.Core.Audit.Platform;
 using LouisAgent.Core.Audit.Records;
+using LouisAgent.Core.Audit.Records.Attribution;
 using LouisAgent.Core.Audit.Sinks;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Limits;
@@ -244,7 +245,8 @@ public class AuditRecordTests
     private static AuditEvent.ToolCall OpenStartOf(string writer) => new("op-1", "call-1", "GitPush",
         new AuditEffect(ReadOnly: false, Destructive: true, Idempotent: false, OpenWorld: true,
             Source: EffectSource.Declared), [], "5f1a0c3b9d2e4a68", AuditStage.Started,
-        Outcome: null, "s-1", 1, "cli", new DateTimeOffset(2026, 11, 30, 11, 0, 0, TimeSpan.Zero))
+        Outcome: null, "s-1", 1, "cli", AuditAttribution.Ungated,
+        new DateTimeOffset(2026, 11, 30, 11, 0, 0, TimeSpan.Zero))
     { Writer = writer };
 
     /// <summary>A program's own sink, whose recovery ends as many open calls as it was given.</summary>

@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json;
 using LouisAgent.Core.Audit.Records;
+using LouisAgent.Core.Audit.Records.Attribution;
 
 namespace LouisAgent.Core.Tests.Audit.Records;
 
@@ -10,22 +11,28 @@ namespace LouisAgent.Core.Tests.Audit.Records;
 /// </summary>
 public class AuditEventTests
 {
+    /// <summary>The agent that ran the call, under the host's named policy.</summary>
+    private static readonly AuditAttribution UnderPolicy =
+        new("coding", AuditAuthority.OfPolicy("AskBeforeDestructive"));
+
     private static readonly AuditEvent.ToolCall Ended = new("op-1", null, "ReadFile",
         new AuditEffect(ReadOnly: true, Destructive: false, Idempotent: true, OpenWorld: false,
             Source: EffectSource.Declared), [], "5f1a0c3b9d2e4a68", AuditStage.Ended,
-        AuditOutcome.PlayedBack, null, null, "mcp", new DateTimeOffset(2026, 12, 7, 10, 0, 0, TimeSpan.Zero))
+        AuditOutcome.PlayedBack, null, null, "mcp", UnderPolicy,
+        new DateTimeOffset(2026, 12, 7, 10, 0, 0, TimeSpan.Zero))
     {
         Writer = "w-1",
     };
 
     // One line: the raw text's line breaks are only there to keep it readable.
     private static readonly string Pinned = """
-        {"kind":"call","schema":1,"operation":"op-1","call":null,"tool":"ReadFile",
-        "effect":{"readOnly":true,"destructive":false,"idempotent":true,"openWorld":false,"source":"declared"},
-        "arguments":[],"hashKeyId":"5f1a0c3b9d2e4a68","stage":"ended",
-        "outcome":"playedBack","session":null,"turn":null,"host":"mcp","at":"2026-12-07T10:00:00+00:00",
-        "writer":"w-1"}
-        """.ReplaceLineEndings("");
+                                            {"kind":"call","schema":2,"operation":"op-1","call":null,"tool":"ReadFile",
+                                            "effect":{"readOnly":true,"destructive":false,"idempotent":true,"openWorld":false,"source":"declared"},
+                                            "arguments":[],"hashKeyId":"5f1a0c3b9d2e4a68","stage":"ended",
+                                            "outcome":"playedBack","session":null,"turn":null,"host":"mcp",
+                                            "attribution":{"agent":"coding","authority":{"kind":"policy","policy":"AskBeforeDestructive","request":null}},
+                                            "at":"2026-12-07T10:00:00+00:00","writer":"w-1"}
+                                            """.ReplaceLineEndings("");
 
     /// <summary>The record's JSON is pinned, since a line's hash covers it exactly as written.</summary>
     [Test]
@@ -73,9 +80,12 @@ public class AuditEventTests
         yield return Case("an unknown kind", Pinned.Replace("\"kind\":\"call\"", "\"kind\":\"claim\""), "claim");
         yield return Case("no kind", Pinned.Replace("\"kind\":\"call\",", ""), "type discriminator");
         yield return Case("the kind not first",
-            Pinned.Replace("\"kind\":\"call\",\"schema\":1,", "\"schema\":1,\"kind\":\"call\","), "type discriminator");
-        yield return Case("schema 2", Pinned.Replace("\"schema\":1", "\"schema\":2"), "schema 2");
-        yield return Case("no schema", Pinned.Replace("\"schema\":1,", ""), "schema");
+            Pinned.Replace("\"kind\":\"call\",\"schema\":2,", "\"schema\":2,\"kind\":\"call\","), "type discriminator");
+        yield return Case("schema 1", Pinned.Replace("\"schema\":2", "\"schema\":1"), "schema 1");
+        yield return Case("no schema", Pinned.Replace("\"schema\":2,", ""), "schema");
+        int attribution = Pinned.IndexOf(",\"attribution\"", StringComparison.Ordinal);
+        int at = Pinned.IndexOf(",\"at\"", StringComparison.Ordinal);
+        yield return Case("no attribution", Pinned.Remove(attribution, at - attribution), "attribution");
         yield return Case("no writer", Pinned.Replace(",\"writer\":\"w-1\"", ""), "writer");
         yield return Case("an extra field", Pinned.Replace("\"writer\"", "\"extra\":1,\"writer\""), "extra");
     }

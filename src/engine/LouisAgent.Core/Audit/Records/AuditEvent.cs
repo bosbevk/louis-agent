@@ -5,6 +5,7 @@ using LouisAgent.Core.Audit.Messages;
 using LouisAgent.Core.Audit.Messages.Holes.Records;
 using LouisAgent.Core.Audit.Platform;
 using LouisAgent.Core.Audit.Records.Arguments;
+using LouisAgent.Core.Audit.Records.Attribution;
 
 namespace LouisAgent.Core.Audit.Records;
 
@@ -68,8 +69,8 @@ public abstract record AuditEvent : IJsonOnDeserialized
     }
 
     /// <summary>
-    /// A tool call starting or ending: which call it is, the arguments it was sent as the record may keep them, and
-    /// what became of it. It holds no result.
+    /// A tool call starting or ending: which call it is, the arguments it was sent as the record may keep them, who
+    /// ran it and what let it, and what became of it. It holds no result.
     /// </summary>
     /// <param name="Operation">The id that pairs a call's start with its end, made when the call begins.</param>
     /// <param name="Call">The model's id for the call, when a model asked for it.</param>
@@ -82,6 +83,7 @@ public abstract record AuditEvent : IJsonOnDeserialized
     /// <param name="Session">The session the call ran in, when there is one.</param>
     /// <param name="Turn">The user message number in that session.</param>
     /// <param name="Host">The host the call ran in: cli, acp, api, mcp or orchestrator.</param>
+    /// <param name="Attribution">The agent that ran the call, and what let it run.</param>
     /// <param name="At">When the line was written, in UTC.</param>
     public sealed record ToolCall(
         string Operation,
@@ -95,10 +97,11 @@ public abstract record AuditEvent : IJsonOnDeserialized
         string? Session,
         int? Turn,
         string? Host,
+        AuditAttribution Attribution,
         DateTimeOffset At) : AuditEvent(CurrentSchema)
     {
         /// <summary>The schema a tool call's line is written and read in.</summary>
-        public const int CurrentSchema = 1;
+        public const int CurrentSchema = 2;
 
         /// <summary>The recording a played-back call was answered from; left out of every other line.</summary>
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -113,8 +116,9 @@ public abstract record AuditEvent : IJsonOnDeserialized
             other is not null && base.Equals(other) && Operation == other.Operation && Call == other.Call
             && Tool == other.Tool && Effect == other.Effect && Arguments.SequenceEqual(other.Arguments)
             && HashKeyId == other.HashKeyId && Stage == other.Stage && Outcome == other.Outcome
-            && Session == other.Session && Turn == other.Turn && Host == other.Host && At == other.At
-            && Recording == other.Recording && Undeclared == other.Undeclared;
+            && Session == other.Session && Turn == other.Turn && Host == other.Host
+            && Attribution == other.Attribution && At == other.At && Recording == other.Recording
+            && Undeclared == other.Undeclared;
 
         /// <inheritdoc />
         public override int GetHashCode() =>

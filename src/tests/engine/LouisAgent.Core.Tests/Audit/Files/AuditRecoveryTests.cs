@@ -5,6 +5,7 @@ using LouisAgent.Core.Audit.Files.Segments;
 using LouisAgent.Core.Audit.Integrity;
 using LouisAgent.Core.Audit.Platform;
 using LouisAgent.Core.Audit.Records;
+using LouisAgent.Core.Audit.Records.Attribution;
 using LouisAgent.Core.Audit.Sinks;
 using LouisAgent.Core.Config.Limits;
 using Microsoft.Extensions.Time.Testing;
@@ -158,8 +159,10 @@ public class AuditRecoveryTests
     {
         LockFileOf("gone");
         WriteAs("gone", November, Start("op-1"));
+        const int current = AuditEvent.ToolCall.CurrentSchema;
+        const int later = current + 1;
         string newer = Encoding.UTF8.GetString(AuditJson.BytesOf(Start("op-2") with { Writer = "gone" }));
-        WriteLine(November, Encoding.UTF8.GetBytes(newer.Replace("\"schema\":1", "\"schema\":2")));
+        WriteLine(November, Encoding.UTF8.GetBytes(newer.Replace($"\"schema\":{current}", $"\"schema\":{later}")));
         byte[] before = File.ReadAllBytes(Path.Combine(_format, November));
         ChainedAuditSink sink = Sink();
 
@@ -168,7 +171,8 @@ public class AuditRecoveryTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(stopped?.Message, Does.Contain(November).And.Contain("line 2").And.Contain("schema 2"));
+            Assert.That(stopped?.Message,
+                Does.Contain(November).And.Contain("line 2").And.Contain($"schema {later}"));
             Assert.That(File.ReadAllBytes(Path.Combine(_format, November)), Is.EqualTo(before));
             Assert.That(sink.EnsureReady, Throws.Nothing);
         });
@@ -394,5 +398,6 @@ public class AuditRecoveryTests
     private static AuditEvent.ToolCall Start(string operation) => new(operation, "call-1", "GitPush",
         new AuditEffect(ReadOnly: false, Destructive: true, Idempotent: false, OpenWorld: true,
             Source: EffectSource.Declared), [], "5f1a0c3b9d2e4a68", AuditStage.Started,
-        Outcome: null, "s-1", 1, "cli", new DateTimeOffset(2026, 11, 30, 11, 0, 0, TimeSpan.Zero));
+        Outcome: null, "s-1", 1, "cli", AuditAttribution.Ungated,
+        new DateTimeOffset(2026, 11, 30, 11, 0, 0, TimeSpan.Zero));
 }

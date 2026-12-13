@@ -3,6 +3,7 @@ using LouisAgent.Core.Audit.Files;
 using LouisAgent.Core.Audit.Integrity;
 using LouisAgent.Core.Audit.Integrity.Reading;
 using LouisAgent.Core.Audit.Records;
+using LouisAgent.Core.Audit.Records.Attribution;
 using LouisAgent.Core.Audit.Verification;
 
 namespace LouisAgent.Core.Tests.Audit.Verification;
@@ -339,5 +340,6 @@ public class AuditVerifierTests
     private static AuditEvent.ToolCall Record(string operation) => new(operation, "call-1", "WriteFile",
         new AuditEffect(ReadOnly: false, Destructive: true, Idempotent: false, OpenWorld: false,
             Source: EffectSource.Declared), [], "5f1a0c3b9d2e4a68", AuditStage.Ended,
-        AuditOutcome.Ran, "s-1", 1, "cli", new DateTimeOffset(2026, 11, 30, 23, 0, 0, TimeSpan.Zero));
+        AuditOutcome.Ran, "s-1", 1, "cli", AuditAttribution.Ungated,
+        new DateTimeOffset(2026, 11, 30, 23, 0, 0, TimeSpan.Zero));
 }

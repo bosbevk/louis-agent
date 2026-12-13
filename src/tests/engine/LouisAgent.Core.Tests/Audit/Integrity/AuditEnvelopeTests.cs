@@ -3,6 +3,7 @@ using System.Text.Json;
 using LouisAgent.Core.Audit.Integrity;
 using LouisAgent.Core.Audit.Integrity.Reading;
 using LouisAgent.Core.Audit.Records;
+using LouisAgent.Core.Audit.Records.Attribution;
 
 namespace LouisAgent.Core.Tests.Audit.Integrity;
 
@@ -17,7 +18,8 @@ public class AuditEnvelopeTests
     private static readonly AuditEvent.ToolCall Push = new("op-1", "call-1", "GitPush",
         new AuditEffect(ReadOnly: false, Destructive: true, Idempotent: false, OpenWorld: true,
             Source: EffectSource.Declared), [], "5f1a0c3b9d2e4a68", AuditStage.Started,
-        Outcome: null, "s-1", 2, "api", new DateTimeOffset(2026, 12, 7, 10, 0, 0, TimeSpan.Zero))
+        Outcome: null, "s-1", 2, "api", AuditAttribution.Ungated,
+        new DateTimeOffset(2026, 12, 7, 10, 0, 0, TimeSpan.Zero))
     {
         Writer = "w-7c2e",
     };
@@ -27,13 +29,15 @@ public class AuditEnvelopeTests
     public void AWrittenLine_IsPinned()
     {
         // One line in the file: the raw text's line breaks are only there to keep it readable.
-        string covered = $$"""
-            {"v":1,"seq":1,"prev":"{{Zeros}}","record":{"kind":"call","schema":1,"operation":"op-1",
-            "call":"call-1","tool":"GitPush",
-            "effect":{"readOnly":false,"destructive":true,"idempotent":false,"openWorld":true,"source":"declared"},
-            "arguments":[],"hashKeyId":"5f1a0c3b9d2e4a68","stage":"started",
-            "outcome":null,"session":"s-1","turn":2,"host":"api","at":"2026-12-07T10:00:00+00:00","writer":"w-7c2e"}
-            """.ReplaceLineEndings("");
+        string covered = $$$"""
+                            {"v":1,"seq":1,"prev":"{{{Zeros}}}","record":{"kind":"call","schema":2,"operation":"op-1",
+                            "call":"call-1","tool":"GitPush",
+                            "effect":{"readOnly":false,"destructive":true,"idempotent":false,"openWorld":true,"source":"declared"},
+                            "arguments":[],"hashKeyId":"5f1a0c3b9d2e4a68","stage":"started",
+                            "outcome":null,"session":"s-1","turn":2,"host":"api",
+                            "attribution":{"agent":null,"authority":{"kind":"ungated","policy":null,"request":null}},
+                            "at":"2026-12-07T10:00:00+00:00","writer":"w-7c2e"}
+                            """.ReplaceLineEndings("");
 
         AuditLine line = LineOf(ChainTip.Start, Push);
 
@@ -48,14 +52,16 @@ public class AuditEnvelopeTests
     public void ALineAfterTornBytes_NamesThem_AndIsPinned()
     {
         ChainTip after = ChainTip.Start with { Torn = [new TornBytes("audit-2026-11.jsonl", 120, 5, Zeros)] };
-        string covered = $$"""
-            {"v":1,"seq":1,"prev":"{{Zeros}}","torn":[{"file":"audit-2026-11.jsonl","offset":120,"length":5,
-            "hash":"{{Zeros}}"}],"record":{"kind":"call","schema":1,"operation":"op-1","call":"call-1",
-            "tool":"GitPush",
-            "effect":{"readOnly":false,"destructive":true,"idempotent":false,"openWorld":true,"source":"declared"},
-            "arguments":[],"hashKeyId":"5f1a0c3b9d2e4a68","stage":"started",
-            "outcome":null,"session":"s-1","turn":2,"host":"api","at":"2026-12-07T10:00:00+00:00","writer":"w-7c2e"}
-            """.ReplaceLineEndings("");
+        string covered = $$$"""
+                            {"v":1,"seq":1,"prev":"{{{Zeros}}}","torn":[{"file":"audit-2026-11.jsonl","offset":120,"length":5,
+                            "hash":"{{{Zeros}}}"}],"record":{"kind":"call","schema":2,"operation":"op-1","call":"call-1",
+                            "tool":"GitPush",
+                            "effect":{"readOnly":false,"destructive":true,"idempotent":false,"openWorld":true,"source":"declared"},
+                            "arguments":[],"hashKeyId":"5f1a0c3b9d2e4a68","stage":"started",
+                            "outcome":null,"session":"s-1","turn":2,"host":"api",
+                            "attribution":{"agent":null,"authority":{"kind":"ungated","policy":null,"request":null}},
+                            "at":"2026-12-07T10:00:00+00:00","writer":"w-7c2e"}
+                            """.ReplaceLineEndings("");
 
         Assert.That(Text(LineOf(after, Push).Bytes), Is.EqualTo(Sealed(covered)));
     }
@@ -243,9 +249,9 @@ public class AuditEnvelopeTests
     public void ARecordWithNewerFields_StillHolds()
     {
         string covered = $$$"""
-            {"v":1,"seq":1,"prev":"{{{Zeros}}}",
-            "record":{"tool":"GitPush","newer":{"list":[1,2.5,null],"text":"é é"}}
-            """.ReplaceLineEndings("");
+                            {"v":1,"seq":1,"prev":"{{{Zeros}}}",
+                            "record":{"tool":"GitPush","newer":{"list":[1,2.5,null],"text":"é é"}}
+                            """.ReplaceLineEndings("");
 
         Assert.That(Problem(Sealed(covered)), Is.Null);
     }

@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using LouisAgent.Core.Audit.Files;
 using LouisAgent.Core.Audit.Platform;
 using LouisAgent.Core.Audit.Sinks;
@@ -8,20 +7,20 @@ using LouisAgent.Core.Config.Limits;
 namespace LouisAgent.Core.Tests.Audit.Records;
 
 /// <summary>
-/// A folder of this format's lines, one of every kind, frozen like the contract: a store of this build opens a copy
-/// and the verifier finds it intact, so a change that stops this build reading what it wrote shows here.
+/// A folder of the newest format's lines, one of every kind, frozen like the contract: a store of this build opens a
+/// copy and the verifier finds it intact, so a change that stops this build reading what it wrote shows here.
 /// </summary>
 public class FormatFixtureTests
 {
     private string _audit = "";
 
-    /// <summary>A copy of the fixture in an audit folder of the test's own, as its format's folder.</summary>
+    /// <summary>A copy of the newest fixture, as this build's format folder in an audit folder of its own.</summary>
     [SetUp]
     public void CopyTheFixture()
     {
         _audit = Directory.CreateTempSubdirectory("audit-fixture-").FullName;
         string format = Directory.CreateDirectory(AuditFormat.FolderIn(_audit)).FullName;
-        foreach (string file in Directory.GetFiles(Beside($"{AuditFormat.Folder}.fixture")))
+        foreach (string file in Directory.GetFiles(PinnedFormats.Newest(".fixture")))
             File.Copy(file, Path.Combine(format, Path.GetFileName(file)));
     }
 
@@ -46,8 +45,4 @@ public class FormatFixtureTests
             Assert.That((ended, after.Lines, after.IsIntact), Is.EqualTo((0, 5L, true)));
         });
     }
-
-    /// <summary>A folder beside this test's source.</summary>
-    private static string Beside(string name, [CallerFilePath] string caller = "") =>
-        Path.Combine(Path.GetDirectoryName(caller)!, name);
 }

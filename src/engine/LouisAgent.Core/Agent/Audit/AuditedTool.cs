@@ -5,8 +5,10 @@ using LouisAgent.Core.Agent.Messages;
 using LouisAgent.Core.Agent.Messages.Holes.Audit;
 using LouisAgent.Core.Agent.Replay;
 using LouisAgent.Core.Agent.Tools;
+using LouisAgent.Core.Agent.Turns;
 using LouisAgent.Core.Audit.Hashing;
 using LouisAgent.Core.Audit.Records;
+using LouisAgent.Core.Audit.Records.Attribution;
 using LouisAgent.Core.Audit.Sinks;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Usage.Records;
@@ -134,7 +136,7 @@ public sealed class AuditedTool(
 
     /// <summary>
     /// The call's start: a new operation, named by the model's call and the turn it runs in, with its arguments as
-    /// the record may keep them.
+    /// the record may keep them, and who ran it under what.
     /// </summary>
     private AuditEvent.ToolCall StartOf(ToolEffect effect, AIFunctionArguments arguments)
     {
@@ -151,6 +153,9 @@ public sealed class AuditedTool(
         AuditArgumentRules? rules = visitor ? null : AuditArgumentRules.Of(this);
         var kept = AuditArguments.Of(this, arguments, rules, key, limits);
 
+        // A call made with no turn running, as the MCP server makes it, had no tool loop and no policy in front of it.
+        AuditAttribution attribution = TurnTools.Current?.Authority.Attribution ?? AuditAttribution.Ungated;
+
         return new AuditEvent.ToolCall(
             Operation: Guid.NewGuid().ToString("N"),
             Call: FunctionInvokingChatClient.CurrentContext?.CallContent.CallId,
@@ -163,6 +168,7 @@ public sealed class AuditedTool(
             Session: turn?.Session,
             Turn: turn?.Turn,
             Host: turn?.Host,
+            Attribution: attribution,
             At: clock.GetUtcNow())
         { Undeclared = kept.Undeclared };
     }

@@ -2,6 +2,7 @@ using System.Text.Json;
 using LouisAgent.Abstractions.Tools;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent;
+using LouisAgent.Core.Agent.Audit.Authority;
 using LouisAgent.Core.Agent.EngineTools.Skills;
 using LouisAgent.Core.Agent.Tools;
 using LouisAgent.Core.Agent.Turns;
@@ -29,6 +30,9 @@ public class CreateSkillTests
 
     private static readonly JsonElement Example = JsonDocument.Parse("""{ "text": "a b" }""").RootElement;
 
+    /// <summary>What the test's turn runs under: an agent of its own, with no policy.</summary>
+    private static readonly TurnAuthority Authority = new("skill-maker", Policy: null);
+
     private string _skills = "";
 
     /// <summary>A skills folder of its own for each test.</summary>
@@ -47,7 +51,7 @@ public class CreateSkillTests
     public async Task AProvedSkill_IsDrafted_AsThisChats_AndWaits()
     {
         var chat = new Conversation([]);
-        using var turn = TurnTools.Begin([], chat);
+        using var turn = TurnTools.Begin([], chat, Authority);
 
         var draft = new SkillDraft("word-count", SkillFile, Parameters, "print(2)", Example);
 
@@ -65,7 +69,7 @@ public class CreateSkillTests
     public async Task ASkillNotProved_IsNotNoted()
     {
         var chat = new Conversation([]);
-        using var turn = TurnTools.Begin([], chat);
+        using var turn = TurnTools.Begin([], chat, Authority);
 
         var misnamed = new SkillDraft("Word Count", SkillFile, Parameters, "print(2)", Example);
 

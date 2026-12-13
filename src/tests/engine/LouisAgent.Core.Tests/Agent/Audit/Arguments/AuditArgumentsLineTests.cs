@@ -2,6 +2,7 @@ using LouisAgent.Core.Agent.Audit.Arguments;
 using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Audit.Hashing;
 using LouisAgent.Core.Audit.Records;
+using LouisAgent.Core.Audit.Records.Attribution;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Limits;
 using static LouisAgent.Core.Tests.Agent.Audit.Arguments.AuditedCall;
@@ -29,10 +30,10 @@ public class AuditArgumentsLineTests
     public async Task ALineOfEveryKindOfValue_MatchesItsGolden()
     {
         string sent = """
-            {"branch":"feature/a-long-branch-name","force":true,"remote":"https://user:secret@host/repo",
-            "text":"\uD800","quiet":false,"count":3,"payload":null,"draft":{"title":"Plan","body":"private"},
-            "shape":{ "b":"é", "c":"<" },"stray":"a value"}
-            """;
+                      {"branch":"feature/a-long-branch-name","force":true,"remote":"https://user:secret@host/repo",
+                      "text":"\uD800","quiet":false,"count":3,"payload":null,"draft":{"title":"Plan","body":"private"},
+                      "shape":{ "b":"é", "c":"<" },"stray":"a value"}
+                      """;
         var arguments = From(sent);
         var tool = AgentCatalog.FunctionOf(typeof(NoteTools).GetMethod(nameof(NoteTools.Note))!,
             _ => new NoteTools());
@@ -42,8 +43,10 @@ public class AuditArgumentsLineTests
         var line = new AuditEvent.ToolCall("op-1", "call-1", "Note",
             new AuditEffect(ReadOnly: true, Destructive: false, Idempotent: false, OpenWorld: false,
                 EffectSource.Declared), kept.Declared, Key.Id, AuditStage.Ended, AuditOutcome.Ran, "s-1", 1, "cli",
-            new DateTimeOffset(2026, 12, 8, 9, 0, 0, TimeSpan.Zero))
-        { Undeclared = kept.Undeclared };
+            AuditAttribution.Ungated, new DateTimeOffset(2026, 12, 8, 9, 0, 0, TimeSpan.Zero))
+        {
+            Undeclared = kept.Undeclared
+        };
         byte[] written = AuditJson.BytesOf(line);
 
         if (Environment.GetEnvironmentVariable("LOUIS_UPDATE_GOLDEN") == "1")

@@ -1,5 +1,6 @@
 using LouisAgent.Core.Agent.Approvals;
 using LouisAgent.Core.Agent.Approvals.Answers;
+using LouisAgent.Core.Agent.Audit.Authority;
 using LouisAgent.Core.Delegation;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
@@ -27,7 +28,9 @@ namespace LouisAgent.Core.Agent.Turns;
 /// </summary>
 /// <param name="systemPrompt">The system prompt a new conversation opens with.</param>
 /// <param name="thinking">Reasoning effort for each turn; null disables thinking.</param>
-/// <param name="agentName">The agent a trace names the turn for.</param>
+/// <param name="agentName">
+/// The agent a trace names the turn for, and the audit record does too when the turn runs as no identity.
+/// </param>
 /// <param name="staleThinking">
 /// The provider's way with a chat resumed on moved tools: what its saved turns send, and each of its requests.
 /// </param>
@@ -113,7 +116,8 @@ internal sealed class TurnRunner(
         {
             ChatOptions chatOptions = Begin(conversation, opening);
             // The loop's final request puts back these tools, the conversation's, never the engine's live list.
-            using var tools = TurnTools.Begin(conversation.Tools ?? [], conversation);
+            using var tools = TurnTools.Begin(conversation.Tools ?? [], conversation,
+                TurnAuthority.Of(agentName, approvals));
             ChatResponse response = await chatClient.GetResponseAsync(ToolLoopHistory.From(conversation.Messages),
                 chatOptions, cancellationToken);
 
@@ -161,7 +165,8 @@ internal sealed class TurnRunner(
         using var span = TurnSpans.Start(agentName);
         ChatOptions turnOptions = Begin(conversation, opening());
         ChatOptions chatOptions = turnOptions;
-        using var tools = TurnTools.Begin(conversation.Tools ?? [], conversation);
+        using var tools = TurnTools.Begin(conversation.Tools ?? [], conversation,
+            TurnAuthority.Of(agentName, approvals));
         var ending = new OwedEnding(owedChoice, tools, turns.EndingAsks, span);
         for (int continuation = 0; ; continuation++)
         {

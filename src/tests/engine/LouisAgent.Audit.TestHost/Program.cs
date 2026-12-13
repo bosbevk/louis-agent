@@ -3,6 +3,7 @@ using LouisAgent.Core.Audit.Files;
 using LouisAgent.Core.Audit.Hashing;
 using LouisAgent.Core.Audit.Platform;
 using LouisAgent.Core.Audit.Records;
+using LouisAgent.Core.Audit.Records.Attribution;
 using LouisAgent.Core.Audit.Sinks;
 using LouisAgent.Core.Config.Limits;
 
@@ -29,7 +30,7 @@ for (int number = 1; number <= count; number++)
 {
     var record = new AuditEvent.ToolCall($"{writer}-{number}", null, "WriteFile", effect, Arguments: [],
         AuditHashKey.Process.Id, AuditStage.Started,
-        Outcome: null, Session: null, Turn: null, "test", TimeProvider.System.GetUtcNow());
+        Outcome: null, Session: null, Turn: null, "test", AuditAttribution.Ungated, TimeProvider.System.GetUtcNow());
     await sink.WriteAsync(record, CancellationToken.None);
 }
 

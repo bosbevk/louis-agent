@@ -2,6 +2,7 @@ using LouisAgent.Core.Audit.Files;
 using LouisAgent.Core.Audit.Files.Segments;
 using LouisAgent.Core.Audit.Platform;
 using LouisAgent.Core.Audit.Records;
+using LouisAgent.Core.Audit.Records.Attribution;
 using LouisAgent.Core.Audit.Sinks;
 using LouisAgent.Core.Audit.Verification;
 using LouisAgent.Core.Config.Limits;
@@ -89,5 +90,5 @@ public class AuditVerifierFolderTests
     private static AuditEvent.ToolCall Record(string operation) => new(operation, "call-1", "WriteFile",
         new AuditEffect(ReadOnly: false, Destructive: true, Idempotent: false, OpenWorld: false,
             Source: EffectSource.Declared), [], "5f1a0c3b9d2e4a68", AuditStage.Ended,
-        AuditOutcome.Ran, "s-1", 1, "cli", DateTimeOffset.UtcNow);
+        AuditOutcome.Ran, "s-1", 1, "cli", AuditAttribution.Ungated, DateTimeOffset.UtcNow);
 }

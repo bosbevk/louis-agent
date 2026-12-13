@@ -1,0 +1,21 @@
+namespace LouisAgent.Core.Audit.Records.Attribution;
+
+/// <summary>
+/// The authority a call ran under, as a line keeps it: what kind it was, the policy by its class's name when one let
+/// it, and the request for approval whose answer let it, when a person's did.
+/// </summary>
+/// <param name="Kind">What let the call run.</param>
+/// <param name="Policy">The host's policy, by its class's name, when a policy let it.</param>
+/// <param name="Request">The id of the request for approval whose answer let it, when one did.</param>
+/// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0040-records-for-values-classes-for-things.md">ADR 0040: records for values, classes for things</seealso>
+public sealed record AuditAuthority(AuthorityKind Kind, string? Policy, string? Request)
+{
+    /// <summary>An engine built with no policy ran it.</summary>
+    public static AuditAuthority NoPolicy { get; } = new(AuthorityKind.NoPolicy, null, null);
+
+    /// <summary>Nothing gated it: no turn was running when it came.</summary>
+    public static AuditAuthority Ungated { get; } = new(AuthorityKind.Ungated, null, null);
+
+    /// <summary>The host's policy by this name let it run.</summary>
+    public static AuditAuthority OfPolicy(string policy) => new(AuthorityKind.Policy, policy, null);
+}
