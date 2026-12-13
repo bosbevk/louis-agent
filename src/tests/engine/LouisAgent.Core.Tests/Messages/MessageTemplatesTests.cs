@@ -22,7 +22,10 @@ public class MessageTemplatesTests
 
         [Description("Called {Tool times.")] Unclosed,
 
-        [Description("Called {Tool} {Count} times.")] WellFormed,
+        [Description("Called {Tool} {Count} times.")]
+        WellFormed,
+
+        [Description("{Na{X}me} {Name}")] HoleInsideAHole,
     }
 
     /// <summary>A member with no text, and one with an empty text, are named; the others are not.</summary>
@@ -37,10 +40,17 @@ public class MessageTemplatesTests
     [Test]
     public void ABraceThatBelongsToNoNamedHole_IsMalformed() =>
         Assert.That(MessageTemplates.FindMalformed([typeof(SampleMessage)]),
-            Has.Exactly(3).Items
+            Has.Exactly(4).Items
                 .And.One.Contain("SampleMessage.Positional").And.One.Contain("Called {0} times.")
                 .And.One.Contain("SampleMessage.StrayBrace")
-                .And.One.Contain("SampleMessage.Unclosed"));
+                .And.One.Contain("SampleMessage.Unclosed")
+                .And.One.Contain("SampleMessage.HoleInsideAHole"));
+
+    /// <summary>A hole inside another hole is still a stray brace, even when taking it out leaves a named hole.</summary>
+    [Test]
+    public void AHoleInsideAnotherHole_IsMalformed() =>
+        Assert.That(MessageTemplates.FindMalformed([typeof(SampleMessage)]),
+            Has.One.Contain("SampleMessage.HoleInsideAHole").And.One.Contain("{Na{X}me} {Name}"));
 
     /// <summary>A template whose holes are all named is neither absent nor malformed.</summary>
     [Test]

@@ -28,12 +28,42 @@ public static class MessageTemplates
     private static string? FindProblem(Enum member)
     {
         var template = MessageText.Template(member);
-        var withoutHoles = MessageText.Holes(template)
-            .Aggregate(template, (text, hole) => text.Replace($"{{{hole}}}", "", StringComparison.Ordinal));
-        if (!withoutHoles.Contains('{') && !withoutHoles.Contains('}')) return null;
+        if (!HasStrayBrace(template)) return null;
 
         return $"{SpellName(member)}: \"{template}\"";
     }
+
+    /// <summary>
+    /// Whether the template has a brace outside its named holes. It reads the text once from left to right, so a brace
+    /// that only looks like a hole after another is taken out still counts.
+    /// </summary>
+    private static bool HasStrayBrace(string template)
+    {
+        var holeTexts = MessageText.Holes(template).Distinct().Select(hole => $"{{{hole}}}").ToList();
+
+        var at = 0;
+        while (at < template.Length)
+        {
+            var holeLength = LengthOfHoleAt(template, at, holeTexts);
+            if (holeLength > 0)
+            {
+                // A whole named hole: step over it.
+                at += holeLength;
+                continue;
+            }
+
+            if (template[at] is '{' or '}') return true;
+
+            at++;
+        }
+
+        return false;
+    }
+
+    /// <summary>How long the named hole starting at <paramref name="at"/> is; 0 when none starts there.</summary>
+    private static int LengthOfHoleAt(string template, int at, IEnumerable<string> holeTexts) =>
+        holeTexts.Where(text => string.CompareOrdinal(template, at, text, 0, text.Length) == 0)
+            .Select(text => text.Length).FirstOrDefault();
 
     /// <summary>Every member of the enums.</summary>
     private static IEnumerable<Enum> ListMembers(IEnumerable<Type> messageEnums) =>
