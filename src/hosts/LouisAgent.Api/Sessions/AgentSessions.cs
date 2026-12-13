@@ -11,8 +11,8 @@ using LouisAgent.SessionStream.Wire.Requests;
 using LouisAgent.Choices;
 using LouisAgent.Core.Agent.Toolsets;
 using System.Collections.Concurrent;
+using LouisAgent.Core.Config.Models;
 using LouisAgent.Core.Hosting;
-using LouisAgent.Core.Hosting.SessionLlms;
 using LouisAgent.Core.Logging;
 
 namespace LouisAgent.Api.Sessions;
@@ -57,7 +57,9 @@ internal sealed class AgentSessions(AgentEngineFactory engines, ApiLimits limits
     /// <param name="visitorKey">
     /// The visitor's stable key, which the store keeps so a restart can't give the chat to someone else.
     /// </param>
-    /// <param name="freshTrial">The eval's trial it records again, started afresh once it opens; none for any other.</param>
+    /// <param name="freshTrial">
+    /// The eval's trial it records again, started afresh once it opens; none for any other.
+    /// </param>
     /// <param name="cancellationToken">
     /// Stops the store's write. A peer create still receives the allocated id for cleanup.
     /// </param>
@@ -108,41 +110,38 @@ internal sealed class AgentSessions(AgentEngineFactory engines, ApiLimits limits
     }
 
     /// <summary>
-    /// The session by its id: from memory, or read back from the store after a restart or an idle drop, opened
-    /// again from the request it opened with, under the same id, its turns restored; none when neither has it, or
-    /// when this host no longer has the pair it was stored on.
-    /// </summary>
-    private async Task<AgentSession?> GetAsync(string id, CancellationToken cancellationToken)
-    {
-        if (Get(id) is { } held) return held;
-        if (await _store.LoadAsync(id, cancellationToken) is not { } saved) return null;
-
-        AgentSession session;
-        try
-        {
-            session = new SessionOpening(engines, saved.Session.Opening, Get, limits).Open(saved.Session.Id);
-        }
-        catch (SessionLlmException)
-        {
-            // Its pair has left this host: it answers as a chat that never was, and the operator is told why.
-            var gone = new StoredChatPairGoneHoles(id, saved.Session.Opening.Pair?.Text ?? "none");
-            Log.Log(LogLevel.Warning, ApiLogMessage.StoredChatPairGone, gone, tag: "API");
-            return null;
-        }
-
-        session.Restore(saved);
-        // Two messages for the same chat at once resume it once: the first one kept is the one both get.
-        return _sessions.GetOrAdd(session.Id, session);
-    }
-
-    /// <summary>
-    /// The session by its id, for a caller it answers to; none for anyone else, as for a chat that never was.
+    /// The session by its id, for a caller it answers to: from memory, or read back from the store after a restart or
+    /// an idle drop and opened again under the same id; none for anyone else, as for a chat that never was.
     /// </summary>
     public async Task<AgentSession?> GetAsync(string id, SessionCaller caller,
         CancellationToken cancellationToken = default)
     {
-        var session = await GetAsync(id, cancellationToken);
-        return session is not null && session.Owner.AnswersTo(caller) ? session : null;
+        if (Get(id) is { } held) return held.Owner.AnswersTo(caller) ? held : null;
+        if (await _store.LoadAsync(id, cancellationToken) is not { } saved) return null;
+
+        // Who it answers to is read from how it opened, so a stranger's ask opens nothing and logs nothing.
+        var owner = saved.Session.Opening.Owner ?? ChatOwner.KeyOnly;
+        return owner.AnswersTo(caller) ? Resume(saved, owner) : null;
+    }
+
+    /// <summary>
+    /// A stored chat opened again from the request it opened with, its turns restored; none, with the operator told
+    /// why, when it may no longer run on the pair it was stored on.
+    /// </summary>
+    private AgentSession? Resume(SavedSession saved, ChatOwner owner)
+    {
+        var pair = saved.Session.Opening.Pair;
+        if (!engines.Pairs.Offers(pair) || !ModelGate.KeepsOnReturn(owner, pair, engines.Pairs))
+        {
+            var gone = new StoredChatPairGoneHoles(saved.Session.Id, pair?.Text ?? ModelPairs.NoPair);
+            Log.Log(LogLevel.Warning, ApiLogMessage.StoredChatPairGone, gone, tag: "API");
+            return null;
+        }
+
+        var session = new SessionOpening(engines, saved.Session.Opening, Get, limits).Open(saved.Session.Id);
+        session.Restore(saved);
+        // Two messages for the same chat at once resume it once: the first one kept is the one both get.
+        return _sessions.GetOrAdd(session.Id, session);
     }
 
     /// <summary>

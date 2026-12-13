@@ -20,7 +20,7 @@ namespace LouisAgent.Api.Tests.Sessions.Opening;
 /// <summary>
 /// Only the operator, with the key, may open a chat on a pair other than the host's default, and an open identity only
 /// in an eval run; a visitor, a signed-in person and the chats asked for from theirs stay on the default, each told why
-/// and which pair they may use. A chat brought back keeps the pair it was stored on.
+/// and which pair they may use, and a chat of theirs brought back off the default answers as gone.
 /// </summary>
 public class ModelGateTests
 {
@@ -83,7 +83,9 @@ public class ModelGateTests
         Assert.That(opened.StatusCode, Is.EqualTo(HttpStatusCode.Created), await opened.Content.ReadAsStringAsync());
     }
 
-    /// <summary>A keyed chat of the operator's own opens on another pair, and comes back on it after a restart.</summary>
+    /// <summary>
+    /// A keyed chat of the operator's own opens on another pair, and comes back on it after a restart.
+    /// </summary>
     [Test]
     public async Task AKeyedChat_OnAnotherPair_Opens_AndSurvivesARestart()
     {
@@ -116,11 +118,11 @@ public class ModelGateTests
     }
 
     /// <summary>
-    /// A person's chat stored on another pair comes back on it for its owner: the gate is asked only when a chat is
-    /// created, and who may bring one back is its owner's rule.
+    /// A person's chat stored on a pair the host still lists but doesn't run as its default answers its owner as
+    /// gone: only the operator's own chat runs off the default, brought back as much as created.
     /// </summary>
     [Test]
-    public async Task AChatBroughtBack_IsNeverAskedOfTheGate()
+    public async Task APersonsChatBroughtBack_OffTheDefault_IsGone()
     {
         var store = new InMemorySessionStore();
         var onQwen = new SessionRequest([TestToolset.Files.Wire()], Pair: new ModelPair("qwen", ThinkingEffort.Off),
@@ -129,10 +131,8 @@ public class ModelGateTests
         await using var app = await StartAsync(store);
 
         using var read = await SendAsync(app, HttpMethod.Get, "/v1/sessions/sess_ann", person: "ann");
-        var chat = await read.Content.ReadFromJsonAsync<SessionReply>(SessionJson.SnakeCase);
 
-        Assert.That(read.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-        Assert.That((chat!.Model, chat.Effort), Is.EqualTo(("qwen", "off")));
+        Assert.That(read.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
     }
 
     /// <summary>Opens a chat as this opener on these two words, making the chat it is asked for from first.</summary>
@@ -232,7 +232,9 @@ public class ModelGateTests
         bool keyed = false, string? person = null, string? address = null) =>
         SendAsync(app, HttpMethod.Post, "/v1/sessions", keyed, person, address, body);
 
-    /// <summary>A call as the key, a signed-in person or a visitor at an address, with this body when it has one.</summary>
+    /// <summary>
+    /// A call as the key, a signed-in person or a visitor at an address, with this body when it has one.
+    /// </summary>
     private static async Task<HttpResponseMessage> SendAsync(WebApplication app, HttpMethod method, string path,
         bool keyed = false, string? person = null, string? address = null, CreateSessionRequest? body = null)
     {

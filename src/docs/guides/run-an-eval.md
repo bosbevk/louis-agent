@@ -39,10 +39,12 @@ window, since the business's answers are played back and it never runs: the guid
 run told it, from the recording.
 
 An asked agent never runs in a replay, but the start of its session still shows. When the live run asked it, the
-recording kept the event its session opened with, which names the model and effort it ran on, beside the ask's
-answer. The replay streams that start again under the same call, so a fact such as `asked-on haiku at low` checks
-the pair the asked agent ran on in the live run, as it did live. A recording made before these starts were kept
-plays as before, with no pair to check.
+recording kept a slim copy of the event its session opened with beside the ask's answer: the event's name and the
+model and effort the agent ran on, and nothing else, so the session's id and what it loaded never land in a
+recording that is committed. The replay streams that copy again under the same call, so a fact such as
+`asked-on haiku at low` checks the pair the asked agent ran on in the live run, as it did live. A recording made
+before these starts were kept plays as before, with no pair to check, and one made before they were slimmed still
+plays too, its whole start streamed as it was kept.
 
 Every eval route asks for the admin key, `Api:Admin:Key`, or `Api:ApiKey` when there is none. Read it from the
 site's store into your shell without printing it:
@@ -153,10 +155,14 @@ The same runs, with `curl`, from a terminal or a script.
      -H "content-type: application/json" -d '{"kind":"replay","repeats":1}'
    ```
 
-   A replay with no pair plays the newest finished live run of any pair. To replay the one played on a pair, name it
-   the same way, `"model":"sonnet","effort":"low"`; if no finished live run was on that pair the answer is a `400` that
-   says so, and if the host's profile for the pair now answers on another model than the run recorded, the replay is
-   refused, naming both models, and the run is to be played live again.
+   A replay with no pair plays the newest finished live run of any pair. To replay one that named a pair, name it
+   the same way, `"model":"sonnet","effort":"low"`, in any case; such a replay plays only a finished live run that
+   named that pair. A live run that named none is replayed by naming none, even when it ran on the very pair the
+   host runs by default. If no finished live run named the pair, the answer is a `400` that says so. A replay is
+   also refused when the model has moved under it: for a run that named a pair, when the host's profile for that
+   pair now answers on another model than the run recorded, and for a run that named none, when the host's own model
+   is no longer the one the run recorded, as after its default profile changed. The refusal names the pair, the
+   host's default for a run that named none, and both models, and the run is to be played live again.
 
 ## On the framework site
 

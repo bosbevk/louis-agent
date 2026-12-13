@@ -22,7 +22,13 @@ public class ScreenActionRouteTests
     /// <summary>Keeps every log line the app writes.</summary>
     private sealed class KeptLogs : ILoggerProvider, ILogger
     {
-        public List<string> Lines { get; } = [];
+        private readonly List<string> _lines = [];
+
+        /// <summary>The lines kept so far, copied under the lock, as the app may still be writing.</summary>
+        public IReadOnlyList<string> Snapshot()
+        {
+            lock (_lines) return [.. _lines];
+        }
 
         /// <inheritdoc />
         public ILogger CreateLogger(string categoryName) => this;
@@ -37,7 +43,7 @@ public class ScreenActionRouteTests
         public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception,
             Func<TState, Exception?, string> formatter)
         {
-            lock (Lines) Lines.Add(formatter(state, exception));
+            lock (_lines) _lines.Add(formatter(state, exception));
         }
 
         /// <inheritdoc />
@@ -49,7 +55,8 @@ public class ScreenActionRouteTests
     /// <summary>The API with this screen, a client carrying the admin key, and what it logs.</summary>
     private static async Task<(WebApplication App, HttpClient Client, KeptLogs Logs)> StartAsync(FakeScreen screen)
     {
-        var app = ApiTestHost.Build(adminKey: AdminKey, morePacks: [new FakePack("screener", toolsets: [], screens: [screen])]);
+        var app = ApiTestHost.Build(adminKey: AdminKey,
+            morePacks: [new FakePack("screener", toolsets: [], screens: [screen])]);
         var logs = new KeptLogs();
         app.Services.GetRequiredService<ILoggerFactory>().AddProvider(logs);
         await app.StartAsync();
@@ -105,7 +112,7 @@ public class ScreenActionRouteTests
 
         await client.PostAsync(Remove, AboutRow("row-1"));
 
-        Assert.That(logs.Lines, Has.Some.Contains("usage").And.Contains("remove").And.Contains("row-1"));
+        Assert.That(logs.Snapshot(), Has.Some.Contains("usage").And.Contains("remove").And.Contains("row-1"));
     }
 
     /// <summary>A screen-wide action needs no row.</summary>

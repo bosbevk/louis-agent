@@ -10,10 +10,10 @@ using LouisAgent.Core.Prompting.Roles;
 
 namespace LouisAgent.Core.Tests.Prompting.Roles;
 
-// F21 step 1: a session names its role (its personality before CL13); the prompt starts with that one instead of
-// personality.md, and a name never reaches outside its level's folder (CL8: Skills/agent/, Skills/subagents/).
-// CL15 step 3: the mechanism is tested on the tests' own roles (agents/testprod and the rest); Puls's content is
-// tested with Puls, in its identity's tests.
+/// <summary>
+/// A session names its role, its prompt starts with that one, and a name never reaches outside its level's folder.
+/// It is tested on the tests' own roles (agents/testprod and the rest); a product's own are tested with its identity.
+/// </summary>
 public class RoleCatalogTests
 {
     private const string Modes =
@@ -53,7 +53,7 @@ public class RoleCatalogTests
     [Test]
     public void AMode_IsOneFile_ItsVoiceThenItsRouting()
     {
-        // CL9: a level-0 session loads one file; its voice frames everything after it, its routing follows.
+        // A level-0 session loads one file; its voice frames everything after it, its routing follows.
         string docs = SkillLoader.Load(new AgentOptions { DefaultVoice = "testprod/voice-en" }, [], "testprod/voice-af")
             .Documentation;
 
@@ -96,7 +96,7 @@ public class RoleCatalogTests
     [Test]
     public void AVoiceOnDisk_IsNeitherOfferedNorLoaded()
     {
-        // CL8 step 4: roles are built in; the skills folder holds only what the agent writes.
+        // Roles are built in; the skills folder holds only what the agent writes.
         Assert.That(RoleCatalog.Available(RoleLevel.Agent), Does.Not.Contain("test-voice"));
         Assert.Throws<RoleException>(() => SkillLoader.Load(Options(), [], "test-voice"));
     }
@@ -104,9 +104,8 @@ public class RoleCatalogTests
     [Test]
     public void Core_EmbedsNoRoleOfAProduct_UntilAnIdentityBringsIt()
     {
-        // CL15 step 3 (the cut): Puls's modes, subagents and lookup agents live in its identity. Without it registered
-        // (these tests register only their own roles) no level lists a Puls role; the identity's tests show the other
-        // side.
+        // Puls's modes, subagents and lookup agents live in its identity. Without it registered (these tests register
+        // only their own roles) no level lists a Puls role; the identity's tests show the other side.
         foreach (var level in Enum.GetValues<RoleLevel>())
             Assert.That(RoleCatalog.Available(level), Has.None.StartsWith("puls"), $"level {level}");
         Assert.That(SkillFileSource.CoreFiles, Has.None.Contains("puls"), "core's own prompts name no product file");
@@ -118,8 +117,7 @@ public class RoleCatalogTests
     [TestCase("en", "# Testprod - Voice")]
     public void ALanguage_LoadsItsVoice_ThenTheProductsShared(string code, string voice)
     {
-        // CL9 step 6 (Louis: "a puls/voice.md for shared things"): the language file says how the product talks,
-        // voice.md routes.
+        // The language file says how the product talks, and the product's shared voice.md routes.
         string docs = SkillLoader
             .Load(new AgentOptions { DefaultVoice = "testprod/voice-en" }, [], $"testprod/voice-{code}").Documentation;
 
@@ -143,7 +141,7 @@ public class RoleCatalogTests
     [TestCase("default")]
     public void OnlyAMode_IsANameAtLevelZero(string name)
     {
-        // CL9: a mode is agent/{product}/{mode}.md; a function skill, a product folder or an old name isn't one.
+        // A mode is agent/{product}/{mode}.md; a function skill, a product folder or an old name isn't one.
         var ex = Assert.Throws<RoleException>(() =>
             SkillLoader.Load(new AgentOptions { DefaultVoice = "testprod/voice-en" }, [], name));
 
@@ -153,13 +151,13 @@ public class RoleCatalogTests
     [Test]
     public void EachLevel_ListsOnlyItsOwnRoles()
     {
-        // CL8: each level lists only its own; a lookup agent (level 2) lives in its agent's lookups/ (CL68.3).
+        // Each level lists only its own; a lookup agent (level 2) lives in its agent's lookups/.
         Assert.That(RoleCatalog.Available(RoleLevel.Subagent), Is.EqualTo(new[] { "testprod.researcher" }));
         Assert.That(RoleCatalog.Available(RoleLevel.Lookup), Is.EqualTo(new[] { "testprod.lookup" }));
     }
 
     /// <summary>
-    /// A subagent's name is its address, one dot between its identity and itself (CL68.2, ADR 0133), and only the
+    /// A subagent's name is its address, one dot between its identity and itself (ADR 0133), and only the
     /// catalogue knows which file holds it; a second dot, or a dot beside a slash, names nothing.
     /// </summary>
     [Test]
@@ -175,7 +173,7 @@ public class RoleCatalogTests
     [Test]
     public void ASubagentsRole_IsRefusedAtLevelZero_NamingTheVoicesThereAre()
     {
-        // CL8: a role opens only at its own level, so a chat can't take a subagent's role as its voice.
+        // A role opens only at its own level, so a chat can't take a subagent's role as its voice.
         var ex = Assert.Throws<RoleException>(() =>
             SkillLoader.Load(new AgentOptions { DefaultVoice = "testprod/voice-en" }, [], "testprod.researcher"));
 
@@ -196,7 +194,7 @@ public class RoleCatalogTests
     [Test]
     public void OnlyLevelZero_HasTheRouter()
     {
-        // The router picks toolsets and delegates; a subagent's toolsets were chosen for it (F21), and so are a
+        // The router picks toolsets and delegates; a subagent's toolsets were chosen for it, and so are a
         // lookup agent's.
         Assert.That(
             SkillLoader.Load(new AgentOptions { DefaultVoice = "testprod/voice-en" }, [], level: RoleLevel.Agent)
@@ -209,7 +207,7 @@ public class RoleCatalogTests
     }
 
     /// <summary>
-    /// The guide every identity that asks other agents reads (F127.3.1) says how to ask, follow up and read the work,
+    /// The guide every identity that asks other agents reads says how to ask, follow up and read the work,
     /// and names no product: a product's briefing and its subagents stay in its own voice, as Puls's do. The
     /// subagents' guide it replaced is gone.
     /// </summary>
@@ -232,7 +230,7 @@ public class RoleCatalogTests
     }
 
     /// <summary>
-    /// A lookup agent is asked through the agents guide's <c>AskAgent</c>, with its tool (F127.5), and the guide names
+    /// A lookup agent is asked through the agents guide's <c>AskAgent</c>, with its tool, and the guide names
     /// no product's role; the lookup agents guide it folded into is gone.
     /// </summary>
     [Test]
@@ -249,6 +247,6 @@ public class RoleCatalogTests
     public void AVoicesHeading_SaysVoice(string file, string heading) =>
         Assert.That(Body(file), Does.StartWith(heading));
 
-    /// <summary>A built-in prompt as the model reads it, without its header (CL27).</summary>
+    /// <summary>A built-in prompt as the model reads it, without its header.</summary>
     private static string Body(string path) => PromptHeaders.Split(path, SkillFileSource.ReadEmbedded(path)!).Body;
 }

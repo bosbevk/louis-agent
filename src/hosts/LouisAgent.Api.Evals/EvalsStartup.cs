@@ -39,16 +39,17 @@ public static class EvalsStartup
 
     /// <summary>
     /// The evals' services on the settings given: the host's eval files, the desk that runs one run at a time in the
-    /// background, and the routes' handlers, with the judge's client and the model it resolved to. A test gives its
-    /// own client of the API; a program leaves it to the host.
+    /// background, and the routes' handlers, with the judge's client and the model it resolved to, and the model
+    /// settings the host was built on, whose profiles a run may name a pair of. A test gives its own client of the
+    /// API; a program leaves it to the host.
     /// </summary>
     public static WebApplicationBuilder AddLouisAgentEvals(this WebApplicationBuilder builder, AgentHostContext host,
-        IChatClient judgeModel, ResolvedModel judge, EvalsOptions options,
-        Func<IServiceProvider, HttpClient>? agentApi = null, LlmSettings? llm = null)
+        IChatClient judgeModel, ResolvedModel judge, EvalsOptions options, LlmSettings llm,
+        Func<IServiceProvider, HttpClient>? agentApi = null)
     {
         builder.Services.TryAddSingleton(host);
         builder.Services.TryAddSingleton(options);
-        builder.Services.AddEvals(_ => judgeModel, _ => judge, _ => llm ?? new LlmSettings(), agentApi);
+        builder.Services.AddEvals(_ => judgeModel, _ => judge, _ => llm, agentApi);
         return builder;
     }
 

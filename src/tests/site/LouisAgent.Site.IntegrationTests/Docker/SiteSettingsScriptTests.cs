@@ -89,6 +89,30 @@ public class SiteSettingsScriptTests
     }
 
     /// <summary>
+    /// A store that keeps a sonnet key of its own still gives each file one sonnet key, the anthropic profile's, so
+    /// the sonnet profile never runs on a stale copy.
+    /// </summary>
+    [Test]
+    public void AStoresOwnSonnetKey_StaysOut_AndEachFileNamesTheAnthropicKeyOnce()
+    {
+        string folder = Path.Combine(_clone.Elsewhere, "site-secrets");
+        const string Keys = """
+                            { "Api:ApiKey": "a-key", "Llm:Profiles:anthropic:ApiKey": "model-key",
+                              "Llm:Profiles:sonnet:ApiKey": "stale-key" }
+                            """;
+        _clone.WriteStore(SiteStore, Keys);
+        _clone.WriteStore(FrameworkStore, Keys);
+        _clone.WriteLines(EnvFile, $"SITE_SECRETS_FOLDER={folder}");
+
+        var run = _clone.RunScript(Script);
+
+        Assert.That(run.ExitCode, Is.Zero, run.Error);
+        Assert.That(new[] { "secrets.site.env", "secrets.framework.env" }.Select(file =>
+                SonnetLines(File.ReadAllText(Path.Combine(folder, file)))),
+            Is.All.EqualTo(new[] { "Llm__Profiles__sonnet__ApiKey=model-key" }));
+    }
+
+    /// <summary>
     /// A folder that isn't absolute, or sits in the clone or in another repository, or none at all, stops the
     /// script, naming the setting, and nothing is written.
     /// </summary>
@@ -197,6 +221,10 @@ public class SiteSettingsScriptTests
             Assert.That(Directory.Exists(folder), Is.False, "nothing written");
         });
     }
+
+    /// <summary>The lines of a secrets file that name the sonnet profile's key.</summary>
+    private static string[] SonnetLines(string text) =>
+        [.. text.Split('\n').Where(line => line.StartsWith("Llm__Profiles__sonnet__ApiKey="))];
 
     /// <summary>The folder a case names, or none for a .env that doesn't set it.</summary>
     private string? FolderFor(string where) => where switch

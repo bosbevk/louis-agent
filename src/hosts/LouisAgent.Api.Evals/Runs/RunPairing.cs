@@ -20,6 +20,9 @@ internal static class RunPairing
     /// <summary>What a refusal names for a model the host no longer has.</summary>
     private const string NoModel = "no model";
 
+    /// <summary>What a refusal names for the pair of a run that named none, on a host that offers no pairs.</summary>
+    private const string HostsOwn = "the host's own model";
+
     /// <summary>
     /// The pair the start names, none when it names neither word; half a pair or an effort that isn't one is refused,
     /// naming the effort words.
@@ -56,16 +59,16 @@ internal static class RunPairing
 
     /// <summary>
     /// The refusal of a replay of a run whose pair no longer answers on the model the run recorded, naming the pair
-    /// and both models; none for a run that named no pair, or one that still answers on its model.
+    /// and both models; a run that named no pair is held to the host's own model, which it ran on.
     /// </summary>
     public static string? RefuseMoved(EvalRun replayed, RunModels models)
     {
-        if (!ModelPair.TryParse(replayed.AskedModel, replayed.AskedEffort, out var pair)) return null;
-
+        ModelPair.TryParse(replayed.AskedModel, replayed.AskedEffort, out var pair);
         var now = models.ResolveAgent(pair);
         if (now == replayed.AgentModel) return null;
 
-        var moved = new ReplayModelMovedHoles(pair!.Text, Say(replayed.AgentModel), now is null ? NoModel : Say(now));
+        string named = pair?.Text ?? models.Pairs.Default?.Text ?? HostsOwn;
+        var moved = new ReplayModelMovedHoles(named, Say(replayed.AgentModel), now is null ? NoModel : Say(now));
         return MessageText.Format(EvalsApiMessage.ReplayModelMoved, moved);
     }
 

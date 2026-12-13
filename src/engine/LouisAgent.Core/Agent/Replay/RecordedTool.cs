@@ -14,7 +14,8 @@ namespace LouisAgent.Core.Agent.Replay;
 /// <summary>
 /// A tool whose answers are recorded on a live run and played back on a free replay, so a replay never reads the
 /// world again: a doc that changed since, or a page, can't change what the model is handed. A call that asked another
-/// agent keeps that agent's start beside its answer, so a replay still shows which model and effort it ran on.
+/// agent keeps the model and effort that agent ran on beside its answer (<see cref="RecordedStart"/>), so a replay
+/// still shows them.
 /// </summary>
 /// <remarks>
 /// Decorator (Gang of Four), on Microsoft.Extensions.AI's own <see cref="DelegatingAIFunction"/>, which hands the
@@ -75,7 +76,9 @@ public sealed class RecordedTool(AIFunction inner, ReplayStore store) : Delegati
         return ReplayAsk.Of(ReplayKind.Tool, key);
     }
 
-    /// <summary>The model's id for the call the tool loop is running, which the call's sub-sessions are tagged with.</summary>
+    /// <summary>
+    /// The model's id for the call the tool loop is running, which the call's sub-sessions are tagged with.
+    /// </summary>
     private static string? CallId => FunctionInvokingChatClient.CurrentContext?.CallContent.CallId;
 
     /// <summary>
@@ -108,7 +111,8 @@ public sealed class RecordedTool(AIFunction inner, ReplayStore store) : Delegati
         }
 
         JsonElement saved = JsonSerializer.SerializeToElement(answer, AIJsonUtilities.DefaultOptions);
-        await store.SaveAnswerAsync(trial, ask, saved, starts.IsEmpty ? null : starts.ToList(), cancellationToken);
+        var kept = starts.IsEmpty ? null : starts.Select(RecordedStart.Of).ToList();
+        await store.SaveAnswerAsync(trial, ask, saved, kept, cancellationToken);
         return answer;
     }
 

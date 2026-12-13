@@ -68,4 +68,8 @@ public enum ApiLogMessage
     [Description("Chat {Session} was stored on {Pair}, which this host no longer has, so it answers as gone")]
     [Holes(typeof(StoredChatPairGoneHoles))]
     StoredChatPairGone,
+
+    [Description("Chat {Session} was stored with {Field} '{Words}', which can't be read back, so it answers as gone")]
+    [Holes(typeof(StoredChatUnreadableHoles))]
+    StoredChatUnreadable,
 }

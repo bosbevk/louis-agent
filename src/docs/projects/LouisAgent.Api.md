@@ -326,9 +326,13 @@ and `effort`, and so does `GET /v1/sessions/{id}`; `GET /v1/llm-profiles` lists 
 
 The session keeps the pair it opened on, the host's own too, so a later change of the host's model can't move a chat
 under its person. That has a cost: a chat stored on a pair the host no longer offers is brought back by nobody. It
-answers as a chat that never was (a `404`), and the host logs a warning that names the chat and the pair. So changing
-the default profile's alias or effort, which makes a new pair of it, strands every chat stored on the old pair. A
-host that names no profile of its own offers no pairs, keeps none, and opens every chat on whatever it runs.
+answers as a chat that never was (a `404`), and the host logs a warning that names the chat and the pair. A visitor's
+chat and a signed-in person's go further: they may run only on the host's default, so one stored on any other pair
+answers as gone in the same way, even when the host still lists that pair. Only a chat the key alone reaches keeps a
+stored pair off the default. So changing the default profile's alias or effort, which makes a new pair of it, strands
+every chat stored on the old pair, and switching `Llm:Profile` to another listed profile strands every visitor's and
+person's chat stored on the old default, while the operator's own chats on it still come back. A host that names no
+profile of its own offers no pairs, keeps none, and opens every chat on whatever it runs.
 
 ### 9. Toolsets per session
 
@@ -561,8 +565,10 @@ pair passes only when the call brought the key, the chat isn't tagged `open-door
 chat asked for from another takes its parent's owner, read from the store when the parent can't open, so the chats
 and lookups a signed-in person's chat or a visitor's asks for are held to the default too, even when the agent that
 asks brings the key. Each refusal is a 400 that names the default pair, the one pair the caller may open, and a chat
-is never moved onto it quietly. Neither check runs when a stored chat comes back: it keeps the pair it was stored
-on, and who may bring it back is still its owner's rule.
+is never moved onto it quietly. When a stored chat comes back, who it answers to is read first, from how it opened,
+so a stranger's call opens nothing and logs nothing. For its owner, the gate asks once more: a visitor's chat or a
+person's stored on a pair other than the default answers as gone, a `404` with the same warning as a pair the host
+no longer has, while a chat the key alone reaches keeps the pair it was stored on.
 
 The door's list of the sessions it let in lives in memory, so a restart forgets it, while the sessions themselves
 come back from the store. So the door asks the host about a session it didn't let in, in memory or in the store. One

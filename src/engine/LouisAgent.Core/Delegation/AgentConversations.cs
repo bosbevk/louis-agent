@@ -4,6 +4,7 @@ using LouisAgent.Core.Config.Models;
 using LouisAgent.Core.Delegation.Addresses;
 using LouisAgent.Core.Delegation.Agents;
 using LouisAgent.Core.Delegation.Messages;
+using LouisAgent.Core.Delegation.Messages.Holes.Addresses;
 using LouisAgent.Core.Delegation.Messages.Holes.Asks;
 using LouisAgent.Core.Delegation.Messages.Holes.Pairs;
 using LouisAgent.Core.Delegation.SubSessions;
@@ -36,14 +37,25 @@ internal sealed class AgentConversations(PeerSession session, TimeSpan timeout)
 
     /// <summary>
     /// Why an ask can't go on the conversation this chat kept with the agent: that conversation runs on the pair it
-    /// was opened on, and the ask names another. Nothing when the chat keeps none, or it is on the same pair.
+    /// was opened on, or on its server's default when it opened naming none, and the ask names another. Nothing when
+    /// the chat keeps none, or the ask stays on that pair.
     /// </summary>
-    public static string? KeptOnAnotherPair(Ask ask)
+    public static string? KeptOnAnotherPair(Ask ask, ModelPairs pairs)
     {
-        if (KeptPair(ask.Agent.Address) is not { } own || own == ask.Pair) return null;
+        if (SubSessionRegistry.Current is not { } kept || AgentLine.Pick(kept, ask.Agent.Address) is not { } open)
+            return null;
+        if (open.Pair is { } own && own != ask.Pair)
+        {
+            var keptOn = new KeptOnAnotherPairHoles(ask.Agent.Address.ToString(), own.Text);
+            return MessageText.Format(ModelPairToolMessage.KeptOnAnotherPair, keptOn);
+        }
 
-        var keptOn = new KeptOnAnotherPairHoles(ask.Agent.Address.ToString(), own.Text);
-        return MessageText.Format(ModelPairToolMessage.KeptOnAnotherPair, keptOn);
+        // Opened naming none, it runs on its server's default; only an agent here knows which pair that is.
+        if (open.Pair is not null || ask.Pair is null) return null;
+        if (ask.Agent.Address.Peer is null && pairs.IsDefault(ask.Pair)) return null;
+
+        var onTheDefault = new AddressHoles(ask.Agent.Address.ToString());
+        return MessageText.Format(ModelPairToolMessage.KeptOnTheDefault, onTheDefault);
     }
 
     /// <summary>

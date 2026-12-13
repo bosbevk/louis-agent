@@ -16,19 +16,21 @@ namespace LouisAgent.Core.Delegation.Agents;
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0117-one-address-for-every-agent-call.md">ADR 0117: one address for every agent call</seealso>
 internal sealed record AskedPair(ModelPair? Pair, string? Refusal)
 {
-    /// <summary>An ask that sends no pair, so the asked host's own default runs, and is refused nothing for it.</summary>
+    /// <summary>
+    /// An ask that sends no pair, so the asked host's own default runs, and is refused nothing for it.
+    /// </summary>
     private static readonly AskedPair NoneSent = new(null, null);
 
     /// <summary>Whether the ask named the pair itself, rather than taking the agent's own.</summary>
     public bool Named { get; private init; }
 
     /// <summary>
-    /// Reads the pair an ask of this address runs on. A pair named for an agent on this host must be one of its
-    /// pairs, and in a visitor's turn the default; an agent on another server gets the pair as given, for that server
-    /// to answer.
+    /// Reads the pair an ask of this address runs on, given the agent it reaches here, if any. A pair named for an
+    /// agent on this host must be one of its pairs, and in a visitor's turn the default; an agent on another server
+    /// gets the pair as given, for that server to answer; an address that reaches no agent is left to its own refusal.
     /// </summary>
     public static AskedPair Read(AgentAddress address, string? model, string? effort, ModelPairs pairs,
-        ModelPair? kept, ModelPair? file)
+        ModelPair? kept, AddressedAgent? here)
     {
         bool modelNamed = !string.IsNullOrWhiteSpace(model), effortNamed = !string.IsNullOrWhiteSpace(effort);
         bool lookup = AgentAddresses.IsLookup(address);
@@ -39,8 +41,12 @@ internal sealed record AskedPair(ModelPair? Pair, string? Refusal)
         }
 
         if (lookup) return NoneSent;
-        if (!modelNamed && !effortNamed)
-            return kept is not null ? new AskedPair(kept, null) : Own(address, pairs, file);
+        bool unnamed = !modelNamed && !effortNamed;
+        if (unnamed && kept is not null) return new AskedPair(kept, null);
+        if (unnamed && here is not null) return Own(address, pairs, AgentAddresses.PairOf(here));
+        // No agent here: one on another server runs its own default, and one that reaches none gets its address's
+        // refusal, so neither is refused for a pair.
+        if (unnamed) return NoneSent;
         if (modelNamed != effortNamed)
         {
             var half = new HalfAPairHoles(address.ToString(), pairs.Text);

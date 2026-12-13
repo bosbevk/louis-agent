@@ -8,7 +8,7 @@ using static LouisAgent.Core.Tests.Delegation.FakePeer;
 namespace LouisAgent.Core.Tests.Delegation.SubSessions.Peers;
 
 /// <summary>
-/// A sub-session's requests are the session wire's shared records (F127.3.1 step 1): what the peer is sent is exactly
+/// A sub-session's requests are the session wire's shared records: what the peer is sent is exactly
 /// what the record writes, every field the API reads and nothing of its own, so a renamed field fails at compile time.
 /// </summary>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0041-json-through-records-by-hand-only-for-bytes.md">ADR 0041: JSON through records</seealso>

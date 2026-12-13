@@ -4,7 +4,6 @@ using LouisAgent.Api.Messages;
 using LouisAgent.Api.Messages.Holes.Pairs;
 using LouisAgent.Api.Sessions.Streaming;
 using LouisAgent.Choices;
-using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Config.Models;
 using LouisAgent.Core.Sessions;
 using LouisAgent.SessionStream.Wire.Requests;
@@ -49,7 +48,7 @@ internal static class CreateSessionRequestReading
             return true;
         if (ModelPair.TryParse(request.Model, request.Effort, out pair)) return true;
 
-        var unreadable = new PairUnreadableHoles(string.Join(", ", SettingChoice.Names<ThinkingEffort>()));
+        var unreadable = new PairUnreadableHoles(ModelPair.Efforts);
         refusal = MessageText.Format(ApiUserText.PairUnreadable, unreadable);
         return false;
     }

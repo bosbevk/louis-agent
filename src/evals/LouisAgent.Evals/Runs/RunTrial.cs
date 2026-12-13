@@ -38,7 +38,7 @@ public sealed record RunTrial(
 
     /// <summary>
     /// An ask with this play's own id where it writes <see cref="TrialMark"/>, so an agent that keeps a case by its id
-    /// starts every trial from nothing, and a replay sends the words that were recorded (FX257).
+    /// starts every trial from nothing, and a replay sends the words that were recorded.
     /// </summary>
     public string Fill(string ask) => ask.Replace(TrialMark, Id, StringComparison.Ordinal);
 }

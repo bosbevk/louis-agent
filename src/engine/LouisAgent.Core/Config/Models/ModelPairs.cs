@@ -18,6 +18,9 @@ public sealed class ModelPairs
         Default = defaultPair;
     }
 
+    /// <summary>What a person reads where a pair would stand and there is none.</summary>
+    public const string NoPair = "none";
+
     /// <summary>The pairs of a host that offers none.</summary>
     public static ModelPairs None { get; } = From(new LlmSettings());
 
@@ -41,14 +44,19 @@ public sealed class ModelPairs
     /// <summary>Every pair the host offers, one for each profile.</summary>
     public IReadOnlyCollection<ModelPair> All => _byProfile.Values;
 
+    /// <summary>Whether a session on this pair can run here: on the host's own, or on a pair it lists.</summary>
+    public bool Offers(ModelPair? pair) => IsDefault(pair) || TryResolve(pair, out _);
+
     /// <summary>The profile a pair names, when the host has it.</summary>
     public bool TryResolve(ModelPair pair, out string? profile) => _byPair.TryGetValue(pair, out profile);
 
     /// <summary>The pair a profile has; the start check guarantees a lookup agent's profile is there.</summary>
     public ModelPair PairOf(string profile) => _byProfile[profile];
 
-    /// <summary>The pairs as a list for a person, the default marked; <c>none</c> when the host has none.</summary>
+    /// <summary>
+    /// The pairs as a list for a person, the default marked; <see cref="NoPair"/> when the host has none.
+    /// </summary>
     public string Text => _byProfile.Count == 0
-        ? "none"
+        ? NoPair
         : string.Join(", ", _byProfile.Values.Select(pair => pair == Default ? $"{pair.Text} (default)" : pair.Text));
 }

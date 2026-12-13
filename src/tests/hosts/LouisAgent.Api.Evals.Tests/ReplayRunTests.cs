@@ -33,21 +33,20 @@ public class ReplayRunTests
 
     /// <summary>
     /// A replay plays back the live run's answers and its judge's marks, so it records the models that live run was
-    /// measured on, whatever the host now runs: the answers and the marks it holds are theirs.
+    /// measured on: the agent's, which the host must still run, and the judge's, whatever judge the host has now.
     /// </summary>
     [Test]
     public async Task AReplay_RecordsTheLiveRunsModels_NotTheHosts()
     {
         await using var host = await StartAsync(Answering("Hello."), Judging(), criterion: Criterion);
         var live = await host.RunToTheEndAsync();
-        var onSonnet = new ResolvedModel("anthropic", "claude-sonnet-5-5", "low");
         var anotherJudge = new ResolvedModel("anthropic", "claude-opus-5-5", "high");
-        new RunStore(host.RunsFolder).Save(live with { AgentModel = onSonnet, JudgeModel = anotherJudge });
+        new RunStore(host.RunsFolder).Save(live with { JudgeModel = anotherJudge });
 
         var replay = await host.RunToTheEndAsync(RunKind.Replay);
 
         Assert.That(replay.Status, Is.EqualTo(RunStatus.Finished), replay.StoppedBecause);
-        Assert.That((replay.AgentModel, replay.JudgeModel), Is.EqualTo((onSonnet, anotherJudge)));
+        Assert.That((replay.AgentModel, replay.JudgeModel), Is.EqualTo((live.AgentModel, anotherJudge)));
     }
 
     /// <summary>A replay ends finished, of the kind replay, with the live run's marks, calling neither model.</summary>

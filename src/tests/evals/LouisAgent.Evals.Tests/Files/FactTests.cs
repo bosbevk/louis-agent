@@ -3,7 +3,7 @@ using LouisAgent.Evals.Files;
 namespace LouisAgent.Evals.Tests.Files;
 
 /// <summary>
-/// A fact's words become a fact (F126.2 step 4): each kind is read by its first word, whatever its case, and writes
+/// A fact's words become a fact: each kind is read by its first word, whatever its case, and writes
 /// itself back as the file has it; words that are no fact, or that a kind can't take, are refused with why.
 /// </summary>
 public class FactTests

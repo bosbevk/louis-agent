@@ -184,7 +184,9 @@ data: {"type":"sub_session","tool_use_id":"toolu_…","agent":"puls","event":"co
 `tool_use_id` is the `AskAgent` call it belongs to; `event` and `data` are the sub-session's own event, in the shapes
 above. The sub-session's `message_start` names its role (`session_role`), the toolsets it loaded and the pair it ran on, since the call
 names only an address. That is how a recorded eval run knows which pair each asked agent ran on: the run keeps it
-beside the call that asked (`RanOn`), and the `asked-on` fact reads it. When the agent finishes, its answer comes back as that call's `tool_result`.
+beside the call that asked (`RanOn`), and the `asked-on` fact reads it. The recording keeps a slim copy of that start
+beside the call's answer, `{"type":"message_start","message":{"model":…,"effort":…}}` with nothing else, and a free
+replay streams that copy again, so it reads the same pair with no session's id in a recording that is committed. When the agent finishes, its answer comes back as that call's `tool_result`.
 
 ### Workspace and git endpoints
 

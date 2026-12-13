@@ -81,7 +81,8 @@ internal sealed class EvalsTestHost : IAsyncDisposable
         var options = new EvalsOptions { DataFolder = folders.Data };
         var app = ApiTestHost.Build(adminKey: AdminKey, model: agentModel, moreIdentities: [Identity(criterion, page)],
             services: (builder, host) => builder.AddLouisAgentEvals(host, replaying, JudgeModel, options,
-                services => ((TestServer)services.GetRequiredService<IServer>()).CreateClient(), llm),
+                llm ?? new LlmSettings(),
+                services => ((TestServer)services.GetRequiredService<IServer>()).CreateClient()),
             routes: api => api.MapLouisAgentEvals(AdminKey), replayDirectory: folders.Recordings, llm: llm);
         // A conversation that names a page needs a site to read it from: this assembly's pages.
         if (page is not null) app.MapLouisAgentSite(typeof(EvalsTestHost).Assembly, _ => { });

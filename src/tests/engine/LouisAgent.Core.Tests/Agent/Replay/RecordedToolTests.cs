@@ -271,9 +271,20 @@ public class RecordedToolTests
         });
     }
 
-    /// <summary>The start an asked agent's session streams, naming the model and effort it runs on.</summary>
+    /// <summary>
+    /// The start an asked agent's session streams: its session's id, what it loaded, and the model and effort it runs
+    /// on.
+    /// </summary>
     private static readonly SubSessionEvent ChildStart = new("toolu_ask", "shop", "message_start",
-        """{"type":"message_start","message":{"session_id":"c1","model":"haiku","effort":"low"}}""");
+        """
+        {"type":"message_start","message":{"session_id":"c1","role":"assistant","toolsets":["leads"],"session_role":"shop/voice","model":"haiku","effort":"low"}}
+        """);
+
+    /// <summary>What a recording keeps of that start: its name and the pair it ran on, under the same call.</summary>
+    private static readonly SubSessionEvent KeptStart = ChildStart with
+    {
+        Data = """{"type":"message_start","message":{"model":"haiku","effort":"low"}}"""
+    };
 
     /// <summary>
     /// A tool that asks another agent, counting its runs: its child's start and a word of the child's answer go to the
@@ -300,8 +311,9 @@ public class RecordedToolTests
     private JsonObject IndexLine() => JsonNode.Parse(File.ReadAllText(_folder.Trials.Single()))!.AsObject();
 
     /// <summary>
-    /// A call that asked another agent keeps its child's start, with the model and effort it ran on, beside its
-    /// answer, and only the start; the live feed still gets everything the child streamed.
+    /// A call that asked another agent keeps its child's start beside its answer, and only the start, holding the
+    /// model and effort it ran on but never its session's id or what it loaded; the live feed still gets everything
+    /// the child streamed, whole.
     /// </summary>
     [Test]
     public async Task ACallThatAskedAnAgent_KeepsItsChildsStart_AndTheLiveFeedStillGetsAll()
@@ -315,15 +327,17 @@ public class RecordedToolTests
         Assert.Multiple(() =>
         {
             Assert.That(live.Select(seen => seen.Type), Is.EqualTo(new[] { "message_start", "content_block_delta" }));
+            Assert.That(live[0], Is.EqualTo(ChildStart), "the feed gets the start whole");
             Assert.That(kept?.AsArray().Count, Is.EqualTo(1), "only the start is kept");
             Assert.That(kept?[0]?["tool_use_id"]?.GetValue<string>(), Is.EqualTo("toolu_ask"));
-            Assert.That(kept?[0]?["data"]?.GetValue<string>(), Is.EqualTo(ChildStart.Data));
+            Assert.That(kept?[0]?["data"]?.GetValue<string>(), Is.EqualTo(KeptStart.Data));
+            Assert.That(kept?[0]?.ToJsonString(), Does.Not.Contain("session_id").And.Not.Contain("c1"));
         });
     }
 
     /// <summary>
-    /// A played-back call reports its child's start to the feed again, under the call's id, so the parent's stream
-    /// shows the pair the asked agent ran on; the asked agent itself never runs again.
+    /// A played-back call reports its child's start to the feed again, as it was kept, under the call's id, so the
+    /// parent's stream shows the pair the asked agent ran on; the asked agent itself never runs again.
     /// </summary>
     [Test]
     public async Task APlayedBackCall_ReportsItsChildsStartAgain_UnderItsCallId()
@@ -339,7 +353,7 @@ public class RecordedToolTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(replayed, Is.EqualTo(new[] { ChildStart }));
+            Assert.That(replayed, Is.EqualTo(new[] { KeptStart }));
             Assert.That(Json(answer), Is.EqualTo(Json("Booked for Friday.")));
             Assert.That(_runs, Is.EqualTo(1), "only the live run asked the agent");
         });

@@ -107,6 +107,21 @@ public class AskAgentSequenceTests
     }
 
     /// <summary>
+    /// In a visitor's turn every step's file pair is set aside: each step, here and on the partner, opens naming no
+    /// model and no effort, so the asked host's default runs.
+    /// </summary>
+    [Test]
+    public async Task InAVisitorsTurn_EveryStep_OpensNamingNoPair()
+    {
+        var peer = new SequencePeer();
+
+        using (TurnIdentity.Use(TurnIdentity.Of(Sorter) with { IsVisitor = true }))
+            await Tools(peer).AskAgent("afprod", "The build fails on main.");
+
+        Assert.That(PairsOpened(peer), Is.EqualTo(new[] { " at ", " at ", " at " }));
+    }
+
+    /// <summary>
     /// With no pair asked, a step whose file names none is refused when the sequence reaches it, saying so, and
     /// nothing is opened for it.
     /// </summary>

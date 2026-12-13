@@ -106,9 +106,11 @@ public static class AgentAddresses
         _ => null
     };
 
-    /// <summary>The same for an address, when it reaches an agent here.</summary>
-    public static ModelPair? PairOf(AgentAddress address, IReadOnlyList<IAgentIdentity> identities) =>
-        address.Peer is null && Resolve(address, identities, out _) is { } agent ? PairOf(agent) : null;
+    /// <summary>
+    /// The agent an address reaches on this host; none for one on another server, or one that reaches none.
+    /// </summary>
+    public static AddressedAgent? ReachedHere(AgentAddress address, IReadOnlyList<IAgentIdentity> identities) =>
+        address.Peer is null ? Resolve(address, identities, out _) : null;
 
     /// <summary>The pair a built-in prompt's header names, none when it names none.</summary>
     private static ModelPair? PairIn(string file) => PromptCatalog.Get(file)?.Header?.Pair;

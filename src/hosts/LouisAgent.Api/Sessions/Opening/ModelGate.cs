@@ -14,15 +14,11 @@ namespace LouisAgent.Api.Sessions.Opening;
 /// </summary>
 /// <remarks>
 /// Guard clauses, closed by default: the dearer model is a right the code grants, so anything not plainly the
-/// operator's own chat stays on the default. It runs only when a chat is created; a chat brought back keeps the pair
-/// it was stored on, and who may bring it back is its owner's rule.
+/// operator's own chat stays on the default, when it is created and when it is brought back.
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0138-a-call-waits-for-a-person-bound-to-its-answer.md">ADR 0138: a call waits for a person, bound to its answer</seealso>
 internal static class ModelGate
 {
-    /// <summary>What a refusal names as the default when the host runs no pair of its own.</summary>
-    private const string NoPair = "none";
-
     /// <summary>
     /// At the door, before a visitor's opening is narrowed: an open identity leaves the default only in an operator's
     /// run, and a keyed opening without its run is told to bring it.
@@ -49,6 +45,13 @@ internal static class ModelGate
         return operatorsOwn ? null : NeedsTheOperator(pairs);
     }
 
+    /// <summary>
+    /// When a stored chat is brought back: only a chat the key alone reaches keeps a pair off the default, so a
+    /// visitor's or a person's chat stored on another answers as gone.
+    /// </summary>
+    public static bool KeepsOnReturn(ChatOwner owner, ModelPair? pair, ModelPairs pairs) =>
+        owner == ChatOwner.KeyOnly || pairs.IsDefault(pair);
+
     /// <summary>The refusal of a chat that isn't the operator's own, naming the one pair it may open on.</summary>
     private static string NeedsTheOperator(ModelPairs pairs)
     {
@@ -57,5 +60,5 @@ internal static class ModelGate
     }
 
     /// <summary>The host's default pair as people say it.</summary>
-    private static string DefaultOf(ModelPairs pairs) => pairs.Default?.Text ?? NoPair;
+    private static string DefaultOf(ModelPairs pairs) => pairs.Default?.Text ?? ModelPairs.NoPair;
 }

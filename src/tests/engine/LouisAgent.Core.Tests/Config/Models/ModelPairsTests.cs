@@ -47,6 +47,30 @@ public class ModelPairsTests
         });
     }
 
+    /// <summary>The host offers its own pair, any pair it lists, and no pair at all, but never one it lacks.</summary>
+    [Test]
+    public void Offers_ItsOwnPair_AListedOne_AndNone_ButNoOther()
+    {
+        var pairs = Host();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(pairs.Offers(null), Is.True, "no pair runs on the host's own");
+            Assert.That(pairs.Offers(new ModelPair("haiku", ThinkingEffort.Low)), Is.True);
+            Assert.That(pairs.Offers(new ModelPair("qwen", ThinkingEffort.Off)), Is.True);
+            Assert.That(pairs.Offers(new ModelPair("qwen", ThinkingEffort.High)), Is.False);
+        });
+    }
+
+    /// <summary>A pair named in another case resolves on the host whose alias is lower-case.</summary>
+    [Test]
+    public void APairNamedInAnotherCase_ResolvesOnTheHostsAlias()
+    {
+        ModelPair.TryParse("Qwen", "OFF", out var pair);
+
+        Assert.That(Host().TryResolve(pair!, out string? profile) ? profile : null, Is.EqualTo("ollama"));
+    }
+
     /// <summary>A profile's pair is the one it was listed with.</summary>
     [Test]
     public void PairOf_AnswersAProfilesPair() =>

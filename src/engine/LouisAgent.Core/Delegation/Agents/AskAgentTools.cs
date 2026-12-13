@@ -34,9 +34,9 @@ namespace LouisAgent.Core.Delegation.Agents;
 /// (<see cref="AgentAddresses"/>). The child opens one level down, or carries on (<see cref="AgentConversations"/>),
 /// on the same path as a subagent (<see cref="PeerSession"/>): the peer's key, the host's limit of asks a turn, the
 /// timeout, the roll-up and the live events. A lookup agent's address takes one of the asker's tools and goes to
-/// <see cref="LookupAsk"/>, on its own limits, so one tool serves every call an agent makes. The first step of one of the asker's sequences runs
-/// the whole sequence through <see cref="SequenceRunner"/>, for one ask; a later step is refused
-/// (<see cref="IdentitySequences"/>).
+/// <see cref="LookupAsk"/>, on its own limits, so one tool serves every call an agent makes. The first step of one of
+/// the asker's sequences runs the whole sequence through <see cref="SequenceRunner"/>, for one ask; a later step is
+/// refused (<see cref="IdentitySequences"/>).
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0117-one-address-for-every-agent-call.md">ADR 0117: one address for every agent call</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0031-orchestration-is-an-engine-function.md">ADR 0031: orchestration is an engine function</seealso>
@@ -157,7 +157,7 @@ public sealed class AskAgentTools(
         if (!AgentAddress.TryParse(address, out var parsed))
             return Named(SubSessionToolMessage.AddressInvalid, address);
         var asked = AskedPair.Read(parsed, model, effort, pairs ?? ModelPairs.None,
-            AgentConversations.KeptPair(parsed), AgentAddresses.PairOf(parsed, identities));
+            AgentConversations.KeptPair(parsed), AgentAddresses.ReachedHere(parsed, identities));
         if (asked.Refusal is { } wrongPair) return wrongPair;
 
         // A sequence runs every step on a pair the ask named, else each step on its own file's.
@@ -183,7 +183,7 @@ public sealed class AskAgentTools(
         var ask = new AgentConversations.Ask(agent, asked.Pair, AgentAsks.MessageFor(agent, message, forwarded),
             UsageScope.Current, FunctionInvokingChatClient.CurrentContext?.CallContent.CallId,
             Asker()?.RelaysAnswersWhole == true);
-        if (AgentConversations.KeptOnAnotherPair(ask) is { } otherPair) return otherPair;
+        if (AgentConversations.KeptOnAnotherPair(ask, pairs ?? ModelPairs.None) is { } otherPair) return otherPair;
         if (_slots.Take(ask.Scope, out string? parent) is { } limit) return limit;
         string answer = await _conversations.AskAsync(ask, peer, name, parent, cancellationToken);
 

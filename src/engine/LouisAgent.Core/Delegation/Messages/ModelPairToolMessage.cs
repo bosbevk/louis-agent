@@ -8,7 +8,7 @@ namespace LouisAgent.Core.Delegation.Messages;
 /// <summary>
 /// Why the ask tool refused the model and effort an ask named: none for an agent whose file names none, or half; any
 /// for a lookup agent; an effort that isn't one; a pair this server doesn't run; one off the default in a visitor's
-/// chat; or another pair for an agent this chat kept.
+/// chat; or another pair for an agent this chat kept, on a pair or on its server's default.
 /// </summary>
 /// <remarks>
 /// Its own enum beside <see cref="SubSessionToolMessage"/>, which holds one ask's texts and has no room left under
@@ -57,5 +57,11 @@ public enum ModelPairToolMessage
                  Error: this chat's conversation with '{Address}' runs on '{Pair}' and can go on only on that pair, so nothing was asked. Ask again with model and effort set to that pair, or with neither.
                  """)]
     [Holes(typeof(KeptOnAnotherPairHoles))]
-    KeptOnAnotherPair
+    KeptOnAnotherPair,
+
+    [Description("""
+                 Error: this chat's conversation with '{Address}' runs on its server's default and can go on only on that, so nothing was asked. Ask again with neither model nor effort.
+                 """)]
+    [Holes(typeof(AddressHoles))]
+    KeptOnTheDefault
 }

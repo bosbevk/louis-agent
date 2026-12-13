@@ -21,10 +21,11 @@ public class AskAgentFilePairTests
 
     /// <summary>
     /// The asker, who may ask testprod, whose voice names no pair, afprod, whose voice names <c>haiku at low</c>, the
-    /// researcher, whose file names <c>qwen at off</c>, and the partner's bakery.
+    /// researcher, whose file names <c>qwen at off</c>, the partner's bakery, and a subagent of testprod there is
+    /// none of.
     /// </summary>
     private static readonly FakeIdentity Guide = new("guide", voice: "testprod/voice-en",
-        calls: ["testprod", "afprod", "testprod.researcher", "partner:bakery"]);
+        calls: ["testprod", "afprod", "testprod.researcher", "partner:bakery", "testprod.typo"]);
 
     /// <summary>The identities this instance runs.</summary>
     private static readonly IReadOnlyList<IAgentIdentity> Identities =
@@ -74,6 +75,24 @@ public class AskAgentFilePairTests
         {
             Assert.That(answer, Does.StartWith("Error").And.Contain("'testprod'")
                 .And.Contain("names no model and effort").And.Contain(HostPairs));
+            Assert.That(peer.Opened, Is.Empty);
+        });
+    }
+
+    /// <summary>
+    /// An address that reaches no agent here, asked with no pair, gets the address's own refusal, naming the roles
+    /// there are, not the pair's, and nothing is opened.
+    /// </summary>
+    [Test]
+    public async Task AnAddressThatReachesNoAgent_AskedWithNoPair_GetsTheAddresssRefusal()
+    {
+        var peer = new SequencePeer();
+
+        string answer = await AskAsync(peer, "testprod.typo");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(answer, Does.StartWith("Error: testprod has no role 'typo'"));
             Assert.That(peer.Opened, Is.Empty);
         });
     }
@@ -186,15 +205,83 @@ public class AskAgentFilePairTests
         });
     }
 
+    /// <summary>
+    /// In a visitor's chat a kept agent whose file names another pair is never asked on it: it opens naming none,
+    /// carries on with none, and an ask naming its file's pair is refused, sending nothing.
+    /// </summary>
+    [Test]
+    public async Task InAVisitorsChat_AKeptAgent_IsNeverAskedOffTheDefault()
+    {
+        var peer = new SequencePeer();
+        var chat = new SubSessionRegistry(new DelegationLimits());
+
+        var answers = await AskInOneChatAsync(peer, chat, "testprod.researcher", true, (null, null), ("qwen", "off"),
+            (null, null));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(OpenedOn(peer), Is.EqualTo(new[] { " at " }));
+            Assert.That(chat.Open.Single().Pair, Is.Null);
+            Assert.That(answers[1], Does.StartWith("Error").And.Contain("qwen at off"));
+            Assert.That(peer.Sent, Has.Count.EqualTo(2), "the first ask and the third, never the refused one");
+        });
+    }
+
+    /// <summary>
+    /// A partner's agent kept on its server's default, asked again on a named pair, is refused, saying it runs on its
+    /// server's default, and nothing is sent.
+    /// </summary>
+    [Test]
+    public async Task AKeptPartnersAgent_OnItsServersDefault_AskedOnAPair_IsRefused()
+    {
+        var peer = new SequencePeer();
+        var chat = new SubSessionRegistry(new DelegationLimits());
+
+        var answers = await AskInOneChatAsync(peer, chat, "partner:bakery", (null, null), ("qwen", "off"));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(answers[1], Does.StartWith("Error").And.Contain("its server's default"));
+            Assert.That(peer.Sent, Has.Count.EqualTo(1));
+        });
+    }
+
+    /// <summary>
+    /// An agent here kept on the default in a visitor's chat, asked again naming the default pair, carries on.
+    /// </summary>
+    [Test]
+    public async Task AKeptAgentHere_OnTheDefault_AskedOnTheDefaultPair_CarriesOn()
+    {
+        var peer = new SequencePeer();
+        var chat = new SubSessionRegistry(new DelegationLimits());
+
+        var answers = await AskInOneChatAsync(peer, chat, "testprod.researcher", true, (null, null),
+            (TestPairs.Model, TestPairs.Effort));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(answers, Has.None.StartsWith("Error"));
+            Assert.That(peer.Sent, Has.Count.EqualTo(2));
+        });
+    }
+
     /// <summary>Asks one address as the guide once for each pair given, in one chat and one turn.</summary>
+    private static Task<List<string>> AskInOneChatAsync(SequencePeer peer, SubSessionRegistry chat,
+        string address, params (string? Model, string? Effort)[] pairs) =>
+        AskInOneChatAsync(peer, chat, address, false, pairs);
+
+    /// <summary>
+    /// Asks one address as the guide once for each pair given, in one chat and one turn, a visitor's when the test
+    /// says.
+    /// </summary>
     private static async Task<List<string>> AskInOneChatAsync(SequencePeer peer, SubSessionRegistry chat,
-        string address, params (string? Model, string? Effort)[] pairs)
+        string address, bool visitor, params (string? Model, string? Effort)[] pairs)
     {
         var tools = Tools(peer);
         var answers = new List<string>();
         using var _ = SubSessionRegistry.Use(chat);
         using var turn = UsageScope.Begin(session: "sess_guide", turn: 1);
-        using var who = TurnIdentity.Use(TurnIdentity.Of(Guide));
+        using var who = TurnIdentity.Use(TurnIdentity.Of(Guide) with { IsVisitor = visitor });
         foreach (var (model, effort) in pairs)
             answers.Add(await tools.AskAgent(address, "Is a dog allowed?", model, effort));
         return answers;

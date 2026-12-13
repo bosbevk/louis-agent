@@ -7,7 +7,7 @@ using LouisAgent.Evals.Grading;
 namespace LouisAgent.Evals.Tests.Grading;
 
 /// <summary>
-/// The facts that follow another agent (F126.2 step 9): <c>routed-to</c> reads this turn's asks of other agents, and
+/// The facts that follow another agent: <c>routed-to</c> reads this turn's asks of other agents, and
 /// <c>continued</c> wants the same agent asked in this turn and in an earlier one.
 /// </summary>
 public class AgentFactsTests
@@ -95,7 +95,9 @@ public class AgentFactsTests
         });
     }
 
-    /// <summary>It isn't met when an ask ran on another model or another effort, and the reason names that pair.</summary>
+    /// <summary>
+    /// It isn't met when an ask ran on another model or another effort, and the reason names that pair.
+    /// </summary>
     [TestCase("sonnet", "low", "sonnet at low")]
     [TestCase("haiku", "high", "haiku at high")]
     public void AskedOn_IsNotMet_WhenAnAskRanOnAnotherPair(string model, string effort, string ran)

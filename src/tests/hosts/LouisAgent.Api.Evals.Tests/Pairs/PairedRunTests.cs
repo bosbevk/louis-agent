@@ -24,7 +24,9 @@ public class PairedRunTests
 
     private static readonly ResolvedModel OnQwen = ResolvedModels.From(Llm.Profiles["ollama"]);
 
-    /// <summary>A live run on a pair records the pair and the model it resolved to, and opens its sessions on it.</summary>
+    /// <summary>
+    /// A live run on a pair records the pair and the model it resolved to, and opens its sessions on it.
+    /// </summary>
     [Test]
     public async Task ALiveRunOnAPair_RecordsThePairAndItsModel_AndOpensEachSessionOnIt()
     {
@@ -65,7 +67,9 @@ public class PairedRunTests
         Assert.That(await response.Content.ReadAsStringAsync(), Does.Contain("off, low, medium, high"));
     }
 
-    /// <summary>A live run on a pair the host doesn't have is refused, listing the host's pairs, the default marked.</summary>
+    /// <summary>
+    /// A live run on a pair the host doesn't have is refused, listing the host's pairs, the default marked.
+    /// </summary>
     [Test]
     public async Task ALiveRunOnAPairTheHostLacks_IsABadRequest_ListingTheHostsPairs()
     {
@@ -78,7 +82,9 @@ public class PairedRunTests
             Does.Contain("opus at high").And.Contain("haiku at low (default), qwen at off"));
     }
 
-    /// <summary>A replay naming a pair plays the newest finished live run of that pair, not the newest of any.</summary>
+    /// <summary>
+    /// A replay naming a pair plays the newest finished live run of that pair, not the newest of any.
+    /// </summary>
     [Test]
     public async Task AReplayNamingAPair_PlaysTheNewestLiveRunOfThatPair()
     {
@@ -90,6 +96,22 @@ public class PairedRunTests
 
         Assert.That(replay.Status, Is.EqualTo(RunStatus.Finished), replay.StoppedBecause);
         Assert.That(replay.ReplayOf, Is.EqualTo(onQwen.Id));
+    }
+
+    /// <summary>
+    /// A replay naming a pair in another case plays the newest live run that named that pair, not a newer one that
+    /// named none, even though that one ran on the same default.
+    /// </summary>
+    [Test]
+    public async Task AReplayNamingAPairInAnotherCase_PlaysTheNewestLiveRunThatNamedIt()
+    {
+        await using var host = await StartAsync(Answering("Hello."), llm: Llm);
+        var namedIt = await host.RunToTheEndAsync(model: "haiku", effort: "low");
+        await host.RunToTheEndAsync();
+
+        var replay = await host.RunToTheEndAsync(RunKind.Replay, "Haiku", "LOW");
+
+        Assert.That(replay.ReplayOf, Is.EqualTo(namedIt.Id));
     }
 
     /// <summary>A replay naming none plays the newest finished live run of any pair.</summary>
@@ -153,6 +175,25 @@ public class PairedRunTests
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
         Assert.That(await response.Content.ReadAsStringAsync(),
             Does.Contain("qwen at off").And.Contain("qwen-before").And.Contain(OnQwen.Model));
+    }
+
+    /// <summary>
+    /// A replay of a run that named no pair, once the host's own model is another than the run recorded, is refused,
+    /// naming the host's own pair and both models.
+    /// </summary>
+    [Test]
+    public async Task AReplayOfARunNamingNone_WhoseHostsOwnModelMoved_IsABadRequest_NamingBothModels()
+    {
+        await using var host = await StartAsync(Answering("Hello."), llm: Llm);
+        var live = await host.RunToTheEndAsync();
+        var onTheHostsOwn = ResolvedModels.From(Llm.HostProfile());
+        new RunStore(host.RunsFolder).Save(live with { AgentModel = onTheHostsOwn with { Model = "haiku-before" } });
+
+        using var response = await host.StartRunAsync(kind: RunKind.Replay);
+
+        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
+        Assert.That(await response.Content.ReadAsStringAsync(),
+            Does.Contain("haiku at low").And.Contain("haiku-before").And.Contain(onTheHostsOwn.Model));
     }
 
     /// <summary>A replay of a run whose pair has left the host is refused too, naming the pair it recorded.</summary>

@@ -102,9 +102,12 @@ Assert-NotMounted 'SITE_SECRETS_FOLDER' $SecretsFolder
 $files = foreach ($site in $Sites) {
     $secrets = Read-Store $site.Store
     # A site that asks itself writes its self peer's key from its API's key below, so the store's copy, kept for a
-    # run from Rider, stays out and the file names it once.
+    # run from Rider, stays out and the file names it once. The sonnet profile's key is written from the anthropic
+    # key below the same way, so a store's own copy of it stays out too.
+    $fromAnthropic = $secrets.Contains('Llm:Profiles:anthropic:ApiKey')
     $kept = @($secrets.Keys | Where-Object {
-        -not $_.StartsWith('Deploy:') -and -not ($site.AsksItself -and $_ -eq 'Agent:PeerKeys:self')
+        -not $_.StartsWith('Deploy:') -and -not ($site.AsksItself -and $_ -eq 'Agent:PeerKeys:self') -and
+            -not ($fromAnthropic -and $_ -eq 'Llm:Profiles:sonnet:ApiKey')
     })
     $lines = foreach ($key in $kept) {
         Assert-Plain $key $secrets[$key]
@@ -112,7 +115,7 @@ $files = foreach ($site in $Sites) {
     }
     # The sonnet profile runs on the anthropic profile's key, written from the store's one copy, so a key rotated in
     # the store reaches both profiles.
-    if ($secrets.Contains('Llm:Profiles:anthropic:ApiKey')) {
+    if ($fromAnthropic) {
         Assert-Plain 'Llm:Profiles:sonnet:ApiKey' $secrets['Llm:Profiles:anthropic:ApiKey']
         $lines = @($lines) + "Llm__Profiles__sonnet__ApiKey=$($secrets['Llm:Profiles:anthropic:ApiKey'])"
     }

@@ -4,7 +4,7 @@ using LouisAgent.SessionStream.Wire.Requests;
 namespace LouisAgent.SessionStream.Tests.Wire.Requests;
 
 /// <summary>
-/// Pins what the session requests write (F127.3.1 step 1), byte for byte, with .NET's web defaults: what
+/// Pins what the session requests write, byte for byte, with .NET's web defaults: what
 /// <c>JsonContent.Create</c> sends and what the API reads. Core's sub-sessions and the browser write these records now,
 /// in place of their anonymous objects and the browser's own body, so the names are the ones those sent: camelCase,
 /// <c>time_zone</c> spelled out, the nulls written.
@@ -34,7 +34,7 @@ public class SessionRequestJsonTests
         }
         """);
 
-    /// <summary>A message on the wire, with one attachment and no page, which leaves the key out (F126.3.3).</summary>
+    /// <summary>A message on the wire, with one attachment and no page, which leaves the key out.</summary>
     private static readonly string MessageJson = Compact(
         """
         {
@@ -43,7 +43,7 @@ public class SessionRequestJsonTests
         """);
 
     /// <summary>
-    /// A message with a file on the wire (F171.1 step 3): the file's bytes in base64, as the price import sends one,
+    /// A message with a file on the wire: the file's bytes in base64, as the price import sends one,
     /// and its media type; a file has no text content.
     /// </summary>
     private static readonly string FileMessageJson = Compact(
@@ -104,8 +104,7 @@ public class SessionRequestJsonTests
             Is.EqualTo(MessageJson));
 
     /// <summary>
-    /// F171.1 step 3: an attachment that carries a file reads with its bytes whole and its media type, and writes back
-    /// the same.
+    /// An attachment that carries a file reads with its bytes whole and its media type, and writes back the same.
     /// </summary>
     [Test]
     public void AFile_ReadsWithItsBytesWhole_AndWritesBackTheSame()
