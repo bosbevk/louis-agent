@@ -19,7 +19,8 @@
   },
   "kinds": {
     "call": 2,
-    "writer": 1
+    "writer": 1,
+    "decision": 1
   },
   "record": {
     "type": "object",
@@ -351,6 +352,163 @@
           "dataAcknowledged",
           "reachesPersistentMedia",
           "newNamesDurable",
+          "writer"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "properties": {
+          "kind": {
+            "const": "decision"
+          },
+          "schema": {
+            "type": "integer"
+          },
+          "session": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "turn": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "host": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "call": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "request": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tool": {
+            "type": "string"
+          },
+          "decided": {
+            "enum": [
+              "refused",
+              "refusedToVisitor",
+              "asked",
+              "approved",
+              "approvedForThisChat",
+              "rejected",
+              "writtenOver",
+              "remembered"
+            ]
+          },
+          "firstRequest": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "attribution": {
+            "type": "object",
+            "properties": {
+              "agent": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "principal": {
+                "$ref": "#/anyOf/0/properties/attribution/properties/principal"
+              },
+              "authority": {
+                "$ref": "#/anyOf/0/properties/attribution/properties/authority"
+              },
+              "cause": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "default": null
+              }
+            },
+            "required": [
+              "agent",
+              "principal",
+              "authority"
+            ],
+            "additionalProperties": false
+          },
+          "arguments": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/anyOf/0/properties/arguments/items"
+            }
+          },
+          "hashKeyId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "undeclared": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "namesHash": {
+                "type": "string"
+              },
+              "hash": {
+                "type": "string"
+              },
+              "bytes": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "count",
+              "namesHash",
+              "hash",
+              "bytes"
+            ],
+            "additionalProperties": false
+          },
+          "writer": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema",
+          "session",
+          "turn",
+          "host",
+          "call",
+          "request",
+          "tool",
+          "decided",
+          "firstRequest",
+          "attribution",
+          "arguments",
+          "hashKeyId",
+          "at",
           "writer"
         ],
         "additionalProperties": false

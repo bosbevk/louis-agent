@@ -1,5 +1,6 @@
 using LouisAgent.Abstractions.Sessions;
 using LouisAgent.Core.Agent.Tools;
+using LouisAgent.Core.Audit.Records.Decisions;
 using Microsoft.Extensions.AI;
 
 namespace LouisAgent.Core.Agent.Approvals;
@@ -30,11 +31,11 @@ internal static class ToolGate
         return (decided, visitor) switch
         {
             // Nobody in a visitor's turn may answer the question, so it is never put.
-            (ToolApproval.Ask, true) => new RefusedTool(function),
+            (ToolApproval.Ask, true) => new RefusedTool(function, DecisionKind.RefusedToVisitor),
             (ToolApproval.Ask, false) => new ApprovalRequiredAIFunction(function),
             (ToolApproval.Run, _) => function,
             // A decision the gate doesn't know refuses: authorization fails closed, never into a run.
-            _ => new RefusedTool(function),
+            _ => new RefusedTool(function, DecisionKind.Refused),
         };
     }
 }

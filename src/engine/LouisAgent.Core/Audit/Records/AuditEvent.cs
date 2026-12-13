@@ -6,6 +6,7 @@ using LouisAgent.Core.Audit.Messages.Holes.Records;
 using LouisAgent.Core.Audit.Platform;
 using LouisAgent.Core.Audit.Records.Arguments;
 using LouisAgent.Core.Audit.Records.Attribution;
+using LouisAgent.Core.Audit.Records.Decisions;
 
 namespace LouisAgent.Core.Audit.Records;
 
@@ -23,6 +24,7 @@ namespace LouisAgent.Core.Audit.Records;
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "kind")]
 [JsonDerivedType(typeof(ToolCall), "call")]
 [JsonDerivedType(typeof(WriterClaim), WriterClaim.Kind)]
+[JsonDerivedType(typeof(Decision), Decision.Kind)]
 public abstract record AuditEvent : IJsonOnDeserialized
 {
     private readonly int _reads;
@@ -66,6 +68,17 @@ public abstract record AuditEvent : IJsonOnDeserialized
     /// <summary>Refuses a line whose fields, read whole, hold something no writer of its kind writes.</summary>
     private protected virtual void CheckFields()
     {
+    }
+
+    /// <summary>Refuses a list of a call's arguments that holds an empty entry.</summary>
+    private static void RefuseMissingEntries(string tool, IReadOnlyList<AuditArgument>? arguments)
+    {
+        // The reader can put a null in the list whatever its type says, so it is read as a list that may hold one.
+        IEnumerable<AuditArgument?> read = arguments ?? [];
+        if (!read.Contains(null)) return;
+
+        var empty = new ArgumentEntryMissingHoles(tool);
+        throw new JsonException(MessageText.Format(AuditErrorMessage.ArgumentEntryMissing, empty));
     }
 
     /// <summary>
@@ -125,15 +138,7 @@ public abstract record AuditEvent : IJsonOnDeserialized
             HashCode.Combine(base.GetHashCode(), Operation, Tool, Stage, At, Arguments.Count);
 
         /// <inheritdoc />
-        private protected override void CheckFields()
-        {
-            // The reader can put a null in the list whatever its type says, so it is read as a list that may hold one.
-            IEnumerable<AuditArgument?> read = Arguments;
-            if (!read.Contains(null)) return;
-
-            var empty = new ArgumentEntryMissingHoles(Tool);
-            throw new JsonException(MessageText.Format(AuditErrorMessage.ArgumentEntryMissing, empty));
-        }
+        private protected override void CheckFields() => RefuseMissingEntries(Tool, Arguments);
 
         /// <inheritdoc />
         internal override string Subject => Tool;
@@ -146,6 +151,74 @@ public abstract record AuditEvent : IJsonOnDeserialized
                 Outcome = AuditOutcome.Unknown,
                 At = at
             };
+    }
+
+    /// <summary>
+    /// A decision about a tool call, written where it is made and before anything it allows runs: a refusal, a
+    /// request for approval, a person's answer, or an approval remembered. The call and request ids join it to the
+    /// call's own lines.
+    /// </summary>
+    /// <param name="Session">The session the call was made in, when there is one.</param>
+    /// <param name="Turn">The user message number in that session.</param>
+    /// <param name="Host">The host the call was made in.</param>
+    /// <param name="Call">The model's id for the call, when a model asked for it.</param>
+    /// <param name="Request">The id of the request for approval the decision is about, when there is one.</param>
+    /// <param name="Tool">The tool's name.</param>
+    /// <param name="Decided">What was decided.</param>
+    /// <param name="FirstRequest">The request whose answer a remembered approval stands on.</param>
+    /// <param name="Attribution">The agent the call was for, whom its host named, and what decided it.</param>
+    /// <param name="Arguments">On a refusal or a request, the call's arguments as its own line would keep them.</param>
+    /// <param name="HashKeyId">The id of the key those arguments hash under, never the key.</param>
+    /// <param name="At">When the line was written, in UTC.</param>
+    public sealed record Decision(
+        string? Session,
+        int? Turn,
+        string? Host,
+        string? Call,
+        string? Request,
+        string Tool,
+        DecisionKind Decided,
+        string? FirstRequest,
+        AuditAttribution Attribution,
+        IReadOnlyList<AuditArgument>? Arguments,
+        string? HashKeyId,
+        DateTimeOffset At) : AuditEvent(CurrentSchema)
+    {
+        /// <summary>The word a line says this kind with.</summary>
+        public const string Kind = "decision";
+
+        /// <summary>The schema a decision's line is written and read in.</summary>
+        public const int CurrentSchema = 1;
+
+        /// <summary>The call's keys its tool doesn't declare, as hashes; absent when there are none.</summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public UndeclaredArguments? Undeclared { get; init; }
+
+        /// <summary>Two lines are the same when every field is, their arguments compared entry by entry.</summary>
+        public bool Equals(Decision? other) =>
+            other is not null && base.Equals(other) && Session == other.Session && Turn == other.Turn
+            && Host == other.Host && Call == other.Call && Request == other.Request && Tool == other.Tool
+            && Decided == other.Decided && FirstRequest == other.FirstRequest && Attribution == other.Attribution
+            && SameArguments(other.Arguments) && HashKeyId == other.HashKeyId && At == other.At
+            && Undeclared == other.Undeclared;
+
+        /// <inheritdoc />
+        public override int GetHashCode() => HashCode.Combine(base.GetHashCode(), Call, Tool, Decided, At);
+
+        /// <summary>Whether both lines hold no arguments, or the same ones entry by entry.</summary>
+        private bool SameArguments(IReadOnlyList<AuditArgument>? others) =>
+            (Arguments, others) switch
+            {
+                (null, null) => true,
+                ({ } mine, { } theirs) => mine.SequenceEqual(theirs),
+                _ => false,
+            };
+
+        /// <inheritdoc />
+        private protected override void CheckFields() => RefuseMissingEntries(Tool, Arguments);
+
+        /// <inheritdoc />
+        internal override string Subject => Tool;
     }
 
     /// <summary>

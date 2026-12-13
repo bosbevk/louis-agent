@@ -41,8 +41,8 @@ public class FormatFixtureTests
         AuditVerdict after = AuditVerifier.Verify(_audit);
         Assert.Multiple(() =>
         {
-            Assert.That((before.Lines, before.IsIntact), Is.EqualTo((4L, true)));
-            Assert.That((ended, after.Lines, after.IsIntact), Is.EqualTo((0, 5L, true)));
+            Assert.That((before.Lines, before.IsIntact), Is.EqualTo((5L, true)));
+            Assert.That((ended, after.Lines, after.IsIntact), Is.EqualTo((0, 6L, true)));
         });
     }
 }

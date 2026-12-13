@@ -3,7 +3,9 @@ using LouisAgent.Core.Audit.Files;
 using LouisAgent.Core.Audit.Integrity;
 using LouisAgent.Core.Audit.Integrity.Reading;
 using LouisAgent.Core.Audit.Records;
+using LouisAgent.Core.Audit.Records.Arguments;
 using LouisAgent.Core.Audit.Records.Attribution;
+using LouisAgent.Core.Audit.Records.Decisions;
 using LouisAgent.Core.Audit.Verification;
 
 namespace LouisAgent.Core.Tests.Audit.Verification;
@@ -257,6 +259,23 @@ public class AuditVerifierTests
         });
     }
 
+    /// <summary>A chain whose lines hold decisions among the calls is intact, each line counted.</summary>
+    [Test]
+    public void AChainWithDecisionLines_IsIntact()
+    {
+        Append(November, 1);
+        AppendRecord(November, Refusal());
+        Append(November, 1);
+
+        AuditVerdict verdict = AuditVerifier.Verify(_audit);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(verdict.Break, Is.Null);
+            Assert.That((verdict.IsIntact, verdict.Lines), Is.EqualTo((true, 3L)));
+        });
+    }
+
     /// <summary>
     /// Every verdict, whole or broken, says what no verdict can prove: that the tail is all there, how durable the
     /// lines were beyond what their writer asserted, and what lines of an earlier format hold.
@@ -283,12 +302,15 @@ public class AuditVerifierTests
     /// <summary>Writes this many records on the chain into a month's file, as the store would.</summary>
     private void Append(string fileName, int count)
     {
-        for (int written = 0; written < count; written++)
-        {
-            AuditLine line = AuditEnvelope.Write(_tip, AuditJson.BytesOf(Record($"op-{_tip.NextSequence}")));
-            File.AppendAllBytes(Path.Combine(_folder, fileName), [.. line.Bytes, NewLine]);
-            _tip = line.Tip;
-        }
+        for (int written = 0; written < count; written++) AppendRecord(fileName, Record($"op-{_tip.NextSequence}"));
+    }
+
+    /// <summary>Writes one record on the chain into a month's file, as the store would.</summary>
+    private void AppendRecord(string fileName, AuditEvent record)
+    {
+        AuditLine line = AuditEnvelope.Write(_tip, AuditJson.BytesOf(record));
+        File.AppendAllBytes(Path.Combine(_folder, fileName), [.. line.Bytes, NewLine]);
+        _tip = line.Tip;
     }
 
     /// <summary>
@@ -342,4 +364,10 @@ public class AuditVerifierTests
             Source: EffectSource.Declared), [], "5f1a0c3b9d2e4a68", AuditStage.Ended,
         AuditOutcome.Ran, "s-1", 1, "cli", AuditAttribution.Ungated,
         new DateTimeOffset(2026, 11, 30, 23, 0, 0, TimeSpan.Zero));
+
+    /// <summary>The host's policy refusing a call, its one argument hashed.</summary>
+    private static AuditEvent.Decision Refusal() => new("s-1", 1, "cli", "call-2", Request: null, "WriteFile",
+        DecisionKind.Refused, FirstRequest: null, AuditAttribution.Ungated,
+        [new AuditArgument("path", AuditValueKind.Text, Hash: new string('a', 64), Bytes: 8)], "5f1a0c3b9d2e4a68",
+        new DateTimeOffset(2026, 11, 30, 23, 0, 1, TimeSpan.Zero));
 }
