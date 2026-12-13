@@ -131,7 +131,9 @@ was written, and the principal is whoever answered. A refusal and an ask keep th
 line does. A request can name a tool the turn doesn't have, when the model misspells one beside a call that needs
 approval; its line keeps that name in `tool` when it looks like a tool name, and otherwise only its keyed hash, in
 `toolHash`. Two things can leave a line late or missing. An answer whose line couldn't be written goes on the record
-with a later turn, which logs a warning while it still can't; its call never runs either way. And after a restart, an
+with a later turn, which logs a warning while it still can't; its call never runs either way. A late line carries the
+session, turn and cause of the turn that wrote it, and `answeredAt` still says when the person answered; the cause of
+the turn that asked is on its `asked` line, found by the same `request` id. And after a restart, an
 answer the host had saved but whose line wasn't written yet is never written, and a remembered line names no one,
 since the saved chat doesn't hold who first answered; the first answer's own line, found by `firstRequest`, does.
 

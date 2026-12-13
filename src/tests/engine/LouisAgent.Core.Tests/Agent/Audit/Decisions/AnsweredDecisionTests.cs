@@ -287,6 +287,36 @@ public class AnsweredDecisionTests
     }
 
     /// <summary>
+    /// A late answer's line is the turn's that wrote it, by its number and its cause, not the turn's that couldn't,
+    /// while the request's asked line keeps the cause of the turn that asked.
+    /// </summary>
+    [Test]
+    public async Task ALateAnswersLine_CarriesTheTurnThatWroteIt_AndItsAskTheAskingCause()
+    {
+        var askedFor = new UsageTags(null, null, null, Cause: "asked-for");
+        var nextMessage = new UsageTags(null, null, null, Cause: "next-message");
+        var chat = new AskingChat(Calls(Send("c1")), Done());
+        using (UsageScope.Begin(host: "api", session: "s-1", turn: 1, tags: askedFor))
+            await chat.StreamAsync("send hello");
+        chat.Answer("c1", ApprovalChoice.Approved);
+        chat.Sink.FailsDecision = DecisionKind.Approved;
+        using (UsageScope.Begin(host: "api", session: "s-1", turn: 2, tags: askedFor))
+            Assert.ThrowsAsync<AuditUnavailableException>(() => chat.ResumeAsync());
+
+        chat.Sink.FailsDecision = null;
+        using (UsageScope.Begin(host: "api", session: "s-1", turn: 3, tags: nextMessage))
+            await chat.StreamAsync("and now?");
+
+        AuditEvent.Decision? line = chat.AnswerFor("c1");
+        Assert.That(line, Is.Not.Null, "the late answer wasn't written");
+        Assert.Multiple(() =>
+        {
+            Assert.That((line!.Turn, line.Attribution.Cause), Is.EqualTo(((int?)3, "next-message")));
+            Assert.That(chat.AskedFor("c1")?.Attribution.Cause, Is.EqualTo("asked-for"));
+        });
+    }
+
+    /// <summary>
     /// An answer the record still can't take never stops a later turn: the turn goes on to the model with a warning
     /// that names the request, the call it approved never runs, and the answer waits for the turn after.
     /// </summary>

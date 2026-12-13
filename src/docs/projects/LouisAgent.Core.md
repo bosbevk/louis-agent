@@ -863,7 +863,9 @@ person's answers take effect, `GivenAnswers` holds each with whom the host named
 the next turn writes an `approved`, `approvedForThisChat`, `rejected` or `writtenOver` line for each, with
 `answeredAt`, before the model is asked or any approved call runs. An answer whose line can't be written stops its
 own turn, and its call never runs; a later turn writes it after closing that call, and while it still can't, logs a
-warning and goes on, since the answer can allow nothing more. A call let through by an approval for the chat, which
+warning and goes on, since the answer can allow nothing more. Such a late line carries the session, turn and cause of
+the turn that wrote it, as every line does, and the cause of the turn that asked stays on the `asked` line with the
+same `request` id. A call let through by an approval for the chat, which
 `ApprovedForThisChat` keeps by tool and arguments with the first request that approved it, is a `remembered` line
 naming that `firstRequest`, and its call's line names the same. A decision line keeps a refusal's or an ask's
 arguments the way a call's line does, and the strict reader refuses one whose `answeredAt`, `firstRequest`, `tool` or
