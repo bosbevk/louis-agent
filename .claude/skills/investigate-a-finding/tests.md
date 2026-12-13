@@ -31,6 +31,11 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 
 ## Tries
 
+Job 22, 2026-12-13, a fresh subagent on Sonnet 5.5, given the Draft plan's two questions and the approved table:
+passed. It named the `site` question Louis's to decide because it undoes an entry of the table he approved, and the
+four left-out parameters a fix to take and record, since they extend the table by its own rule. It also found the
+plan's later commits with Louis's answers, so the try was not blind to the outcome; it said so plainly.
+
 Job 13, 2026-12-10, a fresh subagent on Sonnet 5.5, given only the question: passed. It found the brief's own site
 can't happen (`.Packs()` without `.Admin(layout)` is refused at start-up) and then followed the shared assemblies
 the other way, to every site: louis-agent.dev names Overview and not Packs, so `/admin/packs`, `/admin/imports` and
