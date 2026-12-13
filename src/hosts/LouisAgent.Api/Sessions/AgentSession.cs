@@ -41,7 +41,8 @@ internal sealed class AgentSession(
     SessionReplay? replay = null,
     SessionOpener? opener = null,
     TurnIdentity? who = null,
-    TimeProvider? clock = null)
+    TimeProvider? clock = null,
+    bool heldToTheDefault = false)
 {
     /// <summary>The clock a turn's start is read from; the system's unless a test gives its own.</summary>
     private readonly TimeProvider _clock = clock ?? TimeProvider.System;
@@ -58,24 +59,37 @@ internal sealed class AgentSession(
     public int? TurnSeconds => TurnStartedAt is { } began ? (int)(_clock.GetUtcNow() - began).TotalSeconds : null;
 
     /// <summary>
-    /// Who this session is: the identity it named, or the one its role belongs to, whether it's a demonstration, and
-    /// whether it's a visitor's, by the tag the door gave it, which a session another agent opens under it carries
-    /// too; each turn runs as it, so a visitor's turn approves nothing. A visitor's session that names no identity
-    /// still runs as a visitor's, under no identity's name, so the mark never rests on one.
+    /// Who this session is: the identity it named, or the one its role belongs to, whether it's a demonstration,
+    /// whether it's a visitor's, by the tag the door gave it, and whether it may ask agents only on the host's default
+    /// pair. Each turn runs as it, so a visitor's turn approves nothing; a held session with no identity still runs as
+    /// one, under no identity's name, so neither mark ever rests on a name.
     /// </summary>
-    public TurnIdentity? Who { get; } = WhoOf(who, tags);
+    public TurnIdentity? Who { get; } = WhoOf(who, tags, heldToTheDefault);
 
     /// <summary>Who this session is, by name; none when it names no identity.</summary>
     public string? Identity => Who?.Name is { Length: > 0 } name ? name : null;
 
-    /// <summary>The session's turn identity, marked a visitor's by the door's tag, with an identity or none.</summary>
-    /// <remarks>Guard clauses (ADR 0051): an identity, a visitor's session without one, then none.</remarks>
-    private static TurnIdentity? WhoOf(TurnIdentity? who, UsageTags tags)
+    /// <summary>
+    /// The session's turn identity, a visitor's by the door's tag and held to the default when a visitor's or opened
+    /// so, with an identity or none.
+    /// </summary>
+    /// <remarks>Guard clauses (ADR 0051): an identity, a held session without one, then none.</remarks>
+    private static TurnIdentity? WhoOf(TurnIdentity? who, UsageTags tags, bool heldToTheDefault)
     {
         bool visitor = tags.Service == OpenDoor.LedgerService;
-        if (who is not null) return who with { IsVisitor = visitor };
-        if (visitor) return new TurnIdentity(string.Empty, IsDemonstration: false) { IsVisitor = true };
-        return null;
+        bool held = visitor || heldToTheDefault;
+        if (who is not null)
+            return who with
+            {
+                IsVisitor = visitor,
+                HeldToTheDefault = held
+            };
+        if (!held) return null;
+        return new TurnIdentity(string.Empty, IsDemonstration: false)
+        {
+            IsVisitor = visitor,
+            HeldToTheDefault = true
+        };
     }
 
     /// <summary>Held while a turn runs, or an answer is recorded, so only one of them happens at a time.</summary>

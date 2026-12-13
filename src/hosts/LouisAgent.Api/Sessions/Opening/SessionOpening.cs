@@ -74,7 +74,7 @@ internal sealed class SessionOpening(
         return new AgentSession(id ?? $"sess_{Guid.NewGuid():N}", engine, _toolsets, request.Depth,
             request.Tags ?? UsageTags.None, kept, limits, _role, request.Place, request.Pair ?? engines.Pairs.Default,
             _tool, request.Format,
-            request.Replay, request.Opener, runsAs)
+            request.Replay, request.Opener, runsAs, heldToTheDefault: request.HeldToTheDefault)
         {
             Chain = chain,
             Owner = request.Owner ?? ChatOwner.KeyOnly

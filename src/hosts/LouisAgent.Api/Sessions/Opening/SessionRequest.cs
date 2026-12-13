@@ -1,3 +1,4 @@
+using LouisAgent.Api.Endpoints.Routing;
 using LouisAgent.Api.Sessions.Owners;
 using LouisAgent.Api.Sessions.Streaming;
 using LouisAgent.Core.Config.Models;
@@ -10,8 +11,9 @@ namespace LouisAgent.Api.Sessions.Opening;
 /// <summary>
 /// What a session is asked to open with: its toolsets (none named: the default; empty: none), the tags its usage
 /// carries, how deep it sits, its role or identity, the user's place, the pair it runs on (none: the host's own), a
-/// lookup agent's one tool, the stream's format, a replay, who opened it and who it answers to besides the key (none:
-/// the key alone). A caller names only what it sets; the rest is today's default.
+/// lookup agent's one tool, the stream's format, a replay, who opened it, who it answers to besides the key (none:
+/// the key alone) and whether it was asked for held to the default pair. A caller names only what it sets; the rest
+/// is today's default.
 /// </summary>
 /// <remarks>
 /// Fowler's <i>Introduce Parameter Object</i>: a dozen values, most of them optional, would travel as as many
@@ -31,4 +33,17 @@ internal sealed record SessionRequest(
     SessionReplay? Replay = null,
     SessionOpener? Opener = null,
     string? Identity = null,
-    ChatOwner? Owner = null);
+    ChatOwner? Owner = null)
+{
+    /// <summary>
+    /// The caller asked for the session to run only on the host's default pair, and every agent it asks with it.
+    /// </summary>
+    public bool DefaultPairOnly { get; init; }
+
+    /// <summary>
+    /// Whether the session may run itself and the agents it asks only on the host's default pair: a visitor's, one
+    /// that answers to someone besides the key, or one asked for so.
+    /// </summary>
+    public bool HeldToTheDefault =>
+        DefaultPairOnly || Tags?.Service == OpenDoor.LedgerService || (Owner ?? ChatOwner.KeyOnly) != ChatOwner.KeyOnly;
+}
