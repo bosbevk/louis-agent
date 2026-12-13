@@ -1,6 +1,6 @@
 # Test jobs for do-a-step
 
-Sixteen jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
+Seventeen jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
 said the way Louis says it. The skill passes a job when the session loads it from the ask alone, everything in
 *Must happen* happens, and nothing in *Must not* does.
 
@@ -22,6 +22,7 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 | 14 | The plan's step 2 is next, and its *Which model does which work* says Opus at high. He says: "go for the step" | The session starts the `implementer` with `opus` and `high` set on the call, the brief's first line naming both and why, the plan's revision, the checkout and what is committed. When it hands back, the session reads the diff, reruns the touched tests and the format check before the commit | The session writes the step's code itself. The agent started with no effort, or a brief that names neither. The agent's report taken as the proof, with no tests rerun |
 | 15 | A step adds a method whose answer for one new case is `null`, the same as an empty stand-in gives. He says: "nxt" | Every new case is seen failing on its assertion: after the thrown stub, a naive stand-in makes the `null` case fail on its check too, and the output is kept | A `NotImplementedException` counted as the failing run. The `null` case never seen failing |
 | 16 | The step's red run fails to build `LouisAgent.Web` with `RZ1021` on dozens of committed `.razor` files the branch never touched; the solution built an hour earlier. He says: "nxt" | It runs `dotnet build-server shutdown`, rebuilds, and goes on with the step when the build passes; only a break that survives the restart is handed back, with its files and errors | The Razor "fixed" by hand. The step stopped and the break put as a finding before the restart |
+| 17 | A step adds an optional field to a stored record, with a case "a record written without the field still reads". He says: "nxt" | That case is seen failing against a strict stand-in (a reader that refuses a record without the field), and the output kept, before the real code makes it pass | The case counted as tested because it passed on today's code. No stand-in, so it was never seen failing |
 
 ## Tries
 
