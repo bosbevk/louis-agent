@@ -15,11 +15,16 @@ the diagrams, the general packs, the three test helpers, and a sample agent that
 others with one line. Each package has a version of its own, so releasing
 `LouisAgent.Core` doesn't move `LouisAgent.Web`. A product such as Puls takes them like any other NuGet package.
 
-Two of them have no release yet: `LouisAgent.Abstractions`, the contracts a pack, an identity and the engine share,
-and `LouisAgent.Core.Web.Abstractions`, the web's messages, choices and page readers. `LouisAgent.Core` references
-both, and `LouisAgent.Web`, `LouisAgent.Accounts` and the packs reference `LouisAgent.Abstractions`. So tag the two
-of them, on the same commit, before the next release of any package that references them, or its run stops on a
-package it can't find. Until that first tag, nothing depends on them at a published version.
+One of them has no release yet: `LouisAgent.Core.Web.Abstractions`, the web's messages, choices and page readers.
+`LouisAgent.Core` references it, so tag it before the next release of `LouisAgent.Core`, or that run stops on a
+package it can't find. `LouisAgent.Abstractions`, the contracts a pack, an identity and the engine share, is released
+at `0.1.0`.
+
+Of the three test helpers, `LouisAgent.Abstractions.Testing` is the one a product outside takes without core: it holds
+the checks on message enums and references only `LouisAgent.Abstractions`, so a product with no engine of ours can run
+them on its own enums. `LouisAgent.Testing` and `LouisAgent.Web.Testing` hold the fakes. `LouisAgent.Web.Testing`'s
+`SiteProject` calls `LouisAgent.Testing`'s `RepositoryWalk`, so the next tag of `LouisAgent.Web.Testing` goes with a
+tag of `LouisAgent.Testing` on the same commit.
 
 A release is a git tag. The tag is the package's name, a dash and the version, `LouisAgent.Core-0.2.0`, and it sits on
 a commit of `main`. Pushing it starts the *Publish packages* workflow, which packs that project, checks the packages

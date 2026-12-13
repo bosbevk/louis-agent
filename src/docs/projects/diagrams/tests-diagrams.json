@@ -9,7 +9,7 @@
         "id": "shared",
         "icon": "box",
         "tone": "teal",
-        "label": "LouisAgent.Testing:\nFakeChatClient, StubHandler,\nTestPaths"
+        "label": "LouisAgent.Testing:\nFakeChatClient, TestPaths,\nRepositoryWalk, the message checks"
       },
       {
         "id": "web",

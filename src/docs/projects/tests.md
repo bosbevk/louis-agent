@@ -3,7 +3,8 @@
 > **Kind:** test projects (NUnit, with bUnit for components) · **Paths:** the framework's in `src/tests/`, grouped
 > like `src/` (`engine/`, `hosts/`, `evals/`, `web/`, `site/`, `tools/`); each demo's in its own `tests/`
 > (`demos/louis-agent/tests/`, `demos/starter/tests/`); each pack's in `packs/tests/`; the
-> shared fakes in `src/tests/shared/LouisAgent.Testing/` and, for the web apps, `src/tests/web/LouisAgent.Web.Testing/`
+> shared fakes in `src/tests/shared/LouisAgent.Testing/`, the message checks in
+> `src/tests/shared/LouisAgent.Abstractions.Testing/` and, for the web apps, `src/tests/web/LouisAgent.Web.Testing/`
 > (class libraries) · **Run:** `dotnet test louis-agent-solution.sln` (or each project)
 > **Also shows:** `package`, `sequence`
 
@@ -71,6 +72,23 @@ name. A test that needs the real name uses its owner's enum member.
 And it has `Outside`, which is how an integration test asks for the outside world. `Tool` skips a missing tool on
 your own machine, but fails it where `INTEGRATION_REQUIRED` is set, which is CI. `Stack` always skips a missing
 stack's address.
+
+Some tests read the repository itself, such as the size rule for every `CLAUDE.md` or the check that each image has
+no ignore file of its own. They walk it with `RepositoryWalk`, under `Repository/`. A plain walk from the root would
+also read every worktree Claude Code makes under `.claude/worktrees/`, each a whole second copy of the repository with
+a `.git` file at its top, and so pass or fail for files that aren't the repository's own. So the walk leaves out
+`bin`, `obj`, `node_modules` and `.git`, any folder that holds `.git` as a file or a folder (another checkout), and
+every link, which it never goes through. It always reads the folder it starts from, so the tests read the same files
+when they run inside a worktree as when they run in the main checkout.
+
+The checks on message enums live in a library of their own, `src/tests/shared/LouisAgent.Abstractions.Testing`, which
+references only `LouisAgent.Abstractions` and no test framework, so a product outside this repository can run them on
+its own enums without taking the engine. `LouisAgent.Testing` references it, so every test project here has it too.
+`MessageHoles.FindProblems` names a member whose `[Holes]` record doesn't match its template, and `FindMissing` one
+whose template has holes and that names no record. `MessageTemplates.FindAbsent` names a member with no template, and
+`FindMalformed` one whose template has a brace that belongs to no named hole, such as `{0}`. Each returns its problem
+lines rather than asserting, and the test that calls it asserts the list is empty. Only `FindAbsent` names a member
+with no template; the other three skip it, so a missing template is said once.
 
 `src/tests/hosts/LouisAgent.Api.Testing` is a library too. It holds the in-memory API host, `ApiTestHost`, and the
 test agent every API test opens its sessions on, `TestAgent`. Both are written once, for the unit and the
@@ -365,7 +383,7 @@ The folders of `src/tests/engine/LouisAgent.Core.Tests`, to look things up.
 | `Hosting/` | `AgentHost`: environment loading, price and rate loading from a URL with the file fallback, the system prompt per toolset profile; `AgentEngineFactory` (one engine per profile, the cap) |
 | `Llm/` | The client factory, the usage recorder and the prompt's hash, and the model's answers recorded and replayed (`Replay/`) |
 | `Logging/` | Serilog behind `ILogger`: stderr only, holes bound by name, tags, the run file and the JSON-lines records |
-| `Messages/` | Every message enum member, core's and each host's (from source), has a template with well-formed holes |
+| `Messages/` | Every message enum member, core's and each host's (from source), has a template with well-formed holes; the tests of the message checks in `LouisAgent.Abstractions.Testing` |
 | `Pricing/` | The price table and the shipped `config/prices.json`, costs, the pricing sink, exchange rates, the display currency |
 | `Prompting/` | `Providers/`: each prompt source and the composite (order, a blank one left out); `Headers/`: a prompt's header and the catalogue that reads them once (CL27; the loader's side in `Hosting/Prompts/SkillLoaderHeadersTests`); `Roles/`: the role catalogue, lookup agents' roles, and `RoleNamingTests` (nothing in core named "personality", CL13, CL14); the API has `ApiRoleNamingTests` |
 | `RepeatedNames/` | The ratchets of ADR 0043: a wire name written as a string outside its enum (`RepeatedNameTests`, with `Scanning/`: a C# lexer, the scan, the compiled-code reader), and `.Wire()` as the one way out (`WireTextTests`: no direct `SettingChoice.Wire`, no case-folded `ToString()`, no `ToString()` of an enum in the compiled code). Five exemptions, each with its reason, narrowed rather than lengthened (F18) |
@@ -382,7 +400,7 @@ The folders of `src/tests/engine/LouisAgent.Core.Tests`, to look things up.
 | `Layout/` | Where code lives and what it may use: `ArchitectureTests`, `SolutionLayoutTests`, `EngineAsksItsTypesTests`, and the readers' own tests, `CodeFileTests` and `ProjectFileTests` |
 | `Layout/Reading/` | The readers the dependency rules ask: `CodeFile` (Roslyn) with `CompiledBranches`, `ProjectFile` (XML), `Dependency` and `DependencyKind` |
 | `Boundaries/` | What one project may reference: `ProjectReferenceTests`, `SiteBoundaryTests`, `PackWebBoundaryTests`, `DiagramsProjectTests` |
-| `Testing/`, `TestHttp/` | The tests of the shared `Outside` and `TestPaths`, and a header-echo handler |
+| `Testing/`, `TestHttp/` | The tests of the shared `Outside`, `TestPaths` and `RepositoryWalk`, and a header-echo handler |
 | `Prompting/` | Among the prompts' tests, `PromptFolderTests` and `SkillsLayoutTests` (part 5) |
 | The root | `TestPrompts`, the `[SetUpFixture]` that registers the tests' own prompts (`agents/` with a subagent and a lookup agent inside: a product, a subagent, a lookup agent and its base) before the first is read |
 

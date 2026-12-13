@@ -95,7 +95,7 @@ input. An existing one is replaced as the code is touched, never in a sweep.
 - **Named types, declared, then passed.** No anonymous types and no `dynamic`, unless one is plainly the best
   option, with a `//` line saying why.
   - A message's holes are a record named `{Member}Holes`, in a `Holes/` folder beside its enum. The member names
-    it: `[Holes(typeof(EndWithToolHoles))]`. `MessageHolesTests` holds its properties equal to the template's holes.
+    it: `[Holes(typeof(EndWithToolHoles))]`. `MessageHoles` (`LouisAgent.Abstractions.Testing`) checks both.
   - An object built for a call (holes, an initializer) is first a local named for what it is, then passed:
     `var owedTool = new EndWithToolHoles(owed);` then `MessageText.Format(AgentToolMessage.EndWithTool, owedTool)`.
     It is never built inside the call's parentheses.
