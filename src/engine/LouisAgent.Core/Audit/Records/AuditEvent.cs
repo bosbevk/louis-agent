@@ -167,7 +167,9 @@ public abstract record AuditEvent : IJsonOnDeserialized
     /// <param name="Request">The id of the request for approval the decision is about, when there is one.</param>
     /// <param name="Tool">The tool's name, readable; null when only its keyed hash is kept.</param>
     /// <param name="Decided">What was decided.</param>
-    /// <param name="FirstRequest">The request whose answer a remembered approval stands on.</param>
+    /// <param name="FirstRequest">
+    /// The request whose answer a remembered approval stands on; none on every other decision.
+    /// </param>
     /// <param name="Attribution">The agent the call was for, whom its host named, and what decided it.</param>
     /// <param name="Arguments">On a refusal or a request, the call's arguments as its own line would keep them.</param>
     /// <param name="HashKeyId">
@@ -242,15 +244,24 @@ public abstract record AuditEvent : IJsonOnDeserialized
                 throw new JsonException(MessageText.Format(AuditErrorMessage.DecisionToolShapeUnknown, unclear));
             }
 
-            if (IsAnAnswer == (AnsweredAt is not null)) return;
+            if (IsAnAnswer != (AnsweredAt is not null))
+            {
+                var misplaced = new AnswerTimeOutOfPlaceHoles(Call);
+                throw new JsonException(MessageText.Format(AuditErrorMessage.AnswerTimeOutOfPlace, misplaced));
+            }
 
-            var misplaced = new AnswerTimeOutOfPlaceHoles(Call);
-            throw new JsonException(MessageText.Format(AuditErrorMessage.AnswerTimeOutOfPlace, misplaced));
+            if (IsRemembered == (FirstRequest is not null)) return;
+
+            var standsOn = new FirstRequestOutOfPlaceHoles(Call);
+            throw new JsonException(MessageText.Format(AuditErrorMessage.FirstRequestOutOfPlace, standsOn));
         }
 
         /// <summary>Whether the line is a person's answer to a request, which always says when they answered.</summary>
         private bool IsAnAnswer =>
             Decided is DecisionKind.Approved or DecisionKind.ApprovedForThisChat or DecisionKind.Rejected;
+
+        /// <summary>Whether the line is a remembered approval, which always names its first request.</summary>
+        private bool IsRemembered => Decided is DecisionKind.Remembered;
 
         /// <summary>Whether the line names its tool once: readable, or only as its keyed hash.</summary>
         private bool NamesItsToolOnce =>

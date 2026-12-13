@@ -124,7 +124,7 @@ internal sealed class TurnRunner(
             ChatOptions chatOptions = Begin(conversation, opening);
             // The loop's final request puts back these tools, the conversation's, never the engine's live list.
             using var tools = TurnTools.Begin(conversation.Tools ?? [], conversation,
-                TurnAuthority.Of(agentName, approvals, conversation.Answers.Given.Unrecorded));
+                TurnAuthority.Of(agentName, approvals, conversation.Answers.Given.Fresh));
             // The person's answers are on the record before the model is asked or any call they approve runs.
             await _decisions.AnsweredAsync(conversation.Answers.Given, tools, cancellationToken);
             ChatResponse response = await chatClient.GetResponseAsync(ToolLoopHistory.From(conversation.Messages),
@@ -179,7 +179,7 @@ internal sealed class TurnRunner(
         ChatOptions turnOptions = Begin(conversation, opening());
         ChatOptions chatOptions = turnOptions;
         using var tools = TurnTools.Begin(conversation.Tools ?? [], conversation,
-            TurnAuthority.Of(agentName, approvals, conversation.Answers.Given.Unrecorded));
+            TurnAuthority.Of(agentName, approvals, conversation.Answers.Given.Fresh));
         await AnsweredAsync(conversation, tools, span, cancellationToken);
         var ending = new OwedEnding(owedChoice, tools, turns.EndingAsks, span);
         for (int continuation = 0; ; continuation++)

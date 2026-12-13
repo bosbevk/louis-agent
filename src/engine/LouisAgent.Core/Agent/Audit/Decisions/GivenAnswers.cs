@@ -33,6 +33,18 @@ internal sealed class GivenAnswers
         }
     }
 
+    /// <summary>
+    /// The answers that took effect as the running turn opened, waiting for the record; a late one is left out, since
+    /// its call was closed and it lets nothing run.
+    /// </summary>
+    public IReadOnlyList<GivenAnswer> Fresh
+    {
+        get
+        {
+            lock (_gate) return [.. _unrecorded.Where(answer => !_late.Contains(answer))];
+        }
+    }
+
     /// <summary>The answers that waited for the record as the last turn opened.</summary>
     private readonly HashSet<GivenAnswer> _opened = new(ReferenceEqualityComparer.Instance);
 

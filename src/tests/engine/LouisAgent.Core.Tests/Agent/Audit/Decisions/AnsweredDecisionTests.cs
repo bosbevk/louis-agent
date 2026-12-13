@@ -319,6 +319,28 @@ public class AnsweredDecisionTests
     }
 
     /// <summary>
+    /// A call the policy lets run, asked about beside a gated one and approved, whose answer the record couldn't take,
+    /// runs under the policy when the model calls it again with the same id: a late answer lets nothing run.
+    /// </summary>
+    [Test]
+    public async Task ACallReusingALateAnswersId_RunsUnderThePolicy()
+    {
+        var chat = new AskingChat(Calls(Send("c1"), Bare("c2", nameof(DeskTools.Peek))),
+            Calls(Bare("c2", nameof(DeskTools.Peek))), Done());
+        await chat.StreamAsync("send, then peek");
+        chat.Answer("c1", ApprovalChoice.Approved);
+        chat.Answer("c2", ApprovalChoice.Approved);
+        chat.Sink.FailsDecision = DecisionKind.Approved;
+        Assert.ThrowsAsync<AuditUnavailableException>(() => chat.ResumeAsync());
+
+        chat.Sink.FailsDecision = null;
+        await chat.StreamAsync("go on");
+
+        AuditEvent.ToolCall peek = chat.Sink.Records.First(line => line.Tool == nameof(DeskTools.Peek));
+        Assert.That(peek.Attribution.Authority, Is.EqualTo(AuditAuthority.OfPolicy(nameof(DeskPolicy))));
+    }
+
+    /// <summary>
     /// A call the person approved that the policy refuses is written as approved, then as refused by the policy,
     /// never by the answer, and it doesn't run.
     /// </summary>

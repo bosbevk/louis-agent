@@ -94,6 +94,27 @@ public class RememberedDecisionTests
     }
 
     /// <summary>
+    /// In a chat brought back from its saved history, a remembered line names no one, not the turn's caller: the saved
+    /// history doesn't hold who gave the first answer, which that answer's own line says.
+    /// </summary>
+    [Test]
+    public async Task ARestoredChat_RemembersWithNoOneNamed()
+    {
+        var chat = await ApprovedForThisChatAsync(Answerer);
+        Conversation restored = Restored(chat);
+
+        using (TurnPrincipal.Use(new TurnPrincipal(PrincipalKind.SharedKey, "ops-key")))
+            await foreach (var _ in chat.Engine.StreamPromptAsync(restored, "send it again"))
+            {
+            }
+
+        AuditEvent.Decision? remembered =
+            chat.Sink.Decisions.SingleOrDefault(line => line.Decided == DecisionKind.Remembered);
+        Assert.That(remembered, Is.Not.Null, "the remembered approval wasn't written");
+        Assert.That(remembered!.Attribution.Principal, Is.EqualTo(AuditPrincipal.Unattributed));
+    }
+
+    /// <summary>
     /// A remembered line the record can't take stops the turn with the audit's error, and the call it would let run
     /// never runs.
     /// </summary>

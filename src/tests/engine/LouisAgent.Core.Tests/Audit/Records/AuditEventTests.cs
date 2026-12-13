@@ -179,6 +179,33 @@ public class AuditEventTests
         });
     }
 
+    /// <summary>
+    /// A remembered approval that names no first request, or any other decision that names one, is refused by the one
+    /// reader, naming the call and which decision carries it.
+    /// </summary>
+    [TestCaseSource(nameof(FirstRequestOutOfPlace))]
+    public void AFirstRequestOutOfPlace_IsRefused_SayingWhy(AuditEvent.Decision written)
+    {
+        bool read = AuditEventReader.TryRead(AuditJson.BytesOf(written), out _, out string? reason);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(read, Is.False, "a decision with its first request out of place was read");
+            Assert.That(reason, Does.Contain("call 'c1' has firstRequest out of place"));
+            Assert.That(reason, Does.Contain("only a remembered approval names the first request"));
+        });
+    }
+
+    /// <summary>A remembered approval without its first request, and each other decision with one.</summary>
+    private static IEnumerable<TestCaseData> FirstRequestOutOfPlace() =>
+        Enum.GetValues<DecisionKind>().Select(decided =>
+        {
+            bool named = decided != DecisionKind.Remembered;
+            string shown = named ? "naming one" : "naming none";
+            return new TestCaseData(Line(decided, Answers.Contains(decided), named))
+                .SetArgDisplayNames($"{decided}, {shown}");
+        });
+
     /// <summary>The decisions that are a person's answer to a request, each of which says when they answered.</summary>
     private static readonly DecisionKind[] Answers =
         [DecisionKind.Approved, DecisionKind.ApprovedForThisChat, DecisionKind.Rejected];
@@ -191,13 +218,27 @@ public class AuditEventTests
     private static IEnumerable<TestCaseData> AnswerTimeOutOfPlace() =>
         Enum.GetValues<DecisionKind>().Select(decided => Timed(decided, !Answers.Contains(decided)));
 
-    /// <summary>A decision of this kind, saying when the person answered or saying nothing of it.</summary>
+    /// <summary>
+    /// A decision of this kind, saying when the person answered or saying nothing of it, a remembered one naming the
+    /// first request it stands on.
+    /// </summary>
     private static TestCaseData Timed(DecisionKind decided, bool timed)
     {
         string shown = timed ? "with its time" : "without one";
-        return new TestCaseData(Refusal with { Decided = decided, AnsweredAt = timed ? Ended.At : null })
+        return new TestCaseData(Line(decided, timed, decided == DecisionKind.Remembered))
             .SetArgDisplayNames($"{decided}, {shown}");
     }
+
+    /// <summary>
+    /// A decision of this kind, saying when the person answered or not, and naming a first request or not.
+    /// </summary>
+    private static AuditEvent.Decision Line(DecisionKind decided, bool timed, bool namesFirst) =>
+        Refusal with
+        {
+            Decided = decided,
+            AnsweredAt = timed ? Ended.At : null,
+            FirstRequest = namesFirst ? "ficc_c0" : null
+        };
 
     private static TestCaseData Case(string name, string json, string reason) =>
         new TestCaseData(json, reason).SetArgDisplayNames(name);

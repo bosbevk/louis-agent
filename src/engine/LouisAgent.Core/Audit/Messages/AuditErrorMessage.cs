@@ -104,6 +104,12 @@ public enum AuditErrorMessage
     AnswerTimeOutOfPlace,
 
     [Description("""
+        The decision line on call '{Call}' has firstRequest out of place: only a remembered approval names the first request it stands on, and each always does
+        """)]
+    [Holes(typeof(FirstRequestOutOfPlaceHoles))]
+    FirstRequestOutOfPlace,
+
+    [Description("""
         The request {Request} is about a {Type}, which isn't a function call, so the audit record can't say what it would run; the turn stops before anyone is shown it
         """)]
     [Holes(typeof(RequestNotAFunctionCallHoles))]
