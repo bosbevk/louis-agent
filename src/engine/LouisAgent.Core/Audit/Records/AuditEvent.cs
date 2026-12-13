@@ -170,7 +170,9 @@ public abstract record AuditEvent : IJsonOnDeserialized
     /// <param name="FirstRequest">The request whose answer a remembered approval stands on.</param>
     /// <param name="Attribution">The agent the call was for, whom its host named, and what decided it.</param>
     /// <param name="Arguments">On a refusal or a request, the call's arguments as its own line would keep them.</param>
-    /// <param name="HashKeyId">The id of the key those arguments hash under, never the key.</param>
+    /// <param name="HashKeyId">
+    /// The id of the key the line's hashes are under, its arguments' or its tool name's, never the key.
+    /// </param>
     /// <param name="At">When the line was written, in UTC.</param>
     public sealed record Decision(
         string? Session,

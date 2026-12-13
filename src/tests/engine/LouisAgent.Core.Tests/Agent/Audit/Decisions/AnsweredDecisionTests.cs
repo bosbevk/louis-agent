@@ -5,9 +5,9 @@ using LouisAgent.Core.Audit.Records.Arguments;
 using LouisAgent.Core.Audit.Records.Attribution;
 using LouisAgent.Core.Audit.Records.Decisions;
 using LouisAgent.Core.Audit.Sinks;
+using LouisAgent.Core.Logging;
 using LouisAgent.Core.Usage.Records;
 using LouisAgent.SessionStream.Wire.Requests.Approvals;
-using Microsoft.Extensions.AI;
 using static LouisAgent.Core.Tests.Agent.Audit.Decisions.AskingChat;
 
 namespace LouisAgent.Core.Tests.Agent.Audit.Decisions;
@@ -15,8 +15,9 @@ namespace LouisAgent.Core.Tests.Agent.Audit.Decisions;
 /// <summary>
 /// A person's answers are on the record when they take effect, as the set goes on or is written over, before the model
 /// is asked and before any call they approve runs: what was decided, who answered and when. An approved call's own
-/// line names the request whose answer let it; an answer the record can't take stops the turn, and its call never
-/// runs; a chat brought back from its saved history writes nothing for the answers it already holds.
+/// line names the request whose answer let it; an answer the record can't take stops the turn, its call never runs,
+/// and it goes on the record late with a later turn, which it never stops; a chat brought back from its saved history
+/// writes nothing for the answers it already holds.
 /// </summary>
 public class AnsweredDecisionTests
 {
@@ -119,12 +120,13 @@ public class AnsweredDecisionTests
 
         AuditEvent.Decision? line = chat.AnswerFor("c1");
         Assert.That(line, Is.Not.Null, "the answer wasn't written");
+        Assert.That(line!.AnsweredAt, Is.Not.Null, "the answer's time wasn't kept");
         Assert.Multiple(() =>
         {
-            Assert.That(line!.Attribution.Principal, Is.EqualTo(new AuditPrincipal(PrincipalKind.Account,
+            Assert.That(line.Attribution.Principal, Is.EqualTo(new AuditPrincipal(PrincipalKind.Account,
                 "tenant-1/user-7")));
             Assert.That(line.AnsweredAt, Is.InRange(before, after));
-            Assert.That(line.At, Is.GreaterThanOrEqualTo(line.AnsweredAt));
+            Assert.That(line.At, Is.GreaterThanOrEqualTo(line.AnsweredAt!.Value));
             Assert.That(line.Attribution.Authority, Is.EqualTo(AuditAuthority.OfAnswer(chat.RequestFor("c1"))));
             Assert.That((line.Session, line.Turn, line.Attribution.Cause),
                 Is.EqualTo(("s-1", (int?)2, "nightly-check")));
@@ -232,6 +234,65 @@ public class AnsweredDecisionTests
     }
 
     /// <summary>
+    /// An answer the record couldn't take goes on it late with the next turn, once with the time the person answered,
+    /// and the turn goes on to the model, while the call it approved, closed as cut off, never runs.
+    /// </summary>
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task AnAnswerTheRecordCouldntTake_IsWrittenLateByTheNextTurn(bool streamed)
+    {
+        var chat = new AskingChat(Calls(Send("c1")), Done());
+        await chat.StreamAsync("send hello");
+        DateTimeOffset before = DateTimeOffset.UtcNow;
+        chat.Answer("c1", ApprovalChoice.Approved);
+        DateTimeOffset after = DateTimeOffset.UtcNow;
+        chat.Sink.FailsDecision = DecisionKind.Approved;
+        Assert.ThrowsAsync<AuditUnavailableException>(() => chat.GoOnAsync(streamed));
+
+        chat.Sink.FailsDecision = null;
+        await chat.SayAsync("and now?", streamed);
+
+        AuditEvent.Decision? line = chat.AnswerFor("c1");
+        Assert.That(line, Is.Not.Null, "the late answer wasn't written");
+        Assert.Multiple(() =>
+        {
+            Assert.That(line!.AnsweredAt, Is.InRange(before, after), "not with the time the person answered");
+            Assert.That(chat.Model.Requests, Has.Count.EqualTo(2), "the next turn didn't reach the model");
+            Assert.That(chat.Tools.Sent, Is.Empty, "the approved call ran");
+        });
+    }
+
+    /// <summary>
+    /// An answer the record still can't take never stops a later turn: the turn goes on to the model with a warning
+    /// that names the request, the call it approved never runs, and the answer waits for the turn after.
+    /// </summary>
+    [TestCase(true)]
+    [TestCase(false)]
+    [NonParallelizable]
+    public async Task AnAnswerTheRecordStillCantTake_IsWarnedOf_AndTheTurnGoesOn(bool streamed)
+    {
+        var chat = new AskingChat(Calls(Send("c1")), Done(), Done());
+        await chat.StreamAsync("send hello");
+        chat.Answer("c1", ApprovalChoice.Approved);
+        chat.Sink.FailsDecision = DecisionKind.Approved;
+        Assert.ThrowsAsync<AuditUnavailableException>(() => chat.GoOnAsync(streamed));
+
+        string logged = await LoggedAsync(() => chat.SayAsync("and now?", streamed));
+        int askedWhileFailing = chat.Model.Requests.Count;
+        chat.Sink.FailsDecision = null;
+        await chat.SayAsync("and after?", streamed);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(askedWhileFailing, Is.EqualTo(2), "the next turn didn't reach the model");
+            Assert.That(logged, Does.Contain(
+                $"[WARN] The answer to request {chat.RequestFor("c1")} still isn't on the audit record"));
+            Assert.That(chat.AnswerFor("c1")?.Decided, Is.EqualTo(DecisionKind.Approved), "the answer didn't wait");
+            Assert.That(chat.Tools.Sent, Is.Empty, "the approved call ran");
+        });
+    }
+
+    /// <summary>
     /// A call the person approved that the policy refuses is written as approved, then as refused by the policy,
     /// never by the answer, and it doesn't run.
     /// </summary>
@@ -253,5 +314,24 @@ public class AnsweredDecisionTests
             Assert.That(lines[^1].Attribution.Authority, Is.EqualTo(AuditAuthority.OfPolicy(nameof(DeskPolicy))));
             Assert.That(chat.Tools.Wiped, Is.Zero);
         });
+    }
+
+    /// <summary>What the engine's log lines said on stderr while this ran.</summary>
+    private static async Task<string> LoggedAsync(Func<Task> run)
+    {
+        TextWriter original = Console.Error;
+        var stderr = new StringWriter();
+        Console.SetError(stderr);
+        try
+        {
+            AgentLogging.Configure(null);
+            await run();
+        }
+        finally
+        {
+            Console.SetError(original);
+        }
+
+        return stderr.ToString();
     }
 }

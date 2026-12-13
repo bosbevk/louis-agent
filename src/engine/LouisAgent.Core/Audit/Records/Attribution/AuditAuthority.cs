@@ -19,6 +19,9 @@ public sealed record AuditAuthority(AuthorityKind Kind, string? Policy, string? 
     /// <summary>The host's policy by this name let it run.</summary>
     public static AuditAuthority OfPolicy(string policy) => new(AuthorityKind.Policy, policy, null);
 
-    /// <summary>A person's answer to this request for approval let it.</summary>
+    /// <summary>
+    /// A person's answer to this request for approval decided it: it let a call run, or, on the answer's own line, it
+    /// is what they answered.
+    /// </summary>
     public static AuditAuthority OfAnswer(string request) => new(AuthorityKind.Answer, null, request);
 }

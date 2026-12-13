@@ -1,11 +1,12 @@
 using LouisAgent.Core.Audit.Records;
+using LouisAgent.Core.Audit.Records.Decisions;
 using LouisAgent.Core.Audit.Sinks;
 
 namespace LouisAgent.Core.Tests.Agent.Audit;
 
 /// <summary>
 /// A sink that keeps every call and decision it is handed, and can refuse as a real one does: not ready at all, or
-/// failing the start or the end of a call.
+/// failing the start or the end of a call, or one kind of decision.
 /// </summary>
 internal sealed class RecordingAuditSink : IAuditSink
 {
@@ -20,6 +21,12 @@ internal sealed class RecordingAuditSink : IAuditSink
 
     /// <summary>The stage whose write fails, as a write to a full disk does; none writes every stage.</summary>
     public AuditStage? Fails { get; set; }
+
+    /// <summary>
+    /// The decision whose line fails, as a record that can't take a write for now does, with every other line still
+    /// written; none writes every decision.
+    /// </summary>
+    public DecisionKind? FailsDecision { get; set; }
 
     /// <summary>What a test looks at as each decision is written, before it is kept.</summary>
     public Action<AuditEvent.Decision>? OnDecision { get; set; }
@@ -39,6 +46,8 @@ internal sealed class RecordingAuditSink : IAuditSink
         EnsureReady();
         if (record is AuditEvent.Decision decision)
         {
+            if (decision.Decided == FailsDecision)
+                throw new AuditUnavailableException("the decision couldn't be written");
             OnDecision?.Invoke(decision);
             Decisions.Add(decision);
             return Task.CompletedTask;

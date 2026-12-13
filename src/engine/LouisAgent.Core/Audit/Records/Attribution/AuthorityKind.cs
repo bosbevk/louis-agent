@@ -13,7 +13,10 @@ public enum AuthorityKind
     /// <summary>The engine was built with no policy, so nothing stood in its way.</summary>
     NoPolicy,
 
-    /// <summary>A person's answer to the request for approval let it run.</summary>
+    /// <summary>
+    /// A person's answer to the request for approval decided it: on a call's line it let the call run, and on the
+    /// answer's own line it is what they answered.
+    /// </summary>
     Answer,
 
     /// <summary>An approval a person gave earlier in the chat, for this same call, let it run.</summary>

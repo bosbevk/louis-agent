@@ -343,7 +343,7 @@ public sealed class AgentEngine
     {
         conversation.CloseInterruptedCalls();
         var answers = conversation.Answers.Take(conversation.Messages);
-        if (keepFirst is not null) await keepFirst(answers, cancellationToken);
+        await conversation.Answers.Given.HandOverAsync(answers, keepFirst, cancellationToken);
         await foreach (var update in _turns.StreamAnswersAsync(conversation, answers, cancellationToken))
             yield return update;
     }
