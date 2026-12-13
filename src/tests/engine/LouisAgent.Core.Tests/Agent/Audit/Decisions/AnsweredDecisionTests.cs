@@ -293,6 +293,32 @@ public class AnsweredDecisionTests
     }
 
     /// <summary>
+    /// Answers that took effect as a turn opened, in a turn that stopped before their lines were written, as a policy
+    /// that fails stops it, go on the record late: one the record still can't take never stops the next turn.
+    /// </summary>
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task AnswersWhoseTurnStoppedBeforeTheirLines_AreLate(bool streamed)
+    {
+        var chat = new AskingChat(Calls(Send("c1")), Done());
+        await chat.StreamAsync("send hello");
+        chat.Answer("c1", ApprovalChoice.Approved);
+        chat.Policy.Fails = true;
+        var policyDown = Assert.ThrowsAsync<InvalidOperationException>(() => chat.GoOnAsync(streamed));
+        Assert.That(policyDown?.Message, Is.EqualTo("the policy is down"));
+
+        chat.Policy.Fails = false;
+        chat.Sink.FailsDecision = DecisionKind.Approved;
+
+        Assert.DoesNotThrowAsync(() => chat.SayAsync("and now?", streamed), "the late answer stopped the turn");
+        Assert.Multiple(() =>
+        {
+            Assert.That(chat.Model.Requests, Has.Count.EqualTo(2), "the next turn didn't reach the model");
+            Assert.That(chat.Tools.Sent, Is.Empty, "the approved call ran");
+        });
+    }
+
+    /// <summary>
     /// A call the person approved that the policy refuses is written as approved, then as refused by the policy,
     /// never by the answer, and it doesn't run.
     /// </summary>

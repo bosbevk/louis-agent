@@ -88,7 +88,10 @@ internal sealed class ApprovalAnswers
         lock (_gate) return IsRemembered(request);
     }
 
-    /// <summary>Answers as approved every waiting request for a call the person approved for this chat.</summary>
+    /// <summary>
+    /// Answers as approved every waiting request for a call the person approved for this chat, each answer standing on
+    /// the first approval of it, for the record.
+    /// </summary>
     public void AnswerRemembered(IReadOnlyList<ChatMessage> history)
     {
         lock (_gate)
@@ -97,7 +100,9 @@ internal sealed class ApprovalAnswers
             if (!pending.Readable) return;
             var remembered = pending.Waiting
                 .Where(request => !_kept.ContainsKey(request.RequestId) && IsRemembered(request)).ToList();
-            foreach (var request in remembered) _kept[request.RequestId] = AnswerTo(request, true, reason: null);
+            foreach (var request in remembered)
+                _kept[request.RequestId] = Given.Keep(AnswerTo(request, true, reason: null),
+                    _approvedForThisChat.AnswerTo(request));
         }
     }
 
@@ -205,12 +210,12 @@ internal sealed class ApprovalAnswers
     private static string InterruptedResult => MessageText.Format(AgentToolMessage.ApprovalInterrupted);
 
     /// <summary>
-    /// Remembers the calls the answers among these messages approved for this chat, as they join the chat's history,
-    /// a saved history brought back after a restart among them.
+    /// Remembers the calls the answers among these messages approved for this chat, each by its first approval, as
+    /// they join the chat's history, a saved history brought back after a restart among them.
     /// </summary>
     public void RememberFrom(IReadOnlyList<ChatMessage> history)
     {
-        lock (_gate) _approvedForThisChat.RememberFrom(history);
+        lock (_gate) _approvedForThisChat.RememberFrom(history, Given);
     }
 
     /// <summary>

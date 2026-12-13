@@ -35,7 +35,7 @@ internal sealed class AskingChat
         HashKey = AuditHashKey.Of(options);
         Model = new FakeChatClient(script);
         Engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), Model, options, new EngineLimits())
-            .WithToolsets([Tools]).WithApprovals(new DeskPolicy()).WithAudit(Sink).Build();
+            .WithToolsets([Tools]).WithApprovals(Policy).WithAudit(Sink).Build();
         Conversation = Engine.StartConversation();
     }
 
@@ -44,6 +44,9 @@ internal sealed class AskingChat
 
     /// <summary>The tools, keeping what ran.</summary>
     public DeskTools Tools { get; } = new();
+
+    /// <summary>The host's policy, which a test can make fail.</summary>
+    public DeskPolicy Policy { get; } = new();
 
     /// <summary>The key the record hashes values under, the configured one.</summary>
     public AuditHashKey HashKey { get; }
@@ -105,14 +108,18 @@ internal sealed class AskingChat
         return updates;
     }
 
-    /// <summary>The kept answers go on: streamed as their own turn, or read whole before the person's next words.</summary>
+    /// <summary>
+    /// The kept answers go on: streamed as their own turn, or read whole before the person's next words.
+    /// </summary>
     public Task GoOnAsync(bool streamed) => streamed ? ResumeAsync() : ProcessAsync("go on");
 
     /// <summary>The asked line for this call; none when it wasn't written.</summary>
     public AuditEvent.Decision? AskedFor(string callId) =>
         Sink.Decisions.SingleOrDefault(line => line.Decided == DecisionKind.Asked && line.Call == callId);
 
-    /// <summary>The line of the person's answer to this call, or of their words over it; none when none was written.</summary>
+    /// <summary>
+    /// The line of the person's answer to this call, or of their words over it; none when none was written.
+    /// </summary>
     public AuditEvent.Decision? AnswerFor(string callId) =>
         Sink.Decisions.SingleOrDefault(line => line.Call == callId && line.Decided is DecisionKind.Approved
             or DecisionKind.ApprovedForThisChat or DecisionKind.Rejected or DecisionKind.WrittenOver);
@@ -181,16 +188,25 @@ internal sealed class AskingChat
         }
     }
 
-    /// <summary>A host's own policy: a send is asked about, a wipe refused, and anything else runs.</summary>
+    /// <summary>
+    /// A host's own policy: a send is asked about, a wipe refused, and anything else runs; told to, it fails instead,
+    /// as a policy that reads a store that is down does.
+    /// </summary>
     internal sealed class DeskPolicy : IApprovalPolicy
     {
+        /// <summary>Whether it fails rather than answer.</summary>
+        internal bool Fails { get; set; }
+
         /// <summary>The answer for the tool, by its name.</summary>
-        public ToolApproval Decide(ToolEffect effect, string tool, TurnIdentity? identity) =>
-            tool switch
+        public ToolApproval Decide(ToolEffect effect, string tool, TurnIdentity? identity)
+        {
+            if (Fails) throw new InvalidOperationException("the policy is down");
+            return tool switch
             {
                 nameof(DeskTools.Send) => ToolApproval.Ask,
                 nameof(DeskTools.Wipe) => ToolApproval.Refuse,
                 _ => ToolApproval.Run,
             };
+        }
     }
 }

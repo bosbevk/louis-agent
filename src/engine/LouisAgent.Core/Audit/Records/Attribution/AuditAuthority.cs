@@ -24,4 +24,11 @@ public sealed record AuditAuthority(AuthorityKind Kind, string? Policy, string? 
     /// is what they answered.
     /// </summary>
     public static AuditAuthority OfAnswer(string request) => new(AuthorityKind.Answer, null, request);
+
+    /// <summary>
+    /// An approval for the rest of the chat, given in answer to this first request, decided it: it let a call like the
+    /// one first approved run, or, on the remembered line, it is what answered the call again.
+    /// </summary>
+    public static AuditAuthority OfRemembered(string firstRequest) =>
+        new(AuthorityKind.Remembered, null, firstRequest);
 }

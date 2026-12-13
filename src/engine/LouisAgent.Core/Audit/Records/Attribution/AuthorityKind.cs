@@ -19,7 +19,10 @@ public enum AuthorityKind
     /// </summary>
     Answer,
 
-    /// <summary>An approval a person gave earlier in the chat, for this same call, let it run.</summary>
+    /// <summary>
+    /// An approval for the rest of the chat a person gave earlier, for this same call, by its first request: on a
+    /// call's line it let the call run, and on the remembered line it is what answered the call again.
+    /// </summary>
     Remembered,
 
     /// <summary>No tool loop stood in front of it, as on the MCP server's route; a record is not an approval.</summary>

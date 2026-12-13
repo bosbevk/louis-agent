@@ -1,12 +1,13 @@
+using LouisAgent.Abstractions.Sessions;
 using Microsoft.Extensions.AI;
 
 namespace LouisAgent.Core.Agent.Audit.Decisions;
 
 /// <summary>
 /// A chat's answers given in this process, each held with who gave it and when until it joins the chat's history, and
-/// from then until it is on the record, late when the turn it took effect in stopped before it was. An answer read
-/// back from a saved history was never given here, so it holds none, and an answer dropped before it joined, or one
-/// the host couldn't keep, never goes on the record.
+/// from then until it is on the record, late when the turn it took effect in stopped first. An answer read back from a
+/// saved history was never given here, so it holds none, and an answer dropped before it joined, or one the host
+/// couldn't keep, never goes on the record.
 /// </summary>
 internal sealed class GivenAnswers
 {
@@ -32,7 +33,18 @@ internal sealed class GivenAnswers
         }
     }
 
-    /// <summary>Holds who gave this answer and when, until the answer joins the history; gives the answer back.</summary>
+    /// <summary>The answers that waited for the record as the last turn opened.</summary>
+    private readonly HashSet<GivenAnswer> _opened = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>Whom the host named around this answer, while it waits to join the history; none otherwise.</summary>
+    public TurnPrincipal? WhoGave(ToolApprovalResponseContent answer)
+    {
+        lock (_gate) return _waiting.TryGetValue(answer, out GivenAnswer? given) ? given.By : null;
+    }
+
+    /// <summary>
+    /// Holds who gave this answer and when, until the answer joins the history; gives the answer back.
+    /// </summary>
     public ToolApprovalResponseContent Keep(ToolApprovalResponseContent answer, GivenAnswer given)
     {
         lock (_gate) _waiting[answer] = given;
@@ -94,10 +106,18 @@ internal sealed class GivenAnswers
         lock (_gate) return _late.Contains(given);
     }
 
-    /// <summary>The turn these answers took effect in stopped: each not yet on the record is late.</summary>
-    public void Late(IEnumerable<GivenAnswer> answers)
+    /// <summary>
+    /// A turn opened with its answers joined: each that already waited as the last turn opened belongs to a turn that
+    /// stopped before writing it, whatever stopped it, so it is late.
+    /// </summary>
+    public void OnTurnOpened()
     {
-        lock (_gate) _late.UnionWith(answers.Where(_unrecorded.Contains));
+        lock (_gate)
+        {
+            _late.UnionWith(_unrecorded.Where(_opened.Contains));
+            _opened.Clear();
+            _opened.UnionWith(_unrecorded);
+        }
     }
 
     /// <summary>The answer is on the record.</summary>

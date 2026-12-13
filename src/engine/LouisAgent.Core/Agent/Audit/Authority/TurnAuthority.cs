@@ -12,7 +12,10 @@ namespace LouisAgent.Core.Agent.Audit.Authority;
 /// </summary>
 /// <param name="Agent">The agent the turn runs as.</param>
 /// <param name="Policy">The host's policy, by its class's name; none when the engine was built without one.</param>
-/// <param name="Approved">The approvals a person gave that took effect as the turn opened, by their call's id.</param>
+/// <param name="Approved">
+/// The approvals that took effect as the turn opened, a person's own or remembered from an earlier one, by their call's
+/// id.
+/// </param>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0040-records-for-values-classes-for-things.md">ADR 0040: records for values, classes for things</seealso>
 internal sealed record TurnAuthority(string Agent, string? Policy, IReadOnlyDictionary<string, GivenAnswer> Approved)
 {
@@ -29,21 +32,21 @@ internal sealed record TurnAuthority(string Agent, string? Policy, IReadOnlyDict
     }
 
     /// <summary>
-    /// Who ran a call in this turn for this principal, and what let it: the person's answer when they approved this
-    /// very call, else the turn's policy. A decision about a call names no call, so it is always the policy's.
+    /// Who ran a call in this turn for this principal, and what let it: the approval of this very call, a person's
+    /// own or remembered, else the turn's policy. A decision about a call names no call, so it is always the policy's.
     /// </summary>
     public AuditAttribution AttributionFor(AuditPrincipal principal, FunctionCallContent? call) =>
         new(Agent, principal, AuthorityOver(call));
 
-    /// <summary>Who answered a request in this turn: the person's answer to it decided it.</summary>
-    public AuditAttribution AnswerFor(AuditPrincipal principal, string request) =>
-        new(Agent, principal, AuditAuthority.OfAnswer(request));
+    /// <summary>Who answered a request in this turn, and what decided the answer.</summary>
+    public AuditAttribution AnswerFor(AuditPrincipal principal, GivenAnswer answer) =>
+        new(Agent, principal, answer.Authority);
 
-    /// <summary>What let this call run: a person's approval of it, else the turn's policy, else none.</summary>
+    /// <summary>What let this call run: an approval of it, else the turn's policy, else none.</summary>
     private AuditAuthority AuthorityOver(FunctionCallContent? call)
     {
         if (call is not null && Approved.TryGetValue(call.CallId, out GivenAnswer? answer) && answer.Lets(call))
-            return AuditAuthority.OfAnswer(answer.Request);
+            return answer.Authority;
         return Policy is null ? AuditAuthority.NoPolicy : AuditAuthority.OfPolicy(Policy);
     }
 }

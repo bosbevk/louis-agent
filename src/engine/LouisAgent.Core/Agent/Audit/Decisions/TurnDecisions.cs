@@ -19,7 +19,9 @@ namespace LouisAgent.Core.Agent.Audit.Decisions;
 /// runs; a line the record can't take stops the turn. An answer whose turn stopped goes on the record late with a later
 /// turn, after its call is closed as cut off, and while it still can't, it is warned of and never stops that turn.
 /// </summary>
-/// <param name="registry">The engine's tools, whose record an answer, and a name none of them has, is written to.</param>
+/// <param name="registry">
+/// The engine's tools, whose record an answer, and a name none of them has, is written to.
+/// </param>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0138-a-call-waits-for-a-person-bound-to-its-answer.md">ADR 0138: a call waits for a person, bound to its answer</seealso>
 internal sealed class TurnDecisions(ToolRegistry registry)
 {
@@ -47,25 +49,15 @@ internal sealed class TurnDecisions(ToolRegistry registry)
     /// <summary>
     /// Writes a line for each answer that waits for the record, in order, before the model is asked or any call they
     /// approve runs: an answer that took effect as the turn opened stops it when its line can't be written, and one a
-    /// stopped turn left behind is written late, never stopping this one.
+    /// stopped turn left behind is written late, never stopping this one. A remembered approval is an answer here too.
     /// </summary>
     public async Task AnsweredAsync(GivenAnswers given, TurnTools turn, CancellationToken cancellationToken)
     {
-        IReadOnlyList<GivenAnswer> waiting = given.Unrecorded;
-        try
-        {
-            foreach (GivenAnswer answer in waiting)
-                await (given.IsLate(answer)
-                    ? LateAsync(given, answer, turn, cancellationToken)
-                    : RecordAsync(given, answer, turn, cancellationToken));
-        }
-        catch
-        {
-            // The turn they took effect in stops here, so the next turn's opening closes their calls as cut off and
-            // writes them late.
-            given.Late(waiting);
-            throw;
-        }
+        // An answer left unwritten when this turn stops is late from the next turn's opening, which closes its call.
+        foreach (GivenAnswer answer in given.Unrecorded)
+            await (given.IsLate(answer)
+                ? LateAsync(given, answer, turn, cancellationToken)
+                : RecordAsync(given, answer, turn, cancellationToken));
     }
 
     /// <summary>
