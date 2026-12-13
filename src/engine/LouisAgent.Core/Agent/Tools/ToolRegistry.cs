@@ -121,8 +121,9 @@ internal sealed class ToolRegistry(
         AuditHashKey key = AuditedTool.KeyFor(hashKey);
         var arguments = new AIFunctionArguments(call.Arguments);
         AuditArguments kept = AuditArguments.OfUndeclared(arguments, key);
-        AuditEvent.Decision decision = AuditedTool.DecisionOf(UnknownToolName.Kept(call.Name, key), decided,
-            call.CallId, request, kept, key, (clock ?? TimeProvider.System).GetUtcNow());
+        KeptToolName tool = UnknownToolName.Kept(call.Name, key);
+        AuditEvent.Decision decision = AuditedTool.DecisionOf(tool, decided, call.CallId, request, kept, key,
+            (clock ?? TimeProvider.System).GetUtcNow());
         return audit.WriteAsync(decision, cancellationToken);
     }
 

@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using System.Text;
 using LouisAgent.Core.Audit.Records;
 using LouisAgent.Core.Audit.Records.Attribution;
@@ -9,8 +10,9 @@ namespace LouisAgent.Core.Tests.Agent.Audit.Decisions;
 
 /// <summary>
 /// A call to a name no tool has, asked about beside one that needs approval, is on the record before the person is
-/// shown it, as every request is: its name readable when it has a tool name's shape and hashed when not, every
-/// argument counted and hashed as a key no tool declares, under the turn's policy. Approved, it runs nothing.
+/// shown it, as every request is: its name readable when it has a tool name's shape and hashed in a field of its own
+/// when not, every argument counted and hashed as a key no tool declares, under the turn's policy. Approved, it runs
+/// nothing.
 /// </summary>
 public class UnknownToolAskTests
 {
@@ -19,7 +21,8 @@ public class UnknownToolAskTests
 
     /// <summary>
     /// A misspelled name beside an asked call writes its own asked line before the host is shown either, its name
-    /// kept as its shape allows, its arguments as undeclared keys alone, under the turn's policy.
+    /// kept as its shape allows, readable or as a hash but never both, its arguments as undeclared keys alone, under
+    /// the turn's policy.
     /// </summary>
     [TestCaseSource(nameof(Names))]
     public async Task AMadeUpName_IsWrittenAsAsked_BeforeTheHostIsShownIt(string name, bool readable, bool streamed)
@@ -35,13 +38,15 @@ public class UnknownToolAskTests
         await chat.SayAsync("send it twice", streamed);
 
         AuditEvent.Decision? line = chat.AskedFor("c2");
-        string kept = readable ? name : chat.HashKey.Hash(Encoding.UTF8.GetBytes(name));
+        string? kept = readable ? name : null;
+        string? hashed = readable ? null : chat.HashKey.Hash(Encoding.UTF8.GetBytes(name));
         Assert.That(line, Is.Not.Null, "the made-up name wasn't written as asked");
         Assert.Multiple(() =>
         {
             Assert.That(chat.ShownUnrecorded, Is.Empty, "a request was shown before its line was written");
-            Assert.That(chat.AskedFor("c1")?.Tool, Is.EqualTo("Send"));
-            Assert.That((line!.Tool, line.Request), Is.EqualTo((kept, chat.RequestFor("c2"))));
+            Assert.That((chat.AskedFor("c1")?.Tool, chat.AskedFor("c1")?.ToolHash),
+                Is.EqualTo(("Send", (string?)null)));
+            Assert.That((line!.Tool, line.ToolHash, line.Request), Is.EqualTo((kept, hashed, chat.RequestFor("c2"))));
             Assert.That(line.Arguments, Is.Empty, "a name no tool has declares no argument");
             Assert.That(line.Undeclared?.Count, Is.EqualTo(2));
             Assert.That(line.HashKeyId, Is.EqualTo(chat.HashKey.Id));
@@ -79,6 +84,7 @@ public class UnknownToolAskTests
             ("Sned", true, "misspelled"),
             ("send_note-2", true, "underscore and dash"),
             (new string('a', LongestName), true, "the longest"),
+            (Convert.ToHexStringLower(SHA256.HashData("Send"u8)), true, "shaped like a hash"),
             ("send note", false, "a space"),
             (new string('a', LongestName + 1), false, "too long"),
             ("sénd", false, "an accent"),

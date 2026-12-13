@@ -1,6 +1,7 @@
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Sessions;
 using LouisAgent.Core.Agent.Audit.Arguments;
+using LouisAgent.Core.Agent.Audit.Decisions;
 using LouisAgent.Core.Agent.Messages;
 using LouisAgent.Core.Agent.Messages.Holes.Audit;
 using LouisAgent.Core.Agent.Replay;
@@ -57,7 +58,8 @@ public sealed class AuditedTool(
         CancellationToken cancellationToken)
     {
         (AuditArguments kept, AuditHashKey key) = Kept(arguments);
-        AuditEvent.Decision decision = DecisionOf(Name, decided, call, request, kept, key, clock.GetUtcNow());
+        var tool = new KeptToolName(Name, Hash: null);
+        AuditEvent.Decision decision = DecisionOf(tool, decided, call, request, kept, key, clock.GetUtcNow());
         await sink.WriteAsync(decision, cancellationToken);
     }
 
@@ -65,13 +67,16 @@ public sealed class AuditedTool(
     /// A decision's line about a call in the running turn, with its arguments as kept, and who it was for and what
     /// decided it.
     /// </summary>
-    internal static AuditEvent.Decision DecisionOf(string tool, DecisionKind decided, string? call, string? request,
-        AuditArguments kept, AuditHashKey key, DateTimeOffset at)
+    internal static AuditEvent.Decision DecisionOf(KeptToolName tool, DecisionKind decided, string? call,
+        string? request, AuditArguments kept, AuditHashKey key, DateTimeOffset at)
     {
         UsageScope? turn = UsageScope.Current;
-        return new AuditEvent.Decision(turn?.Session, turn?.Turn, turn?.Host, call, request, tool, decided,
+        return new AuditEvent.Decision(turn?.Session, turn?.Turn, turn?.Host, call, request, tool.Readable, decided,
             FirstRequest: null, AttributionOf(turn), kept.Declared, key.Id, at)
-        { Undeclared = kept.Undeclared };
+        {
+            ToolHash = tool.Hash,
+            Undeclared = kept.Undeclared
+        };
     }
 
     /// <summary>

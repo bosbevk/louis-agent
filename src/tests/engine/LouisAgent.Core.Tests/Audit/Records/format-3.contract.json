@@ -395,7 +395,10 @@
             ]
           },
           "tool": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "decided": {
             "enum": [
@@ -463,6 +466,12 @@
           "at": {
             "type": "string",
             "format": "date-time"
+          },
+          "toolHash": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "undeclared": {
             "type": [

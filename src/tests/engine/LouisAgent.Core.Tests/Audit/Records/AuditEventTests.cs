@@ -1,8 +1,11 @@
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using LouisAgent.Abstractions.Sessions;
+using LouisAgent.Core.Audit.Integrity.Reading;
 using LouisAgent.Core.Audit.Records;
 using LouisAgent.Core.Audit.Records.Attribution;
+using LouisAgent.Core.Audit.Records.Decisions;
 
 namespace LouisAgent.Core.Tests.Audit.Records;
 
@@ -24,6 +27,16 @@ public class AuditEventTests
     {
         Writer = "w-1",
     };
+
+    /// <summary>The policy's refusal of a push, its tool named readable.</summary>
+    private static readonly AuditEvent.Decision Refusal = new("s-1", 1, "cli", "c1", Request: null, "GitPush",
+        DecisionKind.Refused, FirstRequest: null, UnderPolicy, [], "5f1a0c3b9d2e4a68", Ended.At)
+    {
+        Writer = "w-1",
+    };
+
+    /// <summary>A name kept only as its keyed hash, which is written as the chain's hashes are.</summary>
+    private static readonly string HashedName = Convert.ToHexStringLower(SHA256.HashData("GitPush"u8));
 
     // One line: the raw text's line breaks are only there to keep it readable.
     private static readonly string Pinned = """
@@ -93,6 +106,49 @@ public class AuditEventTests
         yield return Case("no attribution", Pinned.Remove(attribution, at - attribution), "attribution");
         yield return Case("no writer", Pinned.Replace(",\"writer\":\"w-1\"", ""), "writer");
         yield return Case("an extra field", Pinned.Replace("\"writer\"", "\"extra\":1,\"writer\""), "extra");
+    }
+
+    /// <summary>A decision naming its tool once, readable or as a keyed hash, reads back as it was written.</summary>
+    [TestCaseSource(nameof(NamedOnce))]
+    public void ADecisionNamingItsToolOnce_ReadsBack(AuditEvent.Decision written)
+    {
+        bool read = AuditEventReader.TryRead(AuditJson.BytesOf(written), out AuditEvent? back, out string? reason);
+
+        Assert.That((read, back, reason), Is.EqualTo((true, (AuditEvent)written, (string?)null)));
+    }
+
+    /// <summary>
+    /// A decision naming its tool both readable and hashed, by neither, empty, or by a hash that isn't one, is refused
+    /// by the one reader, saying the tool must be named once.
+    /// </summary>
+    [TestCaseSource(nameof(NotNamedOnce))]
+    public void ADecisionNotNamingItsToolOnce_IsRefused_SayingWhy(AuditEvent.Decision written)
+    {
+        bool read = AuditEventReader.TryRead(AuditJson.BytesOf(written), out _, out string? reason);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(read, Is.False, "a decision not naming its tool once was read");
+            Assert.That(reason, Does.Contain("must name its tool once"));
+        });
+    }
+
+    /// <summary>A decision's tool named readable, and named only by its keyed hash.</summary>
+    private static IEnumerable<TestCaseData> NamedOnce()
+    {
+        yield return new TestCaseData(Refusal).SetArgDisplayNames("readable");
+        yield return new TestCaseData(Refusal with { Tool = null, ToolHash = HashedName })
+            .SetArgDisplayNames("hashed");
+    }
+
+    /// <summary>Each way a decision can fail to name its tool once.</summary>
+    private static IEnumerable<TestCaseData> NotNamedOnce()
+    {
+        yield return new TestCaseData(Refusal with { ToolHash = HashedName }).SetArgDisplayNames("both");
+        yield return new TestCaseData(Refusal with { Tool = null }).SetArgDisplayNames("neither");
+        yield return new TestCaseData(Refusal with { Tool = "" }).SetArgDisplayNames("an empty name");
+        yield return new TestCaseData(Refusal with { Tool = null, ToolHash = "GitPush" })
+            .SetArgDisplayNames("a hash that isn't one");
     }
 
     private static TestCaseData Case(string name, string json, string reason) =>

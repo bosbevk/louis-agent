@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using LouisAgent.Abstractions.Messages;
+using LouisAgent.Core.Audit.Integrity;
 using LouisAgent.Core.Audit.Messages;
 using LouisAgent.Core.Audit.Messages.Holes.Records;
 using LouisAgent.Core.Audit.Platform;
@@ -163,7 +164,7 @@ public abstract record AuditEvent : IJsonOnDeserialized
     /// <param name="Host">The host the call was made in.</param>
     /// <param name="Call">The model's id for the call, when a model asked for it.</param>
     /// <param name="Request">The id of the request for approval the decision is about, when there is one.</param>
-    /// <param name="Tool">The tool's name.</param>
+    /// <param name="Tool">The tool's name, readable; null when only its keyed hash is kept.</param>
     /// <param name="Decided">What was decided.</param>
     /// <param name="FirstRequest">The request whose answer a remembered approval stands on.</param>
     /// <param name="Attribution">The agent the call was for, whom its host named, and what decided it.</param>
@@ -176,7 +177,7 @@ public abstract record AuditEvent : IJsonOnDeserialized
         string? Host,
         string? Call,
         string? Request,
-        string Tool,
+        string? Tool,
         DecisionKind Decided,
         string? FirstRequest,
         AuditAttribution Attribution,
@@ -190,6 +191,13 @@ public abstract record AuditEvent : IJsonOnDeserialized
         /// <summary>The schema a decision's line is written and read in.</summary>
         public const int CurrentSchema = 1;
 
+        /// <summary>
+        /// The keyed hash of a name the model called that no tool has, kept in place of the name when it hasn't a tool
+        /// name's shape; absent when the tool is named readable.
+        /// </summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? ToolHash { get; init; }
+
         /// <summary>The call's keys its tool doesn't declare, as hashes; absent when there are none.</summary>
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public UndeclaredArguments? Undeclared { get; init; }
@@ -198,9 +206,9 @@ public abstract record AuditEvent : IJsonOnDeserialized
         public bool Equals(Decision? other) =>
             other is not null && base.Equals(other) && Session == other.Session && Turn == other.Turn
             && Host == other.Host && Call == other.Call && Request == other.Request && Tool == other.Tool
-            && Decided == other.Decided && FirstRequest == other.FirstRequest && Attribution == other.Attribution
-            && SameArguments(other.Arguments) && HashKeyId == other.HashKeyId && At == other.At
-            && Undeclared == other.Undeclared;
+            && ToolHash == other.ToolHash && Decided == other.Decided && FirstRequest == other.FirstRequest
+            && Attribution == other.Attribution && SameArguments(other.Arguments) && HashKeyId == other.HashKeyId
+            && At == other.At && Undeclared == other.Undeclared;
 
         /// <inheritdoc />
         public override int GetHashCode() => HashCode.Combine(base.GetHashCode(), Call, Tool, Decided, At);
@@ -215,10 +223,26 @@ public abstract record AuditEvent : IJsonOnDeserialized
             };
 
         /// <inheritdoc />
-        private protected override void CheckFields() => RefuseMissingEntries(Tool, Arguments);
+        private protected override void CheckFields()
+        {
+            RefuseMissingEntries(Subject, Arguments);
+            if (NamesItsToolOnce) return;
+
+            var unclear = new DecisionToolShapeUnknownHoles(Call);
+            throw new JsonException(MessageText.Format(AuditErrorMessage.DecisionToolShapeUnknown, unclear));
+        }
+
+        /// <summary>Whether the line names its tool once: readable, or only as its keyed hash.</summary>
+        private bool NamesItsToolOnce =>
+            (Tool, ToolHash) switch
+            {
+                ({ Length: > 0 }, null) => true,
+                (null, { } hash) => ChainHash.IsHash(hash),
+                _ => false,
+            };
 
         /// <inheritdoc />
-        internal override string Subject => Tool;
+        internal override string Subject => Tool ?? ToolHash ?? Kind;
     }
 
     /// <summary>

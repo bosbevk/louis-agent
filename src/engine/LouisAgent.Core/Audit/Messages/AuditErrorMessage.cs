@@ -90,6 +90,12 @@ public enum AuditErrorMessage
     UndeclaredShapeUnknown,
 
     [Description("""
+        The decision line on call '{Call}' must name its tool once: readable in tool, or as its keyed hash in toolHash
+        """)]
+    [Holes(typeof(DecisionToolShapeUnknownHoles))]
+    DecisionToolShapeUnknown,
+
+    [Description("""
         {Audit} holds no {Format} folder, so it holds no record this build reads; earlier formats, whose lines are at its top, aren't read
         """)]
     [Holes(typeof(FormatFolderMissingHoles))]
