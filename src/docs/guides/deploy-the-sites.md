@@ -242,20 +242,41 @@ it, deleting it, and the check that decides whether a chat is held. It stays tha
 removes it. So such a release drops the two collections, and the visitors' old conversations go with them. A rollback
 across the same change needs the same drop, since then it is the newer chats the older release can't read.
 
-On the PC, drop them in the running `sessions-mongo` container, which is named `louis_agent_sessions_mongo` in
+Dropping a collection drops its indexes with it, and that matters here. The store makes its indexes once in each
+running site, at its first write: the retention index `last_activity_ttl` on both collections, which is what removes
+an idle chat after 30 days, and the index that finds a chat's turns in order. A site that has already written keeps
+writing after the drop without making them again, so the collections it brings back have no retention and never
+empty. So a site never runs across the drop: stop both sites first, drop, start them again, and check that the
+indexes came back once each site has written.
+
+On the PC the collections live in the `sessions-mongo` container, which is named `louis_agent_sessions_mongo` in
 `src/site/docker/docker-compose.yml`, and whose database is `louis_agent`, as both sites' `appsettings.Docker.json`
-say. The image is `mongo:7.0`, which ships `mongosh`:
+say. The image is `mongo:7.0`, which ships `mongosh`. Run these from `src/site/docker`, then open a chat on each site
+before the last line, so each one writes:
 
 ```powershell
+docker compose stop site framework
 docker exec louis_agent_sessions_mongo mongosh louis_agent --quiet --eval "db.sessions.drop(); db.turns.drop()"
+docker compose start site framework
+docker exec louis_agent_sessions_mongo mongosh louis_agent --quiet --eval "db.sessions.getIndexes(); db.turns.getIndexes()"
 ```
+
+The last line should list `last_activity_ttl` on both collections, and the turns' index on `session_id` and
+`number`.
 
 In Azure, do it right after the new revision is live. Open `mongosh` on the address the vault holds as
 `session-store-url`, the one `deploy.ps1` hands the apps as `Api__Sessions__Url`, on the database that address names,
-and run the same two drops:
+and run the same two drops. Then restart each app's active revision, by its name from the list, so each starts afresh
+and makes its indexes again at its first write; a chat written between the drop and the restart lands in a
+collection the restart then indexes. Open a chat on each site, and check the indexes as on the PC:
 
 ```powershell
 mongosh "<the address in session-store-url>" --quiet --eval "db.sessions.drop(); db.turns.drop()"
+az containerapp revision list -n louis-agent-app -g rg-louis-agent-za -o table
+az containerapp revision restart -n louis-agent-app -g rg-louis-agent-za --revision <its active revision>
+az containerapp revision list -n louis-agent-framework-app -g rg-louis-agent-za -o table
+az containerapp revision restart -n louis-agent-framework-app -g rg-louis-agent-za --revision <its active revision>
+mongosh "<the address in session-store-url>" --quiet --eval "db.sessions.getIndexes(); db.turns.getIndexes()"
 ```
 
 ## Cost
