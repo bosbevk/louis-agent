@@ -3,6 +3,7 @@ using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Config.Models;
 using LouisAgent.Core.Delegation.Agents;
+using LouisAgent.Core.Usage.Records;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.AI;
@@ -139,6 +140,29 @@ public class TwoServersTests
 
         Assert.That(answer, Does.StartWith("<outside-text kind=\"agent-answer\" name=\"partner:shop\" ")
             .And.Contain("\">\nOpen until five.\n</outside-text").And.Contain("Answered by partner:shop"));
+    }
+
+    /// <summary>
+    /// An agent asked in a turn that has a cause runs its own turn on the partner under that cause, and one asked in a
+    /// turn with none runs with none.
+    /// </summary>
+    [TestCase("nightly-check")]
+    [TestCase(null)]
+    public async Task AnAgentAskedInATurn_RunsUnderTheTurnsCause(string? cause)
+    {
+        var seen = new List<string?>();
+        var model = new FakeChatClient(_ =>
+        {
+            seen.Add(UsageScope.Current?.Tags.Cause);
+            return OpenUntilFive();
+        });
+        await using var partner = Partner(model);
+        await partner.StartAsync();
+
+        using (UsageScope.Begin(tags: new UsageTags(null, null, null, Cause: cause)))
+            await AskAsync(partner, "partner:shop", PartnerKey);
+
+        Assert.That(seen, Is.EqualTo(new[] { cause }));
     }
 
     /// <summary>A key the partner doesn't take says so, and nothing is asked.</summary>

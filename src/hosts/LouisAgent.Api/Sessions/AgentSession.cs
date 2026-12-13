@@ -153,6 +153,24 @@ internal sealed class AgentSession(
     /// <summary>The page the latest message came from: its address and part of the site go in the turn log.</summary>
     public PageRequest? Page { get; set; }
 
+    /// <summary>
+    /// The cause the host gave the latest message, kept in memory only: a turn that goes on after the person's answers
+    /// carries it, and none after the API restarted. It is never the session's id.
+    /// </summary>
+    public string? Cause { get; set; }
+
+    /// <summary>
+    /// Keeps what a message says about itself: the windows on the visitor's screen, for an ask to one of them this
+    /// turn; the page it came from, for the turn's line in the log, where a message that sends none keeps the last
+    /// one's; and its cause.
+    /// </summary>
+    public void Keep(SendMessageRequest request)
+    {
+        Windows = request.Windows ?? [];
+        Page = request.Page ?? Page;
+        Cause = request.Cause;
+    }
+
     /// <summary>The role the session chose, or null for the default voice.</summary>
     public string? Role { get; } = role;
 

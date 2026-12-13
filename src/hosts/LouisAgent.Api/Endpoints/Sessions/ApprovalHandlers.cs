@@ -115,7 +115,7 @@ internal sealed class ApprovalHandlers(AgentHostContext host)
         // each model request, under the chat's tags for this turn, a visitor's day worked out now.
         if (host.Agent.StreamPace) http.Response.Headers[ApiHeaders.StreamPaced] = ApiHeaders.StreamPacedOn;
         var budgets = http.RequestServices.GetService<IBudgetCheck>();
-        var turnTags = door.TagsForTurn(session.Id, session.Tags);
+        var turnTags = door.TagsForTurn(session.Id, session.Tags) with { Cause = session.Cause };
         var save = sessions.TurnSaveFor(session);
         return TypedResults.ServerSentEvents(TurnStream.StreamAnswersAsync(session.Engine, session, turn, _turns, save,
             budgets, turnTags));

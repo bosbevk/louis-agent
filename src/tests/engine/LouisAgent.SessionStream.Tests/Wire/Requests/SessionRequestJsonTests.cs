@@ -133,6 +133,21 @@ public class SessionRequestJsonTests
         Assert.That(Written(new SendMessageRequest("Plan three dinners", [new AttachmentRequest("list.txt", "eggs")])),
             Is.EqualTo(MessageJson));
 
+    /// <summary>A message the host gave a cause writes it as <c>cause</c>, last, and reads it back.</summary>
+    [Test]
+    public void AMessageWithACause_WritesItLast_AndReadsItBack()
+    {
+        string json = Written(new SendMessageRequest("hi", null, Cause: "nightly-check"));
+
+        var read = JsonSerializer.Deserialize<SendMessageRequest>(json, JsonSerializerOptions.Web)!;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(json, Is.EqualTo("""{"message":"hi","attachments":null,"cause":"nightly-check"}"""));
+            Assert.That(read.Cause, Is.EqualTo("nightly-check"));
+        });
+    }
+
     /// <summary>
     /// An attachment that carries a file reads with its bytes whole and its media type, and writes back the same.
     /// </summary>
