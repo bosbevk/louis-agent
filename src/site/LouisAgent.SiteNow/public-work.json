@@ -994,6 +994,13 @@
     "Completed": "2026-12-10"
   },
   {
+    "Id": "F199",
+    "Name": "F199 · Every session chooses its model and effort: a chat, an eval run and an agent's ask each name a pair, an agent's file names its own, and both sites offer Sonnet",
+    "Status": "Done",
+    "Kind": "Feature",
+    "Completed": "2026-12-13"
+  },
+  {
     "Id": "F42.1",
     "Name": "F42.1 · /review-a-boundary: a skill that follows a change across its boundaries, the safety page's guards each with an id and the test that holds them (SafetyPageTests), trie",
     "Status": "Done",

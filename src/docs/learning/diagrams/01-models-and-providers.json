@@ -1,0 +1,34 @@
+{
+  "kind": "cards",
+  "title": "Models and providers: a model is chosen as a pair",
+  "cards": {
+    "rows": [
+      { "cards": [
+        { "id": "goal", "icon": "chip", "title": "A model is a pair", "code": "F199",
+          "look": "highlight",
+          "text": "A model word and an effort word, such as sonnet at low. A chat, an eval run and an agent's ask each name one." }
+      ] },
+      { "cards": [
+        { "id": "profiles", "icon": "stack", "title": "One profile per pair",
+          "text": "Each profile under Llm:Profiles has an alias and an effort; two profiles may not share a pair." },
+        { "id": "host", "icon": "server", "title": "The host resolves it first",
+          "text": "A pair becomes exactly one profile before any engine is built; a pair the host lacks is refused." },
+        { "id": "file", "icon": "file", "title": "An agent's file names its own",
+          "text": "metadata.model and metadata.effort in its voice file; an ask may override them." }
+      ] },
+      { "cards": [
+        { "id": "gate", "icon": "shield", "title": "Only the operator leaves the default",
+          "text": "One gate at create: visitors and signed-in people stay on the site's default pair." },
+        { "id": "proof", "icon": "database", "title": "Each run says what it ran on",
+          "text": "message_start carries the pair, and the asked-on fact checks it, live and in a replay." }
+      ] }
+    ],
+    "links": [
+      { "from": "goal", "to": "profiles" },
+      { "from": "goal", "to": "host" },
+      { "from": "goal", "to": "file" },
+      { "from": "host", "to": "gate" },
+      { "from": "file", "to": "proof" }
+    ]
+  }
+}

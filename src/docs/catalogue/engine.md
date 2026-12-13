@@ -132,7 +132,8 @@ and nothing else branches on a provider's name ([ADR 0003](../adr/0003-provider-
 | Anthropic (Claude) | Claude through Anthropic's SDK: adaptive and older thinking, prompt caching, deferred tools, its usage mapped | `LouisAgent.Core.Anthropic` |
 | OpenAI-compatible | Any server that speaks OpenAI's chat completions, the key optional for a local server | `LouisAgent.Core.OpenAi` |
 | Ollama | Local models through Ollama, with a long timeout for slow machines | `LouisAgent.Core.Ollama` |
-| Model profiles | A host names several profiles, each its provider, model, address and key; a session picks one, and a lookup agent can use another | `Hosting/SessionLlms/`, `Config/` |
+| Model profiles | A host names several profiles, each its provider, model word (alias), effort, address and key; no two share a pair, and a lookup agent can use another | `Hosting/SessionLlms/`, `Config/` |
+| Model and effort pairs | A chat, an eval run and an agent's ask each name a pair; the host resolves it to one profile before any engine is built, refuses a pair it lacks, and only the operator leaves the default | `Config/Models/ModelPairs.cs`, `Delegation/Agents/AskedPair.cs` |
 | A model for a tool | A pack is handed Microsoft's `IChatClient` through `ToolModels`, never a provider of ours, so a tool can ask a model (to read an attachment into a record, say) and its use is measured | `Hosting/SessionLlms/ToolModels.cs` |
 | Prompt caching | Each provider marks what it can cache; a provider without caching gets none | `Llm/Caching/`, `LouisAgent.Core.Anthropic/AnthropicPromptCaching.cs` |
 | Stale thinking | Thinking blocks a resumed chat can't send back are dropped the way the provider needs | `Llm/Thinking/`, `LouisAgent.Core.Anthropic/Thinking/` |
