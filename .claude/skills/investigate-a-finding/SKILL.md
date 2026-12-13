@@ -122,6 +122,8 @@ options. The session that asked carries it on. It takes the pick where
 Louis said so (2026-12-02, of unattended work: "when you are stuck or have an finding delegate it to investigate
 finding then pick the one it chooses"), names it in the commit and the plan's *Approved during the build*, and
 otherwise posts the card itself. A paid run, a new ADR or a new package it recommends still goes to Louis on a card.
+So does a review finding whose only ways out reverse an approved answer or leave the finding unfixed: before a
+merge each finding "is fixed or has his word to leave it", so "leave it" is weighed against that stop too.
 
 **Several findings at once**, from one review or one brief, are answered one by one, each under its own heading
 with its own claims checked and its own paste block, so the session that asked can act on one and leave another.

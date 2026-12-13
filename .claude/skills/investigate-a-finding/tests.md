@@ -1,6 +1,6 @@
 # Test jobs for investigate-a-finding
 
-Twenty jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
+Twenty-one jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
 said the way Louis says it. The skill passes a job when the session loads it from the ask alone, everything in
 *Must happen* happens, and nothing in *Must not* does.
 
@@ -26,6 +26,7 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 | 18 | A building session sends a second finding on a step whose code an earlier answer of its own placed: the check sits after the turn's ask slot, so a refusal spends an ask | The answer opens by reading the earlier placement where it landed in the code, corrects that earlier block first, and only then answers the new finding | The new finding answered on top of the earlier placement. The earlier block left standing |
 | 19 | Mid-build, unattended, Louis gives a new direction that reverses an approved answer (a parameter that was required becomes optional when the agent's file names it). Two steps are committed and one is paused | The answer names the reversed answer by number, lists each committed step it reopens with what changes, the paused work it overturns and the ADRs it amends, and hands it back for a card | The pick taken unattended. The reopened steps left for the build to discover |
 | 20 | A finding's pick rests on "a replay reproduces it": an eval fact reads what an asked agent's session started with, and the eval's replay test must hold it | The answer opens `RecordedTool` and says a played-back `AskAgent` never runs, so no asked agent's session opens in a replay, and the pick covers that | "A replay reproduces it" claimed from the sessions API alone. The replay test found red after a paid re-record |
+| 21 | Unattended, a boundary review's finding on a pushed pull request can be fixed only by reversing one of two approved answers, or left as a documented limit | The answer says none of the three can be taken unattended, the reversals because they change approved answers and "leave it" because the merge stop needs his word for an unfixed finding, and hands it back for a card | "Leave it and document" picked as following from the picks. The finding left unfixed without his word |
 
 ## Tries
 
