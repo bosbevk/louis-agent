@@ -1,0 +1,63 @@
+using LouisAgent.Abstractions.Testing.Messages;
+using DescriptionAttribute = System.ComponentModel.DescriptionAttribute;
+
+namespace LouisAgent.Core.Tests.Messages;
+
+/// <summary>
+/// A message's template must exist and its braces must all belong to named holes. These samples hold the checks to
+/// each kind of fault, so a broken template is named rather than passed over.
+/// </summary>
+public class MessageTemplatesTests
+{
+    /// <summary>A message enum with a member of each kind.</summary>
+    private enum SampleMessage
+    {
+        NoText,
+
+        [Description("")] EmptyText,
+
+        [Description("Called {0} times.")] Positional,
+
+        [Description("Called a tool}.")] StrayBrace,
+
+        [Description("Called {Tool times.")] Unclosed,
+
+        [Description("Called {Tool} {Count} times.")] WellFormed,
+    }
+
+    /// <summary>A member with no text, and one with an empty text, are named; the others are not.</summary>
+    [Test]
+    public void AMemberWithNoText_IsAbsent() =>
+        Assert.That(MessageTemplates.FindAbsent([typeof(SampleMessage)]),
+            Has.Exactly(2).Items
+                .And.One.Contain("SampleMessage.NoText")
+                .And.One.Contain("SampleMessage.EmptyText"));
+
+    /// <summary>A positional hole, a stray brace and an unclosed hole are each named, with the template.</summary>
+    [Test]
+    public void ABraceThatBelongsToNoNamedHole_IsMalformed() =>
+        Assert.That(MessageTemplates.FindMalformed([typeof(SampleMessage)]),
+            Has.Exactly(3).Items
+                .And.One.Contain("SampleMessage.Positional").And.One.Contain("Called {0} times.")
+                .And.One.Contain("SampleMessage.StrayBrace")
+                .And.One.Contain("SampleMessage.Unclosed"));
+
+    /// <summary>A template whose holes are all named is neither absent nor malformed.</summary>
+    [Test]
+    public void AWellFormedTemplate_IsNamedByNeither()
+    {
+        Assert.That(MessageTemplates.FindAbsent([typeof(SampleMessage)]),
+            Has.None.Contain(nameof(SampleMessage.WellFormed)));
+        Assert.That(MessageTemplates.FindMalformed([typeof(SampleMessage)]),
+            Has.None.Contain(nameof(SampleMessage.WellFormed)));
+    }
+
+    /// <summary>A member with no text is for the check of absent texts to name; this one must not throw.</summary>
+    [Test]
+    public void AMemberWithNoText_IsNotMalformed()
+    {
+        Assert.That(() => MessageTemplates.FindMalformed([typeof(SampleMessage)]), Throws.Nothing);
+        Assert.That(MessageTemplates.FindMalformed([typeof(SampleMessage)]),
+            Has.None.Contain(nameof(SampleMessage.NoText)));
+    }
+}
