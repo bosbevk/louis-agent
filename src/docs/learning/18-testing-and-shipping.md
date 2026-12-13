@@ -2238,6 +2238,15 @@ each called only `FindProblems`, which skips a message with no record, so none c
 is a claim, and a reader trusts it without opening the file. Now each also asserts `FindMissing` is empty. Making the
 names true found seven Leads texts and Triage's `BadDepartment` filled from anonymous objects, and each got its record.
 
+An outside review of the pull request then found two ways the new checks themselves gave false confidence, each
+reproduced in a small program of its own. `FindMalformed` took a template's holes out one at a time, so in
+`{Na{X}me} {Name}` taking out `{X}` made a `{Name}` the next pass removed, and the bad brace was never seen; it now
+reads the template once, left to right. And the checks found a member's field through its name, but in
+`First = 1, Missing = 1` the name of value 1 is whichever .NET picks, so `Missing`'s missing text went unseen. The
+engine finds a message the same way, so at run time `Missing` would have said `First`'s text. The checks now read
+every field an enum declares, and `FindAbsent` refuses a shared value. A check that exists to catch mistakes has to
+be tested with the mistakes someone clever would make, not only the ones we already made.
+
 The host check had the same kind of gap at a larger size. It read message enums from a list of folders and dropped any
 folder that wasn't there without a word, and two weren't: `tools`, since the tools moved to `src/tools`, and an empty
 `packs/evals`. So three tools' message enums were checked by nothing. A list that skips what it can't find gives false
@@ -2251,9 +2260,10 @@ fix is about tomorrow: the scan now reads the boxed and the generic shapes, chec
 see. A check that says what it misses is one a reviewer can finish by hand.
 
 The last part is about what a test reads. Claude Code makes a worktree for a session or a subagent under
-`.claude/worktrees/`, a whole second copy of the repository with a `.git` file at its top, and four tests walked the
+`.claude/worktrees/`, a whole second copy of the repository with a `.git` file at its top, and three tests walked the
 whole root. So a stale `CLAUDE.md` in a worktree could fail the size rule, and a site found twice could crash
-`SiteProject`. `RepositoryWalk` is now the one walk they share. It leaves out tool folders, any folder holding `.git`
+`SiteProject`. A fourth, the safety page's, walked only the source folders and skipped a clone by its `.git` folder,
+so it guards a checkout added there by hand. `RepositoryWalk` is now the one walk all four share. It leaves out tool folders, any folder holding `.git`
 as a file or a folder, and every link, and it always reads the folder it starts from, so the tests behave the same
 inside a worktree as in the main checkout. And `.claude` joined `.dockerignore`, since every image is built from the
 root: a worktree is a whole copy of the repository and must never reach an image. Every image build that uses the root

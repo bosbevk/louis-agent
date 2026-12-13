@@ -16,8 +16,8 @@ others with one line. Each package has a version of its own, so releasing
 `LouisAgent.Core` doesn't move `LouisAgent.Web`. A product such as Puls takes them like any other NuGet package.
 
 One of them has no release yet: `LouisAgent.Core.Web.Abstractions`, the web's messages, choices and page readers.
-`LouisAgent.Core` references it, so tag it before the next release of `LouisAgent.Core`, or that run stops on a
-package it can't find. `LouisAgent.Abstractions`, the contracts a pack, an identity and the engine share, is released
+`LouisAgent.Core`, `LouisAgent.Core.Web` and `LouisAgent.Packs.Web` reference it, so tag it before the next release
+of any of them, or that run stops on a package it can't find. `LouisAgent.Abstractions`, the contracts a pack, an identity and the engine share, is released
 at `0.1.0`.
 
 Of the three test helpers, `LouisAgent.Abstractions.Testing` is the one a product outside takes without core: it holds

@@ -39,7 +39,7 @@ checks that the mark and the project agree.
 
 *Decided in:* F18.
 
-![The tests: what CI runs, and the two testing libraries they share](diagrams/tests-diagrams.svg)
+![The tests: what CI runs, and the three testing libraries they share](diagrams/tests-diagrams.svg)
 
 ### 2. Golden files
 
@@ -90,13 +90,18 @@ whose template has holes and that names no record. `MessageTemplates.FindAbsent`
 lines rather than asserting, and the test that calls it asserts the list is empty. Only `FindAbsent` names a member
 with no template; the other three skip it, so a missing template is said once.
 
+All four read each member from the field its enum declares for it, so every name is read, and a member's text is the
+one written on it. That matters for a member that shares another's value, such as `Missing = First`: a message is
+found by its value, so `Missing` would quietly say `First`'s text. `FindAbsent` names each such group in one line,
+which keeps every message enum to one value a member.
+
 `src/tests/hosts/LouisAgent.Api.Testing` is a library too. It holds the in-memory API host, `ApiTestHost`, and the
 test agent every API test opens its sessions on, `TestAgent`. Both are written once, for the unit and the
 integration tests alike.
 
 *Decided in:* F18.
 
-![The types: two shared libraries every test project uses, fakes for the model, HTTP, the shared contracts and the web, and fixtures for the web's snapshots](diagrams/tests-interface.svg)
+![The types: three shared libraries every test project uses, fakes for the model, HTTP, the shared contracts and the web, and fixtures for the web's snapshots](diagrams/tests-interface.svg)
 
 ### 4. Linux, always
 
