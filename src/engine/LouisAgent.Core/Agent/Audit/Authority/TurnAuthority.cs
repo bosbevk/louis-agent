@@ -37,15 +37,15 @@ internal sealed class TurnAuthority
     public string? Policy { get; }
 
     /// <summary>
-    /// A turn of this engine: as the identity the host set, else as the engine itself, under its policy, with the
-    /// person's answers that took effect as it opened.
+    /// A turn of this engine: as the identity the host set, when it has a name, else as the engine itself, under its
+    /// policy, with the person's answers that took effect as it opened.
     /// </summary>
     public static TurnAuthority Of(string engine, IApprovalPolicy? policy, IEnumerable<GivenAnswer> answers)
     {
         var unspent = new ConcurrentDictionary<string, GivenAnswer>(StringComparer.Ordinal);
         foreach (GivenAnswer answer in answers.Where(answer => answer.Approves))
             unspent[answer.Call.CallId] = answer;
-        return new TurnAuthority(TurnIdentity.Current?.Name ?? engine, policy?.GetType().Name, unspent);
+        return new TurnAuthority(TurnIdentity.Current?.KnownName ?? engine, policy?.GetType().Name, unspent);
     }
 
     /// <summary>

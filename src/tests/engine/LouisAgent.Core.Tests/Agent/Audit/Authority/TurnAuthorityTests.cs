@@ -92,6 +92,38 @@ public class TurnAuthorityTests
         Assert.That(_sink.Records.Single().Attribution.Agent, Is.EqualTo("guide"));
     }
 
+    /// <summary>In a visitor's turn whose identity has no name, the agent is the engine, never a blank.</summary>
+    [Test]
+    public async Task InAnUnnamedVisitorsTurn_TheAgentIsTheEngine()
+    {
+        AgentEngine engine = Engine(AskBeforeDestructive.Instance);
+        var unnamed = new TurnIdentity(string.Empty, IsDemonstration: false)
+        {
+            IsVisitor = true,
+            HeldToTheDefault = true
+        };
+
+        using (TurnIdentity.Use(unnamed))
+            await engine.ProcessPromptAsync(engine.StartConversation(), "read the note");
+
+        Assert.That(_sink.Records.Single().Attribution.Agent, Is.EqualTo(EngineName));
+    }
+
+    /// <summary>In a signed-in turn whose identity has no name, the agent is the engine, never a blank.</summary>
+    [Test]
+    public async Task InAnUnnamedSignedInTurn_TheAgentIsTheEngine()
+    {
+        AgentEngine engine = Engine(AskBeforeDestructive.Instance);
+        var unnamed = new TurnIdentity(string.Empty, IsDemonstration: false) { HeldToTheDefault = true };
+        var account = new TurnPrincipal(PrincipalKind.Account, "tenant-1/user-7");
+
+        using (TurnIdentity.Use(unnamed))
+        using (TurnPrincipal.Use(account))
+            await engine.ProcessPromptAsync(engine.StartConversation(), "read the note");
+
+        Assert.That(_sink.Records.Single().Attribution.Agent, Is.EqualTo(EngineName));
+    }
+
     /// <summary>A call in a turn its host named a principal for says that principal, kind and id as given.</summary>
     [Test]
     public async Task ACallInATurnWithAPrincipal_SaysThePrincipal()

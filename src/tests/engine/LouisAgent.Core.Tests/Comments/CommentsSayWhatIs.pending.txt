@@ -425,7 +425,6 @@ src/tests/engine/LouisAgent.Core.Tests/Categories/IntegrationTestsAreMarkedTests
 src/tests/engine/LouisAgent.Core.Tests/Abstractions/Listing/DirectoryTreeTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Abstractions/Listing/FileSizeTextTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Abstractions/Prompts/PromptLayoutTests.cs
-src/tests/engine/LouisAgent.Core.Tests/Abstractions/Sessions/TurnIdentityTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Abstractions/Sites/SiteFocusesTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Delegation/Addresses/AgentAddressesTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Delegation/Addresses/AgentCallsTests.cs
