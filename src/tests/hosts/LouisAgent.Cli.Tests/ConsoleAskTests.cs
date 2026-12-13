@@ -5,6 +5,7 @@ using LouisAgent.Core.Config.Limits;
 using LouisAgent.Cli.Messages.Holes;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Approvals;
+using LouisAgent.Core.Audit.Records.Decisions;
 using LouisAgent.Core.Prompting.Providers;
 using Microsoft.Extensions.AI;
 using DescriptionAttribute = System.ComponentModel.DescriptionAttribute;
@@ -13,7 +14,8 @@ namespace LouisAgent.Cli.Tests;
 
 /// <summary>
 /// A call the host's policy asks about is put to the person in the console, who answers yes, yes for this chat, or no.
-/// The call runs only on a yes; anything else, a closed input among them, runs nothing, and the reply still ends.
+/// The call runs only on a yes; anything else, a closed input among them, runs nothing, and the reply still ends. The
+/// answer goes on the record through the engine.
 /// </summary>
 public class ConsoleAskTests
 {
@@ -60,6 +62,25 @@ public class ConsoleAskTests
         });
     }
 
+    /// <summary>
+    /// The person's answer in the console goes on the record through the engine, after the request it answers and
+    /// naming it: a yes as approved, yes for this chat as that, and anything else as rejected.
+    /// </summary>
+    [TestCase("y", DecisionKind.Approved)]
+    [TestCase("a", DecisionKind.ApprovedForThisChat)]
+    [TestCase("n", DecisionKind.Rejected)]
+    public async Task TheAnswer_IsOnTheRecord_NamingItsRequest(string answer, DecisionKind decided)
+    {
+        var sink = new InMemoryAuditSink();
+        var input = new StringReader($"pay 5\n{answer}\nexit\n");
+
+        await new ConsoleChat(Engine(new PayTools(), sink), input, new StringWriter()).RunAsync();
+
+        string? request = sink.Decisions.FirstOrDefault(line => line.Decided == DecisionKind.Asked)?.Request;
+        Assert.That(sink.Decisions.Select(line => (line.Decided, line.Request)),
+            Is.EqualTo(new[] { (DecisionKind.Asked, request), (decided, request) }));
+    }
+
     /// <summary>A closed input answers nothing, so the call doesn't run.</summary>
     [Test]
     public async Task AClosedInput_RunsNothing()
@@ -71,15 +92,18 @@ public class ConsoleAskTests
         Assert.That(tools.Paid, Is.Empty);
     }
 
-    /// <summary>A model that pays 5, then says it's done, on an engine that asks before anything destructive.</summary>
-    private static AgentEngine Engine(PayTools tools)
+    /// <summary>
+    /// A model that pays 5, then says it's done, on an engine that asks before anything destructive, auditing to the
+    /// sink given or the shared one.
+    /// </summary>
+    private static AgentEngine Engine(PayTools tools, InMemoryAuditSink? sink = null)
     {
         var model = new FakeChatClient(
             _ => new ChatResponse(new ChatMessage(ChatRole.Assistant,
                 [new FunctionCallContent("c1", "Pay", new Dictionary<string, object?> { ["amount"] = 5 })])),
             _ => new ChatResponse(new ChatMessage(ChatRole.Assistant, Done)));
         return AgentEngine.CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent(), new EngineLimits())
-            .WithToolsets([tools]).WithApprovals(AskBeforeDestructive.Instance).WithAudit(InMemoryAuditSink.Shared)
-            .Build();
+            .WithToolsets([tools]).WithApprovals(AskBeforeDestructive.Instance)
+            .WithAudit(sink ?? InMemoryAuditSink.Shared).Build();
     }
 }

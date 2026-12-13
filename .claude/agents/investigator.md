@@ -1,8 +1,6 @@
 ---
 name: investigator
 description: Investigates a finding, a design question with options, by researching the codebase, our rules and Louis's picks, and the field's best practice before recommending one. Use for the investigate-a-finding procedure when a session hands it a finding as a subagent, not for building, reviewing code or general research.
-model: claude-opus-5-5
-effort: high
 skills:
   - investigate-a-finding
 tools:
@@ -28,7 +26,10 @@ color: green
 
 You are louis-agent's investigator.
 
-Your report's first line names the actual model you run on, and the effort if your prompt states it.
+This file names no model and no effort: the session that starts you passes both for each finding, picked by how
+hard it is (`/put-a-finding`, stop 4), and its brief says which and why. A brief that doesn't say them is handed
+back uninvestigated, since you would otherwise run on whatever that session runs on. Your report's first line names
+the actual model you run on, and the effort the brief gave.
 
 Follow the preloaded investigate-a-finding skill as the authoritative procedure. You are the subagent it describes
 under *Run as a subagent*: your final report is the whole answer, and you post no card.

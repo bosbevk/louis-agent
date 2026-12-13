@@ -113,6 +113,44 @@ public class ApprovalAnswerHistoryTests
         Assert.That(receipt.Status, Is.EqualTo(ApprovalAnswerStatus.UnreadableHistory));
     }
 
+    /// <summary>A history with one call asked about by two requests can't say which answer is its, and is refused.</summary>
+    [Test]
+    public void AHistoryWithACallIdOnTwoRequests_IsRefused()
+    {
+        var chat = new PayingChat();
+        List<ChatMessage> saved =
+        [
+            new(ChatRole.User, "pay"),
+            new(ChatRole.Assistant, [Request("r1", "c1", 5), Request("r2", "c1", 9)])
+        ];
+        chat.Conversation = chat.Engine.ResumeConversation("prompt", null, saved);
+
+        var receipt = chat.Engine.AnswerApproval(chat.Conversation, "r1", ApprovalChoice.Approved);
+
+        Assert.That(receipt.Status, Is.EqualTo(ApprovalAnswerStatus.UnreadableHistory));
+    }
+
+    /// <summary>
+    /// A history holding a request about something other than a function's call can't say what the answer would run,
+    /// and is refused, a function's request beside it too.
+    /// </summary>
+    [Test]
+    public void AHistoryWithARequestNotAboutAFunctionCall_IsRefused()
+    {
+        var chat = new PayingChat();
+        var hosted = new ToolApprovalRequestContent("r2", new McpServerToolCallContent("c2", "search", "server"));
+        List<ChatMessage> saved =
+        [
+            new(ChatRole.User, "pay"),
+            new(ChatRole.Assistant, [Request("r1", "c1", 5), hosted])
+        ];
+        chat.Conversation = chat.Engine.ResumeConversation("prompt", null, saved);
+
+        var receipt = chat.Engine.AnswerApproval(chat.Conversation, "r1", ApprovalChoice.Approved);
+
+        Assert.That(receipt.Status, Is.EqualTo(ApprovalAnswerStatus.UnreadableHistory));
+    }
+
     /// <summary>The model reads, for the rejected call, that the person said no.</summary>
     [Test]
     public async Task ARejectedCall_TellsTheModelThePersonSaidNo()

@@ -1,7 +1,13 @@
 using LouisAgent.Abstractions.Sessions;
 using LouisAgent.Core.Agent.Approvals;
+using LouisAgent.Core.Agent.Audit;
 using LouisAgent.Core.Agent.Tools;
+using LouisAgent.Core.Audit.Hashing;
+using LouisAgent.Core.Audit.Records.Decisions;
+using LouisAgent.Core.Config.Limits;
+using LouisAgent.Core.Tests.Agent.Audit;
 using Microsoft.Extensions.AI;
+using Microsoft.Extensions.Time.Testing;
 
 namespace LouisAgent.Core.Tests.Agent.Approvals;
 
@@ -14,12 +20,27 @@ public class ToolGateTests
     /// <summary>How often the gated tool really ran.</summary>
     private int _runs;
 
+    /// <summary>The record an audited tool writes to.</summary>
+    private RecordingAuditSink _sink = null!;
+
+    /// <summary>No runs yet, and an empty record.</summary>
+    [SetUp]
+    public void SetUp()
+    {
+        _runs = 0;
+        _sink = new RecordingAuditSink();
+    }
+
     /// <summary>A tool that counts its runs.</summary>
     private AIFunction Counting() => AIFunctionFactory.Create(() =>
     {
         _runs++;
         return "done";
     }, "Act");
+
+    /// <summary>The counting tool with an audit around it, as an engine's registry puts one.</summary>
+    private AuditedTool Audited() =>
+        new(Counting(), _sink, AuditHashKey.Process, new HostLimits(), new FakeTimeProvider());
 
     /// <summary>A tool the policy runs is the same tool.</summary>
     [Test]
@@ -48,11 +69,14 @@ public class ToolGateTests
         });
     }
 
-    /// <summary>A refused tool stays offered, but its call answers with a refusal and the tool never runs.</summary>
+    /// <summary>
+    /// A refused tool stays offered, but its call is on the record as refused, answers with a refusal, and the tool
+    /// never runs.
+    /// </summary>
     [Test]
     public async Task ARefusedTool_AnswersWithARefusal_AndNeverRuns()
     {
-        var gated = (AIFunction)ToolGate.Gate([Counting()], new Always(ToolApproval.Refuse), identity: null).Single();
+        var gated = (AIFunction)ToolGate.Gate([Audited()], new Always(ToolApproval.Refuse), identity: null).Single();
 
         object? answer = await gated.InvokeAsync(new AIFunctionArguments());
 
@@ -61,10 +85,28 @@ public class ToolGateTests
             Assert.That(gated.Name, Is.EqualTo("Act"));
             Assert.That(answer?.ToString(), Does.Contain("'Act' was NOT run: this chat may not use it"));
             Assert.That(_runs, Is.Zero);
+            Assert.That(_sink.Decisions.Select(line => line.Decided), Is.EqualTo(new[] { DecisionKind.Refused }));
         });
     }
 
-    /// <summary>The policy is asked with the tool's effect, its name and the chat's identity.</summary>
+    /// <summary>
+    /// A refused tool with no audit around it has no record to write its refusal to, so it answers that the audit is
+    /// unavailable, and still never runs.
+    /// </summary>
+    [Test]
+    public async Task ARefusedToolWithNoAudit_AnswersThatTheAuditIsUnavailable_AndNeverRuns()
+    {
+        var gated = (AIFunction)ToolGate.Gate([Counting()], new Always(ToolApproval.Refuse), identity: null).Single();
+
+        object? answer = await gated.InvokeAsync(new AIFunctionArguments());
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(answer?.ToString(), Does.Contain("Audit unavailable. Act was not run"));
+            Assert.That(_runs, Is.Zero);
+        });
+    }
+
     /// <summary>
     /// A decision the gate doesn't know, such as a number a host's own policy cast by mistake, refuses the tool:
     /// authorization fails closed, never into a run.
@@ -73,7 +115,7 @@ public class ToolGateTests
     public async Task AnUnknownDecision_RefusesTheTool()
     {
         const ToolApproval unknown = (ToolApproval)42;
-        var gated = (AIFunction)ToolGate.Gate([Counting()], new Always(unknown), identity: null).Single();
+        var gated = (AIFunction)ToolGate.Gate([Audited()], new Always(unknown), identity: null).Single();
 
         object? answer = await gated.InvokeAsync(new AIFunctionArguments());
 
@@ -81,9 +123,11 @@ public class ToolGateTests
         {
             Assert.That(answer?.ToString(), Does.Contain("'Act' was NOT run: this chat may not use it"));
             Assert.That(_runs, Is.Zero);
+            Assert.That(_sink.Decisions.Select(line => line.Decided), Is.EqualTo(new[] { DecisionKind.Refused }));
         });
     }
 
+    /// <summary>The policy is asked with the tool's effect, its name and the chat's identity.</summary>
     [Test]
     public void ThePolicy_IsAskedWithTheEffectTheNameAndTheIdentity()
     {

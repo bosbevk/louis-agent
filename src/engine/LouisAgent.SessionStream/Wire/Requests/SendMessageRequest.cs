@@ -11,6 +11,10 @@ namespace LouisAgent.SessionStream.Wire.Requests;
 /// <param name="CarryOn">
 /// Whether this message carries the answer on after the chat was let past its ask budget; left out when it doesn't.
 /// </param>
+/// <param name="Cause">
+/// Why the host sent this message: an opaque tag the audit record and the ledger keep for the turn; left out when the
+/// host names none. A visitor's message never carries one.
+/// </param>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0041-json-through-records-by-hand-only-for-bytes.md">ADR 0041: JSON through records</seealso>
 public sealed record SendMessageRequest(
     string? Message,
@@ -20,4 +24,6 @@ public sealed record SendMessageRequest(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     List<WindowPageRequest>? Windows = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    bool CarryOn = false);
+    bool CarryOn = false,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    string? Cause = null);

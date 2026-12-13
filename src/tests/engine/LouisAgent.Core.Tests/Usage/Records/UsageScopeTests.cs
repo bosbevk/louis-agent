@@ -165,6 +165,16 @@ public class UsageScopeTests
         Assert.That(summary.Tags.Visitor, Is.EqualTo("3f9c0a1b"));
     }
 
+    /// <summary>The cause its host gave a turn holds through the scopes inside it, as the other tags do.</summary>
+    [Test]
+    public void Begin_Nested_InheritsTheCause()
+    {
+        using var turn = UsageScope.Begin(tags: new UsageTags(null, null, null, Cause: "nightly-check"));
+        using var summary = UsageScope.Begin(UsagePurpose.Summary, tags: new UsageTags(null, null, null));
+
+        Assert.That(summary.Tags.Cause, Is.EqualTo("nightly-check"));
+    }
+
     [Test]
     public void Begin_NoTags_HasNone()
     {

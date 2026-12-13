@@ -6,12 +6,14 @@ using LouisAgent.Api.Sessions.Store;
 using LouisAgent.Api.Sessions.Store.Records;
 using LouisAgent.Api.Testing;
 using LouisAgent.Choices;
+using LouisAgent.Core.Audit.Records.Decisions;
 using LouisAgent.SessionStream;
 using LouisAgent.SessionStream.Wire.Replies;
 using LouisAgent.SessionStream.Wire.Replies.Approvals;
 using LouisAgent.SessionStream.Wire.Requests;
 using LouisAgent.SessionStream.Wire.Requests.Approvals;
 using LouisAgent.Testing;
+using LouisAgent.Testing.Audit;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.AI;
@@ -33,6 +35,9 @@ public class ApprovalHandlersTests
     {
         /// <summary>The API's client.</summary>
         public HttpClient Client { get; } = client;
+
+        /// <summary>The session's id.</summary>
+        public string Id { get; } = id;
 
         /// <summary>The session's address.</summary>
         public string Session { get; } = $"/v1/sessions/{id}";
@@ -155,8 +160,29 @@ public class ApprovalHandlersTests
     }
 
     /// <summary>
-    /// The same answer sent again, or the other answer, is refused and keeps the first, before going on and after.
+    /// The person's answers through the API go on the record of the session when the turn goes on, each naming its
+    /// request: the yes as approved and the no as rejected.
     /// </summary>
+    [Test]
+    public async Task TheAnswers_AreOnTheRecord_WhenTheTurnGoesOn()
+    {
+        var (chat, asked) = await AskedAsync();
+        await using var _ = chat;
+        using var yes = await chat.AnswerAsync(asked[0].RequestId!, approved: true);
+        using var no = await chat.AnswerAsync(asked[1].RequestId!, approved: false);
+
+        using var goingOn = await chat.ContinueAsync();
+        await goingOn.Content.ReadAsStringAsync();
+
+        var answers = InMemoryAuditSink.Shared.Decisions
+            .Where(line => line.Session == chat.Id && line.Decided != DecisionKind.Asked);
+        Assert.That(answers.Select(line => (line.Decided, line.Request)),
+            Is.EqualTo(new[]
+            {
+                (DecisionKind.Approved, asked[0].RequestId), (DecisionKind.Rejected, asked[1].RequestId)
+            }));
+    }
+
     /// <summary>
     /// The answers are kept in the store as a turn of their own, before the turn in which their calls run, so a host
     /// that stops mid-call still has them; the calls' turn doesn't keep them twice.
@@ -267,11 +293,12 @@ public class ApprovalHandlersTests
         Assert.Multiple(() =>
         {
             Assert.That(read.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            Assert.That(states?.Approvals, Is.EqualTo(new[]
-            {
-                new ApprovalRequestState(asked[0].RequestId!, ApprovalStage.Answered, ApprovalOutcome.Approved),
-                new ApprovalRequestState(asked[1].RequestId!, ApprovalStage.Waiting, null)
-            }));
+            Assert.That(states?.Approvals,
+                Is.EqualTo(new[]
+                {
+                    new ApprovalRequestState(asked[0].RequestId!, ApprovalStage.Answered, ApprovalOutcome.Approved),
+                    new ApprovalRequestState(asked[1].RequestId!, ApprovalStage.Waiting, null)
+                }));
         });
     }
 
@@ -291,6 +318,9 @@ public class ApprovalHandlersTests
     private static bool Holds<T>(StoredTurn turn) =>
         turn.Messages.SelectMany(message => message.Contents).OfType<T>().Any();
 
+    /// <summary>
+    /// The same answer sent again, or the other answer, is refused and keeps the first, before going on and after.
+    /// </summary>
     [Test]
     public async Task ARetriedAnswer_IsRefused_AndTheFirstStands()
     {

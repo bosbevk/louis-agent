@@ -1,12 +1,16 @@
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Sessions;
 using LouisAgent.Core.Agent.Audit.Arguments;
+using LouisAgent.Core.Agent.Audit.Decisions;
 using LouisAgent.Core.Agent.Messages;
 using LouisAgent.Core.Agent.Messages.Holes.Audit;
 using LouisAgent.Core.Agent.Replay;
 using LouisAgent.Core.Agent.Tools;
+using LouisAgent.Core.Agent.Turns;
 using LouisAgent.Core.Audit.Hashing;
 using LouisAgent.Core.Audit.Records;
+using LouisAgent.Core.Audit.Records.Attribution;
+using LouisAgent.Core.Audit.Records.Decisions;
 using LouisAgent.Core.Audit.Sinks;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Usage.Records;
@@ -42,6 +46,46 @@ public sealed class AuditedTool(
 
     /// <summary>The tool it audits.</summary>
     internal AIFunction Inner => InnerFunction;
+
+    /// <summary>The audit around a tool, through every wrapper put around it since; none when it has none.</summary>
+    internal static AuditedTool? Inside(AITool tool) => tool.GetService<AuditedTool>();
+
+    /// <summary>
+    /// Writes a decision about the model's call to this tool before anything it allows runs, its arguments kept as
+    /// the call's own line would keep them. A decision the record can't take throws, so what it would allow stops.
+    /// </summary>
+    internal async Task DecideAsync(DecisionKind decided, string? call, string? request, AIFunctionArguments arguments,
+        CancellationToken cancellationToken)
+    {
+        (AuditArguments kept, AuditHashKey key) = Kept(arguments);
+        var tool = new KeptToolName(Name, Hash: null);
+        AuditEvent.Decision decision = DecisionOf(tool, decided, call, request, kept, key, clock.GetUtcNow());
+        await sink.WriteAsync(decision, cancellationToken);
+    }
+
+    /// <summary>
+    /// A decision's line about a call in the running turn, with its arguments as kept, and who it was for and what
+    /// decided it.
+    /// </summary>
+    internal static AuditEvent.Decision DecisionOf(KeptToolName tool, DecisionKind decided, string? call,
+        string? request, AuditArguments kept, AuditHashKey key, DateTimeOffset at)
+    {
+        UsageScope? turn = UsageScope.Current;
+        // A decision is made under the turn's policy, never a person's answer, even about a call they approved.
+        return new AuditEvent.Decision(turn?.Session, turn?.Turn, turn?.Host, call, request, tool.Readable, decided,
+            FirstRequest: null, AttributionOf(turn, call: null), kept.Declared, key.Id, at)
+        {
+            ToolHash = tool.Hash,
+            Undeclared = kept.Undeclared
+        };
+    }
+
+    /// <summary>
+    /// The key a call's values hash under in this turn: the one made for this process in a visitor's, since a visitor
+    /// agreed to nothing readable being kept, so no lasting key ever reaches their values; else the record's own.
+    /// </summary>
+    internal static AuditHashKey KeyFor(AuditHashKey recordKey) =>
+        TurnIdentity.Current?.IsVisitor ?? false ? AuditHashKey.Process : recordKey;
 
     /// <summary>Whether this audits that tool, itself or the recording around it.</summary>
     internal bool Wraps(AITool tool) =>
@@ -134,7 +178,7 @@ public sealed class AuditedTool(
 
     /// <summary>
     /// The call's start: a new operation, named by the model's call and the turn it runs in, with its arguments as
-    /// the record may keep them.
+    /// the record may keep them, and who ran it under what. Building it spends a running call's approval.
     /// </summary>
     private AuditEvent.ToolCall StartOf(ToolEffect effect, AIFunctionArguments arguments)
     {
@@ -143,17 +187,11 @@ public sealed class AuditedTool(
         EffectSource source = ToolEffect.IsCarriedBy(this) ? EffectSource.Declared : EffectSource.Assumed;
         var audited = new AuditEffect(effect.ReadOnly, effect.Destructive, effect.Idempotent, effect.OpenWorld,
             source);
-
-        // A visitor agreed to nothing readable being kept, so every value of theirs is hashed, and under the key
-        // made for this process, so no lasting key ever reaches it.
-        bool visitor = TurnIdentity.Current?.IsVisitor ?? false;
-        AuditHashKey key = visitor ? AuditHashKey.Process : hashKey;
-        AuditArgumentRules? rules = visitor ? null : AuditArgumentRules.Of(this);
-        var kept = AuditArguments.Of(this, arguments, rules, key, limits);
+        (AuditArguments kept, AuditHashKey key) = Kept(arguments);
 
         return new AuditEvent.ToolCall(
             Operation: Guid.NewGuid().ToString("N"),
-            Call: FunctionInvokingChatClient.CurrentContext?.CallContent.CallId,
+            Call: ModelCallId,
             Tool: Name,
             Effect: audited,
             Arguments: kept.Declared,
@@ -163,7 +201,36 @@ public sealed class AuditedTool(
             Session: turn?.Session,
             Turn: turn?.Turn,
             Host: turn?.Host,
+            Attribution: AttributionOf(turn, FunctionInvokingChatClient.CurrentContext?.CallContent),
             At: clock.GetUtcNow())
         { Undeclared = kept.Undeclared };
+    }
+
+    /// <summary>The model's id for the call being made, when a model's tool loop is making it.</summary>
+    internal static string? ModelCallId => FunctionInvokingChatClient.CurrentContext?.CallContent.CallId;
+
+    /// <summary>A call's arguments as the record may keep them, and the key their values hash under.</summary>
+    private (AuditArguments Kept, AuditHashKey Key) Kept(AIFunctionArguments arguments)
+    {
+        // A visitor's every value is hashed, under the process's key, so nothing of theirs is kept readable.
+        bool visitor = TurnIdentity.Current?.IsVisitor ?? false;
+        AuditHashKey key = KeyFor(hashKey);
+        AuditArgumentRules? rules = visitor ? null : AuditArgumentRules.Of(this);
+        return (AuditArguments.Of(this, arguments, rules, key, limits), key);
+    }
+
+    /// <summary>
+    /// Who a call in this turn is made by, for whom, under what, and why the turn ran. A decision names no call and
+    /// spends nothing; a running call's own approval is spent here, as its start is built.
+    /// </summary>
+    private static AuditAttribution AttributionOf(UsageScope? turn, FunctionCallContent? call)
+    {
+        // Whom the call is for, as its host named it when the call came, in a turn or not.
+        AuditPrincipal principal = AuditPrincipal.Of(TurnIdentity.Current, TurnPrincipal.Current, turn?.Tags.Visitor);
+        // A call made with no turn running, as the MCP server makes it, had no tool loop and no policy in front of it.
+        AuditAttribution authority = TurnTools.Current?.Authority.TakeAttributionFor(principal, call)
+                                     ?? AuditAttribution.Ungated with { Principal = principal };
+        // Why the turn ran, as its host set it on the turn's scope; never the session's id in its place.
+        return authority with { Cause = turn?.Tags.Cause };
     }
 }

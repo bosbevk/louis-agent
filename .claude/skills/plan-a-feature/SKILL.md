@@ -132,8 +132,9 @@ sends a question or a plan to either, it goes back to the session that started y
 stops you after the research, with no plan written: hand back each finding on its own, with the question, the
 options and the one you lean to, what in the plan depends on it, and your research notes with their sources. That
 session has each investigated and put to Louis, then resumes you with his picks, and you write the plan. When the
-brief asks for a draft that carries its findings, write it: each open finding goes under *Waiting for you* with its
-three options and the one you lean to, and each step that rests on one names it and waits (CL95, 2026-12-13). A finished
+brief asks for the plan with its questions listed, write it instead: each open choice under *Waiting for you* with
+three options, your lean first, what each changes and costs, and the steps written on the lean, each step that rests
+on a question marked with it; the status stays Draft. The brief decides which of the two you do. A finished
 plan is handed back unsaved; the session checks it, sends it back, or commits it to the planning repository and
 opens its issue itself.
 

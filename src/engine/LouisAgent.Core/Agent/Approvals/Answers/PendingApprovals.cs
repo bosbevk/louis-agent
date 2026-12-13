@@ -5,8 +5,8 @@ namespace LouisAgent.Core.Agent.Approvals.Answers;
 /// <summary>
 /// What a chat's history says about its requests for approval: which it asked, which have their answer in it, and
 /// which still wait, in the order they were asked. A history that can't say which call a request is for, one id on
-/// two requests or a request for something other than a function's call, is unreadable, and nothing in it is
-/// trusted.
+/// two requests, one call on two requests, or a request for something other than a function's call, is unreadable,
+/// and nothing in it is trusted.
 /// </summary>
 internal sealed class PendingApprovals
 {
@@ -25,7 +25,9 @@ internal sealed class PendingApprovals
             .ToDictionary(request => request.RequestId, StringComparer.Ordinal);
         _answered = contents.OfType<ToolApprovalResponseContent>()
             .Select(response => response.RequestId).ToHashSet(StringComparer.Ordinal);
-        Readable = _asked.Count == requests.Count && requests.All(request => request.ToolCall is FunctionCallContent);
+        int calls = requests.Select(request => request.ToolCall.CallId).Distinct(StringComparer.Ordinal).Count();
+        Readable = _asked.Count == requests.Count && calls == requests.Count
+                                                  && requests.All(request => request.ToolCall is FunctionCallContent);
         Waiting = [.. requests.Where(request => !_answered.Contains(request.RequestId))];
     }
 

@@ -38,7 +38,7 @@ link on the next start. A volume is ext4 inside Docker Desktop's virtual machine
 gets the full guarantee of a flushed write, as far as that machine's disk and the Windows disk beneath it honour the
 flush, and it is root's: the runner can't write it, and the agent's file tools, which see the
 host's `logs/` through the repository, never see it. Inside the volume the lines are in a folder named for their
-format, `/audit/format-2`, so a deploy and a rollback that write different shapes each keep to their own folder on
+format, `/audit/format-3`, so a deploy and a rollback that write different shapes each keep to their own folder on
 the one volume. The skills are the API's alone. They live in a named volume,
 `skills`, that only the API mounts, at
 `/skills`. The API plants the demo's `skills/` into it once from a copy in its image, and the other three services

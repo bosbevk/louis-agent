@@ -96,27 +96,55 @@ while it runs.
 
 The record lives in the audit folder: the one `Agent:AuditDirectory` names, or, when that is blank, an `audit/` folder
 of the folder `Agent:LogDirectory` names. Inside it, the lines of this build are in a folder named for their format,
-`format-2/`, one file a month, `audit-YYYY-MM.jsonl`, with the lock files beside them: one for each process that has
+`format-3/`, one file a month, `audit-YYYY-MM.jsonl`, with the lock files beside them: one for each process that has
 the record open, plus `append.lock`. A gone process's lock file stays until the next start clears it away, once a
-line names that process and its file can be taken; one that died before its first line keeps its file. Files at the
-audit folder's top,
-`audit-YYYY-MM.jsonl` with no format folder around them, are format 1, written before format 2; no build of today reads
-them, and they are safe to delete once no older build runs. The host refuses to start when a link lies anywhere on the
+line names that process and its file can be taken; one that died before its first line keeps its file. An earlier
+format's lines stay where they were written: files at the audit folder's top, `audit-YYYY-MM.jsonl` with no format
+folder around them, are format 1, and a `format-2/` folder beside `format-3/` holds format 2. No build of today reads
+either, so a new build starts a chain of its own in `format-3/`, and the old ones are safe to delete once no older
+build runs and no rollback past format 3 is wanted. The host refuses to start when a link lies anywhere on the
 way to that folder, naming the link, since the record would be written wherever the link leads. A file that ends in a
 torn line, from a write cut off part way, is never written to again, and the month carries on in
 `audit-YYYY-MM.2.jsonl`.
 
-Each line says what it is, `"kind":"call"` for a tool call's start or end and `"kind":"writer"` for a writer's claim.
-Every host writes its claim first when it opens the folder: its OS family, the file system it read the folder as, and
-what it asserted a flushed write gives there. It's an assertion, not proof the disk did it.
+Each line says what it is: `"kind":"call"` for a tool call's start or end, `"kind":"decision"` for a decision about a
+call, and `"kind":"writer"` for a writer's claim. Every host writes its claim first when it opens the folder: its OS
+family, the file system it read the folder as, and what it asserted a flushed write gives there. It's an assertion,
+not proof the disk did it.
+
+A call's line also says who acted and why, in its `attribution`. `agent` is the agent whose turn made the call.
+`principal` is whom the call was for, exactly as the host named it: a visitor, a shared key, an account, or the person
+at this machine, and `unattributed` when the host named no one, which is true, since the engine doesn't know. A
+visitor's turn always says visitor. `authority` is what let it run: the host's policy by its class name, no policy,
+a person's `answer` with its request id, a `remembered` approval with the id of the first request it stands on, or
+`ungated` when no tool loop stood in front of it, as for the MCP server. `cause` is why the turn ran, when its host
+set one, such as an API message's `cause`; it is never the session's id, and the same turn's ledger rows carry it too,
+so a night's calls and their cost can be found together.
+
+A decision line is written where the decision happens, before anything it allows runs. `decided` says what it was:
+`refused` or `refusedToVisitor` when the policy turned the call away, `asked` when a person was about to be shown a
+request, `approved`, `approvedForThisChat` or `rejected` when their answer took effect, `writtenOver` when their own
+words set a waiting request aside, and `remembered` when an approval for this chat let the call through again. It is
+joined to its call by the session, the turn, the model's `call` id and the `request` id; a `remembered` line also
+names its `firstRequest`. An answer's line holds `answeredAt`, when the person answered, beside `at`, when the line
+was written, and the principal is whoever answered. A refusal and an ask keep the call's arguments the way a call's
+line does. A request can name a tool the turn doesn't have, when the model misspells one beside a call that needs
+approval; its line keeps that name in `tool` when it looks like a tool name, and otherwise only its keyed hash, in
+`toolHash`. Two things can leave a line late or missing. An answer whose line couldn't be written goes on the record
+with a later turn, which logs a warning while it still can't; its call never runs either way. A late line carries the
+session, turn and cause of the turn that wrote it, and `answeredAt` still says when the person answered; the cause of
+the turn that asked is on its `asked` line, found by the same `request` id. And after a restart, an
+answer the host had saved but whose line wasn't written yet is never written, and a remembered line names no one,
+since the saved chat doesn't hold who first answered; the first answer's own line, found by `firstRequest`, does.
 
 Each line is chained to the one before it by its hash, so an edited, removed or reordered line is found by the
 verifier, `AuditVerifier.Verify`, which no program prints yet; a test or your own code calls it. Hand it the audit
-folder, the one holding `format-2/`, or a copy of it. It names the first place the chain breaks, a line whose record
+folder, the one holding `format-3/`, or a copy of it. It names the first place the chain breaks, a line whose record
 can't be read among them, and lists each writer's lines under the claim it had stated. Every verdict also says what it
 can't prove: that no lines were cut off the end, how durable a line was beyond its writer's claim, and anything about
-the format-1 files at the top, which it never reads. A format-1 record is verified only with a build from before
-format 2, such as commit 599b77445, by calling its `AuditVerifier.Verify` on a copy; a `format-2` verdict never covers
+an earlier format's files, which it never reads. An earlier record is verified only with a build from before the
+next format, by calling its `AuditVerifier.Verify` on a copy: format 1's with one from before format 2, such as commit
+599b77445, and format 2's with one from before format 3, such as commit 07d216cdc. A `format-3` verdict never covers
 the whole history.
 
 The format's folder also holds lock files, and they matter. `append.lock` is taken for each write, so two processes never take

@@ -679,6 +679,67 @@ NIST [SP 800-92](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublicat
 [ADR 0144](../adr/0144-auditable-tool-execution.md)'s, and what a pack author marks is in
 [Build a pack](../guides/build-a-pack.md#say-what-the-audit-may-keep-readable).
 
+## Who allowed it, and why (F42.3.5, 2026-12-13)
+
+Until this, the record could tell you that a push ran and what became of it, but not who let it run or why the agent
+was working at all. Those are the two questions anyone asks first after something goes wrong at night, so this child
+answers them on every line. The idea underneath is attribution, and the trick to it is keeping three things apart
+that are easy to blur: the agent that acted, the principal it acted for, and the authority that let it. A rule saying
+yes is not a person saying yes, and a shared API key is not a person at all, so the record never lets one read as
+the other.
+
+Every call's line now carries an `attribution`. The agent is the identity whose turn it was. The principal is
+whatever the host named around the turn, through `TurnPrincipal`, and when the host named no one it says
+*unattributed*. That word felt odd to write, but it is the honest one: the engine doesn't know who is behind a key,
+and guessing would put a name on the record that no one checked. Today no host names anyone, so every operator's
+line says unattributed, and F42.3.3 fills it in from each host's caller. A visitor's turn always says visitor,
+whatever else was named. The authority says which of five things let the call through: the host's policy, by its
+class name; no policy at all; a person's answer, by the id of the request they answered; an approval remembered for
+the chat, by the first request it stands on; or *ungated*, when nothing like a tool loop stood in front, as with the
+MCP server.
+
+The second half is the decisions themselves, written down where they happen, the way a database writes its log
+before it changes a page. A refusal is a line before the model hears it. A request for approval is a line before
+any host shows it to a person. An answer is a line before the model is asked again or the approved call runs. If
+the record can't take the line, what it would allow doesn't happen: a request isn't shown, an approved call doesn't
+run. A refusal is the one exception, since refusing is already the safe side: it still refuses, and tells the model
+the audit is unavailable.
+
+The cause is the third piece, and the smallest. A host can say why a turn ran (the API takes `cause` on a message),
+and that one string goes on every audit line of the turn and on its ledger rows, and onto every message the engine
+sends another agent, so a night's calls and what they cost can be pulled up together by the event that started
+them. It is never the session's id standing in, because a made-up cause is worse than none.
+
+Most of what I learned came from the corners. Microsoft's tool loop, once one call in a round needs approval, turns
+every call of that round into a request, a misspelled tool name included. So a person can be shown a request for a
+tool that doesn't exist, and that has to be on the record too. I didn't want the model's typo either hidden or
+stored as free text, so Louis picked a rule: a made-up name is kept readable when it looks like a tool name, and
+otherwise only its hash is kept, in a field of its own, so a reader never has to guess which one they're looking at.
+Then there was the answer whose line failed to write. The first build retried it at the start of every later turn
+and stopped each one while it still failed, so one bad disk moment could freeze a chat. Louis picked "retry, never
+block": the answer's call never runs, the next turn writes the answer late after closing that call, and while it
+still can't, a warning is logged and the chat goes on, since the answer can allow nothing more by then. Two smaller
+holes came out of review rather than design. A late answer was still among the approvals a later turn began with, so
+a call reusing its id could have claimed it, and an approval could be named by a second, identical call later in the
+same turn. Both now fail the way ADR 0138 says: an approval reaches only the first call it lets run, and a late one
+reaches none.
+
+Some limits are written down instead of solved. After a restart, a remembered approval's line names no one, because
+the saved chat keeps only that the call was approved for the chat, not who said so; the first answer's own line,
+found by its request id, still does. And an answer the host saved but whose line wasn't written before a restart is
+never written, so the record shows the question with no answer, though its call never ran.
+
+No eval measured this. Nothing the model reads changed, so every session golden and recording replayed as it was.
+The record moved to `format-3/`, with format 2's contract and fixture frozen beside it. Skill 15, safety and
+security, and skill 16, human in the loop, for decisions recorded before what they allow.
+
+The research behind it: OWASP's [Logging Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html)
+on who, what and why; NIST SP 800-53's [AU-3](https://csf.tools/reference/nist-sp-800-53/r5/au/au-3/) on what an
+audit record holds; the Cloud Security Alliance's
+[note on agent action attribution](https://labs.cloudsecurityalliance.org/research/csa-research-note-agent-action-attribution-audit-obligations/);
+and Microsoft's [`ApprovalRequiredAIFunction`](https://learn.microsoft.com/en-us/dotnet/api/microsoft.extensions.ai.approvalrequiredaifunction).
+The rule is [ADR 0144](../adr/0144-auditable-tool-execution.md)'s.
+
 ## F194. Checkpoints and retention
 
 A recovery checkpoint describes where work can resume. It points to the oldest unresolved start, or past a settled

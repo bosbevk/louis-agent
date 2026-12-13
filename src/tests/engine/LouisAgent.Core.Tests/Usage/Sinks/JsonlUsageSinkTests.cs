@@ -313,6 +313,22 @@ public class JsonlUsageSinkTests
         Assert.That(lines[0], Does.Not.Contain("visitor"));
     }
 
+    /// <summary>
+    /// A record with a cause is the same line with the cause added last; a record with none has no cause field.
+    /// </summary>
+    [Test]
+    public void ARecordWithACause_IsTheSameLineWithTheCauseLast()
+    {
+        var at = new DateTimeOffset(2026, 11, 27, 9, 0, 0, TimeSpan.Zero);
+        var sink = new JsonlUsageSink(_directory);
+        sink.Record(Record(at));
+        sink.Record(Record(at) with { Cause = "nightly" });
+
+        string[] lines = ReadLines("usage-2026-11.jsonl");
+        Assert.That(lines[1], Is.EqualTo(lines[0][..^1] + ",\"cause\":\"nightly\"}"));
+        Assert.That(lines[0], Does.Not.Contain("cause"));
+    }
+
     /// <summary>A line with no cache hit reads back with none.</summary>
     [Test]
     public void ALineWithoutCacheHit_ReadsBackWithNull()

@@ -51,7 +51,8 @@ internal sealed class SubSessionMessenger(PeerHttp http, UsageRollUp rollUp)
 
         // No answer: ask once more, in the same session, for the answer from what it found.
         var (again, againFailure, againStatus) = await SendAsync(peer, sessionId,
-            new SendMessageRequest(MessageText.Format(SubSessionToolMessage.SubSessionAskForAnswer), null), kind,
+            new SendMessageRequest(MessageText.Format(SubSessionToolMessage.SubSessionAskForAnswer), null,
+                Cause: body.Cause), kind,
             toolUseId,
             scope, streamed, cancellationToken);
         if (againFailure is not null) return new SubSessionReply("", againFailure, againStatus) { Events = streamed };

@@ -1,10 +1,12 @@
 using System.ComponentModel;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Audit.Messages.Holes;
+using LouisAgent.Core.Audit.Messages.Holes.Answers;
 using LouisAgent.Core.Audit.Messages.Holes.Chains;
 using LouisAgent.Core.Audit.Messages.Holes.Folders;
 using LouisAgent.Core.Audit.Messages.Holes.Locks;
 using LouisAgent.Core.Audit.Messages.Holes.Records;
+using LouisAgent.Core.Audit.Messages.Holes.Requests;
 
 namespace LouisAgent.Core.Audit.Messages;
 
@@ -88,6 +90,30 @@ public enum AuditErrorMessage
 
     [Description("A line's summary of the keys its tool doesn't declare has no shape the audit record writes")]
     UndeclaredShapeUnknown,
+
+    [Description("""
+        The decision line on call '{Call}' must name its tool once: readable in tool, or as its keyed hash in toolHash
+        """)]
+    [Holes(typeof(DecisionToolShapeUnknownHoles))]
+    DecisionToolShapeUnknown,
+
+    [Description("""
+        The decision line on call '{Call}' has answeredAt out of place: only an approval or a rejection carries when the person answered, and each always does
+        """)]
+    [Holes(typeof(AnswerTimeOutOfPlaceHoles))]
+    AnswerTimeOutOfPlace,
+
+    [Description("""
+        The decision line on call '{Call}' has firstRequest out of place: only a remembered approval names the first request it stands on, and each always does
+        """)]
+    [Holes(typeof(FirstRequestOutOfPlaceHoles))]
+    FirstRequestOutOfPlace,
+
+    [Description("""
+        The request {Request} is about a {Type}, which isn't a function call, so the audit record can't say what it would run; the turn stops before anyone is shown it
+        """)]
+    [Holes(typeof(RequestNotAFunctionCallHoles))]
+    RequestNotAFunctionCall,
 
     [Description("""
         {Audit} holds no {Format} folder, so it holds no record this build reads; earlier formats, whose lines are at its top, aren't read

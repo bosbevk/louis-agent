@@ -53,6 +53,15 @@ internal sealed record AuditArguments(IReadOnlyList<AuditArgument> Declared, Und
         return new AuditArguments(declared, undeclared.Count == 0 ? null : Summed(undeclared, arguments, options, key));
     }
 
+    /// <summary>
+    /// A call's arguments when no tool declares any of them, as for a name no tool has: every key a hash alone,
+    /// counted, hashed under <paramref name="key"/>.
+    /// </summary>
+    public static AuditArguments OfUndeclared(AIFunctionArguments arguments, AuditHashKey key) =>
+        new([], arguments.Count == 0
+            ? null
+            : Summed([.. arguments.Keys], arguments, AIJsonUtilities.DefaultOptions, key));
+
     /// <summary>One declared argument: a marked flag or text kept, every other value hashed by its kind.</summary>
     private static AuditArgument EntryOf(string name, AuditValueBytes value, bool readable, AuditHashKey key,
         int readableCharacters) =>

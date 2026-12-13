@@ -6,8 +6,8 @@ using LouisAgent.Core.Hosting;
 namespace LouisAgent.Testing.Audit;
 
 /// <summary>
-/// An audit sink that keeps its records in memory, always ready, so an engine a test builds runs its tools with the
-/// audit on, as every host's engine does. One is shared by the tests that only need the audit on.
+/// An audit sink that keeps its records in memory, calls and decisions, always ready, so an engine a test builds runs
+/// its tools with the audit on, as every host's engine does. One is shared by the tests that only need the audit on.
 /// </summary>
 public sealed class InMemoryAuditSink : IAuditSink
 {
@@ -21,6 +21,9 @@ public sealed class InMemoryAuditSink : IAuditSink
 
     /// <summary>Every tool call's record written, in the order it was written.</summary>
     public IReadOnlyList<AuditEvent.ToolCall> Records => [.. _records.OfType<AuditEvent.ToolCall>()];
+
+    /// <summary>Every decision's record written, in the order it was written.</summary>
+    public IReadOnlyList<AuditEvent.Decision> Decisions => [.. _records.OfType<AuditEvent.Decision>()];
 
     /// <summary>Always ready.</summary>
     public void EnsureReady()

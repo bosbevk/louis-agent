@@ -38,6 +38,9 @@ namespace LouisAgent.Core.Usage.Records;
 /// For a visitor's request (F7.1), the keyed hash of their address for the day, from the scope's tags; null on every
 /// other record, and then left out of its ledger line, so the format of anyone else's row is unchanged.
 /// </param>
+/// <param name="Cause">
+/// Why the turn ran, from the scope's tags; null when its host gave none, and then left out of its ledger line.
+/// </param>
 public sealed record UsageRecord(
     DateTimeOffset At,
     int Round,
@@ -61,7 +64,9 @@ public sealed record UsageRecord(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     bool? CacheHit = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    string? Visitor = null)
+    string? Visitor = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    string? Cause = null)
 {
     /// <summary>
     /// Whether a subagent made this request: its cost also reaches the ledger in the roll-up row its parent writes, so

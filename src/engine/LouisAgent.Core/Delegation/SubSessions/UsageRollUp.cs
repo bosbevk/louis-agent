@@ -34,7 +34,8 @@ internal sealed class UsageRollUp(IUsageSink? usageSink, TimeProvider time)
             Cost: usage.Cost is { } cost ? new UsageCost(usage.Currency ?? "USD", cost, null) : null,
             Parent: scope?.Tags.Parent,
             Requests: usage.Requests,
-            Visitor: scope?.Tags.Visitor);
+            Visitor: scope?.Tags.Visitor,
+            Cause: scope?.Tags.Cause);
         // Not scope?.Add(usageSink?.Record(record)): the ledger row is written whether or not a scope is open (FX5).
         UsageRecord stored = usageSink?.Record(record) ?? record;
         scope?.Add(stored);

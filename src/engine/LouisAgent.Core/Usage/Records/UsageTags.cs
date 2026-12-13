@@ -12,12 +12,17 @@ namespace LouisAgent.Core.Usage.Records;
 /// For a visitor's session (F7.1): who they are for the day, as a keyed hash the host makes of their address, never the
 /// address, so a ledger can add up one visitor's day.
 /// </param>
+/// <param name="Cause">
+/// Why the turn ran, as its host set it: one short opaque tag, never the session's id, kept on the turn's ledger rows
+/// and audit lines alike.
+/// </param>
 public sealed record UsageTags(
     string? Task,
     string? Run,
     string? Service,
     string? Parent = null,
-    string? Visitor = null)
+    string? Visitor = null,
+    string? Cause = null)
 {
     public static readonly UsageTags None = new(null, null, null);
 }

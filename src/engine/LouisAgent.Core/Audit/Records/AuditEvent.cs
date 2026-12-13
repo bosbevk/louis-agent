@@ -1,10 +1,14 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using LouisAgent.Abstractions.Messages;
+using LouisAgent.Core.Audit.Integrity;
 using LouisAgent.Core.Audit.Messages;
+using LouisAgent.Core.Audit.Messages.Holes.Answers;
 using LouisAgent.Core.Audit.Messages.Holes.Records;
 using LouisAgent.Core.Audit.Platform;
 using LouisAgent.Core.Audit.Records.Arguments;
+using LouisAgent.Core.Audit.Records.Attribution;
+using LouisAgent.Core.Audit.Records.Decisions;
 
 namespace LouisAgent.Core.Audit.Records;
 
@@ -22,6 +26,7 @@ namespace LouisAgent.Core.Audit.Records;
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "kind")]
 [JsonDerivedType(typeof(ToolCall), "call")]
 [JsonDerivedType(typeof(WriterClaim), WriterClaim.Kind)]
+[JsonDerivedType(typeof(Decision), Decision.Kind)]
 public abstract record AuditEvent : IJsonOnDeserialized
 {
     private readonly int _reads;
@@ -67,9 +72,20 @@ public abstract record AuditEvent : IJsonOnDeserialized
     {
     }
 
+    /// <summary>Refuses a list of a call's arguments that holds an empty entry.</summary>
+    private static void RefuseMissingEntries(string tool, IReadOnlyList<AuditArgument>? arguments)
+    {
+        // The reader can put a null in the list whatever its type says, so it is read as a list that may hold one.
+        IEnumerable<AuditArgument?> read = arguments ?? [];
+        if (!read.Contains(null)) return;
+
+        var empty = new ArgumentEntryMissingHoles(tool);
+        throw new JsonException(MessageText.Format(AuditErrorMessage.ArgumentEntryMissing, empty));
+    }
+
     /// <summary>
-    /// A tool call starting or ending: which call it is, the arguments it was sent as the record may keep them, and
-    /// what became of it. It holds no result.
+    /// A tool call starting or ending: which call it is, the arguments it was sent as the record may keep them, who
+    /// ran it and what let it, and what became of it. It holds no result.
     /// </summary>
     /// <param name="Operation">The id that pairs a call's start with its end, made when the call begins.</param>
     /// <param name="Call">The model's id for the call, when a model asked for it.</param>
@@ -82,6 +98,7 @@ public abstract record AuditEvent : IJsonOnDeserialized
     /// <param name="Session">The session the call ran in, when there is one.</param>
     /// <param name="Turn">The user message number in that session.</param>
     /// <param name="Host">The host the call ran in: cli, acp, api, mcp or orchestrator.</param>
+    /// <param name="Attribution">The agent that ran the call, and what let it run.</param>
     /// <param name="At">When the line was written, in UTC.</param>
     public sealed record ToolCall(
         string Operation,
@@ -95,10 +112,11 @@ public abstract record AuditEvent : IJsonOnDeserialized
         string? Session,
         int? Turn,
         string? Host,
+        AuditAttribution Attribution,
         DateTimeOffset At) : AuditEvent(CurrentSchema)
     {
         /// <summary>The schema a tool call's line is written and read in.</summary>
-        public const int CurrentSchema = 1;
+        public const int CurrentSchema = 2;
 
         /// <summary>The recording a played-back call was answered from; left out of every other line.</summary>
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -113,23 +131,16 @@ public abstract record AuditEvent : IJsonOnDeserialized
             other is not null && base.Equals(other) && Operation == other.Operation && Call == other.Call
             && Tool == other.Tool && Effect == other.Effect && Arguments.SequenceEqual(other.Arguments)
             && HashKeyId == other.HashKeyId && Stage == other.Stage && Outcome == other.Outcome
-            && Session == other.Session && Turn == other.Turn && Host == other.Host && At == other.At
-            && Recording == other.Recording && Undeclared == other.Undeclared;
+            && Session == other.Session && Turn == other.Turn && Host == other.Host
+            && Attribution == other.Attribution && At == other.At && Recording == other.Recording
+            && Undeclared == other.Undeclared;
 
         /// <inheritdoc />
         public override int GetHashCode() =>
             HashCode.Combine(base.GetHashCode(), Operation, Tool, Stage, At, Arguments.Count);
 
         /// <inheritdoc />
-        private protected override void CheckFields()
-        {
-            // The reader can put a null in the list whatever its type says, so it is read as a list that may hold one.
-            IEnumerable<AuditArgument?> read = Arguments;
-            if (!read.Contains(null)) return;
-
-            var empty = new ArgumentEntryMissingHoles(Tool);
-            throw new JsonException(MessageText.Format(AuditErrorMessage.ArgumentEntryMissing, empty));
-        }
+        private protected override void CheckFields() => RefuseMissingEntries(Tool, Arguments);
 
         /// <inheritdoc />
         internal override string Subject => Tool;
@@ -142,6 +153,127 @@ public abstract record AuditEvent : IJsonOnDeserialized
                 Outcome = AuditOutcome.Unknown,
                 At = at
             };
+    }
+
+    /// <summary>
+    /// A decision about a tool call, written where it is made and before anything it allows runs: a refusal, a
+    /// request for approval, a person's answer, or an approval remembered. The call and request ids join it to the
+    /// call's own lines.
+    /// </summary>
+    /// <param name="Session">The session the call was made in, when there is one.</param>
+    /// <param name="Turn">The user message number in that session.</param>
+    /// <param name="Host">The host the call was made in.</param>
+    /// <param name="Call">The model's id for the call, when a model asked for it.</param>
+    /// <param name="Request">The id of the request for approval the decision is about, when there is one.</param>
+    /// <param name="Tool">The tool's name, readable; null when only its keyed hash is kept.</param>
+    /// <param name="Decided">What was decided.</param>
+    /// <param name="FirstRequest">
+    /// The request whose answer a remembered approval stands on; none on every other decision.
+    /// </param>
+    /// <param name="Attribution">The agent the call was for, whom its host named, and what decided it.</param>
+    /// <param name="Arguments">On a refusal or a request, the call's arguments as its own line would keep them.</param>
+    /// <param name="HashKeyId">
+    /// The id of the key the line's hashes are under, its arguments' or its tool name's, never the key.
+    /// </param>
+    /// <param name="At">When the line was written, in UTC.</param>
+    public sealed record Decision(
+        string? Session,
+        int? Turn,
+        string? Host,
+        string? Call,
+        string? Request,
+        string? Tool,
+        DecisionKind Decided,
+        string? FirstRequest,
+        AuditAttribution Attribution,
+        IReadOnlyList<AuditArgument>? Arguments,
+        string? HashKeyId,
+        DateTimeOffset At) : AuditEvent(CurrentSchema)
+    {
+        /// <summary>The word a line says this kind with.</summary>
+        public const string Kind = "decision";
+
+        /// <summary>The schema a decision's line is written and read in.</summary>
+        public const int CurrentSchema = 1;
+
+        /// <summary>
+        /// The keyed hash of a name the model called that no tool has, kept in place of the name when it hasn't a tool
+        /// name's shape; absent when the tool is named readable.
+        /// </summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? ToolHash { get; init; }
+
+        /// <summary>The call's keys its tool doesn't declare, as hashes; absent when there are none.</summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public UndeclaredArguments? Undeclared { get; init; }
+
+        /// <summary>
+        /// When the person answered, in UTC, on an approval or a rejection, which can go on the record well after;
+        /// absent on every other decision.
+        /// </summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public DateTimeOffset? AnsweredAt { get; init; }
+
+        /// <summary>Two lines are the same when every field is, their arguments compared entry by entry.</summary>
+        public bool Equals(Decision? other) =>
+            other is not null && base.Equals(other) && Session == other.Session && Turn == other.Turn
+            && Host == other.Host && Call == other.Call && Request == other.Request && Tool == other.Tool
+            && ToolHash == other.ToolHash && Decided == other.Decided && FirstRequest == other.FirstRequest
+            && Attribution == other.Attribution && SameArguments(other.Arguments) && HashKeyId == other.HashKeyId
+            && At == other.At && Undeclared == other.Undeclared && AnsweredAt == other.AnsweredAt;
+
+        /// <inheritdoc />
+        public override int GetHashCode() => HashCode.Combine(base.GetHashCode(), Call, Tool, Decided, At);
+
+        /// <summary>Whether both lines hold no arguments, or the same ones entry by entry.</summary>
+        private bool SameArguments(IReadOnlyList<AuditArgument>? others) =>
+            (Arguments, others) switch
+            {
+                (null, null) => true,
+                ({ } mine, { } theirs) => mine.SequenceEqual(theirs),
+                _ => false,
+            };
+
+        /// <inheritdoc />
+        private protected override void CheckFields()
+        {
+            RefuseMissingEntries(Subject, Arguments);
+            if (!NamesItsToolOnce)
+            {
+                var unclear = new DecisionToolShapeUnknownHoles(Call);
+                throw new JsonException(MessageText.Format(AuditErrorMessage.DecisionToolShapeUnknown, unclear));
+            }
+
+            if (IsAnAnswer != (AnsweredAt is not null))
+            {
+                var misplaced = new AnswerTimeOutOfPlaceHoles(Call);
+                throw new JsonException(MessageText.Format(AuditErrorMessage.AnswerTimeOutOfPlace, misplaced));
+            }
+
+            if (IsRemembered == (FirstRequest is not null)) return;
+
+            var standsOn = new FirstRequestOutOfPlaceHoles(Call);
+            throw new JsonException(MessageText.Format(AuditErrorMessage.FirstRequestOutOfPlace, standsOn));
+        }
+
+        /// <summary>Whether the line is a person's answer to a request, which always says when they answered.</summary>
+        private bool IsAnAnswer =>
+            Decided is DecisionKind.Approved or DecisionKind.ApprovedForThisChat or DecisionKind.Rejected;
+
+        /// <summary>Whether the line is a remembered approval, which always names its first request.</summary>
+        private bool IsRemembered => Decided is DecisionKind.Remembered;
+
+        /// <summary>Whether the line names its tool once: readable, or only as its keyed hash.</summary>
+        private bool NamesItsToolOnce =>
+            (Tool, ToolHash) switch
+            {
+                ({ Length: > 0 }, null) => true,
+                (null, { } hash) => ChainHash.IsHash(hash),
+                _ => false,
+            };
+
+        /// <inheritdoc />
+        internal override string Subject => Tool ?? ToolHash ?? Kind;
     }
 
     /// <summary>

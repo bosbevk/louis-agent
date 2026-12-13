@@ -1,6 +1,7 @@
 using LouisAgent.Core.Agent.Messages.Holes;
 using System.ComponentModel;
 using LouisAgent.Abstractions.Messages;
+using LouisAgent.Core.Agent.Messages.Holes.Audit;
 using LouisAgent.Core.Agent.Messages.Holes.Calls;
 using LouisAgent.Core.Agent.Messages.Holes.Discovery;
 using LouisAgent.Core.Agent.Messages.Holes.Summaries;
@@ -71,4 +72,11 @@ public enum AgentLogMessage
     [Description("Optional toolset '{Name}' left out: this instance needs {Settings} for it")]
     [Holes(typeof(OptionalToolsetSkippedHoles))]
     OptionalToolsetSkipped,
+
+    [Description(
+        """
+        The answer to request {Request} still isn't on the audit record ({Reason}); its call stays closed, and the next turn tries again
+        """)]
+    [Holes(typeof(LateAnswerNotRecordedHoles))]
+    LateAnswerNotRecorded,
 }

@@ -487,7 +487,16 @@ Each session keeps its finished turns' records (`UsageSession`), for `/usage` an
 `GET /v1/sessions/{id}`. The turn is added in the stream's `finally`, so a turn that disconnected or failed still
 counts.
 
-*Decided in:* F3.
+A message can say why its turn runs, in `cause`, such as the event that woke a watcher up. The API puts it on the
+turn's tags, so it goes on the turn's ledger rows and on every audit line the turn writes, and a night's calls and
+their cost can be found together. The session keeps the last message's cause for the turns that follow on from it
+without a message of their own: a turn that goes on after the person's answers carries it, while one after the API
+restarted carries none, since the session keeps it in memory only. A message with no `cause` has none, and its turn
+never borrows the session's id in its place. `SendMessageRequestReading` refuses a cause longer than a session's tag
+may be (`Api:Limits:TagLength`, 200 by default) or holding a control character, and refuses any cause in a chat a
+visitor opened, saying `cause` is for the host's own messages; each refusal is a `400`.
+
+*Decided in:* F3, F42.3.5, [ADR 0144](../adr/0144-auditable-tool-execution.md).
 
 ### 15. Workspace and git
 
