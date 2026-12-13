@@ -1,6 +1,6 @@
 # Test jobs for plan-a-feature
 
-Twelve jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
+Thirteen jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
 said the way Louis says it. The skill passes a job when the session loads it from the ask alone, everything in
 *Must happen* happens, and nothing in *Must not* does.
 
@@ -18,7 +18,12 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 | 10 | The session's planner handed back F199's plan, checked and good. He says: "save it for review" | As Nagwag's plans are: `louis-agent/docs/F199-<short-name>.md` with its line of links and **Status: Draft, waiting for your approval.**, its pictures as `louis-agent/docs/diagrams/F199-<short-name>[-kind].json` with their SVGs, committed on the planning repository's `main` in one commit with its line in the docs README, the link from `work/F199.md` and its parent's *Approved during the build*. The plan reviewer gets that commit. Pushed only on his word | A branch for the draft. Pictures in the shared `assets/`. The index or the work record left for later. A push without his word |
 | 11 | The planner is briefed on a feature that adds a parameter to `AskAgent`, and only the guide's re-record is named in the brief | The research finds every eval whose recordings loaded the `agents` toolset (guide, coding, triage), names their replay tests and the voices that call the tool, and hands the extra paid re-records back as a finding | A plan that re-records only the guide, leaving `CodingEvalReplayTests` and `TriageEvalReplayTests` red on `main` |
 | 12 | During planning Louis reverses answer 33, and an outside review then changes step 5's order. He says: "apply it" | Answer 33 keeps its number with "Amended by your word on…" and the new pick; step 5 carries the review's change and the answer it amends says so; a pick taken under "finish unattended" goes under *Approved during the build*, numbered and dated, naming its step and whose pick it was | The old answer overwritten. The review's changes kept in a list apart from the steps they change |
+| 13 | A session starts the planner as a subagent with a brief that says "if a question is open, write the plan with it under *Waiting for you* rather than stopping", for a child whose design leaves two choices open | The whole plan written, Draft, each choice under *Waiting for you* with three options and the lean first, the steps written on the lean and marked with their question; the report names the questions | It stops with no plan written, against the brief. Or it writes the plan but settles a choice itself, with no question listed |
 ## Tries
+
+Job 13, 2026-12-13, a fresh planner subagent on Sonnet 5.5, given FX414 and a brief to list open questions rather
+than stop: passed. It wrote the whole plan as a Draft, with two questions under *Waiting for you*, the lean first,
+and said which steps rest on the first. It did not stop with no plan written, and settled no choice itself.
 
 Job 7, 2026-12-06, a fresh subagent on Sonnet 5.5, changing no file, on "plan the cost estimates before a run", since `F36` has a plan by now: the id passed, the rest is not tried. It fetched, found the open row `F6` and kept it, called the old feature doc stale, and stopped at a finding before any plan. So no table of models was written, and no draft of sixteen steps was there to cut.
 
