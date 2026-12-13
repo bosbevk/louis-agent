@@ -5,6 +5,7 @@ using LouisAgent.Core.Audit.Messages.Holes.Chains;
 using LouisAgent.Core.Audit.Messages.Holes.Folders;
 using LouisAgent.Core.Audit.Messages.Holes.Locks;
 using LouisAgent.Core.Audit.Messages.Holes.Records;
+using LouisAgent.Core.Audit.Messages.Holes.Requests;
 
 namespace LouisAgent.Core.Audit.Messages;
 
@@ -94,6 +95,12 @@ public enum AuditErrorMessage
         """)]
     [Holes(typeof(DecisionToolShapeUnknownHoles))]
     DecisionToolShapeUnknown,
+
+    [Description("""
+        The request {Request} is about a {Type}, which isn't a function call, so the audit record can't say what it would run; the turn stops before anyone is shown it
+        """)]
+    [Holes(typeof(RequestNotAFunctionCallHoles))]
+    RequestNotAFunctionCall,
 
     [Description("""
         {Audit} holds no {Format} folder, so it holds no record this build reads; earlier formats, whose lines are at its top, aren't read

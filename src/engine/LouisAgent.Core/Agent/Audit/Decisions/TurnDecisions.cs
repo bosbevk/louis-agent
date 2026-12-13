@@ -1,6 +1,10 @@
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Agent.Tools;
 using LouisAgent.Core.Agent.Turns;
+using LouisAgent.Core.Audit.Messages;
+using LouisAgent.Core.Audit.Messages.Holes.Requests;
 using LouisAgent.Core.Audit.Records.Decisions;
+using LouisAgent.Core.Audit.Sinks;
 using Microsoft.Extensions.AI;
 
 namespace LouisAgent.Core.Agent.Audit.Decisions;
@@ -8,7 +12,8 @@ namespace LouisAgent.Core.Agent.Audit.Decisions;
 /// <summary>
 /// Puts each request for approval the tool loop makes on the record before the person is shown it or the chat keeps
 /// it: through the audit of the tool it names, else, for a name no tool has, through the engine's own record. A request
-/// the record can't take throws, so the turn stops before anyone sees it.
+/// the record can't take, one about something other than a function's call too, throws, so the turn stops before
+/// anyone sees it.
 /// </summary>
 /// <param name="registry">The engine's tools, whose record a name none of them has is written to.</param>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0138-a-call-waits-for-a-person-bound-to-its-answer.md">ADR 0138: a call waits for a person, bound to its answer</seealso>
@@ -17,11 +22,18 @@ internal sealed class TurnDecisions(ToolRegistry registry)
     /// <summary>Writes an asked line for each request among these contents, in their order.</summary>
     public async Task AskedAsync(IEnumerable<AIContent> contents, CancellationToken cancellationToken)
     {
-        // Only a function call is a call the engine makes; the loop asks about every one, freely run or not.
         foreach (var request in contents.OfType<ToolApprovalRequestContent>())
         {
-            if (request.ToolCall is FunctionCallContent call)
-                await AskedAsync(request.RequestId, call, cancellationToken);
+            // A request about anything but a function's call can't say what its approval would run, so its line
+            // can't be written, and the turn stops as it does for any request the record can't take.
+            if (request.ToolCall is not FunctionCallContent call)
+            {
+                var notAFunction = new RequestNotAFunctionCallHoles(request.RequestId, request.ToolCall.GetType().Name);
+                throw new AuditUnavailableException(MessageText.Format(AuditErrorMessage.RequestNotAFunctionCall,
+                    notAFunction));
+            }
+
+            await AskedAsync(request.RequestId, call, cancellationToken);
         }
     }
 

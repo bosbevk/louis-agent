@@ -13,7 +13,8 @@ namespace LouisAgent.Core.Tests.Agent.Audit.Decisions;
 /// <summary>
 /// Every request for approval is on the record before the person is shown it: one asked line per request, naming the
 /// request, the model's call, the policy and the arguments, a call beside it that needs no approval included; a
-/// request the record can't take stops the turn, and nothing is shown or run.
+/// request the record can't take, or one about something other than a function's call, stops the turn, and nothing is
+/// shown or run.
 /// </summary>
 public class AskedDecisionTests
 {
@@ -111,17 +112,7 @@ public class AskedDecisionTests
         chat.Sink.Ready = false;
         var shown = new List<ChatResponseUpdate>();
 
-        var stopped = Assert.ThrowsAsync<AuditUnavailableException>(async () =>
-        {
-            if (!streamed)
-            {
-                await chat.ProcessAsync("send hello");
-                return;
-            }
-
-            await foreach (var update in chat.Engine.StreamPromptAsync(chat.Conversation, "send hello"))
-                shown.Add(update);
-        });
+        var stopped = StoppedTurn(chat, streamed, shown);
 
         Assert.Multiple(() =>
         {
@@ -129,6 +120,30 @@ public class AskedDecisionTests
             Assert.That(RequestsIn(shown), Is.Empty, "the request was shown");
             Assert.That(chat.HoldsARequest, Is.False, "the chat kept the request");
             Assert.That(chat.Tools.Sent, Is.Empty);
+        });
+    }
+
+    /// <summary>
+    /// A request about a call that isn't a function's, such as a hosted server's tool, can't say what it would run,
+    /// so it stops the turn with the audit's error, naming the request and the call's type: nothing is shown or kept.
+    /// </summary>
+    [TestCase(true)]
+    [TestCase(false)]
+    public void ARequestNotAboutAFunctionCall_StopsTheTurn_AndNothingIsShownOrKept(bool streamed)
+    {
+        var hosted = new ToolApprovalRequestContent("r9", new McpServerToolCallContent("c9", "search", "server"));
+        var chat = new AskingChat(_ => new ChatResponse(new ChatMessage(ChatRole.Assistant, [hosted])), Done());
+        var shown = new List<ChatResponseUpdate>();
+
+        var stopped = StoppedTurn(chat, streamed, shown);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(stopped?.Message,
+                Does.Contain($"r9 is about a {nameof(McpServerToolCallContent)}, which isn't a function call"));
+            Assert.That(RequestsIn(shown), Is.Empty, "the request was shown");
+            Assert.That(chat.HoldsARequest, Is.False, "the chat kept the request");
+            Assert.That(chat.Sink.Decisions, Is.Empty);
         });
     }
 
@@ -172,4 +187,22 @@ public class AskedDecisionTests
             Assert.That(chat.Sink.Records.Select(line => line.Tool).Distinct(), Is.EqualTo(new[] { "Send" }));
         });
     }
+
+    /// <summary>
+    /// The person writes, and the turn, streamed into <paramref name="shown"/> or read whole, stops with the audit's
+    /// error, which is handed back.
+    /// </summary>
+    private static AuditUnavailableException? StoppedTurn(AskingChat chat, bool streamed,
+        List<ChatResponseUpdate> shown) =>
+        Assert.ThrowsAsync<AuditUnavailableException>(async () =>
+        {
+            if (!streamed)
+            {
+                await chat.ProcessAsync("send hello");
+                return;
+            }
+
+            await foreach (var update in chat.Engine.StreamPromptAsync(chat.Conversation, "send hello"))
+                shown.Add(update);
+        });
 }
