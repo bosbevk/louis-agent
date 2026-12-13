@@ -1,4 +1,4 @@
-namespace LouisAgent.Api.Sessions.Store;
+namespace LouisAgent.Api.Sessions.Store.Records;
 
 /// <summary>A chat read back from the store (F43.1): how it opened, and its turns in order.</summary>
 /// <param name="Session">How it opened.</param>

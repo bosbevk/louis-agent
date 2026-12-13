@@ -1,3 +1,5 @@
+using LouisAgent.Api.Sessions.Store.Records;
+
 namespace LouisAgent.Api.Sessions.Store;
 
 /// <summary>

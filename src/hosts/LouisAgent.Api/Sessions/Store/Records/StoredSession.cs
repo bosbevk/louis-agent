@@ -1,6 +1,6 @@
 using LouisAgent.Api.Sessions.Opening;
 
-namespace LouisAgent.Api.Sessions.Store;
+namespace LouisAgent.Api.Sessions.Store.Records;
 
 /// <summary>
 /// How a chat opened, as the store keeps it (F43.1): its id, the request it opened with, and when. A resumed chat is

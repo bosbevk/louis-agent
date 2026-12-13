@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using LouisAgent.Api.Sessions;
 using LouisAgent.Api.Sessions.Store;
+using LouisAgent.Api.Sessions.Store.Records;
 using LouisAgent.Api.Testing;
 using LouisAgent.Choices;
 using LouisAgent.SessionStream;

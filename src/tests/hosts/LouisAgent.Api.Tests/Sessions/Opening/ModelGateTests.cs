@@ -6,6 +6,7 @@ using LouisAgent.Api.Endpoints.Routing;
 using LouisAgent.Api.Sessions.Opening;
 using LouisAgent.Api.Sessions.Owners;
 using LouisAgent.Api.Sessions.Store;
+using LouisAgent.Api.Sessions.Store.Records;
 using LouisAgent.Choices;
 using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Config.Models;

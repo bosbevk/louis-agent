@@ -2,7 +2,7 @@ using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Tools;
 using Microsoft.Extensions.AI;
 
-namespace LouisAgent.Api.Sessions.Store;
+namespace LouisAgent.Api.Sessions.Store.Records;
 
 /// <summary>
 /// One finished turn of a chat, as the store keeps it (F43.1): the messages it added to the history, whole, thinking

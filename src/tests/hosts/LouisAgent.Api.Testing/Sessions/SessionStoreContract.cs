@@ -1,6 +1,7 @@
 using LouisAgent.Api.Sessions.Opening;
 using LouisAgent.Api.Sessions.Owners;
 using LouisAgent.Api.Sessions.Store;
+using LouisAgent.Api.Sessions.Store.Records;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Tools;
 using LouisAgent.Core.Config.Choices;

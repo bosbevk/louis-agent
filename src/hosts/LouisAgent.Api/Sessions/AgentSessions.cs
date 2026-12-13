@@ -11,6 +11,7 @@ using LouisAgent.SessionStream.Wire.Requests;
 using LouisAgent.Choices;
 using LouisAgent.Core.Agent.Toolsets;
 using System.Collections.Concurrent;
+using LouisAgent.Api.Sessions.Store.Records;
 using LouisAgent.Core.Config.Models;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Logging;
