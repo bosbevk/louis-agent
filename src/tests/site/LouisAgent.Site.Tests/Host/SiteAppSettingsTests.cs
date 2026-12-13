@@ -163,39 +163,19 @@ public class SiteAppSettingsTests
     }
 
     /// <summary>
-    /// The review copy runs the anthropic profile on the model and at the effort the shell names, in ANTHROPIC_MODEL
-    /// and ANTHROPIC_THINKING, for an eval to follow on its own page, and each site on its own API's when it names
-    /// none.
+    /// The sites' stack sets no profile's model or thinking: each API runs the model and the effort its own settings
+    /// name, and the shell names neither. A session or an eval run names the pair it plays on.
     /// </summary>
     [Test]
-    public void ItsContainers_TakeTheModelAndTheEffortFromTheShell_DefaultingToTheirOwn()
+    public void TheSitesCompose_SetsNoProfilesModelOrThinking()
     {
         string file = Path.Combine(TestPaths.RepoRoot, "src/site/docker/docker-compose.yml");
-        var compose = System.IO.File.ReadAllLines(file).Select(line => line.Trim()).ToList();
-        string[] sites = ["LouisAgent.SiteApi", "LouisAgent.SiteFrameworkApi"];
-        var defaults = sites.Select(AnthropicProfileOf).ToList();
+        var compose = System.IO.File.ReadAllLines(file).Select(line => line.Trim());
 
-        var models = compose.Where(line => line.StartsWith("Llm__Profiles__anthropic__Model:"));
-        var efforts = compose.Where(line => line.StartsWith("Llm__Profiles__anthropic__Thinking:"));
+        var knobs = compose.Where(line => line.StartsWith("Llm__Profiles__")
+                                          && (line.Contains("__Model:") || line.Contains("__Thinking:")));
 
-        Assert.Multiple(() =>
-        {
-            Assert.That(models, Is.EqualTo(defaults.Select(profile =>
-                $"Llm__Profiles__anthropic__Model: ${{ANTHROPIC_MODEL:-{profile.Model}}}")), "both sites, in order");
-            Assert.That(efforts, Is.EqualTo(defaults.Select(profile =>
-                $"Llm__Profiles__anthropic__Thinking: ${{ANTHROPIC_THINKING:-{profile.Thinking}}}")), "both sites");
-        });
-    }
-
-    /// <summary>The anthropic profile's model and effort, as a site's API's own appsettings.json sets them.</summary>
-    private static (string Model, string Thinking) AnthropicProfileOf(string project)
-    {
-        string text = System.IO.File.ReadAllText(Path.Combine(TestPaths.RepoRoot, "src/site", project,
-            "appsettings.json"));
-        using var settings = JsonDocument.Parse(text,
-            new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip });
-        var profile = settings.RootElement.GetProperty("Llm").GetProperty("Profiles").GetProperty("anthropic");
-        return (profile.GetProperty("Model").GetString() ?? "", profile.GetProperty("Thinking").GetString() ?? "");
+        Assert.That(knobs, Is.Empty);
     }
 
     /// <summary>Every choice the site binds is read by name and never as a number.</summary>
