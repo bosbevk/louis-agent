@@ -2,6 +2,7 @@ using System.ComponentModel;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Messages.Holes.Errors;
 using LouisAgent.Abstractions.Tools;
+using LouisAgent.Abstractions.Tools.Audit;
 using LouisAgent.Abstractions.Web.Fetching;
 using LouisAgent.Abstractions.Web.Rendering;
 using LouisAgent.Abstractions.Web.Search;
@@ -77,7 +78,7 @@ public sealed class WebTools : IToolDescriptionValues
         int maxResults = 5,
         [Description("Optional domain to restrict to, e.g. 'learn.microsoft.com'")]
         string site = "",
-        [Description("Optional recency filter: day, week, month or year")]
+        [Description("Optional recency filter: day, week, month or year")] [ReadableInAudit]
         string freshness = "",
         CancellationToken cancellationToken = default)
     {

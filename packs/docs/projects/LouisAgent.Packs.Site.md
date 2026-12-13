@@ -123,6 +123,16 @@ isn't read-only, but it destroys nothing, a second call lands on the same page, 
 site, so it is idempotent and closed-world. A form's answer reaches the owner only through the leads pack's tool,
 which says so itself.
 
+## What the audit keeps readable
+
+One field. The audit record keeps each argument of a call as a keyed hash unless the tool marks it
+`[ReadableInAudit]`, and this pack marks only `ShowPage`'s `path`, the page of the site the visitor was taken to.
+Every field of `ShowCard`, `Offer`, `ShowReceipt`, `AskFor` and `FindPlace` is the agent's words to a visitor, so it
+stays hashed: the titles, the words, the rows, the choices, the form's fields and a card's `status`. The pack runs
+mostly in visitors' turns, where every value is hashed, marked or not, so even the page's path is kept readable only
+in an operator's turn. What a pack may mark is in
+[Build a pack](../../../src/docs/guides/build-a-pack.md#say-what-the-audit-may-keep-readable).
+
 ## Rules it keeps
 
 References `LouisAgent.Abstractions` only, names no identity and no other pack (ADR 0027); stays convertible to MCP: text and

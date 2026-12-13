@@ -199,6 +199,13 @@ and no file may say one twice, since a rule said in two places drifts apart (`Ea
 links and the references a skill ends with are left out, so a link named twice is no rule said twice. The test
 catches a rule copied, not one reworded, so it backs each identity's own tests of its words.
 
+The same project holds what every pack lets the audit record keep readable. `ReadableFieldsTests` reads each tool's
+`[ReadableInAudit]` marks from its function as the engine makes it, and compares them with
+`ReadableFields.golden.txt` beside it, one sorted line per field. The update switch never rewrites that file: a field
+kept readable is a security contract, edited by hand in the commit that marks it. `PackArgumentsTests` reads real
+calls of each pack's tools the way the audit does, through the engine's own reader and never running a tool, so a
+push or a hard reset is tested without touching anything, and checks which values are kept and which hashed.
+
 Puls's own tests, its identity's, its packs' and its catalogue's, live with it in
 [its own repository](https://github.com/bosbevk/puls).
 

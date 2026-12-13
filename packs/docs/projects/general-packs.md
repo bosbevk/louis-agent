@@ -124,6 +124,44 @@ A script or a project they are given by its path is found the way the files pack
 `WorkspaceBoundary`: the path is relative to the workspace, never above it and never through a symbolic link, and a
 path that breaks one of those is refused with the boundary's own words before any process starts.
 
+**Each pack says what the audit record may keep readable of a call.** Every call's line keeps each argument as a
+keyed hash, which matches equal values without showing them, and a tool keeps a field as it was sent only where it
+marks the parameter `[ReadableInAudit]`. These packs mark the fields that name what a call worked on in the
+workspace, and the flags that say how it ran. Everything else stays hashed: what was written or looked for, a
+message, a config value, a URL, and every number, which the engine won't let a pack mark at all. A value holding
+`://` is hashed whole even where it is marked, and a visitor's turn keeps nothing readable. What to mark and why is
+in [Build a pack](../../../src/docs/guides/build-a-pack.md#say-what-the-audit-may-keep-readable).
+
+The files pack keeps every path readable: the file a read, a write, an append or a delete touched, the folder a
+listing or a search started from (`searchPath`), both ends of a copy and of a rename, and whether a search took in
+what git ignores (`includeIgnored`). It hashes what was written (`content`), a search's words and its name pattern,
+a table's `sheet`, which is part of the file's contents, and the counts and offsets.
+
+The git pack keeps the refs and paths that say what moved where: the branch made, switched to or deleted, the branch
+or commit merged in, the one rebased onto, the commit picked or shown, the tag, the stash, the target of a hard reset, the paths
+staged, unstaged, discarded or diffed, the file blamed or followed, and the remote and branch of a push, a pull or a
+fetch. So are its flags: `all` on a list of branches, `force` on a delete or a push, `abort` on a rebase, `pop` on a
+stash applied and `noEdit` on an amend. It hashes every message, a commit's, a merge's, a tag's or a stash's, the
+config's `key` and `value`, since a value may be a person's name or mail, a remote's `url`, which may carry a token,
+and a search's text, author and dates. A remote's name is kept on `AddRemote`, `GetRemoteUrl`, `Push`, `Pull` and
+`Fetch`. A remote given as an address without `://` (git's scp-like `user@host:path`, a remote helper's
+`transport::address`, or a local path) is kept readable as the model sent it, up to the cap; only a value holding
+`://` is hashed.
+
+The .NET pack keeps the project, its configuration, the package added or removed with its version, and the flags
+`noBuild` on a test and `includeWarnings` on a build. A test filter, a program's arguments and its standard input are
+free text, so they stay hashed, with the time limit. The shell pack keeps a script's path on `BashRun`,
+`PowerShellRun` and `PythonRun`, and whether a bash script ran `strict`. Inline code, its arguments and input, and
+the packages `PythonInstallPackages` is given stay hashed, since a pip specifier may be an address or carry an
+index's credentials. The web pack keeps the two currency codes of `ConvertCurrency` and the `freshness` of a search,
+which are closed choices once the tool checks them. A search's words, the `site` it was narrowed to, which the
+search sends as part of its words, a page's address, a quote and a product stay hashed, as do the amounts and
+counts.
+
+`ReadableFieldsTests`, in `packs/tests/LouisAgent.Packs.Rules.Tests/Audit/`, holds every one of these marks to a
+file that lists them, edited by hand, and `PackArgumentsTests` beside it reads real calls of each pack's tools as the
+audit does, never running one, and checks what is kept and what is hashed.
+
 ## How it works
 
 A toolset opened, then a call, step by step.

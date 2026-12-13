@@ -5,6 +5,7 @@ using LouisAgent.Abstractions.Guardrails.Workspace;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Messages.Holes.Processes;
 using LouisAgent.Abstractions.Tools;
+using LouisAgent.Abstractions.Tools.Audit;
 using LouisAgent.Abstractions.Tools.Listing;
 using LouisAgent.Packs.DotNet.Messages;
 using LouisAgent.Packs.DotNet.Messages.Holes;
@@ -116,11 +117,11 @@ public sealed class DotNetTools
         """)]
     [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
     public string DotNetBuild(
-        [Description("Relative path to a .sln/.csproj or folder; empty = workspace root")]
+        [Description("Relative path to a .sln/.csproj or folder; empty = workspace root")] [ReadableInAudit]
         string project = "",
-        [Description("Build configuration, e.g. Debug or Release")]
+        [Description("Build configuration, e.g. Debug or Release")] [ReadableInAudit]
         string configuration = "Debug",
-        [Description("If true, include warnings in the summary (errors are always included)")]
+        [Description("If true, include warnings in the summary (errors are always included)")] [ReadableInAudit]
         bool includeWarnings = true)
     {
         if (!TryResolveTarget(project, out var target, out var error)) return error;
@@ -139,7 +140,7 @@ public sealed class DotNetTools
         """)]
     [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
     public string DotNetRestore(
-        [Description("Relative path to a .sln/.csproj or folder; empty = workspace root")]
+        [Description("Relative path to a .sln/.csproj or folder; empty = workspace root")] [ReadableInAudit]
         string project = "")
     {
         if (!TryResolveTarget(project, out var target, out var error)) return error;
@@ -154,9 +155,9 @@ public sealed class DotNetTools
         """)]
     [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
     public string DotNetClean(
-        [Description("Relative path to a .sln/.csproj or folder; empty = workspace root")]
+        [Description("Relative path to a .sln/.csproj or folder; empty = workspace root")] [ReadableInAudit]
         string project = "",
-        [Description("Build configuration, e.g. Debug or Release")]
+        [Description("Build configuration, e.g. Debug or Release")] [ReadableInAudit]
         string configuration = "Debug")
     {
         if (!TryResolveTarget(project, out var target, out var error)) return error;
@@ -171,13 +172,13 @@ public sealed class DotNetTools
         """)]
     [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
     public string DotNetTest(
-        [Description("Relative path to a .sln/test .csproj or folder; empty = workspace root")]
+        [Description("Relative path to a .sln/test .csproj or folder; empty = workspace root")] [ReadableInAudit]
         string project = "",
         [Description("Optional test filter, e.g. 'FullyQualifiedName~ParserTests' or 'Name=MyTest'")]
         string filter = "",
-        [Description("Build configuration, e.g. Debug or Release")]
+        [Description("Build configuration, e.g. Debug or Release")] [ReadableInAudit]
         string configuration = "Debug",
-        [Description("If true, skip the build step (use after a successful Build)")]
+        [Description("If true, skip the build step (use after a successful Build)")] [ReadableInAudit]
         bool noBuild = false)
     {
         if (!TryResolveTarget(project, out var target, out var error)) return error;
@@ -199,7 +200,7 @@ public sealed class DotNetTools
         """)]
     [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
     public string DotNetRun(
-        [Description("Relative path to the .csproj or its folder")]
+        [Description("Relative path to the .csproj or its folder")] [ReadableInAudit]
         string project,
         [Description(
             "Arguments passed to the program, space separated; wrap an argument in double quotes to keep spaces")]
@@ -208,7 +209,7 @@ public sealed class DotNetTools
         string standardInput = "",
         [Description("Maximum seconds to let the program run before it is killed (default 60)")]
         int timeoutSeconds = 60,
-        [Description("Build configuration, e.g. Debug or Release")]
+        [Description("Build configuration, e.g. Debug or Release")] [ReadableInAudit]
         string configuration = "Debug")
     {
         if (string.IsNullOrWhiteSpace(project)) return MessageText.Format(DotNetToolMessage.DotNetProjectRequired);
@@ -251,7 +252,7 @@ public sealed class DotNetTools
         """)]
     [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
     public string DotNetListPackages(
-        [Description("Relative path to a .sln/.csproj or folder; empty = workspace root")]
+        [Description("Relative path to a .sln/.csproj or folder; empty = workspace root")] [ReadableInAudit]
         string project = "",
         [Description("Filter: '' for all, 'outdated' or 'vulnerable'")]
         string filter = "")
@@ -278,11 +279,11 @@ public sealed class DotNetTools
         """)]
     [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
     public string DotNetAddPackage(
-        [Description("Relative path to the .csproj or its folder")]
+        [Description("Relative path to the .csproj or its folder")] [ReadableInAudit]
         string project,
-        [Description("Package id, e.g. Newtonsoft.Json")]
+        [Description("Package id, e.g. Newtonsoft.Json")] [ReadableInAudit]
         string packageId,
-        [Description("Optional version; empty = latest stable")]
+        [Description("Optional version; empty = latest stable")] [ReadableInAudit]
         string version = "")
     {
         if (!TryResolveTarget(project, out var target, out var error)) return error;
@@ -298,9 +299,10 @@ public sealed class DotNetTools
         """)]
     [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
     public string DotNetRemovePackage(
-        [Description("Relative path to the .csproj or its folder")]
+        [Description("Relative path to the .csproj or its folder")] [ReadableInAudit]
         string project,
-        [Description("Package id to remove")] string packageId)
+        [Description("Package id to remove")] [ReadableInAudit]
+        string packageId)
     {
         if (!TryResolveTarget(project, out var target, out var error)) return error;
         return Truncate(FormatResult(RunDotNet(["remove", .. target, "package", packageId], RemoveTimeout)));

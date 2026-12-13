@@ -630,6 +630,55 @@ on keyed hashing; POPIA [section 10](https://popia.co.za/section-10-minimality/)
 [Logging Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html). The decisions are
 ADR 0144's four amendments and [ADR 0028](../adr/0028-packs-stay-convertible-to-mcp.md)'s.
 
+## The packs mark what they touched (F42.3.6, 2026-12-13)
+
+After F42.3.2 a line could say that `WriteWorkspaceFile` ran, but not which file, because no pack marked anything and
+every argument was a hash. That was safe, since it failed closed, but it left a person reading the record unable to
+tell what happened. This child marks, pack by pack, the fields that name what an operation worked on, so the record
+explains a call without copying what the call used.
+
+The idea is data minimisation by an allow-list, one field at a time. A field is kept readable only when it names the
+target in the agent's own world: a workspace path, a branch or a ref, a remote's name, a project and its
+configuration, a script's or a doc's path, a run's id. A flag is kept when it says how the call ran, such as a forced
+push or an aborted rebase, and hashed when it is a verdict, such as a review's `happy`. Everything else stays a hash:
+a file's contents, a message, a config value, a search's words, a URL, a person's details, and every number, which
+the engine refuses to let a pack mark. That's 84 fields across eight packs; the leads and calculator packs mark none.
+OWASP's logging guidance says the same in its words, record the what and the where but mask secrets, URL credentials
+and personal data, and so do NIST SP 800-92's "avoid recording unneeded sensitive data" and POPIA's "adequate,
+relevant and not excessive".
+
+The list is a golden file, and its test is the contract. One sorted line per field, `pack: Class.Method: field`, read
+from each tool's function exactly as the engine makes it, so a misplaced mark fails it too. The update switch every
+other golden obeys is never read here: a field kept readable is a security decision, so the file changes by hand in
+the commit that changes the mark, and a reviewer reads the change as one line added. A second test reads real calls
+of each pack's real functions through the audit's own reader, and never calls a tool, which is how `Push` and
+`ResetHard` get a test that touches nothing: a push keeps `origin`, its branch and its `force`, and a remote of
+`https://x-access-token:…@github.com/…` is hashed whole with no part of the token left on the line.
+
+Some risk is accepted and written down. A remote without `://`, such as git's scp-like `git@github.com:owner/repo.git`,
+is kept as the model sent it, so it may show a user name, a host or a path; the `://` rule is a guard for URL
+credentials, not a secret detector. The currency codes and a search's freshness are free strings until the tool
+checks them. And until every host says who called, a host run with its key turned off records a caller with no key
+as the operator, so the marks open a window there. The docs name it, and F42.3.3 settles what such a caller counts
+as.
+
+Two lessons came from the table of fields. The first one, carried over from the audit's earlier work, left out four
+parameters the tools already had (two searches' `includeIgnored`, a build's `includeWarnings`, bash's `strict` and a
+table's `sheet`), so the table was drawn again from every parameter of every tool method. And a search's
+`site`, which looked like a harmless domain, turned out to be sent by the search providers as part of the query's own
+words, so keeping it readable would have kept part of a hashed query in clear; it stays hashed.
+
+No eval measured this. A mark changes nothing the model reads, since a tool's fingerprint is its name, its
+description and its schema, so no session golden or recording was regenerated. Skill 15, safety and security, with
+skill 18 for a golden as a reviewed contract.
+
+The research behind it: OWASP's [Logging Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html);
+NIST [SP 800-92](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-92.pdf), sections 2.3.2 and
+5.1.3; POPIA [section 10](https://popia.co.za/section-10-minimality/); and git's
+[push page](https://git-scm.com/docs/git-push) on the forms a repository can take. The rule is
+[ADR 0144](../adr/0144-auditable-tool-execution.md)'s, and what a pack author marks is in
+[Build a pack](../guides/build-a-pack.md#say-what-the-audit-may-keep-readable).
+
 ## F194. Checkpoints and retention
 
 A recovery checkpoint describes where work can resume. It points to the oldest unresolved start, or past a settled

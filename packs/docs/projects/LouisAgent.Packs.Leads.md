@@ -65,6 +65,13 @@ is a demonstration, one of the showroom's businesses, the lead names it, the mai
 open-world. It adds a message and deletes nothing, so it isn't destructive, and it isn't idempotent: a second call
 sends a second message.
 
+## What the audit keeps readable
+
+Nothing. The audit record keeps each argument of a call as a keyed hash unless the tool marks it
+`[ReadableInAudit]`, and `SendLead` marks none: its `name`, `contact` and `wants` are a person's name, how to reach
+them and what they want, which the audit never keeps
+([Build a pack](../../../src/docs/guides/build-a-pack.md#say-what-the-audit-may-keep-readable)).
+
 ## Settings
 
 | Setting | Means |

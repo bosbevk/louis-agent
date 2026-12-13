@@ -33,6 +33,7 @@ screens, feeds and imports a pack can add. A pack's tools live in `packs/tools/L
 | Typed drafts | `DraftProblem` and the shape of a draft checked whole ([ADR 0140](../adr/0140-a-typed-draft-is-one-record-checked-whole.md)) | `src/engine/LouisAgent.Abstractions/Drafts/` |
 | A pack stands on its own | A test reads every pack's project file and fails one that references another pack or an identity | `src/tests/engine/LouisAgent.Core.Tests/Boundaries/ProjectReferenceTests.cs` |
 | Packs stay convertible to MCP | A test holds every pack's tools to shapes MCP can carry, and another that every tool declares its effect | `packs/tests/LouisAgent.Packs.Rules.Tests` |
+| What the audit keeps readable | Each pack marks `[ReadableInAudit]` only the fields that name its operation's target, such as a path, a branch or a run's id; one file edited by hand lists every one, and a test holds the marks to it | `packs/tests/LouisAgent.Packs.Rules.Tests/Audit/` |
 
 ## The packs
 

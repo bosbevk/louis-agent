@@ -4,6 +4,7 @@ using System.Text;
 using LouisAgent.Abstractions.Tools.Git;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Tools;
+using LouisAgent.Abstractions.Tools.Audit;
 using LouisAgent.Packs.Git.Messages;
 using static LouisAgent.Packs.Git.Running.GitArguments;
 using LouisAgent.Packs.Git.Running;
@@ -43,7 +44,7 @@ public sealed class GitHistoryTools(GitRunner git)
         """)]
     [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string ShowCommit(
-        [Description("Commit hash or reference (e.g., HEAD, HEAD~1)")]
+        [Description("Commit hash or reference (e.g., HEAD, HEAD~1)")] [ReadableInAudit]
         string commitRef)
     {
         return Refused(nameof(commitRef), commitRef) ??
@@ -76,7 +77,7 @@ public sealed class GitHistoryTools(GitRunner git)
         "a long file. Read-only.")]
     [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string Blame(
-        [Description("Workspace-relative file path.")]
+        [Description("Workspace-relative file path.")] [ReadableInAudit]
         string relativePath,
         [Description("First line (default: the whole file)")]
         int startLine = 0,
@@ -103,7 +104,7 @@ public sealed class GitHistoryTools(GitRunner git)
         "Read-only. Use ShowCommit for one commit's details.")]
     [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string FileHistory(
-        [Description("Workspace-relative file path.")]
+        [Description("Workspace-relative file path.")] [ReadableInAudit]
         string relativePath,
         [Description("How many commits (1-100, default 20)")]
         int count = 20)

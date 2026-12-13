@@ -31,6 +31,14 @@ files pack uses keeps every path under the root.
 They only read. `ListDocs`, `ReadDoc` and `SearchDocs` read the docs folder on this machine and write nothing, so each
 `[ToolEffect]` says read-only, idempotent and closed-world.
 
+## What the audit keeps readable
+
+The audit record keeps each argument of a call as a keyed hash unless the tool marks it `[ReadableInAudit]`. This
+pack marks the two that say which doc was read: the `folder` `ListDocs` listed and the `path` `ReadDoc` opened, both
+relative to the docs root. `SearchDocs`' `query` is what was looked for, so it stays hashed, with its `maxResults`. In
+a visitor's turn, as on the sites, every value is hashed, marked or not. What a pack may mark is in
+[Build a pack](../../../src/docs/guides/build-a-pack.md#say-what-the-audit-may-keep-readable).
+
 ## The setting
 
 `Packs:Docs:Root` (`Packs__Docs__Root` in an env file): the folder the docs are under. The builder reads it from the

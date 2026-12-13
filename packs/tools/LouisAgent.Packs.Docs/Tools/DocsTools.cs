@@ -3,6 +3,7 @@ using LouisAgent.Abstractions.Guardrails.Workspace;
 using LouisAgent.Abstractions.Measures;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Tools;
+using LouisAgent.Abstractions.Tools.Audit;
 using LouisAgent.Abstractions.Tools.Listing;
 using LouisAgent.Packs.Docs.Messages;
 using LouisAgent.Packs.Docs.Messages.Holes.Paths;
@@ -52,6 +53,7 @@ public sealed class DocsTools
     [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string ListDocs(
         [Description("A folder under the docs root, such as 'adr' or 'architecture'; empty for the top.")]
+        [ReadableInAudit]
         string folder = "")
     {
         string path = Resolve(folder, out string? refused);
@@ -74,6 +76,7 @@ public sealed class DocsTools
     [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string ReadDoc(
         [Description("The doc's path from the docs root, such as 'adr/0027-engine-identities-and-packs.md'.")]
+        [ReadableInAudit]
         string path)
     {
         string full = Resolve(path, out string? refused);

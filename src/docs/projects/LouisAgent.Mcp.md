@@ -164,8 +164,12 @@ gives 401 and the right key 200.
 `Mcp:Auth` set to `off` runs the HTTP transport with no key at all, so it's for local use only. Without it, a missing key
 stops the server before it listens, so it can't be left open by accident. Whoever calls a tool with the key off is
 recorded in the audit as the operator, since the server marks no caller a visitor: their values hash under
-`Agent:AuditHashKey` when one is set, and a value a tool marks `[ReadableInAudit]` is kept readable. That is right only
-while the port stays on the machine.
+`Agent:AuditHashKey` when one is set, and a value a tool marks `[ReadableInAudit]` is kept readable. The packs mark
+the fields that name what a call worked on, so for such a caller the record keeps fields such as the workspace
+paths, the branches, refs and remotes' names, the projects and configurations, the scripts' and docs' paths, the run
+ids and the flags that say how a call ran, each up to `Limits:Host:AuditReadableCharacters` (256 at most) and never
+one holding `://`. That is right only while the port
+stays on the machine, and what a caller with no key counts as is F42.3.3's to settle.
 
 It publishes every toolset the instance can load. A client can't choose only some, the way an API session names its
 toolsets.

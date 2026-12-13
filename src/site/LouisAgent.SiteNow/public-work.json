@@ -1001,6 +1001,13 @@
     "Completed": "2026-12-13"
   },
   {
+    "Id": "F42.3.6",
+    "Name": "F42.3.6 · The packs' readable fields: each pack lets the audit keep readable only the fields that name what a call worked on, and one hand-edited file lists every one",
+    "Status": "Done",
+    "Kind": "Feature",
+    "Completed": "2026-12-13"
+  },
+  {
     "Id": "F42.1",
     "Name": "F42.1 · /review-a-boundary: a skill that follows a change across its boundaries, the safety page's guards each with an id and the test that holds them (SafetyPageTests), trie",
     "Status": "Done",
@@ -1030,6 +1037,6 @@
     "Kind": "Feature",
     "Phase": "Now",
     "Children": 9,
-    "Detail": "Now, before F39; F42.1, F42.2, F42.3.1 and F42.3.2 done; F42.3.6 being built"
+    "Detail": "Now, before F39; F42.1, F42.2, F42.3.1, F42.3.2 and F42.3.6 done; F42.3.5 next"
   }
 ]

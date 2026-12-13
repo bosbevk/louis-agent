@@ -72,7 +72,8 @@ come first.
    `/put-a-finding` says of an answer already named. Say so, with the rule and its link, and give the claims
    checked and the paste block, with no three options and no card. In a batch, only the findings that are choices
    get options and a card. A fix that needs a package, a new ADR or a new rule in one, or a paid run still goes to
-   Louis on a card.
+   Louis on a card. So does an option that undoes an entry in a table or a list he approved, even inside a Draft
+   plan: what he approved is his to change.
 7. **Recommend one**, or a better one the research turned up, or the recommended one with corrections. Say why
    it fits here and why each other option doesn't, each reason tied to something read.
 8. **Write the block to paste into Rider**: a short quote that names the pick and every correction or extra test

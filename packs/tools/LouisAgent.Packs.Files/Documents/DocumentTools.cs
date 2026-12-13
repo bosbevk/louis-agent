@@ -5,6 +5,7 @@ using LouisAgent.Abstractions.Measures;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Messages.Holes.Files;
 using LouisAgent.Abstractions.Tools;
+using LouisAgent.Abstractions.Tools.Audit;
 using LouisAgent.Packs.Files.Documents.Messages;
 using LouisAgent.Packs.Files.Documents.Messages.Holes.Tables;
 using LouisAgent.Packs.Files.Documents.Messages.Holes.Text;
@@ -46,7 +47,7 @@ public sealed class DocumentTools
         "PDFs (images only) have no text. Use ReadWorkspaceFile for plain text files.")]
     [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string ReadDocument(
-        [Description("Workspace-relative file path.")]
+        [Description("Workspace-relative file path.")] [ReadableInAudit]
         string relativePath,
         [Description("Maximum characters to return (default 12000, max 30000)")]
         int maxChars = 12_000,
@@ -98,7 +99,7 @@ public sealed class DocumentTools
         "use it to see the shape, then a script.")]
     [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string ReadTable(
-        [Description("Workspace-relative file path.")]
+        [Description("Workspace-relative file path.")] [ReadableInAudit]
         string relativePath,
         [Description("The sheet's name (default: the first sheet)")]
         string sheet = "",

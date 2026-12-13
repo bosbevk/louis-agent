@@ -2,6 +2,7 @@ using System.ComponentModel;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Sites;
 using LouisAgent.Abstractions.Tools;
+using LouisAgent.Abstractions.Tools.Audit;
 using LouisAgent.Packs.Site.Messages;
 using LouisAgent.Packs.Site.Messages.Holes.Pages;
 
@@ -65,6 +66,7 @@ public sealed class SiteTools(ISitePlaces? places = null)
         [Description(
             "The place's address as the page lists it, such as /framework/packs, /framework/identities/levels, " +
             "/framework/identities/puls, /home/rule or /framework/how-it-works/loop/2.")]
+        [ReadableInAudit]
         string path)
     {
         var place = new PlaceHoles(path);

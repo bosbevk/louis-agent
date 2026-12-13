@@ -38,6 +38,15 @@ case raised again in the same run rewrites its file, the summary and the reason 
 declared destructive. None is idempotent, since a second call adds a second step. None reaches outside the machine:
 raising a case to a person writes a file a person reads, and sends nothing.
 
+## What the audit keeps readable
+
+The audit record keeps each argument of a call as a keyed hash unless the tool marks it `[ReadableInAudit]`. All six
+tools mark only `runId`, which finds the run. The rest stays hashed: the department a case was sorted to, the area,
+kind and confidence, the review's `happy` and its reasons, and every summary, why, where, cause and reason. The run's
+own file already keeps each accepted choice, as the typed record behind its step, so the audit line needs only the
+run's id to lead a person there. `happy` is a flag, but a verdict rather than how the call ran, which
+[Build a pack](../../../src/docs/guides/build-a-pack.md#say-what-the-audit-may-keep-readable) says is never marked.
+
 ## The settings
 
 | Setting | Means |

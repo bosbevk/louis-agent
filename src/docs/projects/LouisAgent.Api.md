@@ -228,7 +228,11 @@ chat up through `AgentSessions.GetAsync(id, caller)`, and a chat that isn't the 
 never was. The unscoped lookup is private to `AgentSessions`, so a new route can't forget to ask. With `Api:Auth`
 off on purpose, every call is the operator's. The audit reads it the same way: only a turn the open door let in is
 marked a visitor's, so a caller who reaches the API another way with the key off is recorded as the operator, their
-values hashed under `Agent:AuditHashKey` when one is set and a marked value kept readable.
+values hashed under `Agent:AuditHashKey` when one is set and a marked value kept readable. The packs mark the fields
+that name what a call worked on, so such a caller's workspace paths, branches and refs, projects, scripts' and docs'
+paths, run ids, the flags that say how a call ran and the like are kept as sent, up to
+`Limits:Host:AuditReadableCharacters` (256 at most) and never one holding `://`; a visitor the door let in keeps nothing readable, whatever `Api:Auth` says. What a caller with no key counts
+as is F42.3.3's to settle.
 
 When a turn ends with requests for approval, the person answers each on its own with `POST
 /v1/sessions/{id}/approvals/{requestId}/answer` and `{"answer": "approved"}`, `"approved_for_this_chat"` or
