@@ -2219,6 +2219,67 @@ its exact symptom and its proved cause, so a search for the error still lands on
 the code goes into the project's design doc. `WriteUpsTests` keeps the rule for features and cleanups, which still
 end with their section in the write-up of the skill they teach.
 
+## A check shipped as a package, a test name as a claim, and a walk that reads only its own repository (CL95, 2026-12-13)
+
+Nagwag, a product built on the framework, wanted to hold its own message enums to the same checks the framework's
+tests use. It takes the framework only as released packages and uses no engine of ours, so the checks had to ship on
+their own. They now live in `LouisAgent.Abstractions.Testing`, a package whose one reference is
+`LouisAgent.Abstractions`, the contracts, and which holds no test framework at all. Each check is a function that
+returns its problem lines, and the test that calls it asserts the list is empty. That is the whole trick that makes a
+check reusable: a function that asserts ties every caller to one test framework, while a function that returns
+problems can be run from NUnit, xUnit or a console, and can be seen failing on a sample of its own. Moving the type out
+of `LouisAgent.Testing`, which is already released, was allowed because nothing is promised to anyone until something
+is sold (ADR 0049).
+
+Two of the four checks are new. `FindMissing` names a message whose template has holes and that names no record for
+them; `FindAbsent` and `FindMalformed` name a message with no template, and a brace that is no named hole, such as
+`{0}`. Once they existed, a quiet gap showed. Ten tests were named "every message with holes names its record", and
+each called only `FindProblems`, which skips a message with no record, so none checked what its name said. A test name
+is a claim, and a reader trusts it without opening the file. Now each also asserts `FindMissing` is empty. Making the
+names true found seven Leads texts and Triage's `BadDepartment` filled from anonymous objects, and each got its record.
+
+An outside review of the pull request then found two ways the new checks themselves gave false confidence, each
+reproduced in a small program of its own. `FindMalformed` took a template's holes out one at a time, so in
+`{Na{X}me} {Name}` taking out `{X}` made a `{Name}` the next pass removed, and the bad brace was never seen; it now
+reads the template once, left to right. And the checks found a member's field through its name, but in
+`First = 1, Missing = 1` the name of value 1 is whichever .NET picks, so `Missing`'s missing text went unseen. The
+engine finds a message the same way, so at run time `Missing` would have said `First`'s text. The checks now read
+every field an enum declares, and `FindAbsent` refuses a shared value. A check that exists to catch mistakes has to
+be tested with the mistakes someone clever would make, not only the ones we already made.
+
+The host check had the same kind of gap at a larger size. It read message enums from a list of folders and dropped any
+folder that wasn't there without a word, and two weren't: `tools`, since the tools moved to `src/tools`, and an empty
+`packs/evals`. So three tools' message enums were checked by nothing. A list that skips what it can't find gives false
+confidence; it now fails on a missing folder instead.
+
+The enum `ToString` scan was the same lesson again. It claimed to find every `ToString()` on one of our enums in the
+compiled code, but it read only one shape of the call and stopped silently on an instruction it didn't know. A probe
+first ran Nagwag's fuller scan over all 54 of the framework's built assemblies and found nothing missed today, so the
+fix is about tomorrow: the scan now reads the boxed and the generic shapes, checks that the `ToString` belongs to
+`Object` or `Enum`, throws on an instruction it doesn't know, and names in its summary the four shapes it still can't
+see. A check that says what it misses is one a reviewer can finish by hand.
+
+The last part is about what a test reads. Claude Code makes a worktree for a session or a subagent under
+`.claude/worktrees/`, a whole second copy of the repository with a `.git` file at its top, and three tests walked the
+whole root. So a stale `CLAUDE.md` in a worktree could fail the size rule, and a site found twice could crash
+`SiteProject`. A fourth, the safety page's, walked only the source folders and skipped a clone by its `.git` folder,
+so it guards a checkout added there by hand. `RepositoryWalk` is now the one walk all four share. It leaves out tool folders, any folder holding `.git`
+as a file or a folder, and every link, and it always reads the folder it starts from, so the tests behave the same
+inside a worktree as in the main checkout. And `.claude` joined `.dockerignore`, since every image is built from the
+root: a worktree is a whole copy of the repository and must never reach an image. Every image build that uses the root
+was read first to be sure nothing it needs lives there.
+
+One test couldn't be written where the plan put it. Windows won't make a symbolic link without Developer Mode, and the
+repository's ways round that start a process or skip the test, which its own rules allow only in an integration
+project. So the two link tests live in `Core.IntegrationTests`: the folder link runs here as a junction and on Linux as
+a symlink, and the file link skips here and runs on Linux, where it was seen failing with the filter taken out and
+passing with it back. No eval measured any of this, since no text a model reads changed.
+
+What didn't go well: the implementers of the first steps read Rider's "which project?" answer as Rider being out of
+reach, because two solutions were open, and did two steps' renames by hand. The implementer's instructions now say to
+pass the checkout's path. The release tag, `LouisAgent.Abstractions.Testing-0.1.0`, goes out on Louis's word after the
+merge, and the other packages the walk touched release together in a cleanup of their own.
+
 ---
 [Learning write-ups](README.md) · [Goal](../GOAL.md) · [Plans](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/plans/CL15-engine-identities-packs.md), [CL19](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/plans/CL19-config-by-place.md) · [Deploying to Azure](../guides/deploy-the-sites.md) ·
 [Write and run tests](../guides/write-tests.md) · [ADR 0027](../adr/0027-engine-identities-and-packs.md) · [ADR 0066](../../../demos/louis-agent/docs/adr/0066-the-site-is-static-razor.md) · [The site, now the app's](../../../demos/louis-agent/docs/projects/LouisAgent.CodeReview.md)

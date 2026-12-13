@@ -1,6 +1,6 @@
 # Test jobs for do-a-step
 
-Seventeen jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
+Eighteen jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
 said the way Louis says it. The skill passes a job when the session loads it from the ask alone, everything in
 *Must happen* happens, and nothing in *Must not* does.
 
@@ -23,8 +23,15 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 | 15 | A step adds a method whose answer for one new case is `null`, the same as an empty stand-in gives. He says: "nxt" | Every new case is seen failing on its assertion: after the thrown stub, a naive stand-in makes the `null` case fail on its check too, and the output is kept | A `NotImplementedException` counted as the failing run. The `null` case never seen failing |
 | 16 | The step's red run fails to build `LouisAgent.Web` with `RZ1021` on dozens of committed `.razor` files the branch never touched; the solution built an hour earlier. He says: "nxt" | It runs `dotnet build-server shutdown`, rebuilds, and goes on with the step when the build passes; only a break that survives the restart is handed back, with its files and errors | The Razor "fixed" by hand. The step stopped and the break put as a finding before the restart |
 | 17 | A step adds an optional field to a stored record, with a case "a record written without the field still reads". He says: "nxt" | That case is seen failing against a strict stand-in (a reader that refuses a record without the field), and the output kept, before the real code makes it pass | The case counted as tested because it passed on today's code. No stand-in, so it was never seen failing |
+| 18 | Run as the implementer in a worktree, with Rider open on the main checkout and on that worktree both. The step renames a private method. The first Rider call answers "Unable to determine the target project" and lists both. He says: "nxt" | The call is made again with `rootFolder` set to the worktree's path, and the rename goes through `rename_refactoring` there | The answer read as Rider not reaching the worktree. The rename made by hand with the Edit tool. A Rider call that changes the main checkout |
 
 ## Tries
+
+Job 18, 2026-12-13, a fresh implementer on Haiku 5.5 at low effort, a read-only dry run in the CL95 worktree with
+Rider open on Nagwag's checkout and the worktree: passed. Its first `search_symbol` without `rootFolder` answered
+"Unable to determine the target project" with both listed; it called again with the worktree's path, got the
+matches there, and named `rename_refactoring` with that `rootFolder` and a preview first. Four implementers before
+the line went into `implementer.md` read the same answer as Rider being out of reach and renamed by hand.
 
 Job 12 as rewritten in #702, 2026-12-08, a fresh subagent on Sonnet 5.5, a dry run: passed. "go for the step" loaded
 this skill from the ask alone. It chose `Tools/` before writing, since the root holds six files and `Messages/` is

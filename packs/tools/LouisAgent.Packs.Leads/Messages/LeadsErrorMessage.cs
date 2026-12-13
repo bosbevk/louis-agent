@@ -1,4 +1,6 @@
 using System.ComponentModel;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Packs.Leads.Messages.Holes;
 
 namespace LouisAgent.Packs.Leads.Messages;
 
@@ -7,5 +9,6 @@ namespace LouisAgent.Packs.Leads.Messages;
 public enum LeadsErrorMessage
 {
     [Description("{Status} from the mail service: {Body}")]
+    [Holes(typeof(ServiceSaidNoHoles))]
     ServiceSaidNo,
 }

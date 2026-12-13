@@ -4,7 +4,7 @@ using LouisAgent.Api.Config.Limits;
 using LouisAgent.Api.Messages;
 using LouisAgent.Api.Sessions;
 using LouisAgent.SessionStream.Wire.Requests;
-using LouisAgent.Testing.Messages;
+using LouisAgent.Abstractions.Testing.Messages;
 
 namespace LouisAgent.Api.Tests.Sessions;
 
@@ -239,7 +239,7 @@ public class TurnStreamPromptTests
     /// <summary>ADR 0119: each of the API's message records matches its template.</summary>
     [Test]
     public void EveryHolesRecord_MatchesItsTemplate() =>
-        Assert.That(MessageHoles.Problems([typeof(ApiModelText), typeof(ApiLogMessage), typeof(ApiUserText)]),
+        Assert.That(MessageHoles.FindProblems([typeof(ApiModelText), typeof(ApiLogMessage), typeof(ApiUserText)]),
             Is.Empty);
 
     /// <summary>

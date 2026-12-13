@@ -3,11 +3,11 @@ using LouisAgent.Core.Anthropic;
 using LouisAgent.Core.Ollama;
 using LouisAgent.Core.OpenAi;
 using LouisAgent.Core.Config;
-using System.Reflection;
 using LouisAgent.Abstractions.Messages;
+using LouisAgent.Choices.Messages;
 using LouisAgent.Core.Config.Messages;
 using LouisAgent.Core.Delegation.Messages;
-using LouisAgent.Testing.Messages;
+using LouisAgent.Abstractions.Testing.Messages;
 using LouisAgent.Core.Prompting.Messages;
 using LouisAgent.Core.Web.Abstractions.Messages;
 using LouisAgent.Core.Web.Messages;
@@ -29,15 +29,12 @@ public class MessageEnumTests
             .Concat(typeof(WebAccess).Assembly.GetTypes()).Concat(typeof(AnthropicProvider).Assembly.GetTypes())
             .Concat(typeof(OllamaProvider).Assembly.GetTypes())
             .Concat(typeof(OpenAiCompatibleProvider).Assembly.GetTypes())
+            .Concat(typeof(ChoiceMessage).Assembly.GetTypes())
             .ToArray();
 
     /// <summary>Every enum of a <c>Messages</c> namespace in core.</summary>
     private static readonly Type[] MessageEnums =
         EngineTypes.Where(t => t.IsEnum && t.Namespace?.Split('.').Last() == "Messages").ToArray();
-
-    /// <summary>Every member of every message enum.</summary>
-    private static IEnumerable<Enum> AllMembers() =>
-        MessageEnums.SelectMany(t => Enum.GetValues(t).Cast<Enum>());
 
     /// <summary>The message enums are the ones we know of: a new one is added here on purpose.</summary>
     [Test]
@@ -47,8 +44,8 @@ public class MessageEnumTests
             Is.EquivalentTo(new[]
             {
                 "AgentErrorMessage", "AgentLogMessage", "AgentToolMessage", "AuditErrorMessage",
-                "BuilderErrorMessage", "BuilderLogMessage", "ClockToolMessage", "ConfigErrorMessage",
-                "ConfigLogMessage", "ErrorMessage", "ScreenMessage", "GuardrailErrorMessage",
+                "BuilderErrorMessage", "BuilderLogMessage", "ChoiceMessage", "ClockToolMessage",
+                "ConfigErrorMessage", "ConfigLogMessage", "ErrorMessage", "ScreenMessage", "GuardrailErrorMessage",
                 "GuardrailToolMessage", "HostingErrorMessage", "HostingLogMessage", "LlmErrorMessage",
                 "LlmLogMessage", "LoggingErrorMessage", "LoggingLogMessage", "ModelPairToolMessage",
                 "PricingErrorMessage", "PricingLogMessage", "PromptHeaderMessage", "AnthropicErrorMessage",
@@ -79,12 +76,10 @@ public class MessageEnumTests
     [Test]
     public void EveryMember_HasATemplate()
     {
-        foreach (Enum member in AllMembers())
-        {
-            string? text = member.GetType().GetField(member.ToString())!
-                .GetCustomAttribute<System.ComponentModel.DescriptionAttribute>()?.Description;
-            Assert.That(text, Is.Not.Null.And.Not.Empty, $"{member.GetType().Name}.{member} has no [Description]");
-        }
+        var absent = MessageTemplates.FindAbsent(MessageEnums);
+
+        string listed = string.Join("\n  ", absent);
+        Assert.That(absent, Is.Empty, $"Give each a [Description]:\n  {listed}");
     }
 
     /// <summary>Every brace in a template belongs to a named hole.</summary>
@@ -92,14 +87,10 @@ public class MessageEnumTests
     public void EveryTemplate_HasOnlyWellFormedNamedHoles()
     {
         // Every '{' or '}' must belong to a named hole ({Value}); no positional {0}, no stray or unclosed braces.
-        foreach (Enum member in AllMembers())
-        {
-            string template = MessageText.Template(member);
-            string withoutHoles = MessageText.Holes(template)
-                .Aggregate(template, (text, hole) => text.Replace($"{{{hole}}}", "", StringComparison.Ordinal));
-            Assert.That(withoutHoles, Does.Not.Contain("{").And.Not.Contain("}"),
-                $"{member.GetType().Name}.{member}: \"{template}\"");
-        }
+        var malformed = MessageTemplates.FindMalformed(MessageEnums);
+
+        string listed = string.Join("\n  ", malformed);
+        Assert.That(malformed, Is.Empty, $"Every brace belongs to a named hole:\n  {listed}");
     }
 
     /// <summary>The value for the cache-time message's one hole.</summary>
@@ -113,7 +104,7 @@ public class MessageEnumTests
     /// </summary>
     [Test]
     public void EveryHolesRecord_MatchesItsTemplate() =>
-        Assert.That(MessageHoles.Problems(MessageEnums), Is.Empty);
+        Assert.That(MessageHoles.FindProblems(MessageEnums), Is.Empty);
 
     /// <summary>
     /// The enums whose every member with holes names its record (ADR 0119); an enum joins when it is touched, and
@@ -132,12 +123,7 @@ public class MessageEnumTests
     [Test]
     public void InAnEnumWithItsHoles_EveryMemberWithHoles_NamesItsRecord()
     {
-        var missing = EnumsWithAllTheirHoles
-            .SelectMany(type => Enum.GetValues(type).Cast<Enum>())
-            .Where(member => MessageText.Holes(MessageText.Template(member)).Any())
-            .Where(member => member.GetType().GetField(member.ToString())!.GetCustomAttribute<HolesAttribute>() is null)
-            .Select(member => $"{member.GetType().Name}.{member}")
-            .ToList();
+        var missing = MessageHoles.FindMissing(EnumsWithAllTheirHoles);
 
         string listed = string.Join("\n  ", missing);
         Assert.That(missing, Is.Empty, $"Name its holes record with [Holes(typeof(…Holes))]:\n  {listed}");

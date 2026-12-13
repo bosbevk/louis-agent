@@ -174,7 +174,7 @@ test.
 | `RazorHasNoCodeTests` | No `@code` block in a `.razor`; its `PendingCode` list can only shrink |
 | `SkillsLayoutTests` | Every built-in prompt in its level's folder, embedded, a guide per toolset |
 | `HostMessageEnumTests` | Every host, pack and identity message has a template with well-formed holes |
-| `MessageEnumTests` | Every core message has a template; a record named by `[Holes]` matches it, and in an enum on its done list every member with holes names one ([ADR 0119](../adr/0119-declare-name-then-pass.md)) |
+| `MessageEnumTests` | Every core message has a template; a record named by `[Holes]` matches it, and in an enum on its done list every member with holes names one ([ADR 0119](../adr/0119-declare-name-then-pass.md)). It calls the checks in `LouisAgent.Abstractions.Testing` (`MessageHoles`, `MessageTemplates`), which a pack's or a product's own tests call the same way |
 | `OldWordsTests` | No file outside the kept places says "specialist" or "minion", and no `[Description]` does ([ADR 0133](../adr/0133-subagents-live-inside-their-agent.md)) |
 | `PackConvertibilityTests` | Every pack's tools fit MCP's shapes ([ADR 0028](../adr/0028-packs-stay-convertible-to-mcp.md)) |
 
@@ -184,8 +184,11 @@ The two ratchet lists (`Oversized`, `PendingCode`) take a file off when you spli
 
 The agent runs the tests on Linux in its containers, and CI runs on Ubuntu, while you may be on Windows. Build paths
 with `Path.Combine` or forward slashes, never a drive letter or a backslash, and compare text with the line endings
-normalised. A test that needs a tool the machine may lack (git, Python, the Mongo store) skips itself with
-`Assume.That` or `Assert.Ignore` and says why, rather than failing.
+normalised. A test that needs something the machine may lack (git, Python, the Mongo store, the right to make a
+symbolic link) asks for it through `Outside.Tool` or `Outside.Stack`, never a raw `Assume.That` or `Assert.Ignore`,
+which a rule test refuses. On your own machine a missing one skips the test, saying why; where `INTEGRATION_REQUIRED`
+is set, which is CI, a missing tool fails it. Such a test is an integration test, marked so and kept in an
+`*.IntegrationTests` project.
 
 ## Add a test project
 

@@ -58,7 +58,7 @@ public class SolutionLayoutTests
         "LouisAgent.Web.Docs.Tests", "LouisAgent.Web.Places.Tests", "LouisAgent.Diagrams.Tests",
         "LouisAgent.Web.Evals.Tests", "LouisAgent.Web.Evals.Public.Tests", "LouisAgent.Web.Budgets.Tests")]
     [TestCase("src/tests/evals", "LouisAgent.Evals.Tests", "LouisAgent.Evals.IntegrationTests")]
-    [TestCase("src/tests/shared", "LouisAgent.Testing")]
+    [TestCase("src/tests/shared", "LouisAgent.Testing", "LouisAgent.Abstractions.Testing")]
     [TestCase("src/tools", "LouisAgent.UsageProbe", "LouisAgent.FilmExport", "LouisAgent.DocDiagrams")]
     [TestCase("src/tests/tools", "LouisAgent.FilmExport.Tests", "LouisAgent.DocDiagrams.Tests")]
     [TestCase("src/tests/packages", "LouisAgent.Packages.IntegrationTests", "LouisAgent.Agents.Sample",
@@ -81,11 +81,11 @@ public class SolutionLayoutTests
         var lines = File.ReadAllLines(Path.Combine(TestPaths.RepoRoot, "louis-agent-solution.sln"));
 
         // Who sits in the group is the solution's nesting section; where each one is on disk is its own line.
-        string groupId = GroupId(lines, folder);
+        string groupId = FindGroupId(lines, folder);
         var nested = lines.Where(line => line.Trim().EndsWith($"= {groupId}"))
             .Select(line => line.Trim().Split(' ')[0]).ToHashSet();
         var found = lines.Where(line => line.StartsWith("Project(") && !line.Contains(SolutionFolder))
-            .Where(line => nested.Contains(IdOf(line)))
+            .Where(line => nested.Contains(ReadId(line)))
             .Select(line => line.Split('"')[5].Replace('\\', '/')).ToList();
 
         Assert.That(found, Is.EquivalentTo(projects.Select(name => $"{folder}/{name}/{name}.csproj")));
@@ -95,21 +95,22 @@ public class SolutionLayoutTests
     /// The id of the solution folder at this path. Names repeat (a product has its own <c>hosts</c>), so the group is
     /// found by walking down from the top, one nesting at a time.
     /// </summary>
-    private static string GroupId(string[] lines, string folder)
+    private static string FindGroupId(string[] lines, string folder)
     {
         var folders = lines.Where(line => line.StartsWith($"Project(\"{SolutionFolder}\")")).ToList();
         string? parent = null;
         foreach (string name in folder.Split('/'))
         {
             string? above = parent;
-            parent = IdOf(folders.Single(line => line.Split('"')[3] == name && ParentOf(lines, IdOf(line)) == above));
+            parent = ReadId(folders.Single(line =>
+                line.Split('"')[3] == name && FindParentId(lines, ReadId(line)) == above));
         }
 
         return parent!;
     }
 
     /// <summary>The solution folder this one is nested in, or null at the top.</summary>
-    private static string? ParentOf(string[] lines, string id) =>
+    private static string? FindParentId(string[] lines, string id) =>
         lines.Select(line => line.Trim()).Where(line => line.StartsWith($"{id} = "))
             .Select(line => line.Split(" = ")[1]).SingleOrDefault();
 
@@ -275,7 +276,7 @@ public class SolutionLayoutTests
         var lines = File.ReadAllLines(Path.Combine(TestPaths.RepoRoot, "louis-agent-solution.sln"));
 
         var groups = lines.Where(line => line.StartsWith($"Project(\"{SolutionFolder}\")"))
-            .Where(line => ParentOf(lines, IdOf(line)) is null)
+            .Where(line => FindParentId(lines, ReadId(line)) is null)
             .Select(line => line.Split('"')[3]);
         var folders = Directory.EnumerateDirectories(TestPaths.RepoRoot)
             .Where(HoldsMoreThanBuildOutput)
@@ -302,7 +303,7 @@ public class SolutionLayoutTests
         var projects = lines.Where(line => line.StartsWith("Project(") && !line.Contains(SolutionFolder))
             .Select(line => Path.Combine(TestPaths.RepoRoot, line.Split('"')[5].Replace('\\', '/')));
 
-        var missing = projects.SelectMany(project => LinkedFiles(project)
+        var missing = projects.SelectMany(project => ListLinkedFiles(project)
                 .Where(file => !File.Exists(Path.Combine(Path.GetDirectoryName(project)!, file)))
                 .Select(file => $"{Path.GetFileName(project)}: {file}"))
             .ToList();
@@ -311,7 +312,7 @@ public class SolutionLayoutTests
     }
 
     /// <summary>What a project file's <c>None</c> items name outside its own folder, wildcards left out.</summary>
-    private static IEnumerable<string> LinkedFiles(string project) =>
+    private static IEnumerable<string> ListLinkedFiles(string project) =>
         File.ReadAllLines(project).Select(line => line.Trim())
             .Where(line => line.StartsWith("<None Include=\"..", StringComparison.Ordinal))
             .Select(line => line.Split('"')[1].Replace('\\', '/'))
@@ -330,19 +331,19 @@ public class SolutionLayoutTests
         foreach (string line in lines.Select(line => line.Trim()))
         {
             // A group's own line opens it, and every file line after it is that group's, until the next project line.
-            if (line.StartsWith("Project(") && line.Contains(SolutionFolder)) group = IdOf(line);
+            if (line.StartsWith("Project(") && line.Contains(SolutionFolder)) group = ReadId(line);
             if (line.StartsWith("Project(") && !line.Contains(SolutionFolder))
             {
                 group = null;
                 string project = line.Split('"')[5].Replace('\\', '/');
-                string where = GroupPath(lines, ParentOf(lines, IdOf(line))!);
+                string where = SpellGroupPath(lines, FindParentId(lines, ReadId(line))!);
                 if (Path.GetDirectoryName(Path.GetDirectoryName(project))!.Replace('\\', '/') != where)
                     misplaced.Add($"{project} is in the group {where}");
             }
 
             if (group is null || line.StartsWith('{') || line.StartsWith("Project") || !line.Contains(" = ")) continue;
             string item = line.Split(" = ")[0].Replace('\\', '/');
-            string folder = GroupPath(lines, group);
+            string folder = SpellGroupPath(lines, group);
             if (Path.GetDirectoryName(item)!.Replace('\\', '/') != folder)
                 misplaced.Add($"{item} is in the group {folder}");
         }
@@ -351,12 +352,12 @@ public class SolutionLayoutTests
     }
 
     /// <summary>The path a solution folder's nesting spells, from the top.</summary>
-    private static string GroupPath(string[] lines, string id)
+    private static string SpellGroupPath(string[] lines, string id)
     {
-        string name = lines.Single(line => line.StartsWith("Project(") && IdOf(line) == id).Split('"')[3];
-        return ParentOf(lines, id) is { } parent ? $"{GroupPath(lines, parent)}/{name}" : name;
+        string name = lines.Single(line => line.StartsWith("Project(") && ReadId(line) == id).Split('"')[3];
+        return FindParentId(lines, id) is { } parent ? $"{SpellGroupPath(lines, parent)}/{name}" : name;
     }
 
     /// <summary>The id at the end of a solution file's project line.</summary>
-    private static string IdOf(string line) => line.Split('"')[^2];
+    private static string ReadId(string line) => line.Split('"')[^2];
 }

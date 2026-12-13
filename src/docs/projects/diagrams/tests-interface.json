@@ -1,7 +1,7 @@
 {
   "kind": "classes",
   "title": "The tests: the interface design",
-  "caption": "Two shared libraries, every test project referencing them and none another: fakes for the model, HTTP, identities, packs and the web, and fixtures for the web's snapshots.",
+  "caption": "Three shared libraries, every test project referencing them and none another: fakes for the model, HTTP, identities, packs and the web, a walk of the repository's own files, the checks on message enums, and fixtures for the web's snapshots.",
   "classes": {
     "types": [
       {
@@ -53,6 +53,39 @@
         ]
       },
       {
+        "id": "walk",
+        "name": "RepositoryWalk",
+        "kind": "static, never into another checkout or a link",
+        "members": [
+          "+EnumerateFolders(root)",
+          "+EnumerateFiles(root, pattern)"
+        ]
+      },
+      {
+        "id": "checks",
+        "name": "LouisAgent.Abstractions.Testing",
+        "kind": "the message checks, on the contracts alone",
+        "tone": "teal"
+      },
+      {
+        "id": "holes",
+        "name": "MessageHoles",
+        "kind": "static, problem lines",
+        "members": [
+          "+FindProblems(enums)",
+          "+FindMissing(enums)"
+        ]
+      },
+      {
+        "id": "templates",
+        "name": "MessageTemplates",
+        "kind": "static, problem lines",
+        "members": [
+          "+FindAbsent(enums)",
+          "+FindMalformed(enums)"
+        ]
+      },
+      {
         "id": "webtesting",
         "name": "LouisAgent.Web.Testing",
         "kind": "the web tests' library",
@@ -87,6 +120,10 @@
       { "from": "testing", "to": "web", "kind": "holds" },
       { "from": "testing", "to": "tools", "kind": "holds" },
       { "from": "testing", "to": "paths", "kind": "holds" },
+      { "from": "testing", "to": "walk", "kind": "holds" },
+      { "from": "testing", "to": "checks", "kind": "uses" },
+      { "from": "checks", "to": "holes", "kind": "holds" },
+      { "from": "checks", "to": "templates", "kind": "holds" },
       { "from": "webtesting", "to": "fixture", "kind": "holds" },
       { "from": "webtesting", "to": "snapshots", "kind": "holds" },
       { "from": "webtesting", "to": "js", "kind": "holds" }

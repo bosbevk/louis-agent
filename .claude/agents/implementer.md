@@ -50,8 +50,10 @@ use `dotnet` and the Edit tool.
 
 You run in the checkout your brief names: the main checkout unless the brief gives a worktree's path. Every read,
 edit, build, test and command runs inside that folder, with absolute paths into it, never in another checkout, not
-even for a first look. Rider's tools answer only for the checkout Rider has open, which is the main checkout, so in a
-worktree Rider hasn't opened, use the `dotnet` command line and the Edit tool, and say so. The session that started
+even for a first look. Rider may have several solutions open, a worktree among them, so every Rider tool call passes
+`rootFolder` as that checkout's path; an "Unable to determine the target project" answer lists the open ones, and is
+answered by passing it, never read as Rider being out of reach. Only when the checkout isn't among the open projects,
+use the `dotnet` command line and the Edit tool, and say so. The session that started
 you waits while you work. Change only the files the step needs. Never commit, stage, stash, reset, switch, check
 out, merge or push, and never touch a file outside the step, such as a local `docker-compose.yml` change that was
 there before you. A command that hangs is stopped, by its own process id, before you go on, and the report names it.

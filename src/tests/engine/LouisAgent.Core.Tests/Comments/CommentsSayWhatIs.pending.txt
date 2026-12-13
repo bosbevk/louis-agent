@@ -65,8 +65,6 @@ packs/tools/LouisAgent.Packs.Files/Documents/MarkdownTable.cs
 packs/tools/LouisAgent.Packs.Files/SearchHit.cs
 packs/tools/LouisAgent.Packs.Leads/Messages/LeadsMailText.cs
 packs/tools/LouisAgent.Packs.Leads/Sending/Lead.cs
-packs/tools/LouisAgent.Packs.Leads/Sending/ResendLeadSender.cs
-packs/tools/LouisAgent.Packs.Leads/Sending/ResendMessage.cs
 packs/tools/LouisAgent.Packs.Site/SitePack.cs
 packs/tools/LouisAgent.Packs.Site/Tools/Cards/OfferChoice.cs
 packs/tools/LouisAgent.Packs.Triage/Feed/IErrorFeed.cs
@@ -436,7 +434,6 @@ src/tests/engine/LouisAgent.Core.Tests/Delegation/SubSessions/Peers/PeerKeysTest
 src/tests/engine/LouisAgent.Core.Tests/Delegation/SubSessions/Peers/PeerTraceTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Delegation/SubSessions/Streams/SubSessionStreamTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Delegation/SubSessions/SubSessionUsageTests.cs
-src/tests/engine/LouisAgent.Core.Tests/Docs/Instructions/ClaudeMdSizeTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Docs/Instructions/SkillFilesTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Docs/OldWordsTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Hosting/Builder/BuilderNamesTests.cs
@@ -478,7 +475,6 @@ src/tests/engine/LouisAgent.Core.Tests/Prompting/SkillFilesTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Prompting/SkillsLayoutTests.cs
 src/tests/engine/LouisAgent.Core.Tests/RepeatedNames/NameScanTests.cs
 src/tests/engine/LouisAgent.Core.Tests/RepeatedNames/Scanning/CodeOnly.cs
-src/tests/engine/LouisAgent.Core.Tests/RepeatedNames/Scanning/EnumToStringScan.cs
 src/tests/engine/LouisAgent.Core.Tests/RepeatedNames/Scanning/NotAToolset.cs
 src/tests/engine/LouisAgent.Core.Tests/RepeatedNames/Scanning/SourceTree.cs
 src/tests/engine/LouisAgent.Core.Tests/RepeatedNames/Scanning/StringLiterals.cs
@@ -554,7 +550,6 @@ src/tests/hosts/LouisAgent.Api.Tests/Endpoints/Git/Output/GitOutputParserTests.c
 src/tests/hosts/LouisAgent.Api.Tests/Endpoints/Routing/Access/AgentKeyGateSignInTests.cs
 src/tests/hosts/LouisAgent.Api.Tests/Endpoints/Routing/ApiRoutesSnapshotTests.cs
 src/tests/hosts/LouisAgent.Api.Tests/Endpoints/Routing/ApiStartupTests.cs
-src/tests/hosts/LouisAgent.Api.Tests/Messages/ApiErrorMessageHolesTests.cs
 src/tests/hosts/LouisAgent.Api.Tests/Sessions/ApiRoleNamingTests.cs
 src/tests/hosts/LouisAgent.Api.Tests/Sessions/DelegationToolsetsTests.cs
 src/tests/hosts/LouisAgent.Api.Tests/Sessions/Opening/SessionRequestTests.cs
@@ -784,7 +779,6 @@ src/tests/web/LouisAgent.Web.Framework.Tests/SubagentWordTests.cs
 src/tests/web/LouisAgent.Web.Places.Tests/PlaceLayoutTests.cs
 src/tests/web/LouisAgent.Web.Testing/FixtureApi.cs
 src/tests/web/LouisAgent.Web.Testing/SessionStreamFixture.cs
-src/tests/web/LouisAgent.Web.Testing/Sites/SiteProject.cs
 src/tests/web/LouisAgent.Web.Testing/Snapshots.cs
 src/tests/web/LouisAgent.Web.Testing/Styles/SassStylesheet.cs
 src/tests/web/LouisAgent.Web.Testing/Styles/Sheets/CardNames.cs
@@ -980,7 +974,6 @@ src/tests/web/LouisAgent.Web.Tests/StreamEvents.cs
 src/tests/web/LouisAgent.Web.Tests/Testing/ContrastTests.cs
 src/tests/web/LouisAgent.Web.Tests/Testing/SassStylesheetTests.cs
 src/tests/web/LouisAgent.Web.Tests/Testing/SessionStreamFixtureTests.cs
-src/tests/web/LouisAgent.Web.Tests/Testing/SiteProjectTests.cs
 src/tests/web/LouisAgent.Web.Tests/Text/MarkdownTests.cs
 src/tests/web/LouisAgent.Web.Themes.Tests/AfterHours/AfterHoursInksTests.cs
 src/tests/web/LouisAgent.Web.Themes.Tests/AfterHours/AfterHoursSheetTests.cs
@@ -1003,9 +996,7 @@ src/tests/web/LouisAgent.Web.Themes.Tests/ThemesArtTests.cs
 src/tools/LouisAgent.DocDiagrams/DiagramSync.cs
 src/tools/LouisAgent.DocDiagrams/Mermaid/MermaidImport.cs
 src/tools/LouisAgent.DocDiagrams/Mermaid/MermaidLabel.cs
-src/tools/LouisAgent.DocDiagrams/Mermaid/Readers/MermaidClassReader.cs
 src/tools/LouisAgent.DocDiagrams/Mermaid/Readers/MermaidFlowReader.cs
-src/tools/LouisAgent.DocDiagrams/Mermaid/Readers/MermaidSequenceReader.cs
 src/tools/LouisAgent.DocDiagrams/Program.cs
 src/tools/LouisAgent.FilmExport/Cards/Pages/PageCardPage.cs
 src/tools/LouisAgent.FilmExport/Films/FilmSource.cs

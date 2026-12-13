@@ -1,5 +1,5 @@
 using LouisAgent.Packs.Git.Messages;
-using LouisAgent.Testing.Messages;
+using LouisAgent.Abstractions.Testing.Messages;
 
 namespace LouisAgent.Packs.Git.Tests.Messages;
 
@@ -9,8 +9,14 @@ namespace LouisAgent.Packs.Git.Tests.Messages;
 /// </summary>
 public class GitMessageHolesTests
 {
-    /// <summary>Each of git's texts with holes has a matching record.</summary>
+    /// <summary>Each of git's texts with holes names a record that matches its holes.</summary>
     [Test]
-    public void EveryMessageWithHoles_NamesItsRecord() =>
-        Assert.That(MessageHoles.Problems([typeof(GitToolMessage)]), Is.Empty);
+    public void EveryMessageWithHoles_NamesItsRecord()
+    {
+        Type[] messageEnums = [typeof(GitToolMessage)];
+
+        Assert.That(MessageHoles.FindProblems(messageEnums), Is.Empty);
+        var missing = MessageHoles.FindMissing(messageEnums);
+        Assert.That(missing, Is.Empty, string.Join(Environment.NewLine, missing));
+    }
 }

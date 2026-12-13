@@ -137,8 +137,8 @@ console's label: `tag: "MCP"` gives `[MCP] …`.
   does for the tools and the prompt. No two of them share a member name, and a test holds that. A deliberate
   change regenerates it ([golden files](../../docs/guides/write-tests.md#regenerate-a-golden-file)). Numbers in
   messages are invariant (`12,345`).
-- **A unit test checks every message enum** (`MessageEnumTests`): each member has a `[Description]`, its
-  template's holes are well formed, and its holes record matches the template.
+- **A unit test checks every message enum** (`MessageEnumTests`, with `LouisAgent.Abstractions.Testing`'s checks): a
+  `[Description]` each, well-formed holes, a holes record that matches, none missing.
 
 ### Logging
 

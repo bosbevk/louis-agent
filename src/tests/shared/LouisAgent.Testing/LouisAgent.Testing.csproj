@@ -22,6 +22,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\LouisAgent.Abstractions.Testing\LouisAgent.Abstractions.Testing.csproj" />
     <ProjectReference Include="..\..\..\engine\LouisAgent.Core.Web\LouisAgent.Core.Web.csproj" />
     <ProjectReference Include="..\..\..\engine\LouisAgent.Core\LouisAgent.Core.csproj" />
   </ItemGroup>

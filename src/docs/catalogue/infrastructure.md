@@ -55,11 +55,11 @@ want to know what an agent did.
 
 | Feature | What it does | Where it lives |
 | --- | --- | --- |
-| 28 packages | A project is a package only by saying `IsPackable`: the engine and its libraries, the contracts, the API and accounts, the web and accounts' web, the diagrams, six general packs, the session stream, the sample agent and the two test helpers | `Directory.Build.props`, `Directory.Build.targets` |
+| 29 packages | A project is a package only by saying `IsPackable`: the engine and its libraries, the contracts, the API and accounts, the web and accounts' web, the diagrams, six general packs, the session stream, the sample agent and the three test helpers | `Directory.Build.props`, `Directory.Build.targets` |
 | One version per package | MinVer reads each package's own tags | `Directory.Build.targets` |
 | A package carries what it needs | A web package brings its Sass and run-time files, so a product outside this repository builds | `Directory.Build.targets` |
 
-Here are the 28 packages one by one, so you can find the one a product needs. A product starts with
+Here are the 29 packages one by one, so you can find the one a product needs. A product starts with
 `LouisAgent.Core` and adds a provider; everything else is added as the product needs it.
 
 | Package | What it holds | Where it lives |
@@ -92,6 +92,7 @@ Here are the 28 packages one by one, so you can find the one a product needs. A 
 | `LouisAgent.Agents.Sample` | The smallest agent as one package with one `Add` method, to copy | `src/tests/packages/` |
 | `LouisAgent.Testing` | The shared fakes and `TestPaths`, for a product's own tests | `src/tests/shared/` |
 | `LouisAgent.Web.Testing` | What a site's component tests need | `src/tests/web/` |
+| `LouisAgent.Abstractions.Testing` | The checks on a product's message enums, which need only the contracts | `src/tests/shared/` |
 
 ## Docker and Azure
 

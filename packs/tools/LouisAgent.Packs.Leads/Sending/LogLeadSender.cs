@@ -1,5 +1,6 @@
 using LouisAgent.Abstractions.Logging;
 using LouisAgent.Packs.Leads.Messages;
+using LouisAgent.Packs.Leads.Messages.Holes.Log;
 using Microsoft.Extensions.Logging;
 
 namespace LouisAgent.Packs.Leads.Sending;
@@ -23,15 +24,17 @@ public sealed class LogLeadSender(ILogger<LogLeadSender> log) : ILeadSender
     /// <inheritdoc />
     public Task SendAsync(Lead lead, CancellationToken cancellationToken)
     {
-        var line = lead.Demonstration ? LeadsLogMessage.LoggedDemo : LeadsLogMessage.Logged;
-        log.Log(LogLevel.Information, line,
-            new
-            {
-                lead.Name,
-                lead.Contact,
-                lead.Wants,
-                At = lead.At.ToString("u")
-            }, tag: Tag);
+        string at = lead.At.ToString("u");
+
+        if (lead.Demonstration)
+        {
+            var demoHoles = new DemoLeadLoggedHoles(lead.Name, lead.Contact, lead.Wants, at);
+            log.Log(LogLevel.Information, LeadsLogMessage.LoggedDemo, demoHoles, tag: Tag);
+            return Task.CompletedTask;
+        }
+
+        var holes = new LeadLoggedHoles(lead.Name, lead.Contact, lead.Wants, at);
+        log.Log(LogLevel.Information, LeadsLogMessage.Logged, holes, tag: Tag);
         return Task.CompletedTask;
     }
 }

@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using LouisAgent.Testing.Repository;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -36,12 +37,22 @@ public partial class SafetyPageTests
     /// <summary>Where a path on the page is read from when it names none of the source roots.</summary>
     private const string EngineFolder = "src/engine";
 
-    /// <summary>The folders a build writes, which hold copies, not the code.</summary>
-    private static readonly HashSet<string> BuildFolders = ["bin", "obj", "node_modules"];
+    /// <summary>What a worktree's <c>.git</c> file holds: where its repository's history is kept.</summary>
+    private const string GitFileText = "gitdir: elsewhere";
 
     /// <summary>A section's two letters and a number: <c>AP1</c>, <c>HK12</c>, never <c>A1</c> or <c>ap1</c>.</summary>
     [GeneratedRegex("^[A-Z]{2}[0-9]+$")]
     private static partial Regex IdShape();
+
+    private string _root = "";
+
+    /// <summary>A new empty folder for a test to build its tree in.</summary>
+    [SetUp]
+    public void MakeTheRoot() => _root = Directory.CreateTempSubdirectory("safety-page-").FullName;
+
+    /// <summary>Takes the tree away again.</summary>
+    [TearDown]
+    public void DeleteTheRoot() => Directory.Delete(_root, recursive: true);
 
     /// <summary>Each guard on the page can be named by an id of its own.</summary>
     [Test]
@@ -100,7 +111,7 @@ public partial class SafetyPageTests
     public void EveryGuard_LivesWhereItsPathsSay()
     {
         var guards = SafetyGuard.Parse(File.ReadAllText(SafetyGuard.PagePath));
-        var repoPaths = ListRepoPaths();
+        var repoPaths = ListRepoPaths(TestPaths.RepoRoot);
 
         var missing = guards.SelectMany(guard => FindMissing(guard, repoPaths));
 
@@ -139,6 +150,22 @@ public partial class SafetyPageTests
     }
 
     /// <summary>
+    /// A checkout kept inside a source root, with a <c>.git</c> file at its top as a worktree has, holds no path of
+    /// ours, so a guard can't be found in its copy of the code.
+    /// </summary>
+    [Test]
+    public void APathInsideAnotherCheckout_IsNotListed()
+    {
+        foreach (string sourceRoot in SourceRoots) Directory.CreateDirectory(Path.Combine(_root, sourceRoot));
+        string worktree = Directory.CreateDirectory(Path.Combine(_root, "src", "other")).FullName;
+        File.WriteAllText(Path.Combine(worktree, ".git"), GitFileText);
+        File.WriteAllText(Path.Combine(worktree, "Gate.cs"), "");
+        File.WriteAllText(Path.Combine(_root, "src", "Kept.cs"), "");
+
+        Assert.That(ListRepoPaths(_root), Is.EquivalentTo(new[] { "src", "packs", "demos", "src/Kept.cs" }));
+    }
+
+    /// <summary>
     /// A path is a code span with a slash or a file's extension; a type's or a project's name is not.
     /// </summary>
     [TestCase("`LouisAgent.Core/Agent/Approvals/`, `ToolGate.cs`", "LouisAgent.Core/Agent/Approvals/|ToolGate.cs")]
@@ -154,7 +181,7 @@ public partial class SafetyPageTests
 
     /// <summary>The paths a guard names that aren't where the page's rule puts them, each with why.</summary>
     private static IEnumerable<string> FindMissing(SafetyGuard guard, IReadOnlySet<string> repoPaths) =>
-        guard.Paths.Select(path => WhyMissing(path, repoPaths))
+        guard.Paths.Select(path => ExplainMissing(path, repoPaths))
             .OfType<string>()
             .Select(why => $"{guard.Id}: {why}");
 
@@ -162,7 +189,7 @@ public partial class SafetyPageTests
     /// Nothing when the path is where the page says, else the path, and how many files a bare name matched when it
     /// wasn't one.
     /// </summary>
-    private static string? WhyMissing(string path, IReadOnlySet<string> repoPaths)
+    private static string? ExplainMissing(string path, IReadOnlySet<string> repoPaths)
     {
         string exact = path.TrimEnd('/');
         if (!exact.Contains('/'))
@@ -182,30 +209,16 @@ public partial class SafetyPageTests
     }
 
     /// <summary>
-    /// Every file and folder under the source roots, from the repo's root, never what a build left, a link, or a
-    /// clone kept inside the repo.
+    /// Every file and folder under the source roots, from the repo's root, never what a build left, a link, or
+    /// another checkout kept inside the repo.
     /// </summary>
-    private static HashSet<string> ListRepoPaths()
-    {
-        HashSet<string> paths = [];
-        Stack<string> folders = new(SourceRoots.Select(root => Path.Combine(TestPaths.RepoRoot, root)));
-        while (folders.Count > 0)
-        {
-            string folder = folders.Pop();
-            paths.Add(Path.GetRelativePath(TestPaths.RepoRoot, folder).Replace('\\', '/'));
-            foreach (string file in Directory.EnumerateFiles(folder))
-                paths.Add(Path.GetRelativePath(TestPaths.RepoRoot, file).Replace('\\', '/'));
-
-            // A build's folders repeat the source's names, a link may loop, and a clone's own .git marks files
-            // that aren't the repo's.
-            foreach (var child in new DirectoryInfo(folder).EnumerateDirectories()
-                         .Where(child => !BuildFolders.Contains(child.Name) && child.LinkTarget is null &&
-                                         !Directory.Exists(Path.Combine(child.FullName, ".git"))))
-                folders.Push(child.FullName);
-        }
-
-        return paths;
-    }
+    private static HashSet<string> ListRepoPaths(string repoRoot) =>
+    [
+        .. SourceRoots.Select(root => Path.Combine(repoRoot, root))
+            .SelectMany(folder => RepositoryWalk.EnumerateFolders(folder).Prepend(folder)
+                .Concat(RepositoryWalk.EnumerateFiles(folder, "*")))
+            .Select(path => Path.GetRelativePath(repoRoot, path).Replace('\\', '/'))
+    ];
 
     /// <summary>A cell that is no test, no gap and no planned mark, or says planned of a built guard.</summary>
     private static bool IsUnread(SafetyGuard guard) =>

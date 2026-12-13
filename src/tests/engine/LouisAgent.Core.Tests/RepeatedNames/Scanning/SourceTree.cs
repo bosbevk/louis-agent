@@ -24,7 +24,7 @@ public static class SourceTree
         var projects = new List<string>();
         foreach (string group in new[]
                  {
-                     "src/engine", "src/hosts", "src/web", "src/evals", "src/tools", "packs/tools", "packs/evals", "packs/web",
+                     "src/engine", "src/hosts", "src/web", "src/evals", "src/tools", "src/tests/shared", "packs/tools", "packs/evals", "packs/web",
                      "demos/louis-agent/web", "demos/louis-agent/hosts"
                  })
         {

@@ -9,17 +9,22 @@
 
 ![Publish the framework: tag a release, push more than three tags, the guard, and checking a release from outside](diagrams/publish-the-framework.svg)
 
-The framework ships as 28 NuGet packages on GitHub Packages, at `https://nuget.pkg.github.com/bosbevk/index.json`.
+The framework ships as 29 NuGet packages on GitHub Packages, at `https://nuget.pkg.github.com/bosbevk/index.json`.
 They are the projects a product built on the framework needs: the engine, the API and accounts, the web,
-the diagrams, the general packs, the two test helpers, and a sample agent that proves an agent installs from the
+the diagrams, the general packs, the three test helpers, and a sample agent that proves an agent installs from the
 others with one line. Each package has a version of its own, so releasing
 `LouisAgent.Core` doesn't move `LouisAgent.Web`. A product such as Puls takes them like any other NuGet package.
 
-Two of them have no release yet: `LouisAgent.Abstractions`, the contracts a pack, an identity and the engine share,
-and `LouisAgent.Core.Web.Abstractions`, the web's messages, choices and page readers. `LouisAgent.Core` references
-both, and `LouisAgent.Web`, `LouisAgent.Accounts` and the packs reference `LouisAgent.Abstractions`. So tag the two
-of them, on the same commit, before the next release of any package that references them, or its run stops on a
-package it can't find. Until that first tag, nothing depends on them at a published version.
+One of them has no release yet: `LouisAgent.Core.Web.Abstractions`, the web's messages, choices and page readers.
+`LouisAgent.Core`, `LouisAgent.Core.Web` and `LouisAgent.Packs.Web` reference it, so tag it before the next release
+of any of them, or that run stops on a package it can't find. `LouisAgent.Abstractions`, the contracts a pack, an identity and the engine share, is released
+at `0.1.0`.
+
+Of the three test helpers, `LouisAgent.Abstractions.Testing` is the one a product outside takes without core: it holds
+the checks on message enums and references only `LouisAgent.Abstractions`, so a product with no engine of ours can run
+them on its own enums. `LouisAgent.Testing` and `LouisAgent.Web.Testing` hold the fakes. `LouisAgent.Web.Testing`'s
+`SiteProject` calls `LouisAgent.Testing`'s `RepositoryWalk`, so the next tag of `LouisAgent.Web.Testing` goes with a
+tag of `LouisAgent.Testing` on the same commit.
 
 A release is a git tag. The tag is the package's name, a dash and the version, `LouisAgent.Core-0.2.0`, and it sits on
 a commit of `main`. Pushing it starts the *Publish packages* workflow, which packs that project, checks the packages
@@ -65,7 +70,7 @@ The first release of all 31 at `0.1.0` went out exactly this way.
 
 ## What stops a release
 
-**A tag that names no package.** The name before the first dash must be one of the 28 packable projects. A tag such
+**A tag that names no package.** The name before the first dash must be one of the 29 packable projects. A tag such
 as `LouisAgent.Site-1.0.0` names a project that isn't a package, and the run stops, naming it.
 
 **A dependency that isn't published.** A project reference becomes a package dependency on "this version or higher"
@@ -89,7 +94,7 @@ it.
 GitHub Packages asks for a token even for a public package. In a workflow, the run's `GITHUB_TOKEN` with
 `packages: read` is enough. On a PC, a personal access token with `read:packages` goes in the project's `nuget.config`.
 
-The repository's own tests make the same check without the feed: `LouisAgent.Packages.IntegrationTests` packs the 28
+The repository's own tests make the same check without the feed: `LouisAgent.Packages.IntegrationTests` packs the 29
 into a folder at a version of its own and runs an agent from them, on every pull request. The same tests check that
 the packages carry what a product needs besides their code, which the next part is about.
 

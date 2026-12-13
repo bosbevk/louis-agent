@@ -16,7 +16,7 @@ public sealed partial record SassStylesheet(string Project)
     private const string Tools = "tools/";
 
     /// <summary>The stylesheet of one of our web apps, by its project's name: a demo's or the framework's.</summary>
-    public static SassStylesheet Of(string project) => new(SiteProject.Folder(project));
+    public static SassStylesheet Of(string project) => new(SiteProject.FindFolder(project));
 
     private string Styles => Path.Combine(Project, "Styles");
 

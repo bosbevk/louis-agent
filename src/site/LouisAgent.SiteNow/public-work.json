@@ -154,6 +154,13 @@
     "Completed": "2026-12-06"
   },
   {
+    "Id": "CL95",
+    "Name": "CL95 · The message checks ship as LouisAgent.Abstractions.Testing on the contracts alone, every test named for a record checks none is missing, and the repository's walks skip a worktr",
+    "Status": "Done",
+    "Kind": "Cleanup",
+    "Completed": "2026-12-13"
+  },
+  {
     "Id": "FX281",
     "Name": "FX281 · The ACP server stops waiting for stdin on a stop and joins its requests on every way out; -32600 for a line that is no request",
     "Status": "Done",

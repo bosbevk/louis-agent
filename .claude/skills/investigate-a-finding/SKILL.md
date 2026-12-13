@@ -67,6 +67,8 @@ come first.
    brings its own fix, as a review's finding does, check the fix as well as the fault: does it close the path the
    scenario shows, what does it leave open, and what else would it change? A probe that showed the fault is run
    again against the fix where that is free.
+   An option that moves, renames or touches a file is held to ADR 0126's names, since "a touched file is always
+   fixed": a method not named as a verb is a finding of its own (CL95, 2026-12-13).
 6. **Ask whether it is a choice at all.** When our rules already settle it (an ADR, a design rule, a test that
    holds the rule) and every option the rules allow would change the same thing, it is a fix, not a choice, as
    `/put-a-finding` says of an answer already named. Say so, with the rule and its link, and give the claims

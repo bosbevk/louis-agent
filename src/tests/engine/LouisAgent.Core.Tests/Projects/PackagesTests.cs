@@ -1,4 +1,5 @@
 using LouisAgent.Core.Tests.Layout.Reading;
+using LouisAgent.Core.Tests.RepeatedNames.Scanning;
 
 namespace LouisAgent.Core.Tests.Projects;
 
@@ -23,7 +24,8 @@ public class PackagesTests
         "LouisAgent.Api.Contracts", "LouisAgent.Web", "LouisAgent.Web.Accounts",
         "LouisAgent.Diagrams", "LouisAgent.Diagrams.Engine", "LouisAgent.Packs.Calculator",
         "LouisAgent.Packs.DotNet", "LouisAgent.Packs.Files", "LouisAgent.Packs.Git", "LouisAgent.Packs.Shell",
-        "LouisAgent.Packs.Web", "LouisAgent.Testing", "LouisAgent.Web.Testing"
+        "LouisAgent.Packs.Web", "LouisAgent.Testing", "LouisAgent.Web.Testing",
+        "LouisAgent.Abstractions.Testing"
     ];
 
     /// <summary>The shared build file a package that holds Sass carries, beside the web projects it serves.</summary>
@@ -33,7 +35,7 @@ public class PackagesTests
     /// Every project file under the repository's three roots, by its name and its text; a sample the coding agent
     /// works on may stand twice, so a name is not a key.
     /// </summary>
-    private static List<KeyValuePair<string, string>> Projects() =>
+    private static List<KeyValuePair<string, string>> ReadProjects() =>
     [
         .. new[] { "src", "packs", "demos" }
             .SelectMany(root => Directory.EnumerateFiles(Path.Combine(TestPaths.RepoRoot, root), "*.csproj",
@@ -46,10 +48,28 @@ public class PackagesTests
     [Test]
     public void TheListed_AndNoOther_ArePackable()
     {
-        var packable = Projects().Where(project => project.Value.Contains("<IsPackable>true</IsPackable>"))
+        var packable = ReadProjects().Where(project => project.Value.Contains("<IsPackable>true</IsPackable>"))
             .Select(project => project.Key);
 
         Assert.That(packable, Is.EquivalentTo(Packages));
+    }
+
+    /// <summary>
+    /// The message checks stand apart from the shared fakes so a product outside takes them without core or a test
+    /// framework: the project file's own items are one project, the contracts, and no package.
+    /// </summary>
+    [Test]
+    public void TheMessageChecks_ReferenceOnlyTheContracts()
+    {
+        string path = Path.Combine(TestPaths.RepoRoot, "src", "tests", "shared", "LouisAgent.Abstractions.Testing",
+            "LouisAgent.Abstractions.Testing.csproj");
+        string text = File.Exists(path) ? File.ReadAllText(path) : "<Project />";
+        var references = ProjectFile.Parse(text, SourceTree.Relative(path)).Dependencies
+            .Where(dependency => dependency.Kind is DependencyKind.ProjectReference or DependencyKind.PackageReference)
+            .Select(dependency => $"{dependency.Kind} {dependency.Target}").ToList();
+
+        Assert.That(references, Is.EqualTo(new[] { $"{DependencyKind.ProjectReference} LouisAgent.Abstractions" }),
+            "the message checks reference the contracts alone, no other project and no package");
     }
 
     /// <summary>
@@ -61,7 +81,7 @@ public class PackagesTests
     public void EachPackage_IsTaggedByItsOwnName()
     {
         string targets = File.ReadAllText(Path.Combine(TestPaths.RepoRoot, "Directory.Build.targets"));
-        var ownPrefix = Projects().Where(project => project.Value.Contains("<MinVerTagPrefix>"))
+        var ownPrefix = ReadProjects().Where(project => project.Value.Contains("<MinVerTagPrefix>"))
             .Select(project => project.Key);
 
         Assert.Multiple(() =>

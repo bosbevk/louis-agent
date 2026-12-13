@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Packs.Triage.Messages.Holes.Cases;
+using LouisAgent.Packs.Triage.Messages.Holes.Departments;
 using LouisAgent.Packs.Triage.Messages.Holes.Runs;
 
 namespace LouisAgent.Packs.Triage.Messages;
@@ -50,5 +51,6 @@ public enum TriageToolMessage
     [Description(
         "'{Name}' in {File} is not a department name, or repeats one: letters, digits, dashes and underscores, " +
         "each once.")]
+    [Holes(typeof(BadDepartmentHoles))]
     BadDepartment,
 }
