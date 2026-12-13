@@ -569,14 +569,23 @@ in the create handler hold that (`ModelGate`), and both run before anything is m
 before a visitor's request is narrowed, because the narrowing would otherwise drop the pair without a word. An
 opening the door let in that names another pair is refused unless it is an operator's run: a keyed one is told to
 send its run tag, anyone else that only the operator may. The second runs once the chat's owner is known. Another
-pair passes only when the call brought the key, the chat isn't tagged `open-door`, and it answers to the key alone. A
-chat asked for from another takes its parent's owner, read from the store when the parent can't open, so the chats
-and lookups a signed-in person's chat or a visitor's asks for are held to the default too, even when the agent that
-asks brings the key. Each refusal is a 400 that names the default pair, the one pair the caller may open, and a chat
-is never moved onto it quietly. When a stored chat comes back, who it answers to is read first, from how it opened,
-so a stranger's call opens nothing and logs nothing. For its owner, the gate asks once more: a visitor's chat or a
-person's stored on a pair other than the default answers as gone, a `404` with the same warning as a pair the host
-no longer has, while a chat the key alone reaches keeps the pair it was stored on.
+pair passes only when the call brought the key and the chat isn't held to the default. A chat is held when it is
+tagged `open-door`, when it answers to someone besides the key, or when its create said `default_pair_only`. A chat
+asked for from another takes its parent's owner, read from the store when the parent can't open, so the chats and
+lookups a signed-in person's chat or a visitor's asks for on this server are held to the default too, even when the
+agent that asks brings the key. On another server the parent can't be found, so the mark travels instead: every turn
+of a held chat is marked held, and each agent it asks is opened with `default_pair_only`. The partner then keeps that
+child on its own default, and the child's turns are held as well, so the agents it asks in turn stay there too. The
+asking side doesn't wait for the partner's answer either: in a held turn, core refuses a pair other than its own
+host's default before anything is sent. Each refusal is a 400 that names the default pair, the one pair the caller
+may open, and a chat is never moved onto it quietly. An operator's run that the door narrows keeps the mark, since it
+only narrows.
+
+When a stored chat comes back, who it answers to is read first, from how it opened, so a stranger's call opens nothing
+and logs nothing. For its owner, the gate asks once more, from the same opening: a held chat (a visitor's, a person's,
+or one opened with `default_pair_only`, which the store keeps) stored on a pair other than the default answers as gone,
+a `404` with the same warning as a pair the host no longer has, while a chat only the key reaches and not held keeps
+the pair it was stored on.
 
 The door's list of the sessions it let in lives in memory, so a restart forgets it, while the sessions themselves
 come back from the store. So the door asks the host about a session it didn't let in, in memory or in the store. One

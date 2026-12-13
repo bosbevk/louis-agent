@@ -76,7 +76,7 @@ per session.
 
 | Endpoint | Request | Reply |
 |---|---|---|
-| `POST /v1/sessions` | All optional. `task`, `run`, `service`: tags every usage record of the session (the orchestrator sends `fix:<error id>`, its run id and the service); each at most `Api:Limits:TagLength` printable characters, 200 by default. `toolsets`: the toolsets the session loads and keeps (F5; none gives `skills`). `role`: a built-in one at the session's level (F21, CL8: a mode such as `puls/voice-af` at depth 0; none gives the default mode, `louis-agent/voice`, CL9). `model` and `effort`: the pair the session runs on, such as `haiku` and `low`, both or neither (none gives the instance's own pair); only the operator's own chat may name a pair other than the default. `location` and `time_zone` (IANA): where the user is (F22). `depth` (0 or 1) and `parent` are sent by `AskAgent` for a sub-session | `201` with `Location: /v1/sessions/{id}` and `{ "session_id", "created_at", "toolsets", "depth", "role", "model", "effort", "task", "run", "service", "parent" }`; a `400` for an unknown toolset, role, pair or time zone, for half a pair, and for a pair the caller may not open |
+| `POST /v1/sessions` | All optional. `task`, `run`, `service`: tags every usage record of the session (the orchestrator sends `fix:<error id>`, its run id and the service); each at most `Api:Limits:TagLength` printable characters, 200 by default. `toolsets`: the toolsets the session loads and keeps (F5; none gives `skills`). `role`: a built-in one at the session's level (F21, CL8: a mode such as `puls/voice-af` at depth 0; none gives the default mode, `louis-agent/voice`, CL9). `model` and `effort`: the pair the session runs on, such as `haiku` and `low`, both or neither (none gives the instance's own pair); only the operator's own chat may name a pair other than the default. `default_pair_only`: `true` holds the session, and every agent it asks, to the host's default pair; `AskAgent` sends it from a chat held to the default, and any caller may, since it only narrows. `location` and `time_zone` (IANA): where the user is (F22). `depth` (0 or 1) and `parent` are sent by `AskAgent` for a sub-session | `201` with `Location: /v1/sessions/{id}` and `{ "session_id", "created_at", "toolsets", "depth", "role", "model", "effort", "task", "run", "service", "parent" }`; a `400` for an unknown toolset, role, pair or time zone, for half a pair, and for a pair the caller may not open |
 | `POST /v1/sessions/{id}/messages` | `{ "message": "…", "attachments": [{ "name", "content" }] }`; each attachment is cut at `Api:Limits:AttachmentCharacters`, 100,000 characters by default, as the session keeps it; `"carryOn": true` with no words carries the answer on after the chat was let past its ask budget, the API asking the model to carry on from where it stopped (F7.3) | Server-Sent Events (below) |
 | `POST /v1/sessions/{id}/cancel` | — | `{ "cancelled": true }`; the stream ends with stop reason `cancelled` |
 | `GET /v1/sessions/{id}/approvals` | — | `{ "approvals": [{ "request_id", "stage", "outcome" }] }`: every request for approval the chat asked, in order, its `stage` `waiting`, `answered` (kept while its set waits) or `done` (settled in the history), and its `outcome` `approved`, `approved_for_this_chat`, `rejected` or `written_over`, none while it waits; read while no turn runs, so `409` during one, `404` for an unknown session. A client's cards show this, never a decision of their own |
@@ -407,11 +407,16 @@ header, `metadata.model` and `metadata.effort`, and that is the pair an ask runs
 refused, naming this server's pairs; an agent on another server is sent no pair and runs on that server's own default.
 For an agent on this server the pair must be one it runs, or the ask is refused naming those it does, and half a pair, an effort that
 isn't one, or a pair named for a lookup agent is refused too. In a chat a visitor opened, the file's pair is set aside and
-the server's default runs, and an ask that names another pair is refused. A conversation this chat already keeps with an
-agent goes on only on the pair it was opened on: an ask with no pair carries on, and an ask naming another is refused.
+the server's default runs. A chat held to the default, which is a visitor's, a signed-in person's or one opened with
+`default_pair_only`, asks only on that default: an ask that names another pair is refused, an agent whose file names
+another is refused rather than moved, and so is a lookup agent whose model runs on another pair, all before anything
+is sent. A conversation this chat already keeps with an agent goes on only on the pair it was opened on: an ask with no
+pair carries on, and an ask naming another is refused.
 
 Then it opens `POST /v1/sessions` on that server, or on `self` for this same API. It sends the identity, the role,
-the pair, `depth: 1`, the parent turn (`{session}#{turn}`) and the user's place. The asked agent's own files decide its toolsets,
+the pair, `depth: 1`, the parent turn (`{session}#{turn}`) and the user's place, and from a held chat
+`default_pair_only`, so another server, which can't look up the parent, still keeps the child on its own default and
+holds the child's own asks there too. The asked agent's own files decide its toolsets,
 never the asker. It sends the message with the attachments the model named, and those come from the session, never
 through the model's output.
 

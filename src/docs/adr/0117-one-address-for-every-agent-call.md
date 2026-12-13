@@ -168,7 +168,8 @@ Louis: "we can either pass it or specify it in the file, and our tools should fo
 - **A kept conversation keeps its pair.** A chat's kept conversation with an agent goes on only on the pair it was
   opened on; an ask with no pair carries on, and one naming another is refused.
 - **Another server answers for itself.** An ask of an agent on another server sends the pair the ask named, else none,
-  and that server runs its own default.
+  and that server runs its own default. A held chain's mark travels with the create, and the partner holds it to its
+  default (amended 2026-12-13, F199).
 
 ## Consequences
 
