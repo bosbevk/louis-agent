@@ -435,7 +435,6 @@ src/tests/engine/LouisAgent.Core.Tests/Delegation/SubSessions/Peers/PeerKeysTest
 src/tests/engine/LouisAgent.Core.Tests/Delegation/SubSessions/Peers/PeerTraceTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Delegation/SubSessions/Streams/SubSessionStreamTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Delegation/SubSessions/SubSessionUsageTests.cs
-src/tests/engine/LouisAgent.Core.Tests/Docs/Instructions/ClaudeMdSizeTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Docs/Instructions/SkillFilesTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Docs/OldWordsTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Hosting/Builder/BuilderNamesTests.cs
@@ -781,7 +780,6 @@ src/tests/web/LouisAgent.Web.Framework.Tests/SubagentWordTests.cs
 src/tests/web/LouisAgent.Web.Places.Tests/PlaceLayoutTests.cs
 src/tests/web/LouisAgent.Web.Testing/FixtureApi.cs
 src/tests/web/LouisAgent.Web.Testing/SessionStreamFixture.cs
-src/tests/web/LouisAgent.Web.Testing/Sites/SiteProject.cs
 src/tests/web/LouisAgent.Web.Testing/Snapshots.cs
 src/tests/web/LouisAgent.Web.Testing/Styles/SassStylesheet.cs
 src/tests/web/LouisAgent.Web.Testing/Styles/Sheets/CardNames.cs
@@ -977,7 +975,6 @@ src/tests/web/LouisAgent.Web.Tests/StreamEvents.cs
 src/tests/web/LouisAgent.Web.Tests/Testing/ContrastTests.cs
 src/tests/web/LouisAgent.Web.Tests/Testing/SassStylesheetTests.cs
 src/tests/web/LouisAgent.Web.Tests/Testing/SessionStreamFixtureTests.cs
-src/tests/web/LouisAgent.Web.Tests/Testing/SiteProjectTests.cs
 src/tests/web/LouisAgent.Web.Tests/Text/MarkdownTests.cs
 src/tests/web/LouisAgent.Web.Themes.Tests/AfterHours/AfterHoursInksTests.cs
 src/tests/web/LouisAgent.Web.Themes.Tests/AfterHours/AfterHoursSheetTests.cs

@@ -1,6 +1,9 @@
 # Every image is built with the repository root as its context, so this file - not one in a demo's docker/ - decides
 # what reaches the build. Secrets, git history, build output and local state stay out.
 .git
+# Claude Code's instructions, and its worktrees: each worktree is a whole copy of the repository, with its own secrets
+# and build output, which must never reach an image. No image builds from anything here.
+.claude
 .idea
 .vs
 .vscode

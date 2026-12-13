@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using LouisAgent.Abstractions.Guardrails.Workspace;
+using LouisAgent.Testing.Repository;
 
 namespace LouisAgent.Coding.Tests.Host;
 
@@ -13,6 +14,15 @@ public class BuildContextTests
     private static readonly string[] ComposeFiles =
         ["demos/louis-agent/docker/docker-compose.yml", "src/site/docker/docker-compose.yml"];
 
+    /// <summary>The name of the ignore file Docker reads at a build context's top.</summary>
+    private const string RootIgnoreName = ".dockerignore";
+
+    /// <summary>A build context's folder, as a compose file names it.</summary>
+    private const string ContextKey = "context:";
+
+    /// <summary>What a worktree's <c>.git</c> file holds: where its repository's history is kept.</summary>
+    private const string GitFileText = "gitdir: elsewhere";
+
     /// <summary>Files that sit in the stacks' old secrets folders, by the names the settings scripts wrote.</summary>
     private static readonly string[] SecretFiles =
     [
@@ -22,16 +32,16 @@ public class BuildContextTests
     ];
 
     /// <summary>The names of files the stacks' doors call a secret, read from their shared module.</summary>
-    private static Regex DoorsSecretName => DoorsPattern("SecretFileName");
+    private static Regex DoorsSecretName => ReadDoorsPattern("SecretFileName");
 
     /// <summary>The names of the templates the doors let pass, read from the same module.</summary>
-    private static Regex DoorsTemplateName => DoorsPattern("ExampleName");
+    private static Regex DoorsTemplateName => ReadDoorsPattern("ExampleName");
 
     /// <summary>Whether the doors take the file for a template, which holds no secret.</summary>
     private static bool IsDoorsTemplate(string path) => DoorsTemplateName.IsMatch(Path.GetFileName(path));
 
     /// <summary>One of the module's name patterns, as PowerShell's -match reads it.</summary>
-    private static Regex DoorsPattern(string variable)
+    private static Regex ReadDoorsPattern(string variable)
     {
         string path = Path.Combine(TestPaths.RepoRoot, "src/tools/StackSecrets/StrayScan.psm1");
         string module = File.ReadAllText(path);
@@ -43,7 +53,17 @@ public class BuildContextTests
 
     /// <summary>The repository root's ignore file.</summary>
     private static DockerIgnore RootIgnore =>
-        DockerIgnore.Parse(File.ReadAllText(Path.Combine(TestPaths.RepoRoot, ".dockerignore")));
+        DockerIgnore.Parse(File.ReadAllText(Path.Combine(TestPaths.RepoRoot, RootIgnoreName)));
+
+    private string _root = "";
+
+    /// <summary>A new empty folder for a test to build its tree in.</summary>
+    [SetUp]
+    public void MakeTheRoot() => _root = Directory.CreateTempSubdirectory("build-context-").FullName;
+
+    /// <summary>Takes the tree away again.</summary>
+    [TearDown]
+    public void DeleteTheRoot() => Directory.Delete(_root, recursive: true);
 
     /// <summary>
     /// The stacks' images are built from the root, and any other folder they build from holds no secrets.
@@ -53,9 +73,9 @@ public class BuildContextTests
     {
         // Each context's folder, as compose reads it: relative to the compose file's own folder.
         var contexts = ComposeFiles.SelectMany(file => File.ReadAllLines(Path.Combine(TestPaths.RepoRoot, file))
-                .Select(line => line.Trim()).Where(line => line.StartsWith("context:", StringComparison.Ordinal))
+                .Select(line => line.Trim()).Where(line => line.StartsWith(ContextKey, StringComparison.Ordinal))
                 .Select(line => Path.GetFullPath(Path.Combine(TestPaths.RepoRoot, Path.GetDirectoryName(file)!,
-                    line["context:".Length..].Trim()))))
+                    line[ContextKey.Length..].Trim()))))
             .Distinct()
             .ToArray();
         string root = Path.GetFullPath(TestPaths.RepoRoot).TrimEnd(Path.DirectorySeparatorChar);
@@ -199,13 +219,42 @@ public class BuildContextTests
     [Test]
     public void NoDockerfile_HasAnIgnoreFileOfItsOwn()
     {
-        // A Dockerfile's own ignore file, beside it, would win over the root's for that image.
-        var ownIgnores = Directory.EnumerateFiles(TestPaths.RepoRoot, "*.dockerignore", SearchOption.AllDirectories)
-            .Select(file => Path.GetRelativePath(TestPaths.RepoRoot, file).Replace('\\', '/'))
-            .Where(file => file != ".dockerignore" && !file.Contains("/bin/") && !file.Contains("/obj/"));
-
-        Assert.That(ownIgnores, Is.Empty);
+        Assert.That(ListOwnIgnoreFiles(TestPaths.RepoRoot), Is.Empty);
     }
+
+    /// <summary>
+    /// A worktree is a whole other copy of the repository, so its root ignore file is no image's own, while one
+    /// beside a Dockerfile still is.
+    /// </summary>
+    [Test]
+    public void AWorktreesIgnoreFile_IsNoImagesOwn()
+    {
+        File.WriteAllText(Path.Combine(_root, RootIgnoreName), "");
+        string worktree = Directory.CreateDirectory(Path.Combine(_root, ".claude", "worktrees", "other")).FullName;
+        File.WriteAllText(Path.Combine(worktree, ".git"), GitFileText);
+        File.WriteAllText(Path.Combine(worktree, RootIgnoreName), "");
+        string images = Directory.CreateDirectory(Path.Combine(_root, "docker")).FullName;
+        File.WriteAllText(Path.Combine(images, "Dockerfile.api.dockerignore"), "");
+
+        Assert.That(ListOwnIgnoreFiles(_root), Is.EqualTo(new[] { "docker/Dockerfile.api.dockerignore" }));
+    }
+
+    /// <summary>
+    /// A worktree is a whole copy of the repository, its own secrets too, so nothing under .claude reaches a build.
+    /// </summary>
+    [Test]
+    public void AWorktree_IsLeftOutOfTheBuild()
+    {
+        Assert.That(RootIgnore.LeavesOut(".claude/worktrees/x/README.md"), Is.True);
+    }
+
+    /// <summary>
+    /// Every ignore file but the root's: a Dockerfile's own, beside it, would win over the root's for that image.
+    /// </summary>
+    private static IEnumerable<string> ListOwnIgnoreFiles(string root) =>
+        RepositoryWalk.EnumerateFiles(root, $"*{RootIgnoreName}")
+            .Select(file => Path.GetRelativePath(root, file).Replace('\\', '/'))
+            .Where(file => file != RootIgnoreName);
 
     /// <summary>
     /// Our reading of an ignore rule leaves out the same paths Docker's does, so the checks above are true.

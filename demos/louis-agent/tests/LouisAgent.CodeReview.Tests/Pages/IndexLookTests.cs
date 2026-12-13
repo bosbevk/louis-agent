@@ -11,6 +11,6 @@ public class IndexLookTests
     /// <summary>What the page writes is what the site's areas say.</summary>
     [Test]
     public void ThePage_WritesTheLookTheAreasGive() =>
-        Assert.That(IndexLook.Of(SiteProject.Folder("LouisAgent.CodeReview")),
+        Assert.That(IndexLook.Of(SiteProject.FindFolder("LouisAgent.CodeReview")),
             Is.EqualTo(IndexLook.For(CodeReviewAreas.Name)));
 }
