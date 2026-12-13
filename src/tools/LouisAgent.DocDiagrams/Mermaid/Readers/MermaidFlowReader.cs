@@ -115,7 +115,7 @@ public static class MermaidFlowReader
     /// <summary>A subgraph's header as its group: an id and a label, or words that are both.</summary>
     private static GraphGroup Header(string header)
     {
-        var box = new MermaidChain(header).Box();
+        var box = new MermaidChain(header).ReadBox();
         if (box.Label is { } label) return new GraphGroup(box.Id, label.Replace('\n', ' '));
         return header.Contains(' ')
             ? new GraphGroup(new string([.. header.Where(char.IsLetterOrDigit)]), header)

@@ -23,6 +23,7 @@ public enum DocDiagramsUserText
     [Description("{Written} written, {Unchanged} unchanged, {Stale} stale, {Failed} that can't be drawn.")]
     Summary,
 
+    [Holes(typeof(UnreadMermaidHoles))]
     [Description("This Mermaid line can't be read: {Line}")]
     UnreadMermaid,
 

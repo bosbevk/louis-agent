@@ -1001,9 +1001,7 @@ src/tests/web/LouisAgent.Web.Themes.Tests/ThemesArtTests.cs
 src/tools/LouisAgent.DocDiagrams/DiagramSync.cs
 src/tools/LouisAgent.DocDiagrams/Mermaid/MermaidImport.cs
 src/tools/LouisAgent.DocDiagrams/Mermaid/MermaidLabel.cs
-src/tools/LouisAgent.DocDiagrams/Mermaid/Readers/MermaidClassReader.cs
 src/tools/LouisAgent.DocDiagrams/Mermaid/Readers/MermaidFlowReader.cs
-src/tools/LouisAgent.DocDiagrams/Mermaid/Readers/MermaidSequenceReader.cs
 src/tools/LouisAgent.DocDiagrams/Program.cs
 src/tools/LouisAgent.FilmExport/Cards/Pages/PageCardPage.cs
 src/tools/LouisAgent.FilmExport/Films/FilmSource.cs

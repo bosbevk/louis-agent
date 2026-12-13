@@ -3,11 +3,12 @@ using LouisAgent.Diagrams.Sequence.Spec;
 using LouisAgent.Diagrams.Sequence.Spec.Steps;
 using LouisAgent.Diagrams.Sources;
 using LouisAgent.DocDiagrams.Messages;
+using LouisAgent.DocDiagrams.Messages.Holes;
 
 namespace LouisAgent.DocDiagrams.Mermaid.Readers;
 
 /// <summary>
-/// Reads a docs Mermaid sequence diagram, once, into a sequence diagram's records (CL60.3): its participants and
+/// Reads a docs Mermaid sequence diagram, once, into a sequence diagram's records: its participants and
 /// actors, its calls and replies, its notes, and its loop, opt and alt blocks with their else cases, nested. A line it
 /// doesn't know is refused, naming it, so nothing drops out of the picture unseen.
 /// </summary>
@@ -22,7 +23,12 @@ public static class MermaidSequenceReader
 
     /// <summary>The words that open a block, and the kind each opens.</summary>
     private static readonly Dictionary<string, BlockKind> Opens =
-        new(StringComparer.Ordinal) { ["loop"] = BlockKind.Loop, ["opt"] = BlockKind.Opt, ["alt"] = BlockKind.Alt };
+        new(StringComparer.Ordinal)
+        {
+            ["loop"] = BlockKind.Loop,
+            ["opt"] = BlockKind.Opt,
+            ["alt"] = BlockKind.Alt
+        };
 
     /// <summary>The sequence diagram as a sequence with this title.</summary>
     public static DiagramSource Read(string block, string title)
@@ -58,22 +64,22 @@ public static class MermaidSequenceReader
 
             if (word == "else" && open.Count > 0)
             {
-                open.Peek().Else(MermaidLabel.Text(rest));
+                open.Peek().StartCase(MermaidLabel.Text(rest));
                 continue;
             }
 
             if (line == "end" && open.Count > 0)
             {
-                var closed = open.Pop().Step();
+                var closed = open.Pop().Finish();
                 (open.Count == 0 ? top : open.Peek().Current).Add(closed);
                 continue;
             }
 
             bool note = word.Equals("Note", StringComparison.OrdinalIgnoreCase);
-            steps.Add(note ? Note(line, rest, heads) : Message(line, heads));
+            steps.Add(note ? ReadNote(line, rest, heads) : ReadMessage(line, heads));
         }
 
-        if (open.Count > 0) throw Unread("end");
+        if (open.Count > 0) throw MakeUnreadException("end");
         return new DiagramSource(DiagramKind.Sequence, title, Sequence: new SequenceSpec(heads, top, numbered));
     }
 
@@ -106,10 +112,10 @@ public static class MermaidSequenceReader
     }
 
     /// <summary>A note: <c>over A,B</c>, <c>right of A</c> or <c>left of A</c>, its words after the colon.</summary>
-    private static NoteStep Note(string line, string rest, List<Participant> heads)
+    private static NoteStep ReadNote(string line, string rest, List<Participant> heads)
     {
         int colon = rest.IndexOf(':');
-        if (colon < 0) throw Unread(line);
+        if (colon < 0) throw MakeUnreadException(line);
         string where = rest[..colon].Trim();
         foreach (string place in new[] { "over ", "right of ", "left of " })
             if (where.StartsWith(place, StringComparison.Ordinal))
@@ -121,7 +127,7 @@ public static class MermaidSequenceReader
     }
 
     /// <summary>A call or a reply: the first arrow on the line between two ids, its words after the colon.</summary>
-    private static SequenceStep Message(string line, List<Participant> heads)
+    private static SequenceStep ReadMessage(string line, List<Participant> heads)
     {
         int colon = line.IndexOf(':');
         string ends = colon < 0 ? line : line[..colon];
@@ -133,19 +139,22 @@ public static class MermaidSequenceReader
 
             // An activation mark (+ or -) after the arrow says nothing the drawing shows.
             string from = ends[..at].Trim(), to = ends[(at + arrow.Length)..].Trim().TrimStart('+', '-');
-            if (from.Length == 0 || to.Length == 0) throw Unread(line);
+            if (from.Length == 0 || to.Length == 0) throw MakeUnreadException(line);
             (from, to) = (Join(heads, from), Join(heads, to));
             return arrow.StartsWith("--", StringComparison.Ordinal)
                 ? new ReplyStep(from, to, text)
                 : new MessageStep(from, to, text);
         }
 
-        throw Unread(line);
+        throw MakeUnreadException(line);
     }
 
     /// <summary>The line can't be read, said with the line.</summary>
-    private static InvalidDataException Unread(string line) =>
-        new(MessageText.Format(DocDiagramsUserText.UnreadMermaid, new { Line = line }));
+    private static InvalidDataException MakeUnreadException(string line)
+    {
+        var unreadLine = new UnreadMermaidHoles(line);
+        return new InvalidDataException(MessageText.Format(DocDiagramsUserText.UnreadMermaid, unreadLine));
+    }
 
     /// <summary>A block still open: its kind, its label, its own steps and each else case's after them.</summary>
     private sealed class Frame(BlockKind kind, string label)
@@ -159,10 +168,10 @@ public static class MermaidSequenceReader
         public List<SequenceStep> Current => _cases.Count == 0 ? _steps : _cases[^1].Steps;
 
         /// <summary>An else starts the next case.</summary>
-        public void Else(string caseLabel) => _cases.Add((caseLabel, []));
+        public void StartCase(string caseLabel) => _cases.Add((caseLabel, []));
 
         /// <summary>The finished block, as its step.</summary>
-        public BlockStep Step() => new(kind, label, _steps,
+        public BlockStep Finish() => new(kind, label, _steps,
             _cases.Count == 0 ? null : _cases.Select(@case => new ElseCase(@case.Label, @case.Steps)).ToList());
     }
 }

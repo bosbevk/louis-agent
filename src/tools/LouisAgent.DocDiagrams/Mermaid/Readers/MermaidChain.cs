@@ -1,6 +1,7 @@
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Diagrams.Flow.Spec;
 using LouisAgent.DocDiagrams.Messages;
+using LouisAgent.DocDiagrams.Messages.Holes;
 
 namespace LouisAgent.DocDiagrams.Mermaid.Readers;
 
@@ -35,37 +36,37 @@ internal sealed class MermaidChain(string line)
     /// </summary>
     public (List<List<Mention>> Steps, List<Link> Arrows) Read()
     {
-        var steps = new List<List<Mention>> { Step() };
+        var steps = new List<List<Mention>> { ReadStep() };
         var arrows = new List<Link>();
-        while (Arrow() is { } arrow)
+        while (ReadArrow() is { } arrow)
         {
             arrows.Add(arrow);
-            steps.Add(Step());
+            steps.Add(ReadStep());
         }
 
         return (steps, arrows);
     }
 
     /// <summary>One box, or several joined by <c>&amp;</c>.</summary>
-    private List<Mention> Step()
+    private List<Mention> ReadStep()
     {
-        var boxes = new List<Mention> { Box() };
+        var boxes = new List<Mention> { ReadBox() };
         while (Peek() == '&')
         {
             _at++;
-            boxes.Add(Box());
+            boxes.Add(ReadBox());
         }
 
         return boxes;
     }
 
     /// <summary>A box: its id, then its label in whatever shape holds it.</summary>
-    public Mention Box()
+    public Mention ReadBox()
     {
         SkipSpaces();
         int start = _at;
         while (_at < line.Length && (char.IsLetterOrDigit(line[_at]) || line[_at] == '_')) _at++;
-        if (_at == start) throw Unread();
+        if (_at == start) throw MakeUnreadException();
 
         string id = line[start.._at];
         var shape = Shapes.FirstOrDefault(pair => line.AsSpan(_at).StartsWith(pair.Open, StringComparison.Ordinal));
@@ -75,7 +76,7 @@ internal sealed class MermaidChain(string line)
         SkipSpaces();
         // A quoted label may hold any bracket; an unquoted one runs to its shape's close.
         int end = Peek() == '"' ? line.IndexOf('"', _at + 1) : line.IndexOf(shape.Close, _at, StringComparison.Ordinal);
-        if (end < 0) throw Unread();
+        if (end < 0) throw MakeUnreadException();
         string raw = Peek() == '"' ? line[(_at + 1)..end] : line[_at..end];
         int close = line.IndexOf(shape.Close, end, StringComparison.Ordinal);
         _at = close < 0 ? line.Length : close + shape.Close.Length;
@@ -83,7 +84,7 @@ internal sealed class MermaidChain(string line)
     }
 
     /// <summary>The arrow here, with the word on it and whether it is dashed; none at the line's end.</summary>
-    private Link? Arrow()
+    private Link? ReadArrow()
     {
         SkipSpaces();
         if (Peek() == '<') _at++;
@@ -104,7 +105,7 @@ internal sealed class MermaidChain(string line)
         if (half is not null && Peek() != '\0')
         {
             int end = line.IndexOf(half, _at, StringComparison.Ordinal);
-            if (end < 0) throw Unread();
+            if (end < 0) throw MakeUnreadException();
             word = line[_at..end];
             _at = end;
             while (_at < line.Length && "-.=>".Contains(line[_at])) _at++;
@@ -116,7 +117,7 @@ internal sealed class MermaidChain(string line)
         if (Peek() == '|')
         {
             int end = line.IndexOf('|', _at + 1);
-            if (end < 0) throw Unread();
+            if (end < 0) throw MakeUnreadException();
             word = line[(_at + 1)..end];
             _at = end + 1;
         }
@@ -134,12 +135,16 @@ internal sealed class MermaidChain(string line)
         return _at < line.Length ? line[_at] : '\0';
     }
 
+    /// <summary>Moves past any spaces.</summary>
     private void SkipSpaces()
     {
         while (_at < line.Length && line[_at] == ' ') _at++;
     }
 
     /// <summary>The line can't be read, said with the line.</summary>
-    private InvalidDataException Unread() =>
-        new(MessageText.Format(DocDiagramsUserText.UnreadMermaid, new { Line = line }));
+    private InvalidDataException MakeUnreadException()
+    {
+        var unreadLine = new UnreadMermaidHoles(line);
+        return new InvalidDataException(MessageText.Format(DocDiagramsUserText.UnreadMermaid, unreadLine));
+    }
 }
