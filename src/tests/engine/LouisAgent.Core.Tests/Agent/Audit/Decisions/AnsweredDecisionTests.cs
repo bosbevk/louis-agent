@@ -64,6 +64,30 @@ public class AnsweredDecisionTests
     }
 
     /// <summary>
+    /// An approval names only the first call it lets run: the model making that very call again, same id, tool and
+    /// arguments, later in the same turn, runs under the policy.
+    /// </summary>
+    [Test]
+    public async Task ACallRepeatingAnApprovedCall_LaterInTheTurn_RunsUnderThePolicy()
+    {
+        var chat = new AskingChat(Calls(Send("c1"), Bare("c2", nameof(DeskTools.Peek))),
+            Calls(Bare("c2", nameof(DeskTools.Peek))), Done());
+        await chat.StreamAsync("send, then peek");
+        chat.Answer("c1", ApprovalChoice.Approved);
+        chat.Answer("c2", ApprovalChoice.Approved);
+
+        await chat.ResumeAsync();
+
+        var peeks = chat.Sink.Records.Where(line => line.Tool == nameof(DeskTools.Peek))
+            .Select(line => line.Attribution.Authority);
+        Assert.That(peeks,
+            Is.EqualTo(new[]
+            {
+                AuditAuthority.OfAnswer(chat.RequestFor("c2")), AuditAuthority.OfPolicy(nameof(DeskPolicy))
+            }));
+    }
+
+    /// <summary>
     /// Each answer is written as the set goes on, before the model is asked and before the call it approves runs,
     /// naming what was decided, the request and the call, and keeping no arguments, which its asked line holds.
     /// </summary>
