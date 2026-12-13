@@ -1012,16 +1012,16 @@
     "Name": "F74 · The packages hardened for the engine release (Stage A); a release as each feature lands; its own repo after the engine features",
     "Status": "Not started",
     "Kind": "Feature",
-    "Phase": "Now",
-    "Detail": "Now, after F106's example, docs and side-by-side"
+    "Phase": "Next",
+    "Detail": "Next, after F106's example, docs and side-by-side"
   },
   {
     "Id": "F39",
     "Name": "F39 · Orchestration, Part A: delegation, typed results, a decision in code, hand-off, one policy",
     "Status": "Not started",
     "Kind": "Feature",
-    "Phase": "Now",
-    "Detail": "Now, after F42"
+    "Phase": "Next",
+    "Detail": "Next, after F42"
   },
   {
     "Id": "F42",
@@ -1030,6 +1030,6 @@
     "Kind": "Feature",
     "Phase": "Now",
     "Children": 9,
-    "Detail": "Now, before F39; F42.1, F42.2 and F42.3.1 done; F42.3.2 next"
+    "Detail": "Now, before F39; F42.1, F42.2, F42.3.1 and F42.3.2 done; F42.3.6 being built"
   }
 ]
