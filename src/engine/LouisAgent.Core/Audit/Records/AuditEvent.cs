@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Audit.Integrity;
 using LouisAgent.Core.Audit.Messages;
+using LouisAgent.Core.Audit.Messages.Holes.Answers;
 using LouisAgent.Core.Audit.Messages.Holes.Records;
 using LouisAgent.Core.Audit.Platform;
 using LouisAgent.Core.Audit.Records.Arguments;
@@ -202,13 +203,20 @@ public abstract record AuditEvent : IJsonOnDeserialized
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public UndeclaredArguments? Undeclared { get; init; }
 
+        /// <summary>
+        /// When the person answered, in UTC, on an approval or a rejection, which can go on the record well after;
+        /// absent on every other decision.
+        /// </summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public DateTimeOffset? AnsweredAt { get; init; }
+
         /// <summary>Two lines are the same when every field is, their arguments compared entry by entry.</summary>
         public bool Equals(Decision? other) =>
             other is not null && base.Equals(other) && Session == other.Session && Turn == other.Turn
             && Host == other.Host && Call == other.Call && Request == other.Request && Tool == other.Tool
             && ToolHash == other.ToolHash && Decided == other.Decided && FirstRequest == other.FirstRequest
             && Attribution == other.Attribution && SameArguments(other.Arguments) && HashKeyId == other.HashKeyId
-            && At == other.At && Undeclared == other.Undeclared;
+            && At == other.At && Undeclared == other.Undeclared && AnsweredAt == other.AnsweredAt;
 
         /// <inheritdoc />
         public override int GetHashCode() => HashCode.Combine(base.GetHashCode(), Call, Tool, Decided, At);
@@ -226,11 +234,21 @@ public abstract record AuditEvent : IJsonOnDeserialized
         private protected override void CheckFields()
         {
             RefuseMissingEntries(Subject, Arguments);
-            if (NamesItsToolOnce) return;
+            if (!NamesItsToolOnce)
+            {
+                var unclear = new DecisionToolShapeUnknownHoles(Call);
+                throw new JsonException(MessageText.Format(AuditErrorMessage.DecisionToolShapeUnknown, unclear));
+            }
 
-            var unclear = new DecisionToolShapeUnknownHoles(Call);
-            throw new JsonException(MessageText.Format(AuditErrorMessage.DecisionToolShapeUnknown, unclear));
+            if (IsAnAnswer == (AnsweredAt is not null)) return;
+
+            var misplaced = new AnswerTimeOutOfPlaceHoles(Call);
+            throw new JsonException(MessageText.Format(AuditErrorMessage.AnswerTimeOutOfPlace, misplaced));
         }
+
+        /// <summary>Whether the line is a person's answer to a request, which always says when they answered.</summary>
+        private bool IsAnAnswer =>
+            Decided is DecisionKind.Approved or DecisionKind.ApprovedForThisChat or DecisionKind.Rejected;
 
         /// <summary>Whether the line names its tool once: readable, or only as its keyed hash.</summary>
         private bool NamesItsToolOnce =>

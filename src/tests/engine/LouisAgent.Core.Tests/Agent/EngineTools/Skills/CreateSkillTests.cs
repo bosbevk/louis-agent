@@ -30,8 +30,8 @@ public class CreateSkillTests
 
     private static readonly JsonElement Example = JsonDocument.Parse("""{ "text": "a b" }""").RootElement;
 
-    /// <summary>What the test's turn runs under: an agent of its own, with no policy.</summary>
-    private static readonly TurnAuthority Authority = new("skill-maker", Policy: null);
+    /// <summary>What the test's turn runs under: an agent of its own, with no policy and no person's answer.</summary>
+    private static readonly TurnAuthority Authority = TurnAuthority.Of("skill-maker", policy: null, answers: []);
 
     private string _skills = "";
 

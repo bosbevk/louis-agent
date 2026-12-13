@@ -167,7 +167,7 @@ public class AskedDecisionTests
 
     /// <summary>
     /// A refused tool's call, asked about beside a call that needs approval, is written as asked; approved, it is
-    /// written as refused and never runs.
+    /// written as approved, then as refused, and never runs.
     /// </summary>
     [Test]
     public async Task ARefusedCallBesideAnAskedOne_IsAsked_ThenApprovedIsRefused()
@@ -182,7 +182,7 @@ public class AskedDecisionTests
         Assert.Multiple(() =>
         {
             Assert.That(chat.Sink.Decisions.Where(line => line.Call == "c2").Select(line => line.Decided),
-                Is.EqualTo(new[] { DecisionKind.Asked, DecisionKind.Refused }));
+                Is.EqualTo(new[] { DecisionKind.Asked, DecisionKind.Approved, DecisionKind.Refused }));
             Assert.That(chat.Tools.Wiped, Is.Zero, "the refused tool ran");
             Assert.That(chat.Sink.Records.Select(line => line.Tool).Distinct(), Is.EqualTo(new[] { "Send" }));
         });

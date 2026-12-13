@@ -60,7 +60,10 @@ internal sealed class TurnRunner(
     /// <summary>The turn's own lines: a reply cut off by the output limit.</summary>
     private static readonly ILogger Log = AgentLogging.For<TurnRunner>();
 
-    /// <summary>Puts each request for approval on the record before the person is shown it.</summary>
+    /// <summary>
+    /// Puts each request for approval on the record before the person is shown it, and each answer before what it
+    /// allows runs.
+    /// </summary>
     private readonly TurnDecisions _decisions = new(registry);
 
     /// <summary>What a model without tools is told, as the conversation's second system message.</summary>
@@ -121,7 +124,9 @@ internal sealed class TurnRunner(
             ChatOptions chatOptions = Begin(conversation, opening);
             // The loop's final request puts back these tools, the conversation's, never the engine's live list.
             using var tools = TurnTools.Begin(conversation.Tools ?? [], conversation,
-                TurnAuthority.Of(agentName, approvals));
+                TurnAuthority.Of(agentName, approvals, conversation.Answers.Given.Unrecorded));
+            // The person's answers are on the record before the model is asked or any call they approve runs.
+            await _decisions.AnsweredAsync(conversation.Answers.Given, tools, cancellationToken);
             ChatResponse response = await chatClient.GetResponseAsync(ToolLoopHistory.From(conversation.Messages),
                 chatOptions, cancellationToken);
 
@@ -174,7 +179,8 @@ internal sealed class TurnRunner(
         ChatOptions turnOptions = Begin(conversation, opening());
         ChatOptions chatOptions = turnOptions;
         using var tools = TurnTools.Begin(conversation.Tools ?? [], conversation,
-            TurnAuthority.Of(agentName, approvals));
+            TurnAuthority.Of(agentName, approvals, conversation.Answers.Given.Unrecorded));
+        await AnsweredAsync(conversation, tools, span, cancellationToken);
         var ending = new OwedEnding(owedChoice, tools, turns.EndingAsks, span);
         for (int continuation = 0; ; continuation++)
         {
@@ -241,6 +247,24 @@ internal sealed class TurnRunner(
             if (!await stream.MoveNextAsync()) return false;
             await _decisions.AskedAsync(stream.Current.Contents, cancellationToken);
             return true;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            TurnSpans.Fail(span, ex);
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// Puts the person's answers the streamed turn opened with on the record before the model is asked or any call
+    /// they approve runs, and records a failure on the span before it reaches the host.
+    /// </summary>
+    private async Task AnsweredAsync(Conversation conversation, TurnTools tools, Activity? span,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            await _decisions.AnsweredAsync(conversation.Answers.Given, tools, cancellationToken);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {

@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Audit.Messages.Holes;
+using LouisAgent.Core.Audit.Messages.Holes.Answers;
 using LouisAgent.Core.Audit.Messages.Holes.Chains;
 using LouisAgent.Core.Audit.Messages.Holes.Folders;
 using LouisAgent.Core.Audit.Messages.Holes.Locks;
@@ -95,6 +96,12 @@ public enum AuditErrorMessage
         """)]
     [Holes(typeof(DecisionToolShapeUnknownHoles))]
     DecisionToolShapeUnknown,
+
+    [Description("""
+        The decision line on call '{Call}' has answeredAt out of place: only an approval or a rejection carries when the person answered, and each always does
+        """)]
+    [Holes(typeof(AnswerTimeOutOfPlaceHoles))]
+    AnswerTimeOutOfPlace,
 
     [Description("""
         The request {Request} is about a {Type}, which isn't a function call, so the audit record can't say what it would run; the turn stops before anyone is shown it

@@ -11,8 +11,8 @@ namespace LouisAgent.Core.Tests.Agent.Audit.Decisions;
 /// <summary>
 /// A call to a name no tool has, asked about beside one that needs approval, is on the record before the person is
 /// shown it, as every request is: its name readable when it has a tool name's shape and hashed in a field of its own
-/// when not, every argument counted and hashed as a key no tool declares, under the turn's policy. Approved, it runs
-/// nothing.
+/// when not, every argument counted and hashed as a key no tool declares, under the turn's policy. Its answer is
+/// written the same way, and approved, it runs nothing.
 /// </summary>
 public class UnknownToolAskTests
 {
@@ -74,6 +74,28 @@ public class UnknownToolAskTests
             Assert.That(chat.ResultSentFor("c2"), Does.Contain("not found"));
             Assert.That(chat.Sink.Records.Select(record => record.Tool).Distinct(), Is.EqualTo(new[] { "Send" }));
         });
+    }
+
+    /// <summary>
+    /// A made-up name's answer is written as its ask was, on the engine's record: its name readable when it has a tool
+    /// name's shape, else only its hash, with the key that hash is under named.
+    /// </summary>
+    [TestCase("Sned", true)]
+    [TestCase("send note", false)]
+    public async Task AMadeUpNamesAnswer_KeepsItsNameAsItsAskDid(string name, bool readable)
+    {
+        var chat = new AskingChat(Calls(Send("c1"), Bare("c2", name)), Done());
+        await chat.StreamAsync("send it twice");
+        chat.Answer("c1", ApprovalChoice.Approved);
+        chat.Answer("c2", ApprovalChoice.Rejected);
+
+        await chat.ResumeAsync();
+
+        AuditEvent.Decision? line = chat.AnswerFor("c2");
+        AuditEvent.Decision asked = chat.AskedFor("c2")!;
+        string? keyId = readable ? null : chat.HashKey.Id;
+        Assert.That(line, Is.Not.Null, "the made-up name's answer wasn't written");
+        Assert.That((line!.Tool, line.ToolHash, line.HashKeyId), Is.EqualTo((asked.Tool, asked.ToolHash, keyId)));
     }
 
     /// <summary>Names of each shape, whether each is kept readable, each streamed and read whole.</summary>

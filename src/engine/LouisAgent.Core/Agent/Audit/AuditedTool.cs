@@ -71,8 +71,9 @@ public sealed class AuditedTool(
         string? request, AuditArguments kept, AuditHashKey key, DateTimeOffset at)
     {
         UsageScope? turn = UsageScope.Current;
+        // A decision is made under the turn's policy, never a person's answer, even about a call they approved.
         return new AuditEvent.Decision(turn?.Session, turn?.Turn, turn?.Host, call, request, tool.Readable, decided,
-            FirstRequest: null, AttributionOf(turn), kept.Declared, key.Id, at)
+            FirstRequest: null, AttributionOf(turn, call: null), kept.Declared, key.Id, at)
         {
             ToolHash = tool.Hash,
             Undeclared = kept.Undeclared
@@ -200,7 +201,7 @@ public sealed class AuditedTool(
             Session: turn?.Session,
             Turn: turn?.Turn,
             Host: turn?.Host,
-            Attribution: AttributionOf(turn),
+            Attribution: AttributionOf(turn, FunctionInvokingChatClient.CurrentContext?.CallContent),
             At: clock.GetUtcNow())
         { Undeclared = kept.Undeclared };
     }
@@ -218,13 +219,16 @@ public sealed class AuditedTool(
         return (AuditArguments.Of(this, arguments, rules, key, limits), key);
     }
 
-    /// <summary>Who a call in this turn is made by, for whom, under what, and why the turn ran.</summary>
-    private static AuditAttribution AttributionOf(UsageScope? turn)
+    /// <summary>
+    /// Who a call in this turn is made by, for whom, under what, and why the turn ran; the model's call, when it is
+    /// running, says whether a person's answer let it.
+    /// </summary>
+    private static AuditAttribution AttributionOf(UsageScope? turn, FunctionCallContent? call)
     {
         // Whom the call is for, as its host named it when the call came, in a turn or not.
         AuditPrincipal principal = AuditPrincipal.Of(TurnIdentity.Current, TurnPrincipal.Current, turn?.Tags.Visitor);
         // A call made with no turn running, as the MCP server makes it, had no tool loop and no policy in front of it.
-        AuditAttribution authority = TurnTools.Current?.Authority.AttributionFor(principal)
+        AuditAttribution authority = TurnTools.Current?.Authority.AttributionFor(principal, call)
                                      ?? AuditAttribution.Ungated with { Principal = principal };
         // Why the turn ran, as its host set it on the turn's scope; never the session's id in its place.
         return authority with { Cause = turn?.Tags.Cause };

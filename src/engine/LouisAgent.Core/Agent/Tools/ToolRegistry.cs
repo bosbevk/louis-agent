@@ -11,6 +11,7 @@ using LouisAgent.Core.Agent.Messages.Holes.Discovery;
 using LouisAgent.Core.Agent.Messages.Holes.Toolsets;
 using LouisAgent.Core.Agent.Audit;
 using LouisAgent.Core.Agent.Audit.Arguments;
+using LouisAgent.Core.Agent.Audit.Authority;
 using LouisAgent.Core.Agent.Audit.Decisions;
 using LouisAgent.Core.Agent.Replay;
 using LouisAgent.Core.Audit.Hashing;
@@ -55,6 +56,9 @@ internal sealed class ToolRegistry(
     /// <summary>How many tools there are.</summary>
     public int Count => Live.Count;
 
+    /// <summary>The real clock the record's times are read from, never the agent's own.</summary>
+    internal TimeProvider Clock => clock ?? TimeProvider.System;
+
     /// <summary>
     /// Adds a tool at its place in name order, recorded and audited around as the engine keeps them; a name already in
     /// the list throws.
@@ -70,7 +74,7 @@ internal sealed class ToolRegistry(
 
         // Audited outside the recording, so a call played back from a recording is in the audit record too.
         AITool recorded = RecordedTool.Around(tool, replay);
-        Live.Insert(~at, AuditedTool.Around(recorded, audit, hashKey, limits, clock ?? TimeProvider.System));
+        Live.Insert(~at, AuditedTool.Around(recorded, audit, hashKey, limits, Clock));
     }
 
     /// <summary>
@@ -123,8 +127,24 @@ internal sealed class ToolRegistry(
         AuditArguments kept = AuditArguments.OfUndeclared(arguments, key);
         KeptToolName tool = UnknownToolName.Kept(call.Name, key);
         AuditEvent.Decision decision = AuditedTool.DecisionOf(tool, decided, call.CallId, request, kept, key,
-            (clock ?? TimeProvider.System).GetUtcNow());
+            Clock.GetUtcNow());
         return audit.WriteAsync(decision, cancellationToken);
+    }
+
+    /// <summary>
+    /// Writes a person's answer on the record every tool here writes to, its tool named as its request's line named
+    /// it: as the turn's tool when the turn sends one by that name, else as a name no tool has. A line the record can't
+    /// take throws.
+    /// </summary>
+    internal Task RecordAnswerAsync(GivenAnswer answer, TurnAuthority authority, bool sent,
+        CancellationToken cancellationToken)
+    {
+        AuditHashKey key = AuditedTool.KeyFor(hashKey);
+        KeptToolName tool = sent
+            ? new KeptToolName(answer.Call.Name, Hash: null)
+            : UnknownToolName.Kept(answer.Call.Name, key);
+        AuditEvent.Decision line = answer.LineFor(authority, tool, key, Clock.GetUtcNow());
+        return audit.WriteAsync(line, cancellationToken);
     }
 
     /// <summary>

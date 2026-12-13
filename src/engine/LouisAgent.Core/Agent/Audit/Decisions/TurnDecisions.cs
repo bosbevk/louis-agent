@@ -11,11 +11,10 @@ namespace LouisAgent.Core.Agent.Audit.Decisions;
 
 /// <summary>
 /// Puts each request for approval the tool loop makes on the record before the person is shown it or the chat keeps
-/// it: through the audit of the tool it names, else, for a name no tool has, through the engine's own record. A request
-/// the record can't take, one about something other than a function's call too, throws, so the turn stops before
-/// anyone sees it.
+/// it, and each person's answer before what it allows runs, on the record every tool of the engine writes to. A line
+/// the record can't take throws, so the turn stops there.
 /// </summary>
-/// <param name="registry">The engine's tools, whose record a name none of them has is written to.</param>
+/// <param name="registry">The engine's tools, whose record an answer, and a name none of them has, is written to.</param>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0138-a-call-waits-for-a-person-bound-to-its-answer.md">ADR 0138: a call waits for a person, bound to its answer</seealso>
 internal sealed class TurnDecisions(ToolRegistry registry)
 {
@@ -34,6 +33,22 @@ internal sealed class TurnDecisions(ToolRegistry registry)
             }
 
             await AskedAsync(request.RequestId, call, cancellationToken);
+        }
+    }
+
+    /// <summary>
+    /// Writes a line for each answer that took effect as the turn opened, in order, before the model is asked or any
+    /// call they approve runs. An answer stays waiting until its line is written, so one the record can't take throws
+    /// and stops the turn, and goes on the record with the next turn.
+    /// </summary>
+    public async Task AnsweredAsync(GivenAnswers given, TurnTools turn, CancellationToken cancellationToken)
+    {
+        foreach (GivenAnswer answer in given.Unrecorded)
+        {
+            // The tool named as its request's line named it: the turn's own by that exact name, else made up.
+            bool sent = turn.Tools.Any(tool => tool.Name == answer.Call.Name);
+            await registry.RecordAnswerAsync(answer, turn.Authority, sent, cancellationToken);
+            given.Recorded(answer);
         }
     }
 

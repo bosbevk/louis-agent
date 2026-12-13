@@ -170,13 +170,15 @@ public sealed class Conversation
 
     /// <summary>
     /// Adds messages at the end, in order, such as a turn's opening or a turn brought back from the store; an answer
-    /// among them that approves its call for this chat is remembered from then on.
+    /// among them that approves its call for this chat is remembered from then on, and one the person gave in this
+    /// process has taken effect and waits for the record.
     /// </summary>
     public void AddRange(IEnumerable<ChatMessage> messages)
     {
         var added = messages.ToList();
         _messages.AddRange(added);
         Answers.RememberFrom(added);
+        Answers.Given.Joined(added);
     }
 
     /// <summary>

@@ -18,4 +18,7 @@ public sealed record AuditAuthority(AuthorityKind Kind, string? Policy, string? 
 
     /// <summary>The host's policy by this name let it run.</summary>
     public static AuditAuthority OfPolicy(string policy) => new(AuthorityKind.Policy, policy, null);
+
+    /// <summary>A person's answer to this request for approval let it.</summary>
+    public static AuditAuthority OfAnswer(string request) => new(AuthorityKind.Answer, null, request);
 }

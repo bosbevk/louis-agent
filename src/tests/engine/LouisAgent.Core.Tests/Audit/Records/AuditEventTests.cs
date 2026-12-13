@@ -151,6 +151,54 @@ public class AuditEventTests
             .SetArgDisplayNames("a hash that isn't one");
     }
 
+    /// <summary>
+    /// An approval or a rejection saying when the person answered, and any other decision saying nothing of it, reads
+    /// back as it was written.
+    /// </summary>
+    [TestCaseSource(nameof(AnswerTimeInPlace))]
+    public void AnAnswerTimeInItsPlace_ReadsBack(AuditEvent.Decision written)
+    {
+        bool read = AuditEventReader.TryRead(AuditJson.BytesOf(written), out AuditEvent? back, out string? reason);
+
+        Assert.That((read, back, reason), Is.EqualTo((true, (AuditEvent)written, (string?)null)));
+    }
+
+    /// <summary>
+    /// An approval or a rejection that doesn't say when the person answered, or any other decision that does, is
+    /// refused by the one reader, saying which decisions carry it.
+    /// </summary>
+    [TestCaseSource(nameof(AnswerTimeOutOfPlace))]
+    public void AnAnswerTimeOutOfPlace_IsRefused_SayingWhy(AuditEvent.Decision written)
+    {
+        bool read = AuditEventReader.TryRead(AuditJson.BytesOf(written), out _, out string? reason);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(read, Is.False, "a decision with its answer's time out of place was read");
+            Assert.That(reason, Does.Contain("only an approval or a rejection carries when the person answered"));
+        });
+    }
+
+    /// <summary>The decisions that are a person's answer to a request, each of which says when they answered.</summary>
+    private static readonly DecisionKind[] Answers =
+        [DecisionKind.Approved, DecisionKind.ApprovedForThisChat, DecisionKind.Rejected];
+
+    /// <summary>Each answer with its time, and each other decision without one.</summary>
+    private static IEnumerable<TestCaseData> AnswerTimeInPlace() =>
+        Enum.GetValues<DecisionKind>().Select(decided => Timed(decided, Answers.Contains(decided)));
+
+    /// <summary>Each answer without its time, and each other decision with one.</summary>
+    private static IEnumerable<TestCaseData> AnswerTimeOutOfPlace() =>
+        Enum.GetValues<DecisionKind>().Select(decided => Timed(decided, !Answers.Contains(decided)));
+
+    /// <summary>A decision of this kind, saying when the person answered or saying nothing of it.</summary>
+    private static TestCaseData Timed(DecisionKind decided, bool timed)
+    {
+        string shown = timed ? "with its time" : "without one";
+        return new TestCaseData(Refusal with { Decided = decided, AnsweredAt = timed ? Ended.At : null })
+            .SetArgDisplayNames($"{decided}, {shown}");
+    }
+
     private static TestCaseData Case(string name, string json, string reason) =>
         new TestCaseData(json, reason).SetArgDisplayNames(name);
 }

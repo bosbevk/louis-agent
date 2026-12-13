@@ -105,9 +105,17 @@ internal sealed class AskingChat
         return updates;
     }
 
+    /// <summary>The kept answers go on: streamed as their own turn, or read whole before the person's next words.</summary>
+    public Task GoOnAsync(bool streamed) => streamed ? ResumeAsync() : ProcessAsync("go on");
+
     /// <summary>The asked line for this call; none when it wasn't written.</summary>
     public AuditEvent.Decision? AskedFor(string callId) =>
         Sink.Decisions.SingleOrDefault(line => line.Decided == DecisionKind.Asked && line.Call == callId);
+
+    /// <summary>The line of the person's answer to this call, or of their words over it; none when none was written.</summary>
+    public AuditEvent.Decision? AnswerFor(string callId) =>
+        Sink.Decisions.SingleOrDefault(line => line.Call == callId && line.Decided is DecisionKind.Approved
+            or DecisionKind.ApprovedForThisChat or DecisionKind.Rejected or DecisionKind.WrittenOver);
 
     /// <summary>The id of the request the chat's history holds for this call.</summary>
     public string RequestFor(string callId) => RequestsIn(Conversation.Messages.SelectMany(message => message.Contents))
