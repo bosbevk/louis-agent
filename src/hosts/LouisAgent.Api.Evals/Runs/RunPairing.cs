@@ -59,11 +59,20 @@ internal static class RunPairing
 
     /// <summary>
     /// The refusal of a replay of a run whose pair no longer answers on the model the run recorded, naming the pair
-    /// and both models; a run that named no pair is held to the host's own model, which it ran on.
+    /// and both models; a run that named no pair is held to the host's own model, which it ran on. A run that recorded
+    /// words which don't read as a pair is refused, naming them.
     /// </summary>
     public static string? RefuseMoved(EvalRun replayed, RunModels models)
     {
-        ModelPair.TryParse(replayed.AskedModel, replayed.AskedEffort, out var pair);
+        bool namedAWord = !string.IsNullOrWhiteSpace(replayed.AskedModel) ||
+                          !string.IsNullOrWhiteSpace(replayed.AskedEffort);
+        if (!ModelPair.TryParse(replayed.AskedModel, replayed.AskedEffort, out var pair) && namedAWord)
+        {
+            var words = ModelPair.Say(replayed.AskedModel, replayed.AskedEffort);
+            var unreadable = new ReplayPairUnreadableHoles(replayed.Id, words, ModelPair.Efforts);
+            return MessageText.Format(EvalsApiMessage.ReplayPairUnreadable, unreadable);
+        }
+
         var now = models.ResolveAgent(pair);
         if (now == replayed.AgentModel) return null;
 

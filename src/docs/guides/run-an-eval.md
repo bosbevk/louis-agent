@@ -162,7 +162,8 @@ The same runs, with `curl`, from a terminal or a script.
    also refused when the model has moved under it: for a run that named a pair, when the host's profile for that
    pair now answers on another model than the run recorded, and for a run that named none, when the host's own model
    is no longer the one the run recorded, as after its default profile changed. The refusal names the pair, the
-   host's default for a run that named none, and both models, and the run is to be played live again.
+   host's default for a run that named none, and both models, and the run is to be played live again. A run whose
+   recorded words don't read as a pair at all is refused too, naming the words it recorded.
 
 ## On the framework site
 

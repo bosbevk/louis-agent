@@ -211,6 +211,33 @@ public class PairedRunTests
     }
 
     /// <summary>
+    /// A replay of a run whose recorded pair doesn't read, half a pair or an effort that isn't one, is refused, naming
+    /// the run, the words it recorded and the effort words; no run starts and no run file is added.
+    /// </summary>
+    [TestCase("haiku", null, "haiku at ")]
+    [TestCase("haiku", "extreme", "haiku at extreme")]
+    public async Task AReplayOfARunWhoseRecordedPairDoesNotRead_IsABadRequest_NamingTheWords(string? model,
+        string? effort, string words)
+    {
+        await using var host = await StartAsync(Answering("Hello."), llm: Llm);
+        var live = await host.RunToTheEndAsync();
+        new RunStore(host.RunsFolder).Save(live with
+        {
+            AskedModel = model,
+            AskedEffort = effort
+        });
+        int filesBefore = Directory.GetFiles(host.RunsFolder, "*", SearchOption.AllDirectories).Length;
+
+        using var response = await host.StartRunAsync(kind: RunKind.Replay);
+
+        var answer = await response.Content.ReadAsStringAsync();
+        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest), answer);
+        Assert.That(answer, Does.Contain(live.Id).And.Contain(words).And.Contain("off, low, medium, high"));
+        Assert.That(Directory.GetFiles(host.RunsFolder, "*", SearchOption.AllDirectories),
+            Has.Length.EqualTo(filesBefore));
+    }
+
+    /// <summary>
     /// A live run on a pair, its replay and two re-grades one after the other all carry the pair, the second re-grade
     /// run after the pair's profile has left the host.
     /// </summary>

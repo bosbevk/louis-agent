@@ -96,5 +96,11 @@ public enum EvalsApiMessage
                  The run was played on {Pair}, which answered on {Recorded} then and answers on {Now} now, so it can't be replayed. Run it live again.
                  """)]
     [Holes(typeof(ReplayModelMovedHoles))]
-    ReplayModelMoved
+    ReplayModelMoved,
+
+    [Description("""
+                 The run {Run} recorded its pair as {Words}, which doesn't read as a pair, and an effort is one of {Efforts}. Run it live again.
+                 """)]
+    [Holes(typeof(ReplayPairUnreadableHoles))]
+    ReplayPairUnreadable
 }
