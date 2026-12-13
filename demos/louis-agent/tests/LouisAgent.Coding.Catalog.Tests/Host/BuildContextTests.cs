@@ -20,6 +20,9 @@ public class BuildContextTests
     /// <summary>A build context's folder, as a compose file names it.</summary>
     private const string ContextKey = "context:";
 
+    /// <summary>The Dockerfile a compose service builds, as a compose file names it.</summary>
+    private const string DockerfileKey = "dockerfile:";
+
     /// <summary>What a worktree's <c>.git</c> file holds: where its repository's history is kept.</summary>
     private const string GitFileText = "gitdir: elsewhere";
 
@@ -220,6 +223,86 @@ public class BuildContextTests
     public void NoDockerfile_HasAnIgnoreFileOfItsOwn()
     {
         Assert.That(ListOwnIgnoreFiles(TestPaths.RepoRoot), Is.Empty);
+    }
+
+    /// <summary>
+    /// Docker reads a Dockerfile's own ignore file over the root's, so none of the Dockerfiles a build names has one.
+    /// This reads the names instead of walking the folders, which a walk can't do inside a worktree, where it skips
+    /// a folder holding .git and Docker doesn't.
+    /// </summary>
+    [Test]
+    public void NoDockerfileABuildNames_HasAnIgnoreFileBesideIt()
+    {
+        var named = NamedDockerfiles().ToArray();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(named, Is.SupersetOf(KnownDockerfiles), "a place that names a Dockerfile went unread");
+            Assert.That(named.Where(file => !File.Exists(Path.Combine(TestPaths.RepoRoot, file))), Is.Empty,
+                "a build names a Dockerfile that isn't there");
+            Assert.That(named.Where(file => File.Exists(Path.Combine(TestPaths.RepoRoot, $"{file}{RootIgnoreName}"))),
+                Is.Empty, "a Dockerfile has an ignore file of its own beside it");
+        });
+    }
+
+    /// <summary>Every Dockerfile the stacks build, as repository-relative paths.</summary>
+    private static readonly string[] KnownDockerfiles =
+    [
+        "demos/louis-agent/docker/images/Dockerfile.mcp-server",
+        "demos/louis-agent/docker/images/Dockerfile.acp-server",
+        "demos/louis-agent/docker/images/Dockerfile.api",
+        "demos/louis-agent/docker/images/Dockerfile.agent",
+        "demos/louis-agent/docker/images/Dockerfile.orchestrator",
+        "demos/louis-agent/docker/images/ollama/Dockerfile.ollama",
+        "demos/louis-agent/docker/images/ollama/Dockerfile.ollama-nvidia",
+        "demos/louis-agent/docker/images/ollama/Dockerfile.ollama-amd",
+        "src/site/docker/Dockerfile",
+        "src/site/docker/Dockerfile.framework",
+        "src/tools/LouisAgent.FilmExport/Dockerfile.film-encoder"
+    ];
+
+    /// <summary>
+    /// The Dockerfiles named by the compose files, the deploy script, the orchestrator guide and the film encoder.
+    /// </summary>
+    private static IEnumerable<string> NamedDockerfiles() =>
+        ComposeDockerfiles()
+            .Concat(LinesOf("src/site/deploy/azure/deploy.ps1").Where(line => line.Contains("Dockerfile = '"))
+                .Select(line => Between(line, "Dockerfile = '", "'").Replace('\\', '/')))
+            .Concat(LinesOf("demos/louis-agent/docs/guides/change-the-orchestrator.md")
+                .Where(line => line.StartsWith("docker build -f ", StringComparison.Ordinal))
+                .Select(line => line["docker build -f ".Length..].Split(' ')[0]))
+            .Concat(LinesOf("src/tools/LouisAgent.FilmExport/Rendering/WebPEncoder.cs")
+                .Where(line => line.Contains("const string Dockerfile = \"", StringComparison.Ordinal))
+                .Select(line => Between(line, "const string Dockerfile = \"", "\"")));
+
+    /// <summary>Each compose file's <c>dockerfile:</c> values, joined to the <c>context:</c> above them.</summary>
+    private static IEnumerable<string> ComposeDockerfiles()
+    {
+        foreach (string file in ComposeFiles)
+        {
+            string context = "";
+            foreach (string line in LinesOf(file))
+            {
+                if (line.StartsWith(ContextKey, StringComparison.Ordinal))
+                    context = line[ContextKey.Length..].Trim();
+                if (!line.StartsWith(DockerfileKey, StringComparison.Ordinal)) continue;
+
+                string full = Path.GetFullPath(Path.Combine(TestPaths.RepoRoot, Path.GetDirectoryName(file)!, context,
+                    line[DockerfileKey.Length..].Trim()));
+                yield return Path.GetRelativePath(TestPaths.RepoRoot, full).Replace('\\', '/');
+            }
+        }
+    }
+
+    /// <summary>A repository file's lines, each trimmed.</summary>
+    private static IEnumerable<string> LinesOf(string path) =>
+        File.ReadAllLines(Path.Combine(TestPaths.RepoRoot, path)).Select(line => line.Trim());
+
+    /// <summary>The text of a line between two markers.</summary>
+    private static string Between(string line, string start, string end)
+    {
+        int from = line.IndexOf(start, StringComparison.Ordinal) + start.Length;
+        return line[from..line.IndexOf(end, from, StringComparison.Ordinal)];
     }
 
     /// <summary>
