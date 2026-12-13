@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json;
+using LouisAgent.Abstractions.Sessions;
 using LouisAgent.Core.Audit.Records;
 using LouisAgent.Core.Audit.Records.Attribution;
 
@@ -11,9 +12,9 @@ namespace LouisAgent.Core.Tests.Audit.Records;
 /// </summary>
 public class AuditEventTests
 {
-    /// <summary>The agent that ran the call, under the host's named policy.</summary>
-    private static readonly AuditAttribution UnderPolicy =
-        new("coding", AuditAuthority.OfPolicy("AskBeforeDestructive"));
+    /// <summary>The agent that ran the call, for the shared key its host named, under the host's policy.</summary>
+    private static readonly AuditAttribution UnderPolicy = new("coding",
+        new AuditPrincipal(PrincipalKind.SharedKey, "operator"), AuditAuthority.OfPolicy("AskBeforeDestructive"));
 
     private static readonly AuditEvent.ToolCall Ended = new("op-1", null, "ReadFile",
         new AuditEffect(ReadOnly: true, Destructive: false, Idempotent: true, OpenWorld: false,
@@ -27,10 +28,14 @@ public class AuditEventTests
     // One line: the raw text's line breaks are only there to keep it readable.
     private static readonly string Pinned = """
                                             {"kind":"call","schema":2,"operation":"op-1","call":null,"tool":"ReadFile",
-                                            "effect":{"readOnly":true,"destructive":false,"idempotent":true,"openWorld":false,"source":"declared"},
+                                            "effect":{"readOnly":true,"destructive":false,"idempotent":true,
+                                            "openWorld":false,"source":"declared"},
                                             "arguments":[],"hashKeyId":"5f1a0c3b9d2e4a68","stage":"ended",
                                             "outcome":"playedBack","session":null,"turn":null,"host":"mcp",
-                                            "attribution":{"agent":"coding","authority":{"kind":"policy","policy":"AskBeforeDestructive","request":null}},
+                                            "attribution":{"agent":"coding",
+                                            "principal":{"kind":"sharedKey","id":"operator"},
+                                            "authority":{"kind":"policy",
+                                            "policy":"AskBeforeDestructive","request":null}},
                                             "at":"2026-12-07T10:00:00+00:00","writer":"w-1"}
                                             """.ReplaceLineEndings("");
 

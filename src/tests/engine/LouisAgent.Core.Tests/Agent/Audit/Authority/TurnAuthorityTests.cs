@@ -5,13 +5,14 @@ using LouisAgent.Core.Agent.Approvals;
 using LouisAgent.Core.Audit.Records.Attribution;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Prompting.Providers;
+using LouisAgent.Core.Usage.Records;
 using Microsoft.Extensions.AI;
 
 namespace LouisAgent.Core.Tests.Agent.Audit.Authority;
 
 /// <summary>
-/// A call's line says which agent ran it and what let it: the host's policy by its name, no policy at all, or no
-/// gate, when the call came from outside any turn, as the MCP server's do.
+/// A call's line says which agent ran it, for whom its host named, and what let it: the host's policy by its name, no
+/// policy at all, or no gate, when the call came from outside any turn, as the MCP server's do.
 /// </summary>
 public class TurnAuthorityTests
 {
@@ -41,7 +42,8 @@ public class TurnAuthorityTests
 
         await engine.ProcessPromptAsync(engine.StartConversation(), "read the note");
 
-        var expected = new AuditAttribution(EngineName, AuditAuthority.OfPolicy(nameof(AskBeforeDestructive)));
+        var expected = new AuditAttribution(EngineName, AuditPrincipal.Unattributed,
+            AuditAuthority.OfPolicy(nameof(AskBeforeDestructive)));
         Assert.That(_sink.Records.Single().Attribution, Is.EqualTo(expected));
     }
 
@@ -53,7 +55,7 @@ public class TurnAuthorityTests
 
         await engine.ProcessPromptAsync(engine.StartConversation(), "read the note");
 
-        var expected = new AuditAttribution(EngineName, AuditAuthority.NoPolicy);
+        var expected = new AuditAttribution(EngineName, AuditPrincipal.Unattributed, AuditAuthority.NoPolicy);
         Assert.That(_sink.Records.Single().Attribution, Is.EqualTo(expected));
     }
 
@@ -86,6 +88,50 @@ public class TurnAuthorityTests
         }
 
         Assert.That(_sink.Records.Single().Attribution.Agent, Is.EqualTo("guide"));
+    }
+
+    /// <summary>A call in a turn its host named a principal for says that principal, kind and id as given.</summary>
+    [Test]
+    public async Task ACallInATurnWithAPrincipal_SaysThePrincipal()
+    {
+        AgentEngine engine = Engine(AskBeforeDestructive.Instance);
+
+        using (TurnPrincipal.Use(new TurnPrincipal(PrincipalKind.Account, "tenant-1/user-7")))
+            await engine.ProcessPromptAsync(engine.StartConversation(), "read the note");
+
+        var expected = new AuditPrincipal(PrincipalKind.Account, "tenant-1/user-7");
+        Assert.That(_sink.Records.Single().Attribution.Principal, Is.EqualTo(expected));
+    }
+
+    /// <summary>
+    /// A visitor's turn is recorded as a visitor's, by the day's visitor tag, even when its host named an account:
+    /// a visitor never reads as someone with a key.
+    /// </summary>
+    [Test]
+    public async Task AVisitorsTurnWithAnAccountNamed_IsStillAVisitors()
+    {
+        AgentEngine engine = Engine(AskBeforeDestructive.Instance);
+        var visitor = new TurnIdentity("guide", IsDemonstration: false) { IsVisitor = true };
+        var visitorsDay = new UsageTags(null, null, null, Visitor: "v-3f9a");
+
+        using (TurnIdentity.Use(visitor))
+        using (TurnPrincipal.Use(new TurnPrincipal(PrincipalKind.Account, "tenant-1/user-7")))
+        using (UsageScope.Begin(tags: visitorsDay))
+            await engine.ProcessPromptAsync(engine.StartConversation(), "read the note");
+
+        var expected = new AuditPrincipal(PrincipalKind.Visitor, "v-3f9a");
+        Assert.That(_sink.Records.Single().Attribution.Principal, Is.EqualTo(expected));
+    }
+
+    /// <summary>A call in a turn its host named no one for says unattributed, since the engine doesn't know.</summary>
+    [Test]
+    public async Task ACallInATurnWithNoPrincipal_SaysUnattributed()
+    {
+        AgentEngine engine = Engine(AskBeforeDestructive.Instance);
+
+        await engine.ProcessPromptAsync(engine.StartConversation(), "read the note");
+
+        Assert.That(_sink.Records.Single().Attribution.Principal, Is.EqualTo(AuditPrincipal.Unattributed));
     }
 
     /// <summary>

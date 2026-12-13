@@ -153,8 +153,11 @@ public sealed class AuditedTool(
         AuditArgumentRules? rules = visitor ? null : AuditArgumentRules.Of(this);
         var kept = AuditArguments.Of(this, arguments, rules, key, limits);
 
+        // Whom the call is for, as its host named it when the call came, in a turn or not.
+        AuditPrincipal principal = AuditPrincipal.Of(TurnIdentity.Current, TurnPrincipal.Current, turn?.Tags.Visitor);
         // A call made with no turn running, as the MCP server makes it, had no tool loop and no policy in front of it.
-        AuditAttribution attribution = TurnTools.Current?.Authority.Attribution ?? AuditAttribution.Ungated;
+        AuditAttribution attribution = TurnTools.Current?.Authority.AttributionFor(principal)
+                                       ?? AuditAttribution.Ungated with { Principal = principal };
 
         return new AuditEvent.ToolCall(
             Operation: Guid.NewGuid().ToString("N"),

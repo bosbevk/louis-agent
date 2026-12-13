@@ -32,10 +32,12 @@ public class AuditEnvelopeTests
         string covered = $$$"""
                             {"v":1,"seq":1,"prev":"{{{Zeros}}}","record":{"kind":"call","schema":2,"operation":"op-1",
                             "call":"call-1","tool":"GitPush",
-                            "effect":{"readOnly":false,"destructive":true,"idempotent":false,"openWorld":true,"source":"declared"},
+                            "effect":{"readOnly":false,"destructive":true,"idempotent":false,"openWorld":true,
+                            "source":"declared"},
                             "arguments":[],"hashKeyId":"5f1a0c3b9d2e4a68","stage":"started",
                             "outcome":null,"session":"s-1","turn":2,"host":"api",
-                            "attribution":{"agent":null,"authority":{"kind":"ungated","policy":null,"request":null}},
+                            "attribution":{"agent":null,"principal":{"kind":"unattributed","id":null},
+                            "authority":{"kind":"ungated","policy":null,"request":null}},
                             "at":"2026-12-07T10:00:00+00:00","writer":"w-7c2e"}
                             """.ReplaceLineEndings("");
 
@@ -53,13 +55,15 @@ public class AuditEnvelopeTests
     {
         ChainTip after = ChainTip.Start with { Torn = [new TornBytes("audit-2026-11.jsonl", 120, 5, Zeros)] };
         string covered = $$$"""
-                            {"v":1,"seq":1,"prev":"{{{Zeros}}}","torn":[{"file":"audit-2026-11.jsonl","offset":120,"length":5,
-                            "hash":"{{{Zeros}}}"}],"record":{"kind":"call","schema":2,"operation":"op-1","call":"call-1",
-                            "tool":"GitPush",
-                            "effect":{"readOnly":false,"destructive":true,"idempotent":false,"openWorld":true,"source":"declared"},
+                            {"v":1,"seq":1,"prev":"{{{Zeros}}}",
+                            "torn":[{"file":"audit-2026-11.jsonl","offset":120,"length":5,"hash":"{{{Zeros}}}"}],
+                            "record":{"kind":"call","schema":2,"operation":"op-1","call":"call-1","tool":"GitPush",
+                            "effect":{"readOnly":false,"destructive":true,"idempotent":false,"openWorld":true,
+                            "source":"declared"},
                             "arguments":[],"hashKeyId":"5f1a0c3b9d2e4a68","stage":"started",
                             "outcome":null,"session":"s-1","turn":2,"host":"api",
-                            "attribution":{"agent":null,"authority":{"kind":"ungated","policy":null,"request":null}},
+                            "attribution":{"agent":null,"principal":{"kind":"unattributed","id":null},
+                            "authority":{"kind":"ungated","policy":null,"request":null}},
                             "at":"2026-12-07T10:00:00+00:00","writer":"w-7c2e"}
                             """.ReplaceLineEndings("");
 

@@ -172,6 +172,31 @@
                   "null"
                 ]
               },
+              "principal": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "unattributed",
+                      "visitor",
+                      "sharedKey",
+                      "account",
+                      "personAtThisMachine"
+                    ]
+                  },
+                  "id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "id"
+                ],
+                "additionalProperties": false
+              },
               "authority": {
                 "type": "object",
                 "properties": {
@@ -207,6 +232,7 @@
             },
             "required": [
               "agent",
+              "principal",
               "authority"
             ],
             "additionalProperties": false
