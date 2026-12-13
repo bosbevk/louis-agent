@@ -11,7 +11,7 @@ using Microsoft.Extensions.Logging;
 namespace LouisAgent.SiteNow;
 
 /// <summary>
-/// Reads recent public GitHub commits for the /now report. Project work and milestones come from Notion.
+/// Reads recent public GitHub commits for the /now report. Project work and milestones come from the public work feed.
 /// </summary>
 public sealed class GitHubRepo(HttpClient http, ILogger<GitHubRepo> log)
 {

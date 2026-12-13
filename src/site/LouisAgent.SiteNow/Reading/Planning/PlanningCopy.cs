@@ -3,17 +3,16 @@ using LouisAgent.SiteNow.Reading.Commits;
 using LouisAgent.Web.Now;
 using LouisAgent.Web.Now.Phases;
 
-namespace LouisAgent.SiteNow.Reading.Notion;
+namespace LouisAgent.SiteNow.Reading.Planning;
 
 /// <summary>
-/// A typed snapshot of the Notion Tasks data source. It contains work rows and roadmap milestones from one cursor
-/// traversal, so the report uses one consistent read.
+/// A typed snapshot of the published GitHub work feed. It contains work rows and roadmap milestones from one read, so the report uses one consistent read.
 /// </summary>
-public sealed record NotionCopy(
-    IReadOnlyList<NotionWorkItem> Work,
-    IReadOnlyList<NotionMilestone> Milestones)
+public sealed record PlanningCopy(
+    IReadOnlyList<PlanningWorkItem> Work,
+    IReadOnlyList<PlanningMilestone> Milestones)
 {
-    /// <summary>Builds the public report from the Notion snapshot and recent public GitHub commits.</summary>
+    /// <summary>Builds the public report from the Planning snapshot and recent public GitHub commits.</summary>
     public NowReport ToReport(IEnumerable<Commit> commits, DateTimeOffset readAt)
     {
         var today = DateOnly.FromDateTime(readAt.UtcDateTime);
@@ -54,13 +53,13 @@ public sealed record NotionCopy(
         };
     }
 
-    /// <summary>Checks a Notion status without treating an unknown value as one of the known states.</summary>
+    /// <summary>Checks a Planning status without treating an unknown value as one of the known states.</summary>
     private static bool IsStatus(string actual, string expected) =>
         actual.Equals(expected, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Maps the current milestone's ordered source references to exact or nearest ancestor open tasks.</summary>
-    private static IReadOnlyList<BusyItem> Busy(NotionMilestone milestone, IReadOnlyList<NotionWorkItem> open,
-        IReadOnlyList<NotionWorkItem> done, IReadOnlyList<KeyValuePair<ItemId, DateOnly>> worked)
+    private static IReadOnlyList<BusyItem> Busy(PlanningMilestone milestone, IReadOnlyList<PlanningWorkItem> open,
+        IReadOnlyList<PlanningWorkItem> done, IReadOnlyList<KeyValuePair<ItemId, DateOnly>> worked)
     {
         var seen = new HashSet<string>(StringComparer.Ordinal);
         var result = new List<BusyItem>();
@@ -80,12 +79,12 @@ public sealed record NotionCopy(
         return result;
     }
 
-    private static ShippedItem Shipped(NotionWorkItem item) =>
+    private static ShippedItem Shipped(PlanningWorkItem item) =>
         new(item.Id.Text, item.Headline, item.Detail, item.Id.IsFix);
 }
 
-/// <summary>One feature, fix, or cleanup task as recorded in Notion.</summary>
-public sealed record NotionWorkItem(
+/// <summary>One feature, fix, or cleanup task as recorded in Planning.</summary>
+public sealed record PlanningWorkItem(
     ItemId Id,
     string Name,
     string Status,
@@ -106,8 +105,8 @@ public sealed record NotionWorkItem(
     }
 }
 
-/// <summary>One ordered milestone row from the ROADMAP table, stored as a Notion task of kind Milestone.</summary>
-public sealed record NotionMilestone(
+/// <summary>One ordered milestone row from the ROADMAP table, stored as a Planning task of kind Milestone.</summary>
+public sealed record PlanningMilestone(
     int Number,
     string Name,
     string Status,

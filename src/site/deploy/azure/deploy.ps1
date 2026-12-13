@@ -65,7 +65,7 @@ $Apps = @{
         Image = 'louis-agent-site'; Dockerfile = 'src\site\docker\Dockerfile'
         Config = 'src\site\config'; SecretsId = 'louis-agent-site'; Yaml = 'src\site\deploy\azure\louis-agent-app.yaml'; IdentityOutput = 'codingAppIdentityId'
         Share = 'louis-agent-workspace'; Hostname = 'louis-agent.dev'; Suffix = '-louis-agent'; Folders = @()
-        WhenSet = @{ 'Packs:Leads:ApiKey' = 'resend-api-key'; 'Api:Door:VisitorSalt' = 'visitor-salt-louis-agent'; 'Now:GitHubToken' = 'now-github-token'; 'Now:NotionApiToken' = 'now-notion-token' }
+        WhenSet = @{ 'Packs:Leads:ApiKey' = 'resend-api-key'; 'Api:Door:VisitorSalt' = 'visitor-salt-louis-agent'; 'Now:GitHubToken' = 'now-github-token' }
     }
     'louis-agent-framework-app' = @{
         # The framework's own site, with keys of its own in its own store. It reads the vault with louis-agent.dev's
@@ -75,7 +75,7 @@ $Apps = @{
         Share = 'louis-agent-workspace'; Hostname = 'framework.louis-agent.dev'; Suffix = '-framework'
         # The folders its yaml mounts from the share, a parent before its child, which a release makes first.
         Folders = @('framework', 'framework/logs', 'framework/data')
-        WhenSet = @{ 'Api:Door:VisitorSalt' = 'visitor-salt-framework'; 'Now:GitHubToken' = 'now-github-token'; 'Now:NotionApiToken' = 'now-notion-token' }
+        WhenSet = @{ 'Api:Door:VisitorSalt' = 'visitor-salt-framework'; 'Now:GitHubToken' = 'now-github-token' }
     }
 }
 $AppInfo = $Apps[$App]

@@ -37,7 +37,7 @@ come first.
    public pages, but the real break was the code-review app, which names only the admin's and got a public page with
    nothing behind it. Read each with its lines. Fetch `origin/main` first, note the commit the branch is at (`git rev-parse HEAD`),
    and check it again before the answer: a building session may commit while you read, and each claim then names
-   the commit it was checked at. When the work is on Louis's machine, locate its Notion plan page and the code folder.
+   the commit it was checked at. When the work is on Louis's machine, locate its GitHub plan page and the code folder.
    Then look for where the repo already
    solved the same question, such as a sibling that does it (`AddGuide()` for a catalogue): an answer that is
    already there is often better than every option given. When the finding is about what a running container or
@@ -119,7 +119,9 @@ otherwise posts the card itself. A paid run, a new ADR or a new package it recom
 **Several findings at once**, from one review or one brief, are answered one by one, each under its own heading
 with its own claims checked and its own paste block, so the session that asked can act on one and leave another.
 A choice gets its three options and its pick, and a fix the rule that settles it. Two that share a cause say so.
-In a thread each choice gets its own card, one at a time, as `/put-a-finding` holds.
+In a thread each choice gets its own card, one at a time, as `/put-a-finding` holds. A finding the session that
+asked settles while you work, because Louis picked it, is dropped: the report's first lines say which, and on whose
+word, and the rest is answered in the light of that pick.
 
 ## An example
 

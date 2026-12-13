@@ -42,7 +42,7 @@ Do this first, and write the plan from what you found.
 - **How others solved it**, for anything new to this repo. Look for two or three who built the same thing, and
   say what each did and what it cost them.
 - **What a mockup or a brief leaves open.** Each gap is a finding for Louis, not a detail for the build.
-- **An older draft, for its ideas only.** A draft or feature doc in Notion Docs written before the
+- **An older draft, for its ideas only.** A draft or feature doc in the private planning repository written before the
   code moved, as Phase 7's was before the packs left core, names files, types and counts that may be gone. Take its ideas, and every path, type and count from
   today's code, opened that day. The plan's *Context* says the draft was stale where it was.
 
@@ -51,15 +51,22 @@ will confirm it.
 
 ## Where the plan goes
 
-Create a page in the Notion Docs database, name it for the work and set Type to Plan. Relate it to the task in
-Notion Tasks. A one-step fix has no plan.
+Save a Markdown plan in bosbevk/louis-planning under louis-agent/docs. Link it to its GitHub issue both ways.
+Label the issue louis-agent and its kind. Add it to Project 1. A one-step fix needs only the issue.
 
-Work that already has a task keeps its id. For new work, check every Notion Tasks record before assigning the next
+Work that already has a task keeps its id. For new work, check GitHub Issues and louis-agent/work history before assigning the next
 free number of its kind, so two tasks never share one.
 
 Its branch is off `main` and carries the plan's id. The names are in `/ship-it`.
 
-The plan is saved in Notion and approved before step 1. Its approved changes stay under *Approved during the build*.
+A plan is laid out as Nagwag's are, beside it in the same repository (Louis's pick, 2026-12-12). Its file is
+`louis-agent/docs/<id>-<short-name>.md`, and its pictures are `louis-agent/docs/diagrams/<id>-<short-name>.json`,
+with `-<kind>` for each picture after the overview, each beside its SVG. It opens with one line of links: the plan
+library (`README.md`), the overview, its issue, its work record (`../work/<id>.md`) and its parent plan. Under the
+title, **Status: Draft, waiting for your approval.** The draft is committed on the planning repository's `main`, in
+one commit with its line in `louis-agent/docs/README.md`, the link from its work record, and what its picks settle
+under its parents' *Approved during the build*. It is reviewed at that commit. On Louis's approval its status line
+says approved, with the date, before step 1; a push waits for his word, as every push does. Its approved changes stay under *Approved during the build*.
 
 ## What it holds
 
@@ -69,7 +76,8 @@ In this order.
    source, and *Not confirmed*, with the step that will confirm each.
 2. **Design.** What changes and why. It always has these:
    - **An overview, and the pictures that fit** (Louis's pick, 2026-11-30), each a JSON in `diagrams/` beside
-     the plan, drawn by our tool. Use `/draw-a-diagram`. No doc holds Mermaid. A picture too big to read is split
+     the plan in the planning repository (`louis-agent/docs/diagrams/`, never the shared `assets/`), drawn by our
+     tool. Use `/draw-a-diagram`. No doc holds Mermaid. A picture too big to read is split
      in two. The overview is always drawn. Each of the other four is drawn when the plan changes what it shows,
      and one left out is named in a line that says why, so he can ask for it.
      - *Overview*, a `cards` picture under the plan's opening line, as every doc opens
@@ -101,14 +109,25 @@ A design choice the plan would have to make is put to Louis before the plan is w
 
 ## The records that go with it
 
-- Its task record in Notion Tasks, with kind, status, phase, order, expected date, planned child count and parent links.
-- Its plan page in Notion Docs, related to its parent plan when it has one.
+- Its task record in GitHub Issues, with kind, status, phase, order, expected date, planned child count and parent links.
+- Its plan page in the private planning repository, related to its parent plan when it has one.
 
 ## When the work is done
 
-The plan is marked Done in Notion when its work finishes. Before that, its lasting parts move: a decision
+The plan is marked Done in the private planning repository when its work finishes. Before that, its lasting parts move: a decision
 that later work must follow into an ADR, which needs Louis's approval before it is written, the rest into the
 project's design doc or the write-up.
+
+## Run as the planner
+
+Louis, 2026-12-12: "each plan gets written by him which you check". Run as the `planner` agent
+(`.claude/agents/planner.md`), you cannot ask Louis or commit to the planning repository, so where this skill
+sends a question or a plan to either, it goes back to the session that started you instead. A choice the plan would have to make
+stops you after the research, with no plan written: hand back each finding on its own, with the question, the
+options and the one you lean to, what in the plan depends on it, and your research notes with their sources. That
+session has each investigated and put to Louis, then resumes you with his picks, and you write the plan. A finished
+plan is handed back unsaved; the session checks it, sends it back, or commits it to the planning repository and
+opens its issue itself.
 
 ## An example
 
@@ -120,7 +139,7 @@ write-up, and the plan and its pictures were deleted.
 
 ## References
 
-- Notion Docs and Tasks, for the plan page and its related work record
+- the private planning repository and GitHub Issues, for the plan page and its related work record
 - `/draw-a-diagram`, for the pictures, and `/ship-it`, for the branch's name
 - The patterns: [Refactoring.Guru](https://refactoring.guru/design-patterns), Fowler's
   [catalog of patterns](https://martinfowler.com/eaaCatalog/), and Microsoft's

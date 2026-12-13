@@ -36,15 +36,8 @@ The guide answers only with the model's key set, `Llm:Profiles:anthropic:ApiKey`
 `Api:ApiKey`. `Packs:Leads:ApiKey` sends the guide's lead mail; without it the lead goes to the log, and the guide
 says so.
 
-`Now:NotionApiToken` is the read-only internal integration token both sites use to read work and milestone records
-from the Notion Tasks data source. Keep it in each site's user-secrets store. `Now:TasksDataSourceId` and
-`Now:DocsDataSourceId` name the two Notion data sources and are public identifiers, not secrets. The local compose
-and Azure app configurations set them; for a local run from Rider, set them in the site's user-secrets store too.
-The token never goes to the browser, and the public `/now` response contains only the fields the page needs.
-
-`Now:GitHubToken` is optional. It authenticates the separate request for public GitHub commit history on `/now`.
-Without it, GitHub allows an address 60 such requests an hour; with it, requests count against the token's larger
-limit. The token does not grant access to Notion records.
+Both sites read the reviewed public-work.json from Louis Agent on GitHub. Keep private planning records
+out of the feed. The optional Now:GitHubToken authenticates only the recent commit request.
 
 ---
 [Docs index](../../docs/README.md) · Related: [Get started](../../docs/guides/get-started.md)

@@ -29,7 +29,7 @@ systems decide what to show for each query. An indexed page can have zero impres
    report, or plan a page for a search. For low or falling traffic, follow *When search traffic is low or has fallen*.
 2. **Read what we have.** The guide [Get a site found by search](../../../src/docs/guides/get-a-site-found.md)
    says what the framework does, what a site does and what the owner does. Then the site's own tests (*What
-   holds it in the repo*), and F132's task record in Notion Tasks.
+   holds it in the repo*), and F132's task record in GitHub Issues.
 3. **Read Google's pages on the web, that day** (*Google's pages*), the ones the job rests on, and name each
    with the date it says it was last updated. A cloud container's shell may be refused, so use the web reader.
    A long page comes back cut: ask again for the one section you need, and say what was read as a summary.
@@ -188,4 +188,4 @@ asked for on the landing and `/demos`, and *Validate fix* on the duplicates row.
 - [ADR 0109](../../../src/docs/adr/0109-a-page-is-served-as-html.md), a page is served as HTML,
   [ADR 0110](../../../src/docs/adr/0110-a-page-says-what-it-is-in-one-head.md), one head a page,
   [ADR 0128](../../../src/docs/adr/0128-a-site-names-one-address-per-page.md), one address a page
-- Notion Tasks and Docs, including FX216's fix record
+- GitHub Issues and the private planning repository, including FX216's fix record

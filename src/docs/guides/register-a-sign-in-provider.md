@@ -2,7 +2,7 @@
 
 > **How-to.** Let people sign in to a site with Google, Microsoft or LinkedIn: what to make at the provider, and
 > which settings to fill. **Elsewhere:** how the sign-in works in [LouisAgent.Accounts](../projects/LouisAgent.Accounts.md);
-> why these three and not Facebook or X in the historical F61 plan in Notion Docs.
+> why these three and not Facebook or X in the historical F61 plan in the private planning repository.
 
 ![Signing in through Google, Microsoft or LinkedIn, each with its callback, and the keys in the user secrets](diagrams/register-a-sign-in-provider.svg)
 

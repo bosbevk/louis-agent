@@ -1,7 +1,7 @@
 namespace LouisAgent.Web.Now;
 
 /// <summary>
-/// What a site's /now page shows, as its host read it from Notion and recent GitHub commits: what we are busy with,
+/// What a site's /now page shows, as its host read it from the public work feed and recent GitHub commits: what we are busy with,
 /// the milestone that work belongs to, what landed day by day, and the milestones after that one, with when it was read.
 /// </summary>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0040-records-for-values-classes-for-things.md">ADR 0040: records for values, classes for things</seealso>

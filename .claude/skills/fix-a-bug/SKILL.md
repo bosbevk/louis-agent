@@ -36,10 +36,10 @@ A fix goes alone when it changes behaviour people depend on, or when it needs it
 ## Starting it
 
 1. **Its id** is `FXn`, the next number, in the order the problem was found. Fetch first, since `main` may have
-   taken a number. Check Notion Tasks for the ids already in use.
-2. **An open fix has one row in Notion Tasks**, with its status. A fix that removes a known limitation names it.
+   taken a number. Check GitHub Issues for the ids already in use.
+2. **An open fix has one row in GitHub Issues**, with its status. A fix that removes a known limitation names it.
    Keep the symptom as it was seen, the exact error, for the completed task's record.
-3. **Its detail page** in Notion Docs, with *Symptom* (what was seen, with the exact error), *Cause*
+3. **Its detail page** in the private planning repository, with *Symptom* (what was seen, with the exact error), *Cause*
    (proved, and how it was found), *Fix* (what changed and why this way), *Tests*, *Confirmed* (the real run that
    shows it works). A fix that is found and finished in one pull request is folded at once, by step 5 of the list
    below, so its row is what is left.
@@ -59,9 +59,9 @@ CI's own error. A fix is never pushed only to see whether CI turns green.
 
 In the commit that fixes it, or the one right after:
 
-1. **The fix record:** update its Notion Tasks row to Done, set its completion date, symptom, cause, tests and commit.
-   Fill in *Fix*, *Tests* and *Confirmed* on its related Notion Docs page, if it has one.
-2. **Limitations:** if the fix removes a known limitation, update the Notion Docs page *Work log · Known limitations*.
+1. **The fix record:** close its GitHub issue and mark the board item Done, set its completion date, symptom, cause, tests and commit.
+   Fill in *Fix*, *Tests* and *Confirmed* on its related the private planning repository page, if it has one.
+2. **Limitations:** if the fix removes a known limitation, update the private planning repository page *Work log · Known limitations*.
 4. **Docs:** the design doc and the how-to of every project the fix touched, read against the code as it is now, and
    a picture that no longer shows it redrawn from its JSON ([Draw a diagram](../../../src/docs/guides/draw-a-diagram.md)); anything
    the fix changes for users (settings, MODELS, SETUP); the
@@ -87,4 +87,4 @@ its row in the fixes table keeps the exact error and the cause in a sentence, an
 ## References
 
 - [ADR 0014: test first](../../../src/docs/adr/0014-test-first.md)
-- Notion Tasks and Docs, the system of record for fixes and their details
+- GitHub Issues and the private planning repository, the system of record for fixes and their details

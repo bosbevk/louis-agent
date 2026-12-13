@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Draws every doc's diagram (CL60.1): each diagrams/*.json under the docs becomes the SVG beside it. A person (or
+  <!-- Draws every doc's diagram (CL60.1): each diagrams/*.json under the docs becomes the SVG beside it, or, given a docs folder, each one under that one folder. A person (or
        Claude) runs it after changing a diagram; nothing ships it. The drawing is LouisAgent.Diagrams', the same the
        site's pages use. -->
   <PropertyGroup>

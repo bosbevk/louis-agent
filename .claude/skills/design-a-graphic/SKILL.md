@@ -8,7 +8,7 @@ description: Works as the graphic designer for anything looked at rather than re
 Four stops come first.
 
 1. **The product's own brand guide is the brief.** For louis-agent.dev that is `src/docs/brand/README.md`, which
-   holds the mark, the name, the colour and the type, with the F151 plan and mockups in Notion Docs for what glass
+   holds the mark, the name, the colour and the type, with the F151 plan and mockups in the private planning repository for what glass
    and flat look like. Another product has its own
    guide, and nothing of louis-agent.dev's is carried over to it. A product with no guide yet gets its brief
    first, as a finding with three options. Read the guide before drawing. What it fixes is not up for a new idea;
@@ -102,7 +102,7 @@ out and said.
 
 ## References
 
-- [The brand guide](../../../src/docs/brand/README.md) and the F151 plan and mockups in Notion Docs
+- [The brand guide](../../../src/docs/brand/README.md) and the F151 plan and mockups in the private planning repository
 - NN/g, [Principles of visual design](https://www.nngroup.com/articles/principles-visual-design/)
 - W3C, [WCAG 2.2, contrast (minimum)](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)
 - Jennie Lakenan, [What Gives AI-Generated Websites Away?](https://www.youtube.com/watch?v=eqrWkPWr8d0), for the

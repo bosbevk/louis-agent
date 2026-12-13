@@ -1,8 +1,8 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Time.Testing;
-using LouisAgent.SiteNow.Reading.Notion;
-using LouisAgent.SiteNow.Tests.Reading.Notion;
+using LouisAgent.SiteNow.Reading.Planning;
+using LouisAgent.SiteNow.Tests.Reading.Planning;
 
 namespace LouisAgent.SiteNow.Tests;
 
@@ -30,7 +30,7 @@ public class NowCacheTests
     /// <summary>The fake GitHub, the fake time, and the cache over them.</summary>
     internal sealed record Setup(FakeGitHub GitHub, FakeTimeProvider Time, NowCache Cache)
     {
-        public required FakeNotion Notion { get; init; }
+        public required FakePlanning Planning { get; init; }
     }
 
     /// <summary>
@@ -63,9 +63,9 @@ public class NowCacheTests
         });
     }
 
-    /// <summary>A first report can show Notion work when GitHub is unavailable.</summary>
+    /// <summary>A first report can show Planning work when GitHub is unavailable.</summary>
     [Test]
-    public async Task AFirstRoundWithGitHubDown_KeepsTheNotionReport()
+    public async Task AFirstRoundWithGitHubDown_KeepsThePlanningReport()
     {
         var (gitHub, _, cache) = Built();
         gitHub.Failure = FakeGitHub.ServerError;
@@ -141,10 +141,10 @@ public class NowCacheTests
     }
 
     /// <summary>
-    /// A refresh with GitHub down keeps fresh Notion work, marks the missing activity, and waits before another call.
+    /// A refresh with GitHub down keeps fresh Planning work, marks the missing activity, and waits before another call.
     /// </summary>
     [Test]
-    public async Task AGitHubRefreshFailure_UsesNotionReport_AndWaits()
+    public async Task AGitHubRefreshFailure_UsesPlanningReport_AndWaits()
     {
         var (gitHub, time, cache) = Built();
         var good = await cache.ReportAsync(CancellationToken.None);
@@ -187,7 +187,7 @@ public class NowCacheTests
         var afterTheRefresh = await cache.ReportAsync(CancellationToken.None);
         await cache.Refreshing;
 
-        // A round reads the Notion page and one page of commits, so the slow GitHub request takes six minutes.
+        // A round reads the Planning page and one page of commits, so the slow GitHub request takes six minutes.
         var aRound = aSlowCall;
         Assert.Multiple(() =>
         {
@@ -219,9 +219,9 @@ public class NowCacheTests
         });
     }
 
-    /// <summary>When GitHub answers a server error, the new Notion report is kept without GitHub activity.</summary>
+    /// <summary>When GitHub answers a server error, the new Planning report is kept without GitHub activity.</summary>
     [Test]
-    public async Task OnAServerError_TheNotionReportStays_WithItsTime()
+    public async Task OnAServerError_ThePlanningReportStays_WithItsTime()
     {
         var (gitHub, time, cache) = Built();
         var good = await cache.ReportAsync(CancellationToken.None);
@@ -283,10 +283,10 @@ public class NowCacheTests
     {
         var server = Built();
         server.GitHub.Failure = FakeGitHub.ServerError;
-        server.Notion.Failure = FakeNotion.ServerError;
+        server.Planning.Failure = FakePlanning.ServerError;
         var network = Built();
         network.GitHub.Failure = () => throw new HttpRequestException("The network is down.");
-        network.Notion.Failure = FakeNotion.ServerError;
+        network.Planning.Failure = FakePlanning.ServerError;
 
         var none = await server.Cache.ReportAsync(CancellationToken.None);
         var stillNone = await network.Cache.ReportAsync(CancellationToken.None);
@@ -394,10 +394,10 @@ public class NowCacheTests
     }
 
     /// <summary>
-    /// A GitHub response that cannot become commit data falls back to fresh Notion work and still observes the wait.
+    /// A GitHub response that cannot become commit data falls back to fresh Planning work and still observes the wait.
     /// </summary>
     [Test]
-    public async Task AnUnexpectedGitHubResponse_UsesNotionReport_AndWaits()
+    public async Task AnUnexpectedGitHubResponse_UsesPlanningReport_AndWaits()
     {
         var (gitHub, time, cache) = Built();
         var good = await cache.ReportAsync(CancellationToken.None);
@@ -428,17 +428,13 @@ public class NowCacheTests
     internal static Setup Built(ILogger<NowCache>? log = null)
     {
         var gitHub = new FakeGitHub();
-        var notion = new FakeNotion();
+        var planning = new FakePlanning();
         var time = new FakeTimeProvider(Start);
 
         var reader = new GitHubRepo(gitHub.Client(), NullLogger<GitHubRepo>.Instance);
-        var notionOptions = new NowOptions
-        {
-            NotionApiToken = "test-token",
-            TasksDataSourceId = "432c96bc-6641-8076-87b2-000b56bcd16a"
-        };
-        var notionReader = new NotionRepo(notion.Client(), notionOptions);
-        var cache = new NowCache(reader, notionReader, time, log ?? NullLogger<NowCache>.Instance);
-        return new Setup(gitHub, time, cache) { Notion = notion };
+
+        var planningReader = new PlanningRepo(planning.Client());
+        var cache = new NowCache(reader, planningReader, time, log ?? NullLogger<NowCache>.Instance);
+        return new Setup(gitHub, time, cache) { Planning = planning };
     }
 }

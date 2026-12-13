@@ -7,8 +7,8 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Time.Testing;
-using LouisAgent.SiteNow.Reading.Notion;
-using LouisAgent.SiteNow.Tests.Reading.Notion;
+using LouisAgent.SiteNow.Reading.Planning;
+using LouisAgent.SiteNow.Tests.Reading.Planning;
 
 namespace LouisAgent.SiteNow.Tests.Hosting;
 
@@ -59,9 +59,9 @@ public class NowHandlersTests
         });
     }
 
-    /// <summary>GitHub alone failing still returns the Notion report with its missing-activity flag.</summary>
+    /// <summary>GitHub alone failing still returns the Planning report with its missing-activity flag.</summary>
     [Test]
-    public async Task WithOnlyGitHubDown_TheAnswerIsTheNotionReport()
+    public async Task WithOnlyGitHubDown_TheAnswerIsThePlanningReport()
     {
         using var cache = CacheOver(new FakeGitHub { Failure = FakeGitHub.ServerError });
 
@@ -75,12 +75,12 @@ public class NowHandlersTests
         });
     }
 
-    /// <summary>With no report ever read and Notion down too, the answer is a 503 and no report.</summary>
+    /// <summary>With no report ever read and Planning down too, the answer is a 503 and no report.</summary>
     [Test]
     public async Task WithBothSourcesDown_TheAnswerIsA503()
     {
         using var cache = CacheOver(new FakeGitHub { Failure = FakeGitHub.ServerError },
-            new FakeNotion { Failure = FakeNotion.ServerError });
+            new FakePlanning { Failure = FakePlanning.ServerError });
 
         var answer = await new NowHandlers(cache).ReportAsync(CancellationToken.None);
 
@@ -93,15 +93,11 @@ public class NowHandlersTests
     }
 
     /// <summary>A cache over this fake GitHub, at a fixed time.</summary>
-    private static NowCache CacheOver(FakeGitHub gitHub, FakeNotion? notion = null)
+    private static NowCache CacheOver(FakeGitHub gitHub, FakePlanning? planning = null)
     {
-        var options = new NowOptions
-        {
-            NotionApiToken = "test-token",
-            TasksDataSourceId = "432c96bc-6641-8076-87b2-000b56bcd16a"
-        };
-        var notionRepo = new NotionRepo((notion ?? new FakeNotion()).Client(), options);
-        return new NowCache(new GitHubRepo(gitHub.Client(), NullLogger<GitHubRepo>.Instance), notionRepo,
+
+        var planningRepo = new PlanningRepo((planning ?? new FakePlanning()).Client());
+        return new NowCache(new GitHubRepo(gitHub.Client(), NullLogger<GitHubRepo>.Instance), planningRepo,
             new FakeTimeProvider(Start), NullLogger<NowCache>.Instance);
     }
 

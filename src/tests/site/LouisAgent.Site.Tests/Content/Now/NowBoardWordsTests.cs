@@ -65,7 +65,7 @@ public class NowBoardWordsTests
                 .Add(board => board.Words, NowBoardWords.Words))
             .Find("[role='status']").TextContent;
 
-        Assert.That(text, Does.Contain("only shows Notion work"));
+        Assert.That(text, Does.Contain("only shows published work"));
     }
 
     /// <summary>The board in the site's words still shows each busy piece's id beside it.</summary>
