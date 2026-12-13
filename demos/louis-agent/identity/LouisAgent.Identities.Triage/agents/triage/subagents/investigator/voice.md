@@ -4,6 +4,8 @@ description: The triage team's investigator. Digs into one error in the departme
 metadata:
   level: subagent
   toolsets: triage, files, git, dotnet
+  model: haiku
+  effort: medium
 ---
 # Triage subagent: Investigator
 

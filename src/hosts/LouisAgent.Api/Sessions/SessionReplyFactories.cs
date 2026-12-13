@@ -1,3 +1,4 @@
+using LouisAgent.Choices;
 using LouisAgent.SessionStream.Wire.Replies;
 using LouisAgent.Api.Sessions.Streaming;
 
@@ -5,7 +6,7 @@ namespace LouisAgent.Api.Sessions;
 
 /// <summary>
 /// Builds a session as the API returns it: what <c>POST /v1/sessions</c> answers and what <c>GET /v1/sessions/{id}</c>
-/// shows. Its role is <c>role</c> (CL14; "personality" before), and so is each sub-session's the chat keeps open (F26).
+/// shows. Its role is <c>role</c>, and so is each sub-session's the chat keeps open.
 /// </summary>
 /// <remarks>
 /// Replace Constructor with Factory Function (Fowler), as C# 14 static extension members, for the reason the admin
@@ -28,7 +29,8 @@ internal static class SessionReplyFactories
             session.Depth,
             session.Role,
             session.Identity,
-            session.Llm,
+            session.Pair?.Model,
+            session.Pair?.Effort.Wire(),
             session.Tool,
             session.Engine.Tools.Count,
             session.Tags.Task,

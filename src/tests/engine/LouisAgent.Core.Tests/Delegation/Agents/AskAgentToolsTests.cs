@@ -28,15 +28,16 @@ public class AskAgentToolsTests
     private static readonly IReadOnlyList<IAgentIdentity> Identities =
         [Guide, new FakeIdentity("testprod", voice: "testprod/voice-en")];
 
-    /// <summary>The tools on the stub peer, with the test's ledger.</summary>
+    /// <summary>The tools on the stub peer and the host's pairs, with the test's ledger.</summary>
     private static AskAgentTools Tools(StubHandler handler, IUsageSink? sink = null) =>
-        new(Peers, Identities, "the-key", new DelegationLimits(), http: new HttpClient(handler), usageSink: sink);
+        new(Peers, Identities, "the-key", new DelegationLimits(), http: new HttpClient(handler), usageSink: sink,
+            pairs: TestPairs.Host);
 
-    /// <summary>Asks as the guide, in a turn of its own.</summary>
+    /// <summary>Asks as the guide, in a turn of its own, on the host's default pair.</summary>
     private static async Task<string> AskAsGuide(AskAgentTools tools, string address)
     {
         using var _ = TurnIdentity.Use(TurnIdentity.Of(Guide));
-        return await tools.AskAgent(address, "Is a dog allowed?");
+        return await tools.AskAgent(address, "Is a dog allowed?", TestPairs.Model, TestPairs.Effort);
     }
 
     /// <summary>The opening the peer was sent.</summary>
@@ -149,7 +150,8 @@ public class AskAgentToolsTests
     {
         var handler = Peer();
 
-        string answer = await Tools(handler).AskAgent("testprod", "Is a dog allowed?");
+        string answer = await Tools(handler).AskAgent("testprod", "Is a dog allowed?", TestPairs.Model,
+            TestPairs.Effort);
 
         Assert.That((answer.StartsWith("Error", StringComparison.Ordinal), handler.Requests.Count),
             Is.EqualTo((true, 0)));

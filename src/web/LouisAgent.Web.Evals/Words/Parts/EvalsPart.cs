@@ -108,6 +108,15 @@ public enum EvalsPart
     /// <summary>The name of the model that judged the run.</summary>
     JudgeModelName,
 
+    /// <summary>The name of the model and effort the agent was asked to answer on.</summary>
+    AgentPairName,
+
+    /// <summary>A pair as it was asked for: its model word and its effort word.</summary>
+    PairLine,
+
+    /// <summary>What a run asked for no pair says for its pair.</summary>
+    HostsOwnPair,
+
     /// <summary>A model as the run recorded it: its provider, its id and how hard it thought.</summary>
     ModelLine,
 

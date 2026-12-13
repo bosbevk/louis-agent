@@ -6,9 +6,13 @@ using LouisAgent.Api.Evals.Config;
 using LouisAgent.Api.Evals.Messages;
 using LouisAgent.Api.Evals.Messages.Holes;
 using LouisAgent.Api.Evals.Messages.Holes.Runs;
+using LouisAgent.Api.Evals.Runs;
+using LouisAgent.Choices;
+using LouisAgent.Core.Config.Models;
 using LouisAgent.Evals.Contracts.Api;
 using LouisAgent.Evals.Contracts.Runs;
 using LouisAgent.Evals.Contracts.Runs.Json;
+using LouisAgent.Evals.Contracts.Runs.Models;
 using LouisAgent.Evals.Files;
 using LouisAgent.Evals.Runs.Store;
 using Microsoft.AspNetCore.Http;
@@ -78,6 +82,9 @@ public sealed class EvalHandlers(
             return ApiErrors.BadRequest(MessageText.Format(EvalsApiMessage.RepeatsNotOneOrThree, repeats));
         }
 
+        if (!RunPairing.TryReadPair(request, out var pair, out string? unreadable))
+            return ApiErrors.BadRequest(unreadable!);
+
         if (work is null)
         {
             var setting = new NowhereToKeepHoles(EvalsOptions.DataFolderSetting);
@@ -87,11 +94,20 @@ public sealed class EvalHandlers(
         if (request.Kind == RunKind.Live && !keepsRecordings)
             return ApiErrors.BadRequest(MessageText.Format(EvalsApiMessage.LiveNeedsRecordings));
 
-        var replayed = request.Kind == RunKind.Replay ? LastLiveRun(work.Store, name) : null;
+        var replayed = request.Kind == RunKind.Replay ? LastLiveRun(work.Store, name, pair) : null;
         if (request.Kind == RunKind.Replay && replayed is null)
-            return ApiErrors.BadRequest(MessageText.Format(EvalsApiMessage.NoLiveRunToReplay));
+            return ApiErrors.BadRequest(pair is null
+                ? MessageText.Format(EvalsApiMessage.NoLiveRunToReplay)
+                : RunPairing.NoLiveRunOn(pair));
+        if (replayed is not null && RunPairing.RefuseMoved(replayed, work.Models) is { } moved)
+            return ApiErrors.BadRequest(moved);
 
-        var started = Started(name, file, request, replayed, work);
+        // A replay answers on the model its run recorded; a live run on the model its pair resolves to, which the
+        // host must have.
+        var agentModel = replayed?.AgentModel ?? work.Models.ResolveAgent(pair);
+        if (agentModel is null) return ApiErrors.BadRequest(RunPairing.NotHere(pair!, work.Models.Pairs));
+
+        var started = Started(name, file, request, pair, replayed, agentModel, work);
         if (!desk.TryStart(started, work.For(started, file, replayed)))
         {
             var going = new RunGoingHoles(desk.Current?.Id ?? "");
@@ -148,6 +164,9 @@ public sealed class EvalHandlers(
         var started = new EvalRun(at.Text, graded.Eval, file.Agent.ToString(), graded.AgentModel, work.Models.Judge,
             RunKind.Regrade, graded.Repeats, at.StartedAt, [])
         {
+            // The pair the answers were played on goes with them, so a regrade needs none of the host's profiles.
+            AskedModel = graded.AskedModel,
+            AskedEffort = graded.AskedEffort,
             RegradeOf = graded.Id,
             // The live run whose answers these are: a re-grade of a re-grade or of a replay names the same one.
             ReplayOf = graded.ReplayOf ?? graded.Id
@@ -205,24 +224,29 @@ public sealed class EvalHandlers(
     /// The run as it starts, on the models it is measured on: its id the store's next for the eval, from the time to
     /// the second.
     /// </summary>
-    private EvalRun Started(string name, EvalFile file, StartRunRequest request, EvalRun? replayed, RunWork run)
+    private EvalRun Started(string name, EvalFile file, StartRunRequest request, ModelPair? pair, EvalRun? replayed,
+        ResolvedModel agentModel, RunWork run)
     {
         var at = run.Store.NextId(name, clock.GetUtcNow());
         // A replay plays the live run's repeats back, as many as it recorded, with its answers and its judge's marks,
-        // so it was measured on that run's models, not the host's.
+        // so it was measured on that run's models and asked on that run's pair, not the host's.
         int repeats = replayed?.Repeats ?? request.Repeats;
-        var agentModel = replayed?.AgentModel ?? run.Models.Agent;
         var judgeModel = replayed is null ? run.Models.Judge : replayed.JudgeModel;
         return new EvalRun(at.Text, name, file.Agent.ToString(), agentModel, judgeModel, request.Kind, repeats,
             at.StartedAt, [])
         {
-            ReplayOf = replayed?.Id
+            ReplayOf = replayed?.Id,
+            AskedModel = replayed is null ? pair?.Model : replayed.AskedModel,
+            AskedEffort = replayed is null ? pair?.Effort.Wire() : replayed.AskedEffort
         };
     }
 
-    /// <summary>The eval's newest live run that finished, the one a replay plays back, or none.</summary>
-    private EvalRun? LastLiveRun(RunStore store, string name) => desk.ReadRuns(() => store.Of(name))
-        .FirstOrDefault(run => run is { Kind: RunKind.Live, Status: RunStatus.Finished });
+    /// <summary>
+    /// The eval's newest live run that finished, on this pair when one is named, the one a replay plays back, or none.
+    /// </summary>
+    private EvalRun? LastLiveRun(RunStore store, string name, ModelPair? pair) => desk.ReadRuns(() => store.Of(name))
+        .FirstOrDefault(run => run is { Kind: RunKind.Live, Status: RunStatus.Finished } &&
+                               (pair is null || RunPairing.IsOn(run, pair)));
 
     /// <summary>The refusal of an eval this host doesn't have.</summary>
     private static JsonHttpResult<ApiError> Unknown(string name)

@@ -13,8 +13,8 @@ public class SessionCreatedReplyJsonTests
 {
     /// <summary>A reply as the API writes it: snake_case names, the time in UTC.</summary>
     private static readonly SessionCreatedReply Reply = new("sess_1", new DateTimeOffset(2026, 11, 11, 9, 0, 0,
-            TimeSpan.Zero), ["alpha", "beta"], 1, "alpha-cook", "alpha", null, null, "sub-session:alpha", "run-1", null,
-        "turn-1");
+            TimeSpan.Zero), ["alpha", "beta"], 1, "alpha-cook", "alpha", "haiku", "low", null, "sub-session:alpha",
+        "run-1", null, "turn-1");
 
     /// <summary>The names on the wire are the snake_case ones every client reads.</summary>
     [Test]
@@ -25,8 +25,8 @@ public class SessionCreatedReplyJsonTests
         Assert.That(json.RootElement.EnumerateObject().Select(p => p.Name),
             Is.EqualTo(new[]
             {
-                "session_id", "created_at", "toolsets", "depth", "role", "identity", "llm", "tool", "task", "run",
-                "service", "parent", "secret"
+                "session_id", "created_at", "toolsets", "depth", "role", "identity", "model", "effort", "tool",
+                "task", "run", "service", "parent", "secret"
             }));
     }
 

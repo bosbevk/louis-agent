@@ -90,6 +90,7 @@ For each row, the plan either answers it or says why it doesn't apply.
 | Reuse | Does the repo or a maintained package already hold a part it builds (ADR 0030)? |
 | Too much | Does a part solve a problem no one has now? Google's reviewers watch for over-engineering (ADR 0055) |
 | Tests | Would each step's test actually fail if the step were broken? |
+| Recordings | Does a replay's request hash read a setting the plan changes (a model, an effort, a tool's words), so a recorded run stops matching, and does the plan list those recordings and their re-record? |
 
 **The pre-mortem.** Imagine the feature shipped and failed six months later. Write down every reason it could have
 failed, then keep those the plan doesn't already guard against. This is Gary Klein's pre-mortem: assume the project

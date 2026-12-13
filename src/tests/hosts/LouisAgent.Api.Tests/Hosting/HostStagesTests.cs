@@ -5,6 +5,7 @@ using LouisAgent.Api.Budgets.Hosting;
 using LouisAgent.Api.Config;
 using LouisAgent.Api.Evals;
 using LouisAgent.Api.Evals.Config;
+using LouisAgent.Core.Config;
 using LouisAgent.Api.Evals.Hosting;
 using LouisAgent.Api.Hosting;
 using LouisAgent.Core.Guardrails.Auth;
@@ -190,7 +191,8 @@ public class HostStagesTests
         builder.AddLouisAgentApi(host);
         var evals = new EvalsOptions();
         var judge = ResolvedModels.From(host.Llm);
-        builder.AddLouisAgentEvals(host, new FakeChatClient(), judge, evals);
+        // The bare host is built on no model settings of its own, so the evals are given none either.
+        builder.AddLouisAgentEvals(host, new FakeChatClient(), judge, evals, new LlmSettings());
         builder.AddLouisAgentBudgets(host);
         var app = builder.Build();
 

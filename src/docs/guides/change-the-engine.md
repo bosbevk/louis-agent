@@ -114,7 +114,11 @@ Never check the provider's name anywhere else. For usage, the steps are in
 
 A model is configuration. A program's `appsettings.json` lists its model profiles under `Llm:Profiles`, such as
 `anthropic` or `ollama`, each with its provider and model, and `Llm:Profile` picks the one it runs;
-[MODELS.md](../MODELS.md) lists the models. A new model needs its five
+[MODELS.md](../MODELS.md) lists the models. Each profile has an `Alias`, a plain word such as `haiku`, and a session, an
+eval run or an ask of another agent chooses a model by its pair, the alias and the effort the profile runs at; two
+profiles may never share a pair, and the host stops at start when they do. An agent that other agents ask names its
+pair in its voice's header (`metadata.model` and `metadata.effort`), and the host checks at start that every pair a
+header names is one of its profiles'. A new model needs its five
 prices in the demo's `config/prices.json`, copied from the
 provider's page, with the table's `as_of` set to that day. Without them its cost is recorded as unknown, never 0. Run
 the [usage probe](change-the-usage-probe.md) before you trust a new provider's numbers.

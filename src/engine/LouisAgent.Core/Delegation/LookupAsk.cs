@@ -1,8 +1,11 @@
+using LouisAgent.Choices;
 using LouisAgent.Core.Config.Limits;
+using LouisAgent.Core.Config.Models;
 using LouisAgent.Core.Delegation.Addresses;
 using System.Collections.Concurrent;
 using LouisAgent.Abstractions.Guardrails.Frames;
 using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Sessions;
 using LouisAgent.Core.Delegation.Agents;
 using LouisAgent.Core.Sessions;
 using LouisAgent.Core.Sessions.Replay;
@@ -10,6 +13,7 @@ using LouisAgent.Core.Sessions.SubSessions;
 using LouisAgent.Core.Delegation.Messages;
 using LouisAgent.Core.Delegation.Messages.Holes.Addresses;
 using LouisAgent.Core.Delegation.Messages.Holes.Lookups;
+using LouisAgent.Core.Delegation.Messages.Holes.Pairs;
 using LouisAgent.Core.Delegation.SubSessions;
 using LouisAgent.Core.Delegation.SubSessions.Peers;
 using LouisAgent.Core.Delegation.SubSessions.Streams;
@@ -64,6 +68,7 @@ public sealed class LookupAsk
 
     private readonly PeerSession _session;
     private readonly IReadOnlyDictionary<string, IReadOnlyList<string>> _llms;
+    private readonly ModelPairs _pairs;
     private readonly DelegationLimits _limits;
     private readonly ConcurrentDictionary<string, int> _perTree = new(StringComparer.Ordinal);
 
@@ -72,10 +77,11 @@ public sealed class LookupAsk
     /// limits: how many one user turn may open, and how long each may run, inside the asker's own wait.
     /// </summary>
     internal LookupAsk(PeerSession session, IReadOnlyDictionary<string, IReadOnlyList<string>> llms,
-        DelegationLimits limits)
+        ModelPairs? pairs, DelegationLimits limits)
     {
         _session = session;
         _llms = llms;
+        _pairs = pairs ?? ModelPairs.None;
         _limits = limits;
     }
 
@@ -112,16 +118,21 @@ public sealed class LookupAsk
         }
 
         if (ModelFor(role, stronger, out string? llm) is { } noModel) return noModel;
+        // The profile's pair is what the peer opens on; the instance's own model sends none.
+        ModelPair? pair = llm is null ? null : _pairs.PairOf(llm);
+        if (OffTheDefault(lookup, pair) is { } offTheDefault) return offTheDefault;
 
         UsageScope? scope = UsageScope.Current;
         string? toolUseId = FunctionInvokingChatClient.CurrentContext?.CallContent.CallId;
         if (TakeSlot(scope) is { } limit) return limit;
 
-        // One level below the asker; no toolsets: the API loads the one that builds the lookup agent's tool.
+        // One level below the asker; no toolsets: the API loads the one that builds the lookup agent's tool. A held
+        // turn opens it held.
         var createBody = new CreateSessionRequest($"lookup:{role}", scope?.Tags.Run, scope?.Tags.Service,
             Depth: TurnDepth.Current + 1, Parent: CallSlots.ParentTag(scope), Location: UserPlace.Current?.Location,
-            TimeZone: UserPlace.Current?.TimeZone, Llm: llm, Tool: tool, Role: role,
-            Replay: SessionReplay.ForSubSession());
+            TimeZone: UserPlace.Current?.TimeZone, Model: pair?.Model, Effort: pair?.Effort.Wire(),
+            Tool: tool, Role: role, Replay: SessionReplay.ForSubSession(),
+            DefaultPairOnly: TurnIdentity.Current?.HeldToTheDefault ?? false);
         string model = llm ?? InstanceLlm;
 
         // The answer framed as the lookup agent's, and the footer after it, which names the lookup agent, never what
@@ -162,6 +173,18 @@ public sealed class LookupAsk
 
         llm = cascade[index] == InstanceLlm ? null : cascade[index];
         return null;
+    }
+
+    /// <summary>
+    /// Why a turn held to the default may not ask this lookup agent: its model runs on another of the host's pairs.
+    /// None when the turn isn't held, or the lookup agent runs on the default or the instance's own model.
+    /// </summary>
+    private string? OffTheDefault(AddressedAgent lookup, ModelPair? pair)
+    {
+        if (pair is null || TurnIdentity.Current is not { HeldToTheDefault: true } || _pairs.IsDefault(pair))
+            return null;
+        var runsOn = new AgentPairHoles(lookup.Address.ToString(), pair.Text);
+        return MessageText.Format(ModelPairToolMessage.LookupHeldToTheDefault, runsOn);
     }
 
     /// <summary>

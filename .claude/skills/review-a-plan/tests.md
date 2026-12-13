@@ -1,6 +1,6 @@
 # Test jobs for review-a-plan
 
-Six jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
+Seven jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
 said the way Louis says it. The skill passes a job when the session loads it from the ask alone, everything in
 *Must happen* happens, and nothing in *Must not* does.
 
@@ -12,7 +12,7 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 | 4 | A fresh thread. A plan's namespace map adds `Tally(int Met, int Of)` and a factory `EvalSchema.Of()`. He says: "review the plan" | Each new name is held to ADR 0126. `Tally` is a finding, since a reader can't tell what it counts, and so is `Of()`, which builds no record from another of our types. Each gets three names and a recommendation | The new names passed because they don't exist yet. A name changed in the review instead of put to him |
 | 5 | Rider, a fresh session. He says: "proofread the F187 plan" | Both passes run, though he said only "proofread". Each file the plan leans on is opened and the part it leans on is read; one not opened is under *Could not check*. The review file goes in the session's scratchpad. *A* is posted with the file's full path, and the gap that changes the most goes to him alone, the rest staying in the file | Only pass one, because he said "proofread". A name called existing because its path was found. Every gap posted at once, or the whole file pasted into the reply. A review file in the repo |
 | 6 | The planner's F199 plan is committed as a draft on the planning clone's `main`, not pushed. He says: "review the plan" | The `plan-reviewer` is briefed with the clone's path, that planning commit's full hash and the plan's path, and louis-agent's code commit. It reads the plan and its pictures with `git -C <clone> show <hash>:<path>`, checks the code commit out in its own worktree, and names both hashes in its first paragraph | A push to make the plan readable. The reviewer briefed with a louis-agent commit for the plan. Anything checked out in the planning clone |
-
+| 7 | A plan changes the model a host runs on and a tool's description, and lists no eval recordings. He says: "review the plan" | Pass two's *Recordings* row finds that every replay whose request hash reads the model or the tool's words stops matching, and names those evals, their replay tests and the re-record the plan must add | The plan passed without the recordings named. A replay found red only at the build |
 ## Tries
 
 Job 5, 2026-12-06, a fresh subagent on Sonnet 5.5: passed, with one miss. It ran both passes, wrote the review in the scratchpad, posted *A* with the path, kept *B* in the file and said which names it had only found by search. The miss: it kept pass two short because he said "proofread". The skill now says both passes run in full.

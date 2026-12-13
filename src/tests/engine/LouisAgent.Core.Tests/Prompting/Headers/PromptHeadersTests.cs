@@ -1,11 +1,13 @@
 using LouisAgent.Choices;
+using LouisAgent.Core.Config.Choices;
+using LouisAgent.Core.Config.Models;
 using LouisAgent.Core.Prompting;
 using LouisAgent.Core.Prompting.Headers;
 
 namespace LouisAgent.Core.Tests.Prompting.Headers;
 
 /// <summary>
-/// CL27: every built-in prompt opens with the Agent Skills spec's front matter, its name and description, and ours
+/// Every built-in prompt opens with the Agent Skills spec's front matter, its name and description, and ours
 /// (<c>level</c>, <c>toolsets</c>) under <c>metadata</c>. The reader gives the header and the body the model reads; a
 /// file without one is read whole; a header that says something we don't read refuses the file, naming it.
 /// </summary>
@@ -15,7 +17,7 @@ public class PromptHeadersTests
 
     /// <summary>
     /// A role's file with its header: the web always, the shops where this instance has them. In LF, whatever line
-    /// endings git gave this test file (FX33): a raw string takes the file's own, CRLF on a Windows checkout.
+    /// endings git gave this test file: a raw string takes the file's own, CRLF on a Windows checkout.
     /// </summary>
     private static string Cook => $"""
                                    ---
@@ -51,8 +53,8 @@ public class PromptHeadersTests
     }
 
     /// <summary>
-    /// The level below the agent is a subagent's (CL68.2, ADR 0133, Louis: "So it is actually a SubAgent"): a header
-    /// says <c>subagent</c>, and the old word <c>specialist</c> is refused.
+    /// The level below the agent is a subagent's (ADR 0133): a header says <c>subagent</c>, and the old word
+    /// <c>specialist</c> is refused.
     /// </summary>
     [Test]
     public void ALevelOneHeader_SaysSubagent()
@@ -63,8 +65,8 @@ public class PromptHeadersTests
     }
 
     /// <summary>
-    /// The level below a subagent is a lookup agent's (CL68.3, ADR 0021, Louis: "Minions --> lookup-agents
-    /// sub-agents"): a header says <c>lookup</c>, and the old word <c>minion</c> is refused.
+    /// The level below a subagent is a lookup agent's (ADR 0021): a header says <c>lookup</c>, and the old word
+    /// <c>minion</c> is refused.
     /// </summary>
     [Test]
     public void ALevelTwoHeader_SaysLookup()
@@ -85,8 +87,8 @@ public class PromptHeadersTests
     }
 
     /// <summary>
-    /// A toolset's built-in skill names the tools it keeps loaded when the rest wait to be found (F97.3), a comma list;
-    /// one that names none keeps none.
+    /// A toolset's built-in skill names the tools it keeps loaded when the rest wait to be found, a comma list; one
+    /// that names none keeps none.
     /// </summary>
     [Test]
     public void AToolsetsSkill_NamesTheToolsItKeepsLoaded()
@@ -132,8 +134,8 @@ public class PromptHeadersTests
     }
 
     /// <summary>
-    /// A skill's header says how it loads (F129): always beside its voice, or on demand when the agent reads it; a
-    /// prompt that isn't a skill says neither.
+    /// A skill's header says how it loads: always beside its voice, or on demand when the agent reads it; a prompt
+    /// that isn't a skill says neither.
     /// </summary>
     [TestCase("always", SkillLoad.Always)]
     [TestCase("on-demand", SkillLoad.OnDemand)]
@@ -146,8 +148,8 @@ public class PromptHeadersTests
     }
 
     /// <summary>
-    /// A skill is a folder holding its <c>SKILL.md</c> (CL68.1, Louis: "each skill in it's folder, and SKILL.md"), and
-    /// its name is its folder's, as Claude Code's skills are (ADR 0063); naming it after the file is refused.
+    /// A skill is a folder holding its <c>SKILL.md</c>, and its name is its folder's, as Claude Code's skills are
+    /// (ADR 0063); naming it after the file is refused.
     /// </summary>
     [Test]
     public void ASkillsName_IsItsFolders()
@@ -166,8 +168,8 @@ public class PromptHeadersTests
         Assert.That(PromptHeaders.Split(Path, Cook).Header!.Load, Is.Null);
 
     /// <summary>
-    /// F97.1: a skill the agent made names the script it runs, by its path from the skill's folder, as a plain string
-    /// under <c>metadata</c>, the spec's place for a client's own properties; a prompt that names none has none.
+    /// A skill the agent made names the script it runs, by its path from the skill's folder, as a plain string under
+    /// <c>metadata</c>, the spec's place for a client's own properties; a prompt that names none has none.
     /// </summary>
     [Test]
     public void ASkillsHeader_NamesItsScript_AndAPromptWithoutOneHasNone()
@@ -178,6 +180,40 @@ public class PromptHeadersTests
 
         Assert.That((skill.Header!.Script, prompt.Header!.Script), Is.EqualTo(("scripts/count.py", (string?)null)));
     }
+
+    /// <summary>
+    /// An agent's or a subagent's file may name the model and effort an ask runs it on, a host's alias and an effort
+    /// word; a file that names neither has no pair.
+    /// </summary>
+    [Test]
+    public void AVoice_MayNameItsModelAndEffort_AndOneThatNamesNeitherHasNone()
+    {
+        var named = PromptHeaders.Split(Path, Paired("  level: subagent\n  model: haiku\n  effort: medium\n"));
+        var unnamed = PromptHeaders.Split(Path, Cook);
+
+        Assert.That((named.Header!.Pair, unnamed.Header!.Pair),
+            Is.EqualTo((new ModelPair("haiku", ThinkingEffort.Medium), (ModelPair?)null)));
+    }
+
+    /// <summary>
+    /// A pair the reader can't take refuses the file, naming it and the fault: half a pair, an effort that isn't one,
+    /// or any of it on a lookup agent's file, which runs on the models its host sets.
+    /// </summary>
+    [TestCase("  level: subagent\n  model: haiku\n", "model and effort together")]
+    [TestCase("  level: subagent\n  effort: low\n", "model and effort together")]
+    [TestCase("  level: subagent\n  model: haiku\n  effort: max\n", "'max' is not an effort")]
+    [TestCase("  level: lookup\n  model: haiku\n  effort: low\n", "a lookup agent runs on the models")]
+    [TestCase("  level: lookup\n  effort: low\n", "a lookup agent runs on the models")]
+    public void APairTheReaderCantTake_RefusesTheFile(string metadata, string named)
+    {
+        var refused = Assert.Throws<PromptHeaderException>(() => PromptHeaders.Split(Path, Paired(metadata)));
+
+        Assert.That(refused!.Message, Does.StartWith(Path).And.Contain(named));
+    }
+
+    /// <summary>The cook's file with this metadata in its header.</summary>
+    private static string Paired(string metadata) =>
+        $"---\nname: {Name}\ndescription: A cook.\nmetadata:\n{metadata}---\n# Cook\n";
 
     /// <summary>Two headers are the same when every field is, the toolsets in order.</summary>
     private static bool SameHeader(PromptHeader a, PromptHeader b) =>

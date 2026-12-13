@@ -31,7 +31,8 @@ public static class EvalsPart
         // Their settings, the host's Evals section, checked as the host starts.
         SettingsSection.Bind<EvalsOptions, EvalsOptionsValidator>(agent.Services, EvalsOptions.Section);
 
-        agent.Services.AddEvals(Judge, JudgeModel);
+        agent.Services.AddEvals(Judge, JudgeModel,
+            provider => provider.GetRequiredService<IOptions<LlmSettings>>().Value);
         agent.Services.AddSingleton(new HostPart(HostStage.Routes, MapRoutes));
         return agent;
     }

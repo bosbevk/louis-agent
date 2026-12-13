@@ -84,7 +84,8 @@ guarantee, and each writer's claim on the share says so.
 Both services keep their chats in a MongoDB beside them, the `sessions-mongo` service, in the one database, so
 restarting a site doesn't end a visitor's conversation. It runs `mongo:7.0`, the same image CI tests the store on. It
 has no port on the PC: only the two sites reach it, over the compose network, which is why it needs no password. Its data lives in the
-`sessions-mongo` volume, so it survives the container being made again.
+`sessions-mongo` volume, so it survives the container being made again. A release that changes how a chat is stored
+drops its two collections, as [the deploy guide](../guides/deploy-the-sites.md#a-release-that-changes-how-a-chat-is-stored) says.
 
 ### The dashboard
 

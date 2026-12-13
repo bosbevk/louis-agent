@@ -80,13 +80,14 @@ public class AgentOptionsTests
     }
 
     /// <summary>
-    /// The replay settings are read trimmed, and blank ones are the defaults: the live web, and no recordings kept.
+    /// The replay settings are read trimmed; an empty choice and a blank directory are the defaults: the live web,
+    /// and no recordings kept.
     /// </summary>
     [Test]
-    public void TheReplaySettings_AreRead_TrimmedAndTheDefaultsWhenBlank()
+    public void TheReplaySettings_AreRead_TrimmedAndTheDefaultsWhenEmptyOrBlank()
     {
         var set = With(("WebReplay", " record "), ("ReplayDirectory", " /data/replay "));
-        var blank = With(("WebReplay", "  "), ("ReplayDirectory", "   "));
+        var blank = With(("WebReplay", ""), ("ReplayDirectory", "   "));
 
         Assert.Multiple(() =>
         {
@@ -239,9 +240,14 @@ public class AgentOptionsTests
                 RatesFormat.RatesJson)));
     }
 
-    /// <summary>A choice given a word it hasn't, or a number, stops the host at start, naming the setting.</summary>
+    /// <summary>
+    /// A choice given a word it hasn't, a number or only white space, stops the host at start, naming the setting.
+    /// </summary>
     [TestCase("WebSearchProvider", "bing")]
     [TestCase("PageRenderer", "firefox")]
+    [TestCase("WebSearchProvider", "  ")]
+    [TestCase("PageRenderer", "  ")]
+    [TestCase("WebReplay", "  ")]
     [TestCase("WebReplay", "1")]
     [TestCase("LogContent", "everything")]
     [TestCase("RatesFormat", "xml")]

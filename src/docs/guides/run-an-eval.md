@@ -38,6 +38,14 @@ A window no earlier turn asked stops the run as could not finish, naming the age
 window, since the business's answers are played back and it never runs: the guide's turn after it gets what the live
 run told it, from the recording.
 
+An asked agent never runs in a replay, but the start of its session still shows. When the live run asked it, the
+recording kept a slim copy of the event its session opened with beside the ask's answer: the event's name and the
+model and effort the agent ran on, and nothing else, so the session's id and what it loaded never land in a
+recording that is committed. The replay streams that copy again under the same call, so a fact such as
+`asked-on haiku at low` checks the pair the asked agent ran on in the live run, as it did live. A recording made
+before these starts were kept plays as before, with no pair to check, and one made before they were slimmed still
+plays too, its whole start streamed as it was kept.
+
 Every eval route asks for the admin key, `Api:Admin:Key`, or `Api:ApiKey` when there is none. Read it from the
 site's store into your shell without printing it:
 
@@ -98,6 +106,11 @@ The same runs, with `curl`, from a terminal or a script.
      -H "content-type: application/json" -d '{"kind":"live","repeats":3}'
    ```
 
+   To play the run on a model other than the host's own, add the pair, both words together: `"model":"sonnet",
+   "effort":"low"`. The model is the host's alias for it, and the effort is `off`, `low`, `medium` or `high`. The run
+   records the pair, and every conversation of it opens on it. A pair the host has no profile for is a `400` that
+   lists the pairs it has; leave both words out and the run plays on the host's own.
+
 3. Read that address until the run's `status` is no longer `running`. It ends as `finished`, as `stopped` when a
    person stopped it, or as `could-not-finish`, each of the last two with its reason in `stoppedBecause`:
 
@@ -106,7 +119,8 @@ The same runs, with `curl`, from a terminal or a script.
    ```
 
 4. Read the run's file, the same record: `src/site/data/evals/runs/{id}.json`. Its `agentModel` and `judgeModel`
-   say what it was measured on, each a provider, a model and its thinking. Each conversation has its repeats,
+   say what it was measured on, each a provider, a model and its thinking, and its `askedModel` and `askedEffort` name the
+   pair it was asked to play on, none for a run on the host's own. Each conversation has its repeats,
    each repeat its turns, and each turn what was asked, the answer, every tool call, what it cost the agent and the
    judge, and a mark with its reason for each fact and each criterion. `passed` on a conversation is true only when every repeat passed.
 
@@ -140,6 +154,16 @@ The same runs, with `curl`, from a terminal or a script.
    curl -s -i -X POST http://127.0.0.1:5080/v1/admin/evals/guide/runs -H "x-api-key: $KEY" \
      -H "content-type: application/json" -d '{"kind":"replay","repeats":1}'
    ```
+
+   A replay with no pair plays the newest finished live run of any pair. To replay one that named a pair, name it
+   the same way, `"model":"sonnet","effort":"low"`, in any case; such a replay plays only a finished live run that
+   named that pair. A live run that named none is replayed by naming none, even when it ran on the very pair the
+   host runs by default. If no finished live run named the pair, the answer is a `400` that says so. A replay is
+   also refused when the model has moved under it: for a run that named a pair, when the host's profile for that
+   pair now answers on another model than the run recorded, and for a run that named none, when the host's own model
+   is no longer the one the run recorded, as after its default profile changed. The refusal names the pair, the
+   host's default for a run that named none, and both models, and the run is to be played live again. A run whose
+   recorded words don't read as a pair at all is refused too, naming the words it recorded.
 
 ## On the framework site
 

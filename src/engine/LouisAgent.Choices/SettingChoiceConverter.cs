@@ -6,8 +6,8 @@ namespace LouisAgent.Choices;
 
 /// <summary>
 /// Reads a choice the configuration binder hands over as <see cref="SettingChoice"/> reads it, so a number is refused
-/// where .NET's own enum converter would take it, and the binder's error names the key. A blank is the enum's first
-/// member, which a choice enum keeps as its default.
+/// where .NET's own enum converter would take it, and the binder's error names the key. Empty text is the enum's first
+/// member, which a choice enum keeps as its default, and text of only white space is refused.
 /// </summary>
 /// <remarks>
 /// Adapter: the binder asks an enum's <see cref="TypeConverter"/>, so each choice enum a host binds names this one
@@ -25,7 +25,8 @@ public sealed class SettingChoiceConverter<T> : TypeConverter where T : struct, 
     public override object ConvertFrom(ITypeDescriptorContext? context, CultureInfo? culture, object value)
     {
         string text = value as string ?? "";
-        if (!SettingChoice.TryParse(text, out T? choice))
+        bool onlyWhiteSpace = text.Length > 0 && string.IsNullOrWhiteSpace(text);
+        if (onlyWhiteSpace || !SettingChoice.TryParse(text, out T? choice))
             throw new FormatException(ChoiceText.Format(ChoiceMessage.NotAChoice, typeof(T).Name, text));
         return choice ?? default(T);
     }

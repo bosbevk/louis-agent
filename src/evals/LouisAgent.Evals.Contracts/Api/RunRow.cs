@@ -35,6 +35,12 @@ public sealed record RunRow(
     /// <summary>The model that marked its criteria, or none for a run played with no judge.</summary>
     public ResolvedModel? JudgeModel { get; init; }
 
+    /// <summary>The model word of the pair the run was asked for, or none when it ran on the host's own.</summary>
+    public string? AskedModel { get; init; }
+
+    /// <summary>The effort word of the pair the run was asked for, or none.</summary>
+    public string? AskedEffort { get; init; }
+
     /// <summary>
     /// Each criterion the run missed or a person flipped, once, so an eval's history adds them up from its rows and
     /// reads no run whole.
@@ -47,6 +53,8 @@ public sealed record RunRow(
     {
         RegradeOf = run.RegradeOf,
         JudgeModel = run.JudgeModel,
+        AskedModel = run.AskedModel,
+        AskedEffort = run.AskedEffort,
         Criteria = run.TallyCriteria()
     };
 

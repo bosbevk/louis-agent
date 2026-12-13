@@ -30,7 +30,9 @@ Do this first, and write the plan from what you found.
   and the rules that will run against the work, so no step is stopped by one it didn't expect. Count the files
   each new or grown folder will hold against `FolderSizeTests`' six, and for a new project ask what the docs' rules
   want of it and when (`ProjectDocsTests`, `EveryProjectWithComponents_ShowsOne`): a Razor project needs its design
-  doc from its first component, not at the close.
+  doc from its first component, not at the close. A tool whose description or parameters change makes every eval
+  recording that loaded its toolset miss (`ModelAsk` hashes each tool), so list those evals, their replay tests and
+  the voices that call the tool, and put the paid re-record in the plan for Louis's yes.
 - **Which model and effort each kind of work takes.** Every plan names them, so the work is not all done on
   whatever the session happens to be set to.
 - **The patterns that fit**, read on the web that day: Refactoring.Guru, the Gang of Four, Fowler, Microsoft's
@@ -102,8 +104,12 @@ In this order.
    **Done when**: what must be true before `/finish-a-feature` closes the work.
 5. **Concepts.** What each step teaches, and its skill in `src/docs/GOAL.md`.
 6. **Waiting for you.** What must be settled before step 1, or "Nothing waits".
-7. **Your answers.** Each pick Louis made while the plan was drafted, in his words, with its date.
-8. **Approved during the build.** Empty at first.
+7. **Your answers.** Each pick Louis made while the plan was drafted, in his words, with its date. A pick he later
+   reverses keeps its number and gains "Amended by your word on…" with the new pick, so the old one is never lost.
+   An outside review's round is recorded by what it changed: each fix lands in the step or answer it touches, and
+   the answer it amends says so.
+8. **Approved during the build.** Empty at first. Numbered, each item dated and naming its step, what changed and
+   whose pick it was (his, or the investigator's under "finish unattended").
 
 A design choice the plan would have to make is put to Louis before the plan is written, with `/put-a-finding`.
 

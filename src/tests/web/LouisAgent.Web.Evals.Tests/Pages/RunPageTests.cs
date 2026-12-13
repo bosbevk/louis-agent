@@ -189,6 +189,26 @@ public class RunPageTests
         Assert.That(with, Does.Contain("with the page").And.Not.Contain("without"));
     }
 
+    /// <summary>A run says the model and effort it was asked for, and a run that named none says the host's own.</summary>
+    [Test]
+    public void ARun_ShowsThePairItWasAskedFor_AndARunThatNamedNoneSaysTheHostsOwn()
+    {
+        using var ctx = new BunitContext();
+        using var other = new BunitContext();
+
+        var named = Render(ctx, Run() with
+        {
+            AskedModel = "sonnet",
+            AskedEffort = "low"
+        })
+            .FindAll("[data-part=run-agent-pair]");
+        var none = Render(other, Run()).FindAll("[data-part=run-agent-pair]");
+
+        Assert.That(named, Has.Count.EqualTo(1));
+        Assert.That(named[0].TextContent, Does.Contain("The agent's pair").And.Contain("sonnet at low"));
+        Assert.That(none.Select(figure => figure.TextContent), Has.One.Contain("the host's own"));
+    }
+
     /// <summary>
     /// A run of three repeats: guide-what-is passed all three, guide-invoices failed its second on a criterion, and
     /// guide-pricing, asked once, failed on a fact. It took 6 min 12 s.

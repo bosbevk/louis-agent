@@ -34,9 +34,14 @@ A step is one commit with its test, small enough for Louis to review in about te
   `FileSizeTests`' 200 (blank and comment lines don't count) and the folder's source files against
   `FolderSizeTests`' six, where a component's markup and its code-behind count once. A file or a folder the step
   would push over is a finding to put before the code, with where the new part could go instead, never found
-  after the test passes.
+  after the test passes. Run Rider's reformat on the file first and count after it, since the formatter can
+  lengthen lines the step never touches, such as a two-property initializer split one property to a line; a
+  file within a few lines of the limit has less room than it shows.
 - **What the step waits on outside the repository**, such as a package version on its feed, a tag or a token, is
   checked first. A missing one stops the step before any file changes, and is said with what would unblock it.
+- **A committed tree that doesn't build** before the step's change is first rebuilt after
+  `dotnet build-server shutdown`: a stuck compiler server makes Razor miss the framework's components and report
+  `RZ1021` on every page. Only a break that survives the restart is a finding, said with the files and errors.
 - **The docs of what the step rests on, on the web.** A library call, an API, a platform's limit or a tool's flag
   that the step uses is read in its own documentation that day, never recalled. The step's explanation says what
   was read, with the link.
@@ -50,7 +55,13 @@ A step that changes behaviour starts with its test (ADR 0014).
    `src/engine/LouisAgent.Core.Web/Robots/RobotsPolicy.cs`. A fix starts with a test that reproduces the bug.
 2. **See it fail for the right reason.** Run just that test, with
    `dotnet test <project> --filter "FullyQualifiedName~MyTests"`. Give a new member a stub,
-   `throw new NotImplementedException()`, so the test compiles and fails on its assertion. Keep the output.
+   `throw new NotImplementedException()`, so the test compiles. A thrown stub is an exception, not a failed
+   assertion, so give it a wrong answer next, such as the naive version, until every new case fails on its check;
+   a case whose right answer is what an empty stand-in gives needs that second stand-in to fail at all. A "never
+   happens" case (a check never asked on another path) fails only against a stand-in that does the thing in the
+   wrong place, such as the check put on that path too. A "still works" case (an old file or format still read)
+   fails only against a deliberately strict stand-in, such as a reader that refuses a line without the new field.
+   Keep the output.
    A test that can only run on Linux, such as one that makes a symbolic link to a file, is seen failing there in
    seconds: build here, then run the built DLL alone in the SDK's image, never a copy of the repository, which takes
    ten minutes to copy and build (Louis, 2026-12-08: "we cannot wait 10mins for 1 test").
@@ -121,6 +132,19 @@ is shown.
 ## Then
 
 Finish the step with `/finish-a-step`.
+
+## Who builds it
+
+The step's code is built by the `implementer` agent (`.claude/agents/implementer.md`), never by the session that
+talks to Louis (`src/docs/CLAUDE.md`, *A step's code is the implementer's*). The session reads the step as *Read
+before you write* says, then starts the agent with the model and the effort the plan's *Which model does which work*
+names for that kind of step, or the default `src/docs/CLAUDE.md` gives. Both are set on the call and written, with
+why, as the brief's first line: Claude Code's label shows the model but not the effort, and the agent hands back
+unbuilt a brief that names neither. The brief names the step, the plan and its revision in bosbevk/louis-planning,
+the checkout and branch it works in, what is already committed, and what to hand back; it repeats "the Edit tool
+only, never `sed` or a script" and the file not to touch. The session then reads the whole diff, reruns the touched
+tests and CI's format check itself, and sends each finding to the investigator before it reaches Louis. A finding
+the plan already settles goes back to the agent as a fix, not to the investigator.
 
 ## Run as the implementer
 

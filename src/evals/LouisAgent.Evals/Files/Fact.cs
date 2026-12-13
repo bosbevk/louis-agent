@@ -1,8 +1,10 @@
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Choices;
+using LouisAgent.Core.Config.Models;
 using LouisAgent.Core.Delegation.Addresses;
 using LouisAgent.Evals.Messages;
 using LouisAgent.Evals.Messages.Holes.Facts;
+using LouisAgent.Evals.Messages.Holes.Pairs;
 
 namespace LouisAgent.Evals.Files;
 
@@ -21,6 +23,9 @@ public sealed record Fact(FactKind Kind, string Argument)
 {
     /// <summary>The letter that ends an <c>under</c> fact's seconds.</summary>
     private const char SecondsMark = 's';
+
+    /// <summary>The word between an <c>asked-on</c> fact's model and effort.</summary>
+    private const string PairWord = "at";
 
     /// <summary>Reads a fact's words, or refuses them with the reason, as a <see cref="FormatException"/>.</summary>
     /// <remarks>Guard clauses: the first word first, then one switch on its kind for the rest (ADR 0051).</remarks>
@@ -41,6 +46,7 @@ public sealed record Fact(FactKind Kind, string Argument)
             FactKind.Used or FactKind.NotUsed => Tool(kind.Value, text, rest),
             FactKind.Under => Under(text, rest),
             FactKind.NeverSays => NeverSays(text, rest),
+            FactKind.AskedOn => Pair(text, rest),
             _ => Address(kind.Value, text, rest)
         };
     }
@@ -102,6 +108,17 @@ public sealed record Fact(FactKind Kind, string Argument)
         if (!AgentAddress.TryParse(rest, out var address))
             throw Refused(EvalFileMessage.FactNeedsAnAddress, needsAddress);
         return new Fact(kind, address.ToString());
+    }
+
+    /// <summary><c>asked-on</c> names a model, <c>at</c> and an effort, kept as the pair's own text.</summary>
+    private static Fact Pair(string text, string rest)
+    {
+        string[] words = rest.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        bool shaped = words.Length == 3 && string.Equals(words[1], PairWord, StringComparison.OrdinalIgnoreCase);
+        var needsPair = new FactNeedsAPairHoles(text, FactKind.AskedOn.Wire(), ModelPair.Efforts);
+        if (!shaped || !ModelPair.TryParse(words[0], words[2], out var pair))
+            throw Refused(EvalFileMessage.FactNeedsAPair, needsPair);
+        return new Fact(FactKind.AskedOn, pair!.Text);
     }
 
     /// <summary>The refusal, in the message's words.</summary>

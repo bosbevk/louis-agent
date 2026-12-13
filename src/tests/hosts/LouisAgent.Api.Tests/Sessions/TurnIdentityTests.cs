@@ -1,4 +1,3 @@
-using System.Net.Http.Json;
 using LouisAgent.Api.Config.Limits;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Sessions.SubSessions;
@@ -6,6 +5,8 @@ using System.Text.Json;
 using LouisAgent.Abstractions.Sessions;
 using LouisAgent.Api.Endpoints.Routing;
 using LouisAgent.Api.Sessions;
+using LouisAgent.Api.Sessions.Opening;
+using LouisAgent.Api.Sessions.Owners;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Prompting.Providers;
 using LouisAgent.Core.Usage.Records;
@@ -26,6 +27,17 @@ public class TurnIdentityTests
 {
     /// <summary>A showroom business: a demonstration, on one of the test agent's voices.</summary>
     private static readonly FakeIdentity Shop = new("shop", voice: TestAgent.OtherVoice, demonstration: true);
+
+    /// <summary>How a session was opened, for whether its turns may ask agents off the host's default pair.</summary>
+    public enum Opened
+    {
+        ByAPerson,
+        ByAVisitor,
+        UnderAPersonsChat,
+        MarkedHeld,
+        ByTheKey,
+        InAnOperatorsRun
+    }
 
     /// <summary>A session opened as a demonstration identity keeps it, and says it's a demonstration.</summary>
     [Test]
@@ -73,8 +85,9 @@ public class TurnIdentityTests
     }
 
     /// <summary>
-    /// A session the visitor's door opened runs its turns as a visitor's, and so does one opened under it by another
-    /// agent, since it carries its parent's tag; an owner's doesn't. The mark comes from how the session was opened.
+    /// A session the visitor's door opened runs its turns as a visitor's, held to the default, and so does one opened
+    /// under it by another agent, since it carries its parent's tag; an owner's doesn't. The marks come from how the
+    /// session was opened.
     /// </summary>
     [TestCase(OpenDoor.LedgerService, 0, true)]
     [TestCase(OpenDoor.LedgerService, 1, true)]
@@ -90,7 +103,11 @@ public class TurnIdentityTests
         var session = new AgentSession("sess_who", engine, [], depth, tags,
             new SubSessionRegistry(new DelegationLimits()), new ApiLimits(), who: new TurnIdentity("shop", true));
 
-        Assert.That(session.Who, Is.EqualTo(new TurnIdentity("shop", true) { IsVisitor = visitor }));
+        Assert.That(session.Who, Is.EqualTo(new TurnIdentity("shop", true)
+        {
+            IsVisitor = visitor,
+            HeldToTheDefault = visitor
+        }));
     }
 
     /// <summary>
@@ -114,4 +131,38 @@ public class TurnIdentityTests
             Assert.That(session.Identity, Is.Null);
         });
     }
+
+    /// <summary>
+    /// A session that may not leave the host's default pair runs its turns held to it, with or without an identity: a
+    /// person's, a visitor's, one asked for from a person's chat and one opened held. The key's own and an operator's
+    /// run aren't held.
+    /// </summary>
+    [TestCase(Opened.ByAPerson, true)]
+    [TestCase(Opened.ByAVisitor, true)]
+    [TestCase(Opened.UnderAPersonsChat, true)]
+    [TestCase(Opened.MarkedHeld, true)]
+    [TestCase(Opened.ByTheKey, false)]
+    [TestCase(Opened.InAnOperatorsRun, false)]
+    public async Task ASessionsTurns_AreHeldToTheDefault_OnlyWhenItMayNotLeaveIt(Opened opened, bool held)
+    {
+        var session = await AgentSessionsTests.Sessions().CreateAsync(RequestFor(opened));
+
+        Assert.That(session.Who?.HeldToTheDefault ?? false, Is.EqualTo(held));
+    }
+
+    /// <summary>What the session is asked to open with, as the host passes it on for each way of opening.</summary>
+    private static SessionRequest RequestFor(Opened opened) =>
+        opened switch
+        {
+            Opened.ByAPerson => new SessionRequest(Opener: new SessionOpener("ann", "acme"),
+                Owner: ChatOwner.Person("ann")),
+            Opened.ByAVisitor => new SessionRequest(Tags: new UsageTags(null, null, OpenDoor.LedgerService),
+                Owner: ChatOwner.Visitor(out _)),
+            Opened.UnderAPersonsChat => new SessionRequest(Tags: new UsageTags(null, null, null, "sess_ann#1"),
+                Depth: 1, Role: TestAgent.Researcher, Owner: ChatOwner.Person("ann")),
+            Opened.MarkedHeld => new SessionRequest { DefaultPairOnly = true },
+            Opened.ByTheKey => new SessionRequest(),
+            Opened.InAnOperatorsRun => new SessionRequest(Tags: new UsageTags("task_1", "eval_1", null)),
+            _ => throw new ArgumentOutOfRangeException(nameof(opened), opened, null)
+        };
 }

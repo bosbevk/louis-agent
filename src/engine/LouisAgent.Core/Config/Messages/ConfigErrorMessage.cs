@@ -1,5 +1,6 @@
 using LouisAgent.Core.Config.Messages.Holes.Agent;
 using LouisAgent.Core.Config.Messages.Holes.Llm;
+using LouisAgent.Core.Config.Messages.Holes.Pairs;
 using System.ComponentModel;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Config.Messages.Holes.Agent.Skills;
@@ -18,9 +19,17 @@ public enum ConfigErrorMessage
     [Holes(typeof(UnknownCacheTtlHoles))]
     UnknownCacheTtl,
 
-    [Description("Unknown Thinking '{Value}'. Use off, low, medium or high.")]
-    [Holes(typeof(UnknownThinkingHoles))]
-    UnknownThinking,
+    [Description("""
+                 Llm:Profiles:{Name}:Alias must be set to a model word of lowercase letters, digits and dashes, such as haiku: a session names a model by its alias and an effort.
+                 """)]
+    [Holes(typeof(LlmProfileAliasInvalidHoles))]
+    LlmProfileAliasInvalid,
+
+    [Description("""
+                 Llm:Profiles:{First} and Llm:Profiles:{Second} both run as '{Pair}': give one a different Alias or Thinking, since a session names a model by its pair.
+                 """)]
+    [Holes(typeof(LlmPairTakenHoles))]
+    LlmPairTaken,
 
     [Description("Llm:Profile '{Name}' isn't among the profiles in Llm:Profiles ({Available}).")]
     [Holes(typeof(LlmProfileUnknownHoles))]

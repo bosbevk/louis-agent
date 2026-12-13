@@ -77,6 +77,14 @@ A session's options are fixed when it opens, as its toolsets are, so its prompt 
    ([ADR 0024](../adr/0024-choices-are-enums.md)). Add the field to `AgentApi.CreateSessionAsync` in
    `src/web/LouisAgent.Web` if the web apps send it.
 
+The model a session runs on is such an option, sent as two words, `model` and `effort`, and read as one pair
+(`TryReadPair`), so a new place that opens a session names a pair, never a profile. Two checks hold who may name a
+pair other than the host's default, `ModelGate.CheckAtTheDoor` before a visitor's request is narrowed and
+`ModelGate.CheckOpening` once its owner is known; a new way to open a chat goes through both, or the dearer model
+becomes free to anyone. The refusals are `ApiUserText.PairUnreadable`, `PairNeedsTheOperator` and `PairNeedsARun`, each
+a `400` that names the default pair. A chat keeps the pair it opened on, so a route that brings a stored chat back
+answers a chat whose pair the host has dropped as one that isn't there.
+
 ## Change the event stream
 
 `Sessions/TurnStream.cs` runs a turn, and `ITurnStreamFormat` (`Sessions/Streaming/`) writes it. Its one format is
@@ -89,7 +97,8 @@ session-stream reader, `LouisAgent.SessionStream`) and the orchestrator.
 To add a new event or field to the Claude format, add it without changing an existing one, test it, and regenerate
 `src/tests/hosts/LouisAgent.Api.Tests/Sessions/StreamGolden.sse` with `LOUIS_UPDATE_GOLDEN=1 dotnet test src/tests/hosts/LouisAgent.Api.Tests --filter
 StreamGoldenTests`. Read the golden's diff before you commit it. A new format is a new `StreamFormat` member and its
-`ITurnStreamFormat` writer, tested beside `StreamGoldenTests`. Then update the stream's section in
+`ITurnStreamFormat` writer, tested beside `StreamGoldenTests`. A turn's `message_start` names the model and effort the session
+runs on, which the shared reader (`SessionEvents`) carries, so a client that needs the pair reads it from there. Then update the stream's section in
 [How the agents and endpoints talk](../AGENT_COMMUNICATION.md#the-event-stream).
 
 ## Serve another web app

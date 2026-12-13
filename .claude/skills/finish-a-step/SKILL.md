@@ -47,7 +47,8 @@ The step's test passes. This takes it to a commit. Four stops come first.
    A word changed in many files, or a thing deleted, needs three more looks. Louis's quotes keep their words, and a
    string a test compares (a golden, a pinned name) changes only on purpose. A count of what was deleted is searched
    for in the tests (`31`, `>= 30`), since an integration test or a sanity floor may still hold the old number. And a
-   name Rider's rename can't reach, such as a local, is changed by hand and built.
+   name Rider's rename can't reach, such as a top-level local, is changed by hand and built. A type renamed through
+   Rider keeps its old file name, so the file follows with `git mv` and the build runs again.
 4. **Format** every C# file in the commit, in this order and once:
    1. the commit's files (Rider's git status tool, or `git status --short --untracked-files=all`;
       `git diff --name-only` alone leaves out new files; in a worktree Rider doesn't have open, its tools
@@ -56,12 +57,15 @@ The step's test passes. This takes it to a commit. Four stops come first.
       `dotnet format` never does. Leave out a file whose layout Rider breaks and wrap it by hand: an enum whose
       members carry `[Description]` and `[Holes]` (Rider folds them onto one line, which `dotnet format` refuses),
       and a test holding a program in a raw string (Rider pushes the program's lines far to the right). Read the
-      diff it returns, and put such a file back from git if it was formatted. It still gets steps 3 to 5;
+      diff it returns, and put such a file back from git if it was formatted. It still gets steps 3 to 6;
    3. Rider's inspections on each (its file-problems or lint tool), instead of re-reading the file;
    4. the `//` and `///` lines over 120 wrapped by hand: Rider's formatter never wraps a comment (JetBrains issue
       RSRP-225809), and where no Rider runs (a cloud session) every long line is wrapped by hand;
    5. `dotnet format louis-agent-solution.sln --include <its .cs files>` once, last: it moves usings and is what CI
-      checks. Never a whole-solution `dotnet format` in a loop.
+      checks. Never a whole-solution `dotnet format` in a loop;
+   6. CI's own check on the same files, which must exit 0, read from the command and not from a pipe after it:
+      `dotnet format louis-agent-solution.sln --verify-no-changes --no-restore --include <its .cs files>`. A file a
+      formatter wrote after item 5, Rider's above all, fails here as it would in CI.
 
    Only the files in the commit are formatted, whole; untouched files keep their old layout, never a big reformat of
    its own. CI's *Formatting* step checks the C# files of the commits each push brings (merges left out). A
@@ -79,6 +83,10 @@ The step's test passes. This takes it to a commit. Four stops come first.
   among them when the step changes a `.cs`, `.razor` or `.csproj` file anywhere under `src/`, `packs/` or
   `demos/`, an edit or a deletion too, since its repo rules and their ratchets read those trees (`FolderSizeTests`,
   `HostMessageEnumTests`, `CommentsSayWhatIsTests`). `/do-a-step` says which tests a step reaches.
+- **A test that walks the repo and fails in files the step never touched: run `git worktree list` first.** A
+  worktree under `.claude/worktrees/` (a review or a subagent's) is a second copy of the tree inside the checkout,
+  so a walk finds a project twice ("Sequence contains more than one element") or flags the copy's files. A clean
+  one this session made is removed with `git worktree remove`, and the tests run again before any code is read.
 - **After a Sass change, the sheet is compiled again before a test reads it.** A theme's tests read the CSS that
   the build of `LouisAgent.Web.Themes` wrote, the framework's names among it. So a step that changed a `.scss`
   file, the framework's too, builds that project and then runs `LouisAgent.Web.Themes.Tests` without `--no-build`.
@@ -120,6 +128,7 @@ stays off. The research is `research/rider-mcp-tools.md` in the Claude project.
 | See what the inspections flag | `get_file_problems` | `get_file_problems`, `lint_files` (all of them at once) | re-reading the file to look for problems |
 | Compile | the terminal's `dotnet build` | `build_project`. Rider 2026.2 lists `build_solution_start` and `build_solution_state` instead | — |
 | Rename a symbol | `rename_refactoring` | `rename_refactoring` | search and replace |
+| Move a type to another folder | — | `move_type_to_namespace`, then the file moved to its folder unchanged (`git mv`, or `mv` when nothing may be staged), since the tool changes the namespace and the usings but leaves the file where it was | editing each `using` by hand; the file left in its old folder |
 | Before a signature change | `get_symbol_info` | `get_symbol_info`, `analyze_calls` | guessing the callers |
 | The commit's files | `git_status` | `git_status` | — |
 

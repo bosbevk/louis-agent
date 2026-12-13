@@ -3,6 +3,8 @@ name: voice
 description: Wheatfield Kitchen's agent, a made-up restaurant in Malmesbury, for louis-agent.dev's demos.
 metadata:
   level: agent
+  model: haiku
+  effort: low
 ---
 # Wheatfield Kitchen
 

@@ -16,13 +16,13 @@
 
 | Kind | Done | Open |
 |---|---|---|
-| Features (`F`) | 204 | 86 |
+| Features (`F`) | 205 | 85 |
 | Fixes (`FX`) | 392 | 9 |
 | Cleanups (`CL`) | 64 | 33 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
 
-## Open (128)
+## Open (127)
 
 The open rows are in build order. The focus is the framework, getting it ready for the bill checker, its first app,
 as [the roadmap](../../ROADMAP.md) says, and Puls is sidelined until further notice. So the framework's track and
@@ -133,7 +133,6 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | F182 | The evals, improved: what the old-against-new comparison found the new evals lack, in one feature | Later |
 | F186 | The engine owns its tool loop, in place of `FunctionInvokingChatClient` | Later, after F41 |
 | F191 | The outside text F42.2 left unframed, each weighed against F42.8's injection suite: what the files, git and shell tools return, the triage feed, a person's attachments, and the eval judge, which reads raw tool results with no principles | Later, after F42.8 |
-| F199 | Every session chooses its provider and model, not only an eval's: a chat, an eval run or another agent's ask opens on the pair it names, so two models can be measured side by side without rebuilding the site; a session can name an LLM profile already, but an eval run can't pass one and the site has only Haiku's; its own plan, after F198 | Next |
 | F187 | The guide explains /now: a tool tells a busy item's detail from the same cached round | Next, after milestone 1 |
 | CL34 | The work email out of git history | Cleanups |
 | CL35 | `Web/Browsing/RedirectBodies` goes when a PuppeteerSharp release awaits its own redirect body ta… | Cleanups |
@@ -166,10 +165,11 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | CL85 | The labels a tool builds in C# made message members (ADR 0009): a file's details, Python's and bash's info, the shell and dotnet tools' `--- output ---` and `Executable:` lines, the repository overview | Later |
 | CL86 | The shared chat's words, `ChatText`, made a `PartWords` dictionary factory (ADR 0132), so each word has its key and a site's copy is one map | Later |
 
-## Features (204 done)
+## Features (205 done)
 
 | Id | When | What |
 |---|---|---|
+| F199 | 2026-12-13 | Every session chooses its model and effort: a chat, an eval run and an agent's ask each name a pair (`haiku` at `low`), an agent's file names its own and an ask overrides it, only the operator leaves the default, a run records the pair each asked agent ran on, and both sites offer Sonnet |
 | F200 | 2026-12-10 | How AI is tested, in public: `/evals` on louis-agent.dev and the framework site explains the evals and shows one real run of the site's agent read-only, its misses included, from a file published with the site and its note (commit, why picked), each conversation on its own page turn by turn; `LouisAgent.Web.Evals.Public` with `.PublicEvals(eval, site)`, `PublishedRunCheck` on every field before a file is committed, the admin's parts reused through `IRunAddresses` and Flip only with a handler, the run read on the server through `ISiteFiles` (ADR 0109); the guide and the framework Orbi name the page, their evals re-recorded on Haiku 5.5 and Sonnet 5.5; ADR 0134 amended |
 | F198 | 2026-12-10 | The guide's voice cleaned: each rule once, in the file that owns it, tool steps in their skills, his story (`about-louis`) and the demos read on demand, a test that no prompt repeats ten words (`EachRuleIsSaidOnceTests`); its own always-loaded part a third smaller (the whole first request 16%); Haiku 5.5 low 54/54, Sonnet 5.5 low 52/54; the engine tells an asker once when the person wrote in the window of an agent it asked (ADR 0031 amended); an eval turn can write in an asked agent's window; a small model's own voice, `voice.qwen3.5.md` |
 | F197 | 2026-12-09 | A prompt file per model: `voice.{model}.md` and `SKILL.{model}.md` beside the base, found by the model's exact key, then its family, then the base; a skill's may say `load: left-out`; a model with no file reads the base to the byte; ADR 0114 amended |

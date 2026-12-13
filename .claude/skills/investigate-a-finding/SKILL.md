@@ -35,7 +35,12 @@ come first.
    card that shows it. A part two users share is followed both ways, to every user, not only the one the finding
    imagines: F200's public eval pages shared the admin's assembly, and the brief asked about a site with only the
    public pages, but the real break was the code-review app, which names only the admin's and got a public page with
-   nothing behind it. Read each with its lines. Fetch `origin/main` first, note the commit the branch is at (`git rev-parse HEAD`),
+   nothing behind it. A finding that changes what a route answers (a status code, a reply's shape) is followed to
+   every client that reads that answer: the web, the CLI, a peer server, a site's own fetch and their tests. A claim
+   that a replay reproduces something is followed to the recorder that plays the call back (`RecordedTool`): a
+   played-back tool never runs, so what it would have started (an asked agent's session) is not there. Read
+   each with its lines. A file's size is counted as `FileSizeTests` counts it, blank and `//` lines left out, with
+   the carriage returns of a CRLF checkout stripped first, or the count comes out wrong. Fetch `origin/main` first, note the commit the branch is at (`git rev-parse HEAD`),
    and check it again before the answer: a building session may commit while you read, and each claim then names
    the commit it was checked at. When the work is on Louis's machine, locate its GitHub plan page and the code folder.
    Then look for where the repo already
@@ -72,7 +77,9 @@ come first.
    it fits here and why each other option doesn't, each reason tied to something read.
 8. **Write the block to paste into Rider**: a short quote that names the pick and every correction or extra test
    the building session needs, in its own words, so nothing depends on this thread. For a plan not yet built, it
-   says what the plan's step must hold, so it fits before any code exists.
+   says what the plan's step must hold, so it fits before any code exists. When the change it recommends edits a
+   file with uncommitted changes in the main checkout (`git status`), the block says so and asks Louis to commit or
+   set them aside first: nothing can be staged around them without an interactive `git add -p`.
 9. **Post the answer, then the card** (*Handing it over*), or, for a fix (step 6), the answer alone.
 
 ## The three layers
@@ -115,13 +122,24 @@ options. The session that asked carries it on. It takes the pick where
 Louis said so (2026-12-02, of unattended work: "when you are stuck or have an finding delegate it to investigate
 finding then pick the one it chooses"), names it in the commit and the plan's *Approved during the build*, and
 otherwise posts the card itself. A paid run, a new ADR or a new package it recommends still goes to Louis on a card.
+So does a review finding whose only ways out reverse an approved answer or leave the finding unfixed: before a
+merge each finding "is fixed or has his word to leave it", so "leave it" is weighed against that stop too.
 
 **Several findings at once**, from one review or one brief, are answered one by one, each under its own heading
 with its own claims checked and its own paste block, so the session that asked can act on one and leave another.
 A choice gets its three options and its pick, and a fix the rule that settles it. Two that share a cause say so.
 In a thread each choice gets its own card, one at a time, as `/put-a-finding` holds. A finding the session that
 asked settles while you work, because Louis picked it, is dropped: the report's first lines say which, and on whose
-word, and the rest is answered in the light of that pick.
+word, and the rest is answered in the light of that pick. Linked questions under one finding, which share one
+design, keep their options apart but share one paste block.
+
+**A follow-up**, sent back after Louis picked, opens with the picks it rests on, then corrects any earlier answer
+of yours that a pick or a later finding showed wrong, with the corrected block, before anything new. Three options
+go only to the questions the pick opened. Where an earlier block of yours placed code that is now built, read it
+where it landed first: a check put after a slot it should guard, or a member in a file that has since filled, is
+corrected before the new answer leans on it. A finding that reverses an approved pick mid-build names the pick it
+reverses by its number, lists every built step it reopens and what changes in each, the paused or uncommitted work
+it overturns, and the ADRs it amends, and goes to Louis on a card, never taken unattended.
 
 ## An example
 

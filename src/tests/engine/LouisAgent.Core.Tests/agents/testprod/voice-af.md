@@ -3,6 +3,8 @@ name: voice-af
 description: The test product's voice in Afrikaans.
 metadata:
   level: agent
+  model: haiku
+  effort: low
 ---
 # Testprod - Stem
 

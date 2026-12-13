@@ -1,3 +1,4 @@
+using LouisAgent.Api.Sessions.Store.Records;
 using Microsoft.Extensions.AI;
 
 namespace LouisAgent.Api.Sessions.Store;

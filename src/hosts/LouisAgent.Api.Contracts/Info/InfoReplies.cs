@@ -27,8 +27,11 @@ public sealed record IdentitiesReply(IReadOnlyList<IdentityRow> Identities);
 /// </summary>
 public sealed record IdentityRow(string Name, string? Voice, IReadOnlyList<string> Packs, bool Default);
 
-/// <summary>The LLM profiles a session can name besides this instance's model; no default means its own.</summary>
-public sealed record LlmProfilesReply(string? Default, IReadOnlyList<string> Profiles);
+/// <summary>The pairs a session can open on, one for each of this instance's profiles, the default marked.</summary>
+public sealed record LlmProfilesReply(IReadOnlyList<ModelPairRow> Pairs);
+
+/// <summary>One pair: its model word, its effort word, and whether it is what the instance runs itself.</summary>
+public sealed record ModelPairRow(string Model, string Effort, bool Default);
 
 /// <summary>The toolsets a session gets when it names none, and every toolset it could load.</summary>
 public sealed record ToolsetsReply(IReadOnlyList<string> Default, IReadOnlyList<ToolsetRow> Toolsets);

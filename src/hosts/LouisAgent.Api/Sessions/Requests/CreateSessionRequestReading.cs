@@ -1,14 +1,18 @@
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Api.Config.Limits;
+using LouisAgent.Api.Messages;
+using LouisAgent.Api.Messages.Holes.Pairs;
 using LouisAgent.Api.Sessions.Streaming;
 using LouisAgent.Choices;
+using LouisAgent.Core.Config.Models;
 using LouisAgent.Core.Sessions;
 using LouisAgent.SessionStream.Wire.Requests;
 
 namespace LouisAgent.Api.Sessions.Requests;
 
 /// <summary>
-/// How the API reads a request to open a session: the role and identity trimmed, the stream format parsed, where the
-/// user is, and the tags checked before anything is built.
+/// How the API reads a request to open a session: the role and identity trimmed, the stream format and the pair
+/// parsed, where the user is, and the tags checked before anything is built.
 /// </summary>
 /// <remarks>
 /// Extension methods over the shared <see cref="CreateSessionRequest"/>: the record is the wire's and holds only data,
@@ -31,6 +35,23 @@ internal static class CreateSessionRequestReading
     /// </summary>
     public static StreamFormat? StreamFormatOrNull(this CreateSessionRequest request) =>
         SettingChoice.TryParse(request.Stream, out StreamFormat? format) ? format ?? StreamFormat.Claude : null;
+
+    /// <summary>
+    /// The pair asked for with <c>model</c> and <c>effort</c>, none when neither is sent; half a pair or an effort that
+    /// isn't one of ours is refused, naming the effort words.
+    /// </summary>
+    public static bool TryReadPair(this CreateSessionRequest? request, out ModelPair? pair, out string? refusal)
+    {
+        pair = null;
+        refusal = null;
+        if (request is null || (string.IsNullOrWhiteSpace(request.Model) && string.IsNullOrWhiteSpace(request.Effort)))
+            return true;
+        if (ModelPair.TryParse(request.Model, request.Effort, out pair)) return true;
+
+        var unreadable = new PairUnreadableHoles(ModelPair.Efforts);
+        refusal = MessageText.Format(ApiUserText.PairUnreadable, unreadable);
+        return false;
+    }
 
     /// <summary>Where the user is: their location when they shared it, their time zone when sent.</summary>
     public static UserPlace? Place(this CreateSessionRequest request) =>

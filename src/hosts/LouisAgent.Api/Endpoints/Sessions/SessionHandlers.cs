@@ -22,19 +22,14 @@ using LouisAgent.Api.Sessions.Work;
 using LouisAgent.SessionStream.Wire.Replies.Work;
 using LouisAgent.Choices;
 using LouisAgent.Core.Agent.Toolsets;
-using LouisAgent.Core.Config;
-using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Hosting.SessionLlms;
 using LouisAgent.Core.Prompting.Roles;
 using LouisAgent.Core.Sessions;
-using LouisAgent.Core.Sessions.Replay;
-using LouisAgent.Core.Sessions.Replay.Store;
 using LouisAgent.Core.Usage.Budgets;
 using LouisAgent.Core.Usage.Records;
 using LouisAgent.SessionStream.Wire.Requests;
 using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.Extensions.DependencyInjection;
 using CreatedAnswer = Microsoft.AspNetCore.Http.HttpResults.Results<
     LouisAgent.Api.Endpoints.Answers.CreatedJson<LouisAgent.SessionStream.Wire.Replies.SessionCreatedReply>,
     Microsoft.AspNetCore.Http.HttpResults.JsonHttpResult<LouisAgent.Api.Contracts.ApiError>>;
@@ -57,13 +52,13 @@ using TurnAnswer = Microsoft.AspNetCore.Http.HttpResults.Results<
 namespace LouisAgent.Api.Endpoints.Sessions;
 
 /// <summary>
-/// A chat's sessions as named methods: opened with the toolsets, role and LLM profile they keep, read, cancelled,
+/// A chat's sessions as named methods: opened with the toolsets, role and pair they keep, read, cancelled,
 /// deleted, and each message answered as a stream of events in the session's format, within the API's limits.
 /// </summary>
 /// <remarks>
 /// Introduce Parameter Object (Fowler), with the object owning the behaviour: the routes share the host the agent was
-/// built as, its default web replay (parsed once, at start-up, so a bad value stops the API), its recordings and the
-/// API's limits, so they live here and each route is a named method. Each returns <c>TypedResults</c> with its answers
+/// built as, its default web replay (parsed once, at start-up, so a bad value stops the API) and the API's limits, so
+/// they live here and each route is a named method. Each returns <c>TypedResults</c> with its answers
 /// declared; the replies are written with <c>SessionJson.SnakeCase</c>, the sessions API's JSON, and opening a
 /// session answers <c>CreatedJson</c>.
 /// </remarks>
@@ -73,13 +68,12 @@ namespace LouisAgent.Api.Endpoints.Sessions;
 /// <param name="limits">The API's limits: a tag's length, an attachment's and a page's.</param>
 internal sealed partial class SessionHandlers(AgentHostContext host, ApiLimits limits)
 {
-    private readonly ReplayStore? _recordings = ReplayStore.From(host.Agent);
-
     // A line per turn beside the ledger, for the admin's overview; none when the ledger is off.
     private readonly TurnLog _turns = new(host.Agent.UsageLedger ? host.Agent.LogDirectory : null);
 
     /// <summary>The API's log, for who opened which session.</summary>
     private static readonly ILogger Log = AgentLogging.LoggerFactory.CreateLogger("LouisAgent.Api.Sessions");
+
     private readonly SessionCreateOperations<CreatedAnswer> _operations = new(limits.IdleChat, TimeProvider.System,
         () => Log.Log(LogLevel.Warning, ApiLogMessage.PeerOperationCleanupFailed, tag: "API"));
 
@@ -91,10 +85,15 @@ internal sealed partial class SessionHandlers(AgentHostContext host, ApiLimits l
         // A visitor the door admitted gets the open identity it admitted, and that identity's own toolsets,
         // whatever the body asked.
         string? admitted = OpenDoor.AdmittedIdentity(context);
+        bool operatorsRun = OpenDoor.IsOperatorsRun(context);
         // The chat it is asked for from, as the caller named it: a visitor's body is narrowed below, its parent too.
         string? parent = request?.Parent;
-        if (admitted is not null)
-            request = NarrowToTheOpenIdentity(request, admitted, engines, OpenDoor.IsOperatorsRun(context));
+        var caller = SessionCaller.Of(context);
+        // The pair is read before the narrowing drops it, so a visitor who names another is told no, never moved.
+        if (!request.TryReadPair(out var pair, out string? unreadable)) return RefuseBadRequest(unreadable!);
+        if (ModelGate.CheckAtTheDoor(pair, engines.Pairs, admitted is not null, operatorsRun, caller.Keyed) is { } shut)
+            return RefuseBadRequest(shut);
+        if (admitted is not null) request = NarrowToTheOpenIdentity(request, admitted, engines, operatorsRun);
         if (request?.InvalidTag(limits) is { } invalid)
         {
             var tooLong = new InvalidTagHoles(invalid, limits.TagLength);
@@ -121,25 +120,26 @@ internal sealed partial class SessionHandlers(AgentHostContext host, ApiLimits l
             ? null
             : new UsageTags(request.Task, request.Run, request.Service, request.Parent, door.VisitorTagOf(context));
         // Who it answers to besides the key; a parent here that isn't the caller's is as if there were none.
-        bool visitor = admitted is not null && !OpenDoor.IsOperatorsRun(context);
-        var caller = SessionCaller.Of(context);
+        bool visitor = admitted is not null && !operatorsRun;
         string? visitorKey = door.VisitorKeyOf(context);
         Action<string>? admit = admitted is null ? null : door.AdmissionOf(context);
-
-        // A trial recorded again starts afresh, so a replay sees the second attempt.
-        if (_recordings is not null && ReplayResolution.FreshTrial(request, replay) is { } fresh)
-            await _recordings.StartTrialAsync(fresh, cancellationToken);
 
         if (await OpeningOwner.ForAsync(sessions, caller, parent, opener, visitor, cancellationToken) is not
             { } owner)
             return RefuseUnknownSession(parent!);
         var asked = new SessionRequest(request?.Toolsets, tags, request?.Depth ?? 0, request?.RoleOrNull(),
-            request?.Place(), request?.Llm, request?.Tool, format, replay, opener, request?.IdentityOrNull(),
-            owner.Owner);
+            request?.Place(), pair, request?.Tool, format, replay, opener, request?.IdentityOrNull(),
+            owner.Owner)
+        { DefaultPairOnly = request?.DefaultPairOnly ?? false };
+        if (ModelGate.CheckOpening(asked, engines.Pairs, caller) is { } held) return RefuseBadRequest(held);
         AgentSession session;
         try
         {
-            session = await sessions.CreateAsync(asked, admitted, visitorKey, cancellationToken);
+            // Every check passes before anything changes: an unknown pair is refused here, and a trial recorded again
+            // is started afresh only once its chat has opened, so a refused retry leaves its recording for a replay.
+            _ = engines.Resolve(pair);
+            session = await sessions.CreateAsync(asked, admitted, visitorKey,
+                ReplayResolution.FreshTrial(request, replay), cancellationToken);
         }
         catch (Exception ex) when (ex is ToolsetException or RoleException or SessionLlmException)
         {
@@ -283,10 +283,12 @@ internal sealed partial class SessionHandlers(AgentHostContext host, ApiLimits l
         List<string> toolsets = who is null ? [] : [.. engines.Catalog.ToolsetsOf(who)];
         // Optional: an instance with no Agent:AgentPeers leaves it out, and the visitor still gets the identity.
         if (who is { Calls.Count: > 0 }) toolsets.Add($"{AgentSessions.AgentsToolset}{ToolsetCatalog.OptionalMark}");
-        // An operator's run (an eval) keeps its run, its task and its recording, and is no visitor's session.
+        // An operator's run (an eval) keeps its run, its task and its recording, and is no visitor's session; a run
+        // asked for held stays held, since the mark only narrows.
         if (operatorsRun)
             return new CreateSessionRequest(request?.Task, request?.Run, null, toolsets, Location: request?.Location,
-                TimeZone: request?.TimeZone, Replay: request?.Replay, Identity: identity);
+                TimeZone: request?.TimeZone, Model: request?.Model, Effort: request?.Effort, Replay: request?.Replay,
+                Identity: identity, DefaultPairOnly: request?.DefaultPairOnly ?? false);
 
         return new CreateSessionRequest(null, null, OpenDoor.LedgerService, toolsets, Location: request?.Location,
             TimeZone: request?.TimeZone, Identity: identity);

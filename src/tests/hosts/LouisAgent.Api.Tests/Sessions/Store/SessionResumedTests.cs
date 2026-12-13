@@ -8,6 +8,7 @@ using LouisAgent.Api.Config;
 using LouisAgent.Api.Sessions;
 using LouisAgent.Api.Sessions.Opening;
 using LouisAgent.Api.Sessions.Store;
+using LouisAgent.Api.Sessions.Store.Records;
 using LouisAgent.Core.Agent;
 using LouisAgent.Choices;
 using LouisAgent.Core.Agent.Tools;

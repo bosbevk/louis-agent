@@ -27,14 +27,14 @@ public class AskAgentPeerTests
     private static readonly IReadOnlyList<IAgentIdentity> Identities =
         [Guide, new FakeIdentity("testprod", voice: "testprod/voice-en")];
 
-    /// <summary>Asks testprod as the guide, on this peer, outside a chat.</summary>
+    /// <summary>Asks testprod as the guide, on this peer and the host's default pair, outside a chat.</summary>
     private static async Task<string> AskAsync(HttpMessageHandler handler, string message = "Is a dog allowed?",
         string[]? attachments = null)
     {
         using var _ = TurnIdentity.Use(TurnIdentity.Of(Guide));
         return await new AskAgentTools(Peers, Identities, "the-key", new DelegationLimits(),
-                http: new HttpClient(handler))
-            .AskAgent("testprod", message, attachments);
+                http: new HttpClient(handler), pairs: TestPairs.Host)
+            .AskAgent("testprod", message, TestPairs.Model, TestPairs.Effort, attachments);
     }
 
     /// <summary>Outside a chat the answer comes back and the child is deleted, since nobody can follow up.</summary>

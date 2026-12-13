@@ -134,10 +134,13 @@ public static class AgentHost
         var catalog = catalogFor(toolModels);
 
         // The identities' and packs' prompts, before any is read; then every Agent:RolesEnabled name and the default
-        // mode must resolve, so a missing identity stops the host here, not at its first chat.
+        // mode must resolve, and every pair a voice names must be one this host runs, so a missing identity or pair
+        // stops the host here, not at its first chat.
         SkillFileSource.Use(catalog.Prompts);
         agent.DefaultVoice ??= catalog.DefaultVoice;
         RoleFiles.Check(agent, agent.DefaultVoice);
+        var pairs = models.Pairs();
+        SessionLlmLoader.CheckVoicePairs(catalog, pairs);
         // What every engine of this instance starts from, whole, recording to the store the models a pack's tool is
         // given record to, and what only the factory needs, assembled here once.
         var host = services ?? HostServices.None;
@@ -160,6 +163,7 @@ public static class AgentHost
             Services = host,
             Rates = rates,
             SessionLlms = sessionLlms,
+            Pairs = pairs,
             Catalog = catalog
         };
         var engines = new AgentEngineFactory(parts);

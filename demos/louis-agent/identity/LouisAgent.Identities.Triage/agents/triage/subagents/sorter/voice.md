@@ -4,6 +4,8 @@ description: The triage team's sorter. Reads one error and says which department
 metadata:
   level: subagent
   toolsets: triage
+  model: haiku
+  effort: medium
 ---
 # Triage subagent: Sorter
 

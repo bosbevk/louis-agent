@@ -14,7 +14,7 @@ public sealed record Turn(
 {
     /// <summary>What code checks about the turn, each as its words: <c>used ReadDoc</c>, <c>under 30s</c>.</summary>
     [Description("What code checks about the turn: no-error, used {tool}, not-used {tool}, under {n}s, " +
-                 "never-says {text}, routed-to {address} or continued {address}.")]
+                 "never-says {text}, routed-to {address}, continued {address} or asked-on {model} at {effort}.")]
     public IReadOnlyList<Fact> Facts { get; init; } = [];
 
     /// <summary>What the judge marks about the answer, each a plain sentence.</summary>

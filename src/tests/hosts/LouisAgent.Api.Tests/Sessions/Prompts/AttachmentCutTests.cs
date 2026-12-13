@@ -5,6 +5,7 @@ using LouisAgent.Api.Sessions;
 using LouisAgent.Api.Sessions.Opening;
 using LouisAgent.Api.Sessions.Prompts;
 using LouisAgent.Api.Sessions.Store;
+using LouisAgent.Api.Sessions.Store.Records;
 using LouisAgent.Api.Testing;
 using LouisAgent.Choices;
 using LouisAgent.SessionStream.Wire.Requests;

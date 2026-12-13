@@ -226,6 +226,64 @@ public class TurnTranscriptsTests
         Assert.That(transcript.Answer, Is.EqualTo("The sorter sorted it."));
     }
 
+    /// <summary>
+    /// The pair an asked agent's own start names is kept on the call that asked it, whichever way the pair was
+    /// chosen, one for each ask in the order they were asked.
+    /// </summary>
+    [Test]
+    public void AnAskedAgentsStart_FillsTheCallsRanOn_PerCall()
+    {
+        SessionEvent[] events =
+        [
+            Started(), ToolUse("t1", "AskAgent", """{"address":"triage.sorter","message":"a"}"""),
+            AskedAgents("t1", "message_start", ChildStart("haiku", "medium")),
+            ToolResult("t1", "Sorted."),
+            ToolUse("t2", "AskAgent", """{"address":"triage.reviewer","message":"b"}"""),
+            AskedAgents("t2", "message_start", ChildStart("sonnet", "high")),
+            ToolResult("t2", "Reviewed."), ToolUse("t3", "ReadDoc", "{}"), ToolResult("t3", "page")
+        ];
+
+        var calls = TurnTranscripts.Of(Ask, events, Took).Calls;
+
+        Assert.That(calls[0].RanOn, Is.EqualTo(new[] { "haiku at medium" }));
+        Assert.That(calls[1].RanOn, Is.EqualTo(new[] { "sonnet at high" }));
+        Assert.That(calls[2].RanOn, Is.Null, "a call that asked no agent");
+    }
+
+    /// <summary>An asked agent whose start names no pair leaves the call with none.</summary>
+    [Test]
+    public void AnAskedAgentsStartWithNoPair_LeavesRanOnNone()
+    {
+        SessionEvent[] events =
+        [
+            Started(), ToolUse("t1", "AskAgent", """{"address":"triage.sorter","message":"a"}"""),
+            AskedAgents("t1", "message_start", """{"type":"message_start","message":{"session_id":"c1"}}"""),
+            ToolResult("t1", "Sorted.")
+        ];
+
+        var calls = TurnTranscripts.Of(Ask, events, Took).Calls;
+
+        Assert.That(calls.Single().RanOn, Is.Null);
+    }
+
+    /// <summary>Two turns that read alike, with the same pairs, say the same thing; another pair is another thing.</summary>
+    [Test]
+    public void ACallsRanOn_IsComparedByItsPairs()
+    {
+        var same = new ToolCallTranscript("AskAgent", "{}", "ok", false, ["haiku at low"]);
+        var alike = new ToolCallTranscript("AskAgent", "{}", "ok", false, ["haiku at low"]);
+        var other = new ToolCallTranscript("AskAgent", "{}", "ok", false, ["haiku at high"]);
+
+        Assert.That(alike, Is.EqualTo(same));
+        Assert.That(alike.GetHashCode(), Is.EqualTo(same.GetHashCode()));
+        Assert.That(other, Is.Not.EqualTo(same));
+        Assert.That(new ToolCallTranscript("AskAgent", "{}", "ok"), Is.Not.EqualTo(same));
+    }
+
+    /// <summary>An asked agent's start, as the API writes it, naming the model and effort it runs on.</summary>
+    private static string ChildStart(string model, string effort) =>
+        $$$"""{"type":"message_start","message":{"session_id":"c1","model":"{{{model}}}","effort":"{{{effort}}}"}}""";
+
     /// <summary>How long the turn took is the time it was given, since the stream holds no clock.</summary>
     [Test]
     public void TheTimeItTook_IsTheOneItWasGiven()

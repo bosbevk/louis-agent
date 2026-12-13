@@ -74,9 +74,10 @@ public sealed class EvalRunner(ConversationPlayer player, TimeProvider clock)
         {
             for (int repeat = 1; repeat <= started.Repeats; repeat++)
             {
-                var trial = new RunTrial(started.Id, conversation.Id, repeat, started.ReplayOf);
+                var trial = new RunTrial(started.Id, conversation.Id, repeat, started.ReplayOf, started.AskedModel,
+                    started.AskedEffort);
                 var graded = await player.PlayAsync(file.Agent, conversation, trial, cancellationToken);
-                // A replay keeps the live run's flips where the agent answered the same (F126.4).
+                // A replay keeps the live run's flips where the agent answered the same.
                 repeats.Add(MarkReuse.CarryFlips(graded, live?.FindRepeat(repeat)));
             }
 
@@ -148,7 +149,7 @@ public sealed class EvalRunner(ConversationPlayer player, TimeProvider clock)
         Judge
     }
 
-    /// <summary>A conversation stopped at a model's account limit, with what was graded before it (F8).</summary>
+    /// <summary>A conversation stopped at a model's account limit, with what was graded before it.</summary>
     private static PlayedConversation AtTheLimit(Conversation conversation, EvalRun started, List<RepeatRun> repeats,
         Whose whose, string reason)
     {
@@ -157,7 +158,7 @@ public sealed class EvalRunner(ConversationPlayer player, TimeProvider clock)
             MessageText.Format(RunMessage.AccountLimitReached, reached));
     }
 
-    /// <summary>A conversation stopped at one of the site's budgets, with what was graded before it (F7.2).</summary>
+    /// <summary>A conversation stopped at one of the site's budgets, with what was graded before it.</summary>
     private static PlayedConversation AtABudget(Conversation conversation, EvalRun started, List<RepeatRun> repeats,
         Whose whose, string reason)
     {

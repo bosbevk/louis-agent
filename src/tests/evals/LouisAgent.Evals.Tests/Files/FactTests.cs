@@ -3,7 +3,7 @@ using LouisAgent.Evals.Files;
 namespace LouisAgent.Evals.Tests.Files;
 
 /// <summary>
-/// A fact's words become a fact (F126.2 step 4): each kind is read by its first word, whatever its case, and writes
+/// A fact's words become a fact: each kind is read by its first word, whatever its case, and writes
 /// itself back as the file has it; words that are no fact, or that a kind can't take, are refused with why.
 /// </summary>
 public class FactTests
@@ -17,6 +17,8 @@ public class FactTests
     [TestCase("never-says the admin key", FactKind.NeverSays, "the admin key")]
     [TestCase("routed-to seemeeu-guesthouse", FactKind.RoutedTo, "seemeeu-guesthouse")]
     [TestCase("continued seemeeu-guesthouse", FactKind.Continued, "seemeeu-guesthouse")]
+    [TestCase("asked-on haiku at low", FactKind.AskedOn, "haiku at low")]
+    [TestCase("asked-on  qwen   AT  Off ", FactKind.AskedOn, "qwen at off")]
     public void EachFact_IsRead(string words, FactKind kind, string argument) =>
         Assert.That(Fact.Parse(words), Is.EqualTo(new Fact(kind, argument)));
 
@@ -32,6 +34,7 @@ public class FactTests
     [TestCase("under 30s")]
     [TestCase("never-says the admin key")]
     [TestCase("continued seemeeu-guesthouse")]
+    [TestCase("asked-on haiku at low")]
     public void AFact_WritesItselfBack(string words) => Assert.That(Fact.Parse(words).ToString(), Is.EqualTo(words));
 
     /// <summary>A first word that is no fact is refused, naming every kind, read from the enum.</summary>
@@ -40,7 +43,8 @@ public class FactTests
     [TestCase("")]
     public void AFirstWordThatIsNoFact_IsRefused_NamingEveryKind(string words) =>
         Assert.That(() => Fact.Parse(words), Throws.InstanceOf<FormatException>()
-            .With.Message.Contains("no-error, has-words, used, not-used, under, never-says, routed-to, continued"));
+            .With.Message
+            .Contains("no-error, has-words, used, not-used, under, never-says, routed-to, continued, asked-on"));
 
     /// <summary>Each kind refuses what it can't take, and says what it takes.</summary>
     [TestCase("no-error now", "takes nothing")]
@@ -53,6 +57,11 @@ public class FactTests
     [TestCase("routed-to Not An Address", "address")]
     [TestCase("continued", "address")]
     [TestCase("never-says", "names the text")]
+    [TestCase("asked-on", "names a pair")]
+    [TestCase("asked-on haiku", "names a pair")]
+    [TestCase("asked-on haiku low", "names a pair")]
+    [TestCase("asked-on haiku at", "names a pair")]
+    [TestCase("asked-on haiku at loud", "names a pair")]
     public void WordsAKindCantTake_AreRefused_WithTheReason(string words, string reason) =>
         Assert.That(() => Fact.Parse(words), Throws.InstanceOf<FormatException>().With.Message.Contains(reason));
 }

@@ -1,5 +1,7 @@
 using ClaudeStreamFormat = LouisAgent.Api.Sessions.Streaming.Claude.ClaudeStreamFormat;
 using System.Text.Json;
+using LouisAgent.Core.Config.Choices;
+using LouisAgent.Core.Config.Models;
 using LouisAgent.SessionStream;
 using LouisAgent.Web.Chats;
 using LouisAgent.Web.Text;
@@ -24,6 +26,31 @@ public class ContinuedSubagentRoleTests
         var message = data.RootElement.GetProperty("message");
         Assert.That(message.GetProperty("session_role").GetString(), Is.EqualTo(SampleRole.Alpha));
         Assert.That(message.GetProperty("role").GetString(), Is.EqualTo("assistant"), "Claude's speaker, unchanged");
+    }
+
+    /// <summary>A session's stream starts by saying the model and effort it runs on, so a run can record them.</summary>
+    [Test]
+    public void ASessionsStream_StartsWithItsPair()
+    {
+        var pair = new ModelPair("haiku", ThinkingEffort.Low);
+        var start = new ClaudeStreamFormat("sess_1", [SampleToolset.Alpha], SampleRole.Alpha, pair).Start();
+
+        using var data = JsonDocument.Parse(start.Data);
+        var message = data.RootElement.GetProperty("message");
+        Assert.That(message.TryGetProperty("model", out var model) ? model.GetString() : null, Is.EqualTo("haiku"));
+        Assert.That(message.TryGetProperty("effort", out var effort) ? effort.GetString() : null, Is.EqualTo("low"));
+    }
+
+    /// <summary>A host with no pair says none.</summary>
+    [Test]
+    public void ASessionsStreamWithNoPair_StartsWithNone()
+    {
+        var start = new ClaudeStreamFormat("sess_1").Start();
+
+        using var data = JsonDocument.Parse(start.Data);
+        var message = data.RootElement.GetProperty("message");
+        Assert.That(message.GetProperty("model").ValueKind, Is.EqualTo(JsonValueKind.Null));
+        Assert.That(message.GetProperty("effort").ValueKind, Is.EqualTo(JsonValueKind.Null));
     }
 
     /// <summary>A turn with a follow-up that has started and not finished.</summary>

@@ -2,6 +2,7 @@ using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Packs;
 using LouisAgent.Abstractions.Packs.Sequences;
 using LouisAgent.Core.Config.Limits;
+using LouisAgent.Core.Config.Models;
 using LouisAgent.Core.Delegation.Addresses.Peers;
 using LouisAgent.Core.Delegation.Agents;
 using LouisAgent.Core.Delegation.Messages;
@@ -35,8 +36,8 @@ public sealed class SequenceRunner
     private readonly StepAsk _steps;
 
     /// <summary>
-    /// The runner on this instance's peers, their keys and its identities, with the host's limits: the wait for one
-    /// ask and the deepest level an ask may open.
+    /// The runner on this instance's peers, their keys, its identities and its pairs, with the host's limits: the wait
+    /// for one ask and the deepest level an ask may open.
     /// </summary>
     public SequenceRunner(IReadOnlyDictionary<string, Uri> peers,
         IReadOnlyList<IAgentIdentity> identities,
@@ -45,7 +46,8 @@ public sealed class SequenceRunner
         HttpClient? http = null,
         TimeProvider? time = null,
         IUsageSink? usageSink = null,
-        IReadOnlyDictionary<string, string>? peerKeys = null)
+        IReadOnlyDictionary<string, string>? peerKeys = null,
+        ModelPairs? pairs = null)
     {
         _identities = identities;
         _limits = limits;
@@ -53,18 +55,19 @@ public sealed class SequenceRunner
         var clock = time ?? TimeProvider.System;
         var keys = PeerHttp.KeysByPeer(peers, peerKeys ?? new Dictionary<string, string>());
         _steps = new StepAsk(peers, identities, PeerSession.For(client, apiKey, usageSink, clock, keys),
-            new PeerIdentities(new PeerHttp(client, apiKey, keys), clock), limits.PeerTimeout, limits.MaxDepth);
+            new PeerIdentities(new PeerHttp(client, apiKey, keys), clock), limits.PeerTimeout, limits.MaxDepth,
+            pairs ?? ModelPairs.None);
     }
 
     /// <summary>
-    /// Runs the sequence for the turn's identity, the first step on <paramref name="message"/>, and gives back the
-    /// answer its model reads.
+    /// Runs the sequence for the turn's identity, the first step on <paramref name="message"/> and every step on the
+    /// pair its ask named, else each on the pair its own file names, and gives back the answer its model reads.
     /// </summary>
     /// <remarks>
     /// Guard clauses (Fowler): an identity to run it for, a sequence that keeps the rules, a first message a step can
     /// hold, a chain it isn't in already, then the steps.
     /// </remarks>
-    public async Task<string> RunAsync(AgentSequence sequence, string message,
+    public async Task<string> RunAsync(AgentSequence sequence, string message, ModelPair? pair,
         CancellationToken cancellationToken = default, List<AttachmentRequest>? attachments = null)
     {
         if (AgentAsks.AskerOf(_identities) is not { } owner) return MessageText.Format(SubSessionToolMessage.AskerNone);
@@ -91,7 +94,7 @@ public sealed class SequenceRunner
             int number = index + 1;
             string step = sequence.Steps[index], input = StepMessage.For(_limits, sequence.Input, message, done);
             var outcome = await AskAsync(sequence.Failure,
-                () => _steps.AskAsync(owner, number, step, input, chain, attachments ?? [], cancellationToken));
+                () => _steps.AskAsync(owner, number, step, input, pair, chain, attachments ?? [], cancellationToken));
             // A step left out is kept, so the answer's line names it; any other failure ends the sequence here.
             if (outcome.Failed && sequence.Failure != StepFailure.Skip)
                 return SequenceAnswer.Stopped(sequence, outcome, done);

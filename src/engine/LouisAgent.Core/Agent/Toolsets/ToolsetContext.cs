@@ -10,6 +10,7 @@ using LouisAgent.Abstractions.Web.Search;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Config.Limits;
+using LouisAgent.Core.Config.Models;
 using LouisAgent.Core.Pricing.Rates;
 using LouisAgent.Core.Sessions.Files;
 using LouisAgent.Core.Sessions.Replay;
@@ -67,6 +68,9 @@ public sealed record ToolsetContext(
     /// identity.
     /// </summary>
     public IReadOnlyList<IAgentIdentity> Identities { get; init; } = [];
+
+    /// <summary>The pairs this host offers, which the <c>agents</c> toolset sends a lookup agent's profile's from.</summary>
+    public ModelPairs Pairs { get; init; } = ModelPairs.None;
 
     /// <summary>
     /// The places of the site this host serves, filled when it maps its site; empty for a host with none.

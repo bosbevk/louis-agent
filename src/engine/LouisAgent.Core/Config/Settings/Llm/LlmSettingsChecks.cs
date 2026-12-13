@@ -1,21 +1,25 @@
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Config.Messages;
 using LouisAgent.Core.Config.Messages.Holes.Llm;
+using LouisAgent.Core.Config.Messages.Holes.Pairs;
+using LouisAgent.Core.Config.Models;
 using Microsoft.Extensions.Options;
 
 namespace LouisAgent.Core.Config.Settings.Llm;
 
 /// <summary>
 /// The checks of the models' settings: each profile's name a plain lower-case word, since a chat and a lookup agent
-/// name it; the host's profile among them; and each profile's settings ones that can work. A host with any of them
-/// wrong doesn't start, and says which profile and why.
+/// name it; each profile's alias a plain word and no two profiles on one pair, since a session names a model by its
+/// pair; the host's profile among them; and each profile's settings ones that can work. A host with any of them wrong
+/// doesn't start, and says which profile and why.
 /// </summary>
 internal sealed class LlmSettingsChecks : IValidateOptions<LlmSettings>
 {
     /// <summary>Every failure in the settings, or success when there is none.</summary>
     public ValidateOptionsResult Validate(string? name, LlmSettings options)
     {
-        var failures = NamesNotPlain(options).Concat(options.Profiles.SelectMany(ProfileFailures)).ToList();
+        var failures = NamesNotPlain(options).Concat(AliasesNotPlain(options)).Concat(PairsTaken(options))
+            .Concat(options.Profiles.SelectMany(ProfileFailures)).ToList();
         if (options.Profile.Length > 0 && !options.Profiles.ContainsKey(options.Profile))
         {
             string available = options.Profiles.Count == 0 ? "none" : string.Join(", ", options.Profiles.Keys);
@@ -32,6 +36,20 @@ internal sealed class LlmSettingsChecks : IValidateOptions<LlmSettings>
             .Select(profile => new LlmProfileNameInvalidHoles(profile))
             .Select(notPlain => MessageText.Format(ConfigErrorMessage.LlmProfileNameInvalid, notPlain));
 
+    /// <summary>A failure for each profile whose alias is missing or isn't a plain lower-case word.</summary>
+    private static IEnumerable<string> AliasesNotPlain(LlmSettings options) =>
+        options.Profiles.Where(profile => !IsPlainName(profile.Value.Alias))
+            .Select(profile => new LlmProfileAliasInvalidHoles(profile.Key))
+            .Select(notPlain => MessageText.Format(ConfigErrorMessage.LlmProfileAliasInvalid, notPlain));
+
+    /// <summary>A failure for each pair that two profiles share, naming the first two.</summary>
+    private static IEnumerable<string> PairsTaken(LlmSettings options) =>
+        options.Profiles.Where(profile => IsPlainName(profile.Value.Alias))
+            .GroupBy(profile => ModelPair.Of(profile.Value), profile => profile.Key)
+            .Where(sharing => sharing.Count() > 1)
+            .Select(sharing => new LlmPairTakenHoles(sharing.First(), sharing.Skip(1).First(), sharing.Key.Text))
+            .Select(taken => MessageText.Format(ConfigErrorMessage.LlmPairTaken, taken));
+
     /// <summary>What can't work in one profile: a value out of its range, or a word its setting doesn't take.</summary>
     private static IEnumerable<string> ProfileFailures(KeyValuePair<string, LlmOptions> profile)
     {
@@ -46,7 +64,6 @@ internal sealed class LlmSettingsChecks : IValidateOptions<LlmSettings>
     {
         Action[] reads =
         [
-            () => profile.ResolveThinking(),
             () => profile.ResolveCache(),
             () => profile.ResolveCacheTtl()
         ];

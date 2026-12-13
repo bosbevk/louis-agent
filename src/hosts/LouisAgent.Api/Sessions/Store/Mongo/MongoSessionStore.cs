@@ -1,3 +1,4 @@
+using LouisAgent.Api.Sessions.Store.Records;
 using MongoDB.Driver;
 
 namespace LouisAgent.Api.Sessions.Store.Mongo;

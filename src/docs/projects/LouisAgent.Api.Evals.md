@@ -34,7 +34,7 @@ key:
 | Route | What it answers |
 |---|---|
 | `GET /v1/admin/evals` | Every eval this host has: its name, its agent, how many conversations, its last run in short, the run that one is compared with, and its last live run that finished, whose costs a page estimates the next one from |
-| `POST /v1/admin/evals/{name}/runs` | Starts a run, from a body of its kind (`live` or `replay`) and its repeats (1 or 3): `202` with the run's address in `Location` |
+| `POST /v1/admin/evals/{name}/runs` | Starts a run, from a body of its kind (`live` or `replay`) and its repeats (1 or 3), and optionally the `model` and `effort` the run plays on: `202` with the run's address in `Location` |
 | `GET /v1/admin/evals/runs/{id}` | The run as it is kept, running or ended |
 | `DELETE /v1/admin/evals/runs/{id}` | Stops the run going: `204`, then the run keeps itself as stopped. A run this host doesn't have is `404`, one that isn't going `409` |
 | `POST /v1/admin/evals/runs/{id}/regrade` | Grades a kept run's answers again against the eval file as it is now: `202` with the new run's address |
@@ -55,6 +55,14 @@ answer. An eval this host doesn't have is a `404`. A body that doesn't read, rep
 no data folder, a live run on a host that keeps no recordings, or a replay with no live run of that eval that
 finished, is each a `400` that says why. A run already going is a `409`. A replay plays the live run's repeats back,
 as many as it recorded, whatever the body asked.
+
+The body may also name the pair the run plays on, a `model` and an `effort` together (`sonnet` and `low`), and a start
+that names none plays on the host's own. Half a pair or an effort that isn't one is a `400` naming the effort words. A
+live run on a pair the host has no profile for is a `400` listing the pairs it has, its own marked (`RunPairing`). A
+replay that names a pair plays back the newest finished live run on that pair, and one that names none the newest of
+any; if no finished live run was on that pair, that is a `400` too. A replay also asks whether the pair still answers
+on the model its run recorded. If the host's profile for it has moved to another model, the replay is refused, naming
+the pair and both models; the run is to be played live again.
 
 A run's id is its start time to the second and the eval's name. A start in a second another run of that eval started
 in takes the next second, so an id names one run.
@@ -124,7 +132,10 @@ counted against the day's cap, and isn't tagged as a visitor's in the ledger
 ([LouisAgent.Api](LouisAgent.Api.md)).
 
 Every run records the models it was played on, which the host resolves once and `RunWork` holds as its `RunModels`.
-The agent's is the host's own model, since an eval's sessions name none, read from the host's settings. The judge's is
+The agent's is the model of the pair the run was asked for, read from the profile that pair belongs to, or the host's
+own model when it named none, and every session of the run opens on that pair. The run records the pair as well, as
+the model and effort it was asked for; a replay and a re-grade keep the pair of
+the run they play or grade, and a re-grade needs none of the host's profiles. The judge's is
 read from the very settings the judge's client is built from, so what a run says it was judged by is what judged it. A
 live run records both. A replay asks neither model: it plays back the live run's answers and its judge's marks, so it
 records the live run's two models, whatever the host runs now. A re-grade asks no agent, so it keeps the graded run's
@@ -180,7 +191,8 @@ src/hosts/LouisAgent.Api.Evals/
 ├── EvalHandlers.cs     # the evals' and their runs' routes, a start's and a re-grade's refusals first
 ├── RunDesk.cs          # the one run going, as a hosted service, and its stop
 ├── RunSignals.cs       # a person's stop, and the stop the play runs under
-├── RunModels.cs        # the agent's and the judge's models, as the host resolved them, which each run records
+├── RunModels.cs        # the agent's and the judge's models, as the host resolved them, which each run records, and which model a pair answers on
+├── Runs/RunPairing.cs  # what a start asks about the pair a run plays on: readable, here, played before, still the same model
 ├── RunWork.cs          # one run played over the sessions API, or re-graded, and kept
 ├── Conversations/      # ConversationHandlers, FlipRequest: a mark's flip, and a conversation as a block
 ├── EvalsOptions.cs     # the settings, read once

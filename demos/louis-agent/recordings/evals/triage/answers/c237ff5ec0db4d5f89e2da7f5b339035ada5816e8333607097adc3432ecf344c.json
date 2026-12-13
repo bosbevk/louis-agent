@@ -1,0 +1,1 @@
+"Recorded step 4 of run eval-order-total-1003-again-20261213-060333-triage-1: The investigator found the cause in OrderService.OrderApi.GetOrderTotal in src/OrderService/Api/OrderTotal.cs, line 18: SPRING15 is in neither data/orders.csv nor the DiscountRates table, so it would hit the same KeyNotFoundException at line 18 and get the same TryGetValue fix."

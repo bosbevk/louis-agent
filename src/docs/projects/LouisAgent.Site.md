@@ -96,7 +96,8 @@ the logs and the saved CV.
 
 `src/site/docker/docker-compose.yml` runs it as the service `site`, on 127.0.0.1:5080 by default (`SITE_PORT`). It
 keeps the logs in `src/site/logs` and the CV in `src/site/data` on the PC. Its chats are kept in the MongoDB of the
-service `sessions-mongo` beside it, so restarting the site leaves a conversation where it was. `src/site/config/`
+service `sessions-mongo` beside it, so restarting the site leaves a conversation where it was; a release that changes how a chat is stored drops
+them first ([the steps](../guides/deploy-the-sites.md#a-release-that-changes-how-a-chat-is-stored)). `src/site/config/`
 holds its settings, and
 `src/site/deploy/azure/louis-agent-app.yaml` is the Container App louis-agent.dev runs. `SiteImageTests` holds the
 image.
@@ -623,15 +624,13 @@ These are the site's own:
 | `Packs:Docs:Root` | Where the docs the guide reads are: the repo in a local run, `/app/docs`, the image's copy, in compose and Azure |
 | `SITE_PORT` | The review copy's port, 5080 by default, a value compose fills in |
 | `LLM_PROFILE` | The profile both sites' containers run, `Llm:Profile`, from the shell: `anthropic` by default, or `ollama` for the Ollama on the PC |
-| `ANTHROPIC_MODEL` | The `anthropic` profile's model in both sites' containers, `Llm:Profiles:anthropic:Model`, from the shell for a run on another model: `claude-haiku-5-5` by default, each site's own |
-| `ANTHROPIC_THINKING` | How hard that profile thinks in both sites' containers, `Llm:Profiles:anthropic:Thinking`, from the shell for a run at another effort (`low`, `medium`, `high` or `off`): `low` by default, each site's own |
 | `Now:GitHubToken` | Optional, a secret: a read-only GitHub token the host sends only when it lists the commits for `/now`; without it, GitHub is read as anyone reads it |
 
 The site runs on Anthropic's model, the `anthropic` profile, and Azure runs nothing else. That profile is Haiku 5.5
 at low effort, the least thinking Anthropic's API takes, since the guide's eval passed all twelve conversations
-there. The review copy can run it on another model or at another effort for an eval to follow on its own page:
-`ANTHROPIC_MODEL` or `ANTHROPIC_THINKING` set in the shell before `up.ps1 up -d` reaches both sites' containers,
-and unset they run each site's own settings. The host composes Ollama's
+there. A model is picked by its pair, the model and the effort: a session or an eval run names the pair it plays on,
+and the stack's compose sets neither, so each site's container runs the model and effort its own API's
+`appsettings.json` names. The host composes Ollama's
 provider too, so a developer can try the guide and the businesses on a model on their own machine: `Llm:Profile` set
 to `ollama` picks the second profile, `qwen3:4b-instruct-2507-q4_K_M` on Ollama at `http://127.0.0.1:11434`, which
 needs no key. The review copy takes it from the shell: `LLM_PROFILE=ollama` set before `up.ps1 up -d` gives both

@@ -3,6 +3,7 @@ using LouisAgent.Abstractions.Messages;
 using LouisAgent.Api.Evals.Messages;
 using LouisAgent.Api.Evals.Messages.Holes;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Choices;
 // The data annotations' Range, the one the options validator reads.
 using SettingRange = System.ComponentModel.DataAnnotations.RangeAttribute;
 
@@ -57,11 +58,7 @@ public sealed class EvalsOptions
     /// How hard the judge thinks (low, medium, high or off), whatever the agent's profile says; unset, its provider's
     /// default.
     /// </summary>
-    public string? JudgeThinking
-    {
-        get;
-        set => field = SettingText.Given(value);
-    }
+    public ThinkingEffort? JudgeThinking { get; set; }
 
     /// <summary>
     /// How long the agent may take over a turn before its answer starts: 10 minutes, as a slow turn needs.

@@ -5,7 +5,8 @@ namespace LouisAgent.Abstractions.Sessions;
 /// <summary>
 /// Who a turn runs as, as the tools in it can read it: the session's identity, by name, whether that identity is a
 /// demonstration, so a tool that acts for a business (the leads pack's) can tell a demonstration's request from a
-/// real one without being told by the model, and whether the turn is a visitor's, who may approve nothing.
+/// real one without being told by the model, whether the turn is a visitor's, who may approve nothing, and whether it
+/// may run other agents only on the host's default pair.
 /// </summary>
 /// <remarks>
 /// Ambient context, held in an <see cref="AsyncLocal{T}"/> as the visitor's place (<c>UserPlace</c>) is: the host
@@ -35,6 +36,12 @@ public sealed record TurnIdentity(
     /// host sets it once, from how the session was opened, never from a name or the screen.
     /// </summary>
     public bool IsVisitor { get; init; }
+
+    /// <summary>
+    /// The turn may run other agents only on the host's default model and effort. The host sets it once, from how the
+    /// session was opened, and every agent the turn asks is opened held too.
+    /// </summary>
+    public bool HeldToTheDefault { get; init; }
 
     /// <summary>Who the running turn runs as; none outside a turn.</summary>
     public static TurnIdentity? Current => CurrentIdentity.Value;

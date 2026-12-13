@@ -2,6 +2,7 @@ using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Prompts;
 using LouisAgent.Choices;
 using LouisAgent.Core.Prompting.Messages;
+using LouisAgent.Core.Prompting.Messages.Holes.Pairs;
 using LouisAgent.Core.Prompting.Messages.Holes.Prompts;
 
 namespace LouisAgent.Core.Prompting.Headers.Variants;
@@ -47,10 +48,16 @@ public static class PromptVariantCheck
             return MessageText.Format(PromptHeaderMessage.VariantLevelDiffers, otherLevel);
         }
 
-        if (ToolsetsOf(file).SequenceEqual(ToolsetsOf(based))) return null;
+        if (!ToolsetsOf(file).SequenceEqual(ToolsetsOf(based)))
+        {
+            var differ = new VariantToolsetsDifferHoles(file.Path, basePath);
+            return MessageText.Format(PromptHeaderMessage.VariantToolsetsDiffer, differ);
+        }
 
-        var differ = new VariantToolsetsDifferHoles(file.Path, basePath);
-        return MessageText.Format(PromptHeaderMessage.VariantToolsetsDiffer, differ);
+        if (file.Header?.Pair == based.Header?.Pair) return null;
+
+        var otherPair = new VariantPairDiffersHoles(file.Path, basePath);
+        return MessageText.Format(PromptHeaderMessage.VariantPairDiffers, otherPair);
     }
 
     /// <summary>The refusal of left-out anywhere but a model's own file of a skill.</summary>

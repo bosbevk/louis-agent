@@ -8,6 +8,7 @@ using LouisAgent.Evals.Contracts.Transcripts;
 using LouisAgent.Evals.Files;
 using LouisAgent.Evals.Messages;
 using LouisAgent.Evals.Messages.Holes.Grading;
+using LouisAgent.Evals.Messages.Holes.Pairs;
 
 namespace LouisAgent.Evals.Grading;
 
@@ -43,6 +44,7 @@ public static class Facts
         FactKind.NeverSays => NeverSays(fact, turn),
         FactKind.RoutedTo => RoutedTo(fact, turn),
         FactKind.Continued => Continued(fact, turn, earlier),
+        FactKind.AskedOn => AskedOn(fact, turn),
         _ => throw new ArgumentOutOfRangeException(nameof(fact), fact.Kind, null)
     };
 
@@ -123,6 +125,38 @@ public static class Facts
             return new Mark(fact.ToString(), false, MessageText.Format(FactMessage.NotAskedBefore, named));
 
         return new Mark(fact.ToString(), true, MessageText.Format(FactMessage.AskedNowAndBefore, named));
+    }
+
+    /// <summary>
+    /// Met when the turn asked an agent at least once and every agent it asked ran on the pair, the case ignored,
+    /// whichever way the ask chose it; the reason names the first ask that ran on another pair or on none.
+    /// </summary>
+    private static Mark AskedOn(Fact fact, TurnTranscript turn)
+    {
+        var wanted = new AskedPairHoles(fact.Argument);
+        var asks = turn.Calls.Where(call => string.Equals(call.Tool, AskTool, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+        if (asks.Count == 0) return new Mark(fact.ToString(), false, MessageText.Format(FactMessage.NoAgentAsked));
+
+        var off = asks.FirstOrDefault(call => OffThePair(call, fact.Argument) is not null);
+        if (off is null) return new Mark(fact.ToString(), true, MessageText.Format(FactMessage.AskedOnThePair, wanted));
+
+        string? ran = OffThePair(off, fact.Argument);
+        if (ran is "")
+            return new Mark(fact.ToString(), false, MessageText.Format(FactMessage.AskRanOnNoPair, wanted));
+
+        var another = new AskRanOnAnotherPairHoles(ran!, fact.Argument);
+        return new Mark(fact.ToString(), false, MessageText.Format(FactMessage.AskRanOnAnotherPair, another));
+    }
+
+    /// <summary>
+    /// The first pair an ask ran on that isn't the wanted one, empty when it ran on none, and none when every agent
+    /// it asked ran on the wanted pair.
+    /// </summary>
+    private static string? OffThePair(ToolCallTranscript ask, string wanted)
+    {
+        if (ask.RanOn is not { Count: > 0 } ranOn) return "";
+        return ranOn.FirstOrDefault(pair => !string.Equals(pair, wanted, StringComparison.OrdinalIgnoreCase));
     }
 
     /// <summary>The address a fact names, which its parse already proved is one.</summary>

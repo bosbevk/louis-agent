@@ -81,6 +81,8 @@ else if (_run is { } run)
                         Value="@EvalsWords.SayCost(run.SumCost(), run.FindCurrency())"/>
                 <Figure Part="run-judge-cost" Name="@JudgeCostName"
                         Value="@EvalsWords.SayCost(run.SumJudgeCost(), run.FindCurrency())"/>
+                <Figure Part="run-agent-pair" Name="@Word(EvalsPart.AgentPairName)"
+                        Value="@EvalsWords.SayPair(run)"/>
                 <Figure Part="run-agent-model" Name="@Word(EvalsPart.AgentModelName)"
                         Value="@EvalsWords.SayModel(run.AgentModel)"/>
                 <Figure Part="run-judge-model" Name="@Word(EvalsPart.JudgeModelName)"

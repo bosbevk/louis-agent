@@ -1,3 +1,4 @@
+using System.Text.Json;
 using LouisAgent.Abstractions.Packs;
 using LouisAgent.Abstractions.Packs.Sequences;
 using LouisAgent.Abstractions.Sessions;
@@ -22,20 +23,40 @@ public class AskAgentSequenceTests
     private static readonly FakeIdentity Triage = new("triage", calls: [.. ThreeSteps, "partner:bakery"],
         sequences: [new AgentSequence("fix-an-error", ThreeSteps)]);
 
+    /// <summary>
+    /// An asker whose sequence starts with afprod, whose voice names <c>haiku at low</c>, then the researcher, whose
+    /// file names <c>qwen at off</c>, then the partner's shop.
+    /// </summary>
+    private static readonly FakeIdentity Sorter = Asker("sorter", ["afprod", "testprod.researcher", "partner:shop"]);
+
+    /// <summary>An asker whose sequence reaches testprod, whose voice names no pair, after afprod.</summary>
+    private static readonly FakeIdentity Checker = Asker("checker", ["afprod", "testprod"]);
+
     /// <summary>The identities this instance runs.</summary>
     private static readonly IReadOnlyList<IAgentIdentity> Identities =
-        [Triage, new FakeIdentity("testprod", voice: "testprod/voice-en")];
+    [
+        Triage, Sorter, Checker, new FakeIdentity("testprod", voice: "testprod/voice-en"),
+        new FakeIdentity("afprod", voice: "testprod/voice-af")
+    ];
 
-    /// <summary>The tool on the pretend servers.</summary>
+    /// <summary>An asker that may call each of these steps and runs them as one sequence.</summary>
+    private static FakeIdentity Asker(string name, string[] steps) =>
+        new(name, calls: steps, sequences: [new AgentSequence("sort-a-report", steps)]);
+
+    /// <summary>The tool on the pretend servers and the host's pairs.</summary>
     private static AskAgentTools Tools(SequencePeer peer) =>
-        new(SequencePeer.Servers, Identities, "own-key", new DelegationLimits(), http: new HttpClient(peer.Handler));
+        new(SequencePeer.Servers, Identities, "own-key", new DelegationLimits(), http: new HttpClient(peer.Handler),
+            pairs: TestPairs.Host);
 
-    /// <summary>Asks an address as the asker, with the tool's other arguments as given.</summary>
+    /// <summary>
+    /// Asks an address as the asker, on the host's default pair, with the tool's other arguments as given.
+    /// </summary>
     private static async Task<string> AskAsync(AskAgentTools tools, string address, string? tool = null,
         bool stronger = false)
     {
         using var _ = TurnIdentity.Use(TurnIdentity.Of(Triage));
-        return await tools.AskAgent(address, "The build fails on main.", tool: tool, stronger: stronger);
+        return await tools.AskAgent(address, "The build fails on main.", TestPairs.Model, TestPairs.Effort, tool: tool,
+            stronger: stronger);
     }
 
     /// <summary>
@@ -57,6 +78,80 @@ public class AskAgentSequenceTests
             Assert.That(answer, Does.StartWith($"{last}\n\n[Answered by the sequence fix-an-error, in this order: "));
         });
     }
+
+    /// <summary>Every step of the sequence, here and on the partner, opens on the pair the first ask named.</summary>
+    [Test]
+    public async Task EveryStep_OpensOnTheFirstAsksPair()
+    {
+        var peer = new SequencePeer();
+
+        using (TurnIdentity.Use(TurnIdentity.Of(Triage)))
+            await Tools(peer).AskAgent("testprod", "The build fails on main.", "qwen", "off");
+
+        Assert.That(PairsOpened(peer), Is.EqualTo(new[] { "qwen at off", "qwen at off", "qwen at off" }));
+    }
+
+    /// <summary>
+    /// With no pair asked, each step here opens on the pair its own file names, and the partner's step on none, so
+    /// the partner's own default runs.
+    /// </summary>
+    [Test]
+    public async Task WithNoPairAsked_EachStepOpensOnItsOwnFilesPair()
+    {
+        var peer = new SequencePeer();
+
+        using (TurnIdentity.Use(TurnIdentity.Of(Sorter)))
+            await Tools(peer).AskAgent("afprod", "The build fails on main.");
+
+        Assert.That(PairsOpened(peer), Is.EqualTo(new[] { "haiku at low", "qwen at off", " at " }));
+    }
+
+    /// <summary>
+    /// In a visitor's turn every step's file pair is set aside: each step, here and on the partner, opens naming no
+    /// model and no effort, so the asked host's default runs.
+    /// </summary>
+    [Test]
+    public async Task InAVisitorsTurn_EveryStep_OpensNamingNoPair()
+    {
+        var peer = new SequencePeer();
+
+        using (TurnIdentity.Use(TurnIdentity.Of(Sorter) with { IsVisitor = true }))
+            await Tools(peer).AskAgent("afprod", "The build fails on main.");
+
+        Assert.That(PairsOpened(peer), Is.EqualTo(new[] { " at ", " at ", " at " }));
+    }
+
+    /// <summary>
+    /// With no pair asked, a step whose file names none is refused when the sequence reaches it, saying so, and
+    /// nothing is opened for it.
+    /// </summary>
+    [Test]
+    public async Task WithNoPairAsked_AStepWhoseFileNamesNone_IsRefusedWhenReached()
+    {
+        var peer = new SequencePeer();
+
+        string answer;
+        using (TurnIdentity.Use(TurnIdentity.Of(Checker)))
+            answer = await Tools(peer).AskAgent("afprod", "The build fails on main.");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(peer.Opened, Is.EqualTo(new[] { "self afprod" }));
+            Assert.That(answer, Does.Contain("'testprod'").And.Contain("names no model and effort"));
+        });
+    }
+
+    /// <summary>The pair each session was opened on, here and on the partner, in order.</summary>
+    private static IEnumerable<string> PairsOpened(SequencePeer peer) => peer.Handler.Requests
+        .Where(request => request.Method == HttpMethod.Post && new Uri(request.Url).AbsolutePath == "/v1/sessions")
+        .Select(request => PairOf(JsonDocument.Parse(request.Body!).RootElement));
+
+    /// <summary>The pair an opening names, as people say it; a word it leaves out reads as nothing.</summary>
+    private static string PairOf(JsonElement opening) => $"{Word(opening, "model")} at {Word(opening, "effort")}";
+
+    /// <summary>One word of an opening, nothing when it is left out.</summary>
+    private static string Word(JsonElement opening, string name) =>
+        opening.TryGetProperty(name, out var word) ? $"{word}" : "";
 
     /// <summary>
     /// The sequence takes one of the turn's three asks, and its steps take none: two more asks go, a third is

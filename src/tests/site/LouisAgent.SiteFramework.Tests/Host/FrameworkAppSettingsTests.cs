@@ -1,3 +1,4 @@
+using System.Text.Json;
 using LouisAgent.Core.Hosting.Builder;
 using LouisAgent.SiteFrameworkApi;
 using LouisAgent.Testing.Containers;
@@ -45,6 +46,33 @@ public class FrameworkAppSettingsTests
     }
 
     /// <summary>
+    /// The file lists a sonnet profile on Anthropic's Sonnet at low effort, the model the framework site's sonnet runs,
+    /// with no key in the repository.
+    /// </summary>
+    [Test]
+    public void TheAppSettings_ListSonnetAtLow()
+    {
+        using var settings = JsonDocument.Parse(System.IO.File.ReadAllText(File),
+            new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip });
+        var profiles = settings.RootElement.GetProperty("Llm").GetProperty("Profiles");
+        var sonnet = profiles.TryGetProperty("sonnet", out var listed) ? listed : default;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(ValueOf(sonnet, "Provider"), Is.EqualTo("anthropic"));
+            Assert.That(ValueOf(sonnet, "Model"), Is.EqualTo("claude-sonnet-5-5"));
+            Assert.That(ValueOf(sonnet, "Alias"), Is.EqualTo("sonnet"));
+            Assert.That(ValueOf(sonnet, "Thinking"), Is.EqualTo("low"));
+        });
+    }
+
+    /// <summary>A string setting of a profile, or none when the profile doesn't list it.</summary>
+    private static string? ValueOf(JsonElement profile, string name) =>
+        profile.ValueKind == JsonValueKind.Object && profile.TryGetProperty(name, out var value)
+            ? value.GetString()
+            : null;
+
+    /// <summary>
     /// A local run reads the developer's secrets from the framework site's own store, which also holds what its
     /// release puts in the vault, since its keys are not louis-agent.dev's.
     /// </summary>
@@ -64,6 +92,7 @@ public class FrameworkAppSettingsTests
         {
             Assert.That(kept, Is.EqualTo(rendered));
             Assert.That(AppSettingsDefaults.RunsAListedProfile(kept), Is.True, "Llm:Profile names a listed profile");
+            Assert.That(AppSettingsDefaults.ProfilesWithoutAnAlias(kept), Is.Empty, "every profile names its alias");
         });
     }
 
@@ -78,7 +107,7 @@ public class FrameworkAppSettingsTests
         SiteFrameworkApiComposition.Compose(agent);
 
         var composed = agent.BuildServices().Providers?.Select(provider => provider.Name) ?? [];
-        var listed = AppSettingsDefaults.ListedProviders(System.IO.File.ReadAllText(File));
+        var listed = AppSettingsDefaults.ListedProviders(System.IO.File.ReadAllText(File)).Distinct();
 
         Assert.Multiple(() =>
         {

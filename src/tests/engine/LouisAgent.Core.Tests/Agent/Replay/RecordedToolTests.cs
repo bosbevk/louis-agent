@@ -1,9 +1,11 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using LouisAgent.Abstractions.Guardrails.Frames;
 using LouisAgent.Core.Agent.Replay;
-using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Sessions.Replay;
+using LouisAgent.Core.Sessions.Replay.Store;
+using LouisAgent.Core.Sessions.SubSessions;
 using LouisAgent.Testing.Replay;
 using Microsoft.Extensions.AI;
 
@@ -174,7 +176,7 @@ public class RecordedToolTests
             await Recorded(Search("3 lines")).InvokeAsync(Query("payment"));
 
         string index = File.ReadAllText(_folder.Trials.Single());
-        string key = System.Text.Json.Nodes.JsonNode.Parse(index)!["key"]!.GetValue<string>();
+        string key = JsonNode.Parse(index)!["key"]!.GetValue<string>();
         // The arguments sit in the key as a JSON string, so a line break in them reads there as an escape.
         Assert.That(key, Does.Not.Contain(@"\n").And.Not.Contain(@"\r"), key);
     }
@@ -266,6 +268,131 @@ public class RecordedToolTests
         {
             Assert.That(Json(replayed), Is.EqualTo(Json(live)));
             Assert.That(Json(replayed), Is.EqualTo(Json(new OutsideText(agent, "Booked for Friday.").Framed())));
+        });
+    }
+
+    /// <summary>
+    /// The start an asked agent's session streams: its session's id, what it loaded, and the model and effort it runs
+    /// on.
+    /// </summary>
+    private static readonly SubSessionEvent ChildStart = new("toolu_ask", "shop", "message_start",
+        """
+        {"type":"message_start","message":{"session_id":"c1","role":"assistant","toolsets":["leads"],"session_role":"shop/voice","model":"haiku","effort":"low"}}
+        """);
+
+    /// <summary>What a recording keeps of that start: its name and the pair it ran on, under the same call.</summary>
+    private static readonly SubSessionEvent KeptStart = ChildStart with
+    {
+        Data = """{"type":"message_start","message":{"model":"haiku","effort":"low"}}"""
+    };
+
+    /// <summary>
+    /// A tool that asks another agent, counting its runs: its child's start and a word of the child's answer go to the
+    /// feed, as the delegation tools report them, and then it answers.
+    /// </summary>
+    private AIFunction AskShop() =>
+        AIFunctionFactory.Create((string question) =>
+        {
+            _runs++;
+            SubSessionFeed.Report(ChildStart);
+            var word = ChildStart with
+            {
+                Type = "content_block_delta",
+                Data = """{"type":"content_block_delta"}"""
+            };
+            SubSessionFeed.Report(word);
+            return "Booked for Friday.";
+        }, "AskAgent");
+
+    /// <summary>The arguments a model would send to ask the shop this.</summary>
+    private static AIFunctionArguments Question(string question) => new() { ["question"] = question };
+
+    /// <summary>The one line the trial's index holds, as JSON.</summary>
+    private JsonObject IndexLine() => JsonNode.Parse(File.ReadAllText(_folder.Trials.Single()))!.AsObject();
+
+    /// <summary>
+    /// A call that asked another agent keeps its child's start beside its answer, and only the start, holding the
+    /// model and effort it ran on but never its session's id or what it loaded; the live feed still gets everything
+    /// the child streamed, whole.
+    /// </summary>
+    [Test]
+    public async Task ACallThatAskedAnAgent_KeepsItsChildsStart_AndTheLiveFeedStillGetsAll()
+    {
+        var live = new List<SubSessionEvent>();
+        using (Flow(WebReplayMode.Record, model: false))
+        using (SubSessionFeed.Observe(live.Add))
+            await CallAsync(Recorded(AskShop()), "toolu_ask", Question("Friday?"));
+
+        JsonNode? kept = IndexLine()["sub_session_starts"];
+        Assert.Multiple(() =>
+        {
+            Assert.That(live.Select(seen => seen.Type), Is.EqualTo(new[] { "message_start", "content_block_delta" }));
+            Assert.That(live[0], Is.EqualTo(ChildStart), "the feed gets the start whole");
+            Assert.That(kept?.AsArray().Count, Is.EqualTo(1), "only the start is kept");
+            Assert.That(kept?[0]?["tool_use_id"]?.GetValue<string>(), Is.EqualTo("toolu_ask"));
+            Assert.That(kept?[0]?["data"]?.GetValue<string>(), Is.EqualTo(KeptStart.Data));
+            Assert.That(kept?[0]?.ToJsonString(), Does.Not.Contain("session_id").And.Not.Contain("c1"));
+        });
+    }
+
+    /// <summary>
+    /// A played-back call reports its child's start to the feed again, as it was kept, under the call's id, so the
+    /// parent's stream shows the pair the asked agent ran on; the asked agent itself never runs again.
+    /// </summary>
+    [Test]
+    public async Task APlayedBackCall_ReportsItsChildsStartAgain_UnderItsCallId()
+    {
+        using (Flow(WebReplayMode.Record, model: false))
+            await CallAsync(Recorded(AskShop()), "toolu_ask", Question("Friday?"));
+
+        var replayed = new List<SubSessionEvent>();
+        object? answer;
+        using (Flow(WebReplayMode.Replay, model: true))
+        using (SubSessionFeed.Observe(replayed.Add))
+            answer = await CallAsync(Recorded(AskShop()), "toolu_ask", Question("Friday?"));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(replayed, Is.EqualTo(new[] { KeptStart }));
+            Assert.That(Json(answer), Is.EqualTo(Json("Booked for Friday.")));
+            Assert.That(_runs, Is.EqualTo(1), "only the live run asked the agent");
+        });
+    }
+
+    /// <summary>A call that asked no agent keeps no starts: its line holds no field for them at all.</summary>
+    [Test]
+    public async Task ACallThatAskedNoAgent_KeepsNoStarts()
+    {
+        using (Flow(WebReplayMode.Record, model: false))
+            await CallAsync(Recorded(Search("3 lines")), "toolu_search", Query("payment"));
+
+        JsonObject line = IndexLine();
+        Assert.That(line.ContainsKey("sub_session_starts"), Is.False, line.ToJsonString());
+    }
+
+    /// <summary>
+    /// A line written before starts were kept, the answer's hash and nothing beside it, still plays its answer, and
+    /// reports no start.
+    /// </summary>
+    [Test]
+    public async Task ARecordingWithNoStarts_StillPlays_AndReportsNone()
+    {
+        var key = new ToolKey("SearchDocs", "toolu_old", """{"query":"payment"}""");
+        await _folder.Store.SaveAnswerAsync(Trial, ReplayAsk.Of(ReplayKind.Tool, key),
+            JsonSerializer.SerializeToElement("3 lines"));
+
+        var replayed = new List<SubSessionEvent>();
+        object? answer = null;
+        using (Flow(WebReplayMode.Replay, model: true))
+        using (SubSessionFeed.Observe(replayed.Add))
+            Assert.That(async () => answer = await CallAsync(Recorded(Search("never run")), "toolu_old",
+                Query("payment")), Throws.Nothing);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(Json(answer), Is.EqualTo(Json("3 lines")));
+            Assert.That(replayed, Is.Empty);
+            Assert.That(_runs, Is.Zero);
         });
     }
 

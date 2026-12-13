@@ -39,27 +39,28 @@ public static class EvalsStartup
 
     /// <summary>
     /// The evals' services on the settings given: the host's eval files, the desk that runs one run at a time in the
-    /// background, and the routes' handlers, with the judge's client and the model it resolved to. A test gives its
-    /// own client of the API; a program leaves it to the host.
+    /// background, and the routes' handlers, with the judge's client and the model it resolved to, and the model
+    /// settings the host was built on, whose profiles a run may name a pair of. A test gives its own client of the
+    /// API; a program leaves it to the host.
     /// </summary>
     public static WebApplicationBuilder AddLouisAgentEvals(this WebApplicationBuilder builder, AgentHostContext host,
-        IChatClient judgeModel, ResolvedModel judge, EvalsOptions options,
+        IChatClient judgeModel, ResolvedModel judge, EvalsOptions options, LlmSettings llm,
         Func<IServiceProvider, HttpClient>? agentApi = null)
     {
         builder.Services.TryAddSingleton(host);
         builder.Services.TryAddSingleton(options);
-        builder.Services.AddEvals(_ => judgeModel, _ => judge, agentApi);
+        builder.Services.AddEvals(_ => judgeModel, _ => judge, _ => llm, agentApi);
         return builder;
     }
 
     /// <summary>
     /// The same services, from the host's context and the evals' settings in the container, read when a service first
-    /// asks for them, as the builder registers them. The eval files are still read as the host starts, when its
-    /// routes are mapped.
+    /// asks for them, as the builder registers them, with the host's profiles a run may name a pair of. The eval files
+    /// are still read as the host starts, when its routes are mapped.
     /// </summary>
     public static IServiceCollection AddEvals(this IServiceCollection services,
         Func<IServiceProvider, IChatClient> judgeModel, Func<IServiceProvider, ResolvedModel> judge,
-        Func<IServiceProvider, HttpClient>? agentApi = null)
+        Func<IServiceProvider, LlmSettings> llm, Func<IServiceProvider, HttpClient>? agentApi = null)
     {
         var api = agentApi ?? OwnApi;
 
@@ -70,8 +71,15 @@ public static class EvalsStartup
         services.AddSingleton(provider =>
         {
             var host = provider.GetRequiredService<AgentHostContext>();
-            // An eval's sessions name no model, so its agent answers on the host's own, as the host resolved it.
-            var models = new RunModels(ResolvedModels.From(host.Llm), judge(provider));
+            // A run that names no pair answers on the host's own model, as the host resolved it; one that names a pair
+            // answers on the model of the profile that pair belongs to.
+            var profiles = llm(provider).Profiles.ToDictionary(profile => profile.Key,
+                profile => ResolvedModels.From(profile.Value));
+            var models = new RunModels(ResolvedModels.From(host.Llm), judge(provider))
+            {
+                Pairs = host.Engines.Pairs,
+                Profiles = profiles
+            };
             // The site's budgets, when it takes them, are asked before each of the judge's requests too.
             var work = provider.GetRequiredService<EvalsOptions>().RunsFolder is { } folder
                 ? new RunWork(new RunStore(folder), judgeModel(provider), models, () => api(provider),
@@ -118,10 +126,8 @@ public static class EvalsStartup
         // Every request the judge makes reasons at the profile's effort.
         var effort = llm.ResolveThinking();
         var thinking = new ChatClientBuilder(clients.Create(llm))
-            .ConfigureOptions(request => request.Reasoning = effort is null ? null : new ReasoningOptions
-            {
-                Effort = effort
-            })
+            .ConfigureOptions(request =>
+                request.Reasoning = effort is null ? null : new ReasoningOptions { Effort = effort })
             .Build();
         // Its answers are kept in each play's trial and replayed from it, when the host keeps recordings.
         var client = ReplayStore.From(host.Agent) is { } recordings

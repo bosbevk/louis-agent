@@ -1,21 +1,15 @@
-using LouisAgent.Core.Web;
-using LouisAgent.Choices;
-using LouisAgent.Core.Hosting.SessionLlms;
 using LouisAgent.Core.Sessions;
 using LouisAgent.Core.Sessions.Replay;
 using LouisAgent.Core.Sessions.SubSessions;
 using LouisAgent.Core.Usage.Records;
 using LouisAgent.Core.Usage.Sinks;
-using LouisAgent.Core.Agent.Toolsets;
-using LouisAgent.Core.Agent.Catalog;
 using System.Net;
 using System.Text;
 using System.Text.Json;
 using LouisAgent.Abstractions.Sessions;
-using LouisAgent.Abstractions.Web.Search;
-using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Config.Limits;
+using LouisAgent.Core.Config.Models;
 using LouisAgent.Core.Delegation;
 using LouisAgent.Core.Delegation.Agents;
 using LouisAgent.Core.Tests.Config.Settings;
@@ -50,6 +44,11 @@ public class LookupAskTests
     {
         ["*"] = ["ollama-puls", "instance"]
     };
+
+    /// <summary>The host's pairs: the local model's profile is the one it runs, beside a cloud one at low.</summary>
+    private static readonly ModelPairs Pairs = BoundSettings.Llm(("Profile", "ollama-puls"),
+        ("Profiles:ollama-puls:Provider", "ollama"), ("Profiles:ollama-puls:Alias", "puls"),
+        ("Profiles:anthropic:Alias", "haiku"), ("Profiles:anthropic:Thinking", "low")).Pairs();
 
     /// <summary>A lookup agent's answer: one shop and its price, and what it used on the local model.</summary>
     private const string Stream = """
@@ -98,7 +97,20 @@ public class LookupAskTests
         IReadOnlyDictionary<string, IReadOnlyList<string>>? llms = null, DelegationLimits? limits = null,
         IUsageSink? sink = null) =>
         new(new AskAgentTools(Self, [Testprod], "the-key", limits ?? new DelegationLimits(),
-            http: new HttpClient(handler), usageSink: sink, lookupLlms: llms ?? Cascade));
+            http: new HttpClient(handler), usageSink: sink, lookupLlms: llms ?? Cascade, pairs: Pairs));
+
+    /// <summary>The model and effort a create body carries, each none when the body has none.</summary>
+    private static (string? Model, string? Effort) SentPair(JsonDocument create)
+    {
+        var body = create.RootElement;
+        string? model = body.TryGetProperty("model", out var m) && m.ValueKind == JsonValueKind.String
+            ? m.GetString()
+            : null;
+        string? effort = body.TryGetProperty("effort", out var e) && e.ValueKind == JsonValueKind.String
+            ? e.GetString()
+            : null;
+        return (model, effort);
+    }
 
     /// <summary>A lookup agent asked through <c>AskAgent</c>, its arguments in the order these tests write
     /// them.</summary>
@@ -107,6 +119,13 @@ public class LookupAskTests
         /// <summary>Asks the lookup agent at the address with one of the caller's tools.</summary>
         public Task<string> AskLookupAgent(string address, string tool, string task, bool stronger = false) =>
             tools.AskAgent(address, task, tool: tool, stronger: stronger);
+
+        /// <summary>
+        /// Hands a tool to an address that is no lookup agent's here, on the host's default pair, so what is refused
+        /// is the tool.
+        /// </summary>
+        public Task<string> AskAgentWithATool(string address, string tool, string task) =>
+            tools.AskAgent(address, task, TestPairs.Model, TestPairs.Effort, tool: tool);
     }
 
     /// <summary>
@@ -152,8 +171,6 @@ public class LookupAskTests
         Assert.That(body.GetProperty("depth").GetInt32(), Is.EqualTo(2));
         Assert.That(body.GetProperty("role").GetString(), Is.EqualTo(Role), "CL14: the body says role");
         Assert.That(body.GetProperty("tool").GetString(), Is.EqualTo("FetchUrl"));
-        Assert.That(body.GetProperty("llm").GetString(), Is.EqualTo("ollama-puls"),
-            "the cheapest model in the role's list first");
         Assert.That(body.GetProperty("parent").GetString(), Is.EqualTo("sess_cook#2"),
             "the subagent's turn, so the ledger chains Puls → cook → lookup agent");
         Assert.That(body.GetProperty("task").GetString(), Is.EqualTo($"lookup:{Role}"));
@@ -170,6 +187,84 @@ public class LookupAskTests
             Is.EqualTo(("sub_session", $"lookup:{Role}", "sess_cook", (int?)2, "sess_puls#1")));
         Assert.That(row.Cost, Is.EqualTo(new UsageCost("USD", 0m, null)),
             "the local model's cost, 0, is still a number: never unknown");
+    }
+
+    /// <summary>
+    /// A lookup agent asked through a profile opens on that profile's pair, and on the next profile's pair when a
+    /// stronger model is asked for.
+    /// </summary>
+    [Test]
+    public async Task ALookupAgent_OpensOnItsProfilesPair_AndTheNextOnesWhenStronger()
+    {
+        var creates = new List<JsonDocument>();
+        var cascade = new Dictionary<string, IReadOnlyList<string>> { ["*"] = ["ollama-puls", "anthropic"] };
+        var tools = Tools(Peer(creates), cascade);
+
+        using (CooksTurn())
+        {
+            await tools.AskLookupAgent(Address, "FetchUrl", "a page");
+            await tools.AskLookupAgent(Address, "FetchUrl", "a page", stronger: true);
+        }
+
+        Assert.That(creates.Select(SentPair),
+            Is.EqualTo(new (string?, string?)[] { ("puls", "off"), ("haiku", "low") }));
+    }
+
+    /// <summary>A lookup agent on the instance's own model sends no pair.</summary>
+    [Test]
+    public async Task ALookupAgent_OnTheInstancesOwnModel_SendsNoPair()
+    {
+        var creates = new List<JsonDocument>();
+        var cascade = new Dictionary<string, IReadOnlyList<string>> { ["*"] = ["instance"] };
+
+        using (CooksTurn())
+            await Tools(Peer(creates), cascade).AskLookupAgent(Address, "FetchUrl", "a page");
+
+        Assert.That(SentPair(creates.Single()), Is.EqualTo(((string?)null, (string?)null)));
+    }
+
+    /// <summary>
+    /// A turn held to the default opens its lookup agent held too, so the host that answers keeps it there; a turn
+    /// that isn't held sends no mark.
+    /// </summary>
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task AHeldTurn_OpensItsLookupAgentHeld(bool held)
+    {
+        var creates = new List<JsonDocument>();
+
+        using (CooksTurn())
+        using (TurnIdentity.Use(TurnIdentity.Of(Testprod) with { HeldToTheDefault = held }))
+            await Tools(Peer(creates)).AskLookupAgent(Address, "FetchUrl", "a page");
+
+        var body = creates.Single().RootElement;
+        bool sentHeld = body.TryGetProperty("default_pair_only", out var mark) && mark.GetBoolean();
+        Assert.That(sentHeld, Is.EqualTo(held));
+    }
+
+    /// <summary>
+    /// A turn held to the default whose lookup agent runs on another of the host's pairs is refused, naming the
+    /// lookup agent and its pair, and nothing is sent.
+    /// </summary>
+    [Test]
+    public async Task AHeldTurn_ALookupAgentOffTheDefault_IsRefused_WithoutANetworkCall()
+    {
+        var creates = new List<JsonDocument>();
+        var handler = Peer(creates);
+        var cascade = new Dictionary<string, IReadOnlyList<string>> { ["*"] = ["anthropic"] };
+        string answer;
+
+        using (CooksTurn())
+        using (TurnIdentity.Use(TurnIdentity.Of(Testprod) with { HeldToTheDefault = true }))
+            answer = await Tools(handler, cascade).AskLookupAgent(Address, "FetchUrl", "a page");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(answer, Is.EqualTo($"""
+                                            Error: '{Address}' runs on 'haiku at low', and in this chat agents run only on this server's default, so nothing was asked.
+                                            """));
+            Assert.That(handler.Requests, Is.Empty);
+        });
     }
 
     /// <summary>
@@ -244,9 +339,9 @@ public class LookupAskTests
                 "only one of its own: the parent's toolbox is the ceiling");
             Assert.That(await tools.AskLookupAgent(Address, "ReloadSkills", "a page"),
                 Does.StartWith("Error:").And.Contain("never"));
-            Assert.That(await tools.AskLookupAgent("testprod.researcher", "FetchUrl", "a page"),
+            Assert.That(await tools.AskAgentWithATool("testprod.researcher", "FetchUrl", "a page"),
                 Does.StartWith("Error:").And.Contain("testprod.researcher"), "a subagent is no lookup agent");
-            Assert.That(await tools.AskLookupAgent("testprod", "FetchUrl", "a page"),
+            Assert.That(await tools.AskAgentWithATool("testprod", "FetchUrl", "a page"),
                 Does.StartWith("Error:").And.Contain("only a lookup agent"), "an identity alone is no lookup agent");
             Assert.That(await tools.AskLookupAgent("not an address", "FetchUrl", "a page"), Does.StartWith("Error:"));
         }
@@ -282,9 +377,9 @@ public class LookupAskTests
 
         using (CooksTurn())
         {
-            Assert.That(await tools.AskLookupAgent("testprod.summary", "FetchUrl", "a page"),
+            Assert.That(await tools.AskAgentWithATool("testprod.summary", "FetchUrl", "a page"),
                 Does.StartWith("Error:").And.Contain("testprod.summary").And.Contain(Address));
-            Assert.That(await tools.AskLookupAgent("partner:testprod.lookup", "FetchUrl", "a page"),
+            Assert.That(await tools.AskAgentWithATool("partner:testprod.lookup", "FetchUrl", "a page"),
                 Does.StartWith("Error:").And.Contain("this instance"));
         }
 
@@ -305,9 +400,9 @@ public class LookupAskTests
         {
             await tools.AskLookupAgent(Address, "FetchUrl", "a page", stronger: true);
             Assert.That(
-                creates.Single().RootElement.TryGetProperty("llm", out var llm) &&
-                llm.ValueKind == JsonValueKind.String, Is.False,
-                "'instance' is the subagent's own model: no llm in the body");
+                creates.Single().RootElement.TryGetProperty("model", out var model) &&
+                model.ValueKind == JsonValueKind.String, Is.False,
+                "'instance' is the subagent's own model: no model in the body");
 
             var oneModel = Tools(Peer(creates),
                 new Dictionary<string, IReadOnlyList<string>> { ["*"] = ["ollama-puls"] });
@@ -329,8 +424,8 @@ public class LookupAskTests
         {
             await Tools(Peer(creates), llms).AskLookupAgent(Address, "FetchUrl", "a page");
             Assert.That(
-                creates.Single().RootElement.TryGetProperty("llm", out var llm) &&
-                llm.ValueKind == JsonValueKind.String, Is.False);
+                creates.Single().RootElement.TryGetProperty("model", out var model) &&
+                model.ValueKind == JsonValueKind.String, Is.False);
 
             var noListForIt = new Dictionary<string, IReadOnlyList<string>> { ["another-lookup"] = ["instance"] };
             string refused = await Tools(Peer(creates), noListForIt).AskLookupAgent(Address, "FetchUrl", "a page");
@@ -459,64 +554,5 @@ public class LookupAskTests
             Assert.That(llms["puls-lookup-web-summary"], Is.EqualTo(new[] { "instance" }));
             Assert.That(BoundSettings.Agent().LookupLlms, Is.Empty, "none given: no lookup agents toolset");
         });
-    }
-
-    /// <summary>A lookup agent model that is neither a known profile nor the instance's own stops start-up.</summary>
-    [Test]
-    public void ALookupAgentModel_ThatIsntAProfileOrTheInstance_StopsStartUp()
-    {
-        var llm = BoundSettings.Llm(("Profiles:ollama-puls:Provider", "ollama"));
-        var agent = new AgentOptions
-        {
-            LookupLlms = new Dictionary<string, IReadOnlyList<string>> { ["*"] = ["ollama-puls", "gpt-local"] }
-        };
-        var known = new AgentOptions
-        {
-            LookupLlms = new Dictionary<string, IReadOnlyList<string>> { ["*"] = ["instance", "ollama-puls"] }
-        };
-
-        var ex = Assert.Throws<SessionLlmException>(() => SessionLlmLoader.CheckLookupLlms(agent, llm))!;
-
-        Assert.That(ex.Message, Does.Contain("gpt-local").And.Contain("ollama-puls").And.Contain("instance"));
-        Assert.DoesNotThrow(() => SessionLlmLoader.CheckLookupLlms(known, llm));
-    }
-
-    /// <summary>
-    /// No lookup agents toolset any more: the agents toolset asks lookup agents too, and needs only its peers (a lookup
-    /// agent without models is refused when it is asked). A tool still names the toolset it belongs to.
-    /// </summary>
-    [Test]
-    public void TheLookupAgentsToolset_IsGone_TheAgentsToolsetAsksLookupAgents_AndATool_NamesItsToolset()
-    {
-        var agents = ToolsetCatalog.Find(CoreToolset.Agents.Wire())!;
-        var without = new ToolsetContext(new AgentOptions { RatesUrl = null },
-            new WebParts(new NoSearch(), new WebLimits()), new EngineLimits());
-        var peered = new AgentOptions
-        {
-            RatesUrl = null,
-            AgentPeers = Self
-        };
-        var with = new ToolsetContext(peered, new WebParts(new NoSearch(), new WebLimits()), new EngineLimits());
-
-        Assert.That(ToolsetCatalog.All.Select(t => t.Name),
-            Is.EqualTo(new[] { CoreToolset.Agents.Wire(), CoreToolset.Skills.Wire() }));
-        Assert.That(agents.MissingSettings(without), Is.EqualTo(new[] { "Agent:AgentPeers" }));
-        Assert.That(agents.IsAvailable(with), Is.True);
-        Assert.That(agents.Skill, Is.EqualTo(CoreToolset.Agents.Wire()));
-        Assert.That(TestTools.Catalog.ToolsetOf("FetchUrl"), Is.EqualTo(TestToolset.Web.Wire()));
-        Assert.That(TestTools.Catalog.ToolsetOf("ReadWorkspaceFile"), Is.EqualTo(TestToolset.Files.Wire()));
-        Assert.That(AgentCatalog.CoreOnly.ToolsetOf("CreateSkill"), Is.Null, "engine-provided: no toolset builds it");
-    }
-
-    /// <summary>A search provider that finds nothing, so the toolsets can be checked without one.</summary>
-    private sealed class NoSearch : IWebSearchProvider
-    {
-        /// <summary>It has no real name.</summary>
-        public string Name => "none";
-
-        /// <summary>Finds nothing.</summary>
-        public Task<IReadOnlyList<WebSearchResult>> SearchAsync(WebSearchQuery query,
-            CancellationToken cancellationToken = default) =>
-            Task.FromResult<IReadOnlyList<WebSearchResult>>([]);
     }
 }

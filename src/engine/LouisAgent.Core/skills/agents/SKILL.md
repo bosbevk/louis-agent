@@ -11,12 +11,15 @@ you get back its answer, never its tools or its conversation.
 
 ## Tools
 
-- **`AskAgent(address, message)`**: asks the agent at the address and waits for its answer. An address is an agent's
-  name (`acme`), or its name and one of its roles after a dot (`acme.cook`), and on another company's server that
-  server's name before a colon (`partner:acme`). You may ask only the agents you are told you may call; any other
-  address is refused with the ones you may.
+- **`AskAgent(address, message, model, effort)`**: asks the agent at the address and waits for its answer. An address
+  is an agent's name (`acme`), or its name and one of its roles after a dot (`acme.cook`), and on another company's
+  server that server's name before a colon (`partner:acme`). You may ask only the agents you are told you may call;
+  any other address is refused with the ones you may. An agent runs on the model and effort its own file names: name
+  `model` and `effort` together only to run it on another pair than its file's. A pair this server doesn't run is
+  refused with the ones it does.
 - **`AskAgent(address, message, tool, stronger)`**: asks a lookup agent (*Lookup agents* below): its address, the
-  task as the message, and one of your own tools for it to use.
+  task as the message, and one of your own tools for it to use; never a model or an effort, since the instance sets a
+  lookup agent's models.
 - **`ReadAgentWork(address)`**: reads what an agent you asked in this chat did, step by step: what it was asked, also
   by the person in its own window, what it said, each tool it called with what it sent, and what came back, without
   its thinking. Use it when someone asks what the agent did or why, or when the line under its answer isn't enough.

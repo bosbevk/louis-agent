@@ -178,7 +178,8 @@ public class RunAnswersTests
     /// <summary>
     /// A run's file holds only the fields declared: its JSON's names are exactly these, among them a turn's judge cost,
     /// a mark's flip with its time and note, a re-grade's run, the page a turn was asked on with its address, title and
-    /// words, and the agent's and the judge's models.
+    /// words, the agent's and the judge's models, the pair the run was asked for, and the pairs a call's asked agents
+    /// ran on.
     /// </summary>
     [Test]
     public void ARunsFile_HoldsNoNewField()
@@ -208,6 +209,8 @@ public class RunAnswersTests
             "answer",
             "ask",
             "asked",
+            "askedEffort",
+            "askedModel",
             "at",
             "calls",
             "conversations",
@@ -233,6 +236,7 @@ public class RunAnswersTests
             "pageSent",
             "passed",
             "provider",
+            "ranOn",
             "reason",
             "regradeOf",
             "repeats",

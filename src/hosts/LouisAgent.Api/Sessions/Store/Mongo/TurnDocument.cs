@@ -1,4 +1,5 @@
 using System.Text.Json;
+using LouisAgent.Api.Sessions.Store.Records;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Tools;
 using MongoDB.Bson.Serialization.Attributes;

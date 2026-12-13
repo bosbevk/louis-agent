@@ -26,6 +26,7 @@ public class CodingEvalReplayTests
     {
         ["Llm:Profile"] = "anthropic",
         ["Llm:Profiles:anthropic:Provider"] = "anthropic",
+        ["Llm:Profiles:anthropic:Alias"] = "haiku",
         ["Llm:Profiles:anthropic:Model"] = "claude-haiku-5-5",
         ["Llm:Profiles:anthropic:ApiKey"] = "replay-only-never-sent",
         ["Agent:WorkspaceRoot"] = TestPaths.RepoRoot,

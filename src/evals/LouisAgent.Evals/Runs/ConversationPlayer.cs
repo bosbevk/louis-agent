@@ -80,8 +80,9 @@ public sealed class ConversationPlayer(
         var replay = trial.Replayed is { } recorded
             ? new ReplayRequest(WebReplayMode.Replay.Wire(), recorded, Model: true)
             : new ReplayRequest(WebReplayMode.Record.Wire(), null);
-        var opening = new CreateSessionRequest(trial.Task, trial.Run, null, Role: agent.Role, Replay: replay,
-            Identity: agent.Identity);
+        // The session opens on the pair its run was asked for, or on the host's own when it was asked for none.
+        var opening = new CreateSessionRequest(trial.Task, trial.Run, null, Model: trial.Model, Effort: trial.Effort,
+            Role: agent.Role, Replay: replay, Identity: agent.Identity);
         string session = await sessions.OpenAsync(opening, cancellationToken);
         try
         {

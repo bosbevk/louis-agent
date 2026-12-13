@@ -423,6 +423,21 @@ public class DeployFilesTests
         Assert.That(string.Join("\n", CodingApp), Does.Not.Contain(text));
 
     /// <summary>
+    /// Each site's yaml gives its sonnet profile the same vault key as its anthropic profile, so the sonnet profile
+    /// runs on the key the site has for Anthropic.
+    /// </summary>
+    [TestCase("src/site/deploy/azure/louis-agent-app.yaml")]
+    [TestCase("src/site/deploy/azure/louis-agent-framework-app.yaml")]
+    public void EachSitesYaml_GivesTheSonnetProfileTheModelKey(string app)
+    {
+        var lines = File.ReadAllLines(Path.Combine(TestPaths.RepoRoot, app)).Select(line => line.Trim()).ToList();
+        int at = lines.IndexOf("- name: Llm__Profiles__sonnet__ApiKey");
+
+        Assert.That(at, Is.GreaterThanOrEqualTo(0), "the line");
+        Assert.That(lines.ElementAtOrDefault(at + 1), Is.EqualTo("secretRef: anthropic-api-key"));
+    }
+
+    /// <summary>
     /// The guide's mail key: the script copies Packs:Leads:ApiKey from the app's store into the vault, and the
     /// release names it in the app's secrets and env only when the vault holds it, so no hand edit of the yaml.
     /// </summary>

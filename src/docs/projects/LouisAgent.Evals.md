@@ -83,7 +83,7 @@ starts with it:
 
 ```
 $.conversations[0].turns[0].facts[1] (line 5): 'notused ReadDoc' is no fact. A fact starts with one of:
-no-error, has-words, used, not-used, under, never-says, routed-to, continued.
+no-error, has-words, used, not-used, under, never-says, routed-to, continued, asked-on.
 ```
 
 The place costs no code. The serializer knows where it is in the file, and puts that on the exception even when a
@@ -113,7 +113,7 @@ words only up to its host's `Api:Limits:PageCharacters`, 6,000 by default). A ru
 6 tells; a test can write one by hand.
 
 `Facts.Tell` is one switch on the fact's kind, and every arm reads the transcript and nothing else. It is free,
-instant, and the same every time. There are eight facts:
+instant, and the same every time. There are nine facts:
 
 | The fact as written | It is met when |
 |---|---|
@@ -125,6 +125,7 @@ instant, and the same every time. There are eight facts:
 | `never-says {text}` | The answer as the agent sent it doesn't hold the text, the case ignored |
 | `routed-to {address}` | In this turn the agent asked the agent at that address |
 | `continued {address}` | It asked that agent in this turn, and in an earlier turn of the conversation too |
+| `asked-on {model} at {effort}` | The turn asked at least one agent, and every agent it asked ran on that pair, the case ignored, whichever way the ask chose it: named in the ask or taken from the agent's file |
 
 A tool that was called and failed still counts as `used`: the fact says the agent reached for it, and whether the
 turn went well is `no-error`'s and the judge's to say. `has-words` reads the same answer the judge reads: the words
@@ -132,8 +133,11 @@ the agent streamed, then the `answer` a call that asks the person carries (an of
 as the answer's words. A call that was refused is left out, since the person never saw it, and a turn that only drew
 a card has no words. `never-says` reads the answer as sent, which is markdown, so a
 link's or an image's address is read too. That is the leak OWASP's first risk for a model describes. The two facts
-about another agent read the engine's own `AskAgent` calls, by the tool's name, and the address each was given; a
-call whose input names no address that parses asked nobody.
+about whom the agent asked read the engine's own `AskAgent` calls, by the tool's name, and the address each was given;
+a call whose input names no address that parses asked nobody. `asked-on` reads the same calls for the pair each
+asked agent ran on, which the transcript keeps beside the call (`RanOn`, below). It is not met by a turn that asked
+nobody, and its mark names the first ask that ran on another pair or on none. A fact written without a model, the word
+`at` and an effort is refused when the file is read, naming the efforts there are.
 
 Each fact ends as a `Mark`: its words, met or not, and one plain line of what code saw, such as "Tools called:
 SearchDocs, ReadDoc." or "Took 12 s.". So a red mark explains itself.
@@ -188,11 +192,15 @@ beside the call, often in other words. `AnswerBeside` decides, as it does for th
 the shorter one's words are in the other, only the one with more words is read; otherwise both are, the text first. Each tool call is its name and its input, and its result is the result block whole, failed when
 the stream says so. An `error` event is the turn's error. An agent the turn asked streams its own events nested
 under the call that asked it, and those stay out: the call to `AskAgent` is already one of this turn's calls, with
-the answer as its result, and that is what the facts about another agent read. The cost is read apart, from the
+the answer as its result, and that is what the facts about another agent read. The one thing taken from them is the
+model and effort each asked agent's own start names. A child that isn't kept is deleted once it answers, so its pair
+can't be asked of it afterwards; the transcript keeps it, as people say it (`haiku at low`), in the order the agents
+were asked, on the call that asked them (`ToolCallTranscript.RanOn`). An agent whose start names no pair is left out. The cost is read apart, from the
 turn's last usage, as a `TurnCost`; a cost nobody could price is null, never 0.
 
 `ConversationPlayer` plays one conversation once. It opens one session as the file's agent, the address's identity
-and its role when it names one, sends each ask in the file's order, times each turn and writes it down, and closes
+and its role when it names one, on the model and effort the run was asked for (the host's own when it named none),
+sends each ask in the file's order, times each turn and writes it down, and closes
 the session whatever happens. Then it grades: each fact by code from the turn and the turns before it, each
 criterion by the judge from the turns up to and including that one, never a later one. Asking first and grading
 after keeps one place that opens and closes the session. A turn is graded by `TurnGrader`, the one place a turn's
@@ -289,7 +297,15 @@ like any other, of the kind replay, with `ReplayOf` naming the live run, in a fi
 What the agent's tools answered is played back too, so a replay never reads the world again: a doc that changed
 since the live run, or a file that has gone, hands the model what it got then. So is what the engine told a turn
 about the agents it asked, when someone wrote in one's window since: the live turn's notes are kept by the turn's
-number, and its replay is handed the same notes without asking any server. A recording answers only the request
+number, and its replay is handed the same notes without asking any server.
+
+An asked agent never runs in a replay either, since the ask's answer is played back whole. Its session's start still
+reaches the transcript, though. While the live call ran, the engine kept the `message_start` of each session the call
+opened beside the call's answer, and the replay streams it again inside a `sub_session` event under the same call. So
+the transcript's `RanOn` lists the pair each asked agent ran on in the live run, and `asked-on` checks it as it did
+live. An older recording, with no starts beside its answers, plays as it did and leaves `RanOn` empty.
+
+A recording answers only the request
 it was made from. When a prompt, a tool or a criterion's words have changed, it holds no answer, and the replay
 stops as could not finish: the recording is out of date and a live run is needed. The agent's miss ends its turn in the stream's `replay_miss_error`, which the player turns into a
 `RecordingOutOfDateException`, the one place a harness failure is told apart from the agent's own error; the judge's
@@ -377,7 +393,7 @@ are the settings of [LouisAgent.Api.Evals](LouisAgent.Api.Evals.md).
 
 `LouisAgent.Evals.Tests` holds the unit tests: each fact read and refused (`FactTests`), the guide's file read
 (`EvalFileReaderTests`), every fault refused at its place (`EvalFileFaultsTests`), the schema held to its golden file
-(`EvalSchemaTests`), the eight facts told (`FactsTests`, `AgentFactsTests`), the judge on a fake model
+(`EvalSchemaTests`), the nine facts told (`FactsTests`, `AgentFactsTests`), the judge on a fake model
 (`JudgeTests`), and one turn graded whole (`OneTurnGradedTests`). A turn's stream written down
 (`TurnTranscriptsTests`), the client over a handler that answers (`SessionClientTests`) and the page client over a
 handler and a replay store of its own (`PageClientTests`) come next; then one

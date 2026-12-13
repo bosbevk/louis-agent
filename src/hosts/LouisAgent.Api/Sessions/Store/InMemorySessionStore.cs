@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Api.Messages;
 using LouisAgent.Api.Messages.Holes.Turns;
+using LouisAgent.Api.Sessions.Store.Records;
 
 namespace LouisAgent.Api.Sessions.Store;
 

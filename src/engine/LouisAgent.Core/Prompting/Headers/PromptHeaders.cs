@@ -1,8 +1,10 @@
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Prompts;
 using LouisAgent.Choices;
+using LouisAgent.Core.Config.Models;
 using LouisAgent.Core.Prompting.Messages;
 using LouisAgent.Core.Prompting.Messages.Holes.Fields;
+using LouisAgent.Core.Prompting.Messages.Holes.Pairs;
 using LouisAgent.Core.Prompting.Messages.Holes.Reading;
 using YamlDotNet.Core;
 using YamlDotNet.RepresentationModel;
@@ -12,7 +14,8 @@ namespace LouisAgent.Core.Prompting.Headers;
 /// <summary>
 /// Reads a prompt's front matter: a YAML block between two <c>---</c> lines at the top of the file, with the
 /// Agent Skills spec's <c>name</c> and <c>description</c> and ours under <c>metadata</c> (<c>level</c>,
-/// <c>toolsets</c>, <c>load</c>, and a skill's <c>script</c>), and gives it apart from the body the model reads:
+/// <c>toolsets</c>, <c>load</c>, a skill's <c>script</c>, and an agent's <c>model</c> and <c>effort</c>), and gives it
+/// apart from the body the model reads:
 /// <code>
 /// ---
 /// name: acme-helper
@@ -39,7 +42,7 @@ public static class PromptHeaders
     private const string Fence = "---";
 
     private static readonly string[] Keys = ["name", "description", "metadata"],
-        MetadataKeys = ["level", "toolsets", "load", "script", "loaded"];
+        MetadataKeys = ["level", "toolsets", "load", "script", "loaded", "model", "effort"];
 
     /// <summary>The file's header, when it has one, and its body.</summary>
     public static PromptFile Split(string path, string text)
@@ -81,9 +84,40 @@ public static class PromptHeaders
         var metadata = Child(root, "metadata") as YamlMappingNode;
         if (metadata is not null) Known(path, metadata, MetadataKeys);
         string? script = metadata is null ? null : Text(path, metadata, "script");
-        return new PromptHeader(name, description, LevelOf(path, metadata), ToolsetsOf(path, metadata),
-            LoadOf(path, metadata), script)
-        { Loaded = ListOf(path, metadata, "loaded") };
+        var level = LevelOf(path, metadata);
+        return new PromptHeader(name, description, level, ToolsetsOf(path, metadata), LoadOf(path, metadata), script)
+        {
+            Loaded = ListOf(path, metadata, "loaded"),
+            Pair = PairOf(path, metadata, level)
+        };
+    }
+
+    /// <summary>
+    /// The model and effort an ask runs the agent on when it names none; none when the header names neither. A lookup
+    /// agent runs on its host's models, so its file names none.
+    /// </summary>
+    private static ModelPair? PairOf(string path, YamlMappingNode? metadata, RoleLevel? level)
+    {
+        string? model = metadata is null ? null : Text(path, metadata, "model");
+        string? effort = metadata is null ? null : Text(path, metadata, "effort");
+        bool modelNamed = !string.IsNullOrWhiteSpace(model), effortNamed = !string.IsNullOrWhiteSpace(effort);
+        if (!modelNamed && !effortNamed) return null;
+        if (level == RoleLevel.Lookup)
+        {
+            var onALookup = new PairOnALookupHoles(path);
+            throw Refuse(PromptHeaderMessage.PairOnALookup, onALookup);
+        }
+
+        if (modelNamed != effortNamed)
+        {
+            var half = new PairHalfNamedHoles(path);
+            throw Refuse(PromptHeaderMessage.PairHalfNamed, half);
+        }
+
+        if (ModelPair.TryParse(model, effort, out var pair)) return pair;
+
+        var noEffort = new PairEffortUnknownHoles(path, effort!.Trim(), ModelPair.Efforts);
+        throw Refuse(PromptHeaderMessage.PairEffortUnknown, noEffort);
     }
 
     /// <summary>

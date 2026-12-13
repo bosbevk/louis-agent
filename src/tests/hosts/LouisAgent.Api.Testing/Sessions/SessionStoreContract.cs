@@ -1,8 +1,11 @@
 using LouisAgent.Api.Sessions.Opening;
 using LouisAgent.Api.Sessions.Owners;
 using LouisAgent.Api.Sessions.Store;
+using LouisAgent.Api.Sessions.Store.Records;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Tools;
+using LouisAgent.Core.Config.Choices;
+using LouisAgent.Core.Config.Models;
 using LouisAgent.Core.Sessions;
 using LouisAgent.Core.Usage.Records;
 using Microsoft.Extensions.AI;
@@ -33,12 +36,13 @@ internal static class SessionStoreContract
     private static readonly ToolsFingerprint Tools = new("3f9c0a1b");
 
     /// <summary>
-    /// A chat that asked for a toolset, an identity, a depth and a place, as a real opening does, with its prompt.
+    /// A chat that asked for a toolset, an identity, a depth, a place and a pair, as a real opening does, with its
+    /// prompt.
     /// </summary>
     private static StoredSession Opening(string id) =>
         new(id, new SessionRequest(["files"], VisitorsTags, Depth: 1, Identity: "testagent",
-            Place: new UserPlace("Cape Town", "Africa/Johannesburg"), Owner: Owner), Opened, Prompt, "testagent",
-            VisitorKey);
+            Place: new UserPlace("Cape Town", "Africa/Johannesburg"), Pair: new ModelPair("sonnet", ThinkingEffort.Low),
+            Owner: Owner), Opened, Prompt, "testagent", VisitorKey);
 
     /// <summary>Who the chats in the checks answer to: a visitor's chat, by its secret's hash.</summary>
     private static readonly ChatOwner Owner = new(SecretHash: new string('h', 64));

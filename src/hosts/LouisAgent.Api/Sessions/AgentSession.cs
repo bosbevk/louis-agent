@@ -3,14 +3,15 @@ using LouisAgent.Api.Config.Limits;
 using LouisAgent.Api.Endpoints.Routing;
 using LouisAgent.Api.Sessions.Files;
 using LouisAgent.Api.Sessions.Prompts;
-using LouisAgent.Api.Sessions.Store;
 using LouisAgent.Api.Sessions.Streaming;
 using LouisAgent.Core.Sessions.SubSessions;
 using LouisAgent.Core.Usage.Records;
 using System.Collections.Concurrent;
 using LouisAgent.Abstractions.Sessions;
+using LouisAgent.Api.Sessions.Store.Records;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Tools;
+using LouisAgent.Core.Config.Models;
 using LouisAgent.Core.Sessions;
 using LouisAgent.Core.Sessions.Replay;
 using LouisAgent.Core.Usage.Sessions;
@@ -34,13 +35,14 @@ internal sealed class AgentSession(
     ApiLimits limits,
     string? role = null,
     UserPlace? place = null,
-    string? llm = null,
+    ModelPair? pair = null,
     string? tool = null,
     StreamFormat format = StreamFormat.Claude,
     SessionReplay? replay = null,
     SessionOpener? opener = null,
     TurnIdentity? who = null,
-    TimeProvider? clock = null)
+    TimeProvider? clock = null,
+    bool heldToTheDefault = false)
 {
     /// <summary>The clock a turn's start is read from; the system's unless a test gives its own.</summary>
     private readonly TimeProvider _clock = clock ?? TimeProvider.System;
@@ -57,24 +59,37 @@ internal sealed class AgentSession(
     public int? TurnSeconds => TurnStartedAt is { } began ? (int)(_clock.GetUtcNow() - began).TotalSeconds : null;
 
     /// <summary>
-    /// Who this session is: the identity it named, or the one its role belongs to, whether it's a demonstration, and
-    /// whether it's a visitor's, by the tag the door gave it, which a session another agent opens under it carries
-    /// too; each turn runs as it, so a visitor's turn approves nothing. A visitor's session that names no identity
-    /// still runs as a visitor's, under no identity's name, so the mark never rests on one.
+    /// Who this session is: the identity it named, or the one its role belongs to, whether it's a demonstration,
+    /// whether it's a visitor's, by the tag the door gave it, and whether it may ask agents only on the host's default
+    /// pair. Each turn runs as it, so a visitor's turn approves nothing; a held session with no identity still runs as
+    /// one, under no identity's name, so neither mark ever rests on a name.
     /// </summary>
-    public TurnIdentity? Who { get; } = WhoOf(who, tags);
+    public TurnIdentity? Who { get; } = WhoOf(who, tags, heldToTheDefault);
 
     /// <summary>Who this session is, by name; none when it names no identity.</summary>
     public string? Identity => Who?.Name is { Length: > 0 } name ? name : null;
 
-    /// <summary>The session's turn identity, marked a visitor's by the door's tag, with an identity or none.</summary>
-    /// <remarks>Guard clauses (ADR 0051): an identity, a visitor's session without one, then none.</remarks>
-    private static TurnIdentity? WhoOf(TurnIdentity? who, UsageTags tags)
+    /// <summary>
+    /// The session's turn identity, a visitor's by the door's tag and held to the default when a visitor's or opened
+    /// so, with an identity or none.
+    /// </summary>
+    /// <remarks>Guard clauses (ADR 0051): an identity, a held session without one, then none.</remarks>
+    private static TurnIdentity? WhoOf(TurnIdentity? who, UsageTags tags, bool heldToTheDefault)
     {
         bool visitor = tags.Service == OpenDoor.LedgerService;
-        if (who is not null) return who with { IsVisitor = visitor };
-        if (visitor) return new TurnIdentity(string.Empty, IsDemonstration: false) { IsVisitor = true };
-        return null;
+        bool held = visitor || heldToTheDefault;
+        if (who is not null)
+            return who with
+            {
+                IsVisitor = visitor,
+                HeldToTheDefault = held
+            };
+        if (!held) return null;
+        return new TurnIdentity(string.Empty, IsDemonstration: false)
+        {
+            IsVisitor = visitor,
+            HeldToTheDefault = true
+        };
     }
 
     /// <summary>Held while a turn runs, or an answer is recorded, so only one of them happens at a time.</summary>
@@ -150,8 +165,10 @@ internal sealed class AgentSession(
     /// </summary>
     public SessionReplay? Replay { get; } = replay;
 
-    /// <summary>The LLM profile the session runs on, or null for the instance's own model.</summary>
-    public string? Llm { get; } = llm;
+    /// <summary>
+    /// The pair the session runs on: the one it asked for, or the host's own; none on a host that names no profile.
+    /// </summary>
+    public ModelPair? Pair { get; } = pair;
 
     /// <summary>A lookup agent's one tool (at depth 2); null for every other session, which has toolsets.</summary>
     public string? Tool { get; } = tool;

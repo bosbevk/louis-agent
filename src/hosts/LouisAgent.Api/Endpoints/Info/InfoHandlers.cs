@@ -102,9 +102,9 @@ internal sealed class InfoHandlers(AgentHostContext host, ApiLimits limits)
     public JsonHttpResult<IdentitiesReply> GetIdentities(AgentEngineFactory engines) =>
         TypedResults.Json(IdentitiesReply.Of(engines), InfoJson.SnakeCase);
 
-    /// <summary>The LLM profiles a session can name besides this instance's model.</summary>
+    /// <summary>The pairs a session can open on, the default marked.</summary>
     public JsonHttpResult<LlmProfilesReply> GetLlmProfiles(AgentEngineFactory engines) =>
-        TypedResults.Json(new LlmProfilesReply(null, engines.SessionLlms), InfoJson.SnakeCase);
+        TypedResults.Json(LlmProfilesReply.Of(engines.Pairs), InfoJson.SnakeCase);
 
     /// <summary>The data the packs publish (ADR 0070): each feed's name, what it is, and where to read it.</summary>
     public static JsonHttpResult<FeedsReply> GetFeeds(AgentEngineFactory engines)

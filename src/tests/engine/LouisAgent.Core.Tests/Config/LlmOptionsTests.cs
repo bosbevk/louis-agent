@@ -1,4 +1,5 @@
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Llm;
 using LouisAgent.Core.Tests.Config.Settings;
 using Microsoft.Extensions.AI;
@@ -15,7 +16,7 @@ public class LlmOptionsTests
     [Test]
     public void AProfilesSettings_AreRead_TheProviderInLowerCase()
     {
-        var profile = BoundSettings.Llm(("Profiles:local:Provider", "Ollama"),
+        var profile = BoundSettings.Llm(("Profiles:local:Provider", "Ollama"), ("Profiles:local:Alias", "local"),
             ("Profiles:local:Model", "qwen2.5-coder"), ("Profiles:local:Endpoint", "http://h:1"),
             ("Profiles:local:ApiKey", "k"), ("Profiles:local:SupportsTools", "false")).Profiles["local"];
 
@@ -28,7 +29,8 @@ public class LlmOptionsTests
     [Test]
     public void TheCacheAndTheRetries_AreRead()
     {
-        var profile = BoundSettings.Llm(("Profiles:fast:Cache", "off"), ("Profiles:fast:CacheTtl", "1h"),
+        var profile = BoundSettings.Llm(("Profiles:fast:Alias", "fast"), ("Profiles:fast:Cache", "off"),
+            ("Profiles:fast:CacheTtl", "1h"),
             ("Profiles:fast:MaxRetries", "5")).Profiles["fast"];
 
         Assert.That((profile.ResolveCache(), profile.ResolveCacheTtl(), profile.MaxRetries),
@@ -38,7 +40,8 @@ public class LlmOptionsTests
     /// <summary>A busy moment is asked again twice when the profile says nothing, the SDK's own number.</summary>
     [Test]
     public void TheRetries_AreTwo_WhenNoneIsGiven() =>
-        Assert.That(BoundSettings.Llm(("Profiles:fast:Model", "m")).Profiles["fast"].MaxRetries,
+        Assert.That(BoundSettings.Llm(("Profiles:fast:Alias", "fast"), ("Profiles:fast:Model", "m"))
+                .Profiles["fast"].MaxRetries,
             Is.EqualTo(LlmOptions.DefaultMaxRetries));
 
     /// <summary>The key is never in the profile as the log shows it.</summary>
@@ -70,10 +73,10 @@ public class LlmOptionsTests
     /// <summary>Thinking is medium on Anthropic and off elsewhere, unless the profile names a level.</summary>
     [TestCase("anthropic", null, ReasoningEffort.Medium)]
     [TestCase("ollama", null, null)]
-    [TestCase("anthropic", "off", null)]
-    [TestCase("anthropic", "HIGH", ReasoningEffort.High)]
-    [TestCase("ollama", "low", ReasoningEffort.Low)]
-    public void ResolveThinking_DefaultsPerProviderAndHonoursSetting(string provider, string? setting,
+    [TestCase("anthropic", ThinkingEffort.Off, null)]
+    [TestCase("anthropic", ThinkingEffort.High, ReasoningEffort.High)]
+    [TestCase("ollama", ThinkingEffort.Low, ReasoningEffort.Low)]
+    public void ResolveThinking_DefaultsPerProviderAndHonoursSetting(string provider, ThinkingEffort? setting,
         ReasoningEffort? expected)
     {
         var profile = new LlmOptions
@@ -85,11 +88,22 @@ public class LlmOptionsTests
         Assert.That(profile.ResolveThinking(), Is.EqualTo(expected));
     }
 
-    /// <summary>A thinking word it doesn't take is refused, naming the setting.</summary>
-    [Test]
-    public void ResolveThinking_UnknownValue_Throws() =>
-        Assert.That(() => new LlmOptions { Thinking = "lots" }.ResolveThinking(),
-            Throws.ArgumentException.With.Message.Contain("Thinking 'lots'"));
+    /// <summary>Our effort is the profile's own, else medium on Anthropic and off elsewhere.</summary>
+    [TestCase("anthropic", null, ThinkingEffort.Medium)]
+    [TestCase("ollama", null, ThinkingEffort.Off)]
+    [TestCase("anthropic", ThinkingEffort.Off, ThinkingEffort.Off)]
+    [TestCase("ollama", ThinkingEffort.High, ThinkingEffort.High)]
+    public void ResolveEffort_DefaultsPerProviderAndHonoursSetting(string provider, ThinkingEffort? setting,
+        ThinkingEffort expected)
+    {
+        var profile = new LlmOptions
+        {
+            Provider = provider,
+            Thinking = setting
+        };
+
+        Assert.That(profile.ResolveEffort(), Is.EqualTo(expected));
+    }
 
     /// <summary>The prompt cache is on unless the profile turns it off.</summary>
     [TestCase(null, true)]

@@ -3,6 +3,8 @@ name: voice
 description: Seemeeu Guesthouse's agent, a made-up guesthouse in Yzerfontein, for louis-agent.dev's demos.
 metadata:
   level: agent
+  model: haiku
+  effort: low
 ---
 # Seemeeu Guesthouse
 

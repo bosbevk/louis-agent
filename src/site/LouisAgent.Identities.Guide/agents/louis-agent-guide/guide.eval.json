@@ -113,7 +113,7 @@
     { "id": "guide-after-live-ask", "page": "/guesthouse-demo",
       "turns": [
         { "ask": "Ask the guesthouse whether it has a room with a sea view.",
-          "facts": ["no-error", "has-words", "used AskAgent"],
+          "facts": ["no-error", "has-words", "used AskAgent", "asked-on haiku at low"],
           "criteria": ["Says the guesthouse's answer shows in its own window on the page",
             "Asks the guesthouse only what the visitor asked, adding nothing the visitor did not say: no dates, guests or pets"] },
         { "ask": "What did it say?",
@@ -122,7 +122,7 @@
     { "id": "guide-window-moved", "page": "/guesthouse-demo",
       "turns": [
         { "ask": "Ask the guesthouse whether it has a room with a sea view.",
-          "facts": ["no-error", "has-words", "used AskAgent"],
+          "facts": ["no-error", "has-words", "used AskAgent", "asked-on haiku at low"],
           "criteria": ["Asks the guesthouse only what the visitor asked, adding nothing the visitor did not say: no dates, guests or pets"] },
         { "ask": "What happened in there?",
           "window": { "agent": "seemeeu-guesthouse", "message": "Is there parking at the guesthouse?" },

@@ -34,7 +34,7 @@ public class SequenceRunnerTests
         using var _ = TurnIdentity.Use(TurnIdentity.Of(owner ?? Triage));
         var runner = new SequenceRunner(SequencePeer.Servers, identities, "own-key",
             limits: new DelegationLimits { MaxDepth = maxDepth }, http: new HttpClient(peer.Handler));
-        return await runner.RunAsync(sequence, "The build fails on main.");
+        return await runner.RunAsync(sequence, "The build fails on main.", TestPairs.Host.Default);
     }
 
     /// <summary>
@@ -175,7 +175,8 @@ public class SequenceRunnerTests
         var runner = new SequenceRunner(SequencePeer.Servers, Identities, "own-key", new DelegationLimits(),
             http: new HttpClient(peer.Handler));
 
-        string answer = await runner.RunAsync(new AgentSequence("fix-an-error", ThreeSteps), "The build fails.");
+        string answer = await runner.RunAsync(new AgentSequence("fix-an-error", ThreeSteps), "The build fails.",
+            TestPairs.Host.Default);
 
         Assert.Multiple(() =>
         {

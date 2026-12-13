@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Evals.Messages.Holes.Grading;
+using LouisAgent.Evals.Messages.Holes.Pairs;
 
 namespace LouisAgent.Evals.Messages;
 
@@ -57,5 +58,17 @@ public enum FactMessage
 
     [Description("Asked {Address} in this turn, but in no earlier one.")]
     [Holes(typeof(AgentAddressHoles))]
-    NotAskedBefore
+    NotAskedBefore,
+
+    [Description("Every agent asked ran on {Pair}.")]
+    [Holes(typeof(AskedPairHoles))]
+    AskedOnThePair,
+
+    [Description("An agent asked ran on {Ran}, not {Pair}.")]
+    [Holes(typeof(AskRanOnAnotherPairHoles))]
+    AskRanOnAnotherPair,
+
+    [Description("An ask ran on no pair, not {Pair}.")]
+    [Holes(typeof(AskedPairHoles))]
+    AskRanOnNoPair
 }

@@ -1,3 +1,4 @@
+using LouisAgent.Choices;
 using LouisAgent.SessionStream.Wire.Replies;
 
 namespace LouisAgent.Api.Sessions;
@@ -22,7 +23,8 @@ internal static class SessionCreatedReplyFactory
             session.Depth,
             session.Role,
             session.Identity,
-            session.Llm,
+            session.Pair?.Model,
+            session.Pair?.Effort.Wire(),
             session.Tool,
             session.Tags.Task,
             session.Tags.Run,

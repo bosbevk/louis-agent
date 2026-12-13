@@ -2,6 +2,7 @@ using LouisAgent.Api.Config;
 using LouisAgent.Api.Evals.Config;
 using LouisAgent.Api.Evals.Hosting;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Hosting.Builder;
 using LouisAgent.Testing.Settings;
@@ -78,12 +79,13 @@ public class EvalsOptionsTests
     /// The judge thinks as hard as its own setting says, whatever the agent's profile thinks; unset, its provider's
     /// default, which is medium on Anthropic.
     /// </summary>
-    [TestCase("high", ReasoningEffort.High)]
+    [TestCase(ThinkingEffort.High, ReasoningEffort.High)]
     [TestCase(null, ReasoningEffort.Medium)]
-    public void TheJudge_ThinksAsItsOwnSettingSays_NotTheAgentsProfile(string? judgeThinking, ReasoningEffort judgedAt)
+    public void TheJudge_ThinksAsItsOwnSettingSays_NotTheAgentsProfile(ThinkingEffort? judgeThinking,
+        ReasoningEffort judgedAt)
     {
         var llm = OllamaHostBesideAnthropic();
-        llm.Profiles["anthropic"].Thinking = "low";
+        llm.Profiles["anthropic"].Thinking = ThinkingEffort.Low;
         var evals = new EvalsOptions
         {
             JudgeProfile = "anthropic",
@@ -140,6 +142,21 @@ public class EvalsOptionsTests
             }
         };
     }
+
+    /// <summary>The judge's thinking binds as an effort word, and empty is none.</summary>
+    [TestCase("high", ThinkingEffort.High)]
+    [TestCase("Off", ThinkingEffort.Off)]
+    [TestCase("", null)]
+    public void TheJudgesThinking_BindsAsAnEffort(string word, ThinkingEffort? expected) =>
+        Assert.That(Bound(("Evals:JudgeThinking", word)).JudgeThinking, Is.EqualTo(expected));
+
+    /// <summary>A judge's thinking that is no effort word stops the start, naming its key.</summary>
+    [TestCase("  ")]
+    [TestCase("none")]
+    [TestCase("lots")]
+    public void AJudgesThinkingThatIsNoEffort_StopsTheStart_NamingIt(string word) =>
+        Assert.That(() => Bound(("Evals:JudgeThinking", word)),
+            Throws.Exception.With.Message.Contains("Evals:JudgeThinking"));
 
     /// <summary>A turn time out of its range stops the start, naming its key.</summary>
     [Test]

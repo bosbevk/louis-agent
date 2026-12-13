@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Sessions.SubSessions;
 
 namespace LouisAgent.Core.Sessions.Replay.Store;
 
@@ -60,14 +61,25 @@ public sealed class ReplayStore(string directory, TimeProvider? clock = null)
     }
 
     /// <summary>Keeps an answer to an ask: its bytes once by their hash, and a line in the trial's index.</summary>
+    public Task SaveAnswerAsync<T>(string trial, ReplayAsk ask, T answer,
+        CancellationToken cancellationToken = default) =>
+        SaveAnswerAsync(trial, ask, answer, null, cancellationToken);
+
+    /// <summary>
+    /// Keeps an answer to an ask, and beside it the starts of the sessions the asked call opened, so a replay can
+    /// show them again.
+    /// </summary>
     public async Task SaveAnswerAsync<T>(string trial, ReplayAsk ask, T answer,
-        CancellationToken cancellationToken = default)
+        IReadOnlyList<SubSessionEvent>? subSessionStarts, CancellationToken cancellationToken = default)
     {
         byte[] bytes = JsonSerializer.SerializeToUtf8Bytes(answer, Json);
         string hash = Convert.ToHexStringLower(SHA256.HashData(bytes));
         await WriteAnswerOnceAsync(hash, bytes, cancellationToken);
-        await AppendAsync(new ReplayIndexLine(trial, ask.Kind, ask.Key, _clock.GetUtcNow(), hash, null),
-            cancellationToken);
+        var line = new ReplayIndexLine(trial, ask.Kind, ask.Key, _clock.GetUtcNow(), hash, null)
+        {
+            SubSessionStarts = subSessionStarts
+        };
+        await AppendAsync(line, cancellationToken);
     }
 
     /// <summary>Keeps an ask that failed, with its error, so a replay fails the same way.</summary>
@@ -88,7 +100,8 @@ public sealed class ReplayStore(string directory, TimeProvider? clock = null)
         {
             if (ParseLine(text) is not { } line || line.Ask != ask) continue;
             if (line.Error is not null) return new ReplayAnswer<T>.Failed(line.Error);
-            if (await ReadAnswerAsync<T>(line.Hash, cancellationToken) is { } answered) return answered;
+            if (await ReadAnswerAsync<T>(line.Hash, cancellationToken) is { } answered)
+                return answered with { SubSessionStarts = line.SubSessionStarts ?? [] };
         }
 
         return null;

@@ -92,8 +92,36 @@ public class SiteAppSettingsTests
         {
             Assert.That(kept, Is.EqualTo(rendered));
             Assert.That(AppSettingsDefaults.RunsAListedProfile(kept), Is.True, "Llm:Profile names a listed profile");
+            Assert.That(AppSettingsDefaults.ProfilesWithoutAnAlias(kept), Is.Empty, "every profile names its alias");
         });
     }
+
+    /// <summary>
+    /// The file lists a sonnet profile on Anthropic's Sonnet at low effort, the model the site's sonnet runs, with no key
+    /// in the repository.
+    /// </summary>
+    [Test]
+    public void TheAppSettings_ListSonnetAtLow()
+    {
+        using var settings = JsonDocument.Parse(System.IO.File.ReadAllText(File),
+            new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip });
+        var profiles = settings.RootElement.GetProperty("Llm").GetProperty("Profiles");
+        var sonnet = profiles.TryGetProperty("sonnet", out var listed) ? listed : default;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(ValueOf(sonnet, "Provider"), Is.EqualTo("anthropic"));
+            Assert.That(ValueOf(sonnet, "Model"), Is.EqualTo("claude-sonnet-5-5"));
+            Assert.That(ValueOf(sonnet, "Alias"), Is.EqualTo("sonnet"));
+            Assert.That(ValueOf(sonnet, "Thinking"), Is.EqualTo("low"));
+        });
+    }
+
+    /// <summary>A string setting of a profile, or none when the profile doesn't list it.</summary>
+    private static string? ValueOf(JsonElement profile, string name) =>
+        profile.ValueKind == JsonValueKind.Object && profile.TryGetProperty(name, out var value)
+            ? value.GetString()
+            : null;
 
     /// <summary>
     /// Every profile the file lists can be run, its provider composed by the host: Anthropic's for the site, Ollama's
@@ -106,7 +134,7 @@ public class SiteAppSettingsTests
         SiteApiComposition.Compose(agent);
 
         var composed = agent.BuildServices().Providers?.Select(provider => provider.Name) ?? [];
-        var listed = AppSettingsDefaults.ListedProviders(System.IO.File.ReadAllText(File));
+        var listed = AppSettingsDefaults.ListedProviders(System.IO.File.ReadAllText(File)).Distinct();
 
         Assert.Multiple(() =>
         {
@@ -135,39 +163,19 @@ public class SiteAppSettingsTests
     }
 
     /// <summary>
-    /// The review copy runs the anthropic profile on the model and at the effort the shell names, in ANTHROPIC_MODEL
-    /// and ANTHROPIC_THINKING, for an eval to follow on its own page, and each site on its own API's when it names
-    /// none.
+    /// The sites' stack sets no profile's model or thinking: each API runs the model and the effort its own settings
+    /// name, and the shell names neither. A session or an eval run names the pair it plays on.
     /// </summary>
     [Test]
-    public void ItsContainers_TakeTheModelAndTheEffortFromTheShell_DefaultingToTheirOwn()
+    public void TheSitesCompose_SetsNoProfilesModelOrThinking()
     {
         string file = Path.Combine(TestPaths.RepoRoot, "src/site/docker/docker-compose.yml");
-        var compose = System.IO.File.ReadAllLines(file).Select(line => line.Trim()).ToList();
-        string[] sites = ["LouisAgent.SiteApi", "LouisAgent.SiteFrameworkApi"];
-        var defaults = sites.Select(AnthropicProfileOf).ToList();
+        var compose = System.IO.File.ReadAllLines(file).Select(line => line.Trim());
 
-        var models = compose.Where(line => line.StartsWith("Llm__Profiles__anthropic__Model:"));
-        var efforts = compose.Where(line => line.StartsWith("Llm__Profiles__anthropic__Thinking:"));
+        var knobs = compose.Where(line => line.StartsWith("Llm__Profiles__")
+                                          && (line.Contains("__Model:") || line.Contains("__Thinking:")));
 
-        Assert.Multiple(() =>
-        {
-            Assert.That(models, Is.EqualTo(defaults.Select(profile =>
-                $"Llm__Profiles__anthropic__Model: ${{ANTHROPIC_MODEL:-{profile.Model}}}")), "both sites, in order");
-            Assert.That(efforts, Is.EqualTo(defaults.Select(profile =>
-                $"Llm__Profiles__anthropic__Thinking: ${{ANTHROPIC_THINKING:-{profile.Thinking}}}")), "both sites");
-        });
-    }
-
-    /// <summary>The anthropic profile's model and effort, as a site's API's own appsettings.json sets them.</summary>
-    private static (string Model, string Thinking) AnthropicProfileOf(string project)
-    {
-        string text = System.IO.File.ReadAllText(Path.Combine(TestPaths.RepoRoot, "src/site", project,
-            "appsettings.json"));
-        using var settings = JsonDocument.Parse(text,
-            new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip });
-        var profile = settings.RootElement.GetProperty("Llm").GetProperty("Profiles").GetProperty("anthropic");
-        return (profile.GetProperty("Model").GetString() ?? "", profile.GetProperty("Thinking").GetString() ?? "");
+        Assert.That(knobs, Is.Empty);
     }
 
     /// <summary>Every choice the site binds is read by name and never as a number.</summary>

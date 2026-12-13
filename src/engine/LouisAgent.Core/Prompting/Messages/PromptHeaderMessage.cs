@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Prompting.Messages.Holes.Fields;
+using LouisAgent.Core.Prompting.Messages.Holes.Pairs;
 using LouisAgent.Core.Prompting.Messages.Holes.Prompts;
 using LouisAgent.Core.Prompting.Messages.Holes.Reading;
 
@@ -20,9 +21,9 @@ public enum PromptHeaderMessage
     [Holes(typeof(NotYamlHoles))]
     NotYaml,
 
-    [Description(
-        "{Path}: the header has '{Key}', which nothing reads. It takes name, description and metadata (level, " +
-        "toolsets, load, script, loaded).")]
+    [Description("""
+                 {Path}: the header has '{Key}', which nothing reads. It takes name, description and metadata (level, toolsets, load, script, loaded, model, effort).
+                 """)]
     [Holes(typeof(KeyUnknownHoles))]
     KeyUnknown,
 
@@ -59,6 +60,28 @@ public enum PromptHeaderMessage
     [Description("{Path}: a model's file names the level its base {Base} names, since it stands in for that file.")]
     [Holes(typeof(VariantLevelDiffersHoles))]
     VariantLevelDiffers,
+
+    [Description("""
+                 {Path}: a model's file names the model and effort its base {Base} names, or none when it names none, since an ask runs the agent on the base's pair.
+                 """)]
+    [Holes(typeof(VariantPairDiffersHoles))]
+    VariantPairDiffers,
+
+    [Description("""
+                 {Path}: the header names model and effort together under metadata, such as model: haiku and effort: low, or neither.
+                 """)]
+    [Holes(typeof(PairHalfNamedHoles))]
+    PairHalfNamed,
+
+    [Description("{Path}: '{Effort}' is not an effort. Supported: {Supported}.")]
+    [Holes(typeof(PairEffortUnknownHoles))]
+    PairEffortUnknown,
+
+    [Description("""
+                 {Path}: a lookup agent runs on the models its host sets for it, so its header names no model or effort.
+                 """)]
+    [Holes(typeof(PairOnALookupHoles))]
+    PairOnALookup,
 
     [Description(
         "{Path}: the header needs a description of at most {Limit} characters: what the prompt does and when it is " +

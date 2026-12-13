@@ -30,7 +30,7 @@ public class SequenceFailureTests
         var runner = new SequenceRunner(SequencePeer.Servers, Identities, "own-key", new DelegationLimits(),
             http: new HttpClient(peer.Handler));
         var sequence = new AgentSequence("fix-an-error", ThreeSteps, Failure: failure);
-        return await runner.RunAsync(sequence, "The build fails on main.");
+        return await runner.RunAsync(sequence, "The build fails on main.", TestPairs.Host.Default);
     }
 
     /// <summary>

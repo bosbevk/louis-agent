@@ -49,6 +49,8 @@ public static class CoreSettingsBinding
         services.AddSingleton<IPostConfigureOptions<AgentOptions>, AgentOptionsDefaults>();
 
         SettingsSection.Bind<LlmSettings, LlmSettingsChecks>(services, LlmSection);
+        services.AddSingleton<IConfigureOptions<LlmSettings>>(provider =>
+            new LlmProfilesBinder(provider.GetRequiredService<IConfiguration>()));
         services.AddSingleton<IPostConfigureOptions<LlmSettings>, LlmSettingsDefaults>();
 
         SettingsSection.Bind<EngineLimits, EngineLimitsValidator>(services, LimitsSection);

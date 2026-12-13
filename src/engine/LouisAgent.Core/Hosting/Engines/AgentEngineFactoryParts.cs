@@ -1,7 +1,7 @@
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Config;
-using LouisAgent.Core.Config.Limits;
+using LouisAgent.Core.Config.Models;
 using LouisAgent.Core.Hosting.SessionLlms;
 using LouisAgent.Core.Pricing.Rates;
 using Microsoft.Extensions.AI;
@@ -61,6 +61,9 @@ internal sealed record AgentEngineFactoryParts(IChatClient Model, AgentOptions O
 
     /// <summary>The LLM profiles a session may name besides the instance's own model.</summary>
     public IReadOnlyList<SessionLlm> SessionLlms { get; init; } = [];
+
+    /// <summary>The pairs a session may open on, one for each profile; none when the host lists no profile.</summary>
+    public ModelPairs Pairs { get; init; } = ModelPairs.None;
 
     /// <summary>The identities and packs this instance can load; core alone when the host names none.</summary>
     public AgentCatalog Catalog { get; init; } = AgentCatalog.CoreOnly;

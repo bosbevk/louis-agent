@@ -1,3 +1,5 @@
+using LouisAgent.Core.Config.Models;
+
 namespace LouisAgent.Core.Config;
 
 /// <summary>
@@ -14,4 +16,7 @@ public sealed class LlmSettings
 
     /// <summary>The model the host runs: the profile named, or the defaults when none is.</summary>
     public LlmOptions HostProfile() => Profile.Length == 0 ? new LlmOptions() : Profiles[Profile];
+
+    /// <summary>The pairs a session may name on this host, one for each profile.</summary>
+    public ModelPairs Pairs() => ModelPairs.From(this);
 }

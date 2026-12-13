@@ -1,6 +1,8 @@
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Packs;
 using LouisAgent.Abstractions.Sessions;
+using LouisAgent.Choices;
+using LouisAgent.Core.Config.Models;
 using LouisAgent.Core.Delegation.Addresses;
 using LouisAgent.Core.Delegation.Messages;
 using LouisAgent.Core.Delegation.Messages.Holes.Asks;
@@ -52,14 +54,17 @@ internal static class AgentAsks
     }
 
     /// <summary>
-    /// What opens a new conversation with the agent, one level down, as the identity in the role resolved: no
-    /// toolsets sent, so a voice loads its own packs.
+    /// What opens a new conversation with the agent, one level down, as the identity in the role resolved, on the
+    /// pair asked for: no toolsets sent, so a voice loads its own packs, and no pair opens on the asked host's default.
+    /// A turn held to the default opens it held, so the host that answers keeps it on its own default.
     /// </summary>
-    public static CreateSessionRequest Opening(AddressedAgent agent, UsageScope? scope, string? parent) =>
+    public static CreateSessionRequest Opening(AddressedAgent agent, UsageScope? scope, string? parent,
+        ModelPair? pair) =>
         new($"agent:{agent.Address}", scope?.Tags.Run, scope?.Tags.Service,
             Depth: TurnDepth.Current + 1, Parent: parent, Location: UserPlace.Current?.Location,
-            TimeZone: UserPlace.Current?.TimeZone, Role: agent.Role, Replay: SessionReplay.ForSubSession(),
-            Identity: agent.Address.Identity);
+            TimeZone: UserPlace.Current?.TimeZone, Model: pair?.Model, Effort: pair?.Effort.Wire(), Role: agent.Role,
+            Replay: SessionReplay.ForSubSession(), Identity: agent.Address.Identity,
+            DefaultPairOnly: TurnIdentity.Current?.HeldToTheDefault ?? false);
 
     /// <summary>
     /// The message with the files named; a voice whose window is on the visitor's screen also gets the page it sits
