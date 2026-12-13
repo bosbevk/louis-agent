@@ -132,12 +132,7 @@ public class MessageEnumTests
     [Test]
     public void InAnEnumWithItsHoles_EveryMemberWithHoles_NamesItsRecord()
     {
-        var missing = EnumsWithAllTheirHoles
-            .SelectMany(type => Enum.GetValues(type).Cast<Enum>())
-            .Where(member => MessageText.Holes(MessageText.Template(member)).Any())
-            .Where(member => member.GetType().GetField(member.ToString())!.GetCustomAttribute<HolesAttribute>() is null)
-            .Select(member => $"{member.GetType().Name}.{member}")
-            .ToList();
+        var missing = MessageHoles.FindMissing(EnumsWithAllTheirHoles);
 
         string listed = string.Join("\n  ", missing);
         Assert.That(missing, Is.Empty, $"Name its holes record with [Holes(typeof(…Holes))]:\n  {listed}");

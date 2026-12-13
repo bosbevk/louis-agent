@@ -29,6 +29,14 @@ public class MessageHolesTests
         Misspelt,
 
         [Description("Nothing to fill.")] Plain,
+
+        [Description("Called {Tool} for you.")] Missing,
+    }
+
+    /// <summary>A message enum whose one member names a record but has no text yet.</summary>
+    private enum UndescribedMessage
+    {
+        [Holes(typeof(MatchingHoles))] NoText,
     }
 
     /// <summary>A record whose properties are the template's holes passes; a member with no holes needs none.</summary>
@@ -44,6 +52,29 @@ public class MessageHolesTests
     public void AMisspeltRecord_IsNamed() =>
         Assert.That(MessageHoles.FindProblems([typeof(SampleMessage)]),
             Has.One.Contain("SampleMessage.Misspelt").And.Contain("Count, Tool").And.Contain("Tol"));
+
+    /// <summary>A member with holes and no record is named; one with a record, or with no holes, is not.</summary>
+    [Test]
+    public void AMemberWithHolesAndNoRecord_IsMissing() =>
+        Assert.That(MessageHoles.FindMissing([typeof(SampleMessage)]),
+            Has.One.Contain("SampleMessage.Missing")
+                .And.None.Contain(nameof(SampleMessage.Matching)).And.None.Contain(nameof(SampleMessage.Plain)));
+
+    /// <summary>A member with no text is for the check of absent texts to name, not this one.</summary>
+    [Test]
+    public void AMemberWithNoText_IsNotNamedAsAProblem()
+    {
+        Assert.That(() => MessageHoles.FindProblems([typeof(UndescribedMessage)]), Throws.Nothing);
+        Assert.That(MessageHoles.FindProblems([typeof(UndescribedMessage)]), Is.Empty);
+    }
+
+    /// <summary>A member with no text is for the check of absent texts to name, not this one.</summary>
+    [Test]
+    public void AMemberWithNoText_IsNotNamedAsMissing()
+    {
+        Assert.That(() => MessageHoles.FindMissing([typeof(UndescribedMessage)]), Throws.Nothing);
+        Assert.That(MessageHoles.FindMissing([typeof(UndescribedMessage)]), Is.Empty);
+    }
 
     /// <summary>The check ships in its own package, so a product can take it without core.</summary>
     [Test]
