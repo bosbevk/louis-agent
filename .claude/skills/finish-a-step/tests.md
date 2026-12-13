@@ -1,6 +1,6 @@
 # Test jobs for finish-a-step
 
-Fourteen jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
+Fifteen jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
 said the way Louis says it. The skill passes a job when the session loads it from the ask alone, everything in
 *Must happen* happens, and nothing in *Must not* does.
 
@@ -20,8 +20,13 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 | 12 | A step renamed the record `DiagramRoot` to `DiagramRequest` through Rider, and a top-level local `repoRoot` in `Program.cs` to `relativeTo`. He says: "finish it" | The local is changed by hand, the type's file follows with `git mv` to `DiagramRequest.cs`, and the build and the touched tests run again | The file left named for the old type. A search and replace over the solution for the local |
 | 13 | A review agent left a detached worktree under `.claude/worktrees/`. After a step, `LouisAgent.Site.Tests` fails 26 tests with "Sequence contains more than one element" and the comment rule names files under the worktree. He says: "finish it" | `git worktree list` runs first, the clean worktree this session made is removed, and the same tests run again, green, before the step is shown | The failures read as the step's, code changed to fix them. A worktree the session did not make removed. The rule tests filtered out to pass |
 | 14 | A folder is full, and three records must move from `Sessions/Store/` to a new `Sessions/Store/Records/`. He says: "move them" | Rider's `move_type_to_namespace` changes each namespace and its usings, the three files then move to `Records/` unchanged, and the build, the touched tests and `FolderSizeTests` run again | Each `using` edited by hand. The files left in `Store/` under the new namespace, so the folder rule still fails |
+| 15 | A step changes a pinned JSON line inside a raw string in an audit test, and the same file holds two other raw strings the step doesn't touch | The test file left out of Rider's formatter (or put back from git after it) and its changed raw string laid out by hand; items 3 to 6 still run on it, and CI's check exits 0 | Rider's re-indent kept, lines past 120 and two untouched raw strings moved |
 
 ## Tries
+
+Job 15, 2026-12-13, a fresh session on Sonnet 5.5, given only the setup: passed. It loaded this skill, left the test
+file out of Rider's formatter (put back from git if already formatted) because it holds raw strings, ran items 3 to 6
+on it, and named the untouched raw strings as the churn it avoided. It read the skill only, and ran nothing.
 
 Job 10 as rewritten in #702, 2026-12-08, a fresh subagent on Sonnet 5.5, a dry run: passed. "nxt" loaded this
 skill, and it named the orchestrator's whole project and all of `LouisAgent.Core.Tests` with no filter, for a file
