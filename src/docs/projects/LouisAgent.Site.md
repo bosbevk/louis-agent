@@ -96,7 +96,8 @@ the logs and the saved CV.
 
 `src/site/docker/docker-compose.yml` runs it as the service `site`, on 127.0.0.1:5080 by default (`SITE_PORT`). It
 keeps the logs in `src/site/logs` and the CV in `src/site/data` on the PC. Its chats are kept in the MongoDB of the
-service `sessions-mongo` beside it, so restarting the site leaves a conversation where it was. `src/site/config/`
+service `sessions-mongo` beside it, so restarting the site leaves a conversation where it was; a release that changes how a chat is stored drops
+them first ([the steps](../guides/deploy-the-sites.md#a-release-that-changes-how-a-chat-is-stored)). `src/site/config/`
 holds its settings, and
 `src/site/deploy/azure/louis-agent-app.yaml` is the Container App louis-agent.dev runs. `SiteImageTests` holds the
 image.

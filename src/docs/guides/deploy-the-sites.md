@@ -232,6 +232,32 @@ az containerapp revision list -n louis-agent-app -g rg-louis-agent-za -o table
 az containerapp revision activate -n louis-agent-app -g rg-louis-agent-za --revision louis-agent-app--v051
 ```
 
+A rollback across a change to how a chat is stored needs the same drop as the release did, as the next section says.
+
+## A release that changes how a chat is stored
+
+A chat is kept as two collections, `sessions` and `turns`, in the one database both sites share. When a release changes
+how a chat is stored, a chat kept the older way no longer loads, and every request that touches it answers 500: opening
+it, deleting it, and the check that decides whether a chat is held. It stays that way until the chat's retention
+removes it. So such a release drops the two collections, and the visitors' old conversations go with them. A rollback
+across the same change needs the same drop, since then it is the newer chats the older release can't read.
+
+On the PC, drop them in the running `sessions-mongo` container, which is named `louis_agent_sessions_mongo` in
+`src/site/docker/docker-compose.yml`, and whose database is `louis_agent`, as both sites' `appsettings.Docker.json`
+say. The image is `mongo:7.0`, which ships `mongosh`:
+
+```powershell
+docker exec louis_agent_sessions_mongo mongosh louis_agent --quiet --eval "db.sessions.drop(); db.turns.drop()"
+```
+
+In Azure, do it right after the new revision is live. Open `mongosh` on the address the vault holds as
+`session-store-url`, the one `deploy.ps1` hands the apps as `Api__Sessions__Url`, on the database that address names,
+and run the same two drops:
+
+```powershell
+mongosh "<the address in session-store-url>" --quiet --eval "db.sessions.drop(); db.turns.drop()"
+```
+
 ## Cost
 
 The environment bills by the second while a replica runs, and each app scales to nothing when nobody is on it. The
