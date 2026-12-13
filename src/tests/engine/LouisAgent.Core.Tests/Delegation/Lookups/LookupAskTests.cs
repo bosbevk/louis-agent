@@ -1,20 +1,14 @@
-using LouisAgent.Core.Sessions;
-using LouisAgent.Core.Sessions.Replay;
 using LouisAgent.Core.Sessions.SubSessions;
 using LouisAgent.Core.Usage.Records;
-using LouisAgent.Core.Usage.Sinks;
 using System.Net;
 using System.Text;
 using System.Text.Json;
-using LouisAgent.Abstractions.Sessions;
-using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Config.Limits;
-using LouisAgent.Core.Config.Models;
-using LouisAgent.Core.Delegation;
 using LouisAgent.Core.Delegation.Agents;
 using LouisAgent.Core.Tests.Config.Settings;
+using static LouisAgent.Core.Tests.Delegation.Lookups.LookupPeer;
 
-namespace LouisAgent.Core.Tests.Delegation;
+namespace LouisAgent.Core.Tests.Delegation.Lookups;
 
 /// <summary>
 /// A subagent hands one task and one of its own tools to a lookup agent on a cheap model: small single-step tasks for
@@ -22,137 +16,6 @@ namespace LouisAgent.Core.Tests.Delegation;
 /// </summary>
 public class LookupAskTests
 {
-    /// <summary>The lookup agent every test hands work to, by its address.</summary>
-    private const string Address = "testprod.lookup";
-
-    /// <summary>That lookup agent's role file, which the session opens with.</summary>
-    private const string Role = "testprod.lookup";
-
-    /// <summary>The identity the cook's turn runs as: it may ask that lookup agent and its own voice, nothing
-    /// else.</summary>
-    private static readonly FakeIdentity Testprod =
-        new("testprod", voice: "testprod/voice-en", calls: [Address, "testprod"]);
-
-    /// <summary>This instance as its own peer, where a lookup agent's session opens.</summary>
-    private static readonly Dictionary<string, Uri> Self = new()
-    {
-        [SampleIdentity.Alpha] = new Uri("http://puls-agent.test/")
-    };
-
-    /// <summary>Every role's models, cheapest first: the local model, then the instance's own.</summary>
-    private static readonly Dictionary<string, IReadOnlyList<string>> Cascade = new()
-    {
-        ["*"] = ["ollama-puls", "instance"]
-    };
-
-    /// <summary>The host's pairs: the local model's profile is the one it runs, beside a cloud one at low.</summary>
-    private static readonly ModelPairs Pairs = BoundSettings.Llm(("Profile", "ollama-puls"),
-        ("Profiles:ollama-puls:Provider", "ollama"), ("Profiles:ollama-puls:Alias", "puls"),
-        ("Profiles:anthropic:Alias", "haiku"), ("Profiles:anthropic:Thinking", "low")).Pairs();
-
-    /// <summary>A lookup agent's answer: one shop and its price, and what it used on the local model.</summary>
-    private const string Stream = """
-                                  event: content_block_delta
-                                  data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"shop: Checkers\nprice: R35.99"}}
-
-                                  event: message_delta
-                                  data: {"type":"message_delta","delta":{"stop_reason":"end_turn"},"usage":{"input_tokens":1500,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":40,"requests":2,"cost":0,"currency":"USD"}}
-
-                                  """;
-
-    /// <summary>A JSON reply with the status given.</summary>
-    private static HttpResponseMessage Json(HttpStatusCode status, string json) =>
-        new(status) { Content = new StringContent(json, Encoding.UTF8, "application/json") };
-
-    /// <summary>
-    /// The subagent's own instance: it opens sess_lookup, answers with the stream and accepts the delete, and keeps
-    /// every body it was asked to open a session with.
-    /// </summary>
-    private static StubHandler Peer(List<JsonDocument> creates, Func<HttpResponseMessage>? answer = null) =>
-        new(request =>
-        {
-            if (request.Method == HttpMethod.Post && request.RequestUri!.AbsolutePath == "/v1/sessions")
-            {
-                creates.Add(JsonDocument.Parse(request.Content!.ReadAsStringAsync().Result));
-                return Json(HttpStatusCode.Created,
-                    $$"""{"session_id":"sess_lookup","role":"{{Role}}"}""");
-            }
-
-            return request.Method.Method switch
-            {
-                "POST" => answer?.Invoke() ?? new HttpResponseMessage(HttpStatusCode.OK)
-                {
-                    Content = new StringContent(Stream, Encoding.UTF8, "text/event-stream")
-                },
-                "DELETE" => Json(HttpStatusCode.OK, """{"deleted":true}"""),
-                _ => new HttpResponseMessage(HttpStatusCode.NotFound),
-            };
-        });
-
-    /// <summary>
-    /// <c>AskAgent</c> on the stub peer, as a subagent asks its lookup agent, with the default models unless a test
-    /// gives its own.
-    /// </summary>
-    private static Lookups Tools(StubHandler handler,
-        IReadOnlyDictionary<string, IReadOnlyList<string>>? llms = null, DelegationLimits? limits = null,
-        IUsageSink? sink = null) =>
-        new(new AskAgentTools(Self, [Testprod], "the-key", limits ?? new DelegationLimits(),
-            http: new HttpClient(handler), usageSink: sink, lookupLlms: llms ?? Cascade, pairs: Pairs));
-
-    /// <summary>The model and effort a create body carries, each none when the body has none.</summary>
-    private static (string? Model, string? Effort) SentPair(JsonDocument create)
-    {
-        var body = create.RootElement;
-        string? model = body.TryGetProperty("model", out var m) && m.ValueKind == JsonValueKind.String
-            ? m.GetString()
-            : null;
-        string? effort = body.TryGetProperty("effort", out var e) && e.ValueKind == JsonValueKind.String
-            ? e.GetString()
-            : null;
-        return (model, effort);
-    }
-
-    /// <summary>A lookup agent asked through <c>AskAgent</c>, its arguments in the order these tests write
-    /// them.</summary>
-    private sealed class Lookups(AskAgentTools tools)
-    {
-        /// <summary>Asks the lookup agent at the address with one of the caller's tools.</summary>
-        public Task<string> AskLookupAgent(string address, string tool, string task, bool stronger = false) =>
-            tools.AskAgent(address, task, tool: tool, stronger: stronger);
-
-        /// <summary>
-        /// Hands a tool to an address that is no lookup agent's here, on the host's default pair, so what is refused
-        /// is the tool.
-        /// </summary>
-        public Task<string> AskAgentWithATool(string address, string tool, string task) =>
-            tools.AskAgent(address, task, TestPairs.Model, TestPairs.Effort, tool: tool);
-    }
-
-    /// <summary>
-    /// The cook's turn: its tools as the host sets them, run as its identity one level down, under Puls's turn as the
-    /// parent.
-    /// </summary>
-    private static IDisposable CooksTurn(string session = "sess_cook", int turn = 2, string parent = "sess_puls#1",
-        params string[] tools)
-    {
-        var scope = UsageScope.Begin(host: "api", session: session, turn: turn,
-            tags: new UsageTags(null, null, null, parent));
-        var mine = AgentTools.Use(tools.Length == 0
-            ? ["FetchUrl", "ReadRenderedPage", "WebSearch", "ReloadSkills"]
-            : tools);
-        return new All([scope, mine, TurnIdentity.Use(TurnIdentity.Of(Testprod)), TurnDepth.Use(1)]);
-    }
-
-    /// <summary>Scopes that end together, the last begun first.</summary>
-    private sealed class All(IReadOnlyList<IDisposable> scopes) : IDisposable
-    {
-        /// <summary>Ends every scope, in the reverse of the order they began.</summary>
-        public void Dispose()
-        {
-            foreach (var scope in scopes.Reverse()) scope.Dispose();
-        }
-    }
-
     /// <summary>
     /// A lookup agent opens two levels down with its role, its one tool and the role's model, and what it used is
     /// rolled up under the subagent's turn.
@@ -224,60 +87,16 @@ public class LookupAskTests
     }
 
     /// <summary>
-    /// A turn held to the default opens its lookup agent held too, so the host that answers keeps it there; a turn
-    /// that isn't held sends no mark.
-    /// </summary>
-    [TestCase(true)]
-    [TestCase(false)]
-    public async Task AHeldTurn_OpensItsLookupAgentHeld(bool held)
-    {
-        var creates = new List<JsonDocument>();
-
-        using (CooksTurn())
-        using (TurnIdentity.Use(TurnIdentity.Of(Testprod) with { HeldToTheDefault = held }))
-            await Tools(Peer(creates)).AskLookupAgent(Address, "FetchUrl", "a page");
-
-        var body = creates.Single().RootElement;
-        bool sentHeld = body.TryGetProperty("default_pair_only", out var mark) && mark.GetBoolean();
-        Assert.That(sentHeld, Is.EqualTo(held));
-    }
-
-    /// <summary>
-    /// A turn held to the default whose lookup agent runs on another of the host's pairs is refused, naming the
-    /// lookup agent and its pair, and nothing is sent.
-    /// </summary>
-    [Test]
-    public async Task AHeldTurn_ALookupAgentOffTheDefault_IsRefused_WithoutANetworkCall()
-    {
-        var creates = new List<JsonDocument>();
-        var handler = Peer(creates);
-        var cascade = new Dictionary<string, IReadOnlyList<string>> { ["*"] = ["anthropic"] };
-        string answer;
-
-        using (CooksTurn())
-        using (TurnIdentity.Use(TurnIdentity.Of(Testprod) with { HeldToTheDefault = true }))
-            answer = await Tools(handler, cascade).AskLookupAgent(Address, "FetchUrl", "a page");
-
-        Assert.Multiple(() =>
-        {
-            Assert.That(answer, Is.EqualTo($"""
-                                            Error: '{Address}' runs on 'haiku at low', and in this chat agents run only on this server's default, so nothing was asked.
-                                            """));
-            Assert.That(handler.Requests, Is.Empty);
-        });
-    }
-
-    /// <summary>
     /// A lookup agent's answer reads the same whatever it used: on a replay its usage is zero, and the subagent's next
     /// request must still match its recording.
     /// </summary>
     [Test]
     public async Task TheAnswer_ReadsTheSame_WhateverTheLookupAgentUsed()
     {
-        string replayedStream = Stream.Replace("\"input_tokens\":1500", "\"input_tokens\":0")
+        string replayedStream = LookupStream.Replace("\"input_tokens\":1500", "\"input_tokens\":0")
             .Replace("\"output_tokens\":40", "\"output_tokens\":0");
 
-        string recorded = await AnswerFrom(Stream);
+        string recorded = await AnswerFrom(LookupStream);
         string replayed = await AnswerFrom(replayedStream);
 
         Assert.That(replayed, Is.EqualTo(recorded));
@@ -292,33 +111,6 @@ public class LookupAskTests
         };
         using (CooksTurn())
             return await Tools(Peer([], answer)).AskLookupAgent(Address, "FetchUrl", "https://shop.test/mince");
-    }
-
-    /// <summary>A lookup agent records into, or replays from, its chat's own trial; with no trial it gets
-    /// none.</summary>
-    [Test]
-    public async Task TheReplay_GoesToTheLookupAgent_AsTheParentsOwnTrial_AndNoneWhenThereIsNone()
-    {
-        // A lookup agent that reads a page records into, or replays from, the trial of the chat it works for.
-        var withReplay = new List<JsonDocument>();
-        using (SessionReplay.Use(new SessionReplay(WebReplayMode.Replay,
-                   SampleMode.Fill("run_1:<ModeBeta>:1/bobotie"), Model: false)))
-        using (CooksTurn())
-            await Tools(Peer(withReplay))
-                .AskLookupAgent(Address, "FetchUrl", "https://shop.test/mince; beef mince 500 g; Stellenbosch");
-        var without = new List<JsonDocument>();
-        using (CooksTurn())
-            await Tools(Peer(without))
-                .AskLookupAgent(Address, "FetchUrl", "https://shop.test/mince; beef mince 500 g; Stellenbosch");
-
-        var replay = withReplay.Single().RootElement.GetProperty("replay");
-        Assert.That(
-            (replay.GetProperty("web").GetString(), replay.GetProperty("of").GetString(),
-                replay.GetProperty("model").GetBoolean()),
-            Is.EqualTo(("replay", SampleMode.Fill("run_1:<ModeBeta>:1/bobotie"), false)));
-        Assert.That(
-            without.Single().RootElement.TryGetProperty("replay", out var none) &&
-            none.ValueKind == JsonValueKind.Object, Is.False);
     }
 
     /// <summary>
@@ -486,7 +278,7 @@ public class LookupAskTests
             Thread.Sleep(2000);
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(Stream, Encoding.UTF8, "text/event-stream")
+                Content = new StringContent(LookupStream, Encoding.UTF8, "text/event-stream")
             };
         });
 
@@ -521,7 +313,7 @@ public class LookupAskTests
 
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(Stream, Encoding.UTF8, "text/event-stream")
+                Content = new StringContent(LookupStream, Encoding.UTF8, "text/event-stream")
             };
         });
         var registry = new SubSessionRegistry(new DelegationLimits());

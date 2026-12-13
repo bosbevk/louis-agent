@@ -34,6 +34,9 @@ public enum ApiUserText
     [Holes(typeof(InvalidTagHoles))]
     InvalidTag,
 
+    [Description("'cause' is for the host's own messages: a visitor's message carries none.")]
+    VisitorCause,
+
     [Description("Unknown time zone '{TimeZone}'. Use an IANA name, e.g. Africa/Johannesburg.")]
     [Holes(typeof(UnknownTimeZoneHoles))]
     UnknownTimeZone,

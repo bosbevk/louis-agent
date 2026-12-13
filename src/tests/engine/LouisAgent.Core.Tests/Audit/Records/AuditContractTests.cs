@@ -1,5 +1,4 @@
 using System.Reflection;
-using System.Runtime.CompilerServices;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -27,14 +26,15 @@ public class AuditContractTests
     };
 
     /// <summary>
-    /// The contract this build writes is the format's pinned one. The update switch of the other golden files is
-    /// never read here: a line that may hold something else is a new format, with a contract file of its own.
+    /// The contract this build writes is the newest pinned one, its format's name too. The update switch of the other
+    /// golden files is never read here: a line that may hold something else is a new format, with a contract file of
+    /// its own, and the earlier files stay as they were.
     /// </summary>
     [Test]
-    public void WhatALineMayHold_IsTheFormatsPinnedContract()
+    public void WhatALineMayHold_IsTheNewestPinnedContract()
     {
         string made = Contract();
-        string pinned = Beside($"{AuditFormat.Folder}.contract.json");
+        string pinned = PinnedFormats.Newest(".contract.json");
         string kept = Path.Combine(Path.GetTempPath(), "louis-agent-audit", Path.GetFileName(pinned));
         Directory.CreateDirectory(Path.GetDirectoryName(kept)!);
         File.WriteAllText(kept, made);
@@ -97,8 +97,4 @@ public class AuditContractTests
 
         return kinds;
     }
-
-    /// <summary>A file beside this test's source.</summary>
-    private static string Beside(string name, [CallerFilePath] string caller = "") =>
-        Path.Combine(Path.GetDirectoryName(caller)!, name);
 }

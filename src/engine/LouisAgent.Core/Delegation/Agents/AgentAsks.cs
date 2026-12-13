@@ -68,12 +68,13 @@ internal static class AgentAsks
 
     /// <summary>
     /// The message with the files named; a voice whose window is on the visitor's screen also gets the page it sits
-    /// in, as its window would send.
+    /// in, as its window would send. It carries the running turn's cause, so the agent's own turn runs for the same
+    /// reason.
     /// </summary>
     public static SendMessageRequest MessageFor(AddressedAgent agent, string message,
         List<AttachmentRequest> attachments)
     {
         var page = agent.Kind == AddressKind.Identity ? WindowPages.For(agent.Address.Identity) : null;
-        return new SendMessageRequest(message, attachments, page);
+        return new SendMessageRequest(message, attachments, page, Cause: UsageScope.Current?.Tags.Cause);
     }
 }

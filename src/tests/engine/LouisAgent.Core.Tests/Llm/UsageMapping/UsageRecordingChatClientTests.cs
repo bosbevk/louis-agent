@@ -295,6 +295,32 @@ public class UsageRecordingChatClientTests
         Assert.That(sink.Records.Single().Visitor, Is.EqualTo("3f9c0a1b"));
     }
 
+    /// <summary>A request carries the cause of the turn it ran in, so its row says why the turn ran.</summary>
+    [Test]
+    public async Task GetResponse_RecordCarriesTheScopesCause()
+    {
+        var sink = new ListUsageSink();
+        using var client = new UsageRecordingChatClient(new FakeChatClient(_ => Reply("hi")), sink);
+
+        using (UsageScope.Begin(host: "api", session: "s-9", tags: new UsageTags(null, null, null, Cause: "nightly")))
+            await client.GetResponseAsync("hi");
+
+        Assert.That(sink.Records.Single().Cause, Is.EqualTo("nightly"));
+    }
+
+    /// <summary>A turn with no cause leaves the row's cause empty, and never fills it with the session's id.</summary>
+    [Test]
+    public async Task GetResponse_ATurnWithNoCause_HasNoneAndNeverTheSessionId()
+    {
+        var sink = new ListUsageSink();
+        using var client = new UsageRecordingChatClient(new FakeChatClient(_ => Reply("hi")), sink);
+
+        using (UsageScope.Begin(host: "api", session: "s-9"))
+            await client.GetResponseAsync("hi");
+
+        Assert.That(sink.Records.Single().Cause, Is.Null);
+    }
+
     [Test]
     public async Task GetStreamingResponse_DisposedOutsideTheScope_KeepsTheScopeItStartedIn()
     {

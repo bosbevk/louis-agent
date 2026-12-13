@@ -76,6 +76,23 @@ public class AskAgentPeerTests
         });
     }
 
+    /// <summary>
+    /// The ask for the answer carries the cause of the message it follows; a turn with no cause sends none.
+    /// </summary>
+    [TestCase("nightly-check")]
+    [TestCase(null)]
+    public async Task TheAskForTheAnswer_CarriesTheCauseOfTheTurn_WhenItHasOne(string? cause)
+    {
+        var handler = Peer(Replies(EmptyStream, AnswerStream));
+
+        using (UsageScope.Begin(host: "api", session: "s-1", tags: new UsageTags(null, null, null, Cause: cause)))
+            await AskAsync(handler);
+
+        using var again = JsonDocument.Parse(handler.Requests[2].Body!);
+        string? carried = again.RootElement.TryGetProperty("cause", out var found) ? found.GetString() : null;
+        Assert.That(carried, Is.EqualTo(cause));
+    }
+
     /// <summary>Empty twice, it says so, and isn't asked a third time.</summary>
     [Test]
     public async Task EmptyTwice_SaysSo_AndDoesNotAskAgain()

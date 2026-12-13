@@ -3,9 +3,8 @@ using LouisAgent.Abstractions.Sessions;
 namespace LouisAgent.Core.Tests.Abstractions.Sessions;
 
 /// <summary>
-/// F127.2 (Louis's pick "the identity says so"): who a turn runs as, as its tools can read it: the session's identity
-/// and whether that identity is a demonstration, so a demonstration's booking is marked a demo by the tool that sends
-/// it, with no setting to keep in step.
+/// Who a turn runs as, as its tools can read it: the session's identity and whether that identity is a demonstration,
+/// so a demonstration's booking is marked a demo by the tool that sends it, with no setting to keep in step.
 /// </summary>
 public class TurnIdentityTests
 {
@@ -19,6 +18,13 @@ public class TurnIdentityTests
     public void ADemonstrationIdentity_SaysSo() =>
         Assert.That(TurnIdentity.Of(new FakeIdentity("seemeeu-guesthouse", demonstration: true)),
             Is.EqualTo(new TurnIdentity("seemeeu-guesthouse", true)));
+
+    /// <summary>An identity's name is known only when it has one; a blank one is no name at all.</summary>
+    [TestCase("", null)]
+    [TestCase("   ", null)]
+    [TestCase("guide", "guide")]
+    public void AnIdentitysKnownName_IsItsName_OrNoneWhenBlank(string name, string? known) =>
+        Assert.That(new TurnIdentity(name, false).KnownName, Is.EqualTo(known));
 
     /// <summary>A turn's identity holds for what runs inside it, and the one before comes back after.</summary>
     [Test]

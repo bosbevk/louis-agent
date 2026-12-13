@@ -38,7 +38,7 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | Id | What | Phase |
 |---|---|---|
 | F201 | Our design system, for mockups: a Design System artifact drawn from the themes and controls, so a design canvas starts in the sites' look | Later, a draft plan |
-| F42 | Safety and audit, a parent with nine children: the framework specialist skill, one untrusted frame, the audit record (itself six: the record, what a record says, the packs' readable fields, who allowed it and why, every host writes it, a MongoDB audit store), rate limits, the browser's egress proxy, output guardrails, a sandbox for agent-written skills, repository protection and the injection suite | Now, before F39; F42.1, F42.2, F42.3.1, F42.3.2 and F42.3.6 done; F42.3.5 next |
+| F42 | Safety and audit, a parent with nine children: the framework specialist skill, one untrusted frame, the audit record (itself six: the record, what a record says, the packs' readable fields, who allowed it and why, every host writes it, a MongoDB audit store), rate limits, the browser's egress proxy, output guardrails, a sandbox for agent-written skills, repository protection and the injection suite | Now, before F39; F42.1, F42.2, F42.3.1, F42.3.2, F42.3.6 and F42.3.5 done; F42.3.3 next |
 | F39 | Orchestration, Part A: delegation, typed results, a decision in code, hand-off, one policy | Next, after F42 |
 | F189 | The optimal way to organise agents, measured: the bench, responsibilities and authority, escalation, the message contract, the organisation, the third design run and written up; six children | Now, a learning goal Louis named; starts after F41.3 |
 | F106 | The framework's track, before the agents | Now |
@@ -165,10 +165,11 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | CL85 | The labels a tool builds in C# made message members (ADR 0009): a file's details, Python's and bash's info, the shell and dotnet tools' `--- output ---` and `Executable:` lines, the repository overview | Later |
 | CL86 | The shared chat's words, `ChatText`, made a `PartWords` dictionary factory (ADR 0132), so each word has its key and a site's copy is one map | Later |
 
-## Features (206 done)
+## Features (207 done)
 
 | Id | When | What |
 |---|---|---|
+| F42.3.5 | 2026-12-13 | Who allowed it and why: every audit line says the agent, the principal as its host named it (unattributed when none), the authority (a named policy, no policy, an answer, a remembered approval by its first request, ungated) and the turn's cause, which its ledger rows and asked agents carry too; refusals, asks, answers, written-over sets and remembered approvals are `decision` lines written before what they allow; the record in `format-3/` |
 | F42.3.6 | 2026-12-13 | The packs' readable fields: each pack marks `[ReadableInAudit]` only the fields that name its operation's target (a path, a ref, a remote's name, a project, a script's, doc's or page's path, a run's id) and the flags that say how a call ran, 84 in eight packs, leads and calculator none; `ReadableFields.golden.txt` lists each, edited by hand, never by the update switch; `PackArgumentsTests` reads real calls of each pack's functions as the audit does without running a tool; Build a pack says what to mark |
 | F199 | 2026-12-13 | Every session chooses its model and effort: a chat, an eval run and an agent's ask each name a pair (`haiku` at `low`), an agent's file names its own and an ask overrides it, only the operator leaves the default, a run records the pair each asked agent ran on, and both sites offer Sonnet |
 | F200 | 2026-12-10 | How AI is tested, in public: `/evals` on louis-agent.dev and the framework site explains the evals and shows one real run of the site's agent read-only, its misses included, from a file published with the site and its note (commit, why picked), each conversation on its own page turn by turn; `LouisAgent.Web.Evals.Public` with `.PublicEvals(eval, site)`, `PublishedRunCheck` on every field before a file is committed, the admin's parts reused through `IRunAddresses` and Flip only with a handler, the run read on the server through `ISiteFiles` (ADR 0109); the guide and the framework Orbi name the page, their evals re-recorded on Haiku 5.5 and Sonnet 5.5; ADR 0134 amended |
@@ -885,13 +886,14 @@ here. When work removes one, delete it here, as *Finishing a feature* in the
    [session architecture](specs/SESSION_ARCHITECTURE.md)).
 3. **Ollama tool support is a name heuristic** (`LlmOptions.KnownNoToolsPrefixes`).
    → [**F15** Model limits and local models](features/F15-model-limits.md) (the capability check per model).
-4. **No rate limiting, and an audit record that doesn't yet say who allowed a call or why**: every tool call is
-   recorded with what became of it and its arguments (F42.3.1, F42.3.2), the fields that name its target readable
-   (F42.3.6), but not its principal, its authority or its cause, and the MCP server's own guidance tool is outside
-   it. With a host's `Auth` off, a caller with no key whom no open door let in counts as the operator, so the fields
+4. **No rate limiting, and an audit record whose principal no host names yet**: every tool call is recorded with
+   what became of it and its arguments (F42.3.1, F42.3.2), the fields that name its target readable (F42.3.6), and
+   its agent, authority and cause (F42.3.5), but its principal is unattributed outside a visitor's turn, and the MCP
+   server's own guidance tool is outside it. After a restart, an answer the host saved whose line wasn't written yet
+   is never written, and a remembered approval's line names no one. With a host's `Auth` off, a caller with no key whom no open door let in counts as the operator, so the fields
    the packs mark are kept readable for them too, until every host says who called. A host run on Windows for
    development keeps it inside the repository, where an agent with write access to the workspace can change it, so
-   it is not tamper-resistant evidence. → **F42** Safety and audit (*Now*, Phase 7), F42.3.5 and F42.3.3.
+   it is not tamper-resistant evidence. → **F42** Safety and audit (*Now*, Phase 7), F42.3.3.
 5. **10 tool rounds per message** (`MaximumIterationsPerRequest`): a long task stops mid-way and needs a follow-up
    message to continue. The orchestrator does this automatically ("Continue the fix…"); most demo fixes take 2-3
    messages. → [**F10** Settings per role and per session](features/F10-route-settings.md) (*Later*).

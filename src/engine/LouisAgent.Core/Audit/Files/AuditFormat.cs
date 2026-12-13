@@ -8,7 +8,7 @@ namespace LouisAgent.Core.Audit.Files;
 public static class AuditFormat
 {
     /// <summary>The format's folder's name, inside the audit folder.</summary>
-    public const string Folder = "format-2";
+    public const string Folder = "format-3";
 
     /// <summary>The format's folder inside an audit folder, in its one spelling.</summary>
     public static string FolderIn(string audit) => Path.Combine(AuditFolder.FullPath(audit), Folder);

@@ -201,14 +201,13 @@ internal sealed partial class SessionHandlers(AgentHostContext host, ApiLimits l
         if (await sessions.GetAsync(id, SessionCaller.Of(http)) is not { } session) return RefuseUnknownSession(id);
         string prompt = TurnStream.BuildPrompt(request, limits);
         if (string.IsNullOrWhiteSpace(prompt)) return RefuseBadRequest(MessageText.Format(ApiUserText.EmptyMessage));
+        if (request.CauseRefusal(limits, session.FromAVisitor) is { } badCause) return RefuseBadRequest(badCause);
         // A photo or a PDF is checked and kept before the turn starts, so a refused one starts nothing.
         if (!session.Files.TryKeep(request.Attachments ?? [], out string refusal)) return RefuseBadRequest(refusal);
         if (!session.TryStartTurn(http.RequestAborted, out var turn)) return RefuseBusy(session);
 
-        // The agents' windows on the visitor's screen, for an ask to one of them this turn.
-        session.Windows = request.Windows ?? [];
-        // The page it came from, for the turn's line in the log; a message that sends none keeps the last one's.
-        session.Page = request.Page ?? session.Page;
+        // What the message says about where it came from and why, kept for the turn and the ones that go on from it.
+        session.Keep(request);
         // The session keeps its attachments, so a later turn can still hand them to a subagent.
         foreach (var attachment in (request.Attachments ?? []).Where(attachment => attachment.Bytes is null))
             session.Remember(attachment.Name, attachment.Content);
@@ -229,7 +228,7 @@ internal sealed partial class SessionHandlers(AgentHostContext host, ApiLimits l
         var budgets = http.RequestServices.GetService<IBudgetCheck>();
         // The chat's tags for this turn, a visitor's day worked out now, which the budgets and the ledger both read
         // so a chat open across midnight counts toward the new day everywhere.
-        var turnTags = door.TagsForTurn(session.Id, session.Tags);
+        var turnTags = door.TagsForTurn(session.Id, session.Tags) with { Cause = session.Cause };
         return TypedResults.ServerSentEvents(TurnStream.StreamTurnAsync(session.Engine, session, prompt, turn, _turns,
             sessions.TurnSaveFor(session, request), budgets, turnTags));
     }

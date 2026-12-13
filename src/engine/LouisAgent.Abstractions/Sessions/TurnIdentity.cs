@@ -43,6 +43,9 @@ public sealed record TurnIdentity(
     /// </summary>
     public bool HeldToTheDefault { get; init; }
 
+    /// <summary>The identity's name, when it has one; a blank name is none.</summary>
+    public string? KnownName => string.IsNullOrWhiteSpace(Name) ? null : Name;
+
     /// <summary>Who the running turn runs as; none outside a turn.</summary>
     public static TurnIdentity? Current => CurrentIdentity.Value;
 

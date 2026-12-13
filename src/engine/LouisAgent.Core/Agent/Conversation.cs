@@ -170,24 +170,27 @@ public sealed class Conversation
 
     /// <summary>
     /// Adds messages at the end, in order, such as a turn's opening or a turn brought back from the store; an answer
-    /// among them that approves its call for this chat is remembered from then on.
+    /// among them that approves its call for this chat is remembered from then on, and one the person gave in this
+    /// process has taken effect and waits for the record.
     /// </summary>
     public void AddRange(IEnumerable<ChatMessage> messages)
     {
         var added = messages.ToList();
         _messages.AddRange(added);
         Answers.RememberFrom(added);
+        Answers.Given.Joined(added);
     }
 
     /// <summary>
     /// Opens a turn with the messages it sends. An approved call whose result the chat never got, as a turn cut off by
     /// a cancel, a failure or a restart leaves it, is closed first, with a result that says it may have run, so the
-    /// tool loop never runs it again.
+    /// tool loop never runs it again; an answer an earlier turn left off the record is late from here.
     /// </summary>
     internal void OpenTurn(IReadOnlyList<ChatMessage> opening)
     {
         CloseInterruptedCalls();
         AddRange(opening);
+        Answers.Given.OnTurnOpened();
     }
 
     /// <summary>

@@ -2,6 +2,7 @@ using LouisAgent.Core.Agent.Audit.Arguments;
 using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Audit.Hashing;
 using LouisAgent.Core.Audit.Records;
+using LouisAgent.Core.Audit.Records.Attribution;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Limits;
 using static LouisAgent.Core.Tests.Agent.Audit.Arguments.AuditedCall;
@@ -42,8 +43,10 @@ public class AuditArgumentsLineTests
         var line = new AuditEvent.ToolCall("op-1", "call-1", "Note",
             new AuditEffect(ReadOnly: true, Destructive: false, Idempotent: false, OpenWorld: false,
                 EffectSource.Declared), kept.Declared, Key.Id, AuditStage.Ended, AuditOutcome.Ran, "s-1", 1, "cli",
-            new DateTimeOffset(2026, 12, 8, 9, 0, 0, TimeSpan.Zero))
-        { Undeclared = kept.Undeclared };
+            AuditAttribution.Ungated, new DateTimeOffset(2026, 12, 8, 9, 0, 0, TimeSpan.Zero))
+        {
+            Undeclared = kept.Undeclared
+        };
         byte[] written = AuditJson.BytesOf(line);
 
         if (Environment.GetEnvironmentVariable("LOUIS_UPDATE_GOLDEN") == "1")

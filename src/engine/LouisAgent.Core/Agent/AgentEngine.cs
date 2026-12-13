@@ -282,10 +282,11 @@ public sealed class AgentEngine
 
     /// <summary>
     /// A person's answer to one request for approval, by the request's id: kept for the turn that goes on, never run
-    /// here, with how many requests still wait. An answer to a request that doesn't wait is refused.
+    /// here, with how many requests still wait, and with whom the host names around it and when, for the record. An
+    /// answer to a request that doesn't wait is refused.
     /// </summary>
     public ApprovalAnswerReceipt AnswerApproval(Conversation conversation, string requestId, ApprovalChoice choice) =>
-        conversation.Answers.Record(conversation.Messages, requestId, choice);
+        conversation.Answers.Record(conversation.Messages, requestId, choice, _registry.Clock);
 
     /// <summary>
     /// Every request for approval the chat asked, with where it stands and what it came to: the engine's truth, which
@@ -342,7 +343,7 @@ public sealed class AgentEngine
     {
         conversation.CloseInterruptedCalls();
         var answers = conversation.Answers.Take(conversation.Messages);
-        if (keepFirst is not null) await keepFirst(answers, cancellationToken);
+        await conversation.Answers.Given.HandOverAsync(answers, keepFirst, cancellationToken);
         await foreach (var update in _turns.StreamAnswersAsync(conversation, answers, cancellationToken))
             yield return update;
     }
