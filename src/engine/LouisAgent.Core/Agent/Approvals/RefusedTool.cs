@@ -28,20 +28,28 @@ internal sealed class RefusedTool(AIFunction inner, DecisionKind reason) : Deleg
     protected override async ValueTask<object?> InvokeCoreAsync(AIFunctionArguments arguments,
         CancellationToken cancellationToken)
     {
-        // A refusal the record can't take is still a refusal, and the model reads that the audit is unavailable. A
-        // tool no registry audited, which no engine sends, has no record to write to.
+        // A refusal the record can't take is still a refusal, and the model reads that the audit is unavailable: a
+        // tool with no audit around it has no record to write to, so it answers the same.
+        if (AuditedTool.Inside(InnerFunction) is not { } audit)
+            return Unrecorded();
+
         try
         {
-            if (AuditedTool.Inside(InnerFunction) is { } audit)
-                await audit.DecideAsync(reason, arguments, cancellationToken);
+            await audit.DecideAsync(reason, arguments, cancellationToken);
         }
         catch (AuditUnavailableException)
         {
-            var unrecorded = new AuditUnavailableHoles(Name);
-            return MessageText.Format(AgentToolMessage.AuditUnavailable, unrecorded);
+            return Unrecorded();
         }
 
         var refused = new ToolRefusedHoles(Name);
         return MessageText.Format(AgentToolMessage.ToolRefused, refused);
+    }
+
+    /// <summary>Tells the model the refusal couldn't be recorded, so the audit is unavailable.</summary>
+    private string Unrecorded()
+    {
+        var unrecorded = new AuditUnavailableHoles(Name);
+        return MessageText.Format(AgentToolMessage.AuditUnavailable, unrecorded);
     }
 }
