@@ -36,7 +36,9 @@ come first.
    imagines: F200's public eval pages shared the admin's assembly, and the brief asked about a site with only the
    public pages, but the real break was the code-review app, which names only the admin's and got a public page with
    nothing behind it. A finding that changes what a route answers (a status code, a reply's shape) is followed to
-   every client that reads that answer: the web, the CLI, a peer server, a site's own fetch and their tests. Read
+   every client that reads that answer: the web, the CLI, a peer server, a site's own fetch and their tests. A claim
+   that a replay reproduces something is followed to the recorder that plays the call back (`RecordedTool`): a
+   played-back tool never runs, so what it would have started (an asked agent's session) is not there. Read
    each with its lines. A file's size is counted as `FileSizeTests` counts it, blank and `//` lines left out, with
    the carriage returns of a CRLF checkout stripped first, or the count comes out wrong. Fetch `origin/main` first, note the commit the branch is at (`git rev-parse HEAD`),
    and check it again before the answer: a building session may commit while you read, and each claim then names
