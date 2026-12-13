@@ -49,27 +49,26 @@ internal sealed class TurnAuthority
     }
 
     /// <summary>
-    /// Who ran a call in this turn for this principal, and what let it: the approval of this very call, a person's
-    /// own or remembered, the first time it runs, else the turn's policy. A decision about a call names no call, so it
-    /// is always the policy's.
+    /// Who ran a call in this turn for this principal, and what let it. The call's own approval is spent on it the
+    /// first time it is made, even by an attempt the audit then refuses; otherwise the turn's policy let it.
     /// </summary>
-    public AuditAttribution AttributionFor(AuditPrincipal principal, FunctionCallContent? call) =>
-        new(Agent, principal, AuthorityOver(call));
+    public AuditAttribution TakeAttributionFor(AuditPrincipal principal, FunctionCallContent? call) =>
+        new(Agent, principal, TakeAuthorityOver(call));
 
     /// <summary>Who answered a request in this turn, and what decided the answer.</summary>
     public AuditAttribution AnswerFor(AuditPrincipal principal, GivenAnswer answer) =>
         new(Agent, principal, answer.Authority);
 
     /// <summary>What let this call run: an approval of it not spent yet, else the turn's policy, else none.</summary>
-    private AuditAuthority AuthorityOver(FunctionCallContent? call)
+    private AuditAuthority TakeAuthorityOver(FunctionCallContent? call)
     {
         if (call is not null && TakeApprovalOf(call) is { } answer) return answer.Authority;
         return Policy is null ? AuditAuthority.NoPolicy : AuditAuthority.OfPolicy(Policy);
     }
 
     /// <summary>
-    /// The approval of this very call, spent on it, so the same call made again later in the turn runs under the
-    /// policy; none when it has none, or it is spent.
+    /// The approval of this very call, spent on the first call made under it, even one the audit then refuses, so the
+    /// same call later in the turn runs under the policy. None when there is no approval, or it is already spent.
     /// </summary>
     private GivenAnswer? TakeApprovalOf(FunctionCallContent call)
     {

@@ -178,7 +178,7 @@ public sealed class AuditedTool(
 
     /// <summary>
     /// The call's start: a new operation, named by the model's call and the turn it runs in, with its arguments as
-    /// the record may keep them, and who ran it under what.
+    /// the record may keep them, and who ran it under what. Building it spends a running call's approval.
     /// </summary>
     private AuditEvent.ToolCall StartOf(ToolEffect effect, AIFunctionArguments arguments)
     {
@@ -220,15 +220,15 @@ public sealed class AuditedTool(
     }
 
     /// <summary>
-    /// Who a call in this turn is made by, for whom, under what, and why the turn ran; the model's call, when it is
-    /// running, says whether a person's answer let it.
+    /// Who a call in this turn is made by, for whom, under what, and why the turn ran. A decision names no call and
+    /// spends nothing; a running call's own approval is spent here, as its start is built.
     /// </summary>
     private static AuditAttribution AttributionOf(UsageScope? turn, FunctionCallContent? call)
     {
         // Whom the call is for, as its host named it when the call came, in a turn or not.
         AuditPrincipal principal = AuditPrincipal.Of(TurnIdentity.Current, TurnPrincipal.Current, turn?.Tags.Visitor);
         // A call made with no turn running, as the MCP server makes it, had no tool loop and no policy in front of it.
-        AuditAttribution authority = TurnTools.Current?.Authority.AttributionFor(principal, call)
+        AuditAttribution authority = TurnTools.Current?.Authority.TakeAttributionFor(principal, call)
                                      ?? AuditAttribution.Ungated with { Principal = principal };
         // Why the turn ran, as its host set it on the turn's scope; never the session's id in its place.
         return authority with { Cause = turn?.Tags.Cause };
