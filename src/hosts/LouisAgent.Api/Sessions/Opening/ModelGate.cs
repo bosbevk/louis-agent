@@ -43,11 +43,11 @@ internal static class ModelGate
     }
 
     /// <summary>
-    /// When a stored chat is brought back: only a chat the key alone reaches keeps a pair off the default, so a
-    /// visitor's or a person's chat stored on another answers as gone.
+    /// When a stored chat is brought back: only a chat that isn't held to the default keeps a pair off it, so a
+    /// visitor's, a person's or a held chat stored on another answers as gone.
     /// </summary>
-    public static bool KeepsOnReturn(ChatOwner owner, ModelPair? pair, ModelPairs pairs) =>
-        owner == ChatOwner.KeyOnly || pairs.IsDefault(pair);
+    public static bool KeepsOnReturn(SessionRequest opening, ModelPairs pairs) =>
+        !opening.HeldToTheDefault || pairs.IsDefault(opening.Pair);
 
     /// <summary>The refusal of a chat that isn't the operator's own, naming the one pair it may open on.</summary>
     private static string NeedsTheOperator(ModelPairs pairs)

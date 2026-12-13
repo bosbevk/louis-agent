@@ -1,3 +1,4 @@
+using LouisAgent.Api.Endpoints.Routing;
 using LouisAgent.Api.Sessions;
 using LouisAgent.Api.Sessions.Opening;
 using LouisAgent.Api.Sessions.Owners;
@@ -7,13 +8,15 @@ using LouisAgent.Choices;
 using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Config.Models;
 using LouisAgent.Core.Logging;
+using LouisAgent.Core.Usage.Records;
 
 namespace LouisAgent.Api.Tests.Sessions.Store;
 
 /// <summary>
 /// A stored chat comes back only for a caller it answers to, and only on a pair it may still run on: a stranger's ask
-/// opens nothing and logs nothing, and a visitor's or a person's chat stored off the host's default answers as gone,
-/// while a chat only the key reaches keeps its stored pair.
+/// opens nothing and logs nothing, and a chat held to the default (a visitor's, a person's, or one asked for held)
+/// stored off the host's default answers as gone, while a chat only the key reaches and not held keeps its stored
+/// pair.
 /// </summary>
 /// <remarks>Not run beside other tests: the warning is read from the console, which every test shares.</remarks>
 [NonParallelizable]
@@ -85,13 +88,39 @@ public class StoredChatReturnTests
     }
 
     /// <summary>
+    /// A chat only the key reaches but held to the default, asked for held or tagged as the door's, stored on a pair
+    /// the host still lists but no longer runs as its default, answers as gone, and logs why.
+    /// </summary>
+    [TestCase(true, null)]
+    [TestCase(false, OpenDoor.LedgerService)]
+    public async Task AHeldKeyOnlyChat_StoredOffTheDefault_AnswersAsGone_AndLogsWhy(bool asked, string? service)
+    {
+        var held = new SessionRequest([TestToolset.Files.Wire()], new UsageTags(null, null, service), Pair: OnQwen,
+            Owner: ChatOwner.KeyOnly)
+        { DefaultPairOnly = asked };
+        var sessions = await StoredAsync(held);
+        var console = new StringWriter();
+
+        var got = await WhileReadingTheConsoleAsync(console, () => sessions.GetAsync(Id, SessionCaller.Operator));
+
+        Assert.That(got, Is.Null);
+        Assert.That(console.ToString(), Does.Contain(GoneOnQwen));
+    }
+
+    /// <summary>
     /// Sessions on a host running haiku at low with qwen at off beside it, over a store holding one chat opened on
     /// this pair for this owner.
     /// </summary>
-    private static async Task<AgentSessions> StoredAsync(ModelPair? pair, ChatOwner owner)
+    private static Task<AgentSessions> StoredAsync(ModelPair? pair, ChatOwner owner) =>
+        StoredAsync(new SessionRequest([TestToolset.Files.Wire()], Pair: pair, Owner: owner));
+
+    /// <summary>
+    /// Sessions on a host running haiku at low with qwen at off beside it, over a store holding one chat opened as
+    /// this request asks.
+    /// </summary>
+    private static async Task<AgentSessions> StoredAsync(SessionRequest opening)
     {
         var store = new InMemorySessionStore();
-        var opening = new SessionRequest([TestToolset.Files.Wire()], Pair: pair, Owner: owner);
         await store.SaveOpeningAsync(new StoredSession(Id, opening, DateTimeOffset.UtcNow, "You help."));
         return AgentSessionsTests.Sessions(store: store, models: TestModels.HaikuAndQwen());
     }

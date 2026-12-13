@@ -122,14 +122,14 @@ internal sealed class AgentSessions(AgentEngineFactory engines, ApiLimits limits
 
         // Who it answers to is read from how it opened, so a stranger's ask opens nothing and logs nothing.
         var owner = saved.Session.Opening.Owner ?? ChatOwner.KeyOnly;
-        return owner.AnswersTo(caller) ? Resume(saved, owner) : null;
+        return owner.AnswersTo(caller) ? Resume(saved) : null;
     }
 
     /// <summary>
     /// A stored chat opened again from the request it opened with, its turns restored; none, with the operator told
     /// why, when the store holds a part of it that doesn't read back or it may no longer run on its pair.
     /// </summary>
-    private AgentSession? Resume(SavedSession saved, ChatOwner owner)
+    private AgentSession? Resume(SavedSession saved)
     {
         if (saved.Session.Unreadable is { } unreadable)
         {
@@ -139,7 +139,7 @@ internal sealed class AgentSessions(AgentEngineFactory engines, ApiLimits limits
         }
 
         var pair = saved.Session.Opening.Pair;
-        if (!engines.Pairs.Offers(pair) || !ModelGate.KeepsOnReturn(owner, pair, engines.Pairs))
+        if (!engines.Pairs.Offers(pair) || !ModelGate.KeepsOnReturn(saved.Session.Opening, engines.Pairs))
         {
             var gone = new StoredChatPairGoneHoles(saved.Session.Id, pair?.Text ?? ModelPairs.NoPair);
             Log.Log(LogLevel.Warning, ApiLogMessage.StoredChatPairGone, gone, tag: "API");
