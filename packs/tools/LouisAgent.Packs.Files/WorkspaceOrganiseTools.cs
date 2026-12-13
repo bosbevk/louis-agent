@@ -3,6 +3,7 @@ using LouisAgent.Abstractions.Guardrails.Workspace;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Messages.Holes.Files;
 using LouisAgent.Abstractions.Tools;
+using LouisAgent.Abstractions.Tools.Audit;
 using LouisAgent.Packs.Files.Messages;
 using LouisAgent.Packs.Files.Messages.Holes.Directories;
 using LouisAgent.Packs.Files.Messages.Holes.Files;
@@ -10,6 +11,7 @@ using LouisAgent.Packs.Files.Messages.Holes.Moves;
 using LouisAgent.Packs.Files.Messages.Holes.Paths;
 
 namespace LouisAgent.Packs.Files;
+
 /// <summary>
 /// The tree's shape, one of the files toolset's five classes: create a directory, delete, rename, copy.
 /// </summary>
@@ -30,7 +32,7 @@ public sealed class WorkspaceOrganiseTools
         "Create a new directory at the given workspace-relative path, including any missing parent directories. If the directory already exists this is a no-op that reports it already exists rather than an error. Use this before writing files into a path that may not exist yet, though WriteWorkspaceFile and AppendToFile already create missing parent directories on their own.")]
     [ToolEffect(Destructive = false, Idempotent = true, OpenWorld = false)]
     public string CreateDirectory(
-        [Description("Workspace-relative directory path to create.")]
+        [Description("Workspace-relative directory path to create.")] [ReadableInAudit]
         string relativePath)
     {
         string path = ResolvePath(relativePath);
@@ -50,7 +52,7 @@ public sealed class WorkspaceOrganiseTools
         "Permanently delete a single file from the workspace — there is no undo and the file is not moved to a trash or recycle bin. Deletion is blocked for secret files (.env*, *.pem, *.key, etc.). Use DeleteDirectory instead to remove a whole directory and everything inside it.")]
     [ToolEffect(Destructive = true, Idempotent = true, OpenWorld = false)]
     public string DeleteFile(
-        [Description("Workspace-relative file path to delete.")]
+        [Description("Workspace-relative file path to delete.")] [ReadableInAudit]
         string relativePath)
     {
         string path = ResolvePath(relativePath);
@@ -75,7 +77,7 @@ public sealed class WorkspaceOrganiseTools
         "Permanently delete a directory and everything inside it, recursively — there is no undo and no confirmation prompt. Deletion is blocked if the directory contains any secret file anywhere inside it (.env*, *.pem, *.key, etc.), the same protection DeleteFile applies to a single file. Use this only when the user has clearly asked to remove an entire folder; prefer DeleteFile for a single file so sibling files aren't lost by accident.")]
     [ToolEffect(Destructive = true, Idempotent = true, OpenWorld = false)]
     public string DeleteDirectory(
-        [Description("Workspace-relative directory path to delete.")]
+        [Description("Workspace-relative directory path to delete.")] [ReadableInAudit]
         string relativePath)
     {
         string path = ResolvePath(relativePath);
@@ -103,9 +105,9 @@ public sealed class WorkspaceOrganiseTools
         "Rename or move a file or directory within the workspace by resolving both the current and new path and performing the move. It fails if the destination path already exists (no overwrite) or if the source is a blocked sensitive file; missing parent directories for the destination are created automatically. Works on both files and directories — the same tool handles either.")]
     [ToolEffect(Destructive = false, Idempotent = true, OpenWorld = false)]
     public string RenameFileOrDirectory(
-        [Description("Workspace-relative path of the file/directory to rename.")]
+        [Description("Workspace-relative path of the file/directory to rename.")] [ReadableInAudit]
         string currentPath,
-        [Description("New name (can be relative path with directories, e.g., 'newdir/newname.txt').")]
+        [Description("New name (can be relative path with directories, e.g., 'newdir/newname.txt').")] [ReadableInAudit]
         string newPath)
     {
         string oldPath = ResolvePath(currentPath);
@@ -155,9 +157,9 @@ public sealed class WorkspaceOrganiseTools
         "Copy a single file to a new workspace-relative location, creating missing parent directories for the destination automatically. It fails if the destination already exists (no overwrite) or if the source file is missing. Copying is blocked if either the source or the destination is a secret file (.env*, *.pem, *.key, etc.), the same protection the other write tools apply. This only copies files, not directories — there is no recursive directory-copy tool.")]
     [ToolEffect(Destructive = false, Idempotent = true, OpenWorld = false)]
     public string CopyFile(
-        [Description("Workspace-relative path of the file to copy.")]
+        [Description("Workspace-relative path of the file to copy.")] [ReadableInAudit]
         string sourcePath,
-        [Description("Workspace-relative path for the copy (can include subdirectories).")]
+        [Description("Workspace-relative path for the copy (can include subdirectories).")] [ReadableInAudit]
         string destinationPath)
     {
         string source = ResolvePath(sourcePath);

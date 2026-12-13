@@ -5,10 +5,12 @@ using LouisAgent.Abstractions.Measures;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Messages.Holes.Files;
 using LouisAgent.Abstractions.Tools;
+using LouisAgent.Abstractions.Tools.Audit;
 using LouisAgent.Packs.Files.Messages;
 using LouisAgent.Packs.Files.Messages.Holes.Files;
 
 namespace LouisAgent.Packs.Files;
+
 /// <summary>A file's content in and out, one of the files toolset's five classes: read, write, append.</summary>
 public sealed class WorkspaceFileTools
 {
@@ -32,7 +34,7 @@ public sealed class WorkspaceFileTools
         """)]
     [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string ReadWorkspaceFile(
-        [Description("Workspace-relative file path.")]
+        [Description("Workspace-relative file path.")] [ReadableInAudit]
         string relativePath)
     {
         string path = ResolvePath(relativePath);
@@ -65,7 +67,7 @@ public sealed class WorkspaceFileTools
         """)]
     [ToolEffect(Destructive = true, Idempotent = true, OpenWorld = false)]
     public string WriteWorkspaceFile(
-        [Description("Workspace-relative file path to create or update.")]
+        [Description("Workspace-relative file path to create or update.")] [ReadableInAudit]
         string relativePath,
         [Description("UTF-8 file contents: the whole file, or the first chunk of a large one.")]
         string content)
@@ -97,7 +99,7 @@ public sealed class WorkspaceFileTools
         """)]
     [ToolEffect(Destructive = false, Idempotent = false, OpenWorld = false)]
     public string AppendToFile(
-        [Description("Workspace-relative file path.")]
+        [Description("Workspace-relative file path.")] [ReadableInAudit]
         string relativePath,
         [Description("Text content to append.")]
         string content)

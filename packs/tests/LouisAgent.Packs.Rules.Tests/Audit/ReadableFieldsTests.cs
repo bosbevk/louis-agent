@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using LouisAgent.Abstractions.Packs;
 using LouisAgent.Abstractions.Tools;
 using LouisAgent.Abstractions.Tools.Audit;
@@ -10,19 +11,39 @@ using Microsoft.Extensions.FileProviders;
 namespace LouisAgent.Packs.Rules.Tests.Audit;
 
 /// <summary>
-/// No pack keeps any of its tools' arguments readable in the audit record yet: every value is kept as a keyed hash,
-/// read from each tool's function as the engine makes it.
+/// Every argument a pack's tools keep readable in the audit record is listed in a sorted file beside this test, one
+/// line each, read from each tool's function as the engine makes it. Every other value is kept as a keyed hash.
 /// </summary>
 public class ReadableFieldsTests
 {
-    /// <summary>No tool of any pack keeps an argument readable.</summary>
+    /// <summary>
+    /// The fields the packs mark are the golden's lines. The update switch of the other golden files is never read
+    /// here: a field kept readable is a security contract, so the file is edited by hand in the commit that marks it.
+    /// </summary>
     [Test]
-    public void NoPackTool_KeepsAnArgumentReadable() => Assert.That(ReadableIn(EveryPack.All), Is.Empty);
+    public void EveryReadableField_IsInTheGolden()
+    {
+        string golden = Beside("ReadableFields.golden.txt");
+        var pinned = File.ReadAllLines(golden).Where(line => line.Length > 0).ToList();
+        var found = ReadableIn(EveryPack.All).Order(StringComparer.Ordinal).ToList();
+        string kept = Path.Combine(Path.GetTempPath(), "louis-agent-audit", Path.GetFileName(golden));
+        Directory.CreateDirectory(Path.GetDirectoryName(kept)!);
+        File.WriteAllLines(kept, found);
+
+        var added = found.Except(pinned).Select(line => $"added: {line}");
+        var removed = pinned.Except(found).Select(line => $"removed: {line}");
+        Assert.That(string.Join(Environment.NewLine, added.Concat(removed)), Is.Empty,
+            $"the list the packs keep readable changed; what this build finds is in {kept}");
+    }
 
     /// <summary>A tool that keeps an argument readable is found, named by its pack, its tool and the field.</summary>
     [Test]
     public void AToolThatKeepsAnArgumentReadable_IsFound() =>
         Assert.That(ReadableIn([new PlantedPack()]), Is.EqualTo(new[] { "planted: PlantedTools.Switch: branch" }));
+
+    /// <summary>A file beside this test's source.</summary>
+    private static string Beside(string name, [CallerFilePath] string caller = "") =>
+        Path.Combine(Path.GetDirectoryName(caller)!, name);
 
     /// <summary>Each argument these packs' tools keep readable, as "pack: class.method: field".</summary>
     private static IEnumerable<string> ReadableIn(IEnumerable<IAgentPack> packs) =>

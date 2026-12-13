@@ -4,6 +4,7 @@ using System.Text;
 using LouisAgent.Abstractions.Guardrails.Workspace;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Tools;
+using LouisAgent.Abstractions.Tools.Audit;
 using LouisAgent.Abstractions.Tools.Listing;
 using LouisAgent.Packs.Files.Listing;
 using LouisAgent.Packs.Files.Messages;
@@ -67,8 +68,10 @@ public sealed class WorkspaceSearchTools
         [Description("Maximum number of matching lines to return (1-100).")]
         int maxResults = 30,
         [Description("Workspace-relative folder to search in, such as the repository you were given; '.' for all.")]
+        [ReadableInAudit]
         string searchPath = ".",
         [Description("Also search the files the repository's .gitignore leaves out, such as logs and local data.")]
+        [ReadableInAudit]
         bool includeIgnored = false)
     {
         if (string.IsNullOrWhiteSpace(query)) return MessageText.Format(WorkspaceToolMessage.WorkspaceSearchQueryEmpty);
@@ -112,9 +115,10 @@ public sealed class WorkspaceSearchTools
     public string FindFiles(
         [Description("File name pattern (e.g., '*.cs', 'test*.txt'). Use '*' for all files.")]
         string pattern,
-        [Description("Workspace-relative directory to search in; use '.' for entire workspace.")]
+        [Description("Workspace-relative directory to search in; use '.' for entire workspace.")] [ReadableInAudit]
         string searchPath = ".",
         [Description("Also list the files the repository's .gitignore leaves out, such as logs and local data.")]
+        [ReadableInAudit]
         bool includeIgnored = false)
     {
         string directory = _boundary.Resolve(searchPath);

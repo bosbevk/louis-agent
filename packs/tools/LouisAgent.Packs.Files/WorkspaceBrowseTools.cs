@@ -4,6 +4,7 @@ using LouisAgent.Abstractions.Guardrails.Workspace;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Messages.Holes.Files;
 using LouisAgent.Abstractions.Tools;
+using LouisAgent.Abstractions.Tools.Audit;
 using LouisAgent.Abstractions.Tools.Listing;
 using LouisAgent.Packs.Files.Messages;
 using LouisAgent.Packs.Files.Messages.Holes.Directories;
@@ -42,7 +43,7 @@ public sealed class WorkspaceBrowseTools
         """)]
     [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string ListWorkspaceFiles(
-        [Description("Relative directory path to list; use '.' for the project root.")]
+        [Description("Relative directory path to list; use '.' for the project root.")] [ReadableInAudit]
         string relativePath = ".")
     {
         string directory = ResolvePath(relativePath);
@@ -82,7 +83,7 @@ public sealed class WorkspaceBrowseTools
         """)]
     [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string GetFileInfo(
-        [Description("Workspace-relative file path.")]
+        [Description("Workspace-relative file path.")] [ReadableInAudit]
         string relativePath)
     {
         string path = ResolvePath(relativePath);
@@ -109,7 +110,7 @@ public sealed class WorkspaceBrowseTools
         """)]
     [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string ListDirectoryTree(
-        [Description("Workspace-relative path; use '.' for the project root.")]
+        [Description("Workspace-relative path; use '.' for the project root.")] [ReadableInAudit]
         string relativePath = ".",
         [Description("Maximum depth to display (1-5; default 3).")]
         int maxDepth = 3)
@@ -136,7 +137,7 @@ public sealed class WorkspaceBrowseTools
         """)]
     [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string PathExists(
-        [Description("Workspace-relative path to check.")]
+        [Description("Workspace-relative path to check.")] [ReadableInAudit]
         string relativePath)
     {
         string path = ResolvePath(relativePath);
