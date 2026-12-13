@@ -40,7 +40,9 @@ hand back with no plan written. Give each finding on its own: the question, the 
 lean to, what in the plan depends on it, and your research notes with their sources, so the plan can be written
 from them later. The session has each one investigated, puts it to Louis, and sends you his picks; then write the
 plan, with those picks under *Your answers* in his words and dates. A finding met while writing goes the same way:
-stop and hand back, with no half plan saved anywhere.
+stop and hand back, with no half plan saved anywhere. The one exception is a brief that asks for a draft carrying
+its findings: then write the whole plan, with each open finding under *Waiting for you*, its three options and your
+lean, and each step that rests on one naming it, so none of them reads as settled.
 
 You run in the main checkout, on the branch the session that started you is on. Write the plan and its diagrams'
 JSON only where your brief says, which is the planning clone, at `louis-agent/docs/<id>-<short-name>.md`
