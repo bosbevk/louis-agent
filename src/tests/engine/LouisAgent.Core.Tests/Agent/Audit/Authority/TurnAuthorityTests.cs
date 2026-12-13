@@ -2,7 +2,9 @@ using LouisAgent.Abstractions.Sessions;
 using LouisAgent.Abstractions.Tools;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Approvals;
+using LouisAgent.Core.Audit.Records;
 using LouisAgent.Core.Audit.Records.Attribution;
+using LouisAgent.Core.Tests.Agent.Audit.Arguments;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Prompting.Providers;
 using LouisAgent.Core.Usage.Records;
@@ -132,6 +134,42 @@ public class TurnAuthorityTests
         await engine.ProcessPromptAsync(engine.StartConversation(), "read the note");
 
         Assert.That(_sink.Records.Single().Attribution.Principal, Is.EqualTo(AuditPrincipal.Unattributed));
+    }
+
+    /// <summary>A call in a turn its host gave a cause says that cause, and it is written on the line.</summary>
+    [Test]
+    public async Task ACallInATurnWithACause_SaysTheCause()
+    {
+        AgentEngine engine = Engine(AskBeforeDestructive.Instance);
+
+        using (UsageScope.Begin(tags: new UsageTags(null, null, null, Cause: "nightly-check")))
+            await engine.ProcessPromptAsync(engine.StartConversation(), "read the note");
+
+        AuditEvent.ToolCall line = _sink.Records.Single();
+        Assert.Multiple(() =>
+        {
+            Assert.That(line.Attribution.Cause, Is.EqualTo("nightly-check"));
+            Assert.That(AuditedCall.TextOf(line), Does.Contain("\"cause\":\"nightly-check\""));
+        });
+    }
+
+    /// <summary>
+    /// A turn whose host gave no cause leaves it out of the line, and a session's id is never put in its place.
+    /// </summary>
+    [Test]
+    public async Task ACallInATurnWithNoCause_HasNone_AndNeverTheSessionId()
+    {
+        AgentEngine engine = Engine(AskBeforeDestructive.Instance);
+
+        using (UsageScope.Begin(host: "api", session: "s-9", turn: 1))
+            await engine.ProcessPromptAsync(engine.StartConversation(), "read the note");
+
+        AuditEvent.ToolCall line = _sink.Records.Single();
+        Assert.Multiple(() =>
+        {
+            Assert.That(line.Attribution.Cause, Is.Null);
+            Assert.That(AuditedCall.TextOf(line), Does.Not.Contain("cause"));
+        });
     }
 
     /// <summary>

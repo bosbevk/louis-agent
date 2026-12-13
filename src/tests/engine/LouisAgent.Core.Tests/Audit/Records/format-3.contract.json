@@ -228,6 +228,13 @@
                   "request"
                 ],
                 "additionalProperties": false
+              },
+              "cause": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "default": null
               }
             },
             "required": [

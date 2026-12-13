@@ -114,7 +114,7 @@ public sealed class UsageScope : IDisposable
         UsageTags merged = tags is null
             ? outerTags
             : new UsageTags(tags.Task ?? outerTags.Task, tags.Run ?? outerTags.Run, tags.Service ?? outerTags.Service,
-                tags.Parent ?? outerTags.Parent, tags.Visitor ?? outerTags.Visitor);
+                tags.Parent ?? outerTags.Parent, tags.Visitor ?? outerTags.Visitor, tags.Cause ?? outerTags.Cause);
         var scope = new UsageScope(outer, purpose, host ?? outer?.Host, session ?? outer?.Session, turn ?? outer?.Turn,
             merged, check ?? outer?.Check);
         CurrentScope.Value = scope;

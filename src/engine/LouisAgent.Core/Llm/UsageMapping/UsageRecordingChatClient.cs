@@ -163,5 +163,6 @@ public sealed class UsageRecordingChatClient(
             Stop: stop,
             PromptHash: promptHash,
             CacheHit: cacheHit ? true : null,
-            Visitor: scope?.Tags.Visitor);
+            Visitor: scope?.Tags.Visitor,
+            Cause: scope?.Tags.Cause);
 }
