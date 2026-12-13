@@ -39,11 +39,18 @@ public class AskAgentFilePairTests
         new(SequencePeer.Servers, Identities, "own-key", new DelegationLimits(), http: new HttpClient(peer.Handler),
             pairs: TestPairs.Host);
 
-    /// <summary>Asks as the guide, in a visitor's turn when the test says, naming the pair given or none.</summary>
+    /// <summary>
+    /// Asks as the guide, naming the pair given or none, in a visitor's turn, which the host always holds to the
+    /// default, or a turn held to the default, when the test says.
+    /// </summary>
     private static async Task<string> AskAsync(SequencePeer peer, string address, string? model = null,
-        string? effort = null, bool visitor = false)
+        string? effort = null, bool visitor = false, bool held = false)
     {
-        using var _ = TurnIdentity.Use(TurnIdentity.Of(Guide) with { IsVisitor = visitor });
+        using var _ = TurnIdentity.Use(TurnIdentity.Of(Guide) with
+        {
+            IsVisitor = visitor,
+            HeldToTheDefault = visitor || held
+        });
         return await Tools(peer).AskAgent(address, "Is a dog allowed?", model, effort);
     }
 
@@ -150,6 +157,25 @@ public class AskAgentFilePairTests
         {
             Assert.That(answer, Does.Not.StartWith("Error"));
             Assert.That(OpenedOn(peer), Is.EqualTo(new[] { " at " }));
+        });
+    }
+
+    /// <summary>
+    /// In a signed-in person's chat, held to the default, the file's pair isn't set aside: one off the default is
+    /// refused, listing the host's pairs, and nothing is opened.
+    /// </summary>
+    [Test]
+    public async Task InAPersonsHeldChat_AFilesPairOffTheDefault_IsRefused()
+    {
+        var peer = new SequencePeer();
+
+        string answer = await AskAsync(peer, "testprod.researcher", held: true);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(answer, Does.StartWith("Error: in this chat other agents are asked only on this server's")
+                .And.Contain("'qwen at off' can't be used").And.Contain(HostPairs));
+            Assert.That(peer.Opened, Is.Empty);
         });
     }
 
@@ -281,7 +307,11 @@ public class AskAgentFilePairTests
         var answers = new List<string>();
         using var _ = SubSessionRegistry.Use(chat);
         using var turn = UsageScope.Begin(session: "sess_guide", turn: 1);
-        using var who = TurnIdentity.Use(TurnIdentity.Of(Guide) with { IsVisitor = visitor });
+        using var who = TurnIdentity.Use(TurnIdentity.Of(Guide) with
+        {
+            IsVisitor = visitor,
+            HeldToTheDefault = visitor
+        });
         foreach (var (model, effort) in pairs)
             answers.Add(await tools.AskAgent(address, "Is a dog allowed?", model, effort));
         return answers;

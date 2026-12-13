@@ -243,6 +243,31 @@ public class LookupAskTests
     }
 
     /// <summary>
+    /// A turn held to the default whose lookup agent runs on another of the host's pairs is refused, naming the
+    /// lookup agent and its pair, and nothing is sent.
+    /// </summary>
+    [Test]
+    public async Task AHeldTurn_ALookupAgentOffTheDefault_IsRefused_WithoutANetworkCall()
+    {
+        var creates = new List<JsonDocument>();
+        var handler = Peer(creates);
+        var cascade = new Dictionary<string, IReadOnlyList<string>> { ["*"] = ["anthropic"] };
+        string answer;
+
+        using (CooksTurn())
+        using (TurnIdentity.Use(TurnIdentity.Of(Testprod) with { HeldToTheDefault = true }))
+            answer = await Tools(handler, cascade).AskLookupAgent(Address, "FetchUrl", "a page");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(answer, Is.EqualTo($"""
+                                            Error: '{Address}' runs on 'haiku at low', and in this chat agents run only on this server's default, so nothing was asked.
+                                            """));
+            Assert.That(handler.Requests, Is.Empty);
+        });
+    }
+
+    /// <summary>
     /// A lookup agent's answer reads the same whatever it used: on a replay its usage is zero, and the subagent's next
     /// request must still match its recording.
     /// </summary>

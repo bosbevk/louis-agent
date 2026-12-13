@@ -46,7 +46,7 @@ internal sealed class AgentConversations(PeerSession session, TimeSpan timeout)
             return null;
         if (open.Pair is { } own && own != ask.Pair)
         {
-            var keptOn = new KeptOnAnotherPairHoles(ask.Agent.Address.ToString(), own.Text);
+            var keptOn = new AgentPairHoles(ask.Agent.Address.ToString(), own.Text);
             return MessageText.Format(ModelPairToolMessage.KeptOnAnotherPair, keptOn);
         }
 

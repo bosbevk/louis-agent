@@ -26,8 +26,9 @@ internal sealed record AskedPair(ModelPair? Pair, string? Refusal)
 
     /// <summary>
     /// Reads the pair an ask of this address runs on, given the agent it reaches here, if any. A pair named for an
-    /// agent on this host must be one of its pairs, and in a visitor's turn the default; an agent on another server
-    /// gets the pair as given, for that server to answer; an address that reaches no agent is left to its own refusal.
+    /// agent on this host must be one of its pairs, and in a turn held to the default the default; an agent on another
+    /// server gets the pair as given, for that server to answer; an address that reaches no agent is left to its own
+    /// refusal.
     /// </summary>
     public static AskedPair Read(AgentAddress address, string? model, string? effort, ModelPairs pairs,
         ModelPair? kept, AddressedAgent? here)
@@ -71,7 +72,8 @@ internal sealed record AskedPair(ModelPair? Pair, string? Refusal)
 
     /// <summary>
     /// The pair an ask that names none runs on: none for an agent on another server, whose own default runs; else its
-    /// file's, set aside in a visitor's turn, where the default runs; and with no file pair, the reason.
+    /// file's, set aside in a visitor's turn, where the default runs, and refused off the default in any other held
+    /// turn; and with no file pair, the reason.
     /// </summary>
     private static AskedPair Own(AgentAddress address, ModelPairs pairs, ModelPair? file)
     {
@@ -86,7 +88,7 @@ internal sealed record AskedPair(ModelPair? Pair, string? Refusal)
     }
 
     /// <summary>
-    /// The pair, once an agent on this host is known to run it and a visitor's turn asks only on the default.
+    /// The pair, once an agent on this host is known to run it and a turn held to the default asks only on it.
     /// </summary>
     private static AskedPair Checked(AgentAddress address, ModelPair pair, ModelPairs pairs)
     {
@@ -96,10 +98,10 @@ internal sealed record AskedPair(ModelPair? Pair, string? Refusal)
             return Refused(ModelPairToolMessage.PairNotHere, notHere);
         }
 
-        if (TurnIdentity.Current is { IsVisitor: true } && !pairs.IsDefault(pair))
+        if (TurnIdentity.Current is { HeldToTheDefault: true } && !pairs.IsDefault(pair))
         {
-            var offTheDefault = new PairNotForVisitorsHoles(pair.Text, pairs.Text);
-            return Refused(ModelPairToolMessage.PairNotForVisitors, offTheDefault);
+            var offTheDefault = new PairHeldToTheDefaultHoles(pair.Text, pairs.Text);
+            return Refused(ModelPairToolMessage.PairHeldToTheDefault, offTheDefault);
         }
 
         return new AskedPair(pair, null);

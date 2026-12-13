@@ -39,7 +39,8 @@ public class AskAgentPairTests
             pairs: TestPairs.Host);
 
     /// <summary>
-    /// Asks as the guide, in its own turn, or a visitor's turn or one held to the default with it when the test says.
+    /// Asks as the guide, in its own turn, or with it a visitor's turn, which the host always holds to the default, or
+    /// a turn held to the default, when the test says.
     /// </summary>
     private static async Task<string> AskAsync(StubHandler handler, string address, string? model, string? effort,
         bool visitor = false, bool held = false)
@@ -47,7 +48,7 @@ public class AskAgentPairTests
         var guide = TurnIdentity.Of(Guide) with
         {
             IsVisitor = visitor,
-            HeldToTheDefault = held
+            HeldToTheDefault = visitor || held
         };
         using var _ = TurnIdentity.Use(guide);
         return await Tools(handler).AskAgent(address, "Is a dog allowed?", model, effort);
@@ -175,19 +176,21 @@ public class AskAgentPairTests
     }
 
     /// <summary>
-    /// In a visitor's turn another pair of the host's is refused, listing its pairs with the default marked, and no
-    /// request is sent.
+    /// In a turn held to the default, a visitor's or a signed-in person's, another pair of the host's is refused,
+    /// listing its pairs with the default marked, and no request is sent.
     /// </summary>
-    [Test]
-    public async Task AVisitorsTurn_NamingAnotherPair_SendsNothing()
+    [TestCase(true, false)]
+    [TestCase(false, true)]
+    public async Task AHeldTurn_NamingAnotherPair_SendsNothing(bool visitor, bool held)
     {
         var handler = Peer();
 
-        string answer = await AskAsync(handler, "testprod", "qwen", "off", visitor: true);
+        string answer = await AskAsync(handler, "testprod", "qwen", "off", visitor, held);
 
         Assert.Multiple(() =>
         {
-            Assert.That(answer, Does.StartWith("Error").And.Contain("visitor").And.Contain(HostPairs));
+            Assert.That(answer, Does.StartWith("Error: in this chat other agents are asked only on this server's")
+                .And.Contain("'qwen at off' can't be used").And.Contain(HostPairs));
             Assert.That(handler.Requests, Is.Empty);
         });
     }
