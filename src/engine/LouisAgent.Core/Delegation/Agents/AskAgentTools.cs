@@ -176,8 +176,8 @@ public sealed class AskAgentTools(
             return notThere;
         // A lookup agent answers once, on its own limits: it never takes one of the turn's three asks, nor is it kept.
         if (agent.Kind == AddressKind.Lookup)
-            return await _lookups.AskAsync(agent, tool, new SendMessageRequest(message, forwarded), stronger, peer,
-                name, cancellationToken);
+            return await _lookups.AskAsync(agent, tool, AgentAsks.MessageFor(agent, message, forwarded), stronger,
+                peer, name, cancellationToken);
 
         // The call that asked goes with it, so a host can show the agent's work under it.
         var ask = new AgentConversations.Ask(agent, asked.Pair, AgentAsks.MessageFor(agent, message, forwarded),
