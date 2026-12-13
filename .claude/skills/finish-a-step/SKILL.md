@@ -83,6 +83,10 @@ The step's test passes. This takes it to a commit. Four stops come first.
   among them when the step changes a `.cs`, `.razor` or `.csproj` file anywhere under `src/`, `packs/` or
   `demos/`, an edit or a deletion too, since its repo rules and their ratchets read those trees (`FolderSizeTests`,
   `HostMessageEnumTests`, `CommentsSayWhatIsTests`). `/do-a-step` says which tests a step reaches.
+- **A test that walks the repo and fails in files the step never touched: run `git worktree list` first.** A
+  worktree under `.claude/worktrees/` (a review or a subagent's) is a second copy of the tree inside the checkout,
+  so a walk finds a project twice ("Sequence contains more than one element") or flags the copy's files. A clean
+  one this session made is removed with `git worktree remove`, and the tests run again before any code is read.
 - **After a Sass change, the sheet is compiled again before a test reads it.** A theme's tests read the CSS that
   the build of `LouisAgent.Web.Themes` wrote, the framework's names among it. So a step that changed a `.scss`
   file, the framework's too, builds that project and then runs `LouisAgent.Web.Themes.Tests` without `--no-build`.
