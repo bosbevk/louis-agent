@@ -16,7 +16,8 @@ A design choice is never Claude's call. Four stops come first.
 4. **Research before you ask, by the investigator first.** A finding put without research is a guess. Every
    finding, in a plan, a step or anything else, goes to the `investigator` agent before Louis sees it, without
    being asked; its recommendation becomes the card's first option. The repo may already hold the thing you were
-   about to build, and then the first option is to use it.
+   about to build, and then the first option is to use it. Start it on the model and effort the finding's difficulty
+   names (*Which model investigates it*), both passed and said in its brief with the reason.
 
 ## Is it a finding?
 
@@ -62,6 +63,22 @@ The order matters. The research comes before anything is said, so the recommenda
 4. **Recommend one, from the research.** Put it first. Say why it fits this case better than the other two, and
    name what you found that points to it. A recommendation with no reason from the research is a guess.
 5. **Wait for his pick.**
+
+## Which model investigates it
+
+The investigator names no model or effort of its own. The session that starts it picks both by how hard the
+finding is, the way a step's implementer is picked, and the brief's first line says which and why (Louis's pick,
+2026-12-13, of three: a table, always Opus at high, or Opus with medium for a finding marked simple).
+
+| The finding | Model and effort |
+|---|---|
+| A name, a layout, a doc's wording or where a section of the docs goes, that touches no code path, even where a docs rule governs it | Sonnet 5.5, medium |
+| A claim about what code does, the engine, a boundary, a choice an ADR or a design rule would have to change, a review's finding, a package, or a choice that changes a plan he approved | Opus 5.5, high |
+| Any finding, only when Louis names it | Fable 5.2 |
+
+A finding that fits no row takes Opus at high: how hard a finding is often shows only once it is investigated, and
+three of four in CL81 that looked small rested on a false claim. An answer from Sonnet that rests
+on a claim it couldn't check is run again at Opus high before it reaches a card.
 
 ## What Louis has already said he prefers
 
