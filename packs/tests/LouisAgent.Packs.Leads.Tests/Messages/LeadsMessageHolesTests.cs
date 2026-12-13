@@ -13,7 +13,8 @@ public class LeadsMessageHolesTests
     [Test]
     public void EveryMessageWithHoles_NamesItsRecord()
     {
-        Type[] messageEnums = [typeof(LeadsToolMessage)];
+        Type[] messageEnums =
+            [typeof(LeadsToolMessage), typeof(LeadsErrorMessage), typeof(LeadsLogMessage), typeof(LeadsMailText)];
 
         Assert.That(MessageHoles.FindProblems(messageEnums), Is.Empty);
         var missing = MessageHoles.FindMissing(messageEnums);

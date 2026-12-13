@@ -1,5 +1,6 @@
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Packs.Leads.Messages;
+using LouisAgent.Packs.Leads.Messages.Holes.Mail;
 
 namespace LouisAgent.Packs.Leads.Sending;
 
@@ -11,22 +12,26 @@ namespace LouisAgent.Packs.Leads.Sending;
 public sealed record ResendMessage(string From, IReadOnlyList<string> To, string Subject, string Text)
 {
     /// <summary>
-    /// The mail for a lead: one line a subject, the three fields and the time as the body; a demonstration's
-    /// (F127.2) marked a demo in both.
+    /// The mail for a lead: one line a subject, the three fields and the time as the body; a demonstration's is
+    /// marked a demo in both.
     /// </summary>
     public static ResendMessage Of(Lead lead, LeadsOptions options)
     {
-        bool demo = lead.Demonstration;
-        var fields = new
+        string at = lead.At.ToString("u");
+
+        if (lead.Demonstration)
         {
-            lead.Identity,
-            lead.Name,
-            lead.Contact,
-            lead.Wants,
-            At = lead.At.ToString("u")
-        };
+            var demoSubjectHoles = new DemoMailSubjectHoles(lead.Identity, lead.Name);
+            var demoBodyHoles = new DemoMailBodyHoles(lead.Identity, lead.Name, lead.Contact, lead.Wants, at);
+            return new ResendMessage(options.From, [options.To!],
+                MessageText.Format(LeadsMailText.DemoSubject, demoSubjectHoles),
+                MessageText.Format(LeadsMailText.DemoBody, demoBodyHoles));
+        }
+
+        var subjectHoles = new MailSubjectHoles(lead.Name);
+        var bodyHoles = new MailBodyHoles(lead.Name, lead.Contact, lead.Wants, at);
         return new ResendMessage(options.From, [options.To!],
-            MessageText.Format(demo ? LeadsMailText.DemoSubject : LeadsMailText.Subject, fields),
-            MessageText.Format(demo ? LeadsMailText.DemoBody : LeadsMailText.Body, fields));
+            MessageText.Format(LeadsMailText.Subject, subjectHoles),
+            MessageText.Format(LeadsMailText.Body, bodyHoles));
     }
 }

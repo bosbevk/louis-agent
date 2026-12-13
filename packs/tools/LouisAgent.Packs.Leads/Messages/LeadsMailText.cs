@@ -1,4 +1,6 @@
 using System.ComponentModel;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Packs.Leads.Messages.Holes.Mail;
 
 namespace LouisAgent.Packs.Leads.Messages;
 
@@ -10,17 +12,21 @@ namespace LouisAgent.Packs.Leads.Messages;
 public enum LeadsMailText
 {
     [Description("Lead from the site: {Name}")]
+    [Holes(typeof(MailSubjectHoles))]
     Subject,
 
     [Description(
         "Name: {Name}\nReach them: {Contact}\nWants: {Wants}\nAt: {At}\n\nSent by the guide on louis-agent.dev.")]
+    [Holes(typeof(MailBodyHoles))]
     Body,
 
     [Description("[demo] {Identity}: {Name}")]
+    [Holes(typeof(DemoMailSubjectHoles))]
     DemoSubject,
 
     [Description(
         "Name: {Name}\nReach them: {Contact}\nWants: {Wants}\nAt: {At}\n\nSent from a showroom demo on " +
         "louis-agent.dev: someone tried {Identity}'s agent, a demonstration business.")]
+    [Holes(typeof(DemoMailBodyHoles))]
     DemoBody,
 }

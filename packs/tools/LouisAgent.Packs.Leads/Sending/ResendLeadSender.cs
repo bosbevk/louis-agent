@@ -2,11 +2,12 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Packs.Leads.Messages;
+using LouisAgent.Packs.Leads.Messages.Holes;
 
 namespace LouisAgent.Packs.Leads.Sending;
 
 /// <summary>
-/// Sends a lead through Resend's HTTP API (F112, Louis's pick C): one JSON post with the key as a bearer token, and
+/// Sends a lead through Resend's HTTP API : one JSON post with the key as a bearer token, and
 /// no package between us and the wire.
 /// </summary>
 /// <remarks>
@@ -36,11 +37,7 @@ public sealed class ResendLeadSender(HttpClient http, LeadsOptions options) : IL
 
         // The service's own words come back with the status, so the reason reaches the model as text.
         string body = await response.Content.ReadAsStringAsync(cancellationToken);
-        throw new HttpRequestException(MessageText.Format(LeadsErrorMessage.ServiceSaidNo,
-            new
-            {
-                Status = (int)response.StatusCode,
-                Body = body
-            }));
+        var refusalHoles = new ServiceSaidNoHoles((int)response.StatusCode, body);
+        throw new HttpRequestException(MessageText.Format(LeadsErrorMessage.ServiceSaidNo, refusalHoles));
     }
 }

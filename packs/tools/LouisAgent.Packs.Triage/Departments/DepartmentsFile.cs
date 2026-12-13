@@ -1,5 +1,6 @@
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Packs.Triage.Messages;
+using LouisAgent.Packs.Triage.Messages.Holes.Departments;
 using YamlDotNet.Serialization;
 using YamlDotNet.Serialization.NamingConventions;
 
@@ -32,13 +33,10 @@ public static class DepartmentsFile
         var names = new HashSet<string>(StringComparer.Ordinal);
         foreach (var department in departments)
         {
-            if (!PlainId.Is(department.Name) || !names.Add(department.Name))
-                throw new InvalidDataException(MessageText.Format(TriageToolMessage.BadDepartment,
-                    new
-                    {
-                        Name = department.Name,
-                        File = yamlPath
-                    }));
+            if (PlainId.Is(department.Name) && names.Add(department.Name)) continue;
+
+            var refusedHoles = new BadDepartmentHoles(department.Name, yamlPath);
+            throw new InvalidDataException(MessageText.Format(TriageToolMessage.BadDepartment, refusedHoles));
         }
 
         return departments;
@@ -60,9 +58,11 @@ public static class DepartmentsFile
 
         /// <summary>The department, every path made absolute against the file's folder.</summary>
         public Department ToDepartment(string folder) =>
-            new(Name.Trim(), Absolute(folder, Repository), Absolute(folder, ErrorLog), Absolute(folder, People));
+            new(Name.Trim(), MakeAbsolute(folder, Repository), MakeAbsolute(folder, ErrorLog),
+                MakeAbsolute(folder, People));
 
-        private static string Absolute(string folder, string path) =>
+        /// <summary>A path as it stands if it is rooted, else made from the file's folder.</summary>
+        private static string MakeAbsolute(string folder, string path) =>
             Path.GetFullPath(Path.IsPathRooted(path) ? path : Path.Combine(folder, path));
     }
 }

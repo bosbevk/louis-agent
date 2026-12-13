@@ -1,4 +1,6 @@
 using System.ComponentModel;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Packs.Leads.Messages.Holes.Log;
 
 namespace LouisAgent.Packs.Leads.Messages;
 
@@ -7,8 +9,10 @@ namespace LouisAgent.Packs.Leads.Messages;
 public enum LeadsLogMessage
 {
     [Description("Lead (not sent, no mail key): {Name} · {Contact} · {Wants} · {At}")]
+    [Holes(typeof(LeadLoggedHoles))]
     Logged,
 
     [Description("Demo lead (not sent, no mail key): {Name} · {Contact} · {Wants} · {At}")]
+    [Holes(typeof(DemoLeadLoggedHoles))]
     LoggedDemo,
 }

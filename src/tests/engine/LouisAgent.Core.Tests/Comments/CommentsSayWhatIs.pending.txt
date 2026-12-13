@@ -65,8 +65,6 @@ packs/tools/LouisAgent.Packs.Files/Documents/MarkdownTable.cs
 packs/tools/LouisAgent.Packs.Files/SearchHit.cs
 packs/tools/LouisAgent.Packs.Leads/Messages/LeadsMailText.cs
 packs/tools/LouisAgent.Packs.Leads/Sending/Lead.cs
-packs/tools/LouisAgent.Packs.Leads/Sending/ResendLeadSender.cs
-packs/tools/LouisAgent.Packs.Leads/Sending/ResendMessage.cs
 packs/tools/LouisAgent.Packs.Site/SitePack.cs
 packs/tools/LouisAgent.Packs.Site/Tools/Cards/OfferChoice.cs
 packs/tools/LouisAgent.Packs.Triage/Feed/IErrorFeed.cs
