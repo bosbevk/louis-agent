@@ -83,8 +83,8 @@ input. An existing one is replaced as the code is touched, never in a sweep.
   switch ending `_ => throw new ArgumentOutOfRangeException(…)`. A touched page converts.
 - **A choice is an enum.** A value from a fixed set is an enum. It is parsed once, where it enters, with
   `SettingChoice.TryParse` (`LouisAgent.Choices`: case ignored, aliases, never a number). It is written with
-  `.Wire()`, the text on `[WireName]`, never `ToString()`. Code switches on the enum, and the "supported" list
-  comes from it.
+  `.Wire()`, the text on `[WireName]`, never `ToString()`, which `WireTextTests` finds in the compiled code. Code
+  switches on the enum, and the "supported" list comes from it.
 - **A name that repeats is an enum too**: a toolset, a role, a mode. Each pluggable project (pack, identity, eval
   set) keeps its own copy, and the rest share one. Wire names stay as they are.
 - **No message text inline.** Exceptions, log lines, tool results and user text are message enum members with a

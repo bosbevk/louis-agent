@@ -477,7 +477,6 @@ src/tests/engine/LouisAgent.Core.Tests/Prompting/SkillFilesTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Prompting/SkillsLayoutTests.cs
 src/tests/engine/LouisAgent.Core.Tests/RepeatedNames/NameScanTests.cs
 src/tests/engine/LouisAgent.Core.Tests/RepeatedNames/Scanning/CodeOnly.cs
-src/tests/engine/LouisAgent.Core.Tests/RepeatedNames/Scanning/EnumToStringScan.cs
 src/tests/engine/LouisAgent.Core.Tests/RepeatedNames/Scanning/NotAToolset.cs
 src/tests/engine/LouisAgent.Core.Tests/RepeatedNames/Scanning/SourceTree.cs
 src/tests/engine/LouisAgent.Core.Tests/RepeatedNames/Scanning/StringLiterals.cs
