@@ -9,8 +9,14 @@ namespace LouisAgent.Packs.DotNet.Tests.Messages;
 /// </summary>
 public class DotNetMessageHolesTests
 {
-    /// <summary>Each of the .NET toolset's texts with holes has a matching record.</summary>
+    /// <summary>Each of the .NET toolset's texts with holes names a record that matches its holes.</summary>
     [Test]
-    public void EveryMessageWithHoles_NamesItsRecord() =>
-        Assert.That(MessageHoles.FindProblems([typeof(DotNetToolMessage)]), Is.Empty);
+    public void EveryMessageWithHoles_NamesItsRecord()
+    {
+        Type[] messageEnums = [typeof(DotNetToolMessage)];
+
+        Assert.That(MessageHoles.FindProblems(messageEnums), Is.Empty);
+        var missing = MessageHoles.FindMissing(messageEnums);
+        Assert.That(missing, Is.Empty, string.Join(Environment.NewLine, missing));
+    }
 }

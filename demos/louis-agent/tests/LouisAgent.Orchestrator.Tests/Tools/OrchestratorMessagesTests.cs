@@ -1,5 +1,3 @@
-using System.Reflection;
-using LouisAgent.Abstractions.Messages;
 using LouisAgent.Orchestrator.Messages;
 using LouisAgent.Abstractions.Testing.Messages;
 
@@ -13,22 +11,20 @@ public class OrchestratorMessagesTests
     [Test]
     public void EveryHolesRecord_MatchesItsTemplate()
     {
-        var problems = MessageHoles.FindProblems([typeof(OrchestratorToolMessage), typeof(OrchestratorLogMessage)]);
+        var problems = MessageHoles.FindProblems(
+            [typeof(OrchestratorToolMessage), typeof(OrchestratorLogMessage), typeof(OrchestratorErrorMessage)]);
 
         Assert.That(problems, Is.Empty);
     }
 
-    /// <summary>Every answer to the model with holes names its record, so none is filled by another's.</summary>
+    /// <summary>Every tool and error text with holes names its record, so none is filled by another's.</summary>
     [Test]
     public void EveryToolMessageWithHoles_NamesItsRecord()
     {
-        var missing = Enum.GetValues<OrchestratorToolMessage>()
-            .Where(member => MessageText.Holes(MessageText.Template(member)).Any())
-            .Where(member => typeof(OrchestratorToolMessage).GetField(member.ToString())!
-                .GetCustomAttribute<HolesAttribute>() is null)
-            .Select(member => member.ToString())
-            .ToList();
+        Type[] messageEnums = [typeof(OrchestratorToolMessage), typeof(OrchestratorErrorMessage)];
 
-        Assert.That(missing, Is.Empty);
+        var missing = MessageHoles.FindMissing(messageEnums);
+
+        Assert.That(missing, Is.Empty, string.Join(Environment.NewLine, missing));
     }
 }

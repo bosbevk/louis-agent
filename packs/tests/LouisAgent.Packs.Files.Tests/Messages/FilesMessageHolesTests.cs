@@ -10,8 +10,14 @@ namespace LouisAgent.Packs.Files.Tests.Messages;
 /// </summary>
 public class FilesMessageHolesTests
 {
-    /// <summary>The workspace's texts and the documents' each have a matching holes record.</summary>
+    /// <summary>The workspace's texts and the documents' each name a record that matches their holes.</summary>
     [Test]
-    public void EveryMessageWithHoles_NamesItsRecord() =>
-        Assert.That(MessageHoles.FindProblems([typeof(WorkspaceToolMessage), typeof(DocumentToolMessage)]), Is.Empty);
+    public void EveryMessageWithHoles_NamesItsRecord()
+    {
+        Type[] messageEnums = [typeof(WorkspaceToolMessage), typeof(DocumentToolMessage)];
+
+        Assert.That(MessageHoles.FindProblems(messageEnums), Is.Empty);
+        var missing = MessageHoles.FindMissing(messageEnums);
+        Assert.That(missing, Is.Empty, string.Join(Environment.NewLine, missing));
+    }
 }

@@ -555,7 +555,6 @@ src/tests/hosts/LouisAgent.Api.Tests/Endpoints/Git/Output/GitOutputParserTests.c
 src/tests/hosts/LouisAgent.Api.Tests/Endpoints/Routing/Access/AgentKeyGateSignInTests.cs
 src/tests/hosts/LouisAgent.Api.Tests/Endpoints/Routing/ApiRoutesSnapshotTests.cs
 src/tests/hosts/LouisAgent.Api.Tests/Endpoints/Routing/ApiStartupTests.cs
-src/tests/hosts/LouisAgent.Api.Tests/Messages/ApiErrorMessageHolesTests.cs
 src/tests/hosts/LouisAgent.Api.Tests/Sessions/ApiRoleNamingTests.cs
 src/tests/hosts/LouisAgent.Api.Tests/Sessions/DelegationToolsetsTests.cs
 src/tests/hosts/LouisAgent.Api.Tests/Sessions/Opening/SessionRequestTests.cs
