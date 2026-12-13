@@ -297,7 +297,15 @@ like any other, of the kind replay, with `ReplayOf` naming the live run, in a fi
 What the agent's tools answered is played back too, so a replay never reads the world again: a doc that changed
 since the live run, or a file that has gone, hands the model what it got then. So is what the engine told a turn
 about the agents it asked, when someone wrote in one's window since: the live turn's notes are kept by the turn's
-number, and its replay is handed the same notes without asking any server. A recording answers only the request
+number, and its replay is handed the same notes without asking any server.
+
+An asked agent never runs in a replay either, since the ask's answer is played back whole. Its session's start still
+reaches the transcript, though. While the live call ran, the engine kept the `message_start` of each session the call
+opened beside the call's answer, and the replay streams it again inside a `sub_session` event under the same call. So
+the transcript's `RanOn` lists the pair each asked agent ran on in the live run, and `asked-on` checks it as it did
+live. An older recording, with no starts beside its answers, plays as it did and leaves `RanOn` empty.
+
+A recording answers only the request
 it was made from. When a prompt, a tool or a criterion's words have changed, it holds no answer, and the replay
 stops as could not finish: the recording is out of date and a live run is needed. The agent's miss ends its turn in the stream's `replay_miss_error`, which the player turns into a
 `RecordingOutOfDateException`, the one place a harness failure is told apart from the agent's own error; the judge's

@@ -38,6 +38,12 @@ A window no earlier turn asked stops the run as could not finish, naming the age
 window, since the business's answers are played back and it never runs: the guide's turn after it gets what the live
 run told it, from the recording.
 
+An asked agent never runs in a replay, but the start of its session still shows. When the live run asked it, the
+recording kept the event its session opened with, which names the model and effort it ran on, beside the ask's
+answer. The replay streams that start again under the same call, so a fact such as `asked-on haiku at low` checks
+the pair the asked agent ran on in the live run, as it did live. A recording made before these starts were kept
+plays as before, with no pair to check.
+
 Every eval route asks for the admin key, `Api:Admin:Key`, or `Api:ApiKey` when there is none. Read it from the
 site's store into your shell without printing it:
 

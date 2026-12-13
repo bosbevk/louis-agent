@@ -1,22 +1,20 @@
+using System.Collections.Concurrent;
 using System.Text.Json;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Agent.Messages;
 using LouisAgent.Core.Agent.Messages.Holes.Replay;
-using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Sessions.Replay;
 using LouisAgent.Core.Sessions.Replay.Store;
+using LouisAgent.Core.Sessions.SubSessions;
 using Microsoft.Extensions.AI;
 
 namespace LouisAgent.Core.Agent.Replay;
 
 /// <summary>
 /// A tool whose answers are recorded on a live run and played back on a free replay, so a replay never reads the
-/// world again: a doc that changed since, or a page, can't change what the model is handed. While the session's trial
-/// records, it runs the tool and saves what it answered, or the message it failed with, under the tool's name, the
-/// model's id for the call and its arguments. While the trial replays the model too, it answers from the recording of
-/// that call and never runs the tool; a call the recording never saw is a <see cref="ToolReplayMissException"/>.
-/// Any other time, a replay with a live model included, the tool runs as it is.
+/// world again: a doc that changed since, or a page, can't change what the model is handed. A call that asked another
+/// agent keeps that agent's start beside its answer, so a replay still shows which model and effort it ran on.
 /// </summary>
 /// <remarks>
 /// Decorator (Gang of Four), on Microsoft.Extensions.AI's own <see cref="DelegatingAIFunction"/>, which hands the
@@ -52,7 +50,10 @@ public sealed class RecordedTool(AIFunction inner, ReplayStore store) : Delegati
     /// </summary>
     public string? PlayingBack() => ReplayTrial.PlayingBackTheModel?.Of;
 
-    /// <summary>Records, plays back or just runs the call, by what the session's trial is doing.</summary>
+    /// <summary>
+    /// Records the call while the session's trial records, plays it back while the trial replays the model too, and
+    /// otherwise just runs it, a replay with a live model included.
+    /// </summary>
     protected override async ValueTask<object?> InvokeCoreAsync(AIFunctionArguments arguments,
         CancellationToken cancellationToken)
     {
@@ -70,16 +71,29 @@ public sealed class RecordedTool(AIFunction inner, ReplayStore store) : Delegati
     private ReplayAsk AskOf(AIFunctionArguments arguments)
     {
         var written = new Dictionary<string, object?>(arguments);
-        string? call = FunctionInvokingChatClient.CurrentContext?.CallContent.CallId;
-        var key = new ToolKey(Name, call, JsonSerializer.Serialize(written, Compact));
+        var key = new ToolKey(Name, CallId, JsonSerializer.Serialize(written, Compact));
         return ReplayAsk.Of(ReplayKind.Tool, key);
     }
 
-    /// <summary>Runs the tool, saves what it answered or why it failed, and hands the answer on as it is.</summary>
+    /// <summary>The model's id for the call the tool loop is running, which the call's sub-sessions are tagged with.</summary>
+    private static string? CallId => FunctionInvokingChatClient.CurrentContext?.CallContent.CallId;
+
+    /// <summary>
+    /// Runs the tool, saves what it answered or why it failed, with the start of each session it opened, and hands the
+    /// answer on as it is.
+    /// </summary>
     private async Task<object?> RecordAsync(string trial, AIFunctionArguments arguments,
         CancellationToken cancellationToken)
     {
         ReplayAsk ask = AskOf(arguments);
+        string? call = CallId;
+        // Every event the call's sub-sessions stream still reaches the host's feed; the starts are kept as well.
+        var starts = new ConcurrentQueue<SubSessionEvent>();
+        using var keeping = SubSessionFeed.ObserveAlongside(seen =>
+        {
+            if (seen.IsStart && seen.ToolUseId == call) starts.Enqueue(seen);
+        });
+
         object? answer;
         try
         {
@@ -94,13 +108,13 @@ public sealed class RecordedTool(AIFunction inner, ReplayStore store) : Delegati
         }
 
         JsonElement saved = JsonSerializer.SerializeToElement(answer, AIJsonUtilities.DefaultOptions);
-        await store.SaveAnswerAsync(trial, ask, saved, cancellationToken);
+        await store.SaveAnswerAsync(trial, ask, saved, starts.IsEmpty ? null : starts.ToList(), cancellationToken);
         return answer;
     }
 
     /// <summary>
-    /// The recorded answer to this call, the tool never run, as the JSON it was: Microsoft's tools hand even text back
-    /// as JSON, so the model reads the same bytes. A recorded failure is thrown again with its message.
+    /// The recorded answer to this call, the tool never run, as the JSON it was, or its failure thrown again; a call
+    /// the recording never saw is a <see cref="ToolReplayMissException"/>.
     /// </summary>
     private async Task<object?> ReplayAsync(string trial, AIFunctionArguments arguments,
         CancellationToken cancellationToken)
@@ -112,6 +126,13 @@ public sealed class RecordedTool(AIFunction inner, ReplayStore store) : Delegati
         }
 
         JsonElement recorded = found.OrThrow(error => new InvalidOperationException(error));
+
+        // The sessions the call opened live start again in the parent's stream, so it shows which model each ran on.
+        if (found is ReplayAnswer<JsonElement>.Answered { SubSessionStarts: var starts })
+            foreach (SubSessionEvent start in starts)
+                SubSessionFeed.Report(start);
+
+        // Microsoft's tools hand even text back as JSON, so handing the JSON on gives the model the same bytes.
         return recorded.ValueKind == JsonValueKind.Null ? null : recorded;
     }
 }

@@ -20,6 +20,20 @@ public static class SubSessionFeed
         return new Restore(previous);
     }
 
+    /// <summary>
+    /// Sends this flow's sub-session events to <paramref name="observer"/> as well as to whoever observes them now,
+    /// until the result is disposed.
+    /// </summary>
+    internal static IDisposable ObserveAlongside(Action<SubSessionEvent> observer)
+    {
+        var current = CurrentObserver.Value;
+        return Observe(subSessionEvent =>
+        {
+            observer(subSessionEvent);
+            current?.Invoke(subSessionEvent);
+        });
+    }
+
     /// <summary>Reports an event to the current observer, if any; a failing observer never breaks the tool.</summary>
     internal static void Report(SubSessionEvent subSessionEvent)
     {
