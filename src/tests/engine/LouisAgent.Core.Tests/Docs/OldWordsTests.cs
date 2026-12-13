@@ -5,7 +5,7 @@ namespace LouisAgent.Core.Tests.Docs;
 /// purpose no file says "specialist" or "minion", and no text the model or a person reads ever does (CL69).
 /// </summary>
 /// <remarks>
-/// It was a ratchet while CL69 ran, as <see cref="WriteUpsTests"/> is: the files that still said the words were
+/// It was a ratchet: the files that still said the words were
 /// listed, and each step took its own off. The list ended empty, so the rule now holds every file; the texts were
 /// held from the first day, since a word the model reads steers what it does.
 /// </remarks>

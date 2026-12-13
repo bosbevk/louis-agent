@@ -9,7 +9,7 @@ namespace LouisAgent.Core.Tests.Docs.Catalogue;
 /// it is a gap. A guard that loses its id or its test, or a test that is renamed away, fails here.
 /// </summary>
 /// <remarks>
-/// A ratchet, as <see cref="WriteUpsTests"/> is: the guards no test holds yet are listed, and a listed one that gains
+/// A ratchet: the guards no test holds yet are listed, and a listed one that gains
 /// its test fails until it is taken off. Whether a test truly holds its guard is a person's review; this only keeps
 /// the page from quietly losing its references.
 /// </remarks>
