@@ -23,7 +23,7 @@ record travels from its file to a page.
 ### 1. What happened in a turn, and its marks
 
 A turn as the agent did it is a `TurnTranscript`: what was asked, the answer as the agent sent it, each tool call as
-a `ToolCallTranscript` with its input and its result as the agent got it, whether that call failed, how long the
+a `ToolCallTranscript` with its input and its result as the agent got it, whether that call failed, the pair each agent it asked ran on (`RanOn`, none when it asked nobody), how long the
 turn took, its error if it had one, and, on the turn an ask was sent with a page, that page as a `PageTranscript`
 of its address, title and words. Each fact and each criterion ends as a `Mark`: its words, met or not, and one
 plain line of why. A `TurnRun` puts them together: the transcript, a mark for each fact and each criterion in the
@@ -55,6 +55,10 @@ model's own id and how hard it reasoned, by its wire name or `off`, as the host 
 name. Both are required, so a run's file without them is refused rather than read as a run on no model. The judge is
 none only for a run played with no judge at all
 ([ADR 0143](../adr/0143-a-run-records-what-it-was-measured-on.md)).
+
+A run also keeps the pair it was asked for, `AskedModel` and `AskedEffort`, the host's alias for the model and an
+effort word. Both are none for a run that named no pair and so played on the host's own, and a run's row carries them
+too. A replay and a re-grade keep the pair of the run they play or graded.
 Dates are UTC
 ([ADR 0046](../adr/0046-dates-are-utc.md)).
 
@@ -125,8 +129,8 @@ Two questions a card asks are the row's to answer. `CanReplay` says whether ther
 the agent and the judge, divided by its repeats and times the repeats asked. When only one of the two bills was
 priced it is that one, and when neither was, or there is no such run, it is null, so the ask says the cost isn't
 known instead of showing $0. An estimate is only as good as the last real spend, which is why it comes from a run
-that happened and not from a price table. `EvalsReply` holds the rows of every eval, and `StartRunRequest` is what a start asks for: live or replay, and one repeat or
-three.
+that happened and not from a price table. `EvalsReply` holds the rows of every eval, and `StartRunRequest` is what a start asks for: live or replay, one repeat or
+three, and, if the run is to play on another pair than the host's own, its `Model` and `Effort`.
 
 ### 4. One record, from its file to a page
 

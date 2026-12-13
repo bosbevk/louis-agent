@@ -20,7 +20,8 @@ why: [ADR 0011](../../src/docs/adr/0011-prompts-are-content.md) (prompts are con
   description or in a tool's message. Who decided, and when, goes in the plan, an ADR or the commit message.
 - **Every prompt opens with its header** (ADR 0063). `name` is the file's own name without `.md`. `description`
   says what it is and when it is loaded, in at most 1024 characters. A mode, a subagent or a lookup agent names its
-  `metadata.level`, and a role may name its `metadata.toolsets`. The reader is strict: an unknown key, a name
+  `metadata.level`, a role may name its `metadata.toolsets`, and an agent or subagent may name the
+  `metadata.model` and `metadata.effort` an ask runs it on, both or neither. The reader is strict: an unknown key, a name
   that isn't the file's, or a missing description refuses the file and says what to change. `PromptHeadersTests`
   holds it.
 - **A changed prompt or tool text changes a golden file.** What the model reads is pinned. So regenerate the

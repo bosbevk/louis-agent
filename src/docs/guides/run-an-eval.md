@@ -98,6 +98,11 @@ The same runs, with `curl`, from a terminal or a script.
      -H "content-type: application/json" -d '{"kind":"live","repeats":3}'
    ```
 
+   To play the run on a model other than the host's own, add the pair, both words together: `"model":"sonnet",
+   "effort":"low"`. The model is the host's alias for it, and the effort is `off`, `low`, `medium` or `high`. The run
+   records the pair, and every conversation of it opens on it. A pair the host has no profile for is a `400` that
+   lists the pairs it has; leave both words out and the run plays on the host's own.
+
 3. Read that address until the run's `status` is no longer `running`. It ends as `finished`, as `stopped` when a
    person stopped it, or as `could-not-finish`, each of the last two with its reason in `stoppedBecause`:
 
@@ -106,7 +111,8 @@ The same runs, with `curl`, from a terminal or a script.
    ```
 
 4. Read the run's file, the same record: `src/site/data/evals/runs/{id}.json`. Its `agentModel` and `judgeModel`
-   say what it was measured on, each a provider, a model and its thinking. Each conversation has its repeats,
+   say what it was measured on, each a provider, a model and its thinking, and its `askedModel` and `askedEffort` name the
+   pair it was asked to play on, none for a run on the host's own. Each conversation has its repeats,
    each repeat its turns, and each turn what was asked, the answer, every tool call, what it cost the agent and the
    judge, and a mark with its reason for each fact and each criterion. `passed` on a conversation is true only when every repeat passed.
 
@@ -140,6 +146,11 @@ The same runs, with `curl`, from a terminal or a script.
    curl -s -i -X POST http://127.0.0.1:5080/v1/admin/evals/guide/runs -H "x-api-key: $KEY" \
      -H "content-type: application/json" -d '{"kind":"replay","repeats":1}'
    ```
+
+   A replay with no pair plays the newest finished live run of any pair. To replay the one played on a pair, name it
+   the same way, `"model":"sonnet","effort":"low"`; if no finished live run was on that pair the answer is a `400` that
+   says so, and if the host's profile for the pair now answers on another model than the run recorded, the replay is
+   refused, naming both models, and the run is to be played live again.
 
 ## On the framework site
 

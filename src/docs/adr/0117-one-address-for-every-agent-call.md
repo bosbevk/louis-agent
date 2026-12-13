@@ -3,7 +3,8 @@
 **Status:** Accepted (2026-11-10, Louis's picks during F127.2); `AskAgent` on one instance built in F127.3.1
 (2026-11-11); an agent on another server (F127.3.2), the guide mentoring (F127.4) and the minions (F127.5) to come.
 Amends [ADR 0079](0079-show-a-specialists-report.md) and [ADR 0021](0021-minions-one-task-one-tool.md) (F127.5).
-Sequences, a fixed order an identity forces on its `Calls`, added with F176 (2026-11-23).
+Sequences, a fixed order an identity forces on its `Calls`, added with F176 (2026-11-23). The model and effort an ask
+runs an agent on, added with F199 (2026-12-13).
 
 ## Context
 
@@ -35,7 +36,9 @@ toolsets of its own: the role brings them.
   0031 asks for. An address it doesn't list is refused with the reason, whatever the model asks.
 - **One tool asks: `AskAgent(address, message)`,** in core's `agents` toolset. It starts a session with that address,
   or adds to the one this chat already has with it, or to the user's own session with it (a Facade over the "which
-  session" rule). The model names the address and the message, nothing else: no peer, toolsets, role or model to pick.
+  session" rule). The model names the address and the message: no peer, toolsets or role to pick. An agent runs on the
+  model and effort its own file names; an ask may name another pair only to override that, and a lookup agent's ask
+  never names one (amended 2026-12-13, F199).
   `StartSubSession`, `ContinueSubSession` and the `specialists` toolset go (ADR 0049: nothing is kept for backward
   compatibility).
 - **A minion is on the same address and the same tool** (F127.5, below): `AskAgent` with one of the asker's tools,
@@ -149,6 +152,23 @@ addresses forced to run after each other", and "the address has to be in Calls".
   answer.
 - **A sequence has at least two steps, no address twice, and an address is in one sequence only;** a step is an
   agent, never a lookup agent.
+
+## What F199 settled (2026-12-13)
+
+Louis: "we can either pass it or specify it in the file, and our tools should follow this format". Each a rule now:
+
+- **An agent's file names its pair, an ask may override it.** An agent's or subagent's voice file names `model` and
+  `effort` in its header (ADR 0063), and `AskAgent` takes the same two words only to run the agent on another pair.
+  The ask's pair beats the file's; with none of either, an ask of an agent on this host is refused. A lookup agent's
+  address takes neither, since the host sets its models.
+- **A host checks its files at start.** A pair a voice names that the host doesn't run stops the host, and a model's
+  variant voice names the same pair as its base.
+- **A visitor's chain runs on the default.** In a chat a visitor opened, the file's pair is set aside and the host's
+  default runs, and an ask that names another pair is refused.
+- **A kept conversation keeps its pair.** A chat's kept conversation with an agent goes on only on the pair it was
+  opened on; an ask with no pair carries on, and one naming another is refused.
+- **Another server answers for itself.** An ask of an agent on another server sends the pair the ask named, else none,
+  and that server runs its own default.
 
 ## Consequences
 

@@ -84,6 +84,21 @@ loads nothing. The strict reader takes it beside `level`, `toolsets`, `load` and
 it doesn't know. That tool search is a strategy each provider gives or doesn't is ADR 0003's rule, which this doesn't
 change.
 
+## Amended 2026-12-13 (F199): an agent's file names the model and effort it runs on
+
+Louis approved two more keys under `metadata`: `model` and `effort`, on an agent's or a subagent's voice file. Together
+they say the pair an ask of that agent runs it on when the ask names none, in our own words: the host's alias for the
+model (`haiku`) and an effort word (`low`). The strict reader takes them beside the other keys, and
+`PromptHeader.Pair` holds the two read as one. A file names both or neither, an effort that isn't one of ours refuses
+the file, and a lookup agent's file refuses both, since a host sets a lookup agent's models itself. A model's own
+variant of a voice (`voice.qwen3.5-4b.md`) names the same pair as its base, or none when its base names none, so a
+model never changes the pair an ask runs the agent on.
+
+A pair the file names must be one the host runs, which is checked once the host has its catalogue, so a voice naming a
+pair that isn't there stops the host at start and not at the first ask of it. The pair is read only when another agent
+asks, and an ask that names its own pair beats the file's. The file is the agent's own word on its model, as
+`.claude/agents/boundary-reviewer.md` names its model and effort in its header.
+
 ## Links
 
 TODO's *CL27 Prompt headers* · [0017](0017-skills-by-level.md) · [0018](0018-built-in-prompts-embedded.md) ·

@@ -84,7 +84,7 @@ another louis-agent host, and **admin** is the admin's key.
 
 | Route | Access | What it does |
 |---|---|---|
-| `POST /v1/sessions` | key | Opens a chat: its identity, toolsets, role, model profile, where the user is and their time zone, usage tags (task, run, service), and a replay for an eval |
+| `POST /v1/sessions` | key | Opens a chat: its identity, toolsets, role, the model and effort it runs on (a pair other than the host's own only for the operator's chat), where the user is and their time zone, usage tags (task, run, service), and a replay for an eval |
 | `GET /v1/sessions/{id}` | key | Reads the chat |
 | `DELETE /v1/sessions/{id}` | key | Ends it |
 | `DELETE /v1/sessions/operations/{operation:guid}` | host key | Cancels a peer create by operation ID, even before it has returned a session ID |
@@ -115,8 +115,8 @@ parent's, and `approval_request`, `approvals_written_over`, `skill_drafted` and 
 | `GET /v1/toolsets` | key | The toolsets a chat can be opened with |
 | `GET /v1/roles` | key | The roles a chat can be opened with |
 | `GET /v1/identities` | key | The identities a chat can be opened with |
-| `GET /v1/llm-profiles` | key | The model profiles a chat can be opened with |
-| `GET /v1/model` | key | The model a chat gets by default |
+| `GET /v1/llm-profiles` | key | The model and effort pairs a chat can be opened on, the host's own marked |
+| `GET /v1/model` | key | The model the host runs itself |
 | `GET /v1/feeds` | open | The packs' data feeds |
 | `GET /v1/feeds/{name}` | open | One feed's items |
 | `GET /v1/feeds/{name}/{id}` | open | One item of a feed |
@@ -189,7 +189,7 @@ and they expose part of git, not every command: nothing here pushes, pulls or re
 | `POST /v1/admin/budgets/asks/{session}/{budget}/approve` | admin | The owner agrees to one |
 | `POST /v1/admin/budgets/asks/{session}/{budget}/refuse` | admin | The owner refuses it |
 | `GET /v1/admin/evals` | admin | The host's evals, with what a live run is likely to cost |
-| `POST /v1/admin/evals/{name}/runs` | admin | Starts a run, live or replayed, one repeat or three |
+| `POST /v1/admin/evals/{name}/runs` | admin | Starts a run, live or replayed, one repeat or three, on the model and effort it names or the host's own |
 | `GET /v1/admin/evals/{name}/runs` | admin | An eval's runs |
 | `GET /v1/admin/evals/runs/{id}` | admin | Reads a run |
 | `DELETE /v1/admin/evals/runs/{id}` | admin | Stops it |

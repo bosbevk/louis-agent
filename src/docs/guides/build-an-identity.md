@@ -134,7 +134,9 @@ Open with the header. Every prompt starts with the same front matter, between tw
 name without `.md` (a skill's `SKILL.md` takes its folder's name). `description` says in a sentence or two what the
 file is and when it's loaded; it can be at most 1024 characters, and mustn't hold a `: `, which YAML would read as a
 new key. Under `metadata` goes the `level` (`agent` for a mode, `subagent` or `lookup`) and, for a subagent, the
-`toolsets` it always loads. The loader reads the header once and strips it, so the model never sees it, and the admin
+`toolsets` it always loads. An agent's or a subagent's header may also name `model` and `effort` under `metadata`, the
+pair an ask runs it on (`haiku` and `low`, as the host names its models); see the subagent's step below. The loader
+reads the header once and strips it, so the model never sees it, and the admin
 portal's *Prompts* page lists it. A key the loader doesn't know, a name that isn't the file's, or a level it doesn't
 know stops the host at its start, naming the file. `EveryPromptHasAHeaderTests` holds every prompt to this, and refuses
 a header whose level isn't the one its place stands for.
@@ -172,7 +174,7 @@ file named for the model, `voice.qwen3.5-4b.md` for `qwen3.5:4b`, or `skills/{na
 of `qwen3.5`. A session on that model reads it in place of the base file, the exact model's first, then the
 family's, and any other model reads the base exactly as before, so the prompt you proved on one model stays as it
 is. A skill's file for a model may say `load: always` with shorter text, or `load: left-out` to drop the skill for
-that model, which also takes it out of `ReadSkill`. Keep its header's `name`, `level` and `toolsets` the base's; the
+that model, which also takes it out of `ReadSkill`. Keep its header's `name`, `level`, `toolsets`, `model` and `effort` the base's; the
 host refuses one that differs, one with no base beside it, and `left-out` anywhere but a model's own skill file.
 
 *Decided in:* [ADR 0020](../adr/0020-principles-for-every-agent.md), [ADR 0063](../adr/0063-a-prompt-says-what-it-is.md),
@@ -192,6 +194,8 @@ description: Acme's estimator. Turns a job into the amount of material to buy, w
 metadata:
   level: subagent
   toolsets: units
+  model: haiku
+  effort: medium
 ---
 # Acme subagent: Estimator
 
@@ -209,6 +213,14 @@ One line with the amount and the unit to buy, then the sums, then anything you a
 The header's `metadata.toolsets` names the toolsets this subagent always loads, on top of what the parent passed, and
 the loader strips the header before the model sees the file. Write `units?` for a toolset that needs settings an
 instance might not have: it then loads only where it can. A subagent that needs none leaves the key out.
+
+The header's `metadata.model` and `metadata.effort` say which model an ask runs this subagent on: a model word the host
+gives one of its profiles (its `Alias`) and an effort, `off`, `low`, `medium` or `high`. Give both or neither. The pair
+is the file's own word, so an ask names no pair unless it means to run the subagent on another one, and an ask that
+does wins over the file. With no pair in the file and none in the ask, an ask of the subagent on this host is refused.
+So a voice or subagent that other agents ask names its pair in its header. A host stops at start when a file names a
+pair it doesn't run, naming the file and the pairs it does, a model's file (`voice.qwen3.5-4b.md`) names the same pair
+as its base, and a lookup agent's file names none, since the host sets a lookup agent's models.
 
 A subagent has one name, its address: the identity's name, a dot, and its folder's name, `acme.estimator`. That's what
 the mode asks, what a session's `role` says, what `Agent:RolesEnabled` lists and what the logs show, and the engine reads it

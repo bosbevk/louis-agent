@@ -101,7 +101,9 @@ dotnet test louis-agent-solution.sln
 
 Every setting is in [SETUP.md](../SETUP.md), and each program's `appsettings.json` lists the ones it reads with their
 defaults, a file its settings test writes and holds. The model's settings live in profiles under `Llm:Profiles`,
-picked by `Llm:Profile`, as [MODELS.md](../MODELS.md) explains. A setting that is
+picked by `Llm:Profile`, as [MODELS.md](../MODELS.md) explains. A model is chosen everywhere as a pair, a profile's
+alias and effort such as `haiku at low`: in a session's request, an eval run's start, an agent's voice file and an ask
+of another agent, and only the operator, with the key, may take a chat off the host's default pair. A setting that is
 a choice is an enum, parsed once where it enters, with `SettingChoice.TryParse`.
 
 *Decided in:* [ADR 0024](../adr/0024-choices-are-enums.md).

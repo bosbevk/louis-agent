@@ -142,9 +142,27 @@ Loaded, it writes about 55 tokens a second. A terminal opened before the install
 ### A local model for one session
 
 An instance can run on Claude and still give one session a local model. Every profile its `Llm:Profiles` lists is
-loaded at start; a session opened with `"llm": "ollama-triage"` (or a lookup agent asked through `AskAgent`, its
-model from `Agent:LookupLlms`) runs on it, every other on `Llm:Profile`'s, and `GET /v1/llm-profiles` lists them. Each
-profile is whole on its own, so a local model never gets Claude's `Thinking`.
+loaded at start, and a session picks one by its pair, the two words of `haiku at low`. A session opened with
+`"model": "qwen", "effort": "off"` runs on the profile that has that pair, every other on `Llm:Profile`'s, and
+`GET /v1/llm-profiles` lists the host's pairs with its own marked. Send both words or neither: half a pair, an effort
+that isn't one of `off`, `low`, `medium` and `high`, or a pair the host doesn't have is refused, and the refusal lists
+the pairs it does have. Each profile is whole on its own, so a local model never gets Claude's `Thinking`. A host that
+names no `Llm:Profile` of its own offers no pairs, and a lookup agent's model, which `Agent:LookupLlms` names by
+profile, then needs the host to name one.
+
+Because the dearer model is a right of its own, only the operator's chat, opened with the API key, may leave the host's
+default pair; [the API's design doc](projects/LouisAgent.Api.md#16-identities-and-the-open-door) says who
+else may and where. A chat keeps the pair it opened on, so a chat stored on a pair the host has since dropped answers
+as gone.
+
+### An agent's own model
+
+Another agent that is asked gets its model from one of two places. The agent's own voice file may name it in its
+header, as `metadata.model: haiku` and `metadata.effort: low`, the same two words, and an ask runs it there. Or the ask
+names a pair itself, which wins over the file, so the asker can run one agent on a dearer model once. With neither,
+asking an agent of this host is refused, listing the pairs the host has. A host checks every pair its voices name when
+it starts, and stops, naming the file, if one isn't a pair it runs. Where two models are being measured against each
+other, an eval run names the pair it plays on in the same way; see [Run an eval](guides/run-an-eval.md).
 
 **Tool calling decides how useful a local model is.** The agent works by calling tools, so pick a model whose
 Ollama page lists tool support (for example `llama3.1`, `qwen3`, `mistral`). Models known to reject tools, or to answer

@@ -150,12 +150,15 @@ Dependencies point one way, down this picture; `ArchitectureTests` fails on one 
 `LlmOptions` (`Config/LlmOptions.cs`) is one model profile: which model to talk to and how. A host's `Llm` section,
 `LlmSettings`, lists its profiles under `Llm:Profiles` and names the one it runs in `Llm:Profile`. A profile's
 `Provider` is `anthropic`, the default, `ollama` or `openai-compatible`, and its `Model` defaults to
-`claude-haiku-5-5`. Beside them sit its `Endpoint`, its `ApiKey`, a secret, and `WorkspaceId` for an Anthropic key
+`claude-haiku-5-5`. Its `Alias` is the host's own word for the model, such as `haiku`, and the alias with the effort
+the profile runs at is its pair, `haiku at low`: the one name a session, an eval run or an ask uses to choose a model.
+No two profiles may share a pair, and a profile with no plain alias stops the host. Beside them sit its `Endpoint`, its `ApiKey`, a secret, and `WorkspaceId` for an Anthropic key
 that isn't scoped to a workspace.
 
 Some Ollama models can't take tools. Unless a profile's `SupportsTools` says otherwise, models whose names start with
 `llama2`, `codellama`, `deepseek-r1`, `deepseek-coder` or `qwen2` run without them. Its `Thinking` is `off`, `low`,
-`medium` or `high`, and defaults to `medium` for Anthropic and `off` for everything else.
+`medium` or `high` (any other word stops the host), and defaults to `medium` for Anthropic and `off` for everything
+else.
 
 ### The agent's settings: `AgentOptions`
 

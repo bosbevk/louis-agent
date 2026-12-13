@@ -76,7 +76,7 @@ per session.
 
 | Endpoint | Request | Reply |
 |---|---|---|
-| `POST /v1/sessions` | All optional. `task`, `run`, `service`: tags every usage record of the session (the orchestrator sends `fix:<error id>`, its run id and the service); each at most `Api:Limits:TagLength` printable characters, 200 by default. `toolsets`: the toolsets the session loads and keeps (F5; none gives `skills`). `role`: a built-in one at the session's level (F21, CL8: a mode such as `puls/voice-af` at depth 0; none gives the default mode, `louis-agent/voice`, CL9). `llm`: a profile the instance's `Llm:Profiles` lists (none gives the instance's own model). `location` and `time_zone` (IANA): where the user is (F22). `depth` (0 or 1) and `parent` are sent by `AskAgent` for a sub-session | `201` with `Location: /v1/sessions/{id}` and `{ "session_id", "created_at", "toolsets", "depth", "role", "llm", "task", "run", "service", "parent" }`; a `400` for an unknown toolset, role, LLM profile or time zone |
+| `POST /v1/sessions` | All optional. `task`, `run`, `service`: tags every usage record of the session (the orchestrator sends `fix:<error id>`, its run id and the service); each at most `Api:Limits:TagLength` printable characters, 200 by default. `toolsets`: the toolsets the session loads and keeps (F5; none gives `skills`). `role`: a built-in one at the session's level (F21, CL8: a mode such as `puls/voice-af` at depth 0; none gives the default mode, `louis-agent/voice`, CL9). `model` and `effort`: the pair the session runs on, such as `haiku` and `low`, both or neither (none gives the instance's own pair); only the operator's own chat may name a pair other than the default. `location` and `time_zone` (IANA): where the user is (F22). `depth` (0 or 1) and `parent` are sent by `AskAgent` for a sub-session | `201` with `Location: /v1/sessions/{id}` and `{ "session_id", "created_at", "toolsets", "depth", "role", "model", "effort", "task", "run", "service", "parent" }`; a `400` for an unknown toolset, role, pair or time zone, for half a pair, and for a pair the caller may not open |
 | `POST /v1/sessions/{id}/messages` | `{ "message": "…", "attachments": [{ "name", "content" }] }`; each attachment is cut at `Api:Limits:AttachmentCharacters`, 100,000 characters by default, as the session keeps it; `"carryOn": true` with no words carries the answer on after the chat was let past its ask budget, the API asking the model to carry on from where it stopped (F7.3) | Server-Sent Events (below) |
 | `POST /v1/sessions/{id}/cancel` | — | `{ "cancelled": true }`; the stream ends with stop reason `cancelled` |
 | `GET /v1/sessions/{id}/approvals` | — | `{ "approvals": [{ "request_id", "stage", "outcome" }] }`: every request for approval the chat asked, in order, its `stage` `waiting`, `answered` (kept while its set waits) or `done` (settled in the history), and its `outcome` `approved`, `approved_for_this_chat`, `rejected` or `written_over`, none while it waits; read while no turn runs, so `409` during one, `404` for an unknown session. A client's cards show this, never a decision of their own |
@@ -85,7 +85,7 @@ per session.
 | `POST /v1/sessions/{id}/approvals/continue` | — | Server-Sent Events (below): the turn the answers send, the approved calls run and the rejected ones told to the model; `409` while a request waits, when none does, or while a turn runs |
 | `GET /v1/sessions/{id}/budget/ask` | — | `{ "state" }`: where the chat stands at a budget that asks to go on, `none`, `waiting`, `refused` or `go_on` (F7.3, a site that takes the budgets) |
 | `POST /v1/sessions/{id}/budget/ask/go-on` | — | `204` when the chat may go on: the owner's own chat is granted one more of the limit, a visitor's needs the owner's approval first; `409` with the reason otherwise. The answer then carries on with a message of `"carryOn": true` |
-| `GET /v1/sessions/{id}` | — | `{ "session_id", "created_at", "last_activity", "busy", "toolsets", "depth", "role", "llm", "tools", "task", "run", "service", "sub_sessions", "usage" }`: `tools` is how many tools the session's engine has; `usage` totals the session's finished turns (the object below), `null` when the API records no usage |
+| `GET /v1/sessions/{id}` | — | `{ "session_id", "created_at", "last_activity", "busy", "toolsets", "depth", "role", "model", "effort", "tools", "task", "run", "service", "sub_sessions", "usage" }`: `tools` is how many tools the session's engine has; `usage` totals the session's finished turns (the object below), `null` when the API records no usage |
 | `DELETE /v1/sessions/{id}` | — | `{ "deleted": true }` |
 | `DELETE /v1/sessions/operations/{operation:guid}` | Host key and the UUID sent in `X-Session-Operation` on create | `202` means cancellation was accepted. Creation or removal may still be finishing. |
 
@@ -95,7 +95,7 @@ without session data. Retry cancellation with the same ID during the operation's
 window, the peer's normal idle-session cleanup is the fallback.
 | `GET /v1/toolsets` | — | `{ "default", "toolsets": [{ "name", "description", "available", "missing_settings" }] }`: what a session can load here, never the tool definitions |
 | `GET /v1/roles` | — | `{ "default", "agent": [...], "subagents": [...], "lookups": [...] }`: the roles a session can choose, by level |
-| `GET /v1/llm-profiles` | — | `{ "default": null, "profiles": [...] }`: the profiles a session may name besides the instance's model (F30) |
+| `GET /v1/llm-profiles` | — | `{ "pairs": [{ "model", "effort", "default" }] }`: the pairs a session may open on, one for each profile the instance lists, its own marked |
 | `GET /v1/model` | — | `{ "provider", "model" }` |
 
 Closing the connection also cancels the reply. A message of `/tools`, `/skills <Name>`, `/approve <Name> <Hash>`, `/reject <Name>` or `/usage` (the
@@ -109,7 +109,7 @@ order-total fix in [the cached demo run](https://github.com/bosbevk/louis-agent/
 
 ```text
 event: message_start
-data: {"type":"message_start","message":{"session_id":"sess_2b84…","role":"assistant","toolsets":["files","git","dotnet"],"session_role":null}}
+data: {"type":"message_start","message":{"session_id":"sess_2b84…","role":"assistant","toolsets":["files","git","dotnet"],"session_role":null,"model":"haiku","effort":"low"}}
 
 event: content_block_start
 data: {"type":"content_block_start","index":0,"content_block":{"type":"text","text":""}}
@@ -141,7 +141,7 @@ data: {"type":"message_stop"}
 
 | Event | Meaning |
 |---|---|
-| `message_start` | The reply has started: the session's id, the toolsets it loaded (F34) and its role, `session_role` (FX17; `role` is Claude's speaker, always `assistant`). A subagent's start tells its parent's card who is working, even on a follow-up |
+| `message_start` | The reply has started: the session's id, the toolsets it loaded (F34) and its role, `session_role` (`role` is Claude's speaker, always `assistant`), and the pair the session runs on, `model` and `effort` (`null` when it names none, as on a host with no profile of its own). A subagent's start tells its parent's card who is working, even on a follow-up |
 | `content_block_start` | A new block: `thinking`, `text`, `tool_use` (name and input) or `tool_result` (content, `is_error`) |
 | `content_block_delta` | More `thinking_delta` or `text_delta` for the open block |
 | `content_block_stop` | The block is complete |
@@ -182,8 +182,9 @@ data: {"type":"sub_session","tool_use_id":"toolu_…","agent":"puls","event":"co
 ```
 
 `tool_use_id` is the `AskAgent` call it belongs to; `event` and `data` are the sub-session's own event, in the shapes
-above. The sub-session's `message_start` names its role (`session_role`) and the toolsets it loaded, since the call
-names only an address. When the agent finishes, its answer comes back as that call's `tool_result`.
+above. The sub-session's `message_start` names its role (`session_role`), the toolsets it loaded and the pair it ran on, since the call
+names only an address. That is how a recorded eval run knows which pair each asked agent ran on: the run keeps it
+beside the call that asked (`RanOn`), and the `asked-on` fact reads it. When the agent finishes, its answer comes back as that call's `tool_result`.
 
 ### Workspace and git endpoints
 
@@ -390,15 +391,25 @@ An agent asks another agent by its address ([ADR 0117](adr/0117-one-address-for-
 (`puls.cook`), and either on another server with that server's name before a colon (`partner:shop`, F127.3.2). An
 identity lists the addresses it may ask in code (`IAgentIdentity.Calls`), and its prompt lists
 them too, so what the model reads is what the code checks. Its chats load core's `agents` toolset, and the model
-calls `AskAgent(address, message, attachments)`. Here's what that call does, in order.
+calls `AskAgent(address, message, attachments)`, and may add `model` and `effort` to run the agent on another pair
+than its own file names. Here's what that call does, in order.
 
 It reads the address first, and refuses one the asker doesn't list, naming the ones it may ask. For an address on
 another server, it finds that server in `Agent:AgentPeers` and reads its `GET /v1/identities` with that server's own
 key from `Agent:PeerKeys`, keeping the answer for ten minutes. It refuses a server it doesn't know, a key the server
 refuses, a server that doesn't answer, or an identity the server doesn't list, each with its reason.
 
+Then it works out which model the agent runs on, before anything is sent. An agent's voice file may name a pair in its
+header, `metadata.model` and `metadata.effort`, and that is the pair an ask runs it on. An ask that names `model` and
+`effort` itself runs it on that pair instead, and wins over the file. With neither, an ask of an agent on this server is
+refused, naming this server's pairs; an agent on another server is sent no pair and runs on that server's own default.
+For an agent on this server the pair must be one it runs, or the ask is refused naming those it does, and half a pair, an effort that
+isn't one, or a pair named for a lookup agent is refused too. In a chat a visitor opened, the file's pair is set aside and
+the server's default runs, and an ask that names another pair is refused. A conversation this chat already keeps with an
+agent goes on only on the pair it was opened on: an ask with no pair carries on, and an ask naming another is refused.
+
 Then it opens `POST /v1/sessions` on that server, or on `self` for this same API. It sends the identity, the role,
-`depth: 1`, the parent turn (`{session}#{turn}`) and the user's place. The asked agent's own files decide its toolsets,
+the pair, `depth: 1`, the parent turn (`{session}#{turn}`) and the user's place. The asked agent's own files decide its toolsets,
 never the asker. It sends the message with the attachments the model named, and those come from the session, never
 through the model's output.
 
@@ -429,7 +440,7 @@ word of the agent's. The chat's session deletes its kept agents on the peer when
 A lookup agent is asked the same way (F127.5): `AskAgent(address, message, tool: "FetchUrl")` with its identity's
 lookup agent, `puls.find-recipe` for `agents/puls/lookups/find-recipe/voice.md`, and one of the asker's own tools.
 The address must be in the identity's `Calls` and name no server, since a lookup agent runs on this instance on a
-local model (ADR 0081); its model is `Agent:LookupLlms`'s, at most 16 a user turn, never kept. A mode's prompt lists only the agents
+local model (ADR 0081); its model is `Agent:LookupLlms`'s, sent as that profile's pair and never named in the ask or the file, at most 16 a user turn, never kept. A mode's prompt lists only the agents
 among its `Calls`.
 
 Any agent but a lookup agent may ask further, the ones its `Calls` allow: a lookup agent loading
@@ -452,7 +463,8 @@ is the first step of one of its identity's sequences, code runs the whole sequen
 model's message becomes the first message. The whole sequence takes one of the turn's three asks, and its steps
 take none. A later step of a sequence is never asked on its own: the ask is refused, naming the sequence and the
 address that starts it. A `tool` or `stronger` on an ask that starts a sequence is refused too, since a sequence
-takes neither. An address in no sequence is asked exactly as before.
+takes neither. An address in no sequence is asked exactly as before. A `model` and `effort` on the ask that starts a
+sequence run every step on that pair; without them each step runs on the pair its own file names.
 
 Before any step opens, the sequence is checked against its rules, in code (`IdentitySequences`). It needs at least
 two steps, since one step is one ask. Every step must be an address in the identity's `Calls`. No address may come

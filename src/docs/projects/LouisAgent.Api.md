@@ -303,8 +303,8 @@ days by default.
 
 When `POST /v1/sessions` comes in, its handler reads the body into one record of what is asked for
 (`SessionRequest`): the toolsets, the usage tags with the parent, the depth, the role or identity, the user's place,
-the model, a lookup agent's one tool, the stream's format, a replay and who opened it. Anything left out keeps its
-default, so a caller names only what it sets. The store hands that record to an opening (`SessionOpening`), made
+the model and effort it runs on, a lookup agent's one tool, the stream's format, a replay and who opened it. Anything
+left out keeps its default, so a caller names only what it sets. The store hands that record to an opening (`SessionOpening`), made
 for this one request, which does the work in steps you can read top to bottom.
 
 First it finds the identity, if one is named, and opens in its voice unless a role is named too. Then it checks the
@@ -317,6 +317,18 @@ already in it is refused, and the engine is got from the factory.
 
 Every refusal happens before anything is made, and each is a `400` with its reason. Only when all the steps pass is
 the session made, and the store keeps it.
+
+The model a chat runs on is named by a pair: the request's `model`, the host's alias for a model such as `haiku`, and
+its `effort`, one of `off`, `low`, `medium` and `high`. Both or neither, and a half or an effort that isn't one is a
+`400` that names the effort words. A request that names none runs on the host's own pair, and a pair the host has no
+profile for is a `400` that lists the pairs it does have. The reply says which pair the session runs on, in `model`
+and `effort`, and so does `GET /v1/sessions/{id}`; `GET /v1/llm-profiles` lists the host's pairs, its own marked.
+
+The session keeps the pair it opened on, the host's own too, so a later change of the host's model can't move a chat
+under its person. That has a cost: a chat stored on a pair the host no longer offers is brought back by nobody. It
+answers as a chat that never was (a `404`), and the host logs a warning that names the chat and the pair. So changing
+the default profile's alias or effort, which makes a new pair of it, strands every chat stored on the old pair. A
+host that names no profile of its own offers no pairs, keeps none, and opens every chat on whatever it runs.
 
 ### 9. Toolsets per session
 
@@ -408,7 +420,8 @@ The writer is `ITurnStreamFormat`, in `Sessions/Streaming/`. The turn and the se
 format is `Claude/ClaudeStreamFormat`. `"stream"` on `POST /v1/sessions` picks the format (`StreamFormat`, Claude by
 default), and the session keeps it.
 
-The engine's updates become `message_start`, then `content_block_start`, `delta` and `stop` (for thinking, text,
+The engine's updates become `message_start` (which names the session's id, toolsets, role, and the model and effort it
+runs on, each `null` when the session names none), then `content_block_start`, `delta` and `stop` (for thinking, text,
 tool_use and tool_result), then `message_delta` (the stop reason and the turn's `usage`), and `message_stop`. A call
 the host's policy asks about first doesn't run: it comes as an `approval_request` event of its own, with the
 request's id the person answers by, the call's id, the tool's name and its arguments, after any open block is
