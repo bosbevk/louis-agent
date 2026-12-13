@@ -30,10 +30,10 @@ public class AuditArgumentsLineTests
     public async Task ALineOfEveryKindOfValue_MatchesItsGolden()
     {
         string sent = """
-                      {"branch":"feature/a-long-branch-name","force":true,"remote":"https://user:secret@host/repo",
-                      "text":"\uD800","quiet":false,"count":3,"payload":null,"draft":{"title":"Plan","body":"private"},
-                      "shape":{ "b":"é", "c":"<" },"stray":"a value"}
-                      """;
+            {"branch":"feature/a-long-branch-name","force":true,"remote":"https://user:secret@host/repo",
+            "text":"\uD800","quiet":false,"count":3,"payload":null,"draft":{"title":"Plan","body":"private"},
+            "shape":{ "b":"é", "c":"<" },"stray":"a value"}
+            """;
         var arguments = From(sent);
         var tool = AgentCatalog.FunctionOf(typeof(NoteTools).GetMethod(nameof(NoteTools.Note))!,
             _ => new NoteTools());

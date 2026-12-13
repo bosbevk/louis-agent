@@ -253,9 +253,9 @@ public class AuditEnvelopeTests
     public void ARecordWithNewerFields_StillHolds()
     {
         string covered = $$$"""
-                            {"v":1,"seq":1,"prev":"{{{Zeros}}}",
-                            "record":{"tool":"GitPush","newer":{"list":[1,2.5,null],"text":"é é"}}
-                            """.ReplaceLineEndings("");
+            {"v":1,"seq":1,"prev":"{{{Zeros}}}",
+            "record":{"tool":"GitPush","newer":{"list":[1,2.5,null],"text":"é é"}}
+            """.ReplaceLineEndings("");
 
         Assert.That(Problem(Sealed(covered)), Is.Null);
     }
