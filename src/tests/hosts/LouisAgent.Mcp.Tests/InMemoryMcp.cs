@@ -11,21 +11,26 @@ namespace LouisAgent.Mcp.Tests;
 /// </summary>
 /// <remarks>
 /// Test Helper (Meszaros, xUnit Test Patterns): the server is the SDK's own, set up with the options a test gives it,
-/// so what passes here is what a client on stdio or HTTP gets. Disposing it closes the client, then stops the server.
+/// or with a built host's options and services, as stdio's server is, so what passes here is what a client on stdio
+/// or HTTP gets. Disposing it closes the client, then stops the server.
 /// </remarks>
 internal sealed class InMemoryMcp(McpClient client, Task serverRun, CancellationTokenSource stop) : IAsyncDisposable
 {
     /// <summary>The client, already through <c>initialize</c>.</summary>
     public McpClient Client => client;
 
-    /// <summary>Starts a server with these options and connects a client to it.</summary>
-    public static async Task<InMemoryMcp> StartAsync(McpServerOptions options)
+    /// <summary>
+    /// Starts a server with these options, and the services of the host that made them when there is one, and
+    /// connects a client to it.
+    /// </summary>
+    public static async Task<InMemoryMcp> StartAsync(McpServerOptions options, IServiceProvider? services = null)
     {
         // One pipe each way: what the client writes the server reads, and back.
         var toServer = new Pipe();
         var toClient = new Pipe();
         var server = ModelContextProtocol.Server.McpServer.Create(
-            new StreamServerTransport(toServer.Reader.AsStream(), toClient.Writer.AsStream()), options);
+            new StreamServerTransport(toServer.Reader.AsStream(), toClient.Writer.AsStream()), options,
+            loggerFactory: null, services);
         var stop = new CancellationTokenSource();
         var run = server.RunAsync(stop.Token);
         var connected = await McpClient.CreateAsync(

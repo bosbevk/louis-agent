@@ -33,14 +33,16 @@ public static class McpPart
     }
 
     /// <summary>
-    /// The MCP SDK's server on the host's services: the tool host, the transport, the skills' tools, and every tool
-    /// and feed the catalogue publishes, kept in sync as the agent builds, approves or rejects tools.
+    /// The MCP SDK's server on the host's services: the tool host, the transport, the skills' tools, the filter that
+    /// names each call's caller for the audit record, and every tool and feed the catalogue publishes, kept in sync as
+    /// the agent builds, approves or rejects tools.
     /// </summary>
     private static void Register(IServiceCollection services, McpTransport transport)
     {
         services.AddSingleton(provider => AgentHost.BuildToolHost(provider.GetRequiredService<AgentCatalog>(),
             provider.GetRequiredService<CoreSettings>(), provider.GetRequiredService<HostServices>()));
-        var server = services.AddMcpServer().WithTools<SkillsToolProvider>();
+        var server = services.AddMcpServer().WithTools<SkillsToolProvider>()
+            .WithRequestFilters(filters => filters.AddCallToolFilter(McpPrincipalFilter.For(transport)));
         if (transport == McpTransport.Http) server.WithHttpTransport();
         else server.WithStdioServerTransport();
         services.AddOptions<McpServerOptions>().PostConfigure<AgentEngine, AgentCatalog>(McpPrimitives.Add);
