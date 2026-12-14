@@ -62,6 +62,20 @@ builder, `.Audit(…)` on `AddLouisAgent`, `InMemoryAuditSink.Services` for a ho
 `ApiTestHost` by default. A test that reads the records it wrote makes its own, `new InMemoryAuditSink()`, and reads
 its `Records`. The test projects that build an engine take it through a global using of `LouisAgent.Testing.Audit`.
 
+The same folder holds the one promise every host proves about the audit record. `HostAuditContract` is a public
+abstract fixture, in NUnit's abstract fixture pattern, that a host's test project derives once per route and caller:
+the derived fixture supplies how to call a read and a quiet effect through that host's own front door, where its lines
+land, and which principal and authority they should carry, and the contract's tests prove a read leaves one line, an
+effect its start and its end, and every line the principal that caller gets. `AskingHostAuditContract` derives it for
+a route whose caller can answer an approval, adding an ask's `asked` line, the answer's line naming whoever answered,
+and the approved call naming its request. `HostAuditTools` is the desk they call, a pack of a read, a quiet effect and
+a destructive one. Both contracts carry the category `AuditCoverage`, which their fixtures inherit, so
+`dotnet test louis-agent-solution.sln --filter "Category=AuditCoverage"` runs every host's coverage, and the package
+release runs exactly that before its first pack. In core's tests, `EveryHostIsCoveredTests` holds the gate: two named
+lists, the hosts that run tools and those that don't with each one's reason, must equal the folders under
+`src/hosts`; each host on the first list has a fixture deriving the contract, and the CLI, the ACP server and the API
+each one that asks.
+
 No test project references another test project. `ProjectReferenceTests` holds that (`NoTestProject_LeansOnCoresTests`).
 `InternalsVisibleTo` gives the test projects access to the `internal` types in core and the orchestrator.
 

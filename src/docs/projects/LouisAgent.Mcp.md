@@ -85,7 +85,8 @@ It's sent as `x-api-key` or
 `Authorization: Bearer`, and compared in constant time by core's `HostAuth`, the same rule the API uses.
 
 Without a key, the server refuses to start. The one exception is `Mcp:Auth` set to `off`, which says a machine may run it
-open on purpose; then keep it on `127.0.0.1`. Over stdio there's no key, because the client started the server
+open on purpose; then keep it on `127.0.0.1`, and leave `Agent:AuditHashKey` empty, since an open server with a
+lasting hash key doesn't start. Over stdio there's no key, because the client started the server
 itself as its own child process.
 
 *Decided in:* FX18.
@@ -108,7 +109,14 @@ A record is not an approval. This server publishes the tools without the tool lo
 gate, so a client's calls are recorded, not approved, and approving the agent's own skills is never offered over MCP.
 That stays with the user, and the client asks its person before a risky tool by the annotations above.
 
-*Decided in:* F42.3.1, [ADR 0144](../adr/0144-auditable-tool-execution.md).
+Each call's line names whom the server let in. `McpPrincipalFilter`, a filter `McpPart` puts around every tool call,
+reads the transport: over stdio the caller is the person at this machine, named by the account the server runs as,
+since the client started it; over HTTP it is the key, named by its setting, `Mcp:ApiKey`, which `McpKeyGate` puts on
+a keyed request as a user of its own and the filter reads back only from there. With `Mcp:Auth` off nobody is
+authenticated, so nobody is named and every line says *unattributed*. Every line's authority is *ungated*, since no
+approval gate stands in front of these calls.
+
+*Decided in:* F42.3.1, F42.3.3, [ADR 0144](../adr/0144-auditable-tool-execution.md).
 
 Here's a client using it:
 
@@ -163,13 +171,12 @@ gives 401 and the right key 200.
 
 `Mcp:Auth` set to `off` runs the HTTP transport with no key at all, so it's for local use only. Without it, a missing key
 stops the server before it listens, so it can't be left open by accident. Whoever calls a tool with the key off is
-recorded in the audit as the operator, since the server marks no caller a visitor: their values hash under
-`Agent:AuditHashKey` when one is set, and a value a tool marks `[ReadableInAudit]` is kept readable. The packs mark
-the fields that name what a call worked on, so for such a caller the record keeps fields such as the workspace
-paths, the branches, refs and remotes' names, the projects and configurations, the scripts' and docs' paths, the run
-ids and the flags that say how a call ran, each up to `Limits:Host:AuditReadableCharacters` (256 at most) and never
-one holding `://`. That is right only while the port
-stays on the machine, and what a caller with no key counts as is F42.3.3's to settle.
+named by no one, so the record says *unattributed*, and the server won't start open while `Agent:AuditHashKey` is
+set, so a caller nobody authenticated has their values hashed only under the key made for that run. A value a tool
+marks `[ReadableInAudit]` is still kept readable: the packs mark the fields that name what a call worked on, such as
+the workspace paths, the branches, refs and remotes' names, the projects and configurations, the scripts' and docs'
+paths, the run ids and the flags that say how a call ran, each up to `Limits:Host:AuditReadableCharacters` (256 at
+most) and never one holding `://`. That is right only while the port stays on the machine.
 
 It publishes every toolset the instance can load. A client can't choose only some, the way an API session names its
 toolsets.

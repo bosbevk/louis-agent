@@ -659,8 +659,8 @@ Some risk is accepted and written down. A remote without `://`, such as git's sc
 is kept as the model sent it, so it may show a user name, a host or a path; the `://` rule is a guard for URL
 credentials, not a secret detector. The currency codes and a search's freshness are free strings until the tool
 checks them. And until every host says who called, a host run with its key turned off records a caller with no key
-as the operator, so the marks open a window there. The docs name it, and F42.3.3 settles what such a caller counts
-as.
+as the operator, so the marks open a window there. The docs named it, and F42.3.3, further down, settled it: such a
+caller is named by no one, and the host won't start open with a lasting hash key.
 
 Two lessons came from the table of fields. The first one, carried over from the audit's earlier work, left out four
 parameters the tools already had (two searches' `includeIgnored`, a build's `includeWarnings`, bash's `strict` and a
@@ -691,8 +691,8 @@ the other.
 Every call's line now carries an `attribution`. The agent is the identity whose turn it was. The principal is
 whatever the host named around the turn, through `TurnPrincipal`, and when the host named no one it says
 *unattributed*. That word felt odd to write, but it is the honest one: the engine doesn't know who is behind a key,
-and guessing would put a name on the record that no one checked. Today no host names anyone, so every operator's
-line says unattributed, and F42.3.3 fills it in from each host's caller. A visitor's turn always says visitor,
+and guessing would put a name on the record that no one checked. When this was built no host named anyone, so every
+operator's line said unattributed, until F42.3.3, below, filled it in from each host's caller. A visitor's turn always says visitor,
 whatever else was named. The authority says which of five things let the call through: the host's policy, by its
 class name; no policy at all; a person's answer, by the id of the request they answered; an approval remembered for
 the chat, by the first request it stands on; or *ungated*, when nothing like a tool loop stood in front, as with the
@@ -739,6 +739,53 @@ audit record holds; the Cloud Security Alliance's
 [note on agent action attribution](https://labs.cloudsecurityalliance.org/research/csa-research-note-agent-action-attribution-audit-obligations/);
 and Microsoft's [`ApprovalRequiredAIFunction`](https://learn.microsoft.com/en-us/dotnet/api/microsoft.extensions.ai.approvalrequiredaifunction).
 The rule is [ADR 0144](../adr/0144-auditable-tool-execution.md)'s.
+
+## Every host writes it (F42.3.3, 2026-12-14)
+
+The record could say who acted, but no host told it. This child made each host name the caller it authenticated,
+around every turn and every answer, and never the caller a request's body, a screen or the model claims to be. That
+is the whole idea of authentication meeting audit: the record's "who" is only worth what the check behind it was
+worth, so the name comes from the place the check happened. The console, a one-shot script run and Rider's ACP server
+name the person at this machine by the operating-system account, since whoever started them is at the keyboard. The
+API's key gate marks on the request what it checked, and `SessionCaller` reads only those marks: the key alone is a
+shared key named by its setting, a signed-in person is their account, and a request bringing both names the account
+while keeping the key's rights. The MCP server does the same through a call filter, the key over HTTP, the person over
+stdio. The orchestrator has no caller at all, so it names no one and gives the error it triages as each turn's cause.
+
+The first design had the gate name the open door's visitor too, and it was dropped. The engine already makes every
+line of a visitor's turn a visitor's, with their day tag, and the routes that could carry a second name refuse a
+visitor's chat, so a second source would never reach a line (ADR 0055). One real gap was found and kept: a visitor's
+ask of an agent the door doesn't list still records as a visitor, but carries no day tag, and only its `parent` ties
+it back. It is written down rather than patched, because the site's door lists every agent its guide calls.
+
+Two rules came with it that are about where the record lives and what an open host may do. A host now refuses to
+start when its audit folder is its workspace or inside it, compared with every link and junction resolved a folder at
+a time, so a link can't make the agent's own file tools reach the record. The walk stops after 40 links, Linux's own
+limit, because .NET quietly reads a loop in a parent folder as the end of the links rather than throwing. And a host
+with its key off on purpose won't start while a lasting hash key is set, since it can't say who called and a lasting
+key would make an unknown caller's values comparable across runs. On Windows in development the agent's children run
+as the person, so a folder outside the workspace stops the file tools and nothing more; the new verifier,
+`LouisAgent.AuditCheck`, says of every Windows writer that its lines are not independent evidence.
+
+The test design is the part worth keeping. Every host derives one public abstract fixture, `HostAuditContract`, per
+route and caller, in NUnit's abstract fixture pattern, a Template Method where each fixture supplies only how to make
+a call through its own front door and what principal to expect. A route whose caller can answer derives
+`AskingHostAuditContract` and proves the ask, the answer under the answerer's name and the approved call. The two
+levels came from finding that four routes can't write an ask at all (the MCP server is ungated, the orchestrator has no
+policy, eval runs are never answered and a visitor's ask is refused), so one contract would have been a lie for them.
+A gate test holds two named lists equal to the hosts under `src/hosts`, so a new host can't arrive without its
+fixture, and the package release runs the category before it packs. The eval routes needed a test-only decorator to
+give their session the desk's tools, since a real eval session holds only skills; its summary says it proves the key's
+name and the lines' shapes, not that an eval run can call a desk tool.
+
+No eval measured this. Nothing the model reads changed. Skill 15, safety and security, for authentication carried
+into the record, and skill 18, testing and shipping, for one contract every host proves and a release that waits on
+it. The research behind it: NUnit's [abstract test fixtures](https://docs.nunit.org/articles/nunit/writing-tests/attributes/testfixture.html),
+the MCP C# SDK's [filters](https://csharp.sdk.modelcontextprotocol.io/v2/concepts/filters.html) and
+[identity](https://csharp.sdk.modelcontextprotocol.io/v2/concepts/identity/identity.html) pages, Linux's
+[path_resolution(7)](https://man7.org/linux/man-pages/man7/path_resolution.7.html) on MAXSYMLINKS, and OWASP's
+[Logging Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html) on recording who acted.
+The rules are [ADR 0144](../adr/0144-auditable-tool-execution.md)'s, amended for this child.
 
 ## F194. Checkpoints and retention
 

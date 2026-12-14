@@ -1008,6 +1008,13 @@
     "Completed": "2026-12-13"
   },
   {
+    "Id": "F42.3.3",
+    "Name": "F42.3.3 · Every host writes it: each host names the caller it authenticated on every audit line, the record refused inside the workspace, and one coverage test every host passes before a release",
+    "Status": "Done",
+    "Kind": "Feature",
+    "Completed": "2026-12-14"
+  },
+  {
     "Id": "F42.3.6",
     "Name": "F42.3.6 · The packs' readable fields: each pack lets the audit keep readable only the fields that name what a call worked on, and one hand-edited file lists every one",
     "Status": "Done",

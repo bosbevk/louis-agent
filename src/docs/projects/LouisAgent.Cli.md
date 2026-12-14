@@ -100,7 +100,11 @@ or the region's.
 
 In the usage ledger, each run is one session of its own, named `cli_` and a new id, and each answer one turn of it.
 
-*Decided in:* F3.
+In the audit record, every line of a run names the person at this machine, by the operating-system account the
+program runs as, since whoever started it is at its keyboard. A one-shot run from a script names that account too:
+the script ran as it. An approval you answer in the console is written under the same name.
+
+*Decided in:* F3, F42.3.3.
 
 ### 6. Finding its files
 

@@ -103,7 +103,24 @@ format's lines stay where they were written: files at the audit folder's top, `a
 folder around them, are format 1, and a `format-2/` folder beside `format-3/` holds format 2. No build of today reads
 either, so a new build starts a chain of its own in `format-3/`, and the old ones are safe to delete once no older
 build runs and no rollback past format 3 is wanted. The host refuses to start when a link lies anywhere on the
-way to that folder, naming the link, since the record would be written wherever the link leads. A file that ends in a
+way to that folder, naming the link, since the record would be written wherever the link leads.
+
+The host also refuses to start when the audit folder is the agent's workspace, `Agent:WorkspaceRoot`, or lies inside
+it, once every link and junction on the way to either is followed, since the agent's file tools could then change the
+record. So in development each program's `appsettings.Development.json` names a folder beside the clone, never in
+it: `louis-agent-audit/coding` for the coding hosts, `/orchestrator`, `/starter`, `/site` and `/framework` for the
+others. A second clone beside the first, or a Claude Code worktree under `.claude/worktrees`, reaches the same
+`louis-agent-audit` folder, so their records share one family folder, each chain in its own files. That keeps the
+record from the file tools only. On Windows in development the agent's children run as you, so a shell command could
+still change it: a Windows record is not tamper-resistant against an agent that can write to the workspace, and the
+verifier says every Windows writer's lines are not independent evidence.
+
+Each line names whom its host let in. The CLI, a chat or a one-shot run from a script, and the ACP server in Rider
+name the person at this machine, by the operating-system account the host runs as. The API names its key as a shared
+key, `Api:ApiKey`, a signed-in person by their account, and a visitor the open door let in by the visitor's day tag.
+The MCP server names its key over HTTP, `Mcp:ApiKey`, and the person at this machine over stdio. The orchestrator names
+no one and gives the error it triages as each turn's cause. A host whose `Auth` is off names no one, so its lines say
+*unattributed*, and it won't start while `Agent:AuditHashKey` is set. A file that ends in a
 torn line, from a write cut off part way, is never written to again, and the month carries on in
 `audit-YYYY-MM.2.jsonl`.
 
@@ -138,8 +155,15 @@ answer the host had saved but whose line wasn't written yet is never written, an
 since the saved chat doesn't hold who first answered; the first answer's own line, found by `firstRequest`, does.
 
 Each line is chained to the one before it by its hash, so an edited, removed or reordered line is found by the
-verifier, `AuditVerifier.Verify`, which no program prints yet; a test or your own code calls it. Hand it the audit
-folder, the one holding `format-3/`, or a copy of it. It names the first place the chain breaks, a line whose record
+verifier, `AuditVerifier.Verify`. Run it with `LouisAgent.AuditCheck`, handing it the audit folder, the one holding
+`format-3/`, or a copy of it:
+
+```
+dotnet run --project src/tools/LouisAgent.AuditCheck -- ../louis-agent-audit/coding
+```
+
+It prints its verdict in words and exits 0 when the chain holds, 1 when it breaks, and 2 when it can't check the
+folder at all. It names the first place the chain breaks, a line whose record
 can't be read among them, and lists each writer's lines under the claim it had stated. Every verdict also says what it
 can't prove: that no lines were cut off the end, how durable a line was beyond its writer's claim, and anything about
 an earlier format's files, which it never reads. An earlier record is verified only with a build from before the

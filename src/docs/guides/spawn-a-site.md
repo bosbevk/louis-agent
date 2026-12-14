@@ -35,7 +35,9 @@ path, not at its packages, so the site has to sit at `demos/{site}/web/{site}/`,
 3. **Serve it from a program.** The API serves a site from its own address, so a site needs no settings of its own. A
    site is served by the program that references it, as `demos/louis-agent/hosts/LouisAgent.CodingApi` references
    the code-review app. Copy that small program into `demos/acme/hosts/`, name your identities and packs in it, and
-   reference your site from it.
+   reference your site from it. Give its `appsettings.Development.json` an `Agent:AuditDirectory` outside the
+   repository, such as `../../../../louis-agent-audit/acme` beside the clone, as the other programs' do: a host
+   won't start with its audit record inside `Agent:WorkspaceRoot`, where the agent's file tools could change it.
 
 The site it makes offers two themes, glass and flat, and opens in glass, light. A visitor picks another with the
 switch in the chat's settings or at the foot of the admin's sidebar. The browser remembers it, so the next page and the

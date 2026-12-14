@@ -119,6 +119,7 @@ Here are the 29 packages one by one, so you can find the one a product needs. A 
 | The usage probe | Reads a provider's raw usage and the ledger's prices and totals, and finds cache gaps | `src/tools/LouisAgent.UsageProbe` |
 | The docs' diagrams | Draws every picture in the docs from its JSON, and checks none is stale | `src/tools/LouisAgent.DocDiagrams` |
 | Films to WebP | Turns the site's recorded films into WebP | `src/tools/LouisAgent.FilmExport` |
+| The audit check | Checks an audit folder's chain and says in words whether it holds, where it breaks, what each writer claimed and what it can't prove | `src/tools/LouisAgent.AuditCheck` |
 | A site from a template | `dotnet new louis-site` makes the smallest site and its API program | `demos/starter/web/LouisAgent.Starter/.template.config/template.json` |
 
 ---

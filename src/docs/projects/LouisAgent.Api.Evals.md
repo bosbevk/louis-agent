@@ -129,7 +129,8 @@ An agent the open door lets visitors reach, as the site's guide, is reached the 
 operator's run, a request with the instance's key that names a run, from a visitor's: it gets the identity exactly
 as a visitor does, its own toolsets and nothing the body asks for, but keeps its run tag and its recording, isn't
 counted against the day's cap, and isn't tagged as a visitor's in the ledger
-([LouisAgent.Api](LouisAgent.Api.md)).
+([LouisAgent.Api](LouisAgent.Api.md)). In the audit record a run's turns name the instance's key it presented, as a
+shared key named by its setting, `Api:ApiKey`, never a visitor and never a person.
 
 Every run records the models it was played on, which the host resolves once and `RunWork` holds as its `RunModels`.
 The agent's is the model of the pair the run was asked for, read from the profile that pair belongs to, or the host's
