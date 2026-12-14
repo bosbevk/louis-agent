@@ -23,6 +23,8 @@
   <ItemGroup>
     <!-- The audit line's envelope, whose exact bytes a document must keep. -->
     <ProjectReference Include="..\..\..\engine\LouisAgent.Core\LouisAgent.Core.csproj" />
+    <!-- The store itself, and the names and reads its start check makes, which the proofs share. -->
+    <ProjectReference Include="..\..\..\engine\LouisAgent.Core.Audit.Mongo\LouisAgent.Core.Audit.Mongo.csproj" />
     <!-- Outside.Tool, which skips a test whose server isn't named, and fails it where INTEGRATION_REQUIRED is set. -->
     <ProjectReference Include="..\..\shared\LouisAgent.Testing\LouisAgent.Testing.csproj" />
   </ItemGroup>

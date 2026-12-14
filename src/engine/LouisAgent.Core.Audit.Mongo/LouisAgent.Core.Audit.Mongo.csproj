@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The audit record kept in MongoDB or Azure DocumentDB, behind core's IAuditStore: each line one document holding
+       its exact bytes, its place in the chain its _id. A host opts in, as it does for the browser and the tracer, so
+       core names no database. No package until a product outside this repository needs it. -->
+  <PropertyGroup>
+    <RootNamespace>LouisAgent.Core.Audit.Mongo</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\LouisAgent.Core\LouisAgent.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="LouisAgent.Core.Audit.Mongo.IntegrationTests" />
+    <!-- The driver the API's stores already take, so the repo gains no package. -->
+    <PackageReference Include="MongoDB.Driver" Version="3.12.0" />
+  </ItemGroup>
+
+</Project>

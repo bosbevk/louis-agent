@@ -3,8 +3,9 @@ using LouisAgent.Core.Tests.Layout.Reading;
 namespace LouisAgent.Core.Tests.Projects;
 
 /// <summary>
-/// Core ships no browser binary and no tracer: its project file names neither PuppeteerSharp nor an OpenTelemetry
-/// package; those are <c>LouisAgent.Core.Web</c>'s and <c>LouisAgent.Core.Telemetry</c>'s, which a host opts into.
+/// Core ships no browser binary, no tracer and no database driver: its project file names neither PuppeteerSharp, an
+/// OpenTelemetry package nor MongoDB's driver; those are <c>LouisAgent.Core.Web</c>'s,
+/// <c>LouisAgent.Core.Telemetry</c>'s and <c>LouisAgent.Core.Audit.Mongo</c>'s, which a host opts into.
 /// </summary>
 public class CorePackagesTests
 {
@@ -16,12 +17,13 @@ public class CorePackagesTests
         ProjectFile.Parse(File.ReadAllText(Path.Combine(TestPaths.RepoRoot, path)), path).Dependencies
             .Where(dependency => dependency.Kind == DependencyKind.PackageReference);
 
-    /// <summary>Core names no package of a provider, a browser or a tracer, nor one under its id.</summary>
+    /// <summary>Core names no package of a provider, a browser, a tracer or a database, nor one under its id.</summary>
     [TestCase("PuppeteerSharp")]
     [TestCase("OpenTelemetry")]
     [TestCase("Anthropic")]
     [TestCase("OllamaSharp")]
     [TestCase("Microsoft.Extensions.AI.OpenAI")]
+    [TestCase("MongoDB.Driver")]
     public void Core_NamesNoPackageOf(string package) =>
         Assert.That(PackagesOf("src/engine/LouisAgent.Core/LouisAgent.Core.csproj")
             .Where(dependency => dependency.Reaches(package)), Is.Empty);
@@ -32,6 +34,7 @@ public class CorePackagesTests
     [TestCase("src/engine/LouisAgent.Core.Anthropic/LouisAgent.Core.Anthropic.csproj", "Anthropic")]
     [TestCase("src/engine/LouisAgent.Core.Ollama/LouisAgent.Core.Ollama.csproj", "OllamaSharp")]
     [TestCase("src/engine/LouisAgent.Core.OpenAi/LouisAgent.Core.OpenAi.csproj", "Microsoft.Extensions.AI.OpenAI")]
+    [TestCase("src/engine/LouisAgent.Core.Audit.Mongo/LouisAgent.Core.Audit.Mongo.csproj", "MongoDB.Driver")]
     public void TheLibraryOnCore_IsWhereThePackageLives(string project, string package) =>
         Assert.That(PackagesOf(project).Where(dependency => dependency.Reaches(package)), Is.Not.Empty);
 }

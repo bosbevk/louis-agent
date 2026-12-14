@@ -35,6 +35,7 @@
     <ProjectReference Include="..\..\..\engine\LouisAgent.Core.Anthropic\LouisAgent.Core.Anthropic.csproj" />
     <ProjectReference Include="..\..\..\engine\LouisAgent.Core.Ollama\LouisAgent.Core.Ollama.csproj" />
     <ProjectReference Include="..\..\..\engine\LouisAgent.Core.OpenAi\LouisAgent.Core.OpenAi.csproj" />
+    <ProjectReference Include="..\..\..\engine\LouisAgent.Core.Audit.Mongo\LouisAgent.Core.Audit.Mongo.csproj" />
     <ProjectReference Include="..\..\..\engine\LouisAgent.Core\LouisAgent.Core.csproj" />
     <!-- The fakes every test project shares. -->
     <ProjectReference Include="..\..\shared\LouisAgent.Testing\LouisAgent.Testing.csproj" />

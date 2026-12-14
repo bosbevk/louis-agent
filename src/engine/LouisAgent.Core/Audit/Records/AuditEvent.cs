@@ -312,5 +312,19 @@ public abstract record AuditEvent : IJsonOnDeserialized
             AuditGuarantee guarantee) =>
             new(at, os, store, fileSystem, guarantee.DataAcknowledged, guarantee.ReachesPersistentMedia,
                 guarantee.NewNamesDurable);
+
+        /// <summary>The claim a writer makes on the system this process runs on, of a store of that kind.</summary>
+        public static WriterClaim Of(DateTimeOffset at, AuditStoreKind store, string? fileSystem,
+            AuditGuarantee guarantee) =>
+            Of(at, ThisOs(), store, fileSystem, guarantee);
+
+        /// <summary>The family of system this process runs on, as its claim names it.</summary>
+        private static OsFamily ThisOs()
+        {
+            if (OperatingSystem.IsLinux()) return OsFamily.Linux;
+            if (OperatingSystem.IsWindows()) return OsFamily.Windows;
+            if (OperatingSystem.IsMacOS()) return OsFamily.Mac;
+            return OsFamily.Other;
+        }
     }
 }

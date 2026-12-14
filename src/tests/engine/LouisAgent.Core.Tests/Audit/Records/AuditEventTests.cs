@@ -94,6 +94,18 @@ public class AuditEventTests
         });
     }
 
+    /// <summary>A claim made on this system names the family of system this process runs on.</summary>
+    [Test]
+    public void AClaimOnThisSystem_NamesItsFamily()
+    {
+        Assume.That(OperatingSystem.IsWindows() || OperatingSystem.IsLinux(), "the tests run on Windows and Linux");
+        OsFamily expected = OperatingSystem.IsWindows() ? OsFamily.Windows : OsFamily.Linux;
+
+        var claim = AuditEvent.WriterClaim.Of(Ended.At, AuditStoreKind.Mongo, null, AuditGuarantee.Acknowledged);
+
+        Assert.That(claim.Os, Is.EqualTo(expected));
+    }
+
     /// <summary>A claim that doesn't name its store doesn't read.</summary>
     [Test]
     public void AClaimWithoutItsStore_IsRefused() =>

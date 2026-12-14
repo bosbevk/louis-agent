@@ -123,8 +123,7 @@ public sealed class AuditFileStore : IAuditStore
 
         if (!_writer.Claimed)
         {
-            var claim = AuditEvent.WriterClaim.Of(_clock.GetUtcNow(), ThisOs(), AuditStoreKind.File, _fileSystem,
-                Guarantee);
+            var claim = AuditEvent.WriterClaim.Of(_clock.GetUtcNow(), AuditStoreKind.File, _fileSystem, Guarantee);
             Append(tip => lineOf(claim, tip));
             _writer.Claimed = true;
         }
@@ -144,15 +143,6 @@ public sealed class AuditFileStore : IAuditStore
         if (Guarantee is { ReachesPersistentMedia: true, NewNamesDurable: true })
             AuditRetention.Apply(_format, next.Resume, _clock.GetUtcNow(), _limits.AuditRetentionMonths, _folders);
         return abandoned.Count;
-    }
-
-    // The family of system this process runs on, as its claim names it.
-    private static OsFamily ThisOs()
-    {
-        if (OperatingSystem.IsLinux()) return OsFamily.Linux;
-        if (OperatingSystem.IsWindows()) return OsFamily.Windows;
-        if (OperatingSystem.IsMacOS()) return OsFamily.Mac;
-        return OsFamily.Other;
     }
 
     // Each folder made here is synced in its parent, outermost first, so every name on the way is durable.

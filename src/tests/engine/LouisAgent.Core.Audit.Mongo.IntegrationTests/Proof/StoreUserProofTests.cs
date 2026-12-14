@@ -1,6 +1,7 @@
 using MongoDB.Bson;
 using MongoDB.Driver;
 using static LouisAgent.Core.Audit.Mongo.IntegrationTests.Proof.AuditCollections;
+using static LouisAgent.Core.Audit.Mongo.Lines.AuditIndexes;
 
 namespace LouisAgent.Core.Audit.Mongo.IntegrationTests.Proof;
 
@@ -17,9 +18,6 @@ public class StoreUserProofTests
     /// <summary>The setting that names the MongoDB the tests run against.</summary>
     private const string Setting = "AUDIT_MONGO_TEST_URL";
 
-    /// <summary>Where users and roles live.</summary>
-    private const string Admin = "admin";
-
     /// <summary>The server's word for a command the user's role doesn't allow.</summary>
     private const string Unauthorized = "Unauthorized";
 
@@ -27,8 +25,7 @@ public class StoreUserProofTests
     private IMongoDatabase _database = null!;
     private MongoClient? _userClient;
     private IMongoDatabase _asUser = null!;
-    private string? _user;
-    private string? _role;
+    private StoreUser? _user;
 
     [SetUp]
     public async Task SetUp()
@@ -38,8 +35,11 @@ public class StoreUserProofTests
         _client = new MongoClient(url);
         _database = _client.GetDatabase($"audit_proof_{Guid.NewGuid():N}");
         await LinesWithWriterIndexAsync(_database);
-        await _database.CreateCollectionAsync(Writers);
-        _asUser = await AsTheStoresUserAsync(MongoUrl.Create(url));
+        await _database.CreateCollectionAsync(WritersCollection);
+        string name = _database.DatabaseNamespace.DatabaseName;
+        _user = await StoreUser.MakeAsync(_client, MongoUrl.Create(url), name, StoreUser.TheStoresPrivileges(name));
+        _userClient = new MongoClient(_user.Url);
+        _asUser = _userClient.GetDatabase(name);
     }
 
     [TearDown]
@@ -47,9 +47,7 @@ public class StoreUserProofTests
     {
         if (_client is null) return;
         _userClient?.Dispose();
-        IMongoDatabase admin = _client.GetDatabase(Admin);
-        if (_user is not null) await admin.RunCommandAsync<BsonDocument>(new BsonDocument("dropUser", _user));
-        if (_role is not null) await admin.RunCommandAsync<BsonDocument>(new BsonDocument("dropRole", _role));
+        if (_user is not null) await _user.DropAsync();
         await _client.DropDatabaseAsync(_database.DatabaseNamespace.DatabaseName);
         _client.Dispose();
     }
@@ -58,7 +56,7 @@ public class StoreUserProofTests
     [Test]
     public async Task TheStoresUser_InsertsAndFindsALine()
     {
-        IMongoCollection<BsonDocument> lines = _asUser.GetCollection<BsonDocument>(Lines);
+        IMongoCollection<BsonDocument> lines = _asUser.GetCollection<BsonDocument>(LinesCollection);
 
         await lines.InsertOneAsync(Line("a", 1));
 
@@ -69,7 +67,7 @@ public class StoreUserProofTests
     [Test]
     public async Task TheStoresUser_MakesAndRenewsItsWriter()
     {
-        IMongoCollection<BsonDocument> writers = _asUser.GetCollection<BsonDocument>(Writers);
+        IMongoCollection<BsonDocument> writers = _asUser.GetCollection<BsonDocument>(WritersCollection);
         await writers.InsertOneAsync(new BsonDocument { { "_id", "a" }, { LeaseMs, 30_000L }, { Revoked, false } });
 
         UpdateResult renewed = await writers.UpdateOneAsync(Filter.Eq("_id", "a"), Update.CurrentDate(RenewedAt));
@@ -81,7 +79,7 @@ public class StoreUserProofTests
     [Test]
     public async Task TheStoresUser_FindsThroughTheWriterIndex_ByAHintedFind()
     {
-        IMongoCollection<BsonDocument> lines = _asUser.GetCollection<BsonDocument>(Lines);
+        IMongoCollection<BsonDocument> lines = _asUser.GetCollection<BsonDocument>(LinesCollection);
         await lines.InsertOneAsync(Line("a", 1));
 
         List<BsonDocument> found = await FindThroughTheWriterIndexAsync(lines);
@@ -93,14 +91,14 @@ public class StoreUserProofTests
     [Test]
     public async Task TheStoresUser_SeesTheLines_WhenItListsTheCollections()
     {
-        Assert.That(await ListTheLinesAsync(_asUser), Is.EqualTo(new[] { Lines }));
+        Assert.That(await ListTheLinesAsync(_asUser), Is.EqualTo(new[] { LinesCollection }));
     }
 
     /// <summary>The store's user is refused the list of the lines' indexes, while it may insert a line.</summary>
     [Test]
     public async Task TheStoresUser_IsRefusedTheListOfIndexes()
     {
-        IMongoCollection<BsonDocument> lines = _asUser.GetCollection<BsonDocument>(Lines);
+        IMongoCollection<BsonDocument> lines = _asUser.GetCollection<BsonDocument>(LinesCollection);
         await lines.InsertOneAsync(Line("a", 1));
 
         var refused = Assert.CatchAsync<MongoCommandException>(() => lines.Indexes.ListAsync());
@@ -112,7 +110,7 @@ public class StoreUserProofTests
     [Test]
     public async Task TheStoresUser_IsRefusedAChangeToALine()
     {
-        IMongoCollection<BsonDocument> lines = _asUser.GetCollection<BsonDocument>(Lines);
+        IMongoCollection<BsonDocument> lines = _asUser.GetCollection<BsonDocument>(LinesCollection);
         await lines.InsertOneAsync(Line("a", 1));
 
         var refused = Assert.CatchAsync<MongoCommandException>(() =>
@@ -126,7 +124,7 @@ public class StoreUserProofTests
     [Test]
     public async Task TheStoresUser_IsRefusedADeleteOfALine()
     {
-        IMongoCollection<BsonDocument> lines = _asUser.GetCollection<BsonDocument>(Lines);
+        IMongoCollection<BsonDocument> lines = _asUser.GetCollection<BsonDocument>(LinesCollection);
         await lines.InsertOneAsync(Line("a", 1));
 
         var refused = Assert.CatchAsync<MongoCommandException>(() => lines.DeleteOneAsync(Filter.Eq("_id", 1L)));
@@ -139,7 +137,7 @@ public class StoreUserProofTests
     [Test]
     public async Task TheStoresUser_IsRefusedAnIndex()
     {
-        IMongoCollection<BsonDocument> lines = _asUser.GetCollection<BsonDocument>(Lines);
+        IMongoCollection<BsonDocument> lines = _asUser.GetCollection<BsonDocument>(LinesCollection);
         await lines.InsertOneAsync(Line("a", 1));
         var index = new CreateIndexModel<BsonDocument>(Builders<BsonDocument>.IndexKeys.Ascending(Text));
 
@@ -150,43 +148,5 @@ public class StoreUserProofTests
 
     /// <summary>A line at a place in the chain, read as the admin who made the database.</summary>
     private async Task<BsonDocument> AsAdminAsync(long place) =>
-        await _database.GetCollection<BsonDocument>(Lines).Find(Filter.Eq("_id", place)).SingleAsync();
-
-    /// <summary>
-    /// This test's database as the store's own user, its role and its user made in <c>admin</c> under names of
-    /// their own, and the user signing in there.
-    /// </summary>
-    private async Task<IMongoDatabase> AsTheStoresUserAsync(MongoUrl url)
-    {
-        IMongoDatabase admin = _client.GetDatabase(Admin);
-        string name = _database.DatabaseNamespace.DatabaseName;
-        _role = $"audit_writer_{Guid.NewGuid():N}";
-        var privileges = new BsonArray
-            { Privilege(name, Lines, "find", "insert"), Privilege(name, Writers, "find", "insert", "update") };
-        await admin.RunCommandAsync<BsonDocument>(new BsonDocument
-            { { "createRole", _role }, { "privileges", privileges }, { "roles", new BsonArray() } });
-
-        string password = Guid.NewGuid().ToString("N");
-        _user = $"audit_store_{Guid.NewGuid():N}";
-        var roles = new BsonArray { new BsonDocument { { "role", _role }, { "db", Admin } } };
-        await admin.RunCommandAsync<BsonDocument>(new BsonDocument
-            { { "createUser", _user }, { "pwd", password }, { "roles", roles } });
-
-        MongoUrlBuilder asUser = new(url.ToString())
-        {
-            Username = _user,
-            Password = password,
-            AuthenticationSource = Admin
-        };
-        _userClient = new MongoClient(asUser.ToMongoUrl());
-        return _userClient.GetDatabase(name);
-    }
-
-    /// <summary>A role's privilege: these actions on one collection of one database.</summary>
-    private static BsonDocument Privilege(string database, string collection, params string[] actions) =>
-        new()
-        {
-            { "resource", new BsonDocument { { "db", database }, { "collection", collection } } },
-            { "actions", new BsonArray(actions) }
-        };
+        await _database.GetCollection<BsonDocument>(LinesCollection).Find(Filter.Eq("_id", place)).SingleAsync();
 }

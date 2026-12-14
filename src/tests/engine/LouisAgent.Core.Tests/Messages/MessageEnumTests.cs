@@ -7,6 +7,7 @@ using LouisAgent.Abstractions.Messages;
 using LouisAgent.Choices.Messages;
 using LouisAgent.Core.Config.Messages;
 using LouisAgent.Core.Delegation.Messages;
+using LouisAgent.Core.Audit.Mongo.Messages;
 using LouisAgent.Abstractions.Testing.Messages;
 using LouisAgent.Core.Prompting.Messages;
 using LouisAgent.Core.Web.Abstractions.Messages;
@@ -30,6 +31,7 @@ public class MessageEnumTests
             .Concat(typeof(OllamaProvider).Assembly.GetTypes())
             .Concat(typeof(OpenAiCompatibleProvider).Assembly.GetTypes())
             .Concat(typeof(ChoiceMessage).Assembly.GetTypes())
+            .Concat(typeof(MongoAuditErrorMessage).Assembly.GetTypes())
             .ToArray();
 
     /// <summary>Every enum of a <c>Messages</c> namespace in core.</summary>
@@ -44,6 +46,7 @@ public class MessageEnumTests
             Is.EquivalentTo(new[]
             {
                 "AgentErrorMessage", "AgentLogMessage", "AgentToolMessage", "AuditErrorMessage",
+                "MongoAuditErrorMessage",
                 "BuilderErrorMessage", "BuilderLogMessage", "ChoiceMessage", "ClockToolMessage",
                 "ConfigErrorMessage", "ConfigLogMessage", "ErrorMessage", "ScreenMessage", "GuardrailErrorMessage",
                 "GuardrailToolMessage", "HostingErrorMessage", "HostingLogMessage", "LlmErrorMessage",

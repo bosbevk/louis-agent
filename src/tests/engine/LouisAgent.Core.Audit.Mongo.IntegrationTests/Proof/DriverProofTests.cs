@@ -3,6 +3,7 @@ using LouisAgent.Core.Audit.Integrity;
 using MongoDB.Bson;
 using MongoDB.Driver;
 using static LouisAgent.Core.Audit.Mongo.IntegrationTests.Proof.AuditCollections;
+using static LouisAgent.Core.Audit.Mongo.Lines.AuditIndexes;
 
 namespace LouisAgent.Core.Audit.Mongo.IntegrationTests.Proof;
 
@@ -50,7 +51,7 @@ public class DriverProofTests(string setting)
     [Test]
     public async Task ASecondLineAtATakenPlace_IsRefusedAsADuplicateKey()
     {
-        IMongoCollection<BsonDocument> lines = _database.GetCollection<BsonDocument>(Lines);
+        IMongoCollection<BsonDocument> lines = _database.GetCollection<BsonDocument>(LinesCollection);
         await lines.InsertOneAsync(Line("a", 1));
 
         var refused = Assert.ThrowsAsync<MongoWriteException>(() => lines.InsertOneAsync(Line("b", 1)));
@@ -64,7 +65,8 @@ public class DriverProofTests(string setting)
     public async Task AnInsert_UnderAMajorityJournaledConcernWithATimeLimit_IsAcknowledged()
     {
         WriteConcern concern = WriteConcern.WMajority.With(journal: true, wTimeout: TimeSpan.FromSeconds(5));
-        IMongoCollection<BsonDocument> lines = _database.GetCollection<BsonDocument>(Lines).WithWriteConcern(concern);
+        IMongoCollection<BsonDocument> lines =
+            _database.GetCollection<BsonDocument>(LinesCollection).WithWriteConcern(concern);
 
         BulkWriteResult<BsonDocument> written =
             await lines.BulkWriteAsync([new InsertOneModel<BsonDocument>(Line("a", 1))]);
@@ -86,7 +88,7 @@ public class DriverProofTests(string setting)
         string escaped = $$"""\"q\" \\ \/ \n \t {{escapedControl}} {{escapedSeparator}} {{escapedAcute}}""";
         string record = $$"""{"text":"{{text}}","escaped":"{{escaped}}"}""";
         AuditLine line = AuditEnvelope.Write(ChainTip.Start, Encoding.UTF8.GetBytes(record));
-        IMongoCollection<BsonDocument> lines = _database.GetCollection<BsonDocument>(Lines);
+        IMongoCollection<BsonDocument> lines = _database.GetCollection<BsonDocument>(LinesCollection);
         await lines.InsertOneAsync(new BsonDocument { { "_id", 1L }, { Text, Encoding.UTF8.GetString(line.Bytes) } });
 
         BsonDocument kept = await lines.Find(Filter.Eq("_id", 1L)).SingleAsync();
@@ -101,7 +103,7 @@ public class DriverProofTests(string setting)
     [Test]
     public async Task ARenewal_SetsItsTime_ByTheServersClock()
     {
-        IMongoCollection<BsonDocument> writers = _database.GetCollection<BsonDocument>(Writers);
+        IMongoCollection<BsonDocument> writers = _database.GetCollection<BsonDocument>(WritersCollection);
         await writers.InsertOneAsync(new BsonDocument { { "_id", "a" }, { Revoked, false } });
         DateTime before = await ServerNowAsync(writers);
 
@@ -119,7 +121,7 @@ public class DriverProofTests(string setting)
     [Test]
     public async Task ARevocationByTheServersClock_MatchesAnEndedLease_AndNotALiveOne()
     {
-        IMongoCollection<BsonDocument> writers = _database.GetCollection<BsonDocument>(Writers);
+        IMongoCollection<BsonDocument> writers = _database.GetCollection<BsonDocument>(WritersCollection);
         await writers.InsertManyAsync([
             new BsonDocument
             {
@@ -181,7 +183,7 @@ public class DriverProofTests(string setting)
     [Test]
     public async Task AFindHintedAtTheWriterIndex_IsRefusedAsABadValue_WhenItIsMissing()
     {
-        IMongoCollection<BsonDocument> lines = _database.GetCollection<BsonDocument>(Lines);
+        IMongoCollection<BsonDocument> lines = _database.GetCollection<BsonDocument>(LinesCollection);
         await lines.InsertOneAsync(Line("a", 1));
 
         var refused = Assert.CatchAsync<MongoCommandException>(() => FindThroughTheWriterIndexAsync(lines));
@@ -198,7 +200,7 @@ public class DriverProofTests(string setting)
     public async Task AFindHintedAtTheWriterIndex_FindsNothing_WhenTheLinesAreMissing()
     {
         List<BsonDocument> found =
-            await FindThroughTheWriterIndexAsync(_database.GetCollection<BsonDocument>(Lines));
+            await FindThroughTheWriterIndexAsync(_database.GetCollection<BsonDocument>(LinesCollection));
 
         Assert.That(found, Is.Empty);
     }
@@ -209,14 +211,14 @@ public class DriverProofTests(string setting)
     {
         await LinesWithWriterIndexAsync(_database);
 
-        Assert.That(await ListTheLinesAsync(_database), Is.EqualTo(new[] { Lines }));
+        Assert.That(await ListTheLinesAsync(_database), Is.EqualTo(new[] { LinesCollection }));
     }
 
     /// <summary>Listing the collections by the lines' name names nothing when they are missing.</summary>
     [Test]
     public async Task ListingTheCollections_NamesNothing_WhenTheLinesAreMissing()
     {
-        await _database.GetCollection<BsonDocument>(Writers).InsertOneAsync(new BsonDocument("_id", "a"));
+        await _database.GetCollection<BsonDocument>(WritersCollection).InsertOneAsync(new BsonDocument("_id", "a"));
 
         Assert.That(await ListTheLinesAsync(_database), Is.Empty);
     }
