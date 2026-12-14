@@ -1,5 +1,6 @@
 using LouisAgent.Api.Config.Limits;
 using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Sessions;
 using System.Globalization;
 using System.Net.ServerSentEvents;
 using System.Threading.Channels;
@@ -47,18 +48,23 @@ internal static class TurnStream
     /// The chat's tags for this turn, a visitor's day tag worked out for it; the tags it opened with when none are
     /// given.
     /// </param>
+    /// <param name="principal">
+    /// Whom the request that sent the message is for, as its key gate named them; none leaves the turn's lines
+    /// unattributed.
+    /// </param>
     public static IAsyncEnumerable<SseItem<string>> StreamTurnAsync(
         AgentEngine engine, AgentSession session, string prompt, CancellationTokenSource turn, TurnLog? log = null,
-        TurnSave? save = null, IBudgetCheck? check = null, UsageTags? tags = null) =>
-        StreamAsync(engine, session, TurnInput.Of(prompt), turn, log, save, check, tags);
+        TurnSave? save = null, IBudgetCheck? check = null, UsageTags? tags = null, TurnPrincipal? principal = null) =>
+        StreamAsync(engine, session, TurnInput.Of(prompt), turn, log, save, check, tags, principal);
 
     /// <summary>
-    /// Runs the turn the person's answers to the chat's requests for approval send, streamed as a message's turn is.
+    /// Runs the turn the person's answers to the chat's requests for approval send, streamed as a message's turn is,
+    /// for whom the request that asked it to go on is for.
     /// </summary>
     public static IAsyncEnumerable<SseItem<string>> StreamAnswersAsync(
         AgentEngine engine, AgentSession session, CancellationTokenSource turn, TurnLog? log = null,
-        TurnSave? save = null, IBudgetCheck? check = null, UsageTags? tags = null) =>
-        StreamAsync(engine, session, TurnInput.Answers, turn, log, save, check, tags);
+        TurnSave? save = null, IBudgetCheck? check = null, UsageTags? tags = null, TurnPrincipal? principal = null) =>
+        StreamAsync(engine, session, TurnInput.Answers, turn, log, save, check, tags, principal);
 
     /// <summary>
     /// One turn, opened by the person's words or their answers, streamed in the session's format; what the turn used
@@ -66,7 +72,7 @@ internal static class TurnStream
     /// </summary>
     private static async IAsyncEnumerable<SseItem<string>> StreamAsync(
         AgentEngine engine, AgentSession session, TurnInput input, CancellationTokenSource turn, TurnLog? log,
-        TurnSave? save, IBudgetCheck? check, UsageTags? tags)
+        TurnSave? save, IBudgetCheck? check, UsageTags? tags, TurnPrincipal? principal)
     {
         var stream = StreamFormats.Create(session.StreamFormat, session.Id, session.Toolsets, session.Role,
             session.Pair);
@@ -115,7 +121,7 @@ internal static class TurnStream
             while (true)
             {
                 Task<bool> next;
-                using (TurnAmbience.Enter(session, usage, e => subSessions.Writer.TryWrite(e)))
+                using (TurnAmbience.Enter(session, usage, principal, e => subSessions.Writer.TryWrite(e)))
                     next = updates.MoveNextAsync().AsTask();
 
                 while (!next.IsCompleted)

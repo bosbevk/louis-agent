@@ -1,4 +1,5 @@
 using LouisAgent.Core.Config.Messages.Holes.Agent;
+using LouisAgent.Core.Config.Messages.Holes.Audit;
 using LouisAgent.Core.Config.Messages.Holes.Llm;
 using LouisAgent.Core.Config.Messages.Holes.Pairs;
 using System.ComponentModel;
@@ -85,6 +86,33 @@ public enum ConfigErrorMessage
                  Neither Agent:AuditDirectory nor Agent:LogDirectory names a folder and the program gives no audit sink of its own, so no tool call could be recorded and none would run: name a folder for the record, or give the host a sink.
                  """)]
     AuditWithoutFolder,
+
+    [Description("""
+                 The audit record's folder {Folder}{FolderLeadsTo}, from {Setting}, lies inside Agent:WorkspaceRoot {Workspace}{WorkspaceLeadsTo}, so the agent's file tools could change the record: name a folder for {Setting} outside the workspace.
+                 """)]
+    [Holes(typeof(AuditFolderInsideWorkspaceHoles))]
+    AuditFolderInsideWorkspace,
+
+    [Description(", which leads to {Path}")]
+    [Holes(typeof(FolderLeadsToHoles))]
+    FolderLeadsTo,
+
+    [Description("""
+                 Agent:WorkspaceRoot is empty, so the audit record's folder can't be shown to lie outside the agent's workspace: name the workspace, as a host's settings do.
+                 """)]
+    AuditWithoutWorkspace,
+
+    [Description("""
+                 {Folder} couldn't be followed to where it leads, so the audit record's folder can't be shown to lie outside Agent:WorkspaceRoot: {Error}
+                 """)]
+    [Holes(typeof(AuditFolderUnresolvableHoles))]
+    AuditFolderUnresolvable,
+
+    [Description("""
+                 {Folder} leads on through more than {Most} links, so where it ends can't be found: most likely a loop of links.
+                 """)]
+    [Holes(typeof(FolderLinksTooManyHoles))]
+    FolderLinksTooMany,
 
     [Description("""
                  Agent:AuditHashKey must be base64 of 32 to 64 random bytes: set one such key, or leave it empty for a key made for each run.

@@ -42,7 +42,10 @@ public static class CoreSettingsBinding
         return provider.GetRequiredService<CoreSettings>();
     }
 
-    /// <summary>Binds core's settings from the host's configuration, worked out and checked at start.</summary>
+    /// <summary>
+    /// Binds core's settings from the host's configuration, worked out and checked at start, as one value and the
+    /// agent's own by type.
+    /// </summary>
     public static void Add(IServiceCollection services)
     {
         SettingsSection.Bind<AgentOptions, AgentOptionsChecks>(services, AgentSection);
@@ -60,5 +63,7 @@ public static class CoreSettingsBinding
             provider.GetRequiredService<IOptions<AgentOptions>>().Value,
             provider.GetRequiredService<IOptions<LlmSettings>>().Value,
             provider.GetRequiredService<IOptions<EngineLimits>>().Value));
+        // The agent's own settings by type too, for a part that asks only for them.
+        services.AddSingleton(provider => provider.GetRequiredService<CoreSettings>().Agent);
     }
 }

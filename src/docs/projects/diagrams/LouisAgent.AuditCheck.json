@@ -1,0 +1,26 @@
+{
+  "kind": "cards",
+  "title": "LouisAgent.AuditCheck at a glance",
+  "cards": {
+    "rows": [
+      { "cards": [
+        { "id": "check", "icon": "search", "title": "The audit check", "code": "LouisAgent.AuditCheck",
+          "look": "highlight",
+          "text": "A tool a person runs on an audit folder: does its record still hold as one chain, and what can't it say?" }
+      ] },
+      { "cards": [
+        { "id": "folder", "icon": "folder", "title": "An audit folder",
+          "text": "The one holding format-3/, or a copy of it, given as the one argument." },
+        { "id": "verdict", "icon": "file", "title": "The verdict in words",
+          "text": "Lines, writers and their claims, the first break, a torn end, and what no verdict can prove." },
+        { "id": "exit", "icon": "chart", "title": "An exit code",
+          "text": "0 when the chain holds, 1 when it breaks, 2 when the folder can't be read as a record." }
+      ] }
+    ],
+    "links": [
+      { "from": "check", "to": "folder" },
+      { "from": "check", "to": "verdict" },
+      { "from": "check", "to": "exit" }
+    ]
+  }
+}

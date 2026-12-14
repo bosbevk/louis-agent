@@ -105,7 +105,9 @@ since a link could lie inside unseen. The comms log's folder, the log folder and
 `audit/`, which root writes as well, go through both checks, all of them before the run log opens, since that writes
 in the log folder at once. In its container the
 log folder is `/state/logs`, so its run log, its usage ledger and its audit record of every tool call sit in the
-guarded volume and are kept across runs. The
+guarded volume and are kept across runs. Nobody calls the orchestrator, so its record names no one, and every line
+says *unattributed*; each triage turn's cause is the id of the error event it works on, so a line leads back to that
+error, never to a session. The
 request a check replays still runs as the runner and logs its errors somewhere of its own: `/replay`, the folder the
 image gives the runner (`ReplayErrorsDirectory`). No volume lies over it and nothing reads it back, so it starts empty
 each run. On a Linux host the mounted service must be the runner's to write, which `RUNNER_UID` and `RUNNER_GID` set to

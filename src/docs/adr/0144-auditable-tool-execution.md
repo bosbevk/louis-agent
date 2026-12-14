@@ -8,7 +8,9 @@ the audit store is mounted apart from every path the agent's tools can change); 
 7, 11 and 15: what is kept of an argument, each record's kind and schema, the format's folder, and the writer's
 claim); 2026-12-13 (F42.3.5, Louis's answers of that day and his picks during its build: decisions on the record
 where they happen, the attribution on every line, the cause per turn, a made-up tool name readable only when
-tool-shaped and its hash in a field of its own, and a late answer retried without stopping a turn) · **Builds on**
+tool-shaped and its hash in a field of its own, and a late answer retried without stopping a turn); 2026-12-14
+(F42.3.3, Louis's answers of that day and his picks during its build: whom each host names, the record kept outside
+the workspace, an open host refused with a lasting hash key, and every host proving it) · **Builds on**
 [0004](0004-arguments-as-data.md) and [0005](0005-guard-the-context.md)
 
 ![0144 at a glance: every tool call goes through one audit record, kept apart from the ledger and the logs; an effect's start is on the disk before it runs; with no sink no tool runs; an effect whose end is lost is unknown, never failed; the chain finds an edit but not a cut end; a record is not an approval](diagrams/0144-auditable-tool-execution.svg)
@@ -57,7 +59,9 @@ and the logs. The host only says where.
   `://`, since a URL may carry credentials. A key the tool doesn't declare is counted and hashed, never named. In a
   visitor's turn every value is hashed, marked or not, and under the key made for the process, whatever key the
   host set, so no lasting key ever reaches a stranger's values; every host that takes a stranger's request sets the
-  turn's visitor mark before the engine runs. A readable value is what the model sent, captured before the tool
+  turn's visitor mark before the engine runs, and a visitor's ask of another agent stays a visitor's turn. A host
+  whose key is off on purpose takes no stranger's mark: it names no one, and it doesn't start while a lasting hash
+  key is set, so no lasting key ever reaches a value an unauthenticated caller sent. A readable value is what the model sent, captured before the tool
   checked it: it may be refused, it may hold a person's details, and it proves neither that the tool accepted it
   nor that anything ran. The hashes are pseudonymous, not anonymous: equal values under one key hash alike, so two
   visitors' equal values can be linked while their process runs, and so can a visitor's and an operator's when the
@@ -76,10 +80,36 @@ and the logs. The host only says where.
   its host named, never inferred, and in a visitor's turn always a visitor; the authority, a named policy, no
   policy, an answer, or a remembered approval by its first request's id, or no gate; and the turn's cause when its
   host set one, never the session's id in its place. A shared key is a shared credential, never a person, and a
-  remembered approval keeps its first authority. An approval names only the first call it lets run in a turn.
+  remembered approval keeps its first authority. Every host names the principal from the caller it authenticated,
+  around each turn and around each answer, and never from what the model, a request's body or a screen says. A
+  console and the editor beside it, and a one-shot run from a script, name the person at this machine, by the
+  operating-system account the host runs as. The API names the key it was given as a shared key, by the setting it
+  is read from; a signed-in person by their account, `{tenant}/{user}`, and when a request brings both the key and
+  the cookie the web's own call is accepted by, the account is named and the rights stay the key's; and the open
+  door's caller as a visitor. A visitor's ask of another agent stays a visitor, and an operator's, an account's or
+  an eval's ask arrives as the shared key it presented, its session's `parent` joining it to the asking turn. The
+  MCP server names its key over HTTP and the person at this machine over stdio. A host's own run with no caller,
+  such as the orchestrator's, names no one and says why in the turn's cause. A host whose key is off on purpose
+  names no one. An approval names only the first call it lets run in a turn.
 - **Every effect is known.** A tool method the engine describes is refused, when its function is made, unless it
   declares its effect with `[ToolEffect]`. A function the engine didn't describe, such as one a host's discovery
   hands in, keeps the worst case, and its line says the effect was assumed.
+- **The record is kept where the agent's tools can't reach it.** A host doesn't start when its default file
+  store's folder is its workspace or lies anywhere inside it, naming the folder's setting and
+  `Agent:WorkspaceRoot`. The comparison is on full paths with every link and junction on the way resolved a folder
+  at a time, names compared as the operating system compares them, a blank workspace refused, and any error while
+  resolving stops the host and never lets it start. A program's own sink is never checked. A folder outside a
+  host's workspace can still lie inside another host's, as a Claude Code worktree's development record lies inside
+  its main clone's, and only that host's file tools refusing the folder keep it out of reach. Where the agent's
+  children run as the person, as on Windows in development, a folder outside the workspace keeps the record from
+  the file tools only: a Windows record is not tamper-resistant against an agent with workspace write access, and
+  the verifier says it is not independent evidence, whatever environment the writer ran in.
+- **Every host proves it.** Each host's tests derive one public abstract contract, `HostAuditContract`, per route
+  and caller, proving that a read and an effect leave their lines, and every line the principal that caller gets; a
+  route whose caller can answer also proves an ask its `asked` line, an answer its line with the answerer's
+  principal, and the approved call naming that answer. A gate test holds two named lists equal to the hosts under
+  `src/hosts`, and the publish workflow runs the category before its first pack, so no package is released while a
+  host misses a call.
 - **One chain over the exact bytes.** Each line is an envelope, `{"v":1,"seq":n,"prev":"…","record":{…},"hash":"…"}`,
   hashed with SHA-256 over a fixed separator and the line's own bytes, never a re-serialised form, and read back by
   one strict reader. The envelope's `v` versions the chain; the record inside names its `kind` and its kind's
@@ -91,7 +121,7 @@ and the logs. The host only says where.
   end wasn't cut, how durable a line was beyond what its writer asserted, and anything about lines of an earlier
   format.
 - **A format is a folder.** The default store keeps its files and locks in a folder inside the audit folder named
-  for the format, `format-2` today. Any change to what a line may hold raises that name in the same commit, and a
+  for the format, `format-3` today. Any change to what a line may hold raises that name in the same commit, and a
   frozen contract of the format's kinds, which no update switch rewrites, fails a change that doesn't. So a deploy,
   a rollback or an old container on a shared volume each read their own format's files, and the older generation is
   retired, never read or migrated (ADR 0049). The audit folder stays the one place a person names and copies, and
@@ -154,7 +184,7 @@ and the logs. The host only says where.
 | Each line's kind and schema and its format's folder, every effect declared, the hash key, the arguments readable or hashed, the writer's claim | F42.3.2 What a record says |
 | Each pack's `[ReadableInAudit]` marks, the golden of every readable field, Build a pack's checklist | F42.3.6 The packs' readable fields |
 | Refusals, asks and answers where they happen, remembered approvals, the agent, principal and authority, the cause | F42.3.5 Who allowed it and why |
-| Who decided, from each host's authenticated caller; the audit folder's override; one coverage test over every host and route, the release gate | F42.3.3 Every host writes it |
+| Who decided, from each host's authenticated caller; the audit folder's override; one coverage test over every host and route, the release gate | F42.3.3 Every host writes it (built) |
 | A MongoDB store behind the same seam, picked by a host's setting | F42.3.4 MongoDB audit store |
 
 ## Consequences

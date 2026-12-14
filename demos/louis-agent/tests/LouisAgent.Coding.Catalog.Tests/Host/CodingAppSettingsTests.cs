@@ -138,14 +138,32 @@ public class CodingAppSettingsTests
     public void InItsContainer_TheAuditRecordIsAtAudit(string program) =>
         Assert.That(AuditFolderSetting.Of(FolderOf(program), "Docker"), Is.EqualTo("/audit"));
 
-    /// <summary>A local run keeps its audit record in its log folder's audit/, naming no folder for it.</summary>
+    /// <summary>
+    /// A local run keeps its audit record in the coding family's folder beside the clone, which every coding program
+    /// shares, a relative path read from the program's folder as the host reads it.
+    /// </summary>
     [TestCase("LouisAgent.CodingApi")]
     [TestCase("LouisAgent.CodingCli")]
     [TestCase("LouisAgent.CodingAcp")]
     [TestCase("LouisAgent.CodingMcp")]
-    public void ALocalRun_KeepsTheAuditRecordUnderItsLogs(string program) =>
-        Assert.That(AuditFolderSetting.Of(FolderOf(program), "Development"),
-            Is.EqualTo(Path.Combine("../../logs", "audit")));
+    public void ALocalRun_KeepsTheAuditRecordBesideTheClone(string program)
+    {
+        string folder = FolderOf(program);
+        string beside = Path.Combine(Path.GetDirectoryName(TestPaths.RepoRoot)!, "louis-agent-audit", "coding");
+
+        Assert.That(Path.GetFullPath(AuditFolderSetting.Of(folder, "Development")!, folder), Is.EqualTo(beside));
+    }
+
+    /// <summary>
+    /// In every place it runs, each coding program keeps its audit record outside the workspace its agent's file tools
+    /// reach, both named by its settings.
+    /// </summary>
+    [Test, Combinatorial]
+    public void EveryPlace_KeepsTheAuditRecordOutsideTheWorkspace(
+        [Values("LouisAgent.CodingApi", "LouisAgent.CodingCli", "LouisAgent.CodingAcp", "LouisAgent.CodingMcp")]
+        string program,
+        [Values("Development", "Docker")] string environment) =>
+        Assert.That(AuditFolderSetting.IsOutsideTheWorkspace(FolderOf(program), environment), Is.True);
 
     /// <summary>
     /// The compose service that runs a coding program sets only settings its appsettings.json names, under their keys,

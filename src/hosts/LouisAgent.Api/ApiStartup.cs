@@ -4,6 +4,7 @@ using LouisAgent.Api.Config;
 using LouisAgent.Api.Endpoints.Admin;
 using LouisAgent.Api.Endpoints.Routing;
 using LouisAgent.Api.Messages;
+using LouisAgent.Core.Config;
 using LouisAgent.Core.Guardrails.Auth;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Logging;
@@ -28,7 +29,7 @@ public static class ApiStartup
     private const string KeyChecked = "LouisAgent.Api.KeyChecked";
 
     /// <summary>The key that holds the API's own key, as a host's configuration names it.</summary>
-    private const string ApiKeyKey = "Api:ApiKey";
+    internal const string ApiKeyKey = "Api:ApiKey";
 
     /// <summary>The key that says whether the API may serve without its own key.</summary>
     private const string AuthKey = "Api:Auth";
@@ -43,17 +44,23 @@ public static class ApiStartup
     /// <summary>
     /// The agent can run shell commands and write files, so its calls must present <c>Api:ApiKey</c>; which calls is
     /// AgentKeyGate's rule. Without a key the API refuses to start, here, before it listens, unless <c>Api:Auth</c> is
-    /// off on purpose (HostAuth is core's one rule for this and for the MCP server over HTTP).
+    /// off on purpose and <c>Agent:AuditHashKey</c> is empty (HostAuth is core's one rule for this and for the MCP
+    /// server over HTTP).
     /// </summary>
     public static WebApplication UseLouisAgentKey(this WebApplication app)
     {
         var settings = app.Services.GetRequiredService<ApiSettings>();
         string? apiKey = settings.ApiKey;
-        switch (HostAuth.AtStartup(settings.Auth, apiKey))
+        bool lastingHashKey = app.Services.GetRequiredService<AgentOptions>().AuditHashKey is not null;
+        switch (HostAuth.AtStartup(settings.Auth, apiKey, lastingHashKey))
         {
             case HostAuthDecision.Refuse:
                 var keyNeeded = new ApiKeyRequiredHoles(ApiKeyKey, AuthKey);
                 throw new InvalidOperationException(MessageText.Format(ErrorMessage.ApiKeyRequired, keyNeeded));
+            case HostAuthDecision.RefuseOpenWithLastingHashKey:
+                var openWithKey = new OpenWithLastingHashKeyHoles(AuthKey);
+                throw new InvalidOperationException(MessageText.Format(ErrorMessage.OpenWithLastingHashKey,
+                    openWithKey));
             case HostAuthDecision.StartOpen:
                 AgentLogging.LoggerFactory.CreateLogger("LouisAgent.Api").Log(LogLevel.Warning, ApiLogMessage.NoApiKey);
                 app.UseNoKey();

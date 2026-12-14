@@ -87,7 +87,7 @@ public class VisitorAuditTests
 
         TurnIdentity? inside;
         using (var usage = UsageScope.Begin(host: "api", session: "sess_ambience", turn: 1))
-        using (TurnAmbience.Enter(session, usage, _ => { }))
+        using (TurnAmbience.Enter(session, usage, principal: null, _ => { }))
             inside = TurnIdentity.Current;
 
         Assert.Multiple(() =>

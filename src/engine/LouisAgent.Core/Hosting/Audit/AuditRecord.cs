@@ -1,5 +1,6 @@
 using LouisAgent.Abstractions.Logging;
 using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Settings;
 using LouisAgent.Choices;
 using LouisAgent.Core.Audit.Files;
 using LouisAgent.Core.Audit.Hashing;
@@ -8,9 +9,12 @@ using LouisAgent.Core.Audit.Sinks;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Config.Messages;
+using LouisAgent.Core.Config.Messages.Holes.Audit;
+using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Hosting.Messages;
 using LouisAgent.Core.Hosting.Messages.Holes.Audit;
 using LouisAgent.Core.Logging;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
 namespace LouisAgent.Core.Hosting.Audit;
@@ -28,11 +32,12 @@ public static class AuditRecord
 
     /// <summary>
     /// The program's own sink, else the file in its folder, waiting for another writer as long as the host's limits
-    /// say. With neither, the host doesn't start, naming the settings.
+    /// say. With neither, or with that folder inside <c>Agent:WorkspaceRoot</c>, the host doesn't start, naming the
+    /// settings.
     /// </summary>
     public static IAuditSink Open(AgentOptions agent, HostLimits limits, IAuditSink? own)
     {
-        IAuditSink record = own is null ? FileIn(FolderOf(agent), limits) : Owned(own);
+        IAuditSink record = own is null ? FileIn(agent, limits) : Owned(own);
         SayKeys(AuditHashKey.Of(agent));
         OpenTheRecord(record);
         return record;
@@ -70,15 +75,69 @@ public static class AuditRecord
 
     // The chained file in its folder, its guarantee said as it opens. With no folder there is nowhere to record a
     // call, so the host stops here rather than start with every tool refused.
-    private static ChainedAuditSink FileIn(string? folder, HostLimits limits)
+    private static ChainedAuditSink FileIn(AgentOptions agent, HostLimits limits)
     {
-        if (folder is null)
+        if (FolderOf(agent) is not { } folder)
             throw new InvalidOperationException(MessageText.Format(ConfigErrorMessage.AuditWithoutFolder));
 
+        RefuseInsideTheWorkspace(agent, folder);
         var store = AuditFileStore.Create(folder, new OsFileLock(), new OsFolderSync(), TimeProvider.System, limits);
         Say(store.Where, store.Guarantee);
         return new ChainedAuditSink(store);
     }
+
+    /// <summary>
+    /// Keeps the record where the agent's file tools can't reach it: a folder the workspace holds, through any link on
+    /// the way, stops the host before anything is made, and so does a workspace there is nothing to compare with.
+    /// </summary>
+    private static void RefuseInsideTheWorkspace(AgentOptions agent, string folder)
+    {
+        if (SettingText.Given(agent.WorkspaceRoot) is null)
+            throw new InvalidOperationException(MessageText.Format(ConfigErrorMessage.AuditWithoutWorkspace));
+
+        ResolvedFolder audit = Resolve(folder);
+        ResolvedFolder workspace = Resolve(agent.WorkspaceRoot);
+        if (!audit.IsInside(workspace)) return;
+
+        var inside = new AuditFolderInsideWorkspaceHoles(folder, SayWhereItLeads(folder, audit), SettingOf(agent),
+            agent.WorkspaceRoot, SayWhereItLeads(agent.WorkspaceRoot, workspace));
+        throw new InvalidOperationException(MessageText.Format(ConfigErrorMessage.AuditFolderInsideWorkspace, inside));
+    }
+
+    /// <summary>
+    /// Says where a folder as it was given leads, only when a link sends it somewhere else, so a plain path is named
+    /// once.
+    /// </summary>
+    private static string SayWhereItLeads(string given, ResolvedFolder resolved)
+    {
+        if (AuditFolder.Comparer.Equals(given, resolved.FullPath)) return "";
+
+        var leadsTo = new FolderLeadsToHoles(resolved.FullPath);
+        return MessageText.Format(ConfigErrorMessage.FolderLeadsTo, leadsTo);
+    }
+
+    /// <summary>
+    /// Resolves a folder through its links; one the file system can't follow stops the host, naming it and the error,
+    /// so the comparison is never skipped.
+    /// </summary>
+    private static ResolvedFolder Resolve(string folder)
+    {
+        try
+        {
+            return ResolvedFolder.Of(folder);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException
+                                          or NotSupportedException)
+        {
+            var unresolvable = new AuditFolderUnresolvableHoles(folder, error.Message);
+            throw new InvalidOperationException(
+                MessageText.Format(ConfigErrorMessage.AuditFolderUnresolvable, unresolvable), error);
+        }
+    }
+
+    /// <summary>The setting the folder came from: the one named for the record, else the log folder its audit/ is under.</summary>
+    private static string SettingOf(AgentOptions agent) => ConfigurationPath.Combine(CoreSettingsBinding.AgentSection,
+        agent.AuditDirectory is null ? nameof(AgentOptions.LogDirectory) : nameof(AgentOptions.AuditDirectory));
 
     // A program's own sink claims no guarantee the host could name.
     private static IAuditSink Owned(IAuditSink own)

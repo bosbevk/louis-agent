@@ -1,3 +1,4 @@
+using LouisAgent.Core.Config;
 using LouisAgent.Core.Hosting.Builder.ProgramFiles;
 using LouisAgent.Mcp.Config;
 using LouisAgent.Mcp.Transport;
@@ -56,7 +57,8 @@ public static class McpHost
         if (builder is WebApplicationBuilder web)
         {
             await using var app = web.Build();
-            McpKeyGate.Use(app, app.Services.GetRequiredService<McpSettings>());
+            bool lastingHashKey = app.Services.GetRequiredService<AgentOptions>().AuditHashKey is not null;
+            McpKeyGate.Use(app, app.Services.GetRequiredService<McpSettings>(), lastingHashKey);
             app.MapMcp();
             await run(app);
             return;

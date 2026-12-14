@@ -1192,13 +1192,14 @@ The browser's address check can be beaten by DNS rebinding. The check looks a na
 again, so the second answer can differ from the one we checked. A Web Worker's socket isn't blocked either. One
 egress proxy that looks a name up only once would close both holes; that's F42.
 
-No host names a principal yet, so every line's principal is *unattributed* outside a visitor's turn, until every host
-passes who called; that is F42.3.3. Until then, too, a host with its `Auth` off records a caller with no key whom no
-open door let in as the operator, so the fields the packs mark `[ReadableInAudit]` are kept readable for that caller
-too. After a restart, an answer the host had saved whose line wasn't written yet is never written, so the record
+A host with its `Auth` off names no one, so its callers' lines say *unattributed*, and the fields the packs mark
+`[ReadableInAudit]` stay readable for them, hashed only under the key made for that run, since such a host won't start
+with a lasting hash key. On Windows in development the agent's children run as the person, so an audit folder outside
+the workspace keeps the record from the file tools only, never from a shell command; the verifier says a Windows
+writer's lines are not independent evidence. A visitor's ask of an agent the door doesn't list, or of one on another
+server, is a visitor's turn with no day tag, tied to its visitor only by its `parent`. After a restart, an answer the host had saved whose line wasn't written yet is never written, so the record
 shows the request with no answer, though its call never runs; and a remembered line in a chat brought back names no
-one, since the saved chat doesn't keep who first answered. No program prints the verifier's verdict yet, so checking a
-folder by hand means calling `AuditVerifier.Verify` from code. The chain can't find a cut end or a file written
+one, since the saved chat doesn't keep who first answered. The chain can't find a cut end or a file written
 again from the start, and the MCP server's skill documentation tool isn't recorded (part 20). A writer's claim keeps
 what it asserted at open, never what the disk did, so every verdict says a line's durability is unproved beyond
 that, and the folder's file system today is never taken as evidence of it. Nothing yet keeps the record under the

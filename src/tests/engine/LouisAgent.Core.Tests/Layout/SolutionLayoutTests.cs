@@ -59,8 +59,10 @@ public class SolutionLayoutTests
         "LouisAgent.Web.Evals.Tests", "LouisAgent.Web.Evals.Public.Tests", "LouisAgent.Web.Budgets.Tests")]
     [TestCase("src/tests/evals", "LouisAgent.Evals.Tests", "LouisAgent.Evals.IntegrationTests")]
     [TestCase("src/tests/shared", "LouisAgent.Testing", "LouisAgent.Abstractions.Testing")]
-    [TestCase("src/tools", "LouisAgent.UsageProbe", "LouisAgent.FilmExport", "LouisAgent.DocDiagrams")]
-    [TestCase("src/tests/tools", "LouisAgent.FilmExport.Tests", "LouisAgent.DocDiagrams.Tests")]
+    [TestCase("src/tools", "LouisAgent.UsageProbe", "LouisAgent.FilmExport", "LouisAgent.DocDiagrams",
+        "LouisAgent.AuditCheck")]
+    [TestCase("src/tests/tools", "LouisAgent.FilmExport.Tests", "LouisAgent.DocDiagrams.Tests",
+        "LouisAgent.AuditCheck.Tests")]
     [TestCase("src/tests/packages", "LouisAgent.Packages.IntegrationTests", "LouisAgent.Agents.Sample",
         "LouisAgent.Agents.Sample.Tests")]
     [TestCase("demos/louis-agent/tests", "LouisAgent.Coding.Catalog.Tests",

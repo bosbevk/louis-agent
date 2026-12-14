@@ -119,7 +119,11 @@ parameters and the prompt's first 300 characters are logged as a keyed hash and 
 `Prompt: 412 chars: #3f9c0a1b2d4e (412)`. On your own machine, `Agent:LogContent` set to `full` shows the text. The protocol on
 stdout doesn't change either way. Paths to a developer's own files do stay in the log; those are out of scope.
 
-*Decided in:* F18 step 4f.
+The audit record names the person at this machine on every line of a prompt's turn, by the operating-system account
+the server runs as, since Rider started it for the person at the editor. `PromptHandler` sets it around each turn,
+so an approval answered on Rider's card is written under the same name.
+
+*Decided in:* F18 step 4f, F42.3.3.
 
 Here are the pieces:
 

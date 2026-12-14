@@ -1,0 +1,83 @@
+{
+  "kind": "flow",
+  "type": "activity",
+  "title": "LouisAgent.AuditCheck: a check, step by step",
+  "caption": "The tool takes one folder, hands it to core's verifier, and prints the verdict in words; the exit code says whether the chain holds, breaks, or could not be checked.",
+  "flow": {
+    "direction": "down",
+    "nodes": [
+      {
+        "id": "start",
+        "label": "dotnet run\none audit folder",
+        "icon": "terminal",
+        "tone": "blue",
+        "shape": "terminal"
+      },
+      {
+        "id": "one",
+        "label": "Exactly one argument?",
+        "icon": "branch",
+        "tone": "green",
+        "shape": "decision"
+      },
+      {
+        "id": "verify",
+        "label": "AuditVerifier.Verify\nreads format-3/ back",
+        "icon": "chip",
+        "tone": "green"
+      },
+      {
+        "id": "readable",
+        "label": "Read as a record?",
+        "icon": "branch",
+        "tone": "green",
+        "shape": "decision"
+      },
+      {
+        "id": "holds",
+        "label": "Does the chain hold?",
+        "icon": "branch",
+        "tone": "green",
+        "shape": "decision"
+      },
+      {
+        "id": "words",
+        "label": "Print the verdict: lines, writers,\nwhat it can't prove",
+        "icon": "file",
+        "tone": "green"
+      },
+      {
+        "id": "zero",
+        "label": "Exit 0",
+        "icon": "checks",
+        "tone": "green",
+        "shape": "terminal"
+      },
+      {
+        "id": "one-exit",
+        "label": "Exit 1, naming the line",
+        "icon": "shield",
+        "tone": "green",
+        "shape": "terminal"
+      },
+      {
+        "id": "two",
+        "label": "Say why, exit 2",
+        "icon": "info",
+        "tone": "green",
+        "shape": "terminal"
+      }
+    ],
+    "edges": [
+      { "from": "start", "to": "one" },
+      { "from": "one", "to": "verify", "word": "yes" },
+      { "from": "one", "to": "two", "word": "no" },
+      { "from": "verify", "to": "readable" },
+      { "from": "readable", "to": "words", "word": "yes" },
+      { "from": "readable", "to": "two", "word": "no" },
+      { "from": "words", "to": "holds" },
+      { "from": "holds", "to": "zero", "word": "yes" },
+      { "from": "holds", "to": "one-exit", "word": "no" }
+    ]
+  }
+}

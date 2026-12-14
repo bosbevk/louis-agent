@@ -3,7 +3,7 @@ namespace LouisAgent.Abstractions.Sessions;
 /// <summary>
 /// Whom a turn is for, as its host names it: a kind of caller and an opaque id, which the audit record keeps on every
 /// line. A host sets it from its authenticated caller, never from what the model or the screen says, around each turn
-/// and around each <c>AnswerApproval</c>; no host does either yet, so every line but a visitor's says unattributed.
+/// and around each <c>AnswerApproval</c>; under a host that sets neither, every line but a visitor's says unattributed.
 /// </summary>
 /// <remarks>
 /// Ambient context, held in an <see cref="AsyncLocal{T}"/> as <see cref="TurnIdentity"/> is: the host sets it around
@@ -22,6 +22,12 @@ public sealed record TurnPrincipal(PrincipalKind Kind, string Id)
 
     /// <summary>Whom the running work is for; none when its host named no one.</summary>
     public static TurnPrincipal? Current => CurrentPrincipal.Value;
+
+    /// <summary>
+    /// The person at the machine the host runs on, named by the operating-system account it runs as: whom a console
+    /// or an editor beside the host works for.
+    /// </summary>
+    public static TurnPrincipal ForThisMachine() => new(PrincipalKind.PersonAtThisMachine, Environment.UserName);
 
     /// <summary>Runs what follows for this principal, until the scope ends and the one before comes back.</summary>
     public static IDisposable Use(TurnPrincipal? principal)

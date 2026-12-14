@@ -113,7 +113,8 @@ jobs:
     # What only Windows can prove. The ACP server stopped mid-prompt on Windows (FX281, Louis's pick): the job above
     # proves it with SIGTERM on Linux, and this one with Ctrl+Break, Windows' own stop, so neither platform is assumed;
     # INTEGRATION_REQUIRED makes a console the test can't use fail the job rather than skip it. It builds and runs only
-    # the test projects that need Windows, each step filtered to the tests that do.
+    # the test projects that need Windows, each step filtered to the tests that do: the stop, the state folder's links
+    # and the audit folder's junction.
     runs-on: windows-latest
     env:
       DOTNET_NOLOGO: true
@@ -137,6 +138,10 @@ jobs:
         run: >-
           dotnet test demos/louis-agent/tests/LouisAgent.Orchestrator.IntegrationTests
           --filter "FullyQualifiedName~StateFolderLinksTests"
+
+      # Only Windows makes a junction, so only here can the audit folder's walk be proved to follow one.
+      - name: The audit folder's walk follows a junction
+        run: dotnet test src/tests/engine/LouisAgent.Core.IntegrationTests --filter "FullyQualifiedName~AuditFolderInWorkspaceLinkTests"
 
   bicep:
     # The framework's own Bicep file for what the two sites stand on (F170), built and linted on every pull request.

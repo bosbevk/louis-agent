@@ -15,7 +15,8 @@ You need the .NET 11 SDK. Everything below runs from the repo's root folder.
 1. **Put your keys in your user secrets**, the store `louis-agent` that the coding agent's programs share: the model's
    key, a key of your own that a client sends to the API, and that same key again, with which the other programs
    ask the API for the skills it owns. Every other setting is already in each program's `appsettings.json`, at its
-   default.
+   default. In Development each program keeps its audit record in a `louis-agent-audit` folder beside your clone,
+   made on its first start, since a host won't start with that record inside the workspace the agent can change.
 
    ```bash
    dotnet user-secrets set "Llm:Profiles:anthropic:ApiKey" "your key" --id louis-agent

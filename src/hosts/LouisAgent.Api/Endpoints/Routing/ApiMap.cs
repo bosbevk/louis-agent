@@ -37,11 +37,15 @@ internal static class ApiMap
     /// </summary>
     public const string Version = "/v1";
 
-    /// <summary>The services the endpoints take, from the host the agent was built as.</summary>
+    /// <summary>
+    /// The services the endpoints take, from the host the agent was built as, its agent's settings by type unless the
+    /// host's builder already gave them.
+    /// </summary>
     public static IServiceCollection AddApi(this IServiceCollection services, AgentHostContext host,
         OpenDoorOptions? openDoor = null)
     {
         services.AddSingleton(host);
+        services.TryAddSingleton(host.Agent);
         return services.AddApi(openDoor);
     }
 

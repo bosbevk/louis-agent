@@ -128,7 +128,7 @@ public class AskDepthTests
         });
 
         using var usage = UsageScope.Begin(session: reader.Id, turn: 1);
-        using (TurnAmbience.Enter(reader, usage, _ => { }))
+        using (TurnAmbience.Enter(reader, usage, principal: null, _ => { }))
         {
             Assert.That(TurnChain.Current, Is.EqualTo(reader.Chain));
             Assert.That(TurnDepth.Current, Is.EqualTo(2));

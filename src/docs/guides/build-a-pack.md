@@ -190,8 +190,9 @@ turn, every value is hashed, marked or not.
 
 A readable value is what the model sent, before your tool checked it. The tool may still refuse it, so its presence
 on a line proves neither that the call was accepted nor that anything ran. Who counts as a visitor is the host's to
-say, too. A host run with its `Auth` setting `off` records a caller with no key as the operator, so the fields you
-mark are kept readable for that caller as well. That holds until every host says who called (F42.3.3).
+say, too. A host run with its `Auth` setting `off` names no caller, so its lines say *unattributed* and the fields
+you mark are kept readable for that caller as well, hashed only under a key made for that run, since such a host
+won't start with a lasting `Agent:AuditHashKey`.
 
 Every readable field of every pack is listed in one file, `ReadableFields.golden.txt` in
 `packs/tests/LouisAgent.Packs.Rules.Tests/Audit/`, one sorted line each as `pack: Class.Method: field`. Its test,

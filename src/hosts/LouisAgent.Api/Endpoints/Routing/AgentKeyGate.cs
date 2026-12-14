@@ -8,7 +8,8 @@ namespace LouisAgent.Api.Endpoints.Routing;
 /// <summary>
 /// The key every API call must present, since the agent can run commands and write files: a route under <c>/v1</c>
 /// is closed until the code opens it (ADR 0039). A person the accounts' cookie signed in counts in place of the key,
-/// on a call the browser app made itself.
+/// on a call the browser app made itself. It marks on the request whom it let in, which is all the record reads of who
+/// called.
 /// </summary>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0039-api-routes-under-v1.md">ADR 0039: the API routes live under /v1</seealso>
 internal static class AgentKeyGate
@@ -25,13 +26,14 @@ internal static class AgentKeyGate
 
     /// <summary>
     /// With the key check off on purpose, every call is the operator's: each request is marked as if it brought the
-    /// key, so every chat answers to it, as every route does.
+    /// key, so every chat answers to it, as every route does, and marked open mode, so the record names no one.
     /// </summary>
     public static WebApplication UseNoKey(this WebApplication app)
     {
         app.Use((context, next) =>
         {
             MarkKeyed(context);
+            context.Items[OpenModeMark] = true;
             return next(context);
         });
         return app;
@@ -54,6 +56,18 @@ internal static class AgentKeyGate
     /// <summary>Whether the gate saw the key on this request.</summary>
     internal static bool IsKeyed(HttpContext context) => context.Items.ContainsKey(KeyedMark);
 
+    /// <summary>Where the gate marks a request whose signed-in person it took, on the web's own call.</summary>
+    private const string SignedInMark = "louis-agent.signed-in";
+
+    /// <summary>Whether the gate took the cookie's person on this request, whether or not the key came too.</summary>
+    internal static bool IsSignedIn(HttpContext context) => context.Items.ContainsKey(SignedInMark);
+
+    /// <summary>Where the gate marks a request let in with the key check off, apart from one with the key.</summary>
+    private const string OpenModeMark = "louis-agent.open-mode";
+
+    /// <summary>Whether the key check was off for this request, so whoever called acts as the operator.</summary>
+    internal static bool IsOpenMode(HttpContext context) => context.Items.ContainsKey(OpenModeMark);
+
     /// <summary>Lets one call through, or answers it with why not.</summary>
     private static async Task GuardAsync(HttpContext context, RequestDelegate next, string apiKey, OpenDoor? door)
     {
@@ -63,6 +77,10 @@ internal static class AgentKeyGate
         string? bearer = context.Request.Headers.Authorization.FirstOrDefault();
         bool keyed = HostAuth.HasKey(presented, bearer, apiKey);
         if (keyed) MarkKeyed(context);
+        // The cookie is weighed on a route a person may call even when the key came, so the record can name them.
+        var access = AccessFor(context.Request.Path, context.GetEndpoint());
+        bool signedIn = access == RouteAccess.Key && CookieCounts(context);
+        if (signedIn) context.Items[SignedInMark] = true;
         var answer = door is null ? OpenDoorAnswer.NotMine : await door.ConsiderAsync(context, keyed);
         if (answer == OpenDoorAnswer.Capped)
         {
@@ -71,7 +89,7 @@ internal static class AgentKeyGate
             return;
         }
 
-        if (answer == OpenDoorAnswer.Pass || MayPass(context, keyed))
+        if (answer == OpenDoorAnswer.Pass || MayPass(access, keyed, signedIn))
         {
             await next(context);
             return;
@@ -87,15 +105,18 @@ internal static class AgentKeyGate
     /// A route the gate doesn't guard, the right key, or, on a key route, a signed-in person on the app's own call; a
     /// route only the key opens takes the key alone.
     /// </summary>
-    private static bool MayPass(HttpContext context, bool keyed)
-    {
-        string? requestedWith = context.Request.Headers[HostAuth.RequestedWithHeader].FirstOrDefault();
-        bool signedIn = context.User.Identity?.IsAuthenticated == true;
-        return AccessFor(context.Request.Path, context.GetEndpoint()) switch
+    private static bool MayPass(RouteAccess access, bool keyed, bool signedIn) =>
+        access switch
         {
-            RouteAccess.Key => keyed || HostAuth.IsSignedIn(signedIn, requestedWith),
+            RouteAccess.Key => keyed || signedIn,
             RouteAccess.HostKey => keyed,
             _ => true
         };
+
+    /// <summary>Whether the cookie's person counts on this request: signed in, on a call the web made itself.</summary>
+    private static bool CookieCounts(HttpContext context)
+    {
+        string? requestedWith = context.Request.Headers[HostAuth.RequestedWithHeader].FirstOrDefault();
+        return HostAuth.IsSignedIn(context.User.Identity?.IsAuthenticated == true, requestedWith);
     }
 }

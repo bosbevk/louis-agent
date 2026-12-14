@@ -1,4 +1,5 @@
 using LouisAgent.Starter.Api;
+using LouisAgent.Testing.Containers;
 using LouisAgent.Testing.Secrets;
 using LouisAgent.Testing.Settings;
 using Microsoft.AspNetCore.Builder;
@@ -47,6 +48,23 @@ public class StarterAppSettingsTests
             Assert.That(AppSettingsDefaults.ProfilesWithoutAnAlias(kept), Is.Empty, "every profile names its alias");
         });
     }
+
+    /// <summary>
+    /// A local run keeps the starter's audit record in its family's folder beside the clone, a relative path read from
+    /// the program's folder as the host reads it.
+    /// </summary>
+    [Test]
+    public void ALocalRun_KeepsTheAuditRecordBesideTheClone()
+    {
+        string beside = Path.Combine(Path.GetDirectoryName(TestPaths.RepoRoot)!, "louis-agent-audit", "starter");
+
+        Assert.That(Path.GetFullPath(AuditFolderSetting.Of(Folder, "Development")!, Folder), Is.EqualTo(beside));
+    }
+
+    /// <summary>A local run names its workspace and keeps its audit record outside it.</summary>
+    [Test]
+    public void ALocalRun_KeepsTheAuditRecordOutsideTheWorkspace() =>
+        Assert.That(AuditFolderSetting.IsOutsideTheWorkspace(Folder, "Development"), Is.True);
 
     /// <summary>A blank the file holds means none: the host reads it as if the key weren't there.</summary>
     [Test]

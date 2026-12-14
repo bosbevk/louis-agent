@@ -226,13 +226,18 @@ reads who is calling (`SessionCaller`): the key, which the gate marks on the req
 the signed-in person's id; or the secret in the `X-Chat-Secret` header, compared in fixed time. Then it looks the
 chat up through `AgentSessions.GetAsync(id, caller)`, and a chat that isn't the caller's is a `404`, as for one that
 never was. The unscoped lookup is private to `AgentSessions`, so a new route can't forget to ask. With `Api:Auth`
-off on purpose, every call is the operator's. The audit reads it the same way: only a turn the open door let in is
-marked a visitor's, so a caller who reaches the API another way with the key off is recorded as the operator, their
-values hashed under `Agent:AuditHashKey` when one is set and a marked value kept readable. The packs mark the fields
-that name what a call worked on, so such a caller's workspace paths, branches and refs, projects, scripts' and docs'
-paths, run ids, the flags that say how a call ran and the like are kept as sent, up to
-`Limits:Host:AuditReadableCharacters` (256 at most) and never one holding `://`; a visitor the door let in keeps nothing readable, whatever `Api:Auth` says. What a caller with no key counts
-as is F42.3.3's to settle.
+off on purpose, every call has the operator's rights.
+
+The audit record names whom the gate authenticated, never whom a request's body says it is. The gate marks on the
+request what it checked, and `SessionCaller.PrincipalOf` reads only those marks: a signed-in person, a cookie the
+web's own call is accepted by, is their account, `{tenant}/{user}`; the key alone is a shared key named by its
+setting, `Api:ApiKey`; and when a request brings both, the account is named and the rights stay the key's. A cookie
+without the web's header is never an account. The message route and the go-on run their turn for that principal, and
+the answer route writes the person's answer under whoever answered. A visitor the open door let in is named by the
+engine itself, every line of their turn a visitor's with their day tag, and their values hashed under the process's
+own key, nothing readable. With `Api:Auth` off nobody is authenticated, so nobody is named and every line says
+*unattributed*; a value a tool marks readable is kept as sent, as for any caller, and the host won't start while
+`Agent:AuditHashKey` is set, so what such a caller sends is hashed only under the key made for that run.
 
 When a turn ends with requests for approval, the person answers each on its own with `POST
 /v1/sessions/{id}/approvals/{requestId}/answer` and `{"answer": "approved"}`, `"approved_for_this_chat"` or
@@ -536,9 +541,12 @@ those identities, a few times a day from one address, counted across them all. T
 identity the door let in and its own toolsets, and it's tagged `open-door` on the ledger. The calls on that session
 pass, and past the cap the answer is a 429.
 
-When an admitted session's turn asks for another session (its `parent` tag), that one counts as the same visitor's and
-is let in for them, so the visitor's window can carry on in it, with the secret of the chat it was asked from. Each admitted session remembers which visitor it counts
-for, for 24 hours.
+When an admitted session's turn asks for another session (its `parent` tag) of an identity the door lists, that one
+counts as the same visitor's and is let in for them, so the visitor's window can carry on in it, with the secret of
+the chat it was asked from, and its turns carry the visitor's day tag. An ask of an identity the door doesn't list, or
+of an agent on another server, is still a visitor's turn on the record, since a visitor's ask stays a visitor's, but
+it carries no day tag: it is tied to its visitor only by its `parent`, in the session store and the ledger. Each
+admitted session remembers which visitor it counts for, for 24 hours.
 
 A host that sets `Api:Door:VisitorSalt` also tags each visitor's session with who they are for the day, so the ledger can add
 up one visitor's spending. It is made in two steps, both HMAC-SHA256 keyed by the salt (`VisitorTag`), never from

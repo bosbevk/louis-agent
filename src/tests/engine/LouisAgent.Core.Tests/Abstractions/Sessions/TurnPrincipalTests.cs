@@ -29,4 +29,10 @@ public class TurnPrincipalTests
             Assert.That(TurnPrincipal.Current, Is.Null);
         });
     }
+
+    /// <summary>The person at this machine is named by the operating-system account the host runs as.</summary>
+    [Test]
+    public void ThePersonAtThisMachine_IsTheAccountTheHostRunsAs() =>
+        Assert.That(TurnPrincipal.ForThisMachine(),
+            Is.EqualTo(new TurnPrincipal(PrincipalKind.PersonAtThisMachine, Environment.UserName)));
 }

@@ -67,6 +67,93 @@ public class PublishWorkflowTests
     }
 
     /// <summary>
+    /// Every host's audit coverage runs before the first package is packed, so a host that names the wrong caller in
+    /// its audit record stops the release; a failing test fails the step, and a failed step ends the job.
+    /// </summary>
+    [Test]
+    public void TheAuditCoverage_RunsBeforeTheFirstPack()
+    {
+        var lines = Lines();
+        int coverage = lines.FindIndex(line => line.StartsWith("dotnet test") && line.Contains("Category=AuditCoverage"));
+        int pack = lines.FindIndex(line => line.StartsWith("dotnet pack"));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(coverage, Is.GreaterThanOrEqualTo(0), "the workflow runs the audit coverage");
+            Assert.That(pack, Is.GreaterThan(coverage), "and runs it before the first pack");
+            Assert.That(lines, Has.None.Contains("continue-on-error"), "a failure is not let through");
+        });
+    }
+
+    /// <summary>
+    /// The coverage step names the category the hosts' fixtures carry, so a rename of either side fails here, and it
+    /// stops the release when that name matches no test at all, since a filter that matches nothing passes.
+    /// </summary>
+    [Test]
+    public void TheAuditCoverage_NamesTheFixturesCategory_AndFailsWhenNoTestRan()
+    {
+        var lines = Lines();
+        string? command = lines.Find(line => line.StartsWith("dotnet test") && line.Contains("Category="));
+        string category = command?.Split("Category=")[1].Split('"')[0] ?? "";
+        int error = lines.FindIndex(line => line.Contains("::error::No audit-coverage test ran; the filter matches nothing."));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(category, Is.EqualTo(HostAuditContract.CoverageCategory));
+            Assert.That(command, Does.Contain("--logger trx"), "the run leaves the results to count");
+            Assert.That(lines, Has.Some.Contains("executed="), "the executed counters are summed");
+            Assert.That(error, Is.GreaterThanOrEqualTo(0), "a count of zero is named");
+            Assert.That(lines.Skip(error + 1).FirstOrDefault(), Is.EqualTo("exit 1"), "and fails the step");
+        });
+    }
+
+    /// <summary>
+    /// The token writes packages in the publish job alone; the audit coverage runs in a job before it, which the
+    /// publish job waits for, so the tests never run with the right to write.
+    /// </summary>
+    [Test]
+    public void OnlyThePublishJob_MayWritePackages_AfterTheCoverageJob()
+    {
+        var all = Lines();
+        var publish = JobLines("publish");
+        var coverageJob = JobLines("audit-coverage");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(all.Count(line => line == "packages: write"), Is.EqualTo(1));
+            Assert.That(publish, Does.Contain("packages: write"));
+            Assert.That(coverageJob, Has.Some.StartsWith("dotnet test").And.Some.Contains("Category="));
+            Assert.That(coverageJob, Has.None.Contains("packages:").And.None.Contains("continue-on-error"));
+            Assert.That(publish, Does.Contain("needs: audit-coverage"));
+            Assert.That(publish, Has.None.StartsWith("dotnet test"));
+        });
+    }
+
+    /// <summary>Every checkout drops the token from the repository's config; no later step pushes or fetches by it.</summary>
+    [Test]
+    public void EveryCheckout_KeepsNoCredentials()
+    {
+        var lines = Lines();
+        var checkouts = lines.Select((line, index) => (line, index)).Where(item => item.line.Contains("actions/checkout")).ToList();
+
+        Assert.That(checkouts, Has.Count.EqualTo(2));
+        foreach (var (_, index) in checkouts)
+        {
+            var step = lines.Skip(index + 1).TakeWhile(line => !line.StartsWith("- ")).ToList();
+            Assert.That(step, Does.Contain("persist-credentials: false"));
+        }
+    }
+
+    /// <summary>A job's trimmed lines: the ones under its two-space key, up to the next job's.</summary>
+    private static List<string> JobLines(string job)
+    {
+        var raw = File.Exists(WorkflowPath) ? File.ReadAllLines(WorkflowPath) : [];
+        return [.. raw.SkipWhile(line => line != $"  {job}:")
+            .Skip(1).TakeWhile(line => !(line.StartsWith("  ") && !line.StartsWith("   ") && line.Trim() != ""))
+            .Select(line => line.Trim())];
+    }
+
+    /// <summary>
     /// Before anything is pushed, every framework package a packed one depends on is in the same batch or already on
     /// the feed at the version it names; one that is neither stops the run (Louis's updated pick A, the guard).
     /// </summary>

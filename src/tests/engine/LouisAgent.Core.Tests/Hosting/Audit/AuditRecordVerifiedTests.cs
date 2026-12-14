@@ -23,14 +23,23 @@ namespace LouisAgent.Core.Tests.Hosting.Audit;
 public class AuditRecordVerifiedTests
 {
     private string _logs = null!;
+    private string _workspace = null!;
 
-    /// <summary>A logs folder of the test's own.</summary>
+    /// <summary>A logs folder of the test's own, and an agent's workspace apart from it.</summary>
     [SetUp]
-    public void MakeTheLogsFolder() => _logs = Directory.CreateTempSubdirectory("audit-verified-").FullName;
+    public void MakeTheLogsFolder()
+    {
+        _logs = Directory.CreateTempSubdirectory("audit-verified-").FullName;
+        _workspace = Directory.CreateTempSubdirectory("audit-verified-workspace-").FullName;
+    }
 
-    /// <summary>Takes the logs folder away.</summary>
+    /// <summary>Takes the folders away.</summary>
     [TearDown]
-    public void RemoveTheLogsFolder() => Directory.Delete(_logs, recursive: true);
+    public void RemoveTheLogsFolder()
+    {
+        Directory.Delete(_logs, recursive: true);
+        Directory.Delete(_workspace, recursive: true);
+    }
 
     /// <summary>A read and a note the engine can call.</summary>
     private sealed class NoteTools
@@ -54,7 +63,11 @@ public class AuditRecordVerifiedTests
     [Test]
     public async Task ATurnsRecord_IsIntact_UntilALineIsEdited()
     {
-        var agent = new AgentOptions { LogDirectory = _logs };
+        var agent = new AgentOptions
+        {
+            LogDirectory = _logs,
+            WorkspaceRoot = _workspace
+        };
         IAuditSink record = AuditRecord.Open(agent, new HostLimits(), own: null);
         string folder = Path.Combine(_logs, AuditRecord.Folder);
 
