@@ -67,6 +67,25 @@ public class PublishWorkflowTests
     }
 
     /// <summary>
+    /// Every host's audit coverage runs before the first package is packed, so a host that names the wrong caller in
+    /// its audit record stops the release (F42.3.3); a failing test fails the step, and a failed step ends the job.
+    /// </summary>
+    [Test]
+    public void TheAuditCoverage_RunsBeforeTheFirstPack()
+    {
+        var lines = Lines();
+        int coverage = lines.FindIndex(line => line.StartsWith("dotnet test") && line.Contains("Category=AuditCoverage"));
+        int pack = lines.FindIndex(line => line.StartsWith("dotnet pack"));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(coverage, Is.GreaterThanOrEqualTo(0), "the workflow runs the audit coverage");
+            Assert.That(pack, Is.GreaterThan(coverage), "and runs it before the first pack");
+            Assert.That(lines, Has.None.Contains("continue-on-error"), "a failure is not let through");
+        });
+    }
+
+    /// <summary>
     /// Before anything is pushed, every framework package a packed one depends on is in the same batch or already on
     /// the feed at the version it names; one that is neither stops the run (Louis's updated pick A, the guard).
     /// </summary>

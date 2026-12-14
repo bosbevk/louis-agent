@@ -34,6 +34,14 @@ jobs:
         with:
           dotnet-version: 11.0.x
 
+      # Every host's audit coverage (F42.3.3) before anything is packed: each host's own fixture proves that a tool call
+      # leaves its record naming the caller the host let in. It runs the whole solution's tests of that category, so a
+      # new host's fixture is included with no list to keep, the orchestrator demo's too. A failing test fails the step,
+      # and the run ends before a package is made.
+      - name: Run every host's audit coverage
+        run: |
+          dotnet test louis-agent-solution.sln --filter "Category=AuditCoverage"
+
       # Each tag on this commit names its package: the name is everything before the first dash, since a project's
       # name has none (ADR 0129) and a version may (0.2.0-beta.1). A tag that names no package stops the run.
       - name: Pack the packages tagged on this commit
