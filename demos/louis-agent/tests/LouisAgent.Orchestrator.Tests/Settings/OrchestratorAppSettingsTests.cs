@@ -1,6 +1,7 @@
 using System.Text.Json;
 using LouisAgent.Core.Config.Settings;
 using LouisAgent.Testing;
+using LouisAgent.Testing.Containers;
 using LouisAgent.Testing.Settings;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -68,6 +69,40 @@ public class OrchestratorAppSettingsTests
             : null;
         string? state = settings.GetProperty("Orchestrator").GetProperty("StateDirectory").GetString();
         Assert.That(logs, Does.StartWith($"{state}/"));
+    }
+
+    /// <summary>
+    /// In its container the orchestrator's workspace is the service's repository, and its audit record, in the state
+    /// volume's logs, is outside it.
+    /// </summary>
+    [Test]
+    public void InItsContainer_TheAuditRecordIsOutsideTheServiceRoot()
+    {
+        using var docker = JsonDocument.Parse(File.ReadAllText(Path.Combine(Folder, "appsettings.Docker.json")));
+        string serviceRoot = docker.RootElement.GetProperty("Orchestrator").GetProperty("ServiceRoot").GetString()!;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(serviceRoot, Is.EqualTo("/service"));
+            Assert.That(AuditFolderSetting.IsOutside(Folder, "Docker", serviceRoot), Is.True);
+        });
+    }
+
+    /// <summary>
+    /// A local run keeps its audit record in its own folder beside the clone, read from the program's folder as the host
+    /// reads it. The service's repository is given when it runs, so it is held outside the clone's own tree, where a
+    /// service kept in this clone would be.
+    /// </summary>
+    [Test]
+    public void ALocalRun_KeepsTheAuditRecordBesideTheCloneAndOutsideTheServiceRoot()
+    {
+        string beside = Path.Combine(Path.GetDirectoryName(TestPaths.RepoRoot)!, "louis-agent-audit", "orchestrator");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(Path.GetFullPath(AuditFolderSetting.Of(Folder, "Development")!, Folder), Is.EqualTo(beside));
+            Assert.That(AuditFolderSetting.IsOutside(Folder, "Development", TestPaths.RepoRoot), Is.True);
+        });
     }
 
     /// <summary>The sections the program reads: core's, as its builder registration binds them, then its own.</summary>

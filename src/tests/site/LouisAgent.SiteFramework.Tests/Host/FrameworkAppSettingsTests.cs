@@ -134,8 +134,23 @@ public class FrameworkAppSettingsTests
     public void InItsContainer_TheAuditRecordIsAtAudit() =>
         Assert.That(AuditFolderSetting.Of(Folder, "Docker"), Is.EqualTo("/audit"));
 
-    /// <summary>Run on the PC, the framework's site keeps its audit record in its log folder's audit/.</summary>
+    /// <summary>
+    /// Run on the PC, the framework's site keeps its audit record in its family's folder beside the clone, a relative
+    /// path read from the program's folder as the host reads it.
+    /// </summary>
     [Test]
-    public void ALocalRun_KeepsTheAuditRecordUnderItsLogs() =>
-        Assert.That(AuditFolderSetting.Of(Folder, "Development"), Is.EqualTo(Path.Combine("../logs", "audit")));
+    public void ALocalRun_KeepsTheAuditRecordBesideTheClone()
+    {
+        string beside = Path.Combine(Path.GetDirectoryName(TestPaths.RepoRoot)!, "louis-agent-audit", "framework");
+
+        Assert.That(Path.GetFullPath(AuditFolderSetting.Of(Folder, "Development")!, Folder), Is.EqualTo(beside));
+    }
+
+    /// <summary>
+    /// Run on the PC, the framework's site names its workspace and keeps its audit record outside it. Its container
+    /// names no workspace, so there the audit record's own volume is all the settings can show.
+    /// </summary>
+    [Test]
+    public void ALocalRun_KeepsTheAuditRecordOutsideTheWorkspace() =>
+        Assert.That(AuditFolderSetting.IsOutsideTheWorkspace(Folder, "Development"), Is.True);
 }

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using LouisAgent.Abstractions.Settings;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Hosting.Audit;
 
@@ -20,12 +21,36 @@ public static class AuditFolderSetting
     };
 
     /// <summary>The audit folder the program's settings give in that environment, or none.</summary>
-    public static string? Of(string programFolder, string environment)
+    public static string? Of(string programFolder, string environment) =>
+        AuditRecord.FolderOf(Settings(programFolder, environment));
+
+    /// <summary>The workspace the program's settings name in that environment, or none when they leave it blank.</summary>
+    public static string? WorkspaceOf(string programFolder, string environment) =>
+        SettingText.Given(Settings(programFolder, environment).WorkspaceRoot);
+
+    /// <summary>
+    /// Whether the audit folder lies outside the workspace, both as the settings name them. A workspace they leave
+    /// blank is never outside, since the host finds its own at run time and it can't be shown here.
+    /// </summary>
+    public static bool IsOutsideTheWorkspace(string programFolder, string environment) =>
+        WorkspaceOf(programFolder, environment) is { } workspace && IsOutside(programFolder, environment, workspace);
+
+    /// <summary>
+    /// Whether the audit folder lies outside the given workspace. A relative path is read from the program's folder,
+    /// which is where the host runs from, Rider and <c>dotnet run</c> alike.
+    /// </summary>
+    public static bool IsOutside(string programFolder, string environment, string workspace)
+    {
+        string audit = Path.GetFullPath(Of(programFolder, environment)!, programFolder);
+        return !ResolvedFolder.Of(audit).IsInside(ResolvedFolder.Of(Path.GetFullPath(workspace, programFolder)));
+    }
+
+    private static AgentOptions Settings(string programFolder, string environment)
     {
         var agent = new AgentOptions();
         Read(Path.Combine(programFolder, "appsettings.json"), agent);
         Read(Path.Combine(programFolder, $"appsettings.{environment}.json"), agent);
-        return AuditRecord.FolderOf(agent);
+        return agent;
     }
 
     // A later file's value wins, as the host's configuration lays them; a key it doesn't name keeps the one before.
@@ -34,6 +59,8 @@ public static class AuditFolderSetting
         using var settings = JsonDocument.Parse(File.ReadAllText(file), Lenient);
         if (!settings.RootElement.TryGetProperty("Agent", out JsonElement section)) return;
 
+        if (section.TryGetProperty(nameof(AgentOptions.WorkspaceRoot), out JsonElement workspace))
+            agent.WorkspaceRoot = workspace.GetString() ?? "";
         if (section.TryGetProperty(nameof(AgentOptions.LogDirectory), out JsonElement logs))
             agent.LogDirectory = logs.GetString();
         if (section.TryGetProperty(nameof(AgentOptions.AuditDirectory), out JsonElement audit))
