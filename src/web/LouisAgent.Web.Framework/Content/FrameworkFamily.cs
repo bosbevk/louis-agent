@@ -84,14 +84,15 @@ public sealed record FrameworkFamily(
             new("LouisAgent.Api.Evals", "The eval routes a site's API maps, behind the admin key.")
         ]);
 
-    /// <summary>The tools, which draw the docs' pictures and read a provider's usage.</summary>
+    /// <summary>The tools, which draw the docs' pictures, read a provider's usage and check an audit record.</summary>
     public static readonly FrameworkFamily Tools = new("the-tools", "The tools", "src/tools",
-        "Draw the docs' pictures and the site's films, and read what a model was paid.",
+        "Draw the docs' pictures and the site's films, read what a model was paid, and check an audit record.",
         DiagramIcon.Settings, DiagramTone.Blue,
         [
             new("LouisAgent.UsageProbe", "A provider's raw usage."),
             new("LouisAgent.FilmExport", "A site's films as WebP."),
-            new("LouisAgent.DocDiagrams", "The docs' pictures from their JSON.")
+            new("LouisAgent.DocDiagrams", "The docs' pictures from their JSON."),
+            new("LouisAgent.AuditCheck", "An audit folder's verdict in words.")
         ]);
 
     /// <summary>The five, in the order the site tells them.</summary>
