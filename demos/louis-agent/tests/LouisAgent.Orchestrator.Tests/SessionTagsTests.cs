@@ -96,6 +96,17 @@ public class SessionTagsTests
             Is.EqualTo(new UsageTags("fix:e8b0b572223d", "run-20261010-160000", "order-service")));
     }
 
+    /// <summary>A triage's tags name the run and the service, and the error as the cause, never as a task.</summary>
+    [Test]
+    public void TriageTags_NameTheErrorAsTheCause()
+    {
+        ServiceTools tools = Tools();
+        tools.RunId = "run-20261010-160000";
+
+        Assert.That(tools.TriageTags("e8b0b572223d"),
+            Is.EqualTo(new UsageTags(null, "run-20261010-160000", "order-service", Cause: "e8b0b572223d")));
+    }
+
     /// <summary>
     /// The run id is no tool: every public member of a toolset becomes one, property accessors included, so RunId
     /// stays internal.

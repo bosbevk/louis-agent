@@ -65,6 +65,9 @@ internal sealed class ServiceTools(
     /// <summary>Tags for louis-agent's usage ledger: the error the fix is for, its run and its service.</summary>
     internal UsageTags FixTags(string errorId) => new($"fix:{errorId}", RunId, options.Service);
 
+    /// <summary>Tags for the triage of one error: its run and its service, with the error's id as the cause.</summary>
+    internal UsageTags TriageTags(string errorId) => new(null, RunId, options.Service, Cause: errorId);
+
     /// <summary>
     /// Has louis-agent fix one error on its own branch, carrying on a few times if it runs out of rounds, and records
     /// how it went in fixes.jsonl. What louis-agent says is a claim the other tools check.

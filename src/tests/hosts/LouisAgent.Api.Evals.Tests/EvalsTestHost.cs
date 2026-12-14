@@ -1,5 +1,6 @@
 using System.Net.Http.Json;
 using LouisAgent.Api.Evals.Config;
+using LouisAgent.Api.Evals.Tests.Audit;
 using LouisAgent.Api.Site;
 using LouisAgent.Api.Testing;
 using LouisAgent.Core.Config;
@@ -11,6 +12,7 @@ using LouisAgent.Evals.Contracts.Runs.Json;
 using LouisAgent.Evals.Contracts.Runs.Models;
 using LouisAgent.Evals.Runs;
 using LouisAgent.Evals.Runs.Store;
+using LouisAgent.Testing.Audit;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.TestHost;
@@ -65,11 +67,14 @@ internal sealed class EvalsTestHost : IAsyncDisposable
     /// <summary>
     /// The API started with the evals: a data folder and a recordings folder unless a test says there is none, the
     /// eval's one turn with this criterion when one is given, the folders of an earlier host when one is named, and
-    /// when a page is named, its conversation on that page and this assembly's pages as the site.
+    /// when a page is named, its conversation on that page and this assembly's pages as the site. When the audit
+    /// coverage runs it, the API's key is on and sent by the runner, the record is the coverage's sink, and the agent
+    /// holds the desk's tools.
     /// </summary>
     public static async Task<EvalsTestHost> StartAsync(IChatClient agentModel, IChatClient? judgeModel = null,
         bool withDataFolder = true, bool withRecordings = true, string? criterion = null,
-        EvalsTestHost? sameFoldersAs = null, string? page = null, LlmSettings? llm = null)
+        EvalsTestHost? sameFoldersAs = null, string? page = null, LlmSettings? llm = null,
+        AuditedRuns? audited = null)
     {
         var folders = sameFoldersAs?.Kept ?? new Folders(
             withDataFolder ? Directory.CreateTempSubdirectory("evals-data-").FullName : null,
@@ -79,11 +84,13 @@ internal sealed class EvalsTestHost : IAsyncDisposable
             ? judge
             : new JudgeReplay(judge, new ReplayStore(folders.Recordings));
         var options = new EvalsOptions { DataFolder = folders.Data };
-        var app = ApiTestHost.Build(adminKey: AdminKey, model: agentModel, moreIdentities: [Identity(criterion, page)],
+        var app = ApiTestHost.Build(apiKey: audited?.ApiKey, adminKey: AdminKey, model: agentModel,
+            morePacks: audited is null ? null : [HostAuditTools.Pack],
+            moreIdentities: [Identity(criterion, page, audited is not null)],
             services: (builder, host) => builder.AddLouisAgentEvals(host, replaying, JudgeModel, options,
-                llm ?? new LlmSettings(),
-                services => ((TestServer)services.GetRequiredService<IServer>()).CreateClient()),
-            routes: api => api.MapLouisAgentEvals(AdminKey), replayDirectory: folders.Recordings, llm: llm);
+                llm ?? new LlmSettings(), services => RunnersClient(services, audited)),
+            routes: api => api.MapLouisAgentEvals(AdminKey), replayDirectory: folders.Recordings, llm: llm,
+            audit: audited?.Sink);
         // A conversation that names a page needs a site to read it from: this assembly's pages.
         if (page is not null) app.MapLouisAgentSite(typeof(EvalsTestHost).Assembly, _ => { });
         await app.StartAsync();
@@ -159,18 +166,36 @@ internal sealed class EvalsTestHost : IAsyncDisposable
             return new ChatResponse(new ChatMessage(ChatRole.Assistant, text));
         }, 20).ToArray());
 
-    /// <summary>The test identity, its voice and its one eval, its conversation on a page if one is named.</summary>
-    private static FakeIdentity Identity(string? criterion, string? page)
+    /// <summary>
+    /// The runner's client of the program's own API: the test server's; when the audit coverage runs, one that sends the
+    /// API's key as the program's does and opens its sessions with the desk's toolset.
+    /// </summary>
+    private static HttpClient RunnersClient(IServiceProvider services, AuditedRuns? audited)
+    {
+        var server = (TestServer)services.GetRequiredService<IServer>();
+        if (audited is null) return server.CreateClient();
+
+        var client = new HttpClient(new DeskToolsHandler(server.CreateHandler())) { BaseAddress = server.BaseAddress };
+        client.DefaultRequestHeaders.Add("x-api-key", audited.ApiKey);
+        return client;
+    }
+
+    /// <summary>
+    /// The test identity, its voice and its one eval, its conversation on a page if one is named, holding the audit
+    /// coverage's desk tools when it is made for that.
+    /// </summary>
+    private static FakeIdentity Identity(string? criterion, string? page, bool withDeskTools)
     {
         string criteria = criterion is null ? "" : $$""","criteria":["{{criterion}}"]""";
         string on = page is null ? "" : $",\"page\":\"{page}\"";
         string turns = $$"""[{"ask":"Hello?","facts":["no-error"]{{criteria}}}]""";
-        return new FakeIdentity(Agent, provider: new FakePrompts(new Dictionary<string, string>
-        {
-            [$"agents/{Agent}/voice.md"] = "# An eval agent\n\nYou greet people.\n",
-            [$"agents/{Agent}/{Eval}.eval.json"] =
+        return new FakeIdentity(Agent, packs: withDeskTools ? [HostAuditTools.ToolsetName] : null,
+            provider: new FakePrompts(new Dictionary<string, string>
+            {
+                [$"agents/{Agent}/voice.md"] = "# An eval agent\n\nYou greet people.\n",
+                [$"agents/{Agent}/{Eval}.eval.json"] =
                 $$"""{"agent":"{{Agent}}","conversations":[{"id":"hello"{{on}},"turns":{{turns}}}]}"""
-        }));
+            }));
     }
 
     /// <summary>Where a host keeps its runs and its recordings, or none.</summary>

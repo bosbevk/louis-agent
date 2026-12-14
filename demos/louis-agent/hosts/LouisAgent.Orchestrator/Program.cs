@@ -167,7 +167,7 @@ while (!stop.IsCancellationRequested)
         // a failed triage still reports what it used: those requests were charged.
         using var triage = UsageScope.Begin(UsagePurpose.Triage, host: orchestratorTag, session: $"triage_{error.Id}",
             turn: 1,
-            tags: new UsageTags(null, tools.RunId, options.Service));
+            tags: tools.TriageTags(error.Id));
         IReadOnlyList<UsageRecord>? TriageUsage() => engine.RecordsUsage ? triage.Records : null;
         try
         {
