@@ -35,6 +35,7 @@ public class AgentOptionsTests
             Assert.That(options.UsageLedger, Is.True);
             Assert.That(options.RatesUrl, Is.EqualTo(AgentOptions.DefaultRatesUrl));
             Assert.That(options.ToolSearch, Is.EqualTo(ToolSearchMode.Auto));
+            Assert.That(options.AuditStore, Is.EqualTo(AuditStoreKind.File));
         });
     }
 
@@ -231,13 +232,13 @@ public class AgentOptionsTests
     public void TheChoices_AreReadAsTheirEnums()
     {
         var options = With(("WebSearchProvider", "ddg"), ("PageRenderer", "Tavily"), ("WebReplay", "record"),
-            ("LogContent", "full"), ("RatesFormat", "rates-json"));
+            ("LogContent", "full"), ("RatesFormat", "rates-json"), ("AuditStore", "mongo"));
 
         Assert.That((options.WebSearchProvider, options.PageRenderer, options.WebReplay, options.LogContent,
-                options.RatesFormat),
+                options.RatesFormat, options.AuditStore),
             Is.EqualTo(((WebSearchProviderKind?)WebSearchProviderKind.DuckDuckGo,
                 (PageRendererKind?)PageRendererKind.Tavily, WebReplayMode.Record, LogContentMode.Full,
-                RatesFormat.RatesJson)));
+                RatesFormat.RatesJson, AuditStoreKind.Mongo)));
     }
 
     /// <summary>
@@ -251,6 +252,8 @@ public class AgentOptionsTests
     [TestCase("WebReplay", "1")]
     [TestCase("LogContent", "everything")]
     [TestCase("RatesFormat", "xml")]
+    [TestCase("AuditStore", "sqlite")]
+    [TestCase("AuditStore", "  ")]
     public void AnUnknownChoice_StopsTheStart_NamingIt(string key, string value) =>
         Assert.That(() => With((key, value)), Throws.Exception.With.Message.Contains($"Agent:{key}"));
 

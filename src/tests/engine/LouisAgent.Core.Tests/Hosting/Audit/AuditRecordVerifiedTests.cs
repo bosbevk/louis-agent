@@ -7,6 +7,7 @@ using LouisAgent.Core.Audit.Sinks;
 using LouisAgent.Core.Audit.Verification;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Limits;
+using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Hosting.Audit;
 using LouisAgent.Core.Prompting.Providers;
 using LouisAgent.Core.Usage.Records;
@@ -68,7 +69,7 @@ public class AuditRecordVerifiedTests
             LogDirectory = _logs,
             WorkspaceRoot = _workspace
         };
-        IAuditSink record = AuditRecord.Open(agent, new HostLimits(), own: null);
+        IAuditSink record = AuditRecord.Open(agent, new HostLimits(), HostServices.None);
         string folder = Path.Combine(_logs, AuditRecord.Folder);
 
         await TurnAsync(Engine(record));

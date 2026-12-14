@@ -107,7 +107,7 @@ var engine = AgentEngine.CreateBuilder(skills, clientFactory.Create(llm), agentO
     .WithSupportsTools(llm.ResolveSupportsTools())
     .WithToolsets([tools, checks])
     .WithUsage(UsageLedger.Open(agentOptions, coreSettings.Limits.Host, prices), clientFactory.CreateUsageMapper(llm))
-    .WithAudit(AuditRecord.Open(agentOptions, coreSettings.Limits.Host, own: null))
+    .WithAudit(AuditRecord.Open(agentOptions, coreSettings.Limits.Host, HostServices.None))
     .WithThinking(llm.ResolveThinking())
     .WithDisplay(display)
     .Build();

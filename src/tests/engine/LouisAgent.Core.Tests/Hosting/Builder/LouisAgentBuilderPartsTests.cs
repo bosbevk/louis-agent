@@ -2,13 +2,16 @@ using LouisAgent.Abstractions.Sessions;
 using LouisAgent.Core.Agent.Approvals;
 using LouisAgent.Core.Agent.Tools;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Hosting;
+using LouisAgent.Core.Hosting.Audit;
 using LouisAgent.Core.Hosting.Builder;
 using LouisAgent.Core.Hosting.Discovery;
 using LouisAgent.Core.Llm.Caching;
 using LouisAgent.Core.Llm.Providers;
 using LouisAgent.Core.Sessions.Replay.Store;
+using LouisAgent.Core.Tests.Audit.Sinks;
 using LouisAgent.Core.Telemetry;
 using LouisAgent.Core.Web;
 using Microsoft.Extensions.AI;
@@ -17,7 +20,7 @@ namespace LouisAgent.Core.Tests.Hosting.Builder;
 
 /// <summary>
 /// The host's parts on the builder, its model providers, its web, its telemetry, its tool discovery, its approval
-/// policy and its audit sink, become the <see cref="HostServices"/> a host is built with, and none of each where none
+/// policy, its audit sink and its audit stores, become the <see cref="HostServices"/> a host is built with, and none of each where none
 /// was named.
 /// </summary>
 public class LouisAgentBuilderPartsTests
@@ -35,6 +38,7 @@ public class LouisAgentBuilderPartsTests
             Assert.That(services.Discovery, Is.Null);
             Assert.That(services.Providers, Is.Empty);
             Assert.That(services.Audit, Is.Null);
+            Assert.That(services.AuditStores, Is.Empty);
         });
     }
 
@@ -45,10 +49,12 @@ public class LouisAgentBuilderPartsTests
         var provider = new TestProvider();
         Func<AgentOptions, ReplayStore?, WebLimits, IWebAccess> web = (_, _, limits) => new NoWebAccess(limits);
 
+        var opener = new AuditStoreOpener(AuditStoreKind.Mongo, (_, _) => new FakeAuditStore());
+
         var services = new LouisAgentBuilder()
             .Provider(provider).Provider(provider)
             .Web(web).Telemetry(NoTelemetry.Instance).Discovery(NoToolDiscovery.Instance)
-            .Audit(InMemoryAuditSink.Shared)
+            .Audit(InMemoryAuditSink.Shared).AuditStore(opener)
             .BuildServices();
 
         Assert.Multiple(() =>
@@ -58,6 +64,7 @@ public class LouisAgentBuilderPartsTests
             Assert.That(services.Telemetry, Is.SameAs(NoTelemetry.Instance));
             Assert.That(services.Discovery, Is.SameAs(NoToolDiscovery.Instance));
             Assert.That(services.Audit, Is.SameAs(InMemoryAuditSink.Shared));
+            Assert.That(services.AuditStores, Is.EqualTo(new[] { opener }));
         });
     }
 

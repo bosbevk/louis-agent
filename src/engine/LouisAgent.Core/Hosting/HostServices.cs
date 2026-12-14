@@ -2,6 +2,7 @@ using LouisAgent.Core.Agent.Approvals;
 using LouisAgent.Core.Audit.Sinks;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Limits;
+using LouisAgent.Core.Hosting.Audit;
 using LouisAgent.Core.Hosting.Discovery;
 using LouisAgent.Core.Llm;
 using LouisAgent.Core.Llm.Providers;
@@ -34,7 +35,11 @@ namespace LouisAgent.Core.Hosting;
 /// The host's rule for which tools run, are asked about or are refused; none for <see cref="AskBeforeDestructive"/>.
 /// </param>
 /// <param name="Audit">
-/// Where every tool call's record goes, the program's own; none for the file under <c>Agent:LogDirectory</c>.
+/// Where every tool call's record goes, the program's own; none for the store <c>Agent:AuditStore</c> names.
+/// </param>
+/// <param name="AuditStores">
+/// The audit stores a library composed, each the opener of one kind of <c>Agent:AuditStore</c>; none for the file
+/// under <c>Agent:LogDirectory</c> alone.
 /// </param>
 public sealed record HostServices(
     Func<AgentOptions, ReplayStore?, WebLimits, IWebAccess>? Web = null,
@@ -42,7 +47,8 @@ public sealed record HostServices(
     IToolDiscovery? Discovery = null,
     IReadOnlyList<ILlmProvider>? Providers = null,
     IApprovalPolicy? Approvals = null,
-    IAuditSink? Audit = null)
+    IAuditSink? Audit = null,
+    IReadOnlyList<AuditStoreOpener>? AuditStores = null)
 {
     /// <summary>The approval policy to use: the host's, else asking before anything destructive.</summary>
     public IApprovalPolicy ApprovalsOrDefault => Approvals ?? AskBeforeDestructive.Instance;

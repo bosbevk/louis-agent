@@ -5,6 +5,7 @@ using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Audit.Sinks;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Limits;
+using LouisAgent.Core.Hosting.Audit;
 using LouisAgent.Core.Hosting.Builder.Messages;
 using LouisAgent.Core.Hosting.Builder.Messages.Holes;
 using LouisAgent.Core.Hosting.Builder.PackSettings;
@@ -53,6 +54,7 @@ public sealed class LouisAgentBuilder(IServiceCollection services, IConfiguratio
     private IToolDiscovery? _discovery;
     private IApprovalPolicy? _approvals;
     private IAuditSink? _audit;
+    private readonly List<AuditStoreOpener> _auditStores = [];
 
     /// <summary>
     /// A builder with a collection of its own and an empty configuration, for asking it for its catalogue or its
@@ -145,12 +147,22 @@ public sealed class LouisAgentBuilder(IServiceCollection services, IConfiguratio
     }
 
     /// <summary>
-    /// Names where every tool call's record goes, the program's own. A host that names none writes the file under
-    /// <c>Agent:LogDirectory</c>.
+    /// Names where every tool call's record goes, the program's own. A host that names none writes to the store
+    /// <c>Agent:AuditStore</c> names, the file under <c>Agent:LogDirectory</c> by default.
     /// </summary>
     public LouisAgentBuilder Audit(IAuditSink sink)
     {
         _audit = sink;
+        return this;
+    }
+
+    /// <summary>
+    /// Adds how one kind of audit store is opened, as a library's part does for its database; the store is used only
+    /// when <c>Agent:AuditStore</c> names its kind.
+    /// </summary>
+    public LouisAgentBuilder AuditStore(AuditStoreOpener opener)
+    {
+        _auditStores.Add(opener);
         return this;
     }
 
@@ -165,7 +177,8 @@ public sealed class LouisAgentBuilder(IServiceCollection services, IConfiguratio
     }
 
     /// <summary>The services the host is built with: what was named, and none of each where nothing was.</summary>
-    public HostServices BuildServices() => new(_web, _telemetry, _discovery, [.. _providers], _approvals, _audit);
+    public HostServices BuildServices() =>
+        new(_web, _telemetry, _discovery, [.. _providers], _approvals, _audit, [.. _auditStores]);
 
     /// <summary>
     /// The catalogue the host runs: the whole one given, else one of the parts added, checked as every catalogue is;

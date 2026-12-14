@@ -67,6 +67,10 @@ public enum HostingLogMessage
     [Description("Audit record: a new file's name isn't established to survive a power cut in this folder")]
     AuditNewNamesNotEstablished,
 
+    [Description("Audit record: {Where}; the database acknowledged each write")]
+    [Holes(typeof(AuditRecordInDatabaseHoles))]
+    AuditRecordInDatabase,
+
     [Description("Audit record: the program's own {Sink}; how durable it is, is the sink's to say")]
     [Holes(typeof(AuditRecordOwnSinkHoles))]
     AuditRecordOwnSink,
