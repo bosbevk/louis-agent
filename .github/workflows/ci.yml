@@ -1,8 +1,9 @@
 # Build and test every pull request, so a regression is caught before a review, not only locally.
 # The build and the tests of a step (the finish-a-step skill), in two steps: dotnet build, then the unit tests, then (F18 step 7.6) the integration tests, which leave their process and live in their own projects.
 # already runs them on Linux in its containers, so the runner is Ubuntu. No model, no network, no secrets: the tests
-# use FakeChatClient and StubHandler, and skip themselves when git, pip or the network is missing. One service: a
-# throwaway MongoDB, so the benchmark store's contract runs against the real store too (F31), not only in memory.
+# use FakeChatClient and StubHandler, and skip themselves when git, pip or the network is missing. Three throwaway
+# services, so the stores' contracts run against real servers, not only in memory: a MongoDB, a SQL Server, and
+# DocumentDB Local, the engine Azure's DocumentDB runs on.
 name: CI
 
 # One run per change: a pull request's every push. A push to a branch alone runs nothing (open a draft pull request to
@@ -48,6 +49,19 @@ jobs:
         options: >-
           --health-cmd "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P Ci-password-1 -Q 'SELECT 1' -b"
           --health-interval 10s --health-timeout 5s --health-retries 10
+      documentdb:
+        # The audit record's MongoDB store proved on DocumentDB too: DocumentDB Local, the open-source engine Azure's
+        # runs on, at a pinned tag, with a throwaway user and password, so no secret. Its usage telemetry is off,
+        # since the image sends it on a runner unless told. The image's own health check is asked every 5 seconds, not 30.
+        image: ghcr.io/documentdb/documentdb/documentdb-local:pg17-1.2.0
+        env:
+          USERNAME: ci
+          PASSWORD: Ci-password-1
+          DOCUMENTDB_USAGE_TELEMETRY: false
+        ports:
+          - 10260:10260
+        options: >-
+          --health-interval 5s --health-retries 20
     env:
       DOTNET_NOLOGO: true
       DOTNET_CLI_TELEMETRY_OPTOUT: true
@@ -95,11 +109,26 @@ jobs:
         # checkout: a folder at the top that isn't a solution group fails SolutionLayoutTests (ADR 0074).
         run: dotnet test louis-agent-solution.sln --no-build --filter "Category!=Integration" --logger trx --results-directory "$RUNNER_TEMP/TestResults/unit"
 
+      - name: Wait for DocumentDB
+        # Its log says when its admin user is made and its gateway takes connections. Plain docker logs, read again and
+        # again, since docker logs -f never returns.
+        run: |
+          for i in $(seq 1 90); do
+            docker logs "${{ job.services.documentdb.id }}" 2>&1 | grep -q "=== DocumentDB is ready ===" && exit 0
+            sleep 2
+          done
+          docker logs "${{ job.services.documentdb.id }}" 2>&1 | tail -50
+          exit 1
+
       - name: Integration tests
         # The tests that leave their process: real git, bash, interpreters, dotnet child processes and Mongo. A tool this image has that a test cannot find fails the test here, not skips it
         # (INTEGRATION_REQUIRED); only the Puls stack's browser and SearXNG tests still skip, since this image has no such stack.
+        # The audit record's MongoDB store runs on both engines: the MongoDB above, and DocumentDB, whose gateway takes a
+        # plain connection beside TLS (its TLS_MODE is allowTLS by default).
         env:
           INTEGRATION_REQUIRED: 1
+          AUDIT_MONGO_TEST_URL: mongodb://ci:ci@localhost:27017/?authSource=admin
+          AUDIT_DOCUMENTDB_TEST_URL: mongodb://ci:Ci-password-1@localhost:10260/?directConnection=true
         run: dotnet test louis-agent-solution.sln --no-build --filter "Category=Integration" --logger trx --results-directory "$RUNNER_TEMP/TestResults/integration"
 
       - name: Keep the test results
