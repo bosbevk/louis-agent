@@ -27,6 +27,8 @@
     <ProjectReference Include="..\..\..\engine\LouisAgent.Core.Audit.Mongo\LouisAgent.Core.Audit.Mongo.csproj" />
     <!-- Outside.Tool, which skips a test whose server isn't named, and fails it where INTEGRATION_REQUIRED is set. -->
     <ProjectReference Include="..\..\shared\LouisAgent.Testing\LouisAgent.Testing.csproj" />
+    <!-- The audit record's store as a process of its own, two of which append to one collection at once. -->
+    <ProjectReference Include="..\LouisAgent.Audit.TestHost\LouisAgent.Audit.TestHost.csproj" />
   </ItemGroup>
 
   <ItemGroup>

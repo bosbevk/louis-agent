@@ -1,10 +1,12 @@
 using System.Diagnostics;
+using LouisAgent.Choices;
+using LouisAgent.Core.Config.Choices;
 
 namespace LouisAgent.Core.IntegrationTests.Audit;
 
 /// <summary>
-/// A writer of the audit record in a process of its own, the test host: started on a folder, and then waited for,
-/// read from or killed, its errors kept for a failure.
+/// A writer of the audit record in a process of its own, the test host: started on a folder's file store, and then
+/// waited for, read from or killed, its errors kept for a failure.
 /// </summary>
 internal static class AuditWriterProcess
 {
@@ -22,6 +24,7 @@ internal static class AuditWriterProcess
             CreateNoWindow = true,
         };
         start.ArgumentList.Add(Path.Combine(AppContext.BaseDirectory, "LouisAgent.Audit.TestHost.dll"));
+        start.ArgumentList.Add(AuditStoreKind.File.Wire());
         start.ArgumentList.Add(folder);
         start.ArgumentList.Add($"{records}");
         start.ArgumentList.Add(writer);

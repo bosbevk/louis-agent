@@ -22,9 +22,11 @@ namespace LouisAgent.Core.Audit.Mongo;
 /// <remarks>
 /// Optimistic Offline Lock: no transaction and no lock across processes. A line is made after the end the store reads
 /// and inserted at the place after it; when another writer got there first, the insert is refused as a duplicate key,
-/// and the line is made again after the new end, until <c>Limits:Host:AuditLockTimeout</c> passes.
+/// and the line is made again after the new end, until <c>Limits:Host:AuditLockTimeout</c> passes. Idempotent
+/// Consumer: an insert whose answer was lost is read back at its place, never guessed at.
 /// </remarks>
 /// <seealso href="https://martinfowler.com/eaaCatalog/optimisticOfflineLock.html">Martin Fowler: Optimistic Offline Lock</seealso>
+/// <seealso href="https://learn.microsoft.com/azure/architecture/patterns/idempotent-consumer">Microsoft: the Idempotent Consumer pattern</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0144-auditable-tool-execution.md">ADR 0144: auditable tool execution</seealso>
 public sealed class MongoAuditStore : IAuditStore
 {
@@ -67,7 +69,7 @@ public sealed class MongoAuditStore : IAuditStore
     {
         MongoUrl url = MongoUrl.Create(options.Url);
         string name = url.DatabaseName ?? MongoAuditOptions.DefaultDatabase;
-        IMongoDatabase database = new MongoClient(url).GetDatabase(name);
+        IMongoDatabase database = new MongoClient(ClientSettingsFrom(url)).GetDatabase(name);
         string where = PlaceOf(url, name);
 
         // Waited for here, as the host waits for the record to open, so no store starts on lines it can't keep.
@@ -125,17 +127,40 @@ public sealed class MongoAuditStore : IAuditStore
     }
 
     /// <summary>
-    /// Makes the line after the end it reads and inserts it at the place after that end; when another writer took the
-    /// place first, reads the new end and makes the line again, until the limit has passed.
+    /// Makes the line after the end it reads and puts it at the place after that end; when another writer holds the
+    /// place, reads the new end and makes the line again, until the limit has passed.
     /// </summary>
     private async Task AppendAtTheEndAsync(Func<ChainTip, AuditLine> lineAfter, long started)
     {
         while (true)
         {
             AuditLine line = lineAfter(await EndAsync());
-            TimeSpan left = _limits.AuditLockTimeout - _clock.GetElapsedTime(started);
+            if (await TryPlaceAsync(AuditLineDocument.Of(line), started)) return;
+        }
+    }
+
+    /// <summary>
+    /// Inserts the line at its place and says whether it is there. An insert whose answer was lost is read back at
+    /// its place: the line's own bytes there are written, another line means the place is taken, and nothing there
+    /// means the same bytes go in again.
+    /// </summary>
+    /// <remarks>Idempotent Consumer: the line's place and its bytes are its key.</remarks>
+    private async Task<bool> TryPlaceAsync(AuditLineDocument line, long started)
+    {
+        bool answerLost = false;
+        while (true)
+        {
+            // Nothing of this line is at its place yet, as far as the store last knew, so a refusal leaves no part.
+            TimeSpan left = TimeLeft(started);
             if (left <= TimeSpan.Zero) throw TimedOut();
-            if (await TryInsertAsync(AuditLineDocument.Of(line), left)) return;
+
+            InsertAnswer answer = await InsertAsync(line, left);
+            if (answer == InsertAnswer.Written) return true;
+            if (answer == InsertAnswer.PlaceTaken && !answerLost) return false;
+
+            answerLost = true;
+            AuditLineDocument? there = await ReadBackAsync(line.Sequence, started);
+            if (there is not null) return string.Equals(there.Line, line.Line, StringComparison.Ordinal);
         }
     }
 
@@ -156,23 +181,66 @@ public sealed class MongoAuditStore : IAuditStore
     }
 
     /// <summary>
-    /// Inserts the line under a majority, journaled write concern, bounded by the time left and by no caller's token;
-    /// says false when another line already holds its place.
+    /// Inserts the line under a majority, journaled write concern, bounded by the time left and by no caller's token,
+    /// and says whether it went in, another line holds its place, or the answer was lost.
     /// </summary>
-    private async Task<bool> TryInsertAsync(AuditLineDocument line, TimeSpan left)
+    private async Task<InsertAnswer> InsertAsync(AuditLineDocument line, TimeSpan left)
     {
         TimeSpan timeout = left > ShortestWrite ? left : ShortestWrite;
         WriteConcern concern = WriteConcern.WMajority.With(journal: true, wTimeout: timeout);
         try
         {
             await _lines.WithWriteConcern(concern).InsertOneAsync(line);
-            return true;
+            return InsertAnswer.Written;
         }
-        catch (MongoWriteException taken) when (taken.WriteError.Category == ServerErrorCategory.DuplicateKey)
+        catch (MongoWriteException taken) when (taken.WriteError is { Category: ServerErrorCategory.DuplicateKey })
         {
-            return false;
+            return InsertAnswer.PlaceTaken;
+        }
+        catch (Exception failure) when (MayHaveLanded(failure))
+        {
+            return InsertAnswer.Lost;
         }
     }
+
+    /// <summary>
+    /// The line at a place, read under a majority read, or none; asked again while the server can't be reached, and
+    /// when it can't be read within the limit the record stops, since whether the line is there is unknown.
+    /// </summary>
+    private async Task<AuditLineDocument?> ReadBackAsync(long sequence, long started)
+    {
+        TimeSpan left = TimeLeft(started);
+        using var limit = new CancellationTokenSource(left > TimeSpan.Zero ? left : TimeSpan.Zero, _clock);
+        while (true)
+        {
+            try
+            {
+                return await _lines.WithReadConcern(ReadConcern.Majority)
+                    .Find(document => document.Sequence == sequence).FirstOrDefaultAsync(limit.Token);
+            }
+            catch (OperationCanceledException unread) when (limit.IsCancellationRequested)
+            {
+                var notReadBack = new LineNotReadBackHoles(Where, sequence, _limits.AuditLockTimeout);
+                throw new TimeoutException(MessageText.Format(MongoAuditErrorMessage.LineNotReadBack, notReadBack),
+                    unread);
+            }
+            catch (Exception unreachable) when (unreachable is MongoConnectionException or TimeoutException)
+            {
+                // The server is still out of reach; asked again until the limit ends the wait.
+            }
+        }
+    }
+
+    /// <summary>
+    /// Whether an insert that failed may still have been made: its connection dropped, its time ran out, or its write
+    /// concern wasn't met, which MongoDB says leaves a write that was made in place.
+    /// </summary>
+    private static bool MayHaveLanded(Exception failure) =>
+        failure is MongoConnectionException or TimeoutException or MongoWriteConcernException
+            or MongoWriteException { WriteError: null, WriteConcernError: not null };
+
+    /// <summary>What is left of the host's limit since the turn's wait began.</summary>
+    private TimeSpan TimeLeft(long started) => _limits.AuditLockTimeout - _clock.GetElapsedTime(started);
 
     /// <summary>The refusal of a line that found no place at the end within the host's limit.</summary>
     private AuditUnavailableException TimedOut()
@@ -181,10 +249,34 @@ public sealed class MongoAuditStore : IAuditStore
         return new AuditUnavailableException(MessageText.Format(MongoAuditErrorMessage.AppendTimedOut, timedOut));
     }
 
+    /// <summary>
+    /// The client's settings from the address, with the driver's retried writes off whatever it says: a retry hides a
+    /// lost answer from the store, whose own read-back is the one rule on every engine.
+    /// </summary>
+    private static MongoClientSettings ClientSettingsFrom(MongoUrl url)
+    {
+        MongoClientSettings settings = MongoClientSettings.FromUrl(url);
+        settings.RetryWrites = false;
+        return settings;
+    }
+
     /// <summary>The store's place as a person would find it: the servers, the database and the collection.</summary>
     private static string PlaceOf(MongoUrl url, string database)
     {
         string scheme = url.Scheme == ConnectionStringScheme.MongoDBPlusSrv ? "mongodb+srv" : "mongodb";
         return $"{scheme}://{string.Join(',', url.Servers)}/{database}/{AuditLineDocument.Collection}";
+    }
+
+    /// <summary>What the database's answer to an insert says of the line.</summary>
+    private enum InsertAnswer
+    {
+        /// <summary>The line went in at its place.</summary>
+        Written,
+
+        /// <summary>Another line already holds its place.</summary>
+        PlaceTaken,
+
+        /// <summary>The answer was lost, so whether the line went in is unknown.</summary>
+        Lost,
     }
 }

@@ -5,7 +5,8 @@ using LouisAgent.Core.Audit.Mongo.Messages.Holes;
 namespace LouisAgent.Core.Audit.Mongo.Messages;
 
 /// <summary>
-/// Exception texts for the audit record kept in MongoDB: why it won't start, and why a line wasn't written.
+/// Exception texts for the audit record kept in MongoDB: why it won't start, why a line wasn't written, and why a line
+/// may or may not have been.
 /// </summary>
 public enum MongoAuditErrorMessage
 {
@@ -38,4 +39,10 @@ public enum MongoAuditErrorMessage
         """)]
     [Holes(typeof(EndNotALineHoles))]
     EndNotALine,
+
+    [Description("""
+        The audit record at {Where} may or may not hold line {Sequence}: the answer to its insert was lost, and the line couldn't be read back within {Wait}, as Limits:Host:AuditLockTimeout allows, so nothing more is written after it
+        """)]
+    [Holes(typeof(LineNotReadBackHoles))]
+    LineNotReadBack,
 }
