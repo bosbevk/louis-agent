@@ -3,7 +3,7 @@ namespace LouisAgent.Abstractions.Sessions;
 /// <summary>
 /// Whom a turn is for, as its host names it: a kind of caller and an opaque id, which the audit record keeps on every
 /// line. A host sets it from its authenticated caller, never from what the model or the screen says, around each turn
-/// and around each <c>AnswerApproval</c>; no host does either yet, so every line but a visitor's says unattributed.
+/// and around each <c>AnswerApproval</c>; under a host that sets neither, every line but a visitor's says unattributed.
 /// </summary>
 /// <remarks>
 /// Ambient context, held in an <see cref="AsyncLocal{T}"/> as <see cref="TurnIdentity"/> is: the host sets it around

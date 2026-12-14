@@ -1,4 +1,5 @@
 using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Sessions;
 using LouisAgent.Cli.Messages;
 using LouisAgent.Cli.Messages.Holes;
 using LouisAgent.Core.Agent;
@@ -44,12 +45,20 @@ internal sealed class ConsoleChat(AgentEngine engine, TextReader? input = null, 
     private ConsoleAsk Asker => field ??= new ConsoleAsk(_input, _output);
 
     /// <summary>
-    /// Run the interactive chat loop, until the user ends it or <paramref name="stopping"/> is cancelled, which the
-    /// loop notices before each prompt and a reply in progress at once. A read already waiting at the prompt
-    /// can't be interrupted, so the host's grace period covers it.
+    /// Whom the record names for the CLI's work: the person at this machine, by the operating-system account the host
+    /// runs as, a single prompt run from a script too.
+    /// </summary>
+    private static TurnPrincipal PersonAtThisMachine => new(PrincipalKind.PersonAtThisMachine, Environment.UserName);
+
+    /// <summary>
+    /// Run the interactive chat loop for the person at this machine, until they end it or <paramref name="stopping"/>
+    /// is cancelled, which the loop notices before each prompt and a reply in progress at once. A read already waiting
+    /// at the prompt can't be interrupted, so the host's grace period covers it.
     /// </summary>
     public async Task RunAsync(CancellationToken stopping = default)
     {
+        // Every turn and every answer typed here is the person's at this machine.
+        using var principal = TurnPrincipal.Use(PersonAtThisMachine);
         var conversation = engine.StartConversation();
         // One CLI run is one session in the usage ledger.
         string session = $"{Host}_{Guid.NewGuid():N}";
@@ -122,11 +131,12 @@ internal sealed class ConsoleChat(AgentEngine engine, TextReader? input = null, 
     }
 
     /// <summary>
-    /// Run a single prompt and exit (non-interactive mode). The host stopping cancels it, and that is a normal end, so
-    /// the host still stops and is disposed; any other failure exits with an error.
+    /// Run a single prompt for the person at this machine and exit (non-interactive mode), a script's run too. The
+    /// host stopping cancels it, a normal end, so the host still stops and is disposed; any other failure exits.
     /// </summary>
     public async Task RunSinglePromptAsync(string userInput, CancellationToken stopping = default)
     {
+        using var principal = TurnPrincipal.Use(PersonAtThisMachine);
         using var usage = UsageScope.Begin(host: Host, session: $"{Host}_{Guid.NewGuid():N}", turn: 1);
         try
         {
