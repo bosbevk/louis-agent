@@ -28,7 +28,7 @@ public static class ApiStartup
     private const string KeyChecked = "LouisAgent.Api.KeyChecked";
 
     /// <summary>The key that holds the API's own key, as a host's configuration names it.</summary>
-    private const string ApiKeyKey = "Api:ApiKey";
+    internal const string ApiKeyKey = "Api:ApiKey";
 
     /// <summary>The key that says whether the API may serve without its own key.</summary>
     private const string AuthKey = "Api:Auth";

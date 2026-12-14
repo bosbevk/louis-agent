@@ -1,3 +1,4 @@
+using LouisAgent.Abstractions.Sessions;
 using LouisAgent.Api.Contracts;
 using LouisAgent.Api.Endpoints.Routing;
 using Microsoft.AspNetCore.Http;
@@ -22,5 +23,20 @@ public sealed record SessionCaller(bool Keyed, string? UserId = null, string? Se
         if (AgentKeyGate.IsKeyed(context)) return Operator;
         string? secret = context.Request.Headers[ApiHeaders.ChatSecret].FirstOrDefault();
         return new SessionCaller(false, SessionOpener.Of(context.User)?.UserId, secret);
+    }
+
+    /// <summary>The key, named by the setting that holds it, never by a person.</summary>
+    private static readonly TurnPrincipal TheKey = new(PrincipalKind.SharedKey, ApiStartup.ApiKeyKey);
+
+    /// <summary>
+    /// Whom this request's work is for, from the key gate's marks alone: no one with the key check off, the account the
+    /// gate took on the web's own call, with the key or without, else the key; the rights stay <see cref="Of"/>'s.
+    /// A visitor the open door let in gets none here, since the engine's visitor turn names them.
+    /// </summary>
+    public static TurnPrincipal? PrincipalOf(HttpContext context)
+    {
+        if (AgentKeyGate.IsOpenMode(context)) return null;
+        if (AgentKeyGate.IsSignedIn(context) && SessionOpener.Of(context.User) is { } person) return person.Principal;
+        return AgentKeyGate.IsKeyed(context) ? TheKey : null;
     }
 }
