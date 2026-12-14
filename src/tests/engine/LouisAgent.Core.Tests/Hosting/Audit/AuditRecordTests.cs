@@ -24,17 +24,23 @@ public class AuditRecordTests
     private static readonly HostLimits Limits = new();
 
     private string _logs = null!;
+    private string _workspace = null!;
 
-    /// <summary>A logs folder of the test's own.</summary>
+    /// <summary>A logs folder of the test's own, and an agent's workspace apart from it.</summary>
     [SetUp]
-    public void MakeTheLogsFolder() => _logs = Directory.CreateTempSubdirectory("audit-record-").FullName;
+    public void MakeTheLogsFolder()
+    {
+        _logs = Directory.CreateTempSubdirectory("audit-record-").FullName;
+        _workspace = Directory.CreateTempSubdirectory("audit-record-workspace-").FullName;
+    }
 
-    /// <summary>Takes the logs folder away, and puts the logging back.</summary>
+    /// <summary>Takes the folders away, and puts the logging back.</summary>
     [TearDown]
     public void TearDown()
     {
         AgentLogging.Configure(null);
         Directory.Delete(_logs, recursive: true);
+        Directory.Delete(_workspace, recursive: true);
     }
 
     /// <summary>The program's own sink is the record, its open calls are recovered, and the log says so.</summary>
@@ -96,7 +102,11 @@ public class AuditRecordTests
     [Test]
     public void WithALogFolder_TheRecordIsTheChainedFileUnderIt()
     {
-        var agent = new AgentOptions { LogDirectory = _logs };
+        var agent = new AgentOptions
+        {
+            LogDirectory = _logs,
+            WorkspaceRoot = _workspace
+        };
         IAuditSink? record = null;
 
         string log = StderrOf(() => record = AuditRecord.Open(agent, Limits, own: null));
@@ -139,7 +149,8 @@ public class AuditRecordTests
         var agent = new AgentOptions
         {
             LogDirectory = _logs,
-            AuditDirectory = named
+            AuditDirectory = named,
+            WorkspaceRoot = _workspace
         };
 
         string log = StderrOf(() => AuditRecord.Open(agent, Limits, own: null));
@@ -165,7 +176,11 @@ public class AuditRecordTests
         AuditLine copied = AuditEnvelope.Write(ChainTip.Start, AuditJson.BytesOf(OpenStartOf("vanished")));
         File.WriteAllBytes(month, [.. copied.Bytes, (byte)'\n']);
         byte[] before = File.ReadAllBytes(month);
-        var agent = new AgentOptions { LogDirectory = _logs };
+        var agent = new AgentOptions
+        {
+            LogDirectory = _logs,
+            WorkspaceRoot = _workspace
+        };
 
         AuditUnavailableException? refused = null;
         StderrOf(() =>
