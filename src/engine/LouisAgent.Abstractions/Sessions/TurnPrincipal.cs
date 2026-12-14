@@ -23,6 +23,12 @@ public sealed record TurnPrincipal(PrincipalKind Kind, string Id)
     /// <summary>Whom the running work is for; none when its host named no one.</summary>
     public static TurnPrincipal? Current => CurrentPrincipal.Value;
 
+    /// <summary>
+    /// The person at the machine the host runs on, named by the operating-system account it runs as: whom a console
+    /// or an editor beside the host works for.
+    /// </summary>
+    public static TurnPrincipal ForThisMachine() => new(PrincipalKind.PersonAtThisMachine, Environment.UserName);
+
     /// <summary>Runs what follows for this principal, until the scope ends and the one before comes back.</summary>
     public static IDisposable Use(TurnPrincipal? principal)
     {

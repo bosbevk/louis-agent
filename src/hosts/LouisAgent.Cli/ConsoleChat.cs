@@ -45,12 +45,6 @@ internal sealed class ConsoleChat(AgentEngine engine, TextReader? input = null, 
     private ConsoleAsk Asker => field ??= new ConsoleAsk(_input, _output);
 
     /// <summary>
-    /// Whom the record names for the CLI's work: the person at this machine, by the operating-system account the host
-    /// runs as, a single prompt run from a script too.
-    /// </summary>
-    private static TurnPrincipal PersonAtThisMachine => new(PrincipalKind.PersonAtThisMachine, Environment.UserName);
-
-    /// <summary>
     /// Run the interactive chat loop for the person at this machine, until they end it or <paramref name="stopping"/>
     /// is cancelled, which the loop notices before each prompt and a reply in progress at once. A read already waiting
     /// at the prompt can't be interrupted, so the host's grace period covers it.
@@ -58,7 +52,7 @@ internal sealed class ConsoleChat(AgentEngine engine, TextReader? input = null, 
     public async Task RunAsync(CancellationToken stopping = default)
     {
         // Every turn and every answer typed here is the person's at this machine.
-        using var principal = TurnPrincipal.Use(PersonAtThisMachine);
+        using var principal = TurnPrincipal.Use(TurnPrincipal.ForThisMachine());
         var conversation = engine.StartConversation();
         // One CLI run is one session in the usage ledger.
         string session = $"{Host}_{Guid.NewGuid():N}";
@@ -136,7 +130,7 @@ internal sealed class ConsoleChat(AgentEngine engine, TextReader? input = null, 
     /// </summary>
     public async Task RunSinglePromptAsync(string userInput, CancellationToken stopping = default)
     {
-        using var principal = TurnPrincipal.Use(PersonAtThisMachine);
+        using var principal = TurnPrincipal.Use(TurnPrincipal.ForThisMachine());
         using var usage = UsageScope.Begin(host: Host, session: $"{Host}_{Guid.NewGuid():N}", turn: 1);
         try
         {

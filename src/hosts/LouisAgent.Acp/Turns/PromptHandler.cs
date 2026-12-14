@@ -2,6 +2,7 @@ using System.Text.Json;
 using LouisAgent.Abstractions.Logging;
 using LouisAgent.Abstractions.Logging.Content;
 using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Sessions;
 using LouisAgent.Acp.Messages;
 using LouisAgent.Acp.Messages.Holes.Log.Failures;
 using LouisAgent.Acp.Messages.Holes.Log.Repository;
@@ -122,12 +123,15 @@ internal sealed class PromptHandler(
     }
 
     /// <summary>
-    /// The turn's answer: a typed command answered at once, never by the model, or the turn streamed, its usage
-    /// recorded however it ends and added to the chat after a finished answer when the host says so.
+    /// The turn's answer, for the person at this machine: a typed command answered at once, never by the model, or the
+    /// turn streamed with the answers given on Rider's cards, its usage recorded however it ends and added to the chat
+    /// after a finished answer when the host says so.
     /// </summary>
     private async Task AnswerAsync(string sessionId, AcpSession session, string prompt, CancellationToken turn,
         CancellationToken server)
     {
+        // Rider runs beside the server on this machine: the turn and every answer on its cards are the person's here.
+        using var principal = TurnPrincipal.Use(TurnPrincipal.ForThisMachine());
         if (await agent.HandleUserCommandAsync(prompt, agent.RecordsUsage ? session.Usage.Records : null,
                 session.Conversation, turn) is { } commandReply)
         {
