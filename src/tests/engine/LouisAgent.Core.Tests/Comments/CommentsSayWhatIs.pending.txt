@@ -297,7 +297,6 @@ src/hosts/LouisAgent.Api/Sessions/Store/Mongo/TurnDocument.cs
 src/hosts/LouisAgent.Api/Sessions/Store/Records/SavedSession.cs
 src/hosts/LouisAgent.Api/Sessions/Store/Records/StoredTurn.cs
 src/hosts/LouisAgent.Api/Sessions/Streaming/StreamFormat.cs
-src/hosts/LouisAgent.Api/Sessions/Streaming/TurnAmbience.cs
 src/hosts/LouisAgent.Api/Sessions/Streaming/TurnUsage.cs
 src/hosts/LouisAgent.Api/Sessions/Work/SessionWorkReplyFactory.cs
 src/hosts/LouisAgent.Api/Site/Cards/PageCard.cs

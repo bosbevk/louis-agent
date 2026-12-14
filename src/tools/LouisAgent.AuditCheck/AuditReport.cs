@@ -19,13 +19,13 @@ public static class AuditReport
     /// <summary>The lines of a verdict, in the order a person reads it.</summary>
     public static IEnumerable<string> Of(AuditVerdict verdict)
     {
-        foreach (string line in VerdictLines(verdict)) yield return line;
+        foreach (string line in DescribeVerdict(verdict)) yield return line;
         if (verdict.RetainedFromSequence is { } from)
             yield return MessageText.Format(AuditCheckText.Retained, new RetainedHoles(from));
         if (verdict.Tear is { } tear)
             yield return MessageText.Format(AuditCheckText.Torn,
                 new TornHoles(tear.File, tear.Line, tear.Offset, tear.Length));
-        foreach (string line in WriterLines(verdict.Writers)) yield return line;
+        foreach (string line in DescribeWriters(verdict.Writers)) yield return line;
         yield return MessageText.Format(AuditCheckText.LimitsHeader);
         foreach (AuditLimit limit in verdict.Limits) yield return WordsOf(limit);
     }
@@ -57,8 +57,8 @@ public static class AuditReport
         _ => throw new ArgumentOutOfRangeException(nameof(problem), problem, null)
     });
 
-    // Whether the chain holds, or where it breaks and why, and how many lines hold up to there.
-    private static IEnumerable<string> VerdictLines(AuditVerdict verdict)
+    /// <summary>Says whether the chain holds, or where it breaks and why, and how many lines hold up to there.</summary>
+    private static IEnumerable<string> DescribeVerdict(AuditVerdict verdict)
     {
         var lines = new LinesHoles(verdict.Lines);
         if (verdict.Break is not { } broken)
@@ -68,7 +68,7 @@ public static class AuditReport
             yield break;
         }
 
-        string problem = MessageText.Format(ProblemWords(broken.Problem));
+        string problem = MessageText.Format(WordsOf(broken.Problem));
         yield return MessageText.Format(AuditCheckText.Broken,
             new BrokenHoles(broken.File, broken.Line, broken.Sequence, problem));
         if ((broken.Reason ?? (broken.Envelope is { } envelope ? WordsOf(envelope) : null)) is { } detail)
@@ -76,7 +76,8 @@ public static class AuditReport
         yield return MessageText.Format(AuditCheckText.LinesHoldBeforeTheBreak, lines);
     }
 
-    private static AuditCheckText ProblemWords(ChainProblem problem) => problem switch
+    /// <summary>The words that name where a chain breaks, as the message to format.</summary>
+    private static AuditCheckText WordsOf(ChainProblem problem) => problem switch
     {
         ChainProblem.LineUnreadable => AuditCheckText.ProblemLineUnreadable,
         ChainProblem.SequenceNotNext => AuditCheckText.ProblemSequenceNotNext,
@@ -86,28 +87,34 @@ public static class AuditReport
         _ => throw new ArgumentOutOfRangeException(nameof(problem), problem, null)
     };
 
-    // Each writer and its claim, then once for each writer whose claim says Windows that its record isn't independent
-    // evidence: the claim names the operating system and can never say Development, so every Windows writer is said so.
-    private static IEnumerable<string> WriterLines(IReadOnlyList<AuditVerdict.WriterLines> writers)
+    /// <summary>
+    /// Says each writer and its claim, then once for each writer whose claim says Windows that its record isn't
+    /// independent evidence: the claim names the operating system and can never say Development, so every Windows
+    /// writer is said so.
+    /// </summary>
+    private static IEnumerable<string> DescribeWriters(IReadOnlyList<AuditVerdict.WriterLines> writers)
     {
         if (writers.Count == 0) yield break;
 
         yield return MessageText.Format(AuditCheckText.WritersHeader);
-        foreach (AuditVerdict.WriterLines writer in writers) yield return WriterLine(writer);
+        foreach (AuditVerdict.WriterLines writer in writers) yield return DescribeWriter(writer);
         foreach (string windows in writers.Where(writer => writer.Claim?.Os == OsFamily.Windows)
                      .Select(writer => writer.Writer).Distinct())
             yield return MessageText.Format(AuditCheckText.WindowsIsNotIndependent, new WindowsHoles(windows));
     }
 
-    private static string WriterLine(AuditVerdict.WriterLines writer)
+    /// <summary>Says one writer: its lines and what it claimed about where they were kept.</summary>
+    private static string DescribeWriter(AuditVerdict.WriterLines writer)
     {
         if (writer.Claim is not { } claim)
             return MessageText.Format(AuditCheckText.WriterNoClaim, new WriterLinesHoles(writer.Writer, writer.Lines));
 
         return MessageText.Format(AuditCheckText.WriterClaimed, new WriterClaimedHoles(writer.Writer, writer.Lines,
             claim.Os.Wire(), claim.FileSystem ?? MessageText.Format(AuditCheckText.UnreadFileSystem),
-            YesNo(claim.DataAcknowledged), YesNo(claim.ReachesPersistentMedia), YesNo(claim.NewNamesDurable)));
+            SayYesOrNo(claim.DataAcknowledged), SayYesOrNo(claim.ReachesPersistentMedia),
+            SayYesOrNo(claim.NewNamesDurable)));
     }
 
-    private static string YesNo(bool value) => MessageText.Format(value ? AuditCheckText.Yes : AuditCheckText.No);
+    /// <summary>The word for a claim that holds, or does not.</summary>
+    private static string SayYesOrNo(bool value) => MessageText.Format(value ? AuditCheckText.Yes : AuditCheckText.No);
 }

@@ -1,5 +1,6 @@
 using LouisAgent.Abstractions.Sessions;
 using LouisAgent.Core.Agent.Approvals;
+using LouisAgent.Core.Config;
 using LouisAgent.Core.Audit.Hashing;
 using LouisAgent.Core.Audit.Records;
 using LouisAgent.Core.Audit.Records.Attribution;
@@ -67,6 +68,24 @@ public class ApiVisitorAuditCoverageTests(bool salted, ApiVisitorAuditCoverageTe
 
         var keys = Lines.OfType<AuditEvent.ToolCall>().Select(line => line.HashKeyId).ToList();
         Assert.That(keys, Is.Not.Empty.And.All.EqualTo(AuditHashKey.Process.Id));
+    }
+
+    /// <summary>
+    /// The host's lasting key is in force in this setup: a call of the key's own, in the same host, is hashed under
+    /// it, so the visitor's values being under the process's key is the visitor's rule and not the setup's lack.
+    /// </summary>
+    [Test]
+    public async Task TheLastingKey_IsInForce_ForTheKeysOwnCall_OnTheSameHost()
+    {
+        await CallAReadAsync();
+        var keyed = await _api!.OpenAsync(AuditedApi.Caller.Key,
+            new CreateSessionRequest(null, null, null, [HostAuditTools.ToolsetName]));
+        await _api.SayAsync(AuditedApi.Caller.Key, keyed, Read);
+
+        var keys = Lines.OfType<AuditEvent.ToolCall>().Where(line => line.Attribution.Principal == AuditedApi.TheKey)
+            .Select(line => line.HashKeyId).ToList();
+        string lastingId = AuditHashKey.Of(new AgentOptions { AuditHashKey = LastingKey }).Id;
+        Assert.That(keys, Is.Not.Empty.And.All.EqualTo(lastingId));
     }
 
     /// <summary>Stops the API the test started.</summary>

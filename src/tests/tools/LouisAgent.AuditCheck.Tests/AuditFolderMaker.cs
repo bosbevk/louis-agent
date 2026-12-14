@@ -70,6 +70,7 @@ public sealed class AuditFolderMaker : IDisposable
     /// <summary>Takes the folder away.</summary>
     public void Dispose() => Directory.Delete(Audit, recursive: true);
 
+    /// <summary>Appends one record to the month's file as the next line of the chain.</summary>
     private AuditFolderMaker Write(AuditEvent record)
     {
         AuditLine line = AuditEnvelope.Write(_tip, AuditJson.BytesOf(record));

@@ -18,10 +18,12 @@ public class AuditFolderInWorkspaceLinkTests
 
     private string _base = "";
 
+    /// <summary>Makes the temporary folder every case builds its folders and links in.</summary>
     [SetUp]
     public void MakeTheBase() =>
         _base = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), $"louis-agent-{Guid.NewGuid():N}")).FullName;
 
+    /// <summary>Deletes the links, then the temporary folder.</summary>
     [TearDown]
     public void DeleteTheBase()
     {

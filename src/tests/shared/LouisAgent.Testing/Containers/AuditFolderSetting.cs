@@ -22,11 +22,11 @@ public static class AuditFolderSetting
 
     /// <summary>The audit folder the program's settings give in that environment, or none.</summary>
     public static string? Of(string programFolder, string environment) =>
-        AuditRecord.FolderOf(Settings(programFolder, environment));
+        AuditRecord.FolderOf(ReadSettings(programFolder, environment));
 
     /// <summary>The workspace the program's settings name in that environment, or none when they leave it blank.</summary>
     public static string? WorkspaceOf(string programFolder, string environment) =>
-        SettingText.Given(Settings(programFolder, environment).WorkspaceRoot);
+        SettingText.Given(ReadSettings(programFolder, environment).WorkspaceRoot);
 
     /// <summary>
     /// Whether the audit folder lies outside the workspace, both as the settings name them. A workspace they leave
@@ -45,7 +45,8 @@ public static class AuditFolderSetting
         return !ResolvedFolder.Of(audit).IsInside(ResolvedFolder.Of(Path.GetFullPath(workspace, programFolder)));
     }
 
-    private static AgentOptions Settings(string programFolder, string environment)
+    /// <summary>The agent's settings as the program's appsettings files and the environment's file give them.</summary>
+    private static AgentOptions ReadSettings(string programFolder, string environment)
     {
         var agent = new AgentOptions();
         Read(Path.Combine(programFolder, "appsettings.json"), agent);

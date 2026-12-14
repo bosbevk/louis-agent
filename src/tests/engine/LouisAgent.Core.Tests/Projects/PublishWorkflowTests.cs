@@ -68,7 +68,7 @@ public class PublishWorkflowTests
 
     /// <summary>
     /// Every host's audit coverage runs before the first package is packed, so a host that names the wrong caller in
-    /// its audit record stops the release (F42.3.3); a failing test fails the step, and a failed step ends the job.
+    /// its audit record stops the release; a failing test fails the step, and a failed step ends the job.
     /// </summary>
     [Test]
     public void TheAuditCoverage_RunsBeforeTheFirstPack()

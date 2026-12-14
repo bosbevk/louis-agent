@@ -9,10 +9,9 @@ using LouisAgent.Core.Usage.Records;
 namespace LouisAgent.Api.Sessions.Streaming;
 
 /// <summary>
-/// The ambient values one step of a session's turn runs inside: its usage scope, its attachments, its files (F171.1),
-/// its tools, the visitor's place, who it runs as (F127.2), whom the request is for, how deep and through which agents
-/// it was asked (F127.5), the pages its agents' windows sit in, its replay, its sub-sessions and the observer of their
-/// events. Entered around each step of the engine's stream, where the model requests and the tools run.
+/// The ambient values one step of a session's turn runs inside: its usage scope, its attachments, its files, its
+/// tools, the visitor's place, who it runs as, whom the request is for, how deep and through which agents it was
+/// asked, the pages its agents' windows sit in, its replay, its sub-sessions and the observer of their events. Entered around each step of the engine's stream, where the model requests and the tools run.
 /// </summary>
 /// <remarks>
 /// One scope for thirteen, so the turn stream reads as the turn and not as its plumbing: each value is an

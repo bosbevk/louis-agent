@@ -90,6 +90,7 @@ public class SessionCallerPrincipalTests
         return "ok";
     }
 
+    /// <summary>A call with the key is named by the setting the key came from.</summary>
     [Test]
     public async Task TheKey_IsNamedByItsSetting()
     {
@@ -102,6 +103,7 @@ public class SessionCallerPrincipalTests
         });
     }
 
+    /// <summary>A signed-in person on the web's own call is named by their account.</summary>
     [Test]
     public async Task ASignedInPerson_OnTheWebsOwnCall_IsTheirAccount()
     {

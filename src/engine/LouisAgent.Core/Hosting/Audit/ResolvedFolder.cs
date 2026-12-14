@@ -33,7 +33,7 @@ public sealed record ResolvedFolder
         // highest link goes first, so a relative target is read from the folder that really holds it. .NET throws
         // past 40 links in one chain on Linux, but reads a failed read, such as a loop in a parent folder, as no more
         // links, so the walk counts its own starts and stops after 40.
-        for (int followed = 0; HighestLinkOn(path) is { } link; followed++)
+        for (int followed = 0; FindHighestLink(path) is { } link; followed++)
         {
             if (followed == MostLinks)
             {
@@ -65,8 +65,8 @@ public sealed record ResolvedFolder
     /// <summary>A hash that agrees with the OS's comparison of names.</summary>
     public override int GetHashCode() => AuditFolder.Comparer.GetHashCode(FullPath);
 
-    // The first folder from the path's root down that is a link or a junction; none when the path holds none.
-    private static DirectoryInfo? HighestLinkOn(string path)
+    /// <summary>Finds the first folder from the path's root down that is a link or a junction; none when it holds none.</summary>
+    private static DirectoryInfo? FindHighestLink(string path)
     {
         var fromTheFolderUp = new List<DirectoryInfo>();
         for (var at = new DirectoryInfo(path); at is not null; at = at.Parent) fromTheFolderUp.Add(at);

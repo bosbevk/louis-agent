@@ -86,25 +86,29 @@ public static class AuditRecord
         return new ChainedAuditSink(store);
     }
 
-    // The record is kept where the agent's file tools can't reach it: a folder the workspace holds, through any link
-    // on the way, stops the host before anything is made, and so does a workspace there is nothing to compare with.
+    /// <summary>
+    /// Keeps the record where the agent's file tools can't reach it: a folder the workspace holds, through any link on
+    /// the way, stops the host before anything is made, and so does a workspace there is nothing to compare with.
+    /// </summary>
     private static void RefuseInsideTheWorkspace(AgentOptions agent, string folder)
     {
         if (SettingText.Given(agent.WorkspaceRoot) is null)
             throw new InvalidOperationException(MessageText.Format(ConfigErrorMessage.AuditWithoutWorkspace));
 
-        ResolvedFolder audit = Followed(folder);
-        ResolvedFolder workspace = Followed(agent.WorkspaceRoot);
+        ResolvedFolder audit = Resolve(folder);
+        ResolvedFolder workspace = Resolve(agent.WorkspaceRoot);
         if (!audit.IsInside(workspace)) return;
 
-        var inside = new AuditFolderInsideWorkspaceHoles(folder, LeadsTo(folder, audit), SettingOf(agent),
-            agent.WorkspaceRoot, LeadsTo(agent.WorkspaceRoot, workspace));
+        var inside = new AuditFolderInsideWorkspaceHoles(folder, SayWhereItLeads(folder, audit), SettingOf(agent),
+            agent.WorkspaceRoot, SayWhereItLeads(agent.WorkspaceRoot, workspace));
         throw new InvalidOperationException(MessageText.Format(ConfigErrorMessage.AuditFolderInsideWorkspace, inside));
     }
 
-    // Where a folder as it was given leads, said only when a link sends it somewhere else, so a plain path is named
-    // once.
-    private static string LeadsTo(string given, ResolvedFolder resolved)
+    /// <summary>
+    /// Says where a folder as it was given leads, only when a link sends it somewhere else, so a plain path is named
+    /// once.
+    /// </summary>
+    private static string SayWhereItLeads(string given, ResolvedFolder resolved)
     {
         if (AuditFolder.Comparer.Equals(given, resolved.FullPath)) return "";
 
@@ -112,9 +116,11 @@ public static class AuditRecord
         return MessageText.Format(ConfigErrorMessage.FolderLeadsTo, leadsTo);
     }
 
-    // A folder the file system can't follow stops the host, naming it and the error, so the comparison is never
-    // skipped.
-    private static ResolvedFolder Followed(string folder)
+    /// <summary>
+    /// Resolves a folder through its links; one the file system can't follow stops the host, naming it and the error,
+    /// so the comparison is never skipped.
+    /// </summary>
+    private static ResolvedFolder Resolve(string folder)
     {
         try
         {
@@ -129,7 +135,7 @@ public static class AuditRecord
         }
     }
 
-    // The setting the folder came from: the one named for the record, else the log folder its audit/ is under.
+    /// <summary>The setting the folder came from: the one named for the record, else the log folder its audit/ is under.</summary>
     private static string SettingOf(AgentOptions agent) => ConfigurationPath.Combine(CoreSettingsBinding.AgentSection,
         agent.AuditDirectory is null ? nameof(AgentOptions.LogDirectory) : nameof(AgentOptions.AuditDirectory));
 

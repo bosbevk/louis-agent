@@ -88,7 +88,7 @@ internal sealed class EvalsTestHost : IAsyncDisposable
             morePacks: audited is null ? null : [HostAuditTools.Pack],
             moreIdentities: [Identity(criterion, page, audited is not null)],
             services: (builder, host) => builder.AddLouisAgentEvals(host, replaying, JudgeModel, options,
-                llm ?? new LlmSettings(), services => RunnersClient(services, audited)),
+                llm ?? new LlmSettings(), services => CreateRunnersClient(services, audited)),
             routes: api => api.MapLouisAgentEvals(AdminKey), replayDirectory: folders.Recordings, llm: llm,
             audit: audited?.Sink);
         // A conversation that names a page needs a site to read it from: this assembly's pages.
@@ -170,7 +170,7 @@ internal sealed class EvalsTestHost : IAsyncDisposable
     /// The runner's client of the program's own API: the test server's; when the audit coverage runs, one that sends the
     /// API's key as the program's does and opens its sessions with the desk's toolset.
     /// </summary>
-    private static HttpClient RunnersClient(IServiceProvider services, AuditedRuns? audited)
+    private static HttpClient CreateRunnersClient(IServiceProvider services, AuditedRuns? audited)
     {
         var server = (TestServer)services.GetRequiredService<IServer>();
         if (audited is null) return server.CreateClient();

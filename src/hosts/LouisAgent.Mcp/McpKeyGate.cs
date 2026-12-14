@@ -62,7 +62,7 @@ internal static class McpKeyGate
                     if (HostAuth.HasKey(context.Request.Headers["x-api-key"].FirstOrDefault(),
                             context.Request.Headers.Authorization.FirstOrDefault(), key))
                     {
-                        context.User = KeyHolder();
+                        context.User = NameTheKeyHolder();
                         await next(context);
                         return;
                     }
@@ -84,6 +84,6 @@ internal static class McpKeyGate
             : null;
 
     /// <summary>The user this gate puts on a request that brought the key, named by the key's setting.</summary>
-    private static ClaimsPrincipal KeyHolder() =>
+    private static ClaimsPrincipal NameTheKeyHolder() =>
         new(new ClaimsIdentity([new Claim(ClaimTypes.Name, KeySetting)], nameof(McpKeyGate)));
 }

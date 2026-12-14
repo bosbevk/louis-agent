@@ -34,7 +34,9 @@ public partial class EveryHostIsCoveredTests
     /// <summary>Every folder under src/hosts is named in one of the lists, and none in both.</summary>
     [Test]
     public void TheTwoLists_NameEveryHost_AndNoOther() =>
-        Assert.That(Gaps(TestPaths.RepoRoot).Where(gap => gap.Contains("is in neither list")), Is.Empty);
+        Assert.That(
+            Gaps(TestPaths.RepoRoot).Where(gap => gap.Contains("is in neither list") || gap.Contains("is in both lists")),
+            Is.Empty);
 
     /// <summary>Every host that runs tools has a test file deriving the audit contract.</summary>
     [Test]
@@ -106,18 +108,39 @@ public partial class EveryHostIsCoveredTests
         Assert.That(Gaps(repo.Root), Does.Contain("LouisAgent.Mcp has no fixture deriving HostAuditContract"));
     }
 
+    /// <summary>An abstract class deriving the contract is no fixture, since nothing runs it.</summary>
+    [Test]
+    public void AnAbstractClass_DerivingTheContract_IsNoFixture()
+    {
+        using var repo = new FakeRepo("Mcp");
+        repo.AddTestFile("Mcp", "public abstract class McpBase : HostAuditContract { }");
+
+        Assert.That(Gaps(repo.Root), Does.Contain("LouisAgent.Mcp has no fixture deriving HostAuditContract"));
+    }
+
+    /// <summary>A host in both lists is named, so the lists can't both claim it.</summary>
+    [Test]
+    public void AHostInBothLists_IsNamed()
+    {
+        using var repo = new FakeRepo("Mcp", "Accounts");
+
+        Assert.That(Gaps(repo.Root, ["Mcp", "Accounts"]), Does.Contain("LouisAgent.Accounts is in both lists"));
+    }
+
     /// <summary>What is missing under this repository's root, one line a gap.</summary>
-    private static List<string> Gaps(string repoRoot)
+    private static List<string> Gaps(string repoRoot, string[]? withAFixture = null)
     {
         var gaps = new List<string>();
+        string[] fixtureHosts = withAFixture ?? WithAFixture;
         string hosts = Path.Combine(repoRoot, "src", "hosts");
         var folders = Directory.EnumerateDirectories(hosts).Select(folder => Path.GetFileName(folder)!).ToHashSet();
-        var named = WithAFixture.Concat(WithoutTools.Keys).Select(name => $"LouisAgent.{name}").ToHashSet();
+        var named = fixtureHosts.Concat(WithoutTools.Keys).Select(name => $"LouisAgent.{name}").ToHashSet();
 
         gaps.AddRange(folders.Except(named).Order().Select(folder => $"{folder} is in neither list"));
+        gaps.AddRange(fixtureHosts.Intersect(WithoutTools.Keys).Order().Select(host => $"LouisAgent.{host} is in both lists"));
         gaps.AddRange(named.Except(folders).Order()
             .Select(host => $"{host} is listed but has no folder under src/hosts"));
-        gaps.AddRange(WithAFixture.Where(host => !Derives(repoRoot, host, DerivesAContract()))
+        gaps.AddRange(fixtureHosts.Where(host => !Derives(repoRoot, host, DerivesAContract()))
             .Select(host => $"LouisAgent.{host} has no fixture deriving HostAuditContract"));
         gaps.AddRange(WithAnAskingFixture.Where(host => !Derives(repoRoot, host, DerivesTheAskingContract()))
             .Select(host => $"LouisAgent.{host} has no asking fixture deriving AskingHostAuditContract"));
@@ -136,10 +159,18 @@ public partial class EveryHostIsCoveredTests
     private static bool IsBuildOutput(string file) =>
         file.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar).Any(part => part is "bin" or "obj");
 
-    [GeneratedRegex(@"\bclass\s+\w+[^{;]*?:\s*(?:Asking)?HostAuditContract\b")]
+    /// <summary>
+    /// A concrete class deriving either contract: <c>public class McpTests : HostAuditContract</c> matches, and
+    /// <c>public abstract class McpBase : HostAuditContract</c> does not.
+    /// </summary>
+    [GeneratedRegex(@"(?<!\babstract\s+(?:partial\s+)?)\bclass\s+\w+[^{;]*?:\s*(?:Asking)?HostAuditContract\b")]
     private static partial Regex DerivesAContract();
 
-    [GeneratedRegex(@"\bclass\s+\w+[^{;]*?:\s*AskingHostAuditContract\b")]
+    /// <summary>
+    /// A concrete class deriving the asking contract: <c>public class CliTests : AskingHostAuditContract</c> matches,
+    /// and <c>public class CliTests : HostAuditContract</c> does not.
+    /// </summary>
+    [GeneratedRegex(@"(?<!\babstract\s+(?:partial\s+)?)\bclass\s+\w+[^{;]*?:\s*AskingHostAuditContract\b")]
     private static partial Regex DerivesTheAskingContract();
 
     /// <summary>A repository's two folders as the gate reads them: its hosts, and its hosts' test projects.</summary>
