@@ -11,4 +11,10 @@ public enum HostAuthDecision
 
     /// <summary>No key, and nothing said it may be open: don't start.</summary>
     Refuse,
+
+    /// <summary>
+    /// No key and the host's Auth off, but a lasting hash key set: don't start, since the values of a caller the host
+    /// names no one would hash under a key that outlives the run.
+    /// </summary>
+    RefuseOpenWithLastingHashKey,
 }

@@ -45,19 +45,29 @@ public class HostAuthTests
     public void ABlankPreferredKey_FallsBackToTheOther_SoStartupStillChecksIt()
     {
         string? key = HostAuth.Key("", "agent");
-        Assert.That(HostAuth.AtStartup(AuthMode.Required, key), Is.EqualTo(HostAuthDecision.Start));
-        Assert.That(HostAuth.AtStartup(AuthMode.Off, key), Is.EqualTo(HostAuthDecision.Start),
+        Assert.That(HostAuth.AtStartup(AuthMode.Required, key, lastingHashKey: false),
+            Is.EqualTo(HostAuthDecision.Start));
+        Assert.That(HostAuth.AtStartup(AuthMode.Off, key, lastingHashKey: false), Is.EqualTo(HostAuthDecision.Start),
             "off never opens a host that has a key");
     }
 
-    /// <summary>No key stops the start unless off is said; off never silences a key that is set.</summary>
-    [TestCase(AuthMode.Required, null, HostAuthDecision.Refuse)]
-    [TestCase(AuthMode.Required, "  ", HostAuthDecision.Refuse)]
-    [TestCase(AuthMode.Off, null, HostAuthDecision.StartOpen)]
-    [TestCase(AuthMode.Required, "k", HostAuthDecision.Start)]
-    [TestCase(AuthMode.Off, "k", HostAuthDecision.Start)]
-    public void AtStartup_RefusesWithoutAKey_UnlessOffIsSaid(AuthMode mode, string? key, HostAuthDecision expected) =>
-        Assert.That(HostAuth.AtStartup(mode, key), Is.EqualTo(expected));
+    /// <summary>
+    /// No key stops the start unless off is said; off never silences a key that is set; and an open start is refused
+    /// while a lasting hash key is set, since the values of a caller it names no one would hash under that key.
+    /// </summary>
+    [TestCase(AuthMode.Required, null, false, HostAuthDecision.Refuse)]
+    [TestCase(AuthMode.Required, "  ", false, HostAuthDecision.Refuse)]
+    [TestCase(AuthMode.Required, null, true, HostAuthDecision.Refuse)]
+    [TestCase(AuthMode.Off, null, false, HostAuthDecision.StartOpen)]
+    [TestCase(AuthMode.Off, null, true, HostAuthDecision.RefuseOpenWithLastingHashKey)]
+    [TestCase(AuthMode.Off, "  ", true, HostAuthDecision.RefuseOpenWithLastingHashKey)]
+    [TestCase(AuthMode.Required, "k", false, HostAuthDecision.Start)]
+    [TestCase(AuthMode.Required, "k", true, HostAuthDecision.Start)]
+    [TestCase(AuthMode.Off, "k", false, HostAuthDecision.Start)]
+    [TestCase(AuthMode.Off, "k", true, HostAuthDecision.Start)]
+    public void AtStartup_RefusesWithoutAKey_UnlessOffIsSaid(AuthMode mode, string? key, bool lastingHashKey,
+        HostAuthDecision expected) =>
+        Assert.That(HostAuth.AtStartup(mode, key, lastingHashKey), Is.EqualTo(expected));
 
     /// <summary>
     /// x-api-key first, then a bearer token; a bare key in Authorization still passes, but the word "Bearer" anywhere

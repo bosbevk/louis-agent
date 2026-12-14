@@ -20,7 +20,8 @@ namespace LouisAgent.Mcp;
 /// <remarks>
 /// <c>Mcp:ApiKey</c> is the server's own, apart from the API's and from what a host sends a peer, so each is rotated
 /// or revoked without the others; a blank one is no key. Without it the server refuses to start before it listens,
-/// unless <c>Mcp:Auth</c> is off, open on purpose (<c>HostAuth</c>, core's one rule for this and for the API).
+/// unless <c>Mcp:Auth</c> is off, open on purpose, and <c>Agent:AuditHashKey</c> is empty (<c>HostAuth</c>, core's
+/// one rule for this and for the API).
 /// </remarks>
 internal static class McpKeyGate
 {
@@ -30,12 +31,19 @@ internal static class McpKeyGate
     /// <summary>The setting that says whether the server may serve without its key.</summary>
     private const string AuthSetting = $"{McpSettings.Section}:{nameof(McpSettings.Auth)}";
 
-    /// <summary>Puts the key check in front of every request, or refuses to start when no key is set.</summary>
-    public static void Use(WebApplication app, McpSettings settings)
+    /// <summary>
+    /// Puts the key check in front of every request, or refuses to start when no key is set, or when it would serve
+    /// open while <c>Agent:AuditHashKey</c> is set.
+    /// </summary>
+    public static void Use(WebApplication app, McpSettings settings, bool lastingHashKey)
     {
         string? apiKey = HostAuth.Key(settings.ApiKey);
-        switch (HostAuth.AtStartup(settings.Auth, apiKey))
+        switch (HostAuth.AtStartup(settings.Auth, apiKey, lastingHashKey))
         {
+            case HostAuthDecision.RefuseOpenWithLastingHashKey:
+                var openWithKey = new OpenWithLastingHashKeyHoles(AuthSetting);
+                throw new InvalidOperationException(MessageText.Format(ErrorMessage.OpenWithLastingHashKey,
+                    openWithKey));
             // Anything this switch doesn't know refuses to start too: the server fails closed, never open by accident.
             case HostAuthDecision.Refuse:
             default:

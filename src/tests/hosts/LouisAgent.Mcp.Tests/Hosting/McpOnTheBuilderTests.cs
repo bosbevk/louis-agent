@@ -26,6 +26,9 @@ public class McpOnTheBuilderTests
     /// <summary>The MCP key the HTTP test's server takes.</summary>
     private const string McpKey = "mcp-key-for-the-tests";
 
+    /// <summary>A lasting hash key, as <c>Agent:AuditHashKey</c> takes one: base64 of 32 bytes.</summary>
+    private static readonly string LastingHashKey = Convert.ToBase64String(new byte[32]);
+
     /// <summary>The command line that names the HTTP transport.</summary>
     private static readonly string[] OverHttp = ["--Mcp:Transport=http"];
 
@@ -107,18 +110,43 @@ public class McpOnTheBuilderTests
         Assert.That(refused!.Message, Does.Contain("Mcp:ApiKey"));
     }
 
-    /// <summary>With <c>Mcp:Auth</c> off, the server starts over HTTP without a key, on purpose.</summary>
+    /// <summary>
+    /// With <c>Mcp:Auth</c> off and no lasting hash key, the server starts over HTTP without a key, on purpose, and a
+    /// call without one reaches it.
+    /// </summary>
     [Test]
     public void OverHttp_WithAuthOff_ItStartsWithoutAKey()
     {
         var builder = HttpBuilder(("Mcp:Auth", "off"));
+        HttpStatusCode? without = null;
 
-        Assert.DoesNotThrowAsync(() => builder.RunMcpAsync(_ => Task.CompletedTask));
+        Assert.DoesNotThrowAsync(() => builder.RunMcpAsync(async host =>
+        {
+            await host.StartAsync();
+            using var client = ((WebApplication)host).GetTestClient();
+            without = (await client.PostAsync("/", new StringContent("{}"))).StatusCode;
+            await host.StopAsync();
+        }));
+        Assert.That(without, Is.Not.EqualTo(HttpStatusCode.Unauthorized), "a call without a key reaches the server");
+    }
+
+    /// <summary>
+    /// With <c>Mcp:Auth</c> off the server names no caller, so it won't start over HTTP while a lasting hash key is
+    /// set, and says both settings.
+    /// </summary>
+    [Test]
+    public void OverHttp_WithAuthOff_AndALastingHashKey_ItWontStart_NamingBothSettings()
+    {
+        var builder = HttpBuilder(("Mcp:Auth", "off"), ("Agent:AuditHashKey", LastingHashKey));
+
+        var refused = Assert.ThrowsAsync<InvalidOperationException>(() => builder.RunMcpAsync(_ => Task.CompletedTask));
+
+        Assert.That(refused!.Message, Does.Contain("Mcp:Auth").And.Contain("Agent:AuditHashKey"));
     }
 
     /// <summary>
     /// The web host the HTTP transport builds, on a test server, with the core tools and only the settings given: a
-    /// machine's own MCP settings are cleared, so they can't decide a test.
+    /// machine's own MCP settings and hash key are cleared, so they can't decide a test.
     /// </summary>
     private static WebApplicationBuilder HttpBuilder(params (string Key, string Value)[] settings)
     {
@@ -126,6 +154,7 @@ public class McpOnTheBuilderTests
         builder.WebHost.UseTestServer();
         builder.Configuration["Mcp:ApiKey"] = "";
         builder.Configuration["Mcp:Auth"] = "required";
+        builder.Configuration["Agent:AuditHashKey"] = "";
         foreach (var (key, value) in settings) builder.Configuration[key] = value;
         builder.AddLouisAgent(agent => agent.Mcp().AddCatalog(AgentCatalog.CoreOnly).Audit(InMemoryAuditSink.Shared));
         return builder;

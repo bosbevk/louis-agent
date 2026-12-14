@@ -34,7 +34,8 @@ public class EmptySecretsTests
     {
         var settings = FromTheFile();
 
-        Assert.That(HostAuth.AtStartup(settings.Auth, settings.ApiKey), Is.EqualTo(HostAuthDecision.Refuse));
+        Assert.That(HostAuth.AtStartup(settings.Auth, settings.ApiKey, lastingHashKey: false),
+            Is.EqualTo(HostAuthDecision.Refuse));
     }
 
     /// <summary>With both keys empty, the admin portal is closed, even to a call that brings an empty key.</summary>

@@ -21,12 +21,13 @@ public static class HostAuth
 
     /// <summary>
     /// What start-up does: a key set is always <see cref="HostAuthDecision.Start"/>; none is a refusal unless the mode
-    /// is off.
+    /// is off, and an open start is refused while a lasting hash key is set, since the host names no caller.
     /// </summary>
-    public static HostAuthDecision AtStartup(AuthMode mode, string? key)
+    public static HostAuthDecision AtStartup(AuthMode mode, string? key, bool lastingHashKey)
     {
         if (!string.IsNullOrWhiteSpace(key)) return HostAuthDecision.Start;
-        return mode == AuthMode.Off ? HostAuthDecision.StartOpen : HostAuthDecision.Refuse;
+        if (mode != AuthMode.Off) return HostAuthDecision.Refuse;
+        return lastingHashKey ? HostAuthDecision.RefuseOpenWithLastingHashKey : HostAuthDecision.StartOpen;
     }
 
     private const string BearerPrefix = "Bearer ";
