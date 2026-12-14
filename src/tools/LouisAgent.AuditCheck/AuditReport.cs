@@ -7,6 +7,7 @@ using LouisAgent.Core.Audit.Integrity.Reading;
 using LouisAgent.Core.Audit.Platform;
 using LouisAgent.Core.Audit.Records;
 using LouisAgent.Core.Audit.Verification;
+using LouisAgent.Core.Config.Choices;
 
 namespace LouisAgent.AuditCheck;
 
@@ -88,9 +89,9 @@ public static class AuditReport
     };
 
     /// <summary>
-    /// Says each writer and its claim, then once for each writer whose claim says Windows that its record isn't
-    /// independent evidence: the claim names the operating system and can never say Development, so every Windows
-    /// writer is said so.
+    /// Says each writer and its claim, then once for each writer whose claim says Windows and a file store that its
+    /// record isn't independent evidence: the claim names the operating system and can never say Development, so
+    /// every Windows file writer is said so. A database writer's lines aren't on that machine's disk, so it isn't.
     /// </summary>
     private static IEnumerable<string> DescribeWriters(IReadOnlyList<AuditVerdict.WriterLines> writers)
     {
@@ -98,7 +99,8 @@ public static class AuditReport
 
         yield return MessageText.Format(AuditCheckText.WritersHeader);
         foreach (AuditVerdict.WriterLines writer in writers) yield return DescribeWriter(writer);
-        foreach (string windows in writers.Where(writer => writer.Claim?.Os == OsFamily.Windows)
+        foreach (string windows in writers
+                     .Where(writer => writer.Claim is { Os: OsFamily.Windows, Store: AuditStoreKind.File })
                      .Select(writer => writer.Writer).Distinct())
             yield return MessageText.Format(AuditCheckText.WindowsIsNotIndependent, new WindowsHoles(windows));
     }
@@ -109,8 +111,13 @@ public static class AuditReport
         if (writer.Claim is not { } claim)
             return MessageText.Format(AuditCheckText.WriterNoClaim, new WriterLinesHoles(writer.Writer, writer.Lines));
 
+        if (claim.Store == AuditStoreKind.Mongo)
+            return MessageText.Format(AuditCheckText.WriterClaimedInDatabase,
+                new WriterInDatabaseHoles(writer.Writer, writer.Lines, claim.Os.Wire()));
+
         return MessageText.Format(AuditCheckText.WriterClaimed, new WriterClaimedHoles(writer.Writer, writer.Lines,
-            claim.Os.Wire(), claim.FileSystem ?? MessageText.Format(AuditCheckText.UnreadFileSystem),
+            claim.Os.Wire(), claim.Store.Wire(),
+            claim.FileSystem ?? MessageText.Format(AuditCheckText.UnreadFileSystem),
             SayYesOrNo(claim.DataAcknowledged), SayYesOrNo(claim.ReachesPersistentMedia),
             SayYesOrNo(claim.NewNamesDurable)));
     }

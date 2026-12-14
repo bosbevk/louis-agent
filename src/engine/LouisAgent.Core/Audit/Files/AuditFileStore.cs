@@ -8,6 +8,7 @@ using LouisAgent.Core.Audit.Messages.Holes.Locks;
 using LouisAgent.Core.Audit.Platform;
 using LouisAgent.Core.Audit.Records;
 using LouisAgent.Core.Audit.Sinks;
+using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Config.Limits;
 
 namespace LouisAgent.Core.Audit.Files;
@@ -122,7 +123,8 @@ public sealed class AuditFileStore : IAuditStore
 
         if (!_writer.Claimed)
         {
-            var claim = AuditEvent.WriterClaim.Of(_clock.GetUtcNow(), ThisOs(), _fileSystem, Guarantee);
+            var claim = AuditEvent.WriterClaim.Of(_clock.GetUtcNow(), ThisOs(), AuditStoreKind.File, _fileSystem,
+                Guarantee);
             Append(tip => lineOf(claim, tip));
             _writer.Claimed = true;
         }

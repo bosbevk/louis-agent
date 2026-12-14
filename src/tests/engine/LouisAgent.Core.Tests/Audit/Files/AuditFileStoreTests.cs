@@ -7,6 +7,7 @@ using LouisAgent.Core.Audit.Platform;
 using LouisAgent.Core.Audit.Records;
 using LouisAgent.Core.Audit.Records.Attribution;
 using LouisAgent.Core.Audit.Sinks;
+using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Config.Limits;
 using Microsoft.Extensions.Time.Testing;
 
@@ -25,9 +26,9 @@ public class AuditFileStoreTests
     /// <summary>The host's limits at their defaults, the wait for a lock among them.</summary>
     private static readonly HostLimits Limits = new();
 
-    /// <summary>Format-2's frozen folder of lines, as a store of that format wrote them.</summary>
-    private static readonly string FormatTwoFixture = Path.Combine(TestPaths.RepoRoot, "src", "tests", "engine",
-        "LouisAgent.Core.Tests", "Audit", "Records", "format-2.fixture");
+    /// <summary>Format-3's frozen folder of lines, as a store of that format wrote them.</summary>
+    private static readonly string FormatThreeFixture = Path.Combine(TestPaths.RepoRoot, "src", "tests", "engine",
+        "LouisAgent.Core.Tests", "Audit", "Records", "format-3.fixture");
 
     private string _logs = "";
     private string _folder = "";
@@ -134,15 +135,15 @@ public class AuditFileStoreTests
     }
 
     /// <summary>
-    /// A store opened on a folder holding format-2's lines writes only in format-3's folder, and leaves format-2's
+    /// A store opened on a folder holding format-3's lines writes only in format-4's folder, and leaves format-3's
     /// as they were, never to be read again.
     /// </summary>
     [Test]
-    public async Task AFolderHoldingFormat2_IsWrittenOnlyInFormat3()
+    public async Task AFolderHoldingFormat3_IsWrittenOnlyInFormat4()
     {
-        string formatTwo = Directory.CreateDirectory(Path.Combine(_folder, "format-2")).FullName;
-        string earlier = Path.Combine(formatTwo, "audit-2026-12.jsonl");
-        File.Copy(Path.Combine(FormatTwoFixture, "audit-2026-12.jsonl"), earlier);
+        string formatThree = Directory.CreateDirectory(Path.Combine(_folder, "format-3")).FullName;
+        string earlier = Path.Combine(formatThree, "audit-2026-12.jsonl");
+        File.Copy(Path.Combine(FormatThreeFixture, "audit-2026-12.jsonl"), earlier);
         byte[] before = await File.ReadAllBytesAsync(earlier);
 
         await Sink().WriteAsync(Record("op-1"), CancellationToken.None);
@@ -150,12 +151,23 @@ public class AuditFileStoreTests
         Assert.Multiple(() =>
         {
             Assert.That(File.ReadAllBytes(earlier), Is.EqualTo(before));
-            Assert.That(Directory.EnumerateFileSystemEntries(formatTwo).Select(Path.GetFileName),
+            Assert.That(Directory.EnumerateFileSystemEntries(formatThree).Select(Path.GetFileName),
                 Is.EqualTo((string[])["audit-2026-12.jsonl"]));
             Assert.That(Directory.EnumerateDirectories(_folder).Select(Path.GetFileName).Order(),
-                Is.EqualTo((string[])["format-2", "format-3"]));
-            Assert.That(AuditSegments.All(Path.Combine(_folder, "format-3")), Has.Exactly(1).Items);
+                Is.EqualTo((string[])["format-3", "format-4"]));
+            Assert.That(AuditSegments.All(Path.Combine(_folder, "format-4")), Has.Exactly(1).Items);
         });
+    }
+
+    /// <summary>A file store's claim says its store is a file, naming no database.</summary>
+    [Test]
+    public async Task AFileStoresClaim_SaysItsStoreIsAFile()
+    {
+        await Sink().OpenAsync(CancellationToken.None);
+
+        var claim = JsonSerializer.Deserialize<AuditEvent>(Lines(November)[0].RecordBytes, AuditJson.Options);
+        Assert.That(claim, Is.InstanceOf<AuditEvent.WriterClaim>().With.Property(nameof(AuditEvent.WriterClaim.Store))
+            .EqualTo(AuditStoreKind.File));
     }
 
     /// <summary>Every line names the folder's writer in this process, whichever store of it wrote the line.</summary>

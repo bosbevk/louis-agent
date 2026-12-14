@@ -8,7 +8,7 @@ namespace LouisAgent.AuditCheck.Messages;
 /// <summary>What the audit check says (ADR 0009: a text is a member of a message enum).</summary>
 public enum AuditCheckText
 {
-    [Description("Give one argument: the audit folder, the one that holds format-3/ or a copy of it.")]
+    [Description("Give one argument: the audit folder, the one that holds format-4/ or a copy of it.")]
     Usage,
 
     [Holes(typeof(ReasonHoles))]
@@ -65,8 +65,12 @@ public enum AuditCheckText
     WriterNoClaim,
 
     [Holes(typeof(WriterClaimedHoles))]
-    [Description("{Writer}: lines {Lines}, claimed {Os} on {FileSystem}; writes acknowledged: {Acknowledged}; reach persistent media: {ReachesMedia}; new names durable: {NamesDurable}.")]
+    [Description("{Writer}: lines {Lines}, claimed {Os}, its record in the {Store} store, on {FileSystem}; writes acknowledged: {Acknowledged}; reach persistent media: {ReachesMedia}; new names durable: {NamesDurable}.")]
     WriterClaimed,
+
+    [Holes(typeof(WriterInDatabaseHoles))]
+    [Description("{Writer}: lines {Lines}, claimed {Os}, its record in the mongo store; its lines were acknowledged by the database, and no more is claimed.")]
+    WriterClaimedInDatabase,
 
     [Description("yes")]
     Yes,

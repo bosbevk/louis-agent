@@ -9,6 +9,7 @@ using LouisAgent.Core.Audit.Platform;
 using LouisAgent.Core.Audit.Records.Arguments;
 using LouisAgent.Core.Audit.Records.Attribution;
 using LouisAgent.Core.Audit.Records.Decisions;
+using LouisAgent.Core.Config.Choices;
 
 namespace LouisAgent.Core.Audit.Records;
 
@@ -277,11 +278,13 @@ public abstract record AuditEvent : IJsonOnDeserialized
     }
 
     /// <summary>
-    /// A writer's claim, written once when it opens a folder: the system it ran on and what it asserted a flushed
-    /// write gives there. It records an assertion, never proof that the writer held an exclusive or valid lock.
+    /// A writer's claim, written once when it opens its store: the system it ran on, the store it keeps the record
+    /// in, and what it asserted a flushed write gives there. It records an assertion, never proof that the writer
+    /// held an exclusive or valid lock.
     /// </summary>
-    /// <param name="At">When the writer opened the folder, in UTC.</param>
+    /// <param name="At">When the writer opened its store, in UTC.</param>
     /// <param name="Os">The family of operating system it ran on.</param>
+    /// <param name="Store">Where it keeps the record: files in a folder, or a database.</param>
     /// <param name="FileSystem">The file system it read the folder as, or none when it couldn't read one.</param>
     /// <param name="DataAcknowledged">It asserted the OS acknowledged each flushed write.</param>
     /// <param name="ReachesPersistentMedia">It asserted a flush is documented to reach past the disk's cache.</param>
@@ -289,6 +292,7 @@ public abstract record AuditEvent : IJsonOnDeserialized
     public sealed record WriterClaim(
         DateTimeOffset At,
         OsFamily Os,
+        AuditStoreKind Store,
         string? FileSystem,
         bool DataAcknowledged,
         bool ReachesPersistentMedia,
@@ -298,14 +302,15 @@ public abstract record AuditEvent : IJsonOnDeserialized
         public const string Kind = "writer";
 
         /// <summary>The schema a writer's claim is written and read in.</summary>
-        public const int CurrentSchema = 1;
+        public const int CurrentSchema = 2;
 
         /// <inheritdoc />
         internal override string Subject => Kind;
 
         /// <summary>The claim a writer makes on this system, of a folder read as that file system.</summary>
-        public static WriterClaim Of(DateTimeOffset at, OsFamily os, string? fileSystem, AuditGuarantee guarantee) =>
-            new(at, os, fileSystem, guarantee.DataAcknowledged, guarantee.ReachesPersistentMedia,
+        public static WriterClaim Of(DateTimeOffset at, OsFamily os, AuditStoreKind store, string? fileSystem,
+            AuditGuarantee guarantee) =>
+            new(at, os, store, fileSystem, guarantee.DataAcknowledged, guarantee.ReachesPersistentMedia,
                 guarantee.NewNamesDurable);
     }
 }
