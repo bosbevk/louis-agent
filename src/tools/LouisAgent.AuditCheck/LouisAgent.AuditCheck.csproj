@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Reads an audit folder back and says in words whether its chain holds. A person runs it on a
+       folder or a copy of one; no writer's process runs it and nothing ships it. The check itself is core's
+       AuditVerifier, so the tool has no parser of its own. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>LouisAgent.AuditCheck</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="LouisAgent.AuditCheck.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\engine\LouisAgent.Core\LouisAgent.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- This project's design doc, shown under docs/ in the IDE's solution explorer; nothing is built or copied. -->
+    <None Include="..\..\docs\projects\LouisAgent.AuditCheck.md" Link="docs\LouisAgent.AuditCheck.md" />
+  </ItemGroup>
+
+</Project>

@@ -20,6 +20,7 @@
 
   <ItemGroup>
       <InternalsVisibleTo Include="LouisAgent.Core.Tests" />
+      <InternalsVisibleTo Include="LouisAgent.AuditCheck.Tests" />
       <InternalsVisibleTo Include="LouisAgent.Core.Web" />
       <InternalsVisibleTo Include="LouisAgent.Core.Telemetry" />
       <InternalsVisibleTo Include="LouisAgent.Core.Web.Tests" />

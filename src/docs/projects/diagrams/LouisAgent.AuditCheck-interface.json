@@ -1,0 +1,69 @@
+{
+  "kind": "classes",
+  "title": "LouisAgent.AuditCheck: the interface design",
+  "caption": "Two small classes and a message enum over core's verifier: the verifier decides, the tool only says it.",
+  "classes": {
+    "types": [
+      {
+        "id": "program",
+        "name": "Program",
+        "kind": "top-level statements",
+        "members": [
+          "return AuditCheckCommand.Run(args, Console.Out)"
+        ]
+      },
+      {
+        "id": "command",
+        "name": "AuditCheckCommand",
+        "kind": "static class",
+        "members": [
+          "+Run(args, output) int",
+          "+Intact = 0, Broken = 1, CannotCheck = 2"
+        ]
+      },
+      {
+        "id": "report",
+        "name": "AuditReport",
+        "kind": "static class",
+        "members": [
+          "+Of(verdict) lines",
+          "+WordsOf(limit) string"
+        ]
+      },
+      {
+        "id": "text",
+        "name": "AuditCheckText",
+        "kind": "message enum",
+        "members": [
+          "a template and its holes record for each thing it says"
+        ]
+      },
+      {
+        "id": "verifier",
+        "name": "AuditVerifier",
+        "kind": "static, LouisAgent.Core",
+        "tone": "violet",
+        "members": [
+          "+Verify(audit) AuditVerdict"
+        ]
+      },
+      {
+        "id": "verdict",
+        "name": "AuditVerdict",
+        "kind": "record, LouisAgent.Core",
+        "tone": "violet",
+        "members": [
+          "+Lines, Break, Tear, Writers, Limits"
+        ]
+      }
+    ],
+    "relations": [
+      { "from": "program", "to": "command", "kind": "uses" },
+      { "from": "command", "to": "verifier", "kind": "uses", "word": "the one parser" },
+      { "from": "verifier", "to": "verdict", "kind": "creates" },
+      { "from": "command", "to": "report", "kind": "uses", "word": "the words" },
+      { "from": "report", "to": "verdict", "kind": "uses" },
+      { "from": "report", "to": "text", "kind": "uses" }
+    ]
+  }
+}
