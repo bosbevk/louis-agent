@@ -922,7 +922,9 @@ here. When work removes one, delete it here, as *Finishing a feature* in the
 17. **A Windows development record is within reach of the agent's children, and some of what the record can't
     say.** On Windows in development the agent's children run as the person, so an audit folder outside the workspace
     keeps the record from the file tools only, never from a shell command; the verifier says a Windows writer's lines
-    are not independent evidence. The MCP server's own guidance tool is outside the record. After a restart, an
+    are not independent evidence. A Claude Code worktree's development record lies inside its main clone, where a
+    host run from the main clone can change it with its file tools until they refuse `.claude/` (FX417). The MCP
+    server's own guidance tool is outside the record. After a restart, an
     answer the host saved whose line wasn't written yet is never written, and a remembered approval's line names no
     one. A visitor's ask of an agent the door doesn't list carries no day tag, tied to the visitor only by its
     `parent`. → **F42** Safety and audit (*Now*, Phase 7).

@@ -44,8 +44,9 @@ several at once, then what can stop one, and how to check a release the way a pr
    git push origin LouisAgent.Core-0.2.0
    ```
 
-3. Watch *Publish packages* in the repository's Actions tab. Its three steps pack the package, check what it depends
-   on, and push it; each pushed package logs "Your package was pushed."
+3. Watch *Publish packages* in the repository's Actions tab. It first runs the hosts' audit coverage in a job of its own, which
+   fails if no such test ran. Then the publish job's three steps pack the package, check what it depends on, and push
+   it; only that job may write packages. Each pushed package logs "Your package was pushed."
 
 The push skips a version the feed already holds (`--skip-duplicate`) and never replaces it. So a broken release is
 followed by the next version, `0.2.1`, never by `0.2.0` again.

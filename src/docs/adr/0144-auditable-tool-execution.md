@@ -98,7 +98,9 @@ and the logs. The host only says where.
   store's folder is its workspace or lies anywhere inside it, naming the folder's setting and
   `Agent:WorkspaceRoot`. The comparison is on full paths with every link and junction on the way resolved a folder
   at a time, names compared as the operating system compares them, a blank workspace refused, and any error while
-  resolving stops the host and never lets it start. A program's own sink is never checked. Where the agent's
+  resolving stops the host and never lets it start. A program's own sink is never checked. A folder outside a
+  host's workspace can still lie inside another host's, as a Claude Code worktree's development record lies inside
+  its main clone's, and only that host's file tools refusing the folder keep it out of reach. Where the agent's
   children run as the person, as on Windows in development, a folder outside the workspace keeps the record from
   the file tools only: a Windows record is not tamper-resistant against an agent with workspace write access, and
   the verifier says it is not independent evidence, whatever environment the writer ran in.

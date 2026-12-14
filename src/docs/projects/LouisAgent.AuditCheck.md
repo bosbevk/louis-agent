@@ -8,7 +8,7 @@
 ## Purpose
 
 Every host writes an audit record of what its agent's tools did, one chained line after another, and core can read that
-record back and say whether the chain still holds. Until now only code could ask. This tool is the way a person asks:
+record back and say whether the chain still holds, as a library call. This tool is the way a person asks:
 give it the audit folder, or a copy of it, and it says in plain words whether the record is one unbroken chain, which
 writers wrote it and what each claimed, and what no check of a record like this can ever tell you.
 

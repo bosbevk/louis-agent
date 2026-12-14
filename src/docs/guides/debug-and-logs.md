@@ -109,9 +109,19 @@ The host also refuses to start when the audit folder is the agent's workspace, `
 it, once every link and junction on the way to either is followed, since the agent's file tools could then change the
 record. So in development each program's `appsettings.Development.json` names a folder beside the clone, never in
 it: `louis-agent-audit/coding` for the coding hosts, `/orchestrator`, `/starter`, `/site` and `/framework` for the
-others. A second clone beside the first, or a Claude Code worktree under `.claude/worktrees`, reaches the same
-`louis-agent-audit` folder, so their records share one family folder, each chain in its own files. That keeps the
-record from the file tools only. On Windows in development the agent's children run as you, so a shell command could
+others. A second checkout beside the first, a clone or a git worktree, reaches the same `louis-agent-audit` folder,
+so their writers share one family folder, all appending to the same month's file, one chain, each with a lock file of
+its own. A Claude Code worktree is one folder deeper, under `<clone>/.claude/worktrees/<name>`, so its relative path
+lands in `<clone>/.claude/worktrees/louis-agent-audit/<family>`: outside that worktree, so its own host starts, but
+inside the main clone, where a host run from the main clone can change it with its file tools until those tools refuse
+writes under `.claude/` (FX417), and where the verifier run on the folder beside the clone doesn't find its lines.
+
+The check compares paths after following every link and junction, so it can't see one folder reached by another name
+that no link records: the same host folder mounted twice, as a compose file's bind mount of `../logs` is also inside
+the clone it mounts at `/workspace`, which is why the coding services keep their record in the volume `audit` at
+`/audit`; a Windows short name such as `PROGRA~1`; a `subst` drive; or a network path. No program's settings use one.
+
+The folder outside the workspace keeps the record from the file tools only. On Windows in development the agent's children run as you, so a shell command could
 still change it: a Windows record is not tamper-resistant against an agent that can write to the workspace, and the
 verifier says every Windows writer's lines are not independent evidence.
 
