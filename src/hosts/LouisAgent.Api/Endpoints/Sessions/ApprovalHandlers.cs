@@ -1,5 +1,6 @@
 using LouisAgent.Api.Sessions.Owners;
 using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Sessions;
 using LouisAgent.Api.Contracts;
 using LouisAgent.Api.Endpoints.Routing;
 using LouisAgent.Api.Messages;
@@ -80,9 +81,10 @@ internal sealed class ApprovalHandlers(AgentHostContext host)
         // The answer is parsed once, where it enters, by its wire name.
         if (!SettingChoice.TryParse(request.Answer, out ApprovalChoice? named) || named is not { } choice)
             return ApiErrors.BadRequest(MessageText.Format(ApiApprovalText.ApprovalAnswerMissing));
+        // The answer is this request's caller's, as the key gate let them in, whoever asked.
+        var answerer = SessionCaller.PrincipalOf(http);
         // Held under the turn's lock, so an answer never meets a turn halfway, and two answers take turns.
-        if (!session.TryWhileIdle(() => session.Engine.AnswerApproval(session.Conversation, requestId, choice),
-                out var receipt))
+        if (!session.TryWhileIdle(() => AnswerFor(session, requestId, choice, answerer), out var receipt))
             return SessionHandlers.RefuseBusy(session);
 
         return receipt.Status switch
@@ -92,6 +94,17 @@ internal sealed class ApprovalHandlers(AgentHostContext host)
             ApprovalAnswerStatus.AlreadyAnswered => RefuseAnsweredAlready(requestId),
             _ => ApiErrors.Conflict(MessageText.Format(ApiApprovalText.ApprovalHistoryUnreadable))
         };
+    }
+
+    /// <summary>
+    /// The person's answer to one request, given for whom the request that brought it is, as its key gate named them,
+    /// so its line on the record names who answered; none names no one.
+    /// </summary>
+    private static ApprovalAnswerReceipt AnswerFor(AgentSession session, string requestId, ApprovalChoice choice,
+        TurnPrincipal? principal)
+    {
+        using var answerer = TurnPrincipal.Use(principal);
+        return session.Engine.AnswerApproval(session.Conversation, requestId, choice);
     }
 
     /// <summary>
@@ -117,8 +130,9 @@ internal sealed class ApprovalHandlers(AgentHostContext host)
         var budgets = http.RequestServices.GetService<IBudgetCheck>();
         var turnTags = door.TagsForTurn(session.Id, session.Tags) with { Cause = session.Cause };
         var save = sessions.TurnSaveFor(session);
+        // The calls the answers let run are for whom this request is, whoever asked or answered.
         return TypedResults.ServerSentEvents(TurnStream.StreamAnswersAsync(session.Engine, session, turn, _turns, save,
-            budgets, turnTags));
+            budgets, turnTags, SessionCaller.PrincipalOf(http)));
     }
 
     /// <summary>

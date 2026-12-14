@@ -7,6 +7,7 @@ using LouisAgent.Api.Config;
 using LouisAgent.Api.Endpoints.Routing;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Catalog;
+using LouisAgent.Core.Audit.Sinks;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Hosting.Engines;
@@ -47,6 +48,7 @@ internal static class ApiTestHost
     /// a skills folder gives it, and listens on a port. A library a site's API maps beside the API's own adds its
     /// services and its routes on the API's group, as the site's program does; a test that plays a signed-in person
     /// puts them on the request before the gate, and one about the model a chat runs on names the host's profiles.
+    /// A test that reads the record gives a sink of its own, so no other test's lines mix with its own.
     /// </summary>
     public static WebApplication Build(string? apiKey = null, string? workspaceRoot = null, string? adminKey = null,
         IChatClient? model = null, IReadOnlyList<IAgentPack>? morePacks = null,
@@ -55,14 +57,15 @@ internal static class ApiTestHost
         Action<WebApplicationBuilder, AgentHostContext>? services = null, Action<IEndpointRouteBuilder>? routes = null,
         string? replayDirectory = null, AgentHostContext? host = null,
         Action<IApplicationBuilder>? beforeTheGate = null, string? skillsSeed = null, string? skillsFolder = null,
-        bool onAPort = false, LlmSettings? llm = null)
+        bool onAPort = false, LlmSettings? llm = null, IAuditSink? audit = null)
     {
         // The same services as ApiStartup, on an in-memory test server instead of a port; a test that built its
         // own host, a product's catalogue on its own settings, gives it whole.
         host ??= HostContext(workspaceRoot ?? RepoRoot, model ?? new NoModel(), morePacks, moreIdentities,
-            agentPeers, streamPace, replayDirectory, skillsSeed, skillsFolder, llm);
+            agentPeers, streamPace, replayDirectory, skillsSeed, skillsFolder, llm, audit);
         var builder = WebApplication.CreateBuilder();
-        // A process of its own listens on a free port of this machine; every other test needs none.
+        // A host reached over real HTTP, from another process or by an agent's ask of itself, listens on a free port
+        // of this machine; every other test uses the in-memory server.
         if (onAPort) builder.WebHost.UseUrls("http://127.0.0.1:0");
         else builder.WebHost.UseTestServer();
         builder.Services.AddApi(host, openDoor ?? OpenDoorOptions.Shut);
@@ -118,12 +121,13 @@ internal static class ApiTestHost
     /// The agent the test API runs: the test agent and any identity a test adds, no product, on the test agent's
     /// packs, the tests' own tools and any a test adds, with this workspace and model, the peers a test names (none by
     /// default), its words paced when a test says so, its recordings kept where a test says, and the profiles a test
-    /// names, each answering with the test's model (none by default, so it offers no pair).
+    /// names, each answering with the test's model (none by default, so it offers no pair), its record kept in the
+    /// sink a test gives, else the shared one.
     /// </summary>
     private static AgentHostContext HostContext(string workspaceRoot, IChatClient model,
         IReadOnlyList<IAgentPack>? morePacks = null, IReadOnlyList<IAgentIdentity>? moreIdentities = null,
         IReadOnlyDictionary<string, Uri>? agentPeers = null, bool streamPace = false, string? replayDirectory = null,
-        string? skillsSeed = null, string? skillsFolder = null, LlmSettings? llm = null)
+        string? skillsSeed = null, string? skillsFolder = null, LlmSettings? llm = null, IAuditSink? audit = null)
     {
         llm ??= new LlmSettings();
         var options = new AgentOptions
@@ -139,13 +143,13 @@ internal static class ApiTestHost
         // A test may add an identity beside the test agent (a session names its identity), and its packs.
         var catalog = new AgentCatalog([TestAgent.Identity, .. moreIdentities ?? []],
             [.. TestAgent.Packs, TestTools.Pack, .. morePacks ?? []]);
-        // As a host's composition root does: the web, the shared in-memory record, core's default policy, since the
-        // test names none, and the recordings store the settings name.
+        // As a host's composition root does: the web, an in-memory record, core's default policy, since the test names
+        // none, and the recordings store the settings name.
         var services = new HostServices(WebAccess.Create);
         var defaults = new AgentEngineParts(new EngineLimits())
         {
             Approvals = services.ApprovalsOrDefault,
-            Audit = InMemoryAuditSink.Shared
+            Audit = audit ?? InMemoryAuditSink.Shared
         }
             .WithRecordings(ReplayStore.From(options));
         var parts = new AgentEngineFactoryParts(model, options, defaults)

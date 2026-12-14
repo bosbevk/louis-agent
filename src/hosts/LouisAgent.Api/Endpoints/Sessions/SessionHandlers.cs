@@ -229,8 +229,9 @@ internal sealed partial class SessionHandlers(AgentHostContext host, ApiLimits l
         // The chat's tags for this turn, a visitor's day worked out now, which the budgets and the ledger both read
         // so a chat open across midnight counts toward the new day everywhere.
         var turnTags = door.TagsForTurn(session.Id, session.Tags) with { Cause = session.Cause };
+        // The turn runs for whom this request is, as the key gate let them in, whoever opened the chat.
         return TypedResults.ServerSentEvents(TurnStream.StreamTurnAsync(session.Engine, session, prompt, turn, _turns,
-            sessions.TurnSaveFor(session, request), budgets, turnTags));
+            sessions.TurnSaveFor(session, request), budgets, turnTags, SessionCaller.PrincipalOf(http)));
     }
 
     /// <summary>

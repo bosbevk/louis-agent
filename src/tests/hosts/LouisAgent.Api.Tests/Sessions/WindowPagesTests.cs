@@ -24,7 +24,7 @@ public class WindowPagesTests
         session.Windows = [new WindowPageRequest("acme", page)];
 
         using var usage = UsageScope.Begin(session: session.Id, turn: 1);
-        using (TurnAmbience.Enter(session, usage, _ => { }))
+        using (TurnAmbience.Enter(session, usage, principal: null, _ => { }))
         {
             Assert.That(WindowPages.For("acme"), Is.EqualTo(page));
             Assert.That(WindowPages.For("other"), Is.Null);
