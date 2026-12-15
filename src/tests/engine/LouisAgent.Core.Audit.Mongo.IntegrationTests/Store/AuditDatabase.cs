@@ -37,6 +37,9 @@ internal sealed class AuditDatabase
     /// <summary>The lines' collection, as the admin reads it.</summary>
     public IMongoCollection<BsonDocument> Lines => Database.GetCollection<BsonDocument>(LinesCollection);
 
+    /// <summary>The writers' collection, as the admin reads and writes it.</summary>
+    public IMongoCollection<BsonDocument> Writers => Database.GetCollection<BsonDocument>(WritersCollection);
+
     /// <summary>A database of the test's own with nothing in it.</summary>
     public static AuditDatabase MakeEmpty(string setting)
     {

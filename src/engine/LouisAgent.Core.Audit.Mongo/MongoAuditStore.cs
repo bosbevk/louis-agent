@@ -23,7 +23,9 @@ namespace LouisAgent.Core.Audit.Mongo;
 /// Optimistic Offline Lock: no transaction and no lock across processes. A line is made after the end the store reads
 /// and inserted at the place after it; when another writer got there first, the insert is refused as a duplicate key,
 /// and the line is made again after the new end, until <c>Limits:Host:AuditLockTimeout</c> passes. Idempotent
-/// Consumer: an insert whose answer was lost is read back at its place, never guessed at.
+/// Consumer: an insert whose answer was lost is read back at its place, never guessed at. A writer is alive by its
+/// lease, judged by the database's clock, so a writer alive but paused past its lease can be declared gone and its
+/// later lines still land.
 /// </remarks>
 /// <seealso href="https://martinfowler.com/eaaCatalog/optimisticOfflineLock.html">Martin Fowler: Optimistic Offline Lock</seealso>
 /// <seealso href="https://learn.microsoft.com/azure/architecture/patterns/idempotent-consumer">Microsoft: the Idempotent Consumer pattern</seealso>
@@ -38,13 +40,15 @@ public sealed class MongoAuditStore : IAuditStore
     private readonly TimeProvider _clock;
     private readonly HostLimits _limits;
 
-    /// <summary>Holds its parts; the lines' collection and its writer index are known to be there.</summary>
-    private MongoAuditStore(string where, IMongoCollection<AuditLineDocument> lines, TimeProvider clock,
-        HostLimits limits)
+    /// <summary>
+    /// Holds its parts; the lines' collection and its writer index are known to be there, and its writer's lease begun.
+    /// </summary>
+    private MongoAuditStore(string where, IMongoCollection<AuditLineDocument> lines, MongoAuditWriter writer,
+        TimeProvider clock, HostLimits limits)
     {
         Where = where;
         _lines = lines;
-        _writer = MongoAuditWriter.For(where);
+        _writer = writer;
         _clock = clock;
         _limits = limits;
     }
@@ -60,10 +64,15 @@ public sealed class MongoAuditStore : IAuditStore
     /// </summary>
     public AuditGuarantee Guarantee => AuditGuarantee.Acknowledged;
 
+    /// <summary>This process's writer of the collection, which every store of it in the process shares.</summary>
+    internal MongoAuditWriter ProcessWriter => _writer;
+
     /// <summary>
     /// The store at the address the settings name, in its database or else
     /// <see cref="MongoAuditOptions.DefaultDatabase"/>; lines the person's setup didn't make there stop it, naming
-    /// what is missing and the setup's command. The host's limits say how long a line may look for its place.
+    /// what is missing and the setup's command. The first store of the collection in the process makes its writer's
+    /// document and begins renewing its lease, before any line can name it. The host's limits say how long a line may
+    /// look for its place.
     /// </summary>
     public static MongoAuditStore Create(MongoAuditOptions options, TimeProvider clock, HostLimits limits)
     {
@@ -75,7 +84,10 @@ public sealed class MongoAuditStore : IAuditStore
         // Waited for here, as the host waits for the record to open, so no store starts on lines it can't keep.
         AuditIndexes.CheckAsync(database, where).GetAwaiter().GetResult();
         var lines = database.GetCollection<AuditLineDocument>(AuditLineDocument.Collection);
-        return new MongoAuditStore(where, lines, clock, limits);
+        var writers = database.GetCollection<WriterDocument>(WriterDocument.Collection);
+        MongoAuditWriter writer = MongoAuditWriter.For(where,
+            id => WriterLease.Begin(writers, id, where, options.WriterLease, clock));
+        return new MongoAuditStore(where, lines, writer, clock, limits);
     }
 
     /// <inheritdoc />
@@ -83,14 +95,16 @@ public sealed class MongoAuditStore : IAuditStore
         InTurnAsync(started => AppendAtTheEndAsync(lineAfter, started), cancellationToken);
 
     /// <summary>
-    /// States this writer's claim once in the process, in its turn: a database's, naming no file system and asserting
-    /// only an acknowledged write. It ends no gone writer's calls yet, so says none.
+    /// In its turn, finds every gone writer's start with no end, writing nothing if a writer can't be told; then
+    /// states this writer's claim once in the process, a database's, naming no file system and asserting only an
+    /// acknowledged write; then ends each start found as unknown, in order, and says how many.
     /// </summary>
     public async Task<int> OpenAsync(Func<AuditEvent, ChainTip, AuditLine> lineOf,
         CancellationToken cancellationToken)
     {
-        await InTurnAsync(started => ClaimAsync(lineOf, started), cancellationToken);
-        return 0;
+        int ended = 0;
+        await InTurnAsync(async _ => ended = await RecoverAsync(lineOf), cancellationToken);
+        return ended;
     }
 
     /// <summary>
@@ -116,6 +130,24 @@ public sealed class MongoAuditStore : IAuditStore
         using (inside) await work(started);
     }
 
+    /// <summary>
+    /// Recovery inside the open's turn: every read and revocation first, then the claim, then each gone writer's open
+    /// start's unknown end, each line with the host's limit of its own; each gone writer is marked settled only after.
+    /// </summary>
+    private async Task<int> RecoverAsync(Func<AuditEvent, ChainTip, AuditLine> lineOf)
+    {
+        MongoRecovery recovery = await MongoRecovery.FindAsync(_lines, Writer, Where, _limits.AuditLockTimeout);
+        await ClaimAsync(lineOf, _clock.GetTimestamp());
+        foreach (AuditEvent.ToolCall start in recovery.Abandoned)
+        {
+            AuditEvent.ToolCall end = start.UnknownEnd(_clock.GetUtcNow());
+            await AppendAtTheEndAsync(tip => lineOf(end, tip), _clock.GetTimestamp());
+        }
+
+        await recovery.SettleAsync();
+        return recovery.Abandoned.Count;
+    }
+
     /// <summary>The claim's line, appended once per writer in the process, marked only once it is in.</summary>
     private async Task ClaimAsync(Func<AuditEvent, ChainTip, AuditLine> lineOf, long started)
     {
@@ -128,12 +160,14 @@ public sealed class MongoAuditStore : IAuditStore
 
     /// <summary>
     /// Makes the line after the end it reads and puts it at the place after that end; when another writer holds the
-    /// place, reads the new end and makes the line again, until the limit has passed.
+    /// place, reads the new end and makes the line again, until the limit has passed. A writer whose lease is lost
+    /// refuses before each try.
     /// </summary>
     private async Task AppendAtTheEndAsync(Func<ChainTip, AuditLine> lineAfter, long started)
     {
         while (true)
         {
+            _writer.Lease.EnsureHeld();
             AuditLine line = lineAfter(await EndAsync());
             if (await TryPlaceAsync(AuditLineDocument.Of(line), started)) return;
         }
@@ -142,7 +176,7 @@ public sealed class MongoAuditStore : IAuditStore
     /// <summary>
     /// Inserts the line at its place and says whether it is there. An insert whose answer was lost is read back at
     /// its place: the line's own bytes there are written, another line means the place is taken, and nothing there
-    /// means the same bytes go in again.
+    /// means the same bytes go in again. Each insert waits on the limit, then on the writer's lease.
     /// </summary>
     /// <remarks>Idempotent Consumer: the line's place and its bytes are its key.</remarks>
     private async Task<bool> TryPlaceAsync(AuditLineDocument line, long started)
@@ -153,6 +187,7 @@ public sealed class MongoAuditStore : IAuditStore
             // Nothing of this line is at its place yet, as far as the store last knew, so a refusal leaves no part.
             TimeSpan left = TimeLeft(started);
             if (left <= TimeSpan.Zero) throw TimedOut();
+            _writer.Lease.EnsureHeld();
 
             InsertAnswer answer = await InsertAsync(line, left);
             if (answer == InsertAnswer.Written) return true;

@@ -51,9 +51,14 @@ if (holds)
 IAuditStore FileStore() =>
     AuditFileStore.Create(place, new OsFileLock(), new OsFolderSync(), TimeProvider.System, limits);
 
-// The MongoDB store at the address in the environment variable the place names.
+// The MongoDB store at the address in the environment variable the place names, its writer's lease the shortest a
+// writer may have, so a test waits only seconds for a killed one to be gone.
 IAuditStore MongoStore()
 {
-    var options = new MongoAuditOptions { Url = Environment.GetEnvironmentVariable(place) };
+    var options = new MongoAuditOptions
+    {
+        Url = Environment.GetEnvironmentVariable(place),
+        WriterLease = TimeSpan.FromSeconds(5)
+    };
     return MongoAuditStore.Create(options, TimeProvider.System, limits);
 }

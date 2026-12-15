@@ -13,4 +13,10 @@ public sealed record MongoAuditOptions
     /// The address, with the store's own user and password; a secret, given only through the environment or a vault.
     /// </summary>
     public string? Url { get; init; }
+
+    /// <summary>
+    /// How long this process's writer counts as alive after each renewal, by the database's clock; it renews a sixth
+    /// of it apart, and stops writing once half of it has passed with no renewal.
+    /// </summary>
+    public TimeSpan WriterLease { get; init; } = TimeSpan.FromSeconds(30);
 }

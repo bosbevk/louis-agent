@@ -8,6 +8,7 @@ using LouisAgent.Core.Audit.Messages.Holes;
 using LouisAgent.Core.Audit.Messages.Holes.Records;
 using LouisAgent.Core.Audit.Platform;
 using LouisAgent.Core.Audit.Records;
+using LouisAgent.Core.Audit.Recovery;
 using LouisAgent.Core.Audit.Sinks;
 
 namespace LouisAgent.Core.Audit.Files;
@@ -27,7 +28,7 @@ internal static class AuditRecovery
         out IReadOnlyList<string> settled, out AuditCheckpoint next)
     {
         var open = OpenStarts(folder, out HashSet<string> named, out AuditResume? last);
-        List<AuditEvent.ToolCall> others = [.. open.Values.Select(value => value.Start).Where(start => start.Writer != self)];
+        List<AuditEvent.ToolCall> others = [.. open.Starts.Select(value => value.Start).Where(start => start.Writer != self)];
 
         // Each writer is asked once, and all before anything is written, so a failure leaves the folder as it was.
         Dictionary<string, bool> gone = [];
@@ -35,7 +36,7 @@ internal static class AuditRecovery
 
         var running = others.Where(start => !gone[start.Writer]).Select(start => start.Writer).ToHashSet();
         settled = [.. named.Where(writer => writer != self && !running.Contains(writer))];
-        AuditResume? oldest = open.Values.FirstOrDefault(value =>
+        AuditResume? oldest = open.Starts.FirstOrDefault(value =>
             value.Start.Writer == self || running.Contains(value.Start.Writer)).Position;
         next = new AuditCheckpoint(oldest ?? last, [.. named]);
         return [.. others.Where(start => gone[start.Writer])];
@@ -67,12 +68,11 @@ internal static class AuditRecovery
         [.. writers.Where(writer => LockFileIn(folder, writer) is { } file && File.Exists(file))];
 
     /// <summary>Reads from the checked cursor while retaining each start until its matching end.</summary>
-    private static OrderedDictionary<string, (AuditEvent.ToolCall Start, AuditResume Position)> OpenStarts(
-        string folder, out HashSet<string> named, out AuditResume? last)
+    private static OpenCalls<AuditResume> OpenStarts(string folder, out HashSet<string> named, out AuditResume? last)
     {
         named = new HashSet<string>(StringComparer.Ordinal);
         last = null;
-        OrderedDictionary<string, (AuditEvent.ToolCall Start, AuditResume Position)> open = [];
+        OpenCalls<AuditResume> open = new();
         var segments = AuditRetention.Segments(folder);
         var checkpoint = AuditMetadata.Read<AuditCheckpoint>(folder, AuditCheckpoint.FileName, requiredWhenPresent: false);
         long? offset = checkpoint?.Resume?.Resolve(segments);
@@ -90,9 +90,7 @@ internal static class AuditRecovery
             {
                 last = position with { After = true };
                 named.Add(record.Writer);
-                if (record is not AuditEvent.ToolCall call) continue;
-                if (call.Stage == AuditStage.Started) open.TryAdd(call.Operation, (call, position));
-                else open.Remove(call.Operation);
+                open.Read(record, position);
             }
             offset = null;
         }

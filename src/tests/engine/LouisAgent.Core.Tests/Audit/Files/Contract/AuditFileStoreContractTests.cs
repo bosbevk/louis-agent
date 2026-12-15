@@ -1,6 +1,5 @@
 using LouisAgent.Core.Audit.Files;
 using LouisAgent.Core.Audit.Files.Segments;
-using LouisAgent.Core.Audit.Platform;
 using LouisAgent.Core.Audit.Sinks;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Testing.Audit;
@@ -8,11 +7,15 @@ using LouisAgent.Testing.Audit;
 namespace LouisAgent.Core.Tests.Audit.Files.Contract;
 
 /// <summary>
-/// The file store keeps every store's promise as it appends, in a folder of its own for each test, with the OS's own
-/// locks.
+/// The file store keeps every store's promise as it appends and opens, in a folder of its own for each test, with the
+/// OS's own locks but for the writers the test keeps alive: in one process the OS's lock can't stand for another's.
 /// </summary>
 public class AuditFileStoreContractTests : AuditStoreContract
 {
+    /// <summary>The OS's own locks, but for the writers the test keeps alive.</summary>
+    private readonly HeldLocks _locks = new();
+
+    /// <summary>The test's logs folder.</summary>
     private string _logs = "";
 
     /// <summary>The test's audit folder, inside its logs folder.</summary>
@@ -27,8 +30,22 @@ public class AuditFileStoreContractTests : AuditStoreContract
     public void RemoveTheLogsFolder() => Directory.Delete(_logs, recursive: true);
 
     /// <inheritdoc />
-    protected override IAuditStore OpenStore() => AuditFileStore.Create(Folder, new OsFileLock(),
+    protected override IAuditStore OpenStore() => AuditFileStore.Create(Folder, _locks,
         new RecordingFolderSync(), TimeProvider.System, new HostLimits());
+
+    /// <summary>The writer's lock file, left in the format's folder for no process to hold.</summary>
+    protected override Task MakeGoneAsync(string writer) =>
+        File.WriteAllBytesAsync(Path.Combine(AuditFormat.FolderIn(Folder), WriterLock.FileName(writer)), []);
+
+    /// <summary>The writer's lock file, held by another process as far as the store can tell.</summary>
+    protected override async Task KeepAliveAsync(string writer)
+    {
+        await MakeGoneAsync(writer);
+        _locks.HeldElsewhere.Add(WriterLock.FileName(writer));
+    }
+
+    /// <summary>No lock file for the writer at all, so the store has nothing to look at.</summary>
+    protected override Task MakeUntellableAsync(string writer) => Task.CompletedTask;
 
     /// <inheritdoc />
     protected override Task<IReadOnlyList<byte[]>> ReadLinesAsync()

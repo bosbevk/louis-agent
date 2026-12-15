@@ -100,6 +100,9 @@ internal sealed class FaultyNetwork : IAsyncDisposable
         lock (_gate) _next = Fault.ServerGone;
     }
 
+    /// <summary>The server is out of reach from now on: every connection is cut, and none gets through again.</summary>
+    public void GoAwayNow() => _ = CutEverything();
+
     /// <summary>Stops taking connections, and cuts every one it carries.</summary>
     public async ValueTask DisposeAsync()
     {

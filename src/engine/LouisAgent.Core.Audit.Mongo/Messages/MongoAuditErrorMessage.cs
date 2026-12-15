@@ -1,12 +1,14 @@
 using System.ComponentModel;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Audit.Mongo.Messages.Holes;
+using LouisAgent.Core.Audit.Mongo.Messages.Holes.Leases;
+using LouisAgent.Core.Audit.Mongo.Messages.Holes.Recovery;
 
 namespace LouisAgent.Core.Audit.Mongo.Messages;
 
 /// <summary>
-/// Exception texts for the audit record kept in MongoDB: why it won't start, why a line wasn't written, and why a line
-/// may or may not have been.
+/// Exception texts for the audit record kept in MongoDB: why it won't start, why a line wasn't written, why a line
+/// may or may not have been, why its writer stopped, and why recovery couldn't tell whether a writer lives.
 /// </summary>
 public enum MongoAuditErrorMessage
 {
@@ -45,4 +47,22 @@ public enum MongoAuditErrorMessage
         """)]
     [Holes(typeof(LineNotReadBackHoles))]
     LineNotReadBack,
+
+    [Description("""
+        The audit record at {Where} takes no more lines from this process: another writer revoked the lease of its writer {Writer}, so its open calls may already be ended as unknown; start the process again
+        """)]
+    [Holes(typeof(LeaseRevokedHoles))]
+    LeaseRevoked,
+
+    [Description("""
+        The audit record at {Where} takes no more lines from this process: its writer {Writer} renewed no lease within {Half}, half of its lease of {Lease}, so another writer may count it gone; start the process again
+        """)]
+    [Holes(typeof(LeaseLapsedHoles))]
+    LeaseLapsed,
+
+    [Description("""
+        Recovery wrote nothing at {Where}: the document of the writer {Writer} doesn't read as a writer's lease, so whether that writer lives is unknown, and a guess could end a call still running
+        """)]
+    [Holes(typeof(WriterUnreadableHoles))]
+    WriterUnreadable,
 }

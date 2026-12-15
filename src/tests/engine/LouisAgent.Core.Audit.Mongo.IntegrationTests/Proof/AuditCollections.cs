@@ -1,4 +1,5 @@
 using LouisAgent.Core.Audit.Mongo.Lines;
+using LouisAgent.Core.Audit.Mongo.Writers;
 using MongoDB.Bson;
 using MongoDB.Driver;
 
@@ -14,7 +15,7 @@ internal static class AuditCollections
     internal const string LinesCollection = AuditLineDocument.Collection;
 
     /// <summary>The collection that holds one document per writer, its lease.</summary>
-    internal const string WritersCollection = "format-4.writers";
+    internal const string WritersCollection = WriterDocument.Collection;
 
     /// <summary>The writer a line names.</summary>
     internal const string Writer = AuditLineDocument.WriterField;
@@ -23,13 +24,16 @@ internal static class AuditCollections
     internal const string Text = AuditLineDocument.LineField;
 
     /// <summary>When a writer last renewed its lease, by the server's clock.</summary>
-    internal const string RenewedAt = "renewedAt";
+    internal const string RenewedAt = WriterDocument.RenewedAtField;
 
     /// <summary>How long a writer's lease lasts after its renewal, in milliseconds.</summary>
-    internal const string LeaseMs = "leaseMs";
+    internal const string LeaseMs = WriterDocument.LeaseField;
 
     /// <summary>Whether another writer has declared this one gone.</summary>
-    internal const string Revoked = "revoked";
+    internal const string Revoked = WriterDocument.RevokedField;
+
+    /// <summary>The last of a writer's lines recovery has settled.</summary>
+    internal const string SettledThrough = WriterDocument.SettledThroughField;
 
     internal static readonly FilterDefinitionBuilder<BsonDocument> Filter = Builders<BsonDocument>.Filter;
     internal static readonly UpdateDefinitionBuilder<BsonDocument> Update = Builders<BsonDocument>.Update;
