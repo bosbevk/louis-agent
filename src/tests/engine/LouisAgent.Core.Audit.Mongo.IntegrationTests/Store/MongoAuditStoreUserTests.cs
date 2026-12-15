@@ -18,7 +18,7 @@ namespace LouisAgent.Core.Audit.Mongo.IntegrationTests.Store;
 public class MongoAuditStoreUserTests
 {
     /// <summary>The setting that names the MongoDB the tests run against.</summary>
-    private const string Setting = "AUDIT_MONGO_TEST_URL";
+    private const string Setting = "AUDIT_MONGO_TEST__URL";
 
     private AuditDatabase? _database;
     private StoreUser? _user;
@@ -50,18 +50,42 @@ public class MongoAuditStoreUserTests
     }
 
     /// <summary>
-    /// A user that may insert lines but not find them is refused by the server when the store starts, and the refusal
-    /// is the server's own, never one that says the setup didn't run.
+    /// A user that may insert lines but not find them, its writers' rights whole, is refused by the server when the
+    /// store starts, and the refusal is the server's own, never one that says the setup didn't run.
     /// </summary>
     [Test]
     public void AUserThatMayNotFindTheLines_IsRefusedByTheServer_NotTakenForAMissingSetup()
     {
         string name = _database!.Url.DatabaseName;
-        BsonArray privileges = [StoreUser.Privilege(name, LinesCollection, "insert")];
+        BsonArray privileges =
+        [
+            StoreUser.Privilege(name, LinesCollection, "insert"),
+            StoreUser.Privilege(name, WritersCollection, "find", "insert", "update")
+        ];
 
         var refused = Assert.CatchAsync<MongoCommandException>(() => AsUserAsync(privileges));
 
         Assert.That(refused?.CodeName, Is.EqualTo("Unauthorized"));
+    }
+
+    /// <summary>
+    /// A database whose setup made the lines but not the writers' collection stops the store's user at the start,
+    /// naming the writers' collection and the setup's command, with no writer's document made.
+    /// </summary>
+    [Test]
+    public async Task WithoutTheWritersCollection_TheStoresUserIsStopped_NamingIt()
+    {
+        await _database!.Database.DropCollectionAsync(WritersCollection);
+
+        var refused = Assert.CatchAsync<InvalidOperationException>(() =>
+            AsUserAsync(StoreUser.TheStoresPrivileges(_database.Url.DatabaseName)));
+
+        long writers = await _database.Writers.CountDocumentsAsync(Filter.Empty);
+        Assert.Multiple(() =>
+        {
+            Assert.That(refused?.Message, Does.Contain($"no collection {WritersCollection}").And.Contain("mongosh"));
+            Assert.That(writers, Is.Zero);
+        });
     }
 
     /// <summary>

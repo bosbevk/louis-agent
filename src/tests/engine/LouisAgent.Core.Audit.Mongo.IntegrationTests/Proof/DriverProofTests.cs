@@ -9,14 +9,14 @@ namespace LouisAgent.Core.Audit.Mongo.IntegrationTests.Proof;
 
 /// <summary>
 /// What the audit record's MongoDB store needs from the driver and the server, proved on MongoDB and on DocumentDB
-/// before the store is built on it: a line's place as its <c>_id</c>, a journaled write, a line's exact bytes, the
-/// server's clock, a lease judged by it, the reads the store makes, and the start check's two reads. Runs once per
-/// engine where its variable names a server, as the admin; each test has a database of its own, dropped after it. A
-/// find hinted at an index that isn't there is refused with code 2, <c>BadValue</c>, on both: MongoDB says "hint
-/// provided does not correspond to an existing index", DocumentDB "index specified by index hint is not found".
+/// where its variable names a server, as the admin on a database of each test's own: a line's place as its
+/// <c>_id</c>, a journaled write, a line's exact bytes, the server's clock, a lease judged by it, the reads the store
+/// makes, and the start check's two reads. A find hinted at an index that isn't there is refused with code 2,
+/// <c>BadValue</c>, on both: MongoDB says "hint provided does not correspond to an existing index", DocumentDB "index
+/// specified by index hint is not found".
 /// </summary>
-[TestFixture("AUDIT_MONGO_TEST_URL")]
-[TestFixture("AUDIT_DOCUMENTDB_TEST_URL")]
+[TestFixture("AUDIT_MONGO_TEST__URL")]
+[TestFixture("AUDIT_DOCUMENTDB_TEST__URL")]
 [Category("Integration")]
 public class DriverProofTests(string setting)
 {
@@ -26,6 +26,7 @@ public class DriverProofTests(string setting)
     private MongoClient _client = null!;
     private IMongoDatabase _database = null!;
 
+    /// <summary>The admin's client on the server, and a database of the test's own on it.</summary>
     [SetUp]
     public void SetUp()
     {
@@ -36,6 +37,7 @@ public class DriverProofTests(string setting)
         _database = _client.GetDatabase($"audit_proof_{Guid.NewGuid():N}");
     }
 
+    /// <summary>Drops the test's database, and lets the client go.</summary>
     [TearDown]
     public async Task TearDown()
     {
@@ -205,22 +207,24 @@ public class DriverProofTests(string setting)
         Assert.That(found, Is.Empty);
     }
 
-    /// <summary>Listing the collections by the lines' name names them when they are there.</summary>
+    /// <summary>Listing the collections by the two names names the lines when only they are there.</summary>
     [Test]
-    public async Task ListingTheCollections_NamesTheLines_WhenTheyAreThere()
+    public async Task ListingTheCollections_NamesTheLines_WhenOnlyTheyAreThere()
     {
         await LinesWithWriterIndexAsync(_database);
 
-        Assert.That(await ListTheLinesAsync(_database), Is.EqualTo(new[] { LinesCollection }));
+        Assert.That(await ListTheCollectionsAsync(_database, [LinesCollection, WritersCollection]),
+            Is.EqualTo(new[] { LinesCollection }));
     }
 
-    /// <summary>Listing the collections by the lines' name names nothing when they are missing.</summary>
+    /// <summary>Listing the collections by the two names names the writers' when the lines are missing.</summary>
     [Test]
-    public async Task ListingTheCollections_NamesNothing_WhenTheLinesAreMissing()
+    public async Task ListingTheCollections_NamesTheWriters_WhenTheLinesAreMissing()
     {
         await _database.GetCollection<BsonDocument>(WritersCollection).InsertOneAsync(new BsonDocument("_id", "a"));
 
-        Assert.That(await ListTheLinesAsync(_database), Is.Empty);
+        Assert.That(await ListTheCollectionsAsync(_database, [LinesCollection, WritersCollection]),
+            Is.EqualTo(new[] { WritersCollection }));
     }
 
     /// <summary>Six lines of two writers, taking turns, inserted out of order, with the writer index.</summary>

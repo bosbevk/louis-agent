@@ -40,23 +40,27 @@ public static class AuditRecord
     /// </summary>
     public static IAuditSink Open(AgentOptions agent, HostLimits limits, HostServices services)
     {
-        IAuditSink record = Chosen(agent, limits, services);
+        IAuditSink record = ChooseSink(agent, limits, services);
         SayKeys(AuditHashKey.Of(agent));
         OpenTheRecord(record);
         return record;
     }
 
-    // A program's own sink wins, and only beside the file setting; else the setting picks the store.
-    private static IAuditSink Chosen(AgentOptions agent, HostLimits limits, HostServices services)
+    /// <summary>A program's own sink wins, and only beside the file setting; else the setting picks the store.</summary>
+    private static IAuditSink ChooseSink(AgentOptions agent, HostLimits limits, HostServices services)
     {
         if (services.Audit is { } own) return Owned(agent, own);
 
-        return agent.AuditStore == AuditStoreKind.File ? FileIn(agent, limits) : InDatabase(agent, limits, services);
+        return agent.AuditStore == AuditStoreKind.File
+            ? FileIn(agent, limits)
+            : OpenDatabaseStore(agent, limits, services);
     }
 
-    // The store the host composed for the setting, its place said in the database's own words. With none composed
-    // the host stops here rather than start with every tool refused.
-    private static ChainedAuditSink InDatabase(AgentOptions agent, HostLimits limits, HostServices services)
+    /// <summary>
+    /// The store the host composed for the setting, its place said in the database's own words. With none composed
+    /// the host stops here rather than start with every tool refused.
+    /// </summary>
+    private static ChainedAuditSink OpenDatabaseStore(AgentOptions agent, HostLimits limits, HostServices services)
     {
         AuditStoreOpener? opener = services.AuditStores?.FirstOrDefault(composed => composed.Kind == agent.AuditStore);
         if (opener is null)
@@ -72,7 +76,9 @@ public static class AuditRecord
         return new ChainedAuditSink(store);
     }
 
-    // Each key is named by its id alone, so a reader can match a line to its key and the key is never written.
+    /// <summary>
+    /// Each key is named by its id alone, so a reader can match a line to its key and the key is never written.
+    /// </summary>
     private static void SayKeys(AuditHashKey operators)
     {
         var keys = new AuditHashKeysHoles(operators.Id, operators.Source.Wire(), AuditHashKey.Process.Id);
@@ -102,8 +108,10 @@ public static class AuditRecord
         if (!guarantee.NewNamesDurable) Log.Log(LogLevel.Warning, HostingLogMessage.AuditNewNamesNotEstablished);
     }
 
-    // The chained file in its folder, its guarantee said as it opens. With no folder there is nowhere to record a
-    // call, so the host stops here rather than start with every tool refused.
+    /// <summary>
+    /// The chained file in its folder, its guarantee said as it opens. With no folder there is nowhere to record a
+    /// call, so the host stops here rather than start with every tool refused.
+    /// </summary>
     private static ChainedAuditSink FileIn(AgentOptions agent, HostLimits limits)
     {
         if (FolderOf(agent) is not { } folder)
@@ -168,8 +176,10 @@ public static class AuditRecord
     private static string SettingOf(AgentOptions agent) => ConfigurationPath.Combine(CoreSettingsBinding.AgentSection,
         agent.AuditDirectory is null ? nameof(AgentOptions.LogDirectory) : nameof(AgentOptions.AuditDirectory));
 
-    // A program's own sink claims no guarantee the host could name, and takes the place of the setting's store only
-    // while the setting is left at file.
+    /// <summary>
+    /// A program's own sink claims no guarantee the host could name, and takes the place of the setting's store only
+    /// while the setting is left at file.
+    /// </summary>
     private static IAuditSink Owned(AgentOptions agent, IAuditSink own)
     {
         if (agent.AuditStore != AuditStoreKind.File)
@@ -183,7 +193,9 @@ public static class AuditRecord
         return own;
     }
 
-    // Waited for here, as the price table's load is, so no engine runs a tool before a gone process's calls are ended.
+    /// <summary>
+    /// Waited for here, as the price table's load is, so no engine runs a tool before a gone process's calls are ended.
+    /// </summary>
     private static void OpenTheRecord(IAuditSink record)
     {
         int unknown = record.OpenAsync(CancellationToken.None).GetAwaiter().GetResult();

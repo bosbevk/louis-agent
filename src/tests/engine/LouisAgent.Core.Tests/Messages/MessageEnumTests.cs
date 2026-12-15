@@ -46,7 +46,7 @@ public class MessageEnumTests
             Is.EquivalentTo(new[]
             {
                 "AgentErrorMessage", "AgentLogMessage", "AgentToolMessage", "AuditErrorMessage",
-                "MongoAuditErrorMessage",
+                "MongoAuditErrorMessage", "MongoAuditLogMessage",
                 "BuilderErrorMessage", "BuilderLogMessage", "ChoiceMessage", "ClockToolMessage",
                 "ConfigErrorMessage", "ConfigLogMessage", "ErrorMessage", "ScreenMessage", "GuardrailErrorMessage",
                 "GuardrailToolMessage", "HostingErrorMessage", "HostingLogMessage", "LlmErrorMessage",

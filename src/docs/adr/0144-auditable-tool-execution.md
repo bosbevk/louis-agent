@@ -105,8 +105,10 @@ and the logs. The host only says where.
   the file tools only: a Windows record is not tamper-resistant against an agent with workspace write access, and
   the verifier says it is not independent evidence, whatever environment the writer ran in. A database store is out
   of reach in its own way: its address and its user's secret come only from the host's environment, never reach a
-  child the agent starts, and that user may find and insert lines but never rewrite, delete or index them, so even
-  a leaked address can only add to the record.
+  child the agent starts, and that user, the one the setup makes, may find and insert lines but never rewrite, delete
+  or index them, and the start log names an address whose user may do more. A leaked address can still add and read
+  lines and change any writer's lease and checkpoint: it can stop a live writer, hide a gone writer's open calls from
+  recovery, or block appends with a bad document above the end, but it can't change or delete a line.
 - **Every host proves it.** Each host's tests derive one public abstract contract, `HostAuditContract`, per route
   and caller, proving that a read and an effect leave their lines, and every line the principal that caller gets; a
   route whose caller can answer also proves an ask its `asked` line, an answer its line with the answerer's

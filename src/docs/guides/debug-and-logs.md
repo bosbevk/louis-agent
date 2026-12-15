@@ -225,16 +225,24 @@ is all a database writer claims, and its claim line says `mongo` as its store.
 
 Two things happen there that the file store doesn't have. When the database's answer to an insert is lost, the
 store reads back the line at the place it tried: its own line there is written, another writer's means it makes the
-line again after the new end, and nothing means it sends the same bytes again. Only when it can't read back within
-`Limits:Host:AuditLockTimeout` does it stop the record. And each writer holds a lease, renewed by the database's
-clock a sixth of a lease apart, `AuditMongo:WriterLease` long, 30 seconds by default. A writer that goes half a lease
-with no renewal, or finds another host revoked it, stops the record, and every tool of that process is refused until
-it starts again; the error says which. A host that starts revokes every writer whose lease has ended and ends their
-open calls as unknown, the same as the file store's recovery, and its start log says how many.
+line again after the new end, and nothing means it sends the same bytes again. When it can't read back, or find its
+line at its place, within `Limits:Host:AuditLockTimeout`, it stops the record. And each writer holds a lease, renewed
+by the database's clock a sixth of a lease apart, `AuditMongo:WriterLease` long, 30 seconds by default. A writer that
+goes half a lease with no renewal, or finds another host revoked it, stops the record, and every tool of that process
+is refused until it starts again; the error says which. A host that starts while another writer holds a lease waits
+up to that lease first, then revokes every writer whose lease has ended and ends their open calls as unknown, the same
+as the file store's recovery, and its start log says how many.
 
-`LouisAgent.AuditCheck` reads only a folder, so a record in MongoDB has no verifier a person runs yet. The project's
-design doc, [LouisAgent.Core.Audit.Mongo](../projects/LouisAgent.Core.Audit.Mongo.md), has the setup a person runs
-before the first start, and what a lease can't prevent.
+A warning at the start that begins `Audit record at …: the address's user may also` names the actions the address's
+user may take beyond finding and inserting lines, which an admin's address always draws; swap the address for the
+user the setup makes. One that says the rights couldn't be read means the server didn't tell them.
+
+The setup a person runs before the first start makes the collections, the index and that user. For a deployed host,
+run it from a clone of the repository at the commit the host was deployed from, as the database's admin; the refusal
+of a host whose setup hasn't run gives the command. `LouisAgent.AuditCheck` reads only a folder, so a record in
+MongoDB has no verifier a person runs yet. The project's design doc,
+[LouisAgent.Core.Audit.Mongo](../projects/LouisAgent.Core.Audit.Mongo.md), has the setup in full, and what a lease
+can't prevent.
 
 ## Docker
 

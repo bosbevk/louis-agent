@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- The audit record's MongoDB store on real servers: MongoDB where AUDIT_MONGO_TEST_URL names one, and DocumentDB
-       where AUDIT_DOCUMENTDB_TEST_URL does (CI's throwaway ones). -->
+  <!-- The audit record's MongoDB store on real servers: MongoDB where AUDIT_MONGO_TEST__URL names one, and DocumentDB
+       where AUDIT_DOCUMENTDB_TEST__URL does (CI's throwaway ones). -->
   <PropertyGroup>
     <RootNamespace>LouisAgent.Core.Audit.Mongo.IntegrationTests</RootNamespace>
     <LangVersion>latest</LangVersion>

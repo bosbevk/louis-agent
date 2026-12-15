@@ -14,8 +14,8 @@ namespace LouisAgent.Core.Audit.Mongo.IntegrationTests.Processes;
 /// variable names a server: every record once, the places counting up from one with none twice, and each line naming
 /// the hash of the one before. The unique place is all that keeps them apart.
 /// </summary>
-[TestFixture("AUDIT_MONGO_TEST_URL")]
-[TestFixture("AUDIT_DOCUMENTDB_TEST_URL")]
+[TestFixture("AUDIT_MONGO_TEST__URL")]
+[TestFixture("AUDIT_DOCUMENTDB_TEST__URL")]
 [Category("Integration")]
 public class AppendAcrossProcessesTests(string setting)
 {

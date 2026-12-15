@@ -127,8 +127,8 @@ jobs:
         # plain connection beside TLS (its TLS_MODE is allowTLS by default).
         env:
           INTEGRATION_REQUIRED: 1
-          AUDIT_MONGO_TEST_URL: mongodb://ci:ci@localhost:27017/?authSource=admin
-          AUDIT_DOCUMENTDB_TEST_URL: mongodb://ci:Ci-password-1@localhost:10260/?directConnection=true
+          AUDIT_MONGO_TEST__URL: mongodb://ci:ci@localhost:27017/?authSource=admin
+          AUDIT_DOCUMENTDB_TEST__URL: mongodb://ci:Ci-password-1@localhost:10260/?directConnection=true
         run: dotnet test louis-agent-solution.sln --no-build --filter "Category=Integration" --logger trx --results-directory "$RUNNER_TEMP/TestResults/integration"
 
       - name: Keep the test results

@@ -19,8 +19,8 @@ namespace LouisAgent.Core.Audit.Mongo.IntegrationTests.Store;
 /// in a process, a start that refuses lines the setup didn't make, a place that names no secret, a claim stated once,
 /// a line made again after another writer took its place, until the limit, and nothing after an end that doesn't read.
 /// </summary>
-[TestFixture("AUDIT_MONGO_TEST_URL")]
-[TestFixture("AUDIT_DOCUMENTDB_TEST_URL")]
+[TestFixture("AUDIT_MONGO_TEST__URL")]
+[TestFixture("AUDIT_DOCUMENTDB_TEST__URL")]
 [Category("Integration")]
 public class MongoAuditStoreTests(string setting)
 {
@@ -67,12 +67,13 @@ public class MongoAuditStoreTests(string setting)
         Assert.That(refused?.Message, Does.Contain($"no collection {LinesCollection}").And.Contain(SetupOf(empty)));
     }
 
-    /// <summary>Lines without the writer index stop the store, naming the index and the setup.</summary>
+    /// <summary>Both collections without the writer index stop the store, naming the index and the setup.</summary>
     [Test]
     public async Task LinesWithoutTheWriterIndex_StopTheStore_NamingItAndTheSetup()
     {
         AuditDatabase bare = Made(AuditDatabase.MakeEmpty(setting));
         await bare.Database.CreateCollectionAsync(LinesCollection);
+        await bare.Database.CreateCollectionAsync(WritersCollection);
 
         var refused = Assert.Throws<InvalidOperationException>(() => Store(bare));
 

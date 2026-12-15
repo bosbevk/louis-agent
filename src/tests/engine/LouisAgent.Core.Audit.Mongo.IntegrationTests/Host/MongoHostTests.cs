@@ -11,6 +11,7 @@ using LouisAgent.Testing.Audit;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using static LouisAgent.Core.Audit.Mongo.IntegrationTests.Proof.AuditCollections;
 
 namespace LouisAgent.Core.Audit.Mongo.IntegrationTests.Host;
 
@@ -19,8 +20,8 @@ namespace LouisAgent.Core.Audit.Mongo.IntegrationTests.Host;
 /// MongoDB and on DocumentDB, each where its variable names a server: its engine's read and its effect leave their
 /// lines in the collection, and the start log names the place and never the address's user or password.
 /// </summary>
-[TestFixture("AUDIT_MONGO_TEST_URL")]
-[TestFixture("AUDIT_DOCUMENTDB_TEST_URL")]
+[TestFixture("AUDIT_MONGO_TEST__URL")]
+[TestFixture("AUDIT_DOCUMENTDB_TEST__URL")]
 [NonParallelizable]
 [Category("Integration")]
 public class MongoHostTests(string setting)
@@ -78,15 +79,36 @@ public class MongoHostTests(string setting)
     }
 
     /// <summary>
-    /// The host as a program composes it: the part on the builder, core's settings read from the configuration that
-    /// names the store and its address, and the engine built through <see cref="AgentHost"/>.
+    /// A setting the checks refuse stops the host before the store opens: the refusal names its key, and no writer's
+    /// document and no line is in the database.
     /// </summary>
-    private AgentEngine BuildTheHost()
+    [TestCase("Limits:Host:AuditRetentionMonths", "6", "Limits:Host:AuditRetentionMonths is 6")]
+    [TestCase("AuditMongo:WriterLease", "00:00:01", "AuditMongo:WriterLease is")]
+    public async Task ASettingTheChecksRefuse_StopsTheHost_BeforeAnythingIsWritten(string key, string value,
+        string named)
+    {
+        Assert.That(() => BuildTheHost((key, value)), Throws.Exception.With.Message.Contains(named));
+
+        long writers = await _database!.Writers.CountDocumentsAsync(Filter.Empty);
+        long lines = await _database.Lines.CountDocumentsAsync(Filter.Empty);
+        Assert.Multiple(() =>
+        {
+            Assert.That(writers, Is.Zero, "writers' documents");
+            Assert.That(lines, Is.Zero, "lines");
+        });
+    }
+
+    /// <summary>
+    /// The host as a program composes it: the part on the builder, core's settings read from the configuration that
+    /// names the store, its address and any settings given, and the engine built through <see cref="AgentHost"/>.
+    /// </summary>
+    private AgentEngine BuildTheHost(params (string Key, string Value)[] settings)
     {
         IConfiguration configuration = new ConfigurationBuilder().AddInMemoryCollection(
         [
             KeyValuePair.Create<string, string?>("Agent:AuditStore", "mongo"),
             KeyValuePair.Create<string, string?>("AuditMongo:Url", _database!.Url.ToString()),
+            .. settings.Select(setting => KeyValuePair.Create<string, string?>(setting.Key, setting.Value))
         ]).Build();
         var agent = new LouisAgentBuilder(new ServiceCollection(), configuration).MongoAudit();
         return AgentHost.BuildToolHost(Catalog, CoreSettingsBinding.From(configuration), agent.BuildServices());
@@ -101,7 +123,7 @@ public class MongoHostTests(string setting)
         [.. lines.OfType<AuditEvent.ToolCall>().Where(call => call.Tool == tool).Select(call => call.Stage)];
 
     /// <summary>What the host's start logs on stderr while the work runs.</summary>
-    private static string StderrOf(Action work)
+    internal static string StderrOf(Action work)
     {
         TextWriter original = Console.Error;
         var stderr = new StringWriter();

@@ -307,7 +307,10 @@ public abstract record AuditEvent : IJsonOnDeserialized
         /// <inheritdoc />
         internal override string Subject => Kind;
 
-        /// <summary>The claim a writer makes on this system, of a folder read as that file system.</summary>
+        /// <summary>
+        /// The claim a writer makes on this system, of a store of that kind: a folder read as that file system, or a
+        /// database, which names none.
+        /// </summary>
         public static WriterClaim Of(DateTimeOffset at, OsFamily os, AuditStoreKind store, string? fileSystem,
             AuditGuarantee guarantee) =>
             new(at, os, store, fileSystem, guarantee.DataAcknowledged, guarantee.ReachesPersistentMedia,

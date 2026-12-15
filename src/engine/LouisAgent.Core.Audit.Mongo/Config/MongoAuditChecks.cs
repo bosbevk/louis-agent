@@ -10,7 +10,7 @@ using MongoDB.Driver;
 namespace LouisAgent.Core.Audit.Mongo.Config;
 
 /// <summary>
-/// Checks the MongoDB store's settings as the host starts, only when <c>Agent:AuditStore</c> names the store: an
+/// Checks the MongoDB store's settings before the store opens, only when <c>Agent:AuditStore</c> names the store: an
 /// address that is there and that the driver reads, a lease a writer may hold, and no retention to apply, since this
 /// store keeps every line.
 /// </summary>
@@ -27,9 +27,27 @@ internal sealed class MongoAuditChecks(IOptions<AgentOptions> agent, IOptions<En
     /// <summary>Every check that fails, each naming its key.</summary>
     public ValidateOptionsResult Validate(string? name, MongoAuditOptions options)
     {
-        if (agent.Value.AuditStore != AuditStoreKind.Mongo) return ValidateOptionsResult.Success;
+        List<string> failures = FindFailures(agent.Value, limits.Value.Host, options);
+        return failures.Count == 0 ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(failures);
+    }
 
+    /// <summary>
+    /// Refuses the settings before the store is opened, as the host's start would, with every check that fails; the
+    /// opener runs it, since a host may open its record before its options are checked.
+    /// </summary>
+    public static void EnsureValid(AgentOptions agent, HostLimits limits, MongoAuditOptions options)
+    {
+        List<string> failures = FindFailures(agent, limits, options);
+        if (failures.Count > 0)
+            throw new OptionsValidationException(MongoAuditOptions.Section, typeof(MongoAuditOptions), failures);
+    }
+
+    /// <summary>Every check that fails, each naming its key; none while the store in use is another.</summary>
+    private static List<string> FindFailures(AgentOptions agent, HostLimits limits, MongoAuditOptions options)
+    {
         List<string> failures = [];
+        if (agent.AuditStore != AuditStoreKind.Mongo) return failures;
+
         if (options.Url is null)
             failures.Add(MessageText.Format(MongoAuditErrorMessage.UrlMissing));
         else if (!IsReadable(options.Url))
@@ -43,23 +61,26 @@ internal sealed class MongoAuditChecks(IOptions<AgentOptions> agent, IOptions<En
             failures.Add(MessageText.Format(MongoAuditErrorMessage.WriterLeaseOutOfRange, lease));
         }
 
-        int months = limits.Value.Host.AuditRetentionMonths;
+        int months = limits.AuditRetentionMonths;
         if (months != 0)
             failures.Add(MessageText.Format(MongoAuditErrorMessage.RetentionBesideMongo,
                 new RetentionBesideMongoHoles(months)));
 
-        return failures.Count == 0 ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(failures);
+        return failures;
     }
 
-    /// <summary>Whether the driver reads this address, as the store will read it.</summary>
-    private static bool IsReadable(string url)
+    /// <summary>
+    /// Whether the driver reads this address and its client's settings, as the store will; whatever the driver throws
+    /// is a no, since its message may repeat the address whole.
+    /// </summary>
+    public static bool IsReadable(string? url)
     {
         try
         {
-            MongoUrl.Create(url);
+            MongoClientSettings.FromUrl(MongoUrl.Create(url));
             return true;
         }
-        catch (MongoConfigurationException)
+        catch (Exception)
         {
             return false;
         }

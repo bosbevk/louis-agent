@@ -1,5 +1,7 @@
 using LouisAgent.Core.Audit.Mongo.Config;
+using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Choices;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Hosting.Audit;
 using LouisAgent.Core.Hosting.Builder;
@@ -27,6 +29,16 @@ public static class MongoAuditPart
         SettingsSection.Bind<MongoAuditOptions, MongoAuditChecks>(agent.Services, MongoAuditOptions.Section);
         MongoAuditOptions options = MongoAuditOptions.From(agent.Configuration);
         return agent.AuditStore(new AuditStoreOpener(AuditStoreKind.Mongo,
-            (_, limits) => MongoAuditStore.Create(options, TimeProvider.System, limits)));
+            (settings, limits) => CheckAndOpen(settings, limits, options)));
+    }
+
+    /// <summary>
+    /// Refuses settings the checks refuse before anything is opened or written, since a program may open its record
+    /// before the host checks its options; then opens the store.
+    /// </summary>
+    private static MongoAuditStore CheckAndOpen(AgentOptions settings, HostLimits limits, MongoAuditOptions options)
+    {
+        MongoAuditChecks.EnsureValid(settings, limits, options);
+        return MongoAuditStore.Create(options, TimeProvider.System, limits);
     }
 }

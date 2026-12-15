@@ -23,8 +23,8 @@ namespace LouisAgent.Core.Audit.Mongo.IntegrationTests.Writers;
 /// A writer's own clock is faked where the test needs it to stand still or jump, since the database's can't be. The
 /// paused writer reaches the server through a network of its own, so it is a writer of its own in this process.
 /// </remarks>
-[TestFixture("AUDIT_MONGO_TEST_URL")]
-[TestFixture("AUDIT_DOCUMENTDB_TEST_URL")]
+[TestFixture("AUDIT_MONGO_TEST__URL")]
+[TestFixture("AUDIT_DOCUMENTDB_TEST__URL")]
 [Category("Integration")]
 public class WriterLeaseTests(string setting)
 {
@@ -134,6 +134,48 @@ public class WriterLeaseTests(string setting)
     }
 
     /// <summary>
+    /// A writer whose renewals fail while its insert's answer is held past half its lease, by its own clock, is refused
+    /// once the line is in, and the sink stops, the line in the collection.
+    /// </summary>
+    [Test]
+    public async Task AWriterWhoseLeaseLapsesWhileItsAnswerIsHeld_IsRefusedOnceTheLineIsIn()
+    {
+        var clock = new FakeTimeProvider();
+        MongoAuditStore store = MongoAuditStore.Create(Network.Through(Database.Url), clock, Limits);
+        var sink = new ChainedAuditSink(store);
+        Network.HoldTheNextAnswer();
+        Network.LoseTheWritersUpdates();
+
+        Task write = sink.WriteAsync(End("op-1"), CancellationToken.None);
+        await UntilALineLandsAsync();
+        clock.Advance(TimeSpan.FromSeconds(16));
+        Network.Release();
+
+        var refused = Assert.CatchAsync<AuditUnavailableException>(() => write);
+        long lines = await Database.Lines.CountDocumentsAsync(Filter.Empty);
+        Assert.Multiple(() =>
+        {
+            Assert.That(refused?.Message, Does.Contain("renewed no lease within 00:00:15"));
+            Assert.That(lines, Is.EqualTo(1));
+            Assert.That(sink.EnsureReady, Throws.InstanceOf<AuditUnavailableException>());
+        });
+    }
+
+    /// <summary>A renewal the server never answers ends within half the lease, so the timer's next one can be sent.</summary>
+    [Test]
+    public async Task ARenewalTheServerNeverAnswers_EndsWithinHalfTheLease()
+    {
+        var options = Network.Through(Database.Url) with { WriterLease = ShortestLease };
+        MongoAuditStore store = MongoAuditStore.Create(options, TimeProvider.System, Limits);
+        Network.StallTheNextUpdate(WritersCollection);
+
+        Task renewal = store.ProcessWriter.Lease.RenewAsync();
+        Task finished = await Task.WhenAny(renewal, Task.Delay(ShortestLease * 2));
+
+        Assert.That(finished, Is.SameAs(renewal), "the renewal was still waiting");
+    }
+
+    /// <summary>
     /// A writer whose renewals succeed keeps writing once more than half its first lease has passed, by its own clock.
     /// </summary>
     [Test]
@@ -185,6 +227,13 @@ public class WriterLeaseTests(string setting)
             Assert.That(lines[3].Envelope.Previous, Is.EqualTo(lines[2].Envelope.Hash));
             Assert.That(pausedsDocument?[Revoked].AsBoolean, Is.True);
         });
+    }
+
+    /// <summary>Waits, a few seconds at most, until the collection holds a line.</summary>
+    private async Task UntilALineLandsAsync()
+    {
+        for (int tries = 0; tries < 50 && await Database.Lines.CountDocumentsAsync(Filter.Empty) == 0; tries++)
+            await Task.Delay(TimeSpan.FromMilliseconds(100));
     }
 
     /// <summary>The test's database.</summary>

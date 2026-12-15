@@ -8,15 +8,15 @@ namespace LouisAgent.Core.Audit.Mongo.IntegrationTests.Proof;
 /// <summary>
 /// The store's own user, whose role allows finding and inserting lines and finding, inserting and updating writers,
 /// and nothing else: it writes and reads what the store needs, makes the start check's two reads, and can't list
-/// indexes, rewrite or delete a line, or make an index. Proved on MongoDB only, where its variable names a server:
-/// DocumentDB Local stores no collection-scoped privilege, so the role on DocumentDB is proved by hand on Azure. The
-/// role and the user are made in <c>admin</c>, as the person's setup makes them, and dropped after each test.
+/// indexes, rewrite or delete a line, or make an index. Proved on MongoDB where its variable names a server, the role
+/// and the user made in <c>admin</c> as the setup makes them and dropped after each test; it isn't proved on DocumentDB
+/// here, and on Azure it is checked by hand before a host there writes.
 /// </summary>
 [Category("Integration")]
 public class StoreUserProofTests
 {
     /// <summary>The setting that names the MongoDB the tests run against.</summary>
-    private const string Setting = "AUDIT_MONGO_TEST_URL";
+    private const string Setting = "AUDIT_MONGO_TEST__URL";
 
     /// <summary>The server's word for a command the user's role doesn't allow.</summary>
     private const string Unauthorized = "Unauthorized";
@@ -27,6 +27,9 @@ public class StoreUserProofTests
     private IMongoDatabase _asUser = null!;
     private StoreUser? _user;
 
+    /// <summary>
+    /// A database of the test's own with the setup's two collections and index, and the store's user signed in to it.
+    /// </summary>
     [SetUp]
     public async Task SetUp()
     {
@@ -42,6 +45,7 @@ public class StoreUserProofTests
         _asUser = _userClient.GetDatabase(name);
     }
 
+    /// <summary>Lets the user's client go, drops the user and its role, then the test's database.</summary>
     [TearDown]
     public async Task TearDown()
     {
@@ -87,11 +91,12 @@ public class StoreUserProofTests
         Assert.That(found.Select(line => line["_id"].AsInt64), Is.EqualTo(new[] { 1L }));
     }
 
-    /// <summary>The store's user sees the lines when it lists the collections by their name.</summary>
+    /// <summary>The store's user sees the lines and the writers when it lists the collections by their names.</summary>
     [Test]
-    public async Task TheStoresUser_SeesTheLines_WhenItListsTheCollections()
+    public async Task TheStoresUser_SeesBothCollections_WhenItListsThem()
     {
-        Assert.That(await ListTheLinesAsync(_asUser), Is.EqualTo(new[] { LinesCollection }));
+        Assert.That(await ListTheCollectionsAsync(_asUser, [LinesCollection, WritersCollection]),
+            Is.EquivalentTo(new[] { LinesCollection, WritersCollection }));
     }
 
     /// <summary>The store's user is refused the list of the lines' indexes, while it may insert a line.</summary>

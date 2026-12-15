@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using LouisAgent.Abstractions.Tools;
 
 namespace LouisAgent.Core.Tests.Abstractions;
@@ -6,7 +7,7 @@ namespace LouisAgent.Core.Tests.Abstractions;
 /// A child process the agent starts never sees the host's settings, the cloud's secrets or a variable named for a
 /// key, and keeps what its tools need to run.
 /// </summary>
-public class ChildEnvironmentTests
+public partial class ChildEnvironmentTests
 {
     /// <summary>Every host setting, a cloud secret and a variable named for a secret are withheld.</summary>
     [TestCase("Api__ApiKey")]
@@ -52,4 +53,30 @@ public class ChildEnvironmentTests
 
         Assert.That(environment.Keys, Is.EquivalentTo(new[] { "PATH" }));
     }
+
+    /// <summary>
+    /// CI's addresses of the audit store's test databases, which carry a user and a password, are named so that the
+    /// integration tests' children never see them.
+    /// </summary>
+    [Test]
+    public void CisAuditTestAddresses_AreWithheld()
+    {
+        string[] workflow = File.ReadAllLines(Path.Combine(TestPaths.RepoRoot, ".github/workflows/ci.yml"));
+
+        string[] names =
+        [
+            .. workflow.Select(line => AuditTestAddress().Match(line)).Where(found => found.Success)
+                .Select(found => found.Groups["name"].Value)
+        ];
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(names, Has.Length.EqualTo(2), "the audit store's two test addresses");
+            Assert.That(names.Where(name => !ChildEnvironment.IsWithheld(name)), Is.Empty);
+        });
+    }
+
+    /// <summary>A workflow line that sets an audit test variable to an address holding a user and a password.</summary>
+    [GeneratedRegex(@"^\s*(?<name>AUDIT_\w+):\s*mongodb://[^@\s]+@")]
+    private static partial Regex AuditTestAddress();
 }

@@ -27,7 +27,7 @@ public enum MongoAuditErrorMessage
     WriterIndexMissing,
 
     [Description("""
-        mongosh "<the admin's address>/{Database}" --eval "var format='{Format}', user='<store user>'" --file src/engine/LouisAgent.Core.Audit.Mongo/Setup/audit-mongo-setup.js
+        mongosh "<the admin's address>/{Database}" --eval "var format='{Format}', user='<store user>'" --file src/engine/LouisAgent.Core.Audit.Mongo/Setup/audit-mongo-setup.js from a clone of the repository
         """)]
     [Holes(typeof(SetupCommandHoles))]
     SetupCommand,
@@ -45,7 +45,7 @@ public enum MongoAuditErrorMessage
     EndNotALine,
 
     [Description("""
-        The audit record at {Where} may or may not hold line {Sequence}: the answer to its insert was lost, and the line couldn't be read back within {Wait}, as Limits:Host:AuditLockTimeout allows, so nothing more is written after it
+        The audit record at {Where} may or may not hold line {Sequence}: the answer to its insert was lost, and it wasn't found at its place, or couldn't be read back, within {Wait}, as Limits:Host:AuditLockTimeout allows, so nothing more is written after it
         """)]
     [Holes(typeof(LineNotReadBackHoles))]
     LineNotReadBack,
@@ -67,6 +67,18 @@ public enum MongoAuditErrorMessage
         """)]
     [Holes(typeof(WriterUnreadableHoles))]
     WriterUnreadable,
+
+    [Description("""
+        Recovery wrote nothing at {Where}: the other writers and their lines weren't read within {Wait}, as Limits:Host:AuditLockTimeout allows, so which writers are gone and which of their calls are open is unknown
+        """)]
+    [Holes(typeof(RecoveryTimedOutHoles))]
+    RecoveryTimedOut,
+
+    [Description("""
+        Recovery at {Where} ended the gone writers' open calls as unknown, but couldn't raise their checkpoints within {Wait}, as Limits:Host:AuditLockTimeout allows; the next open reads their lines again and ends none of those calls twice
+        """)]
+    [Holes(typeof(CheckpointsNotRaisedHoles))]
+    CheckpointsNotRaised,
 
     [Description("""
         AuditMongo:Url isn't set, and Agent:AuditStore is mongo: the audit record needs the address of its database, signing in as the store's own user, given only through the environment as AuditMongo__Url

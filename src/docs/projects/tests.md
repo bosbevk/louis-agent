@@ -33,8 +33,8 @@ CI (`.github/workflows/ci.yml`) runs on Ubuntu, on each pull request and each me
 solution with `--filter "Category!=Integration"`, then with `--filter "Category=Integration"` and
 `INTEGRATION_REQUIRED=1`. For those it starts two database engines beside the job: MongoDB 7.0, and DocumentDB
 Local, the open-source engine behind Azure DocumentDB, at a pinned tag, waiting until its log says it is ready. The
-MongoDB audit store's tests run on each, one where `AUDIT_MONGO_TEST_URL` names a server and one where
-`AUDIT_DOCUMENTDB_TEST_URL` does, so a store that works on one engine and not the other fails the job.
+MongoDB audit store's tests run on each, one where `AUDIT_MONGO_TEST__URL` names a server and one where
+`AUDIT_DOCUMENTDB_TEST__URL` does, so a store that works on one engine and not the other fails the job.
 
 Two ratchets in `LouisAgent.Core.Tests/Categories/` keep this honest. `IntegrationTestsAreMarkedTests` checks that a test that
 asks for the outside, or uses a process, Mongo or the runner, is marked, with no raw skip. `IntegrationPlacementTests`

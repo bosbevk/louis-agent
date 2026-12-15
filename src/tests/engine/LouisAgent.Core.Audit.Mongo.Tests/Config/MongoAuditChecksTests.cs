@@ -41,12 +41,17 @@ public class MongoAuditChecksTests
         Assert.That(() => Bound(("Agent:AuditStore", "mongo"), ("AuditMongo:Url", "  ")),
             Throws.TypeOf<OptionsValidationException>().With.Message.Contains("AuditMongo:Url isn't set"));
 
-    /// <summary>An address the driver can't read stops the start, naming its key and never its user or password.</summary>
-    [Test]
-    public void Mongo_WithAnUnreadableUrl_StopsTheStart_NamingTheKey_ButNotTheUserOrPassword()
+    /// <summary>
+    /// An address the driver can't read stops the start, naming its key and never its user or password: a port that
+    /// isn't one, a password's slash unescaped, and a write concern the driver refuses.
+    /// </summary>
+    [TestCase(UnreadableUrl)]
+    [TestCase($"mongodb://auditor:{Secret}/x@db.example:27017/audit")]
+    [TestCase($"mongodb://auditor:{Secret}@db.example:27017/audit?w=-1")]
+    public void Mongo_WithAnUnreadableUrl_StopsTheStart_NamingTheKey_ButNotTheUserOrPassword(string url)
     {
         var refused = Assert.Throws<OptionsValidationException>(() =>
-            Bound(("Agent:AuditStore", "mongo"), ("AuditMongo:Url", UnreadableUrl)))!;
+            Bound(("Agent:AuditStore", "mongo"), ("AuditMongo:Url", url)))!;
 
         Assert.Multiple(() =>
         {

@@ -9,17 +9,20 @@ namespace LouisAgent.Core.Audit.Mongo.IntegrationTests.Processes;
 
 /// <summary>
 /// Recovery across processes on one collection, on MongoDB and on DocumentDB, each where its variable names a server:
-/// two writers that never opened each hold an effect's start; while both run neither start is ended, and once one is
-/// killed, a writer opening after its lease has ended revokes it and ends its start alone as unknown, once. Only the
-/// leases, judged by the database's clock, say which is which.
+/// writers that never opened each hold an effect's start, and a writer opening at once waits out their leases, so a
+/// killed one's start alone is ended unknown in that one open, and a live one's is left. Only the leases, judged by the
+/// database's clock, say which is which.
 /// </summary>
-[TestFixture("AUDIT_MONGO_TEST_URL")]
-[TestFixture("AUDIT_DOCUMENTDB_TEST_URL")]
+[TestFixture("AUDIT_MONGO_TEST__URL")]
+[TestFixture("AUDIT_DOCUMENTDB_TEST__URL")]
 [Category("Integration")]
 public class RecoveryAcrossProcessesTests(string setting)
 {
-    /// <summary>How long an open that ends nothing waits before it asks again.</summary>
-    private static readonly TimeSpan Retry = TimeSpan.FromMilliseconds(250);
+    /// <summary>The lease the test host's writers hold.</summary>
+    private static readonly TimeSpan Lease = TimeSpan.FromSeconds(5);
+
+    /// <summary>What the open may take beyond the lease it waits out, for the database's round trips.</summary>
+    private static readonly TimeSpan Margin = TimeSpan.FromSeconds(2);
 
     /// <summary>The test's own database.</summary>
     private AuditDatabase? _database;
@@ -43,9 +46,12 @@ public class RecoveryAcrossProcessesTests(string setting)
         _folder?.Delete(recursive: true);
     }
 
-    /// <summary>A live writer's start is left; a killed writer's start alone is ended unknown, once.</summary>
+    /// <summary>
+    /// A writer killed holding a start has it ended unknown by a host that opens at once, in that one open, and a live
+    /// writer's start is left.
+    /// </summary>
     [Test]
-    public async Task AKilledWritersStart_IsEndedUnknownAfterItsLease_AndALiveOnesLeft()
+    public async Task AKilledWritersStart_IsEndedUnknownByTheOpenRightAfter_AndALiveOnesLeft()
     {
         string go = Path.Combine(_folder!.FullName, "go");
         using Process killed = MongoWriterProcess.Start(setting, Database.Url, 1, "killed", go, holds: true);
@@ -55,18 +61,17 @@ public class RecoveryAcrossProcessesTests(string setting)
             await File.WriteAllTextAsync(go, "");
             await MongoWriterProcess.WrittenAsync(killed);
             await MongoWriterProcess.WrittenAsync(alive);
+            await MongoWriterProcess.KilledAsync(killed);
             var store = MongoAuditStore.Create(Database.Options, TimeProvider.System, new HostLimits());
             var sink = new ChainedAuditSink(store);
 
-            int whileBothLive = await sink.OpenAsync(CancellationToken.None);
-            await MongoWriterProcess.KilledAsync(killed);
-            int onceGone = await RecoveredOnceGoneAsync(sink);
+            int onceGone = await sink.OpenAsync(CancellationToken.None);
             int again = await sink.OpenAsync(CancellationToken.None);
 
             var summaries = await SummariesAsync(Database);
             Assert.Multiple(() =>
             {
-                Assert.That((whileBothLive, onceGone, again), Is.EqualTo((0, 1, 0)));
+                Assert.That((onceGone, again), Is.EqualTo((1, 0)));
                 Assert.That(summaries[^1], Is.EqualTo((store.Writer, "killed-1", (AuditStage?)AuditStage.Ended,
                     (AuditOutcome?)AuditOutcome.Unknown)));
                 Assert.That(summaries.Count(summary => summary.Item2 == "alive-1"), Is.EqualTo(1));
@@ -79,22 +84,38 @@ public class RecoveryAcrossProcessesTests(string setting)
         }
     }
 
-    /// <summary>The test's database.</summary>
-    private AuditDatabase Database => _database!;
-
     /// <summary>
-    /// Opens again and again until a start is ended or the patience runs out: the killed writer's lease ends by the
-    /// database's clock some seconds after it dies, and an open before then ends nothing and writes nothing.
+    /// A live writer holding a start is left alone, and the open waits out what its lease has left, which a writer
+    /// renewing at half its lease keeps between half a lease and one, and never longer.
     /// </summary>
-    private static async Task<int> RecoveredOnceGoneAsync(ChainedAuditSink sink)
+    [Test]
+    public async Task ALiveWriter_IsLeftAlone_AndDelaysTheOpenByAtMostOneLease()
     {
-        var waited = Stopwatch.StartNew();
-        while (true)
+        string go = Path.Combine(_folder!.FullName, "go");
+        using Process alive = MongoWriterProcess.Start(setting, Database.Url, 1, "alive", go, holds: true);
+        try
         {
-            int ended = await sink.OpenAsync(CancellationToken.None);
-            if (ended > 0 || waited.Elapsed > MongoWriterProcess.Patience) return ended;
+            await File.WriteAllTextAsync(go, "");
+            await MongoWriterProcess.WrittenAsync(alive);
+            var sink = new ChainedAuditSink(MongoAuditStore.Create(Database.Options, TimeProvider.System,
+                new HostLimits()));
 
-            await Task.Delay(Retry);
+            var opening = Stopwatch.StartNew();
+            int ended = await sink.OpenAsync(CancellationToken.None);
+            TimeSpan took = opening.Elapsed;
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(ended, Is.Zero);
+                Assert.That(took, Is.InRange(Lease / 2 - Margin, Lease + Margin));
+            });
+        }
+        finally
+        {
+            await MongoWriterProcess.KilledAsync(alive);
         }
     }
+
+    /// <summary>The test's database.</summary>
+    private AuditDatabase Database => _database!;
 }

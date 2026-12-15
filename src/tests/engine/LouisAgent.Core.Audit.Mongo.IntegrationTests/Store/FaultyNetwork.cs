@@ -3,6 +3,7 @@ using System.Collections.Concurrent;
 using System.Net;
 using System.Net.Sockets;
 using LouisAgent.Core.Audit.Mongo.Lines;
+using LouisAgent.Core.Audit.Mongo.Writers;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using MongoDB.Driver;
@@ -11,12 +12,13 @@ namespace LouisAgent.Core.Audit.Mongo.IntegrationTests.Store;
 
 /// <summary>
 /// The network between a store and its server, which carries every message as it is, but fails the next insert of a
-/// line the way a real network or server can: the insert lost on its way, its answer lost on the way back, its answer
-/// a write-concern timeout, or its answer lost and the server out of reach from then on.
+/// line the way a real network or server can (lost on its way, its answer lost, its answer a write-concern timeout, or
+/// its answer lost and the server gone), or holds the next find or update of a collection unanswered, as a stalled
+/// server does.
 /// </summary>
 /// <remarks>
-/// Proxy: it reads MongoDB's wire protocol only far enough to find a line's insert and the answer to it, so the store
-/// and its driver meet the failure exactly as they would on a real network, with nothing of the store replaced.
+/// Proxy: it reads MongoDB's wire protocol only far enough to find a command and the answer to it, so the store and
+/// its driver meet the failure exactly as they would on a real network, with nothing of the store replaced.
 /// </remarks>
 /// <seealso href="https://www.mongodb.com/docs/manual/reference/mongodb-wire-protocol/">MongoDB's wire protocol</seealso>
 internal sealed class FaultyNetwork : IAsyncDisposable
@@ -30,6 +32,15 @@ internal sealed class FaultyNetwork : IAsyncDisposable
     /// <summary>Where a command's body starts: after the header, its flags and its section's kind.</summary>
     private const int BodyStart = HeaderLength + 4 + 1;
 
+    /// <summary>What a check hands back for a message it holds: passed on to neither end, its connection kept open.</summary>
+    private static readonly byte[] Held = new byte[1];
+
+    /// <summary>What a check hands back for an insert it delivers to the server only once the test releases it.</summary>
+    private static readonly byte[] DeliveredOnRelease = new byte[1];
+
+    /// <summary>What a check hands back for an answer it passes on to the store only once the test releases it.</summary>
+    private static readonly byte[] AnsweredOnRelease = new byte[1];
+
     private readonly TcpListener _listener = new(IPAddress.Loopback, 0);
     private readonly MongoServerAddress _server;
     private readonly CancellationTokenSource _closing = new();
@@ -39,6 +50,13 @@ internal sealed class FaultyNetwork : IAsyncDisposable
     private Fault? _next;
     private Action _meanwhile = () => { };
     private (int Request, Fault Fault)? _answerToFail;
+    private (string Command, string Collection)? _commandToHold;
+    private bool _holdingInserts;
+    private bool _oneInsertHeld;
+    private bool _holdingTheNextAnswer;
+    private int? _answerToHold;
+    private volatile bool _losingWritersUpdates;
+    private readonly TaskCompletionSource _released = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private volatile bool _gone;
 
     /// <summary>Starts carrying connections to the server on a port of its own.</summary>
@@ -100,6 +118,49 @@ internal sealed class FaultyNetwork : IAsyncDisposable
         lock (_gate) _next = Fault.ServerGone;
     }
 
+    /// <summary>
+    /// The next find of this collection never reaches the server and is never answered, its connection held open, as
+    /// a stalled server leaves it; only the driver giving up on it, or the network closing, ends the wait.
+    /// </summary>
+    public void StallTheNextFind(string collection)
+    {
+        lock (_gate) _commandToHold = ("find", collection);
+    }
+
+    /// <summary>The next update of this collection is held the same way.</summary>
+    public void StallTheNextUpdate(string collection)
+    {
+        lock (_gate) _commandToHold = ("update", collection);
+    }
+
+    /// <summary>
+    /// The next line's insert is taken and its connection cut on the store's side, while the server's side keeps it
+    /// until <see cref="Release"/>; every line insert after it, until then, is lost on its way.
+    /// </summary>
+    public void HoldTheLineInsertsUntilReleased()
+    {
+        lock (_gate) _holdingInserts = true;
+    }
+
+    /// <summary>
+    /// The next line's insert reaches the server, and its answer is kept from the store until <see cref="Release"/>,
+    /// as a slow network keeps it.
+    /// </summary>
+    public void HoldTheNextAnswer()
+    {
+        lock (_gate) _holdingTheNextAnswer = true;
+    }
+
+    /// <summary>Every update of the writers' documents from now on is lost on its way, so no lease is renewed.</summary>
+    public void LoseTheWritersUpdates() => _losingWritersUpdates = true;
+
+    /// <summary>Delivers the held insert to the server, or the held answer to the store, and lets what follows through.</summary>
+    public void Release()
+    {
+        lock (_gate) _holdingInserts = false;
+        _released.TrySetResult();
+    }
+
     /// <summary>The server is out of reach from now on: every connection is cut, and none gets through again.</summary>
     public void GoAwayNow() => _ = CutEverything();
 
@@ -154,18 +215,21 @@ internal sealed class FaultyNetwork : IAsyncDisposable
                 await cut.CancelAsync();
                 await Task.WhenAll(sent, answered);
             }
-            catch (Exception ended) when (ended is OperationCanceledException or IOException or SocketException)
+            catch (Exception ended) when (ended is OperationCanceledException or IOException or SocketException
+                                              or ObjectDisposedException)
             {
-                // The connection was cut, by the fault, by one of its ends or by the network closing.
+                // The connection was cut, by the fault, by one of its ends or by the network closing; an answer to a
+                // delivered insert finds the store's end already gone.
             }
         }
     }
 
     /// <summary>
-    /// Passes each whole message from one end to the other as the check lets it, until one end closes or the check
-    /// cuts the connection by answering nothing.
+    /// Passes each whole message from one end to the other as the check lets it, until one end closes, the check cuts
+    /// the connection by answering nothing, it holds the message until the connection is cut, or it delivers the
+    /// message once released, the sending end cut first.
     /// </summary>
-    private static async Task PumpAsync(Stream from, Stream to, Func<byte[], byte[]?> check, CancellationToken cut)
+    private async Task PumpAsync(Stream from, Stream to, Func<byte[], byte[]?> check, CancellationToken cut)
     {
         var length = new byte[4];
         while (true)
@@ -177,18 +241,53 @@ internal sealed class FaultyNetwork : IAsyncDisposable
 
             byte[]? passed = check(message);
             if (passed is null) return;
+            if (ReferenceEquals(passed, DeliveredOnRelease))
+            {
+                await DeliverOnReleaseAsync(from, to, message, cut);
+                return;
+            }
+
+            if (ReferenceEquals(passed, Held)) await Task.Delay(Timeout.Infinite, cut);
+            if (ReferenceEquals(passed, AnsweredOnRelease))
+            {
+                await _released.Task.WaitAsync(cut);
+                passed = message;
+            }
+
             await to.WriteAsync(passed, cut);
         }
     }
 
-    /// <summary>A message on its way to the server, the next line's insert failed as told.</summary>
+    /// <summary>
+    /// Cuts the store's end, so its driver counts the answer lost, then sends the message on the server's end once
+    /// released and keeps that end open until the answer comes back, so the server makes the write.
+    /// </summary>
+    private async Task DeliverOnReleaseAsync(Stream store, Stream server, byte[] message, CancellationToken cut)
+    {
+        await store.DisposeAsync();
+        await _released.Task.WaitAsync(cut);
+        await server.WriteAsync(message, cut);
+        await Task.Delay(Timeout.Infinite, cut);
+    }
+
+    /// <summary>A message on its way to the server, the command to hold held, and the next line's insert failed as told.</summary>
     private byte[]? Sent(byte[] message)
     {
         if (_gone) return null;
-        if (!IsLineInsert(message)) return message;
+        if (TakeTheCommandToHold(message)) return Held;
+        if (_losingWritersUpdates && IsCommand(message, "update", WriterDocument.Collection)) return null;
+        if (!IsCommand(message, "insert", AuditLineDocument.Collection)) return message;
 
         lock (_gate)
         {
+            if (_holdingInserts) return TakeTheInsertToHold();
+            if (_holdingTheNextAnswer)
+            {
+                _holdingTheNextAnswer = false;
+                _answerToHold = BinaryPrimitives.ReadInt32LittleEndian(message.AsSpan(4));
+                return message;
+            }
+
             if (_next is not { } fault) return message;
             _next = null;
             if (fault != Fault.InsertLost)
@@ -202,6 +301,14 @@ internal sealed class FaultyNetwork : IAsyncDisposable
         return null;
     }
 
+    /// <summary>The first insert while inserts are held, delivered once released; every one after it, lost.</summary>
+    private byte[]? TakeTheInsertToHold()
+    {
+        if (_oneInsertHeld) return null;
+        _oneInsertHeld = true;
+        return DeliveredOnRelease;
+    }
+
     /// <summary>A message on its way back from the server, the answer to a failed insert failed as told.</summary>
     private byte[]? Answered(byte[] message)
     {
@@ -210,6 +317,12 @@ internal sealed class FaultyNetwork : IAsyncDisposable
         Fault fault;
         lock (_gate)
         {
+            if (_answerToHold == answers)
+            {
+                _answerToHold = null;
+                return AnsweredOnRelease;
+            }
+
             if (_answerToFail is not { } failing || failing.Request != answers) return message;
             (_answerToFail, fault) = (null, failing.Fault);
         }
@@ -230,15 +343,26 @@ internal sealed class FaultyNetwork : IAsyncDisposable
         return null;
     }
 
-    /// <summary>Whether a message is a command to insert into the lines' collection.</summary>
-    private static bool IsLineInsert(byte[] message)
+    /// <summary>Whether a message is the command to hold, which it then no longer is.</summary>
+    private bool TakeTheCommandToHold(byte[] message)
+    {
+        lock (_gate)
+        {
+            if (_commandToHold is not { } held || !IsCommand(message, held.Command, held.Collection)) return false;
+            _commandToHold = null;
+            return true;
+        }
+    }
+
+    /// <summary>Whether a message is this command on this collection, such as an insert into the lines.</summary>
+    private static bool IsCommand(byte[] message, string command, string collection)
     {
         if (BinaryPrimitives.ReadInt32LittleEndian(message.AsSpan(12)) != CommandMessage) return false;
         if (message[BodyStart - 1] != 0) return false;
 
         BsonDocument body = BodyOf(message);
-        return body.ElementCount > 0 &&
-               body.GetElement(0) is { Name: "insert", Value: BsonString { Value: AuditLineDocument.Collection } };
+        return body.ElementCount > 0 && body.GetElement(0) is var first && first.Name == command &&
+               first.Value is BsonString name && name.Value == collection;
     }
 
     /// <summary>

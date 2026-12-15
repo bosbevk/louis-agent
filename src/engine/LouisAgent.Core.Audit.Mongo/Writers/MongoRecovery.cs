@@ -21,10 +21,11 @@ namespace LouisAgent.Core.Audit.Mongo.Writers;
 /// there has no end of its own are the lines read on from it, to find an end any writer wrote.
 /// </summary>
 /// <remarks>
-/// The ends pair with their starts by operation, whoever wrote them, through core's <see cref="OpenCalls{TPosition}"/>,
-/// as the file store's recovery pairs them; a writer's checkpoint is raised only after its starts' unknown ends are in,
-/// so recovery that stops half-way ends nothing twice the next time.
+/// Idempotent Consumer with a checkpoint: a writer's checkpoint is raised only after its starts' unknown ends are in,
+/// and the ends pair with their starts by operation, whoever wrote them, through core's
+/// <see cref="OpenCalls{TPosition}"/>, so recovery that stops half-way ends nothing twice the next time.
 /// </remarks>
+/// <seealso href="https://learn.microsoft.com/azure/architecture/patterns/idempotent-consumer">Microsoft: the Idempotent Consumer pattern</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0144-auditable-tool-execution.md">ADR 0144: auditable tool execution</seealso>
 internal sealed class MongoRecovery
 {
@@ -52,8 +53,15 @@ internal sealed class MongoRecovery
     /// <summary>The last of each gone writer's lines read, its checkpoint once its starts are ended.</summary>
     private readonly Dictionary<string, long> _readThrough = new(StringComparer.Ordinal);
 
+    /// <summary>How long the reads, and then the checkpoints, may take, by the store's clock.</summary>
+    private readonly TimeSpan _wait;
+
+    /// <summary>The store's clock, which ends a wait that runs past the limit.</summary>
+    private readonly TimeProvider _clock;
+
     /// <summary>Holds the collections, read under a majority read and written under a majority, journaled write.</summary>
-    private MongoRecovery(IMongoCollection<AuditLineDocument> lines, string self, string where, TimeSpan wait)
+    private MongoRecovery(IMongoCollection<AuditLineDocument> lines, string self, string where, TimeSpan wait,
+        TimeProvider clock)
     {
         var concern = WriteConcern.WMajority.With(journal: true, wTimeout: wait);
         _lines = lines.WithReadConcern(ReadConcern.Majority);
@@ -61,50 +69,113 @@ internal sealed class MongoRecovery
             .WithReadConcern(ReadConcern.Majority).WithWriteConcern(concern);
         _self = self;
         _where = where;
+        _wait = wait;
+        _clock = clock;
     }
 
     /// <summary>The gone writers' starts with no end, in the order they were written.</summary>
     public IReadOnlyList<AuditEvent.ToolCall> Abandoned { get; private set; } = [];
 
     /// <summary>
-    /// Reads every other writer, revokes each whose lease has ended, and finds the open starts of every revoked one,
-    /// writing no line; a writer's document or a line that doesn't read stops it, naming which. A write waits at most
-    /// as long as the host's limit says.
+    /// Waits out the longest lease another writer not yet revoked still holds, so a writer that died just before is
+    /// gone by then; then reads every other writer, revokes each whose lease has ended, and finds the open starts of
+    /// every revoked one, writing no line, each read within the host's limit by the store's clock.
     /// </summary>
     public static async Task<MongoRecovery> FindAsync(IMongoCollection<AuditLineDocument> lines, string self,
-        string where, TimeSpan wait)
+        string where, TimeSpan wait, TimeProvider clock)
     {
-        var recovery = new MongoRecovery(lines, self, where, wait);
-        await recovery.OthersAsync(Document.Empty);
-        await recovery.RevokeEndedAsync();
-        List<WriterDocument> revoked = await recovery.OthersAsync(Document.Eq(WriterDocument.RevokedField, true));
-        recovery.Abandoned = await recovery.OpenStartsAsync(revoked);
+        var recovery = new MongoRecovery(lines, self, where, wait, clock);
+        TimeSpan held = await recovery.WithinTheLimitAsync(recovery.MeasureLongestLeaseLeftAsync);
+        if (held > TimeSpan.Zero) await Task.Delay(held, clock);
+        recovery.Abandoned = await recovery.WithinTheLimitAsync(recovery.RevokeAndFindAsync);
         return recovery;
     }
 
     /// <summary>
     /// Raises each gone writer's checkpoint to the last of its lines read, never lowering it, once their starts' ends
-    /// are in.
+    /// are in; within a limit of its own, past which the record stops, since the ends are already in.
     /// </summary>
     public async Task SettleAsync()
     {
-        foreach ((string writer, long through) in _readThrough)
+        using var limit = new CancellationTokenSource(_wait, _clock);
+        try
         {
-            await _writers.UpdateOneAsync(Writer.Eq(document => document.Id, writer),
-                Builders<WriterDocument>.Update.Max(document => document.SettledThrough, through));
+            foreach ((string writer, long through) in _readThrough)
+            {
+                await _writers.UpdateOneAsync(Writer.Eq(document => document.Id, writer),
+                    Builders<WriterDocument>.Update.Max(document => document.SettledThrough, through),
+                    cancellationToken: limit.Token);
+            }
         }
+        catch (OperationCanceledException) when (limit.IsCancellationRequested)
+        {
+            // The ends are written, so this stops the record rather than refuse as if nothing were.
+            var notRaised = new CheckpointsNotRaisedHoles(_where, _wait);
+            throw new TimeoutException(MessageText.Format(MongoAuditErrorMessage.CheckpointsNotRaised, notRaised));
+        }
+    }
+
+    /// <summary>
+    /// The work within the host's limit by the store's clock, past which it stops with no line written, since
+    /// whether a writer is gone or which of its calls are open is then unknown.
+    /// </summary>
+    private async Task<T> WithinTheLimitAsync<T>(Func<CancellationToken, Task<T>> work)
+    {
+        using var limit = new CancellationTokenSource(_wait, _clock);
+        try
+        {
+            return await work(limit.Token);
+        }
+        catch (OperationCanceledException) when (limit.IsCancellationRequested)
+        {
+            var timedOut = new RecoveryTimedOutHoles(_where, _wait);
+            throw new AuditUnavailableException(MessageText.Format(MongoAuditErrorMessage.RecoveryTimedOut, timedOut));
+        }
+    }
+
+    /// <summary>
+    /// How long the longest lease of the other writers not yet revoked still runs, by the database's clock, never more
+    /// than the longest lease any of them holds; none when none runs. A document that doesn't read stops it first.
+    /// </summary>
+    private async Task<TimeSpan> MeasureLongestLeaseLeftAsync(CancellationToken limit)
+    {
+        List<WriterDocument> live = await ReadOtherWritersAsync(Document.Eq(WriterDocument.RevokedField, false), limit);
+        if (live.Count == 0) return TimeSpan.Zero;
+
+        var leaseEnd = new BsonDocument("$add",
+            new BsonArray { $"${WriterDocument.RenewedAtField}", $"${WriterDocument.LeaseField}" });
+        var leftOf = new BsonDocument("left", new BsonDocument("$subtract", new BsonArray { leaseEnd, "$$NOW" }));
+        var others = Writer.Ne(writer => writer.Id, _self) & Writer.Eq(writer => writer.Revoked, false);
+        BsonDocument? left = await _writers.Aggregate().Match(others).Project(leftOf)
+            .Sort(new BsonDocument("left", -1)).Limit(1).FirstOrDefaultAsync(limit);
+        double runs = Math.Min(left?["left"].ToDouble() ?? 0, live.Max(writer => writer.LeaseMs));
+        return runs > 0 ? TimeSpan.FromMilliseconds(runs) : TimeSpan.Zero;
+    }
+
+    /// <summary>
+    /// Reads every other writer, revokes each whose lease has ended, and finds the open starts of every revoked one,
+    /// writing no line; a writer's document or a line that doesn't read stops it, naming which.
+    /// </summary>
+    private async Task<IReadOnlyList<AuditEvent.ToolCall>> RevokeAndFindAsync(CancellationToken limit)
+    {
+        await ReadOtherWritersAsync(Document.Empty, limit);
+        await RevokeEndedAsync(limit);
+        List<WriterDocument> revoked =
+            await ReadOtherWritersAsync(Document.Eq(WriterDocument.RevokedField, true), limit);
+        return await FindOpenStartsAsync(revoked, limit);
     }
 
     /// <summary>
     /// Every other writer the filter names, each document read as it is and then whole, or the refusal naming one
     /// that doesn't read.
     /// </summary>
-    private async Task<List<WriterDocument>> OthersAsync(FilterDefinition<BsonDocument> which)
+    private async Task<List<WriterDocument>> ReadOtherWritersAsync(FilterDefinition<BsonDocument> which,
+        CancellationToken limit)
     {
         IMongoCollection<BsonDocument> raw = _writers.Database.GetCollection<BsonDocument>(WriterDocument.Collection)
             .WithReadConcern(ReadConcern.Majority);
         List<WriterDocument> read = [];
-        foreach (BsonDocument document in await raw.Find(Document.Ne("_id", _self) & which).ToListAsync())
+        foreach (BsonDocument document in await raw.Find(Document.Ne("_id", _self) & which).ToListAsync(limit))
         {
             if (!WriterDocument.TryRead(document, out WriterDocument? writer)) throw Unreadable(document);
             read.Add(writer);
@@ -116,21 +187,23 @@ internal sealed class MongoRecovery
     /// <summary>
     /// Revokes every other writer not yet revoked whose renewal and lease end before the database's own now.
     /// </summary>
-    private Task RevokeEndedAsync()
+    private Task RevokeEndedAsync(CancellationToken limit)
     {
         var leaseEnd = new BsonDocument("$add",
             new BsonArray { $"${WriterDocument.RenewedAtField}", $"${WriterDocument.LeaseField}" });
         var beforeNow = new BsonDocument("$expr", new BsonDocument("$lt", new BsonArray { leaseEnd, "$$NOW" }));
         var ended = Writer.Ne(writer => writer.Id, _self) & Writer.Eq(writer => writer.Revoked, false) &
                     new BsonDocumentFilterDefinition<WriterDocument>(beforeNow);
-        return _writers.UpdateManyAsync(ended, Builders<WriterDocument>.Update.Set(writer => writer.Revoked, true));
+        return _writers.UpdateManyAsync(ended, Builders<WriterDocument>.Update.Set(writer => writer.Revoked, true),
+            cancellationToken: limit);
     }
 
     /// <summary>
     /// The revoked writers' starts that no line after them ends: each one's own lines from after its checkpoint first,
     /// and only for a start with no end there, every line on from the oldest of them.
     /// </summary>
-    private async Task<IReadOnlyList<AuditEvent.ToolCall>> OpenStartsAsync(List<WriterDocument> revoked)
+    private async Task<IReadOnlyList<AuditEvent.ToolCall>> FindOpenStartsAsync(List<WriterDocument> revoked,
+        CancellationToken limit)
     {
         Dictionary<string, long> unended = new(StringComparer.Ordinal);
         foreach (WriterDocument writer in revoked)
@@ -140,7 +213,7 @@ internal sealed class MongoRecovery
                 writer.SettledThrough ?? 0);
             var throughTheWriterIndex = new FindOptions { Hint = AuditIndexes.WriterIndex };
             foreach (AuditLineDocument line in await _lines.Find(after, throughTheWriterIndex)
-                         .SortBy(line => line.Sequence).ToListAsync())
+                         .SortBy(line => line.Sequence).ToListAsync(limit))
             {
                 own.Read(RecordOf(line), line.Sequence);
                 _readThrough[writer.Id] = line.Sequence;
@@ -155,8 +228,8 @@ internal sealed class MongoRecovery
         OpenCalls<long> all = new();
         var onFromTheOldest = Line.Gte(line => line.Sequence, unended.Values.Min());
         using IAsyncCursor<AuditLineDocument> cursor =
-            await _lines.Find(onFromTheOldest).SortBy(line => line.Sequence).ToCursorAsync();
-        await cursor.ForEachAsync(line => all.Read(RecordOf(line), line.Sequence));
+            await _lines.Find(onFromTheOldest).SortBy(line => line.Sequence).ToCursorAsync(limit);
+        await cursor.ForEachAsync(line => all.Read(RecordOf(line), line.Sequence), limit);
         return [.. all.Starts.Select(open => open.Start).Where(start => unended.ContainsKey(start.Operation))];
     }
 

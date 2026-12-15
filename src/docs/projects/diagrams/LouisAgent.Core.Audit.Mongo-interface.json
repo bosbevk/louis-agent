@@ -61,7 +61,7 @@
         "name": "WriterLease",
         "kind": "internal",
         "members": [
-          "+Begin(writers, id, where, length, clock)",
+          "+Create(writers, id, where, length, clock)",
           "+EnsureHeld()",
           "+RenewAsync()"
         ]
@@ -71,9 +71,27 @@
         "name": "MongoRecovery",
         "kind": "internal",
         "members": [
-          "+FindAsync(lines, self, where, wait)",
+          "+FindAsync(lines, self, where, wait, clock)",
           "+Abandoned",
           "+SettleAsync()"
+        ]
+      },
+      {
+        "id": "placer",
+        "name": "AuditLinePlacer",
+        "kind": "internal",
+        "members": [
+          "+TryPlaceAsync(line, started) bool",
+          "+LimitFrom(started)",
+          "+TimedOut()"
+        ]
+      },
+      {
+        "id": "rights",
+        "name": "StoreRights",
+        "kind": "internal static class",
+        "members": [
+          "+SayAsync(database, where)"
         ]
       }
     ],
@@ -83,7 +101,10 @@
       { "from": "part", "to": "options", "kind": "uses", "word": "binds and checks" },
       { "from": "store", "to": "writer", "kind": "holds", "word": "shares" },
       { "from": "writer", "to": "lease", "kind": "holds" },
-      { "from": "store", "to": "recovery", "kind": "uses", "word": "at open" }
+      { "from": "store", "to": "recovery", "kind": "uses", "word": "at open" },
+      { "from": "store", "to": "placer", "kind": "holds", "word": "puts each line" },
+      { "from": "placer", "to": "writer", "kind": "uses", "word": "checks its lease" },
+      { "from": "store", "to": "rights", "kind": "uses", "word": "at start" }
     ]
   }
 }

@@ -17,8 +17,8 @@ namespace LouisAgent.Core.Audit.Mongo.IntegrationTests.Store;
 /// answer was a write-concern timeout, makes it again after another writer's line, and stops the record only when it
 /// can't read the place back in time.
 /// </summary>
-[TestFixture("AUDIT_MONGO_TEST_URL")]
-[TestFixture("AUDIT_DOCUMENTDB_TEST_URL")]
+[TestFixture("AUDIT_MONGO_TEST__URL")]
+[TestFixture("AUDIT_DOCUMENTDB_TEST__URL")]
 [Category("Integration")]
 public class LostAnswerTests(string setting)
 {
@@ -136,9 +136,93 @@ public class LostAnswerTests(string setting)
 
         Assert.Multiple(() =>
         {
-            Assert.That(stopped?.Message, Does.Contain("couldn't be read back within 00:00:02"));
+            Assert.That(stopped?.Message, Does.Contain("couldn't be read back, within 00:00:02"));
             Assert.That(sink.EnsureReady, Throws.InstanceOf<AuditUnavailableException>());
         });
+    }
+
+    /// <summary>
+    /// An insert whose answer is lost, its place read empty until the limit passes, stops the record, since the line
+    /// may still land; released, it lands at its place, alone, and the chain has no fork.
+    /// </summary>
+    [Test]
+    public async Task AnInsertNotFoundAtItsPlaceWithinTheLimit_StopsTheRecord_AndLandsAloneWhenReleased()
+    {
+        ChainedAuditSink sink = Sink(new HostLimits { AuditLockTimeout = TimeSpan.FromSeconds(2) });
+        Network.HoldTheLineInsertsUntilReleased();
+
+        var stopped = Assert.CatchAsync<AuditUnavailableException>(() =>
+            sink.WriteAsync(Record("op-1"), CancellationToken.None));
+        Network.Release();
+        List<BsonDocument> lines = await LinesOnceTheyLandAsync();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(stopped?.Message, Does.Contain("wasn't found at its place, or couldn't be read back"));
+            Assert.That(sink.EnsureReady, Throws.InstanceOf<AuditUnavailableException>());
+            Assert.That(lines.Select(line => line["_id"].ToInt64()), Is.EqualTo(new[] { 1L }));
+            Assert.That(Encoding.UTF8.GetString(Read(lines[0]).RecordBytes), Does.Contain("\"operation\":\"op-1\""));
+        });
+    }
+
+    /// <summary>
+    /// A read of the record's end the server never answers refuses the line within the limit, before any insert, and
+    /// the sink still takes calls.
+    /// </summary>
+    [Test]
+    public async Task AReadOfTheEndTheServerNeverAnswers_RefusesTheLineWithinTheLimit_BeforeAnyInsert()
+    {
+        var limits = new HostLimits { AuditLockTimeout = TimeSpan.FromSeconds(2) };
+        ChainedAuditSink sink = Sink(limits);
+        Network.StallTheNextFind(LinesCollection);
+
+        Task write = sink.WriteAsync(Record("op-1"), CancellationToken.None);
+        Task finished = await Task.WhenAny(write, Task.Delay(limits.AuditLockTimeout * 5));
+
+        long lines = await Database.Lines.CountDocumentsAsync(Filter.Empty);
+        Assert.Multiple(() =>
+        {
+            Assert.That(finished, Is.SameAs(write), "the write was still waiting");
+            Assert.That(write.Exception?.InnerException?.Message,
+                Does.Contain("found no place at the record's end within 00:00:02"));
+            Assert.That(lines, Is.Zero);
+            Assert.That(sink.EnsureReady, Throws.Nothing);
+        });
+    }
+
+    /// <summary>
+    /// An insert whose answer is held past the host's limit counts as lost, never waited on, and since the line may be
+    /// in, the record stops.
+    /// </summary>
+    [Test]
+    public async Task AnAnswerHeldPastTheLimit_CountsAsLost_AndTheRecordStops()
+    {
+        var limits = new HostLimits { AuditLockTimeout = TimeSpan.FromSeconds(2) };
+        ChainedAuditSink sink = Sink(limits);
+        Network.HoldTheNextAnswer();
+
+        Task write = sink.WriteAsync(Record("op-1"), CancellationToken.None);
+        Task finished = await Task.WhenAny(write, Task.Delay(limits.AuditLockTimeout * 5));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(finished, Is.SameAs(write), "the write was still waiting");
+            Assert.That(write.Exception?.InnerException?.Message, Does.Contain("may or may not hold line 1"));
+            Assert.That(sink.EnsureReady, Throws.InstanceOf<AuditUnavailableException>());
+        });
+    }
+
+    /// <summary>The database's lines once at least one has landed, read again for a few seconds until one has.</summary>
+    private async Task<List<BsonDocument>> LinesOnceTheyLandAsync()
+    {
+        for (int tries = 0; tries < 50; tries++)
+        {
+            List<BsonDocument> lines = await Database.ReadLinesAsync();
+            if (lines.Count > 0) return lines;
+            await Task.Delay(TimeSpan.FromMilliseconds(100));
+        }
+
+        return await Database.ReadLinesAsync();
     }
 
     /// <summary>The test's database.</summary>

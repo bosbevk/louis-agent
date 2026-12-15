@@ -47,12 +47,14 @@ if (holds)
     await Task.Delay(Timeout.Infinite);
 }
 
-// The file store in the folder the place names.
+/// <summary>The file store in the folder the place names.</summary>
 IAuditStore FileStore() =>
     AuditFileStore.Create(place, new OsFileLock(), new OsFolderSync(), TimeProvider.System, limits);
 
-// The MongoDB store at the address in the environment variable the place names, its writer's lease the shortest a
-// writer may have, so a test waits only seconds for a killed one to be gone.
+/// <summary>
+/// The MongoDB store at the address in the environment variable the place names, its writer's lease the shortest a
+/// writer may have, so a test waits only seconds for a killed one to be gone.
+/// </summary>
 IAuditStore MongoStore()
 {
     var options = new MongoAuditOptions

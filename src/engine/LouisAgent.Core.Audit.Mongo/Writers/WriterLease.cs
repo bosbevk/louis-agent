@@ -79,14 +79,14 @@ internal sealed class WriterLease
     /// Makes the writer's document, its renewal set by the database's clock, its lease length its own, and not
     /// revoked, under a majority, journaled write; then begins renewing it.
     /// </summary>
-    public static WriterLease Begin(IMongoCollection<WriterDocument> writers, string writer, string where,
+    public static WriterLease Create(IMongoCollection<WriterDocument> writers, string writer, string where,
         TimeSpan length, TimeProvider clock)
     {
         long sent = clock.GetTimestamp();
         var made = Update.CurrentDate(document => document.RenewedAt)
             .SetOnInsert(document => document.LeaseMs, (long)length.TotalMilliseconds)
             .SetOnInsert(document => document.Revoked, false);
-        Durably(writers, length).UpdateOne(Filter.Eq(document => document.Id, writer), made,
+        WithDurableWrites(writers, length).UpdateOne(Filter.Eq(document => document.Id, writer), made,
             new UpdateOptions { IsUpsert = true });
         return new WriterLease(writers, writer, where, length, clock, sent);
     }
@@ -125,8 +125,8 @@ internal sealed class WriterLease
 
     /// <summary>
     /// Sets the renewal by the database's clock where the document isn't revoked, noting when it was sent; a renewal
-    /// that finds no such document means the writer was revoked, and it renews no more. One that fails leaves the
-    /// lease to run out by the clock.
+    /// that finds no such document means the writer was revoked, and it renews no more. One that fails, or isn't
+    /// answered within half a lease, leaves the lease to run out by the clock.
     /// </summary>
     private async Task RenewOnceAsync()
     {
@@ -134,21 +134,22 @@ internal sealed class WriterLease
 
         long sent = _clock.GetTimestamp();
         var notRevoked = Filter.Eq(document => document.Id, Writer) & Filter.Eq(document => document.Revoked, false);
+        using var limit = new CancellationTokenSource(Length / HeldFor, _clock);
         try
         {
-            UpdateResult renewed = await Durably(_writers, Length)
-                .UpdateOneAsync(notRevoked, Update.CurrentDate(document => document.RenewedAt));
+            UpdateResult renewed = await WithDurableWrites(_writers, Length).UpdateOneAsync(notRevoked,
+                Update.CurrentDate(document => document.RenewedAt), cancellationToken: limit.Token);
             if (renewed.MatchedCount == 0) Revoke();
-            else HeldFrom(sent);
+            else NoteHeldFrom(sent);
         }
-        catch (Exception failed) when (failed is MongoException or TimeoutException)
+        catch (Exception failed) when (failed is MongoException or TimeoutException or OperationCanceledException)
         {
             // Not renewed this time; the next try comes with the timer, and the lease runs out by the clock.
         }
     }
 
     /// <summary>Counts the lease held from when a renewal that succeeded was sent, never from an earlier one.</summary>
-    private void HeldFrom(long sent)
+    private void NoteHeldFrom(long sent)
     {
         lock (_gate) Interlocked.Exchange(ref _heldFrom, Math.Max(Interlocked.Read(ref _heldFrom), sent));
     }
@@ -164,7 +165,7 @@ internal sealed class WriterLease
     /// The writers' collection under a majority, journaled write that waits at most half a lease, so a renewal never
     /// outlasts what it is for.
     /// </summary>
-    private static IMongoCollection<WriterDocument> Durably(IMongoCollection<WriterDocument> writers,
+    private static IMongoCollection<WriterDocument> WithDurableWrites(IMongoCollection<WriterDocument> writers,
         TimeSpan length) => writers.WithWriteConcern(WriteConcern.WMajority.With(journal: true,
         wTimeout: length / HeldFor));
 }
