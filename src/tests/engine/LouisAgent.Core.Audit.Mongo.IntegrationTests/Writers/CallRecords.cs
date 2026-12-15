@@ -33,9 +33,16 @@ internal static class CallRecords
     /// places' order; a line or a record that doesn't read fails the test.
     /// </summary>
     public static async Task<List<(string, string, AuditStage?, AuditOutcome?)>> SummariesAsync(
-        AuditDatabase database)
+        AuditDatabase database) =>
+        [.. (await EventsAsync(database)).Select(Summary)];
+
+    /// <summary>
+    /// Every line of the database as the record it holds, in their places' order; a line or a record that doesn't
+    /// read fails the test.
+    /// </summary>
+    public static async Task<List<AuditEvent>> EventsAsync(AuditDatabase database)
     {
-        List<(string, string, AuditStage?, AuditOutcome?)> summaries = [];
+        List<AuditEvent> events = [];
         foreach (BsonDocument document in await database.ReadLinesAsync())
         {
             byte[] bytes = Encoding.UTF8.GetBytes(document[Text].AsString);
@@ -43,10 +50,10 @@ internal static class CallRecords
                 Assert.Fail($"line {document["_id"]} doesn't read: {problem}");
             if (!AuditEventReader.TryRead(line!.RecordBytes, out AuditEvent? record, out string? reason))
                 Assert.Fail($"line {document["_id"]}'s record doesn't read: {reason}");
-            summaries.Add(Summary(record!));
+            events.Add(record!);
         }
 
-        return summaries;
+        return events;
     }
 
     /// <summary>

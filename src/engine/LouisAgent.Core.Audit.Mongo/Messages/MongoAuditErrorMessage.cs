@@ -3,12 +3,14 @@ using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Audit.Mongo.Messages.Holes;
 using LouisAgent.Core.Audit.Mongo.Messages.Holes.Leases;
 using LouisAgent.Core.Audit.Mongo.Messages.Holes.Recovery;
+using LouisAgent.Core.Audit.Mongo.Messages.Holes.Settings;
 
 namespace LouisAgent.Core.Audit.Mongo.Messages;
 
 /// <summary>
 /// Exception texts for the audit record kept in MongoDB: why it won't start, why a line wasn't written, why a line
-/// may or may not have been, why its writer stopped, and why recovery couldn't tell whether a writer lives.
+/// may or may not have been, why its writer stopped, why recovery couldn't tell whether a writer lives, and which
+/// settings of its own the host refuses.
 /// </summary>
 public enum MongoAuditErrorMessage
 {
@@ -65,4 +67,26 @@ public enum MongoAuditErrorMessage
         """)]
     [Holes(typeof(WriterUnreadableHoles))]
     WriterUnreadable,
+
+    [Description("""
+        AuditMongo:Url isn't set, and Agent:AuditStore is mongo: the audit record needs the address of its database, signing in as the store's own user, given only through the environment as AuditMongo__Url
+        """)]
+    UrlMissing,
+
+    [Description("""
+        AuditMongo:Url isn't an address the MongoDB driver can read; it is left out here, since it holds the store's user and password
+        """)]
+    UrlUnreadable,
+
+    [Description("""
+        AuditMongo:WriterLease is {Lease}, outside the {Shortest} to {Longest} a writer's lease may last
+        """)]
+    [Holes(typeof(WriterLeaseOutOfRangeHoles))]
+    WriterLeaseOutOfRange,
+
+    [Description("""
+        Limits:Host:AuditRetentionMonths is {Months} while Agent:AuditStore is mongo: the MongoDB store keeps every line and its user can't delete one, so set Limits:Host:AuditRetentionMonths to 0, or Agent:AuditStore to file
+        """)]
+    [Holes(typeof(RetentionBesideMongoHoles))]
+    RetentionBesideMongo,
 }
