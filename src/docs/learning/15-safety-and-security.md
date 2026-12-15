@@ -787,6 +787,64 @@ the MCP C# SDK's [filters](https://csharp.sdk.modelcontextprotocol.io/v2/concept
 [Logging Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html) on recording who acted.
 The rules are [ADR 0144](../adr/0144-auditable-tool-execution.md)'s, amended for this child.
 
+## A record many processes write, in a database (F42.3.4, 2026-12-15)
+
+Until this child the audit record lived only in files, kept in one order by a lock the operating system lets go when
+a process dies. A host that runs as several processes, or on a machine with no shared disk, needs the record
+somewhere they can all reach, so this child added a second store behind the same seam: MongoDB, or Azure's DocumentDB,
+in a library of its own, `LouisAgent.Core.Audit.Mongo`, picked by `Agent:AuditStore` where a host composes it with
+`.MongoAudit()`. The chain, the hash over the exact bytes and the sink that stops on a failed write are the same code
+as the file's; only how a line is kept in order, how a dead writer is told and who may touch the lines are new. The
+coding API and both sites' API programs compose it and still write files until their setting says otherwise.
+
+The idea that carries it is concurrency without a shared lock. Each line is a document whose `_id` is its place in the
+chain, so the database itself refuses a second line at one place: two writers that both read the end race to insert,
+one wins, and the other reads the new end and makes its line again. That is optimistic concurrency, and it rests on
+an index nobody can drop rather than one a person makes. An answer can also be lost on the way back, a dropped
+connection or a write concern that timed out, and then nobody knows whether the line landed. The store doesn't
+guess: it reads back the place it tried, and its own bytes there mean written, someone else's mean try again after
+the new end, and nothing means the same bytes again. That is the Idempotent Consumer pattern. One surprise came here:
+on DocumentDB the database driver quietly retried such an insert itself, found the store's own line, and answered
+"duplicate key", which the store read as another writer's place and so wrote the line twice. The driver's retried
+writes are now off in the store's own client, whatever the address says, so the store's read-back is the one rule.
+
+Telling a dead writer is where this store is honestly weaker than the file. A database has no lock the operating
+system lets go, so each writer holds a lease: a document it renews on the database's clock, and one whose lease ended
+by that clock is revoked before its open calls are ended as unknown. The writer keeps its own side conservatively, as
+Chubby's clients do, stopping itself once half a lease has passed since it sent its last successful renewal. Even so,
+a writer alive but paused past its lease can be declared gone, and a line it was already sending can still land after
+its unknown end, because nothing fences the insert; Martin Kleppmann's essay on distributed locking says exactly why
+a lease without a fencing token can't prevent that. ADR 0144 now says so plainly, and a database writer's claim says
+only that its lines were acknowledged.
+
+Recovery taught a second lesson about reading a plan's premise against the code. The plan said an unknown end names
+the writer whose call it ends, so recovery could read only a dead writer's own lines. But since the record's first
+child, every line names the writer that appended it, so the end another writer wrote was invisible there, and a second
+start would have ended the same call again. The fix reads the dead writer's lines to find its calls with no end, then
+reads on from the oldest of them and pairs ends by operation from any writer, as the file store already did, and
+keeps a checkpoint, `settledThrough`, on the writer's document so a later start reads only what is new. A checkpoint
+and not a flag, because a revoked writer's late line must still be caught. Two hosts recovering at the very same
+moment can still both end one call; that is written down, not built against.
+
+The store's own database user may find and insert lines, and find, insert and update writers, but never rewrite,
+delete or index a line, so even a leaked address can only add to the record; a person's setup script makes the
+collections, the index, the role and the user, asking for the password at a prompt so it never sits in shell history.
+Step 1 proved the driver's behaviour on both engines before anything was built, and what didn't work is as useful as
+what did: DocumentDB Local can't store a privilege scoped to a collection at all, so the role is proved on MongoDB
+only; MongoDB 7.0 checks `listIndexes` as its own action, though its manual lists it under `find`, so the start check
+asks with a hinted find instead; and Azure's DocumentDB has no `updateRole`, so a second run of the script grants the
+role again. The role on Azure itself is still unproved until the script runs there.
+
+No eval measured this; nothing the model reads changed. Skill 15, safety and security, for an evidence store kept in
+order without a lock and out of the audited agent's reach, and skill 9, sessions and state, for leases, revocation and
+recovery. The research behind it: MongoDB's [write concern](https://www.mongodb.com/docs/manual/reference/write-concern/)
+and [retryable writes](https://www.mongodb.com/docs/manual/core/retryable-writes/), Microsoft's
+[Idempotent Consumer](https://learn.microsoft.com/azure/architecture/patterns/idempotent-consumer) and
+[Leader Election](https://learn.microsoft.com/azure/architecture/patterns/leader-election) patterns, Azure DocumentDB's
+[role-based access](https://learn.microsoft.com/azure/documentdb/how-to-configure-role-based-access-control), and
+Kleppmann's [How to do distributed locking](https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html).
+The rules are [ADR 0144](../adr/0144-auditable-tool-execution.md)'s, amended for this child.
+
 ## F194. Checkpoints and retention
 
 A recovery checkpoint describes where work can resume. It points to the oldest unresolved start, or past a settled
