@@ -1008,6 +1008,13 @@
     "Completed": "2026-12-13"
   },
   {
+    "Id": "F42.3.4",
+    "Name": "F42.3.4 · A MongoDB audit store: the record kept in MongoDB or Azure DocumentDB where a host chooses it, many processes writing one chain, a dead writer told by a lease",
+    "Status": "Done",
+    "Kind": "Feature",
+    "Completed": "2026-12-15"
+  },
+  {
     "Id": "F42.3.3",
     "Name": "F42.3.3 · Every host writes it: each host names the caller it authenticated on every audit line, the record refused inside the workspace, and one coverage test every host passes before a release",
     "Status": "Done",

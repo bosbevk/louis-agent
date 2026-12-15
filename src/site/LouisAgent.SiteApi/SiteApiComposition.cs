@@ -4,6 +4,7 @@ using LouisAgent.Api.Budgets.Hosting;
 using LouisAgent.Api.Evals.Hosting;
 using LouisAgent.Api.Hosting;
 using LouisAgent.Core.Anthropic;
+using LouisAgent.Core.Audit.Mongo;
 using LouisAgent.Core.Hosting.Builder;
 using LouisAgent.Core.Ollama;
 using LouisAgent.Core.Telemetry;
@@ -27,6 +28,8 @@ public static class SiteApiComposition
         var resumes = ResumeStore.From(agent);
         // Anthropic's models run the site; Ollama's provider lets a developer run its agents on a local model.
         agent.Anthropic().Ollama().Web().Telemetry()
+            // The audit record kept in MongoDB when Agent:AuditStore says so; the file stays the default.
+            .MongoAudit()
             .Api().Evals().Budgets()
             // The framework's pages moved under /framework, so their old addresses are sent on before the site's pages.
             .Pages(app => app.MapMovedPages())

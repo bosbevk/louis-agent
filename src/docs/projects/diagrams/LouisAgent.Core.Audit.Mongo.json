@@ -1,0 +1,29 @@
+{
+  "kind": "cards",
+  "title": "LouisAgent.Core.Audit.Mongo at a glance",
+  "cards": {
+    "rows": [
+      { "cards": [
+        { "id": "store", "icon": "database", "title": "The MongoDB audit store", "code": "LouisAgent.Core.Audit.Mongo",
+          "look": "highlight",
+          "text": "The audit record in MongoDB or Azure DocumentDB, behind core's store seam: a host opts in with MongoAudit()." }
+      ] },
+      { "cards": [
+        { "id": "lines", "icon": "file", "title": "One line, one document",
+          "text": "Each line's exact bytes, its place in the chain its _id, so no two writers hold one place." },
+        { "id": "lease", "icon": "clock", "title": "A writer's lease",
+          "text": "Renewed by the database's clock; a writer that can't renew in time stops writing." },
+        { "id": "recovery", "icon": "shield", "title": "Recovery",
+          "text": "A gone writer's open calls ended as unknown once, read on from a checkpoint." },
+        { "id": "setup", "icon": "settings", "title": "A person's setup",
+          "text": "The collections, the index and a user that can't delete, made by a script before the first start." }
+      ] }
+    ],
+    "links": [
+      { "from": "store", "to": "lines" },
+      { "from": "store", "to": "lease" },
+      { "from": "store", "to": "recovery" },
+      { "from": "store", "to": "setup" }
+    ]
+  }
+}

@@ -11,7 +11,8 @@ The engine is the part that does the agent's work. You hand it a message, and it
 the model asks for, and gives you back the answer as a stream. It names no product, no country and no pack, and it
 ships no agent of its own: an application brings its identities and packs, and the engine runs them. Under the
 engine, each model's SDK is a library of its own (`LouisAgent.Core.Anthropic`, `.Core.OpenAi`, `.Core.Ollama`), and
-so is the web (`LouisAgent.Core.Web`) and the tracer (`LouisAgent.Core.Telemetry`). A host opts into each one.
+so is the web (`LouisAgent.Core.Web`), the tracer (`LouisAgent.Core.Telemetry`) and the audit record kept in
+MongoDB (`LouisAgent.Core.Audit.Mongo`). A host opts into each one.
 
 The tables follow the order a turn runs in. The loop comes first, then the tools it offers, the skills and the
 prompt. After those come the other agents it can ask and the models underneath, and last the web, files and

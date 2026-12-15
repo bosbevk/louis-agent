@@ -12,6 +12,8 @@
         <!-- The framework's API; this program says what it loads, and serves what this project references. -->
             <ProjectReference Include="..\..\..\..\src\engine\LouisAgent.Core.Web\LouisAgent.Core.Web.csproj" />
             <ProjectReference Include="..\..\..\..\src\engine\LouisAgent.Core.Telemetry\LouisAgent.Core.Telemetry.csproj" />
+        <!-- The audit record in MongoDB, composed by .MongoAudit() and chosen by Agent:AuditStore. -->
+        <ProjectReference Include="..\..\..\..\src\engine\LouisAgent.Core.Audit.Mongo\LouisAgent.Core.Audit.Mongo.csproj" />
         <!-- CL57: the model providers this program composes; core ships no SDK. -->
         <ProjectReference Include="..\..\..\..\src\engine\LouisAgent.Core.Anthropic\LouisAgent.Core.Anthropic.csproj" />
         <ProjectReference Include="..\..\..\..\src\engine\LouisAgent.Core.Ollama\LouisAgent.Core.Ollama.csproj" />

@@ -23,6 +23,8 @@
       <InternalsVisibleTo Include="LouisAgent.AuditCheck.Tests" />
       <InternalsVisibleTo Include="LouisAgent.Core.Web" />
       <InternalsVisibleTo Include="LouisAgent.Core.Telemetry" />
+      <!-- The MongoDB audit store pairs a gone writer's starts with their ends as the file store's recovery does. -->
+      <InternalsVisibleTo Include="LouisAgent.Core.Audit.Mongo" />
       <InternalsVisibleTo Include="LouisAgent.Core.Web.Tests" />
       <InternalsVisibleTo Include="LouisAgent.Core.Telemetry.Tests" />
       <InternalsVisibleTo Include="LouisAgent.Core.Anthropic" />

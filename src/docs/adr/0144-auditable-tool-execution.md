@@ -103,7 +103,12 @@ and the logs. The host only says where.
   its main clone's, and only that host's file tools refusing the folder keep it out of reach. Where the agent's
   children run as the person, as on Windows in development, a folder outside the workspace keeps the record from
   the file tools only: a Windows record is not tamper-resistant against an agent with workspace write access, and
-  the verifier says it is not independent evidence, whatever environment the writer ran in.
+  the verifier says it is not independent evidence, whatever environment the writer ran in. A database store is out
+  of reach in its own way: its address and its user's secret come only from the host's environment, never reach a
+  child the agent starts, and that user, the one the setup makes, may find and insert lines but never rewrite, delete
+  or index them, and the start log names an address whose user may do more. A leaked address can still add and read
+  lines and change any writer's lease and checkpoint: it can stop a live writer, hide a gone writer's open calls from
+  recovery, or block appends with a bad document above the end, but it can't change or delete a line.
 - **Every host proves it.** Each host's tests derive one public abstract contract, `HostAuditContract`, per route
   and caller, proving that a read and an effect leave their lines, and every line the principal that caller gets; a
   route whose caller can answer also proves an ask its `asked` line, an answer its line with the answerer's
@@ -121,11 +126,13 @@ and the logs. The host only says where.
   end wasn't cut, how durable a line was beyond what its writer asserted, and anything about lines of an earlier
   format.
 - **A format is a folder.** The default store keeps its files and locks in a folder inside the audit folder named
-  for the format, `format-3` today. Any change to what a line may hold raises that name in the same commit, and a
+  for the format, `format-4` today. Any change to what a line may hold raises that name in the same commit, and a
   frozen contract of the format's kinds, which no update switch rewrites, fails a change that doesn't. So a deploy,
   a rollback or an old container on a shared volume each read their own format's files, and the older generation is
   retired, never read or migrated (ADR 0049). The audit folder stays the one place a person names and copies, and
-  the verifier refuses one with no format folder, or an empty one, rather than calling it intact.
+  the verifier refuses one with no format folder, or an empty one, rather than calling it intact. A database store names its
+  collections for the format the same way, so a raise is a person's work before the deploy: run the MongoDB setup
+  for the new format first, or the new build's store refuses to start, naming the command.
 - **Each writer states its claim.** Opening the record, in the store's one locked turn, reads the folder strictly
   first, then writes this writer's claim once per folder in its process: its OS family, the file system it read
   the folder as, and the three guarantee facts, with no path, host or user name. Then it ends the gone writers'
@@ -136,8 +143,16 @@ and the logs. The host only says where.
   process starts again live once, over a store. The default store is monthly files in the folder
   `Agent:AuditDirectory` names, else an `audit/` folder of the log folder, kept from two writers by a gate per folder inside a process and an append lock between processes. A
   torn last line is kept as it is and the chain goes on in the month's next segment, which names the torn bytes.
-  The writer is the process: its lock is held while it lives, so recovery tells a dead writer from a live one by the
-  lock the OS lets go, never by time.
+  The other store is MongoDB or Azure DocumentDB, chosen by `Agent:AuditStore` where a host composes it: each line
+  is a document whose `_id` is its place in the chain, so two writers can never hold one place, a writer that loses
+  the race reads the new end and tries again, and an answer lost on the way is read back at the place tried rather
+  than guessed. The writer is the process, and how it is told dead differs by store. The file store's writer holds
+  the OS's lock while it lives, so recovery tells a dead writer from a live one by the lock the OS lets go, never
+  by time. The database's writer holds a lease the database's own clock judges, renewed while it lives; one whose
+  lease ended is revoked before its calls are ended as unknown, and a writer stops itself once half a lease has
+  passed with no renewal. That promise is weaker than the lock's: a writer alive but paused past its lease can be
+  declared gone, and a line it was already sending can still land after its unknown end, because nothing fences
+  the insert. A database writer's claim says only that its lines were acknowledged.
 - **What the disk guarantees is said, not assumed.** On Linux, when the audit folder is on a supported file system
   (ext2, ext3, ext4, xfs or btrfs), the store syncs each record and syncs the folder when it makes a new segment.
   This gives the full guarantee, provided the complete storage stack beneath the file system honours and
@@ -185,7 +200,8 @@ and the logs. The host only says where.
 | Each pack's `[ReadableInAudit]` marks, the golden of every readable field, Build a pack's checklist | F42.3.6 The packs' readable fields |
 | Refusals, asks and answers where they happen, remembered approvals, the agent, principal and authority, the cause | F42.3.5 Who allowed it and why |
 | Who decided, from each host's authenticated caller; the audit folder's override; one coverage test over every host and route, the release gate | F42.3.3 Every host writes it (built) |
-| A MongoDB store behind the same seam, picked by a host's setting | F42.3.4 MongoDB audit store |
+| A MongoDB store behind the same seam, picked by a host's setting | F42.3.4 MongoDB audit store (built) |
+| The verifier reads a collection: AuditCheck walks a MongoDB record's chain as it walks a folder | F42.3.7 The verifier reads a collection |
 
 ## Consequences
 

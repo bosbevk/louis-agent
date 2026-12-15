@@ -71,7 +71,7 @@ public class AuditCheckCommandTests
         Assert.That(words.Distinct().Count(), Is.EqualTo(words.Count));
     }
 
-    /// <summary>A folder with no <c>format-3/</c> can't be checked: the exit is 2 and the words say what is missing.</summary>
+    /// <summary>A folder with no <c>format-4/</c> can't be checked: the exit is 2 and the words say what is missing.</summary>
     [Test]
     public void AFolderWithNoFormatFolder_ExitsTwo_AndSaysWhy()
     {
@@ -83,7 +83,7 @@ public class AuditCheckCommandTests
         {
             Assert.That(exit, Is.EqualTo(2), said);
             Assert.That(said, Does.Contain("Can't check"));
-            Assert.That(said, Does.Contain("format-3"));
+            Assert.That(said, Does.Contain("format-4"));
             Assert.That(said, Does.Not.Contain("intact"));
         });
     }
@@ -153,6 +153,63 @@ public class AuditCheckCommandTests
             Assert.That(exit, Is.EqualTo(0), said);
             Assert.That(notes, Has.Length.EqualTo(1), said);
             Assert.That(notes[0], Does.Contain("writer-win"));
+        });
+    }
+
+    /// <summary>
+    /// A writer that claimed Windows and kept its record in a database is not said to be independent evidence or not:
+    /// its lines aren't on that machine's disk, so the sentence is only for a file store's writer.
+    /// </summary>
+    [Test]
+    public void AWindowsWriterThatKeptItsRecordInADatabase_IsNotSaidToBeIndependentEvidence()
+    {
+        _folder.ClaimInDatabase("writer-db", OsFamily.Windows).Call("writer-db", "op-1");
+
+        (int exit, string said) = Run(_folder.Audit);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(exit, Is.EqualTo(0), said);
+            Assert.That(said, Does.Not.Contain("not independent evidence"));
+        });
+    }
+
+    /// <summary>Each writer is said with the store it claimed to keep its record in.</summary>
+    [Test]
+    public void EachWriter_IsSaidWithItsStore()
+    {
+        _folder.Claim("writer-file", OsFamily.Linux, "ext4").ClaimInDatabase("writer-db", OsFamily.Linux);
+
+        (_, string said) = Run(_folder.Audit);
+
+        string[] lines = said.Split('\n');
+        Assert.Multiple(() =>
+        {
+            Assert.That(lines.Single(line => line.StartsWith("writer-file:", StringComparison.Ordinal)),
+                Does.Contain("in the file store"));
+            Assert.That(lines.Single(line => line.StartsWith("writer-db:", StringComparison.Ordinal)),
+                Does.Contain("in the mongo store"));
+        });
+    }
+
+    /// <summary>
+    /// A writer whose store is a database is said to have had its lines acknowledged by the database and nothing
+    /// more, with none of a file system's words.
+    /// </summary>
+    [Test]
+    public void ADatabaseWriter_IsSaidAcknowledgedByTheDatabase_WithNoFileSystemWords()
+    {
+        _folder.ClaimInDatabase("writer-db", OsFamily.Linux);
+
+        (_, string said) = Run(_folder.Audit);
+
+        string line = said.Split('\n').Single(text => text.StartsWith("writer-db:", StringComparison.Ordinal));
+        Assert.Multiple(() =>
+        {
+            Assert.That(line, Does.Contain("acknowledged by the database"));
+            Assert.That(line, Does.Not.Contain("file system"));
+            Assert.That(line, Does.Not.Contain("persistent media"));
+            Assert.That(line, Does.Not.Contain("names durable"));
         });
     }
 

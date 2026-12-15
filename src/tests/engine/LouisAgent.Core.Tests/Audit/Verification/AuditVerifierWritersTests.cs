@@ -6,6 +6,7 @@ using LouisAgent.Core.Audit.Platform;
 using LouisAgent.Core.Audit.Records;
 using LouisAgent.Core.Audit.Records.Attribution;
 using LouisAgent.Core.Audit.Verification;
+using LouisAgent.Core.Config.Choices;
 
 namespace LouisAgent.Core.Tests.Audit.Verification;
 
@@ -152,7 +153,7 @@ public class AuditVerifierWritersTests
     /// <summary>A writer's claim on Linux, of a folder read as this file system.</summary>
     private static AuditEvent.WriterClaim Claim(string fileSystem) =>
         AuditEvent.WriterClaim.Of(new DateTimeOffset(2026, 12, 1, 8, 0, 0, TimeSpan.Zero), OsFamily.Linux,
-            fileSystem, AuditGuarantee.For(linux: true, fileSystem));
+            AuditStoreKind.File, fileSystem, AuditGuarantee.For(linux: true, fileSystem));
 
     /// <summary>A call's end, the same for every record but its operation.</summary>
     private static AuditEvent.ToolCall Call(string operation) => new(operation, "call-1", "WriteFile",

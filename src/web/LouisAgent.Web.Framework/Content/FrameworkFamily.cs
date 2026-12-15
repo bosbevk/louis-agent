@@ -35,6 +35,7 @@ public sealed record FrameworkFamily(
             new("LouisAgent.Core.Web", "The browser, search and robots."),
             new("LouisAgent.Core.Web.Abstractions", "The web's messages, choices and page readers."),
             new("LouisAgent.Core.Telemetry", "The tracer and the collector's sink."),
+            new("LouisAgent.Core.Audit.Mongo", "The audit record kept in MongoDB."),
             new("LouisAgent.Core.Anthropic", "Anthropic's models."),
             new("LouisAgent.Core.OpenAi", "OpenAI-compatible models."),
             new("LouisAgent.Core.Ollama", "Local models, through Ollama.")

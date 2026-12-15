@@ -124,4 +124,16 @@ public enum ConfigErrorMessage
                  """)]
     [Holes(typeof(AuditReadableCharactersOutOfRangeHoles))]
     AuditReadableCharactersOutOfRange,
+
+    [Description("""
+                 Agent:AuditStore is {Store}, but the host composed nothing that opens it, so no tool call could be recorded and none would run: add .MongoAudit() to the host's builder, or leave Agent:AuditStore at file.
+                 """)]
+    [Holes(typeof(AuditStoreNotComposedHoles))]
+    AuditStoreNotComposed,
+
+    [Description("""
+                 Agent:AuditStore is {Store}, but the program gives its own audit sink, {Sink}, which would be used instead and leave that store unused: leave Agent:AuditStore at file, or give the host no sink of its own.
+                 """)]
+    [Holes(typeof(AuditStoreBesideOwnSinkHoles))]
+    AuditStoreBesideOwnSink,
 }

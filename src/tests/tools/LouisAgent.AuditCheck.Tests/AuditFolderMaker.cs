@@ -3,6 +3,7 @@ using LouisAgent.Core.Audit.Integrity;
 using LouisAgent.Core.Audit.Platform;
 using LouisAgent.Core.Audit.Records;
 using LouisAgent.Core.Audit.Records.Attribution;
+using LouisAgent.Core.Config.Choices;
 
 namespace LouisAgent.AuditCheck.Tests;
 
@@ -16,6 +17,8 @@ public sealed class AuditFolderMaker : IDisposable
     public const string Month = "audit-2026-12.jsonl";
 
     private const byte NewLine = (byte)'\n';
+
+    private static readonly DateTimeOffset ClaimedAt = new(2026, 12, 1, 8, 0, 0, TimeSpan.Zero);
 
     private ChainTip _tip = ChainTip.Start;
 
@@ -35,11 +38,18 @@ public sealed class AuditFolderMaker : IDisposable
     /// <summary>The month's file.</summary>
     public string MonthFile => Path.Combine(Format, Month);
 
-    /// <summary>Writes a claim by this writer, of the operating system and file system it names.</summary>
+    /// <summary>Writes a claim by this writer, of a file store on the operating system and file system it names.</summary>
     public AuditFolderMaker Claim(string writer, OsFamily os, string fileSystem)
     {
-        var claim = AuditEvent.WriterClaim.Of(new DateTimeOffset(2026, 12, 1, 8, 0, 0, TimeSpan.Zero), os, fileSystem,
+        var claim = AuditEvent.WriterClaim.Of(ClaimedAt, os, AuditStoreKind.File, fileSystem,
             AuditGuarantee.For(os == OsFamily.Linux, fileSystem));
+        return Write(claim with { Writer = writer });
+    }
+
+    /// <summary>Writes a claim by this writer, of a database store on the operating system it names.</summary>
+    public AuditFolderMaker ClaimInDatabase(string writer, OsFamily os)
+    {
+        var claim = AuditEvent.WriterClaim.Of(ClaimedAt, os, AuditStoreKind.Mongo, null, AuditGuarantee.Acknowledged);
         return Write(claim with { Writer = writer });
     }
 

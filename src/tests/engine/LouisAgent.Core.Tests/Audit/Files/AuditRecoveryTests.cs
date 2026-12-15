@@ -8,6 +8,7 @@ using LouisAgent.Core.Audit.Records;
 using LouisAgent.Core.Audit.Records.Attribution;
 using LouisAgent.Core.Audit.Records.Decisions;
 using LouisAgent.Core.Audit.Sinks;
+using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Config.Limits;
 using Microsoft.Extensions.Time.Testing;
 
@@ -335,7 +336,8 @@ public class AuditRecoveryTests
     {
         LockFileOf("gone");
         WriteAs("gone", November,
-            AuditEvent.WriterClaim.Of(Now, OsFamily.Linux, null, AuditGuarantee.For(linux: true, fileSystem: null)));
+            AuditEvent.WriterClaim.Of(Now, OsFamily.Linux, AuditStoreKind.File, null,
+                AuditGuarantee.For(linux: true, fileSystem: null)));
 
         await Sink().OpenAsync(CancellationToken.None);
 

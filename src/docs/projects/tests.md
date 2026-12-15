@@ -26,12 +26,15 @@ tests, to look things up, and what isn't covered yet.
 
 A test that starts a real process, opens Mongo or SQL Server, or needs a running stack is an integration test. Its class
 is marked `[Category("Integration")]`, and it lives in a project named `{name}.integration-tests`. That way a unit
-project never starts a process. Today those are core's, the API's, the accounts', the orchestrator's, the starter's,
-the packages', and the dotnet, git and shell packs'.
+project never starts a process. Today those are core's, the MongoDB audit store's, the API's, the accounts', the
+orchestrator's, the starter's, the packages', and the dotnet, git and shell packs'.
 
 CI (`.github/workflows/ci.yml`) runs on Ubuntu, on each pull request and each merge to main. It first runs the whole
 solution with `--filter "Category!=Integration"`, then with `--filter "Category=Integration"` and
-`INTEGRATION_REQUIRED=1`.
+`INTEGRATION_REQUIRED=1`. For those it starts two database engines beside the job: MongoDB 7.0, and DocumentDB
+Local, the open-source engine behind Azure DocumentDB, at a pinned tag, waiting until its log says it is ready. The
+MongoDB audit store's tests run on each, one where `AUDIT_MONGO_TEST__URL` names a server and one where
+`AUDIT_DOCUMENTDB_TEST__URL` does, so a store that works on one engine and not the other fails the job.
 
 Two ratchets in `LouisAgent.Core.Tests/Categories/` keep this honest. `IntegrationTestsAreMarkedTests` checks that a test that
 asks for the outside, or uses a process, Mongo or the runner, is marked, with no raw skip. `IntegrationPlacementTests`
@@ -344,6 +347,15 @@ of flushed records to an audit folder as one writer. Both wait for a file the te
 they append together, and the test then reads every line strictly and holds that every record is there once, the
 sequence counts up with no number twice, and each line names the hash of the one before. CI runs it on Ubuntu, where
 the lock is Linux's `fcntl` lock, and it runs on Windows here.
+
+The test host takes its store as its first argument, `file` or `mongo`. For `mongo` its place is the name of the
+environment variable that holds the database's address, so no password is on a command line, and its writer's lease
+is the shortest a writer may hold, 5 seconds, so a test waits only seconds for a killed writer to count as gone. The
+MongoDB store's integration tests use it the same way on both engines: `AppendAcrossProcessesTests` there races two
+writer processes on one collection, and `RecoveryAcrossProcessesTests` kills a writer holding a call's start and
+holds that a host started after its lease ends that call as unknown. The store's own tests are in its
+[design doc](LouisAgent.Core.Audit.Mongo.md#tests), and `AuditStoreContract`, in `LouisAgent.Testing/Audit/`, is the
+promises every store keeps, which the file store's tests and the MongoDB store's both derive.
 
 The ACP server is also tested as a process, the way Rider starts it, in `LouisAgent.Acp.IntegrationTests`. It
 starts `LouisAgent.Acp.TestHost`, a small program that runs the server on the builder's host with the console

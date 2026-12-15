@@ -1,5 +1,6 @@
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Limits;
+using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Hosting.Audit;
 using LouisAgent.Testing.Secrets;
 
@@ -89,7 +90,7 @@ public class AuditFolderInWorkspaceLinkTests
             WorkspaceRoot = workspace,
             AuditDirectory = audit
         };
-        AuditRecord.Open(agent, new HostLimits(), own: null);
+        AuditRecord.Open(agent, new HostLimits(), HostServices.None);
     }
 
     /// <summary>Makes a link to the target, kept to be deleted first.</summary>

@@ -16,7 +16,7 @@
 
 | Kind | Done | Open |
 |---|---|---|
-| Features (`F`) | 206 | 85 |
+| Features (`F`) | 207 | 85 |
 | Fixes (`FX`) | 392 | 9 |
 | Cleanups (`CL`) | 64 | 33 |
 
@@ -38,7 +38,7 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | Id | What | Phase |
 |---|---|---|
 | F201 | Our design system, for mockups: a Design System artifact drawn from the themes and controls, so a design canvas starts in the sites' look | Later, a draft plan |
-| F42 | Safety and audit, a parent with nine children: the framework specialist skill, one untrusted frame, the audit record (itself six: the record, what a record says, the packs' readable fields, who allowed it and why, every host writes it, a MongoDB audit store), rate limits, the browser's egress proxy, output guardrails, a sandbox for agent-written skills, repository protection and the injection suite | Now, before F39; F42.1, F42.2, F42.3.1, F42.3.2, F42.3.6, F42.3.5 and F42.3.3 done; F42.3.4 next |
+| F42 | Safety and audit, a parent with nine children: the framework specialist skill, one untrusted frame, the audit record (itself seven: the record, what a record says, the packs' readable fields, who allowed it and why, every host writes it, a MongoDB audit store, the verifier reads a collection), rate limits, the browser's egress proxy, output guardrails, a sandbox for agent-written skills, repository protection and the injection suite | Now, before F39; F42.1, F42.2, F42.3.1, F42.3.2, F42.3.6, F42.3.5, F42.3.3 and F42.3.4 done; F42.3.7 next |
 | F39 | Orchestration, Part A: delegation, typed results, a decision in code, hand-off, one policy | Next, after F42 |
 | F189 | The optimal way to organise agents, measured: the bench, responsibilities and authority, escalation, the message contract, the organisation, the third design run and written up; six children | Now, a learning goal Louis named; starts after F41.3 |
 | F106 | The framework's track, before the agents | Now |
@@ -165,10 +165,11 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | CL85 | The labels a tool builds in C# made message members (ADR 0009): a file's details, Python's and bash's info, the shell and dotnet tools' `--- output ---` and `Executable:` lines, the repository overview | Later |
 | CL86 | The shared chat's words, `ChatText`, made a `PartWords` dictionary factory (ADR 0132), so each word has its key and a site's copy is one map | Later |
 
-## Features (208 done)
+## Features (209 done)
 
 | Id | When | What |
 |---|---|---|
+| F42.3.4 | 2026-12-15 | A MongoDB audit store: `LouisAgent.Core.Audit.Mongo`, chosen by `Agent:AuditStore` and composed by `.MongoAudit()` in the coding API and both sites' API programs, each still on `file`; each line a document whose `_id` is its place, so many processes write one chain with none twice; a lost answer read back at the place tried, the driver's retried writes off; a writer's lease judged by the database's clock, revoked before its open calls end as unknown, held by the writer only to half a lease; recovery reads on from a gone writer's oldest open start and keeps a checkpoint; a setup script makes the collections, the index, a role and a user that can't rewrite or delete a line; the claim in `format-4` names its store; proved by one contract both stores run, on MongoDB 7.0 and DocumentDB Local in CI; ADR 0144 amended |
 | F42.3.3 | 2026-12-14 | Every host writes it: each host names the caller it authenticated on every audit line, around each turn and answer (the CLI and the ACP server the person at this machine, the API its key, a signed-in account or the door's visitor, the MCP server its key or the person over stdio, the orchestrator no one with the error as the cause); a host won't start with its audit folder inside the workspace, every link resolved, nor open with a lasting hash key; `HostAuditContract` derived by every host per route, a gate over `src/hosts`, the release running the category first; `LouisAgent.AuditCheck` gives a folder's verdict in words; ADR 0144 amended |
 | F42.3.5 | 2026-12-13 | Who allowed it and why: every audit line says the agent, the principal as its host named it (unattributed when none), the authority (a named policy, no policy, an answer, a remembered approval by its first request, ungated) and the turn's cause, which its ledger rows and asked agents carry too; refusals, asks, answers, written-over sets and remembered approvals are `decision` lines written before what they allow; the record in `format-3/` |
 | F42.3.6 | 2026-12-13 | The packs' readable fields: each pack marks `[ReadableInAudit]` only the fields that name its operation's target (a path, a ref, a remote's name, a project, a script's, doc's or page's path, a run's id) and the flags that say how a call ran, 84 in eight packs, leads and calculator none; `ReadableFields.golden.txt` lists each, edited by hand, never by the update switch; `PackArgumentsTests` reads real calls of each pack's functions as the audit does without running a tool; Build a pack says what to mark |
@@ -928,6 +929,14 @@ here. When work removes one, delete it here, as *Finishing a feature* in the
     answer the host saved whose line wasn't written yet is never written, and a remembered approval's line names no
     one. A visitor's ask of an agent the door doesn't list carries no day tag, tied to the visitor only by its
     `parent`. → **F42** Safety and audit (*Now*, Phase 7).
+18. **A MongoDB audit record is weaker than a file's, and some of it is unproved.** A writer alive but paused past
+    its lease can be declared gone, and a line it was already sending can still land after its unknown end, since
+    nothing fences the insert. Every writer's document stays in the writers' collection, and each start reads them
+    all. Two hosts starting at the same moment can both recover one gone writer and both end the same call as
+    unknown, so the recovered count may read high. On a replica set, a line on the primary but not yet
+    majority-committed is invisible to the read-back, so a call refused at `AuditLockTimeout` could still leave its
+    line later. No verifier a person runs reads a MongoDB record yet, and the store's role on Azure DocumentDB is
+    unproved until the setup script is run there. → **F42.3.7** The verifier reads a collection, and **F42**.
 
 ---
 [Docs index](README.md) · Related: [Fixes](fixes/README.md) · [Roadmap](../../ROADMAP.md)

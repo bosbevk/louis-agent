@@ -16,7 +16,8 @@ public class SolutionLayoutTests
     /// <summary>Each group holds the projects whose folder on disk has that name.</summary>
     [TestCase("src/engine", "LouisAgent.Core", "LouisAgent.Choices", "LouisAgent.SessionStream",
         "LouisAgent.Abstractions", "LouisAgent.Core.Web", "LouisAgent.Core.Web.Abstractions",
-        "LouisAgent.Core.Telemetry", "LouisAgent.Core.Anthropic", "LouisAgent.Core.Ollama", "LouisAgent.Core.OpenAi")]
+        "LouisAgent.Core.Telemetry", "LouisAgent.Core.Anthropic", "LouisAgent.Core.Ollama", "LouisAgent.Core.OpenAi",
+        "LouisAgent.Core.Audit.Mongo")]
     [TestCase("src/hosts", "LouisAgent.Acp", "LouisAgent.Api", "LouisAgent.Api.Contracts", "LouisAgent.Cli",
         "LouisAgent.Mcp", "LouisAgent.Accounts", "LouisAgent.Accounts.Contracts", "LouisAgent.Accounts.Hosting",
         "LouisAgent.Api.Evals", "LouisAgent.Api.Budgets")]
@@ -46,7 +47,8 @@ public class SolutionLayoutTests
     [TestCase("src/tests/engine", "LouisAgent.Core.Tests", "LouisAgent.Core.IntegrationTests",
         "LouisAgent.Audit.TestHost", "LouisAgent.Choices.Tests", "LouisAgent.SessionStream.Tests",
         "LouisAgent.Core.Web.Tests", "LouisAgent.Core.Telemetry.Tests", "LouisAgent.Core.Anthropic.Tests",
-        "LouisAgent.Core.Ollama.Tests", "LouisAgent.Core.OpenAi.Tests")]
+        "LouisAgent.Core.Ollama.Tests", "LouisAgent.Core.OpenAi.Tests",
+        "LouisAgent.Core.Audit.Mongo.Tests", "LouisAgent.Core.Audit.Mongo.IntegrationTests")]
     [TestCase("src/tests/hosts", "LouisAgent.Acp.Tests", "LouisAgent.Acp.IntegrationTests", "LouisAgent.Acp.TestHost",
         "LouisAgent.Skills.TestHost", "LouisAgent.Cli.Tests", "LouisAgent.Mcp.Tests",
         "LouisAgent.Accounts.Tests", "LouisAgent.Accounts.IntegrationTests", "LouisAgent.Api.Tests",

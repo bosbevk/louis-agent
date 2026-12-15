@@ -62,7 +62,7 @@ public static class AgentHost
             new AgentEngineParts(settings.Limits)
             {
                 Approvals = host.ApprovalsOrDefault,
-                Audit = AuditRecord.Open(agent, settings.Limits.Host, host.Audit)
+                Audit = AuditRecord.Open(agent, settings.Limits.Host, host)
             }.WithRecordings(ReplayStore.From(agent));
         var parts = new AgentEngineFactoryParts(new ToolsOnlyChatClient(), agent, defaults)
         {
@@ -155,7 +155,7 @@ public static class AgentHost
             OwedToolChoice = clientFactory.CreateOwedToolChoice(llm),
             ToolSearch = clientFactory.CreateToolSearch(llm),
             Approvals = host.ApprovalsOrDefault,
-            Audit = AuditRecord.Open(agent, settings.Limits.Host, host.Audit)
+            Audit = AuditRecord.Open(agent, settings.Limits.Host, host)
         }.WithRecordings(recordings);
         var parts = new AgentEngineFactoryParts(chatClient, agent, defaults)
         {

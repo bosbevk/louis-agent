@@ -127,6 +127,12 @@ public sealed class AgentOptions
     }
 
     /// <summary>
+    /// Where the audit record's lines are kept: file (the default), in a folder, or mongo, in a MongoDB collection a
+    /// host composes. A host that names no opener for mongo doesn't start.
+    /// </summary>
+    public AuditStoreKind AuditStore { get; set; } = AuditStoreKind.File;
+
+    /// <summary>
     /// The key the audit record hashes values under, a secret: base64 of 32 to 64 random bytes. With none, a key is
     /// made for the process and never written, so hashes match only while it runs.
     /// </summary>

@@ -894,6 +894,14 @@ container the folder named is a volume mounted on its own, so the agent's tools 
 they write. The host opens the record before the first call, which states its writer's claim and ends a gone
 writer's starts, and logs what the disk guarantees, fact by fact.
 
+Which store keeps the record is the setting `Agent:AuditStore`: `file`, the default, or `mongo`. Core names no
+database, so a store other than the file is opened by an `AuditStoreOpener`, a Strategy kept by the kind it answers
+to, which a library composes on the builder: `.MongoAudit()`, from
+[LouisAgent.Core.Audit.Mongo](LouisAgent.Core.Audit.Mongo.md), adds the one for `mongo`. A host whose setting names
+a store nothing composed doesn't start, naming the setting and the part to add, and neither does one that names a
+store beside a program's own sink, which would leave that store unused. A store opened this way is said in the start
+log in its own words, `Audit record: {where}; the database acknowledged each write`, with no file system facts.
+
 The sink, `ChainedAuditSink`, keeps the chain and the rule that a failed write breaks it, over a store. Each line is
 an envelope, `{"v":1,"seq":n,"prev":"…","record":{…},"hash":"…"}`. Its hash is SHA-256 over a fixed label and the
 line's own bytes from its first brace to the end of the record, so the sequence, the previous hash and the record
@@ -905,8 +913,9 @@ is the one way a record is read back, and it refuses a kind, a schema, a field o
 saying why. A record is turned into bytes before the store's turn, so one that can't be written refuses its one call
 and the sink goes on. A write that fails marks the sink broken, and every tool of the process is refused until it
 starts again, so nothing is ever written past a line the disk may not hold. The format's contract,
-`format-3.contract.json` beside core's tests, pins every kind's shape, and no update switch rewrites it: a change to
-what a line may hold raises `AuditFormat` in the same commit. Format 2's contract and fixture stay beside it, frozen.
+`format-4.contract.json` beside core's tests, pins every kind's shape, and no update switch rewrites it: a change to
+what a line may hold raises `AuditFormat` in the same commit. Formats 2's and 3's contracts and fixtures stay beside
+it, frozen.
 
 The sink also remembers the last line its process wrote, counted once the store has taken it. If the store's end is
 ever below that line, the record went back under the process, as it does when its folder is moved aside and a fresh
@@ -914,9 +923,9 @@ one laid in its place, so the sink breaks the same way, naming the line it had r
 exact copy laid back, or a cut made while no process runs, isn't caught.
 
 The default store, `AuditFileStore`, is given an audit folder and keeps its files in the folder of its format inside
-it, `format-3/`, named by `AuditFormat`. Lines of another shape get a folder of their own, so two shapes never share
-one chain, and lines of an earlier format, at the audit folder's top or in `format-2/`, are left as they are and
-never read. In `format-3/` the store writes monthly files, `audit-YYYY-MM.jsonl`, and the chain runs on across months. Before it
+it, `format-4/`, named by `AuditFormat`. Lines of another shape get a folder of their own, so two shapes never share
+one chain, and lines of an earlier format, at the audit folder's top, in `format-2/` or in `format-3/`, are left as
+they are and never read. In `format-4/` the store writes monthly files, `audit-YYYY-MM.jsonl`, and the chain runs on across months. Before it
 makes or opens anything, it walks the format's folder and each folder above it, and refuses one that is a link or a
 reparse point, naming it, since the record would be written wherever the link leads. A segment that is a file link,
 one leading nowhere among them, is refused the same way whenever the segments are read, at opening, before every
@@ -934,7 +943,9 @@ a live one, and one it can't inspect, or a lock file a record names that isn't t
 by hand, makes recovery fail rather than guess. A recovery that fails stops the host at start, naming the file, and
 writes nothing, so the unknown effect stays before a person. A whole line whose record this build can't read, an
 unknown kind or schema among them, stops recovery the same way, naming the file, the line and why, since the call it
-hides could still be running, and the folder is left byte for byte as it was.
+hides could still be running, and the folder is left byte for byte as it was. Which starts are still open is
+`OpenCalls`, in `Audit/Recovery/`: it reads records in their order, opens a call at its start and closes it at any
+end of the same operation, whichever writer wrote the end, so the database store pairs them the same way.
 
 Once the gone writers' starts are ended, the same turn clears away their lock files, so the folder doesn't fill with
 one for every process that ever ran. A lock file goes only when three things hold: a line names its writer, none of
@@ -961,7 +972,7 @@ full verifier and keep any needed export before enabling retention.
 
 Opening the record is where a writer says who it is. `OpenAsync`, in the store's one locked turn, reads the folder
 strictly first, then, once per folder in its process, writes this writer's claim: when it opened, its OS family
-(`linux`, `windows`, `mac` or `other`), the file system it read the folder as, or none, and the three guarantee facts,
+(`linux`, `windows`, `mac` or `other`), its store, `file` here and `mongo` for a database, the file system it read the folder as, or none, and the three guarantee facts,
 with no path, host or user name. Then it ends the gone writers' starts. A claim is what the writer asserted at open,
 never proof that it held an exclusive or valid lock. A read whose process died before its one record was
 written leaves no trace. And a write cut off part way may leave a torn last line. That line is never appended to,
@@ -973,17 +984,18 @@ Waiting is bounded, the work is not. A writer that can't get `append.lock` withi
 process holds it and is paused, refuses: at start the host doesn't start, and during a call the model reads that the
 audit is unavailable. That refusal never marks the sink broken, since nothing was written.
 
-`AuditVerifier.Verify` is given an audit folder, reads its `format-3/` back and names the first place its chain
+`AuditVerifier.Verify` is given an audit folder, reads its `format-4/` back and names the first place its chain
 breaks: an edited line, a removed one, a reordering, or torn bytes no later segment names. A copy of the audit folder
-verifies as the original does. An audit folder with no `format-3/`, or one whose `format-3/` holds no segment, is
-refused, naming it, rather than called intact, and so is a `format-3/` that is a link. Each record of the chain is
+verifies as the original does. An audit folder with no `format-4/`, or one whose `format-4/` holds no segment, is
+refused, naming it, rather than called intact, and so is a `format-4/` that is a link. Each record of the chain is
 read through `AuditEventReader`, so a whole, chained line whose record doesn't read breaks the chain there, as
 `RecordUnreadable`, with the reader's reason. A verdict lists each writer's lines under the claim it had stated by
 then; its lines before the claim, and a sink's never opened, have none. A copied folder still names the file system
 its writer read it as. Every verdict also says what it can't prove. A chain finds an edit, but not a cut end or a
 whole file written again, which needs a checkpoint outside the writer. A line's durability is only what its writer
-asserted at open. And lines of an earlier format, at the audit folder's top or in `format-2/`, aren't examined,
-even when every `format-3` line verifies.
+asserted at open. And lines of an earlier format, at the audit folder's top, in `format-2/` or in `format-3/`,
+aren't examined, even when every `format-4` line verifies. The verifier reads a folder only, so a record a database
+store keeps has none a person runs.
 
 What the disk guarantees differs by where the audit folder is, and the sink says which, as three facts. On Linux, on
 a supported file system (ext2, ext3, ext4, xfs or btrfs), all three hold: the data was acknowledged, it reached
@@ -1087,10 +1099,12 @@ This part is for looking things up: every folder and file of core, and what's in
 | `Audit/Hashing/` | `AuditHashKey`, the key values hash under (`Agent:AuditHashKey`, else the process's own) and its id, and `AuditHashKeySource` |
 | `Audit/Integrity/` | `AuditEnvelope` and `AuditLine` (a line's exact bytes), `ChainHash`, `ChainTip` (where a chain ends) and `TornBytes`; in `Reading/` the strict `EnvelopeReader`, `TornReader` and `EnvelopeProblem`, and `AuditEventReader`, the one strict reader of a line's record |
 | `Audit/Sinks/` | `IAuditSink`, what an engine is handed; `ChainedAuditSink`, the chain and the broken rule over an `IAuditStore`; `NoAuditSink`, never ready; `AuditUnavailableException` |
-| `Audit/Files/` | The default store: `AuditFileStore`, `AuditFormat` (`format-3`, the folder its lines are kept in), `AuditFolder` (the folder's full path, and its refusal of a link on the way to it), `AuditGate` (one per folder in a process), `WriterLock` and `AuditRecovery`; in `Segments/` the files' names, their refusal of a segment that is a link, and their lines as on the disk |
+| `Audit/Recovery/` | `OpenCalls`, the calls begun and not yet ended among records read in order, paired by operation whoever wrote the end, which both stores' recovery reads through |
+| `Audit/Files/` | The default store: `AuditFileStore`, `AuditFormat` (`format-4`, the folder its lines are kept in), `AuditFolder` (the folder's full path, and its refusal of a link on the way to it), `AuditGate` (one per folder in a process), `WriterLock` and `AuditRecovery`; in `Segments/` the files' names, their refusal of a segment that is a link, and their lines as on the disk |
 | `Audit/Verification/` | `AuditVerifier.Verify(audit)`, its `AuditVerdict` with each writer's `WriterLines`, the `ChainBreak` and `ChainProblem` it names, `TornTail` and the `AuditLimit`s every verdict carries |
 | `Audit/Platform/` | `IFileLock` and `OsFileLock`, `IFolderSync` and `OsFolderSync`, and `AuditGuarantee`, the three facts a flushed write gives in a folder, by its OS and its file system, read with `FileSystemOf`; `OsFamily`, the OS a writer's claim names |
-| `Hosting/Audit/AuditRecord.cs` | `Open`: the program's own sink, else the file in `FolderOf` the settings (`Agent:AuditDirectory`, else `Agent:LogDirectory`'s `audit/`), opened at start with its writer's claim and its guarantee logged; neither stops the host |
+| `Hosting/Audit/AuditStoreOpener.cs` | How a library outside core opens one kind of store, by the `AuditStoreKind` `Agent:AuditStore` names, composed with `LouisAgentBuilder.AuditStore(opener)` |
+| `Hosting/Audit/AuditRecord.cs` | `Open`: the program's own sink, else the composed store `Agent:AuditStore` names, else the file in `FolderOf` the settings (`Agent:AuditDirectory`, else `Agent:LogDirectory`'s `audit/`), opened at start with its writer's claim and its guarantee logged; neither stops the host |
 | `LouisAgent.Core.Anthropic` ([its doc](LouisAgent.Core.Anthropic.md)) | `AnthropicUsageMapper` (cache writes, and the 1-hour part from the raw response or the stream's `message_start`) and `AnthropicPromptCaching` (marker 1 on a copy of the system prompt with the profile's `CacheTtl`, marker 2 the top-level `cache_control`, 5 minutes) |
 | `Prompting/Providers/MarkdownSkillProvider.cs`, `CompositeSkillProvider.cs` | Every skill file we control is plain markdown read by `MarkdownSkillProvider`; `CompositeSkillProvider` joins them into the system prompt (CL13: the seam's implementations in `Providers/`) |
 | `Prompting/Languages/ScriptLanguage.cs` | The script languages a skill's script may be in (bash, PowerShell, Python; F18), known from its file's extension (`ScriptExtension`); a leaf folder that uses nothing of core, so the top of `Skills/` and every other folder may use it |

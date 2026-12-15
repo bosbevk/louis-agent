@@ -3,9 +3,11 @@ using System.Text;
 using System.Text.Json;
 using LouisAgent.Abstractions.Sessions;
 using LouisAgent.Core.Audit.Integrity.Reading;
+using LouisAgent.Core.Audit.Platform;
 using LouisAgent.Core.Audit.Records;
 using LouisAgent.Core.Audit.Records.Attribution;
 using LouisAgent.Core.Audit.Records.Decisions;
+using LouisAgent.Core.Config.Choices;
 
 namespace LouisAgent.Core.Tests.Audit.Records;
 
@@ -52,6 +54,17 @@ public class AuditEventTests
                                             "at":"2026-12-07T10:00:00+00:00","writer":"w-1"}
                                             """.ReplaceLineEndings("");
 
+    /// <summary>A file store's claim on Linux, of a folder read as ext4.</summary>
+    private static readonly AuditEvent.WriterClaim FileClaim = AuditEvent.WriterClaim.Of(Ended.At, OsFamily.Linux,
+        AuditStoreKind.File, "ext4", AuditGuarantee.Full);
+
+    private static readonly string PinnedClaim = """
+                                                 {"kind":"writer","schema":2,"at":"2026-12-07T10:00:00+00:00",
+                                                 "os":"linux","store":"file","fileSystem":"ext4",
+                                                 "dataAcknowledged":true,"reachesPersistentMedia":true,
+                                                 "newNamesDurable":true,"writer":"w-1"}
+                                                 """.ReplaceLineEndings("");
+
     /// <summary>The record's JSON is pinned, since a line's hash covers it exactly as written.</summary>
     [Test]
     public void ARecord_IsWrittenAsPinned_ItsKindAndSchemaFirst()
@@ -65,6 +78,47 @@ public class AuditEventTests
     {
         Assert.That(JsonSerializer.Deserialize<AuditEvent>(Pinned, AuditJson.Options), Is.EqualTo(Ended));
     }
+
+    /// <summary>A writer's claim names the store it keeps its record in, right after the system it ran on.</summary>
+    [Test]
+    public void AClaim_IsWrittenNamingItsStore_AndReadsBackAsItWas()
+    {
+        AuditEvent.WriterClaim claim = FileClaim with { Writer = "w-1" };
+
+        string json = Encoding.UTF8.GetString(AuditJson.BytesOf(claim));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(json, Is.EqualTo(PinnedClaim));
+            Assert.That(JsonSerializer.Deserialize<AuditEvent>(json, AuditJson.Options), Is.EqualTo(claim));
+        });
+    }
+
+    /// <summary>A claim made on this system names the family of system this process runs on.</summary>
+    [Test]
+    public void AClaimOnThisSystem_NamesItsFamily()
+    {
+        Assume.That(OperatingSystem.IsWindows() || OperatingSystem.IsLinux(), "the tests run on Windows and Linux");
+        OsFamily expected = OperatingSystem.IsWindows() ? OsFamily.Windows : OsFamily.Linux;
+
+        var claim = AuditEvent.WriterClaim.Of(Ended.At, AuditStoreKind.Mongo, null, AuditGuarantee.Acknowledged);
+
+        Assert.That(claim.Os, Is.EqualTo(expected));
+    }
+
+    /// <summary>A claim that doesn't name its store doesn't read.</summary>
+    [Test]
+    public void AClaimWithoutItsStore_IsRefused() =>
+        Assert.That(() => JsonSerializer.Deserialize<AuditEvent>(PinnedClaim.Replace("\"store\":\"file\",", ""),
+                AuditJson.Options),
+            Throws.InstanceOf<JsonException>().With.Message.Contains("store"));
+
+    /// <summary>A claim written in the schema before the store existed doesn't read, even naming its store.</summary>
+    [Test]
+    public void AClaimInTheSchemaBeforeTheStore_IsRefused() =>
+        Assert.That(() => JsonSerializer.Deserialize<AuditEvent>(PinnedClaim.Replace("\"schema\":2", "\"schema\":1"),
+                AuditJson.Options),
+            Throws.InstanceOf<JsonException>().With.Message.Contains("schema 1"));
 
     /// <summary>The recording is written only when there is one, and read back as it was.</summary>
     [Test]

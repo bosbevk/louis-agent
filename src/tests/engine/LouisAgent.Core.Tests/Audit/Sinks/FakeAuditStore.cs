@@ -1,5 +1,6 @@
 using LouisAgent.Core.Audit.Integrity;
 using LouisAgent.Core.Audit.Platform;
+using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Audit.Records;
 using LouisAgent.Core.Audit.Sinks;
 
@@ -57,7 +58,8 @@ internal sealed class FakeAuditStore : IAuditStore
 
         if (!Claimed)
         {
-            var claim = AuditEvent.WriterClaim.Of(DateTimeOffset.UnixEpoch, OsFamily.Other, null, Guarantee);
+            var claim = AuditEvent.WriterClaim.Of(DateTimeOffset.UnixEpoch, OsFamily.Other, AuditStoreKind.File, null,
+                Guarantee);
             AuditLine claimed = lineOf(claim, End);
             if (FailsOnClaim) throw new IOException("the store refused the claim");
             Keep(claimed);

@@ -5,6 +5,7 @@ using LouisAgent.Core.Audit.Platform;
 using LouisAgent.Core.Audit.Records;
 using LouisAgent.Core.Audit.Sinks;
 using LouisAgent.Core.Audit.Verification;
+using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Config.Limits;
 using Microsoft.Extensions.Time.Testing;
 
@@ -83,7 +84,7 @@ public class AuditRetentionTests
     /// <summary>Writes a strictly valid record so both recovery and the verifier can read the fixture.</summary>
     private void AppendClaim(string segment)
     {
-        var record = AuditEvent.WriterClaim.Of(Now, OsFamily.Linux, "ext4",
+        var record = AuditEvent.WriterClaim.Of(Now, OsFamily.Linux, AuditStoreKind.File, "ext4",
             AuditGuarantee.For(linux: true, fileSystem: "ext4")) with
         {
             Writer = "fixture"

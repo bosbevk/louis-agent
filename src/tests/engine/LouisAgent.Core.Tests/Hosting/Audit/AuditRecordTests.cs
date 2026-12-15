@@ -7,6 +7,7 @@ using LouisAgent.Core.Audit.Records.Attribution;
 using LouisAgent.Core.Audit.Sinks;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Limits;
+using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Hosting.Audit;
 using LouisAgent.Core.Logging;
 
@@ -50,7 +51,8 @@ public class AuditRecordTests
         var own = new RecoveringSink(2);
         IAuditSink? record = null;
 
-        string log = StderrOf(() => record = AuditRecord.Open(new AgentOptions(), Limits, own));
+        string log = StderrOf(() => record = AuditRecord.Open(new AgentOptions(), Limits,
+            new HostServices(Audit: own)));
 
         Assert.Multiple(() =>
         {
@@ -65,7 +67,8 @@ public class AuditRecordTests
     [Test]
     public void ARecoveryThatEndedNoCall_IsNotLogged()
     {
-        string log = StderrOf(() => AuditRecord.Open(new AgentOptions(), Limits, new RecoveringSink(0)));
+        string log = StderrOf(() => AuditRecord.Open(new AgentOptions(), Limits,
+            new HostServices(Audit: new RecoveringSink(0))));
 
         Assert.That(log, Does.Not.Contain("read as unknown"));
     }
@@ -80,7 +83,8 @@ public class AuditRecordTests
         string key = Convert.ToBase64String(Enumerable.Range(0, 32).Select(at => (byte)(at * 5)).ToArray());
         var options = new AgentOptions { AuditHashKey = key };
 
-        string log = StderrOf(() => AuditRecord.Open(options, Limits, new RecoveringSink(0)));
+        string log = StderrOf(() => AuditRecord.Open(options, Limits,
+            new HostServices(Audit: new RecoveringSink(0))));
 
         Assert.Multiple(() =>
         {
@@ -93,7 +97,8 @@ public class AuditRecordTests
     /// <summary>With no key set, an operator's values hash under the process key too, and the log says so.</summary>
     [Test]
     public void WithNoKey_TheStartLog_NamesTheProcessKeyForBoth() =>
-        Assert.That(StderrOf(() => AuditRecord.Open(new AgentOptions(), Limits, new RecoveringSink(0))),
+        Assert.That(StderrOf(() => AuditRecord.Open(new AgentOptions(), Limits,
+                new HostServices(Audit: new RecoveringSink(0)))),
             Does.Contain($"under key {AuditHashKey.Process.Id} (made for this process)"));
 
     /// <summary>
@@ -109,7 +114,7 @@ public class AuditRecordTests
         };
         IAuditSink? record = null;
 
-        string log = StderrOf(() => record = AuditRecord.Open(agent, Limits, own: null));
+        string log = StderrOf(() => record = AuditRecord.Open(agent, Limits, HostServices.None));
 
         string folder = Path.Combine(_logs, AuditRecord.Folder);
         Assert.Multiple(() =>
@@ -153,7 +158,7 @@ public class AuditRecordTests
             WorkspaceRoot = _workspace
         };
 
-        string log = StderrOf(() => AuditRecord.Open(agent, Limits, own: null));
+        string log = StderrOf(() => AuditRecord.Open(agent, Limits, HostServices.None));
 
         Assert.Multiple(() =>
         {
@@ -184,7 +189,7 @@ public class AuditRecordTests
 
         AuditUnavailableException? refused = null;
         StderrOf(() =>
-            refused = Assert.Catch<AuditUnavailableException>(() => AuditRecord.Open(agent, Limits, own: null)));
+            refused = Assert.Catch<AuditUnavailableException>(() => AuditRecord.Open(agent, Limits, HostServices.None)));
 
         Assert.Multiple(() =>
         {
@@ -199,7 +204,7 @@ public class AuditRecordTests
     /// </summary>
     [Test]
     public void WithNeitherAFolderNorASink_TheHostDoesntStart_NamingTheSetting() =>
-        Assert.That(() => AuditRecord.Open(new AgentOptions(), Limits, own: null),
+        Assert.That(() => AuditRecord.Open(new AgentOptions(), Limits, HostServices.None),
             Throws.InvalidOperationException.With.Message.Contains("Agent:LogDirectory"));
 
     /// <summary>The full guarantee is said whole, and nothing is warned of.</summary>

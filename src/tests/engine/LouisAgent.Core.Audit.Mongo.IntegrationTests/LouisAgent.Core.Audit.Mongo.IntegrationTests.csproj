@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The audit record's MongoDB store on real servers: MongoDB where AUDIT_MONGO_TEST__URL names one, and DocumentDB
+       where AUDIT_DOCUMENTDB_TEST__URL does (CI's throwaway ones). -->
+  <PropertyGroup>
+    <RootNamespace>LouisAgent.Core.Audit.Mongo.IntegrationTests</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.0" />
+    <!-- The driver the API's stores already take, so the repo gains no package. -->
+    <PackageReference Include="MongoDB.Driver" Version="3.12.0" />
+    <PackageReference Include="NUnit" Version="4.3.2" />
+    <PackageReference Include="NUnit.Analyzers" Version="4.7.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="5.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The audit line's envelope, whose exact bytes a document must keep. -->
+    <ProjectReference Include="..\..\..\engine\LouisAgent.Core\LouisAgent.Core.csproj" />
+    <!-- The store itself, and the names and reads its start check makes, which the proofs share. -->
+    <ProjectReference Include="..\..\..\engine\LouisAgent.Core.Audit.Mongo\LouisAgent.Core.Audit.Mongo.csproj" />
+    <!-- Outside.Tool, which skips a test whose server isn't named, and fails it where INTEGRATION_REQUIRED is set. -->
+    <ProjectReference Include="..\..\shared\LouisAgent.Testing\LouisAgent.Testing.csproj" />
+    <!-- The audit record's store as a process of its own, two of which append to one collection at once. -->
+    <ProjectReference Include="..\LouisAgent.Audit.TestHost\LouisAgent.Audit.TestHost.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="NUnit.Framework" />
+    <Using Include="LouisAgent.Testing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- This project's design doc and how-to, shown under docs/ in the IDE's solution explorer; nothing is
+         built or copied. -->
+    <None Include="..\..\..\docs\projects\tests.md" Link="docs\tests.md" />
+    <None Include="..\..\..\docs\guides\write-tests.md" Link="docs\write-tests.md" />
+  </ItemGroup>
+
+</Project>
