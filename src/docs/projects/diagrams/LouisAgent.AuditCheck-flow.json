@@ -22,7 +22,7 @@
       },
       {
         "id": "verify",
-        "label": "AuditVerifier.Verify\nreads format-3/ back",
+        "label": "AuditVerifier.Verify\nreads format-4/ back",
         "icon": "chip",
         "tone": "green"
       },

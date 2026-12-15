@@ -1,0 +1,25 @@
+{
+  "kind": "sequence",
+  "title": "LouisAgent.Core.Audit.Mongo: a host starts after a writer died",
+  "caption": "The store makes its writer's document and starts renewing it; at open, a gone writer is revoked by the database's clock, its open calls ended as unknown after the claim, and its checkpoint moved on.",
+  "sequence": {
+    "participants": [
+      { "id": "H", "icon": "server", "tone": "violet", "label": "The host" },
+      { "id": "S", "icon": "chip", "tone": "green", "label": "MongoAuditStore" },
+      { "id": "W", "icon": "database", "tone": "amber", "label": "format-4.writers" },
+      { "id": "L", "icon": "database", "tone": "amber", "label": "format-4.lines" }
+    ],
+    "steps": [
+      { "step": "message", "from": "H", "to": "S", "text": "Create" },
+      { "step": "message", "from": "S", "to": "L", "text": "the collection and writer_1__id_1 there?" },
+      { "step": "message", "from": "S", "to": "W", "text": "make this writer's document, $currentDate" },
+      { "step": "message", "from": "H", "to": "S", "text": "OpenAsync" },
+      { "step": "message", "from": "S", "to": "W", "text": "revoke every lease ended by $$NOW" },
+      { "step": "message", "from": "S", "to": "L", "text": "a gone writer's lines after its checkpoint" },
+      { "step": "message", "from": "S", "to": "L", "text": "read on from its oldest open start" },
+      { "step": "message", "from": "S", "to": "L", "text": "this writer's claim, then each unknown end" },
+      { "step": "message", "from": "S", "to": "W", "text": "settledThrough, with $max" },
+      { "step": "reply", "from": "S", "to": "H", "text": "how many were ended" }
+    ]
+  }
+}

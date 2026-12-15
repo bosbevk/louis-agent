@@ -1,0 +1,89 @@
+{
+  "kind": "classes",
+  "title": "LouisAgent.Core.Audit.Mongo: the interface design",
+  "caption": "One public store behind core's seam, composed by one part on its settings; inside, one writer per collection in a process, holding its lease, and recovery at open.",
+  "classes": {
+    "types": [
+      {
+        "id": "seam",
+        "name": "IAuditStore",
+        "kind": "interface, LouisAgent.Core",
+        "tone": "violet",
+        "members": [
+          "+Where string",
+          "+Writer string",
+          "+Guarantee AuditGuarantee",
+          "+AppendAsync(lineAfter, token)",
+          "+OpenAsync(lineOf, token) int"
+        ]
+      },
+      {
+        "id": "store",
+        "name": "MongoAuditStore",
+        "kind": "sealed class",
+        "members": [
+          "+Create(options, clock, limits)",
+          "+AppendAsync(lineAfter, token)",
+          "+OpenAsync(lineOf, token) int"
+        ]
+      },
+      {
+        "id": "part",
+        "name": "MongoAuditPart",
+        "kind": "static class",
+        "members": [
+          "+MongoAudit(this LouisAgentBuilder)"
+        ]
+      },
+      {
+        "id": "options",
+        "name": "MongoAuditOptions",
+        "kind": "record, the AuditMongo section",
+        "members": [
+          "+Url string?",
+          "+WriterLease TimeSpan",
+          "+From(IConfiguration)"
+        ]
+      },
+      {
+        "id": "writer",
+        "name": "MongoAuditWriter",
+        "kind": "internal, one per collection in a process",
+        "members": [
+          "+Id string",
+          "+Lease WriterLease",
+          "+Gate AuditGate",
+          "+Claimed bool"
+        ]
+      },
+      {
+        "id": "lease",
+        "name": "WriterLease",
+        "kind": "internal",
+        "members": [
+          "+Begin(writers, id, where, length, clock)",
+          "+EnsureHeld()",
+          "+RenewAsync()"
+        ]
+      },
+      {
+        "id": "recovery",
+        "name": "MongoRecovery",
+        "kind": "internal",
+        "members": [
+          "+FindAsync(lines, self, where, wait)",
+          "+Abandoned",
+          "+SettleAsync()"
+        ]
+      }
+    ],
+    "relations": [
+      { "from": "store", "to": "seam", "kind": "implements" },
+      { "from": "part", "to": "store", "kind": "uses", "word": "opens it on its settings" },
+      { "from": "part", "to": "options", "kind": "uses", "word": "binds and checks" },
+      { "from": "store", "to": "writer", "kind": "holds", "word": "shares" },
+      { "from": "writer", "to": "lease", "kind": "holds" },
+      { "from": "store", "to": "recovery", "kind": "uses", "word": "at open" }
+    ]
+  }
+}

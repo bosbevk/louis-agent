@@ -22,7 +22,7 @@ another folder.
 | Feature | What it does | Where it lives |
 | --- | --- | --- |
 | One builder | Every host composes with `builder.AddLouisAgent(agent => …)` on .NET's `IHostApplicationBuilder`, and a web host maps its routes with `app.UseLouisAgent()` | `src/engine/LouisAgent.Core/Hosting/Builder/` |
-| Parts a host opts into | `.Anthropic()`, `.OpenAi()`, `.Ollama()`, `.Web()`, `.Telemetry()`, `.Api()`, `.Budgets()`, `.Evals()`, `.Accounts()`, `.Acp()`, `.Mcp()`, `.Console()`, `.Approvals()`, `.Discovery()` | each part's own project |
+| Parts a host opts into | `.Anthropic()`, `.OpenAi()`, `.Ollama()`, `.Web()`, `.Telemetry()`, `.MongoAudit()`, `.Api()`, `.Budgets()`, `.Evals()`, `.Accounts()`, `.Acp()`, `.Mcp()`, `.Console()`, `.Approvals()`, `.Discovery()` | each part's own project |
 | The catalogue | `.AddIdentity()`, `.AddPack()` and `.AddCatalog()` name what the agent is and can do; only a program's catalogue knows them all | `src/engine/LouisAgent.Core/Hosting/Builder/CatalogEntries.cs`, `src/engine/LouisAgent.Core/Agent/Catalog/` |
 | Settings checked at start | Every setting is a key of its section, bound once and checked as the host starts; a bad one stops it and names the key ([ADR 0139](../adr/0139-a-hosts-settings-are-options-appsettings-their-defaults.md)) | `src/engine/LouisAgent.Core/Config/` |
 | A pack's settings | A pack asks for its settings by type, and the host binds them from its own configuration | `src/engine/LouisAgent.Core/Hosting/Builder/PackSettings/` |

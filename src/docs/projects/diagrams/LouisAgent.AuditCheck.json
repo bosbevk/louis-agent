@@ -10,7 +10,7 @@
       ] },
       { "cards": [
         { "id": "folder", "icon": "folder", "title": "An audit folder",
-          "text": "The one holding format-3/, or a copy of it, given as the one argument." },
+          "text": "The one holding format-4/, or a copy of it, given as the one argument." },
         { "id": "verdict", "icon": "file", "title": "The verdict in words",
           "text": "Lines, writers and their claims, the first break, a torn end, and what no verdict can prove." },
         { "id": "exit", "icon": "chart", "title": "An exit code",

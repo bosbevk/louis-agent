@@ -17,7 +17,7 @@ program. It is run by hand, on a folder, and never inside the process of a host 
 
 ## How it works
 
-You give it one argument, the folder that holds `format-3/`, or a copy of that folder. It hands the folder to core's
+You give it one argument, the folder that holds `format-4/`, or a copy of that folder. It hands the folder to core's
 `AuditVerifier.Verify`, the one reader of the record, and turns the verdict that comes back into lines of words. The tool
 has no parser of its own: whatever core reads as a line is a line here, so the two can never disagree about what the
 record says.
@@ -33,14 +33,17 @@ read from the first month still kept, and a last line cut off by a write that ne
 where, and does not break the chain, since a cut-off write leaves exactly that.
 
 Then it lists the writers. Each writer is one process that opened the folder, and each states a claim when it does: the
-operating system it ran on, the file system it read the folder as, and three things it asserts about a flushed write. The
-tool prints each writer with how many lines it wrote under its claim, and lines a writer wrote before it stated any claim
-say so. A claim is only what the writer asserted, never something the check proved.
+operating system it ran on, its store, the file system it read the folder as, and three things it asserts about a
+flushed write. The tool prints each writer with how many lines it wrote under its claim, and lines a writer wrote before
+it stated any claim say so. A claim is only what the writer asserted, never something the check proved. A writer whose
+store is a database is said to have kept its record there, with no more claimed than that the database acknowledged its
+lines.
 
-For each writer whose claim says Windows, it says that this writer's record is not independent evidence, whatever machine
-or environment the check itself is run on. The reason is in the claim: it names the operating system and can't say
-whether the run was a development one, and on Windows in development an agent's own shell and builds run as the person
-and can reach a folder outside the workspace. So every Windows writer is said so, and no Linux one is.
+For each writer whose claim says Windows and whose store is files, it says that this writer's record is not independent
+evidence, whatever machine or environment the check itself is run on. The reason is in the claim: it names the operating
+system and can't say whether the run was a development one, and on Windows in development an agent's own shell and
+builds run as the person and can reach a folder outside the workspace. So every Windows writer of files is said so, and
+no Linux one is. A writer that kept its record in a database isn't, since its lines aren't on that machine's disk.
 
 Last, every verdict says what it can't prove, the same four things however whole the chain is: that the tail is all there,
 since lines cut off the end or a newer month's file gone whole leave a chain that still holds; how durable a line was when
@@ -48,7 +51,7 @@ written, which is only what its writer asserted; anything in an earlier format, 
 months were retired, anything before the retained start.
 
 The exit code is the short form of all this. It is 0 when the chain holds, 1 when it breaks, and 2 when the folder can't be
-read as a record at all: no argument or more than one, no `format-3/` folder, a folder with no segment in it, a folder that
+read as a record at all: no argument or more than one, no `format-4/` folder, a folder with no segment in it, a folder that
 is a link or lies under one, or a file that can't be read. In that last case it prints "Can't check this folder" and core's
 own words for why, and never calls the folder intact.
 
@@ -83,7 +86,7 @@ None. It reads no settings, no environment and no key: the folder is its one arg
 
 `src/tests/tools/LouisAgent.AuditCheck.Tests` makes audit folders the way a writer leaves them, line by line, and runs the
 command on each. An intact folder prints its lines and writers and exits 0; a folder with one line edited exits 1 and names
-the line; a folder with no `format-3/`, and a call with no folder or two, exit 2 and say why; every verdict on a chain
+the line; a folder with no `format-4/`, and a call with no folder or two, exit 2 and say why; every verdict on a chain
 prints what it can't prove, and each thing a verdict can't prove has words; a writer that claimed Windows is said not to be
 independent evidence while one that claimed Linux is not; and a torn end is said but does not break the chain.
 The verifier itself is tested in core, in `AuditVerifierTests` and its neighbours.
