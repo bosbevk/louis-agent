@@ -1,5 +1,13 @@
 [
   {
+    "Id": "FX425",
+    "Name": "FX425 · This page tries again sooner when both of its sources fail",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-16",
+    "Detail": "When the list of work and GitHub failed together, this page could wait for GitHub long after the list was back."
+  },
+  {
     "Id": "FX424",
     "Name": "FX424 · This page keeps its list when GitHub is slow",
     "Status": "Done",

@@ -128,7 +128,9 @@ through `ILogger`, with when GitHub will be asked again and the reason.
 
 When GitHub says its rate limit is spent, the wait runs until the limit resets, if that's later than fifteen
 minutes after the round ended. Part 4 says how that refusal is read. So the cache doesn't ask while a call would
-only be refused again, unless the feed was refused or broken in the same round. Then it waits the fifteen minutes.
+only be refused again. When the feed failed in the same round, the feed's failure decides instead, whichever of the
+two failed first. The cache then waits the fifteen minutes and logs the feed's reason, since without the feed there's
+nothing new to show. GitHub may then be asked again before its limit resets.
 
 The cache keeps its own memory, a `MemoryCache` of its own rather than the host's shared one. Nothing the host sets
 on its cache, such as a size limit, can then push the report out. That memory runs on the time the cache is given,
@@ -327,8 +329,9 @@ only when there is one, and a failure that never says the token.
 `NowCacheTests` move a fake time, and some hold the fake's calls until the test lets them through, so a test can ask
 while a round is still out. They hold one round in fifteen minutes, the report made by the readers, a report made from
 the feed alone when GitHub refuses the commits, answers with an error or times out, the last good report kept when the
-feed fails, no call before the limit's reset and one after it, and no report when none was ever read. They hold the refresh behind a kept report: a visitor past the wait answered at once while GitHub is
-still answering, and many such visitors starting one refresh. They hold the one round too, two visitors with no report
+feed fails, no call before the limit's reset and one after it, the feed's failure setting the wait when both fail, and
+no report when none was ever read. They hold the refresh behind a kept report: a visitor past the wait answered at
+once while GitHub is still answering, and many such visitors starting one refresh. They hold the one round too, two visitors with no report
 costing one round, and that a visitor who leaves doesn't stop the round. A server error, a timeout and a failure
 nobody planned for each set the wait. A round that takes longer than fifteen minutes counts its wait from its end.
 

@@ -12,13 +12,13 @@ using Microsoft.Extensions.Logging;
 namespace LouisAgent.SiteNow;
 
 /// <summary>
-/// Hands out the /now report, refreshing Planning work records and GitHub commits at most once in fifteen minutes. A
-/// visitor gets the last good report at once, and an old one is refreshed behind them; with none ever read there is none.
+/// Hands out the /now report, asking the work feed and GitHub's commits at most once in fifteen minutes. A visitor gets
+/// the last good report at once, and an old one is refreshed behind them; with none ever read there is none.
 /// </summary>
 /// <remarks>
-/// Cache-Aside with stale-while-revalidate, in front of slow sources: nobody waits on The public work feed or commit history
-/// while there is a report to show, and an outage costs one round in fifteen minutes, not one a visitor. How a round
-/// is shared, waited for and stopped is told in the project's design doc, *The cache in front of the sources*.
+/// Cache-Aside with stale-while-revalidate, in front of slow sources: nobody waits on the feed or the commits while
+/// there is a report to show, and an outage costs one round in fifteen minutes, not one a visitor. How a round is
+/// shared, waited for and stopped is told in the project's design doc, *The cache in front of the sources*.
 /// </remarks>
 /// <seealso href="https://learn.microsoft.com/azure/architecture/patterns/cache-aside">Microsoft: the Cache-Aside pattern</seealso>
 /// <seealso href="https://www.rfc-editor.org/rfc/rfc5861#section-3">RFC 5861: stale-while-revalidate</seealso>
@@ -152,15 +152,15 @@ public sealed class NowCache(GitHubRepo gitHub, PlanningRepo planning, TimeProvi
         return new MemoryCache(onTheCachesTime);
     }
 
-    /// <summary>The project data sources were asked lately, or refused us, and isn't to be asked yet.</summary>
+    /// <summary>The sources were asked lately, or refused us, and aren't to be asked yet.</summary>
     private bool IsWaiting => _cache.TryGetValue(Entry.Wait, out _);
 
     /// <summary>The last report a round read, kept whatever happened after.</summary>
     private NowReport? LastGoodReport => _cache.Get<NowReport>(Entry.LastGoodReport);
 
     /// <summary>
-    /// One round reads the published plan and GitHub, then keeps the report or logs a failure and leaves the last report. The wait
-    /// before the next round starts when this one ends. Planning still supplies a report if GitHub alone fails.
+    /// One round: it asks the feed and GitHub, keeps the report they make, and sets the wait before the next. With
+    /// GitHub alone failing the feed still makes a report; with the feed failing the last one stays.
     /// </summary>
     private async Task ReadAsync()
     {
@@ -175,8 +175,10 @@ public sealed class NowCache(GitHubRepo gitHub, PlanningRepo planning, TimeProvi
             {
                 await Task.WhenAll(copyTask, commitsTask);
             }
-            catch (Exception failure) when (copyTask.IsCompletedSuccessfully && !_stopping.IsCancellationRequested)
+            catch (Exception failure) when (!_stopping.IsCancellationRequested)
             {
+                // The feed is the report, so its own failure ends the round, whichever source failed first.
+                await copyTask;
                 // A commits call that timed out is cancelled with no exception of its own: it is GitHub failing alone.
                 commitsFailure = commitsTask.Exception?.GetBaseException() ?? failure;
             }
@@ -197,8 +199,7 @@ public sealed class NowCache(GitHubRepo gitHub, PlanningRepo planning, TimeProvi
             else
             {
                 askAgainAt = AskAgainAt(commitsFailure, readAt + KeptFor);
-                var unread = SourceUnreadHoles.Of(askAgainAt, commitsFailure);
-                log.Log(LogLevel.Warning, NowLogMessage.DataUnread, unread);
+                LogUnread(commitsFailure, askAgainAt);
             }
         }
         // Stopped because the cache is going: the sources didn't fail, so nothing is logged and no wait is set.
@@ -210,11 +211,17 @@ public sealed class NowCache(GitHubRepo gitHub, PlanningRepo planning, TimeProvi
         catch (Exception failure)
         {
             askAgainAt = AskAgainAt(failure, time.GetUtcNow() + KeptFor);
-            var unread = SourceUnreadHoles.Of(askAgainAt, failure);
-            log.Log(LogLevel.Warning, NowLogMessage.DataUnread, unread);
+            LogUnread(failure, askAgainAt);
         }
 
         _cache.Set(Entry.Wait, askAgainAt, askAgainAt);
+    }
+
+    /// <summary>Says in the log why a source couldn't be read, and when it is asked again.</summary>
+    private void LogUnread(Exception failure, DateTimeOffset askAgainAt)
+    {
+        var unread = SourceUnreadHoles.Of(askAgainAt, failure);
+        log.Log(LogLevel.Warning, NowLogMessage.DataUnread, unread);
     }
 
     /// <summary>
