@@ -1,16 +1,11 @@
 # Work log
 
-> **Reference.** The one record of the work: what is still open, in the order it will be built, and what was
-> finished, every feature (`F`), fix (`FX`) and cleanup (`CL`), one row each, when and what, newest first. The
-> counts are at the top and the known limitations at the end. **Elsewhere:** the why of each in the
-> [ADRs](adr/README.md) and the design docs ([projects](projects/README.md)), an open item's plan in the
-> [plans' index](plans/README.md), what a fix broke and why in [fixes](fixes/README.md), and where the work is going
-> in the [roadmap](../../ROADMAP.md).
->
-> A new item takes the next id of its kind and an open row. When it finishes, its open row goes and its done row is
-> added (*Finishing a feature*, *Finishing a fix*). `WorkLogTests` holds the counts, that every fix in the fixes
-> table has a row, and that the open table says how many it holds. The changelog this replaced is in the history
-> before this file.
+> **Reference, kept as history.** The record of the work up to December 2026: what was open then, and every feature
+> (`F`), fix (`FX`) and cleanup (`CL`) finished, one row each, when and what, newest first. It takes no new rows, so
+> its open table, its counts and its known limitations are not up to date. **The work log today is the
+> [/now page](https://framework.louis-agent.dev/now)**: what is being built, what landed and where it is going.
+> **Elsewhere:** the why of each item is in the [ADRs](adr/README.md) and the design docs ([projects](projects/README.md)), what a
+> fix broke and why in [fixes](fixes/README.md), and where the work is going in the [roadmap](../../ROADMAP.md).
 
 ## Counts
 

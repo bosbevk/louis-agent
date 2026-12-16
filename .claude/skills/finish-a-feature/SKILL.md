@@ -1,15 +1,15 @@
 ---
 name: finish-a-feature
-description: Closes a feature, a cleanup or a child of a parent on its last step. Use when a plan's last step is reached or its done-when is met, before the pull request that finishes the work. Holds the list a feature finishes by, with its work-log rows, the docs of every project it touched, the write-up, and the plan folded and deleted.
+description: Closes a feature, a cleanup or a child of a parent on its last step. Use when a plan's last step is reached or its done-when is met, before the pull request that finishes the work. Holds the list a feature finishes by, with its GitHub issue, the docs of every project it touched, the write-up, the plan folded and marked Done, and the row on the /now page.
 ---
 
 # Finish a feature
 
-The feature's *Done when* is met. This closes it, so the work log, the docs and the code agree again. Four stops come
+The feature's *Done when* is met. This closes it, so the records, the docs and the code agree again. Four stops come
 first.
 
-1. **All of the list goes in the same commit**, so the work log, the specs and the docs never drift apart. Nothing is
-   left for a later tidy-up.
+1. **All of the list that is in this repository goes in the same commit**, so the specs, the docs and the `/now` page
+   never drift apart. Nothing is left for a later tidy-up. The issue closes when the pull request merges.
 2. **A live eval run waits for Louis's go.** It spends money.
 3. **A new ADR waits for his approval.** Propose it in a few lines, the rule and its reason, before the file is
    written.
@@ -19,8 +19,9 @@ first.
 
 A cleanup (`CL`) finishes by the same list, and so does each child of a parent (`F49.1`).
 
-1. **The task record:** close its GitHub issue and mark the board item Done, set its completion date and keep its source details and
-   relation links. The task stays in the database as history.
+1. **The task record:** close its GitHub issue with a comment that names the pull request and the date, mark the board
+   item Done, and keep its relation links. GitHub Issues is the only record of what is open and done: add no row to
+   `src/docs/work-log.md`, which is history.
 2. **The feature detail:** if a private planning repository page describes the feature, fold lasting details into the project doc and mark the page Done.
 3. **Spec:** if a spec in `src/docs/specs/` lists the feature in its *Implementation* map, mark it done there, and
    change anything the build proved different (for example F4's two cache markers instead of three).
@@ -51,10 +52,16 @@ A cleanup (`CL`) finishes by the same list, and so does each child of a parent (
    in [docs/learning/](../../../src/docs/learning) (a new file when the skill has none yet), and its words to that write-up's row
    in the [list](../../../src/docs/learning/README.md): what was built, what was measured, the trade-offs, what didn't work. Claude
    writes it, for Louis to read afterwards. No test checks it, so read the row back in the list before the commit.
-10. **Fold and delete** (Louis, 2026-10-28): move what lasts in the feature's plan, and in its doc if it has one (how
+10. **Fold the plan and mark it Done** (Louis, 2026-10-28): move what lasts in the feature's plan, and in its doc if it has one (how
     it works, its settings, its limits, its open items), into its project's design doc in
     [docs/projects/](../../../src/docs/projects/README.md), its numbers and lessons into the write-up, and any open item into
     GitHub Issues. Mark the GitHub plan and feature detail Done after those records are updated.
+11. **The `/now` page:** in `src/site/LouisAgent.SiteNow/public-work.json`, the feature's row says *Done* with its date
+    (a child has a row of its own, which is how its parent's parts are counted), the parent's *Detail* says what is in
+    and what is left. When the next work has no parent on the page, it gets its own open row, and its id goes in the
+    current milestone's *References*.
+    Both sites read that file from `main` and nothing else fills it. Its words are for a visitor: no class names, and
+    nothing private.
 
 ## Then
 
@@ -62,9 +69,9 @@ A cleanup (`CL`) finishes by the same list, and so does each child of a parent (
 
 ## An example
 
-F35, the cook's recipe sources, closed by this list. Its open row went and its done row came in. Its
-lessons became the write-up `src/docs/learning/05-structured-outputs.md`, named in the write-ups' list. What lasts
-of its plans went into the projects' design docs, and the plans were deleted in the pull request that closed it.
+F35, the cook's recipe sources. Its lessons became the write-up `src/docs/learning/05-structured-outputs.md`, named in
+the write-ups' list. What lasts of its plans went into the projects' design docs. The plans were in this repository
+then and were deleted in the pull request that closed it; a plan in the planning repository is marked Done instead.
 
 ## References
 

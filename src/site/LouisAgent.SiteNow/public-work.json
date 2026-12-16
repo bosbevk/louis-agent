@@ -1,5 +1,37 @@
 [
   {
+    "Id": "FX421",
+    "Name": "FX421 · A tool that keeps failing no longer ends the turn",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-16",
+    "Detail": "When a tool failed four rounds in a row, the person read an error. Now the agent answers with what it knows."
+  },
+  {
+    "Id": "FX420",
+    "Name": "FX420 · A chat that can't open right now says why, and is kept",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-16",
+    "Detail": "Returning to a chat whose tools were switched off gave an empty error. Now it says so, and the chat goes on once they are back."
+  },
+  {
+    "Id": "FX419",
+    "Name": "FX419 · A chat read back from the database sends the tool results it first sent",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-16",
+    "Detail": "After a chat was read back, a failed tool call reached the model as one that had worked."
+  },
+  {
+    "Id": "FX418",
+    "Name": "FX418 · A turn that ends early keeps the tool calls that ran",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-16",
+    "Detail": "After a stopped or failed turn, the agent could forget what its tools had done and do it again."
+  },
+  {
     "Id": "FX416",
     "Name": "FX416 · /now names the Notion properties it reads",
     "Status": "Done",
@@ -32,8 +64,8 @@
     "Kind": "Milestone",
     "Phase": "Now",
     "Number": 1,
-    "Expected": "Around 2026-12-21",
-    "References": "F41.3, FX305, F42, F39, F106.3.3, F106.3.5, F106.2, F106.4, F74"
+    "Expected": "End of January 2027",
+    "References": "F41.3, FX305, F36, CL100, F42, F39, F106.3.3, F106.3.5, F106.2, F106.4, F74"
   },
   {
     "Id": "M2",
@@ -42,18 +74,18 @@
     "Kind": "Milestone",
     "Phase": "Next",
     "Number": 2,
-    "Expected": "Early January 2027",
+    "Expected": "February 2027",
     "References": "F171.6"
   },
   {
     "Id": "M3",
-    "Name": "Milestone 3 · The first app",
-    "Status": "Not started",
+    "Name": "Milestone 3 · Nagwag, the first app",
+    "Status": "In progress",
     "Kind": "Milestone",
-    "Phase": "Later",
+    "Phase": "Now",
     "Number": 3,
-    "Expected": "In the stores in mid-February 2027",
-    "References": "F171.2, F171.8, F43, F157, F181, F11, F183, F6, F180, F184, F190"
+    "Expected": "Bench demo planned for 28 February 2027",
+    "Detail": "Being built now, a night watcher for a gate or a wall. Its camera is meant to understand what it sees, speak to whoever is there and point a light at them"
   },
   {
     "Id": "CL78",
@@ -1056,8 +1088,32 @@
     "Name": "F42 · Safety and audit, a parent with nine children: the boundary-review skill, one untrusted frame, the audit record (itself six: the record, what a record says, the pack",
     "Status": "In progress",
     "Kind": "Feature",
-    "Phase": "Now",
+    "Phase": "Next",
     "Children": 9,
-    "Detail": "Now, before F39; F42.1, F42.2, F42.3.1, F42.3.2, F42.3.6 and F42.3.5 done; F42.3.3 next"
+    "Detail": "Paused while F36 is built. The boundary review and the untrusted frame are in, and of the audit record only F42.3.7 is left"
+  },
+  {
+    "Id": "F42.3.5",
+    "Name": "F42.3.5 · Who allowed it and why: the audit record names who approved or refused a call, and the reason",
+    "Status": "Done",
+    "Kind": "Feature",
+    "Completed": "2026-12-13"
+  },
+  {
+    "Id": "F36",
+    "Name": "F36 · An agent uses another server's tools over MCP: the tools, the pictures, then the certificate and the token",
+    "Status": "In progress",
+    "Kind": "Feature",
+    "Phase": "Now",
+    "Children": 3,
+    "Detail": "The plan for the first part, the tools, is approved. The pictures and the security follow"
+  },
+  {
+    "Id": "CL100",
+    "Name": "CL100 · This page is the work log, and every doc points to it",
+    "Status": "Not started",
+    "Kind": "Cleanup",
+    "Phase": "Cleanups",
+    "Detail": "Next. Some docs still send a reader to the old list of work, which takes no new entries"
   }
 ]

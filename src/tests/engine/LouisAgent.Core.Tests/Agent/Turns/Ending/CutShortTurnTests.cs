@@ -23,21 +23,23 @@ public class CutShortTurnTests
     /// <summary>What the tool loop tells the model of the call that always fails.</summary>
     private const string Jammed = "Error: Function failed. Exception: the till is jammed";
 
-    /// <summary>A turn the tool loop gives up on, after one failing round too many, keeps every round of it.</summary>
+    /// <summary>
+    /// Failing rounds in a row don't cut the turn short, and when its provider then does, every one of them is kept.
+    /// </summary>
     [Test]
-    public async Task TooManyFailingRounds_KeepWhatRan()
+    public async Task FailingRounds_ThenAProvidersFailure_KeepWhatRan()
     {
         using var chat = new CutShortChat([
             Round(Call("c1", nameof(TillTools.Pay))), Round(Call("c2", nameof(TillTools.Jam))),
             Round(Call("c3", nameof(TillTools.Jam))), Round(Call("c4", nameof(TillTools.Jam))),
-            Round(Call("c5", nameof(TillTools.Jam)))
+            Round(Call("c5", nameof(TillTools.Jam))), Answer.Failing(new TextContent("Half an ans"))
         ]);
 
-        Assert.ThrowsAsync<InvalidOperationException>(() => chat.SayAsync("pay"));
+        Assert.ThrowsAsync<HttpRequestException>(() => chat.SayAsync("pay"));
 
         await AssertKeptAndSentAsync(chat, "assistant: Pay c1", $"tool: {Paid}",
             "assistant: Jam c2", $"tool: c2 = {Jammed}", "assistant: Jam c3", $"tool: c3 = {Jammed}",
-            "assistant: Jam c4", $"tool: c4 = {Jammed}", "assistant: Jam c5", $"tool: {Closed("c5")}");
+            "assistant: Jam c4", $"tool: c4 = {Jammed}", "assistant: Jam c5", $"tool: c5 = {Jammed}");
     }
 
     /// <summary>A provider that fails midway through the answer loses that half, not the call before it.</summary>

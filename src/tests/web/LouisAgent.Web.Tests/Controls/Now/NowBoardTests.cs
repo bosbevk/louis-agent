@@ -34,10 +34,10 @@ public class NowBoardTests
         [
             new ShippedDay(new DateOnly(2026, 11, 20), [new ShippedItem("F166.1", "The framework's parts moved")], 3),
             new ShippedDay(new DateOnly(2026, 11, 22),
-                [
-                    new ShippedItem("F169.7", "The sequence drawn for a phone"),
-                    new ShippedItem("F169.4", "Flat has no depth")
-                ], 5),
+            [
+                new ShippedItem("F169.7", "The sequence drawn for a phone"),
+                new ShippedItem("F169.4", "Flat has no depth")
+            ], 5),
             new ShippedDay(new DateOnly(2026, 11, 21),
                 [new ShippedItem("F167", "Every project named for its namespace")], 1)
         ],
@@ -45,9 +45,7 @@ public class NowBoardTests
             new Milestone(3, "The bill checker", "Around mid-February 2027"),
             new Milestone(2, "Agents that build things", "Around 2027-01-25")
         ])
-    {
-        CurrentMilestone = new Milestone(1, "The engine and the API", "Around 2026-12-21")
-    };
+    { CurrentMilestone = new Milestone(1, "The engine and the API", "Around 2026-12-21") };
 
     /// <summary>The heading over the sample's busy work, in the framework's words.</summary>
     private const string BusyTitle = "Busy with The engine and the API, expected around 2026-12-21";
@@ -135,8 +133,11 @@ public class NowBoardTests
         using var ctx = new BunitContext();
         var report = Sample with
         {
-            Busy = [new BusyItem("F42", "Safety and audit", new DateOnly(2026, 11, 22), 2, 9,
-                WorkPhase.Now, "F42.3.2 is next")],
+            Busy =
+            [
+                new BusyItem("F42", "Safety and audit", new DateOnly(2026, 11, 22), 2, 9,
+                    WorkPhase.Now, "F42.3.2 is next")
+            ],
             Shipped =
             [
                 new ShippedDay(new DateOnly(2026, 11, 22),
@@ -342,8 +343,8 @@ public class NowBoardTests
         var notice = ctx.Render<NowBoard>(parameters => parameters.Add(board => board.Report, report))
             .Find("[role='status']");
         var band = ctx.Render<NowBoard>(parameters => parameters
-                .Add(board => board.Report, report)
-                .Add(board => board.InABand, true));
+            .Add(board => board.Report, report)
+            .Add(board => board.InABand, true));
 
         Assert.Multiple(() =>
         {
@@ -398,7 +399,13 @@ public class NowBoardTests
         {
             Items = [.. shipped[0].Items, new ShippedItem("FX900", "A sample fix", IsFix: true)]
         };
-        var report = Sample with { GitHubActivityAvailable = false, Shipped = shipped };
+        var described = new Milestone(9, "A sample milestone", "Around 2027-03-01", "A sample description");
+        var report = Sample with
+        {
+            GitHubActivityAvailable = false,
+            Shipped = shipped,
+            Milestones = [.. Sample.Milestones, described]
+        };
 
         var unsaid = Enum.GetValues<NowPart>().Where(marked =>
         {

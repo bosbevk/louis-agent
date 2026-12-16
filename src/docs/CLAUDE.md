@@ -26,8 +26,8 @@ The goal and the skill map are in [GOAL.md](GOAL.md).
    the same change ([the docs rules](../../.claude/rules/docs.md#what-every-doc-is)).
 9. **Source of truth.** [GitHub Issues](https://github.com/bosbevk/louis-planning/issues?q=is%3Aissue+label%3Alouis-agent) tracks live work.
    [Private planning](https://github.com/bosbevk/louis-planning/tree/main/louis-agent) holds approved plans, history and limitations.
-   This repository holds technical docs and ADRs. Keep the reviewed public feed in
-   `src/site/LouisAgent.SiteNow/public-work.json` current when public work changes.
+   This repository holds technical docs and ADRs. `/now` reads `src/site/LouisAgent.SiteNow/public-work.json`: change it
+   the day work starts, pauses (its *Detail* says paused, and for what) or finishes, and when a milestone's date moves.
 10. **Ask about every finding, with three options.** When a step turns up a choice the plan or the brief doesn't
     settle (a design point, a rule that clashes with the brief, a layout or naming question, a test that can't be
     written as asked), in a plan, a step or anything else, don't choose: send it to the `investigator` agent first,
@@ -105,8 +105,8 @@ more, but it hasn't removed the need to decide what is worth doing"). No new fro
 page is started because it is interesting; the frontend is touched only when core work needs it or to fix a defect.
 No new architecture goes in without a purpose tied to what the framework is meant to do, and every major piece of
 work moves the framework closer to being ready. A new feature, in core too, starts only for a need that was shown,
-a defect, something that blocks a release or a learning goal he named; anything else is an open row in the work log
-with the phase *Later* (his pick, 2026-11-30). Where the framework already does what it is meant to, testing it, its
+a defect, something that blocks a release or a learning goal he named; anything else is an open GitHub issue
+for later (his pick, 2026-11-30). Where the framework already does what it is meant to, testing it, its
 docs and proving it from outside come before more building. January to February 2027 is the move from building
 louis-agent to using it to build things. When a request would expand the frontend, say so and ask before planning it.
 

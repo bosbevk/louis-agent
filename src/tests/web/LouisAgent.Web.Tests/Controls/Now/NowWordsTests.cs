@@ -78,6 +78,45 @@ public class NowWordsTests
         });
     }
 
+    /// <summary>A milestone with no description says its name, then when it is expected, as it always did.</summary>
+    [Test]
+    public void AMilestoneWithNoDetail_SaysItsNameThenWhenItIsExpected()
+    {
+        var step = NowWords.SayMilestone(NowWords.Words, new Milestone(2, "The night watcher", "Around 2027-01-25"));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(step.Title, Is.EqualTo("The night watcher."));
+            Assert.That(step.Text, Is.EqualTo("Around 2027-01-25."));
+        });
+    }
+
+    /// <summary>A milestone with a description says it as a sentence, then when it is expected.</summary>
+    [Test]
+    public void AMilestoneWithADetail_SaysItAsASentence_ThenWhenItIsExpected()
+    {
+        var milestone = new Milestone(2, "The night watcher", "Around 28 February 2027", "A night watcher for a gate");
+
+        var step = NowWords.SayMilestone(NowWords.Words, milestone);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(step.Title, Is.EqualTo("The night watcher."));
+            Assert.That(step.Text, Is.EqualTo("A night watcher for a gate. Around 28 February 2027."));
+        });
+    }
+
+    /// <summary>A description that already ends in a full stop doesn't get a second one.</summary>
+    [Test]
+    public void AMilestoneDetailEndingInAFullStop_ShowsOnlyOne()
+    {
+        var milestone = new Milestone(2, "The night watcher", "Around 28 February 2027", "A night watcher for a gate.");
+
+        var step = NowWords.SayMilestone(NowWords.Words, milestone);
+
+        Assert.That(step.Text, Is.EqualTo("A night watcher for a gate. Around 28 February 2027."));
+    }
+
     /// <summary>A busy piece with these parts and this phase, the rest of it the same for every test.</summary>
     private static BusyItem Busy(int partsIn, int partsPlanned, WorkPhase? phase) =>
         new("F172", "What we are building", new DateOnly(2026, 11, 30), partsIn, partsPlanned, phase);

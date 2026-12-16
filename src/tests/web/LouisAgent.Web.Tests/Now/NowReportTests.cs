@@ -18,7 +18,7 @@ public class NowReportTests
             new BusyItem("F900", "A piece of unknown phase", new DateOnly(2026, 11, 20), 0, 0, null)
         ],
         [new ShippedDay(new DateOnly(2026, 11, 22), [new ShippedItem("F169.4", "Flat has no depth")], 5)],
-        [new Milestone(2, "Agents that build things", "Around 2027-01-25")])
+        [new Milestone(2, "Agents that build things", "Around 2027-01-25", "Agents that build small things")])
     {
         CurrentMilestone = new Milestone(1, "The engine and the API", "Around 2026-12-21")
     };
@@ -73,8 +73,8 @@ public class NowReportTests
     public void AnUnknownField_IsRefused()
     {
         const string json = """
-            {"readAt":"2026-11-30T19:02:21+00:00","busy":[],"shipped":[],"milestones":[],"extra":1}
-            """;
+                            {"readAt":"2026-11-30T19:02:21+00:00","busy":[],"shipped":[],"milestones":[],"extra":1}
+                            """;
 
         Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<NowReport>(json, NowJson.Options));
     }

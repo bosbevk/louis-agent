@@ -100,8 +100,8 @@ records, links, and how big a file that Claude loads may be.
 - **A plan** lives under louis-agent/docs in bosbevk/louis-planning, is approved before step 1, and is linked to its GitHub issue. It is never rewritten: a
   change Louis approves during the build goes under *Approved during the build*. It holds at most about ten
   steps (Louis, 2026-10-28). Bigger work is a parent with dotted children (`F49.1`), each with its own plan,
-  branch, PR, done-when and write-up, so `main` moves every few days. A parent's open row in the work log says
-  planned child count is stored in the Tasks record, which `/now` reads. A done plan is marked Done after its lasting
+  branch, PR, done-when and write-up, so `main` moves every few days. A parent's planned
+  child count is in its row of `public-work.json`, which `/now` reads. A done plan is marked Done after its lasting
   parts are in an ADR, a project doc or a write-up. Its sections and diagrams are in `/plan-a-feature`.
 - **A feature doc and a fix doc** live in the private planning repository database and say what and why. A fix doc has
   *Symptom* (the exact error), *Cause* (proved), *Fix*, *Tests* and *Confirmed*. When the work is done, the doc's
@@ -132,9 +132,9 @@ The docs folded on 2026-10-29 are at the tag `pre-cl24`.
 
 ## The records
 
-- **A record is a table** (Louis, 2026-11-07, of the work log: "we just need something simple as this"): the
-  work log is one row per item, with its id and what it is in a few words. Never a prose column,
-  and the changelog does not come back. The reasoning goes in the plan or an ADR, written when the work starts.
+- **A record is short** (Louis, 2026-11-07: "we just need something simple as this"): an item has its id and what it
+  is in a few words, in its GitHub issue. The changelog does not come back. The public work log is the `/now` page
+  (Louis, 2026-12-16: "the now section is our worklog"), and `src/docs/work-log.md` is history that takes no new rows. The reasoning goes in the plan or an ADR, written when the work starts.
   A new item takes the next id of its kind (`F`, `FX`, `CL`). It is a fix, never a bug.
 - **Sources of truth.** GitHub Issues is the live record for what is open and done, in build order, with its dates,
   counts, milestones and relations. the private planning repository holds plans and durable feature/fix detail. Do not add or update a

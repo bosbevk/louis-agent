@@ -31,8 +31,12 @@ internal sealed class FakePlanning
             new("M1", "Milestone 1 · The engine and the API", "In progress", "Milestone",
                 Number: 1, Expected: "Around 2026-12-21", References: "F41.1, F41.2, F42"),
             new("M2", "The web and the phone", "Not started", "Milestone",
-                Number: 2, Expected: "Early January 2027", References: "F171.6")
+                Number: 2, Expected: "Early January 2027", References: "F171.6",
+                Detail: "Apps for the web and the phone")
         ];
-        return new HttpResponseMessage(HttpStatusCode.OK) { Content = JsonContent.Create(rows, options: new System.Text.Json.JsonSerializerOptions()) };
+        return new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = JsonContent.Create(rows, options: new System.Text.Json.JsonSerializerOptions())
+        };
     }
 }

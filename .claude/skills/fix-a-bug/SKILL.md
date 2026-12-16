@@ -29,7 +29,7 @@ Four stops come first.
 
 Louis, 2026-11-08: "can we start bundling small fixes". A batch of small fixes shares one branch, such as
 `fix/FX94-96-site-touches`, and one pull request. Inside it every fix keeps its own commit, its own FX id, its own
-rows in the work log and, once done, in the fixes table, and its own test.
+GitHub issue and, once done, its row in the fixes table, and its own test.
 
 A fix goes alone when it changes behaviour people depend on, or when it needs its own deploy to check.
 
@@ -59,9 +59,14 @@ CI's own error. A fix is never pushed only to see whether CI turns green.
 
 In the commit that fixes it, or the one right after:
 
-1. **The fix record:** close its GitHub issue and mark the board item Done, set its completion date, symptom, cause, tests and commit.
-   Fill in *Fix*, *Tests* and *Confirmed* on its related the private planning repository page, if it has one.
+1. **The fix record:** once its pull request is merged, close its GitHub issue with a comment that names the pull request
+   and the date, and mark the board item Done. The issue holds the symptom, the cause and the tests. Add no row to
+   `src/docs/work-log.md`, which is history. Fill in *Fix*, *Tests* and *Confirmed* on its related the private planning repository page, if it has one.
 2. **Limitations:** if the fix removes a known limitation, update the private planning repository page *Work log · Known limitations*.
+3. **The `/now` page:** the fix's row in `src/site/LouisAgent.SiteNow/public-work.json`, in the fix's own pull request,
+   since both sites read that file from `main` and nothing else fills it. *Detail* says in a sentence or two what a
+   person noticed and what happens now, with no class names and nothing private. The page shows only the first two
+   fixes of a day, so the ones a visitor would care about go first.
 4. **Docs:** the design doc and the how-to of every project the fix touched, read against the code as it is now, and
    a picture that no longer shows it redrawn from its JSON ([Draw a diagram](../../../src/docs/guides/draw-a-diagram.md)); anything
    the fix changes for users (settings, MODELS, SETUP); the
@@ -82,7 +87,7 @@ In the commit that fixes it, or the one right after:
 FX204. The symptom, as Louis saw it, was an unhandled `NullReferenceException` in the browser's console during
 the free-website entry. The cause was proved by reproducing it: a fake model that streamed at a person's pace
 showed the crash at `AgentBar.razor` line 20, and a test written for that order of events failed. After the fix,
-its row in the fixes table keeps the exact error and the cause in a sentence, and the work log has its row.
+its row in the fixes table keeps the exact error and the cause in a sentence.
 
 ## References
 

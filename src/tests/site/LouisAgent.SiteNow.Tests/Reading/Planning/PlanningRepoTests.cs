@@ -35,6 +35,43 @@ public class PlanningRepoTests
         });
     }
 
+    /// <summary>A milestone's description reaches the report's coming milestones.</summary>
+    [Test]
+    public async Task AMilestonesDetail_ReachesTheReport()
+    {
+        var fake = new FakePlanning();
+        using var client = fake.Client();
+        var copy = await new PlanningRepo(client).ReadAsync(CancellationToken.None);
+
+        var report = copy.ToReport([], DateTimeOffset.UtcNow);
+
+        Assert.That(report.Milestones.Single().Detail, Is.EqualTo("Apps for the web and the phone"));
+    }
+
+    /// <summary>
+    /// A later milestone that has started stays among the coming ones, after the not started ones before it, while
+    /// the first one in progress is the current one.
+    /// </summary>
+    [Test]
+    public void ALaterMilestoneInProgress_StaysAmongTheComingOnes()
+    {
+        var copy = new PlanningCopy([],
+        [
+            new PlanningMilestone(3, "Three", "In progress", "March", []),
+            new PlanningMilestone(1, "One", "In progress", "January", []),
+            new PlanningMilestone(2, "Two", "Not started", "February", []),
+            new PlanningMilestone(0, "Zero", "Done", "December", [])
+        ]);
+
+        var report = copy.ToReport([], DateTimeOffset.UtcNow);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(report.CurrentMilestone?.Number, Is.EqualTo(1));
+            Assert.That(report.Milestones.Select(milestone => milestone.Number), Is.EqualTo(new[] { 2, 3 }));
+        });
+    }
+
     [TestCase("[]")]
     [TestCase("null")]
     [TestCase("[{}]")]

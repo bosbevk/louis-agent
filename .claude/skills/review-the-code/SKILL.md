@@ -98,7 +98,7 @@ breaks most often, with where each is.
 | A test | A test that only runs on Windows, a file added to a ratchet list to get green | ADR 0014, `rules/tests.md` |
 | A doc | A statement the code doesn't hold, build history, a list where a doc should talk | ADR 0013, `rules/docs.md` |
 | Git | A commit not authored as Louis, a line that names Claude other than the co-author line, a message not in `/ship-it`'s shape | `src/docs/CLAUDE.md`, `/ship-it` |
-| The records | The open row and the done row in the work log, the plan, the project's design doc, the write-up | `/finish-a-step`, `/finish-a-feature` |
+| The records | The GitHub issue, a fix's row in the fixes table, the row on the `/now` page, the plan, the project's design doc, the write-up | `/finish-a-step`, `/finish-a-feature` |
 
 ## What is run
 
@@ -166,7 +166,7 @@ merged", and 2026-12-02, that it runs after every push without asking him. The r
   fixes them checks that a fix which changes a fact, such as a run re-recorded or a rule moved, takes the docs
   and the write-up saying it along.
 - A finding that blocks the merge is fixed by the implementer and its test passes. A choice has his pick, and the
-  pick is built or put in the work log's open rows by his word. A nit is fixed, or he said to leave it.
+  pick is built or opened as a GitHub issue by his word. A nit is fixed, or he said to leave it.
 - The review file ends with *Resolved*: a row per finding, with fixed and its commit, or left and his words.
   A finding with no row means no merge.
 - Then the merge is `/ship-it`'s: his word, and green checks for code.

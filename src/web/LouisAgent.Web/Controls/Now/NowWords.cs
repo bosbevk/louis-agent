@@ -30,7 +30,8 @@ public static class NowWords
         NowPart.BusyTitle => "Busy with",
         NowPart.BusyInMilestone => "{0} {1}, expected {2}",
         NowPart.ShippedTitle => "Shipped lately",
-        NowPart.GitHubActivityUnavailable => "Recent GitHub activity is temporarily unavailable, so this report only shows published work.",
+        NowPart.GitHubActivityUnavailable =>
+            "Recent GitHub activity is temporarily unavailable, so this report only shows published work.",
         NowPart.PartsIn => "{0} of {1} parts in",
         NowPart.PhaseNow => "Now",
         NowPart.PhaseNext => "Next",
@@ -46,6 +47,7 @@ public static class NowWords
         NowPart.AheadTitle => "Where it's going",
         NowPart.MilestoneName => "{0}.",
         NowPart.MilestoneExpected => "{0}.",
+        NowPart.MilestoneDetail => "{0}. {1}.",
         _ => throw new ArgumentOutOfRangeException(nameof(part), part, null)
     });
 
@@ -98,10 +100,19 @@ public static class NowWords
         return chips;
     }
 
-    /// <summary>A milestone as a step: its name, then when it is expected, in the roadmap's own words.</summary>
-    public static Step SayMilestone(PartWords<NowPart, string> words, Milestone milestone) =>
-        new(Fill(words, NowPart.MilestoneName, milestone.Name),
-            Fill(words, NowPart.MilestoneExpected, milestone.Expected));
+    /// <summary>
+    /// A milestone as a step: its name, then what it is when it has a description, then when it is expected, in the
+    /// roadmap's own words.
+    /// </summary>
+    public static Step SayMilestone(PartWords<NowPart, string> words, Milestone milestone)
+    {
+        string title = Fill(words, NowPart.MilestoneName, milestone.Name);
+        if (string.IsNullOrWhiteSpace(milestone.Detail))
+            return new Step(title, Fill(words, NowPart.MilestoneExpected, milestone.Expected));
+
+        string detail = milestone.Detail.TrimEnd('.');
+        return new Step(title, Fill(words, NowPart.MilestoneDetail, detail, milestone.Expected));
+    }
 
     /// <summary>A shipped day's date, the same in every culture.</summary>
     public static string FormatDay(DateOnly day) => day.ToString(DayFormat, CultureInfo.InvariantCulture);

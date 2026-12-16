@@ -101,16 +101,20 @@ that tool, gives the model the result, and asks again. It keeps going like that 
 works, everything streams back to the host as it happens: the model's thinking, its text, each tool call and each
 result.
 
+A tool that fails doesn't end the turn. The model reads the failure's message as the call's result and can try
+something else. A round that failed counts like any other, however many fail in a row. So even when every round fails,
+the loop still makes its final request, and the person gets an answer in words instead of the tool's error.
+
 When the turn is done, the whole turn is added to the history in one piece.
 
-A streamed turn can also end early: the provider fails, too many rounds in a row fail, the person stops it, or the
-client goes away. What its tools did still happened, so the chat keeps it. `StreamedReply` collects each reply as it
-streams. Closed before the reply is finished, it adds everything up to the last tool call or result, the finished
-rounds with their signed thinking, and leaves out what comes after: the half-written answer and half a thought. It
-leaves out a request for approval too, so nothing waits for an answer the person may never have been asked for. A
-call with no result gets one that says it may or may not have run and to check before making it again, in one message
-right after the calls. So the next message's model reads what was done and doesn't do it twice. The reply all at once,
-`ProcessPromptAsync`, has no updates to collect, so one that fails keeps none of it.
+A streamed turn can also end early: the provider fails, the person stops it, or the client goes away. What its tools
+did still happened, so the chat keeps it. `StreamedReply` collects each reply as it streams. Closed before the reply
+is finished, it adds everything up to the last tool call or result, the finished rounds with their signed thinking,
+and leaves out what comes after: the half-written answer and half a thought. It leaves out a request for approval
+too, so nothing waits for an answer the person may never have been asked for. A call with no result gets one that says
+it may or may not have run and to check before making it again, in one message right after the calls. So the next
+message's model reads what was done and doesn't do it twice. The reply all at once, `ProcessPromptAsync`, has no
+updates to collect, so one that fails keeps none of it.
 
 Some tools end a turn on purpose. A tool marked `[EndsTurn]`, such as one that offers the person a choice or a
 form, ends the turn once it has worked. A refused call ends nothing, since the model will ask again. Such a tool

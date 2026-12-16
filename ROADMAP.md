@@ -26,7 +26,7 @@ Nobody needs us for the loop itself: Microsoft's `FunctionInvokingChatClient` ru
 What the framework adds is the control layer around it. You see what every request costs and can stop it, answers
 are checked in code, guards are in code, and every agent is measured by evals that replay for free.
 
-The focus now is the framework, and getting it ready for the bill checker, its first app (Louis, 2026-11-30). January
+The focus now is the framework, and getting it ready for Nagwag, its first app. January
 to February 2027 is the move from building louis-agent to using it to build things, so the frontend is frozen until
 then: it moves only when core work needs it or to fix a defect. Puls, the South African assistant this started as,
 is sidelined until further notice (Louis, 2026-11-30). It lives in its own repository on the packages, and nothing
@@ -56,7 +56,7 @@ shorter. The split into an engine, identities and packs serves this
 instead of a pile of unrelated settings files and service registrations.
 
 The framework is judged by one question. How much code does a developer write that is about their own agent,
-against code they write only to make an agent work? The first should be nearly all of it. The bill checker is the
+against code they write only to make an agent work? The first should be nearly all of it. Nagwag is the
 first real test. If it can be built without going back to louis-agent again and again for another missing
 abstraction, another way to plug something in or another piece of infrastructure, that is evidence the idea works.
 
@@ -178,7 +178,7 @@ made with .NET's own template tool, and the MCP server hands a client the packs'
 It comes one kind of description at a time. The first is a diagram, drawn from its JSON by a tool on the MCP host, as
 the docs already draw theirs. The second is a website with an agent, from one record per business (F133). The third
 is records with an agent, with a maintenance system as its test. None of these is built yet. Each product we make,
-such as the bill checker, is also proof that the framework can carry it.
+such as Nagwag, is also proof that the framework can carry it.
 
 ## What exists
 
@@ -226,13 +226,14 @@ Something was committed on 28 of those 29 days. A child of about ten steps took 
 and each of F140's three children. A parent of three or four children took two to three days (F7, F140, F166), and a
 big one of eight took four (F127). So a step is worth about a tenth of a day, and a week holds about six days of
 work. These are estimates, not promises. They are checked again each time a milestone closes, and they leave out any
-days off in December.
+days off in December. The first two dates were moved on 16 December 2026, since F36 came in
+ahead of the rest of F42.
 
 | Milestone | Work left | Days of work | Expected |
 |---|---|---|---|
-| 1. The engine and the API | F41.3 (2), FX305 (half a day), F42 in five parts, a framework specialist skill first (5), F39 Part A with its draft rewritten first (3), F106.3.3 and F106.3.5 (2), F106.2 (1, plus a tester's own time), F106.4 (3), F74's six jobs (3) | About 19 | Around 2026-12-21 |
-| 2. The web and the phone | The shell part of F171.6, and its package | 2 to 3 | Early January 2027 |
-| 3. The first app | F171.2 to F171.8, about 51 steps by their plans (7); with them what the bill checker needs of the framework: F43's accounts and tenants, not planned yet (4), F157's four children (3), F181's usage unit (2), F11's usage view checked against the bill (2), F183's hard limit (2), F6's estimates (1), F180's second model (1), F184's shared budgets (1) and F190's scheduled tasks (2) | About 25, plus each store's review | In the stores in mid-February 2027 |
+| 1. The engine and the API | F41.3 (2), FX305 (half a day), F42 in five parts, a framework specialist skill first (5), F39 Part A with its draft rewritten first (3), F106.3.3 and F106.3.5 (2), F106.2 (1, plus a tester's own time), F106.4 (3), F74's six jobs (3) | About 19 | End of January 2027 |
+| 2. The web and the phone | The shell part of F171.6, and its package | 2 to 3 | February 2027 |
+| 3. Nagwag, the first app | Its device tools, a night that can be replayed, and one camera on the bench | Counted in its own plan | Bench demo planned for 28 February 2027 |
 | 4. The hosted platform | F42 at a hosted service's level, F108, F51 | Estimated when the first app is out | From March 2027 |
 
 The paid runs on the way, such as F42's injection simulations and F106.4's measured side-by-side, each wait for
@@ -305,30 +306,29 @@ components through a web view inside the app, and talks to an agent API. Any pho
 app's own screens stay in its own repository. It is planned in [F171.6](src/docs/plans/F171-the-bill-checker.md), on
 MAUI 11, which shipped on 2026-11-10 and is supported until 2028-05-09; MAUI 10's support ends on 2027-05-11
 ([Microsoft's MAUI support policy](https://dotnet.microsoft.com/en-us/platform/support/policy/maui)). An iPhone
-build needs a Mac with Xcode. The frontend freeze allows it, since the first app needs it.
+build needs a Mac with Xcode. The shell was planned for the bill checker, which is parked.
 
-### 3. The first app
+### 3. Nagwag, the first app
 
-The bill checker, in its own repository, on the released packages ([F171](src/docs/plans/F171-the-bill-checker.md),
-from F171.2 on). Each person's account owns their bills, with their consent, their subscription and deletion, and
-their bills are kept apart from everyone else's (F171.5).
+[Nagwag](https://github.com/bosbevk/louis-agent-nagwag) is a night watcher for a gate or a wall, in its own
+repository. Its camera is meant to understand what it sees, speak to whoever is there and point a light at them. It
+takes the framework from software to hardware, so it is also the first time an agent of ours acts in the real world.
 
-The bill checker needs more of the framework than that, and it comes in this milestone, beside F171's children
-(Louis, 2026-11-30). Accounts and tenants (F43). The Google suite (F157). Cost the app can see and price: a usage
-unit of its own with its margin in it (F181), estimates before a run (F6), a hard limit that reserves a request's
-cost before it is sent (F183), budgets one total every copy of the API reads (F184), and the usage view checked
-against the provider's bill (F11). And a second model that takes over when the first keeps failing (F180). And agent
-tasks that run on a schedule, such as the reminder 14 days after a dispute and the monthly report, telling a person
-only what is new (F190). F157's plan was written for a business's own Google, its sheets and booking requests, so
-what the bill checker takes from it is settled when its plan is read again.
+Its brain is an agent on the framework, and its camera and lights are tools the brain calls over MCP. Calling another
+server's tools is F36, which is being built now. The bench demo is planned for 28 February 2027: recorded nights
+replayed, and one camera working on a desk. A trial at a home comes after it.
 
-This milestone is also the slogan's first test. Every time the bill checker has to wait for something new in the
-framework, that shows a part of the machinery a developer still has to build themselves (see
+This milestone is also the slogan's first test. Every time Nagwag has to wait for something new in the framework, that
+shows a part of the machinery a developer still has to build themselves (see
 [Build agents, not infrastructure](#build-agents-not-infrastructure)).
+
+The bill checker ([F171](src/docs/plans/F171-the-bill-checker.md)), which was to be the first app, is parked. What only
+it needed of the framework waits with it: accounts and tenants (F43), the Google suite (F157), more cost controls
+(F181, F6, F183, F184 and F11), a second model when the first keeps failing (F180) and scheduled tasks (F190).
 
 ### 4. The hosted platform
 
-Businesses and their customers on our hosting, on the accounts and tenants the bill checker brought (F43), with
+Businesses and their customers on our hosting, with accounts and tenants (F43), and with
 every chat, every row of usage, every budget and the admin each belonging to one tenant. F42 is brought to the level
 a hosted service needs, with rate limits and abuse protection across customers. Retention, deletion and data
 protection are handled for each business, the admin becomes a role of a signed-in person (F108), and the hosting
@@ -352,10 +352,11 @@ road to the releases above says which come first.
 | The framework's track | The builder, the docs, the example outside our own agents, the side-by-side with Microsoft Agent Framework, the packages hardened, the evals | The framework, proved | Now, the road to the releases; the builder and the evals are built | F106, F140, F74, F44, F126 |
 | Checked and guarded | Chats that keep their tools, drafts a person approves, safety and audit | Guards in code | Now: FX4 done; F41 being built, then F42 | FX4, F41, F42, FX305 |
 | Orchestration | The workflow: one delegation function, hand-off, typed results checked in code, one policy over the tree | Checked, not trusted | Now, after F42 | F39 |
-| The first app | The bill checker: a photo or a PDF of a municipal bill checked against the tariffs, the dispute drafted, a phone app with a subscription | The framework carries a real product | Now, after the engine release; F171.1 done | F171, F43, F157 |
-| Cost | Budgets that warn, ask or stop are built; estimates, the usage view checked against the bill, a hard limit and budgets shared across copies remain | Cost you can see and stop | F7 done; F181, F6, F183, F184 and F11 with the first app | F7, F181, F6, F11, F183, F184 |
-| Models | Retries are built; a second model when the first keeps failing, model limits and local models remain | Your data, your model | F8 done; F180 with the first app, F15 Next | F8, F180, F15 |
-| Their systems, no code | Someone else's MCP server plugged in as a pack, with our guards around it | Their systems | Next | F36 |
+| The first app | Nagwag: a night watcher for a gate or a wall, its camera and lights called as tools over MCP | The framework carries a real product | Being built in its own repository | F36 |
+| The bill checker | A photo or a PDF of a municipal bill checked against the tariffs, the dispute drafted, a phone app with a subscription | A second product on the packages | Parked; F171.1 done | F171, F43, F157 |
+| Cost | Budgets that warn, ask or stop are built; estimates, the usage view checked against the bill, a hard limit and budgets shared across copies remain | Cost you can see and stop | F7 done; F181, F6, F183, F184 and F11 wait with the bill checker | F7, F181, F6, F11, F183, F184 |
+| Models | Retries are built; a second model when the first keeps failing, model limits and local models remain | Your data, your model | F8 done; F180 waits with the bill checker, F15 Next | F8, F180, F15 |
+| Their systems, no code | Someone else's MCP server plugged in as a pack, with our guards around it | Their systems | Now | F36 |
 | The hosted platform | F42 for many customers, the admin as a role, hosting for public traffic | Safe for many businesses | After the first app | F108, F51 |
 | The sites | louis-agent.dev and framework.louis-agent.dev: their guide, their pages and the chat on any website | The offer, shown | Frozen until core work needs them (Louis, 2026-11-30) | F146, F147, F145, F139, F141, F138, F125, F131, F132, F130, F133, F137, F143 |
 | Later | Knowledge and retrieval, long chats, settings per role, the CLI and Rider on the agent API, the engine's own loop, and the rest | The engine's own repository waits for them | Later | F45, F9, F10, F47, F186 |
@@ -380,8 +381,8 @@ convertible to MCP until then (ADR 0028).
 
 | Risk | What answers it |
 |---|---|
-| The framework is built and never used | The release focus (Louis, 2026-11-30): a new feature starts only for a shown need, a defect, a release blocker or a learning goal he names; the bill checker is the first app on the packages |
-| The framework grows as bloated as the ones it means to replace | The slogan's measure: the code a developer writes about their own agent against the code that only makes an agent work, tested first on the bill checker; a feature starts only for a shown need |
+| The framework is built and never used | The release focus (Louis, 2026-11-30): a new feature starts only for a shown need, a defect, a release blocker or a learning goal he names; Nagwag is the first app on the framework |
+| The framework grows as bloated as the ones it means to replace | The slogan's measure: the code a developer writes about their own agent against the code that only makes an agent work, tested first on Nagwag; a feature starts only for a shown need |
 | The belief behind it turns out wrong, and workflows win | The experiments measure it, and the write-up says so either way; workflows stay a tool the framework has (F39) |
 | AI costs grow with use | Every request costed; caching cut a run by 80%; budgets warn, ask or stop |
 | Wrong answers | Checked in code; every agent measured by its evals before release |
