@@ -67,7 +67,7 @@ guidance the agent itself reads. Its `[McpServerTool]` says so with the same fou
 idempotent and closed-world. The skills the agent keeps reach a client through the engine's `UseSkill`, published
 with the other tools: its description lists the approved skills, and a call reads one by name or runs it. MCP has a
 standard of its own for skills, SEP-2640, which serves a skill's files as `skill://` resources with `skills/list` and
-`skills/get`; the SDK this host is on (2.2.0) doesn't have it.
+`skills/get`; the SDK this host is on (2.4.1) doesn't have it.
 
 ### 4. The feeds as resources
 
@@ -162,7 +162,9 @@ by themselves. A tool only for MCP is an `[McpServerToolType]` class, registered
 The tests are in `src/tests/hosts/LouisAgent.Mcp.Tests`. They run the SDK's real client against the server's setup,
 over two in-memory pipes, and check the feeds as resources with the tools beside them. `EngineToolSyncTests` reads a
 published tool's annotations back through that client, a declared read and a declared effect, each with all four
-hints as its method gives them. The key rule is core's
+hints as its method gives them. `StatelessHttpCancelTests` runs this host over real HTTP, on a free port of the
+machine: a client that cancels its call makes the running tool see it, so a tool never works on for a caller who has
+gone. The key rule is core's
 `HostAuth`, tested in `HostAuthTests`, and the tools it publishes are tested where they live. To try it by hand,
 [Change the MCP server](../guides/change-the-mcp-server.md#check-it-with-a-client) shows how: over HTTP, no key
 gives 401 and the right key 200.
