@@ -64,7 +64,7 @@
     "Kind": "Milestone",
     "Phase": "Now",
     "Number": 1,
-    "Expected": "Around 2026-12-21",
+    "Expected": "End of January 2027",
     "References": "F41.3, FX305, F36, F42, F39, F106.3.3, F106.3.5, F106.2, F106.4, F74"
   },
   {
@@ -74,7 +74,7 @@
     "Kind": "Milestone",
     "Phase": "Next",
     "Number": 2,
-    "Expected": "Early January 2027",
+    "Expected": "February 2027",
     "References": "F171.6"
   },
   {
