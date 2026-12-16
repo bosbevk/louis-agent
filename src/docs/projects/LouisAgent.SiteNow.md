@@ -305,6 +305,12 @@ report, a later milestone in progress stays among the coming ones, and an empty 
 ours, is refused. One of them reads the published `public-work.json` itself, so a row the page can't read fails before
 it's merged. `FakePlanning` plays the feed for the other tests.
 
+`PublicWorkTests` hold the published feed to the rest of the repository, so it can't quietly fall behind. Every fix the
+[fixes table](../fixes/README.md) says is done, from FX308 on, has its Done row in the feed. And the note on an open
+row never names an item that is already finished, since a note that does was written before the work moved on. On a
+pull request, CI asks one more thing in its step *The /now page's rows*: each item its commits or its title name has a
+row. A commit that starts with `docs` is left out, and so is a scope that isn't one item's id.
+
 `HeadlineReaderTests` hold a long row ending at its last whole clause, a long first clause at its last whole word, and
 a short one staying whole. `ItemIdTests` hold a child as one level down only. `CommitScopesTests` hold a scope naming
 its item, a subject with no item naming nothing, and an item keeping its latest day.
@@ -338,8 +344,10 @@ taken from the `Now` section, the route added in the routes stage, and the route
 
 ## Limits and plans
 
-A person keeps the feed, so the page is only as right as its last edit. Work that was paused or finished without a
-change to the file still shows as it was.
+A person keeps the feed, so the page is only as right as its last edit. The tests and CI catch a finished fix with no
+row, a note that names finished work, and work that has no row at all. They can't know that work was paused, that a
+date moved, that a feature was finished with its row still open, or that the plan changed. Those are still a person's
+to write down.
 
 Without a token, the commits alone can spend an address's 60 calls an hour in under three refreshes, since three
 weeks of commits took about 24 calls when they were measured. The cache then waits for the reset and shows the last
