@@ -72,9 +72,15 @@ Some rules must hold the same wherever they are asked, so they live here, once. 
 inside the workspace: relative only, never above the root, never through a symbolic link. `SensitiveFiles` names the
 secret files no tool reads, and `SecretDiffs` takes their content out of a patch of several files, so a diff lists
 a secret file and shows none of it. `ProcessRunner` is the one way to start a process: arguments passed as data, no shell,
-output captured and bounded, and the whole process tree killed on a timeout
-([ADR 0004](../adr/0004-arguments-as-data.md)). Its `CreateStartInfo` builds the start alone, as an account's user
-with the host's settings taken out, for a caller that reads a program's two outputs apart, as the API's git does.
+output captured and bounded ([ADR 0004](../adr/0004-arguments-as-data.md)). A run ends at its time limit or when its
+caller's token is cancelled, and everything the program started ends with it. .NET finds those programs by their parent,
+and on Windows a program that Git Bash starts isn't found that way. So there `ProcessTree`, in `Tools/Processes/`, also
+puts the program in a Windows job, which holds whatever it starts, and ends the job. It then waits at most five seconds
+for the last output. A run that ends by itself leaves alone a program it detached, such as a build server. But when a
+script ends and a program it left still holds its output, the run isn't over: at the limit it is stopped, and reported
+as killed. On Linux such a program is no longer found once its script has ended, so it runs on. `ProcessRunner`'s
+`CreateStartInfo` builds the start alone, as an account's user with the host's settings taken out, for a caller that
+reads a program's two outputs apart, as the API's git does.
 `GitReads`, in `Tools/Git/`, holds what keeps a git read to a read, which the git pack and the API both ask. The file,
 script and dotnet packs use them, and so do the API's workspace and git endpoints.
 
@@ -154,7 +160,7 @@ The place to look a file up. Paths are from `src/engine/LouisAgent.Abstractions/
 | `Messages/` | `MessageText`, `ToolMessage`, `ScreenMessage`, `TextErrorMessage`, `HolesAttribute`, and their holes |
 | `Logging/` | `MessageLogging`, `LogContent` and `LogContentMode`, `PackLog` |
 | `Guardrails/` | `Workspace/` (`WorkspaceBoundary`, `SensitiveFiles`, `SecretDiffs`), `Frames/` (`OutsideText`, `OutsideSource`, `OutsideSourceKind`), and `Messages/` with their holes |
-| `Tools/` | `ProcessRunner` and the script runners, `ScriptInterpreters`, `ToolEffectAttribute`, `EndsTurnAttribute` (with `Answer`, the name of the parameter that carries the person's words), `Listing/` (the workspace's walk and tree), `Git/` (`GitReads`, what keeps a git read to a read), `Answers/` (`AnswerBeside`, `AnswerKept` and `AnswerPart`, what the person reads of an answer said beside its call) and `Outcomes/` (`EffectNotAppliedException`, what a tool throws when it changed nothing) |
+| `Tools/` | `ProcessRunner` and the script runners, `ScriptInterpreters`, `ToolEffectAttribute`, `EndsTurnAttribute` (with `Answer`, the name of the parameter that carries the person's words), `Listing/` (the workspace's walk and tree), `Processes/` (`ProcessTree`, a running program with all it started, waited for or stopped), `Git/` (`GitReads`, what keeps a git read to a read), `Answers/` (`AnswerBeside`, `AnswerKept` and `AnswerPart`, what the person reads of an answer said beside its call) and `Outcomes/` (`EffectNotAppliedException`, what a tool throws when it changed nothing) |
 | `Prompts/` | `PromptFolder`, `PromptFileName` |
 | `Sessions/` | `TurnIdentity` |
 | `Drafts/` | `DraftProblem` |

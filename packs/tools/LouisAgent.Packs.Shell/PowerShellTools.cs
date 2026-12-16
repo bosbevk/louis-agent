@@ -57,7 +57,8 @@ public sealed class PowerShellTools
         [Description("Text sent to standard input; read it with [Console]::In.ReadToEnd()")]
         string standardInput = "",
         [Description("Maximum seconds to run before the process is killed (default 60, max 600)")]
-        int timeoutSeconds = 60)
+        int timeoutSeconds = 60,
+        CancellationToken cancellationToken = default)
     {
         bool hasScript = !string.IsNullOrWhiteSpace(script);
         bool hasPath = !string.IsNullOrWhiteSpace(scriptPath);
@@ -74,7 +75,8 @@ public sealed class PowerShellTools
 
         var result = _runner.RunScript(hasScript ? script : null, hasPath ? target : null,
             ProcessRunner.SplitArguments(arguments),
-            standardInput, TimeSpan.FromSeconds(Math.Clamp(timeoutSeconds, 1, MostSeconds)), out string? notInstalled);
+            standardInput, TimeSpan.FromSeconds(Math.Clamp(timeoutSeconds, 1, MostSeconds)), out string? notInstalled,
+            cancellationToken: cancellationToken);
         if (notInstalled is not null) return notInstalled;
 
         var killed = new ScriptKilledHoles(timeoutSeconds);

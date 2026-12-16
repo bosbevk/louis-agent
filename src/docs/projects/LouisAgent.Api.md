@@ -211,9 +211,11 @@ The first is `shop-prices`, which takes Stats SA's two spreadsheets.
 
 A session runs in memory, held by `AgentSessions`. It runs one turn at a time, so a second message while one is
 running gets a `409`. A turn is cancelled by `POST /v1/sessions/{id}/cancel`, or by the client disconnecting. A
-cancelled turn still runs until the tool it is in returns, so a long build can keep a chat busy after the page let
-go. A client can leave while a subagent's work is still streaming, in the middle of one of the turn's steps. The turn
-is then cancelled and that step waited for, for as long as its tool takes, before the turn is saved and the chat takes
+cancelled turn stops the script, build or test run it is in within seconds. Any other tool that doesn't listen for the
+stop finishes first, such as a git command, a package added to a project or a skill's script, each within its own time
+limit, and the chat stays busy that long. A call stopped half way is recorded as unknown, since it may have changed
+something, and the model is told to check before making it again. A client can leave while a subagent's work is still
+streaming, in the middle of one of the turn's steps. The turn is then cancelled and that step waited for, for as long as its tool takes, before the turn is saved and the chat takes
 its next message. Each refusal is logged with how long the running turn has gone on and whether it was already
 cancelled, which tells a chat that is stuck from one that is only busy. Idle sessions are dropped from memory after 4
 hours, each time a new one opens.

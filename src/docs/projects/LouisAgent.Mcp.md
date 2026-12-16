@@ -193,8 +193,9 @@ and the tools here send none before their answer. So a client whose timeout is s
 100 seconds is the default of .NET's `HttpClient`, and a shell script or a test run may take ten minutes. The client
 sets a longer timeout ([Choose the transport](../guides/change-the-mcp-server.md#choose-the-transport)).
 
-Cancelling a call, or dropping its connection, reaches the running tool, and a tool that doesn't listen for it runs on.
-The file, git, .NET and shell tools don't, so a script they started runs to its own end or its time limit.
+Cancelling a call, or dropping its connection, reaches the running tool. A script, a build or a test run stops with it,
+and the record calls it unknown, since it may have changed something first. A tool that doesn't listen for the cancel
+finishes: a file or git tool, a package added or removed, a skill's script.
 
 It publishes every toolset the instance can load. A client can't choose only some, the way an API session names its
 toolsets.

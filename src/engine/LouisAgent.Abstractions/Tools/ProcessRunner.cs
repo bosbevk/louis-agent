@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Text;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Messages.Holes.Processes;
+using LouisAgent.Abstractions.Tools.Processes;
 
 namespace LouisAgent.Abstractions.Tools;
 
@@ -78,13 +79,15 @@ public static class ProcessRunner
         // Another user writes under their own home, as su - would give it, never under the host's.
         if (account.Home is { } home) psi.Environment["HOME"] = home;
         if (environment is not null)
-            foreach (var (key, value) in environment) psi.Environment[key] = value;
+            foreach (var (key, value) in environment)
+                psi.Environment[key] = value;
         return psi;
     }
 
     /// <summary>
     /// Runs a program with these arguments, as its account's user and without the host's secrets, and brings back
-    /// its exit code and output; a run past its time is killed with every process it started.
+    /// its exit code and output. A run past its time, or stopped by its caller, is killed with every process it
+    /// started that can still be found.
     /// </summary>
     /// <param name="fileName">The program.</param>
     /// <param name="args">Its arguments, each passed as it is.</param>
@@ -93,6 +96,8 @@ public static class ProcessRunner
     /// <param name="account">The user it runs as.</param>
     /// <param name="standardInput">What it reads on its input; none closes the input at once.</param>
     /// <param name="environment">Variables its caller hands it on purpose, set once the secrets are out.</param>
+    /// <param name="cancellationToken">Stops the run; one already cancelled starts nothing.</param>
+    /// <exception cref="OperationCanceledException">The run was stopped through its token.</exception>
     public static Result Run(
         string fileName,
         IEnumerable<string> args,
@@ -100,19 +105,21 @@ public static class ProcessRunner
         TimeSpan timeout,
         ChildAccount account,
         string? standardInput = null,
-        IReadOnlyDictionary<string, string>? environment = null) =>
-        Run(fileName, args, workingDirectory, timeout, account, standardInput, environment, true);
+        IReadOnlyDictionary<string, string>? environment = null,
+        CancellationToken cancellationToken = default) =>
+        Run(fileName, args, workingDirectory, timeout, account, standardInput, environment, true, cancellationToken);
 
     /// <summary>Runs a program for a machine-readable stdout result, draining stderr separately.</summary>
     public static Result RunStandardOutput(string fileName, IEnumerable<string> args, string workingDirectory,
         TimeSpan timeout, ChildAccount account, IReadOnlyDictionary<string, string>? environment = null) =>
-        Run(fileName, args, workingDirectory, timeout, account, null, environment, false);
+        Run(fileName, args, workingDirectory, timeout, account, null, environment, false, CancellationToken.None);
 
     /// <summary>Runs a child with or without its diagnostic stream in the returned output.</summary>
     private static Result Run(string fileName, IEnumerable<string> args, string workingDirectory, TimeSpan timeout,
         ChildAccount account, string? standardInput, IReadOnlyDictionary<string, string>? environment,
-        bool includeStandardError)
+        bool includeStandardError, CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         try
         {
             var psi = CreateStartInfo(fileName, args, workingDirectory, account, environment);
@@ -121,29 +128,31 @@ public static class ProcessRunner
             using var process = new Process { StartInfo = psi };
             var output = new StringBuilder();
             object gate = new();
-            process.OutputDataReceived += (_, e) => { if (e.Data is not null) lock (gate) output.AppendLine(e.Data); };
+            process.OutputDataReceived += (_, e) =>
+            {
+                if (e.Data is not null)
+                    lock (gate)
+                        output.AppendLine(e.Data);
+            };
             process.ErrorDataReceived += (_, e) =>
             {
-                if (includeStandardError && e.Data is not null) lock (gate) output.AppendLine(e.Data);
+                if (includeStandardError && e.Data is not null)
+                    lock (gate)
+                        output.AppendLine(e.Data);
             };
 
-            process.Start();
+            using ProcessTree tree = ProcessTree.Start(process);
             process.BeginOutputReadLine();
             process.BeginErrorReadLine();
-            WriteInput(process, standardInput);
+            // Not waited for: a child that never reads its input would hold the write past the limit.
+            _ = WriteInputAsync(process.StandardInput, standardInput);
 
-            if (!process.WaitForExit(timeout))
-            {
-                process.Kill(entireProcessTree: true);
-                process.WaitForExit();
-                lock (gate) return new Result(-1, output.ToString(), TimedOut: true);
-            }
-
-            // The wait with no limit lets the output handlers finish what they read.
-            process.WaitForExit();
-            lock (gate) return new Result(process.ExitCode, output.ToString(), TimedOut: false);
+            bool ended = tree.WaitOrStop(timeout, cancellationToken);
+            if (!ended) cancellationToken.ThrowIfCancellationRequested();
+            lock (gate) return new Result(ended ? process.ExitCode : -1, output.ToString(), TimedOut: !ended);
         }
-        catch (Exception ex)
+        // A stop by the caller is the caller's, and always comes through.
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
             var failed = new ProcessStartFailedHoles(fileName, ex.Message);
             return new Result(-1, MessageText.Format(ToolMessage.ProcessStartFailed, failed), TimedOut: false);
@@ -154,12 +163,12 @@ public static class ProcessRunner
     /// Hands the child its input and closes the pipe. A child that exits before it reads the input closes its end
     /// first, and the write then throws "Broken pipe", which only means the input wasn't wanted.
     /// </summary>
-    private static void WriteInput(Process process, string? standardInput)
+    private static async Task WriteInputAsync(StreamWriter input, string? standardInput)
     {
         try
         {
-            if (!string.IsNullOrEmpty(standardInput)) process.StandardInput.Write(standardInput);
-            process.StandardInput.Close();
+            if (!string.IsNullOrEmpty(standardInput)) await input.WriteAsync(standardInput).ConfigureAwait(false);
+            input.Close();
         }
         catch (IOException)
         {

@@ -16,6 +16,14 @@
     "Detail": "The server that shares an agent's tools with other apps now refuses a request sent by another site's web page."
   },
   {
+    "Id": "FX428",
+    "Name": "FX428 · Stopping an agent stops what it was running",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-16",
+    "Detail": "A stopped chat could leave a script or a test run going for up to ten minutes. Now it ends within seconds, with everything it started."
+  },
+  {
     "Id": "FX427",
     "Name": "FX427 · A test no longer reads old copies of the code",
     "Status": "Done",

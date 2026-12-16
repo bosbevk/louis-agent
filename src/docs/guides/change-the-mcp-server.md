@@ -60,7 +60,8 @@ Any other value stops start-up with an error that names the two it takes (`McpTr
 **Over HTTP, set the client's timeout longer than the slowest tool it calls.** On MCP's newest protocol, 2026-07-28, the
 server sends nothing back, not even the headers, until the tool has something to say. A shell script or a test run may
 take up to ten minutes, and .NET's `HttpClient` gives up after 100 seconds unless it is told otherwise. The client then
-reports a failure while the tool runs on, so calling it again starts it a second time. In .NET, hand the transport an
+reports a failure, and dropping the connection stops a script or a test run half way, while a git command or a package
+edit finishes. Check what it did before calling it again. In .NET, hand the transport an
 `HttpClient` with a longer `Timeout`:
 
 ```csharp

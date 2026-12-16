@@ -60,7 +60,7 @@ named is really the guard, which stays a person's review.
 | Id | Feature | What it does | Where it lives | Held by |
 | --- | --- | --- | --- | --- |
 | PR1 | No shell | Every program a tool or skill starts goes through `ProcessRunner`, its arguments passed as data, never joined into a command line ([ADR 0004](../adr/0004-arguments-as-data.md)) | `LouisAgent.Abstractions/Tools/ProcessRunner.cs` | `ArchitectureTests.NoFileInCore_BuildsAProcessCommandLineAsOneString`, `GitToolsTests.AValueWithSpaces_ArrivesAsOneArgument` |
-| PR2 | A time limit | A run past its time is killed, with every process it started | `ProcessRunner.cs` | `BashToolsIntegrationTests.BashRun_KillsScriptAfterTimeout` |
+| PR2 | A time limit and a stop | A run past its time, or whose call is stopped, is killed, with every process it started; git, a package edit and a skill's script finish on a stop | `ProcessRunner.cs`, `ProcessTree.cs` | `BashToolsIntegrationTests.BashRun_KillsScriptAfterTimeout` |
 | PR3 | Output kept short | What a run printed is cut before the model reads it (12,000 characters by default) | `ProcessRunner.cs` | gap |
 | PR4 | Another account, no secrets | Every child runs as `Agent:Scripts:RunAs`, with the host's keys taken out of its environment ([ADR 0141](../adr/0141-one-process-owns-the-skills.md)) | `ProcessRunner.cs` | `ProcessRunnerTests.AChild_SeesNoHostSetting_AndWhatItsCallerGives` |
 | PR5 | The interpreters | Python, PowerShell and Bash, each found from settings | `LouisAgent.Abstractions/Tools/Scripts/` | `AgentOptionsTests.TheInterpreters_AreReadFromScripts_AndHandedToAPack` |
