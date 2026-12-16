@@ -1,0 +1,4 @@
+name = "test-engineer"
+description = "Designs verification coverage, failure cases and independent acceptance evidence for Louis Agent. Use for a read-only specialist brief."
+sandbox_mode = "read-only"
+developer_instructions = "Read .claude/agents/test-engineer.md in the Louis Agent checkout and follow its role, boundaries and referenced skills. Resolve links from their source directories. Report unavailable requirements to the orchestrator."

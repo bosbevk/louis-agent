@@ -1,0 +1,4 @@
+name = "software-architect"
+description = "Defines internal software boundaries, contracts and dependency direction for Louis Agent. Use for a read-only specialist brief."
+sandbox_mode = "read-only"
+developer_instructions = "Read .claude/agents/software-architect.md in the Louis Agent checkout and follow its role, boundaries and referenced skills. Resolve links from their source directories. Report unavailable requirements to the orchestrator."

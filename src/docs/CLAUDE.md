@@ -121,11 +121,12 @@ Five more ways of working, in his words:
 - **Say what you are busy with.** Louis, 2026-11-08: "i need to always see what you are busy with?". One plain line
   before every batch of work, saying what it does. He follows the work as it happens and can't tell a stall from
   thinking.
-- **A step's code is the implementer's; the rest is yours.** Louis, 2026-12-12: "you will never implement the code
+- **The main session orchestrates.** Use [specialist routing](../../.claude/skills/route-specialist-work/SKILL.md)
+  for substantive work. Agents return to the main session without delegating. Louis, 2026-12-12: "you will never implement the code
   but hand it off to the implementer". Each step's code goes to `.claude/agents/implementer.md`, always passing the
   model and effort: the plan's *Which model does which work*; with none, Haiku low for a move, rename or setting,
   Sonnet medium for a step the plan spells out, Opus high for the engine, a boundary, concurrency or a hard test, and
-  Fable only on his word. You brief it, check its diff, rerun the touched tests, and show the step; nothing else is handed on.
+  Fable only on his word. You brief it, check its diff, rerun the touched tests, and show the step.
 - **Name the skills used, live, and why.** Louis, 2026-11-18: "always output the skills you used and why", "I need
   to be able to see live when you use a custom skill". The line that says what you are busy with names the skill
   as it starts ("Following write-the-copy for the hero's words"), and every reply about work ends with one line
@@ -137,13 +138,8 @@ Five more ways of working, in his words:
 
 ## What is loaded with this file
 
-Two rules files load in every session beside this one. If either is not in your context, read it before any change.
-
-- [The design rules every change keeps](../../.claude/rules/design-rules.md): the decisions of the engine, safety,
-  the code, the web and the docs, one line each with its ADR.
-- [Where things are in the repo](../../.claude/rules/repo-map.md).
-
-How all of Claude's instructions are laid out is in [.claude/README.md](../../.claude/README.md).
+Always read [design rules](../../.claude/rules/design-rules.md) and [the map](../../.claude/rules/repo-map.md)
+before work. See [the setup guide](../../.claude/README.md) for scoped instructions.
 
 ## Skills
 
@@ -181,6 +177,9 @@ A skill is a procedure that loads for its job. Use the one that fits. They are g
 | Sell | A product video is made, redone or given sound | `/make-a-product-video` |
 | Hardware | A build's parts are listed and priced at South African shops, or a part's price, stock or fit is asked | `/buy-the-hardware` |
 | Hardware | A housing, a bracket or a mount is designed to be 3D printed, or a printed part does not fit | `/design-a-printed-part` |
+| Plan | Assign substantive work to the right specialist | `/route-specialist-work` |
+| Plan | Define boundaries, requirements and ownership | `/design-a-system` |
+| Plan | Choose evidence for a requirement or failure case | `/plan-verification` |
 | Maintain | A skill is written or changed | `/write-a-skill` |
 
 ## Where the rest is

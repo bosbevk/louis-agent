@@ -84,7 +84,8 @@ ADR 0125, amended 2026-11-28 (Louis: "Split: move or rebuild", "Rebuild the kit 
 - **1920 by 1080 and 390 wide**, no sideways scroll, with nothing fixed covering content (the guide's bar, a
   corner link). Use `/check-a-page`.
 - **Light and dark, glass and flat**, since the visitor picks.
-- **Keyboard** reaches every control, with a visible focus.
+- **Keyboard** reaches every control with visible focus. Plan the reading and focus order, how an overlay
+  closes and where focus returns. At 320 CSS pixels show how ordinary content reflows without losing actions.
 - **Only this business**: ask of each section and its picture whether it could sit unchanged on another
   business's site. One that could gets a detail only this business has, such as its own photo, a number it
   measured or a shape from its trade, or it goes (Lakenan).
@@ -94,7 +95,8 @@ ADR 0125, amended 2026-11-28 (Louis: "Split: move or rebuild", "Rebuild the kit 
 ## Handing it over
 
 The flow as a table or a mockup page published as an Artifact, each section with the framework control that draws it, the current flow beside it, the evidence for each
-move, and three options where there is a choice. Then the build goes step by step through `/do-a-step`.
+move, and three options where there is a choice. The web designer returns the proposed flow to the orchestrator.
+After agreement, the frontend engineer maps the flow to controls and tests. The implementer builds via `/do-a-step`.
 
 ## An example
 
@@ -105,6 +107,9 @@ draw works. The hero had no place for such a line, and any site could want one, 
 businesses get a free website.". The look stayed the theme's, plain and not glass, as Louis asked.
 
 ## References
+
+- W3C on [reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html)
+  and [unobscured focus](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html)
 
 - [ADR 0125: a site is configured framework components](../../../src/docs/adr/0125-a-site-is-configured-framework-components.md)
 - NN/g on [the fold](https://www.nngroup.com/articles/scrolling-and-attention/)

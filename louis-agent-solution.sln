@@ -140,6 +140,15 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "hooks", "hooks", "{7B2E4C10
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "agents", "agents", "{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C86}"
 	ProjectSection(SolutionItems) = preProject
+		.claude\agents\systems-architect.md = .claude\agents\systems-architect.md
+		.claude\agents\software-architect.md = .claude\agents\software-architect.md
+		.claude\agents\software-engineer.md = .claude\agents\software-engineer.md
+		.claude\agents\ai-engineer.md = .claude\agents\ai-engineer.md
+		.claude\agents\test-engineer.md = .claude\agents\test-engineer.md
+		.claude\agents\technical-writer.md = .claude\agents\technical-writer.md
+		.claude\agents\product-manager.md = .claude\agents\product-manager.md
+		.claude\agents\web-designer.md = .claude\agents\web-designer.md
+		.claude\agents\frontend-engineer.md = .claude\agents\frontend-engineer.md
 		.claude\agents\boundary-reviewer.md = .claude\agents\boundary-reviewer.md
 		.claude\agents\code-reviewer.md = .claude\agents\code-reviewer.md
 		.claude\agents\implementer.md = .claude\agents\implementer.md
@@ -169,6 +178,24 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "draw-a-diagram", "draw-a-di
 	ProjectSection(SolutionItems) = preProject
 		.claude\skills\draw-a-diagram\SKILL.md = .claude\skills\draw-a-diagram\SKILL.md
 		.claude\skills\draw-a-diagram\tests.md = .claude\skills\draw-a-diagram\tests.md
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "route-specialist-work", "route-specialist-work", "{901860BA-930D-44BC-8598-3746C79B1710}"
+	ProjectSection(SolutionItems) = preProject
+		.claude\skills\route-specialist-work\SKILL.md = .claude\skills\route-specialist-work\SKILL.md
+		.claude\skills\route-specialist-work\tests.md = .claude\skills\route-specialist-work\tests.md
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "design-a-system", "design-a-system", "{901860BA-930D-44BC-8598-3746C79B1711}"
+	ProjectSection(SolutionItems) = preProject
+		.claude\skills\design-a-system\SKILL.md = .claude\skills\design-a-system\SKILL.md
+		.claude\skills\design-a-system\tests.md = .claude\skills\design-a-system\tests.md
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "plan-verification", "plan-verification", "{901860BA-930D-44BC-8598-3746C79B1712}"
+	ProjectSection(SolutionItems) = preProject
+		.claude\skills\plan-verification\SKILL.md = .claude\skills\plan-verification\SKILL.md
+		.claude\skills\plan-verification\tests.md = .claude\skills\plan-verification\tests.md
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "write-a-skill", "write-a-skill", "{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C74}"
@@ -2829,6 +2856,9 @@ Global
 		{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C64} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C63}
 		{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C65} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C63}
 		{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C66} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C65}
+		{901860BA-930D-44BC-8598-3746C79B1710} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C65}
+		{901860BA-930D-44BC-8598-3746C79B1711} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C65}
+		{901860BA-930D-44BC-8598-3746C79B1712} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C65}
 		{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C74} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C65}
 		{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C84} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C65}
 		{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C85} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C65}

@@ -55,6 +55,10 @@ as Claude, or a commit or a pull request with a line that names Claude other tha
 
 ## The skills
 
+The main session uses [specialist routing](skills/route-specialist-work/SKILL.md) to assign domain
+work. Claude reads `.claude/agents` and Codex uses matching roles in `.codex/agents`. Only the main
+session dispatches. A specialist returns a scoped result and the coordinator checks it before integration.
+
 The skills are grouped by the order the work runs. A group is a heading in this table and in `CLAUDE.md`'s, not
 a folder: Claude Code finds a skill only as `skills/{name}/SKILL.md`. A file beside a `SKILL.md` is the skill's
 own: its test jobs in `tests.md`, or detail it reads only when needed, as `answer-a-message` keeps `questions.md`.
@@ -91,6 +95,9 @@ own: its test jobs in `tests.md`, or detail it reads only when needed, as `answe
 | Sell | `make-a-product-video` | A product video is made, redone or given sound |
 | Hardware | `buy-the-hardware` | A build's parts are listed and priced at South African shops, or a part's price, stock or fit is asked |
 | Hardware | `design-a-printed-part` | A housing, a bracket or a mount is designed to be 3D printed, or a printed part does not fit |
+| Plan | `route-specialist-work` | Assign substantive work to the right specialist |
+| Plan | `design-a-system` | Define boundaries, requirements and ownership |
+| Plan | `plan-verification` | Choose evidence for a requirement or failure case |
 | Maintain | `write-a-skill` | A skill is written or changed |
 
 ## Changing an instruction
