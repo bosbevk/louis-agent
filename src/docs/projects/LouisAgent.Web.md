@@ -659,7 +659,7 @@ the framework draws it. The report is data in `Now/`. A `NowReport` holds the mo
 `Milestone`s. The milestone the busy work belongs to stands apart, as the report's `CurrentMilestone`, and the list
 holds only the milestones after it. A report from a roadmap that names none has no current milestone, so that one
 is optional, and the rest of the report is needed. A milestone's expected time stays in the roadmap's own words,
-since it's an estimate and not a date.
+since it's an estimate and not a date. A milestone may also carry a short description, which is optional too.
 A busy item carries its phase too, a `WorkPhase` from an open row's Phase column: now, next, later, a cleanup, a fix
 or waiting, or none when its row names no phase the framework knows. The report has one wire, `NowJson.Options`:
 names in camelCase, a choice such as the phase written by its wire name, `"phase": "now"`, never a number, and a
@@ -680,7 +680,8 @@ column, under "Shipped lately", the days stand on a `Timeline`, newest first. Ea
 with their ids, and a `TagList` of chips such as "6 shipped" and "5 fixes"; one fix says "1 fix", and a count of none
 has no chip. The two columns are Bootstrap's grid, side by side on a large screen and one under the other below it,
 busy first. Under both, across the whole width, "Where it's going" draws the milestones after the current one as
-numbered `Steps` in the roadmap's order, each its name and when it's expected. It shows only when there is a
+numbered `Steps` in the roadmap's order, each its name, then when it's expected. A milestone with a description says
+it first, as a sentence, and then when it's expected, with one full stop between them. It shows only when there is a
 milestone ahead.
 
 What shipped stands in a tray, a surface the themes set (part 7). Glass draws it as a card's glass, and every other

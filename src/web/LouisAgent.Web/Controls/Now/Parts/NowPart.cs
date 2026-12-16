@@ -64,5 +64,8 @@ public enum NowPart
     MilestoneName,
 
     /// <summary>When a milestone is expected, in the roadmap's own words, after its name.</summary>
-    MilestoneExpected
+    MilestoneExpected,
+
+    /// <summary>What a milestone is as a sentence, then when it is expected, as the text of its step.</summary>
+    MilestoneDetail
 }

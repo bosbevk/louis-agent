@@ -28,8 +28,10 @@ public sealed record PlanningCopy(
         var shipped = visible.GroupBy(item => item.CompletedOn!.Value)
             .OrderByDescending(day => day.Key)
             .Select(day => new ShippedDay(day.Key,
-                [.. day.Where(item => !item.Id.IsFix).Select(Shipped),
-                    .. day.Where(item => item.Id.IsFix).Take(2).Select(Shipped)],
+                [
+                    .. day.Where(item => !item.Id.IsFix).Select(Shipped),
+                    .. day.Where(item => item.Id.IsFix).Take(2).Select(Shipped)
+                ],
                 day.Count(item => item.Id.IsFix)))
             .ToArray();
 
@@ -37,7 +39,8 @@ public sealed record PlanningCopy(
         var current = orderedMilestones.FirstOrDefault(milestone =>
             IsStatus(milestone.Status, "In progress"));
         var future = orderedMilestones
-            .Where(milestone => IsStatus(milestone.Status, "Not started") &&
+            .Where(milestone => (IsStatus(milestone.Status, "Not started") ||
+                                 IsStatus(milestone.Status, "In progress")) &&
                                 (current is null || milestone.Number > current.Number))
             .Select(milestone => milestone.ToPublic()).ToArray();
         var open = Work.Where(item => IsStatus(item.Status, "Not started") ||
@@ -48,9 +51,7 @@ public sealed record PlanningCopy(
 
         return new NowReport(readAt, busy, shipped,
             future)
-        {
-            CurrentMilestone = current?.ToPublic()
-        };
+        { CurrentMilestone = current?.ToPublic() };
     }
 
     /// <summary>Checks a Planning status without treating an unknown value as one of the known states.</summary>
@@ -111,7 +112,9 @@ public sealed record PlanningMilestone(
     string Name,
     string Status,
     string Expected,
-    IReadOnlyList<ItemId> WorkIds)
+    IReadOnlyList<ItemId> WorkIds,
+    string? Detail = null)
 {
-    public Milestone ToPublic() => new(Number, Name, Expected);
+    /// <summary>The milestone as the public report shows it.</summary>
+    public Milestone ToPublic() => new(Number, Name, Expected, Detail);
 }

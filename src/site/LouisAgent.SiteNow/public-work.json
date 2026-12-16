@@ -65,7 +65,7 @@
     "Phase": "Now",
     "Number": 1,
     "Expected": "End of January 2027",
-    "References": "F41.3, FX305, F36, F42, F39, F106.3.3, F106.3.5, F106.2, F106.4, F74"
+    "References": "F41.3, FX305, F36, CL100, F42, F39, F106.3.3, F106.3.5, F106.2, F106.4, F74"
   },
   {
     "Id": "M2",
@@ -79,13 +79,13 @@
   },
   {
     "Id": "M3",
-    "Name": "Milestone 3 · The first app",
-    "Status": "Not started",
+    "Name": "Milestone 3 · Nagwag, the first app",
+    "Status": "In progress",
     "Kind": "Milestone",
-    "Phase": "Later",
+    "Phase": "Now",
     "Number": 3,
-    "Expected": "In the stores in mid-February 2027",
-    "References": "F171.2, F171.8, F43, F157, F181, F11, F183, F6, F180, F184, F190"
+    "Expected": "Bench demo planned for 28 February 2027",
+    "Detail": "Being built now, a night watcher for a gate or a wall. Its camera is meant to understand what it sees, speak to whoever is there and point a light at them"
   },
   {
     "Id": "CL78",
@@ -1107,5 +1107,13 @@
     "Phase": "Now",
     "Children": 3,
     "Detail": "The plan for the first part, the tools, is approved. The pictures and the security follow"
+  },
+  {
+    "Id": "CL100",
+    "Name": "CL100 · This page is the work log, and every doc points to it",
+    "Status": "Not started",
+    "Kind": "Cleanup",
+    "Phase": "Cleanups",
+    "Detail": "Next. Some docs still send a reader to the old list of work, which takes no new entries"
   }
 ]

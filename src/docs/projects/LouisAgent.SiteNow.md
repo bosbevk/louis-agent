@@ -266,8 +266,10 @@ the busy rule takes its ids from in the first row. Its fourth is when it's expec
 such as "Around 2026-12-21", since it's an estimate and not a date. A roadmap without that table has no milestones
 and no current work, rather than an error. The first row is the current milestone, the one the busy work belongs
 to, so the report names it on its own, as its `CurrentMilestone`, and the board's busy heading says it: "Busy with
-The engine and the API, expected around 2026-12-21". The report's milestones are the rows after it, the ones still
-ahead, so the row of milestones under the board doesn't repeat the one the heading names.
+The engine and the API, expected around 2026-12-21". The report's milestones are the ones after it, in number order, that haven't started or
+have started too, since two can be in progress at once. A finished milestone isn't listed, and the current one isn't
+repeated under the board. A milestone may carry a short description from its row's detail, read the way a work item's
+is, and the board says it beside when the milestone is expected.
 
 ![The interface design: the part a host takes, the route, the cache, the gateway to GitHub and the readers that make the framework's report](diagrams/LouisAgent.SiteNow-interface.svg)
 

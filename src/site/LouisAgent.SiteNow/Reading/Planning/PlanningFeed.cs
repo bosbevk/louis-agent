@@ -22,9 +22,11 @@ internal static class PlanningFeed
             if (row.Kind == "Milestone" && row.Number is { } number)
             {
                 string prefix = $"Milestone {number} · ";
-                string name = row.Name.StartsWith(prefix, StringComparison.Ordinal) ? row.Name[prefix.Length..] : row.Name;
+                string name = row.Name.StartsWith(prefix, StringComparison.Ordinal)
+                    ? row.Name[prefix.Length..]
+                    : row.Name;
                 milestones.Add(new PlanningMilestone(number, name, row.Status, row.Expected ?? "",
-                    [.. ItemId.AllIn(row.References ?? "")]));
+                    [.. ItemId.AllIn(row.References ?? "")], NowDetailReader.Read(row.Detail ?? "")));
                 continue;
             }
 
