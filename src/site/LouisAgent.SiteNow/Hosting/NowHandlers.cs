@@ -10,8 +10,8 @@ using NowAnswer = Microsoft.AspNetCore.Http.HttpResults.Results<
 namespace LouisAgent.SiteNow.Hosting;
 
 /// <summary>
-/// The /now route: the report the cache holds, for the page to draw, or a 503 when GitHub has never been read, so the
-/// page says it couldn't reach GitHub rather than show a report that was made up.
+/// The /now route: the report the cache holds, for the page to draw, or a 503 when none was ever read, so the page
+/// says the live update is unavailable rather than show a report that was made up.
 /// </summary>
 /// <remarks>
 /// A named method returning typed results, the check first as a guard clause. The report is written with its own

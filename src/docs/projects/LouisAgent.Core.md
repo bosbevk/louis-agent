@@ -1252,7 +1252,7 @@ enforcing it, each such request rewrites the conversation's cache, which is abou
 message on Haiku 5.5.
 
 A few smaller limits are among the [known limitations](../work-log.md#known-limitations) of December 2026: Rider MCP discovery
-only logs, Ollama's tool support is guessed from the model's name, and a Paymo task lookup takes the first match.
+only logs, and Ollama's tool support is guessed from the model's name.
 
 ## Related docs
 

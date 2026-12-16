@@ -202,10 +202,10 @@ line says the moment in the visitor's zone, and that the page's title is its men
 what is built on the framework.
 
 The band after it asks the question behind the framework: how AI agents are best organised. It says plainly that
-this is a belief, not a result yet, and links the roadmap's section that says how it will be measured. Its words are
+this is a belief, not a result yet, and links nothing. Its words are
 `QuestionWords` in `Content/Question/`, keyed by their parts like the band before it. `OverviewPageTests` hold that it
-follows the band of what is being built, says it is not a result yet, and links `ROADMAP.md`, which holds the
-question's section. `QuestionWordsTests` hold that every part has its
+follows the band of what is being built, says it is not a result yet, and links no doc.
+`QuestionWordsTests` hold that every part has its
 words and that none holds a colon or a semicolon.
 
 ## Limits

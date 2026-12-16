@@ -12,7 +12,7 @@
         { "id": "lim", "icon": "checks", "title": "Known limitations",
           "text": "One list, kept with the plans, each with the feature or fix that removes it." },
         { "id": "fix", "icon": "shield", "title": "The open fix",
-          "text": "FX4: until it lands, changing tools mid-chat can break a Haiku 5.5 chat." },
+          "text": "FX4 holds: a chat keeps the tools it started with. What remains is a cost when one resumes after a release." },
         { "id": "dec", "icon": "branch", "title": "Open decisions",
           "text": "The orchestrator's topology, triggers, pull requests and engine." },
         { "id": "rider", "icon": "code", "title": "Rider's tools",

@@ -12,7 +12,7 @@ their tests, and a definition of done. The ten docs in this folder come from the
 **Most features have no doc here, and that is on purpose.** A new feature starts as a plan in
 [plans/](../plans/README.md), which says the what, the why and the how while it is built; when it is done the plan is
 deleted, what lasts moves to the project's design doc, an ADR and the write-up, and the feature keeps one row
-on the [/now page](https://framework.louis-agent.dev/now). The docs of the first features were folded the same way on 2026-10-29 and are at the tag
+in `public-work.json`, which the [/now page](https://framework.louis-agent.dev/now) shows for three weeks. The docs of the first features were folded the same way on 2026-10-29 and are at the tag
 `pre-cl24`.
 
 ## The feature docs

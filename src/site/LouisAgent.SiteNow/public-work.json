@@ -93,7 +93,7 @@
     "Status": "Done",
     "Kind": "Cleanup",
     "Completed": "2026-11-30",
-    "Detail": "Our documents and code notes explain how a thing works today. Who decided it and when is kept with the decision."
+    "Detail": "A new rule. Our documents and code notes explain how a thing works today. Who decided it and when is kept with the decision."
   },
   {
     "Id": "CL83.2",
@@ -117,7 +117,7 @@
     "Status": "Done",
     "Kind": "Cleanup",
     "Completed": "2026-12-01",
-    "Detail": "A note in our code is two sentences at most, so the code stays quick to read."
+    "Detail": "A new rule keeps the note on top of a piece of code to two sentences, so the code stays quick to read."
   },
   {
     "Id": "CL80",
@@ -149,7 +149,7 @@
     "Status": "Done",
     "Kind": "Cleanup",
     "Completed": "2026-12-01",
-    "Detail": "The notes in our tests say what a test proves, and no longer how it came to be."
+    "Detail": "A test now stops new notes in our code from telling how the code came to be. The old ones go as we touch each file."
   },
   {
     "Id": "CL81",
@@ -197,7 +197,7 @@
     "Status": "Done",
     "Kind": "Cleanup",
     "Completed": "2026-12-06",
-    "Detail": "We gave the instructions our coding assistant follows a trial job each, and closed the gaps that showed."
+    "Detail": "Trying the instructions our coding assistant follows showed five gaps. Each is closed, and was tried again."
   },
   {
     "Id": "CL95",
@@ -976,7 +976,7 @@
     "Status": "Done",
     "Kind": "Feature",
     "Completed": "2026-12-02",
-    "Detail": "A set of tools for an agent now depends on one small package, and not on parts it never uses."
+    "Detail": "A set of tools for an agent now depends only on small shared packages, and not on parts it never uses."
   },
   {
     "Id": "F42.3.1",
@@ -992,7 +992,7 @@
     "Status": "Done",
     "Kind": "Feature",
     "Completed": "2026-12-02",
-    "Detail": "An agent can write itself a new skill. The draft is checked whole, and the agent is told everything wrong with it at once."
+    "Detail": "An agent can write itself a new skill. It is checked step by step, and each step lists every mistake it finds, not only the first."
   },
   {
     "Id": "F188",
@@ -1078,7 +1078,7 @@
     "Status": "Done",
     "Kind": "Feature",
     "Completed": "2026-12-14",
-    "Detail": "However you reach the agent, each tool it uses is written down with who was asking. The agent can't keep that record in its own work folder."
+    "Detail": "However you reach the agent, each tool it uses is written down with who was asking. An app won't start if that record would sit in the agent's work folder."
   },
   {
     "Id": "F42.3.6",
@@ -1086,7 +1086,7 @@
     "Status": "Done",
     "Kind": "Feature",
     "Completed": "2026-12-13",
-    "Detail": "The audit record shows in plain text only what a tool worked on, such as a file or a branch. The rest is kept as a fingerprint."
+    "Detail": "The audit record shows in plain text only what a tool worked on and how, such as a file or a branch. The rest is kept as a fingerprint."
   },
   {
     "Id": "F42.1",

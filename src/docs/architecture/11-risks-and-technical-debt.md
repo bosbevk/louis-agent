@@ -10,9 +10,9 @@
 
 One list says what is true today but shouldn't stay that way, each with the feature or fix that removes it. It is kept
 up to date with the plans, in the private planning repository. The list as it stood in December 2026 is at the end of
-the [old work log](../work-log.md#known-limitations). It holds things like these: sessions live in memory, so a restart ends them. A message gets at most 10
-tool rounds. A local model gets a truncated prompt. And changing the tools mid-chat breaks a chat on Haiku 5.5. This
-page doesn't repeat the list, so the two can't drift apart.
+the [old work log](../work-log.md#known-limitations). It holds things like these: the ACP server's
+sessions live in memory, so a restart ends them. A message gets 10 tool rounds unless a host sets more. And a local
+model gets a truncated prompt. This page doesn't repeat the list, so the two can't drift apart.
 
 ## The open fix
 

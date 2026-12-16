@@ -2302,8 +2302,8 @@ they were reworded without opening the page. The page had stopped doing that day
 words has to be checked against the code, the same as a new one.
 
 Two things are still open. The guide's site map still tells a visitor about that link. And nothing yet fails when a
-person forgets to change the feed. No eval measured this change, since no text a
-model reads changed but the roadmap, and the framework guide's recorded conversations still replay.
+person forgets to change the feed. No eval measured this change. The guides can
+read these docs, but no prompt changed, and the framework guide's recorded conversations still replay.
 
 ---
 [Learning write-ups](README.md) · [Goal](../GOAL.md) · [Plans](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/plans/CL15-engine-identities-packs.md), [CL19](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/plans/CL19-config-by-place.md) · [Deploying to Azure](../guides/deploy-the-sites.md) ·

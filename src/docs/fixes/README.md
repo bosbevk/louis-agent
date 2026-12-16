@@ -416,8 +416,8 @@ it works) and *Lesson* (the idea behind it, and its skill in the goal's map).
 
 A fix's status is *open* or *done*, the same here and at the top of its doc. A fix that takes more than one step gets
 its approved plan in [plans/](../plans/README.md) (`FXnn-name.md`), committed before its first step. An open fix
-has its GitHub issue, and a fix that removes a known limitation names it. A finished one also gets its row on the
-[/now page](https://framework.louis-agent.dev/now).
+has its GitHub issue, and a fix that removes a known limitation names it. A finished one also gets its row in
+`public-work.json`, which the [/now page](https://framework.louis-agent.dev/now) reads.
 
 ## Finishing a fix
 
