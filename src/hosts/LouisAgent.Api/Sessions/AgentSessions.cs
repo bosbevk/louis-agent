@@ -15,6 +15,7 @@ using LouisAgent.Api.Sessions.Store.Records;
 using LouisAgent.Core.Config.Models;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Logging;
+using LouisAgent.Core.Usage.Records;
 
 namespace LouisAgent.Api.Sessions;
 
@@ -118,19 +119,34 @@ internal sealed class AgentSessions(AgentEngineFactory engines, ApiLimits limits
         CancellationToken cancellationToken = default)
     {
         if (Get(id) is { } held) return held.Owner.AnswersTo(caller) ? held : null;
-        if (await _store.LoadAsync(id, cancellationToken) is not { } saved) return null;
-
-        // Who it answers to is read from how it opened, so a stranger's ask opens nothing and logs nothing.
-        var owner = saved.Session.Opening.Owner ?? ChatOwner.KeyOnly;
-        return owner.AnswersTo(caller) ? Resume(saved) : null;
+        return await FindSavedAsync(id, caller, cancellationToken) is { } saved ? Resume(saved) : null;
     }
 
     /// <summary>
-    /// A stored chat opened again from the request it opened with, its turns restored; none, with the operator told
-    /// why, when the store holds a part of it that doesn't read back or it may no longer run on its pair.
+    /// What a chat was opened for, for a caller it answers to, without opening it, so a chat that can't open now still
+    /// has its tags; none for anyone else, as for a chat that never was.
     /// </summary>
-    private AgentSession? Resume(SavedSession saved)
+    public async Task<UsageTags?> FindTagsAsync(string id, SessionCaller caller,
+        CancellationToken cancellationToken = default)
     {
+        if (Get(id) is { } held) return held.Owner.AnswersTo(caller) ? held.Tags : null;
+        if (await FindSavedAsync(id, caller, cancellationToken) is not { } saved) return null;
+        // As a session opened from this request carries them.
+        return saved.Session.Opening.Tags ?? UsageTags.None;
+    }
+
+    /// <summary>
+    /// A chat as the store holds it, for a caller it answers to; none, with the operator told why, when a part of it
+    /// doesn't read back or it may no longer run on its pair, and none for anyone else.
+    /// </summary>
+    private async Task<SavedSession?> FindSavedAsync(string id, SessionCaller caller,
+        CancellationToken cancellationToken)
+    {
+        if (await _store.LoadAsync(id, cancellationToken) is not { } saved) return null;
+        // Who it answers to is read first, so a stranger's ask opens nothing and logs nothing.
+        var owner = saved.Session.Opening.Owner ?? ChatOwner.KeyOnly;
+        if (!owner.AnswersTo(caller)) return null;
+
         if (saved.Session.Unreadable is { } unreadable)
         {
             var notRead = new StoredChatUnreadableHoles(saved.Session.Id, unreadable.Field.Wire(), unreadable.Words);
@@ -146,6 +162,12 @@ internal sealed class AgentSessions(AgentEngineFactory engines, ApiLimits limits
             return null;
         }
 
+        return saved;
+    }
+
+    /// <summary>A stored chat opened again from the request it opened with, its turns restored.</summary>
+    private AgentSession Resume(SavedSession saved)
+    {
         var session = new SessionOpening(engines, saved.Session.Opening, Get, limits).Open(saved.Session.Id);
         session.Restore(saved);
         // Two messages for the same chat at once resume it once: the first one kept is the one both get.
