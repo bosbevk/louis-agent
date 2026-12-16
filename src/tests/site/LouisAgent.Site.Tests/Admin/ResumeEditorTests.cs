@@ -111,13 +111,13 @@ public class ResumeEditorTests
 
     /// <summary>An edit is kept in the draft, to be saved or dropped, and nothing reaches the site yet.</summary>
     [Test]
-    public void AnEdit_IsADraft_UntilItIsSaved()
+    public async Task AnEdit_IsADraft_UntilItIsSaved()
     {
         var api = new CvApi(Cv.Resume);
         using var ctx = api.Context();
         var editor = Open(ctx);
 
-        editor.Box("Headline").Input("Typed just now");
+        await editor.Box("Headline").InputAsync("Typed just now");
 
         Assert.Multiple(() =>
         {
@@ -133,15 +133,15 @@ public class ResumeEditorTests
     /// the new name at once, and it is a draft like any other edit.
     /// </summary>
     [Test]
-    public void WordsOnThePage_AreRetypedWhereTheyStand()
+    public async Task WordsOnThePage_AreRetypedWhereTheyStand()
     {
         var api = new CvApi(Cv.Resume);
         using var ctx = api.Context();
         var editor = Open(ctx);
 
-        editor.Find(".resume-sheet h1 .inline-read").Click();
-        editor.Find(".resume-sheet h1 .inline-box").Input("Louis J Marais");
-        editor.Find(".resume-sheet h1 .inline-box").KeyDown(Key.Enter);
+        await editor.Find(".resume-sheet h1 .inline-read").ClickAsync();
+        await editor.Find(".resume-sheet h1 .inline-box").InputAsync("Louis J Marais");
+        await editor.Find(".resume-sheet h1 .inline-box").KeyDownAsync(Key.Enter);
 
         Assert.Multiple(() =>
         {
@@ -198,14 +198,14 @@ public class ResumeEditorTests
 
     /// <summary>Discard puts the saved CV back.</summary>
     [Test]
-    public void Discard_PutsTheSavedCvBack()
+    public async Task Discard_PutsTheSavedCvBack()
     {
         var api = new CvApi(With("As saved"));
         using var ctx = api.Context();
         var editor = Open(ctx);
-        editor.Box("Headline").Input("A change of mind");
+        await editor.Box("Headline").InputAsync("A change of mind");
 
-        editor.Find("button[data-part=draft-discard]").Click();
+        await editor.Find("button[data-part=draft-discard]").ClickAsync();
 
         Assert.Multiple(() =>
         {

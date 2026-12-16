@@ -105,11 +105,12 @@ These are louis-agent.dev's files. Another site's words are in its own project.
 | A page's title and description | `<PageTitle>` and `<PageHead Description=…>` in the page |
 | The tab, the link preview and the social card | `src/site/LouisAgent.Site/wwwroot/index.html` |
 | The header tagline and the footer | `src/site/LouisAgent.Site/Layout/SiteLayout.razor` |
-| What the guide knows about the pages | `src/site/LouisAgent.Identities.Guide/prompts/agent/louis-agent-guide/skills/site-pages.md` and `site-map.md` |
+| The rows on both sites' `/now` page | `src/site/LouisAgent.SiteNow/public-work.json`: a row's *Name*, and its *Detail*, the line under it. The page cuts a *Detail* at 180 characters and turns a colon or a semicolon into a full stop, so write neither. Read what was built first: search `src/docs/learning/` and `git log --grep` for the row's id |
+| What the guide knows about the pages | `src/site/LouisAgent.Identities.Guide/agents/louis-agent-guide/skills/site-pages/SKILL.md` and `site-map/SKILL.md` |
 | How the guide speaks | `…/louis-agent-guide/voice.md` |
 
 A change to what the guide reads regenerates its golden files (`LOUIS_UPDATE_GOLDEN=1`, `.claude/rules/prompts.md`),
-and `site-map.md` must say what the page now says. `WhatIsTrueTests` keeps stale claims off every page; a claim
+and the `site-map` skill must say what the page now says. `WhatIsTrueTests` keeps stale claims off every page; a claim
 that stops being true joins its list.
 
 ## Checks before it is shown

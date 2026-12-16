@@ -7,11 +7,8 @@ using LouisAgent.SiteNow.Tests.Reading.Planning;
 namespace LouisAgent.SiteNow.Tests;
 
 /// <summary>
-/// The cache asks GitHub at most once in fifteen minutes, counted from when a round ends. Once it holds a report it
-/// answers with it at once and refreshes it behind, one refresh at a time. It keeps the last good report with its time
-/// when GitHub fails, waits for the rate limit's reset when the calls are spent, and says there is none when it never
-/// read one. GitHub is played by a fake, and the time is a fake clock the test moves. What happens when it is let go
-/// is in <see cref="NowCacheDisposalTests"/>.
+/// The cache asks at most once in fifteen minutes, answers with the report it holds and refreshes it behind. It makes
+/// a report from the feed alone when GitHub fails, and keeps the last good one when the feed does.
 /// </summary>
 public class NowCacheTests
 {
@@ -348,22 +345,52 @@ public class NowCacheTests
     }
 
     /// <summary>
-    /// A call that times out, with no visitor having cancelled, is GitHub's failure: it waits like any other.
+    /// A commits call that times out, with no visitor having cancelled, is GitHub failing alone: the report is made
+    /// from the feed, and the cache waits like after any other failure.
     /// </summary>
     [Test]
-    public async Task ATimeout_IsAFailure_WithItsWait()
+    public async Task ATimeout_IsGitHubFailingAlone_WithItsWait()
     {
         var (gitHub, time, cache) = Built();
         gitHub.Failure = () => throw new TaskCanceledException("The call to GitHub timed out.");
 
-        var none = await cache.ReportAsync(CancellationToken.None);
+        var report = await cache.ReportAsync(CancellationToken.None);
         time.Advance(Kept - TimeSpan.FromSeconds(1));
         await cache.ReportAsync(CancellationToken.None);
 
         Assert.Multiple(() =>
         {
-            Assert.That(none, Is.Null);
+            Assert.That(report, Is.Not.Null);
+            Assert.That(report!.Busy.Select(item => item.Id), Does.Contain("F41"));
+            Assert.That(report.GitHubActivityAvailable, Is.False);
             Assert.That(gitHub.Rounds, Is.EqualTo(1));
+        });
+    }
+
+    /// <summary>
+    /// When the feed fails and a report is kept, that report stays as it was, and the cache waits before asking again.
+    /// </summary>
+    [Test]
+    public async Task TheFeedFailing_LeavesTheKeptReport_AndWaits()
+    {
+        var server = Built();
+        var (gitHub, time, cache) = server;
+        var good = await cache.ReportAsync(CancellationToken.None);
+        time.Advance(Kept);
+        server.Planning.Failure = FakePlanning.ServerError;
+
+        await cache.ReportAsync(CancellationToken.None);
+        await cache.Refreshing;
+        var afterFailure = await cache.ReportAsync(CancellationToken.None);
+        time.Advance(Kept - TimeSpan.FromSeconds(1));
+        var within = await cache.ReportAsync(CancellationToken.None);
+        await cache.Refreshing;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(afterFailure, Is.SameAs(good));
+            Assert.That(within, Is.SameAs(good));
+            Assert.That(gitHub.Rounds, Is.EqualTo(2));
         });
     }
 

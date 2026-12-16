@@ -703,14 +703,13 @@ every page that shows the report asks the same way. With a report, the live boar
 read, its day and its time on the 24-hour clock in the visitor's own zone, then the board, each part at its own
 address. While it waits, it shows the board's outline, the framework's loader in its board shape, and a screen reader
 finds the page's waiting words in its place. When the host has no report, because it refused, is down or sent something that
-isn't a report, the live board says so in the page's words and shows the page's own links to the records, a slot the
-page fills. So a report is never made up. Drawn on the server, where the client has no address to ask, it asks
+isn't a report, the live board says so in the page's words and draws nothing else. So a report is never made up. Drawn on the server, where the client has no address to ask, it asks
 nothing and shows the outline, and the browser's app fills it in. So the outline is the first thing a visitor sees,
 while the app loads and then while the report is fetched. The page gives it the words it says around the
 board, keyed by `LiveNowPart`, and may give the board's words too. It keeps no copy of its own: the host keeps the
 report fresh.
 
-![The live board holds the report its host gave. It hands it down to the board, which draws the busy tiles, the shipped days in their tray and the milestones; the page gives its words and its links, and NowApi asks the host](diagrams/LouisAgent.Web-components-live-now-board.svg)
+![The live board holds the report its host gave. It hands it down to the board, which draws the busy tiles, the shipped days in their tray and the milestones; the page gives its words, and NowApi asks the host](diagrams/LouisAgent.Web-components-live-now-board.svg)
 
 *Decided in:* F172, [ADR 0042](../adr/0042-the-web-shows-the-live-results.md),
 [ADR 0107](../adr/0107-every-section-has-an-address.md),
@@ -1628,8 +1627,8 @@ ISO days and its read time in UTC, and an unknown field refused. In `Controls/No
 each busy piece, the busy heading naming the current milestone, the shipped days newest first in one tray under
 their title with their chips, the milestones ahead in order, only the first three tiles in a band, each part's address only when the page asks and never in a band, the
 framework's words or a site's, and the board against its golden, `NowBoard.html`. `LiveNowBoardTests` hold the report
-its host serves drawn with no loader left, a page's board words reaching the board, no report said so with the
-records shown, the board's outline on the server with nothing asked, and the read line in the visitor's zone. In
+its host serves drawn with no loader left, a page's board words reaching the board, no report said so with no
+board and no link, the board's outline on the server with nothing asked, and the read line in the visitor's zone. In
 `Controls/Loading/`, `LoaderTests` hold its words once, out of sight, with no role, and its outline hidden, what each shape
 draws, and each shape against its golden, and `LoaderStylesTests` hold the outline in the theme's violet, motion only
 where the visitor allows it, and the light still before five seconds. `NowWordsTests` hold every part's words and a day's

@@ -11,8 +11,8 @@ namespace LouisAgent.Web.Tests.Controls.Now;
 /// The body of a /now page: it asks its site's host for the report and, while it waits, shows the board's outline,
 /// its waiting words for a screen reader; then it draws when
 /// the report was read and the board, its parts each at their own address; when the host refuses or answers with
-/// something that isn't a report, it says so in the page's words and shows the page's links to the records, with no
-/// board, so a report is never made up.
+/// something that isn't a report, it says so in the page's words and links nothing, with no board, so a report is
+/// never made up.
 /// </summary>
 public class LiveNowBoardTests
 {
@@ -26,9 +26,6 @@ public class LiveNowBoardTests
             _ => throw new ArgumentOutOfRangeException(nameof(part), part, null)
         });
 
-    /// <summary>The page's links to its records, which the board shows when there is no report.</summary>
-    private const string Records = """<a class="doc-link" href="/the-log">The log</a>""";
-
     /// <summary>The live board in a page's words, asking through the given client, if any.</summary>
     private static IRenderedComponent<LiveNowBoard> Live(BunitContext ctx, HttpClient? client,
         PartWords<NowPart, string>? boardWords = null)
@@ -36,8 +33,7 @@ public class LiveNowBoardTests
         if (client is not null) ctx.Services.AddSingleton(client);
         return ctx.Render<LiveNowBoard>(parameters => parameters
             .Add(live => live.Words, Words)
-            .Add(live => live.BoardWords, boardWords)
-            .Add(live => live.Records, Records));
+            .Add(live => live.BoardWords, boardWords));
     }
 
     /// <summary>
@@ -60,7 +56,6 @@ public class LiveNowBoardTests
             Assert.That(cut.FindAll(".now-busy article"), Has.Count.EqualTo(2));
             Assert.That(cut.FindAll("section[id]").Select(part => part.Id),
                 Is.EqualTo(new[] { "busy", "shipped", "ahead" }));
-            Assert.That(cut.FindAll("a.doc-link"), Is.Empty);
             Assert.That(cut.FindAll(".loader"), Is.Empty);
             Assert.That(host.Requests.Select(request => request.Url),
                 Is.EqualTo(new[] { "http://localhost/v1/site/now" }));
@@ -80,10 +75,10 @@ public class LiveNowBoardTests
         cut.WaitForAssertion(() => Assert.That(cut.Find(".now-busy h2").TextContent, Is.EqualTo("On the bench")));
     }
 
-    /// <summary>A refusal, or an answer that isn't a report, says so, shows the records and draws no board.</summary>
+    /// <summary>A refusal, or an answer that isn't a report, says so, draws no board and links nothing.</summary>
     [TestCase(false)]
     [TestCase(true)]
-    public void WithNoReport_ItSaysSo_AndShowsTheRecords(bool garbled)
+    public void WithNoReport_ItSaysSo_DrawsNoBoard_AndLinksNothing(bool garbled)
     {
         using var ctx = new BunitContext();
         var host = garbled ? SampleNow.Garbled() : SampleNow.Refusing();
@@ -95,8 +90,7 @@ public class LiveNowBoardTests
         {
             Assert.That(cut.FindAll(".now-board"), Is.Empty);
             Assert.That(cut.Markup, Does.Not.Contain(Words[LiveNowPart.Waiting]));
-            Assert.That(cut.FindAll("a.doc-link").Select(link => link.GetAttribute("href")),
-                Is.EqualTo(new[] { "/the-log" }));
+            Assert.That(cut.FindAll("a"), Is.Empty);
         });
     }
 
@@ -119,7 +113,6 @@ public class LiveNowBoardTests
             Assert.That(cut.FindAll(".band-note"), Is.Empty);
             Assert.That(cut.FindAll(".now-board"), Is.Empty);
             Assert.That(cut.Markup, Does.Not.Contain(Words[LiveNowPart.Unreachable]));
-            Assert.That(cut.FindAll("a.doc-link"), Is.Empty);
             Assert.That(host.Requests, Is.Empty);
         });
     }

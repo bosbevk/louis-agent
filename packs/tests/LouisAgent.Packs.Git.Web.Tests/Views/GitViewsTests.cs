@@ -87,20 +87,20 @@ public class GitViewsTests
 
     /// <summary>Review opens the chat with the prompt as a draft.</summary>
     [Test]
-    public void ReviewingADiff_OpensTheChat_WithAPrompt()
+    public async Task ReviewingADiff_OpensTheChat_WithAPrompt()
     {
         using var ctx = new BunitContext();
         var handoff = Prepare(ctx);
         var view = OpenDiff(ctx);
 
-        view.Find(".file-actions [data-part=diff-review]").Click();
+        await view.Find(".file-actions [data-part=diff-review]").ClickAsync();
 
         Assert.That(handoff.Take(), Does.StartWith($"Review the uncommitted changes to `{Path}`."));
     }
 
     /// <summary>Review all opens the chat with a review of everything uncommitted.</summary>
     [Test]
-    public void ReviewAll_OpensTheChat_WithAPrompt()
+    public async Task ReviewAll_OpensTheChat_WithAPrompt()
     {
         using var ctx = new BunitContext();
         var handoff = Prepare(ctx);
@@ -108,20 +108,20 @@ public class GitViewsTests
         view.WaitForAssertion(() => Assert.That(view.FindAll(".change-file"), Has.Count.EqualTo(1)),
             TimeSpan.FromSeconds(10));
 
-        view.FindAll(".button-row button").Single(button => button.TextContent == "Review all").Click();
+        await view.FindAll(".button-row button").Single(button => button.TextContent == "Review all").ClickAsync();
 
         Assert.That(handoff.Take(), Does.StartWith("Review all my uncommitted changes."));
     }
 
     /// <summary>Closing the diff leaves the list.</summary>
     [Test]
-    public void ClosingADiff_LeavesTheList()
+    public async Task ClosingADiff_LeavesTheList()
     {
         using var ctx = new BunitContext();
         Prepare(ctx);
         var view = OpenDiff(ctx);
 
-        view.Find(".file-actions [data-part=diff-close]").Click();
+        await view.Find(".file-actions [data-part=diff-close]").ClickAsync();
 
         Assert.That(view.FindAll(".file-viewer"), Is.Empty);
         Assert.That(view.FindAll(".change-file"), Has.Count.EqualTo(1));

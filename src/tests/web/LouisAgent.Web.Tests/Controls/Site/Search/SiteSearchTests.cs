@@ -88,12 +88,12 @@ public class SiteSearchTests
 
     /// <summary>A place opens at its own address, and the window closes.</summary>
     [Test]
-    public void APlace_OpensAtItsAddress()
+    public async Task APlace_OpensAtItsAddress()
     {
         using var ctx = new BunitContext();
         var cut = Typed(ctx, new GuideDoor(), out _);
 
-        cut.FindAll(".search-result")[0].Click();
+        await cut.FindAll(".search-result")[0].ClickAsync();
 
         Assert.Multiple(() =>
         {
@@ -104,7 +104,7 @@ public class SiteSearchTests
 
     /// <summary>The last row asks the site's agent the words through the door, and the window closes.</summary>
     [Test]
-    public void TheLastRow_AsksTheAgentTheWords()
+    public async Task TheLastRow_AsksTheAgentTheWords()
     {
         using var ctx = new BunitContext();
         var door = new GuideDoor();
@@ -112,7 +112,7 @@ public class SiteSearchTests
         door.Asked += heard.Add;
         var cut = Typed(ctx, door, out _);
 
-        cut.FindAll(".search-result")[1].Click();
+        await cut.FindAll(".search-result")[1].ClickAsync();
 
         Assert.Multiple(() =>
         {

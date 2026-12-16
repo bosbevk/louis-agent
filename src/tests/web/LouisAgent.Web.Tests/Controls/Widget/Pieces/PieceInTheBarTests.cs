@@ -35,7 +35,7 @@ public class PieceInTheBarTests
 
     /// <summary>A piece selected on the page shows its chip in the bar, and the chip's close lets it go.</summary>
     [Test]
-    public void ASelectedPiece_ShowsItsChipInTheBar_UntilItIsClosed()
+    public async Task ASelectedPiece_ShowsItsChipInTheBar_UntilItIsClosed()
     {
         var (ctx, cut) = Bar();
         using var _ = ctx;
@@ -44,7 +44,7 @@ public class PieceInTheBarTests
         cut.InvokeAsync(() => watch.ShownAsync("note-specials", "Know today's specials"));
         cut.WaitForState(() => cut.FindAll(".agent-bar .piece-chip").Count == 1, TimeSpan.FromSeconds(5));
         string chip = cut.Find(".agent-bar .piece-chip").TextContent;
-        cut.Find(".agent-bar .piece-chip button").Click();
+        await cut.Find(".agent-bar .piece-chip button").ClickAsync();
 
         Assert.Multiple(() =>
         {

@@ -116,7 +116,7 @@ public class SiteShellDocsTests
     /// hides, and a press asks the site's question through the door.
     /// </summary>
     [Test]
-    public void InDocs_AskAboutThisPage_StandsOverOnThisPage_AndAsksThroughTheDoor()
+    public async Task InDocs_AskAboutThisPage_StandsOverOnThisPage_AndAsksThroughTheDoor()
     {
         using var ctx = Context();
         var door = new GuideDoor();
@@ -131,7 +131,7 @@ public class SiteShellDocsTests
             .Add(s => s.ChildContent, TwoBands));
         cut.WaitForAssertion(() => Assert.That(cut.FindAll(".site-docs-sections button"), Has.Count.EqualTo(1)));
         var button = cut.Find(".site-docs-sections button");
-        button.Click();
+        await button.ClickAsync();
 
         Assert.Multiple(() =>
         {

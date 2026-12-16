@@ -26,7 +26,8 @@ namespace LouisAgent.SiteNow;
 /// <seealso href="https://learn.microsoft.com/dotnet/standard/design-guidelines/dispose-pattern">Microsoft: the dispose pattern's design guidelines</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0046-dates-are-utc.md">ADR 0046: dates are UTC</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0040-records-for-values-classes-for-things.md">ADR 0040: records for values, classes for things</seealso>
-public sealed class NowCache(GitHubRepo gitHub, PlanningRepo planning, TimeProvider time, ILogger<NowCache> log) : IAsyncDisposable, IDisposable
+public sealed class NowCache(GitHubRepo gitHub, PlanningRepo planning, TimeProvider time, ILogger<NowCache> log)
+    : IAsyncDisposable, IDisposable
 {
     /// <summary>How long a round's report is kept before both sources are asked again.</summary>
     public static readonly TimeSpan KeptFor = TimeSpan.FromMinutes(15);
@@ -174,10 +175,10 @@ public sealed class NowCache(GitHubRepo gitHub, PlanningRepo planning, TimeProvi
             {
                 await Task.WhenAll(copyTask, commitsTask);
             }
-            catch when (copyTask.IsCompletedSuccessfully && !_stopping.IsCancellationRequested)
+            catch (Exception failure) when (copyTask.IsCompletedSuccessfully && !_stopping.IsCancellationRequested)
             {
-                commitsFailure = commitsTask.Exception?.GetBaseException();
-                if (commitsFailure is null) throw;
+                // A commits call that timed out is cancelled with no exception of its own: it is GitHub failing alone.
+                commitsFailure = commitsTask.Exception?.GetBaseException() ?? failure;
             }
 
             // The report carries the moment its round ended, and the wait counts from it.

@@ -237,13 +237,13 @@ public class BusinessDemoTests
 
     /// <summary>Watch the recording takes the visitor back to the recorded conversation.</summary>
     [Test]
-    public void WatchingTheRecording_SwapsBack()
+    public async Task WatchingTheRecording_SwapsBack()
     {
         using var ctx = Context();
         var cut = Played(ctx);
         TryIt(cut);
 
-        cut.Find("[data-part=watch-recording]").Click();
+        await cut.Find("[data-part=watch-recording]").ClickAsync();
 
         Assert.Multiple(() =>
         {

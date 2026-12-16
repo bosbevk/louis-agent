@@ -2301,9 +2301,8 @@ The clean-up nearly made the same mistake itself. Two docs said `/now` links the
 they were reworded without opening the page. The page had stopped doing that days before. A sentence that gets new
 words has to be checked against the code, the same as a new one.
 
-Two things are still open. The guide's site map still tells a visitor about that link. And nothing yet fails when a
-person forgets to change the feed. No eval measured this change. The guides can
-read these docs, but no prompt changed, and the framework guide's recorded conversations still replay.
+One thing is still open. Nothing yet fails when a person forgets to change the feed. No eval measured this change. The
+guides can read these docs, but no prompt changed, and the framework guide's recorded conversations still replay.
 
 ---
 [Learning write-ups](README.md) · [Goal](../GOAL.md) · [Plans](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/plans/CL15-engine-identities-packs.md), [CL19](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/plans/CL19-config-by-place.md) · [Deploying to Azure](../guides/deploy-the-sites.md) ·

@@ -119,8 +119,7 @@ that way ends there: it logs nothing and sets no wait, since the cache is going 
 The two sources don't weigh the same when one fails. The feed is the report, so when it can't be read the round
 fails, and the last good report stays as it was. The commits only add the days. So when they alone fail, the round
 still makes a report from the feed, marked with `GitHubActivityAvailable` as false, and the page says that recent
-activity is missing. A commits call that times out is the exception. It ends the round as a failed feed does, so the
-last good report stays, and with none ever read there is none.
+activity is missing. A commits call that times out counts the same as one GitHub refuses.
 
 Either failure waits. So when GitHub is down, an outage costs one round in fifteen minutes, not one a visitor. Every
 kind counts: a refusal or a server error, a network that's down, a call that timed out, a feed that isn't the JSON it
@@ -129,7 +128,7 @@ through `ILogger`, with when GitHub will be asked again and the reason.
 
 When GitHub says its rate limit is spent, the wait runs until the limit resets, if that's later than fifteen
 minutes after the round ended. Part 4 says how that refusal is read. So the cache doesn't ask while a call would
-only be refused again, unless the feed failed in the same round. Then it waits the fifteen minutes.
+only be refused again, unless the feed was refused or broken in the same round. Then it waits the fifteen minutes.
 
 The cache keeps its own memory, a `MemoryCache` of its own rather than the host's shared one. Nothing the host sets
 on its cache, such as a size limit, can then push the report out. That memory runs on the time the cache is given,
@@ -317,8 +316,8 @@ only when there is one, and a failure that never says the token.
 
 `NowCacheTests` move a fake time, and some hold the fake's calls until the test lets them through, so a test can ask
 while a round is still out. They hold one round in fifteen minutes, the report made by the readers, a report made from
-the feed alone when GitHub refuses the commits or answers with an error, no call before the limit's reset and one after it, and no report when none
-was ever read. They hold the refresh behind a kept report: a visitor past the wait answered at once while GitHub is
+the feed alone when GitHub refuses the commits, answers with an error or times out, the last good report kept when the
+feed fails, no call before the limit's reset and one after it, and no report when none was ever read. They hold the refresh behind a kept report: a visitor past the wait answered at once while GitHub is
 still answering, and many such visitors starting one refresh. They hold the one round too, two visitors with no report
 costing one round, and that a visitor who leaves doesn't stop the round. A server error, a timeout and a failure
 nobody planned for each set the wait. A round that takes longer than fifteen minutes counts its wait from its end.

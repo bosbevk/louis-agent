@@ -170,18 +170,18 @@ public class EvalsPageTests
 
     /// <summary>F126.3.4: one ask is open at a time: opening a second card's closes the first's.</summary>
     [Test]
-    public void OneAskIsOpen_AtATime()
+    public async Task OneAskIsOpen_AtATime()
     {
         using var ctx = new BunitContext();
         var page = Render(ctx, Evals(new EvalRow("guide", "louis-agent-guide", 7, Finished, Finished),
             new EvalRow("kitchen", "wheatfield-kitchen", 4, Finished, Finished)));
 
-        page.FindAll("[data-part=eval-card]")[0].QuerySelectorAll("button")
+        await page.FindAll("[data-part=eval-card]")[0].QuerySelectorAll("button")
             .Single(b => b.TextContent.Contains("Run live"))
-            .Click();
-        page.FindAll("[data-part=eval-card]")[1].QuerySelectorAll("button")
+            .ClickAsync();
+        await page.FindAll("[data-part=eval-card]")[1].QuerySelectorAll("button")
             .Single(b => b.TextContent.Contains("Run live"))
-            .Click();
+            .ClickAsync();
 
         Assert.That(page.FindAll("[data-part=run-ask]"), Has.Count.EqualTo(1));
         Assert.That(page.FindAll("[data-part=eval-card]")[1].QuerySelector("[data-part=run-ask]"), Is.Not.Null);
