@@ -359,12 +359,12 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
     <tspan class="note-rest">With a report kept, the visitor gets it at once, and once the wait has run out one refresh reads GitHub behind them. Only a visitor with no report ever read waits, for the</tspan>
   </text>
   <text class="notes" x="38" y="1563">
-    <tspan class="note-rest">round already out or one they start, one round at a time. When only the commits fail, the report is made from the feed alone. When the feed fails, or the commits time out,</tspan>
+    <tspan class="note-rest">round already out or one they start, one round at a time. When only the commits fail, or time out, the report is made from the feed alone. When the feed fails, the last</tspan>
   </text>
   <text class="notes" x="38" y="1580">
-    <tspan class="note-rest">the last good report stays. Both wait too, counted from when the round ended, or until the limit resets when GitHub says it is spent. A round the cache stops as it is let</tspan>
+    <tspan class="note-rest">good report stays. Both wait too, counted from when the round ended, or until the limit resets when GitHub says it is spent. A round the cache stops as it is let go ends</tspan>
   </text>
   <text class="notes" x="38" y="1597">
-    <tspan class="note-rest">go ends there, with nothing logged. With no report ever read the route answers 503.</tspan>
+    <tspan class="note-rest">there, with nothing logged. With no report ever read the route answers 503.</tspan>
   </text>
 </svg>

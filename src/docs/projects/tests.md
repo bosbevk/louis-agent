@@ -308,9 +308,9 @@ token sent only on the commits calls and never written into a failure. `NowCache
 the fake's calls until they let them through, to hold that GitHub is asked once in 15 minutes counted from a round's
 end, that a visitor with a report kept gets it at once while one refresh runs behind, that visitors together cost
 one round, that a visitor who leaves doesn't stop it, that a report is made from the feed alone when GitHub
-refuses the commits or answers with an error, that every failure waits, that nothing is asked before a spent limit resets, and that with no report ever read there is none. The
-`Hosting/` tests hold the route,
-open to anyone and answering 503 when there is no report, and `NowOptionsTests` that the token is never printed.
+refuses the commits, answers with an error or times out, that the last good report stays when the feed fails, that
+every failure waits, that nothing is asked before a spent limit resets, and that with no report ever read there is
+none. The `Hosting/` tests hold the route, open to anyone and answering 503 when there is no report, and `NowOptionsTests` that the token is never printed.
 
 *Decided in:* F18, F59.10.
 
