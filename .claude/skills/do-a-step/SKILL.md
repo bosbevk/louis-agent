@@ -142,9 +142,11 @@ names for that kind of step, or the default `src/docs/CLAUDE.md` gives. Both are
 why, as the brief's first line: Claude Code's label shows the model but not the effort, and the agent hands back
 unbuilt a brief that names neither. The brief names the step, the plan and its revision in bosbevk/louis-planning,
 the checkout and branch it works in, what is already committed, and what to hand back; it repeats "the Edit tool
-only, never `sed` or a script" and the file not to touch. The session then reads the whole diff, reruns the touched
-tests and CI's format check itself, and sends each finding to the investigator before it reaches Louis. A finding
-the plan already settles goes back to the agent as a fix, not to the investigator.
+only, never `sed` or a script" and the file not to touch. Build in the checkout Louis has open in Rider, never in a
+side worktree, so the changes show there as they are made; only reviewers and investigators use their own. If that
+checkout holds uncommitted work, ask Louis before switching its branch. The session then reads the whole diff,
+reruns the touched tests and CI's format check itself, and sends each finding to the investigator before it reaches
+Louis. A finding the plan already settles goes back to the agent as a fix, not to the investigator.
 
 ## Run as the implementer
 
