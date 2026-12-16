@@ -96,8 +96,10 @@ template, `.github/pull_request_template.md`, holds the same sections.
 ## The checks
 
 CI runs on every push to a pull request, on Ubuntu: the build, the formatting of the C# files the commits touched,
-the unit tests, then the integration tests. A push to a branch with no pull request runs nothing, and a merge to
-`main` runs no CI either. A red check is the same failure its command shows locally.
+the unit tests, then the integration tests. Last it asks that each item named in the commits' scopes or the title has
+a row in `public-work.json`, which `/now` reads; a missing one is added on the branch. A push to a branch with no pull
+request runs nothing, and a merge to `main` runs no CI either. A red check is the same failure its command shows
+locally.
 
 ## The merge, and after
 
