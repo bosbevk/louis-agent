@@ -40,6 +40,13 @@ public enum ToolMessage
     [Holes(typeof(ProgramKilledHoles))]
     ProgramKilled,
 
+    [Description(
+        """
+        Error: {Program} ran past its time, and it or a program it started could not be stopped. It may still be running and changing files; check before running it again. The end of what it printed: {Output}
+        """)]
+    [Holes(typeof(ProgramNotStoppedHoles))]
+    ProgramNotStopped,
+
     [Description("Exit code: {ExitCode}")]
     [Holes(typeof(ProcessExitCodeHoles))]
     ProcessExitCode,

@@ -1,3 +1,4 @@
+using LouisAgent.Abstractions.Logging;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Sessions;
 using LouisAgent.Core.Agent.Audit.Arguments;
@@ -13,8 +14,10 @@ using LouisAgent.Core.Audit.Records.Attribution;
 using LouisAgent.Core.Audit.Records.Decisions;
 using LouisAgent.Core.Audit.Sinks;
 using LouisAgent.Core.Config.Limits;
+using LouisAgent.Core.Logging;
 using LouisAgent.Core.Usage.Records;
 using Microsoft.Extensions.AI;
+using Microsoft.Extensions.Logging;
 
 namespace LouisAgent.Core.Agent.Audit;
 
@@ -36,6 +39,9 @@ public sealed class AuditedTool(
     TimeProvider clock)
     : DelegatingAIFunction(inner)
 {
+    /// <summary>The warning for a call the record took no line for.</summary>
+    private static readonly ILogger Log = AgentLogging.For<AuditedTool>();
+
     /// <summary>The tool, audited around; a tool that is only declared, and never run here, stays as it is.</summary>
     public static AITool Around(AITool tool, IAuditSink sink, AuditHashKey hashKey, HostLimits limits,
         TimeProvider clock) =>
@@ -57,10 +63,20 @@ public sealed class AuditedTool(
     internal async Task DecideAsync(DecisionKind decided, string? call, string? request, AIFunctionArguments arguments,
         CancellationToken cancellationToken)
     {
-        (AuditArguments kept, AuditHashKey key) = Kept(arguments);
+        (AuditArguments kept, AuditHashKey key) = KeepArguments(arguments);
         var tool = new KeptToolName(Name, Hash: null);
         AuditEvent.Decision decision = DecisionOf(tool, decided, call, request, kept, key, clock.GetUtcNow());
         await sink.WriteAsync(decision, cancellationToken);
+    }
+
+    /// <summary>
+    /// Leaves in the log why the record took no line for a call to this tool, since the model is only told that the
+    /// audit is unavailable.
+    /// </summary>
+    internal void WarnNotRecorded(AuditUnavailableException failure)
+    {
+        var notRecorded = new CallNotRecordedHoles(Name, failure.Message);
+        Log.Log(LogLevel.Warning, AgentLogMessage.CallNotRecorded, notRecorded);
     }
 
     /// <summary>
@@ -73,7 +89,7 @@ public sealed class AuditedTool(
         UsageScope? turn = UsageScope.Current;
         // A decision is made under the turn's policy, never a person's answer, even about a call they approved.
         return new AuditEvent.Decision(turn?.Session, turn?.Turn, turn?.Host, call, request, tool.Readable, decided,
-            FirstRequest: null, AttributionOf(turn, call: null), kept.Declared, key.Id, at)
+            FirstRequest: null, TakeAttribution(turn, call: null), kept.Declared, key.Id, at)
         {
             ToolHash = tool.Hash,
             Undeclared = kept.Undeclared
@@ -95,7 +111,7 @@ public sealed class AuditedTool(
     protected override async ValueTask<object?> InvokeCoreAsync(AIFunctionArguments arguments,
         CancellationToken cancellationToken)
     {
-        AuditEvent.ToolCall start = StartOf(ToolEffect.Of(this), arguments);
+        AuditEvent.ToolCall start = BuildStart(ToolEffect.Of(this), arguments);
         bool readOnly = start.Effect.ReadOnly;
         // A call played back from a recording never runs, so nothing is started that could be left open: its one
         // record is its end.
@@ -109,8 +125,9 @@ public sealed class AuditedTool(
             if (!readOnly && playedBack is null)
                 await sink.WriteAsync(start, cancellationToken);
         }
-        catch (AuditUnavailableException)
+        catch (AuditUnavailableException failure)
         {
+            WarnNotRecorded(failure);
             var refused = new AuditUnavailableHoles(Name);
             return MessageText.Format(AgentToolMessage.AuditUnavailable, refused);
         }
@@ -124,19 +141,19 @@ public sealed class AuditedTool(
         {
             // The tool's own failure comes through as it was, unless its end can't be recorded.
             AuditOutcome failed = CallOutcome.Of(thrown, readOnly);
-            if (await TryEndAsync(start, PlayedBackOr(failed, playedBack, thrown), playedBack) is { } lost)
+            if (await TryEndAsync(start, JudgeOutcome(failed, playedBack, thrown), playedBack) is { } lost)
                 return lost;
             throw;
         }
 
-        return await TryEndAsync(start, PlayedBackOr(CallOutcome.Returned, playedBack), playedBack) ?? result;
+        return await TryEndAsync(start, JudgeOutcome(CallOutcome.Returned, playedBack), playedBack) ?? result;
     }
 
     /// <summary>
     /// What became of a call: as it ran, or played back when the recording answered it. A call the recording never
     /// saw had nothing played back and didn't run, so it failed.
     /// </summary>
-    private static AuditOutcome PlayedBackOr(AuditOutcome ran, string? playedBack, Exception? thrown = null) =>
+    private static AuditOutcome JudgeOutcome(AuditOutcome ran, string? playedBack, Exception? thrown = null) =>
         (playedBack, thrown) switch
         {
             (null, _) => ran,
@@ -163,14 +180,15 @@ public sealed class AuditedTool(
             await sink.WriteAsync(end, CancellationToken.None);
             return null;
         }
-        catch (AuditUnavailableException)
+        catch (AuditUnavailableException failure)
         {
-            return start.Effect.ReadOnly ? MessageText.Format(AgentToolMessage.AuditResultWithheld) : Unknown();
+            WarnNotRecorded(failure);
+            return start.Effect.ReadOnly ? MessageText.Format(AgentToolMessage.AuditResultWithheld) : DescribeUnknown();
         }
     }
 
     /// <summary>What the model reads of an effect whose outcome the record lost: unknown, not to be repeated.</summary>
-    private string Unknown()
+    private string DescribeUnknown()
     {
         var unknown = new AuditOutcomeUnknownHoles(Name);
         return MessageText.Format(AgentToolMessage.AuditOutcomeUnknown, unknown);
@@ -180,14 +198,14 @@ public sealed class AuditedTool(
     /// The call's start: a new operation, named by the model's call and the turn it runs in, with its arguments as
     /// the record may keep them, and who ran it under what. Building it spends a running call's approval.
     /// </summary>
-    private AuditEvent.ToolCall StartOf(ToolEffect effect, AIFunctionArguments arguments)
+    private AuditEvent.ToolCall BuildStart(ToolEffect effect, AIFunctionArguments arguments)
     {
         UsageScope? turn = UsageScope.Current;
         // A function no method of ours made carries no effect, so the worst case was assumed for it.
         EffectSource source = ToolEffect.IsCarriedBy(this) ? EffectSource.Declared : EffectSource.Assumed;
         var audited = new AuditEffect(effect.ReadOnly, effect.Destructive, effect.Idempotent, effect.OpenWorld,
             source);
-        (AuditArguments kept, AuditHashKey key) = Kept(arguments);
+        (AuditArguments kept, AuditHashKey key) = KeepArguments(arguments);
 
         return new AuditEvent.ToolCall(
             Operation: Guid.NewGuid().ToString("N"),
@@ -201,7 +219,7 @@ public sealed class AuditedTool(
             Session: turn?.Session,
             Turn: turn?.Turn,
             Host: turn?.Host,
-            Attribution: AttributionOf(turn, FunctionInvokingChatClient.CurrentContext?.CallContent),
+            Attribution: TakeAttribution(turn, FunctionInvokingChatClient.CurrentContext?.CallContent),
             At: clock.GetUtcNow())
         { Undeclared = kept.Undeclared };
     }
@@ -210,7 +228,7 @@ public sealed class AuditedTool(
     internal static string? ModelCallId => FunctionInvokingChatClient.CurrentContext?.CallContent.CallId;
 
     /// <summary>A call's arguments as the record may keep them, and the key their values hash under.</summary>
-    private (AuditArguments Kept, AuditHashKey Key) Kept(AIFunctionArguments arguments)
+    private (AuditArguments Kept, AuditHashKey Key) KeepArguments(AIFunctionArguments arguments)
     {
         // A visitor's every value is hashed, under the process's key, so nothing of theirs is kept readable.
         bool visitor = TurnIdentity.Current?.IsVisitor ?? false;
@@ -223,7 +241,7 @@ public sealed class AuditedTool(
     /// Who a call in this turn is made by, for whom, under what, and why the turn ran. A decision names no call and
     /// spends nothing; a running call's own approval is spent here, as its start is built.
     /// </summary>
-    private static AuditAttribution AttributionOf(UsageScope? turn, FunctionCallContent? call)
+    private static AuditAttribution TakeAttribution(UsageScope? turn, FunctionCallContent? call)
     {
         // Whom the call is for, as its host named it when the call came, in a turn or not.
         AuditPrincipal principal = AuditPrincipal.Of(TurnIdentity.Current, TurnPrincipal.Current, turn?.Tags.Visitor);

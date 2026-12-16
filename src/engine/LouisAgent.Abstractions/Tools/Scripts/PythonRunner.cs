@@ -52,6 +52,7 @@ public sealed class PythonRunner
     /// Runs inline code (written to a temp .py) or an existing script file. Shared with the skills the agent keeps.
     /// Returns null with <paramref name="notInstalled"/> set when no Python 3 is available.
     /// </summary>
+    /// <exception cref="OperationCanceledException">The script was stopped through its token.</exception>
     public ProcessRunner.Result? RunScript(
         string? inlineCode,
         string? scriptFile,
@@ -59,8 +60,11 @@ public sealed class PythonRunner
         string? standardInput,
         TimeSpan timeout,
         out string? notInstalled,
-        IReadOnlyDictionary<string, string>? environment = null)
+        IReadOnlyDictionary<string, string>? environment = null,
+        CancellationToken cancellationToken = default)
     {
+        // Asked before the look-up, which starts an interpreter of its own and always finishes.
+        cancellationToken.ThrowIfCancellationRequested();
         notInstalled = null;
         if (ResolveInterpreter() is not { } python)
         {
@@ -85,7 +89,7 @@ public sealed class PythonRunner
         {
             var result = ProcessRunner.Run(python.FileName,
                 [.. python.PrefixArgs, tempFile ?? scriptFile!, .. arguments],
-                WorkingDirectory, timeout, Account, standardInput, env);
+                WorkingDirectory, timeout, Account, standardInput, env, cancellationToken);
             // Inline snippets run from a temp file; show a stable name in tracebacks instead.
             return tempFile is null ? result : result with { Output = result.Output.Replace(tempFile, "<snippet>") };
         }
@@ -117,6 +121,7 @@ public sealed class PythonRunner
     public Interpreter? ResolveInterpreter() =>
         File.Exists(VenvPython) ? new Interpreter(VenvPython, []) : _baseInterpreter ??= FindBaseInterpreter();
 
+    /// <summary>The first Python 3 that starts: the host's, then the machine's.</summary>
     private Interpreter? FindBaseInterpreter()
     {
         var candidates = new List<Interpreter>();
@@ -140,6 +145,7 @@ public sealed class PythonRunner
     /// <summary>Looks again next time, once a virtual environment exists.</summary>
     public void ForgetBaseInterpreter() => _baseInterpreter = null;
 
+    /// <summary>Deletes a temporary script, or leaves one that something still holds.</summary>
     private static void TryDelete(string path)
     {
         try

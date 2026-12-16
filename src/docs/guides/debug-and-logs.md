@@ -226,10 +226,11 @@ is all a database writer claims, and its claim line says `mongo` as its store.
 Two things happen there that the file store doesn't have. When the database's answer to an insert is lost, the
 store reads back the line at the place it tried: its own line there is written, another writer's means it makes the
 line again after the new end, and nothing means it sends the same bytes again. When it can't read back, or find its
-line at its place, within `Limits:Host:AuditLockTimeout`, it stops the record. And each writer holds a lease, renewed
+line at its place, within `Limits:Host:AuditLockTimeout`, it stops the record. A read that fails before anything is sent
+refuses only its own call, and the next call tries again. And each writer holds a lease, renewed
 by the database's clock a sixth of a lease apart, `AuditMongo:WriterLease` long, 30 seconds by default. A writer that
 goes half a lease with no renewal, or finds another host revoked it, stops the record, and every tool of that process
-is refused until it starts again; the error says which. A host that starts while another writer holds a lease waits
+is refused until it starts again; a warning in the log says which. A host that starts while another writer holds a lease waits
 up to that lease first, then revokes every writer whose lease has ended and ends their open calls as unknown, the same
 as the file store's recovery, and its start log says how many.
 

@@ -162,6 +162,28 @@ counts.
 file that lists them, edited by hand, and `PackArgumentsTests` beside it reads real calls of each pack's tools as the
 audit does, never running one, and checks what is kept and what is hashed.
 
+## What a stop ends
+
+When a person stops the turn, or a client lets go of its call, a tool gets a cancelled token. The tools that can run for
+minutes pass it on to the program they started, and it ends within seconds, with the programs it started:
+`BashRun`, `PowerShellRun`, `PythonRun` and `PythonInstallPackages`, and `DotNetBuild`, `DotNetRestore`, `DotNetClean`,
+`DotNetTest`, `DotNetRun` and `DotNetListPackages`. What such a call did before the stop is unknown, and the audit record
+says so.
+
+A program stays in its script's group even when the one that started it has ended, so a stop finds it: on Windows the
+group is a job, elsewhere a session, which every run gets for its own. Outside Windows a program can leave by opening a
+session itself, as `setsid` does. When such a program still holds the script's output at the time limit, the answer says
+that it may still be running. When it closed its output, nothing shows it. A script outside Windows has no terminal, so
+it can't ask at the host's keyboard.
+
+The git tools finish the command they are in, at most 30 seconds each, and `DotNetAddPackage` and `DotNetRemovePackage`
+finish their edit. Git killed half way can leave `.git/index.lock` behind, and then no git command works until a person
+deletes it. Making Python's virtual environment finishes too, since a half-made one would be taken for a ready one.
+
+A Python install does stop, since it may run for five minutes. It can leave the package it was on half installed, as an
+install past its time limit can. Installing the same package again normally repairs it. After a stopped upgrade, pip may
+go on warning about a leftover folder whose name starts with `~`.
+
 ## How it works
 
 A toolset opened, then a call, step by step.

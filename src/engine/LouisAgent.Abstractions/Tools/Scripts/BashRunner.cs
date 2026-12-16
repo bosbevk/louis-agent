@@ -32,6 +32,7 @@ public sealed class BashRunner
     /// Runs inline script text (written to a temp .sh with LF endings) or an existing script file.
     /// Returns null with <paramref name="notInstalled"/> set when no usable bash exists.
     /// </summary>
+    /// <exception cref="OperationCanceledException">The script was stopped through its token.</exception>
     public ProcessRunner.Result? RunScript(
         string? inlineScript,
         string? scriptFile,
@@ -40,7 +41,8 @@ public sealed class BashRunner
         TimeSpan timeout,
         bool strict,
         out string? notInstalled,
-        IReadOnlyDictionary<string, string>? environment = null)
+        IReadOnlyDictionary<string, string>? environment = null,
+        CancellationToken cancellationToken = default)
     {
         notInstalled = null;
         if (FindBash(_bashPath) is not { } bash)
@@ -74,7 +76,7 @@ public sealed class BashRunner
             for (int i = 0; i < arguments.Count; i++) env[$"LOUIS_AGENT_ARG_{i}"] = arguments[i];
 
             var result = ProcessRunner.Run(bash, [.. options, "-c", Launcher, target], WorkingDirectory, timeout,
-                Account, standardInput, env);
+                Account, standardInput, env, cancellationToken);
             return tempFile is null ? result : result with { Output = result.Output.Replace(target, "<script>") };
         }
         finally

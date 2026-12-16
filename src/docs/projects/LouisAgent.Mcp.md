@@ -90,6 +90,13 @@ open on purpose; then keep it on `127.0.0.1`, and leave `Agent:AuditHashKey` emp
 lasting hash key doesn't start. Over stdio there's no key, because the client started the server
 itself as its own child process.
 
+With a key or without one, a web page on another site gets no answer. A browser names the page a request comes from in
+its `Origin` header, and the server refuses with 403 any request whose `Origin` isn't `localhost` or a loopback
+address such as `127.0.0.1`, before it looks at the key. A page this machine serves under its network name is refused
+too. Without the check, a page could point its own name at `127.0.0.1` and have a visitor's browser call the tools of a
+server left open there, which is called DNS rebinding; MCP asks every server to check the header for this reason. A
+program sends no `Origin`, so a client such as Claude Code, or another container, is not touched by it.
+
 *Decided in:* FX18.
 
 ### 6. Recorded, and approval stays with you
@@ -134,6 +141,7 @@ These are the types involved:
 | `McpHost.cs` | What a program calls: `CreateBuilder` (the builder for the transport), `RunMcpAsync` (that one host built and run) |
 | `McpPart.cs` | `Mcp()`, the MCP SDK's server, the tool host and the published tools on the builder's services |
 | `McpKeyGate.cs` | The key every HTTP request presents, and the refusal to start with none |
+| `McpOriginGate.cs` | The refusal of a request from another site's web page, before the key |
 | `McpPrimitives.cs` | What both transports publish, in one call: the engine's tools and the feeds |
 | `Tools/` | `EngineToolSync` (engine tools → MCP tools, kept in sync), `SkillsToolProvider` (the agent's guidance, `GetSkillDocumentation`) |
 | `Resources/` | `FeedResources` (feeds → resources), `ResourceScheme` (`feeds`) |
@@ -186,8 +194,9 @@ and the tools here send none before their answer. So a client whose timeout is s
 100 seconds is the default of .NET's `HttpClient`, and a shell script or a test run may take ten minutes. The client
 sets a longer timeout ([Choose the transport](../guides/change-the-mcp-server.md#choose-the-transport)).
 
-Cancelling a call, or dropping its connection, reaches the running tool, and a tool that doesn't listen for it runs on.
-The file, git, .NET and shell tools don't, so a script they started runs to its own end or its time limit.
+Cancelling a call, or dropping its connection, reaches the running tool. A script, a build or a test run stops with it,
+and the record calls it unknown, since it may have changed something first. A tool that doesn't listen for the cancel
+finishes: a file or git tool, a package added or removed, a skill's script.
 
 It publishes every toolset the instance can load. A client can't choose only some, the way an API session names its
 toolsets.

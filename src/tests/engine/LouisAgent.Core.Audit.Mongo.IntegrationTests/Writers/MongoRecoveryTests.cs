@@ -3,6 +3,7 @@ using LouisAgent.Core.Audit.Records;
 using LouisAgent.Core.Audit.Sinks;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Testing.Audit;
+using Microsoft.Extensions.Time.Testing;
 using MongoDB.Bson;
 using MongoDB.Driver;
 using static LouisAgent.Core.Audit.Mongo.IntegrationTests.Proof.AuditCollections;
@@ -13,8 +14,9 @@ namespace LouisAgent.Core.Audit.Mongo.IntegrationTests.Writers;
 /// <summary>
 /// Recovery at a MongoDB store's open, on MongoDB and on DocumentDB, each where its variable names a server: a gone
 /// writer's start is ended once whoever opens next, the writer's checkpoint says how far its lines are settled, a start
-/// it left after its checkpoint is ended at the next open, a writer with nothing open after its checkpoint costs no read
-/// of the lines after it, and a line that can't be read stops the open with nothing written.
+/// it left after its checkpoint is ended at the next open, a writer with nothing open after its checkpoint costs no
+/// read of the lines after it, and a line that can't be read, or a database that fails, stops the open with no line
+/// written and the sink still taking calls.
 /// </summary>
 /// <remarks>
 /// The third writer reaches the same server through a network of its own, so its place is another key to this
@@ -70,13 +72,13 @@ public class MongoRecoveryTests(string setting)
         Assert.Multiple(() =>
         {
             Assert.That((first, second, thirds), Is.EqualTo((1, 0, 0)));
-            Assert.That(summaries, Is.EqualTo(new (string, string, AuditStage?, AuditOutcome?)[]
-            {
-                (Gone, "op-1", AuditStage.Started, null),
-                (store.Writer, "claim", null, null),
-                (store.Writer, "op-1", AuditStage.Ended, AuditOutcome.Unknown),
-                (third.Writer, "claim", null, null),
-            }));
+            Assert.That(summaries,
+                Is.EqualTo(new (string, string, AuditStage?, AuditOutcome?)[]
+                {
+                    (Gone, "op-1", AuditStage.Started, null), (store.Writer, "claim", null, null),
+                    (store.Writer, "op-1", AuditStage.Ended, AuditOutcome.Unknown),
+                    (third.Writer, "claim", null, null),
+                }));
             Assert.That((gone[Revoked].AsBoolean, gone[SettledThrough].ToInt64()), Is.EqualTo((true, 1L)));
         });
     }
@@ -191,6 +193,100 @@ public class MongoRecoveryTests(string setting)
         await AssertTheOpenStopsWithinTheLimitAsync(third, linesBefore: 1);
     }
 
+    /// <summary>
+    /// When the driver gives up on a stalled read, of the writers or of a gone writer's lines, before the host's limit
+    /// does, the open is refused with the driver's reason, never the host's limit, writing no line, and the sink still
+    /// takes calls.
+    /// </summary>
+    [TestCase(WritersCollection)]
+    [TestCase(LinesCollection)]
+    public async Task EveryFindStalled_TheDriverGivingUpFirst_StopsTheOpenWithItsReason_WritingNoLine(string collection)
+    {
+        MongoAuditStore third = await OnAStoppedClockBesideAGoneWriterAsync(
+            new HostLimits { AuditLockTimeout = ShortLimit });
+        _network!.StallEveryFind(collection);
+
+        await AssertTheOpenStopsWithItsReasonAsync(third);
+    }
+
+    /// <summary>
+    /// A server out of reach for as long as the address says the driver waits refuses the open with the driver's own
+    /// timeout, never the host's longer limit.
+    /// </summary>
+    [Test]
+    public async Task AServerOutOfReach_StopsTheOpenWithTheDriversTimeout_WritingNoLine()
+    {
+        var impatient = new MongoUrlBuilder($"{Database.Url}") { ServerSelectionTimeout = ShortLimit };
+        var store = MongoAuditStore.Create(_network!.Through(impatient.ToMongoUrl()),
+            new FakeTimeProvider(DateTimeOffset.UtcNow), new HostLimits());
+        await PlaceAGoneWritersStartAsync(store, "op-1");
+        _network.GoAwayNow();
+
+        // The first open only finds the connection cut; the second waits for a server.
+        Assert.CatchAsync<AuditUnavailableException>(() =>
+            store.OpenAsync((_, _) => throw new InvalidOperationException("no line may be made"),
+                CancellationToken.None).WaitAsync(ShortLimit * 10));
+        await AssertTheOpenStopsWithItsReasonAsync<TimeoutException>(store, "A timeout occurred after ");
+    }
+
+    /// <summary>
+    /// A dropped connection at every read, of the writers or of a gone writer's lines, refuses the open with the
+    /// driver's reason, never as a wait that ran out and never with the address's password, writing no line, and the
+    /// sink still takes calls.
+    /// </summary>
+    [TestCase(WritersCollection)]
+    [TestCase(LinesCollection)]
+    public async Task EveryFindCut_StopsTheOpenWithItsReason_WritingNoLine(string collection)
+    {
+        MongoAuditStore third = await OnAStoppedClockBesideAGoneWriterAsync(new HostLimits());
+        _network!.CutEveryFind(collection);
+
+        await AssertTheOpenStopsWithItsReasonAsync(third);
+    }
+
+    /// <summary>
+    /// A revocation whose connection drops, which may have marked the gone writer, refuses the open the same way: no
+    /// line is written, and the next open may revoke it again.
+    /// </summary>
+    [Test]
+    public async Task ARevocationCut_StopsTheOpenWithItsReason_WritingNoLine()
+    {
+        MongoAuditStore third = await OnAStoppedClockBesideAGoneWriterAsync(new HostLimits());
+        _network!.LoseTheWritersUpdates();
+
+        await AssertTheOpenStopsWithItsReasonAsync(third);
+    }
+
+    /// <summary>The store's open is refused for a connection that failed, for the driver's reason.</summary>
+    private Task AssertTheOpenStopsWithItsReasonAsync(MongoAuditStore store) =>
+        AssertTheOpenStopsWithItsReasonAsync<MongoConnectionException>(store, "An exception occurred while");
+
+    /// <summary>
+    /// The store's open is refused with the driver's reason, naming no limit of the host's and showing no password,
+    /// with the gone writer's line still the only one and the sink still taking calls.
+    /// </summary>
+    private async Task AssertTheOpenStopsWithItsReasonAsync<TFailure>(MongoAuditStore store, string reason)
+        where TFailure : Exception
+    {
+        var sink = new ChainedAuditSink(store);
+
+        var refused = Assert.CatchAsync<AuditUnavailableException>(() =>
+            sink.OpenAsync(CancellationToken.None).WaitAsync(ShortLimit * 10));
+
+        long lines = await Database.Lines.CountDocumentsAsync(Filter.Empty);
+        Assert.Multiple(() =>
+        {
+            Assert.That(refused?.Message, Does.Contain("Recovery wrote no line at")
+                .And.Contain($"({typeof(TFailure).Name}: {reason}"));
+            Assert.That(refused?.Message.Split('\n'), Has.Length.EqualTo(1), "the driver's stack trace came along");
+            Assert.That(refused?.Message, Does.Not.Contain("within").And.Not.Contain("AuditLockTimeout"));
+            Assert.That(refused?.Message, Does.Not.Contain($":{Database.Url.Password}@"));
+            Assert.That(refused?.InnerException, Is.InstanceOf<TFailure>());
+            Assert.That(lines, Is.EqualTo(1));
+            Assert.That(sink.EnsureReady, Throws.Nothing);
+        });
+    }
+
     /// <summary>The host's limit the stalled reads are given, short so the test is.</summary>
     private static readonly TimeSpan ShortLimit = TimeSpan.FromSeconds(2);
 
@@ -221,25 +317,51 @@ public class MongoRecoveryTests(string setting)
 
     /// <summary>
     /// A store of this process on the test's database, on the shortest lease so another writer's open waits it out in
-    /// seconds, with the gone writer's start already in its lines and the gone writer's document renewed an hour ago on
-    /// a lease of seconds.
+    /// seconds, with the gone writer's start already in its lines and the gone writer's document beside it.
     /// </summary>
     private async Task<MongoAuditStore> WithAGoneWritersStartAsync(string operation)
     {
         var options = Database.Options with { WriterLease = TimeSpan.FromSeconds(5) };
         var store = MongoAuditStore.Create(options, TimeProvider.System, new HostLimits());
+        await PlaceAGoneWritersStartAsync(store, operation);
+        return store;
+    }
+
+    /// <summary>
+    /// A third writer's store on a clock that never moves, so only the driver can end a wait, the gone writer its only
+    /// other writer, since the wait for a live one's lease would never end either.
+    /// </summary>
+    private async Task<MongoAuditStore> OnAStoppedClockBesideAGoneWriterAsync(HostLimits limits)
+    {
+        MongoAuditStore third = ThirdWriter(limits, new FakeTimeProvider(DateTimeOffset.UtcNow));
+        await PlaceAGoneWritersStartAsync(third, "op-1");
+        return third;
+    }
+
+    /// <summary>
+    /// The gone writer's start, placed through a store, and its document, renewed an hour ago on a lease of seconds.
+    /// </summary>
+    private async Task PlaceAGoneWritersStartAsync(MongoAuditStore store, string operation)
+    {
         await AnotherWritersStore.PlaceAsync(store, Gone, Start(operation));
         await Database.Writers.InsertOneAsync(new BsonDocument
-            { { "_id", Gone }, { RenewedAt, DateTime.UtcNow.AddHours(-1) }, { LeaseMs, 5_000L }, { Revoked, false } });
-        return store;
+        {
+            { "_id", Gone },
+            { RenewedAt, DateTime.UtcNow.AddHours(-1) },
+            { LeaseMs, 5_000L },
+            { Revoked, false }
+        });
     }
 
     /// <summary>A writer of its own on the same database, reached through the second way to the server.</summary>
     private MongoAuditStore ThirdWriter() => ThirdWriter(new HostLimits());
 
     /// <summary>The same, on these limits.</summary>
-    private MongoAuditStore ThirdWriter(HostLimits limits) =>
-        MongoAuditStore.Create(_network!.Through(Database.Url), TimeProvider.System, limits);
+    private MongoAuditStore ThirdWriter(HostLimits limits) => ThirdWriter(limits, TimeProvider.System);
+
+    /// <summary>The same, on these limits counted by this clock.</summary>
+    private MongoAuditStore ThirdWriter(HostLimits limits, TimeProvider clock) =>
+        MongoAuditStore.Create(_network!.Through(Database.Url), clock, limits);
 
     /// <summary>The gone writer's document, as the admin reads it.</summary>
     private Task<BsonDocument> GoneWritersDocumentAsync() =>

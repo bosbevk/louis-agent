@@ -5,7 +5,6 @@ using LouisAgent.Mcp.Transport;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Options;
 
 namespace LouisAgent.Mcp;
 
@@ -39,8 +38,8 @@ public static class McpHost
     }
 
     /// <summary>
-    /// Builds the host and serves the tools on it until the client goes: over HTTP behind the key, over stdio as the
-    /// client's child process. The host is stopped and disposed when the server ends.
+    /// Builds the host and serves the tools on it until the client goes: over HTTP behind the origin check and the
+    /// key, over stdio as the client's child process. The host is stopped and disposed when the server ends.
     /// </summary>
     public static Task RunMcpAsync(this IHostApplicationBuilder builder)
     {
@@ -58,6 +57,8 @@ public static class McpHost
         {
             await using var app = web.Build();
             bool lastingHashKey = app.Services.GetRequiredService<AgentOptions>().AuditHashKey is not null;
+            // The origin comes before the key: another site's page is turned away even when it brings the key.
+            McpOriginGate.Use(app);
             McpKeyGate.Use(app, app.Services.GetRequiredService<McpSettings>(), lastingHashKey);
             app.MapMcp();
             await run(app);

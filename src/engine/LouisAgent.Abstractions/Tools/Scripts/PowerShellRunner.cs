@@ -51,6 +51,7 @@ public sealed class PowerShellRunner
     /// Shared with the skills the agent keeps. Returns null with <paramref name="notInstalled"/> set when no
     /// PowerShell is available.
     /// </summary>
+    /// <exception cref="OperationCanceledException">The script was stopped through its token.</exception>
     public ProcessRunner.Result? RunScript(
         string? inlineScript,
         string? scriptFile,
@@ -58,8 +59,11 @@ public sealed class PowerShellRunner
         string? standardInput,
         TimeSpan timeout,
         out string? notInstalled,
-        IReadOnlyDictionary<string, string>? environment = null)
+        IReadOnlyDictionary<string, string>? environment = null,
+        CancellationToken cancellationToken = default)
     {
+        // Asked before the look-up, which starts an interpreter of its own and always finishes.
+        cancellationToken.ThrowIfCancellationRequested();
         notInstalled = null;
         if (ResolveInterpreter() is not { } shell)
         {
@@ -79,7 +83,7 @@ public sealed class PowerShellRunner
 
             var result = ProcessRunner.Run(shell.FileName,
                 [.. shell.BaseArgs, "-File", wrapper, tempScript ?? scriptFile!, .. arguments],
-                WorkingDirectory, timeout, Account, standardInput, environment);
+                WorkingDirectory, timeout, Account, standardInput, environment, cancellationToken);
 
             // Show a stable name instead of the temp path in error positions.
             return tempScript is null ? result : result with { Output = result.Output.Replace(tempScript, "<script>") };
@@ -104,8 +108,10 @@ public sealed class PowerShellRunner
     public string WorkingDirectory =>
         Environment.GetEnvironmentVariable("AGENT_WORKING_DIRECTORY") is { Length: > 0 } dir ? dir : _workspaceRoot;
 
+    /// <summary>The PowerShell scripts run with, looked for once.</summary>
     public Interpreter? ResolveInterpreter() => _interpreter ??= FindInterpreter();
 
+    /// <summary>The first PowerShell that starts: the host's, then pwsh, then Windows PowerShell.</summary>
     private Interpreter? FindInterpreter()
     {
         var candidates = new List<string>();
@@ -128,6 +134,7 @@ public sealed class PowerShellRunner
         return null;
     }
 
+    /// <summary>Deletes a temporary script, or leaves one that something still holds.</summary>
     private static void TryDelete(string path)
     {
         try

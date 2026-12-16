@@ -72,7 +72,8 @@ public sealed class BashTools
         int timeoutSeconds = 60,
         [Description("Run with 'set -euo pipefail' so the first failing command stops the script (default true)")]
         [ReadableInAudit]
-        bool strict = true)
+        bool strict = true,
+        CancellationToken cancellationToken = default)
     {
         bool hasScript = !string.IsNullOrWhiteSpace(script);
         bool hasPath = !string.IsNullOrWhiteSpace(scriptPath);
@@ -87,7 +88,8 @@ public sealed class BashTools
 
         var result = _runner.RunScript(hasScript ? script : null, file, ProcessRunner.SplitArguments(arguments),
             standardInput,
-            TimeSpan.FromSeconds(Math.Clamp(timeoutSeconds, 1, MostSeconds)), strict, out string? notInstalled);
+            TimeSpan.FromSeconds(Math.Clamp(timeoutSeconds, 1, MostSeconds)), strict, out string? notInstalled,
+            cancellationToken: cancellationToken);
         if (notInstalled is not null) return notInstalled;
 
         var killed = new ScriptKilledHoles(timeoutSeconds);

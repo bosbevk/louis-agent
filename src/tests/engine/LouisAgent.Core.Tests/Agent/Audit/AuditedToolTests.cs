@@ -1,11 +1,14 @@
 using System.Text;
 using LouisAgent.Abstractions.Tools.Outcomes;
+using LouisAgent.Core.Agent.Approvals;
 using LouisAgent.Core.Agent.Audit;
 using LouisAgent.Core.Agent.Tools;
 using LouisAgent.Core.Audit.Hashing;
 using LouisAgent.Core.Audit.Records;
+using LouisAgent.Core.Audit.Records.Decisions;
 using LouisAgent.Core.Audit.Sinks;
 using LouisAgent.Core.Config.Limits;
+using LouisAgent.Core.Logging;
 using LouisAgent.Core.Usage.Records;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Time.Testing;
@@ -208,6 +211,40 @@ public class AuditedToolTests
         });
     }
 
+    /// <summary>
+    /// A call the record takes no line for leaves the sink's reason in the log, beside the tool's name: one that never
+    /// ran, an effect whose start fails, and a read's and an effect's end that fails.
+    /// </summary>
+    [TestCase(false, null, true, "the audit can't take a record")]
+    [TestCase(true, AuditStage.Started, false, "the record couldn't be written")]
+    [TestCase(true, AuditStage.Ended, true, "the record couldn't be written")]
+    [TestCase(true, AuditStage.Ended, false, "the record couldn't be written")]
+    [NonParallelizable]
+    public async Task ACallTheRecordTookNoLineFor_LeavesTheReasonInTheLog(bool ready, AuditStage? fails,
+        bool readOnly, string reason)
+    {
+        (_sink.Ready, _sink.Fails) = (ready, fails);
+        AIFunction tool = Audited(Tool("ListNotes", readOnly ? Read : Write, Counted));
+
+        string logged = await LoggedAsync(async () => await tool.InvokeAsync(new()));
+
+        Assert.That(logged, Does.Contain($"[WARN] The audit record took no line for ListNotes ({reason})"));
+    }
+
+    /// <summary>A refused tool whose refusal can't be written leaves the sink's reason in the log too.</summary>
+    [Test]
+    [NonParallelizable]
+    public async Task ARefusalTheRecordTookNoLineFor_LeavesTheReasonInTheLog()
+    {
+        _sink.FailsDecision = DecisionKind.Refused;
+        var refused = new RefusedTool(Audited(Tool("SendMail", Write, Counted)), DecisionKind.Refused);
+
+        string logged = await LoggedAsync(async () => await refused.InvokeAsync(new()));
+
+        Assert.That(logged,
+            Does.Contain("[WARN] The audit record took no line for SendMail (the decision couldn't be written)"));
+    }
+
     /// <summary>A record names the session, turn and host of the turn it ran in.</summary>
     [Test]
     public async Task ARecord_NamesTheTurnItRanIn()
@@ -227,6 +264,25 @@ public class AuditedToolTests
     /// <summary>The tool under test, audited through the test's sink, its clock fixed.</summary>
     private AIFunction Audited(AIFunction tool) =>
         (AIFunction)AuditedTool.Around(tool, _sink, AuditHashKey.Process, new HostLimits(), new FakeTimeProvider(Now));
+
+    /// <summary>What the run writes in the log, as a host's console shows it.</summary>
+    private static async Task<string> LoggedAsync(Func<Task> run)
+    {
+        TextWriter original = Console.Error;
+        var stderr = new StringWriter();
+        Console.SetError(stderr);
+        try
+        {
+            AgentLogging.Configure(null);
+            await run();
+        }
+        finally
+        {
+            Console.SetError(original);
+        }
+
+        return stderr.ToString();
+    }
 
     /// <summary>A failure of the kind named, as a tool would throw it.</summary>
     private static Exception Failure(Type kind) =>

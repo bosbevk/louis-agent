@@ -69,7 +69,8 @@ public sealed partial class PythonTools
         [Description("Text sent to the program's standard input (stdin is closed afterwards)")]
         string standardInput = "",
         [Description("Maximum seconds to run before the process is killed (default 60, max 600)")]
-        int timeoutSeconds = 60)
+        int timeoutSeconds = 60,
+        CancellationToken cancellationToken = default)
     {
         bool hasCode = !string.IsNullOrWhiteSpace(code);
         bool hasScript = !string.IsNullOrWhiteSpace(scriptPath);
@@ -84,7 +85,8 @@ public sealed partial class PythonTools
 
         var result = _runner.RunScript(hasCode ? code : null, script, ProcessRunner.SplitArguments(arguments),
             standardInput,
-            TimeSpan.FromSeconds(Math.Clamp(timeoutSeconds, 1, MostSeconds)), out string? notInstalled);
+            TimeSpan.FromSeconds(Math.Clamp(timeoutSeconds, 1, MostSeconds)), out string? notInstalled,
+            cancellationToken: cancellationToken);
         if (notInstalled is not null) return notInstalled;
 
         var killed = new ProgramKilledHoles(timeoutSeconds);
@@ -110,7 +112,8 @@ public sealed partial class PythonTools
     [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
     public string PythonInstallPackages(
         [Description("Space-separated pip requirement specifiers, e.g. 'requests' or 'numpy>=2 pandas==2.2.2'")]
-        string packages)
+        string packages,
+        CancellationToken cancellationToken = default)
     {
         var specs = (packages ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         if (specs.Length == 0) return MessageText.Format(ShellToolMessage.PackagesRequired);
@@ -119,11 +122,14 @@ public sealed partial class PythonTools
         var refused = new PackageSpecifierInvalidHoles(invalid ?? "");
         if (invalid is not null) return MessageText.Format(ShellToolMessage.PackageSpecifierInvalid, refused);
 
+        // A virtual environment once begun is made whole, since half of one would look like a made one.
+        cancellationToken.ThrowIfCancellationRequested();
         if (EnsureVirtualEnvironment() is { } venvError) return venvError;
 
         var result = ProcessRunner.Run(_runner.VenvPython,
             ["-m", "pip", "install", "--disable-pip-version-check", .. specs],
-            _runner.WorkingDirectory, InstallTimeout, _runner.Account, environment: PythonRunner.PythonEnvironment);
+            _runner.WorkingDirectory, InstallTimeout, _runner.Account, environment: PythonRunner.PythonEnvironment,
+            cancellationToken: cancellationToken);
         var timedOut = new PipTimedOutHoles(ProcessRunner.Tail(result.Output));
         if (result.TimedOut) return MessageText.Format(ShellToolMessage.PipTimedOut, timedOut);
 

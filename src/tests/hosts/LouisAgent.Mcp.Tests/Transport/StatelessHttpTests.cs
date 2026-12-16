@@ -1,5 +1,3 @@
-using LouisAgent.Core.Agent.Catalog;
-using LouisAgent.Core.Hosting.Builder;
 using System.Net;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -122,12 +120,8 @@ public class StatelessHttpTests
     /// </summary>
     private static WebApplicationBuilder WebHostOnAFreePort()
     {
-        var builder = (WebApplicationBuilder)McpHost.CreateBuilder(["--Mcp:Transport=http"]);
+        var builder = HttpMcpHost.CreateBuilder(("Mcp:Auth", "off"));
         builder.WebHost.UseUrls("http://127.0.0.1:0");
-        builder.Configuration["Mcp:ApiKey"] = "";
-        builder.Configuration["Mcp:Auth"] = "off";
-        builder.Configuration["Agent:AuditHashKey"] = "";
-        builder.AddLouisAgent(agent => agent.Mcp().AddCatalog(AgentCatalog.CoreOnly).Audit(InMemoryAuditSink.Shared));
         return builder;
     }
 
@@ -156,7 +150,9 @@ public class StatelessHttpTests
         return McpServerTool.Create(WaitUntilCancelled, new McpServerToolCreateOptions { Name = ToolName });
     }
 
-    /// <summary>Waits for a signal for a bounded time, and fails with <paramref name="whatHappened"/> if it never comes.</summary>
+    /// <summary>
+    /// Waits for a signal for a bounded time, and fails with <paramref name="whatHappened"/> if it never comes.
+    /// </summary>
     private static async Task ReachedAsync(Task signal, string whatHappened)
     {
         try

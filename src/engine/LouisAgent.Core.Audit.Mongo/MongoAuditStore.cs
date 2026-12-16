@@ -2,9 +2,11 @@ using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Audit.Integrity;
 using LouisAgent.Core.Audit.Integrity.Reading;
 using LouisAgent.Core.Audit.Mongo.Config;
+using LouisAgent.Core.Audit.Mongo.Failures;
 using LouisAgent.Core.Audit.Mongo.Lines;
 using LouisAgent.Core.Audit.Mongo.Messages;
 using LouisAgent.Core.Audit.Mongo.Messages.Holes;
+using LouisAgent.Core.Audit.Mongo.Messages.Holes.Appends;
 using LouisAgent.Core.Audit.Mongo.Rights;
 using LouisAgent.Core.Audit.Mongo.Writers;
 using LouisAgent.Core.Audit.Platform;
@@ -180,9 +182,9 @@ public sealed class MongoAuditStore : IAuditStore
     }
 
     /// <summary>
-    /// The line with the highest place, read under a majority read within what is left of the limit, or the chain's
-    /// start when there is none; a read past the limit is refused before any insert, and a line that doesn't read as a
-    /// whole one stops the write, since nothing may follow it.
+    /// The line with the highest place, read under a majority read, or the chain's start when there is none. A read
+    /// that runs out of time or fails refuses its one line, since no insert of it may still land; an end that isn't a
+    /// whole line stops the record, since nothing may follow it.
     /// </summary>
     private async Task<ChainTip> ReadEndAsync(long started)
     {
@@ -197,12 +199,23 @@ public sealed class MongoAuditStore : IAuditStore
         {
             throw _placer.TimedOut();
         }
+        catch (Exception unread) when (DatabaseFailure.ComesFromTheDatabase(unread))
+        {
+            throw EndUnread(unread);
+        }
 
         if (last is null) return ChainTip.Start;
         if (last.TryRead(out AuditLine? line, out EnvelopeProblem? problem)) return line.Tip;
 
         var notALine = new EndNotALineHoles(Where, last.Sequence, problem);
         throw new InvalidDataException(MessageText.Format(MongoAuditErrorMessage.EndNotALine, notALine));
+    }
+
+    /// <summary>The refusal of a line whose end the database didn't give, for the driver's reason.</summary>
+    private AuditUnavailableException EndUnread(Exception unread)
+    {
+        var endUnread = new EndUnreadHoles(Where, DatabaseFailure.Describe(unread));
+        return new AuditUnavailableException(MessageText.Format(MongoAuditErrorMessage.EndUnread, endUnread), unread);
     }
 
     /// <summary>

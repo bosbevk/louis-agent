@@ -1,10 +1,10 @@
 using System.Text;
 using LouisAgent.Core.Audit.Integrity;
-using LouisAgent.Core.Audit.Integrity.Reading;
 using LouisAgent.Core.Audit.Records;
 using LouisAgent.Core.Audit.Records.Attribution;
 using LouisAgent.Core.Audit.Sinks;
 using LouisAgent.Core.Config.Limits;
+using Microsoft.Extensions.Time.Testing;
 using MongoDB.Bson;
 using MongoDB.Driver;
 using static LouisAgent.Core.Audit.Mongo.IntegrationTests.Proof.AuditCollections;
@@ -191,6 +191,61 @@ public class LostAnswerTests(string setting)
     }
 
     /// <summary>
+    /// When the driver gives up on a stalled read of the end before the host's limit does, the line is refused with the
+    /// driver's reason, never the host's limit, nothing is written, and the next line goes in once the server answers
+    /// again.
+    /// </summary>
+    [Test]
+    public async Task EveryReadOfTheEndStalled_TheDriverGivingUpFirst_RefusesTheLine_AndTheNextOneGoesIn()
+    {
+        var limits = new HostLimits { AuditLockTimeout = TimeSpan.FromSeconds(2) };
+        ChainedAuditSink sink = Sink(limits, StoppedClock());
+        Network.StallEveryFind(LinesCollection);
+
+        var refused = Assert.CatchAsync<AuditUnavailableException>(() => WriteWithinReasonAsync(sink, "op-1"));
+
+        long lines = await Database.Lines.CountDocumentsAsync(Filter.Empty);
+        Assert.Multiple(() =>
+        {
+            Assert.That(refused?.Message, Does.Contain("wasn't written: the line at its end couldn't be read")
+                .And.Contain("An exception occurred while"));
+            Assert.That(refused?.Message, Does.Not.Contain("within").And.Not.Contain("AuditLockTimeout"));
+            Assert.That(refused?.InnerException, Is.InstanceOf<MongoConnectionException>());
+            Assert.That(lines, Is.Zero);
+            Assert.That(sink.EnsureReady, Throws.Nothing);
+        });
+
+        Network.LetTheFindsThrough();
+        Assert.That(() => WriteWithinReasonAsync(sink, "op-1"), Throws.Nothing);
+        await AssertOneLineOfOursAsync(sink);
+    }
+
+    /// <summary>
+    /// A dropped connection at every read of the end refuses the line with the driver's reason, never as a wait that
+    /// ran out and never with the address's password, and the sink still takes calls.
+    /// </summary>
+    [Test]
+    public async Task EveryReadOfTheEndCut_RefusesTheLineWithItsReason_AndTheSinkStaysReady()
+    {
+        ChainedAuditSink sink = Sink(new HostLimits(), StoppedClock());
+        Network.CutEveryFind(LinesCollection);
+
+        var refused = Assert.CatchAsync<AuditUnavailableException>(() => WriteWithinReasonAsync(sink, "op-1"));
+
+        long lines = await Database.Lines.CountDocumentsAsync(Filter.Empty);
+        Assert.Multiple(() =>
+        {
+            Assert.That(refused?.Message, Does.Contain("wasn't written: the line at its end couldn't be read")
+                .And.Contain("An exception occurred while"));
+            Assert.That(refused?.Message, Does.Not.Contain("within").And.Not.Contain("AuditLockTimeout"));
+            Assert.That(refused?.Message, Does.Not.Contain($":{Database.Url.Password}@"));
+            Assert.That(refused?.InnerException, Is.InstanceOf<MongoConnectionException>());
+            Assert.That(lines, Is.Zero);
+            Assert.That(sink.EnsureReady, Throws.Nothing);
+        });
+    }
+
+    /// <summary>
     /// An insert whose answer is held past the host's limit counts as lost, never waited on, and since the line may be
     /// in, the record stops.
     /// </summary>
@@ -212,7 +267,9 @@ public class LostAnswerTests(string setting)
         });
     }
 
-    /// <summary>The database's lines once at least one has landed, read again for a few seconds until one has.</summary>
+    /// <summary>
+    /// The database's lines once at least one has landed, read again for a few seconds until one has.
+    /// </summary>
     private async Task<List<BsonDocument>> LinesOnceTheyLandAsync()
     {
         for (int tries = 0; tries < 50; tries++)
@@ -232,8 +289,20 @@ public class LostAnswerTests(string setting)
     private FaultyNetwork Network => _network!;
 
     /// <summary>The record over a store on the test's database through the faulty network.</summary>
-    private ChainedAuditSink Sink(HostLimits limits) =>
-        new(MongoAuditStore.Create(Network.Through(Database.Url), TimeProvider.System, limits));
+    private ChainedAuditSink Sink(HostLimits limits) => Sink(limits, TimeProvider.System);
+
+    /// <summary>The same, its limits counted by this clock.</summary>
+    private ChainedAuditSink Sink(HostLimits limits, TimeProvider clock) =>
+        new(MongoAuditStore.Create(Network.Through(Database.Url), clock, limits));
+
+    /// <summary>A clock that never moves, so the store's own limit never ends a wait and only the driver can.</summary>
+    private static FakeTimeProvider StoppedClock() => new(DateTimeOffset.UtcNow);
+
+    /// <summary>
+    /// Writes an operation's record, failing the test rather than hanging it if nothing ends the wait.
+    /// </summary>
+    private static Task WriteWithinReasonAsync(ChainedAuditSink sink, string operation) =>
+        sink.WriteAsync(Record(operation), CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(20));
 
     /// <summary>The collection holds one line, the store's record, and the sink still takes calls.</summary>
     private async Task AssertOneLineOfOursAsync(ChainedAuditSink sink)

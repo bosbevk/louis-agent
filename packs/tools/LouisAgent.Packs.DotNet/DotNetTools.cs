@@ -48,7 +48,10 @@ public sealed class DotNetTools
     /// </summary>
     private static readonly HashSet<string> BuildOutput = new(StringComparer.OrdinalIgnoreCase)
     {
-        "bin", "obj", "node_modules", ".git"
+        "bin",
+        "obj",
+        "node_modules",
+        ".git"
     };
 
     /// <summary>The most failed tests a test run's summary lists.</summary>
@@ -122,14 +125,15 @@ public sealed class DotNetTools
         [Description("Build configuration, e.g. Debug or Release")] [ReadableInAudit]
         string configuration = "Debug",
         [Description("If true, include warnings in the summary (errors are always included)")] [ReadableInAudit]
-        bool includeWarnings = true)
+        bool includeWarnings = true,
+        CancellationToken cancellationToken = default)
     {
         if (!TryResolveTarget(project, out var target, out var error)) return error;
 
         var result =
             RunDotNet(
                 ["build", .. target, "-c", configuration, "-nologo", "-nodeReuse:false", "-v:q", "-clp:NoSummary"],
-                BuildTimeout);
+                BuildTimeout, cancellationToken: cancellationToken);
         return SummarizeBuild(result, includeWarnings);
     }
 
@@ -141,10 +145,12 @@ public sealed class DotNetTools
     [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
     public string DotNetRestore(
         [Description("Relative path to a .sln/.csproj or folder; empty = workspace root")] [ReadableInAudit]
-        string project = "")
+        string project = "",
+        CancellationToken cancellationToken = default)
     {
         if (!TryResolveTarget(project, out var target, out var error)) return error;
-        var result = RunDotNet(["restore", .. target, "-nologo", "-v:q"], BuildTimeout);
+        var result = RunDotNet(["restore", .. target, "-nologo", "-v:q"], BuildTimeout,
+            cancellationToken: cancellationToken);
         return SummarizeBuild(result, includeWarnings: true);
     }
 
@@ -158,10 +164,12 @@ public sealed class DotNetTools
         [Description("Relative path to a .sln/.csproj or folder; empty = workspace root")] [ReadableInAudit]
         string project = "",
         [Description("Build configuration, e.g. Debug or Release")] [ReadableInAudit]
-        string configuration = "Debug")
+        string configuration = "Debug",
+        CancellationToken cancellationToken = default)
     {
         if (!TryResolveTarget(project, out var target, out var error)) return error;
-        var result = RunDotNet(["clean", .. target, "-c", configuration, "-nologo", "-v:q"], BuildTimeout);
+        var result = RunDotNet(["clean", .. target, "-c", configuration, "-nologo", "-v:q"], BuildTimeout,
+            cancellationToken: cancellationToken);
         return SummarizeBuild(result, includeWarnings: false);
     }
 
@@ -179,7 +187,8 @@ public sealed class DotNetTools
         [Description("Build configuration, e.g. Debug or Release")] [ReadableInAudit]
         string configuration = "Debug",
         [Description("If true, skip the build step (use after a successful Build)")] [ReadableInAudit]
-        bool noBuild = false)
+        bool noBuild = false,
+        CancellationToken cancellationToken = default)
     {
         if (!TryResolveTarget(project, out var target, out var error)) return error;
 
@@ -187,7 +196,7 @@ public sealed class DotNetTools
         if (!string.IsNullOrWhiteSpace(filter)) args.AddRange(["--filter", filter]);
         if (noBuild) args.Add("--no-build");
 
-        var result = RunDotNet(args, TestTimeout);
+        var result = RunDotNet(args, TestTimeout, cancellationToken: cancellationToken);
         return SummarizeTests(result);
     }
 
@@ -210,7 +219,8 @@ public sealed class DotNetTools
         [Description("Maximum seconds to let the program run before it is killed (default 60)")]
         int timeoutSeconds = 60,
         [Description("Build configuration, e.g. Debug or Release")] [ReadableInAudit]
-        string configuration = "Debug")
+        string configuration = "Debug",
+        CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(project)) return MessageText.Format(DotNetToolMessage.DotNetProjectRequired);
         if (!TryResolveTarget(project, out var target, out var error)) return error;
@@ -218,7 +228,7 @@ public sealed class DotNetTools
         // Build separately so compile errors come back as a clean diagnostic summary.
         var build = RunDotNet(
             ["build", .. target, "-c", configuration, "-nologo", "-nodeReuse:false", "-v:q", "-clp:NoSummary"],
-            BuildTimeout);
+            BuildTimeout, cancellationToken: cancellationToken);
         if (build.ExitCode != 0) return SummarizeBuild(build, includeWarnings: false);
 
         var args = new List<string>
@@ -233,7 +243,8 @@ public sealed class DotNetTools
         var programArgs = ProcessRunner.SplitArguments(arguments);
         if (programArgs.Count > 0) args.AddRange(["--", .. programArgs]);
 
-        var result = RunDotNet(args, TimeSpan.FromSeconds(Math.Clamp(timeoutSeconds, 1, MostSeconds)), standardInput);
+        var result = RunDotNet(args, TimeSpan.FromSeconds(Math.Clamp(timeoutSeconds, 1, MostSeconds)), standardInput,
+            cancellationToken);
         var killed = new ProgramKilledHoles(timeoutSeconds);
         var exited = new ProcessExitCodeHoles(result.ExitCode);
         var sb = new StringBuilder();
@@ -255,7 +266,8 @@ public sealed class DotNetTools
         [Description("Relative path to a .sln/.csproj or folder; empty = workspace root")] [ReadableInAudit]
         string project = "",
         [Description("Filter: '' for all, 'outdated' or 'vulnerable'")]
-        string filter = "")
+        string filter = "",
+        CancellationToken cancellationToken = default)
     {
         if (!TryResolveTarget(project, out var target, out var error)) return error;
 
@@ -268,7 +280,7 @@ public sealed class DotNetTools
             default: return MessageText.Format(DotNetToolMessage.DotNetPackageFilterInvalid);
         }
 
-        var result = RunDotNet(args, PackageTimeout);
+        var result = RunDotNet(args, PackageTimeout, cancellationToken: cancellationToken);
         return Truncate(FormatResult(result));
     }
 
@@ -441,9 +453,14 @@ public sealed class DotNetTools
         ["MSBUILDTERMINALLOGGER"] = "off",
     };
 
-    /// <summary>Runs dotnet with these arguments in the working folder, for at most this long.</summary>
-    private ProcessRunner.Result RunDotNet(IEnumerable<string> args, TimeSpan timeout, string? standardInput = null) =>
-        ProcessRunner.Run("dotnet", args, WorkingDirectory, timeout, _account, standardInput, DotNetEnvironment);
+    /// <summary>
+    /// Runs dotnet with these arguments in the working folder, for at most this long. A package edit hands in no token,
+    /// so a stopped call never leaves a project file half changed.
+    /// </summary>
+    private ProcessRunner.Result RunDotNet(IEnumerable<string> args, TimeSpan timeout, string? standardInput = null,
+        CancellationToken cancellationToken = default) =>
+        ProcessRunner.Run("dotnet", args, WorkingDirectory, timeout, _account, standardInput, DotNetEnvironment,
+            cancellationToken);
 
     /// <summary>What a short dotnet command said: its output, or why it failed.</summary>
     /// <remarks>Guard clauses (Fowler), one a way it can end, so no conditional sits inside another.</remarks>
