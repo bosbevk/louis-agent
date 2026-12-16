@@ -29,12 +29,14 @@ is marked `[Category("Integration")]`, and it lives in a project named `{name}.i
 project never starts a process. Today those are core's, the MongoDB audit store's, the API's, the accounts', the
 orchestrator's, the starter's, the packages', and the dotnet, git and shell packs'.
 
-CI (`.github/workflows/ci.yml`) runs on Ubuntu, on each pull request and each merge to main. It first runs the whole
-solution with `--filter "Category!=Integration"`, then with `--filter "Category=Integration"` and
+CI (`.github/workflows/ci.yml`) runs on Ubuntu, on each push to a pull request. It runs the whole solution with
+`--filter "Category!=Integration"`, and then with `--filter "Category=Integration"` and
 `INTEGRATION_REQUIRED=1`. For those it starts two database engines beside the job: MongoDB 7.0, and DocumentDB
 Local, the open-source engine behind Azure DocumentDB, at a pinned tag, waiting until its log says it is ready. The
 MongoDB audit store's tests run on each, one where `AUDIT_MONGO_TEST__URL` names a server and one where
 `AUDIT_DOCUMENTDB_TEST__URL` does, so a store that works on one engine and not the other fails the job.
+Last it asks that each item the pull request's commits or title name has its row in the `/now` page's feed, also when a
+test failed.
 
 Two ratchets in `LouisAgent.Core.Tests/Categories/` keep this honest. `IntegrationTestsAreMarkedTests` checks that a test that
 asks for the outside, or uses a process, Mongo or the runner, is marked, with no raw skip. `IntegrationPlacementTests`
@@ -303,6 +305,8 @@ One of those is `LouisAgent.SiteNow.Tests`, for the report both sites' `/now` pa
 `FakeGitHub` plays GitHub's API: it answers the commits a page at a time, and can be told to fail every call.
 `FakePlanning` plays the public work feed with a few rows of its own. `PlanningRepoTests` hold the feed's reader to
 what it keeps and what it refuses, and read the published file itself, so a row it can't read fails before a merge.
+`PublicWorkTests` hold that file to the fixes table, a Done row for every finished fix from FX308 on, and hold that no
+open row's note names work the feed says is done.
 `GitHubRepoTests` hold the gateway: the commits paged, a spent limit read as a time to wait until, and the
 token sent only on the commits calls and never written into a failure. `NowCacheTests` move a fake clock, and can hold
 the fake's calls until they let them through, to hold that GitHub is asked once in 15 minutes counted from a round's

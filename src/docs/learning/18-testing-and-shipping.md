@@ -2301,8 +2301,32 @@ The clean-up nearly made the same mistake itself. Two docs said `/now` links the
 they were reworded without opening the page. The page had stopped doing that days before. A sentence that gets new
 words has to be checked against the code, the same as a new one.
 
-One thing is still open. Nothing yet fails when a person forgets to change the feed. No eval measured this change. The
-guides can read these docs, but no prompt changed, and the framework guide's recorded conversations still replay.
+No eval measured this change. The guides can read these docs, but no prompt changed, and the framework guide's
+recorded conversations still replay.
+
+## A test for what a person forgets (CL101, 2026-12-16)
+
+The `/now` page shows a file that a person edits by hand. When they forget, nothing breaks. The page just says
+something that stopped being true. A test can't know what a person meant to write, so the question was what else in the
+repository already knows.
+
+Two things do. The fixes table says which fixes are done, so a done fix with no row on the page is a gap a test can
+see. And the page's own notes name other work by its id, so a note that names something the page calls done gives itself
+away. Both are plain unit tests that read two files and compare them.
+
+The third check needs the commits, which a unit test can't see without starting git. So it's a step in CI: each item a
+pull request's commits or title name must have a row. A merge isn't blocked by GitHub when a check is red, so this
+still rests on the rule that nothing merges until the checks are green.
+
+What's left is what no file knows: that work was paused, that a date moved, that the plan changed. The docs say so
+plainly, because a check that looks complete and isn't is worse than none.
+
+One lesson came from the check itself. A rule test failed on the new file, and the same test always fails on the
+machine it was built on, for another reason. So the failure was put down to the machine, and the pull request said so.
+CI's clean machine showed the real fault. A test known to fail still has to be read each time, because it can fail for
+something new.
+
+No eval measured this. The guides can read these docs, but no prompt changed.
 
 ---
 [Learning write-ups](README.md) · [Goal](../GOAL.md) · [Plans](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/plans/CL15-engine-identities-packs.md), [CL19](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/plans/CL19-config-by-place.md) · [Deploying to Azure](../guides/deploy-the-sites.md) ·

@@ -58,7 +58,8 @@ A cleanup (`CL`) finishes by the same list, and so does each child of a parent (
     GitHub Issues. Mark the GitHub plan and feature detail Done after those records are updated.
 11. **The `/now` page:** in `src/site/LouisAgent.SiteNow/public-work.json`, the feature's row says *Done* with its date
     (a child has a row of its own, which is how its parent's parts are counted), the parent's *Detail* says what is in
-    and what is left. When the next work has no parent on the page, it gets its own open row, and its id goes in the
+    and what is left. A *Detail* on an open row names by id only what is left, and says in words what is in
+    (`PublicWorkTests`). When the next work has no parent on the page, it gets its own open row, and its id goes in the
     current milestone's *References*.
     Both sites read that file from `main` and nothing else fills it. Its words are for a visitor: no class names, and
     nothing private.

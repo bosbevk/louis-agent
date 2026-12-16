@@ -1163,6 +1163,14 @@
     "Detail": "The plan for the first part, the tools, is approved. The pictures and the security follow"
   },
   {
+    "Id": "CL101",
+    "Name": "CL101 · A test that fails when this page goes stale",
+    "Status": "Done",
+    "Kind": "Cleanup",
+    "Completed": "2026-12-16",
+    "Detail": "A person keeps this page up to date. Now a check tells us when finished work is missing from it."
+  },
+  {
     "Id": "CL100",
     "Name": "CL100 · This page is the work log, and every doc points to it",
     "Status": "Done",

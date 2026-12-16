@@ -35,7 +35,8 @@ each.
   them* has the commands.
 - **Before a pull request**: `main` merged in, then the full suite of unit tests. That is in `/ship-it`.
 - **On every push to a pull request**, CI runs the build, the unit tests, then the integration tests with
-  `INTEGRATION_REQUIRED=1`, on Ubuntu.
+  `INTEGRATION_REQUIRED=1`, on Ubuntu. Last it asks for a row in `public-work.json` for each item the commits or the
+  title name.
 
 ## Golden files, and the rule tests
 

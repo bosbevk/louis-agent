@@ -23,8 +23,8 @@ dotnet test src/tests/engine/LouisAgent.Core.Tests --filter "FullyQualifiedName~
 GitHub Actions runs the same steps on Ubuntu, on every push to a pull request (`.github/workflows/ci.yml`). It
 builds, checks the formatting of the C# files the pull request's own commits touched (`dotnet format
 --verify-no-changes`), then runs the unit tests and the integration tests with the two filters above, the second with
-`INTEGRATION_REQUIRED=1`. It brings a throwaway MongoDB and SQL Server, so the stores' contracts run against the real
-thing. A push to a branch with no pull request runs nothing, and neither does a merge to main, because the pull
+`INTEGRATION_REQUIRED=1`. Last it checks that each item the commits or the title name has its row in
+`public-work.json`. It brings a throwaway MongoDB and SQL Server, so the stores' contracts run against the real thing. A push to a branch with no pull request runs nothing, and neither does a merge to main, because the pull
 request was tested with main merged in. So a red check is the failure you'd see locally with that step's command. In
 Rider, the unit-test window runs the same tests.
 
@@ -101,7 +101,9 @@ for, or a timer, still needs `WaitForState` after the press. When the test itsel
 for, awaiting the press first would hang. So keep the press's task, let the answer go, then await the task.
 
 Don't wrap `Assert.That` in `WaitForAssertion`: NUnit counts a failed assert even when a later try passes, so the test
-stays red. Wait for the state with `WaitForState`, then assert once.
+stays red. Wait for the state with `WaitForState`, then assert once. `WaitForState` stops at the first exception, and
+`Find` throws when the element isn't there yet. So look with `FindAll` inside it, or wait with `WaitForElement`, which
+keeps trying.
 
 A browser script that must be run, not only read, runs in Jint (BSD-2-Clause), a JavaScript engine for .NET that
 `LouisAgent.Web.Tests` alone references. The test hands the script, as it ships, a fake of only what it touches and
