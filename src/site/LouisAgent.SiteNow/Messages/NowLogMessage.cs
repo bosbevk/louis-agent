@@ -8,7 +8,7 @@ public enum NowLogMessage
 {
     [Description(
         """
-        The public work feed or commit history couldn't be read, so /now keeps the last report it read, if any, and asks again at {AskAgainAt}: {Reason}
+        The public work feed or commit history couldn't be read, so /now shows what it has, if anything, and asks again at {AskAgainAt}: {Reason}
         """)]
     [Holes(typeof(SourceUnreadHoles))]
     DataUnread,

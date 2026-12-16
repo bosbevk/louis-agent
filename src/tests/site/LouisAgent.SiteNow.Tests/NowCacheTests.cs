@@ -7,11 +7,8 @@ using LouisAgent.SiteNow.Tests.Reading.Planning;
 namespace LouisAgent.SiteNow.Tests;
 
 /// <summary>
-/// The cache asks GitHub at most once in fifteen minutes, counted from when a round ends. Once it holds a report it
-/// answers with it at once and refreshes it behind, one refresh at a time. It keeps the last good report with its time
-/// when GitHub fails, waits for the rate limit's reset when the calls are spent, and says there is none when it never
-/// read one. GitHub is played by a fake, and the time is a fake clock the test moves. What happens when it is let go
-/// is in <see cref="NowCacheDisposalTests"/>.
+/// The cache asks at most once in fifteen minutes, answers with the report it holds and refreshes it behind. It makes
+/// a report from the feed alone when GitHub fails, and keeps the last good one when the feed does.
 /// </summary>
 public class NowCacheTests
 {

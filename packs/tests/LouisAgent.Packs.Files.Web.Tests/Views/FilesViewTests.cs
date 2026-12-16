@@ -95,12 +95,12 @@ public class FilesViewTests
 
     /// <summary>Review opens the chat with the prompt as a draft.</summary>
     [Test]
-    public void Review_OpensTheChat_WithAPrompt()
+    public async Task Review_OpensTheChat_WithAPrompt()
     {
         using var ctx = new BunitContext();
         var (view, handoff) = RenderOpen(ctx);
 
-        view.Find(".file-actions [data-part=file-review]").Click();
+        await view.Find(".file-actions [data-part=file-review]").ClickAsync();
 
         Assert.That(handoff.Take(), Does.StartWith($"Review `{Path}` from the workspace."));
         Assert.That(ctx.Services.GetRequiredService<NavigationManager>().Uri, Does.EndWith("/chat"));
@@ -108,24 +108,24 @@ public class FilesViewTests
 
     /// <summary>Ask opens the chat with the file's name ready, for the person to finish.</summary>
     [Test]
-    public void Ask_OpensTheChat_WithTheFilesName()
+    public async Task Ask_OpensTheChat_WithTheFilesName()
     {
         using var ctx = new BunitContext();
         var (view, handoff) = RenderOpen(ctx);
 
-        view.Find(".file-actions [data-part=file-ask]").Click();
+        await view.Find(".file-actions [data-part=file-ask]").ClickAsync();
 
         Assert.That(handoff.Take(), Is.EqualTo($"About `{Path}`: "));
     }
 
     /// <summary>Closing the file leaves the tree.</summary>
     [Test]
-    public void Closing_HidesTheFile()
+    public async Task Closing_HidesTheFile()
     {
         using var ctx = new BunitContext();
         var (view, _) = RenderOpen(ctx);
 
-        view.Find(".file-actions [data-part=file-close]").Click();
+        await view.Find(".file-actions [data-part=file-close]").ClickAsync();
 
         Assert.That(view.FindAll(".file-viewer"), Is.Empty);
     }

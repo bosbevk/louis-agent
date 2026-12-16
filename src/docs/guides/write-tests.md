@@ -90,12 +90,18 @@ interop in loose mode where a component calls the page's scripts, so a call is a
 never a failure. A test that needs a clock uses Microsoft's `FakeTimeProvider`.
 
 When a component test presses something, it awaits the press: `await cut.Find("...").ClickAsync();` in a
-`public async Task` test. bUnit's `Click()` drops the task of an async handler, so an assertion right after it can run
-before the component has redrawn, and the test passes or fails by luck of timing. The same goes for `Input()` and
-`KeyDown()`, which have `InputAsync()` and `KeyDownAsync()`. A handler that redraws later than its own task, such as
-one that waits on a stub's answer, still needs `WaitForState` after the press, since awaiting the press only waits for
-the handler it started. Don't wrap `Assert.That` in `WaitForAssertion`: NUnit counts a failed assert even when a later
-try passes, so the test stays red. Wait for the state with `WaitForState`, then assert once.
+`public async Task` test. bUnit sends every press through the renderer's dispatcher, and when the renderer is still
+busy on another thread the press is queued. `Click()` drops the task that says when it is done, so an assertion right
+after it can run before the component has redrawn, and the test passes or fails by luck of timing. That holds for a
+plain handler as much as an async one, and for `Input()` and `KeyDown()`, which have `InputAsync()` and
+`KeyDownAsync()`.
+
+Awaiting the press waits for the whole handler, and for the redraw after it. Work the handler starts and doesn't wait
+for, or a timer, still needs `WaitForState` after the press. When the test itself holds back an answer the handler waits
+for, awaiting the press first would hang. So keep the press's task, let the answer go, then await the task.
+
+Don't wrap `Assert.That` in `WaitForAssertion`: NUnit counts a failed assert even when a later try passes, so the test
+stays red. Wait for the state with `WaitForState`, then assert once.
 
 A browser script that must be run, not only read, runs in Jint (BSD-2-Clause), a JavaScript engine for .NET that
 `LouisAgent.Web.Tests` alone references. The test hands the script, as it ships, a fake of only what it touches and

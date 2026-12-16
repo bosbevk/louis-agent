@@ -709,7 +709,7 @@ while the app loads and then while the report is fetched. The page gives it the 
 board, keyed by `LiveNowPart`, and may give the board's words too. It keeps no copy of its own: the host keeps the
 report fresh.
 
-![The live board holds the report its host gave. It hands it down to the board, which draws the busy tiles, the shipped days in their tray and the milestones; the page gives its words and its links, and NowApi asks the host](diagrams/LouisAgent.Web-components-live-now-board.svg)
+![The live board holds the report its host gave. It hands it down to the board, which draws the busy tiles, the shipped days in their tray and the milestones; the page gives its words, and NowApi asks the host](diagrams/LouisAgent.Web-components-live-now-board.svg)
 
 *Decided in:* F172, [ADR 0042](../adr/0042-the-web-shows-the-live-results.md),
 [ADR 0107](../adr/0107-every-section-has-an-address.md),

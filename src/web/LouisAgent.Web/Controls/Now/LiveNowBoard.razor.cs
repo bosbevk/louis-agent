@@ -9,8 +9,7 @@ namespace LouisAgent.Web.Controls.Now;
 /// <summary>
 /// The body of a /now page: it asks the site's host for the now report and draws it on the board, with when it was
 /// read in the visitor's own time and each of the board's parts at its own address. While it waits it shows the
-/// board's outline, and when the host has no report it says that instead and links nothing. The page gives the words
-/// and, if it likes, the board's words.
+/// board's outline, and when the host has no report it says that instead and links nothing.
 /// </summary>
 /// <remarks>
 /// Composite, in Razor, as <see cref="NowBoard"/> is: it lays out the framework's note line, loader and board. It

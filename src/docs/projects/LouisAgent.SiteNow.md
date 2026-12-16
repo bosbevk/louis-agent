@@ -128,7 +128,7 @@ through `ILogger`, with when GitHub will be asked again and the reason.
 
 When GitHub says its rate limit is spent, the wait runs until the limit resets, if that's later than fifteen
 minutes after the round ended. Part 4 says how that refusal is read. So the cache doesn't ask while a call would
-only be refused again, unless the feed failed in the same round. Then it waits the fifteen minutes.
+only be refused again, unless the feed was refused or broken in the same round. Then it waits the fifteen minutes.
 
 The cache keeps its own memory, a `MemoryCache` of its own rather than the host's shared one. Nothing the host sets
 on its cache, such as a size limit, can then push the report out. That memory runs on the time the cache is given,

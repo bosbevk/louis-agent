@@ -21,7 +21,7 @@
     "Status": "Done",
     "Kind": "Fix",
     "Completed": "2026-12-16",
-    "Detail": "Some of our tests looked at the page before it had changed, so they failed now and then for no reason."
+    "Detail": "One of our tests could look at the page before it had changed, so it failed once for no real reason."
   },
   {
     "Id": "FX421",
