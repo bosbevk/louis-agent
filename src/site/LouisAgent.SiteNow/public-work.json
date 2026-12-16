@@ -1,5 +1,29 @@
 [
   {
+    "Id": "FX424",
+    "Name": "FX424 · This page keeps its list when GitHub is slow",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-16",
+    "Detail": "When GitHub took too long to answer, this page could say it had no update, though it had read the list of work."
+  },
+  {
+    "Id": "FX423",
+    "Name": "FX423 · The guide says what this page really shows",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-16",
+    "Detail": "The guide told visitors about a link that had been taken off this page."
+  },
+  {
+    "Id": "FX422",
+    "Name": "FX422 · A test that presses a button waits for what it does",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-16",
+    "Detail": "Some of our tests looked at the page before it had changed, so they failed now and then for no reason."
+  },
+  {
     "Id": "FX421",
     "Name": "FX421 · A tool that keeps failing no longer ends the turn",
     "Status": "Done",
