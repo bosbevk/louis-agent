@@ -37,7 +37,7 @@
     "Status": "Done",
     "Kind": "Fix",
     "Completed": "2026-12-10",
-    "Detail": "on 2026-12-10 live /now showed empty columns; /v1/site/now answered busy [], shipped [], milestones [] with GitHub read."
+    "Detail": "This page came up with empty columns, though the work behind it had been read."
   },
   {
     "Id": "FX407",
@@ -45,7 +45,7 @@
     "Status": "Done",
     "Kind": "Fix",
     "Completed": "2026-12-10",
-    "Detail": "On 2026-12-10, while the framework site's evals were made public, Getting started said: “Today your project references them from this repo, and packaging them for NuGet is planned”"
+    "Detail": "Getting started still said the packages were planned, when they were already out."
   },
   {
     "Id": "M4",
@@ -92,105 +92,120 @@
     "Name": "CL78 · A comment and a doc say what is, never what made it: ADR 0050 amended, the summaries' and docs' rules, rule 11, put-a-finding and write-the-docs; an ADR keeps its history",
     "Status": "Done",
     "Kind": "Cleanup",
-    "Completed": "2026-11-30"
+    "Completed": "2026-11-30",
+    "Detail": "Our documents and code notes explain how a thing works today. Who decided it and when is kept with the decision."
   },
   {
     "Id": "CL83.2",
     "Name": "CL83.2 · NowCache under the comment cap: its comments halved, how it works inside left to its design doc",
     "Status": "Done",
     "Kind": "Cleanup",
-    "Completed": "2026-12-01"
+    "Completed": "2026-12-01",
+    "Detail": "The code that keeps this page's report has half the notes it had. How it works is told in its own document."
   },
   {
     "Id": "CL77",
     "Name": "CL77 · The architecture tests read the code: Roslyn's syntax tree for C#, XML for project files, one Dependency record the rules ask, a fixture for each bypass",
     "Status": "Done",
     "Kind": "Cleanup",
-    "Completed": "2026-11-30"
+    "Completed": "2026-11-30",
+    "Detail": "The tests that keep the framework's parts separate now read the code the way the compiler does."
   },
   {
     "Id": "CL82",
     "Name": "CL82 · A comment has a cap: a summary two sentences at most, never how the thing works inside, a remarks only for a design pattern; ADR 0050 amended",
     "Status": "Done",
     "Kind": "Cleanup",
-    "Completed": "2026-12-01"
+    "Completed": "2026-12-01",
+    "Detail": "A note in our code is two sentences at most, so the code stays quick to read."
   },
   {
     "Id": "CL80",
     "Name": "CL80 · A clean engine factory: its parts one record the host fills, the engines' defaults composed in it whole, ProfileEngineBuilder for one engine; ADR 0040's construction ru",
     "Status": "Done",
     "Kind": "Cleanup",
-    "Completed": "2026-11-30"
+    "Completed": "2026-11-30",
+    "Detail": "An app hands the engine everything it needs in one go, and the engine's own defaults live in one place."
   },
   {
     "Id": "CL79",
     "Name": "CL79 · The engine, one way in and one job each: the builder the only way to make an engine, its parts one record (AgentEngineParts), its skills and tool search classes of thei",
     "Status": "Done",
     "Kind": "Cleanup",
-    "Completed": "2026-11-30"
+    "Completed": "2026-11-30",
+    "Detail": "There is now one way to make an engine, the part that runs an agent, and each piece inside it has one job."
   },
   {
     "Id": "CL83.3",
     "Name": "CL83.3 · The work log is the one record: /now reads its open table, TODO.md goes, the known limitations move to its end",
     "Status": "Done",
     "Kind": "Cleanup",
-    "Completed": "2026-12-01"
+    "Completed": "2026-12-01",
+    "Detail": "Two lists of work became one. Since then this page has taken its place."
   },
   {
     "Id": "CL83.1",
     "Name": "CL83.1 · No test says how it was first written, and a ratchet lists the files whose comments still name an id",
     "Status": "Done",
     "Kind": "Cleanup",
-    "Completed": "2026-12-01"
+    "Completed": "2026-12-01",
+    "Detail": "The notes in our tests say what a test proves, and no longer how it came to be."
   },
   {
     "Id": "CL81",
     "Name": "CL81 · Every setting a key of its section in appsettings.json, bound and checked at start; every limit a host should tune a setting; secrets in user secrets and the vault, no ",
     "Status": "Done",
     "Kind": "Cleanup",
-    "Completed": "2026-12-02"
+    "Completed": "2026-12-02",
+    "Detail": "Each app's settings sit in one file with their defaults, and are checked when it starts. Passwords and keys stay out of it."
   },
   {
     "Id": "CL87",
     "Name": "CL87 · Onto .NET 11: the framework named once in Directory.Build.props, the Microsoft packages at 11.0, the images on 11.0's Ubuntu 26.04, CI on the 11.0 SDK",
     "Status": "Done",
     "Kind": "Cleanup",
-    "Completed": "2026-12-02"
+    "Completed": "2026-12-02",
+    "Detail": "The framework and both our sites moved to the newest version of Microsoft's .NET."
   },
   {
     "Id": "CL90",
     "Name": "CL90 · The feature catalogue kept true: CatalogueTests fails on a pack, tool, package or route it doesn't name, the routes read from the hosts' route snapshots, and the lists ",
     "Status": "Done",
     "Kind": "Cleanup",
-    "Completed": "2026-12-03"
+    "Completed": "2026-12-03",
+    "Detail": "The list of everything the framework does is checked by a test, which fails when a tool or a package is missing from it."
   },
   {
     "Id": "CL92",
     "Name": "CL92 · The framework's skills take what Nagwag's copies learned in their trial and first work: twelve skills, each with a test job for its change, tried alone in a fresh session",
     "Status": "Done",
     "Kind": "Cleanup",
-    "Completed": "2026-12-06"
+    "Completed": "2026-12-06",
+    "Detail": "Nagwag, the first app on the framework, tried our working instructions. What it learned went back into twelve of them."
   },
   {
     "Id": "CL91",
     "Name": "CL91 · The fixes' lessons go: a fix's record is its row in the fixes table, and WriteUpsTests, /fix-a-bug and the docs rule ask for no lesson",
     "Status": "Done",
     "Kind": "Cleanup",
-    "Completed": "2026-12-03"
+    "Completed": "2026-12-03",
+    "Detail": "A fix is now recorded in one row, with what went wrong and why, and no separate write-up."
   },
   {
     "Id": "CL93",
     "Name": "CL93 · Five gaps the skills' own tries found are closed, each with a test job tried in a fresh session: plan-a-feature, write-the-framework, write-a-skill, do-a-step and",
     "Status": "Done",
     "Kind": "Cleanup",
-    "Completed": "2026-12-06"
+    "Completed": "2026-12-06",
+    "Detail": "We gave the instructions our coding assistant follows a trial job each, and closed the gaps that showed."
   },
   {
     "Id": "CL95",
     "Name": "CL95 · The message checks ship as LouisAgent.Abstractions.Testing on the contracts alone, every test named for a record checks none is missing, and the repository's walks skip a worktr",
     "Status": "Done",
     "Kind": "Cleanup",
-    "Completed": "2026-12-13"
+    "Completed": "2026-12-13",
+    "Detail": "An app built on the framework can now run our own checks on its messages, from a package of their own."
   },
   {
     "Id": "FX281",
@@ -960,35 +975,40 @@
     "Name": "F41.3.1 · The shared contracts hold only what a pack and the engine share: LouisAgent.Composition renamed LouisAgent.Abstractions, the web contracts it doesn't name in `LouisAg",
     "Status": "Done",
     "Kind": "Feature",
-    "Completed": "2026-12-02"
+    "Completed": "2026-12-02",
+    "Detail": "A set of tools for an agent now depends on one small package, and not on parts it never uses."
   },
   {
     "Id": "F42.3.1",
     "Name": "F42.3.1 · The audit record: every tool call through the engine's registry recorded once, apart from the ledger and the logs; an effect's start flushed to the disk before it runs; n",
     "Status": "Done",
     "Kind": "Feature",
-    "Completed": "2026-12-07"
+    "Completed": "2026-12-07",
+    "Detail": "Every tool an agent uses is written down. One that changes something is written down before it runs, so a crash can't hide it."
   },
   {
     "Id": "F41.3.2",
     "Name": "F41.3.2 · The skill as a typed draft: SkillDraft as CreateSkill's one parameter, checked in stages that each list every problem, proved aside and published whole; the person's de",
     "Status": "Done",
     "Kind": "Feature",
-    "Completed": "2026-12-02"
+    "Completed": "2026-12-02",
+    "Detail": "An agent can write itself a new skill. The draft is checked whole, and the agent is told everything wrong with it at once."
   },
   {
     "Id": "F188",
     "Name": "F188 · A loader a page shows while it waits: the framework's Loader draws the outline of what is coming in one of three named shapes, Lines, Window or Board, its words r",
     "Status": "Done",
     "Kind": "Feature",
-    "Completed": "2026-12-01"
+    "Completed": "2026-12-01",
+    "Detail": "A page that is still loading shows the outline of what is coming, and not an empty space."
   },
   {
     "Id": "F42.2",
     "Name": "F42.2 · One untrusted frame: pages, search results, an asked agent's answer, a lookup's, ReadAgentWork's result, a sequence's steps and the guard's summary and cut reach the mo",
     "Status": "Done",
     "Kind": "Feature",
-    "Completed": "2026-12-06"
+    "Completed": "2026-12-06",
+    "Detail": "Text from a web page or another agent reaches the model marked as untrusted, so it is read as information and not as an order."
   },
   {
     "Id": "F41",
@@ -1002,7 +1022,8 @@
     "Name": "F197 · A prompt file per model: voice.{model}.md and SKILL.{model}.md beside the base, found by the model's exact key, then its family, then the base; a skill's may say `loa",
     "Status": "Done",
     "Kind": "Feature",
-    "Completed": "2026-12-09"
+    "Completed": "2026-12-09",
+    "Detail": "The same agent can have its instructions worded for the model that reads them, since a small model needs them said differently."
   },
   {
     "Id": "F41.3",
@@ -1016,56 +1037,64 @@
     "Name": "F194 · Audit recovery resumes from a checked checkpoint in the append lock. Optional monthly retention publishes a chain anchor before removing settled months, and the verifier ",
     "Status": "Done",
     "Kind": "Feature",
-    "Completed": "2026-12-09"
+    "Completed": "2026-12-09",
+    "Detail": "After a restart, the audit record carries on from its last checked point. Old months can be cleared, and what is left can still be checked."
   },
   {
     "Id": "F42.3.2",
-    "Name": "F42.3.2 · What a record says: each audit line names its kind and schema, read back by one strict reader that recovery and the verifier share; the lines kept in a folder named for t",
+    "Name": "F42.3.2 · What an audit record says: each audit line names its kind and schema, read back by one strict reader that recovery and the verifier share; the lines kept in a folder named for t",
     "Status": "Done",
     "Kind": "Feature",
-    "Completed": "2026-12-08"
+    "Completed": "2026-12-08",
+    "Detail": "Every line of the audit record now has one fixed shape, and one strict reader for it."
   },
   {
     "Id": "F198",
     "Name": "F198 · The guide's voice cleaned: each rule once, in the file that owns it, tool steps in their skills, his story (about-louis) and the demos read on demand, a test that no pr",
     "Status": "Done",
     "Kind": "Feature",
-    "Completed": "2026-12-10"
+    "Completed": "2026-12-10",
+    "Detail": "The guide on our site now reads each of its rules once, and looks up the longer stories only when it needs them."
   },
   {
     "Id": "F199",
     "Name": "F199 · Every session chooses its model and effort: a chat, an eval run and an agent's ask each name a pair, an agent's file names its own, and both sites offer Sonnet",
     "Status": "Done",
     "Kind": "Feature",
-    "Completed": "2026-12-13"
+    "Completed": "2026-12-13",
+    "Detail": "Each chat can pick which model answers and how hard it thinks. An agent can also have a pair of its own."
   },
   {
     "Id": "F42.3.4",
     "Name": "F42.3.4 · A MongoDB audit store: the record kept in MongoDB or Azure DocumentDB where a host chooses it, many processes writing one chain, a dead writer told by a lease",
     "Status": "Done",
     "Kind": "Feature",
-    "Completed": "2026-12-15"
+    "Completed": "2026-12-15",
+    "Detail": "The record of what an agent did can now live in a database, so several copies of an app can write to the same one."
   },
   {
     "Id": "F42.3.3",
-    "Name": "F42.3.3 · Every host writes it: each host names the caller it authenticated on every audit line, the record refused inside the workspace, and one coverage test every host passes before a release",
+    "Name": "F42.3.3 · Every host writes the audit record: each host names the caller it authenticated on every audit line, the record refused inside the workspace, and one coverage test every host passes before a release",
     "Status": "Done",
     "Kind": "Feature",
-    "Completed": "2026-12-14"
+    "Completed": "2026-12-14",
+    "Detail": "However you reach the agent, each tool it uses is written down with who was asking. The agent can't keep that record in its own work folder."
   },
   {
     "Id": "F42.3.6",
     "Name": "F42.3.6 · The packs' readable fields: each pack lets the audit keep readable only the fields that name what a call worked on, and one hand-edited file lists every one",
     "Status": "Done",
     "Kind": "Feature",
-    "Completed": "2026-12-13"
+    "Completed": "2026-12-13",
+    "Detail": "The audit record shows in plain text only what a tool worked on, such as a file or a branch. The rest is kept as a fingerprint."
   },
   {
     "Id": "F42.1",
     "Name": "F42.1 · /review-a-boundary: a skill that follows a change across its boundaries, the safety page's guards each with an id and the test that holds them (SafetyPageTests), trie",
     "Status": "Done",
     "Kind": "Feature",
-    "Completed": "2026-12-04"
+    "Completed": "2026-12-04",
+    "Detail": "A safety review for changes to what an agent can reach. The safety page now names the test behind each guard."
   },
   {
     "Id": "F74",
@@ -1097,7 +1126,8 @@
     "Name": "F42.3.5 · Who allowed it and why: the audit record names who approved or refused a call, and the reason",
     "Status": "Done",
     "Kind": "Feature",
-    "Completed": "2026-12-13"
+    "Completed": "2026-12-13",
+    "Detail": "When a person approves or refuses something the agent wants to do, the record keeps their answer before anything runs."
   },
   {
     "Id": "F36",
