@@ -212,9 +212,11 @@ The first is `shop-prices`, which takes Stats SA's two spreadsheets.
 A session runs in memory, held by `AgentSessions`. It runs one turn at a time, so a second message while one is
 running gets a `409`. A turn is cancelled by `POST /v1/sessions/{id}/cancel`, or by the client disconnecting. A
 cancelled turn still runs until the tool it is in returns, so a long build can keep a chat busy after the page let
-go. Each refusal is logged with how long the running turn has gone on and whether it was already cancelled, which
-tells a chat that is stuck from one that is only busy. Idle sessions are dropped from memory after 4 hours, each time
-a new one opens.
+go. A client can leave while a subagent's work is still streaming, in the middle of one of the turn's steps. The turn
+is then cancelled and that step waited for, for as long as its tool takes, before the turn is saved and the chat takes
+its next message. Each refusal is logged with how long the running turn has gone on and whether it was already
+cancelled, which tells a chat that is stuck from one that is only busy. Idle sessions are dropped from memory after 4
+hours, each time a new one opens.
 
 A chat answers only to whoever opened it ([ADR 0138](../adr/0138-a-call-waits-for-a-person-bound-to-its-answer.md)).
 Each chat keeps its owner as it opens (`ChatOwner`): the key alone, a signed-in person by their id, or, for a chat
@@ -301,8 +303,10 @@ than run it again. Its turn count
 goes on from the number of its newest kept turn, not from how many are kept: a command such as `/tools` takes a
 number and keeps nothing, and a turn is written once under its number, so counting the kept turns would reuse one.
 Saving a turn happens just before the turn lets the session go, and a save that fails is logged and lets it go all the
-same, so a store that refuses never leaves a chat busy. Two messages at once resume it once. A session neither memory nor the store has is a `404`, as before. Deleting a
-session deletes it from the store too.
+same, so a store that refuses never leaves a chat busy. What is saved is what the turn added to the chat, so a turn that
+failed, was cancelled or lost its client is saved with the tool calls it made and their results, and without the answer
+it had half written. Two messages at once resume it once. A session neither memory nor the store has is a `404`, as
+before. Deleting a session deletes it from the store too.
 
 MongoDB keeps a session in two collections: `sessions`, one document per session, and `turns`, one document per turn,
 so no document grows with the conversation. A turn's messages are kept as Microsoft.Extensions.AI's own JSON, which
