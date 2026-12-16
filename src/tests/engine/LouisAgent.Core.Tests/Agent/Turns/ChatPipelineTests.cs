@@ -44,10 +44,12 @@ public class ChatPipelineTests
         Builder(client).WithToolsets(TestPaths.Toolsets(TestPaths.Agent(), [TestToolset.Files.Wire()]))
             .WithUsage(sink).Build();
 
-    /// <summary>An engine's builder on the fake model, its tools still to be named.</summary>
-    private static AgentEngineBuilder Builder(IChatClient client) =>
+    /// <summary>
+    /// An engine's builder on the fake model, its tools still to be named, under the limits given or the defaults.
+    /// </summary>
+    private static AgentEngineBuilder Builder(IChatClient client, EngineLimits? limits = null) =>
         AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), client, TestPaths.Agent(),
-            new EngineLimits()).WithAudit(InMemoryAuditSink.Shared);
+            limits ?? new EngineLimits()).WithAudit(InMemoryAuditSink.Shared);
 
     /// <summary>The model asks to read one file.</summary>
     private static ChatResponse Read(string relative, string callId) =>
@@ -152,6 +154,24 @@ public class ChatPipelineTests
             Assert.That(read, Is.EqualTo(rounds.Select(round =>
                 $"call_{round}: Error: Function failed. Exception: the till jammed, try {round}")));
         });
+    }
+
+    /// <summary>
+    /// The highest tool round count that can be set still builds an engine, and a tool that fails once still leaves
+    /// the model to answer.
+    /// </summary>
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task TheHighestToolRounds_StillBuildsAndLeavesTheModelToAnswer(bool streamed)
+    {
+        var client = new FakeChatClient(_ => OpenTill(1), _ => Say("The till won't open."));
+        var limits = new EngineLimits { Turns = new TurnLimits { ToolRounds = int.MaxValue } };
+
+        var engine = Builder(client, limits).WithToolsets([new TillTools()]).Build();
+
+        string? answer = null;
+        Assert.DoesNotThrowAsync(async () => answer = await AnswerAsync(engine, "open the till", streamed));
+        Assert.That(answer, Is.EqualTo("The till won't open."));
     }
 
     /// <summary>
