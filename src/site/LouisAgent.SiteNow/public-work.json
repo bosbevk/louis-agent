@@ -1,5 +1,37 @@
 [
   {
+    "Id": "FX421",
+    "Name": "FX421 · A tool that keeps failing no longer ends the turn",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-16",
+    "Detail": "When a tool failed four rounds in a row, the person read an error. Now the agent answers with what it knows."
+  },
+  {
+    "Id": "FX420",
+    "Name": "FX420 · A chat that can't open right now says why, and is kept",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-16",
+    "Detail": "Returning to a chat whose tools were switched off gave an empty error. Now it says so, and the chat goes on once they are back."
+  },
+  {
+    "Id": "FX419",
+    "Name": "FX419 · A chat read back from the database sends the tool results it first sent",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-16",
+    "Detail": "After a chat was read back, a failed tool call reached the model as one that had worked."
+  },
+  {
+    "Id": "FX418",
+    "Name": "FX418 · A turn that ends early keeps the tool calls that ran",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-16",
+    "Detail": "After a stopped or failed turn, the agent could forget what its tools had done and do it again."
+  },
+  {
     "Id": "FX416",
     "Name": "FX416 · /now names the Notion properties it reads",
     "Status": "Done",
@@ -33,7 +65,7 @@
     "Phase": "Now",
     "Number": 1,
     "Expected": "Around 2026-12-21",
-    "References": "F41.3, FX305, F42, F39, F106.3.3, F106.3.5, F106.2, F106.4, F74"
+    "References": "F41.3, FX305, F36, F42, F39, F106.3.3, F106.3.5, F106.2, F106.4, F74"
   },
   {
     "Id": "M2",
@@ -1056,8 +1088,24 @@
     "Name": "F42 · Safety and audit, a parent with nine children: the boundary-review skill, one untrusted frame, the audit record (itself six: the record, what a record says, the pack",
     "Status": "In progress",
     "Kind": "Feature",
-    "Phase": "Now",
+    "Phase": "Next",
     "Children": 9,
-    "Detail": "Now, before F39; F42.1, F42.2, F42.3.1, F42.3.2, F42.3.6 and F42.3.5 done; F42.3.3 next"
+    "Detail": "Paused while F36 is built. The boundary review and the untrusted frame are in, and of the audit record only F42.3.7 is left"
+  },
+  {
+    "Id": "F42.3.5",
+    "Name": "F42.3.5 · Who allowed it and why: the audit record names who approved or refused a call, and the reason",
+    "Status": "Done",
+    "Kind": "Feature",
+    "Completed": "2026-12-13"
+  },
+  {
+    "Id": "F36",
+    "Name": "F36 · An agent uses another server's tools over MCP: the tools, the pictures, then the certificate and the token",
+    "Status": "In progress",
+    "Kind": "Feature",
+    "Phase": "Now",
+    "Children": 3,
+    "Detail": "The plan for the first part, the tools, is approved. The pictures and the security follow"
   }
 ]
