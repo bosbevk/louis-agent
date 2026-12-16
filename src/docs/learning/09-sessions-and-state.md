@@ -33,8 +33,9 @@ Both pass the same contract, a set of checks written once and run against each s
 has to pass the same checks.
 
 Saving follows the rule the history already had: it is append-only (ADR 0008). A chat is one document for how it
-opened and one document per finished turn, written once and never rewritten. So no document grows with the chat, and
-nothing is lost if a turn fails half way: the turn simply isn't there, and the chat goes on from the one before.
+opened and one document per turn, written once and never rewritten. So no document grows with the chat. A turn that
+fails half way, or is stopped, is kept too, with the tool calls it made and without its half-written answer, so the
+next message's model knows what was already done.
 
 Resuming reuses the code that opens a new chat, given the old id. That matters more than it looks. A chat opened with
 a coding agent's toolsets must come back with exactly those, and the safest way to make sure is to go through the
