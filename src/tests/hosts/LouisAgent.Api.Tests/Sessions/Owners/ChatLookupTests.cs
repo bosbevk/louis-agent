@@ -26,9 +26,9 @@ public class ChatLookupTests
 
         Assert.Multiple(async () =>
         {
-            Assert.That(await sessions.GetAsync(chat.Id, Ann), Is.SameAs(chat));
-            Assert.That(await sessions.GetAsync(chat.Id, SessionCaller.Operator), Is.SameAs(chat));
-            Assert.That(await sessions.GetAsync(chat.Id, Bob), Is.Null);
+            Assert.That((await sessions.GetAsync(chat.Id, Ann)).Session, Is.SameAs(chat));
+            Assert.That((await sessions.GetAsync(chat.Id, SessionCaller.Operator)).Session, Is.SameAs(chat));
+            Assert.That(await sessions.GetAsync(chat.Id, Bob), Is.EqualTo(FoundSession.None));
         });
     }
 
@@ -44,7 +44,7 @@ public class ChatLookupTests
         Assert.Multiple(async () =>
         {
             Assert.That(removed, Is.False);
-            Assert.That(await sessions.GetAsync(chat.Id, Ann), Is.SameAs(chat));
+            Assert.That((await sessions.GetAsync(chat.Id, Ann)).Session, Is.SameAs(chat));
         });
     }
 
@@ -57,10 +57,13 @@ public class ChatLookupTests
             .CreateAsync(new SessionRequest(Owner: ChatOwner.Visitor(out string secret)));
         var restarted = AgentSessionsTests.Sessions(store: store);
 
-        Assert.Multiple(async () =>
+        var guessed = await restarted.GetAsync(chat.Id, new SessionCaller(false, Secret: "guess"));
+        var owners = await restarted.GetAsync(chat.Id, new SessionCaller(false, Secret: secret));
+
+        Assert.Multiple(() =>
         {
-            Assert.That(await restarted.GetAsync(chat.Id, new SessionCaller(false, Secret: "guess")), Is.Null);
-            Assert.That(await restarted.GetAsync(chat.Id, new SessionCaller(false, Secret: secret)), Is.Not.Null);
+            Assert.That(guessed, Is.EqualTo(FoundSession.None));
+            Assert.That(owners.Session?.Id, Is.EqualTo(chat.Id));
         });
     }
 

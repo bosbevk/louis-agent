@@ -65,18 +65,20 @@ machine may run it open on purpose (FX18).
 | `404` | Unknown session or branch; a `/v1` path no route matches, or a known one with the wrong method (with the key) |
 | `409` | The session is still answering; a merge would conflict (it is aborted); uncommitted changes block a merge |
 | `413` / `415` | A workspace file is over the host's `Api:Limits:WorkspaceFileBytes` (1 MB by default) or binary |
+| `503` | A kept session can't be opened right now, as when a toolset it uses has lost its setting, or its pack or identity is no longer on the host. It is still there, and answers again once that is back. The message gives the reason to the key and to a signed-in person; a visitor reads only that the chat is kept |
 
 ### Sessions: talking to the agent
 
-A session is one conversation with its own history. Sessions live in memory (a restart ends them) and are dropped
-once idle for the host's `Api:Limits:IdleChat`, 4 hours unless it says otherwise. One message is answered at a time
-per session.
+A session is one conversation with its own history. An idle one is dropped from memory after the host's
+`Api:Limits:IdleChat`, 4 hours unless it says otherwise, and read back from where sessions are kept on its next call.
+That place is the host's `Api:Sessions:Store`: by default it is memory, so a restart ends every session, and with
+`mongo` they are in MongoDB and come back after one. One message is answered at a time per session.
 
 ![Sessions: a client opens a session, sends a message and reads the reply as it streams, up to ten tool rounds a turn](diagrams/AGENT_COMMUNICATION-sessions-talking-to-the-agent.svg)
 
 | Endpoint | Request | Reply |
 |---|---|---|
-| `POST /v1/sessions` | All optional. `task`, `run`, `service`: tags every usage record of the session (the orchestrator sends `fix:<error id>`, its run id and the service); each at most `Api:Limits:TagLength` printable characters, 200 by default. `toolsets`: the toolsets the session loads and keeps (F5; none gives `skills`). `role`: a built-in one at the session's level (F21, CL8: a mode such as `puls/voice-af` at depth 0; none gives the default mode, `louis-agent/voice`, CL9). `model` and `effort`: the pair the session runs on, such as `haiku` and `low`, both or neither (none gives the instance's own pair); only the operator's own chat may name a pair other than the default. `default_pair_only`: `true` holds the session, and every agent it asks, to the host's default pair; `AskAgent` sends it from a chat held to the default, and any caller may, since it only narrows. `location` and `time_zone` (IANA): where the user is (F22). `depth` (0 or 1) and `parent` are sent by `AskAgent` for a sub-session | `201` with `Location: /v1/sessions/{id}` and `{ "session_id", "created_at", "toolsets", "depth", "role", "model", "effort", "task", "run", "service", "parent" }`; a `400` for an unknown toolset, role, pair or time zone, for half a pair, and for a pair the caller may not open |
+| `POST /v1/sessions` | All optional. `task`, `run`, `service`: tags every usage record of the session (the orchestrator sends `fix:<error id>`, its run id and the service); each at most `Api:Limits:TagLength` printable characters, 200 by default. `toolsets`: the toolsets the session loads and keeps (F5; none gives `skills`). `role`: a built-in one at the session's level (F21, CL8: a mode such as `puls/voice-af` at depth 0; none gives the default mode, `louis-agent/voice`, CL9). `model` and `effort`: the pair the session runs on, such as `haiku` and `low`, both or neither (none gives the instance's own pair); only the operator's own chat may name a pair other than the default. `default_pair_only`: `true` holds the session, and every agent it asks, to the host's default pair; `AskAgent` sends it from a chat held to the default, and any caller may, since it only narrows. `location` and `time_zone` (IANA): where the user is (F22). `depth` (0 or 1) and `parent` are sent by `AskAgent` for a sub-session | `201` with `Location: /v1/sessions/{id}` and `{ "session_id", "created_at", "toolsets", "depth", "role", "model", "effort", "task", "run", "service", "parent" }`; a `400` for an unknown toolset, role, pair or time zone, for half a pair, for a pair the caller may not open, and for a toolset whose setting this instance lacks. When the instance can't open the chat, a visitor reads only to try again later, and the reason is in the log |
 | `POST /v1/sessions/{id}/messages` | `{ "message": "…", "attachments": [{ "name", "content" }] }`; each attachment is cut at `Api:Limits:AttachmentCharacters`, 100,000 characters by default, as the session keeps it; `"carryOn": true` with no words carries the answer on after the chat was let past its ask budget, the API asking the model to carry on from where it stopped (F7.3) | Server-Sent Events (below) |
 | `POST /v1/sessions/{id}/cancel` | — | `{ "cancelled": true }`; the stream ends with stop reason `cancelled` |
 | `GET /v1/sessions/{id}/approvals` | — | `{ "approvals": [{ "request_id", "stage", "outcome" }] }`: every request for approval the chat asked, in order, its `stage` `waiting`, `answered` (kept while its set waits) or `done` (settled in the history), and its `outcome` `approved`, `approved_for_this_chat`, `rejected` or `written_over`, none while it waits; read while no turn runs, so `409` during one, `404` for an unknown session. A client's cards show this, never a decision of their own |
@@ -435,14 +437,16 @@ an address on another server is asked, the agents guide has the model tell the p
 
 The chat keeps one conversation per address (at most 3; the oldest closed when a fourth starts), so asking the same
 address again carries on where it left off, with its context and cached prefix. If that agent is still answering an
-earlier message (`409`), the asker is told to wait; if its session is gone (`404`), a new one starts in the same call
-and the answer says so. `ReadAgentWork(address)` reads what an asked agent did, step by step (what it was asked, also by
-a person carrying on in its window, what it said, each tool call with what it sent and what came back, never its
-thinking), from its server's `GET /v1/sessions/{id}/work`, the latest 12,000 characters when it is long. At the start of
-each of the chat's turns the engine reads the same route for each agent it asked, all at once, and when the person wrote
-to one in its own window since the chat last saw its work, the turn is told so once, before the person's words, with no
-word of the agent's. The chat's session deletes its kept agents on the peer when it is deleted or dropped as idle; `GET
-/v1/sessions/{id}` lists them. Outside a chat (an MCP call) the session is deleted at once.
+earlier message (`409`), the asker is told to wait; if its server can't open the session right now (`503`), the asker
+reads the server's reason and the session stays kept, so a later ask goes on in it; if its session is gone (`404`), a
+new one starts in the same call and the answer says so. `ReadAgentWork(address)` reads what an asked agent did, step
+by step (what it was asked, also by a person carrying on in its window, what it said, each tool call with what it sent
+and what came back, never its thinking), from its server's `GET /v1/sessions/{id}/work`, the latest 12,000 characters
+when it is long. At the start of each of the chat's turns the engine reads the same route for each agent it asked, all
+at once, and when the person wrote to one in its own window since the chat last saw its work, the turn is told so once,
+before the person's words, with no word of the agent's. The chat's session deletes its kept agents on the peer when it
+is deleted or dropped as idle; `GET /v1/sessions/{id}` lists them. Outside a chat (an MCP call) the session is
+deleted at once.
 
 A lookup agent is asked the same way (F127.5): `AskAgent(address, message, tool: "FetchUrl")` with its identity's
 lookup agent, `puls.find-recipe` for `agents/puls/lookups/find-recipe/voice.md`, and one of the asker's own tools.

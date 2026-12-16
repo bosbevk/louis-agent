@@ -1,3 +1,4 @@
+using System.Net;
 using System.Text.Json;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Sessions.SubSessions;
@@ -162,8 +163,9 @@ internal sealed class PeerSession(PeerHttp http, SubSessionMessenger messenger, 
     }
 
     /// <summary>
-    /// Sends a follow-up to a kept child. One that is still answering stays open and the model waits; one the peer no
-    /// longer has is forgotten and started again by <paramref name="startOver"/>; one that fails is closed.
+    /// Sends a follow-up to a kept child. One that is still answering, or that the peer can't open right now, stays
+    /// open and the model is told; one the peer no longer has is forgotten and started again by
+    /// <paramref name="startOver"/>; one that fails is closed.
     /// </summary>
     public async Task<string> ContinueAsync(SubSessionRegistry registry, OpenSubSession open,
         SendMessageRequest messageBody,
@@ -178,14 +180,14 @@ internal sealed class PeerSession(PeerHttp http, SubSessionMessenger messenger, 
         {
             var reply = await messenger.AnswerAsync(open.Peer, open.SessionId, messageBody, kind, toolUseId, scope,
                 timeoutSource.Token);
-            if (reply.RefusedStatus == 404)
+            if (reply.RefusedStatus == (int)HttpStatusCode.NotFound)
             {
                 // The peer dropped it (idle, or restarted): nothing to close, and the caller starts a new one.
                 registry.Remove(open.Handle);
                 return await startOver();
             }
 
-            if (reply.RefusedStatus == 409)
+            if (reply.RefusedStatus == (int)HttpStatusCode.Conflict)
             {
                 // Still answering an earlier message: its turn is fine, so it stays open for the next try.
                 keep = true;
@@ -193,6 +195,8 @@ internal sealed class PeerSession(PeerHttp http, SubSessionMessenger messenger, 
                 return MessageText.Format(SubSessionToolMessage.SubSessionBusy, busy);
             }
 
+            // The peer has it but can't open it right now: the peer keeps it, so it stays open here for when it can.
+            if (reply.RefusedStatus == (int)HttpStatusCode.ServiceUnavailable) keep = true;
             if (reply.Failure is not null) return reply.Failure;
             keep = true;
             // What it did for this message joins what it did before, in the chat's own copy.

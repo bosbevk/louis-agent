@@ -11,6 +11,7 @@ using LouisAgent.Core.Delegation.Addresses;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Sessions.SubSessions;
 using LouisAgent.Core.Hosting.Prompts;
+using LouisAgent.Core.Hosting.SessionLlms;
 using LouisAgent.Core.Prompting;
 using LouisAgent.Core.Prompting.Roles;
 using LouisAgent.Core.Usage.Records;
@@ -20,7 +21,7 @@ namespace LouisAgent.Api.Sessions.Opening;
 /// <summary>
 /// Opens one session from its request, checking who it is, how deep, at what level, its tools, its toolsets and its
 /// chain of asks before anything is created. A request it can't honour is refused by a
-/// <see cref="ToolsetException"/>, a <see cref="RoleException"/> or a <c>SessionLlmException</c> that names
+/// <see cref="ToolsetException"/>, a <see cref="RoleException"/> or a <see cref="SessionLlmException"/> that names
 /// what's wrong.
 /// </summary>
 /// <remarks>
@@ -46,6 +47,13 @@ internal sealed class SessionOpening(
     private string? _tool;
     private RoleLevel _level;
     private IReadOnlyList<string> _toolsets = [];
+
+    /// <summary>
+    /// Whether an opening failed because this host can't honour the request, its message saying why, rather than
+    /// because something broke.
+    /// </summary>
+    public static bool IsRefusal(Exception failure) =>
+        failure is ToolsetException or RoleException or SessionLlmException;
 
     /// <summary>
     /// The session the request asks for, every check passed; nothing is made before the last one. A chat read back

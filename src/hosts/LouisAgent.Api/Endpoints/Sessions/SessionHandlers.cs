@@ -23,8 +23,6 @@ using LouisAgent.SessionStream.Wire.Replies.Work;
 using LouisAgent.Choices;
 using LouisAgent.Core.Agent.Toolsets;
 using LouisAgent.Core.Hosting;
-using LouisAgent.Core.Hosting.SessionLlms;
-using LouisAgent.Core.Prompting.Roles;
 using LouisAgent.Core.Sessions;
 using LouisAgent.Core.Usage.Budgets;
 using LouisAgent.Core.Usage.Records;
@@ -126,7 +124,7 @@ internal sealed partial class SessionHandlers(AgentHostContext host, ApiLimits l
 
         if (await OpeningOwner.ForAsync(sessions, caller, parent, opener, visitor, cancellationToken) is not
             { } owner)
-            return RefuseUnknownSession(parent!);
+            return SessionErrors.Unknown(parent!);
         var asked = new SessionRequest(request?.Toolsets, tags, request?.Depth ?? 0, request?.RoleOrNull(),
             request?.Place(), pair, request?.Tool, format, replay, opener, request?.IdentityOrNull(),
             owner.Owner)
@@ -141,9 +139,9 @@ internal sealed partial class SessionHandlers(AgentHostContext host, ApiLimits l
             session = await sessions.CreateAsync(asked, admitted, visitorKey,
                 ReplayResolution.FreshTrial(request, replay), cancellationToken);
         }
-        catch (Exception ex) when (ex is ToolsetException or RoleException or SessionLlmException)
+        catch (Exception ex) when (SessionOpening.IsRefusal(ex))
         {
-            return RefuseBadRequest(ex.Message);
+            return SessionErrors.NotOpened(ex.Message, caller);
         }
 
         if (!cancellationToken.IsCancellationRequested) admit?.Invoke(session.Id);
@@ -158,20 +156,22 @@ internal sealed partial class SessionHandlers(AgentHostContext host, ApiLimits l
             SessionCreatedReply.Of(session) with { Secret = owner.Secret }, SessionJson.SnakeCase);
     }
 
-    /// <summary>The session now; 404 for one this instance doesn't have.</summary>
+    /// <summary>The session now; 404 for one this instance doesn't have, 503 for one that can't open now.</summary>
     public async Task<SessionAnswer> GetSession(string id, AgentSessions sessions, HttpContext http)
     {
-        if (await sessions.GetAsync(id, SessionCaller.Of(http)) is not { } session) return RefuseUnknownSession(id);
+        var found = await sessions.GetAsync(id, SessionCaller.Of(http));
+        if (found.Session is not { } session) return SessionErrors.For(found, id);
         return TypedResults.Json(SessionReply.Of(session), SessionJson.SnakeCase);
     }
 
     /// <summary>
-    /// The session's work, step by step: 404 for an unknown session, 409 while it is still answering, since
-    /// its conversation is being written.
+    /// The session's work, step by step: 404 for an unknown session, 503 for one that can't open now, 409 while it is
+    /// still answering, since its conversation is being written.
     /// </summary>
     public async Task<WorkAnswer> GetSessionWork(string id, AgentSessions sessions, HttpContext http)
     {
-        if (await sessions.GetAsync(id, SessionCaller.Of(http)) is not { } session) return RefuseUnknownSession(id);
+        var found = await sessions.GetAsync(id, SessionCaller.Of(http));
+        if (found.Session is not { } session) return SessionErrors.For(found, id);
         if (session.IsBusy) return RefuseBusy(session);
         return TypedResults.Json(SessionWorkReply.Of(session), SessionJson.SnakeCase);
     }
@@ -179,26 +179,31 @@ internal sealed partial class SessionHandlers(AgentHostContext host, ApiLimits l
     /// <summary>Removes the session; 404 for one this instance doesn't have.</summary>
     public async Task<DeletedAnswer> DeleteSession(string id, AgentSessions sessions, HttpContext http)
     {
-        if (!await sessions.RemoveAsync(id, SessionCaller.Of(http))) return RefuseUnknownSession(id);
+        if (!await sessions.RemoveAsync(id, SessionCaller.Of(http))) return SessionErrors.Unknown(id);
         return TypedResults.Json(new SessionDeletedReply(id, true), SessionJson.SnakeCase);
     }
 
-    /// <summary>Cancels the session's running turn, saying whether there was one; 404 for an unknown session.</summary>
+    /// <summary>
+    /// Cancels the session's running turn, saying whether there was one: 404 for an unknown session, 503 for one that
+    /// can't open now.
+    /// </summary>
     public async Task<CancelledAnswer> CancelSession(string id, AgentSessions sessions, HttpContext http)
     {
-        if (await sessions.GetAsync(id, SessionCaller.Of(http)) is not { } session) return RefuseUnknownSession(id);
+        var found = await sessions.GetAsync(id, SessionCaller.Of(http));
+        if (found.Session is not { } session) return SessionErrors.For(found, id);
         return TypedResults.Json(new SessionCancelledReply(id, session.Cancel()), SessionJson.SnakeCase);
     }
 
     /// <summary>
     /// Answers a message as a stream of events: 400 for an empty one, 409 while the session is still answering, 404 for
-    /// an unknown session.
+    /// an unknown session, 503 for one that can't open now.
     /// </summary>
     public async Task<TurnAnswer> SendMessage(string id, SendMessageRequest request, AgentSessions sessions,
         OpenDoor door, HttpContext http)
     {
         // A chat this instance no longer holds is read back from the store and opened again.
-        if (await sessions.GetAsync(id, SessionCaller.Of(http)) is not { } session) return RefuseUnknownSession(id);
+        var found = await sessions.GetAsync(id, SessionCaller.Of(http));
+        if (found.Session is not { } session) return SessionErrors.For(found, id);
         string prompt = TurnStream.BuildPrompt(request, limits);
         if (string.IsNullOrWhiteSpace(prompt)) return RefuseBadRequest(MessageText.Format(ApiUserText.EmptyMessage));
         if (request.CauseRefusal(limits, session.FromAVisitor) is { } badCause) return RefuseBadRequest(badCause);
@@ -245,13 +250,6 @@ internal sealed partial class SessionHandlers(AgentHostContext host, ApiLimits l
     {
         var unknown = new UnknownStreamFormatHoles(format, string.Join(", ", SettingChoice.Names<StreamFormat>()));
         return RefuseBadRequest(MessageText.Format(ApiUserText.UnknownStreamFormat, unknown));
-    }
-
-    /// <summary>The 404 for a session this instance doesn't have.</summary>
-    private static JsonHttpResult<ApiError> RefuseUnknownSession(string id)
-    {
-        var unknown = new UnknownSessionHoles(id);
-        return ApiErrors.NotFound(MessageText.Format(ApiUserText.UnknownSession, unknown));
     }
 
     /// <summary>

@@ -1,6 +1,8 @@
 using System.ComponentModel;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Api.Messages.Holes.Budgets;
+using LouisAgent.Api.Messages.Holes.Door;
+using LouisAgent.Api.Messages.Holes.Opening;
 using LouisAgent.Api.Messages.Holes.Pages;
 using LouisAgent.Api.Messages.Holes.Pairs;
 using LouisAgent.Api.Messages.Holes.Sessions;
@@ -22,8 +24,9 @@ public enum ApiLogMessage
                  """)]
     NoApiKey,
 
-    [Description("Call UseLouisAgentKey before MapLouisAgentApi: the agent behind these routes can run shell commands "
-                 + "and write files, so they won't map without the key check.")]
+    [Description("""
+                 Call UseLouisAgentKey before MapLouisAgentApi: the agent behind these routes can run shell commands and write files, so they won't map without the key check.
+                 """)]
     KeyCheckMissing,
 
     [Description(
@@ -44,13 +47,15 @@ public enum ApiLogMessage
     [Holes(typeof(SessionOpenedByHoles))]
     SessionOpenedBy,
 
-    [Description("Session {Session} refused a message as still answering: its turn has run {Seconds} s, " +
-                 "cancelled: {Cancelled}")]
+    [Description("""
+                 Session {Session} refused a message as still answering: its turn has run {Seconds} s, cancelled: {Cancelled}
+                 """)]
     [Holes(typeof(TurnRefusedBusyHoles))]
     TurnRefusedBusy,
 
-    [Description("The page {Page} couldn't be rendered for search engines, so {Route} answers the plain shell until "
-                 + "the next deploy")]
+    [Description("""
+                 The page {Page} couldn't be rendered for search engines, so {Route} answers the plain shell until the next deploy
+                 """)]
     [Holes(typeof(PagePrerenderFailedHoles))]
     PagePrerenderFailed,
 
@@ -72,4 +77,12 @@ public enum ApiLogMessage
     [Description("Chat {Session} was stored with {Field} '{Words}', which can't be read back, so it answers as gone")]
     [Holes(typeof(StoredChatUnreadableHoles))]
     StoredChatUnreadable,
+
+    [Description("Chat {Session} can't be opened right now, so it answers as unavailable: {Reason}")]
+    [Holes(typeof(StoredChatNotOpenedHoles))]
+    StoredChatNotOpened,
+
+    [Description("A visitor's new chat couldn't be opened: {Reason}")]
+    [Holes(typeof(VisitorChatNotOpenedHoles))]
+    VisitorChatNotOpened,
 }

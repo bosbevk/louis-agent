@@ -69,7 +69,7 @@ public class AttachmentCutTests
         var restarted = AgentSessionsTests.Sessions(apiLimits: capped, store: store);
         var restored = await restarted.GetAsync(opened.Id, SessionCaller.Operator);
 
-        Assert.That(restored!.Attachments["groot.txt"], Has.Length.EqualTo(10));
+        Assert.That(restored.Session!.Attachments["groot.txt"], Has.Length.EqualTo(10));
     }
 
     /// <summary>

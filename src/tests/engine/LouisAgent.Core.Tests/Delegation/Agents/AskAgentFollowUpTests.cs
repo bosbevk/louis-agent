@@ -12,9 +12,9 @@ using static LouisAgent.Core.Tests.Delegation.FakePeer;
 namespace LouisAgent.Core.Tests.Delegation.Agents;
 
 /// <summary>
-/// Asking the same agent again in a chat carries on the conversation it already has: the chat keeps
-/// one child per address, a busy one stays open and the model is told to wait, and one the peer dropped is started
-/// again in the same call.
+/// Asking the same agent again in a chat carries on the conversation it already has: the chat keeps one child per
+/// address. A busy one and one that can't be opened right now stay open and the model is told, and one the peer
+/// dropped is started again in the same call.
 /// </summary>
 public class AskAgentFollowUpTests
 {
@@ -29,6 +29,12 @@ public class AskAgentFollowUpTests
     /// <summary>What the peer says while the session is still answering, as the API does.</summary>
     private const string Busy =
         """{"type":"error","error":{"type":"conflict_error","message":"Session sess_child is still answering."}}""";
+
+    /// <summary>Why the peer can't open the session right now.</summary>
+    private const string Reason = "Toolset 'web' needs its setting on this instance.";
+
+    /// <summary>What the peer says while it can't open the session, as the API does.</summary>
+    private const string NotNow = $$$"""{"type":"error","error":{"type":"api_error","message":"{{{Reason}}}"}}""";
 
     /// <summary>A reply that books with SendLead, as the peer streams it.</summary>
     private const string BookingStream = """
@@ -190,6 +196,43 @@ public class AskAgentFollowUpTests
                 Does.StartWith("Error: testprod is still answering").And.Contain("Wait for that answer"));
             Assert.That(Calls(handler), Has.None.StartsWith("DELETE"));
             Assert.That(chat.Open, Has.Count.EqualTo(1));
+        });
+    }
+
+    /// <summary>
+    /// A child its server has but can't open right now (503) is not closed: the server keeps it, so the chat does too,
+    /// and the model reads why.
+    /// </summary>
+    [Test]
+    public async Task AnAgentThatCantBeOpenedNow_StaysOpen_AndTheModelReadsWhy()
+    {
+        var handler = Meets(NotNow, HttpStatusCode.OK, HttpStatusCode.ServiceUnavailable);
+        var chat = new SubSessionRegistry(new DelegationLimits());
+
+        var answers = await AskInOneChat(Tools(handler), chat, ("testprod", "a"), ("testprod", "b"));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(answers[1], Does.StartWith("Error: testprod").And.Contain("503").And.Contain(Reason));
+            Assert.That(Calls(handler), Has.None.StartsWith("DELETE"));
+            Assert.That(chat.Open, Has.Count.EqualTo(1));
+        });
+    }
+
+    /// <summary>A child whose server fails (500) is closed and deleted there, and the model reads the failure.</summary>
+    [Test]
+    public async Task AnAgentWhoseServerFails_IsClosed()
+    {
+        var handler = Meets(NotNow, HttpStatusCode.OK, HttpStatusCode.InternalServerError);
+        var chat = new SubSessionRegistry(new DelegationLimits());
+
+        var answers = await AskInOneChat(Tools(handler), chat, ("testprod", "a"), ("testprod", "b"));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(answers[1], Does.StartWith("Error: testprod").And.Contain("500"));
+            Assert.That(Calls(handler), Has.One.EqualTo("DELETE /v1/sessions/sess_child"));
+            Assert.That(chat.Open, Is.Empty);
         });
     }
 
