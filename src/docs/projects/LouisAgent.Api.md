@@ -581,6 +581,14 @@ visitor's browser post plain text or a form here, but not JSON, which the browse
 and doesn't get. So such a page can't use up a visitor's chats. An opening sent as JSON that is then refused, for a time
 zone nobody knows for example, still counts, which keeps a flood of failed ones under the same cap.
 
+The address counted is the connection's own, worked out in one place (`VisitorAddress`). Behind a proxy that would be
+the proxy's, so a host there sets `ASPNETCORE_FORWARDEDHEADERS_ENABLED`, as both sites in Azure do, and ASP.NET puts the
+last forwarded address, the one the proxy added, in its place. Nothing here reads the header itself, since everything
+before that last address is whatever the caller wrote. The switch belongs only where a proxy really is in front: without
+a proxy it lets any caller name an address, and behind one without the switch, all visitors share one count. One home on
+IPv6 has more addresses than could ever be counted, so its whole network, the first 64 bits, counts as one visitor. A
+connection with no address counts under one name shared by all such connections.
+
 When an admitted session's turn asks for another session (its `parent` tag) of an identity the door lists, that one
 counts as the same visitor's and is let in for them, so the visitor's window can carry on in it, with the secret of
 the chat it was asked from, and its turns carry the visitor's day tag. An ask of an identity the door doesn't list, or
@@ -715,7 +723,7 @@ written in the sessions API's snake case.
 | `Endpoints/Git/Branches/GitBranchesEndpoints.cs` | `GET /v1/git/branches`, `GET` and `DELETE /v1/git/branches/{name}`, `POST /v1/git/merge` |
 | `Endpoints/Git/GitRunner.cs`, `Output/` | The git runner, built by each git endpoint with the API's limits: as the engine's `ChildAccount` with the cleaned environment, every read through `ReadAsync` (`GitReads`), no shell, stopped after `Api:Limits:GitTimeout` (30 seconds by default), a diff with secret files' content dropped and cut at `Api:Limits:DiffCharacters` (500,000 by default); git's output parsed (`GitOutputParser` and its records) |
 | `Endpoints/Routing/` | `ApiMap` (the services and every route, the `/v1` group, the JSON 404, and `MapHostGroup`, the same group handed to a host for routes of its own through `MapLouisAgentHostGroup`, F142), `RouteAccess` and `WithAccess` (who may call a route), `AgentKeyGate` (the key check) |
-| `Endpoints/Routing/OpenDoor.cs`, `SessionHolding.cs`, `Config/OpenDoorOptions.cs` | The open door (part 16): who it lets in without a key, counted per address per day, what it learns of a session it didn't let in, and its two settings |
+| `Endpoints/Routing/OpenDoor.cs`, `SessionHolding.cs`, `Visitors/VisitorAddress.cs`, `Config/OpenDoorOptions.cs` | The open door (part 16): who it lets in without a key, counted per address per day, what it learns of a session it didn't let in, and its two settings |
 | `Endpoints/Answers/CreatedJson.cs` | A `201` with its `Location` and its JSON body |
 | `Endpoints/*/…Handlers.cs` | Each route's named handler beside its `…Endpoints.cs` (sessions, info, admin) |
 | `Messages/` | The API's own texts as enums (ADR 0009): errors, log lines, what the model reads (`ApiModelText`), what the user reads (`ApiUserText`, with the git tabs' answers in `ApiGitText` and approvals' in `ApiApprovalText`), and their holes |

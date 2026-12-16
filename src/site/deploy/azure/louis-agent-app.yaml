@@ -46,6 +46,9 @@ properties:
             value: louis-agent
           # Container Apps ends https at its ingress, so the app reads the visitor's scheme from X-Forwarded-Proto:
           # without it a sign-in provider is told to send the person back to http://, and Google refuses the address.
+          # The guide's daily cap needs it too: it makes the address the ingress saw the connection's, and without it
+          # every visitor shares one count. Set it only where a proxy adds that address, since with none in front a
+          # caller writes the header, and so picks the address they count under.
           - name: ASPNETCORE_FORWARDEDHEADERS_ENABLED
             value: 'true'
           # The model's key, both apps' one.

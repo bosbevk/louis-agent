@@ -276,7 +276,6 @@ src/hosts/LouisAgent.Api/Endpoints/Admin/Overview/OverviewReader.cs
 src/hosts/LouisAgent.Api/Endpoints/Admin/Prompts/PromptsHandlers.cs
 src/hosts/LouisAgent.Api/Endpoints/ApiErrorKind.cs
 src/hosts/LouisAgent.Api/Endpoints/Info/IdentitiesReplyFactory.cs
-src/hosts/LouisAgent.Api/Endpoints/Routing/OpenDoor.cs
 src/hosts/LouisAgent.Api/Endpoints/Routing/RouteAccessExtensions.cs
 src/hosts/LouisAgent.Api/Endpoints/Routing/SessionHolding.cs
 src/hosts/LouisAgent.Api/Hosting/HostPart.cs
@@ -607,7 +606,6 @@ src/tests/site/LouisAgent.Site.Tests/Content/CvContentTests.cs
 src/tests/site/LouisAgent.Site.Tests/Content/Privacy/PrivacyWordsTests.cs
 src/tests/site/LouisAgent.Site.Tests/Deploy/BicepFileTests.cs
 src/tests/site/LouisAgent.Site.Tests/Deploy/DeployWorkflowTests.cs
-src/tests/site/LouisAgent.Site.Tests/Deploy/ForwardedHeadersTests.cs
 src/tests/site/LouisAgent.Site.Tests/Guide/GuideFocusesTests.cs
 src/tests/site/LouisAgent.Site.Tests/Guide/GuideIdentityTests.cs
 src/tests/site/LouisAgent.Site.Tests/Guide/GuideSkillsTests.cs

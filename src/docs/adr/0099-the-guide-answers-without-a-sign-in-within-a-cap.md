@@ -1,6 +1,7 @@
 # 0099. The guide answers without a sign-in, within a cap
 
-**Status:** Accepted · **Date:** 2026-11-08 · **Feature:** F109.3
+**Status:** Accepted · **Date:** 2026-11-08 · **Feature:** F109.3 · **Amended:** 2026-12-17 (FX435, Louis's
+pick: the cap counts the connection's address, no longer the first forwarded one, which the caller writes)
 
 ## Context
 
@@ -15,8 +16,9 @@ answers without a sign-in, within a cap per address per day; not behind a sign-i
 - **A host may name one open identity** (`OPEN_IDENTITY`) and **a cap** (`OPEN_SESSIONS_PER_DAY`); unset, or a cap
   of 0, the door is shut and nothing changes. The default is shut.
 - **The door is a guard beside the key gate, not inside it:** the gate asks the door first; the door admits a
-  visitor's `POST /v1/sessions` that names the open identity, under the day's cap for that address (the first
-  forwarded address, else the connection's), and the calls on a session it admitted; for anything else it says it's
+  visitor's `POST /v1/sessions` that names the open identity, under the day's cap for that address (the
+  connection's, which ASP.NET sets from the last forwarded one where the host says a proxy is in front; an IPv6 /64
+  counts as one), and the calls on a session it admitted; for anything else it says it's
   not its business and the key's rules stand.
 - **The session is narrowed in code:** an admitted request opens as the open identity with the toolsets of that
   identity's own packs and nothing more, whatever the body asked, tagged `open-door` on the ledger so its cost reads

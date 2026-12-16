@@ -48,7 +48,8 @@ internal static class ApiTestHost
     /// a skills folder gives it, and listens on a port. A library a site's API maps beside the API's own adds its
     /// services and its routes on the API's group, as the site's program does; a test that plays a signed-in person
     /// puts them on the request before the gate, and one about the model a chat runs on names the host's profiles.
-    /// A test that reads the record gives a sink of its own, so no other test's lines mix with its own.
+    /// A test that reads the record gives a sink of its own, so no other test's lines mix with its own. It stands behind
+    /// a proxy that forwards the caller's address, as a deployed site does, unless the test says it has none.
     /// </summary>
     public static WebApplication Build(string? apiKey = null, string? workspaceRoot = null, string? adminKey = null,
         IChatClient? model = null, IReadOnlyList<IAgentPack>? morePacks = null,
@@ -57,7 +58,7 @@ internal static class ApiTestHost
         Action<WebApplicationBuilder, AgentHostContext>? services = null, Action<IEndpointRouteBuilder>? routes = null,
         string? replayDirectory = null, AgentHostContext? host = null,
         Action<IApplicationBuilder>? beforeTheGate = null, string? skillsSeed = null, string? skillsFolder = null,
-        bool onAPort = false, LlmSettings? llm = null, IAuditSink? audit = null)
+        bool onAPort = false, LlmSettings? llm = null, IAuditSink? audit = null, bool behindAProxy = true)
     {
         // The same services as ApiStartup, on an in-memory test server instead of a port; a test that built its
         // own host, a product's catalogue on its own settings, gives it whole.
@@ -68,6 +69,9 @@ internal static class ApiTestHost
         // of this machine; every other test uses the in-memory server.
         if (onAPort) builder.WebHost.UseUrls("http://127.0.0.1:0");
         else builder.WebHost.UseTestServer();
+        // ASP.NET's own switch, ASPNETCORE_FORWARDEDHEADERS_ENABLED in a deployment: the last forwarded address
+        // becomes the connection's.
+        if (behindAProxy) builder.WebHost.UseSetting("ForwardedHeaders_Enabled", "true");
         builder.Services.AddApi(host, openDoor ?? OpenDoorOptions.Shut);
         services?.Invoke(builder, host);
         var app = builder.Build();

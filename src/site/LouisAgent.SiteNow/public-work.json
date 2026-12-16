@@ -1,5 +1,13 @@
 [
   {
+    "Id": "FX435",
+    "Name": "FX435 · The daily chat limit can't be dodged",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-17",
+    "Detail": "The limit on free chats now counts the address you really come from, so nobody gets more by making one up, or uses up someone else's."
+  },
+  {
     "Id": "FX434",
     "Name": "FX434 · Another website can't use up your free chats",
     "Status": "Done",
