@@ -954,7 +954,7 @@ F137 takes the same idea to the site: its cards read from JSON.
 [ADR 0103](../adr/0103-a-diagram-is-data-on-a-row-grid.md) ·
 [ADR 0118](../adr/0118-a-diagram-is-data-our-renderer-draws.md) · [ADR 0092](../adr/0092-a-project-holds-what-is-reused-together.md) ·
 [ADR 0123](../adr/0123-ask-the-type.md) ·
-CL60 in the [work log](../work-log.md)
+CL60 in the [old work log](../work-log.md)
 
 ---
 [Docs index](../README.md) · Related: [Projects](README.md) · [Guides](../guides/README.md)

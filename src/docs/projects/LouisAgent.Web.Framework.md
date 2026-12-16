@@ -103,8 +103,8 @@ ask its host, the band keeps its heading and its way to `/now`, and the tiles ar
 of the report of its own; what it shows is what the host read.
 
 `/now` itself is the framework web's `LiveNowBoard` under the page's heading, given the page's words. With no report
-it says GitHub couldn't be reached and links the work log by its path, as any doc link here is, since it holds what
-is open and what landed. Its words, and the band's, are one dictionary keyed by their parts, `NowPageWords` in
+it says GitHub couldn't be reached and links the old work log by its path, as any doc link here is. That file
+holds what landed up to December 2026. Its words, and the band's, are one dictionary keyed by their parts, `NowPageWords` in
 `Content/Now/`, and the board says the framework's own. How the board and the live board work is in
 [LouisAgent.Web](LouisAgent.Web.md), and where the report comes from in [LouisAgent.SiteNow](LouisAgent.SiteNow.md).
 
@@ -206,7 +206,7 @@ The band after it asks the question behind the framework: how AI agents are best
 this is a belief, not a result yet, and links the roadmap's section that says how it will be measured. Its words are
 `QuestionWords` in `Content/Question/`, keyed by their parts like the band before it. `OverviewPageTests` hold that it
 follows the band of what is being built, says it is not a result yet, and links `ROADMAP.md`, which holds the
-question's section, with its experiments a row in the work log. `QuestionWordsTests` hold that every part has its
+question's section. `QuestionWordsTests` hold that every part has its
 words and that none holds a colon or a semicolon.
 
 ## Limits

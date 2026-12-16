@@ -10,8 +10,8 @@
 > **Settings:** a name in capitals here is a setting proposed before every setting became a key of its section; when
 > the work starts, each becomes a key, the summary's model a profile under `Llm:Profiles`.
 >
-> **In the work log:** merged, so its line is gone; its work is on **F9 Long chats** under *Later*, and **F16-S1** under
-> *Small cleanups* ([work log](../work-log.md)) · **Takes over:** F10-S3 (a cheaper model for summaries)
+> **Open item:** merged; its work is on **F9 Long chats** under *Later*, and **F16-S1** is a small cleanup
+> ([roadmap](../../../ROADMAP.md)) · **Takes over:** F10-S3 (a cheaper model for summaries)
 
 When a tool result passes 50,000 characters, `ToolCallGuards.SummariseToolResultAsync` (`Agent/`) sends up to 200,000 characters of
 it to the main model with an inline prompt and a 16,000-token output cap, the same as a whole turn. Nobody knows how
@@ -97,7 +97,7 @@ The eval target for F18 calls `SummariseAsync`, then asks the case's questions o
 Stories' criteria pass; tests added; suites pass. The suite's baseline and the kept changes are recorded with pass
 rate and cost per summary; quality held. The demo still confirms 10/10 fixes.
 
-Then finish up (see [Finishing a feature](README.md#finishing-a-feature)): move **F16** to the work log, set *Status*
+Then finish up (see [Finishing a feature](README.md#finishing-a-feature)): close **F16**'s issue, set *Status*
 to done here and in the features table, and update skills 7 and 12 in the goal map.
 
 ---

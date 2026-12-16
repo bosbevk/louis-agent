@@ -2280,6 +2280,27 @@ reach, because two solutions were open, and did two steps' renames by hand. The 
 pass the checkout's path. The release tag, `LouisAgent.Abstractions.Testing-0.1.0`, goes out on Louis's word after the
 merge, and the other packages the walk touched release together in a cleanup of their own.
 
+## A record that moved, and the docs that didn't follow (CL100, 2026-12-16)
+
+The project kept its list of work in one file, `work-log.md`, until the open work moved to GitHub Issues and what a
+visitor reads moved to the `/now` page. The file stopped taking rows, but about thirty docs still sent a reader there
+for what's next. None of their links was broken, so nothing failed. A link check proves that a page exists, not that
+it still answers the question you were sent there with.
+
+So each mention was read for the job it did. One that asked "what's next?" now points at `/now`. One that looked up
+something old still points at the file, now called the old work log. A plain find and replace would have got the
+second kind wrong, and it would have rewritten decisions and write-ups that were true on the day they were written.
+Those stay as they are.
+
+The biggest gap was in the doc of the page itself. `LouisAgent.SiteNow.md` still explained three readers that parsed
+the work log and the roadmap, and the code had dropped all three when the feed came. Its pictures showed them too. The
+tests passed the whole time, since they hold the code and not the story told about it. It was rewritten from the code,
+with its five pictures redrawn.
+
+Two things are still open. When a host has no report, `/now` links the old file, which no longer says what is being
+built. And nothing yet fails when a person forgets to change the feed. No eval measured this change, since no text a
+model reads changed but the roadmap, and the framework guide's recorded conversations still replay.
+
 ---
 [Learning write-ups](README.md) · [Goal](../GOAL.md) · [Plans](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/plans/CL15-engine-identities-packs.md), [CL19](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/plans/CL19-config-by-place.md) · [Deploying to Azure](../guides/deploy-the-sites.md) ·
 [Write and run tests](../guides/write-tests.md) · [ADR 0027](../adr/0027-engine-identities-and-packs.md) · [ADR 0066](../../../demos/louis-agent/docs/adr/0066-the-site-is-static-razor.md) · [The site, now the app's](../../../demos/louis-agent/docs/projects/LouisAgent.CodeReview.md)

@@ -415,9 +415,9 @@ was found. *Fix* is what changed and why it was done this way. Then come *Tests*
 it works) and *Lesson* (the idea behind it, and its skill in the goal's map).
 
 A fix's status is *open* or *done*, the same here and at the top of its doc. A fix that takes more than one step gets
-its approved plan in [plans/](../plans/README.md) (`FXnn-name.md`), committed before its first step. An open fix also
-has its row in the [work log](../work-log.md)'s open table, under its phase, and a fix that removes a known
-limitation names it.
+its approved plan in [plans/](../plans/README.md) (`FXnn-name.md`), committed before its first step. An open fix
+has its GitHub issue, and a fix that removes a known limitation names it. A finished one also gets its row on the
+[/now page](https://framework.louis-agent.dev/now).
 
 ## Finishing a fix
 
@@ -427,4 +427,4 @@ The list a fix finishes by is in the skill that loads when a fix starts:
 
 ---
 [Docs index](../README.md) · Related: [Features](../features/README.md) · [Plans](../plans/README.md) ·
-[Work log](../work-log.md)
+[/now](https://framework.louis-agent.dev/now)

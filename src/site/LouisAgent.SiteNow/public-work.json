@@ -65,7 +65,7 @@
     "Phase": "Now",
     "Number": 1,
     "Expected": "End of January 2027",
-    "References": "F41.3, FX305, F36, CL100, F42, F39, F106.3.3, F106.3.5, F106.2, F106.4, F74"
+    "References": "F41.3, FX305, F36, F42, F39, F106.3.3, F106.3.5, F106.2, F106.4, F74"
   },
   {
     "Id": "M2",
@@ -1111,9 +1111,9 @@
   {
     "Id": "CL100",
     "Name": "CL100 · This page is the work log, and every doc points to it",
-    "Status": "Not started",
+    "Status": "Done",
     "Kind": "Cleanup",
-    "Phase": "Cleanups",
-    "Detail": "Next. Some docs still send a reader to the old list of work, which takes no new entries"
+    "Completed": "2026-12-16",
+    "Detail": "The project's pages now send a reader here for what is being built and what just landed. The old list stays as history."
   }
 ]

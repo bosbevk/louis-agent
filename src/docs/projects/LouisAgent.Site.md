@@ -336,10 +336,10 @@ Trust right after Privacy, and the guide sends someone who asks about security o
 
 Right after Trust, the footer links *What's new* at `/now`, and the menu has it too, between Evals and Work with us.
 It shows the work going on behind the site as it happens: what we're working on and how far each piece is, what we
-finished in the last three weeks, day by day, and what comes next. Nobody writes it. The page is the framework's
-live now board under the page's heading, and the board asks the site's own host for the report, which the host read
-from the project's work log and roadmap on GitHub. When the host has no report, the page says so and links the
-work log on GitHub, which holds what is open and what was finished. Its words are the site's own, in
+finished in the last three weeks, day by day, and what comes next. It is the project's public work log. The page is the framework's
+live now board under the page's heading, and the board asks the site's own host for the report, which the host made
+from the public work feed and the commits on GitHub. When the host has no report, the page says so and links the
+old work log on GitHub, which holds what was finished up to December 2026. Its words are the site's own, in
 `Content/Now/`: `NowPageWords` for the page, and `NowBoardWords` for the board's headings in the site's plainer
 words, such as "What we're working on" and "Just finished", while the board still shows each piece's id. How the
 board works is in [LouisAgent.Web](LouisAgent.Web.md), and how the report is read and kept in

@@ -1,12 +1,12 @@
 # Goal
 
-> **Explanation.** What the whole plan is for, and the skill map. **Elsewhere:** what's next in the
-> [work log](work-log.md), how each feature is built in [features](features/README.md).
+> **Explanation.** What the whole plan is for, and the skill map. **Elsewhere:** what's next on the
+> [/now page](https://framework.louis-agent.dev/now), how each feature is built in [features](features/README.md).
 
 **Become an AI engineer by building louis-agent: learn each AI-engineering skill hands-on, measure what it changes,
 and be able to explain every design decision behind it.**
 
-This is the one fixed aim. The plan to get there changes as I learn: the [work log](work-log.md) says *what's next*,
+This is the one fixed aim. The plan to get there changes as I learn: the [/now page](https://framework.louis-agent.dev/now) says *what's next*,
 [features](features/README.md) say *how* and [specs](specs/) say *why*, and their targets live there, not here. This page
 changes only when what I want to learn changes. (The same text, as plain text, is used as the coding coordinator's goal.)
 
@@ -64,11 +64,11 @@ open.
 
 ## How to work
 
-The sources of truth are [the work log](work-log.md) for what's next, [src/docs/features](features/README.md) for how,
+The sources of truth are [the /now page](https://framework.louis-agent.dev/now) for what's next, [src/docs/features](features/README.md) for how,
 and [src/docs/specs](specs/) for why. Don't copy them here; update them.
 
 Learning comes before finishing. When a choice is between done faster and understood better, pick understood better,
-and say what was learned in the write-up. Work on one feature at a time, in the work log's order, with one step per
+and say what was learned in the write-up. Work on one feature at a time, in the order /now shows, with one step per
 commit, each with its test, and keep the existing suites green.
 
 Measure, don't assume. Rerun the benchmark for every change that affects cost or quality, keep a change only if
@@ -82,4 +82,4 @@ open design decisions the plans list. Keep core neutral about providers: provide
 can't be checked, stop and report rather than guess.
 
 ---
-[Docs index](README.md) · [Work log](work-log.md) · [Features](features/README.md)
+[Docs index](README.md) · [/now](https://framework.louis-agent.dev/now) · [Features](features/README.md)

@@ -9,8 +9,8 @@
 > **Settings:** a name in capitals here is a setting proposed before every setting became a key of its section; when
 > the work starts, each becomes a key, the history's limits under `Limits`.
 >
-> **In the work log:** **F9 Long chats** under *Later*, taking in [F16](F16-summariser.md) and the context-building step
-> ([work log](../work-log.md); [the platform plan](../../../ROADMAP.md)) · **Replaces:** "Consider context editing and
+> **Open item:** **F9 Long chats** under *Later*, taking in [F16](F16-summariser.md) and the context-building step
+> ([roadmap](../../../ROADMAP.md)) · **Replaces:** "Consider context editing and
 > compaction"
 
 History only grows: every file read and test output stays in the conversation and is re-sent every round until the
@@ -95,7 +95,7 @@ so they're scored, priced and compared with a baseline like any other eval.
 Stories' criteria pass; tests added; suites pass. Benchmark chat passes recall under the threshold; demo 10/10 with
 cost per fix ≤ M2.
 
-Then finish up (see [Finishing a feature](README.md#finishing-a-feature)): move **F9** to the work log, set *Status*
+Then finish up (see [Finishing a feature](README.md#finishing-a-feature)): close **F9**'s issue, set *Status*
 to done here and in the features table, and note it in the spec's implementation map.
 
 ---

@@ -9,8 +9,8 @@
 > that draft. **Milestone:** M4 (after F10). **Depends on:** F4 (the caching strategy), F8 (S4, results as tool
 > calls), F10 (route settings), F18 (its eval).
 >
-> **Spec:** [Orchestrator design](../specs/ORCHESTRATOR_DESIGN.md). **In the work log:** F17's own row is gone; its work
-> is the **F39 Orchestration** row, under *Now* ([work log](../../../../src/docs/work-log.md)). Nothing in this doc
+> **Spec:** [Orchestrator design](../specs/ORCHESTRATOR_DESIGN.md). **Open item:** F17 is merged; its work
+> is on **F39 Orchestration** ([roadmap](../../../../ROADMAP.md)). Nothing in this doc
 > is built yet: `ConfirmFix`, `RecordDecision` and `TriageWorkflow` don't exist in the code, and today's orchestrator
 > still has the three separate checks.
 
@@ -124,8 +124,8 @@ a real error tracker, production topology, and the implementation-tier question 
 Stories' criteria pass; tests added; suites pass. Triage suite: decisions right ≥ baseline, cost per error lower; demo
 10/10 confirmed; numbers recorded here.
 
-Then finish up (see [Finishing a feature](../../../../src/docs/features/README.md#finishing-a-feature)): move **F17**
-to the work log, set *Status* to done here and in the features table, update skill 10 in the goal map and its
+Then finish up (see [Finishing a feature](../../../../src/docs/features/README.md#finishing-a-feature)): close **F17**'s
+issue, set *Status* to done here and in the features table, update skill 10 in the goal map and its
 write-up.
 
 ---

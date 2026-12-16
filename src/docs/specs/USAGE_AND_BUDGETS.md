@@ -4,8 +4,8 @@
 
 ## Implementation
 
-Built as features in [docs/features/](../features/README.md); each planned one is one line in the
-[work log](../work-log.md). When a feature is done, mark it here too.
+Built as features in [docs/features/](../features/README.md); each planned one has its
+GitHub issue. When a feature is done, mark it here too.
 
 | Section | Feature | Status |
 |---|---|---|
@@ -341,4 +341,4 @@ refusal with a clear message (no cascade of failed errors).
 | Budgets per user? | Not until the API has user identities; today budgets are per instance, service and host |
 
 ---
-[Docs index](../README.md) · Related: [Response optimisation](RESPONSE_OPTIMISATION.md) · [Work log](../work-log.md)
+[Docs index](../README.md) · Related: [Response optimisation](RESPONSE_OPTIMISATION.md) · [Roadmap](../../../ROADMAP.md)
