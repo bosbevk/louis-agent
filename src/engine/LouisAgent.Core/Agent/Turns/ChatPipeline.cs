@@ -38,6 +38,9 @@ internal static class ChatPipeline
             .UseFunctionInvocation(configure: c =>
             {
                 c.MaximumIterationsPerRequest = toolRounds;
+                // The rounds alone end the loop, so a tool that keeps failing still leaves the model to answer. One
+                // more than the rounds, since an approved call that fails is counted before the first of them.
+                c.MaximumConsecutiveErrorsPerRequest = toolRounds + 1;
                 // A round's calls at once, for an engine whose toolsets all allow it
                 // (ToolsetCatalog.RunsInParallel).
                 c.AllowConcurrentInvocation = concurrentToolCalls;

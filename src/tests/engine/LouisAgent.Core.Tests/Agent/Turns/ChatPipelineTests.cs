@@ -2,6 +2,8 @@ using LouisAgent.Choices;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent.Toolsets;
 using System.Diagnostics;
+using System.Text;
+using LouisAgent.Abstractions.Tools;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Turns;
 using LouisAgent.Core.Agent.Turns.Guards;
@@ -13,15 +15,19 @@ using Microsoft.Extensions.AI;
 namespace LouisAgent.Core.Tests.Agent.Turns;
 
 /// <summary>
-/// A turn's trace: a span per model request and per tool call, under the turn's own span, with nothing of the
-/// conversation on them. The spans are Microsoft.Extensions.AI's own, named by the OpenTelemetry GenAI conventions (the
-/// span name is "{gen_ai.operation.name} {target}", so the tests read the operation tag, not the name); an
-/// <see cref="ActivityListener"/> stands in for an exporter.
+/// A turn's pipeline: a tool that keeps failing leaves the model to answer, and the turn's trace has a span per model
+/// request and per tool call, with nothing of the conversation on them. An <see cref="ActivityListener"/> stands in for
+/// an exporter.
 /// </summary>
 public class ChatPipelineTests
 {
-    /// <summary>The operation tag every GenAI span carries.</summary>
+    /// <summary>
+    /// The operation tag every GenAI span carries, read rather than the span's name, which also names its target.
+    /// </summary>
     private const string Operation = "gen_ai.operation.name";
+
+    /// <summary>One failing round more than Microsoft.Extensions.AI allows in a row by default.</summary>
+    private const int FailingRounds = 4;
 
     /// <summary>The test's own root span, so each test reads only its own trace.</summary>
     private static readonly ActivitySource TestSource = new("louis-agent.core.tests.chat-pipeline");
@@ -35,11 +41,13 @@ public class ChatPipelineTests
 
     /// <summary>An engine on the fake model with the file tools, recording into the sink given.</summary>
     private static AgentEngine Engine(IChatClient client, IUsageSink sink) =>
+        Builder(client).WithToolsets(TestPaths.Toolsets(TestPaths.Agent(), [TestToolset.Files.Wire()]))
+            .WithUsage(sink).Build();
+
+    /// <summary>An engine's builder on the fake model, its tools still to be named.</summary>
+    private static AgentEngineBuilder Builder(IChatClient client) =>
         AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), client, TestPaths.Agent(),
-                new EngineLimits())
-            .WithToolsets(TestPaths.Toolsets(TestPaths.Agent(), [TestToolset.Files.Wire()]))
-            .WithUsage(sink)
-            .WithAudit(InMemoryAuditSink.Shared).Build();
+            new EngineLimits()).WithAudit(InMemoryAuditSink.Shared);
 
     /// <summary>The model asks to read one file.</summary>
     private static ChatResponse Read(string relative, string callId) =>
@@ -101,6 +109,49 @@ public class ChatPipelineTests
         string path = Path.Combine(TestPaths.RepoRoot, relative);
         File.WriteAllText(path, content);
         return path;
+    }
+
+    /// <summary>The model opens the till, under this round's call id.</summary>
+    private static ChatResponse OpenTill(int round) =>
+        new(new ChatMessage(ChatRole.Assistant, [new FunctionCallContent($"call_{round}", nameof(TillTools.Open))]));
+
+    /// <summary>One turn's answer, read whole or streamed.</summary>
+    private static async Task<string> AnswerAsync(AgentEngine engine, string prompt, bool streamed)
+    {
+        if (!streamed) return await engine.ProcessPromptAsync(engine.StartConversation(), prompt);
+
+        var answer = new StringBuilder();
+        await foreach (var update in engine.StreamPromptAsync(engine.StartConversation(), prompt))
+            answer.Append(update.Text);
+        return answer.ToString();
+    }
+
+    /// <summary>
+    /// A tool that fails round after round doesn't end the turn: the model reads each failure, then answers.
+    /// </summary>
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task AToolThatKeepsFailing_LeavesTheModelToAnswer(bool streamed)
+    {
+        var rounds = Enumerable.Range(1, FailingRounds).ToList();
+        var client = new FakeChatClient([
+            .. rounds.Select<int, Func<IList<ChatMessage>, ChatResponse>>(round => _ => OpenTill(round)),
+            _ => Say("The till won't open.")
+        ]);
+        var engine = Builder(client).WithToolsets([new TillTools()]).Build();
+
+        string? answer = null;
+        Assert.DoesNotThrowAsync(async () => answer = await AnswerAsync(engine, "open the till", streamed),
+            "the tool's failures ended the turn");
+
+        var read = client.Requests[^1].Messages.SelectMany(message => message.Contents).OfType<FunctionResultContent>()
+            .Select(result => $"{result.CallId}: {result.Result}");
+        Assert.Multiple(() =>
+        {
+            Assert.That(answer, Is.EqualTo("The till won't open."));
+            Assert.That(read, Is.EqualTo(rounds.Select(round =>
+                $"call_{round}: Error: Function failed. Exception: the till jammed, try {round}")));
+        });
     }
 
     /// <summary>
@@ -207,5 +258,17 @@ public class ChatPipelineTests
         {
             File.Delete(path);
         }
+    }
+
+    /// <summary>A till that never opens, each failure saying which try it was.</summary>
+    private sealed class TillTools
+    {
+        /// <summary>How often it was tried.</summary>
+        private int _tries;
+
+        /// <summary>Always fails.</summary>
+        [System.ComponentModel.Description("Opens the till.")]
+        [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
+        public string Open() => throw new InvalidOperationException($"the till jammed, try {++_tries}");
     }
 }

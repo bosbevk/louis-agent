@@ -1,3 +1,4 @@
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Testing;
 using Microsoft.Extensions.AI;
 using static LouisAgent.Core.Tests.Agent.Approvals.Proof.ApprovalScript;
@@ -70,6 +71,49 @@ public class ApprovalEndingTests
             Assert.That(result.Result?.ToString(), Does.Contain("the card was declined"));
         });
     }
+
+    /// <summary>
+    /// An approved call that fails, then a failing call in every round the host allows, still ends in the model's
+    /// answer, whole and streamed.
+    /// </summary>
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task AnApprovedCallThatFails_ThenEveryRoundFailing_StillEndsInAnAnswer(bool streamed)
+    {
+        var rounds = Enumerable.Range(1, new TurnLimits().ToolRounds).Select(round => $"r{round}").ToList();
+        var model = new FakeChatClient([
+            _ => Calls(PayCall("c1", 5)),
+            .. rounds.Select<string, Func<IList<ChatMessage>, ChatResponse>>(id => _ => Calls(ReadCall(id))),
+            _ => Says("nothing worked")
+        ]);
+        var client = PipelineOver(model, concurrent: false);
+        List<AITool> tools =
+        [
+            new ApprovalRequiredAIFunction(AIFunctionFactory.Create(Declined, Pay)),
+            AIFunctionFactory.Create(Unreadable, Read)
+        ];
+        List<ChatMessage> history = [new(ChatRole.User, "pay 5")];
+
+        var asked = await TurnAsync(client, history, tools);
+        history.AddRange(asked.Messages);
+        history.Add(new ChatMessage(ChatRole.User, [RequestsIn(asked).Single().CreateResponse(approved: true)]));
+        ChatResponse? answered = null;
+        Assert.DoesNotThrowAsync(async () => answered = streamed
+            ? await TurnAsync(client, history, tools)
+            : await client.GetResponseAsync(history, new ChatOptions { Tools = tools }), "the failures ended the turn");
+
+        var failed = model.Requests[^1].Messages.SelectMany(message => message.Contents)
+            .OfType<FunctionResultContent>().Where(result => result.Exception is not null)
+            .Select(result => result.CallId);
+        Assert.Multiple(() =>
+        {
+            Assert.That(answered?.Text, Is.EqualTo("nothing worked"));
+            Assert.That(failed, Is.EqualTo((string[])["c1", .. rounds]), "the model didn't read every failure");
+        });
+    }
+
+    /// <summary>A read that fails, with no approval asked first.</summary>
+    private static string Unreadable() => throw new InvalidOperationException("the ledger is locked");
 
     /// <summary>A payment the card refuses, so the approved tool fails.</summary>
     private static string Declined(int amount) => throw new InvalidOperationException("the card was declined");
