@@ -2,7 +2,7 @@
   "kind": "flow",
   "type": "activity",
   "title": "LouisAgent.Core.Audit.Mongo: appending one line",
-  "caption": "A line goes at the place after the end the store reads; a taken place means the line is made again after the new end, and a lost answer is read back, never guessed, all within Limits:Host:AuditLockTimeout.",
+  "caption": "A line goes at the place after the end the store reads; a taken place means the line is made again after the new end, and a lost answer is read back, never guessed, all within Limits:Host:AuditLockTimeout. An end that can't be read refuses only its own line, since nothing was sent.",
   "flow": {
     "direction": "down",
     "nodes": [
@@ -14,7 +14,7 @@
       { "id": "answer", "label": "The answer?", "icon": "branch", "tone": "green", "shape": "decision" },
       { "id": "readback", "label": "Read back the line\nat that _id", "icon": "search", "tone": "green" },
       { "id": "written", "label": "Written", "icon": "checks", "tone": "green", "shape": "terminal" },
-      { "id": "late", "label": "Refused at the limit\nthe sink stays ready", "icon": "clock", "tone": "amber", "shape": "terminal" },
+      { "id": "late", "label": "Refused: nothing sent,\nthe sink stays ready", "icon": "clock", "tone": "amber", "shape": "terminal" },
       { "id": "stop", "label": "Refused: the sink\nstops the record", "icon": "shield", "tone": "red", "shape": "terminal" }
     ],
     "edges": [
@@ -24,6 +24,7 @@
       { "from": "lease", "to": "end", "word": "yes" },
       { "from": "lease", "to": "stop", "word": "revoked or lapsed" },
       { "from": "end", "to": "insert" },
+      { "from": "end", "to": "late", "word": "not read" },
       { "from": "insert", "to": "answer" },
       { "from": "answer", "to": "written", "word": "written" },
       { "from": "answer", "to": "lease", "word": "place taken" },

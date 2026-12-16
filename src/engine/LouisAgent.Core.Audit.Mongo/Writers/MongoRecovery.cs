@@ -3,6 +3,7 @@ using LouisAgent.Core.Audit.Integrity;
 using LouisAgent.Core.Audit.Integrity.Reading;
 using LouisAgent.Core.Audit.Messages;
 using LouisAgent.Core.Audit.Messages.Holes.Records;
+using LouisAgent.Core.Audit.Mongo.Failures;
 using LouisAgent.Core.Audit.Mongo.Lines;
 using LouisAgent.Core.Audit.Mongo.Messages;
 using LouisAgent.Core.Audit.Mongo.Messages.Holes.Recovery;
@@ -41,7 +42,9 @@ internal sealed class MongoRecovery
     /// <summary>The lines' collection, read under a majority read.</summary>
     private readonly IMongoCollection<AuditLineDocument> _lines;
 
-    /// <summary>The writers' collection, read under a majority read and written under a majority, journaled write.</summary>
+    /// <summary>
+    /// The writers' collection, read under a majority read and written under a majority, journaled write.
+    /// </summary>
     private readonly IMongoCollection<WriterDocument> _writers;
 
     /// <summary>The writer that opens, which never recovers itself.</summary>
@@ -59,7 +62,9 @@ internal sealed class MongoRecovery
     /// <summary>The store's clock, which ends a wait that runs past the limit.</summary>
     private readonly TimeProvider _clock;
 
-    /// <summary>Holds the collections, read under a majority read and written under a majority, journaled write.</summary>
+    /// <summary>
+    /// Holds the collections, read under a majority read and written under a majority, journaled write.
+    /// </summary>
     private MongoRecovery(IMongoCollection<AuditLineDocument> lines, string self, string where, TimeSpan wait,
         TimeProvider clock)
     {
@@ -72,6 +77,13 @@ internal sealed class MongoRecovery
         _wait = wait;
         _clock = clock;
     }
+
+    /// <summary>When a writer's lease ends, as the server works it out from the writer's document.</summary>
+    private static BsonDocument LeaseEnd => new("$add", new BsonArray
+    {
+        $"${WriterDocument.RenewedAtField}",
+        $"${WriterDocument.LeaseField}"
+    });
 
     /// <summary>The gone writers' starts with no end, in the order they were written.</summary>
     public IReadOnlyList<AuditEvent.ToolCall> Abandoned { get; private set; } = [];
@@ -116,8 +128,9 @@ internal sealed class MongoRecovery
     }
 
     /// <summary>
-    /// The work within the host's limit by the store's clock, past which it stops with no line written, since
-    /// whether a writer is gone or which of its calls are open is then unknown.
+    /// The work within the host's limit by the store's clock. When it runs out of time, or the database fails, the open
+    /// is refused with no line written, since which writers are gone or which of their calls are open is then unknown;
+    /// a revocation may have landed, and is safe to make again.
     /// </summary>
     private async Task<T> WithinTheLimitAsync<T>(Func<CancellationToken, Task<T>> work)
     {
@@ -128,9 +141,31 @@ internal sealed class MongoRecovery
         }
         catch (OperationCanceledException) when (limit.IsCancellationRequested)
         {
-            var timedOut = new RecoveryTimedOutHoles(_where, _wait);
-            throw new AuditUnavailableException(MessageText.Format(MongoAuditErrorMessage.RecoveryTimedOut, timedOut));
+            throw TimedOut();
         }
+        catch (Exception failure) when (DatabaseFailure.ComesFromTheDatabase(failure))
+        {
+            throw DatabaseFailure.RanOutOfTime(failure) ? TimedOut(failure) : Failed(failure);
+        }
+    }
+
+    /// <summary>
+    /// The refusal of an open whose reads weren't answered in time, with the driver's error when it was the driver that
+    /// gave up.
+    /// </summary>
+    private AuditUnavailableException TimedOut(Exception? gaveUp = null)
+    {
+        var timedOut = new RecoveryTimedOutHoles(_where, _wait);
+        return new AuditUnavailableException(MessageText.Format(MongoAuditErrorMessage.RecoveryTimedOut, timedOut),
+            gaveUp);
+    }
+
+    /// <summary>The refusal of an open the database failed, for the driver's reason.</summary>
+    private AuditUnavailableException Failed(Exception failure)
+    {
+        var failed = new RecoveryFailedHoles(_where, failure.Message);
+        return new AuditUnavailableException(MessageText.Format(MongoAuditErrorMessage.RecoveryFailed, failed),
+            failure);
     }
 
     /// <summary>
@@ -142,9 +177,11 @@ internal sealed class MongoRecovery
         List<WriterDocument> live = await ReadOtherWritersAsync(Document.Eq(WriterDocument.RevokedField, false), limit);
         if (live.Count == 0) return TimeSpan.Zero;
 
-        var leaseEnd = new BsonDocument("$add",
-            new BsonArray { $"${WriterDocument.RenewedAtField}", $"${WriterDocument.LeaseField}" });
-        var leftOf = new BsonDocument("left", new BsonDocument("$subtract", new BsonArray { leaseEnd, "$$NOW" }));
+        var leftOf = new BsonDocument("left", new BsonDocument("$subtract", new BsonArray
+        {
+            LeaseEnd,
+            "$$NOW"
+        }));
         var others = Writer.Ne(writer => writer.Id, _self) & Writer.Eq(writer => writer.Revoked, false);
         BsonDocument? left = await _writers.Aggregate().Match(others).Project(leftOf)
             .Sort(new BsonDocument("left", -1)).Limit(1).FirstOrDefaultAsync(limit);
@@ -189,9 +226,11 @@ internal sealed class MongoRecovery
     /// </summary>
     private Task RevokeEndedAsync(CancellationToken limit)
     {
-        var leaseEnd = new BsonDocument("$add",
-            new BsonArray { $"${WriterDocument.RenewedAtField}", $"${WriterDocument.LeaseField}" });
-        var beforeNow = new BsonDocument("$expr", new BsonDocument("$lt", new BsonArray { leaseEnd, "$$NOW" }));
+        var beforeNow = new BsonDocument("$expr", new BsonDocument("$lt", new BsonArray
+        {
+            LeaseEnd,
+            "$$NOW"
+        }));
         var ended = Writer.Ne(writer => writer.Id, _self) & Writer.Eq(writer => writer.Revoked, false) &
                     new BsonDocumentFilterDefinition<WriterDocument>(beforeNow);
         return _writers.UpdateManyAsync(ended, Builders<WriterDocument>.Update.Set(writer => writer.Revoked, true),

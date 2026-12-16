@@ -164,11 +164,15 @@ internal sealed class AuditLinePlacer
         return new CancellationTokenSource(left > TimeSpan.Zero ? left : TimeSpan.Zero, _clock);
     }
 
-    /// <summary>The refusal of a line that found no place at the end within the host's limit.</summary>
-    public AuditUnavailableException TimedOut()
+    /// <summary>
+    /// The refusal of a line that found no place at the end within the host's limit, with the driver's error when it
+    /// was the driver that gave up.
+    /// </summary>
+    public AuditUnavailableException TimedOut(Exception? gaveUp = null)
     {
         var timedOut = new AppendTimedOutHoles(Where, _limits.AuditLockTimeout);
-        return new AuditUnavailableException(MessageText.Format(MongoAuditErrorMessage.AppendTimedOut, timedOut));
+        return new AuditUnavailableException(MessageText.Format(MongoAuditErrorMessage.AppendTimedOut, timedOut),
+            gaveUp);
     }
 
     /// <summary>What the database's answer to an insert says of the line.</summary>

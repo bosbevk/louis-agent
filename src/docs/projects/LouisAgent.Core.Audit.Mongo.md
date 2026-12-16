@@ -53,8 +53,9 @@ nothing was written, the sink stays ready for the next call.
 
 Inside the gate, the store checks that its writer's lease is still held (part 4), then reads the end of the record,
 the line with the highest place, under a majority read, so it sees only what most of the database's copies hold. That
-read gets what is left of the limit too, and a server that doesn't answer it in time has the line refused before any
-insert, the sink still ready. If the end isn't a whole line, nothing is ever written after it. The new line is made
+read gets what is left of the limit too. When the server doesn't answer it in time, drops the connection or can't be
+reached, the line is refused before any insert, and the sink stays ready for the next call: no line was sent, so nothing
+is unknown about the record. If the end isn't a whole line, nothing is ever written after it. The new line is made
 after that end and inserted at the next place, with a majority, journaled write: the database answers only once most
 copies hold it on their journal. What is left of the limit bounds only how long the database waits for its copies,
 the write's `wtimeout`; how long the store waits for the answer itself is the client's socket timeout, which the
@@ -82,7 +83,8 @@ Microsoft's Idempotent Consumer pattern, with the place and the bytes as the key
 While the server can't be reached, the read-back asks again a short pause apart. If it can't read back within the
 limit, the record stops: whether the line is there is unknown, and nothing may be written after a line that might not
 exist. A call that reaches the limit after a lost answer, its line not yet found at its place, stops the record the
-same way, since that line may still land. Only a line never sent is refused at the limit with the sink still ready.
+same way, since that line may still land. Only a line never sent is refused with the sink still ready, at the limit or
+when the read before it fails.
 
 For the same reason the store turns off the driver's own retried writes, whatever the address asks for. On
 DocumentDB, a retry hides a lost answer from the store: the retry finds the store's own line, reports it as taken,
@@ -130,8 +132,10 @@ Then it reads every other writer's document. One that doesn't read as a lease st
 whether that writer lives is unknown and a guess could end a call still running. Then it revokes every writer whose
 renewal and lease end before the database's own now, judged in the database with `$expr` and `$$NOW`, so no host's
 clock decides it (`MongoRecovery`). The wait aside, every read and the revocation run within
-`Limits:Host:AuditLockTimeout` by the store's clock; a server that doesn't answer in time stops the open with nothing
-written, since which writers are gone and which calls are open is then unknown.
+`Limits:Host:AuditLockTimeout` by the store's clock. A server that doesn't answer in time, drops the connection or can't
+be reached stops the open with no line written, since which writers are gone and which calls are open is then unknown. A
+revocation may have landed, and is safe to make again. At a host's start a refused open stops the start, so the host is
+started again once the database answers.
 
 For each revoked writer it looks for calls that began and never ended. It reads that writer's own lines through the
 index `writer_1__id_1`, from just after its checkpoint, `settledThrough`, and keeps the starts with no end among them.
@@ -246,8 +250,9 @@ acknowledged, a line's bytes back byte for byte, the database's clock in a renew
 check's find. `MongoAuditStoreContractTests` derives core's `AuditStoreContract`, the promises every store keeps,
 which the file store derives too. `LostAnswerTests` loses an answer through `FaultyNetwork`, a small proxy that reads
 MongoDB's wire protocol far enough to cut a connection, rewrite an answer, hold an insert or its answer until the
-test lets it go, lose the writers' renewals, or leave a read unanswered, all at the right moment, so the real driver
-meets a real failure. `WriterLeaseTests` and `MongoRecoveryTests` hold the lease, its check once a line is in, and
+test lets it go, lose the writers' renewals, or leave reads unanswered or cut off, all at the right moment, so the real
+driver meets a real failure. The driver asks a read once more by itself, so a test that wants a read to fail stalls or
+cuts every one. `WriterLeaseTests` and `MongoRecoveryTests` hold the lease, its check once a line is in, and
 recovery, each read of it bounded by the limit. `AppendAcrossProcessesTests` and `RecoveryAcrossProcessesTests` race
 and kill real writer processes through `LouisAgent.Audit.TestHost`: a killed writer's start is ended by the open right
 after, and a live writer delays an open by at most one lease. `MongoHostTests` builds a whole host on the store, and a

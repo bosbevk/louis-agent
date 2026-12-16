@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Audit.Mongo.Messages.Holes;
+using LouisAgent.Core.Audit.Mongo.Messages.Holes.Appends;
 using LouisAgent.Core.Audit.Mongo.Messages.Holes.Leases;
 using LouisAgent.Core.Audit.Mongo.Messages.Holes.Recovery;
 using LouisAgent.Core.Audit.Mongo.Messages.Holes.Settings;
@@ -39,6 +40,12 @@ public enum MongoAuditErrorMessage
     AppendTimedOut,
 
     [Description("""
+        The audit record at {Where} wasn't written: the line at its end couldn't be read ({Reason}), so where the next line goes is unknown
+        """)]
+    [Holes(typeof(EndUnreadHoles))]
+    EndUnread,
+
+    [Description("""
         The line at the end of the audit record at {Where}, number {Sequence}, isn't a whole audit line ({Problem}), so nothing is appended after it
         """)]
     [Holes(typeof(EndNotALineHoles))]
@@ -73,6 +80,12 @@ public enum MongoAuditErrorMessage
         """)]
     [Holes(typeof(RecoveryTimedOutHoles))]
     RecoveryTimedOut,
+
+    [Description("""
+        Recovery wrote no line at {Where}: the database failed while it looked for gone writers and their open calls ({Reason}), so which writers are gone and which of their calls are open is unknown
+        """)]
+    [Holes(typeof(RecoveryFailedHoles))]
+    RecoveryFailed,
 
     [Description("""
         Recovery at {Where} ended the gone writers' open calls as unknown, but couldn't raise their checkpoints within {Wait}, as Limits:Host:AuditLockTimeout allows; the next open reads their lines again and ends none of those calls twice

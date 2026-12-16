@@ -13,8 +13,8 @@ namespace LouisAgent.Core.Audit.Mongo.IntegrationTests.Store;
 /// <summary>
 /// The network between a store and its server, which carries every message as it is, but fails the next insert of a
 /// line the way a real network or server can (lost on its way, its answer lost, its answer a write-concern timeout, or
-/// its answer lost and the server gone), or holds the next find or update of a collection unanswered, as a stalled
-/// server does.
+/// its answer lost and the server gone), holds the next find or update of a collection unanswered, as a stalled
+/// server does, or stalls or cuts every find of a collection, the driver's own retry of it too.
 /// </summary>
 /// <remarks>
 /// Proxy: it reads MongoDB's wire protocol only far enough to find a command and the answer to it, so the store and
@@ -32,13 +32,19 @@ internal sealed class FaultyNetwork : IAsyncDisposable
     /// <summary>Where a command's body starts: after the header, its flags and its section's kind.</summary>
     private const int BodyStart = HeaderLength + 4 + 1;
 
-    /// <summary>What a check hands back for a message it holds: passed on to neither end, its connection kept open.</summary>
+    /// <summary>
+    /// What a check hands back for a message it holds: passed on to neither end, its connection kept open.
+    /// </summary>
     private static readonly byte[] Held = new byte[1];
 
-    /// <summary>What a check hands back for an insert it delivers to the server only once the test releases it.</summary>
+    /// <summary>
+    /// What a check hands back for an insert it delivers to the server only once the test releases it.
+    /// </summary>
     private static readonly byte[] DeliveredOnRelease = new byte[1];
 
-    /// <summary>What a check hands back for an answer it passes on to the store only once the test releases it.</summary>
+    /// <summary>
+    /// What a check hands back for an answer it passes on to the store only once the test releases it.
+    /// </summary>
     private static readonly byte[] AnsweredOnRelease = new byte[1];
 
     private readonly TcpListener _listener = new(IPAddress.Loopback, 0);
@@ -51,6 +57,7 @@ internal sealed class FaultyNetwork : IAsyncDisposable
     private Action _meanwhile = () => { };
     private (int Request, Fault Fault)? _answerToFail;
     private (string Command, string Collection)? _commandToHold;
+    private (string Collection, FindFault Fault)? _findsToFail;
     private bool _holdingInserts;
     private bool _oneInsertHeld;
     private bool _holdingTheNextAnswer;
@@ -81,6 +88,16 @@ internal sealed class FaultyNetwork : IAsyncDisposable
 
         /// <summary>The insert reaches the server, its answer is lost, and no connection gets through again.</summary>
         ServerGone,
+    }
+
+    /// <summary>How every find of a collection fails.</summary>
+    private enum FindFault
+    {
+        /// <summary>The find never reaches the server and is never answered, its connection held open.</summary>
+        Stalled,
+
+        /// <summary>The find never reaches the server: the connection is cut as it is sent.</summary>
+        Cut,
     }
 
     /// <summary>A network to the first server the address names, carrying every message as it is until told.</summary>
@@ -127,7 +144,31 @@ internal sealed class FaultyNetwork : IAsyncDisposable
         lock (_gate) _commandToHold = ("find", collection);
     }
 
-    /// <summary>The next update of this collection is held the same way.</summary>
+    /// <summary>
+    /// Every find of this collection from now on is held the same way, so the driver's retry of one stalls too and
+    /// the driver gives up.
+    /// </summary>
+    public void StallEveryFind(string collection)
+    {
+        lock (_gate) _findsToFail = (collection, FindFault.Stalled);
+    }
+
+    /// <summary>
+    /// Every find of this collection from now on has its connection cut as it is sent, the driver's retry of it too,
+    /// as a server that drops its connections does; the server still answers everything else.
+    /// </summary>
+    public void CutEveryFind(string collection)
+    {
+        lock (_gate) _findsToFail = (collection, FindFault.Cut);
+    }
+
+    /// <summary>Every find sent from now on gets through again; one already held is never answered.</summary>
+    public void LetTheFindsThrough()
+    {
+        lock (_gate) _findsToFail = null;
+    }
+
+    /// <summary>The next update of this collection is held the same way as a stalled find.</summary>
     public void StallTheNextUpdate(string collection)
     {
         lock (_gate) _commandToHold = ("update", collection);
@@ -151,10 +192,14 @@ internal sealed class FaultyNetwork : IAsyncDisposable
         lock (_gate) _holdingTheNextAnswer = true;
     }
 
-    /// <summary>Every update of the writers' documents from now on is lost on its way, so no lease is renewed.</summary>
+    /// <summary>
+    /// Every update of the writers' documents from now on is lost on its way, so no lease is renewed or revoked.
+    /// </summary>
     public void LoseTheWritersUpdates() => _losingWritersUpdates = true;
 
-    /// <summary>Delivers the held insert to the server, or the held answer to the store, and lets what follows through.</summary>
+    /// <summary>
+    /// Delivers the held insert to the server, or the held answer to the store, and lets what follows through.
+    /// </summary>
     public void Release()
     {
         lock (_gate) _holdingInserts = false;
@@ -270,11 +315,15 @@ internal sealed class FaultyNetwork : IAsyncDisposable
         await Task.Delay(Timeout.Infinite, cut);
     }
 
-    /// <summary>A message on its way to the server, the command to hold held, and the next line's insert failed as told.</summary>
+    /// <summary>
+    /// A message on its way to the server: the command to hold held, and the finds and the next line's insert failed
+    /// as told.
+    /// </summary>
     private byte[]? Sent(byte[] message)
     {
         if (_gone) return null;
         if (TakeTheCommandToHold(message)) return Held;
+        if (FaultOfTheFind(message) is { } failing) return failing == FindFault.Stalled ? Held : null;
         if (_losingWritersUpdates && IsCommand(message, "update", WriterDocument.Collection)) return null;
         if (!IsCommand(message, "insert", AuditLineDocument.Collection)) return message;
 
@@ -351,6 +400,16 @@ internal sealed class FaultyNetwork : IAsyncDisposable
             if (_commandToHold is not { } held || !IsCommand(message, held.Command, held.Collection)) return false;
             _commandToHold = null;
             return true;
+        }
+    }
+
+    /// <summary>How a message fails as one of the finds that all fail, or nothing when it isn't one of them.</summary>
+    private FindFault? FaultOfTheFind(byte[] message)
+    {
+        lock (_gate)
+        {
+            if (_findsToFail is not { } failing) return null;
+            return IsCommand(message, "find", failing.Collection) ? failing.Fault : null;
         }
     }
 
