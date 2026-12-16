@@ -182,9 +182,9 @@ public sealed class Conversation
     }
 
     /// <summary>
-    /// Opens a turn with the messages it sends. An approved call whose result the chat never got, as a turn cut off by
-    /// a cancel, a failure or a restart leaves it, is closed first, with a result that says it may have run, so the
-    /// tool loop never runs it again; an answer an earlier turn left off the record is late from here.
+    /// Opens a turn with the messages it sends. An approved call whose result the chat never got, as a restart midway
+    /// or a whole reply that failed leaves it, is closed first, with a result that says it may have run, so the tool
+    /// loop never runs it again; an answer an earlier turn left off the record is late from here.
     /// </summary>
     internal void OpenTurn(IReadOnlyList<ChatMessage> opening)
     {

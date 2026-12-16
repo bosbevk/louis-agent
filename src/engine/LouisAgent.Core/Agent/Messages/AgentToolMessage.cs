@@ -136,6 +136,11 @@ public enum AgentToolMessage
     ApprovalInterrupted,
 
     [Description("""
+                 The turn stopped before this call's result came back, so it may or may not have run. Check what it did before making it again, and tell the person.
+                 """)]
+    CallInterrupted,
+
+    [Description("""
                  Audit unavailable. {Tool} was not run, because its call could not be recorded. Tool calls may be refused until the audit recovers.
                  """)]
     [Holes(typeof(AuditUnavailableHoles))]

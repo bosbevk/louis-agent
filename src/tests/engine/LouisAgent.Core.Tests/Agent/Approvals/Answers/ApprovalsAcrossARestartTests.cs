@@ -163,9 +163,8 @@ public class ApprovalsAcrossARestartTests
     }
 
     /// <summary>
-    /// A turn that fails after an approved call ran, its result never kept, doesn't run the call again on the chat's
-    /// next message, with no restart at all: the call is closed before the next turn, with a result that says it may
-    /// have run.
+    /// A turn that fails after an approved call ran doesn't run the call again on the chat's next message: the chat
+    /// kept what the call answered, and that is the one result the model reads.
     /// </summary>
     [Test]
     public async Task ACallWhoseTurnFailedAfterIt_IsNeverRunAgain()
@@ -183,7 +182,7 @@ public class ApprovalsAcrossARestartTests
         Assert.Multiple(() =>
         {
             Assert.That(tools.Paid, Is.EqualTo(new[] { 5 }), "the call ran again after its turn failed");
-            Assert.That(said, Has.One.Contains("may or may not have run"));
+            Assert.That(said, Is.EqualTo(new[] { "paid 5" }));
         });
     }
 

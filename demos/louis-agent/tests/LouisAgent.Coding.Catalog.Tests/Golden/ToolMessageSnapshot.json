@@ -59,6 +59,7 @@
   "BuildFailed": "FAILED (exit code <ExitCode>).",
   "BuildFailedBeforeTests": "Build failed before tests ran.\n<Build>",
   "BuildSucceeded": "Succeeded.",
+  "CallInterrupted": "The turn stopped before this call's result came back, so it may or may not have run. Check what it did before making it again, and tell the person.",
   "CardHalfRow": "Row <Number> of the card needs both its \"label\" and its \"value\".",
   "CardRefused": "Error: not shown. <Reason> Fix the card and call ShowCard again.",
   "CardRowCount": "A card shows one to six rows; this one has <Count>.",
