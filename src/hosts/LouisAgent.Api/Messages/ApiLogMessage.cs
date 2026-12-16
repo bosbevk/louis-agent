@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Api.Messages.Holes.Budgets;
+using LouisAgent.Api.Messages.Holes.Door;
 using LouisAgent.Api.Messages.Holes.Opening;
 using LouisAgent.Api.Messages.Holes.Pages;
 using LouisAgent.Api.Messages.Holes.Pairs;
@@ -80,4 +81,8 @@ public enum ApiLogMessage
     [Description("Chat {Session} can't be opened right now, so it answers as unavailable: {Reason}")]
     [Holes(typeof(StoredChatNotOpenedHoles))]
     StoredChatNotOpened,
+
+    [Description("A visitor's new chat couldn't be opened: {Reason}")]
+    [Holes(typeof(VisitorChatNotOpenedHoles))]
+    VisitorChatNotOpened,
 }

@@ -141,7 +141,7 @@ internal sealed partial class SessionHandlers(AgentHostContext host, ApiLimits l
         }
         catch (Exception ex) when (SessionOpening.IsRefusal(ex))
         {
-            return RefuseBadRequest(ex.Message);
+            return SessionErrors.NotOpened(ex.Message, caller);
         }
 
         if (!cancellationToken.IsCancellationRequested) admit?.Invoke(session.Id);
