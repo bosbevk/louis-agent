@@ -1192,7 +1192,7 @@
     "Status": "In progress",
     "Kind": "Feature",
     "Phase": "Now",
-    "Detail": "The first step of eleven: the library that speaks MCP is on its newest version, and a test holds that stopping a call stops the tool."
+    "Detail": "The first step of eleven: the library that speaks MCP is on its newest version, and a test holds that stopping a call reaches the tool that is running."
   },
   {
     "Id": "CL101",

@@ -67,7 +67,8 @@ guidance the agent itself reads. Its `[McpServerTool]` says so with the same fou
 idempotent and closed-world. The skills the agent keeps reach a client through the engine's `UseSkill`, published
 with the other tools: its description lists the approved skills, and a call reads one by name or runs it. MCP has a
 standard of its own for skills, SEP-2640, which serves a skill's files as `skill://` resources with `skills/list` and
-`skills/get`; the SDK this host is on (2.4.1) doesn't have it.
+`skills/get`. The SDK has it since 2.4.0, as an experimental package of its own,
+`ModelContextProtocol.Extensions.Skills`, which this host doesn't use.
 
 ### 4. The feeds as resources
 
@@ -162,9 +163,9 @@ by themselves. A tool only for MCP is an `[McpServerToolType]` class, registered
 The tests are in `src/tests/hosts/LouisAgent.Mcp.Tests`. They run the SDK's real client against the server's setup,
 over two in-memory pipes, and check the feeds as resources with the tools beside them. `EngineToolSyncTests` reads a
 published tool's annotations back through that client, a declared read and a declared effect, each with all four
-hints as its method gives them. `StatelessHttpCancelTests` runs this host over real HTTP, on a free port of the
-machine: a client that cancels its call makes the running tool see it, so a tool never works on for a caller who has
-gone. The key rule is core's
+hints as its method gives them. `StatelessHttpTests` runs this host over real HTTP, on a free port of the
+machine. A client that cancels its call makes the running tool see it, and the host keeps no session. The key rule is
+core's
 `HostAuth`, tested in `HostAuthTests`, and the tools it publishes are tested where they live. To try it by hand,
 [Change the MCP server](../guides/change-the-mcp-server.md#check-it-with-a-client) shows how: over HTTP, no key
 gives 401 and the right key 200.
@@ -179,6 +180,14 @@ marks `[ReadableInAudit]` is still kept readable: the packs mark the fields that
 the workspace paths, the branches, refs and remotes' names, the projects and configurations, the scripts' and docs'
 paths, the run ids and the flags that say how a call ran, each up to `Limits:Host:AuditReadableCharacters` (256 at
 most) and never one holding `://`. That is right only while the port stays on the machine.
+
+Over HTTP a slow tool is silent. On MCP's newest protocol the SDK sends the headers only with the tool's first message,
+and the tools here send none before their answer. So a client whose timeout is shorter than the tool reports a failure:
+100 seconds is the default of .NET's `HttpClient`, and a shell script or a test run may take ten minutes. The client
+sets a longer timeout ([Choose the transport](../guides/change-the-mcp-server.md#choose-the-transport)).
+
+Cancelling a call, or dropping its connection, reaches the running tool, and a tool that doesn't listen for it runs on.
+The file, git, .NET and shell tools don't, so a script they started runs to its own end or its time limit.
 
 It publishes every toolset the instance can load. A client can't choose only some, the way an API session names its
 toolsets.

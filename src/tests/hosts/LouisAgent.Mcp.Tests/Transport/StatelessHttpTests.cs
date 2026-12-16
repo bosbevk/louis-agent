@@ -1,5 +1,6 @@
 using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Hosting.Builder;
+using System.Net;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
@@ -9,11 +10,12 @@ using ModelContextProtocol.Server;
 namespace LouisAgent.Mcp.Tests.Transport;
 
 /// <summary>
-/// Over real stateless HTTP, on a port of this machine, a client that cancels a call makes the tool that is running it
-/// see its cancellation. The server is this host's own, as <see cref="McpHost"/> maps it, and the client is the SDK's.
+/// Over real HTTP, on a port of this machine, the host keeps no sessions, and a client that cancels a call makes the
+/// tool that is running it see its cancellation. The server is this host's own, as <see cref="McpHost"/> maps it, and
+/// the client is the SDK's.
 /// </summary>
 [NonParallelizable]
-public class StatelessHttpCancelTests
+public class StatelessHttpTests
 {
     /// <summary>The name of the one tool the test adds to the host: it runs until it is cancelled.</summary>
     private const string ToolName = "wait_until_cancelled";
@@ -44,35 +46,75 @@ public class StatelessHttpCancelTests
     {
         var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var sawCancellation = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var builder = WebHostOnAFreePort();
-        builder.Services.AddMcpServer().WithTools([WaitingTool(started, sawCancellation)]);
 
-        await builder.RunMcpAsync(async host =>
-        {
-            await host.StartAsync();
-            var endpoint = new Uri(((WebApplication)host).Urls.First());
-            var transport = new HttpClientTransportOptions
+        await ServeAsync(services => services.AddMcpServer().WithTools([WaitingTool(started, sawCancellation)]),
+            async endpoint =>
             {
-                Endpoint = endpoint,
-                TransportMode = HttpTransportMode.StreamableHttp,
-            };
-            using var cancelTheCall = new CancellationTokenSource();
+                using var cancelTheCall = new CancellationTokenSource();
+                await using var transport = new HttpClientTransport(OptionsFor(endpoint));
+                await using var client = await McpClient.CreateAsync(transport);
 
-            await using (var client = await McpClient.CreateAsync(new HttpClientTransport(transport)))
-            {
                 var call = client.CallToolAsync(ToolName, cancellationToken: cancelTheCall.Token).AsTask();
                 await ReachedAsync(started.Task, "the tool never started running");
 
                 await cancelTheCall.CancelAsync();
 
                 await ReachedAsync(sawCancellation.Task, "the running tool never saw the call cancelled");
-                Assert.That(async () => await call, Throws.InstanceOf<OperationCanceledException>(),
-                    "the client's call ends as cancelled");
-            }
+                Assert.That(async () => await call.WaitAsync(SignalBound),
+                    Throws.InstanceOf<OperationCanceledException>(),
+                    $"the client's call ends as cancelled, within {SignalBound.TotalSeconds} seconds");
+            });
+    }
 
+    /// <summary>
+    /// The host keeps no sessions: the client the SDK connects has no session id, and a GET to the endpoint, which only
+    /// a session would open a stream on, is refused as not allowed.
+    /// </summary>
+    [Test]
+    public async Task TheHost_KeepsNoSessions()
+    {
+        await ServeAsync(_ => { }, async endpoint =>
+        {
+            await using var transport = new HttpClientTransport(OptionsFor(endpoint));
+            await using var client = await McpClient.CreateAsync(transport);
+            using var http = new HttpClient();
+            using var get = new HttpRequestMessage(HttpMethod.Get, endpoint);
+            get.Headers.Accept.ParseAdd("text/event-stream");
+
+            using var reply = await http.SendAsync(get).WaitAsync(SignalBound);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(client.SessionId, Is.Null, "a stateless host gives the client no session id");
+                Assert.That(reply.StatusCode, Is.EqualTo(HttpStatusCode.MethodNotAllowed),
+                    "a stateless host refuses the GET that would open a session's stream");
+            });
+        });
+    }
+
+    /// <summary>
+    /// Serves the host on a free port with <paramref name="configure"/> applied to its services, starts it, runs
+    /// <paramref name="test"/> with the address it listens on, then stops it.
+    /// </summary>
+    private static async Task ServeAsync(Action<IServiceCollection> configure, Func<Uri, Task> test)
+    {
+        var builder = WebHostOnAFreePort();
+        configure(builder.Services);
+
+        await builder.RunMcpAsync(async host =>
+        {
+            await host.StartAsync();
+            await test(new Uri(((WebApplication)host).Urls.First()));
             await host.StopAsync();
         });
     }
+
+    /// <summary>The SDK client's options for talking Streamable HTTP to <paramref name="endpoint"/>.</summary>
+    private static HttpClientTransportOptions OptionsFor(Uri endpoint) => new()
+    {
+        Endpoint = endpoint,
+        TransportMode = HttpTransportMode.StreamableHttp,
+    };
 
     /// <summary>
     /// The HTTP web host the MCP server runs on, listening on a free port of this machine, open on purpose and with the
