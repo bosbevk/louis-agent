@@ -1,13 +1,13 @@
 # F11 · Usage tab, usage API and reconciliation with the bill
 
-> **Status:** planned, its own feature in the work log: F7 built the budgets and their page
+> **Status:** planned, its own feature: F7 built the budgets and their page
 > ([LouisAgent.Api.Budgets](../projects/LouisAgent.Api.Budgets.md)), not the usage view or the check against the
 > bill; this doc is its design · **Milestone:** M5 · **Depends on:** F1–F3, F6, F7
 >
 > **Spec:** [Usage §7.1–7.2, §4.4](../specs/USAGE_AND_BUDGETS.md)
 >
-> **In the work log:** merged, so its line is gone; its work is on **F7 Cost you can see and stop** under *Next*
-> ([work log](../work-log.md)) · **Replaces:** "Track token usage / cost per session" (together with F1–F3, F6, F7)
+> **Open item:** **F11 The usage tab and the ledger checked against the bill**, which waits with the bill checker
+> ([roadmap](../../../ROADMAP.md)) · **Replaces:** "Track token usage / cost per session" (together with F1–F3, F6, F7)
 
 F3 shows usage where you're working; F11 adds the overview — what was spent today and this month, where, and against
 which budgets — plus a check that louis-agent's numbers match what the provider actually bills.
@@ -70,7 +70,7 @@ reports aren't blended with other software.
 Stories' criteria pass; tests added; suites pass. Where an admin key exists: a benchmark day's ledger is within 5% of
 the provider's report (spec §9).
 
-Then finish up (see [Finishing a feature](README.md#finishing-a-feature)): move **F11** to the work log, set *Status*
+Then finish up (see [Finishing a feature](README.md#finishing-a-feature)): close **F11**'s issue, set *Status*
 to done here and in the features table, and note it in the spec's implementation map.
 
 ---

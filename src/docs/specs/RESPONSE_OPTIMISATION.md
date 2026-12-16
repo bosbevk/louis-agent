@@ -4,8 +4,8 @@
 
 ## Implementation
 
-Built as features in [docs/features/](../features/README.md); each planned one is one line in the
-[work log](../work-log.md). When a feature is done, mark it here too.
+Built as features in [docs/features/](../features/README.md); each planned one has its
+GitHub issue. When a feature is done, mark it here too.
 
 | Section | Feature | Status |
 |---|---|---|
@@ -369,5 +369,5 @@ Each step lands only if quality holds: 10/10 demo fixes confirmed by the orchest
 
 ---
 [Docs index](../README.md) · Related: [Usage, estimates and budgets](USAGE_AND_BUDGETS.md) ·
-[Work log](../work-log.md) · [How a turn works](../architecture/06-runtime-view.md) ·
+[How a turn works](../architecture/06-runtime-view.md) ·
 [How the agents and endpoints talk](../AGENT_COMMUNICATION.md)

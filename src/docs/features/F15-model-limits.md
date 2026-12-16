@@ -7,9 +7,9 @@
 > **Settings:** a name in capitals here is a setting proposed before every setting became a key of its section; when
 > the work starts, each becomes a key, a model's own under `Llm:Profiles`, a host's under `Agent` or `Limits`.
 >
-> **In the work log:** **F15 Model limits and local models, and one capability record per model** under *Next*,
-> Phase 9 of [the platform plan](../../../ROADMAP.md), taking in [F13](F13-local-models.md); F192, switching an open
-> session's model at a turn boundary, waits on it ([work log](../work-log.md))
+> **Open item:** **F15 Model limits and local models, and one capability record per model** under *Next* in the
+> [roadmap](../../../ROADMAP.md), taking in [F13](F13-local-models.md); F192, switching an open session's model at a
+> turn boundary, waits on it
 
 Every limit the agent works against is a single number today, the same for every model: F9 compacts at 120,000 tokens,
 F13's budget is a per-profile setting. But models differ. The default, Claude Haiku 5.5, has a 1M-token window and

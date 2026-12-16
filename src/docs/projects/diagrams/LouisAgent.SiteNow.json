@@ -12,10 +12,10 @@
           "text": "Open to anyone: the report, or a 503 when none was ever read." },
         { "id": "cache", "icon": "stack", "title": "The cache", "code": "NowCache",
           "text": "GitHub asked at most once in 15 minutes; the last good report kept." },
-        { "id": "github", "icon": "cloud", "title": "The GitHub round", "code": "GitHubRepo",
-          "text": "Three raw files from main, and the commits of three weeks, paged." },
+        { "id": "github", "icon": "cloud", "title": "The two sources", "code": "PlanningRepo, GitHubRepo",
+          "text": "The public work feed from main, and the commits of three weeks, paged." },
         { "id": "readers", "icon": "search", "title": "The readers", "code": "Reading/",
-          "text": "Plain functions on text: the work log, the commits, the roadmap." }
+          "text": "Plain functions that turn the feed's rows and the commits into the report." }
       ] },
       { "cards": [
         { "id": "options", "icon": "settings", "title": "One setting", "code": "Now:GitHubToken",

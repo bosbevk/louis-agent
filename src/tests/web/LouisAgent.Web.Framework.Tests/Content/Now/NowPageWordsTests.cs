@@ -23,7 +23,7 @@ public class NowPageWordsTests
     public void NoPart_HoldsAColonOrASemicolon() =>
         Assert.That(AllWords().Where(text => text.Contains(':') || text.Contains(';')), Is.Empty);
 
-    /// <summary>No part's words send a visitor to a TODO: what is open is in the work log.</summary>
+    /// <summary>No part's words send a visitor to a TODO: what is open is on the page itself.</summary>
     [Test]
     public void NoPart_NamesATodo() =>
         Assert.That(AllWords().Where(text => text.Contains("TODO", StringComparison.Ordinal)), Is.Empty);

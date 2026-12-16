@@ -65,15 +65,15 @@ you need otherwise.
 
 ## 7. What's next: plans and designs
 
-Start with the goal and the work log: the goal says what the work is for and when it's done; the work log lists
-everything open, in build order, and everything finished.
+Start with the goal and the [/now page](https://framework.louis-agent.dev/now). The goal says what the work is for and
+when it's done. The /now page is the work log: what is being built, what just landed and where it's going.
 
 | Doc | Type | Read it to… |
 |---|---|---|
 | [Goal](GOAL.md) | Explanation | See what the whole plan is for: the skills it teaches, when one counts as learned, and how the work is done |
 | [Roadmap](../../ROADMAP.md) | Plan | See where this is going: what we sell, what exists, the phases with their ids, how it earns money, the numbers and the risks |
-| [Work log](work-log.md) | Reference | See what is still open, in build order, and every feature, fix and cleanup finished, as tables: when and what, the counts done and open, and the known limitations |
-| [Features](features/README.md) | Plan | Find the feature docs still open (user stories, design and steps) and the checklist for finishing a feature; a built feature's doc is folded into its project's design doc (CL24) and its row is in the work log |
+| [Old work log](work-log.md) | Reference, history | Look up a feature, fix or cleanup finished up to December 2026: when and what. It takes no new rows |
+| [Features](features/README.md) | Plan | Find the feature docs still open (user stories, design and steps) and the checklist for finishing a feature; a built feature's doc is folded into its project's design doc (CL24) |
 | [Learning write-ups](learning/README.md) | Explanation | Read what each skill in the goal taught: what was measured before and after, the trade-offs, what didn't work |
 | [Plans](plans/README.md) | Plan | Read the roadmap and the plans being built now: what each changes from its doc, the steps and how they're checked; a done plan is deleted (the old ones are at the tag `pre-cl24`) |
 | [Fixes](fixes/README.md) | Explanation | Look up an error: what broke and why, one row per fix with its symptom and cause, and the fixes still open |

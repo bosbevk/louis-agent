@@ -1,7 +1,7 @@
 # Features: the feature docs still to build
 
 > **Plan.** The feature docs that are still open, and what to do when a feature is finished. **Elsewhere:** what is
-> next, and every finished feature, one row each, in the [work log](../work-log.md); how a
+> next and what just landed, on the [/now page](https://framework.louis-agent.dev/now); how a
 > feature is being built now in [plans/](../plans/README.md); where it is all going in the [roadmap](../../../ROADMAP.md).
 
 A feature doc says **what** to build and **why**: user stories with acceptance criteria, the design, the steps with
@@ -11,16 +11,16 @@ their tests, and a definition of done. The ten docs in this folder come from the
 
 **Most features have no doc here, and that is on purpose.** A new feature starts as a plan in
 [plans/](../plans/README.md), which says the what, the why and the how while it is built; when it is done the plan is
-deleted, what lasts moves to the project's design doc, an ADR and the write-up, and the feature keeps one row in the
-[work log](../work-log.md). The docs of the first features were folded the same way on 2026-10-29 and are at the tag
+deleted, what lasts moves to the project's design doc, an ADR and the write-up, and the feature keeps one row
+in `public-work.json`, which the [/now page](https://framework.louis-agent.dev/now) shows for three weeks. The docs of the first features were folded the same way on 2026-10-29 and are at the tag
 `pre-cl24`.
 
 ## The feature docs
 
-Each is open work, or the design of work that another feature took in. *In the work log as* names the open row to
-look for.
+Each is open work, or the design of work that another feature took in. *Open item* names the item its work
+is tracked under.
 
-| ID | Feature | Status | Spec | In the work log as |
+| ID | Feature | Status | Spec | Open item |
 |---|---|---|---|---|
 | [F6](F06-estimates.md) | Cost estimates before a run | planned | U §5 | F6 *Cost estimates before a run* |
 | [F9](F09-context-management.md) | Bounded history: clear stale tool results, compact old turns | planned | R §D | F9 *Long chats* |
@@ -34,7 +34,7 @@ look for.
 | [F28](https://github.com/bosbevk/louis-agent/blob/puls-moved-out/demos/puls/docs/features/F28-team-talk.md) | Team talk: Puls briefs its specialist in a fixed note, mood included | planned (the rest) | — | F28 *Team talk, the rest* |
 
 **The milestones** in these docs' status lines (M1 to M5, *Local*) are the order of October's plan. The
-[roadmap](../../../ROADMAP.md)'s phases replaced them on 2026-10-19, and the open row says where each doc's work sits
+[roadmap](../../../ROADMAP.md)'s phases replaced them on 2026-10-19, and the open item says where each doc's work sits
 now. The milestone table, and the demo-run benchmark that measured M1 and M2, are in
 [this page as it was](https://github.com/bosbevk/louis-agent/blob/pre-roadmap/src/docs/features/README.md) and in
 [BENCHMARKS.md at `pre-cl10`](https://github.com/bosbevk/louis-agent/blob/pre-cl10/docs/BENCHMARKS.md). Today a
@@ -69,4 +69,4 @@ numbers, so *Finishing a feature, step 9* is the write-up. A cleanup and each ch
 
 ---
 [Docs index](../README.md) · Specs: [Usage, estimates and budgets](../specs/USAGE_AND_BUDGETS.md) ·
-[Response optimisation](../specs/RESPONSE_OPTIMISATION.md) · [Work log](../work-log.md)
+[Response optimisation](../specs/RESPONSE_OPTIMISATION.md) · [/now](https://framework.louis-agent.dev/now)

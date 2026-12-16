@@ -160,7 +160,7 @@ here.
 
 `RedirectBodies` is a workaround. PuppeteerSharp leaves every redirect's body as a failed task that nothing awaits,
 so without it the runtime would report an unawaited failure once per redirect a page followed. It goes when a
-PuppeteerSharp release awaits its own (CL35, open in the work log).
+PuppeteerSharp release awaits its own (CL35, still open).
 
 ## Related docs
 

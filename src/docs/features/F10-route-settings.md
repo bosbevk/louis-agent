@@ -8,8 +8,8 @@
 > the work starts, each becomes a key. Two are built: the chat's tool rounds are `Limits:Turns:ToolRounds`, and the
 > thinking level is a model profile's `Thinking`.
 >
-> **In the work log:** **F10 Settings per role and per session** under *Later* ([work log](../work-log.md);
-> [the platform plan](../../../ROADMAP.md)) · **Replaces:** the known limitation "10 tool rounds per message"
+> **Open item:** **F10 Settings per role and per session** under *Later*
+> ([roadmap](../../../ROADMAP.md)) · **Replaces:** the known limitation "10 tool rounds per message"
 
 One set of settings serves very different work today: a quick chat, a 20-round fix and the orchestrator's triage. F10
 lets each route have its own thinking level and tool-round limit, fixed per session, so caching isn't affected.
@@ -73,7 +73,7 @@ orchestrator's model and cache policy to its route, so `RouteProfile` should be 
 Stories' criteria pass; tests added; suites pass. Benchmark: fewer continues per fix, fix rate unchanged, triage
 cheaper; numbers recorded.
 
-Then finish up (see [Finishing a feature](README.md#finishing-a-feature)): move **F10** to the work log, set *Status*
+Then finish up (see [Finishing a feature](README.md#finishing-a-feature)): close **F10**'s issue, set *Status*
 to done here and in the features table, and note it in the spec's implementation map.
 
 ---

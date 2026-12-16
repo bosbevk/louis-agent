@@ -8,9 +8,8 @@
 > **Settings:** a name in capitals here is a setting proposed before every setting became a key of its section; when
 > the work starts, each becomes a key, such as a model profile's own, under `Llm:Profiles`.
 >
-> **In the work log:** merged into [F15](F15-model-limits.md) (2026-10-19, [the platform plan](../../../ROADMAP.md):
-> most of it is sending `num_ctx`, which is F15's), so its line is gone; its work is on **F15 Model limits and local
-> models** under *Next*, Phase 9 ([work log](../work-log.md)) · **Removes the limitation:** local models get a
+> **Open item:** merged into [F15](F15-model-limits.md) (2026-10-19: most of it is sending `num_ctx`, which is
+> F15's); its work is on **F15 Model limits and local models** under *Next* ([roadmap](../../../ROADMAP.md)) · **Removes the limitation:** local models get a
 > truncated prompt (now F15's)
 
 The first ledger record from a local model (F1 step 6, `llama3.1` on Ollama) showed `input: 2050` for a one-word
@@ -91,7 +90,7 @@ request with no extra model calls. If F9 lands first, F13 reuses its clearing of
 The S4 tasks work on `llama3.1`, and no ledger record of a local turn has `input` above 2,048.
 
 Then finish up (see [Finishing a feature](README.md#finishing-a-feature)), including removing the known limitation
-from the work log and docs/CLAUDE.md.
+from the planning repository's list.
 
 ## Not in this feature
 

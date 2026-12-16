@@ -167,7 +167,7 @@ in `src/` references the site. `PackWebBoundaryTests` keeps a pack and its web v
 holds the diagram engine to asking its types. `PromptFolderTests` holds that the prompts' folder is named in one place,
 and `SkillsLayoutTests` that skill files follow the levels.
 
-The docs have their ratchets in `Docs/`: the work log, the roadmap, the write-ups, the size of what Claude loads, the
+The docs have their ratchets in `Docs/`: the feature catalogue, the size of what Claude loads, the skill files, the
 programs the guides hold, and one seam for a pack's screens. `OldWordsTests` sits there too: no file outside a few
 kept places says "specialist" or "minion", and no text a model or a person reads ever does, since the levels below
 a voice are a subagent and a lookup agent. It holds every file.
@@ -300,16 +300,15 @@ empty), `RecordingJSRuntime`, which lists every JS call, the snapshot helper and
 their own in `src/tests/web/`. The framework's sites have theirs in `src/tests/site/`.
 
 One of those is `LouisAgent.SiteNow.Tests`, for the report both sites' `/now` pages show. It reaches no network.
-`FakeGitHub` plays GitHub: it answers the raw files with copies of the repository's real work log and roadmap,
-taken on one day and kept in each reader's `Fixtures/` folder, answers the commits a page at a time, and can be told
-to fail every call. The readers' tests read those copies with the day they were taken as today, so the three-week
-window falls where it fell that day, and hold each reader to what it keeps and what it leaves. `GitHubRepoTests` hold
-the gateway: the files read from `main`, the commits paged, a spent limit read as a time to wait until, and the
+`FakeGitHub` plays GitHub's API: it answers the commits a page at a time, and can be told to fail every call.
+`FakePlanning` plays the public work feed with a few rows of its own. `PlanningRepoTests` hold the feed's reader to
+what it keeps and what it refuses, and read the published file itself, so a row it can't read fails before a merge.
+`GitHubRepoTests` hold the gateway: the commits paged, a spent limit read as a time to wait until, and the
 token sent only on the commits calls and never written into a failure. `NowCacheTests` move a fake clock, and can hold
 the fake's calls until they let them through, to hold that GitHub is asked once in 15 minutes counted from a round's
 end, that a visitor with a report kept gets it at once while one refresh runs behind, that visitors together cost
-one round, that a visitor who leaves doesn't stop it, that any failure keeps the last good report with its time and
-waits, that nothing is asked before a spent limit resets, and that with no report ever read there is none. The
+one round, that a visitor who leaves doesn't stop it, that a report is made from the feed alone when GitHub
+refuses the commits or answers with an error, that every failure waits, that nothing is asked before a spent limit resets, and that with no report ever read there is none. The
 `Hosting/` tests hold the route,
 open to anyone and answering 503 when there is no report, and `NowOptionsTests` that the token is never printed.
 
@@ -425,7 +424,7 @@ The folders of `src/tests/engine/LouisAgent.Core.Tests`, to look things up.
 | `Telemetry/` | The seam with no collector (`HostTelemetryTests`) and a turn's span (`TurnSpansTests`) |
 | `Abstractions/` | What core uses from the shared contracts: the process runner, the workspace listing, a turn's identity |
 | `Categories/` | The ratchets on the tests' marks and where they live |
-| `Docs/` | The ratchets on the docs: the work log, the roadmap, the write-ups, the guides' listings, one seam for screens, and under `Instructions/` the size of what Claude loads and the skill files |
+| `Docs/` | The ratchets on the docs: the old words, the guides' listings, one seam for screens, the feature catalogue under `Catalogue/`, and under `Instructions/` the size of what Claude loads and the skill files |
 | `Projects/` | Core's packages (`CorePackagesTests`), and `ChoicesProjectTests`: the choices' parser references nothing |
 | `Sizes/` | How big a file or a folder may be: `FileSizeTests`, `CodeLineCountTests`, `FolderSizeTests` |
 | `Layout/` | Where code lives and what it may use: `ArchitectureTests`, `SolutionLayoutTests`, `EngineAsksItsTypesTests`, and the readers' own tests, `CodeFileTests` and `ProjectFileTests` |

@@ -103,8 +103,7 @@ ask its host, the band keeps its heading and its way to `/now`, and the tiles ar
 of the report of its own; what it shows is what the host read.
 
 `/now` itself is the framework web's `LiveNowBoard` under the page's heading, given the page's words. With no report
-it says GitHub couldn't be reached and links the work log by its path, as any doc link here is, since it holds what
-is open and what landed. Its words, and the band's, are one dictionary keyed by their parts, `NowPageWords` in
+it says the live update is unavailable and to check back shortly. Its words, and the band's, are one dictionary keyed by their parts, `NowPageWords` in
 `Content/Now/`, and the board says the framework's own. How the board and the live board work is in
 [LouisAgent.Web](LouisAgent.Web.md), and where the report comes from in [LouisAgent.SiteNow](LouisAgent.SiteNow.md).
 
@@ -195,18 +194,18 @@ holds its heading, its sections in order and what it says to the repo, as the ta
 site's own page, put in as it names the area, shows in the contents registered, none of the framework's lost.
 
 The now page's tests give it a sample report (`SampleNow`) through a stand-in host. `NowPageTests` hold that the page
-draws the report in its words with each part of the board at its own address, that a refusal says GitHub couldn't be
-reached and links the records, that on the server it draws its heading and says it is reading, and that it is in the
+draws the report in its words with each part of the board at its own address, that a refusal says the live update
+is unavailable and links nothing, that on the server it draws its heading and says it is reading, and that it is in the
 menu. `NowPageWordsTests` hold that every part has its words, that none holds a colon or a semicolon, that the read
 line says the moment in the visitor's zone, and that the page's title is its menu name, then the site's.
 `OverviewPageTests` hold that the band draws the first busy tiles and links to `/now`, and that it follows the band of
 what is built on the framework.
 
 The band after it asks the question behind the framework: how AI agents are best organised. It says plainly that
-this is a belief, not a result yet, and links the roadmap's section that says how it will be measured. Its words are
+this is a belief, not a result yet, and links nothing. Its words are
 `QuestionWords` in `Content/Question/`, keyed by their parts like the band before it. `OverviewPageTests` hold that it
-follows the band of what is being built, says it is not a result yet, and links `ROADMAP.md`, which holds the
-question's section, with its experiments a row in the work log. `QuestionWordsTests` hold that every part has its
+follows the band of what is being built, says it is not a result yet, and links no doc.
+`QuestionWordsTests` hold that every part has its
 words and that none holds a colon or a semicolon.
 
 ## Limits

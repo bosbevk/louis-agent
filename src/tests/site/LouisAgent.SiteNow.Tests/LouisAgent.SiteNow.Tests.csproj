@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- The /now reader's tests: each reader is a function on text, so each is tested on a copy of the real file. -->
+  <!-- The /now reader's tests, on fakes of the feed and of GitHub, with the published feed read too. -->
   <PropertyGroup>
     <RootNamespace>LouisAgent.SiteNow.Tests</RootNamespace>
     <LangVersion>latest</LangVersion>
@@ -27,11 +27,6 @@
 
   <ItemGroup>
     <Using Include="NUnit.Framework" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <!-- Copies of the repository's real files, read by the tests beside them. -->
-    <None Update="Reading\**\Fixtures\**" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

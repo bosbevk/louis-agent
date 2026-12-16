@@ -8,9 +8,9 @@
     "nodes": [
       { "id": "fwpage", "label": "framework.louis-agent.dev\n/now and the Overview's band", "icon": "browser", "tone": "blue", "group": "browser" },
       { "id": "pubpage", "label": "louis-agent.dev\n/now, What's new", "icon": "browser", "tone": "blue", "group": "browser" },
-      { "id": "fwhost", "label": "LouisAgent.SiteFrameworkApi\n.SiteNow(NowOptions.FromEnvironment())", "icon": "server", "tone": "green", "group": "azure" },
-      { "id": "pubhost", "label": "LouisAgent.SiteApi\n.SiteNow(NowOptions.FromEnvironment())", "icon": "server", "tone": "green", "group": "azure" },
-      { "id": "raw", "label": "raw.githubusercontent.com\nwork-log.md, ROADMAP.md", "icon": "folder", "tone": "red", "shape": "data", "group": "github" },
+      { "id": "fwhost", "label": "LouisAgent.SiteFrameworkApi\n.SiteNow()", "icon": "server", "tone": "green", "group": "azure" },
+      { "id": "pubhost", "label": "LouisAgent.SiteApi\n.SiteNow()", "icon": "server", "tone": "green", "group": "azure" },
+      { "id": "raw", "label": "raw.githubusercontent.com\npublic-work.json", "icon": "folder", "tone": "red", "shape": "data", "group": "github" },
       { "id": "api", "label": "api.github.com\nthe commits on main, paged", "icon": "cloud", "tone": "red", "group": "github" }
     ],
     "edges": [

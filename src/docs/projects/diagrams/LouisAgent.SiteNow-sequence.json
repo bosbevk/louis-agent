@@ -8,7 +8,7 @@
       { "id": "P", "label": "The /now page\nLiveNowBoard", "icon": "browser", "tone": "violet" },
       { "id": "H", "label": "NowHandlers", "icon": "server", "tone": "green" },
       { "id": "C", "label": "NowCache", "icon": "stack", "tone": "green" },
-      { "id": "R", "label": "GitHubRepo", "icon": "code", "tone": "green" },
+      { "id": "R", "label": "PlanningRepo\nGitHubRepo", "icon": "code", "tone": "green" },
       { "id": "G", "label": "GitHub", "icon": "cloud", "tone": "red" }
     ],
     "steps": [
@@ -25,13 +25,13 @@
           ] } ] },
       { "step": "block", "block": "opt", "label": "the wait has run out",
         "steps": [
-          { "step": "message", "from": "C", "to": "R", "text": "ReadAsync(the last 21 days), on the cache's own token" },
-          { "step": "message", "from": "R", "to": "G", "text": "work-log.md, ROADMAP.md, raw from main" },
+          { "step": "message", "from": "C", "to": "R", "text": "the feed, and the last 21 days' commits, at the same time" },
+          { "step": "message", "from": "R", "to": "G", "text": "public-work.json, raw from main" },
           { "step": "block", "block": "loop", "label": "while a page holds 100, up to 50 pages",
             "steps": [
               { "step": "message", "from": "R", "to": "G", "text": "commits on main since the first day, the token if set" }
             ] },
-          { "step": "reply", "from": "R", "to": "C", "text": "RepositoryCopy" },
+          { "step": "reply", "from": "R", "to": "C", "text": "PlanningCopy, and the commits or why they failed" },
           { "step": "note", "over": ["C"], "text": "the report kept with the moment the round ended, and the wait counted from it" }
         ] },
       { "step": "block", "block": "opt", "label": "the visitor waited for the round",
@@ -39,7 +39,7 @@
           { "step": "reply", "from": "C", "to": "H", "text": "the new report, or none" }
         ] },
       { "step": "reply", "from": "H", "to": "P", "text": "200 with the report, or 503" },
-      { "step": "reply", "from": "P", "to": "V", "text": "the board and when it was read, or the records' links" }
+      { "step": "reply", "from": "P", "to": "V", "text": "the board and when it was read, or that there is no update now" }
     ],
     "numbered": false
   }
