@@ -1184,7 +1184,15 @@
     "Kind": "Feature",
     "Phase": "Now",
     "Children": 3,
-    "Detail": "The plan for the first part, the tools, is approved. The pictures and the security follow"
+    "Detail": "The first part, the tools, is being built. The pictures and the security follow"
+  },
+  {
+    "Id": "F36.1",
+    "Name": "F36.1 · An agent uses a server's tools",
+    "Status": "In progress",
+    "Kind": "Feature",
+    "Phase": "Now",
+    "Detail": "The first step of eleven: the library that speaks MCP is on its newest version, and a test holds that stopping a call reaches the tool that is running."
   },
   {
     "Id": "CL101",

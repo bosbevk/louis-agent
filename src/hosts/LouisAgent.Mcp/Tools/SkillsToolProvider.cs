@@ -10,9 +10,9 @@ namespace LouisAgent.Mcp.Tools;
 /// other tools.
 /// </summary>
 /// <remarks>
-/// MCP's own way for skills, SEP-2640's <c>skill://</c> resources with <c>skills/list</c>, waits for an SDK that
-/// has it; until then <c>UseSkill</c> lists the approved skills and reads one by name, so a list tool here
-/// would only repeat it.
+/// MCP's own way for skills, SEP-2640's <c>skill://</c> resources with <c>skills/list</c>, is in the SDK's
+/// experimental <c>ModelContextProtocol.Extensions.Skills</c> package, which this host doesn't use; <c>UseSkill</c>
+/// lists the approved skills and reads one by name, so a list tool here would only repeat it.
 /// </remarks>
 /// <param name="engine">The engine the server already built.</param>
 [McpServerToolType]

@@ -57,6 +57,22 @@ Any other value stops start-up with an error that names the two it takes (`McpTr
 [ADR 0024](../adr/0024-choices-are-enums.md)). Set it as `Mcp__Transport` in the environment or
 `--Mcp:Transport=http` on the command line; Docker's compose file passes its `MCP_TRANSPORT` on as `Mcp__Transport`.
 
+**Over HTTP, set the client's timeout longer than the slowest tool it calls.** On MCP's newest protocol, 2026-07-28, the
+server sends nothing back, not even the headers, until the tool has something to say. A shell script or a test run may
+take up to ten minutes, and .NET's `HttpClient` gives up after 100 seconds unless it is told otherwise. The client then
+reports a failure while the tool runs on, so calling it again starts it a second time. In .NET, hand the transport an
+`HttpClient` with a longer `Timeout`:
+
+```csharp
+var http = new HttpClient { Timeout = TimeSpan.FromMinutes(11) };
+var transport = new HttpClientTransport(options, http, ownsHttpClient: true);
+```
+
+Claude Code gives an HTTP server 60 seconds to start answering, and ends a call that says nothing for five minutes. The
+server's `timeout` in its `.mcp.json`, in milliseconds, raises both
+([its MCP page](https://code.claude.com/docs/en/mcp), [its variables](https://code.claude.com/docs/en/env-vars)). Over
+stdio there is no such wait for headers.
+
 ## Check it with a client
 
 ![Checking it with a client: start the server over HTTP and see a call without the key refused, or add it to a client over stdio and list its tools](diagrams/change-the-mcp-server-flow.svg)
