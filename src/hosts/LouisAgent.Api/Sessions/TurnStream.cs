@@ -1,7 +1,5 @@
 using LouisAgent.Api.Config.Limits;
-using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Sessions;
-using System.Globalization;
 using System.Net.ServerSentEvents;
 using System.Threading.Channels;
 using LouisAgent.Abstractions.Logging;
@@ -124,10 +122,24 @@ internal static class TurnStream
                 using (TurnAmbience.Enter(session, usage, principal, e => subSessions.Writer.TryWrite(e)))
                     next = updates.MoveNextAsync().AsTask();
 
-                while (!next.IsCompleted)
+                try
                 {
-                    await Task.WhenAny(next, subSessions.Reader.WaitToReadAsync().AsTask());
-                    while (subSessions.Reader.TryRead(out var sub)) yield return stream.SubSession(sub);
+                    while (!next.IsCompleted)
+                    {
+                        await Task.WhenAny(next, subSessions.Reader.WaitToReadAsync().AsTask());
+                        while (subSessions.Reader.TryRead(out var sub)) yield return stream.SubSession(sub);
+                    }
+                }
+                finally
+                {
+                    // Still running here only when the client left at one of those events. The engine's stream can't
+                    // be closed in the middle of a step, so the step is stopped and waited for, and then the turn is
+                    // saved and the chat let go. How it ends no longer matters: nobody is reading.
+                    if (!next.IsCompleted)
+                    {
+                        await turn.CancelAsync().ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+                        await ((Task)next).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+                    }
                 }
 
                 while (subSessions.Reader.TryRead(out var sub)) yield return stream.SubSession(sub);

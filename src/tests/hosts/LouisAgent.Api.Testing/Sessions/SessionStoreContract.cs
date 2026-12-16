@@ -1,3 +1,4 @@
+using System.Text.Json;
 using LouisAgent.Api.Sessions.Opening;
 using LouisAgent.Api.Sessions.Owners;
 using LouisAgent.Api.Sessions.Store;
@@ -107,6 +108,49 @@ internal static class SessionStoreContract
             Assert.That(saved.Turns[0].Attachments["note1.txt"], Is.EqualTo("note 1"));
             Assert.That(saved.Turns[0].Tools, Is.EqualTo(Tools));
             Assert.That(saved.LastActivity, Is.EqualTo(Opened.AddMinutes(2)));
+        });
+    }
+
+    /// <summary>
+    /// A turn whose tools ran: a failed result, a result that is a plain string with line breaks, and a result that
+    /// is JSON, as the engine puts each in the history.
+    /// </summary>
+    private static StoredTurn ToolsRanTurn() =>
+        new(1, Opened.AddMinutes(1),
+        [
+            new ChatMessage(ChatRole.User, "run them"),
+            new ChatMessage(ChatRole.Tool,
+            [
+                new FunctionResultContent("call_failed", "Error: it broke")
+                {
+                    Exception = new InvalidOperationException("it broke")
+                },
+                new FunctionResultContent("call_plain", "line one\nline two"),
+                new FunctionResultContent("call_json", JsonDocument.Parse("""{"count":2}""").RootElement.Clone()),
+            ]),
+        ],
+        new Dictionary<string, string>(), Tools);
+
+    /// <summary>
+    /// A result that failed comes back failed, a result that is a string comes back as a string, and a result that is
+    /// JSON comes back as the JSON it was, so what the model was sent is what a resumed chat sends again.
+    /// </summary>
+    public static async Task ToolResults_ComeBackAsTheyWereSent(ISessionStore store)
+    {
+        await store.SaveOpeningAsync(Opening("sess_e"));
+        await store.AppendTurnAsync("sess_e", ToolsRanTurn());
+
+        var results = (await store.LoadAsync("sess_e"))!.Turns[0].Messages[1].Contents
+            .OfType<FunctionResultContent>().ToDictionary(result => result.CallId);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(results["call_failed"].Exception, Is.Not.Null, "a failed result stays failed");
+            Assert.That(results["call_failed"].Result, Is.EqualTo("Error: it broke"));
+            Assert.That(results["call_plain"].Exception, Is.Null, "a result that worked stays one");
+            Assert.That(results["call_plain"].Result, Is.EqualTo("line one\nline two"), "a string stays a string");
+            Assert.That(results["call_json"].Result, Is.TypeOf<JsonElement>());
+            Assert.That(((JsonElement)results["call_json"].Result!).GetProperty("count").GetInt32(), Is.EqualTo(2));
         });
     }
 

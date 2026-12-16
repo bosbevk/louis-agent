@@ -135,13 +135,17 @@ one or more tools.
 
 **4. Tools run.** `FunctionInvokingChatClient` runs each call through `ToolCallGuards.InvokeAsync`, which logs it,
 runs it, and guards the result. A result over 50,000 characters is summarised by a separate model call instead of
-filling the context, as a typed record of its facts that code checks before the model reads it. A call cut off by the output limit isn't run, and the model is told to write large content in
-chunks. And an exception goes back to the model with its message, so it can correct itself.
+filling the context, as a typed record of its facts that code checks before the model reads it. A call cut off by the
+output limit isn't run, and the model is told to write large content in chunks. And an exception goes back to the model
+with its message, so it can correct itself.
 
 The result is added to the conversation and the model continues — up to 10 tool rounds per message.
 
 **5. The answer streams back** as it is written. When the stream ends, the whole turn — thinking (with its signature),
-tool calls, results and answer — is in the history, so follow-up messages have full context.
+tool calls, results and answer — is in the history, so follow-up messages have full context. A stream that ends early,
+because the model failed, you stopped it or your client went away, keeps the tool calls that were made and drops the
+half-written answer. A call whose result never came back is closed with one that says it may or may not have run, so
+the model checks before it does the same thing again.
 
 ### What each host shows
 

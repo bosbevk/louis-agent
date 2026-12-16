@@ -98,9 +98,8 @@ internal sealed class TurnRunner(
     }
 
     /// <summary>
-    /// Processes one prompt without writing to the console, allowing protocol adapters to control how the response is
-    /// transported. Tool calls made by the model are executed and recorded in <paramref name="conversation"/> along
-    /// with the final answer.
+    /// Runs one prompt and gives the reply whole, its tool calls run and recorded in <paramref name="conversation"/>
+    /// with the answer. A reply that fails or is stopped keeps nothing there, the tool calls that ran included.
     /// </summary>
     public async Task<string> ProcessAsync(Conversation conversation, string userInput,
         CancellationToken cancellationToken = default)
@@ -151,9 +150,9 @@ internal sealed class TurnRunner(
 
     /// <summary>
     /// Streaming form of <see cref="ProcessAsync"/>: yields text as the model writes it, each tool call as it is made
-    /// (<see cref="FunctionCallContent"/>) and its outcome (<see cref="FunctionResultContent"/>). The completed turn is
-    /// recorded in <paramref name="conversation"/> once the stream ends. A whole set of answers left waiting is the
-    /// engine's to send on first, kept first, before it streams the person's words here.
+    /// (<see cref="FunctionCallContent"/>) and its outcome (<see cref="FunctionResultContent"/>). Once the stream ends,
+    /// <paramref name="conversation"/> holds the whole reply, or of one that ended early its tool calls, each with a
+    /// result. A whole set of answers left waiting is the engine's to send on first, before the person's words here.
     /// </summary>
     public IAsyncEnumerable<ChatResponseUpdate> StreamAsync(Conversation conversation, string userInput,
         CancellationToken cancellationToken = default) =>
@@ -184,37 +183,34 @@ internal sealed class TurnRunner(
         var ending = new OwedEnding(owedChoice, tools, turns.EndingAsks, span);
         for (int continuation = 0; ; continuation++)
         {
-            var updates = new List<ChatResponseUpdate>();
+            // Opened before the stream, so it closes after it: whatever ends the turn early, the reply keeps what ran.
+            using var reply = new StreamedReply(conversation);
             // Read by hand: C# allows no yield inside a try with a catch, and the catch records a failure on the span.
             await using var stream = chatClient
                 .GetStreamingResponseAsync(ToolLoopHistory.From(conversation.Messages), chatOptions, cancellationToken)
                 .GetAsyncEnumerator(cancellationToken);
             while (await NextAsync(stream, span, tools, cancellationToken))
             {
-                updates.Add(stream.Current);
+                reply.Add(stream.Current);
                 yield return stream.Current;
             }
 
-            // The turn ended on a subagent's report: it's shown as it is, and no request is made to retype it.
-            if (ShownReport.In([.. updates.SelectMany(update => update.Contents)]) is { } report)
+            // The turn ended on a subagent's report: it's shown as it is, and no request is made to retype it. The
+            // chat has the whole reply first, the report in it, so a client that leaves at the report loses nothing.
+            ChatResponseUpdate? shown = null;
+            if (ShownReport.In([.. reply.Updates.SelectMany(update => update.Contents)]) is { } report)
             {
-                var shown = new ChatResponseUpdate(ChatRole.Assistant, report)
-                {
-                    MessageId = Guid.NewGuid().ToString()
-                };
-                updates.Add(shown);
-                yield return shown;
+                shown = new ChatResponseUpdate(ChatRole.Assistant, report) { MessageId = Guid.NewGuid().ToString() };
+                reply.Add(shown);
             }
 
-            conversation.AddMessages(updates);
+            reply.Complete();
+            if (shown is not null) yield return shown;
 
-            // When streaming, a tool call cut off by the output limit is dropped entirely, so the turn would just stop.
-            bool cutOff = updates.LastOrDefault(u => u.FinishReason is not null)?.FinishReason ==
-                          ChatFinishReason.Length;
             // An identity whose answers end with a tool (the guide's choices) is asked for it while it is missing, and
             // the turn fails once the asks are spent. A whole answer that owes none ends the turn.
-            string? owed = cutOff ? null : OwedEnding.Owed(updates, chatOptions, userInput);
-            if (!cutOff && owed is null) yield break;
+            string? owed = reply.IsCutOff ? null : OwedEnding.Owed(reply.Updates, chatOptions, userInput);
+            if (!reply.IsCutOff && owed is null) yield break;
 
             if (owed is not null)
             {

@@ -13,7 +13,8 @@ the tools from the request, and the short demo confirmed only 2 of 4 fixes.
 
 Nothing that was already sent is edited mid-conversation: not the system prompt, not the tool list, not earlier
 messages. A change is made by adding (a new message), not by rewriting. At the round limit the tools stay on the request
-with `tool_choice: none` (FX1); the finished turn is appended with its thinking blocks.
+with `tool_choice: none` (FX1); the finished turn is appended with its thinking blocks. A turn that ends early adds the
+tool calls that ran, and closes each call with no result as may or may not have run.
 
 ## Consequences
 
@@ -23,6 +24,9 @@ with `tool_choice: none` (FX1); the finished turn is appended with its thinking 
   an `/approve`, a `/reject` or a skill reload reaches the next chat, never the open one, and a rejected tool no longer
   runs. A chat resumed from the store sends the prompt it was saved with; when a release moved its tools, the
   provider's strategy keeps the request valid (strips the stale thinking, or asks Anthropic to drop it).
+- Amended 2026-12-16, accepted by Louis: the rule spoke only of a finished turn, and one that failed or was stopped
+  left nothing, so the model could do again what its tools had already done (FX418). A streamed turn holds to this. A
+  reply read whole that fails still keeps nothing, since the tool loop throws without handing back its messages.
 
 ## Links
 

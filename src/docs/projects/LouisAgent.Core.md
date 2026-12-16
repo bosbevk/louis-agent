@@ -103,6 +103,15 @@ result.
 
 When the turn is done, the whole turn is added to the history in one piece.
 
+A streamed turn can also end early: the provider fails, too many rounds in a row fail, the person stops it, or the
+client goes away. What its tools did still happened, so the chat keeps it. `StreamedReply` collects each reply as it
+streams. Closed before the reply is finished, it adds everything up to the last tool call or result, the finished
+rounds with their signed thinking, and leaves out what comes after: the half-written answer and half a thought. It
+leaves out a request for approval too, so nothing waits for an answer the person may never have been asked for. A
+call with no result gets one that says it may or may not have run and to check before making it again, in one message
+right after the calls. So the next message's model reads what was done and doesn't do it twice. The reply all at once,
+`ProcessPromptAsync`, has no updates to collect, so one that fails keeps none of it.
+
 Some tools end a turn on purpose. A tool marked `[EndsTurn]`, such as one that offers the person a choice or a
 form, ends the turn once it has worked. A refused call ends nothing, since the model will ask again. Such a tool
 carries the person's words itself: its parameter named `EndsTurnAttribute.Answer` (`answer`) holds the whole answer
@@ -716,12 +725,15 @@ at once still holds the set as written over, and keeps it with the turn.
 A host that keeps its chats keeps the answers before any call they approve runs. `StreamAnswersAsync` takes a
 `keepFirst` step: the engine takes the answers, hands them to the host to keep, and only then adds them to the chat
 and starts the tool loop. `StreamPromptAsync` takes the same step, since a person can answer every request and then
-write instead of going on: the whole set goes on first, kept first, and then their words. When the host can't keep them, nothing runs, nothing is remembered, and the set waits to be
-answered again. A turn cut off after an approved call ran, by a cancel, a failure of the model's next request or a
-host that stopped, can still leave a chat whose history holds the call's approval but not its result, and the tool
-loop would run such a call again. So every turn, as it opens (`Conversation.OpenTurn`), first closes each such call,
-with a result that tells the model it may or may not have run (`ApprovalAnswers.CloseInterrupted`), and no approved
-call ever runs twice, in a live chat or in one brought back after a restart.
+write instead of going on: the whole set goes on first, kept first, and then their words. When the host can't keep
+them, nothing runs, nothing is remembered, and the set waits to be answered again.
+
+A streamed turn that a cancel or a failure cuts off after an approved call ran keeps that call and its result, as
+any turn cut off does. A host whose process stopped had no chance to, and neither does a reply read whole. Either can
+leave a chat whose history holds the call's approval but not its result, and the tool loop would run such a call
+again. So every turn, as it opens (`Conversation.OpenTurn`), first closes each such call, with a result that tells the
+model it may or may not have run (`ApprovalAnswers.CloseInterrupted`), and no approved call ever runs twice, in a live
+chat or in one brought back after a restart.
 
 The library marks a request in the history it reads, so the engine never hands the tool loop its own messages.
 `ToolLoopHistory` gives it a copy of each message that holds a request or an answer, made with `FunctionCallCopy`, and
@@ -1036,7 +1048,7 @@ This part is for looking things up: every folder and file of core, and what's in
 | `Agent/AgentEngineParts.cs` | Everything an engine is made of besides its skills, its model and its settings, one record that takes the engine's limits and holds each other part's default (Fowler's Introduce Parameter Object): the builder fills it, the constructor reads it |
 | `Agent/EngineTools/EngineSkills.cs` | The engine's own skills set up in one place: the script runners, the skills folder's library the host's engines share, read when first used, the door, drafting, reload and the commands a person types |
 | `Agent/Turns/` | `TurnRunner` (one turn: the conversation started and added to, its tools and system prompt as they were at its start, the reply whole or streamed, a cut-off reply continued; it opens the turn's span (F52), made current again after every `yield` of the streamed form), `ChatPipeline` (the middleware in its order, and the summaries' client; every model request traced (OpenTelemetry, no content)), `PrinciplesFirstChatClient` (the principles first on every request of the summaries' and the tools' models), `ToolCallText` (a call's arguments on one line for the CLI and Rider), `TurnEnding` (when a tool ends the turn, and whether the person said stop), `TurnTools` (the running turn's conversation's tools, an ambient scope the guards read for the loop's final request, and the tool an answer owes while it is asked for) |
-| `Agent/Turns/Ending/` | `OwedEnding` (whether an answer still owes its identity's ending tool, a refused call of it owing it still, and the request that asks for it, up to `Limits:Turns:EndingAsks`), `OwedToolMissingException` (the turn's failure when the tool never comes) |
+| `Agent/Turns/Ending/` | `OwedEnding` (whether an answer still owes its identity's ending tool, a refused call of it owing it still, and the request that asks for it, up to `Limits:Turns:EndingAsks`), `OwedToolMissingException` (the turn's failure when the tool never comes), `StreamedReply` (one streamed reply on its way into the chat: whole when it finishes, its tool calls when the turn ends early) |
 | `Agent/Turns/Pacing/` | `PacedStream` (the stream operator `turn.Paced(clock)`: a turn's text handed out at `WordPace`'s pace in whole words, everything else in the turn's order, when `Agent:StreamPace` is on), `WaitingText` (the text not yet handed out, cut on a whole word) |
 | `Agent/EngineTools/Skills/SkillReadTools.cs` | `ReadSkill`: one of the identity's on-demand skills by its name (F129), only that identity's |
 | `Agent/EngineTools/OwnTools.cs` | The tools an engine registers itself: the clock in every session, the toolsets' objects, and the self-extension tools as the `skills` toolset, the door to the skills the agent keeps among them (F97.1) |

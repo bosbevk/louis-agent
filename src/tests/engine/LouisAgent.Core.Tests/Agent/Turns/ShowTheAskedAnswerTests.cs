@@ -38,17 +38,27 @@ public class ShowTheAskedAnswerTests
         ])),
         _ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "Retyped: " + Answer)));
 
-    /// <summary>A turn of an engine with the ask tools on a stub peer, as the asker given; all its text.</summary>
-    private static async Task<string> TurnAsync(IChatClient client, bool relays)
+    /// <summary>The agent that asks, which shows the answer whole or keeps the last word.</summary>
+    private static FakeIdentity Asker(bool relays) =>
+        new("asker", calls: ["testprod"], relaysAnswersWhole: relays);
+
+    /// <summary>An engine with the ask tools on a stub peer, for the asker given.</summary>
+    private static AgentEngine Engine(IChatClient client, FakeIdentity asker)
     {
-        var asker = new FakeIdentity("asker", calls: ["testprod"], relaysAnswersWhole: relays);
         IReadOnlyList<IAgentIdentity> identities = [asker, new FakeIdentity("testprod", voice: "testprod/voice-en")];
-        var engine = AgentEngine
+        return AgentEngine
             .CreateBuilder(new CompositeSkillProvider(), client, TestPaths.Agent(), new EngineLimits())
             .WithToolsets([
                 new AskAgentTools(Peers, identities, "the-key", new DelegationLimits(),
                     http: new HttpClient(Peer()), pairs: TestPairs.Host)
             ]).WithAudit(InMemoryAuditSink.Shared).Build();
+    }
+
+    /// <summary>A turn of the engine, as the asker given; all its text.</summary>
+    private static async Task<string> TurnAsync(IChatClient client, bool relays)
+    {
+        var asker = Asker(relays);
+        var engine = Engine(client, asker);
 
         using var _ = TurnIdentity.Use(TurnIdentity.Of(asker));
         var text = new System.Text.StringBuilder();
@@ -72,6 +82,29 @@ public class ShowTheAskedAnswerTests
         {
             Assert.That(client.Requests, Has.Count.EqualTo(1), "no request to retype it");
             Assert.That(text, Is.EqualTo("Asking testprod.\n\n" + Answer));
+        });
+    }
+
+    /// <summary>
+    /// A client that leaves as it is shown the report leaves the whole turn in the chat, the report in it once.
+    /// </summary>
+    [Test]
+    public async Task AClientLeavingAtTheReport_LeavesItInTheChatOnce()
+    {
+        var asker = Asker(relays: true);
+        var engine = Engine(Asks(), asker);
+        var chat = engine.StartConversation();
+
+        using (TurnIdentity.Use(TurnIdentity.Of(asker)))
+            await foreach (var update in engine.StreamPromptAsync(chat, "Do it"))
+                if (update.Text.Contains(Answer))
+                    break;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(chat.Messages.Skip(1).Select(message => message.Role),
+                Is.EqualTo(new[] { ChatRole.User, ChatRole.Assistant, ChatRole.Tool, ChatRole.Assistant }));
+            Assert.That(chat.Messages[^1].Text, Is.EqualTo("\n\n" + Answer));
         });
     }
 
