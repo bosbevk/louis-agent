@@ -27,6 +27,9 @@ public class ForeignOriginTests
     private const string ToolCall =
         $$$"""{"jsonrpc":"2.0","method":"tools/call","params":{"name":"{{{ToolName}}}","arguments":{}},"id":1}""";
 
+    /// <summary>How long the server may take to answer, so one that never does fails the test.</summary>
+    private static readonly TimeSpan AnswerLimit = TimeSpan.FromSeconds(30);
+
     /// <summary>A server whose key check is off on purpose.</summary>
     private static readonly (string Key, string Value)[] Open = [("Mcp:Auth", "off")];
 
@@ -41,9 +44,12 @@ public class ForeignOriginTests
 
     /// <summary>
     /// With the key check off, an <c>Origin</c> that isn't a web address of this machine is refused: another site's,
-    /// one that only starts like this machine's, one that isn't http, an empty one, or more than one.
+    /// one that only starts like this machine's, a name a network could give to another machine, one that isn't http,
+    /// an empty one, or more than one.
     /// </summary>
     [TestCase("http://evil.example")]
+    [TestCase("http://loopback")]
+    [TestCase("http://loopback:8000")]
     [TestCase("null")]
     [TestCase("http://localhost.evil.example")]
     [TestCase("http://127.0.0.1.evil.example")]
@@ -128,10 +134,12 @@ public class ForeignOriginTests
         await builder.RunMcpAsync(async host =>
         {
             await host.StartAsync();
+            using var late = new CancellationTokenSource(AnswerLimit);
             // The request is written as the server receives it: the test server's HttpClient drops an empty header.
-            var context = await ((WebApplication)host).GetTestServer().SendAsync(sent => call.WriteOn(sent.Request));
+            var context = await ((WebApplication)host).GetTestServer()
+                .SendAsync(sent => call.WriteOn(sent.Request), late.Token);
             using var body = new StreamReader(context.Response.Body);
-            answer = new Answer((HttpStatusCode)context.Response.StatusCode, await body.ReadToEndAsync());
+            answer = new Answer((HttpStatusCode)context.Response.StatusCode, await body.ReadToEndAsync(late.Token));
             await host.StopAsync();
         });
 

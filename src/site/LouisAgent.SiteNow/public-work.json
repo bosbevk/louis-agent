@@ -1,7 +1,7 @@
 [
   {
     "Id": "FX430",
-    "Name": "FX430 · A database hiccup no longer stops every tool",
+    "Name": "FX430 · A failed database read no longer stops every tool",
     "Status": "Done",
     "Kind": "Fix",
     "Completed": "2026-12-16",
@@ -9,7 +9,7 @@
   },
   {
     "Id": "FX429",
-    "Name": "FX429 · A web page can't reach an agent's tools",
+    "Name": "FX429 · Another site's page can't use a shared tool server",
     "Status": "Done",
     "Kind": "Fix",
     "Completed": "2026-12-16",
@@ -21,7 +21,7 @@
     "Status": "Done",
     "Kind": "Fix",
     "Completed": "2026-12-16",
-    "Detail": "A stopped chat could leave a script or a test run going for up to ten minutes. Now it ends within seconds, with everything it started."
+    "Detail": "A stopped chat could leave a script or a test run going for up to ten minutes. Now it ends within seconds, with the programs it started."
   },
   {
     "Id": "FX427",

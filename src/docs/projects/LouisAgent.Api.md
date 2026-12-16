@@ -215,8 +215,8 @@ cancelled turn stops the script, build or test run it is in within seconds. Any 
 stop finishes first, such as a git command, a package added to a project or a skill's script, each within its own time
 limit, and the chat stays busy that long. A call stopped half way is recorded as unknown, since it may have changed
 something, and the model is told to check before making it again. A client can leave while a subagent's work is still
-streaming, in the middle of one of the turn's steps. The turn is then cancelled and that step waited for, for as long as its tool takes, before the turn is saved and the chat takes
-its next message. Each refusal is logged with how long the running turn has gone on and whether it was already
+streaming, in the middle of one of the turn's steps. The turn is then cancelled and that step waited for, for as long as
+its tool takes, before the turn is saved and the chat takes its next message. Each refusal is logged with how long the running turn has gone on and whether it was already
 cancelled, which tells a chat that is stuck from one that is only busy. Idle sessions are dropped from memory after 4
 hours, each time a new one opens.
 

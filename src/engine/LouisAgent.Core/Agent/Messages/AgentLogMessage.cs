@@ -79,4 +79,8 @@ public enum AgentLogMessage
         """)]
     [Holes(typeof(LateAnswerNotRecordedHoles))]
     LateAnswerNotRecorded,
+
+    [Description("The audit record took no line for {Tool} ({Reason}); the model was told the audit is unavailable")]
+    [Holes(typeof(CallNotRecordedHoles))]
+    CallNotRecorded,
 }

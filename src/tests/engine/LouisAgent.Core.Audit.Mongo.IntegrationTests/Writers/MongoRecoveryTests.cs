@@ -195,17 +195,38 @@ public class MongoRecoveryTests(string setting)
 
     /// <summary>
     /// When the driver gives up on a stalled read, of the writers or of a gone writer's lines, before the host's limit
-    /// does, the open is refused the same way, writing no line, and the sink still takes calls.
+    /// does, the open is refused with the driver's reason, never the host's limit, writing no line, and the sink still
+    /// takes calls.
     /// </summary>
     [TestCase(WritersCollection)]
     [TestCase(LinesCollection)]
-    public async Task EveryFindStalled_TheDriverGivingUpFirst_StopsTheOpen_WritingNothing(string collection)
+    public async Task EveryFindStalled_TheDriverGivingUpFirst_StopsTheOpenWithItsReason_WritingNoLine(string collection)
     {
         MongoAuditStore third = await OnAStoppedClockBesideAGoneWriterAsync(
             new HostLimits { AuditLockTimeout = ShortLimit });
         _network!.StallEveryFind(collection);
 
-        await AssertTheOpenStopsWithinTheLimitAsync(third, linesBefore: 1);
+        await AssertTheOpenStopsWithItsReasonAsync(third);
+    }
+
+    /// <summary>
+    /// A server out of reach for as long as the address says the driver waits refuses the open with the driver's own
+    /// timeout, never the host's longer limit.
+    /// </summary>
+    [Test]
+    public async Task AServerOutOfReach_StopsTheOpenWithTheDriversTimeout_WritingNoLine()
+    {
+        var impatient = new MongoUrlBuilder($"{Database.Url}") { ServerSelectionTimeout = ShortLimit };
+        var store = MongoAuditStore.Create(_network!.Through(impatient.ToMongoUrl()),
+            new FakeTimeProvider(DateTimeOffset.UtcNow), new HostLimits());
+        await PlaceAGoneWritersStartAsync(store, "op-1");
+        _network.GoAwayNow();
+
+        // The first open only finds the connection cut; the second waits for a server.
+        Assert.CatchAsync<AuditUnavailableException>(() =>
+            store.OpenAsync((_, _) => throw new InvalidOperationException("no line may be made"),
+                CancellationToken.None).WaitAsync(ShortLimit * 10));
+        await AssertTheOpenStopsWithItsReasonAsync<TimeoutException>(store, "A timeout occurred after ");
     }
 
     /// <summary>
@@ -236,11 +257,16 @@ public class MongoRecoveryTests(string setting)
         await AssertTheOpenStopsWithItsReasonAsync(third);
     }
 
+    /// <summary>The store's open is refused for a connection that failed, for the driver's reason.</summary>
+    private Task AssertTheOpenStopsWithItsReasonAsync(MongoAuditStore store) =>
+        AssertTheOpenStopsWithItsReasonAsync<MongoConnectionException>(store, "An exception occurred while");
+
     /// <summary>
-    /// The store's open is refused with the driver's reason, claiming no timeout and showing no password, with the
-    /// gone writer's line still the only one and the sink still taking calls.
+    /// The store's open is refused with the driver's reason, naming no limit of the host's and showing no password,
+    /// with the gone writer's line still the only one and the sink still taking calls.
     /// </summary>
-    private async Task AssertTheOpenStopsWithItsReasonAsync(MongoAuditStore store)
+    private async Task AssertTheOpenStopsWithItsReasonAsync<TFailure>(MongoAuditStore store, string reason)
+        where TFailure : Exception
     {
         var sink = new ChainedAuditSink(store);
 
@@ -251,10 +277,11 @@ public class MongoRecoveryTests(string setting)
         Assert.Multiple(() =>
         {
             Assert.That(refused?.Message, Does.Contain("Recovery wrote no line at")
-                .And.Contain("An exception occurred while"));
+                .And.Contain($"({typeof(TFailure).Name}: {reason}"));
+            Assert.That(refused?.Message.Split('\n'), Has.Length.EqualTo(1), "the driver's stack trace came along");
             Assert.That(refused?.Message, Does.Not.Contain("within").And.Not.Contain("AuditLockTimeout"));
             Assert.That(refused?.Message, Does.Not.Contain($":{Database.Url.Password}@"));
-            Assert.That(refused?.InnerException, Is.InstanceOf<MongoConnectionException>());
+            Assert.That(refused?.InnerException, Is.InstanceOf<TFailure>());
             Assert.That(lines, Is.EqualTo(1));
             Assert.That(sink.EnsureReady, Throws.Nothing);
         });

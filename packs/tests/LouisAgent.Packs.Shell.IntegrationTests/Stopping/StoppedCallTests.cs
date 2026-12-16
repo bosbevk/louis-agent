@@ -20,6 +20,9 @@ public class StoppedCallTests
     /// <summary>Longer than any test waits, so a script that ends was stopped.</summary>
     private const int LongRun = 30;
 
+    /// <summary>How long pip may take to start and ask the package index.</summary>
+    private static readonly TimeSpan InstallStartLimit = TimeSpan.FromMinutes(1);
+
     private string _root = null!;
     private TickFile _ticks = null!;
 
@@ -58,6 +61,18 @@ public class StoppedCallTests
     public async Task AProgramTheScriptStarted_StopsWithItsCall()
     {
         var script = new AIFunctionArguments { ["script"] = $"bash -c '{TickFile.BashLoop(LongRun)}'; echo done" };
+
+        await AssertTheProgramStops(Bash(), script);
+    }
+
+    /// <summary>A program left running by one that has already ended stops with the script that began it.</summary>
+    [Test]
+    public async Task AProgramWhoseParentHasEnded_StopsWithItsCall()
+    {
+        var script = new AIFunctionArguments
+        {
+            ["script"] = $"(({TickFile.BashLoop(LongRun)}) > /dev/null 2>&1 &); sleep {LongRun}"
+        };
 
         await AssertTheProgramStops(Bash(), script);
     }
@@ -107,7 +122,8 @@ public class StoppedCallTests
         var packages = new AIFunctionArguments { ["packages"] = "six" };
 
         using var call = new StartedCall(Python(nameof(PythonTools.PythonInstallPackages), interpreters), packages);
-        using var asked = await silentIndex.AcceptSocketAsync();
+        using var asked = await call.WaitWhileRunningAsync(late => silentIndex.AcceptSocketAsync(late).AsTask(),
+            InstallStartLimit);
 
         await call.AssertStopsAsync();
     }

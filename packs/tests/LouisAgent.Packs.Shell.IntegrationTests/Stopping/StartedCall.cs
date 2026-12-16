@@ -24,6 +24,31 @@ internal sealed class StartedCall : IDisposable
     public static AIFunction FunctionOf(object tools, string tool) =>
         AgentCatalog.FunctionOf(tools.GetType().GetMethod(tool)!, _ => tools);
 
+    /// <summary>
+    /// What the call is waited on to do while it runs. The test fails with the call's own answer when it ends first,
+    /// and when the limit passes.
+    /// </summary>
+    public async Task<T> WaitWhileRunningAsync<T>(Func<CancellationToken, Task<T>> waitFor, TimeSpan limit)
+    {
+        using var over = new CancellationTokenSource(limit);
+        Task<T> came = waitFor(over.Token);
+        await Task.WhenAny(came, _answer);
+
+        // Ends the wait when it is still pending, and changes nothing once what was waited for came.
+        await over.CancelAsync();
+        try
+        {
+            return await came;
+        }
+        catch (OperationCanceledException)
+        {
+            string why = _answer.IsCompleted
+                ? $"the call ended first: {await _answer}"
+                : $"what the call was waited on for didn't come within {limit.TotalSeconds:0} s";
+            throw new AssertionException(why);
+        }
+    }
+
     /// <summary>Stops the call, and checks that it ends as stopped, in time.</summary>
     public async Task AssertStopsAsync()
     {

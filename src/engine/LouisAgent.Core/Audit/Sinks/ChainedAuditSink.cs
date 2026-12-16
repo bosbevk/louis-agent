@@ -132,8 +132,8 @@ public sealed class ChainedAuditSink(IAuditStore store) : IAuditSink
         }
         catch (AuditUnavailableException)
         {
-            // Stopped before anything was written: by an earlier failure while this one waited in the store, or by a
-            // writer recovery can't decide on.
+            // Stopped before anything was sent: by an earlier failure while this one waited in the store, by a read of
+            // the store that failed or got no answer in time, or by a writer recovery can't decide on.
             throw;
         }
         catch (Exception failure)

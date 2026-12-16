@@ -191,8 +191,9 @@ public class LostAnswerTests(string setting)
     }
 
     /// <summary>
-    /// When the driver gives up on a stalled read of the end before the host's limit does, the line is refused the
-    /// same way, nothing is written, and the next line goes in once the server answers again.
+    /// When the driver gives up on a stalled read of the end before the host's limit does, the line is refused with the
+    /// driver's reason, never the host's limit, nothing is written, and the next line goes in once the server answers
+    /// again.
     /// </summary>
     [Test]
     public async Task EveryReadOfTheEndStalled_TheDriverGivingUpFirst_RefusesTheLine_AndTheNextOneGoesIn()
@@ -206,7 +207,9 @@ public class LostAnswerTests(string setting)
         long lines = await Database.Lines.CountDocumentsAsync(Filter.Empty);
         Assert.Multiple(() =>
         {
-            Assert.That(refused?.Message, Does.Contain("found no place at the record's end within 00:00:02"));
+            Assert.That(refused?.Message, Does.Contain("wasn't written: the line at its end couldn't be read")
+                .And.Contain("An exception occurred while"));
+            Assert.That(refused?.Message, Does.Not.Contain("within").And.Not.Contain("AuditLockTimeout"));
             Assert.That(refused?.InnerException, Is.InstanceOf<MongoConnectionException>());
             Assert.That(lines, Is.Zero);
             Assert.That(sink.EnsureReady, Throws.Nothing);

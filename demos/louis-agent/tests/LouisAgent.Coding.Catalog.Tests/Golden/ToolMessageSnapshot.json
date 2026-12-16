@@ -230,6 +230,7 @@
   "ProcessExitCode": "Exit code: <ExitCode>",
   "ProcessStartFailed": "Error running <Program>: <Reason>",
   "ProgramKilled": "Program was still running after <Seconds>s and was killed.",
+  "ProgramNotStopped": "Error: <Program> ran past its time, and it or a program it started could not be stopped. It may still be running and changing files; check before running it again. The end of what it printed: <Output>",
   "PythonNotInstalled": "Python 3 is not installed or not on PATH. Install it (https://www.python.org/downloads/ or 'winget install Python.Python.3.12'), or set Agent:Scripts:PythonPath to the interpreter. On Windows, the 'python' Microsoft Store alias does not count as an install.",
   "QueryEmpty": "SearchDocs needs some text to look for.",
   "QuoteEmpty": "Error: give the exact words to look for: the quote is empty.",

@@ -21,7 +21,8 @@ public interface IAuditStore
 
     /// <summary>
     /// Appends the line made after the store's own end, flushed, and throws when it can't; a cancellation comes only
-    /// before anything is written.
+    /// before anything is written. An <see cref="AuditUnavailableException"/> means nothing was sent, so the record
+    /// goes on, and any other failure stops it for good.
     /// </summary>
     Task AppendAsync(Func<ChainTip, AuditLine> lineAfter, CancellationToken cancellationToken);
 

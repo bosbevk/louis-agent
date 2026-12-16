@@ -145,25 +145,21 @@ internal sealed class MongoRecovery
         }
         catch (Exception failure) when (DatabaseFailure.ComesFromTheDatabase(failure))
         {
-            throw DatabaseFailure.RanOutOfTime(failure) ? TimedOut(failure) : Failed(failure);
+            throw Failed(failure);
         }
     }
 
-    /// <summary>
-    /// The refusal of an open whose reads weren't answered in time, with the driver's error when it was the driver that
-    /// gave up.
-    /// </summary>
-    private AuditUnavailableException TimedOut(Exception? gaveUp = null)
+    /// <summary>The refusal of an open whose reads weren't answered within the host's limit.</summary>
+    private AuditUnavailableException TimedOut()
     {
         var timedOut = new RecoveryTimedOutHoles(_where, _wait);
-        return new AuditUnavailableException(MessageText.Format(MongoAuditErrorMessage.RecoveryTimedOut, timedOut),
-            gaveUp);
+        return new AuditUnavailableException(MessageText.Format(MongoAuditErrorMessage.RecoveryTimedOut, timedOut));
     }
 
     /// <summary>The refusal of an open the database failed, for the driver's reason.</summary>
     private AuditUnavailableException Failed(Exception failure)
     {
-        var failed = new RecoveryFailedHoles(_where, failure.Message);
+        var failed = new RecoveryFailedHoles(_where, DatabaseFailure.Describe(failure));
         return new AuditUnavailableException(MessageText.Format(MongoAuditErrorMessage.RecoveryFailed, failed),
             failure);
     }

@@ -47,6 +47,10 @@ internal static class McpOriginGate
 
         // The scheme is checked too, since .NET calls a file's address loopback as well.
         bool isWebAddress = address.Scheme == Uri.UriSchemeHttp || address.Scheme == Uri.UriSchemeHttps;
-        return isWebAddress && address.IsLoopback;
+
+        // .NET reads the name "loopback" as localhost, though a network could give that name to another machine. So the
+        // origin must also be written the way .NET writes it back, as a browser's is: a scheme, a host and a port.
+        bool isAsWritten = origin == address.GetLeftPart(UriPartial.Authority);
+        return isWebAddress && isAsWritten && address.IsLoopback;
     }
 }

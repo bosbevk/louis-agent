@@ -12,7 +12,15 @@ namespace LouisAgent.Abstractions.Tools;
 /// </summary>
 public static class ProcessRunner
 {
-    /// <summary>How a run ended: its exit code, everything it printed, and whether it ran out of time.</summary>
+    /// <summary>
+    /// How much of its output the answer about a program that may still run quotes, so that a tool which keeps only the
+    /// end of an answer keeps its first words too.
+    /// </summary>
+    private const int NotStoppedTail = 2000;
+
+    /// <summary>
+    /// How a run ended: its exit code, everything it printed, and whether it ran out of time and was killed.
+    /// </summary>
     public sealed record Result(int ExitCode, string Output, bool TimedOut);
 
     /// <summary>Splits a command-line string on spaces, honouring double quotes.</summary>
@@ -86,8 +94,8 @@ public static class ProcessRunner
 
     /// <summary>
     /// Runs a program with these arguments, as its account's user and without the host's secrets, and brings back
-    /// its exit code and output. A run past its time, or stopped by its caller, is killed with every process it
-    /// started that can still be found.
+    /// its exit code and output. A run past its time, or stopped by its caller, is killed with every process it started
+    /// that can still be found, and the output says so when one past its time may still run.
     /// </summary>
     /// <param name="fileName">The program.</param>
     /// <param name="args">Its arguments, each passed as it is.</param>
@@ -147,9 +155,16 @@ public static class ProcessRunner
             // Not waited for: a child that never reads its input would hold the write past the limit.
             _ = WriteInputAsync(process.StandardInput, standardInput);
 
-            bool ended = tree.WaitOrStop(timeout, cancellationToken);
-            if (!ended) cancellationToken.ThrowIfCancellationRequested();
-            lock (gate) return new Result(ended ? process.ExitCode : -1, output.ToString(), TimedOut: !ended);
+            TreeEnd end = tree.WaitOrStop(timeout, cancellationToken);
+            if (end != TreeEnd.Ended) cancellationToken.ThrowIfCancellationRequested();
+            string printed;
+            lock (gate) printed = output.ToString();
+            return end switch
+            {
+                TreeEnd.Ended => new Result(process.ExitCode, printed, TimedOut: false),
+                TreeEnd.Stopped => new Result(-1, printed, TimedOut: true),
+                _ => DescribeNotStopped(fileName, printed)
+            };
         }
         // A stop by the caller is the caller's, and always comes through.
         catch (Exception ex) when (ex is not OperationCanceledException)
@@ -157,6 +172,16 @@ public static class ProcessRunner
             var failed = new ProcessStartFailedHoles(fileName, ex.Message);
             return new Result(-1, MessageText.Format(ToolMessage.ProcessStartFailed, failed), TimedOut: false);
         }
+    }
+
+    /// <summary>
+    /// The result of a run past its time that couldn't be stopped whole. It isn't marked as timed out, since every
+    /// tool tells the model that such a run was killed.
+    /// </summary>
+    private static Result DescribeNotStopped(string program, string printed)
+    {
+        var notStopped = new ProgramNotStoppedHoles(program, Tail(printed, NotStoppedTail));
+        return new Result(-1, MessageText.Format(ToolMessage.ProgramNotStopped, notStopped), TimedOut: false);
     }
 
     /// <summary>

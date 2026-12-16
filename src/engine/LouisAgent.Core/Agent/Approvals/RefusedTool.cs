@@ -31,15 +31,16 @@ internal sealed class RefusedTool(AIFunction inner, DecisionKind reason) : Deleg
         // A refusal the record can't take is still a refusal, and the model reads that the audit is unavailable: a
         // tool with no audit around it has no record to write to, so it answers the same.
         if (AuditedTool.Inside(InnerFunction) is not { } audit)
-            return Unrecorded();
+            return DescribeUnrecorded();
 
         try
         {
             await audit.DecideAsync(reason, AuditedTool.ModelCallId, request: null, arguments, cancellationToken);
         }
-        catch (AuditUnavailableException)
+        catch (AuditUnavailableException failure)
         {
-            return Unrecorded();
+            audit.WarnNotRecorded(failure);
+            return DescribeUnrecorded();
         }
 
         var refused = new ToolRefusedHoles(Name);
@@ -47,7 +48,7 @@ internal sealed class RefusedTool(AIFunction inner, DecisionKind reason) : Deleg
     }
 
     /// <summary>Tells the model the refusal couldn't be recorded, so the audit is unavailable.</summary>
-    private string Unrecorded()
+    private string DescribeUnrecorded()
     {
         var unrecorded = new AuditUnavailableHoles(Name);
         return MessageText.Format(AgentToolMessage.AuditUnavailable, unrecorded);

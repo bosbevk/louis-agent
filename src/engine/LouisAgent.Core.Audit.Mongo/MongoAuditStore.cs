@@ -211,15 +211,10 @@ public sealed class MongoAuditStore : IAuditStore
         throw new InvalidDataException(MessageText.Format(MongoAuditErrorMessage.EndNotALine, notALine));
     }
 
-    /// <summary>
-    /// The refusal of a line whose end the database didn't give: out of time when the driver gave up waiting before
-    /// the host's limit did, and otherwise for the driver's reason.
-    /// </summary>
+    /// <summary>The refusal of a line whose end the database didn't give, for the driver's reason.</summary>
     private AuditUnavailableException EndUnread(Exception unread)
     {
-        if (DatabaseFailure.RanOutOfTime(unread)) return _placer.TimedOut(unread);
-
-        var endUnread = new EndUnreadHoles(Where, unread.Message);
+        var endUnread = new EndUnreadHoles(Where, DatabaseFailure.Describe(unread));
         return new AuditUnavailableException(MessageText.Format(MongoAuditErrorMessage.EndUnread, endUnread), unread);
     }
 

@@ -91,10 +91,11 @@ lasting hash key doesn't start. Over stdio there's no key, because the client st
 itself as its own child process.
 
 With a key or without one, a web page on another site gets no answer. A browser names the page a request comes from in
-its `Origin` header, and the server refuses with 403 any request whose `Origin` isn't an address of this machine, before
-it looks at the key. Without that, a page could point its own name at `127.0.0.1` and have a visitor's browser call the
-tools of a server left open there, which is called DNS rebinding; MCP asks every server to check the header for this
-reason. A program sends no `Origin`, so a client such as Claude Code, or another container, is not touched by it.
+its `Origin` header, and the server refuses with 403 any request whose `Origin` isn't `localhost` or a loopback
+address such as `127.0.0.1`, before it looks at the key. A page this machine serves under its network name is refused
+too. Without the check, a page could point its own name at `127.0.0.1` and have a visitor's browser call the tools of a
+server left open there, which is called DNS rebinding; MCP asks every server to check the header for this reason. A
+program sends no `Origin`, so a client such as Claude Code, or another container, is not touched by it.
 
 *Decided in:* FX18.
 
