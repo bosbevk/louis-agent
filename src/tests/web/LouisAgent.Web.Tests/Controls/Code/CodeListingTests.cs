@@ -78,7 +78,7 @@ public class CodeListingTests
     /// question, so the agent explains the code the visitor sees.
     /// </summary>
     [Test]
-    public void ItsAsk_PutsTheCodeToTheAgent()
+    public async Task ItsAsk_PutsTheCodeToTheAgent()
     {
         using var ctx = Context();
         var door = new GuideDoor();
@@ -92,7 +92,7 @@ public class CodeListingTests
             .Add(l => l.Language, "csharp")
             .Add(l => l.Code, program));
         var ask = cut.Find("figure.code-listing figcaption button.code-ask");
-        ask.Click();
+        await ask.ClickAsync();
 
         Assert.Multiple(() =>
         {

@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using LouisAgent.Core.Tests.Ratchets;
 
 namespace LouisAgent.Core.Tests.Layout;
 
@@ -45,21 +46,23 @@ public partial class PagesHoldNoHtmlTests
     [Test]
     public void NoPageOrView_HoldsHtml_UnlessStillPending()
     {
-        var pending = Pending();
+        var pending = RatchetList.From(PendingFile);
         var holding = HoldingHtml();
 
         Assert.Multiple(() =>
         {
-            Assert.That(holding.Except(pending), Is.Empty,
+            Assert.That(pending.FindUnlisted(holding), Is.Empty,
                 "a page or view with HTML: draw it with the framework's controls (ADR 0125)");
-            Assert.That(pending.Except(holding), Is.Empty, "holds no HTML any more: take it off the list");
+            Assert.That(pending.FindStale(holding), Is.Empty, "holds no HTML any more: take it off the list");
         });
     }
 
     /// <summary>The list names only real files, and none of the controls, which may hold HTML.</summary>
     [Test]
     public void ThePendingList_NamesNoControl() =>
-        Assert.That(Pending().Where(file => file.StartsWith(Controls, StringComparison.Ordinal)), Is.Empty);
+        Assert.That(
+            RatchetList.From(PendingFile).Files.Where(file => file.StartsWith(Controls, StringComparison.Ordinal)),
+            Is.Empty);
 
     /// <summary>Every page and view outside the controls whose text holds an HTML tag, repo-relative.</summary>
     private static HashSet<string> HoldingHtml() =>
@@ -69,13 +72,6 @@ public partial class PagesHoldNoHtmlTests
             .Where(file => !file.Contains("/bin/") && !file.Contains("/obj/"))
             .Where(file => !file.StartsWith(Controls, StringComparison.Ordinal))
             .Where(file => RazorComment().Replace(File.ReadAllText(Path.Combine(TestPaths.RepoRoot, file)), "") is var
-                               text && HtmlTag().IsMatch(text) && !text.Contains("<html", StringComparison.Ordinal))
+                text && HtmlTag().IsMatch(text) && !text.Contains("<html", StringComparison.Ordinal))
             .ToHashSet();
-
-    /// <summary>The files the list still names.</summary>
-    private static HashSet<string> Pending() =>
-        File.Exists(PendingFile)
-            ? File.ReadAllLines(PendingFile).Select(line => line.Trim())
-                .Where(line => line.Length > 0 && !line.StartsWith('#')).ToHashSet()
-            : [];
 }

@@ -1,6 +1,6 @@
-# The C# files that still call bUnit's WaitForAssertion. Read by WaitForAssertionTests. A file leaves when it is
-# next touched and no longer calls it, and none is added. To make the list again, empty it and run the test: its
-# failure names every file to list.
+# The C# files that still call bUnit's WaitForAssertion or WaitForAssertionAsync. Read by WaitForAssertionTests. A
+# file leaves when it is next touched and no longer calls either, and none is added. To make the list again, empty
+# it and run the test: its failure names every file to list.
 demos/louis-agent/tests/LouisAgent.CodeReview.Tests/Pages/ChatPageTests.cs
 demos/louis-agent/tests/LouisAgent.CodeReview.Tests/Pages/SiteRoutesTests.cs
 demos/starter/tests/LouisAgent.Starter.Tests/StarterSiteTests.cs

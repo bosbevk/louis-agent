@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using LouisAgent.Core.Tests.Ratchets;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 
@@ -55,14 +56,14 @@ public partial class CommentsSayWhatIsTests
     [Test]
     public void NoComment_NamesAnId_UnlessStillPending()
     {
-        var pending = Pending();
+        var pending = RatchetList.From(PendingFile);
         var naming = NamingAnId();
 
         Assert.Multiple(() =>
         {
-            Assert.That(naming.Except(pending), Is.Empty,
+            Assert.That(pending.FindUnlisted(naming), Is.Empty,
                 "a comment names an id: say what the code is, the history is the commit's (ADR 0050)");
-            Assert.That(string.Join('\n', pending.Except(naming).Order()), Is.Empty,
+            Assert.That(string.Join('\n', pending.FindStale(naming)), Is.Empty,
                 "names no id any more: take it off the list");
         });
     }
@@ -110,11 +111,4 @@ public partial class CommentsSayWhatIsTests
 
     /// <summary>Every C# file in the repo, what a build wrote left out.</summary>
     private static IEnumerable<(string Path, string Text)> Sources() => ProjectSources.Of("");
-
-    /// <summary>The files the list still names.</summary>
-    private static HashSet<string> Pending() =>
-        File.Exists(PendingFile)
-            ? File.ReadAllLines(PendingFile).Select(line => line.Trim())
-                .Where(line => line.Length > 0 && !line.StartsWith('#')).ToHashSet()
-            : [];
 }

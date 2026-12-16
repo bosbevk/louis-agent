@@ -114,7 +114,8 @@ visitor started. A round they started themselves runs on and answers them.
 A round never runs on a visitor's cancellation. It runs on a token the cache owns, so a visitor who closes the tab
 can't cut the round off part way and leave the next visitor to start it all again. Each call is still bounded by
 the client's own timeout, and only the cache going away stops a round, when the host disposes it. A round stopped
-that way ends there: it logs nothing and sets no wait, since the cache is going and GitHub didn't fail.
+that way ends there: it logs nothing and sets no wait, since the cache is going and GitHub didn't fail. Only when one
+source had already failed by itself is that failure still logged.
 
 The two sources don't weigh the same when one fails. The feed is the report, so when it can't be read the round
 fails, and the last good report stays as it was. The commits only add the days. So when they alone fail, the round
@@ -331,9 +332,10 @@ while a round is still out. They hold one round in fifteen minutes, the report m
 the feed alone when GitHub refuses the commits, answers with an error or times out, the last good report kept when the
 feed fails, no call before the limit's reset and one after it, the feed's failure setting the wait when both fail, and
 no report when none was ever read. They hold the refresh behind a kept report: a visitor past the wait answered at
-once while GitHub is still answering, and many such visitors starting one refresh. They hold the one round too, two visitors with no report
-costing one round, and that a visitor who leaves doesn't stop the round. A server error, a timeout and a failure
-nobody planned for each set the wait. A round that takes longer than fifteen minutes counts its wait from its end.
+once while GitHub is still answering, and many such visitors starting one refresh. They hold the one round too, two
+visitors with no report costing one round, and that a visitor who leaves doesn't stop the round. A server error, a
+timeout and a failure nobody planned for each set the wait. A round that takes longer than fifteen minutes counts its
+wait from its end.
 
 `NowCacheDisposalTests` hold how the cache is let go. Disposing it stops a refresh still out, and waits for a first
 read still out, whose visitor then gets no report rather than an error; the fake there holds its answer past the

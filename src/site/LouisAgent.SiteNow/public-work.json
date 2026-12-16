@@ -1,19 +1,19 @@
 [
   {
-    "Id": "FX426",
-    "Name": "FX426 · Tests stop failing for no reason",
-    "Status": "Done",
-    "Kind": "Fix",
-    "Completed": "2026-12-16",
-    "Detail": "Some tests could fail though nothing was wrong. No new test can wait that way, and the old ones go as we touch them."
-  },
-  {
     "Id": "FX427",
     "Name": "FX427 · A test no longer reads old copies of the code",
     "Status": "Done",
     "Kind": "Fix",
     "Completed": "2026-12-16",
     "Detail": "Old copies of the code on a developer's computer made one test fail every time, which hid a real mistake."
+  },
+  {
+    "Id": "FX426",
+    "Name": "FX426 · Tests that can fail for no reason are on the way out",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-16",
+    "Detail": "Some tests could fail though nothing was wrong. No new test file can wait that way, and the old ones go as we touch them."
   },
   {
     "Id": "FX425",

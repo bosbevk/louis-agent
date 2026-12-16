@@ -3,8 +3,8 @@ using LouisAgent.Testing.Repository;
 namespace LouisAgent.Core.Tests;
 
 /// <summary>
-/// A project's own C# files, for the rule tests that read source as text. Two of them listed a project's files
-/// the same way, so the listing is here once (ADR 0123).
+/// A project's own C# files, read as text, for the rule tests that look at source. Every such test asks here, so
+/// each lists the files the same way (ADR 0123).
 /// </summary>
 internal static class ProjectSources
 {

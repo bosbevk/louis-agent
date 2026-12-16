@@ -1,22 +1,27 @@
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using LouisAgent.Core.Tests.Ratchets;
 
 namespace LouisAgent.Core.Tests.Waiting;
 
 /// <summary>
-/// A test never retries an assertion with bUnit's <c>WaitForAssertion</c>: NUnit keeps a failed assert on the test
-/// even when a later try passes, so the retry cannot save it. A file that still does is on the list.
+/// A test never retries an assertion with bUnit's <c>WaitForAssertion</c> or <c>WaitForAssertionAsync</c>: NUnit
+/// keeps a failed assert on the test even when a later try passes, so the retry cannot save it. A file that still
+/// does is on the list.
 /// </summary>
 /// <remarks>
-/// A ratchet, as <see cref="Comments.CommentsSayWhatIsTests"/> is: the files that still call it are listed in
-/// <c>WaitForAssertion.pending.txt</c>; a new one fails, and a listed one that no longer calls it fails too, so the
-/// list can only shrink. A file leaves the list when it is next touched. To make the list again, empty it and run
-/// the test: its failure names every file to list.
+/// A ratchet, as <see cref="Comments.CommentsSayWhatIsTests"/> is: the files that still call either are listed in
+/// <c>WaitForAssertion.pending.txt</c>; a new one fails, and a listed one that no longer calls either fails too, so
+/// the list can only shrink. A file leaves the list when it is next touched. To make the list again, empty it and
+/// run the test: its failure names every file to list.
 /// </remarks>
 public class WaitForAssertionTests
 {
-    /// <summary>The list of files that still call it, beside this test.</summary>
+    /// <summary>The names of bUnit's retry, the blocking one and the awaited one.</summary>
+    private static readonly string[] RetryNames = ["WaitForAssertion", "WaitForAssertionAsync"];
+
+    /// <summary>The list of files that still call either, beside this test.</summary>
     private static readonly string PendingFile = Path.Combine(TestPaths.RepoRoot,
         "src/tests/engine/LouisAgent.Core.Tests/Waiting/WaitForAssertion.pending.txt");
 
@@ -31,14 +36,14 @@ public class WaitForAssertionTests
     [Test]
     public void NoFile_CallsWaitForAssertion_UnlessStillPending()
     {
-        var pending = Pending();
+        var pending = RatchetList.From(PendingFile);
         var calling = FilesCalling();
 
         Assert.Multiple(() =>
         {
-            Assert.That(Unlisted(calling, pending), Is.Empty, WhatToDo);
-            Assert.That(string.Join('\n', Stale(calling, pending)), Is.Empty,
-                "no longer calls WaitForAssertion: take it off the list");
+            Assert.That(pending.FindUnlisted(calling), Is.Empty, WhatToDo);
+            Assert.That(string.Join('\n', pending.FindStale(calling)), Is.Empty,
+                "no longer calls WaitForAssertion or WaitForAssertionAsync: take it off the list");
         });
     }
 
@@ -48,6 +53,8 @@ public class WaitForAssertionTests
     [TestCase("void T() { cut.WaitForAssertion<int>(Check); }")]
     [TestCase("void T() { WaitForAssertion<string>(Check, TimeSpan.Zero); }")]
     [TestCase("void T() { cut?.WaitForAssertion(Check); }")]
+    [TestCase("async Task T() { await cut.WaitForAssertionAsync(() => Check()); }")]
+    [TestCase("async Task T() { await WaitForAssertionAsync(Check); }")]
     public void ACall_IsFound_WhateverItsShape(string source) =>
         Assert.That(Calls(source), Is.True);
 
@@ -57,39 +64,17 @@ public class WaitForAssertionTests
     [TestCase("const string Text = \"cut.WaitForAssertion(Check)\";")]
     [TestCase("void T() { cut.WaitForAssertionLater(Check); }")]
     [TestCase("void T() { var name = nameof(WaitForAssertion); }")]
+    [TestCase("void T() { cut.WaitForAssertionAsyncLater(Check); }")]
     public void ACommentAStringOrAnotherName_IsNotACall(string source) =>
         Assert.That(Calls(source), Is.False);
 
-    /// <summary>A file that calls it and is not listed is reported, and a listed one that does not is stale.</summary>
-    [Test]
-    public void TheList_IsCheckedBothWays()
-    {
-        var calling = new[] { "a/Listed.cs", "a/New.cs" };
-        var pending = new HashSet<string>
-        {
-            "a/Listed.cs",
-            "a/Gone.cs"
-        };
-
-        Assert.Multiple(() =>
-        {
-            Assert.That(Unlisted(calling, pending), Is.EqualTo(new[] { "a/New.cs" }));
-            Assert.That(Stale(calling, pending), Is.EqualTo(new[] { "a/Gone.cs" }));
-        });
-    }
-
-    /// <summary>The files that call it and are not on the list.</summary>
-    private static string[] Unlisted(IEnumerable<string> calling, ISet<string> pending) =>
-        [.. calling.Where(file => !pending.Contains(file)).Order(StringComparer.Ordinal)];
-
-    /// <summary>The listed files that do not call it any more.</summary>
-    private static string[] Stale(IEnumerable<string> calling, ISet<string> pending) =>
-        [.. pending.Except(calling).Order(StringComparer.Ordinal)];
-
-    /// <summary>Whether the source has a call named <c>WaitForAssertion</c>, read by the C# parser.</summary>
+    /// <summary>
+    /// Whether the source has a call named <c>WaitForAssertion</c> or <c>WaitForAssertionAsync</c>, read by the C#
+    /// parser.
+    /// </summary>
     private static bool Calls(string text) =>
         CSharpSyntaxTree.ParseText(text).GetRoot().DescendantNodes().OfType<InvocationExpressionSyntax>()
-            .Any(call => NameCalled(call.Expression) == "WaitForAssertion");
+            .Any(call => RetryNames.Contains(NameCalled(call.Expression)));
 
     /// <summary>The name a call goes by, with or without a receiver and type arguments.</summary>
     private static string NameCalled(ExpressionSyntax expression) =>
@@ -105,11 +90,4 @@ public class WaitForAssertionTests
     /// <summary>Every C# file in the repo that calls it, repo-relative.</summary>
     private static HashSet<string> FilesCalling() =>
         [.. ProjectSources.Of("").Where(source => Calls(source.Text)).Select(source => source.Path)];
-
-    /// <summary>The files the list still names.</summary>
-    private static HashSet<string> Pending() =>
-        File.Exists(PendingFile)
-            ? File.ReadAllLines(PendingFile).Select(line => line.Trim())
-                .Where(line => line.Length > 0 && !line.StartsWith('#')).ToHashSet()
-            : [];
 }
