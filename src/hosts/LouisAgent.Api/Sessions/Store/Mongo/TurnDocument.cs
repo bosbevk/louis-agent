@@ -1,4 +1,3 @@
-using System.Text.Json;
 using LouisAgent.Api.Sessions.Store.Records;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Tools;
@@ -10,7 +9,8 @@ namespace LouisAgent.Api.Sessions.Store.Mongo;
 
 /// <summary>
 /// One finished turn, as the <c>turns</c> collection keeps it (F43.1): its chat, its number, when, its messages as
-/// Microsoft.Extensions.AI's own JSON (so a thinking block's signature survives, ADR 0008), its text attachments, the
+/// Microsoft.Extensions.AI's own JSON with a tool result's two marks (so a thinking block's signature survives and a
+/// result reads back as it was sent, ADR 0008; see <see cref="TurnMessagesJson" />), its text attachments, the
 /// mark of the tools it was sent with, and its chat's last activity, which the TTL index reads so a chat's turns go
 /// with it.
 /// </summary>
@@ -38,12 +38,12 @@ internal sealed record TurnDocument(
     /// </summary>
     public static TurnDocument Of(string sessionId, StoredTurn turn) =>
         new($"{sessionId}:{turn.Number}", sessionId, turn.Number, turn.At.UtcDateTime,
-            JsonSerializer.Serialize(turn.Messages, AIJsonUtilities.DefaultOptions),
+            TurnMessagesJson.Write(turn.Messages),
             turn.Attachments.ToDictionary(), turn.Tools?.Value, turn.At.UtcDateTime);
 
     /// <summary>The turn as the store hands it back.</summary>
     public StoredTurn ToStored() =>
         new(Number, new DateTimeOffset(At, TimeSpan.Zero),
-            JsonSerializer.Deserialize<List<ChatMessage>>(Messages, AIJsonUtilities.DefaultOptions) ?? [],
+            TurnMessagesJson.Read(Messages),
             Attachments, Tools is null ? null : new ToolsFingerprint(Tools));
 }

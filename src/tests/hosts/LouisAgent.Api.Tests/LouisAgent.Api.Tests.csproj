@@ -25,6 +25,8 @@
     <ProjectReference Include="..\..\..\..\src\web\LouisAgent.Web\LouisAgent.Web.csproj" />
     <!-- F18 step 1e: the scripted turns of the stream golden run on the shared fake model. -->
     <ProjectReference Include="..\..\..\..\src\tests\shared\LouisAgent.Testing\LouisAgent.Testing.csproj" />
+    <!-- The Anthropic adapter, whose request body a chat read back from a store must leave as it was first sent. -->
+    <ProjectReference Include="..\..\..\..\src\engine\LouisAgent.Core.Anthropic\LouisAgent.Core.Anthropic.csproj" />
     <!-- F18 step 7.6.3: the in-memory API host, the built dlls and the store contracts both the unit and the integration tests use. -->
     <ProjectReference Include="..\LouisAgent.Api.Testing\LouisAgent.Api.Testing.csproj" />
     <!-- F140.2: the stage tests build a host with the evals and the budgets, as the sites' programs do. -->

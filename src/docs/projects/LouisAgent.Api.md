@@ -306,9 +306,12 @@ session deletes it from the store too.
 
 MongoDB keeps a session in two collections: `sessions`, one document per session, and `turns`, one document per turn,
 so no document grows with the conversation. A turn's messages are kept as Microsoft.Extensions.AI's own JSON, which
-reads every kind of content back. Each turn moves the session's `last_activity` on in both collections, and a TTL
-index on it in each deletes a session and its turns together once it has been idle for `Api:Sessions:Retention`, 30
-days by default.
+reads every kind of content back, with two marks of the store's own on a tool result: that it failed, and that it was
+plain text. Microsoft's JSON drops both, so a chat read back would tell the model that a failed call worked, and would
+send a text result wrapped in quotes; with the marks it sends what it sent the first time. A failed result is read back
+with an exception that carries the result's own text, never the original's type or stack. Each turn moves the
+session's `last_activity` on in both collections, and a TTL index on it in each deletes a session and its turns
+together once it has been idle for `Api:Sessions:Retention`, 30 days by default.
 
 When `POST /v1/sessions` comes in, its handler reads the body into one record of what is asked for
 (`SessionRequest`): the toolsets, the usage tags with the parent, the depth, the role or identity, the user's place,

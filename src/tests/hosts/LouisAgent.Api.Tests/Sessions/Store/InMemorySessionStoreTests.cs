@@ -19,6 +19,11 @@ public class InMemorySessionStoreTests
     public Task Turns_AppendAndLoadInOrder() =>
         SessionStoreContract.Turns_AppendAndLoadInOrder(new InMemorySessionStore());
 
+    /// <summary>A failed result, a string result and a JSON result load back as they were sent.</summary>
+    [Test]
+    public Task ToolResults_ComeBackAsTheyWereSent() =>
+        SessionStoreContract.ToolResults_ComeBackAsTheyWereSent(new InMemorySessionStore());
+
     /// <summary>A chat the store never saw loads as none.</summary>
     [Test]
     public Task AnUnknownChat_LoadsAsNone() =>
