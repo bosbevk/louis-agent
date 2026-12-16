@@ -71,6 +71,7 @@ hands such a client the agent's raw tools, never a model: the client brings its 
 | The agent's guidance | A read-only tool hands the client's model the guidance the agent itself reads, so it uses the tools the same way | `LouisAgent.Mcp/Tools/SkillsToolProvider.cs` |
 | Feeds as resources | Each pack's data feed is a resource at `feeds://{name}`, the same feed the API serves | `LouisAgent.Mcp/Resources/FeedResources.cs` |
 | A key over HTTP | Over HTTP every request shows the key; over stdio none is needed | `LouisAgent.Mcp/McpKeyGate.cs` |
+| No other site's page | Over HTTP a request a browser sends from another site's web page is refused, key or not | `LouisAgent.Mcp/McpOriginGate.cs` |
 
 ## The HTTP API
 

@@ -8,6 +8,14 @@
     "Detail": "One failed read of the database that records what an agent did switched off all its tools until a restart. Now only that one call is refused."
   },
   {
+    "Id": "FX429",
+    "Name": "FX429 · A web page can't reach an agent's tools",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-16",
+    "Detail": "The server that shares an agent's tools with other apps now refuses a request sent by another site's web page."
+  },
+  {
     "Id": "FX427",
     "Name": "FX427 · A test no longer reads old copies of the code",
     "Status": "Done",

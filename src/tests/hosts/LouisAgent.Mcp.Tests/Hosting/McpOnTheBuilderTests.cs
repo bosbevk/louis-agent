@@ -6,7 +6,6 @@ using LouisAgent.Core.Hosting.Builder;
 using LouisAgent.Mcp.Config;
 using LouisAgent.Testing.Settings;
 using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -28,9 +27,6 @@ public class McpOnTheBuilderTests
 
     /// <summary>A lasting hash key, as <c>Agent:AuditHashKey</c> takes one: base64 of 32 bytes.</summary>
     private static readonly string LastingHashKey = Convert.ToBase64String(new byte[32]);
-
-    /// <summary>The command line that names the HTTP transport.</summary>
-    private static readonly string[] OverHttp = ["--Mcp:Transport=http"];
 
     private string? _transport;
 
@@ -144,19 +140,11 @@ public class McpOnTheBuilderTests
         Assert.That(refused!.Message, Does.Contain("Mcp:Auth").And.Contain("Agent:AuditHashKey"));
     }
 
-    /// <summary>
-    /// The web host the HTTP transport builds, on a test server, with the core tools and only the settings given: a
-    /// machine's own MCP settings and hash key are cleared, so they can't decide a test.
-    /// </summary>
+    /// <summary>The web host the HTTP transport builds, on a test server, with only the settings given.</summary>
     private static WebApplicationBuilder HttpBuilder(params (string Key, string Value)[] settings)
     {
-        var builder = (WebApplicationBuilder)McpHost.CreateBuilder(OverHttp);
+        var builder = HttpMcpHost.CreateBuilder(settings);
         builder.WebHost.UseTestServer();
-        builder.Configuration["Mcp:ApiKey"] = "";
-        builder.Configuration["Mcp:Auth"] = "required";
-        builder.Configuration["Agent:AuditHashKey"] = "";
-        foreach (var (key, value) in settings) builder.Configuration[key] = value;
-        builder.AddLouisAgent(agent => agent.Mcp().AddCatalog(AgentCatalog.CoreOnly).Audit(InMemoryAuditSink.Shared));
         return builder;
     }
 

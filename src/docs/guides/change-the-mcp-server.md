@@ -51,7 +51,7 @@ a client the guidance the agent reads. To add one:
 | `Mcp:Transport` | For | Notes |
 |---|---|---|
 | `stdio` (default) | A client that starts the server as its child process | stdout carries the protocol: log only through `ILogger` (stderr) |
-| `http` | A client elsewhere, over Streamable HTTP (`MapMcp()`) | Needs its own key, `Mcp:ApiKey`, or it refuses to start unless `Mcp:Auth` is `Off`; `127.0.0.1:${MCP_PORT:-5090}` in Docker |
+| `http` | A client elsewhere, over Streamable HTTP (`MapMcp()`) | Needs its own key, `Mcp:ApiKey`, or it refuses to start unless `Mcp:Auth` is `Off`; a web page on another site is refused, key or not; `127.0.0.1:${MCP_PORT:-5090}` in Docker |
 
 Any other value stops start-up with an error that names the two it takes (`McpTransportSetting`,
 [ADR 0024](../adr/0024-choices-are-enums.md)). Set it as `Mcp__Transport` in the environment or
@@ -80,6 +80,7 @@ stdio there is no such wait for headers.
 ```bash
 MCP_TRANSPORT=http pwsh demos/louis-agent/docker/up.ps1 up -d --build mcp-server
 curl -s -o /dev/null -w "%{http_code}\n" -X POST http://127.0.0.1:5090/                             # 401 without the key
+curl -s -o /dev/null -w "%{http_code}\n" -X POST -H "Origin: http://example.com" http://127.0.0.1:5090/  # 403 from another site's page
 ```
 
 For stdio, add the server to a client from `demos/louis-agent/config/rider/rider-mcp-servers.example.json` and ask it

@@ -90,6 +90,12 @@ open on purpose; then keep it on `127.0.0.1`, and leave `Agent:AuditHashKey` emp
 lasting hash key doesn't start. Over stdio there's no key, because the client started the server
 itself as its own child process.
 
+With a key or without one, a web page on another site gets no answer. A browser names the page a request comes from in
+its `Origin` header, and the server refuses with 403 any request whose `Origin` isn't an address of this machine, before
+it looks at the key. Without that, a page could point its own name at `127.0.0.1` and have a visitor's browser call the
+tools of a server left open there, which is called DNS rebinding; MCP asks every server to check the header for this
+reason. A program sends no `Origin`, so a client such as Claude Code, or another container, is not touched by it.
+
 *Decided in:* FX18.
 
 ### 6. Recorded, and approval stays with you
@@ -134,6 +140,7 @@ These are the types involved:
 | `McpHost.cs` | What a program calls: `CreateBuilder` (the builder for the transport), `RunMcpAsync` (that one host built and run) |
 | `McpPart.cs` | `Mcp()`, the MCP SDK's server, the tool host and the published tools on the builder's services |
 | `McpKeyGate.cs` | The key every HTTP request presents, and the refusal to start with none |
+| `McpOriginGate.cs` | The refusal of a request from another site's web page, before the key |
 | `McpPrimitives.cs` | What both transports publish, in one call: the engine's tools and the feeds |
 | `Tools/` | `EngineToolSync` (engine tools → MCP tools, kept in sync), `SkillsToolProvider` (the agent's guidance, `GetSkillDocumentation`) |
 | `Resources/` | `FeedResources` (feeds → resources), `ResourceScheme` (`feeds`) |
