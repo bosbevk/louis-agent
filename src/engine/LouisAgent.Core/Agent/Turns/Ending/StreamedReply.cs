@@ -70,14 +70,25 @@ internal sealed class StreamedReply(Conversation conversation) : IDisposable
     private static bool HoldsACallOrAResult(ChatResponseUpdate update) =>
         update.Contents.Any(content => content is FunctionCallContent or FunctionResultContent);
 
-    /// <summary>The one message that closes each of these calls with no result; none when every call has one.</summary>
+    /// <summary>
+    /// The one message that closes each call still waiting for a result; none when every call has one. A result answers
+    /// the earliest open call with its id, so a client that reuses an id across rounds is still matched call by call.
+    /// </summary>
     private static IReadOnlyList<ChatMessage> ClosingOf(IReadOnlyList<AIContent> contents)
     {
-        var answered = contents.OfType<FunctionResultContent>().Select(result => result.CallId)
-            .ToHashSet(StringComparer.Ordinal);
+        List<FunctionCallContent> open = [];
+        foreach (var content in contents)
+        {
+            if (content is FunctionCallContent call) open.Add(call);
+            if (content is not FunctionResultContent result) continue;
+
+            int answered = open.FindIndex(waiting =>
+                string.Equals(waiting.CallId, result.CallId, StringComparison.Ordinal));
+            if (answered >= 0) open.RemoveAt(answered);
+        }
+
         string interrupted = MessageText.Format(AgentToolMessage.CallInterrupted);
-        var closed = contents.OfType<FunctionCallContent>().Where(call => !answered.Contains(call.CallId))
-            .Select(call => new FunctionResultContent(call.CallId, interrupted)).ToList<AIContent>();
+        var closed = open.Select(call => new FunctionResultContent(call.CallId, interrupted)).ToList<AIContent>();
         return closed.Count == 0 ? [] : [new ChatMessage(ChatRole.Tool, closed)];
     }
 }
