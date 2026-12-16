@@ -1,5 +1,29 @@
 [
   {
+    "Id": "FX427",
+    "Name": "FX427 · A test no longer reads old copies of the code",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-16",
+    "Detail": "Old copies of the code on a developer's computer made one test fail every time, which hid a real mistake."
+  },
+  {
+    "Id": "FX426",
+    "Name": "FX426 · Tests that can fail for no reason are on the way out",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-16",
+    "Detail": "Some tests could fail though nothing was wrong. No new test file can wait that way, and the old ones go as we touch them."
+  },
+  {
+    "Id": "FX425",
+    "Name": "FX425 · This page tries again sooner when both of its sources fail",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-16",
+    "Detail": "When the list of work and GitHub failed together, this page could wait for GitHub long after the list was back."
+  },
+  {
     "Id": "FX424",
     "Name": "FX424 · This page keeps its list when GitHub is slow",
     "Status": "Done",

@@ -1,6 +1,8 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Time.Testing;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.SiteNow.Messages;
 using LouisAgent.SiteNow.Reading.Planning;
 using LouisAgent.SiteNow.Tests.Reading.Planning;
 
@@ -27,6 +29,7 @@ public class NowCacheTests
     /// <summary>The fake GitHub, the fake time, and the cache over them.</summary>
     internal sealed record Setup(FakeGitHub GitHub, FakeTimeProvider Time, NowCache Cache)
     {
+        /// <summary>The fake feed the cache reads its work from.</summary>
         public required FakePlanning Planning { get; init; }
     }
 
@@ -391,6 +394,58 @@ public class NowCacheTests
             Assert.That(afterFailure, Is.SameAs(good));
             Assert.That(within, Is.SameAs(good));
             Assert.That(gitHub.Rounds, Is.EqualTo(2));
+        });
+    }
+
+    /// <summary>
+    /// When the feed times out while GitHub's limit is spent, the feed's failure sets the wait and is the one logged.
+    /// </summary>
+    [Test]
+    public async Task TheFeedTimingOut_WithTheLimitSpent_DecidesTheWait()
+    {
+        const string timedOut = "The call to the feed timed out.";
+        var log = new RecordedLog<NowCache>();
+        var server = Built(log);
+        server.Planning.Failure = () => throw new TaskCanceledException(timedOut);
+
+        await AssertTheFeedDecidesTheWaitAsync(server, log, timedOut);
+    }
+
+    /// <summary>
+    /// When the feed is refused after GitHub's limit was already found spent, the feed's failure still sets the wait
+    /// and is the one logged.
+    /// </summary>
+    [Test]
+    public async Task TheFeedRefused_AfterTheSpentLimit_DecidesTheWait()
+    {
+        const string serverError = "500 (Internal Server Error)";
+        var log = new RecordedLog<NowCache>();
+        var server = Built(log);
+        server.Planning.Failure = FakePlanning.ServerError;
+        server.Planning.HoldUntilTheAskersThreadIsFree();
+
+        await AssertTheFeedDecidesTheWaitAsync(server, log, serverError);
+    }
+
+    /// <summary>
+    /// With the feed set to fail and GitHub's limit spent for forty minutes, the round logs the feed's reason alone,
+    /// and a visit after fifteen minutes starts another.
+    /// </summary>
+    private static async Task AssertTheFeedDecidesTheWaitAsync(Setup server, RecordedLog<NowCache> log, string reason)
+    {
+        var resetAt = Start + TimeSpan.FromMinutes(40);
+        server.GitHub.Failure = () => FakeGitHub.LimitSpent(resetAt);
+
+        await server.Cache.ReportAsync(CancellationToken.None);
+        string said = log.Lines.Single().Line;
+        server.Time.Advance(Kept);
+        await server.Cache.ReportAsync(CancellationToken.None);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(server.Planning.Rounds, Is.EqualTo(2));
+            Assert.That(said, Does.Contain(reason));
+            Assert.That(said, Does.Not.Contain(MessageText.Format(NowErrorMessage.RateLimitSpent)));
         });
     }
 

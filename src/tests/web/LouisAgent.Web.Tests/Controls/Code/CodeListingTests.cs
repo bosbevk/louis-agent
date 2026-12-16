@@ -7,8 +7,8 @@ using Microsoft.Extensions.DependencyInjection;
 namespace LouisAgent.Web.Tests.Controls.Code;
 
 /// <summary>
-/// F164.1: a page shows code as a listing named for its file or its language, the code itself as text, so a page that
-/// shows a program can't run or break the page with it.
+/// A page shows code as a listing named for its file or its language, the code itself as text, so a page that shows
+/// a program can't run or break the page with it.
 /// </summary>
 public class CodeListingTests
 {
@@ -34,11 +34,11 @@ public class CodeListingTests
     }
 
     /// <summary>
-    /// A listing can be copied as it stands (Louis: "this must be an actual code block you can copy paste"): its button
-    /// hands the code, exactly as shown, to its module, and then says it was copied.
+    /// A listing can be copied as it stands: its button hands the code, exactly as shown, to its module, and then
+    /// says it was copied.
     /// </summary>
     [Test]
-    public void ItsButton_CopiesTheCode_AndSaysSo()
+    public async Task ItsButton_CopiesTheCode_AndSaysSo()
     {
         using var ctx = new BunitContext();
         var text = new ChatText();
@@ -51,13 +51,12 @@ public class CodeListingTests
             .Add(l => l.Name, "Program.cs")
             .Add(l => l.Language, "csharp")
             .Add(l => l.Code, program));
-        cut.Find("figure.code-listing button.code-copy").Click();
+        await cut.Find("figure.code-listing button.code-copy").ClickAsync();
 
         Assert.Multiple(() =>
         {
             Assert.That(module.Invocations["copy"].Single().Arguments, Is.EqualTo(new object?[] { program }));
-            cut.WaitForAssertion(() =>
-                Assert.That(cut.Find("button.code-copy").TextContent.Trim(), Is.EqualTo(text.Copied)));
+            Assert.That(cut.Find("button.code-copy").TextContent.Trim(), Is.EqualTo(text.Copied));
         });
     }
 
@@ -74,14 +73,12 @@ public class CodeListingTests
         Assert.That(cut.Find("figcaption span").TextContent.Trim(), Is.EqualTo("yaml"));
     }
 
-    /// <summary>A context a listing draws in: the site's words, and its module answering anything.</summary>
     /// <summary>
-    /// F164.2 step 6: a listing's Ask puts its code to the site's agent through the door, named for its file, the code
-    /// itself in the question, so the agent explains the code the visitor sees (every site has an agent, Louis:
-    /// "All our sites will have agents").
+    /// A listing's Ask puts its code to the site's agent through the door, named for its file, the code itself in the
+    /// question, so the agent explains the code the visitor sees.
     /// </summary>
     [Test]
-    public void ItsAsk_PutsTheCodeToTheAgent()
+    public async Task ItsAsk_PutsTheCodeToTheAgent()
     {
         using var ctx = Context();
         var door = new GuideDoor();
@@ -95,7 +92,7 @@ public class CodeListingTests
             .Add(l => l.Language, "csharp")
             .Add(l => l.Code, program));
         var ask = cut.Find("figure.code-listing figcaption button.code-ask");
-        ask.Click();
+        await ask.ClickAsync();
 
         Assert.Multiple(() =>
         {
@@ -105,6 +102,7 @@ public class CodeListingTests
         });
     }
 
+    /// <summary>A context a listing draws in: the site's words, and its module answering anything.</summary>
     private static BunitContext Context()
     {
         var ctx = new BunitContext();

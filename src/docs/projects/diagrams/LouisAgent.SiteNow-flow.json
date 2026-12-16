@@ -2,7 +2,7 @@
   "kind": "flow",
   "type": "activity",
   "title": "LouisAgent.SiteNow: one ask for the report, step by step",
-  "caption": "With a report kept, the visitor gets it at once, and once the wait has run out one refresh reads GitHub behind them. Only a visitor with no report ever read waits, for the round already out or one they start, one round at a time. When only the commits fail, or time out, the report is made from the feed alone. When the feed fails, the last good report stays. Both wait too, counted from when the round ended, or until the limit resets when GitHub says it is spent. A round the cache stops as it is let go ends there, with nothing logged. With no report ever read the route answers 503.",
+  "caption": "With a report kept, the visitor gets it at once, and once the wait has run out one refresh reads GitHub behind them. Only a visitor with no report ever read waits, for the round already out or one they start, one round at a time. When only the commits fail, or time out, the report is made from the feed alone. When the feed fails, the last good report stays. Both wait fifteen minutes too, counted from when the round ended. Only when GitHub alone failed, its limit spent, does the wait run until the limit resets. A round the cache stops as it is let go ends there, with nothing logged. With no report ever read the route answers 503.",
   "flow": {
     "direction": "down",
     "nodes": [
@@ -15,7 +15,7 @@
       { "id": "ok", "label": "Was the feed\nread?", "tone": "green", "shape": "decision" },
       { "id": "keep", "label": "Keep the new report\nwith the moment the round ended", "icon": "stack", "tone": "green" },
       { "id": "fail", "label": "Log why at Warning\nthe last report left as it was", "icon": "file", "tone": "amber" },
-      { "id": "wait", "label": "Set the wait\n15 minutes from the round's end,\nor the limit's reset when later", "icon": "clock", "tone": "green" },
+      { "id": "wait", "label": "Set the wait\n15 minutes from the round's end,\nor the limit's reset when later\nand only GitHub failed", "icon": "clock", "tone": "green" },
       { "id": "done", "label": "The round ends", "icon": "checks", "tone": "teal", "shape": "terminal" },
       { "id": "any", "label": "Was a report\never read?", "tone": "green", "shape": "decision" },
       { "id": "found", "label": "200 with the report\nin its own JSON", "icon": "checks", "tone": "teal", "shape": "terminal" },
