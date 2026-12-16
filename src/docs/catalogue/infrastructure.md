@@ -45,7 +45,7 @@ want to know what an agent did.
 
 | Feature | What it does | Where it lives |
 | --- | --- | --- |
-| Checks on a pull request | Builds, checks that each item its commits name has a row on `/now`, runs the unit tests, then the integration tests with `INTEGRATION_REQUIRED=1`, on Ubuntu; checks the ACP host stops cleanly on Windows; builds and lints the Bicep | `.github/workflows/ci.yml` |
+| Checks on a pull request | Builds, runs the unit tests, then the integration tests with `INTEGRATION_REQUIRED=1`, on Ubuntu; checks that each item its commits or title name has a row on `/now`; checks the ACP host stops cleanly on Windows; builds and lints the Bicep | `.github/workflows/ci.yml` |
 | Rule tests | Tests that hold the rules of the code: file and folder sizes, names, layers, references, docs, golden files | `src/tests/engine/LouisAgent.Core.Tests/` and each project's tests |
 | The sites deployed | A push to `main` deploys louis-agent.dev and framework.louis-agent.dev to Azure Container Apps, signed in with OIDC | `.github/workflows/deploy-sites.yml` |
 | Packages published | A tag `LouisAgent.{Name}-{version}` on `main` publishes that one package to GitHub Packages, with a guard ([ADR 0130](../adr/0130-the-framework-is-published-as-packages-one-tag-each.md)) | `.github/workflows/publish-packages.yml` |

@@ -307,9 +307,13 @@ it's merged. `FakePlanning` plays the feed for the other tests.
 
 `PublicWorkTests` hold the published feed to the rest of the repository, so it can't quietly fall behind. Every fix the
 [fixes table](../fixes/README.md) says is done, from FX308 on, has its Done row in the feed. And the note on an open
-row never names an item that is already finished, since a note that does was written before the work moved on. On a
-pull request, CI asks one more thing in its step *The /now page's rows*: each item its commits or its title name has a
-row. A commit that starts with `docs` is left out, and so is a scope that isn't one item's id.
+row never names an item the feed says is done. Such a note says in words what is in, so an id in it is always work
+still to come.
+
+On a pull request, CI asks one more thing in its step *The /now page's rows*: each item named in a commit's scope or
+in the title's has a row. Scopes with commas ask for each item, and a range such as `fx422-424` asks for its two ends.
+A parent is content with a row for one of its parts. A scope that names no item, such as `guide`, asks for nothing. A
+title changed after the last push is read again on the next one.
 
 `HeadlineReaderTests` hold a long row ending at its last whole clause, a long first clause at its last whole word, and
 a short one staying whole. `ItemIdTests` hold a child as one level down only. `CommitScopesTests` hold a scope naming
@@ -345,9 +349,9 @@ taken from the `Now` section, the route added in the routes stage, and the route
 ## Limits and plans
 
 A person keeps the feed, so the page is only as right as its last edit. The tests and CI catch a finished fix with no
-row, a note that names finished work, and work that has no row at all. They can't know that work was paused, that a
-date moved, that a feature was finished with its row still open, or that the plan changed. Those are still a person's
-to write down.
+Done row, an open note that names work the feed says is done, and an item with no row whose id is in a commit's scope
+or a pull request's title. They can't know that work was paused, that a date moved, that a feature was finished with
+its row still open, or that the plan changed. Those are still a person's to write down.
 
 Without a token, the commits alone can spend an address's 60 calls an hour in under three refreshes, since three
 weeks of commits took about 24 calls when they were measured. The cache then waits for the reset and shows the last

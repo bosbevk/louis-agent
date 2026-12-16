@@ -17,7 +17,7 @@ public class PublicWorkTests
     /// <summary>The status a finished row has in the feed.</summary>
     private const string DoneStatus = "Done";
 
-    /// <summary>The status a finished fix has in the fixes' table.</summary>
+    /// <summary>What a finished fix's status starts with in the fixes' table.</summary>
     private const string TableDone = "done";
 
     /// <summary>Every finished fix from the first one held has its Done row in the feed.</summary>
@@ -63,7 +63,7 @@ public class PublicWorkTests
     [Test]
     public void AFixThatIsOpenOrOld_IsNotAsked()
     {
-        string[] table = ["| FX400 | a | open |", "| FX307 | b | done |", "| FX308 | c | done |", "| notes |"];
+        string[] table = ["| FX400 | a | open |", "| FX307 | b | done |", "| FX308 | c | done, live |", "| notes |"];
 
         var finished = FinishedFixes(table);
 
@@ -106,7 +106,7 @@ public class PublicWorkTests
         foreach (string line in lines)
         {
             string[] cells = [.. line.Split('|').Select(cell => cell.Trim())];
-            bool isDone = cells.Length > 3 && cells[3] == TableDone;
+            bool isDone = cells.Length > 3 && cells[3].StartsWith(TableDone, StringComparison.Ordinal);
             if (isDone && ItemId.TryParse(cells[1], out var id) && IsHeld(id)) found.Add(id);
         }
 
@@ -118,17 +118,17 @@ public class PublicWorkTests
         id.IsFix && int.TryParse(id.Text["FX".Length..], out int number) && number >= FirstFixHeld;
 
     /// <summary>The ids of the feed's finished rows.</summary>
-    private static HashSet<string> DoneIds(IEnumerable<PlanningRow> feed) =>
-        [.. feed.Where(row => row.Status == DoneStatus).Select(row => row.Id)];
+    private static HashSet<ItemId> DoneIds(IEnumerable<PlanningRow> feed) =>
+        [.. feed.Where(row => row.Status == DoneStatus).SelectMany(row => ItemId.AllIn(row.Id))];
 
     /// <summary>The finished fixes that the feed has no Done row for.</summary>
     private static List<ItemId> FixesWithoutADoneRow(IEnumerable<ItemId> finished, PlanningRow[] feed)
     {
         var done = DoneIds(feed);
-        return [.. finished.Where(id => !done.Contains(id.Text))];
+        return [.. finished.Where(id => !done.Contains(id))];
     }
 
-    /// <summary>One line per finished id that a row not done names in its Detail, as "F3 names F1".</summary>
+    /// <summary>The finished work that open rows still name in their Detail, each with the row that names it.</summary>
     private static List<string> FinishedIdsNamedByOpenRows(PlanningRow[] feed)
     {
         var done = DoneIds(feed);
@@ -136,7 +136,7 @@ public class PublicWorkTests
         [
             .. feed.Where(row => row.Status != DoneStatus)
                 .SelectMany(row => ItemId.AllIn(row.Detail ?? "")
-                    .Where(id => done.Contains(id.Text))
+                    .Where(done.Contains)
                     .Select(id => $"{row.Id} names {id.Text}"))
         ];
     }

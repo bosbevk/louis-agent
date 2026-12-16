@@ -2311,16 +2311,22 @@ something that stopped being true. A test can't know what a person meant to writ
 repository already knows.
 
 Two things do. The fixes table says which fixes are done, so a done fix with no row on the page is a gap a test can
-see. And the page's own notes name other work by its id, so a note that still waits for something finished gives itself
+see. And the page's own notes name other work by its id, so a note that names something the page calls done gives itself
 away. Both are plain unit tests that read two files and compare them.
 
 The third check needs the commits, which a unit test can't see without starting git. So it's a step in CI: each item a
-pull request's commits name must have a row. A merge isn't blocked by GitHub when a check is red, so this still rests
-on the rule that nothing merges until the checks are green.
+pull request's commits or title name must have a row. A merge isn't blocked by GitHub when a check is red, so this
+still rests on the rule that nothing merges until the checks are green.
 
 What's left is what no file knows: that work was paused, that a date moved, that the plan changed. The docs say so
-plainly, because a check that looks complete and isn't is worse than none. No eval measured this, since no text a model
-reads changed.
+plainly, because a check that looks complete and isn't is worse than none.
+
+One lesson came from the check itself. A rule test failed on the new file, and the same test always fails on the
+machine it was built on, for another reason. So the failure was put down to the machine, and the pull request said so.
+CI's clean machine showed the real fault. A test known to fail still has to be read each time, because it can fail for
+something new.
+
+No eval measured this. The guides can read these docs, but no prompt changed.
 
 ---
 [Learning write-ups](README.md) · [Goal](../GOAL.md) · [Plans](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/plans/CL15-engine-identities-packs.md), [CL19](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/plans/CL19-config-by-place.md) · [Deploying to Azure](../guides/deploy-the-sites.md) ·

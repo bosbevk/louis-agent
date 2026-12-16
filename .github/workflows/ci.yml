@@ -103,23 +103,6 @@ jobs:
           if [ -z "$files" ]; then echo "No C# files changed."; exit 0; fi
           dotnet format louis-agent-solution.sln --verify-no-changes --no-restore --include $files
 
-      - name: The /now page's rows
-        # A pull request's commits and title name the work it does; each such feature, cleanup or fix has a row in the
-        # /now page's feed, so the page is changed in the same pull request. A docs commit is left out. The title goes
-        # in through the environment, so it is only ever text and never runs.
-        if: github.event_name == 'pull_request'
-        env:
-          BEFORE: ${{ github.event.pull_request.base.sha }}
-          PR_TITLE: ${{ github.event.pull_request.title }}
-          FEED: src/site/LouisAgent.SiteNow/public-work.json
-        run: |
-          ids=$({ git log --no-merges --format=%s "$BEFORE..HEAD"; printf '%s\n' "$PR_TITLE"; } | sed -nE '/^docs\(/d; s/^[a-z]+\(([^)]*)\)!?:.*/\1/p' | tr ', ' '\n\n' | tr a-z A-Z | { grep -E '^(FX|CL|F)[0-9]+(\.[0-9]+)*$' || true; } | sort -u)
-          missing=""
-          for id in $ids; do
-            grep -qF -e "\"Id\": \"$id\"" -e "\"Id\": \"$id." "$FEED" || missing="$missing $id"
-          done
-          if [ -n "$missing" ]; then echo "::error::No row in public-work.json for:$missing"; exit 1; fi
-
       - name: Unit tests
         # The unit tests start no process and need no tool (F18 step 7.6): every integration test carries the Integration mark and lives in a `.integration-tests` project, so the filter leaves them out.
         # One .trx per test project, named by the logger, so they don't overwrite each other. The results go outside the
@@ -147,6 +130,25 @@ jobs:
           AUDIT_MONGO_TEST__URL: mongodb://ci:ci@localhost:27017/?authSource=admin
           AUDIT_DOCUMENTDB_TEST__URL: mongodb://ci:Ci-password-1@localhost:10260/?directConnection=true
         run: dotnet test louis-agent-solution.sln --no-build --filter "Category=Integration" --logger trx --results-directory "$RUNNER_TEMP/TestResults/integration"
+
+      - name: The /now page's rows
+        # A pull request's commits and title name the work it does, and each feature, cleanup or fix they name has a row
+        # in the /now page's feed, so the page changes in the same pull request. A range asks for its two ends. It runs
+        # when the tests fail too, so one push shows both. The title goes in through the environment, so it is only ever
+        # text and never runs.
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        env:
+          BEFORE: ${{ github.event.pull_request.base.sha }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          FEED: src/site/LouisAgent.SiteNow/public-work.json
+        run: |
+          subjects=$(git log --no-merges --format=%s "$BEFORE..HEAD")
+          ids=$(printf '%s\n' "$subjects" "$PR_TITLE" | sed -nE 's/^[a-zA-Z]+\(([^)]*)\)!?:.*/\1/p' | tr ', ' '\n\n' | tr a-z A-Z | sed -E 's/^(FX|CL|F)([0-9.]+)-(FX|CL|F)?([0-9.]+)$/\1\2\n\1\4/' | { grep -E '^(FX|CL|F)[0-9]+(\.[0-9]+)*$' || true; } | sort -u)
+          missing=""
+          for id in $ids; do
+            grep -qF -e "\"Id\": \"$id\"" -e "\"Id\": \"$id." "$FEED" || missing="$missing $id"
+          done
+          if [ -n "$missing" ]; then echo "::error::No row in public-work.json for:$missing"; exit 1; fi
 
       - name: Keep the test results
         if: always()
