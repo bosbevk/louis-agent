@@ -53,6 +53,15 @@ writes no order of its own, and the accounts come before the key whatever order 
 the start-up stops before it listens, unless `Api:Auth` set to `off` says the API is open on purpose, which is logged as a
 warning. With a key, it adds `AgentKeyGate`, which asks the open door first.
 
+Open on purpose still means open to this machine only. With no key, every request must be made to `localhost` or a
+loopback address such as `127.0.0.1`, and come from no web page or from one this machine served; anything else gets a
+403. The reason is the browser. A page on any site can point its own name at `127.0.0.1` and have a visitor's browser
+read and change files through an API left open there, which is called DNS rebinding. Such a read carries no `Origin`
+header, so the address the request was made to, its `Host`, is the one thing that shows it. It stops browsers, not
+programs: one on another machine can write any `Host` it likes, so an open API's port still stays on `127.0.0.1`. There
+is no setting for it, and it covers every path, `/health` and the web app's files too. An API that another machine or a
+container must reach is given a key.
+
 The files and the pages are the site's (part 3). In the routes stage `Api()`'s part maps every route with
 `ApiMap.MapApi`, and the API's admin routes on the group that returns. A part whose routes sit beside the API's, as
 the evals', the budgets' and a site's own do through `Routes(…)`, is handed the same `/v1` group, made once, the first
@@ -232,7 +241,7 @@ chat up through `AgentSessions.GetAsync(id, caller)`, and a chat that isn't the 
 never was. What comes back is a `FoundSession`: the session, or nothing, or the reason a chat that is there can't be
 opened right now, which the route answers as a `503`. Who the chat answers to is read before anything else, so only
 its own caller ever learns that it is there. The unscoped lookup is private to `AgentSessions`, so a new route can't
-forget to ask. With `Api:Auth` off on purpose, every call has the operator's rights.
+forget to ask. With `Api:Auth` off on purpose, every call it lets in has the operator's rights.
 
 The audit record names whom the gate authenticated, never whom a request's body says it is. The gate marks on the
 request what it checked, and `SessionCaller.PrincipalOf` reads only those marks: a signed-in person, a cookie the

@@ -20,7 +20,7 @@ public enum ApiLogMessage
     ScreenRowSaved,
 
     [Description("""
-                 Api:Auth is Off and Api:ApiKey is unset, so the API accepts unauthenticated requests, on purpose. Only expose it on localhost.
+                 Api:Auth is Off and Api:ApiKey is unset, so the API accepts unauthenticated requests, on purpose, and answers only those made to this machine, as localhost or a loopback address. Keep its port on 127.0.0.1, and set Api:ApiKey to reach it any other way.
                  """)]
     NoApiKey,
 

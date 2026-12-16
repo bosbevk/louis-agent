@@ -1,5 +1,13 @@
 [
   {
+    "Id": "FX431",
+    "Name": "FX431 · A website can't reach an agent you run at home",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-17",
+    "Detail": "An agent run on your own computer without a key now turns away other websites' pages, so none of them can use it through your browser."
+  },
+  {
     "Id": "FX430",
     "Name": "FX430 · A failed database read no longer stops every tool",
     "Status": "Done",

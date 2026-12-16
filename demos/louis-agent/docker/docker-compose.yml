@@ -117,7 +117,8 @@ services:
       # is each identity's calls, so the manager's reach its three roles and never the coder.
       Agent__AgentPeers__self: ${AGENT_PEER_SELF:-http://localhost:8080}
     # Localhost only: the agent can run shell commands and write files. Api:ApiKey, from secrets.env, is required:
-    # without it the container refuses to start, unless Api:Auth is off on purpose.
+    # without it the container refuses to start, unless Api:Auth is off on purpose, and then the
+    # other containers can't reach it, since an API with no key answers only calls made to localhost.
     ports:
       # 5082: the framework's site (src/site/docker) is the review copy on 5080.
       - "127.0.0.1:${API_PORT:-5082}:8080"

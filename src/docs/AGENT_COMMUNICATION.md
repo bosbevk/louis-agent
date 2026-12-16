@@ -49,7 +49,8 @@ code. The tables below are the wire: what each route takes and what it answers.
 unless the route is marked open; otherwise the reply is `401`. The open ones are `/v1/prices`, `/v1/rates`,
 `/v1/rates/display`, `/v1/limits` and the packs' feeds, `/v1/feeds`, `/v1/feeds/{name}` and `/v1/feeds/{name}/{id}` ([ADR 0070](adr/0070-packs-publish-data-feeds.md)); the admin portal's `/v1/admin` routes take the admin key instead. `/health` and the web app's own
 files never need a key. The key is required: without one the API refuses to start, unless `Api:Auth` set to `off` says a
-machine may run it open on purpose (FX18).
+machine may run it open on purpose (FX18). Run with no key, it answers only requests made to `localhost` or a loopback
+address, from no page or one that machine served, and refuses the rest with a `403`.
 
 **Errors** are JSON in Claude's shape, with a matching status code:
 

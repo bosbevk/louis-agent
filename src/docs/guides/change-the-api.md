@@ -20,7 +20,8 @@ pwsh demos/louis-agent/docker/up.ps1 up -d --build api   # http://127.0.0.1:5082
 Every route is under `/v1` except `/health` ([ADR 0039](../adr/0039-api-routes-under-v1.md)). Every `/v1` call needs
 the API's key, `Api:ApiKey`, as `x-api-key` (or `Authorization: Bearer`) unless the route is marked open. Without a
 key, the API refuses to start, unless `Api:Auth` set to `off` says you mean it
-([FX18](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/fixes/FX18-auth-fails-closed.md)).
+([FX18](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/fixes/FX18-auth-fails-closed.md)). Then it answers
+only your own machine, so call it on `127.0.0.1` or `localhost`.
 
 ## Add an endpoint
 

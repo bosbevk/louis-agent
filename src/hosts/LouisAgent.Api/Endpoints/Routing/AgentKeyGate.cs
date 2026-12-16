@@ -1,7 +1,6 @@
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Api.Messages;
 using LouisAgent.Core.Guardrails.Auth;
-using LouisAgent.Core.Messages;
 
 namespace LouisAgent.Api.Endpoints.Routing;
 
@@ -25,17 +24,12 @@ internal static class AgentKeyGate
     }
 
     /// <summary>
-    /// With the key check off on purpose, every call is the operator's: each request is marked as if it brought the
-    /// key, so every chat answers to it, as every route does, and marked open mode, so the record names no one.
+    /// With the key check off on purpose, every call made to this machine is the operator's, marked as if it brought
+    /// the key and as open mode, so the record names no one. Any other is turned away with a 403.
     /// </summary>
     public static WebApplication UseNoKey(this WebApplication app)
     {
-        app.Use((context, next) =>
-        {
-            MarkKeyed(context);
-            context.Items[OpenModeMark] = true;
-            return next(context);
-        });
+        app.Use(GuardWithoutKeyAsync);
         return app;
     }
 
@@ -67,6 +61,25 @@ internal static class AgentKeyGate
 
     /// <summary>Whether the key check was off for this request, so whoever called acts as the operator.</summary>
     internal static bool IsOpenMode(HttpContext context) => context.Items.ContainsKey(OpenModeMark);
+
+    /// <summary>Lets a call to this machine through as the operator's, or answers it with why not.</summary>
+    private static async Task GuardWithoutKeyAsync(HttpContext context, RequestDelegate next)
+    {
+        // Both are looked at: a site that points its own name at this machine reads with no origin, so only the host
+        // gives it away, and a page that calls this machine by its address is given away only by its origin.
+        var request = context.Request;
+        if (!ThisMachine.IsHost(request.Host.Host) || !ThisMachine.AllowsOrigins(request.Headers.Origin))
+        {
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            await context.Response.WriteAsJsonAsync(ApiErrors.Body(ApiErrorKind.Permission,
+                MessageText.Format(ApiUserText.OnlyThisMachine)));
+            return;
+        }
+
+        MarkKeyed(context);
+        context.Items[OpenModeMark] = true;
+        await next(context);
+    }
 
     /// <summary>Lets one call through, or answers it with why not.</summary>
     private static async Task GuardAsync(HttpContext context, RequestDelegate next, string apiKey, OpenDoor? door)

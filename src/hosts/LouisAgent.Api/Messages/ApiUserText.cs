@@ -44,6 +44,11 @@ public enum ApiUserText
     [Description("Missing or invalid API key (x-api-key or Authorization: Bearer).")]
     InvalidApiKey,
 
+    [Description("""
+                 This API runs without a key, so it answers only this machine, as localhost or a loopback address. Set Api:ApiKey to reach it any other way.
+                 """)]
+    OnlyThisMachine,
+
     [Description("This API has no route /v1/{Path}.")]
     [Holes(typeof(UnknownRouteHoles))]
     UnknownRoute,

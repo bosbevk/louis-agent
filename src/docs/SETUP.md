@@ -125,7 +125,7 @@ with its retention anchor. Where a tool's description tells the model a limit, i
 
 | Setting | Meaning |
 |---|---|
-| `ApiKey`, `Auth` | The API's key, a secret: every call but the open ones sends it as `x-api-key` or `Authorization: Bearer`. Without it the API refuses to start, unless `Auth` is `off`, which is for a development machine whose ports stay on `127.0.0.1`; a key that is set is checked either way |
+| `ApiKey`, `Auth` | The API's key, a secret: every call but the open ones sends it as `x-api-key` or `Authorization: Bearer`. Without it the API refuses to start, unless `Auth` is `off`, which is for a development machine whose ports stay on `127.0.0.1`: with no key it answers only requests made to `localhost` or a loopback address, and no other site's page; a key that is set is checked either way |
 | `Admin:Key` | The admin portal's key, a secret; it falls back to `ApiKey`, and with neither the portal is closed |
 | `Door:Identities`, `Door:SessionsPerDay` | The guide's door: the identities a visitor may open a session as with no key and no sign-in, and how many such sessions one address may open a day, under one cap across them all. None, or 0, shuts the door; past it the API answers 429 |
 | `Door:VisitorSalt` | A secret key: with it, a visitor's requests carry a `visitor` tag on the ledger, an HMAC of their address and the UTC day, never the address. None, no visitor is tagged |
