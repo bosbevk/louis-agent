@@ -2297,8 +2297,12 @@ the work log and the roadmap, and the code had dropped all three when the feed c
 tests passed the whole time, since they hold the code and not the story told about it. It was rewritten from the code,
 with its five pictures redrawn.
 
-Two things are still open. When a host has no report, `/now` links the old file, which no longer says what is being
-built. And nothing yet fails when a person forgets to change the feed. No eval measured this change, since no text a
+The clean-up nearly made the same mistake itself. Two docs said `/now` links the work log when it has no report, and
+they were reworded without opening the page. The page had stopped doing that days before. A sentence that gets new
+words has to be checked against the code, the same as a new one.
+
+Two things are still open. The guide's site map still tells a visitor about that link. And nothing yet fails when a
+person forgets to change the feed. No eval measured this change, since no text a
 model reads changed but the roadmap, and the framework guide's recorded conversations still replay.
 
 ---

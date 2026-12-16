@@ -39,7 +39,7 @@
           { "step": "reply", "from": "C", "to": "H", "text": "the new report, or none" }
         ] },
       { "step": "reply", "from": "H", "to": "P", "text": "200 with the report, or 503" },
-      { "step": "reply", "from": "P", "to": "V", "text": "the board and when it was read, or the records' links" }
+      { "step": "reply", "from": "P", "to": "V", "text": "the board and when it was read, or that there is no update now" }
     ],
     "numbered": false
   }
