@@ -103,7 +103,8 @@ for, awaiting the press first would hang. So keep the press's task, let the answ
 Don't wrap `Assert.That` in `WaitForAssertion`: NUnit counts a failed assert even when a later try passes, so the test
 stays red. Wait for the state with `WaitForState`, then assert once. `WaitForState` stops at the first exception, and
 `Find` throws when the element isn't there yet. So look with `FindAll` inside it, or wait with `WaitForElement`, which
-keeps trying.
+keeps trying. `WaitForAssertionTests` fails on a new file that calls `WaitForAssertion`. The files that still do are on
+its list, and a step that touches one converts all of it and takes it off.
 
 A browser script that must be run, not only read, runs in Jint (BSD-2-Clause), a JavaScript engine for .NET that
 `LouisAgent.Web.Tests` alone references. The test hands the script, as it ships, a fake of only what it touches and
@@ -187,6 +188,7 @@ test.
 |---|---|
 | `ArchitectureTests` | Namespace = folder, core's layers used one way, no command line built as one string, core names no product or pack. `ProjectReferenceTests` beside it: no pack references another, no test project leans on core's tests. Both read code with Roslyn and project files as XML (`Layout/Reading/`), so every form of a using and a name written out in full counts, and a string or a comment never does |
 | `FileSizeTests` | At most 200 lines a file (400 a test file); its `Oversized` list can only shrink ([ADR 0034](../adr/0034-code-a-person-can-maintain.md)) |
+| `WaitForAssertionTests` | No test calls bUnit's `WaitForAssertion`; its list, `WaitForAssertion.pending.txt`, can only shrink |
 | `RazorHasNoCodeTests` | No `@code` block in a `.razor`; its `PendingCode` list can only shrink |
 | `SkillsLayoutTests` | Every built-in prompt in its level's folder, embedded, a guide per toolset |
 | `HostMessageEnumTests` | Every host, pack and identity message has a template with well-formed holes |
@@ -194,7 +196,8 @@ test.
 | `OldWordsTests` | No file outside the kept places says "specialist" or "minion", and no `[Description]` does ([ADR 0133](../adr/0133-subagents-live-inside-their-agent.md)) |
 | `PackConvertibilityTests` | Every pack's tools fit MCP's shapes ([ADR 0028](../adr/0028-packs-stay-convertible-to-mcp.md)) |
 
-The two ratchet lists (`Oversized`, `PendingCode`) take a file off when you split it. Never add one to get green.
+The ratchet lists (`Oversized`, `PendingCode`, `WaitForAssertion.pending.txt`) take a file off when you fix it. Never
+add one to get green.
 
 ## Keep tests platform-neutral
 

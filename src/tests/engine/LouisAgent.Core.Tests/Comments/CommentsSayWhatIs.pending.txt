@@ -833,7 +833,6 @@ src/tests/web/LouisAgent.Web.Tests/Controls/Brand/StageFlagTests.cs
 src/tests/web/LouisAgent.Web.Tests/Controls/Brand/WordmarkTests.cs
 src/tests/web/LouisAgent.Web.Tests/Controls/Cards/CardDeckTests.cs
 src/tests/web/LouisAgent.Web.Tests/Controls/Charts/UseMeterTests.cs
-src/tests/web/LouisAgent.Web.Tests/Controls/Code/CodeListingTests.cs
 src/tests/web/LouisAgent.Web.Tests/Controls/Editing/FieldGroupTests.cs
 src/tests/web/LouisAgent.Web.Tests/Controls/Editing/InlineEditTests.cs
 src/tests/web/LouisAgent.Web.Tests/Controls/Editing/InlineFormTests.cs
