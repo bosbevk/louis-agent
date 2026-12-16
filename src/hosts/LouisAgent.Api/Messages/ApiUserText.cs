@@ -100,6 +100,9 @@ public enum ApiUserText
     [Holes(typeof(UnknownSessionHoles))]
     UnknownSession,
 
+    [Description("This chat can't be opened right now. It is kept, so please try again later.")]
+    ChatNotOpenedNow,
+
     [Description("Pass the file's workspace-relative 'path'.")]
     PathRequired,
 

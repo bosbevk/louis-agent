@@ -57,7 +57,7 @@ public class AgentSessionsTests
         ]);
 
     /// <summary>The pack this instance knows but hasn't set up.</summary>
-    private const string OffPack = "offpack";
+    internal const string OffPack = "offpack";
 
     /// <summary>
     /// Fresh sessions on the test agent's catalogue, with a model that's never called; a test of the depth setting

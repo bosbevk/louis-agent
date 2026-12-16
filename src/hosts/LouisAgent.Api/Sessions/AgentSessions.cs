@@ -2,6 +2,7 @@ using LouisAgent.Api.Sessions.Owners;
 using LouisAgent.Abstractions.Logging;
 using LouisAgent.Api.Config.Limits;
 using LouisAgent.Api.Messages;
+using LouisAgent.Api.Messages.Holes.Opening;
 using LouisAgent.Api.Messages.Holes.Pairs;
 using LouisAgent.Api.Endpoints.Routing;
 using LouisAgent.Api.Sessions.Opening;
@@ -113,13 +114,15 @@ internal sealed class AgentSessions(AgentEngineFactory engines, ApiLimits limits
 
     /// <summary>
     /// The session by its id, for a caller it answers to: from memory, or read back from the store after a restart or
-    /// an idle drop and opened again under the same id; none for anyone else, as for a chat that never was.
+    /// an idle drop and opened again under the same id, or why it can't be opened right now; none for anyone else, as
+    /// for a chat that never was.
     /// </summary>
-    public async Task<AgentSession?> GetAsync(string id, SessionCaller caller,
+    public async Task<FoundSession> GetAsync(string id, SessionCaller caller,
         CancellationToken cancellationToken = default)
     {
-        if (Get(id) is { } held) return held.Owner.AnswersTo(caller) ? held : null;
-        return await FindSavedAsync(id, caller, cancellationToken) is { } saved ? Resume(saved) : null;
+        if (Get(id) is { } held) return held.Owner.AnswersTo(caller) ? new FoundSession(held) : FoundSession.None;
+        if (await FindSavedAsync(id, caller, cancellationToken) is not { } saved) return FoundSession.None;
+        return Resume(saved, caller);
     }
 
     /// <summary>
@@ -165,13 +168,28 @@ internal sealed class AgentSessions(AgentEngineFactory engines, ApiLimits limits
         return saved;
     }
 
-    /// <summary>A stored chat opened again from the request it opened with, its turns restored.</summary>
-    private AgentSession Resume(SavedSession saved)
+    /// <summary>
+    /// A stored chat opened again from the request it opened with, its turns restored; when this host can't honour that
+    /// request right now, why, in words this caller may read.
+    /// </summary>
+    private FoundSession Resume(SavedSession saved, SessionCaller caller)
     {
-        var session = new SessionOpening(engines, saved.Session.Opening, Get, limits).Open(saved.Session.Id);
+        AgentSession session;
+        try
+        {
+            session = new SessionOpening(engines, saved.Session.Opening, Get, limits).Open(saved.Session.Id);
+        }
+        catch (Exception refused) when (SessionOpening.IsRefusal(refused))
+        {
+            var notOpened = new StoredChatNotOpenedHoles(saved.Session.Id, refused.Message);
+            Log.Log(LogLevel.Warning, ApiLogMessage.StoredChatNotOpened, notOpened, tag: "API");
+            return new FoundSession(Session: null,
+                caller.DescribeRefusal(refused.Message, ApiUserText.ChatNotOpenedNow));
+        }
+
         session.Restore(saved);
         // Two messages for the same chat at once resume it once: the first one kept is the one both get.
-        return _sessions.GetOrAdd(session.Id, session);
+        return new FoundSession(_sessions.GetOrAdd(session.Id, session));
     }
 
     /// <summary>

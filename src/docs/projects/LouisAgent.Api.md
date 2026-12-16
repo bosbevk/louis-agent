@@ -227,8 +227,10 @@ it already holds; a parent here that isn't the caller's is refused as unknown. E
 reads who is calling (`SessionCaller`): the key, which the gate marks on the request and which reaches every chat;
 the signed-in person's id; or the secret in the `X-Chat-Secret` header, compared in fixed time. Then it looks the
 chat up through `AgentSessions.GetAsync(id, caller)`, and a chat that isn't the caller's is a `404`, as for one that
-never was. The unscoped lookup is private to `AgentSessions`, so a new route can't forget to ask. With `Api:Auth`
-off on purpose, every call has the operator's rights.
+never was. What comes back is a `FoundSession`: the session, or nothing, or the reason a chat that is there can't be
+opened right now, which the route answers as a `503`. Who the chat answers to is read before anything else, so only
+its own caller ever learns that it is there. The unscoped lookup is private to `AgentSessions`, so a new route can't
+forget to ask. With `Api:Auth` off on purpose, every call has the operator's rights.
 
 The audit record names whom the gate authenticated, never whom a request's body says it is. The gate marks on the
 request what it checked, and `SessionCaller.PrincipalOf` reads only those marks: a signed-in person, a cookie the
@@ -307,6 +309,16 @@ same, so a store that refuses never leaves a chat busy. What is saved is what th
 failed, was cancelled or lost its client is saved with the tool calls it made and their results, and without the answer
 it had half written. Two messages at once resume it once. A session neither memory nor the store has is a `404`, as
 before. Deleting a session deletes it from the store too.
+
+Opening a stored chat again can be refused, because the host may have changed since. A toolset the chat asks for may
+have lost the setting it needs, or its pack or its identity may no longer be on the host. The chat is still there, so
+calling it unknown would be wrong, and so would calling it a fault of the API. Every route that would open it answers
+`503` instead, and the host logs one warning with the chat and the reason. The operator, with the key, and a signed-in
+person read that reason, such as a toolset and the setting it needs. A visitor reads only that the chat is kept and to
+try again later, since the reason names the host's own settings and packs. Nothing is changed in the store, so once
+the setting or the pack is back the same chat goes on where it was, and until then its owner can still delete it. Only
+a refusal `SessionOpening` gives on purpose is answered this way (`SessionOpening.IsRefusal`). Anything else that
+fails while the chat opens is an error, as it is on any route.
 
 MongoDB keeps a session in two collections: `sessions`, one document per session, and `turns`, one document per turn,
 so no document grows with the conversation. A turn's messages are kept as Microsoft.Extensions.AI's own JSON, which
@@ -672,6 +684,7 @@ written in the sessions API's snake case.
 | `Endpoints/Sessions/SessionEndpoints.cs` | `POST /v1/sessions` (`201` with `Location`; with `"stream"`, the format, refused as a 400 when unknown), `GET` and `DELETE /v1/sessions/{id}`, `GET /v1/sessions/{id}/work` (its steps from its history, without its thinking; `Sessions/Work/SessionWorkReplyFactory`, F127.4.2), `POST /v1/sessions/{id}/cancel` and `/messages` (the turn as SSE, through `TurnStream`) |
 | `Endpoints/Skills/SkillEndpoints.cs`, `SkillHandlers.cs` | The skills routes under `/v1/skills`, through which every other host reaches the skills the API owns: the approved list with its ETag, the drafts, a draft with its hash, drafting, a decision by hash, a snapshot of a version to run, reload and a seed's upgrade by its version (part 17) |
 | `Endpoints/Sessions/ApprovalHandlers.cs` | `GET /v1/sessions/{id}/approvals` (where each request stands, read under the turn lock), `POST /v1/sessions/{id}/approvals/{requestId}/answer` (records one answer, a JSON receipt, runs nothing), `POST /v1/sessions/{id}/approvals/continue` (the turn the answers send, as SSE, refused while a request waits) and `POST /v1/sessions/{id}/skills/{name}/decide` (a decision about a skill the agent made); each finds the chat for its caller, and a visitor's own chat gets a 403 from each |
+| `Endpoints/Sessions/SessionErrors.cs` | What a route that takes a chat's id answers when it has no session to work on: the 404 for one that isn't there for this caller, the 503 with the reason for one that can't be opened right now |
 | `Sessions/Requests/TurnInput.cs` | What opens a turn: the person's words, or their kept answers, and the engine's stream for it |
 | `Endpoints/ApiErrors.cs` | The one error body every endpoint returns |
 | `Site/` | A site's pages as HTML (F121): `SitePages.MapLouisAgentSite`, the one call; `SiteRoutes`, the page an address names, among the site's pages and those its areas bring through `SitePageAssemblies` (F164.1) (an address under `/admin` names none: a site's own admin page is never rendered for a search engine or listed for the guide, F142; nor does a page with `[Authorize]`, F164.1); `SitePageHandler`, the endpoint with the rendered pages it keeps; `PageShell`, the page put into `index.html`; `Cards/`, a page's own share card found by where its file is (`PageCards`, `PageCard`, F169.6); `Rendering/`, the page rendered with `HtmlRenderer` and a `HeadOutlet` (`PagePrerenderer`, `PrerenderRoot`, `RenderedPage`, and the stand-ins for navigation and scripts); `Files/`, the site's own files a drawn page reads from the web root (`WebRootFiles`, the server's `ISiteFiles`); `Places/` (F127.7, ADR 0121), every section, card and piece of the site's pages, read from those renders (`SitePlaces`, rendered once when first asked; `PlaceReader` and `HtmlTag`, plain string reading; `PlaceSearch`, word matching), which `MapLouisAgentSite` hands the engines' context for the site pack's `FindPlace`, and `SitePlaceSearch`, the open route a visitor's search asks (F164.2); `MarkupText`, the words of some markup both readers ask; `Reading/` (F126.3.3), a page as a message carries it (`PageReader`, `PageLinks`, `VisibleMarkup`, `ReadPages`, and `SitePageRoute`, the open route an eval's run asks) |
@@ -685,7 +698,7 @@ written in the sessions API's snake case.
 | `Endpoints/Answers/CreatedJson.cs` | A `201` with its `Location` and its JSON body |
 | `Endpoints/*/…Handlers.cs` | Each route's named handler beside its `…Endpoints.cs` (sessions, info, admin) |
 | `Messages/` | The API's own texts as enums (ADR 0009): errors, log lines, what the model reads (`ApiModelText`), what the user reads (`ApiUserText`, with the git tabs' answers in `ApiGitText` and approvals' in `ApiApprovalText`), and their holes |
-| `Sessions/Owners/` | Who a chat answers to (part 8): `ChatOwner`, kept with the chat, the key alone, a person's id or a visitor's secret's hash; `SessionCaller`, who a request is, read once from the gate's mark, the claims and the `X-Chat-Secret` header; `OpeningOwner`, a new chat's owner, its parent's when it has one here |
+| `Sessions/Owners/` | Who a chat answers to (part 8): `ChatOwner`, kept with the chat, the key alone, a person's id or a visitor's secret's hash; `SessionCaller`, who a request is, read once from the gate's mark, the claims and the `X-Chat-Secret` header; `OpeningOwner`, a new chat's owner, its parent's when it has one here; `FoundSession`, what a caller who asks for a chat gets: its session, nothing, or why it can't be opened right now |
 | `Sessions/SessionOpener.cs` | Who opened a session when a signed-in person did: their id and tenant, read from the cookie's claims; a session a key opened has none (ADR 0088) |
 | `Sessions/Prompts/` | `TurnPrompt`, the message a turn sends the model, opened by our words asking it to carry on when the message carries on past a budget (`CarryOn`, F7.3), `PageBlock`, the page the visitor is reading, cut at the host's page length, and `AttachmentCut`, the one rule that cuts an attached text, as the prompt shows it and the session keeps it |
 | `Sessions/AgentSession.cs`, `AgentSessions.cs` | One conversation (id, engine, toolsets, depth, role, place, attachments, files, history, turn lock, cancellation), and the sessions in memory, read back from the store when one isn't there (part 8) |
@@ -701,7 +714,7 @@ written in the sessions API's snake case.
 | `Sessions/Budgets/` | `TurnWarnings` (F7.2): a budget's warning written to the log for the admin, and its words for the chat, a day's speaking of today and a chat's of the chat |
 | `Sessions/Log/` | The turn log (F127.8): `TurnLogRecord`, one finished turn (when, the session and turn, who answered, the page and the part of the site, the tools it called, whether the admin's own browser had it, never what was said), and `TurnLog`, which appends it to `turns-{yyyy-MM}.jsonl` beside the ledger and reads a month back; nothing without a log folder or with the ledger off |
 | `Endpoints/Admin/Overview/` | `GET /v1/admin/overview?day=` behind the admin key (F127.8): `OverviewReader` joins the month's turn log and ledger by session into `OverviewReply` (today and the month, the talks by part and by who answered, the latest twenty), costs as the ledger charged them, an unpriced one null, a period with no talks 0 and one with talks the ledger holds nothing of null, a talk marked the admin's when any of its turns was; `OverviewHandlers` reads the two files |
-| `Endpoints/Admin/Sessions/` | `POST /v1/admin/sessions/{id}/mine` behind the admin key (FX207): the admin's own browser says a session it opened is theirs, and `AgentSession.FromTheAdmin` carries that into the turn log, so the overview can tell the admin's talks from visitors'; an unknown session is a 404 |
+| `Endpoints/Admin/Sessions/` | `POST /v1/admin/sessions/{id}/mine` behind the admin key (FX207): the admin's own browser says a session it opened is theirs, and `AgentSession.FromTheAdmin` carries that into the turn log, so the overview can tell the admin's talks from visitors'; an unknown session is a 404, and one that can't be opened right now a 503 |
 | `Sessions/SessionReplyFactories.cs`, `SessionCreatedReplyFactory.cs`, `Sessions/Requests/` | A session as the API shows it; how it reads the request bodies, which are shared records in `LouisAgent.SessionStream`'s `Wire/` (`CreateSessionRequestReading`: `CreateSessionRequest`, `SendMessageRequest`, `AttachmentRequest`, `PageRequest`, `ReplayRequest`), and what `replay` resolves to (`ReplayResolution`, F18) |
 | `Admin/AdminGate.cs`, `AdminAccess.cs` | The gate on `/v1/admin` (F27): the admin key, else the agent's, else closed; what it decided |
 | `Endpoints/Admin/Imports/ImportHandlers.cs`, `ImportEndpoints.cs` | The packs' uploads (F55, ADR 0071), behind the admin key: `GET /v1/admin/imports` lists each with its files, `POST …/{name}/preview` and `…/save` hand the files to the pack and return its report, all in the contract's `Admin/Imports/ImportRows.cs` |

@@ -7,7 +7,6 @@ using LouisAgent.Api.Sessions.Store.Records;
 using LouisAgent.Choices;
 using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Config.Models;
-using LouisAgent.Core.Logging;
 using LouisAgent.Core.Usage.Records;
 
 namespace LouisAgent.Api.Tests.Sessions.Store;
@@ -16,7 +15,7 @@ namespace LouisAgent.Api.Tests.Sessions.Store;
 /// A stored chat comes back only for a caller it answers to, and only on a pair it may still run on: a stranger's ask
 /// opens nothing and logs nothing, and a chat held to the default (a visitor's, a person's, or one asked for held)
 /// stored off the host's default answers as gone, while a chat only the key reaches and not held keeps its stored
-/// pair.
+/// pair. A chat that can't open right now is there all the same, and says why in words its caller may read.
 /// </summary>
 /// <remarks>Not run beside other tests: the warning is read from the console, which every test shares.</remarks>
 [NonParallelizable]
@@ -30,6 +29,10 @@ public class StoredChatReturnTests
     /// <summary>The words the warning of a chat stored on gpt at low starts with.</summary>
     private const string GoneOnGpt = $"Chat {Id} was stored on gpt at low";
 
+    /// <summary>Why a chat on the pack that is off on this host can't open.</summary>
+    private const string ToolsetOff =
+        $"Toolset '{AgentSessionsTests.OffPack}' needs OFF_PACK_URL to be set on this instance.";
+
     private static readonly ModelPair OnQwen = new("qwen", ThinkingEffort.Off);
 
     private static readonly ModelPair OnGpt = new("gpt", ThinkingEffort.Low);
@@ -39,13 +42,12 @@ public class StoredChatReturnTests
     public async Task AStrangersAsk_OfAChatWhosePairIsGone_AnswersNone_AndLogsNothing()
     {
         var sessions = await StoredAsync(OnGpt, ChatOwner.Person("ann"));
-        var console = new StringWriter();
 
-        var got = await WhileReadingTheConsoleAsync(console,
-            () => sessions.GetAsync(Id, new SessionCaller(false, "bob")));
+        var (got, lines) =
+            await TestConsole.ReadWhileAsync(() => sessions.GetAsync(Id, new SessionCaller(false, "bob")));
 
-        Assert.That(got, Is.Null);
-        Assert.That(console.ToString(), Does.Not.Contain(GoneOnGpt));
+        Assert.That(got, Is.EqualTo(FoundSession.None));
+        Assert.That(lines, Does.Not.Contain(GoneOnGpt));
     }
 
     /// <summary>A stranger's ask of a chat that would open answers none, and leaves nothing opened in memory.</summary>
@@ -56,7 +58,7 @@ public class StoredChatReturnTests
 
         var got = await sessions.GetAsync(Id, new SessionCaller(false, "bob"));
 
-        Assert.That((got, sessions.Get(Id)), Is.EqualTo(((AgentSession?)null, (AgentSession?)null)));
+        Assert.That((got, sessions.Get(Id)), Is.EqualTo((FoundSession.None, (AgentSession?)null)));
     }
 
     /// <summary>
@@ -67,13 +69,12 @@ public class StoredChatReturnTests
     public async Task AVisitorsChat_StoredOffTheDefault_AnswersAsGone_AndLogsWhy()
     {
         var sessions = await StoredAsync(OnQwen, ChatOwner.Visitor(out string secret));
-        var console = new StringWriter();
 
-        var got = await WhileReadingTheConsoleAsync(console,
-            () => sessions.GetAsync(Id, new SessionCaller(false, Secret: secret)));
+        var (got, lines) =
+            await TestConsole.ReadWhileAsync(() => sessions.GetAsync(Id, new SessionCaller(false, Secret: secret)));
 
-        Assert.That(got, Is.Null);
-        Assert.That(console.ToString(), Does.Contain(GoneOnQwen));
+        Assert.That(got, Is.EqualTo(FoundSession.None));
+        Assert.That(lines, Does.Contain(GoneOnQwen));
     }
 
     /// <summary>A chat only the key reaches, stored on a pair the host still lists, comes back on that pair.</summary>
@@ -84,7 +85,7 @@ public class StoredChatReturnTests
 
         var got = await sessions.GetAsync(Id, SessionCaller.Operator);
 
-        Assert.That(got?.Pair, Is.EqualTo(OnQwen));
+        Assert.That(got.Session?.Pair, Is.EqualTo(OnQwen));
     }
 
     /// <summary>
@@ -99,12 +100,27 @@ public class StoredChatReturnTests
             Owner: ChatOwner.KeyOnly)
         { DefaultPairOnly = asked };
         var sessions = await StoredAsync(held);
-        var console = new StringWriter();
 
-        var got = await WhileReadingTheConsoleAsync(console, () => sessions.GetAsync(Id, SessionCaller.Operator));
+        var (got, lines) = await TestConsole.ReadWhileAsync(() => sessions.GetAsync(Id, SessionCaller.Operator));
 
-        Assert.That(got, Is.Null);
-        Assert.That(console.ToString(), Does.Contain(GoneOnQwen));
+        Assert.That(got, Is.EqualTo(FoundSession.None));
+        Assert.That(lines, Does.Contain(GoneOnQwen));
+    }
+
+    /// <summary>
+    /// A person's chat whose toolset is off here tells both the person, signed in, and the key the real reason.
+    /// </summary>
+    [Test]
+    public async Task AChatWhoseToolsetIsOff_TellsItsPersonAndTheKeyTheReason()
+    {
+        var opening = new SessionRequest([AgentSessionsTests.OffPack], Owner: ChatOwner.Person("ann"));
+        var sessions = await StoredAsync(opening);
+
+        var person = await sessions.GetAsync(Id, new SessionCaller(false, "ann"));
+        var key = await sessions.GetAsync(Id, SessionCaller.Operator);
+
+        var notNow = new FoundSession(null, ToolsetOff);
+        Assert.That((person, key), Is.EqualTo((notNow, notNow)));
     }
 
     /// <summary>
@@ -123,24 +139,5 @@ public class StoredChatReturnTests
         var store = new InMemorySessionStore();
         await store.SaveOpeningAsync(new StoredSession(Id, opening, DateTimeOffset.UtcNow, "You help."));
         return AgentSessionsTests.Sessions(store: store, models: TestModels.HaikuAndQwen());
-    }
-
-    /// <summary>
-    /// Does the work with the console's lines written to this writer, as a fresh logging setup reads it.
-    /// </summary>
-    private static async Task<T> WhileReadingTheConsoleAsync<T>(StringWriter console, Func<Task<T>> work)
-    {
-        var original = Console.Error;
-        Console.SetError(console);
-        try
-        {
-            AgentLogging.Configure(null);
-            return await work();
-        }
-        finally
-        {
-            Console.SetError(original);
-            AgentLogging.Configure(null);
-        }
     }
 }

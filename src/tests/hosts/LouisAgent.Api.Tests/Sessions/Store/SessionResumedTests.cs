@@ -280,7 +280,7 @@ public class SessionResumedTests
         await using var __ = after;
         var resumed = await after.Services.GetRequiredService<AgentSessions>().GetAsync(id, SessionCaller.Operator);
 
-        Assert.That(resumed!.Conversation.ToolsChangedSinceSaved, Is.False);
+        Assert.That(resumed.Session!.Conversation.ToolsChangedSinceSaved, Is.False);
     }
 
     /// <summary>A chat whose saved turns were sent other tools than today's knows its tools changed since.</summary>
@@ -294,7 +294,7 @@ public class SessionResumedTests
         var sessions = app.Services.GetRequiredService<AgentSessions>();
         var resumed = await sessions.GetAsync("sess_moved", SessionCaller.Operator);
 
-        Assert.That(resumed!.Conversation.ToolsChangedSinceSaved, Is.True);
+        Assert.That(resumed.Session!.Conversation.ToolsChangedSinceSaved, Is.True);
     }
 
     /// <summary>
@@ -315,7 +315,7 @@ public class SessionResumedTests
         var sessions = after.Services.GetRequiredService<AgentSessions>();
         var resumed = await sessions.GetAsync("sess_twice", SessionCaller.Operator);
 
-        Assert.That(resumed!.Conversation.ToolsChangedSinceSaved, Is.True);
+        Assert.That(resumed.Session!.Conversation.ToolsChangedSinceSaved, Is.True);
     }
 
     /// <summary>An id that neither memory nor the store holds is still a 404.</summary>

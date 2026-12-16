@@ -65,12 +65,14 @@ machine may run it open on purpose (FX18).
 | `404` | Unknown session or branch; a `/v1` path no route matches, or a known one with the wrong method (with the key) |
 | `409` | The session is still answering; a merge would conflict (it is aborted); uncommitted changes block a merge |
 | `413` / `415` | A workspace file is over the host's `Api:Limits:WorkspaceFileBytes` (1 MB by default) or binary |
+| `503` | A kept session can't be opened right now, as when a toolset it uses has lost its setting, or its pack or identity is no longer on the host. It is still there, and answers again once that is back. The message gives the reason to the key and to a signed-in person; a visitor reads only that the chat is kept |
 
 ### Sessions: talking to the agent
 
-A session is one conversation with its own history. Sessions live in memory (a restart ends them) and are dropped
-once idle for the host's `Api:Limits:IdleChat`, 4 hours unless it says otherwise. One message is answered at a time
-per session.
+A session is one conversation with its own history. An idle one is dropped from memory after the host's
+`Api:Limits:IdleChat`, 4 hours unless it says otherwise, and read back from where sessions are kept on its next call.
+That place is the host's `Api:Sessions:Store`: by default it is memory, so a restart ends every session, and with
+`mongo` they are in MongoDB and come back after one. One message is answered at a time per session.
 
 ![Sessions: a client opens a session, sends a message and reads the reply as it streams, up to ten tool rounds a turn](diagrams/AGENT_COMMUNICATION-sessions-talking-to-the-agent.svg)
 

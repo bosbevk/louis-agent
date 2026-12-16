@@ -5,7 +5,6 @@ using LouisAgent.Api.Contracts;
 using LouisAgent.Api.Endpoints.Routing;
 using LouisAgent.Api.Messages;
 using LouisAgent.Api.Messages.Holes.Approvals;
-using LouisAgent.Api.Messages.Holes.Sessions;
 using LouisAgent.Api.Sessions;
 using LouisAgent.Api.Sessions.Log;
 using LouisAgent.Choices;
@@ -17,7 +16,6 @@ using LouisAgent.SessionStream.Wire.Replies.Skills;
 using LouisAgent.SessionStream.Wire.Requests.Approvals;
 using LouisAgent.SessionStream.Wire.Requests.Skills;
 using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.Extensions.DependencyInjection;
 using AnswerAnswer = Microsoft.AspNetCore.Http.HttpResults.Results<
     Microsoft.AspNetCore.Http.HttpResults.JsonHttpResult<
         LouisAgent.SessionStream.Wire.Replies.Approvals.ApprovalAnswerReceipt>,
@@ -57,11 +55,12 @@ internal sealed class ApprovalHandlers(AgentHostContext host)
 
     /// <summary>
     /// Every request for approval the chat asked, each with where it stands and what it came to, the engine's truth a
-    /// client's cards show: 404 for an unknown session, 409 while a turn runs.
+    /// client's cards show: 404 for an unknown session, 503 for one that can't open now, 409 while a turn runs.
     /// </summary>
     public async Task<StatesAnswer> States(string id, AgentSessions sessions, HttpContext http)
     {
-        if (await sessions.GetAsync(id, SessionCaller.Of(http)) is not { } session) return RefuseUnknownSession(id);
+        var found = await sessions.GetAsync(id, SessionCaller.Of(http));
+        if (found.Session is not { } session) return SessionErrors.For(found, id);
         // Read under the turn's lock, so a snapshot never shows a turn halfway through changing it.
         if (!session.TryWhileIdle(() => session.Engine.ApprovalStates(session.Conversation), out var states))
             return SessionHandlers.RefuseBusy(session);
@@ -69,14 +68,15 @@ internal sealed class ApprovalHandlers(AgentHostContext host)
     }
 
     /// <summary>
-    /// Records the person's answer to one request: 404 for an unknown session or a request the chat never made, 403
-    /// for a visitor's chat, 400 for a body that says neither yes nor no, 409 while a turn runs or for a request that
-    /// has its answer already.
+    /// Records the person's answer to one request: 404 for an unknown session or a request the chat never made, 503
+    /// for a session that can't open now, 403 for a visitor's chat, 400 for a body that says neither yes nor no, 409
+    /// while a turn runs or for a request that has its answer already.
     /// </summary>
     public async Task<AnswerAnswer> Answer(string id, string requestId, ApprovalAnswerRequest request,
         AgentSessions sessions, HttpContext http)
     {
-        if (await sessions.GetAsync(id, SessionCaller.Of(http)) is not { } session) return RefuseUnknownSession(id);
+        var found = await sessions.GetAsync(id, SessionCaller.Of(http));
+        if (found.Session is not { } session) return SessionErrors.For(found, id);
         if (session.FromAVisitor) return RefuseVisitor();
         // The answer is parsed once, where it enters, by its wire name.
         if (!SettingChoice.TryParse(request.Answer, out ApprovalChoice? named) || named is not { } choice)
@@ -109,11 +109,13 @@ internal sealed class ApprovalHandlers(AgentHostContext host)
 
     /// <summary>
     /// Goes on with the chat once every request has its answer, streaming the turn as a message's is: 404 for an
-    /// unknown session, 403 for a visitor's chat, 409 while a turn runs, while a request waits, or when none does.
+    /// unknown session, 503 for one that can't open now, 403 for a visitor's chat, 409 while a turn runs, while a
+    /// request waits, or when none does.
     /// </summary>
     public async Task<TurnAnswer> GoOn(string id, AgentSessions sessions, OpenDoor door, HttpContext http)
     {
-        if (await sessions.GetAsync(id, SessionCaller.Of(http)) is not { } session) return RefuseUnknownSession(id);
+        var found = await sessions.GetAsync(id, SessionCaller.Of(http));
+        if (found.Session is not { } session) return SessionErrors.For(found, id);
         if (session.FromAVisitor) return RefuseVisitor();
         if (!session.TryStartTurn(http.RequestAborted, out var turn)) return SessionHandlers.RefuseBusy(session);
         // Asked while the turn's lock is held, so two requests to go on can't both find the answers whole.
@@ -137,14 +139,15 @@ internal sealed class ApprovalHandlers(AgentHostContext host)
 
     /// <summary>
     /// Takes the person's decision about the version of a skill the agent made that its hash names: 404 for an unknown
-    /// session or a name no draft has, 403 for a visitor's chat, 400 for a body with no decision, or an approval or a
-    /// keep with no hash, 409 while a turn runs, for keeping another chat's draft for this one, or for a version that
-    /// isn't the one waiting.
+    /// session or a name no draft has, 503 for a session that can't open now, 403 for a visitor's chat, 400 for a body
+    /// with no decision, or an approval or a keep with no hash, 409 while a turn runs, for keeping another chat's draft
+    /// for this one, or for a version that isn't the one waiting.
     /// </summary>
     public async Task<DecisionAnswer> Decide(string id, string name, SkillDecisionRequest request,
         AgentSessions sessions, HttpContext http)
     {
-        if (await sessions.GetAsync(id, SessionCaller.Of(http)) is not { } session) return RefuseUnknownSession(id);
+        var found = await sessions.GetAsync(id, SessionCaller.Of(http));
+        if (found.Session is not { } session) return SessionErrors.For(found, id);
         if (session.FromAVisitor) return RefuseVisitor();
         // The decision is parsed once, where it enters, by its wire name.
         if (!SettingChoice.TryParse(request.Decision, out SkillDecision? named) || named is not { } decision)
@@ -170,13 +173,6 @@ internal sealed class ApprovalHandlers(AgentHostContext host)
     /// </summary>
     private static bool HashMissing(SkillDecisionRequest request, SkillDecision decision) =>
         decision != SkillDecision.Rejected && request.Hash is not { Length: >= ShortHash.Length };
-
-    /// <summary>The 404 for a session this instance doesn't have.</summary>
-    private static JsonHttpResult<ApiError> RefuseUnknownSession(string id)
-    {
-        var unknown = new UnknownSessionHoles(id);
-        return ApiErrors.NotFound(MessageText.Format(ApiUserText.UnknownSession, unknown));
-    }
 
     /// <summary>The 403 for a visitor's chat, which never decides what the owner's agent may do.</summary>
     private static JsonHttpResult<ApiError> RefuseVisitor() =>
