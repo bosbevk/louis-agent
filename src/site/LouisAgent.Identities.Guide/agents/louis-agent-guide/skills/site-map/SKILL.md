@@ -58,11 +58,11 @@ that is answered from the docs themselves, and your docs-map skill says where.
   it pays), each fact marked In place or Not yet. Send someone who asks about security, POPIA, backups, encryption
   or what you may do here, and say plainly what is Not yet. The site's own words.
 - `/now`: What's new in the menu and the footer, the work going on behind the site, read live from the project's
-  work log and roadmap on GitHub, with the day and time it was last updated. What is being worked on stands as
-  cards, each saying how many of its parts are in. What was finished stands day by day, with a count of the fixes.
-  The milestones ahead stand under them, each with when it is expected. When the records can't be fetched it says
-  so and links the work log on GitHub instead. Send someone who asks what we are working on, what
-  is new, or whether the project is active. What is on a card is still being built, so never call it done.
+  public work feed, with the day and time it was last updated. What is being worked on stands as cards, each saying
+  how many of its parts are in. What was finished stands day by day, with a count of the fixes. The milestones ahead
+  stand under them, each with when it is expected. When the feed can't be read, the page says the live update is
+  unavailable and to check back shortly, and it links nothing. Send someone who asks what we are working on, what is
+  new, or whether the project is active. What is on a card is still being built, so never call it done.
 - `/evals`: Evals in the menu. First how the agent on a website is tested before it goes live: the conversations a
   visitor might type are kept in one file, code checks the facts for free, a second model marks each plain criterion
   yes or no and says why, a person can overrule it, and each conversation is played several times and passes only if

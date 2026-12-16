@@ -56,6 +56,27 @@ public class GuideSkillsTests
     }
 
     /// <summary>
+    /// The map's line for /now says what the page does when the feed can't be read: the live update is unavailable,
+    /// and nothing is linked.
+    /// </summary>
+    [Test]
+    public void TheMapsNowLine_SaysTheLiveUpdateIsUnavailable_AndLinksNothing()
+    {
+        string map = Flat(Skill("site-map").Body);
+        int start = map.IndexOf("- `/now`:", StringComparison.Ordinal);
+        int end = map.IndexOf("- `/evals`:", start, StringComparison.Ordinal);
+        string line = map[start..end];
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(line, Does.Contain("the live update is unavailable"));
+            Assert.That(line, Does.Contain("public work feed"));
+            Assert.That(line, Does.Not.Contain("work log on GitHub"));
+            Assert.That(line, Does.Not.Contain("links the"));
+        });
+    }
+
+    /// <summary>
     /// Every page of the site is in the index he always has, so he can open the right one without reading the map
     /// first (F129's live check: with the whole map on demand he stopped opening the framework's pages).
     /// </summary>
