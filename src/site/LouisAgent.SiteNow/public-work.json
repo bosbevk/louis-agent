@@ -1,5 +1,13 @@
 [
   {
+    "Id": "FX427",
+    "Name": "FX427 · A test no longer reads old copies of the code",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-16",
+    "Detail": "Old copies of the code on a developer's computer made one test fail every time, which hid a real mistake."
+  },
+  {
     "Id": "FX425",
     "Name": "FX425 · This page tries again sooner when both of its sources fail",
     "Status": "Done",
