@@ -167,8 +167,8 @@ No Rider runs there, and the app Louis tests by hand is on his PC, out of reach.
 
 ## An example
 
-FX204's step, once its test passed. No prompt or tool text changed, so no golden file moved. The fixes table, the
-work log and the lessons got their rows. The two C# files were checked with
+FX204's step, once its test passed. No prompt or tool text changed, so no golden file moved. The fixes table
+got its row. The two C# files were checked with
 `dotnet format louis-agent-solution.sln --include <the two files> --verify-no-changes`. Louis was shown the
 cause, the test failing and then passing, the browser runs and the commit message, and the step was committed only
 after his word, on its own, test and code together.
