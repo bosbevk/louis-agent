@@ -576,6 +576,11 @@ those identities, a few times a day from one address, counted across them all. T
 identity the door let in and its own toolsets, and it's tagged `open-door` on the ledger. The calls on that session
 pass, and past the cap the answer is a 429.
 
+What is counted is an opening the route could read, so only one sent as JSON. A page on another site can make a
+visitor's browser post plain text or a form here, but not JSON, which the browser asks this API's permission for first
+and doesn't get. So such a page can't use up a visitor's chats. An opening sent as JSON that is then refused, for a time
+zone nobody knows for example, still counts, which keeps a flood of failed ones under the same cap.
+
 When an admitted session's turn asks for another session (its `parent` tag) of an identity the door lists, that one
 counts as the same visitor's and is let in for them, so the visitor's window can carry on in it, with the secret of
 the chat it was asked from, and its turns carry the visitor's day tag. An ask of an identity the door doesn't list, or

@@ -1,5 +1,13 @@
 [
   {
+    "Id": "FX434",
+    "Name": "FX434 · Another website can't use up your free chats",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-17",
+    "Detail": "A page on another website could make your browser spend the free chats you have here for the day. Now it can't."
+  },
+  {
     "Id": "FX431",
     "Name": "FX431 · A website can't reach an agent you run at home",
     "Status": "Done",

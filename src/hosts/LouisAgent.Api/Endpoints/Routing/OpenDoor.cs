@@ -236,8 +236,13 @@ public sealed class OpenDoor(OpenDoorOptions options, TimeProvider? clock = null
         return MessageText.Format(ApiUserText.OpenDoorCapReached, cap);
     }
 
+    /// <summary>
+    /// Whether this call opens a session, as JSON: another site's page can make a browser post any other kind without
+    /// asking, so one of those is never weighed, read or counted.
+    /// </summary>
     private static bool IsOpeningASession(HttpRequest request) =>
-        HttpMethods.IsPost(request.Method) && request.Path.Equals($"{ApiMap.Version}/sessions");
+        HttpMethods.IsPost(request.Method) && request.Path.Equals($"{ApiMap.Version}/sessions")
+                                           && request.HasJsonContentType();
 
     /// <summary>The session id in <c>/v1/sessions/{id}…</c>, or null for any other path.</summary>
     private static string? SessionIdOf(PathString path)

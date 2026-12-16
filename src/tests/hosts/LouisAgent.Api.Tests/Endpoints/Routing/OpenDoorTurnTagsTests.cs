@@ -114,6 +114,7 @@ public class OpenDoorTurnTagsTests
 
         var child = Visit("203.0.113.9");
         child.Request.Method = HttpMethods.Post;
+        child.Request.ContentType = "application/json";
         child.Request.Body = new MemoryStream("""{"identity":"guide","parent":"sess_visitor#2"}"""u8.ToArray());
         await after.ConsiderAsync(child);
         after.Admit("sess_child", child);
