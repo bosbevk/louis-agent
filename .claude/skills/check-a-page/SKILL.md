@@ -43,6 +43,8 @@ line.
   changed section still belongs: its sizes, its gaps and its shapes answer the sections round it. A builder
   that works a section at a time skips this look (Lakenan, in `/design-a-graphic`'s references).
 - **Nothing cut off, and nothing on top of something else.**
+- For changed layout or controls, check [reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html) at 320 CSS pixels.
+  Tab both ways past sticky bars. Record width, control and [hidden focus](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html) or mark untested.
 - **No error in the browser's console.**
 - **A new page, or a changed title, description or address**: what a search engine reads is checked on the
   HTML the site serves, by `/get-a-page-found`'s *The checks on a served page*.
@@ -59,8 +61,8 @@ tab, and leave his tabs alone.
 Its window does not change size while it is maximised. So it is not a check at an exact size: say which size it
 was looked at.
 
-The guide's walkthrough of a page is part of the look at 1920 by 1080, since it must page through each step of a
-paged section too. It runs the guide, which is a model call: run it, and report what it cost.
+The guide's 1920 by 1080 walkthrough covers every page of a paged section. Get approval for the model call first.
+Report its cost or say the walkthrough was skipped.
 
 ### Headless Chrome, for an exact size
 
