@@ -128,7 +128,7 @@ public class RecordedChatTests
     /// play is over. The site gave its own unstyled button before, which showed as the browser's grey box.
     /// </summary>
     [Test]
-    public void TryingItLive_IsTheThemesButton_OnceThePlayIsOver()
+    public async Task TryingItLive_IsTheThemesButton_OnceThePlayIsOver()
     {
         using var ctx = Context();
         int tried = 0;
@@ -140,7 +140,7 @@ public class RecordedChatTests
             .Add(chat => chat.TryIt, "Try it yourself")
             .Add(chat => chat.Tried, () => tried++));
         var button = cut.WaitForElement(".recorded-end button.btn.btn-fill.btn-small", TimeSpan.FromSeconds(5));
-        button.Click();
+        await button.ClickAsync();
 
         Assert.Multiple(() =>
         {

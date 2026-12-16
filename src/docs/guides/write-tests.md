@@ -89,6 +89,14 @@ Puls turn), `SessionStreamFixture`, `Snapshots` and `RecordingJSRuntime`. Compon
 interop in loose mode where a component calls the page's scripts, so a call is answered with nothing and listed,
 never a failure. A test that needs a clock uses Microsoft's `FakeTimeProvider`.
 
+When a component test presses something, it awaits the press: `await cut.Find("...").ClickAsync();` in a
+`public async Task` test. bUnit's `Click()` drops the task of an async handler, so an assertion right after it can run
+before the component has redrawn, and the test passes or fails by luck of timing. The same goes for `Input()` and
+`KeyDown()`, which have `InputAsync()` and `KeyDownAsync()`. A handler that redraws later than its own task, such as
+one that waits on a stub's answer, still needs `WaitForState` after the press, since awaiting the press only waits for
+the handler it started. Don't wrap `Assert.That` in `WaitForAssertion`: NUnit counts a failed assert even when a later
+try passes, so the test stays red. Wait for the state with `WaitForState`, then assert once.
+
 A browser script that must be run, not only read, runs in Jint (BSD-2-Clause), a JavaScript engine for .NET that
 `LouisAgent.Web.Tests` alone references. The test hands the script, as it ships, a fake of only what it touches and
 a clock held still through Jint's own time system, then reads back what the script left. `FirstPaintPage` and
