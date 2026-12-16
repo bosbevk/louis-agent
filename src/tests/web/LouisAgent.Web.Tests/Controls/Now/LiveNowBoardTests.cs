@@ -26,9 +26,6 @@ public class LiveNowBoardTests
             _ => throw new ArgumentOutOfRangeException(nameof(part), part, null)
         });
 
-    /// <summary>The page's links to its records, which the board shows when there is no report.</summary>
-    private const string Records = """<a class="doc-link" href="/the-log">The log</a>""";
-
     /// <summary>The live board in a page's words, asking through the given client, if any.</summary>
     private static IRenderedComponent<LiveNowBoard> Live(BunitContext ctx, HttpClient? client,
         PartWords<NowPart, string>? boardWords = null)
@@ -36,8 +33,7 @@ public class LiveNowBoardTests
         if (client is not null) ctx.Services.AddSingleton(client);
         return ctx.Render<LiveNowBoard>(parameters => parameters
             .Add(live => live.Words, Words)
-            .Add(live => live.BoardWords, boardWords)
-            .Add(live => live.Records, Records));
+            .Add(live => live.BoardWords, boardWords));
     }
 
     /// <summary>
@@ -80,10 +76,10 @@ public class LiveNowBoardTests
         cut.WaitForAssertion(() => Assert.That(cut.Find(".now-busy h2").TextContent, Is.EqualTo("On the bench")));
     }
 
-    /// <summary>A refusal, or an answer that isn't a report, says so, shows the records and draws no board.</summary>
+    /// <summary>A refusal, or an answer that isn't a report, says so, draws no board and links nothing.</summary>
     [TestCase(false)]
     [TestCase(true)]
-    public void WithNoReport_ItSaysSo_AndShowsTheRecords(bool garbled)
+    public void WithNoReport_ItSaysSo_DrawsNoBoard_AndLinksNothing(bool garbled)
     {
         using var ctx = new BunitContext();
         var host = garbled ? SampleNow.Garbled() : SampleNow.Refusing();
@@ -95,8 +91,7 @@ public class LiveNowBoardTests
         {
             Assert.That(cut.FindAll(".now-board"), Is.Empty);
             Assert.That(cut.Markup, Does.Not.Contain(Words[LiveNowPart.Waiting]));
-            Assert.That(cut.FindAll("a.doc-link").Select(link => link.GetAttribute("href")),
-                Is.EqualTo(new[] { "/the-log" }));
+            Assert.That(cut.FindAll("a"), Is.Empty);
         });
     }
 
