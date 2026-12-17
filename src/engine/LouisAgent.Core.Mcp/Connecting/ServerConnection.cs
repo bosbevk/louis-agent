@@ -88,24 +88,23 @@ internal sealed class ServerConnection : IAsyncDisposable
     /// <exception cref="TimeoutException">The list wasn't whole in time.</exception>
     /// <exception cref="ObjectDisposedException">The connection ended.</exception>
     /// <exception cref="OperationCanceledException">The caller stopped it, and only then.</exception>
-    public async Task<IReadOnlyList<Tool>> ListAsync(CancellationToken cancellationToken)
-    {
-        ObjectDisposedException.ThrowIf(_closing.IsCancellationRequested, this);
-        using var limit = new CancellationTokenSource(_limits.ListTimeout, _clock);
-        using var stop =
-            CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, limit.Token, _closing.Token);
-        try
-        {
-            return await ListOnAClientAsync(stop.Token, cancellationToken);
-        }
-        catch (OperationCanceledException stopped) when (!cancellationToken.IsCancellationRequested)
-        {
-            // The caller didn't stop it, so it is told what did: a cancel would read as its own.
-            ObjectDisposedException.ThrowIf(_closing.IsCancellationRequested, this);
-            if (limit.IsCancellationRequested) throw TookTooLong(stopped);
-            throw CutShort(stopped);
-        }
-    }
+    public Task<IReadOnlyList<Tool>> ListAsync(CancellationToken cancellationToken) =>
+        AskAsync((client, firstList, stop) => firstList is null ? client.ListAsync(stop) : Task.FromResult(firstList),
+            _limits.ListTimeout, cancellationToken);
+
+    /// <summary>
+    /// What the server's tool answered, one that says it failed included, within the call limit: opening a connection
+    /// counts towards it.
+    /// </summary>
+    /// <param name="tool">The server's own name for it.</param>
+    /// <param name="arguments">Its arguments, as the model wrote them.</param>
+    /// <param name="cancellationToken">The caller's stop, which stops the tool too.</param>
+    /// <exception cref="TimeoutException">No answer came in time.</exception>
+    /// <exception cref="ObjectDisposedException">The connection ended.</exception>
+    /// <exception cref="OperationCanceledException">The caller stopped it, and only then.</exception>
+    public Task<CallToolResult> CallAsync(string tool, IReadOnlyDictionary<string, object?> arguments,
+        CancellationToken cancellationToken) =>
+        AskAsync((client, _, stop) => client.CallAsync(tool, arguments, stop), _limits.CallTimeout, cancellationToken);
 
     /// <summary>Ends whatever still waits, then the client and its session, then the connections.</summary>
     public async ValueTask DisposeAsync()
@@ -121,13 +120,37 @@ internal sealed class ServerConnection : IAsyncDisposable
         _http.Dispose();
     }
 
-    /// <summary>Lists on the client that is open, or takes the list a new client was opened with.</summary>
-    private async Task<IReadOnlyList<Tool>> ListOnAClientAsync(CancellationToken stop, CancellationToken caller)
+    /// <summary>
+    /// Asks the server for something within a limit, the opening of a client included. The ask is handed the client,
+    /// and the list it was opened with when it is new.
+    /// </summary>
+    private async Task<T> AskAsync<T>(Func<OpenedClient, IReadOnlyList<Tool>?, CancellationToken, Task<T>> ask,
+        TimeSpan time, CancellationToken caller)
+    {
+        ObjectDisposedException.ThrowIf(_closing.IsCancellationRequested, this);
+        using var limit = new CancellationTokenSource(time, _clock);
+        using var stop = CancellationTokenSource.CreateLinkedTokenSource(caller, limit.Token, _closing.Token);
+        try
+        {
+            return await AskAClientAsync(ask, stop.Token, caller);
+        }
+        catch (OperationCanceledException stopped) when (!caller.IsCancellationRequested)
+        {
+            // The caller didn't stop it, so it is told what did: a cancel would read as its own.
+            ObjectDisposedException.ThrowIf(_closing.IsCancellationRequested, this);
+            if (limit.IsCancellationRequested) throw TookTooLong(time, stopped);
+            throw CutShort(stopped);
+        }
+    }
+
+    /// <summary>Asks on the client that is open, or on a new one, and lets go of one whose server was lost.</summary>
+    private async Task<T> AskAClientAsync<T>(Func<OpenedClient, IReadOnlyList<Tool>?, CancellationToken, Task<T>> ask,
+        CancellationToken stop, CancellationToken caller)
     {
         (OpenedClient client, IReadOnlyList<Tool>? firstList) = await EnterAsync(stop);
         try
         {
-            return firstList ?? await client.ListAsync(stop);
+            return await ask(client, firstList, stop);
         }
         catch (Exception) when (!caller.IsCancellationRequested)
         {
@@ -192,7 +215,7 @@ internal sealed class ServerConnection : IAsyncDisposable
         Task<McpClient> connecting = McpClient.CreateAsync(_transport, options, cancellationToken: stop);
         try
         {
-            return new OpenedClient(_server, await connecting.WaitAsync(stop));
+            return new OpenedClient(_server, await connecting.WaitAsync(stop), _limits, _clock);
         }
         catch
         {
@@ -234,17 +257,17 @@ internal sealed class ServerConnection : IAsyncDisposable
         lock (_lock) return [.. _stillEnding];
     }
 
-    /// <summary>The list's own limit ran out.</summary>
-    private TimeoutException TookTooLong(Exception stopped)
+    /// <summary>The ask's own limit ran out.</summary>
+    private TimeoutException TookTooLong(TimeSpan limit, Exception stopped)
     {
-        var tookTooLong = new ListTookTooLongHoles(_server, _limits.ListTimeout);
-        return new TimeoutException(MessageText.Format(McpServersErrorMessage.ListTookTooLong, tookTooLong), stopped);
+        var tookTooLong = new AnswerTookTooLongHoles(_server, limit);
+        return new TimeoutException(MessageText.Format(McpServersErrorMessage.AnswerTookTooLong, tookTooLong), stopped);
     }
 
-    /// <summary>Something under the list stopped it: the connect limit, or a session that ended.</summary>
+    /// <summary>Something under the ask stopped it: the connect limit, or a session that ended.</summary>
     private IOException CutShort(Exception stopped)
     {
-        var cutShort = new ListCutShortHoles(_server);
-        return new IOException(MessageText.Format(McpServersErrorMessage.ListCutShort, cutShort), stopped);
+        var cutShort = new AnswerCutShortHoles(_server);
+        return new IOException(MessageText.Format(McpServersErrorMessage.AnswerCutShort, cutShort), stopped);
     }
 }

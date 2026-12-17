@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using LouisAgent.Abstractions.Messages;
+using LouisAgent.Core.Mcp.Messages.Holes.Calls;
 using LouisAgent.Core.Mcp.Messages.Holes.Connecting;
 using LouisAgent.Core.Mcp.Messages.Holes.Settings.Limits;
 using LouisAgent.Core.Mcp.Messages.Holes.Settings.Servers;
@@ -92,10 +93,10 @@ public enum McpServersErrorMessage
     ReplyTooLarge,
 
     [Description("""
-        The server {Server} didn't give its whole list of tools within {Limit}
+        The server {Server} didn't give its whole answer within {Limit}
         """)]
-    [Holes(typeof(ListTookTooLongHoles))]
-    ListTookTooLong,
+    [Holes(typeof(AnswerTookTooLongHoles))]
+    AnswerTookTooLong,
 
     [Description("""
         The server {Server} still had more tools to list after the {Pages} pages a list may have
@@ -104,8 +105,14 @@ public enum McpServersErrorMessage
     ListHasTooManyPages,
 
     [Description("""
-        The server {Server} gave no list of tools: no connection was made in time, or its session ended
+        The server {Server} gave no answer: no connection was made in time, or its session ended
         """)]
-    [Holes(typeof(ListCutShortHoles))]
-    ListCutShort,
+    [Holes(typeof(AnswerCutShortHoles))]
+    AnswerCutShort,
+
+    [Description("""
+        The tool {Tool} says that it failed
+        """)]
+    [Holes(typeof(ToolFailedHoles))]
+    ToolFailed,
 }

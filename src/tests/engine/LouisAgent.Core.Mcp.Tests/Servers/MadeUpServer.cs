@@ -28,10 +28,11 @@ internal sealed class MadeUpServer : IAsyncDisposable
 
     private readonly HttpServerSessionMode _sessions;
 
-    /// <summary>Guards the requests, which the server adds to while a test reads them.</summary>
+    /// <summary>Guards the requests and the calls, which the server adds to while a test reads them.</summary>
     private readonly Lock _lock = new();
 
     private readonly List<ServerRequest> _requests = [];
+    private readonly List<CallToolRequestParams> _calls = [];
     private WebApplication? _running;
     private int _port;
 
@@ -42,6 +43,19 @@ internal sealed class MadeUpServer : IAsyncDisposable
 
     /// <summary>What it lists, asked for each page: one tool called <c>look</c> until a test changes it.</summary>
     public Func<ListToolsRequestParams?, ListToolsResult> Lists { get; set; } = _ => Page("look");
+
+    /// <summary>What it answers a call with: the text <c>seen</c> until a test changes it.</summary>
+    public Func<CallToolRequestParams, CancellationToken, Task<CallToolResult>> Answers { get; set; } =
+        (_, _) => Task.FromResult(Says("seen"));
+
+    /// <summary>Every call its tools got, in order, as it was sent.</summary>
+    public IReadOnlyList<CallToolRequestParams> Calls
+    {
+        get
+        {
+            lock (_lock) return [.. _calls];
+        }
+    }
 
     /// <summary>Steps in before the server answers: it answers itself, waits, or lets the request through.</summary>
     public Func<HttpContext, RequestDelegate, Task>? StepsIn { get; set; }
@@ -73,6 +87,12 @@ internal sealed class MadeUpServer : IAsyncDisposable
     /// <summary>A whole list, on one page.</summary>
     public static ListToolsResult Page(params string[] names) => Page(names, next: null);
 
+    /// <summary>An answer to a call: a block of text for each of these.</summary>
+    public static CallToolResult Says(params string[] texts) => new()
+    {
+        Content = [.. texts.Select(text => new TextContentBlock { Text = text })],
+    };
+
     /// <summary>What a request asks for over MCP, as <c>tools/list</c>, or nothing when it is no message.</summary>
     public static string? AsksOf(HttpContext context) => context.Request.Headers[AsksHeader];
 
@@ -94,7 +114,8 @@ internal sealed class MadeUpServer : IAsyncDisposable
         builder.WebHost.ConfigureKestrel(kestrel => kestrel.Listen(IPAddress.Loopback, _port));
         builder.Services.AddMcpServer()
             .WithHttpTransport(http => http.SessionMode = _sessions)
-            .WithListToolsHandler((request, _) => ValueTask.FromResult(Lists(request.Params)));
+            .WithListToolsHandler((request, _) => ValueTask.FromResult(Lists(request.Params)))
+            .WithCallToolHandler(async (request, stop) => await AnswerAsync(request.Params!, stop));
 
         WebApplication app = builder.Build();
         app.Use(CountAndStepInAsync);
@@ -123,6 +144,13 @@ internal sealed class MadeUpServer : IAsyncDisposable
     {
         Count(new ServerRequest(context.Request.Method, AsksOf(context)));
         await (StepsIn is { } stepIn ? stepIn(context, next) : next(context));
+    }
+
+    /// <summary>Keeps a call, then answers it as the test wants.</summary>
+    private Task<CallToolResult> AnswerAsync(CallToolRequestParams call, CancellationToken stop)
+    {
+        lock (_lock) _calls.Add(call);
+        return Answers(call, stop);
     }
 
     /// <summary>Keeps a request that came in.</summary>
