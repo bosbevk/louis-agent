@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.Json;
 using LouisAgent.Core.Mcp.Connecting;
+using LouisAgent.Core.Mcp.Listing;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -96,6 +97,29 @@ internal sealed class MadeUpServer : IAsyncDisposable
     {
         Content = [.. texts.Select(text => new TextContentBlock { Text = text })],
     };
+
+    /// <summary>
+    /// Turns every request away, as a server whose tools are down behind it does. It answers at once, where a stopped
+    /// one is waited for.
+    /// </summary>
+    public static Task TurnAway(HttpContext context, RequestDelegate next)
+    {
+        context.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+        return Task.CompletedTask;
+    }
+
+    /// <summary>What a person sets for it once they accept every tool on the list it gives now.</summary>
+    public McpServerOptions Accept()
+    {
+        IList<Tool> listed = Lists(null).Tools;
+        List<string> named = [.. listed.Select(tool => tool.Name)];
+        return new McpServerOptions
+        {
+            Address = Address.AbsoluteUri,
+            Tools = named,
+            Hash = ServerToolsHash.Of(listed, named).Value,
+        };
+    }
 
     /// <summary>What a request asks for over MCP, as <c>tools/list</c>, or nothing when it is no message.</summary>
     public static string? AsksOf(HttpContext context) => context.Request.Headers[AsksHeader];

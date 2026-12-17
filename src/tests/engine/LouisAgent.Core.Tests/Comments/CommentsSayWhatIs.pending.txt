@@ -81,7 +81,6 @@ src/engine/LouisAgent.Abstractions/Packs/Files/FileMediaType.cs
 src/engine/LouisAgent.Abstractions/Packs/Files/ISessionFiles.cs
 src/engine/LouisAgent.Abstractions/Packs/Files/NoSessionFiles.cs
 src/engine/LouisAgent.Abstractions/Packs/IAgentIdentity.cs
-src/engine/LouisAgent.Abstractions/Packs/IAgentPack.cs
 src/engine/LouisAgent.Abstractions/Packs/IPackContext.cs
 src/engine/LouisAgent.Abstractions/Packs/PackToolset.cs
 src/engine/LouisAgent.Abstractions/Prompts/PromptFileName.cs
