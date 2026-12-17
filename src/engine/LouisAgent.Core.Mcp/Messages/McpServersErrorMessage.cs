@@ -90,4 +90,22 @@ public enum McpServersErrorMessage
         """)]
     [Holes(typeof(ReplyTooLargeHoles))]
     ReplyTooLarge,
+
+    [Description("""
+        The server {Server} didn't give its whole list of tools within {Limit}
+        """)]
+    [Holes(typeof(ListTookTooLongHoles))]
+    ListTookTooLong,
+
+    [Description("""
+        The server {Server} still had more tools to list after the {Pages} pages a list may have
+        """)]
+    [Holes(typeof(ListHasTooManyPagesHoles))]
+    ListHasTooManyPages,
+
+    [Description("""
+        The server {Server} gave no list of tools: no connection was made in time, or its session ended
+        """)]
+    [Holes(typeof(ListCutShortHoles))]
+    ListCutShort,
 }
