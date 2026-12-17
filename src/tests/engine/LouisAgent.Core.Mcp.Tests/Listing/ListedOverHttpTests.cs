@@ -1,4 +1,5 @@
 using System.Text.Json;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Mcp.Connecting;
 using LouisAgent.Core.Mcp.Listing;
 using LouisAgent.Core.Mcp.Tests.Servers;
@@ -42,7 +43,7 @@ public class ListedOverHttpTests
         Assert.That(ServerToolsHash.Of(listed, ["look"]), Is.EqualTo(ServerToolsHash.Of([look], ["look"])));
     }
 
-    /// <summary>The connection has the server's version once it was listed, and the newer one after a restart.</summary>
+    /// <summary>The connection has the server's version once it is listed, and the new one after a restart.</summary>
     [TestCase(HttpServerSessionMode.Stateless)]
     [TestCase(HttpServerSessionMode.Stateful)]
     public async Task TheVersion_IsTheOneTheServerGives(HttpServerSessionMode sessions)
@@ -93,7 +94,7 @@ public class ListedOverHttpTests
         });
     }
 
-    /// <summary>A server that is off names its address in .NET's error, and only a developer's line repeats it.</summary>
+    /// <summary>.NET's error names the address of a server that is off, and only a developer's line has it.</summary>
     [Test]
     public async Task ARealFailure_KeepsItsAddressOutOfTheReasonAndTheWarning()
     {
@@ -101,7 +102,7 @@ public class ListedOverHttpTests
         await using ServerConnection connection = server.Connect();
         using var log = new KeptLog();
         var settings = new McpServerOptions { Tools = ["look"] };
-        var slot = new ServerSlot("gate", settings, connection, TimeProvider.System, log);
+        var slot = new ServerSlot("gate", settings, connection, new TurnLimits(), TimeProvider.System, log);
         await server.StopAsync();
 
         slot.Missed(Assert.CatchAsync(() => connection.ListAsync(CancellationToken.None))!);

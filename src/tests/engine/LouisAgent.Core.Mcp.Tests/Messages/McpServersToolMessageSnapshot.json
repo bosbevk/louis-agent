@@ -6,5 +6,8 @@
   "NothingAnswered": "The tool answered with nothing",
   "OtherKindLeftOut": "Something of another kind was left out: only text is passed on",
   "PictureLeftOut": "A picture was left out: only text is passed on",
-  "SoundLeftOut": "A sound was left out: only text is passed on"
+  "SoundLeftOut": "A sound was left out: only text is passed on",
+  "ToolFailed": "<Tool> says that it failed:\n<Said>",
+  "ToolMayHaveRun": "No answer came back from <Tool>, so it may or may not have run. Check what it did before making the call again, and tell the person.",
+  "ToolNotRun": "<Tool> was NOT run: its server couldn't be reached, so nothing was done. Tell the person."
 }

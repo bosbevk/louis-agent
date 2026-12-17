@@ -147,6 +147,29 @@ public class OneSendTransportTests
     }
 
     /// <summary>
+    /// A call goes out in the one way .NET never sends twice: over HTTP/1.1, with a body, and without asking first
+    /// whether the body may come.
+    /// </summary>
+    [Test]
+    public async Task ACall_GoesOut_InTheWayThatIsNeverRepeated()
+    {
+        await using MadeUpServer server = await MadeUpServer.StartAsync();
+        await using ServerConnection connection = server.Connect();
+        string? sentAs = null;
+        server.StepsIn = (context, next) =>
+        {
+            IHeaderDictionary headers = context.Request.Headers;
+            if (MadeUpServer.AsksOf(context) == RequestMethods.ToolsCall)
+                sentAs = $"{context.Request.Protocol}, {headers.TransferEncoding}, expects '{headers.Expect}'";
+            return next(context);
+        };
+
+        await connection.CallAsync("look", Nothing, CancellationToken.None);
+
+        Assert.That(sentAs, Is.EqualTo("HTTP/1.1, chunked, expects ''"));
+    }
+
+    /// <summary>
     /// Content of a kind MCP's own client can't read fails the call, so what the server said is never left out unsaid.
     /// </summary>
     [Test]

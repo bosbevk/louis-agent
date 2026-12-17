@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using LouisAgent.Abstractions.Messages;
-using LouisAgent.Core.Mcp.Messages.Holes.Calls;
 using LouisAgent.Core.Mcp.Messages.Holes.Connecting;
+using LouisAgent.Core.Mcp.Messages.Holes.Failures;
 using LouisAgent.Core.Mcp.Messages.Holes.Listing.Reasons;
 using LouisAgent.Core.Mcp.Messages.Holes.Settings.Limits;
 using LouisAgent.Core.Mcp.Messages.Holes.Settings.Servers;
@@ -118,10 +118,10 @@ public enum McpServersErrorMessage
     AskedForAnotherRound,
 
     [Description("""
-        The tool {Tool} says that it failed
+        No connection to the server {Server} could be made
         """)]
-    [Holes(typeof(ToolFailedHoles))]
-    ToolFailed,
+    [Holes(typeof(ServerNotReachedHoles))]
+    ServerNotReached,
 
     [Description("""
         The server {Server} hasn't answered since this host started, and is asked again by itself

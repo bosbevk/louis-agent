@@ -1,4 +1,5 @@
 using LouisAgent.Abstractions.Packs.Toolsets;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Mcp.Connecting;
 using LouisAgent.Core.Mcp.Tools;
 using Microsoft.Extensions.Logging;
@@ -18,14 +19,16 @@ namespace LouisAgent.Core.Mcp.Listing;
 /// <param name="server">The server's name in the settings.</param>
 /// <param name="settings">What a person set for it, read once here.</param>
 /// <param name="connection">The way to it, for its tools to call through.</param>
+/// <param name="turns">The host's limits of a turn, for its tools.</param>
 /// <param name="clock">The clock that says when a list came.</param>
-/// <param name="log">Where a person reads what became of the server.</param>
+/// <param name="log">Where a person reads what became of the server and of its tools' calls.</param>
 /// <seealso href="https://refactoring.guru/design-patterns/proxy">Refactoring.Guru: Proxy</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0028-packs-stay-convertible-to-mcp.md">ADR 0028: packs stay convertible to MCP</seealso>
 internal sealed class ServerSlot(
     string server,
     McpServerOptions settings,
     ServerConnection connection,
+    TurnLimits turns,
     TimeProvider clock,
     ILogger log)
 {
@@ -67,8 +70,8 @@ internal sealed class ServerSlot(
     }
 
     /// <summary>
-    /// The server gave no list, for this reason. Accepted tools stay, and a refusal stays as it was. The host's own stop
-    /// is no silence, so it never comes here.
+    /// The server gave no list, for this reason: accepted tools stay, and a refusal stays as it was. The host's own
+    /// stop is no silence, so it never comes here.
     /// </summary>
     public void Missed(Exception why)
     {
@@ -82,5 +85,5 @@ internal sealed class ServerSlot(
 
     /// <summary>The named tools of this list as the agent has them.</summary>
     private IReadOnlyList<ServerTool> ToolsOf(IReadOnlyList<Tool> list) =>
-        [.. _check.FindNamed(list).Select(tool => new ServerTool(server, tool, _trusted, connection))];
+        [.. _check.FindNamed(list).Select(tool => new ServerTool(server, tool, _trusted, connection, turns, log))];
 }

@@ -3,10 +3,12 @@ using LouisAgent.Abstractions.Sessions;
 using LouisAgent.Core.Agent.Approvals;
 using LouisAgent.Core.Agent.Tools;
 using LouisAgent.Core.Audit.Records;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Mcp.Connecting;
 using LouisAgent.Core.Mcp.Tests.Servers;
 using LouisAgent.Core.Mcp.Tools;
 using Microsoft.Extensions.AI;
+using Microsoft.Extensions.Logging.Abstractions;
 using ModelContextProtocol.Protocol;
 
 namespace LouisAgent.Core.Mcp.Tests.Tools;
@@ -176,7 +178,7 @@ public class ServerToolPolicyTests
             Annotations = hints,
             InputSchema = JsonSerializer.Deserialize<JsonElement>(schema),
         };
-        return new ServerTool("gate", tool, trusted, _connection);
+        return new ServerTool("gate", tool, trusted, _connection, new TurnLimits(), NullLogger.Instance);
     }
 
     /// <summary>What the model read of its one call.</summary>

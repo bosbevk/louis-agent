@@ -1,3 +1,4 @@
+using System.Net;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Mcp.Messages;
 using LouisAgent.Core.Mcp.Messages.Holes.Connecting;
@@ -5,7 +6,8 @@ using LouisAgent.Core.Mcp.Messages.Holes.Connecting;
 namespace LouisAgent.Core.Mcp.Connecting;
 
 /// <summary>
-/// Lets a server's requests through to its one address and nowhere else, and hands every reply back capped.
+/// Lets a server's requests through to its one address and nowhere else, hands every reply back capped, and is the one
+/// who says when a message never left.
 /// </summary>
 /// <remarks>
 /// Chain of Responsibility, as .NET's message handlers are: it sits under the HTTP client, so whatever the SDK above
@@ -33,9 +35,7 @@ internal sealed class NamedAddressHandler(
             throw new InvalidOperationException(MessageText.Format(McpServersErrorMessage.OtherAddressRefused, other));
         }
 
-        HttpResponseMessage reply = request.Method == HttpMethod.Delete
-            ? await SendGoodbyeAsync(request, cancellationToken)
-            : await base.SendAsync(request, cancellationToken);
+        HttpResponseMessage reply = await PassOnAsync(request, cancellationToken);
         reply.Content = await CapAsync(reply.Content, cancellationToken);
         return reply;
     }
@@ -50,6 +50,45 @@ internal sealed class NamedAddressHandler(
     /// </summary>
     private bool IsNamedAddress(Uri? asked) =>
         string.Equals(asked?.AbsoluteUri, address.AbsoluteUri, StringComparison.Ordinal);
+
+    /// <summary>Sends a goodbye, a message, or the ask for the rest of an answer, each in its own way.</summary>
+    private Task<HttpResponseMessage> PassOnAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    {
+        if (request.Method == HttpMethod.Delete) return SendGoodbyeAsync(request, cancellationToken);
+        if (request.Method == HttpMethod.Post && request.Content is { } message)
+            return SendMessageAsync(request, message, cancellationToken);
+
+        return base.SendAsync(request, cancellationToken);
+    }
+
+    /// <summary>Sends a message, and says so when it surely never left.</summary>
+    /// <exception cref="ServerNotReachedException">No connection was made for it.</exception>
+    private async Task<HttpResponseMessage> SendMessageAsync(HttpRequestMessage request, HttpContent message,
+        CancellationToken cancellationToken)
+    {
+        var watched = new WatchedMessage(message);
+        request.Content = watched;
+        try
+        {
+            return await base.SendAsync(request, cancellationToken);
+        }
+        catch (Exception why) when (!watched.BeganToLeave && IsNoConnection(why))
+        {
+            throw new ServerNotReachedException(server, why);
+        }
+    }
+
+    /// <summary>
+    /// Whether .NET says that no connection was made: no such name, refused, not made secure, or out of the sockets'
+    /// own limit, which alone comes as a cancel with the timeout inside. Any other failure may be one of a connection.
+    /// </summary>
+    private static bool IsNoConnection(Exception why) => why switch
+    {
+        HttpRequestException failed => failed.HttpRequestError is HttpRequestError.NameResolutionError
+            or HttpRequestError.ConnectionError or HttpRequestError.SecureConnectionError,
+        OperationCanceledException { InnerException: TimeoutException } => true,
+        _ => false,
+    };
 
     /// <summary>Ends a session, and waits for the answer no longer than a connection may take.</summary>
     private async Task<HttpResponseMessage> SendGoodbyeAsync(HttpRequestMessage goodbye,
@@ -72,5 +111,52 @@ internal sealed class NamedAddressHandler(
         // .NET makes room for the length a reply says it has, so one nobody has counted is left out.
         capped.Headers.ContentLength = null;
         return capped;
+    }
+
+    /// <summary>
+    /// A message as it was given, that knows whether any of it began to leave. One that did may have reached its
+    /// server, whatever the failure after it says.
+    /// </summary>
+    private sealed class WatchedMessage : HttpContent
+    {
+        private readonly HttpContent _message;
+        private volatile bool _beganToLeave;
+
+        /// <summary>Takes a message's place, under the message's own headers.</summary>
+        public WatchedMessage(HttpContent message)
+        {
+            _message = message;
+            foreach ((string name, IEnumerable<string> values) in message.Headers)
+                Headers.TryAddWithoutValidation(name, values);
+        }
+
+        /// <summary>Whether any of it was handed to a connection.</summary>
+        public bool BeganToLeave => _beganToLeave;
+
+        /// <inheritdoc/>
+        protected override Task SerializeToStreamAsync(Stream stream, TransportContext? context) =>
+            SerializeToStreamAsync(stream, context, CancellationToken.None);
+
+        /// <inheritdoc/>
+        protected override Task SerializeToStreamAsync(Stream stream, TransportContext? context,
+            CancellationToken cancellationToken)
+        {
+            _beganToLeave = true;
+            return _message.CopyToAsync(stream, context, cancellationToken);
+        }
+
+        /// <inheritdoc/>
+        protected override bool TryComputeLength(out long length)
+        {
+            length = _message.Headers.ContentLength ?? 0;
+            return _message.Headers.ContentLength is not null;
+        }
+
+        /// <inheritdoc/>
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) _message.Dispose();
+            base.Dispose(disposing);
+        }
     }
 }

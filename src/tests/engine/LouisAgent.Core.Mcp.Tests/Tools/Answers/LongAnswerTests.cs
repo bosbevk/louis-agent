@@ -4,6 +4,7 @@ using LouisAgent.Core.Mcp.Connecting;
 using LouisAgent.Core.Mcp.Tests.Servers;
 using LouisAgent.Core.Mcp.Tools;
 using Microsoft.Extensions.AI;
+using Microsoft.Extensions.Logging.Abstractions;
 using ModelContextProtocol.Protocol;
 
 namespace LouisAgent.Core.Mcp.Tests.Tools.Answers;
@@ -62,7 +63,8 @@ public class LongAnswerTests
         await using ServerConnection connection = server.Connect();
         string log = new('l', new TurnLimits().ToolResultCharacters);
         server.Answers = (_, _) => Task.FromResult(MadeUpServer.Says(Escape, log, Escape));
-        var tool = new ServerTool("gate", new Tool { Name = "look" }, trusted: true, connection);
+        var tool = new ServerTool("gate", new Tool { Name = "look" }, trusted: true, connection, new TurnLimits(),
+            NullLogger.Instance);
         var agent = new AgentOnAServer(tool)
         {
             Policy = new RunsAll(),

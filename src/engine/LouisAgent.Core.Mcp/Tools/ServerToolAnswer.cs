@@ -2,6 +2,8 @@ using System.Globalization;
 using System.Text.Json;
 using LouisAgent.Abstractions.Guardrails.Frames;
 using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Tools;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Mcp.Messages;
 using LouisAgent.Core.Mcp.Messages.Holes.Calls;
 using ModelContextProtocol.Protocol;
@@ -17,7 +19,24 @@ namespace LouisAgent.Core.Mcp.Tools;
 internal sealed record ServerToolAnswer(string Text)
 {
     /// <summary>What a server answered, framed and named for the tool as the agent calls it.</summary>
-    public static ServerToolAnswer Of(CallToolResult answer, string tool)
+    public static ServerToolAnswer Of(CallToolResult answer, string tool) => Framed(WordsOf(answer), tool);
+
+    /// <summary>
+    /// What a server said of a tool that failed, cut to the longest result the host lets the model read: core shortens
+    /// an answer, and leaves a failure as it is.
+    /// </summary>
+    public static ServerToolAnswer OfRefusal(CallToolResult refusal, string tool, TurnLimits turns) =>
+        Framed(ProcessRunner.Truncate(WordsOf(refusal), turns.ToolResultCharacters), tool);
+
+    /// <summary>These words as a tool's result from outside.</summary>
+    private static ServerToolAnswer Framed(string words, string tool)
+    {
+        var source = new OutsideSource(OutsideSourceKind.ToolResult, tool);
+        return new ServerToolAnswer(new OutsideText(source, words).Framed());
+    }
+
+    /// <summary>All that a server answered, a line for each thing in it, or that there was nothing.</summary>
+    private static string WordsOf(CallToolResult answer)
     {
         // A server may send a null where MCP has a list, which the SDK passes on.
         IList<ContentBlock> content = answer.Content ?? [];
@@ -26,11 +45,9 @@ internal sealed record ServerToolAnswer(string Text)
         // What has a text has it for the model, so its structured value would only say the same again.
         bool hasText = content.OfType<TextContentBlock>().Any(block => !string.IsNullOrWhiteSpace(block.Text));
         if (!hasText && answer.StructuredContent is { } value) lines.Insert(0, TextOf(value));
-        if (lines.All(string.IsNullOrWhiteSpace))
-            lines = [MessageText.Format(McpServersToolMessage.NothingAnswered)];
-
-        var source = new OutsideSource(OutsideSourceKind.ToolResult, tool);
-        return new ServerToolAnswer(new OutsideText(source, string.Join('\n', lines)).Framed());
+        return lines.All(string.IsNullOrWhiteSpace)
+            ? MessageText.Format(McpServersToolMessage.NothingAnswered)
+            : string.Join('\n', lines);
     }
 
     /// <summary>One piece of an answer: a text as it is, and a line for anything else, never nothing.</summary>

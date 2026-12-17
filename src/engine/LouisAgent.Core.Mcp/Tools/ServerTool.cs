@@ -1,11 +1,14 @@
 using System.Text.Json;
-using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Logging;
+using LouisAgent.Abstractions.Tools.Outcomes;
 using LouisAgent.Core.Agent.Tools;
 using LouisAgent.Core.Agent.Tools.Origins;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Mcp.Connecting;
 using LouisAgent.Core.Mcp.Messages;
-using LouisAgent.Core.Mcp.Messages.Holes.Calls;
+using LouisAgent.Core.Mcp.Messages.Holes.Failures;
 using Microsoft.Extensions.AI;
+using Microsoft.Extensions.Logging;
 using ModelContextProtocol.Protocol;
 
 namespace LouisAgent.Core.Mcp.Tools;
@@ -22,8 +25,16 @@ namespace LouisAgent.Core.Mcp.Tools;
 /// <param name="tool">The tool as the server listed it.</param>
 /// <param name="trusted">Whether the settings trust what the server says of its tools.</param>
 /// <param name="connection">The way to the server.</param>
+/// <param name="turns">The host's limits of a turn: how much of a failure's words the model reads.</param>
+/// <param name="log">Where a developer reads why a call failed.</param>
 /// <seealso href="https://refactoring.guru/design-patterns/adapter">Refactoring.Guru: Adapter</seealso>
-internal sealed class ServerTool(string server, Tool tool, bool trusted, ServerConnection connection) : AIFunction
+internal sealed class ServerTool(
+    string server,
+    Tool tool,
+    bool trusted,
+    ServerConnection connection,
+    TurnLimits turns,
+    ILogger log) : AIFunction
 {
     /// <summary>The name the model calls it by, its server's first.</summary>
     public override string Name { get; } = ServerToolName.Of(server, tool.Name);
@@ -39,17 +50,29 @@ internal sealed class ServerTool(string server, Tool tool, bool trusted, ServerC
         PropertiesOf(new ToolOrigin(server), ServerToolEffect.Of(tool, trusted));
 
     /// <summary>Calls the server's tool, and gives its answer as the model reads it.</summary>
-    /// <exception cref="InvalidOperationException">The tool answered that it failed.</exception>
+    /// <exception cref="ServerToolException">The tool answered that it failed, or may or may not have run.</exception>
+    /// <exception cref="EffectNotAppliedException">The server was never reached, so the tool did not run.</exception>
+    /// <exception cref="OperationCanceledException">The caller stopped it, and only then.</exception>
     protected override async ValueTask<object?> InvokeCoreAsync(AIFunctionArguments arguments,
         CancellationToken cancellationToken)
     {
-        CallToolResult answer = await connection.CallAsync(tool.Name, arguments, cancellationToken);
-        if (answer.IsError is true)
+        CallToolResult answer;
+        try
         {
-            // Thrown, since a failure that is handed back reads as an answer, to the model and on the record.
-            var failed = new ToolFailedHoles(Name);
-            throw new InvalidOperationException(MessageText.Format(McpServersErrorMessage.ToolFailed, failed));
+            answer = await connection.CallAsync(tool.Name, arguments, cancellationToken);
         }
+        catch (Exception failure)
+        {
+            // The caller's own stop comes first: a failure in the same moment is nobody's news any more.
+            cancellationToken.ThrowIfCancellationRequested();
+
+            var why = new CallFailedWhyHoles(Name, ServerWords.ForLog($"{failure}"));
+            log.Log(LogLevel.Debug, McpServersLogMessage.CallFailedWhy, why);
+            throw ServerToolFailure.Of(failure, Name);
+        }
+
+        // Thrown, since a failure that is handed back reads as an answer, to the model and on the record.
+        if (answer.IsError is true) throw ServerToolFailure.Of(answer, Name, turns);
 
         // A JSON text, as .NET's own functions hand theirs back, so a recorded answer is played back to the same bytes.
         string read = ServerToolAnswer.Of(answer, Name).Text;

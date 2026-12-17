@@ -1,12 +1,13 @@
 using System.Collections.Concurrent;
 using System.Text.Json;
 using LouisAgent.Core.Agent.Tools.Origins;
-using LouisAgent.Core.Audit.Records;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Mcp.Connecting;
 using LouisAgent.Core.Mcp.Tests.Servers;
 using LouisAgent.Core.Mcp.Tools;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.AI;
+using Microsoft.Extensions.Logging.Abstractions;
 using ModelContextProtocol.Protocol;
 
 namespace LouisAgent.Core.Mcp.Tests.Tools;
@@ -132,30 +133,6 @@ public class ServerToolTests
     }
 
     /// <summary>
-    /// A tool that says it failed is a failure and never an answer, named for what the agent called, and the record of
-    /// one that acts says nobody knows what it did.
-    /// </summary>
-    [Test]
-    public async Task AToolThatSaysItFailed_IsAFailure()
-    {
-        CallToolResult failed = MadeUpServer.Says("The motor is stuck.");
-        failed.IsError = true;
-        _server.Answers = (_, _) => Task.FromResult(failed);
-        var agent = new AgentOnAServer(ToolOf(new Tool { Name = "turn" })) { Policy = new RunsAll() };
-
-        IReadOnlyList<AIContent> turn = await agent.CallAsync("gate_turn");
-
-        var result = turn.OfType<FunctionResultContent>().Single();
-        Assert.Multiple(() =>
-        {
-            Assert.That(result.Exception,
-                Is.InstanceOf<InvalidOperationException>().With.Message.Contains("gate_turn"));
-            Assert.That(agent.Audit.Records.Last().Outcome, Is.EqualTo(AuditOutcome.Unknown));
-            Assert.That(turn.OfType<TextContent>().Select(text => text.Text), Does.Contain("done"), "the turn goes on");
-        });
-    }
-
-    /// <summary>
     /// An argument that travels as a header too still does on a client that was opened after the first was lost, since
     /// every client lists before it calls.
     /// </summary>
@@ -190,7 +167,7 @@ public class ServerToolTests
 
         await tool.InvokeAsync(left);
         isBroken = true;
-        Assert.That(async () => await tool.InvokeAsync(left), Throws.InstanceOf<HttpRequestException>());
+        Assert.That(async () => await tool.InvokeAsync(left), Throws.InstanceOf<ServerToolException>());
         await tool.InvokeAsync(left);
 
         Assert.Multiple(() =>
@@ -213,5 +190,6 @@ public class ServerToolTests
     }
 
     /// <summary>The server's tool, as the agent has it.</summary>
-    private ServerTool ToolOf(Tool tool) => new("gate", tool, trusted: true, _connection);
+    private ServerTool ToolOf(Tool tool) =>
+        new("gate", tool, trusted: true, _connection, new TurnLimits(), NullLogger.Instance);
 }

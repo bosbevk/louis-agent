@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using LouisAgent.Abstractions.Messages;
+using LouisAgent.Core.Mcp.Messages.Holes.Failures;
 using LouisAgent.Core.Mcp.Messages.Holes.Listing.Logged;
 using LouisAgent.Core.Mcp.Messages.Holes.Words;
 
@@ -7,7 +8,7 @@ namespace LouisAgent.Core.Mcp.Messages;
 
 /// <summary>
 /// Log lines about the servers: one that went silent or is back, and what one says of tools nobody accepted yet. Only
-/// <see cref="ServerSilentWhy"/>, a line for a developer, may hold a server's address.
+/// <see cref="ServerSilentWhy"/> and <see cref="CallFailedWhy"/>, lines for a developer, may hold a server's address.
 /// </summary>
 public enum McpServersLogMessage
 {
@@ -38,6 +39,10 @@ public enum McpServersLogMessage
     [Description("The server {Server} lists the tools its hash was set for, so new chats have them")]
     [Holes(typeof(ToolsAcceptedHoles))]
     ToolsAccepted,
+
+    [Description("A call of {Tool} failed: {Why}")]
+    [Holes(typeof(CallFailedWhyHoles))]
+    CallFailedWhy,
 
     [Description("{Start}… ({More} more characters)")]
     [Holes(typeof(WordsCutHoles))]

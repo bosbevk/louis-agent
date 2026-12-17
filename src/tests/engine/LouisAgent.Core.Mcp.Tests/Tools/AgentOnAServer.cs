@@ -38,7 +38,7 @@ internal sealed class AgentOnAServer(params ServerTool[] tools)
 
     /// <summary>A turn in which the model calls the tool with these arguments, and all that was streamed.</summary>
     public async Task<IReadOnlyList<AIContent>> CallAsync(string tool, string arguments = "{}",
-        TurnIdentity? identity = null)
+        TurnIdentity? identity = null, CancellationToken stop = default)
     {
         // The model's JSON read as the providers' clients read it, so a number stays as it was written.
         var written = JsonSerializer.Deserialize<Dictionary<string, object?>>(arguments);
@@ -53,8 +53,9 @@ internal sealed class AgentOnAServer(params ServerTool[] tools)
 
         using IDisposable runsAs = TurnIdentity.Use(identity);
         List<AIContent> streamed = [];
-        await foreach (ChatResponseUpdate update in engine.StreamPromptAsync(engine.StartConversation(), "look"))
-            streamed.AddRange(update.Contents);
+        IAsyncEnumerable<ChatResponseUpdate> turn =
+            engine.StreamPromptAsync(engine.StartConversation(), "look", cancellationToken: stop);
+        await foreach (ChatResponseUpdate update in turn) streamed.AddRange(update.Contents);
         Requests = [.. model.Requests.Select(request => request.Messages)];
         return streamed;
     }

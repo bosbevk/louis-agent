@@ -1,4 +1,5 @@
 using System.Text.Json;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Mcp.Connecting;
 using LouisAgent.Core.Mcp.Listing;
 using LouisAgent.Testing.Logging;
@@ -32,7 +33,7 @@ internal sealed class TestSlot : IAsyncDisposable
             Trusted = trusted,
         };
         _connection = new ServerConnection("gate", new Uri($"https://{Host}/mcp"), new McpServerLimits(), Clock);
-        Slot = new ServerSlot("gate", Settings, _connection, Clock, Log);
+        Slot = new ServerSlot("gate", Settings, _connection, new TurnLimits(), Clock, Log);
     }
 
     /// <summary>The settings it was made with.</summary>

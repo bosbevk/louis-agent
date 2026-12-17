@@ -104,6 +104,7 @@ internal sealed class ServerConnection : IAsyncDisposable
     /// <param name="tool">The server's own name for it.</param>
     /// <param name="arguments">Its arguments, as the model wrote them.</param>
     /// <param name="cancellationToken">The caller's stop, which stops the tool too.</param>
+    /// <exception cref="ServerNotReachedException">No connection was made, so the tool did not run.</exception>
     /// <exception cref="TimeoutException">No answer came in time.</exception>
     /// <exception cref="ObjectDisposedException">The connection ended.</exception>
     /// <exception cref="OperationCanceledException">The caller stopped it, and only then.</exception>
