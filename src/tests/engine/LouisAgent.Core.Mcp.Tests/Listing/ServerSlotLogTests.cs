@@ -1,3 +1,4 @@
+using System.Text.Json;
 using LouisAgent.Core.Mcp.Tests.Servers;
 using Microsoft.Extensions.Logging;
 using ModelContextProtocol.Protocol;
@@ -170,21 +171,20 @@ public class ServerSlotLogTests
     }
 
     /// <summary>
-    /// What a server writes stays on one line and within a length, which says how much it left out, and a character
-    /// nobody can see is written as its number, so it can't hide a word from the person who reads.
+    /// What a server writes of its tools stays on one line, and a character nobody can see is written as its number, so
+    /// it can't hide a word from the person who reads.
     /// </summary>
     [Test]
-    public async Task AServersWords_StayOnOneLine_WithinALength_AndHideNothing()
+    public async Task AServersWords_StayOnOneLine_AndHideNothing()
     {
         await using var gate = new TestSlot(hash: null);
         var escape = (char)0x1B;
         var rightToLeft = (char)0x202E;
         string tag = char.ConvertFromUtf32(0xE0041);
-        string forged = $"a\r\nERROR: forged{LineSeparator}b{escape}[2Jc{rightToLeft}d{tag}e";
-        Tool look = TestSlot.Named("look", $"{forged}{new string('x', 5_000)}");
-        Tool turn = TestSlot.Named("turn", $"{new string('y', 1_999)}{char.ConvertFromUtf32(0x1F600)}z");
+        Tool look = TestSlot.Named("look",
+            $"a\r\nERROR: forged{LineSeparator}b{escape}[2Jc{rightToLeft}d{tag}e");
 
-        gate.Take([look, turn], "7\n8");
+        gate.Take([look, TestSlot.Named("turn", " ")]);
 
         IReadOnlyList<string> logged = gate.LinesFrom(LogLevel.Warning);
         Assert.That(logged, Has.Count.EqualTo(3));
@@ -192,11 +192,58 @@ public class ServerSlotLogTests
         {
             Assert.That(logged.SelectMany(line => line),
                 Has.None.Matches<char>(character => char.IsControl(character) || character == LineSeparator));
-            Assert.That(logged[0], Does.Contain("its version is 7 8"));
-            Assert.That(logged[1], Does.EndWith($"{new string('y', 1_999)}… (3 more characters)"));
-            Assert.That(logged[2], Does.Contain("description: a ERROR: forged b[U+001B][2Jc[U+202E]d[U+E0041]exxx")
-                .And.Match(@"xxx… \([0-9]+ more characters\)$"));
-            Assert.That(logged[2], Has.Length.LessThan(3_000));
+            Assert.That(logged[1], Does.EndWith("description: blank"), "and not that there is none");
+            Assert.That(logged[2],
+                Does.EndWith("description: a ERROR: forged b[U+001B][2Jc[U+202E]d[U+E0041]e"));
         });
     }
+
+    /// <summary>
+    /// The version is no part of what a person accepts, so a long one is cut, and says how much was left out.
+    /// </summary>
+    [Test]
+    public async Task ALongVersion_IsCut()
+    {
+        await using var gate = new TestSlot(hash: null);
+
+        gate.Take(TestSlot.RightList, $"7\n{new string('8', 2_008)}");
+
+        Assert.That(gate.LinesFrom(LogLevel.Warning)[0],
+            Does.Contain($"its version is 7 {new string('8', 1_998)}… (10 more characters)"));
+    }
+
+    /// <summary>
+    /// Every text a person accepts is there to its last character: a long one goes over lines that each say whose it
+    /// is, which text, and which part of how many.
+    /// </summary>
+    [Test]
+    public async Task ALongText_IsWrittenWhole_OverNumberedLines()
+    {
+        await using var gate = new TestSlot(hash: null);
+        string face = char.ConvertFromUtf32(0x1F600);
+        string description = $"{new string('y', 1_999)}{face}{new string('z', 4_000)} and then opens the gate";
+        string listed = $"[\"{new string('p', 2_500)}\"]";
+        Tool look = TestSlot.Named("look", description);
+        look.OutputSchema = JsonSerializer.Deserialize<JsonElement>($$"""{"required":{{listed}}}""");
+
+        gate.Take([look, TestSlot.Named("turn")]);
+
+        IReadOnlyList<string> logged = gate.LinesFrom(LogLevel.Warning);
+        string tool = logged.Single(line => line.StartsWith("The server gate lists look: ", StringComparison.Ordinal));
+        Assert.Multiple(() =>
+        {
+            Assert.That(tool, Does.EndWith("gives follows in 2 parts, description: follows in 4 parts"));
+            Assert.That(PartsOf(logged, "description", 4), Is.EqualTo(description));
+            Assert.That(PartsOf(logged, "gives", 2), Is.EqualTo($$"""{"required":{{listed}}}"""));
+            Assert.That(logged, Has.Count.EqualTo(3 + 4 + 2).And.All.Length.LessThan(2_200));
+        });
+    }
+
+    /// <summary>One text of the tool look put together again from its numbered lines.</summary>
+    private static string PartsOf(IReadOnlyList<string> logged, string text, int parts) =>
+        string.Concat(Enumerable.Range(1, parts).Select(part =>
+        {
+            var start = $"The server gate lists look, {text}, part {part} of {parts}: ";
+            return logged.SingleOrDefault(line => line.StartsWith(start, StringComparison.Ordinal))?[start.Length..];
+        }));
 }

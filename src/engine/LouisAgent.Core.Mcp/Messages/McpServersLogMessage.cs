@@ -43,8 +43,19 @@ public enum McpServersLogMessage
     [Holes(typeof(WordsCutHoles))]
     WordsCut,
 
+    [Description("follows in {Parts} parts")]
+    [Holes(typeof(FollowsInPartsHoles))]
+    FollowsInParts,
+
+    [Description("The server {Server} lists {Tool}, {Text}, part {Part} of {Parts}: {Words}")]
+    [Holes(typeof(ToolSaidPartHoles))]
+    ToolSaidPart,
+
     [Description("not given")]
     NotGiven,
+
+    [Description("blank")]
+    Blank,
 
     [Description("yes")]
     Yes,

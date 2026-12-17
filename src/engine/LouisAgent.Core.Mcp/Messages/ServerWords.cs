@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using LouisAgent.Abstractions.Messages;
@@ -14,7 +13,7 @@ namespace LouisAgent.Core.Mcp.Messages;
 internal static class ServerWords
 {
     /// <summary>The most characters of one text a log line holds.</summary>
-    private const int MostInLog = 2000;
+    private const int MostInLine = 2000;
 
     /// <summary>Microsoft's options, which leave letters and tags as they are, written on one line.</summary>
     private static readonly JsonSerializerOptions Compact = new(AIJsonUtilities.DefaultOptions)
@@ -29,30 +28,42 @@ internal static class ServerWords
     /// <summary>A JSON value on one line, its letters as they are.</summary>
     public static string OnOneLine(JsonElement value) => JsonSerializer.Serialize(value, Compact);
 
-    /// <summary>The words as a log line holds them, or that there were none.</summary>
-    public static string ForLog(string? said)
+    /// <summary>The words whole, in as many parts as they need log lines, or that there were none.</summary>
+    public static IReadOnlyList<string> InParts(string? said)
     {
-        if (string.IsNullOrWhiteSpace(said)) return MessageText.Format(McpServersLogMessage.NotGiven);
+        if (said is null) return [MessageText.Format(McpServersLogMessage.NotGiven)];
+        if (string.IsNullOrWhiteSpace(said)) return [MessageText.Format(McpServersLogMessage.Blank)];
 
-        string line = OnOneLine(said);
-        var shown = new StringBuilder();
-        int read = 0;
-        foreach (Rune letter in line.EnumerateRunes())
+        List<string> parts = [];
+        var part = new StringBuilder();
+        foreach (Rune letter in OnOneLine(said).EnumerateRunes())
         {
-            if (read + letter.Utf16SequenceLength > MostInLog) break;
+            string shown = UnseenCharacter.Is(letter) ? $"[U+{letter.Value:X4}]" : letter.ToString();
+            if (part.Length + shown.Length > MostInLine)
+            {
+                parts.Add($"{part}");
+                part.Clear();
+            }
 
-            read += letter.Utf16SequenceLength;
-            shown.Append(IsUnseen(letter) ? $"[U+{letter.Value:X4}]" : letter.ToString());
+            part.Append(shown);
         }
 
-        if (read == line.Length) return $"{shown}";
-
-        var cut = new WordsCutHoles($"{shown}", line.Length - read);
-        return MessageText.Format(McpServersLogMessage.WordsCut, cut);
+        return [.. parts, $"{part}"];
     }
 
-    /// <summary>A schema as a log line holds it, or that there was none.</summary>
-    public static string ForLog(JsonElement? schema) => ForLog(schema is { } given ? OnOneLine(given) : null);
+    /// <summary>A schema whole, in as many parts as it needs log lines, or that there was none.</summary>
+    public static IReadOnlyList<string> InParts(JsonElement? schema) =>
+        InParts(schema is { } given ? OnOneLine(given) : null);
+
+    /// <summary>The words as one log line holds them, cut when they are longer, or that there were none.</summary>
+    public static string ForLog(string? said)
+    {
+        IReadOnlyList<string> parts = InParts(said);
+        if (parts.Count == 1) return parts[0];
+
+        var cut = new WordsCutHoles(parts[0], parts.Skip(1).Sum(part => part.Length));
+        return MessageText.Format(McpServersLogMessage.WordsCut, cut);
+    }
 
     /// <summary>A hint as a log line holds it: yes, no, or that it wasn't given.</summary>
     public static string ForLog(bool? hint) => MessageText.Format(hint switch
@@ -61,11 +72,4 @@ internal static class ServerWords
         true => McpServersLogMessage.Yes,
         false => McpServersLogMessage.No,
     });
-
-    /// <summary>
-    /// Whether a character shows nothing, or changes how the ones around it show, as a terminal's escape and a mark
-    /// that turns the reading direction do.
-    /// </summary>
-    private static bool IsUnseen(Rune letter) => Rune.GetUnicodeCategory(letter) is UnicodeCategory.Control
-        or UnicodeCategory.Format or UnicodeCategory.PrivateUse or UnicodeCategory.OtherNotAssigned;
 }
