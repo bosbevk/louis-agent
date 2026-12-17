@@ -24,6 +24,9 @@ public class OnlyThisMachineTests
     /// <summary>The address the API is reached at on this machine.</summary>
     private const string Local = "localhost:5101";
 
+    /// <summary>What a browser says of a page on another site than the one it calls.</summary>
+    private const string CrossSite = "cross-site";
+
     /// <summary>The file in the workspace, and what it says.</summary>
     private const string FileName = "notes.txt";
 
@@ -67,6 +70,28 @@ public class OnlyThisMachineTests
             .SetArgDisplayNames("the skills reloaded");
         yield return new TestCaseData(ReloadTheSkills with { Origin = "null" })
             .SetArgDisplayNames("the skills reloaded by a page with no name");
+
+        // The site only loads the address, which names no origin, so what the browser says of the site gives it away.
+        yield return new TestCaseData(ReadTheFile with
+        {
+            FetchSites = [CrossSite],
+            FetchMode = "no-cors",
+            FetchDestination = "image"
+        }).SetArgDisplayNames("a file loaded as an image");
+        yield return new TestCaseData(ReadTheFile with
+        {
+            FetchSites = [CrossSite],
+            FetchMode = "navigate",
+            FetchDestination = "document"
+        }).SetArgDisplayNames("a file opened in the main window");
+
+        // No browser writes these, so the reading that refuses is taken.
+        yield return new TestCaseData(ReadTheFile with { FetchSites = ["none", CrossSite] })
+            .SetArgDisplayNames("a file read with the header twice");
+        yield return new TestCaseData(ReadTheFile with { FetchSites = [$"same-origin, {CrossSite}"] })
+            .SetArgDisplayNames("a file read with two values in one header");
+        yield return new TestCaseData(ReadTheFile with { FetchSites = ["Cross-Site"] })
+            .SetArgDisplayNames("a file read with the value in another case");
     }
 
     /// <summary>With the key off, each is refused in the API's error shape, saying why.</summary>
@@ -96,6 +121,39 @@ public class OnlyThisMachineTests
 
         Assert.That(answer.Status, Is.EqualTo(HttpStatusCode.OK), answer.Body);
         Assert.That(answer.Body, Does.Contain(FileText));
+    }
+
+    /// <summary>The calls a browser marks, or doesn't, that no other site's page is shown to have made.</summary>
+    private static IEnumerable<TestCaseData> CallsNotShownToBeForeign()
+    {
+        yield return new TestCaseData(ReadTheFile).SetArgDisplayNames("a read with no header");
+        yield return new TestCaseData(ReadTheFile with { FetchSites = ["none"] })
+            .SetArgDisplayNames("an address a person typed");
+        yield return new TestCaseData(ReadTheFile with { FetchSites = ["same-origin"] })
+            .SetArgDisplayNames("a read by the API's own page");
+        yield return new TestCaseData(ReadTheFile with { FetchSites = ["same-site"] })
+            .SetArgDisplayNames("a read by a page on another port");
+        yield return new TestCaseData(ReadTheFile with { FetchSites = ["somewhere-else"] })
+            .SetArgDisplayNames("a read with an unknown value");
+
+        // A page on localhost that calls 127.0.0.1 is another site to the browser, yet this machine served it.
+        yield return new TestCaseData(ReadTheFile with
+        {
+            Origin = "http://localhost:3000",
+            FetchSites = [CrossSite]
+        }).SetArgDisplayNames("a read by a page this machine served under another name");
+        yield return new TestCaseData(new Call(HttpMethods.Get, "/health") { FetchSites = [CrossSite] })
+            .SetArgDisplayNames("a path outside the API's version");
+    }
+
+    /// <summary>With the key off, each is answered.</summary>
+    [TestCaseSource(nameof(CallsNotShownToBeForeign))]
+    public async Task WithTheKeyOff_ACallNotShownToBeForeign_IsAnswered(Call call)
+    {
+        await using var app = ApiTestHost.Build(workspaceRoot: _workspace);
+        var answer = await SendAsync(app, call);
+
+        Assert.That(answer.Status, Is.EqualTo(HttpStatusCode.OK), answer.Body);
     }
 
     /// <summary>
@@ -146,6 +204,20 @@ public class OnlyThisMachineTests
         Assert.That(answer.Status, Is.EqualTo(HttpStatusCode.OK), answer.Body);
     }
 
+    /// <summary>With a key, the key alone decides, wherever the browser says the call comes from.</summary>
+    [Test]
+    public async Task WithAKey_ACallFromAnotherSite_IsAnswered()
+    {
+        await using var app = ApiTestHost.Build(ApiKey, workspaceRoot: _workspace);
+        var answer = await SendAsync(app, ReadTheFile with
+        {
+            FetchSites = [CrossSite],
+            Key = ApiKey
+        });
+
+        Assert.That(answer.Status, Is.EqualTo(HttpStatusCode.OK), answer.Body);
+    }
+
     /// <summary>Starts the API and sends it the call, as the server receives it.</summary>
     private static async Task<Answer> SendAsync(WebApplication app, Call call)
     {
@@ -164,6 +236,17 @@ public class OnlyThisMachineTests
         /// <summary>The site whose page made the call; none for a caller that isn't a web page.</summary>
         public string? Origin { get; init; }
 
+        /// <summary>
+        /// How far away the browser says the calling page is, a value for each time the header is sent.
+        /// </summary>
+        public string[] FetchSites { get; init; } = [];
+
+        /// <summary>How the browser loads the address, if it says.</summary>
+        public string? FetchMode { get; init; }
+
+        /// <summary>What the browser loads the address for, if it says.</summary>
+        public string? FetchDestination { get; init; }
+
         /// <summary>The key the caller brings, if it has one.</summary>
         public string? Key { get; init; }
 
@@ -178,6 +261,9 @@ public class OnlyThisMachineTests
             request.QueryString = new QueryString(Query);
             request.Host = new HostString(Host);
             if (Origin is not null) request.Headers.Origin = Origin;
+            if (FetchSites.Length > 0) request.Headers["Sec-Fetch-Site"] = FetchSites;
+            if (FetchMode is not null) request.Headers["Sec-Fetch-Mode"] = FetchMode;
+            if (FetchDestination is not null) request.Headers["Sec-Fetch-Dest"] = FetchDestination;
             if (Key is not null) request.Headers["x-api-key"] = Key;
             if (Body is null) return;
 

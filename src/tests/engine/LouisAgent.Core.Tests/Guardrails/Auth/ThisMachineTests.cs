@@ -70,4 +70,28 @@ public class ThisMachineTests
     [TestCase("http://localhost:6274", "http://localhost:6274")]
     public void AnotherSitesOrigin_OrMoreThanOne_IsRefused(params string[] origins) =>
         Assert.That(ThisMachine.AllowsOrigins(origins), Is.False);
+
+    /// <summary>
+    /// An address loaded with no <c>Origin</c> is refused when the browser says another site's page loads it, in any
+    /// case and beside any other value.
+    /// </summary>
+    [TestCase("cross-site")]
+    [TestCase("Cross-Site")]
+    [TestCase("none", "cross-site")]
+    public void ALoadFromAnotherSite_IsRefused(params string[] fetchSites) =>
+        Assert.That(ThisMachine.AllowsLoad([], fetchSites), Is.False);
+
+    /// <summary>One the browser doesn't place on another site, or says nothing of, is allowed.</summary>
+    [TestCase]
+    [TestCase("none")]
+    [TestCase("same-origin")]
+    [TestCase("same-site")]
+    [TestCase("somewhere-else")]
+    public void ALoadNotShownToBeFromAnotherSite_IsAllowed(params string[] fetchSites) =>
+        Assert.That(ThisMachine.AllowsLoad([], fetchSites), Is.True);
+
+    /// <summary>A request that names its origin is judged by that, however far away the browser says it is.</summary>
+    [Test]
+    public void ARequestThatNamesItsOrigin_IsNotALoad() =>
+        Assert.That(ThisMachine.AllowsLoad(["http://localhost:3000"], ["cross-site"]), Is.True);
 }

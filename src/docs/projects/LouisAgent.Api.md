@@ -54,13 +54,20 @@ the start-up stops before it listens, unless `Api:Auth` set to `off` says the AP
 warning. With a key, it adds `AgentKeyGate`, which asks the open door first.
 
 Open on purpose still means open to this machine only. With no key, every request must be made to `localhost` or a
-loopback address such as `127.0.0.1`, and come from no web page or from one this machine served; anything else gets a
-403. The reason is the browser. A page on any site can point its own name at `127.0.0.1` and have a visitor's browser
-read and change files through an API left open there, which is called DNS rebinding. Such a read carries no `Origin`
-header, so the address the request was made to, its `Host`, is the one thing that shows it. It stops browsers, not
-programs: one on another machine can write any `Host` it likes, so an open API's port still stays on `127.0.0.1`. There
-is no setting for it, and it covers every path, `/health` and the web app's files too. An API that another machine or a
-container must reach is given a key.
+loopback address such as `127.0.0.1`, and one that names the page it comes from, in its `Origin`, must name a page this
+machine served; anything else gets a 403. The reason is the browser. A page on any site can point its own name at
+`127.0.0.1` and have a visitor's browser read and change files through an API left open there, which is called DNS
+rebinding. Such a read carries no `Origin` header, so the address the request was made to, its `Host`, is the one thing
+that shows it. It stops browsers, not programs: one on another machine can write any `Host` it likes, so an open API's
+port still stays on `127.0.0.1`. There is no setting for it, and both checks cover every path, `/health` and the web
+app's files too. An API that another machine or a container must reach is given a key.
+
+A browser names no `Origin` when a page only loads an address, as it does for a picture or a clicked link. The page
+can't read the answer, but the request could still start work, or tell the page whether a file is there. The browser
+does say how far away the page is, in `Sec-Fetch-Site`. So under `/v1` a request with no `Origin` that comes from
+another site is refused too, and a link on another site to such an address doesn't work; typing or pasting it does. The
+web app's pages and `/health` can still be loaded from another site, and a browser from before March 2023 may not send
+the header, so it gets through.
 
 The files and the pages are the site's (part 3). In the routes stage `Api()`'s part maps every route with
 `ApiMap.MapApi`, and the API's admin routes on the group that returns. A part whose routes sit beside the API's, as
