@@ -1,5 +1,9 @@
 using System.Diagnostics;
+using LouisAgent.Core.Agent.Audit;
 using LouisAgent.Core.Agent.Catalog;
+using LouisAgent.Core.Audit.Hashing;
+using LouisAgent.Core.Audit.Sinks;
+using LouisAgent.Core.Config.Limits;
 using Microsoft.Extensions.AI;
 
 namespace LouisAgent.Packs.Shell.IntegrationTests.Stopping;
@@ -23,6 +27,10 @@ internal sealed class StartedCall : IDisposable
     /// <summary>The function the engine makes of this tool.</summary>
     public static AIFunction FunctionOf(object tools, string tool) =>
         AgentCatalog.FunctionOf(tools.GetType().GetMethod(tool)!, _ => tools);
+
+    /// <summary>The function with the engine's audit around it, its lines kept in this sink.</summary>
+    public static AIFunction Audited(AIFunction function, IAuditSink sink) => (AIFunction)AuditedTool.Around(function,
+        sink, AuditHashKey.Process, new HostLimits(), TimeProvider.System);
 
     /// <summary>
     /// What the call is waited on to do while it runs. The test fails with the call's own answer when it ends first,

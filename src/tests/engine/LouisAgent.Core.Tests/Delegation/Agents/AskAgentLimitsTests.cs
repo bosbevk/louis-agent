@@ -1,5 +1,6 @@
 using LouisAgent.Abstractions.Packs;
 using LouisAgent.Abstractions.Sessions;
+using LouisAgent.Abstractions.Tools.Outcomes;
 using LouisAgent.Core.Delegation;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Delegation.Agents;
@@ -60,6 +61,45 @@ public class AskAgentLimitsTests
             Assert.That(answer, Does.Contain("didn't finish within"));
             Assert.That(handler.Deleted, Is.True);
             Assert.That(sink.Records, Is.Empty, "no usage arrived, so no zero record");
+        });
+    }
+
+    /// <summary>
+    /// An agent that didn't answer in time may have done anything by then, so the ask reports its outcome unknown.
+    /// </summary>
+    [Test]
+    public async Task AnAskPastItsLimit_ReportsItsOutcomeUnknown()
+    {
+        var limits = new DelegationLimits { PeerTimeout = TimeSpan.FromMilliseconds(200) };
+        using var effect = EffectOutcome.Watch();
+
+        string answer = await AskAsync(Tools(new SlowPeer(), limits));
+
+        Assert.That(answer, Does.Contain("didn't finish within"));
+        Assert.That(effect.IsUnknown, Is.True);
+    }
+
+    /// <summary>
+    /// A follow-up that isn't answered in time reports its outcome unknown, and the answered ask before it doesn't.
+    /// </summary>
+    [Test]
+    public async Task AFollowUpPastItsLimit_ReportsItsOutcomeUnknown()
+    {
+        var limits = new DelegationLimits { PeerTimeout = TimeSpan.FromSeconds(2) };
+        var tools = Tools(new SlowPeer(answers: 1), limits);
+        using var chat = SubSessionRegistry.Use(new SubSessionRegistry(limits));
+        using var effect = EffectOutcome.Watch();
+
+        string first = await AskAsync(tools);
+        bool unknownAfterTheFirst = effect.IsUnknown;
+        string second = await AskAsync(tools);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(first, Does.Contain("14/14 tests pass."));
+            Assert.That(unknownAfterTheFirst, Is.False);
+            Assert.That(second, Does.Contain("didn't finish within"));
+            Assert.That(effect.IsUnknown, Is.True);
         });
     }
 

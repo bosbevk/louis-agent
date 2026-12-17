@@ -2,10 +2,7 @@ using System.Net;
 using System.Net.Sockets;
 using LouisAgent.Abstractions.Tools;
 using LouisAgent.Abstractions.Tools.Scripts;
-using LouisAgent.Core.Agent.Audit;
-using LouisAgent.Core.Audit.Hashing;
 using LouisAgent.Core.Audit.Records;
-using LouisAgent.Core.Config.Limits;
 using LouisAgent.Testing.Audit;
 using Microsoft.Extensions.AI;
 
@@ -133,12 +130,32 @@ public class StoppedCallTests
     public async Task AStoppedScript_IsAuditedAsUnknown()
     {
         var sink = new InMemoryAuditSink();
-        var audited = (AIFunction)AuditedTool.Around(Bash(), sink, AuditHashKey.Process, new HostLimits(),
-            TimeProvider.System);
         var script = new AIFunctionArguments { ["script"] = TickFile.BashLoop(LongRun) };
 
-        await AssertTheProgramStops(audited, script);
+        await AssertTheProgramStops(StartedCall.Audited(Bash(), sink), script);
 
+        Assert.That(sink.Records.Select(record => record.Outcome),
+            Is.EqualTo(new AuditOutcome?[] { null, AuditOutcome.Unknown }));
+    }
+
+    /// <summary>
+    /// A script killed at its time limit may have changed something first, so its outcome is unknown, while the model
+    /// still reads that it was killed.
+    /// </summary>
+    [Test]
+    public async Task AScriptPastItsLimit_IsAuditedAsUnknown()
+    {
+        var sink = new InMemoryAuditSink();
+        var script = new AIFunctionArguments
+        {
+            ["script"] = TickFile.BashLoop(LongRun),
+            ["timeoutSeconds"] = 1
+        };
+
+        using var call = new StartedCall(StartedCall.Audited(Bash(), sink), script);
+        string answer = await call.AnswerInTimeAsync();
+
+        Assert.That(answer, Does.Contain("Script was still running after 1s and was killed."));
         Assert.That(sink.Records.Select(record => record.Outcome),
             Is.EqualTo(new AuditOutcome?[] { null, AuditOutcome.Unknown }));
     }

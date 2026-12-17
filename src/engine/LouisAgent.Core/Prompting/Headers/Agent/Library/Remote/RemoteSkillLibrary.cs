@@ -1,4 +1,5 @@
 using LouisAgent.Abstractions.Logging;
+using LouisAgent.Abstractions.Tools.Outcomes;
 using LouisAgent.Choices;
 using LouisAgent.Core.Logging;
 using LouisAgent.Core.Prompting.Headers.Agent.Drafting;
@@ -156,10 +157,13 @@ public sealed class RemoteSkillLibrary : ISkillLibrary
         try
         {
             var drafted = await _owner.PostDraftAsync(draft.Request(), cancellationToken);
+            // The script ran in the owner's process, so what it heard there is said again here.
+            if (drafted.OutcomeUnknown) EffectOutcome.ReportUnknown();
             return new SkillAnswer(drafted.Succeeded, drafted.Text);
         }
         catch (SkillRefusedException refused)
         {
+            if (refused.OutcomeUnknown) EffectOutcome.ReportUnknown();
             return new SkillAnswer(false, refused.Message);
         }
     }

@@ -168,7 +168,8 @@ When a person stops the turn, or a client lets go of its call, a tool gets a can
 minutes pass it on to the program they started, and it ends within seconds, with the programs it started:
 `BashRun`, `PowerShellRun`, `PythonRun` and `PythonInstallPackages`, and `DotNetBuild`, `DotNetRestore`, `DotNetClean`,
 `DotNetTest`, `DotNetRun` and `DotNetListPackages`. What such a call did before the stop is unknown, and the audit record
-says so.
+says so. It says the same of a call that ran into its time limit, though the model still reads what the program
+printed.
 
 A program stays in its script's group even when the one that started it has ended, so a stop finds it: on Windows the
 group is a job, elsewhere a session, which every run gets for its own. Outside Windows a program can leave by opening a

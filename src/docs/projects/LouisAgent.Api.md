@@ -690,7 +690,8 @@ and decides through a chat, whose routes keep the approval card and the ledger i
 `GET /v1/skills` lists the approved skills with an ETag, the tag of that list. A host that sends the tag it has back
 in `If-None-Match` gets a `304` and no body when nothing changed, which is how a host polls cheaply.
 `GET /v1/skills/drafts` lists the drafts waiting, `GET /v1/skills/drafts/{name}` reads one with its hash, and
-`POST /v1/skills/drafts` takes a draft to prove and keep, answering whether it was kept or what to fix.
+`POST /v1/skills/drafts` takes a draft to prove and keep, answering whether it was kept or what to fix, and whether its script was cut off, so the
+host that asked records that outcome as unknown.
 `POST /v1/skills/drafts/{name}/decide` approves, keeps or rejects a draft by the hash the person saw: `404` when there
 is no draft and `409` when it changed since. `GET /v1/skills/{name}/snapshot` hands back the files of the version a
 chat may run, the approved one or, with `?kept=` and its hash, only that version of a draft, and `404` when there is

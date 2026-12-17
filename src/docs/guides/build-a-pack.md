@@ -156,6 +156,10 @@ anything, say so: throw `EffectNotAppliedException`
 that comes before any change, never after one may have begun, or the record would call a change that happened a
 failure.
 
+A tool with a time limit of its own usually answers at the limit with a text, and an answer is recorded as ran. A
+program run through `ProcessRunner` is covered: the runner reports the outcome unknown when it stops one. When your tool
+cuts its effect off any other way, call `EffectOutcome.ReportUnknown()`, from the same namespace, before it answers.
+
 `ParallelSafe`, on the toolset in step 4, answers a different question: whether a round's calls may run at once. It
 says nothing about what a tool does to the world, and no code reads one from the other.
 
@@ -496,6 +500,8 @@ eval is one file of conversations beside the identity it proves: facts told in c
   the pack's design doc says why.
 - [ ] An effect throws `EffectNotAppliedException` only from a check made before anything changed, since the audit
   record then says it failed rather than unknown.
+- [ ] An effect your tool cuts off at a time limit of its own, not run through `ProcessRunner`, calls
+  `EffectOutcome.ReportUnknown()` before it answers with text.
 - [ ] A parameter is marked `[ReadableInAudit]` only when it names the operation's target in the agent's own world,
   every such one is, and `ReadableFields.golden.txt` in `LouisAgent.Packs.Rules.Tests/Audit` lists each, edited by hand.
 - [ ] Session input (the user's place) also arrives as a parameter.

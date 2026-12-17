@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.Json;
 using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Tools.Outcomes;
 using LouisAgent.Core.Sessions.SubSessions;
 using LouisAgent.Core.Delegation.Messages;
 using LouisAgent.Core.Delegation.Messages.Holes.SubSessions;
@@ -117,6 +118,8 @@ internal sealed class PeerSession(PeerHttp http, SubSessionMessenger messenger, 
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
+            // The child may have done anything by now, and this answer is only that it took too long.
+            EffectOutcome.ReportUnknown();
             return kind.TimedOut(timeout);
         }
         catch (HttpRequestException ex)
@@ -210,6 +213,8 @@ internal sealed class PeerSession(PeerHttp http, SubSessionMessenger messenger, 
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
+            // The child may have done anything by now, and this answer is only that it took too long.
+            EffectOutcome.ReportUnknown();
             return kind.TimedOut(timeout);
         }
         catch (HttpRequestException ex)

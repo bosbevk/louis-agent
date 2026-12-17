@@ -1,5 +1,7 @@
 using LouisAgent.Abstractions.Tools;
 using LouisAgent.Abstractions.Tools.Scripts;
+using LouisAgent.Core.Audit.Records;
+using LouisAgent.Testing.Audit;
 using Microsoft.Extensions.AI;
 
 namespace LouisAgent.Packs.Shell.IntegrationTests.Stopping;
@@ -48,20 +50,26 @@ public class RefusedKillTests
         }
     }
 
-    /// <summary>Past its time, the answer is that it may still be running, never that the script was killed.</summary>
+    /// <summary>
+    /// Past its time, the answer is that it may still be running, never that the script was killed, and the audit says
+    /// its outcome is unknown.
+    /// </summary>
     [Test]
     public async Task AScriptPastItsLimit_ThatCantBeKilled_SaysSo()
     {
+        var sink = new InMemoryAuditSink();
         var script = new AIFunctionArguments
         {
             ["script"] = StartsItAsRoot,
             ["timeoutSeconds"] = 3
         };
 
-        using var call = new StartedCall(Bash(), script);
+        using var call = new StartedCall(StartedCall.Audited(Bash(), sink), script);
         string answer = await call.AnswerInTimeAsync();
 
         Assert.That(answer, Does.Contain("It may still be running").And.Not.Contain("was killed"));
+        Assert.That(sink.Records.Select(record => record.Outcome),
+            Is.EqualTo(new AuditOutcome?[] { null, AuditOutcome.Unknown }));
         Assert.That(await _ticks.IsGrowingAsync(), Is.True, "the program was stopped, so nothing was refused");
     }
 

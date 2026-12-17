@@ -16,6 +16,14 @@
     "Detail": "A page on another website could make your browser spend the free chats you have here for the day. Now it can't."
   },
   {
+    "Id": "FX432",
+    "Name": "FX432 · The record no longer says a cut-off script ran",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-17",
+    "Detail": "When something an agent started runs out of time, the record of what it did now says nobody knows how far it got."
+  },
+  {
     "Id": "FX431",
     "Name": "FX431 · A website can't reach an agent you run at home",
     "Status": "Done",

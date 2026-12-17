@@ -173,7 +173,6 @@ src/engine/LouisAgent.Core/Prompting/Headers/Agent/Library/BuiltInSkills.cs
 src/engine/LouisAgent.Core/Prompting/Headers/Agent/Library/SkillListing.cs
 src/engine/LouisAgent.Core/Prompting/Headers/Agent/Skill.cs
 src/engine/LouisAgent.Core/Prompting/Headers/Agent/SkillParameters.cs
-src/engine/LouisAgent.Core/Prompting/Headers/Agent/SkillRefusedException.cs
 src/engine/LouisAgent.Core/Prompting/Headers/Agent/SkillState.cs
 src/engine/LouisAgent.Core/Prompting/Headers/Identities/IdentitySkill.cs
 src/engine/LouisAgent.Core/Prompting/Headers/PromptFile.cs
@@ -427,7 +426,6 @@ src/tests/engine/LouisAgent.Core.Tests/Delegation/Addresses/AgentCallsTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Delegation/Addresses/Peers/PeerIdentitiesTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Delegation/Agents/DidLineTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Delegation/CallSlotsTests.cs
-src/tests/engine/LouisAgent.Core.Tests/Delegation/FakePeer.cs
 src/tests/engine/LouisAgent.Core.Tests/Delegation/SubSessions/Peers/PeerKeysTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Delegation/SubSessions/Peers/PeerTraceTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Delegation/SubSessions/Streams/SubSessionStreamTests.cs

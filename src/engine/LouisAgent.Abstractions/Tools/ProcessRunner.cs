@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Text;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Messages.Holes.Processes;
+using LouisAgent.Abstractions.Tools.Outcomes;
 using LouisAgent.Abstractions.Tools.Processes;
 
 namespace LouisAgent.Abstractions.Tools;
@@ -157,6 +158,8 @@ public static class ProcessRunner
 
             TreeEnd end = tree.WaitOrStop(timeout, cancellationToken);
             if (end != TreeEnd.Ended) cancellationToken.ThrowIfCancellationRequested();
+            // Cut off at its limit: its tool answers with what it printed, and nobody knows how far it got.
+            if (end != TreeEnd.Ended) EffectOutcome.ReportUnknown();
             string printed;
             lock (gate) printed = output.ToString();
             return end switch

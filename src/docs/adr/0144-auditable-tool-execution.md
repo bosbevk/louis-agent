@@ -10,7 +10,8 @@ claim); 2026-12-13 (F42.3.5, Louis's answers of that day and his picks during it
 where they happen, the attribution on every line, the cause per turn, a made-up tool name readable only when
 tool-shaped and its hash in a field of its own, and a late answer retried without stopping a turn); 2026-12-14
 (F42.3.3, Louis's answers of that day and his picks during its build: whom each host names, the record kept outside
-the workspace, an open host refused with a lasting hash key, and every host proving it) · **Builds on**
+the workspace, an open host refused with a lasting hash key, and every host proving it); 2026-12-17 (FX432, Louis's
+pick: an effect cut off at its time limit reports itself unknown, beside the text its model reads) · **Builds on**
 [0004](0004-arguments-as-data.md) and [0005](0005-guard-the-context.md)
 
 ![0144 at a glance: every tool call goes through one audit record, kept apart from the ledger and the logs; an effect's start is on the disk before it runs; with no sink no tool runs; an effect whose end is lost is unknown, never failed; the chain finds an edit but not a cut end; a record is not an approval](diagrams/0144-auditable-tool-execution.svg)
@@ -45,7 +46,10 @@ and the logs. The host only says where.
   surely as an effect. A host built through `AgentHost` gets the default file sink unless its program names its own,
   and with neither a log folder nor a sink it stops at start, naming `Agent:LogDirectory`.
 - **Unknown is not failed.** An effect that throws, times out or is cancelled is unknown, unless the tool threw
-  `EffectNotAppliedException`, which a tool throws only before anything that could change the world. An effect's
+  `EffectNotAppliedException`, which a tool throws only before anything that could change the world. A tool
+  whose effect was cut off but whose model must still read what it printed answers with its text and reports the
+  outcome unknown with `EffectOutcome.ReportUnknown()`; the process runner reports it for every run it stops at its
+  limit. An effect's
   start with no end, because its process died or its end couldn't be written, is ended as unknown by the next
   start's recovery, and the record never retries it. When an effect's end can't be written, the model is told the
   outcome is unknown and not to repeat the call before checking; when a read's end can't be written, its result is

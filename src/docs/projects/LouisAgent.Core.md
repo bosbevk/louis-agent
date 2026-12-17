@@ -840,7 +840,10 @@ sink that can't write stops a read before it runs as surely as an effect.
 ![The audit record, one call that changes something: the sink is asked first, the start is on the disk before the tool runs, and the end follows; an end that can't be written, or an exception after the tool began, is unknown](diagrams/LouisAgent.Core-audit-an-effect.svg)
 
 What became of a call follows one rule, `CallOutcome`. A read that returns ran, one that throws failed, one that is
-cancelled was cancelled. An effect that returns ran. An effect that throws, times out or is cancelled is *unknown*,
+cancelled was cancelled. An effect that returns ran, unless the code that cut it off reported its outcome unknown. A
+script killed at its time limit still answers, so the model can read what it printed, and nobody knows how far it got.
+So the process runner calls `EffectOutcome.ReportUnknown()`, as an ask of another agent does at its own limit, and the
+audit's wrapper, which listens around each call, records unknown while the model reads the same text. An effect that throws, times out or is cancelled is *unknown*,
 since it may have acted before it stopped, unless the tool threw `EffectNotAppliedException`, which a tool throws
 only before it has done anything, and then it failed. When an effect's end can't be written, the model reads that the
 outcome is unknown and that the call must not be repeated before its state is checked; when a read's end can't be

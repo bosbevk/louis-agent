@@ -3,6 +3,7 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
+using LouisAgent.Abstractions.Tools.Outcomes;
 using LouisAgent.Core.Prompting.Headers.Agent;
 using LouisAgent.Core.Prompting.Headers.Agent.Drafting;
 using LouisAgent.Core.Prompting.Headers.Agent.Library;
@@ -165,13 +166,11 @@ public class RemoteSkillLibraryTests
     {
         var owner = new StubHandler(_ => throw new HttpRequestException("Connection refused"));
         var library = Library(owner);
-        var empty = JsonDocument.Parse("{}").RootElement;
-        var draft = new SkillDraft("line-count", "---\nname: line-count\n---\n", empty, "print(1)", empty);
 
         var refused = Assert.ThrowsAsync<SkillRefusedException>(() =>
             library.UseAsync("line-count", new Dictionary<string, SkillDraftHash>(), _ => "ran",
                 CancellationToken.None));
-        var drafted = await library.DraftAsync(draft, CancellationToken.None);
+        var drafted = await library.DraftAsync(Draft(), CancellationToken.None);
 
         Assert.Multiple(() =>
         {
@@ -180,6 +179,70 @@ public class RemoteSkillLibraryTests
             Assert.That(drafted.Text, Does.Contain("can't be reached"));
             Assert.That(library.Approved, Is.Empty);
         });
+    }
+
+    /// <summary>
+    /// A draft the owner answered is reported unknown here only when the owner says its example was cut off, and the
+    /// model reads the owner's text either way.
+    /// </summary>
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task AnAnsweredDraft_IsUnknown_OnlyWhenTheOwnerSaysSo(bool cutOff)
+    {
+        var refused = new SkillDraftedReply(false, "The example didn't end.") { OutcomeUnknown = cutOff };
+        var library = Library(new StubHandler(_ => Json(refused)));
+        using var effect = EffectOutcome.Watch();
+
+        var drafted = await library.DraftAsync(Draft(), CancellationToken.None);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(drafted.Text, Is.EqualTo("The example didn't end."));
+            Assert.That(effect.IsUnknown, Is.EqualTo(cutOff));
+        });
+    }
+
+    /// <summary>
+    /// With no answer from the owner its script may have run, so a draft is reported unknown; not when the owner was
+    /// never reached, or turned the request away.
+    /// </summary>
+    [TestCaseSource(nameof(FailedAsks))]
+    public async Task ADraftWithNoAnswer_IsUnknown_UnlessItNeverRan(Func<HttpResponseMessage> fails, bool unknown)
+    {
+        var library = Library(new StubHandler(_ => fails()));
+        using var effect = EffectOutcome.Watch();
+
+        var drafted = await library.DraftAsync(Draft(), CancellationToken.None);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(drafted.Text, Does.Contain("can't be reached"));
+            Assert.That(effect.IsUnknown, Is.EqualTo(unknown));
+        });
+    }
+
+    /// <summary>The ways asking the owner fails, each with whether its script may have run.</summary>
+    private static IEnumerable<TestCaseData> FailedAsks()
+    {
+        yield return Failed("TheOwnerTookTooLong", () => throw new TaskCanceledException("The request timed out"),
+            true);
+        yield return Failed("TheConnectionBroke",
+            () => throw new HttpRequestException(HttpRequestError.ResponseEnded, "The response ended"), true);
+        yield return Failed("TheOwnerFailed", () => new HttpResponseMessage(HttpStatusCode.InternalServerError), true);
+        yield return Failed("NobodyListens",
+            () => throw new HttpRequestException(HttpRequestError.ConnectionError, "Connection refused"), false);
+        yield return Failed("TheKeyWasRefused", () => new HttpResponseMessage(HttpStatusCode.Unauthorized), false);
+    }
+
+    /// <summary>One way asking fails, named for what happened.</summary>
+    private static TestCaseData Failed(string what, Func<HttpResponseMessage> fails, bool unknown) =>
+        new TestCaseData(fails, unknown).SetName($"ADraft_WhenNoAnswerCame_{what}");
+
+    /// <summary>A draft of a skill, whose files the stub owner never reads.</summary>
+    private static SkillDraft Draft()
+    {
+        var empty = JsonDocument.Parse("{}").RootElement;
+        return new SkillDraft("line-count", "---\nname: line-count\n---\n", empty, "print(1)", empty);
     }
 
     /// <summary>The answer, tagged as the owner tags its approved list.</summary>

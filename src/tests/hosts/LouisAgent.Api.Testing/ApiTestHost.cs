@@ -48,8 +48,9 @@ internal static class ApiTestHost
     /// a skills folder gives it, and listens on a port. A library a site's API maps beside the API's own adds its
     /// services and its routes on the API's group, as the site's program does; a test that plays a signed-in person
     /// puts them on the request before the gate, and one about the model a chat runs on names the host's profiles.
-    /// A test that reads the record gives a sink of its own, so no other test's lines mix with its own. It stands behind
-    /// a proxy that forwards the caller's address, as a deployed site does, unless the test says it has none.
+    /// A test that reads the record gives a sink of its own, so no other test's lines mix with its own. It stands
+    /// behind a proxy that forwards the caller's address, as a deployed site does, unless the test says it has none,
+    /// and its limits are the defaults unless the test names its own.
     /// </summary>
     public static WebApplication Build(string? apiKey = null, string? workspaceRoot = null, string? adminKey = null,
         IChatClient? model = null, IReadOnlyList<IAgentPack>? morePacks = null,
@@ -58,12 +59,13 @@ internal static class ApiTestHost
         Action<WebApplicationBuilder, AgentHostContext>? services = null, Action<IEndpointRouteBuilder>? routes = null,
         string? replayDirectory = null, AgentHostContext? host = null,
         Action<IApplicationBuilder>? beforeTheGate = null, string? skillsSeed = null, string? skillsFolder = null,
-        bool onAPort = false, LlmSettings? llm = null, IAuditSink? audit = null, bool behindAProxy = true)
+        bool onAPort = false, LlmSettings? llm = null, IAuditSink? audit = null, bool behindAProxy = true,
+        EngineLimits? limits = null)
     {
         // The same services as ApiStartup, on an in-memory test server instead of a port; a test that built its
         // own host, a product's catalogue on its own settings, gives it whole.
         host ??= HostContext(workspaceRoot ?? RepoRoot, model ?? new NoModel(), morePacks, moreIdentities,
-            agentPeers, streamPace, replayDirectory, skillsSeed, skillsFolder, llm, audit);
+            agentPeers, streamPace, replayDirectory, skillsSeed, skillsFolder, llm, audit, limits);
         var builder = WebApplication.CreateBuilder();
         // A host reached over real HTTP, from another process or by an agent's ask of itself, listens on a free port
         // of this machine; every other test uses the in-memory server.
@@ -126,12 +128,13 @@ internal static class ApiTestHost
     /// packs, the tests' own tools and any a test adds, with this workspace and model, the peers a test names (none by
     /// default), its words paced when a test says so, its recordings kept where a test says, and the profiles a test
     /// names, each answering with the test's model (none by default, so it offers no pair), its record kept in the
-    /// sink a test gives, else the shared one.
+    /// sink a test gives, else the shared one, and its limits a test's own, else the defaults.
     /// </summary>
     private static AgentHostContext HostContext(string workspaceRoot, IChatClient model,
         IReadOnlyList<IAgentPack>? morePacks = null, IReadOnlyList<IAgentIdentity>? moreIdentities = null,
         IReadOnlyDictionary<string, Uri>? agentPeers = null, bool streamPace = false, string? replayDirectory = null,
-        string? skillsSeed = null, string? skillsFolder = null, LlmSettings? llm = null, IAuditSink? audit = null)
+        string? skillsSeed = null, string? skillsFolder = null, LlmSettings? llm = null, IAuditSink? audit = null,
+        EngineLimits? limits = null)
     {
         llm ??= new LlmSettings();
         var options = new AgentOptions
@@ -150,7 +153,7 @@ internal static class ApiTestHost
         // As a host's composition root does: the web, an in-memory record, core's default policy, since the test names
         // none, and the recordings store the settings name.
         var services = new HostServices(WebAccess.Create);
-        var defaults = new AgentEngineParts(new EngineLimits())
+        var defaults = new AgentEngineParts(limits ?? new EngineLimits())
         {
             Approvals = services.ApprovalsOrDefault,
             Audit = audit ?? InMemoryAuditSink.Shared

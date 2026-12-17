@@ -103,6 +103,11 @@ work. A tool that stopped before anything that could change the world throws `Ef
 `Tools/Outcomes/`, and its call is recorded as failed instead. It is thrown only from such a point, since the record
 then says nothing was done. Its message is what the model reads, as with any failure.
 
+The other way round, a tool may answer with text though its effect was cut off, as a script killed at its time limit
+does. The code that cut it off calls `EffectOutcome.ReportUnknown()`, beside that exception, and the call is recorded
+as unknown. The report goes to whoever watches the call, the engine's audit, and not to the model, so no tool's text or
+signature says it. With nobody watching, as in a program of someone else's, it does nothing.
+
 One more shared rule is about what the model reads rather than what a tool may touch. A page, a search's results,
 another agent's answer or a tool's result is text from outside, and `OutsideText` frames it: an opening line that
 names where it came from, the text, and a closing line, both lines carrying the same boundary. The source is an

@@ -1,6 +1,7 @@
 using LouisAgent.Abstractions.Logging;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Sessions;
+using LouisAgent.Abstractions.Tools.Outcomes;
 using LouisAgent.Core.Agent.Audit.Arguments;
 using LouisAgent.Core.Agent.Audit.Decisions;
 using LouisAgent.Core.Agent.Messages;
@@ -132,6 +133,8 @@ public sealed class AuditedTool(
             return MessageText.Format(AgentToolMessage.AuditUnavailable, refused);
         }
 
+        // An effect cut off at its time limit still answers with text, so the code that cut it off says so here.
+        using var effect = EffectOutcome.Watch();
         object? result;
         try
         {
@@ -146,7 +149,8 @@ public sealed class AuditedTool(
             throw;
         }
 
-        return await TryEndAsync(start, JudgeOutcome(CallOutcome.Returned, playedBack), playedBack) ?? result;
+        AuditOutcome returned = CallOutcome.Returned(readOnly, effect.IsUnknown);
+        return await TryEndAsync(start, JudgeOutcome(returned, playedBack), playedBack) ?? result;
     }
 
     /// <summary>
