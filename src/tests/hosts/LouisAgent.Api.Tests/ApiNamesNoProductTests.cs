@@ -19,6 +19,12 @@ public class ApiNamesNoProductTests
     /// <summary>The API's own projects: its host, and the contract its clients read.</summary>
     private static readonly string[] Projects = ["src/hosts/LouisAgent.Api", "src/hosts/LouisAgent.Api.Contracts"];
 
+    /// <summary>The project that uses other servers' tools, which every product shares and so names none.</summary>
+    private static readonly string[] ServersProjects = ["src/engine/LouisAgent.Core.Mcp"];
+
+    /// <summary>The names of products that live in repositories of their own, beside the identities here.</summary>
+    private static readonly string[] OutsideProducts = ["nagwag"];
+
     /// <summary>
     /// What may name a product for good (until its open row or Phase 9): a whole file, or a word in any file.
     /// </summary>
@@ -28,11 +34,26 @@ public class ApiNamesNoProductTests
     [Test]
     public void TheApi_NamesNoProduct_ExceptWhatIsAllowed()
     {
-        var found = ProductWords().Where(hit => !IsAllowed(hit)).Select(hit => $"{hit.File}: {hit.Word}").Distinct()
-            .Order().ToList();
+        var found = ProductWords(Projects, []).Where(hit => !IsAllowed(hit)).Select(hit => $"{hit.File}: {hit.Word}")
+            .Distinct().Order().ToList();
 
         Assert.That(found, Is.Empty,
             "The API names no product (ADR 0037): say what it is for every agent instead:\n  "
+            + string.Join("\n  ", found));
+    }
+
+    /// <summary>
+    /// The project that uses other servers' tools names no identity of ours and no product outside this repository,
+    /// since it serves every product alike.
+    /// </summary>
+    [Test]
+    public void TheMcpServersProject_NamesNoProduct()
+    {
+        var found = ProductWords(ServersProjects, OutsideProducts).Where(hit => !IsAllowed(hit))
+            .Select(hit => $"{hit.File}: {hit.Word}").Distinct().Order().ToList();
+
+        Assert.That(found, Is.Empty,
+            "The servers' project names no product: say what it is for every agent instead:\n  "
             + string.Join("\n  ", found));
     }
 
@@ -40,7 +61,7 @@ public class ApiNamesNoProductTests
     [Test]
     public void EveryAllowedName_IsStillThere()
     {
-        var hits = ProductWords().ToList();
+        var hits = ProductWords(Projects, []).ToList();
 
         Assert.That(Allowed.Where(a => !hits.Any(hit => a.File == hit.File || a.Word == hit.Word)), Is.Empty,
             "an allowed name is gone: take it off Allowed");
@@ -54,14 +75,18 @@ public class ApiNamesNoProductTests
         Assert.That(Products(), Does.Contain("coding"));
     }
 
-    /// <summary>Every word in the API's code and project files that has a product's name in it.</summary>
-    private static IEnumerable<(string File, string Word)> ProductWords()
+    /// <summary>
+    /// Every word in these projects' code and project files that has a product's name in it: an identity's, or one of
+    /// <paramref name="otherProducts"/>.
+    /// </summary>
+    private static IEnumerable<(string File, string Word)> ProductWords(IEnumerable<string> projects,
+        IEnumerable<string> otherProducts)
     {
         // One pattern per product: the whole word around the name, so a hit names the word that holds it.
-        var patterns = Products().Select(p => new Regex($"[A-Za-z0-9_']*{Regex.Escape(p)}[A-Za-z0-9_']*",
-            RegexOptions.IgnoreCase)).ToList();
+        var patterns = Products().Concat(otherProducts).Select(p => new Regex(
+            $"[A-Za-z0-9_']*{Regex.Escape(p)}[A-Za-z0-9_']*", RegexOptions.IgnoreCase)).ToList();
 
-        foreach (string project in Projects)
+        foreach (string project in projects)
         {
             string dir = Path.Combine(ApiTestHost.RepoRoot, project);
             foreach (string file in Directory.EnumerateFiles(dir, "*", SearchOption.AllDirectories))

@@ -22,7 +22,7 @@ that references it; the full licence texts are at the links.
 | Microsoft.AspNetCore.Identity.EntityFrameworkCore, .Authentication.Google, .Authentication.MicrosoftAccount, .Authentication.OpenIdConnect, .Components.Authorization, Microsoft.EntityFrameworkCore.SqlServer, System.Security.Cryptography.Pkcs (the accounts) | [MIT](https://licenses.nuget.org/MIT) | Microsoft |
 | Microsoft.Extensions.AI, .AI.OpenAI | [MIT](https://licenses.nuget.org/MIT) | Microsoft |
 | Microsoft.Extensions.FileProviders.Composite, .Embedded | [MIT](https://licenses.nuget.org/MIT) | Microsoft |
-| ModelContextProtocol, ModelContextProtocol.AspNetCore | [Apache-2.0](https://licenses.nuget.org/Apache-2.0) | ModelContextProtocol authors |
+| ModelContextProtocol, ModelContextProtocol.AspNetCore, ModelContextProtocol.Core | [Apache-2.0](https://licenses.nuget.org/Apache-2.0) | ModelContextProtocol authors |
 | MongoDB.Driver | [Apache-2.0](https://licenses.nuget.org/Apache-2.0) | MongoDB Inc. |
 | Net.Codecrete.QrCodeGenerator | [MIT](https://licenses.nuget.org/MIT) | Manuel Bleichenbacher |
 | OllamaSharp | [MIT](https://github.com/awaescher/OllamaSharp/blob/main/LICENSE) | Andreas Wäscher |

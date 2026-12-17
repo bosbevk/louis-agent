@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Another MCP server's tools as an agent's own, on core: the servers a host's settings name, each with the tools
+       its agent may have. A host opts in, as it does for the browser and the tracer, so core names no MCP package. -->
+  <PropertyGroup>
+    <RootNamespace>LouisAgent.Core.Mcp</RootNamespace>
+    <IsPackable>true</IsPackable>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\LouisAgent.Core\LouisAgent.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="LouisAgent.Core.Mcp.Tests" />
+    <!-- The SDK's client side alone, the version the repository's MCP host and its tests already take. -->
+    <PackageReference Include="ModelContextProtocol.Core" Version="2.4.1" />
+  </ItemGroup>
+
+</Project>
