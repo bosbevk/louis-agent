@@ -2,6 +2,7 @@ using System.ComponentModel;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Mcp.Messages.Holes.Calls;
 using LouisAgent.Core.Mcp.Messages.Holes.Connecting;
+using LouisAgent.Core.Mcp.Messages.Holes.Listing.Reasons;
 using LouisAgent.Core.Mcp.Messages.Holes.Settings.Limits;
 using LouisAgent.Core.Mcp.Messages.Holes.Settings.Servers;
 using LouisAgent.Core.Mcp.Messages.Holes.Settings.Tools;
@@ -9,8 +10,8 @@ using LouisAgent.Core.Mcp.Messages.Holes.Settings.Tools;
 namespace LouisAgent.Core.Mcp.Messages;
 
 /// <summary>
-/// Exception texts for the servers: which setting's key is wrong and what it should be, and what went wrong as one was
-/// reached. None holds a server's address.
+/// What is wrong with a server, for an exception or a toolset's reason: which setting's key is wrong and what it should
+/// be, what went wrong as one was reached, and why its tools are off. None holds a server's address or its words.
 /// </summary>
 public enum McpServersErrorMessage
 {
@@ -121,4 +122,40 @@ public enum McpServersErrorMessage
         """)]
     [Holes(typeof(ToolFailedHoles))]
     ToolFailed,
+
+    [Description("""
+        The server {Server} hasn't answered since this host started, and is asked again by itself
+        """)]
+    [Holes(typeof(ServerNotAnsweredHoles))]
+    ServerNotAnswered,
+
+    [Description("""
+        The server {Server} hasn't answered since {Since}. Its tools stay, and it is asked again by itself
+        """)]
+    [Holes(typeof(ServerSilentSinceHoles))]
+    ServerSilentSince,
+
+    [Description("""
+        {Key} names {Tools}, which the server {Server} doesn't list
+        """)]
+    [Holes(typeof(ToolsNotListedHoles))]
+    ToolsNotListed,
+
+    [Description("""
+        {Key} names {Tools}, which the server {Server} lists more than once, so which one is meant isn't known
+        """)]
+    [Holes(typeof(ToolsListedTwiceHoles))]
+    ToolsListedTwice,
+
+    [Description("""
+        {Key} isn't set. Read in the log what the server {Server} says of its tools, then set the key to {Hash} and start the host again
+        """)]
+    [Holes(typeof(HashNotSetHoles))]
+    HashNotSet,
+
+    [Description("""
+        The tools of the server {Server} aren't the ones {Key} was set for. Read in the log what it says of them now, then set the key to {Hash} and start the host again
+        """)]
+    [Holes(typeof(HashNotMatchedHoles))]
+    HashNotMatched,
 }

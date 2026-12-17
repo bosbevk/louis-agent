@@ -9,7 +9,8 @@ namespace LouisAgent.Core.Mcp.Tests;
 public class McpServersMessagesTests
 {
     /// <summary>The project's message enums.</summary>
-    private static readonly Type[] MessageEnums = [typeof(McpServersErrorMessage), typeof(McpServersToolMessage)];
+    private static readonly Type[] MessageEnums =
+        [typeof(McpServersErrorMessage), typeof(McpServersLogMessage), typeof(McpServersToolMessage)];
 
     /// <summary>Every member has its text.</summary>
     [Test]

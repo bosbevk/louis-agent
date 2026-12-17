@@ -4,7 +4,6 @@ using LouisAgent.Abstractions.Guardrails.Frames;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Mcp.Messages;
 using LouisAgent.Core.Mcp.Messages.Holes.Calls;
-using Microsoft.Extensions.AI;
 using ModelContextProtocol.Protocol;
 
 namespace LouisAgent.Core.Mcp.Tools;
@@ -17,12 +16,6 @@ namespace LouisAgent.Core.Mcp.Tools;
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0138-a-call-waits-for-a-person-bound-to-its-answer.md">ADR 0138: a call waits for a person, bound to its answer</seealso>
 internal sealed record ServerToolAnswer(string Text)
 {
-    /// <summary>Microsoft's options, which leave letters and tags as they are, written on one line.</summary>
-    private static readonly JsonSerializerOptions OneLine = new(AIJsonUtilities.DefaultOptions)
-    {
-        WriteIndented = false,
-    };
-
     /// <summary>What a server answered, framed and named for the tool as the agent calls it.</summary>
     public static ServerToolAnswer Of(CallToolResult answer, string tool)
     {
@@ -73,7 +66,7 @@ internal sealed record ServerToolAnswer(string Text)
     private static string OnOneLine(string? said) =>
         string.IsNullOrWhiteSpace(said)
             ? MessageText.Format(McpServersToolMessage.LinkPartNotGiven)
-            : string.Join(' ', said.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+            : ServerWords.OnOneLine(said);
 
     /// <summary>
     /// A structured value as text: a string's own words, nothing for a null, and any other as its JSON.
@@ -82,6 +75,6 @@ internal sealed record ServerToolAnswer(string Text)
     {
         JsonValueKind.String => value.GetString() ?? "",
         JsonValueKind.Null or JsonValueKind.Undefined => "",
-        _ => JsonSerializer.Serialize(value, OneLine),
+        _ => ServerWords.OnOneLine(value),
     };
 }

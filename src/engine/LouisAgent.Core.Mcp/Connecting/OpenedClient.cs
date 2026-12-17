@@ -28,6 +28,9 @@ internal sealed class OpenedClient(string server, McpClient client, McpServerLim
     private int _users = 1;
     private bool _isLetGo;
 
+    /// <summary>The version the server gives itself, in its own words, or nothing when it gave none.</summary>
+    public string? Version => client.ServerInfo?.Version;
+
     /// <summary>Takes a place as a user, unless it was let go.</summary>
     public bool TryEnter()
     {

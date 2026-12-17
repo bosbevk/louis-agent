@@ -60,6 +60,11 @@ internal sealed class ServerConnection : IAsyncDisposable
     }
 
     /// <summary>
+    /// The version the server gave itself when it was last connected to, for the log alone; nothing before that.
+    /// </summary>
+    public string? ServerVersion => _current?.Version;
+
+    /// <summary>
     /// The client every request to the server goes through. It has no limit of its own, which would look the same as
     /// the sockets' connect limit, so that one alone means a connection was never made.
     /// </summary>

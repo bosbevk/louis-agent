@@ -1,5 +1,4 @@
 using System.Net;
-using System.Text.Json;
 using LouisAgent.Core.Mcp.Connecting;
 using LouisAgent.Core.Mcp.Tests.Servers;
 using Microsoft.AspNetCore.Http;
@@ -28,7 +27,7 @@ public class OneSendTransportTests
         await using MadeUpServer server = await MadeUpServer.StartAsync(sessions);
         await using ServerConnection connection = server.Connect();
         server.StepsIn = OnACall(context =>
-            AnswerAsync(context, """{"resultType":"input_required","requestState":"round 2"}"""));
+            MadeUpServer.WriteResultAsync(context, """{"resultType":"input_required","requestState":"round 2"}"""));
 
         Exception? end = await EndOfCallAsync(connection);
 
@@ -52,7 +51,7 @@ public class OneSendTransportTests
              "method":"elicitation/create",
              "params":{"message":"Which pin?","requestedSchema":{"type":"object","properties":{}}}}}}
             """;
-        server.StepsIn = OnACall(context => AnswerAsync(context, asks));
+        server.StepsIn = OnACall(context => MadeUpServer.WriteResultAsync(context, asks));
 
         Exception? end = await EndOfCallAsync(connection);
 
@@ -76,7 +75,8 @@ public class OneSendTransportTests
             if (MadeUpServer.AsksOf(context) != RequestMethods.ToolsList || !isFirst) return next(context);
 
             isFirst = false;
-            return AnswerAsync(context, """{"resultType":"input_required","requestState":"round 2"}""");
+            return MadeUpServer.WriteResultAsync(context,
+                """{"resultType":"input_required","requestState":"round 2"}""");
         };
 
         Exception? end = await EndOfAsync(connection.ListAsync(CancellationToken.None));
@@ -154,7 +154,7 @@ public class OneSendTransportTests
     {
         await using MadeUpServer server = await MadeUpServer.StartAsync();
         await using ServerConnection connection = server.Connect();
-        server.StepsIn = OnACall(context => AnswerAsync(context,
+        server.StepsIn = OnACall(context => MadeUpServer.WriteResultAsync(context,
             """{"resultType":"complete","content":[{"type":"text","text":"seen"},{"type":"hologram"}]}"""));
 
         await AssertItFailedOnceAsync(server, connection);
@@ -197,13 +197,4 @@ public class OneSendTransportTests
     /// <summary>Steps in on a call, and lets every other request through.</summary>
     private static Func<HttpContext, RequestDelegate, Task> OnACall(Func<HttpContext, Task> answer) =>
         (context, next) => MadeUpServer.AsksOf(context) == RequestMethods.ToolsCall ? answer(context) : next(context);
-
-    /// <summary>Answers a request with this result, under the request's own id.</summary>
-    private static async Task AnswerAsync(HttpContext context, string result)
-    {
-        using JsonDocument asked = await JsonDocument.ParseAsync(context.Request.Body);
-        string id = asked.RootElement.GetProperty("id").GetRawText();
-        context.Response.ContentType = "application/json";
-        await context.Response.WriteAsync($$"""{"jsonrpc":"2.0","id":{{id}},"result":{{result}}}""");
-    }
 }

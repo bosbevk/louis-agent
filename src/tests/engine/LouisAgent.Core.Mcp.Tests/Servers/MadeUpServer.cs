@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json;
 using LouisAgent.Core.Mcp.Connecting;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -48,6 +49,9 @@ internal sealed class MadeUpServer : IAsyncDisposable
     public Func<CallToolRequestParams, CancellationToken, Task<CallToolResult>> Answers { get; set; } =
         (_, _) => Task.FromResult(Says("seen"));
 
+    /// <summary>The version it gives itself from its next start on.</summary>
+    public string Version { get; set; } = "1.0";
+
     /// <summary>Every call its tools got, in order, as it was sent.</summary>
     public IReadOnlyList<CallToolRequestParams> Calls
     {
@@ -96,6 +100,17 @@ internal sealed class MadeUpServer : IAsyncDisposable
     /// <summary>What a request asks for over MCP, as <c>tools/list</c>, or nothing when it is no message.</summary>
     public static string? AsksOf(HttpContext context) => context.Request.Headers[AsksHeader];
 
+    /// <summary>
+    /// Writes this result as it stands, under the request's own id, for what the SDK's server wouldn't say.
+    /// </summary>
+    public static async Task WriteResultAsync(HttpContext context, string result)
+    {
+        using JsonDocument asked = await JsonDocument.ParseAsync(context.Request.Body);
+        string id = asked.RootElement.GetProperty("id").GetRawText();
+        context.Response.ContentType = "application/json";
+        await context.Response.WriteAsync($$"""{"jsonrpc":"2.0","id":{{id}},"result":{{result}}}""");
+    }
+
     /// <summary>How many requests asked for this over MCP, as <c>tools/list</c>.</summary>
     public int CountOf(string asks) => Requests.Count(request => request.Asks == asks);
 
@@ -112,7 +127,12 @@ internal sealed class MadeUpServer : IAsyncDisposable
         WebApplicationBuilder builder = WebApplication.CreateSlimBuilder();
         builder.Logging.ClearProviders();
         builder.WebHost.ConfigureKestrel(kestrel => kestrel.Listen(IPAddress.Loopback, _port));
-        builder.Services.AddMcpServer()
+        var itself = new Implementation
+        {
+            Name = "made-up",
+            Version = Version,
+        };
+        builder.Services.AddMcpServer(server => server.ServerInfo = itself)
             .WithHttpTransport(http => http.SessionMode = _sessions)
             .WithListToolsHandler((request, _) => ValueTask.FromResult(Lists(request.Params)))
             .WithCallToolHandler(async (request, stop) => await AnswerAsync(request.Params!, stop));
