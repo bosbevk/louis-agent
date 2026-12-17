@@ -78,8 +78,12 @@ Happy with it? Copy the hash into the settings and start the host again:
 "Hash": "9f2c…"
 ```
 
-That is your signature under those words. If the server changes any of them later, it goes off for new chats, and the
-log shows the new words and the new hash. A tool you didn't name may come and go without a word.
+That is your signature under those words. If the server changes any of them later, it goes off: new chats don't
+get its tools, and an open chat keeps them but its calls aren't sent. The log shows the new words and the new hash. A
+tool you didn't name may come and go without a word.
+
+One changed word in an update is enough, so plan for it. Update the device, read the log, set the new hash and start the
+host again, all in one go. The change is noticed at the next list, within five minutes by default.
 
 ## 5. Name the toolset in the agent's voice
 
@@ -136,12 +140,13 @@ comes later joins at the next start.
 ## When a call fails
 
 The agent is told one of three things. The tool says it failed, in its own words. Or the tool was **not run**, because
-the server was never reached. Or it **may or may not have run**, and then the agent is told to check before it calls
-again and to tell the person. For a tool that acts on the world, say in the agent's voice how it can check.
+the server was never reached, or because its tools are no longer the ones you accepted. Or it **may or may not have
+run**, and then the agent is told to check before it calls again and to tell the person. For a tool that acts on the
+world, say in the agent's voice how it can check.
 
-A chat that was already open keeps its tools, so it can still call one the server has since taken away. That usually
-ends as "may or may not have run" too, since the server's own error doesn't prove that nothing happened. The log has the
-reason at Debug, and a new chat doesn't get the tool once the changed list was seen.
+A call made in the minutes before a change is noticed still goes out. If the server has taken the tool away by then, it
+usually ends as "may or may not have run", since the server's own error doesn't prove that nothing happened. The log has
+the reason at Debug.
 
 ## Check it
 

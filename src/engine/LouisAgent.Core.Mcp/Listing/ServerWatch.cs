@@ -2,7 +2,6 @@ using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Mcp.Connecting;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using ModelContextProtocol.Protocol;
 
 namespace LouisAgent.Core.Mcp.Listing;
 
@@ -104,8 +103,8 @@ internal sealed class ServerWatch : BackgroundService, IHostedLifecycleService, 
     {
         try
         {
-            IReadOnlyList<Tool> list = await server.Connection.ListAsync(stopping);
-            server.Slot.Take(list, server.Connection.ServerVersion);
+            // The connection hands the list to the slot itself, before any call can use the client it came on.
+            await server.Connection.ListAsync(server.Slot, stopping);
             return _limits.ListAgainEvery;
         }
         catch (Exception why)

@@ -6,7 +6,7 @@ using ModelContextProtocol;
 using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
 
-namespace LouisAgent.Core.Mcp.Connecting;
+namespace LouisAgent.Core.Mcp.Connecting.Clients;
 
 /// <summary>
 /// One opened client of a server, shared by whoever needs the server. It is born with its opener as its first user,

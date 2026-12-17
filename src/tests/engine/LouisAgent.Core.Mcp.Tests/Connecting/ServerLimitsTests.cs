@@ -2,6 +2,7 @@ using System.IO.Compression;
 using System.Text;
 using LouisAgent.Core.Mcp.Connecting;
 using LouisAgent.Core.Mcp.Tests.Servers;
+using LouisAgent.Core.Mcp.Tests.Servers.Acceptance;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Time.Testing;
 using ModelContextProtocol.Protocol;

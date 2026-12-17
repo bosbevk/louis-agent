@@ -136,6 +136,12 @@ public enum McpServersErrorMessage
     ServerNotReached,
 
     [Description("""
+        The last list of the server {Server} isn't the one a person accepted, so the call wasn't sent
+        """)]
+    [Holes(typeof(ToolsNotAcceptedHoles))]
+    ToolsNotAccepted,
+
+    [Description("""
         The server {Server} hasn't answered since this host started, and is asked again by itself
         """)]
     [Holes(typeof(ServerNotAnsweredHoles))]

@@ -5,6 +5,7 @@ using LouisAgent.Core.Agent.Tools;
 using LouisAgent.Core.Agent.Tools.Origins;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Mcp.Connecting;
+using LouisAgent.Core.Mcp.Connecting.Acceptance;
 using LouisAgent.Core.Mcp.Messages;
 using LouisAgent.Core.Mcp.Messages.Holes.Failures;
 using Microsoft.Extensions.AI;
@@ -19,12 +20,14 @@ namespace LouisAgent.Core.Mcp.Tools;
 /// </summary>
 /// <remarks>
 /// Adapter (Gang of Four): the engine calls an <see cref="AIFunction"/>, and this turns that into a call to the server.
-/// It asks the connection each time and never holds a client, so a server that restarts serves an open chat again.
+/// It asks the connection each time and never holds a client, so a server that restarts with the accepted tools serves
+/// an open chat again, and one whose tools changed gets no call from it.
 /// </remarks>
 /// <param name="server">The server's name in the settings.</param>
 /// <param name="tool">The tool as the server listed it.</param>
 /// <param name="trusted">Whether the settings trust what the server says of its tools.</param>
 /// <param name="connection">The way to the server.</param>
+/// <param name="acceptance">Whether the server's tools are still the accepted ones, asked before each call.</param>
 /// <param name="turns">The host's limits of a turn: how much of a failure's words the model reads.</param>
 /// <param name="log">Where a developer reads why a call failed.</param>
 /// <seealso href="https://refactoring.guru/design-patterns/adapter">Refactoring.Guru: Adapter</seealso>
@@ -33,6 +36,7 @@ internal sealed class ServerTool(
     Tool tool,
     bool trusted,
     ServerConnection connection,
+    IToolsAcceptance acceptance,
     TurnLimits turns,
     ILogger log) : AIFunction
 {
@@ -51,7 +55,9 @@ internal sealed class ServerTool(
 
     /// <summary>Calls the server's tool, and gives its answer as the model reads it.</summary>
     /// <exception cref="ServerToolException">The tool answered that it failed, or may or may not have run.</exception>
-    /// <exception cref="EffectNotAppliedException">The server was never reached, so the tool did not run.</exception>
+    /// <exception cref="EffectNotAppliedException">
+    /// The server was never reached, or its tools are no longer the accepted ones, so the tool did not run.
+    /// </exception>
     /// <exception cref="OperationCanceledException">The caller stopped it, and only then.</exception>
     protected override async ValueTask<object?> InvokeCoreAsync(AIFunctionArguments arguments,
         CancellationToken cancellationToken)
@@ -59,7 +65,7 @@ internal sealed class ServerTool(
         CallToolResult answer;
         try
         {
-            answer = await connection.CallAsync(tool.Name, arguments, cancellationToken);
+            answer = await connection.CallAsync(tool.Name, arguments, acceptance, cancellationToken);
         }
         catch (Exception failure)
         {

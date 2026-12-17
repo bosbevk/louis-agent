@@ -3,6 +3,7 @@ using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Mcp.Connecting;
 using LouisAgent.Core.Mcp.Listing;
 using LouisAgent.Core.Mcp.Tests.Servers;
+using LouisAgent.Core.Mcp.Tests.Servers.Acceptance;
 using LouisAgent.Testing.Logging;
 using Microsoft.Extensions.Logging;
 using ModelContextProtocol.AspNetCore;
@@ -43,28 +44,27 @@ public class ListedOverHttpTests
         Assert.That(ServerToolsHash.Of(listed, ["look"]), Is.EqualTo(ServerToolsHash.Of([look], ["look"])));
     }
 
-    /// <summary>The connection has the server's version once it is listed, and the new one after a restart.</summary>
+    /// <summary>A list comes with the server's version, and with the new one after a restart.</summary>
     [TestCase(HttpServerSessionMode.Stateless)]
     [TestCase(HttpServerSessionMode.Stateful)]
     public async Task TheVersion_IsTheOneTheServerGives(HttpServerSessionMode sessions)
     {
         await using MadeUpServer server = await MadeUpServer.StartAsync(sessions);
         await using ServerConnection connection = server.Connect();
-        string? before = connection.ServerVersion;
+        var told = new AcceptsEveryList();
 
-        await connection.ListAsync(CancellationToken.None);
-        string? first = connection.ServerVersion;
+        await connection.ListAsync(told, CancellationToken.None);
+        string? first = told.Version;
         await server.StopAsync();
-        Assert.That(() => connection.ListAsync(CancellationToken.None), Throws.Exception);
+        Assert.That(() => connection.ListAsync(told, CancellationToken.None), Throws.Exception);
         server.Version = "2.0";
         await server.StartAgainAsync();
-        await connection.ListAsync(CancellationToken.None);
+        await connection.ListAsync(told, CancellationToken.None);
 
         Assert.Multiple(() =>
         {
-            Assert.That(before, Is.Null);
             Assert.That(first, Is.EqualTo("1.0"));
-            Assert.That(connection.ServerVersion, Is.EqualTo("2.0"));
+            Assert.That(told.Version, Is.EqualTo("2.0"));
         });
     }
 

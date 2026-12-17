@@ -1,5 +1,6 @@
 using LouisAgent.Core.Mcp.Connecting;
 using LouisAgent.Core.Mcp.Tests.Servers;
+using LouisAgent.Core.Mcp.Tests.Servers.Acceptance;
 using Microsoft.Extensions.Time.Testing;
 using ModelContextProtocol.AspNetCore;
 using ModelContextProtocol.Protocol;

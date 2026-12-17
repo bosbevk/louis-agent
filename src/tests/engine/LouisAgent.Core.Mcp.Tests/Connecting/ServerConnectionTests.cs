@@ -1,6 +1,7 @@
 using System.Text.Json;
 using LouisAgent.Core.Mcp.Connecting;
 using LouisAgent.Core.Mcp.Tests.Servers;
+using LouisAgent.Core.Mcp.Tests.Servers.Acceptance;
 using ModelContextProtocol.AspNetCore;
 using ModelContextProtocol.Protocol;
 

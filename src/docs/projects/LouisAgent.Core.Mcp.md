@@ -84,6 +84,14 @@ A late server joins the next chat by itself, on a host that makes an engine for 
 The console and the Rider host have one engine for the whole run, so they have what answered at the start. An open chat
 keeps the tools it opened with, also when the server's list changes under it, since a chat's tools never change.
 
+Keeping a tool isn't the same as using it. Once a list was refused, no call goes out from any chat, an open one included.
+A tool you trusted to only read may act now, and it would run unasked under the old words. So each call asks the slot
+first, and ends as "not run" with nothing sent. A new client's first list goes through the same check before any call
+uses that client. When the server gives the accepted list again, the calls go out again by themselves.
+
+A change is seen only when a list is read. Until then, for up to `ListAgainEvery`, a call may still go out under the old
+words. A server that lies in its list isn't caught at all.
+
 No reason ever holds the server's address or any of its words. .NET's own errors do hold the address, so their text goes
 only to the log, at Debug level. The log gets one warning when a server goes silent and one line when it is back,
 however many lists were missed between.
@@ -114,7 +122,8 @@ request shows in your own trace, but carries no trace header and nothing a calle
 past 1 MB is stopped, and the call or the list it answers fails with none of it passed on. The goodbye that ends a
 session waits no longer than the connect limit.
 
-A client that fails is let go and the next call opens another, so a server that restarts serves an open chat again.
+A client that fails is let go and the next call opens another, so a server that restarts with the
+accepted tools serves an open chat again. The new client's list is checked before anybody can call on it.
 Nobody who was still using the old one is cut off: it ends after its last user has left.
 
 ### 7. A call is sent once
@@ -140,12 +149,14 @@ A failure has three forms, because a call to another machine has three endings: 
 | What happened | What the model is told | What the audit says of a tool that acts |
 |---|---|---|
 | The tool says it failed | Its own words, cut to the host's limit for a result, then framed | Unknown |
-| No connection was ever made | The tool was NOT run | Failed |
+| No connection was ever made | The tool was NOT run, since its server couldn't be reached | Failed |
+| The server's last list was refused | The tool was NOT run, since its server's tools are no longer the ones a person accepted | Failed |
 | Anything else: the connection was lost, the reply was too large, the time ran out, the server answered with an error of its own, or it wanted another round | It may or may not have run, so check before calling again, and tell the person | Unknown |
 
-"Not run" is the dangerous one to get wrong, since the model may then make the call again. Only the handler under every
-request may say it, and only for a message that no connection was made for and not a byte of which was handed over. Any
-doubt is told as "may or may not have run".
+"Not run" is the dangerous one to get wrong, since the model may then make the call again. It is said in two
+cases only. One is a call stopped before it was sent, because the list was refused. The other is told by the handler
+under every request, for a message that no connection was made for and not a byte of which was handed over. Any doubt is
+told as "may or may not have run".
 
 A server's own error, such as "unknown tool", is a doubt too. A server may send the same error before its tool ran or
 after, so the error never counts as "not run", and its text isn't given to the model.
@@ -157,7 +168,7 @@ Each of them is thrown, not handed back, since only a thrown failure is marked a
 
 ## Structure
 
-![The types: the part binds the settings and adds the pack and the watch, the watch fills the slots, and a slot gives out tools that call through the connection](diagrams/LouisAgent.Core.Mcp-interface.svg)
+![The types: the part binds the settings and adds the pack and the watch, the watch asks for the lists, the connection hands them to the slots, and a slot gives out tools that call through the connection](diagrams/LouisAgent.Core.Mcp-interface.svg)
 
 | Where | What's in it |
 |---|---|
@@ -167,7 +178,9 @@ Each of them is thrown, not handed back, since only a thrown failure is marked a
 | `ServerToolName.cs` | The one function that names a server's tool, for the catalogue and for a product's policy |
 | `Config/` | The checks of the settings as the host is composed, and of the guides as it starts |
 | `Listing/` | `ServerWatch` (asks), `ServerSlot` and its states, `ServerListCheck`, `ServerToolsHash`, and what the log says |
-| `Connecting/` | `ServerConnection`, the client it shares, the handler that keeps to one address, the reply's cap, and the one send |
+| `Connecting/` | `ServerConnection`, the handler that keeps to one address, the reply's cap, and the one send |
+| `Connecting/Clients/` | The client the callers share, and the ones that are still ending |
+| `Connecting/Acceptance/` | The question each call asks first: are the server's tools still the accepted ones |
 | `Tools/` | `ServerTool`, its effect, its answer and its failures |
 | `Messages/` | Every text: errors and reasons, log lines, and what the model reads |
 

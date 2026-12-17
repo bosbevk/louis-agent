@@ -1,4 +1,5 @@
 using LouisAgent.Abstractions.Packs;
+using LouisAgent.Abstractions.Tools.Outcomes;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Agent.Toolsets;
@@ -14,7 +15,7 @@ namespace LouisAgent.Core.Mcp.Tests.Hosting;
 
 /// <summary>
 /// What a chat gets on a host whose program added its servers: the tools of those that answer, as they are when the
-/// chat opens, and the same ones until it ends.
+/// chat opens, and the same ones until it ends, though a call of them leaves only under the accepted list.
 /// </summary>
 public class ChatsOnServersTests
 {
@@ -97,16 +98,17 @@ public class ChatsOnServersTests
     }
 
     /// <summary>
-    /// A server whose list changed is in no new chat, while an open one still calls it over the same connection. Once
-    /// it gives the accepted list again, the next chat has it, with the same tools as before.
+    /// A server whose list changed is in no new chat, and an open one keeps its tools while no call of them leaves.
+    /// Once it gives the accepted list again, the open chat's next call is answered and the next chat has it.
     /// </summary>
     [Test]
-    public async Task AChangedList_TakesTheServerOffNewChats_AndNoOpenOne()
+    public async Task AChangedList_TakesTheServerOffNewChats_AndStopsTheCallsOfAnOpenOne()
     {
         await using ServersHost host = ComposeBoth();
         await host.Host.StartAsync();
         await SeeBothAnsweredAsync(host);
         AgentEngine open = Open(host, "gate");
+        AIFunction look = open.Tools.OfType<AIFunction>().Single(tool => tool.Name == "gate_look");
         Func<ListToolsRequestParams?, ListToolsResult> accepted = _gate.Lists;
 
         _gate.Lists = _ => new ListToolsResult
@@ -123,12 +125,20 @@ public class ChatsOnServersTests
         await ListBothAgainAsync(host);
         Assert.That(() => Ask(host, "gate"),
             Throws.TypeOf<ToolsetException>().With.Message.Contains("McpServers:Servers:gate:Hash"));
-        object? seen = await open.Tools.OfType<AIFunction>().Single(tool => tool.Name == "gate_look").InvokeAsync();
+        int requestsBefore = _gate.Requests.Count;
+        Assert.That(async () => await look.InvokeAsync(), Throws.TypeOf<EffectNotAppliedException>()
+            .With.Message.Contains("no longer the ones a person accepted"));
+        string[] toolsWhileRefused = ServersToolsOf(open);
+        int requestsAfter = _gate.Requests.Count;
+
         _gate.Lists = accepted;
         await ListBothAgainAsync(host);
+        object? seen = await look.InvokeAsync();
 
         Assert.Multiple(() =>
         {
+            Assert.That(requestsAfter, Is.EqualTo(requestsBefore), "the server got no request for the refused call");
+            Assert.That(toolsWhileRefused, Is.EqualTo(new[] { "gate_look" }));
             Assert.That($"{seen}", Does.Contain("seen"));
             Assert.That(_gate.Calls, Has.Count.EqualTo(1));
             Assert.That(Open(host, "gate"), Is.SameAs(open));

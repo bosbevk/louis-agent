@@ -51,6 +51,12 @@ public enum McpServersToolMessage
     ToolNotRun,
 
     [Description("""
+        {Tool} was NOT run: its server's tools are no longer the ones a person accepted, so the call wasn't sent and nothing was done. Don't make it again; tell the person.
+        """)]
+    [Holes(typeof(ToolNoLongerAcceptedHoles))]
+    ToolNoLongerAccepted,
+
+    [Description("""
         The call to {Tool} gave no result, so it may or may not have run. Check what it did before making the call again, and tell the person.
         """)]
     [Holes(typeof(ToolMayHaveRunHoles))]

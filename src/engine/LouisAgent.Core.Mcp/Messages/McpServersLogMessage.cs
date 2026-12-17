@@ -36,7 +36,9 @@ public enum McpServersLogMessage
     [Holes(typeof(ToolSaidHoles))]
     ToolSaid,
 
-    [Description("The server {Server} lists the tools its hash was set for, so new chats have them")]
+    [Description("""
+        The server {Server} lists the tools its hash was set for, so new chats have them and an open chat's calls go out again
+        """)]
     [Holes(typeof(ToolsAcceptedHoles))]
     ToolsAccepted,
 

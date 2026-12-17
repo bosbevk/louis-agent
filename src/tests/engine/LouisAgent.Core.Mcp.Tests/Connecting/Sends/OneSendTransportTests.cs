@@ -1,6 +1,7 @@
 using System.Net;
 using LouisAgent.Core.Mcp.Connecting;
 using LouisAgent.Core.Mcp.Tests.Servers;
+using LouisAgent.Core.Mcp.Tests.Servers.Acceptance;
 using Microsoft.AspNetCore.Http;
 using ModelContextProtocol.AspNetCore;
 using ModelContextProtocol.Protocol;

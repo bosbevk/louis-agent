@@ -3,7 +3,9 @@ using LouisAgent.Core.Audit.Records;
 using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Mcp.Connecting;
+using LouisAgent.Core.Mcp.Connecting.Acceptance;
 using LouisAgent.Core.Mcp.Tests.Servers;
+using LouisAgent.Core.Mcp.Tests.Servers.Acceptance;
 using LouisAgent.Core.Mcp.Tools;
 using LouisAgent.Core.Sessions.Replay;
 using LouisAgent.Testing.Replay;
@@ -25,11 +27,13 @@ public class RecordedAnswerTests
     private ReplayFolder _folder = null!;
     private MadeUpServer _server = null!;
     private ServerConnection _connection = null!;
+    private IToolsAcceptance _acceptance = null!;
 
-    /// <summary>Starts a server, the way to it, and a replay folder.</summary>
+    /// <summary>Starts a server whose every list is accepted, the way to it, and a replay folder.</summary>
     [SetUp]
     public async Task StartAServer()
     {
+        _acceptance = new AcceptsEveryList();
         _folder = new ReplayFolder();
         _server = await MadeUpServer.StartAsync();
         _connection = _server.Connect();
@@ -101,6 +105,20 @@ public class RecordedAnswerTests
         await _server.StopAsync();
 
         await AssertPlayedBackAsync("was NOT run", AuditOutcome.Failed);
+    }
+
+    /// <summary>A call that wasn't sent, since the server's tools changed, is played back as one.</summary>
+    [Test]
+    public async Task ACallUnderARefusedList_IsPlayedBackAsOne()
+    {
+        await using var gate = new TestSlot(TestSlot.RightHash);
+        gate.Take(TestSlot.RightList);
+        gate.Take(TestSlot.OtherList);
+        _acceptance = gate.Slot;
+
+        await AssertPlayedBackAsync("no longer the ones a person accepted", AuditOutcome.Failed);
+
+        Assert.That(_server.Requests, Is.Empty);
     }
 
     /// <summary>
@@ -186,6 +204,7 @@ public class RecordedAnswerTests
             Name = "look",
             Annotations = new ToolAnnotations { ReadOnlyHint = reads },
         };
-        return new ServerTool("gate", tool, trusted: true, _connection, new TurnLimits(), NullLogger.Instance);
+        return new ServerTool("gate", tool, trusted: true, _connection, _acceptance, new TurnLimits(),
+            NullLogger.Instance);
     }
 }

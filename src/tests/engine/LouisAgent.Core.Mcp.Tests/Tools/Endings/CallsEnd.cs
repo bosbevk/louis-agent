@@ -2,9 +2,11 @@ using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Audit.Records;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Mcp.Connecting;
+using LouisAgent.Core.Mcp.Connecting.Acceptance;
 using LouisAgent.Core.Mcp.Messages;
 using LouisAgent.Core.Mcp.Messages.Holes.Failures;
 using LouisAgent.Core.Mcp.Tests.Servers;
+using LouisAgent.Core.Mcp.Tests.Servers.Acceptance;
 using LouisAgent.Core.Mcp.Tools;
 using LouisAgent.Testing.Logging;
 using Microsoft.Extensions.AI;
@@ -50,27 +52,52 @@ internal sealed record CallsEnd(
         }
     }
 
-    /// <summary>The model calls the server's tool over this connection, on these limits or the defaults.</summary>
-    public static async Task<CallsEnd> OfAsync(ServerConnection connection, TurnLimits? turns = null)
+    /// <summary>What the model is told of a call that wasn't sent, since the server's tools changed.</summary>
+    private static string NoLongerAccepted
+    {
+        get
+        {
+            var noLongerAccepted = new ToolNoLongerAcceptedHoles(Tool);
+            return $"{Opening}{MessageText.Format(McpServersToolMessage.ToolNoLongerAccepted, noLongerAccepted)}";
+        }
+    }
+
+    /// <summary>
+    /// The model calls the server's tool over this connection: a tool that acts unless it says that it only reads, on
+    /// the default limits and with every list accepted unless the test says otherwise.
+    /// </summary>
+    public static async Task<CallsEnd> OfAsync(ServerConnection connection, TurnLimits? turns = null,
+        IToolsAcceptance? acceptance = null, bool reads = false)
     {
         var log = new KeptLog();
-        var tool = new ServerTool("gate", new Tool { Name = "turn" }, trusted: true, connection,
+        var turn = new Tool
+        {
+            Name = "turn",
+            Annotations = new ToolAnnotations { ReadOnlyHint = reads },
+        };
+        var tool = new ServerTool("gate", turn, trusted: true, connection, acceptance ?? new AcceptsEveryList(),
             turns ?? new TurnLimits(), log);
         var agent = new AgentOnAServer(tool) { Policy = new RunsAll() };
 
         // Windows takes two seconds to say that nobody listens, and the SDK asks for the rest of an answer five times.
-        IReadOnlyList<AIContent> turn = await agent.CallAsync(Tool).WaitAsync(HeldRequests.Patience * 3);
+        IReadOnlyList<AIContent> said = await agent.CallAsync(Tool).WaitAsync(HeldRequests.Patience * 3);
 
-        FunctionResultContent result = turn.OfType<FunctionResultContent>().Single();
+        FunctionResultContent result = said.OfType<FunctionResultContent>().Single();
         return new CallsEnd($"{agent.Read?.Result}", result.Exception, agent.Audit.Records.LastOrDefault()?.Outcome,
             string.Join('\n', log.LinesFrom(LogLevel.Debug)),
-            turn.OfType<TextContent>().Any(text => text.Text == "done"));
+            said.OfType<TextContent>().Any(text => text.Text == "done"));
     }
 
     /// <summary>
     /// The model was told that the tool did not run, in words that hold nothing else, and the audit says it failed.
     /// </summary>
     public void AssertNeverRan() => AssertIs(NotRun, AuditOutcome.Failed);
+
+    /// <summary>
+    /// The model was told that the call wasn't sent and not to make it again, in words that hold nothing else, and the
+    /// audit says it failed.
+    /// </summary>
+    public void AssertNoLongerAccepted() => AssertIs(NoLongerAccepted, AuditOutcome.Failed);
 
     /// <summary>
     /// The model was told that nobody knows whether it ran, in words that hold nothing else, and so says the audit.

@@ -1,6 +1,7 @@
 using LouisAgent.Abstractions.Packs.Toolsets;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Mcp.Connecting;
+using LouisAgent.Core.Mcp.Connecting.Acceptance;
 using LouisAgent.Core.Mcp.Tools;
 using Microsoft.Extensions.Logging;
 using ModelContextProtocol.Protocol;
@@ -8,8 +9,8 @@ using ModelContextProtocol.Protocol;
 namespace LouisAgent.Core.Mcp.Listing;
 
 /// <summary>
-/// One server's place among the agent's toolsets: what its last list said, and the tools it last accepted. Any number
-/// of chats read it at once, while the one loop that asks the server writes it.
+/// One server's place among the agent's toolsets: what its last list said, and the tools it last accepted. Once the last
+/// list is refused, no call of those tools leaves, from any chat.
 /// </summary>
 /// <remarks>
 /// Proxy (Gang of Four): the toolsets are named before any server has answered, so this stands in for the server's
@@ -30,14 +31,21 @@ internal sealed class ServerSlot(
     ServerConnection connection,
     TurnLimits turns,
     TimeProvider clock,
-    ILogger log)
+    ILogger log) : IToolsAcceptance
 {
     private readonly ServerListCheck _check = new(server, settings);
     private readonly bool _trusted = settings.Trusted;
     private readonly ServerSlotLog _log = new(server, log);
+
+    /// <summary>
+    /// Guards what is made of the news, which a call that opened a client brings as well as the host's own ask.
+    /// </summary>
+    private readonly Lock _news = new();
+
+    /// <summary>What the last list said: written under the lock, and read without it.</summary>
     private volatile ServerState _state = new ServerState.NotAnswered(server);
 
-    /// <summary>Whether the last ask went unanswered, which only the loop that asks reads and writes.</summary>
+    /// <summary>Whether the last ask went unanswered, read and written under the lock.</summary>
     private bool _isSilent;
 
     /// <summary>Why the server's tools are off, a word about it while they stay, or nothing.</summary>
@@ -49,24 +57,36 @@ internal sealed class ServerSlot(
     /// </summary>
     public IReadOnlyList<ServerTool> Tools => _state.Tools;
 
-    /// <summary>The server gave this list, and gives itself this version.</summary>
+    /// <inheritdoc />
     public void Take(IReadOnlyList<Tool> list, string? version)
     {
-        ServerState before = _state;
+        // Both rest on the list and the settings alone, so they are worked out before the lock.
         ServerToolsHash hash = _check.HashOf(list);
         string? refusal = _check.FindRefusal(list, hash);
-        _state = refusal is null
-            ? new ServerState.Accepted(ToolsOf(list), clock.GetUtcNow())
-            : new ServerState.Refused(hash, refusal, before.Tools);
 
-        if (_isSilent) _log.SayItAnswers();
-        _isSilent = false;
+        // Told inside the lock too, so the same news is told once and the log has the news in the order it came.
+        lock (_news)
+        {
+            ServerState before = _state;
+            _state = refusal is null
+                ? new ServerState.Accepted(ToolsOf(list), clock.GetUtcNow())
+                : new ServerState.Refused(hash, refusal, before.Tools);
 
-        // The settings stay as they are, so a list with the hash of the one before is refused for the same reason.
-        bool isToldAlready = before is ServerState.Refused earlier && earlier.Hash == hash;
-        if (refusal is null && before is ServerState.Refused) _log.SayTheToolsAreAccepted();
-        if (refusal is not null && !isToldAlready)
-            _log.SayTheToolsAreRefused(refusal, version, _check.FindNamed(list));
+            if (_isSilent) _log.SayItAnswers();
+            _isSilent = false;
+
+            // The settings stay as they are, so a list with the hash of the one before is refused for the same reason.
+            bool isToldAlready = before is ServerState.Refused earlier && earlier.Hash == hash;
+            if (refusal is null && before is ServerState.Refused) _log.SayTheToolsAreAccepted();
+            if (refusal is not null && !isToldAlready)
+                _log.SayTheToolsAreRefused(refusal, version, _check.FindNamed(list));
+        }
+    }
+
+    /// <inheritdoc />
+    public void ThrowIfRefused()
+    {
+        if (_state is ServerState.Refused) throw new ToolsNotAcceptedException(server);
     }
 
     /// <summary>
@@ -75,15 +95,20 @@ internal sealed class ServerSlot(
     /// </summary>
     public void Missed(Exception why)
     {
-        if (_state is ServerState.Accepted accepted)
-            _state = new ServerState.Silent(server, accepted.Tools, accepted.AnsweredAt);
+        lock (_news)
+        {
+            if (_state is ServerState.Accepted accepted)
+                _state = new ServerState.Silent(server, accepted.Tools, accepted.AnsweredAt);
 
-        if (!_isSilent) _log.SayItIsSilent();
-        _isSilent = true;
-        _log.SayWhy(why);
+            if (!_isSilent) _log.SayItIsSilent();
+            _isSilent = true;
+            _log.SayWhy(why);
+        }
     }
 
     /// <summary>The named tools of this list as the agent has them.</summary>
     private IReadOnlyList<ServerTool> ToolsOf(IReadOnlyList<Tool> list) =>
-        [.. _check.FindNamed(list).Select(tool => new ServerTool(server, tool, _trusted, connection, turns, log))];
+    [
+        .. _check.FindNamed(list).Select(tool => new ServerTool(server, tool, _trusted, connection, this, turns, log))
+    ];
 }

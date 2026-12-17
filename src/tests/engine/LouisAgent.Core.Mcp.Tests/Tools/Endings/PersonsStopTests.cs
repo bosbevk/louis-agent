@@ -2,6 +2,7 @@ using LouisAgent.Core.Audit.Records;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Mcp.Connecting;
 using LouisAgent.Core.Mcp.Tests.Servers;
+using LouisAgent.Core.Mcp.Tests.Servers.Acceptance;
 using LouisAgent.Core.Mcp.Tools;
 using LouisAgent.Testing.Logging;
 using Microsoft.Extensions.AI;
@@ -25,8 +26,8 @@ public class PersonsStopTests
     {
         _server = await MadeUpServer.StartAsync();
         _connection = _server.Connect();
-        _tool = new ServerTool("gate", new Tool { Name = "turn" }, trusted: true, _connection, new TurnLimits(),
-            new KeptLog());
+        _tool = new ServerTool("gate", new Tool { Name = "turn" }, trusted: true, _connection,
+            new AcceptsEveryList(), new TurnLimits(), new KeptLog());
     }
 
     /// <summary>Ends the way to it, then the server.</summary>

@@ -229,12 +229,44 @@ public class ServerSlotLogTests
         IReadOnlyList<string> lines = [.. gate.LinesFrom(LogLevel.Information).Skip(refusal)];
         gate.Take(TestSlot.OtherList);
 
-        const string accepted = "The server gate lists the tools its hash was set for, so new chats have them";
+        const string accepted = """
+            The server gate lists the tools its hash was set for, so new chats have them and an open chat's calls go out again
+            """;
         Assert.Multiple(() =>
         {
             Assert.That(lines, Is.EqualTo(new[] { accepted }));
             Assert.That(gate.LinesFrom(LogLevel.Warning), Has.Count.EqualTo(2 * refusal));
         });
+    }
+
+    /// <summary>
+    /// Many who bring the same news at once, as a call and the host's own ask do, have it told once, the warning and
+    /// the return alike.
+    /// </summary>
+    [Test]
+    public async Task ManyAtOnce_TellItOnce()
+    {
+        const int rounds = 200, atOnce = 4;
+        await using var gate = new TestSlot(TestSlot.RightHash);
+        gate.Take(TestSlot.OtherList);
+        int refusal = gate.LinesFrom(LogLevel.Information).Count;
+        gate.Take(TestSlot.RightList);
+        using var together = new Barrier(atOnce);
+
+        Task[] bringers = [.. Enumerable.Range(0, atOnce).Select(_ => Task.Factory.StartNew(() =>
+        {
+            for (int round = 0; round < rounds; round++)
+            {
+                together.SignalAndWait();
+                gate.Take(TestSlot.OtherList);
+                together.SignalAndWait();
+                gate.Take(TestSlot.RightList);
+            }
+        }, TaskCreationOptions.LongRunning))];
+        await Task.WhenAll(bringers);
+
+        // Each round, and the one before them, is one refusal and one line that the tools are the accepted ones.
+        Assert.That(gate.LinesFrom(LogLevel.Information), Has.Count.EqualTo((rounds + 1) * (refusal + 1)));
     }
 
     /// <summary>

@@ -4,6 +4,7 @@ using LouisAgent.Core.Agent.Tools.Origins;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Mcp.Connecting;
 using LouisAgent.Core.Mcp.Tests.Servers;
+using LouisAgent.Core.Mcp.Tests.Servers.Acceptance;
 using LouisAgent.Core.Mcp.Tools;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.AI;
@@ -191,5 +192,5 @@ public class ServerToolTests
 
     /// <summary>The server's tool, as the agent has it.</summary>
     private ServerTool ToolOf(Tool tool) =>
-        new("gate", tool, trusted: true, _connection, new TurnLimits(), NullLogger.Instance);
+        new("gate", tool, trusted: true, _connection, new AcceptsEveryList(), new TurnLimits(), NullLogger.Instance);
 }

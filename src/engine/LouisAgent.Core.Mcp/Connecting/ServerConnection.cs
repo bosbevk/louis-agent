@@ -1,6 +1,8 @@
 using System.Diagnostics;
 using System.Net;
 using LouisAgent.Abstractions.Messages;
+using LouisAgent.Core.Mcp.Connecting.Acceptance;
+using LouisAgent.Core.Mcp.Connecting.Clients;
 using LouisAgent.Core.Mcp.Messages;
 using LouisAgent.Core.Mcp.Messages.Holes.Connecting;
 using ModelContextProtocol.Client;
@@ -10,7 +12,8 @@ namespace LouisAgent.Core.Mcp.Connecting;
 
 /// <summary>
 /// The one way to one server, kept for the life of the process: it goes to the address the settings name and nowhere
-/// else, opens a client when somebody needs the server, and opens another after the server was lost.
+/// else, and opens a client when somebody needs the server, and another after it was lost. No call leaves while the
+/// server's last list is refused.
 /// </summary>
 internal sealed class ServerConnection : IAsyncDisposable
 {
@@ -23,16 +26,16 @@ internal sealed class ServerConnection : IAsyncDisposable
     private readonly HttpClient _http;
     private readonly OneSendTransport _transport;
 
-    /// <summary>Held by the one who finds or opens the client, so two never open two.</summary>
+    /// <summary>
+    /// Held by the one who finds or opens the client, or hands a list over, so two never open two and lists are handed
+    /// over in the order they came.
+    /// </summary>
     private readonly SemaphoreSlim _opening = new(1, 1);
 
     /// <summary>Stops whoever still uses the connection when it ends.</summary>
     private readonly CancellationTokenSource _closing = new();
 
-    /// <summary>Guards the clients that are still ending.</summary>
-    private readonly Lock _lock = new();
-
-    private readonly List<Task> _stillEnding = [];
+    private readonly EndingClients _ending = new();
     private OpenedClient? _current;
     private bool _isDisposed;
 
@@ -59,11 +62,6 @@ internal sealed class ServerConnection : IAsyncDisposable
         };
         _transport = new OneSendTransport(server, new HttpClientTransport(options, _http));
     }
-
-    /// <summary>
-    /// The version the server gave itself when it was last connected to, for the log alone; nothing before that.
-    /// </summary>
-    public string? ServerVersion => _current?.Version;
 
     /// <summary>
     /// The client every request to the server goes through. It has no limit of its own, which would look the same as
@@ -93,12 +91,15 @@ internal sealed class ServerConnection : IAsyncDisposable
     };
 
     /// <summary>The server's list of tools, whole, asked now and within the list limit.</summary>
+    /// <param name="acceptance">Who is handed the list, before a call can use a client that was opened for it.</param>
+    /// <param name="cancellationToken">The caller's stop.</param>
     /// <exception cref="TimeoutException">The list wasn't whole in time.</exception>
     /// <exception cref="ObjectDisposedException">The connection ended.</exception>
     /// <exception cref="OperationCanceledException">The caller stopped it, and only then.</exception>
-    public Task<IReadOnlyList<Tool>> ListAsync(CancellationToken cancellationToken) =>
-        AskAsync((client, firstList, stop) => firstList is null ? client.ListAsync(stop) : Task.FromResult(firstList),
-            _limits.ListTimeout, cancellationToken);
+    public Task<IReadOnlyList<Tool>> ListAsync(IToolsAcceptance acceptance, CancellationToken cancellationToken) =>
+        AskAsync((client, firstList, stop) =>
+                firstList is null ? ListAgainAsync(client, acceptance, stop) : Task.FromResult(firstList),
+            acceptance, _limits.ListTimeout, cancellationToken);
 
     /// <summary>
     /// What the server's tool answered, one that says it failed included, within the call limit: opening a connection
@@ -106,14 +107,28 @@ internal sealed class ServerConnection : IAsyncDisposable
     /// </summary>
     /// <param name="tool">The server's own name for it.</param>
     /// <param name="arguments">Its arguments, as the model wrote them.</param>
+    /// <param name="acceptance">
+    /// Whether the server's tools are still the accepted ones; it is handed the list of a client this call opens.
+    /// </param>
     /// <param name="cancellationToken">The caller's stop, which stops the tool too.</param>
+    /// <exception cref="ToolsNotAcceptedException">The last list was refused, so the call wasn't sent.</exception>
     /// <exception cref="ServerNotReachedException">No connection was made, so the tool did not run.</exception>
     /// <exception cref="TimeoutException">No answer came in time.</exception>
     /// <exception cref="ObjectDisposedException">The connection ended.</exception>
     /// <exception cref="OperationCanceledException">The caller stopped it, and only then.</exception>
-    public Task<CallToolResult> CallAsync(string tool, IReadOnlyDictionary<string, object?> arguments,
-        CancellationToken cancellationToken) =>
-        AskAsync((client, _, stop) => client.CallAsync(tool, arguments, stop), _limits.CallTimeout, cancellationToken);
+    public async Task<CallToolResult> CallAsync(string tool, IReadOnlyDictionary<string, object?> arguments,
+        IToolsAcceptance acceptance, CancellationToken cancellationToken)
+    {
+        // Before a client is opened, so a server whose tools were refused hears nothing at all.
+        acceptance.ThrowIfRefused();
+
+        return await AskAsync((client, _, stop) =>
+        {
+            // And as the last thing before the call leaves, since the client may have come with another list.
+            acceptance.ThrowIfRefused();
+            return client.CallAsync(tool, arguments, stop);
+        }, acceptance, _limits.CallTimeout, cancellationToken);
+    }
 
     /// <summary>Ends whatever still waits, then the client and its session, then the connections.</summary>
     public async ValueTask DisposeAsync()
@@ -124,8 +139,8 @@ internal sealed class ServerConnection : IAsyncDisposable
         await _closing.CancelAsync();
         await _opening.WaitAsync();
 
-        if (_current is { } current) LetGo(current);
-        await Task.WhenAll(TakeStillEnding());
+        if (_current is { } current) _ending.LetGo(current);
+        await _ending.WaitAsync();
         _http.Dispose();
     }
 
@@ -134,14 +149,14 @@ internal sealed class ServerConnection : IAsyncDisposable
     /// and the list it was opened with when it is new.
     /// </summary>
     private async Task<T> AskAsync<T>(Func<OpenedClient, IReadOnlyList<Tool>?, CancellationToken, Task<T>> ask,
-        TimeSpan time, CancellationToken caller)
+        IToolsAcceptance acceptance, TimeSpan time, CancellationToken caller)
     {
         ObjectDisposedException.ThrowIf(_closing.IsCancellationRequested, this);
         using var limit = new CancellationTokenSource(time, _clock);
         using var stop = CancellationTokenSource.CreateLinkedTokenSource(caller, limit.Token, _closing.Token);
         try
         {
-            return await AskAClientAsync(ask, stop.Token, caller);
+            return await AskAClientAsync(ask, acceptance, stop.Token, caller);
         }
         catch (OperationCanceledException stopped) when (!caller.IsCancellationRequested)
         {
@@ -154,18 +169,18 @@ internal sealed class ServerConnection : IAsyncDisposable
 
     /// <summary>Asks on the client that is open, or on a new one, and lets go of one whose server was lost.</summary>
     private async Task<T> AskAClientAsync<T>(Func<OpenedClient, IReadOnlyList<Tool>?, CancellationToken, Task<T>> ask,
-        CancellationToken stop, CancellationToken caller)
+        IToolsAcceptance acceptance, CancellationToken stop, CancellationToken caller)
     {
-        (OpenedClient client, IReadOnlyList<Tool>? firstList) = await EnterAsync(stop);
+        (OpenedClient client, IReadOnlyList<Tool>? firstList) = await EnterAsync(acceptance, stop);
         try
         {
             return await ask(client, firstList, stop);
         }
-        catch (Exception) when (!caller.IsCancellationRequested)
+        catch (Exception failure) when (failure is not ToolsNotAcceptedException && !caller.IsCancellationRequested)
         {
-            // Anything but the caller's own stop may mean the server was lost. Opening again costs a few short
-            // requests, and a lost session that was kept would fail every one that follows.
-            LetGo(client);
+            // Anything but a refused list or the caller's own stop may mean the server was lost. Opening again costs a
+            // few short requests, and a lost session that was kept would fail every one that follows.
+            _ending.LetGo(client);
             throw;
         }
         finally
@@ -177,14 +192,15 @@ internal sealed class ServerConnection : IAsyncDisposable
     /// <summary>
     /// A client with the caller as a user, who must leave it: the one that is open, or a new one with its first list.
     /// </summary>
-    private async Task<(OpenedClient Client, IReadOnlyList<Tool>? FirstList)> EnterAsync(CancellationToken stop)
+    private async Task<(OpenedClient Client, IReadOnlyList<Tool>? FirstList)> EnterAsync(IToolsAcceptance acceptance,
+        CancellationToken stop)
     {
         await _opening.WaitAsync(stop);
         try
         {
             if (_current is { } current && current.TryEnter()) return (current, null);
 
-            (OpenedClient client, IReadOnlyList<Tool> firstList) = await OpenAsync(stop);
+            (OpenedClient client, IReadOnlyList<Tool> firstList) = await OpenAsync(acceptance, stop);
             _current = client;
             return (client, firstList);
         }
@@ -194,20 +210,45 @@ internal sealed class ServerConnection : IAsyncDisposable
         }
     }
 
-    /// <summary>Opens a client and lists on it, so it knows every tool before it is asked to call one.</summary>
-    private async Task<(OpenedClient Client, IReadOnlyList<Tool> FirstList)> OpenAsync(CancellationToken stop)
+    /// <summary>
+    /// Opens a client and lists on it, so it knows every tool before it is asked to call one, and its list was handed
+    /// over before anybody else has it.
+    /// </summary>
+    private async Task<(OpenedClient Client, IReadOnlyList<Tool> FirstList)> OpenAsync(IToolsAcceptance acceptance,
+        CancellationToken stop)
     {
         OpenedClient client = await ConnectAsync(stop);
         try
         {
-            return (client, await client.ListAsync(stop));
+            IReadOnlyList<Tool> firstList = await client.ListAsync(stop);
+            acceptance.Take(firstList, client.Version);
+            return (client, firstList);
         }
         catch
         {
-            LetGo(client);
+            _ending.LetGo(client);
             client.Leave();
             throw;
         }
+    }
+
+    /// <summary>Lists on a client that was open already, and hands the list over if it is still the newest.</summary>
+    private async Task<IReadOnlyList<Tool>> ListAgainAsync(OpenedClient client, IToolsAcceptance acceptance,
+        CancellationToken stop)
+    {
+        IReadOnlyList<Tool> list = await client.ListAsync(stop);
+        await _opening.WaitAsync(stop);
+        try
+        {
+            // A client that was opened meanwhile came with a newer list, which this one must not replace.
+            if (_current == client) acceptance.Take(list, client.Version);
+        }
+        finally
+        {
+            _opening.Release();
+        }
+
+        return list;
     }
 
     /// <summary>Connects a new client, and leaves one that isn't ready in time to end by itself.</summary>
@@ -229,41 +270,9 @@ internal sealed class ServerConnection : IAsyncDisposable
         catch
         {
             // A client that fails says its goodbye before it says so, and the caller isn't kept for that.
-            KeepUntilEnded(EndUnusedAsync(connecting));
+            _ending.LetGoUnopened(connecting);
             throw;
         }
-    }
-
-    /// <summary>Waits for a client nobody waits for any more, and ends it if it opened after all.</summary>
-    private static async Task EndUnusedAsync(Task<McpClient> connecting)
-    {
-        try
-        {
-            await (await connecting).DisposeAsync();
-        }
-        catch (Exception)
-        {
-            // It never opened, as the caller was already told.
-        }
-    }
-
-    /// <summary>Lets a client go, and keeps what ends with it.</summary>
-    private void LetGo(OpenedClient client) => KeepUntilEnded(client.LetGo());
-
-    /// <summary>Keeps what is ending until it has, so the connection can wait for it when it ends itself.</summary>
-    private void KeepUntilEnded(Task ending)
-    {
-        lock (_lock)
-        {
-            _stillEnding.RemoveAll(earlier => earlier.IsCompleted);
-            _stillEnding.Add(ending);
-        }
-    }
-
-    /// <summary>Takes what is ending now, to wait for it.</summary>
-    private Task[] TakeStillEnding()
-    {
-        lock (_lock) return [.. _stillEnding];
     }
 
     /// <summary>The ask's own limit ran out.</summary>

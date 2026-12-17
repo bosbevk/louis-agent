@@ -1,7 +1,7 @@
 {
   "kind": "classes",
   "title": "LouisAgent.Core.Mcp: the interface design",
-  "caption": "One public part over the settings. Inside, the watch owns a connection and a slot for each server, the pack reads the slots, and a tool calls through its server's connection.",
+  "caption": "One public part over the settings. Inside, the watch owns a connection and a slot for each server, the pack reads the slots, and a tool calls through its server's connection, which asks the slot first.",
   "classes": {
     "types": [
       { "id": "part", "name": "McpServersPart", "kind": "static class",
@@ -15,13 +15,15 @@
       { "id": "watch", "name": "ServerWatch", "kind": "internal, a hosted service",
         "members": [ "+Slots IReadOnlyDictionary", "+StartingAsync(token)" ] },
       { "id": "slot", "name": "ServerSlot", "kind": "internal, one per server",
-        "members": [ "+Reason ToolsetReason?", "+Tools IReadOnlyList", "+Take(list, version)", "+Missed(why)" ] },
+        "members": [ "+Reason ToolsetReason?", "+Tools IReadOnlyList", "+Take(list, version)", "+ThrowIfRefused()", "+Missed(why)" ] },
       { "id": "hash", "name": "ServerToolsHash", "kind": "record",
         "members": [ "+Value string", "+Of(listed, named)", "+Matches(written) bool" ] },
       { "id": "tool", "name": "ServerTool", "kind": "internal, an AIFunction",
         "members": [ "+Name string", "+JsonSchema JsonElement" ] },
       { "id": "connection", "name": "ServerConnection", "kind": "internal, one per server",
-        "members": [ "+ListAsync(token)", "+CallAsync(tool, arguments, token)" ] }
+        "members": [ "+ListAsync(acceptance, token)", "+CallAsync(tool, arguments, acceptance, token)" ] },
+      { "id": "acceptance", "name": "IToolsAcceptance", "kind": "internal interface",
+        "members": [ "+Take(list, version)", "+ThrowIfRefused()" ] }
     ],
     "relations": [
       { "from": "part", "to": "options", "kind": "uses", "word": "binds and checks" },
@@ -29,9 +31,11 @@
       { "from": "part", "to": "watch", "kind": "uses", "word": "adds" },
       { "from": "pack", "to": "seam", "kind": "implements" },
       { "from": "pack", "to": "slot", "kind": "uses", "word": "reads" },
-      { "from": "watch", "to": "slot", "kind": "holds", "word": "fills" },
+      { "from": "watch", "to": "slot", "kind": "holds", "word": "tells of a silence" },
       { "from": "watch", "to": "connection", "kind": "holds", "word": "asks for lists" },
       { "from": "slot", "to": "hash", "kind": "uses", "word": "compares" },
+      { "from": "slot", "to": "acceptance", "kind": "implements" },
+      { "from": "connection", "to": "acceptance", "kind": "uses", "word": "hands lists, asks before a call" },
       { "from": "slot", "to": "tool", "kind": "holds", "word": "gives out" },
       { "from": "tool", "to": "connection", "kind": "uses", "word": "calls through" }
     ]

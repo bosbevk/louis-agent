@@ -6,6 +6,7 @@ using LouisAgent.Core.Audit.Records;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Mcp.Connecting;
 using LouisAgent.Core.Mcp.Tests.Servers;
+using LouisAgent.Core.Mcp.Tests.Servers.Acceptance;
 using LouisAgent.Core.Mcp.Tools;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -178,7 +179,8 @@ public class ServerToolPolicyTests
             Annotations = hints,
             InputSchema = JsonSerializer.Deserialize<JsonElement>(schema),
         };
-        return new ServerTool("gate", tool, trusted, _connection, new TurnLimits(), NullLogger.Instance);
+        return new ServerTool("gate", tool, trusted, _connection, new AcceptsEveryList(), new TurnLimits(),
+            NullLogger.Instance);
     }
 
     /// <summary>What the model read of its one call.</summary>

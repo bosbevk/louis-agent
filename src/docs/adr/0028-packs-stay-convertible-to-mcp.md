@@ -7,7 +7,8 @@ the model or the workspace chooses, a git command that fires hooks among it; and
 the reads", the git reads turn off every program the repository could name; FX299, on his pick "Blank the drivers,
 drop attr-source", does that for every attribute source by blanking the driver programs); 2026-12-08 (F42.3.2,
 Louis's pick "Every method we describe": a tool method with no declaration is refused when its function is made);
-2026-12-16 (F36.1, Louis's picks: an agent uses another server's tools)
+2026-12-16 (F36.1, Louis's picks: an agent uses another server's tools); 2026-12-17 (Louis's pick "Keep the tools, stop
+calls": a changed list stops the calls of open chats too)
 
 ## Context
 
@@ -66,8 +67,10 @@ when a session opens; doing nothing.
   under the server's own names, in name order: name, title, description, both schemas and the four hints. With no hash, a
   wrong one or a named tool missing, the server is unavailable. The reason names the setting, and the hash to copy or the
   tool that is missing, and never the server's address. A list that changes while the host runs takes the server off new
-  chats; accepting it takes the new hash and a restart. The server's version is logged and never compared. The hash says
-  the words are the ones a person read, not that the server behaves.
+  chats, and no call goes out from an open one either: it keeps its tools, and each call ends as not run until the
+  server gives the accepted list again, or a person accepts the new one with its hash and a restart. The
+  server's version is logged and never compared. The hash says the words are the ones a person read, not that the server
+  behaves.
 - **A server's word about its tools counts only for a read, and only from a server the settings trust.** Such a tool that
   says it is read-only, and doesn't also say it is destructive, is read-only. Every other tool counts as undeclared, and
   `destructiveHint: false` relaxes nothing. Having a tool is not permission to run it: the host's policy says what runs.
@@ -90,6 +93,7 @@ when a session opens; doing nothing.
   can't list them doesn't run. So the reads stay read-only, and a new read goes through `GitRunner.Read`.
 - A server that is down when the host starts is off, with its reason shown, until it answers. A new server, or a changed
   list, takes a restart.
+- A change is seen only when a list is read, so until then a call may still go out under the old words.
 - A server's guide is a built-in skill its settings name, or none, so every prompt is still one we reviewed
   ([0018](0018-built-in-prompts-embedded.md)). A name that doesn't exist stops the start.
 - A tool may fail in every round and the turn still ends in an answer: the loop's limit on failing rounds sits above its

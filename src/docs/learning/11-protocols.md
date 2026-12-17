@@ -258,14 +258,19 @@ characters, and a person could have accepted words they never saw.
 
 **Did it happen?** A call inside one process ends in two ways, and a call to another machine in three: done, not done,
 and nobody knows. Most code folds the third into the second and tries again. For a tool that moves a gate, that moves
-it twice. So "not run" is said only where it is proved, by the handler that saw no connection being made, and all else
-is told as "may or may not have run". For the same reason a call is sent once. The SDK would send one again by itself
-when a server asks for another round, and it took a wrapper around its transport to stop that.
+it twice. So "not run" is said only where it is proved, because no connection was made or the call was stopped before
+it was sent, and all else is told as "may or may not have run". For the same reason a call is sent once. The SDK would
+send one again by itself when a server asks for another round, and it took a wrapper around its transport to stop that.
 
 **What if it isn't there?** A server can be off when the host starts, come back at night, or go silent in the middle of
 a chat. The toolset is there from the start and says why it is off, each server is asked again by itself, and an open
 chat keeps the tools it opened with. A console chat taught us one more thing about .NET's host: a hosted service's
 start doesn't hold up the services made before it, so the first try runs in the phase before any of them starts.
+
+**Is it still the tool you accepted?** An open chat must keep its tools, or the model's earlier thinking no longer fits
+what it was sent with. We first read that as "so its calls go on too", and our own two reviews let it pass. A review from
+outside saw the hole: a trusted read that became an action would still run unasked. Having a tool and using it are
+two things. The chat keeps the tool, and each call first asks whether the last list was the accepted one.
 
 What it costs: a server that needs two rounds for a call can't be used, and a changed description takes a person and a
 restart. Nothing here was tried with a live model or with a real third-party server. The made-up server in the tests is

@@ -2,6 +2,7 @@ using LouisAgent.Abstractions.Guardrails.Frames;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Mcp.Connecting;
 using LouisAgent.Core.Mcp.Tests.Servers;
+using LouisAgent.Core.Mcp.Tests.Servers.Acceptance;
 using LouisAgent.Core.Mcp.Tools;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -63,8 +64,8 @@ public class LongAnswerTests
         await using ServerConnection connection = server.Connect();
         string log = new('l', new TurnLimits().ToolResultCharacters);
         server.Answers = (_, _) => Task.FromResult(MadeUpServer.Says(Escape, log, Escape));
-        var tool = new ServerTool("gate", new Tool { Name = "look" }, trusted: true, connection, new TurnLimits(),
-            NullLogger.Instance);
+        var tool = new ServerTool("gate", new Tool { Name = "look" }, trusted: true, connection,
+            new AcceptsEveryList(), new TurnLimits(), NullLogger.Instance);
         var agent = new AgentOnAServer(tool)
         {
             Policy = new RunsAll(),
