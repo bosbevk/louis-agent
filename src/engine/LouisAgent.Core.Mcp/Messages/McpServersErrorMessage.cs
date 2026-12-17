@@ -76,6 +76,12 @@ public enum McpServersErrorMessage
     LimitNotPositive,
 
     [Description("""
+        {Key} is {Value}, longer than the {Longest} that can be waited for
+        """)]
+    [Holes(typeof(LimitTooLongHoles))]
+    LimitTooLong,
+
+    [Description("""
         {Key} is {ListTimeout}, shorter than the connect limit of {ConnectTimeout}: a list can't finish before its connection may
         """)]
     [Holes(typeof(ListLimitShorterThanConnectHoles))]

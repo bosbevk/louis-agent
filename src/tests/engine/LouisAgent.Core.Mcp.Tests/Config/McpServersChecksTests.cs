@@ -80,7 +80,7 @@ public class McpServersChecksTests
         Assert.That(Refusals(Settings(Good(server => server.Address = address))),
             Has.One.Contains($"{Gate("Address")} isn't set"));
 
-    /// <summary>An address that isn't a whole http or https one is refused, naming its key and not the address.</summary>
+    /// <summary>An address that isn't a whole http or https one is refused, naming its key and not itself.</summary>
     [TestCase("ftp://example.com/mcp")]
     [TestCase("file:///c:/mcp")]
     [TestCase("not an address")]
@@ -203,6 +203,32 @@ public class McpServersChecksTests
                 Has.One.Contains($"{McpServerLimits.Section}:{limit} is {value}, which is not above zero"),
                 $"{limit} at {value}");
         }
+    }
+
+    /// <summary>
+    /// A time longer than .NET can wait is refused, naming its key, since it would fail every time it was waited for;
+    /// the longest one it can wait is taken.
+    /// </summary>
+    [TestCase(nameof(McpServerLimits.ConnectTimeout))]
+    [TestCase(nameof(McpServerLimits.ListTimeout))]
+    [TestCase(nameof(McpServerLimits.CallTimeout))]
+    [TestCase(nameof(McpServerLimits.AskAgainEvery))]
+    [TestCase(nameof(McpServerLimits.ListAgainEvery))]
+    public void ATimeTooLongToWait_IsRefused_NamingItsKey(string limit)
+    {
+        var longest = TimeSpan.FromMilliseconds(int.MaxValue);
+        var limits = new McpServerLimits { ListTimeout = longest };
+        typeof(McpServerLimits).GetProperty(limit)!.SetValue(limits, longest);
+        List<string> atTheEdge = Refusals(Settings(Good()), limits);
+
+        typeof(McpServerLimits).GetProperty(limit)!.SetValue(limits, longest + TimeSpan.FromMilliseconds(1));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(atTheEdge, Is.Empty);
+            Assert.That(Refusals(Settings(Good()), limits),
+                Has.Some.Contains($"{McpServerLimits.Section}:{limit} is 24.20:31:23.6480000, longer than"));
+        });
     }
 
     /// <summary>A list limit at zero, or shorter than the connect limit, is refused, naming its key.</summary>

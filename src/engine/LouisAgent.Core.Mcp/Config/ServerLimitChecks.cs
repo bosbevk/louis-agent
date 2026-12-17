@@ -6,10 +6,17 @@ using LouisAgent.Core.Mcp.Messages.Holes.Settings.Limits;
 namespace LouisAgent.Core.Mcp.Config;
 
 /// <summary>
-/// Checks the servers' limits: each above zero, and a list that may take at least as long as its connection.
+/// Checks the servers' limits: each above zero and no longer than can be waited for, and a list that may take at least
+/// as long as its connection.
 /// </summary>
 internal static class ServerLimitChecks
 {
+    /// <summary>
+    /// The longest time a connection is waited for in .NET, close to 25 days. A longer one is no limit: it fails each
+    /// time it is used, long after the host has started.
+    /// </summary>
+    private static readonly TimeSpan LongestWait = TimeSpan.FromMilliseconds(int.MaxValue);
+
     /// <summary>Every check that fails for these limits, each naming its key.</summary>
     public static List<string> FindFailures(McpServerLimits limits)
     {
@@ -20,6 +27,12 @@ internal static class ServerLimitChecks
         NotAboveZero(failures, nameof(McpServerLimits.AskAgainEvery), limits.AskAgainEvery);
         NotAboveZero(failures, nameof(McpServerLimits.ListAgainEvery), limits.ListAgainEvery);
         NotAboveZero(failures, nameof(McpServerLimits.ReplyBytes), limits.ReplyBytes);
+
+        TooLong(failures, nameof(McpServerLimits.ConnectTimeout), limits.ConnectTimeout);
+        TooLong(failures, nameof(McpServerLimits.ListTimeout), limits.ListTimeout);
+        TooLong(failures, nameof(McpServerLimits.CallTimeout), limits.CallTimeout);
+        TooLong(failures, nameof(McpServerLimits.AskAgainEvery), limits.AskAgainEvery);
+        TooLong(failures, nameof(McpServerLimits.ListAgainEvery), limits.ListAgainEvery);
 
         // A list limit at zero or below is already refused above.
         if (limits.ListTimeout > TimeSpan.Zero && limits.ListTimeout < limits.ConnectTimeout)
@@ -40,6 +53,15 @@ internal static class ServerLimitChecks
 
         var refused = new LimitNotPositiveHoles(KeyOf(limit), value.ToString(null, CultureInfo.InvariantCulture));
         failures.Add(MessageText.Format(McpServersErrorMessage.LimitNotPositive, refused));
+    }
+
+    /// <summary>Refuses a time that can't be waited for, naming its key and the value set.</summary>
+    private static void TooLong(List<string> failures, string limit, TimeSpan value)
+    {
+        if (value <= LongestWait) return;
+
+        var tooLong = new LimitTooLongHoles(KeyOf(limit), value, LongestWait);
+        failures.Add(MessageText.Format(McpServersErrorMessage.LimitTooLong, tooLong));
     }
 
     /// <summary>The key of one limit, as <c>McpServers:Limits:CallTimeout</c>.</summary>
