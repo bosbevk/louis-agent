@@ -23,6 +23,13 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\engine\LouisAgent.Core.Mcp\LouisAgent.Core.Mcp.csproj" />
     <ProjectReference Include="..\..\shared\LouisAgent.Testing\LouisAgent.Testing.csproj" />
+    <!-- The API itself and the chat store two runs of it share, for the proof that a host's API uses a server's tools. -->
+    <ProjectReference Include="..\..\hosts\LouisAgent.Api.Testing\LouisAgent.Api.Testing.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- A web host refuses to start away from its appsettings.json, so the test hosts start beside an empty one. -->
+    <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
