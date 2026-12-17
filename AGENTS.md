@@ -1,5 +1,7 @@
 # Project instructions
 
+The main session orchestrates. For substantive domain work, use [specialist routing](.claude/skills/route-specialist-work/SKILL.md) and the local roles in `.codex/agents`. A delegated agent stays within its assignment and returns findings to the main session without delegating again.
+
 Read the [development guide](src/docs/CLAUDE.md), [design rules](.claude/rules/design-rules.md) and [repository map](.claude/rules/repo-map.md) at the start of work.
 
 Before working on a file, check the [scoped rules index](.claude/README.md#what-loads-with-a-kind-of-file) and read the matching rule files. Their `paths` headers define the scope.
