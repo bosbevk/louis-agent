@@ -176,21 +176,24 @@ public class MongoRecoveryTests(string setting)
     [Test]
     public async Task AStalledReadOfTheOtherWriters_StopsTheOpenWithinTheLimit_WritingNothing()
     {
-        MongoAuditStore third = ThirdWriter(new HostLimits { AuditLockTimeout = ShortLimit });
+        var limits = new HostLimits();
+        var clock = new FakeTimeProvider(DateTimeOffset.UtcNow);
+        MongoAuditStore third = ThirdWriter(limits, clock);
         _network!.StallTheNextFind(WritersCollection);
 
-        await AssertTheOpenStopsWithinTheLimitAsync(third, linesBefore: 0);
+        await AssertTheOpenStopsWithinTheLimitAsync(third, limits, clock, linesBefore: 0);
     }
 
     /// <summary>A read of a gone writer's lines the server never answers stops the open the same way.</summary>
     [Test]
     public async Task AStalledReadOfAGoneWritersLines_StopsTheOpenWithinTheLimit_WritingNothing()
     {
-        await WithAGoneWritersStartAsync("op-1");
-        MongoAuditStore third = ThirdWriter(new HostLimits { AuditLockTimeout = ShortLimit });
+        var limits = new HostLimits();
+        var clock = new FakeTimeProvider(DateTimeOffset.UtcNow);
+        MongoAuditStore third = await BesideAGoneWriterAsync(limits, clock);
         _network!.StallTheNextFind(LinesCollection);
 
-        await AssertTheOpenStopsWithinTheLimitAsync(third, linesBefore: 1);
+        await AssertTheOpenStopsWithinTheLimitAsync(third, limits, clock, linesBefore: 1);
     }
 
     /// <summary>
@@ -287,18 +290,27 @@ public class MongoRecoveryTests(string setting)
         });
     }
 
-    /// <summary>The host's limit the stalled reads are given, short so the test is.</summary>
+    /// <summary>The real time the driver is given where it ends the wait, short so the test is.</summary>
     private static readonly TimeSpan ShortLimit = TimeSpan.FromSeconds(2);
 
+    /// <summary>The real time a step that takes moments is given, well under the host's limit at its default.</summary>
+    private static readonly TimeSpan Patience = TimeSpan.FromSeconds(10);
+
     /// <summary>
-    /// The store's open ends within a few times the limit, refused as recovery that wrote nothing within it, with the
-    /// lines as they were and the sink still taking calls.
+    /// The store's open ends once the limit has passed by the store's clock, refused as recovery that wrote nothing
+    /// within it, with the lines as they were and the sink still taking calls.
     /// </summary>
-    private async Task AssertTheOpenStopsWithinTheLimitAsync(MongoAuditStore store, long linesBefore)
+    private async Task AssertTheOpenStopsWithinTheLimitAsync(MongoAuditStore store, HostLimits limits,
+        FakeTimeProvider clock, long linesBefore)
     {
         var sink = new ChainedAuditSink(store);
         Task<int> open = sink.OpenAsync(CancellationToken.None);
-        Task finished = await Task.WhenAny(open, Task.Delay(ShortLimit * 5));
+
+        // The clock passes the limit only once the read is stalled on the network. The driver counts the same limit in
+        // real seconds, far longer than the test waits, so only the host's limit can end the read.
+        await _network!.HeldCommandArrived.WaitAsync(Patience);
+        clock.Advance(limits.AuditLockTimeout);
+        Task finished = await Task.WhenAny(open, Task.Delay(Patience));
 
         long lines = await Database.Lines.CountDocumentsAsync(Filter.Empty);
         Assert.Multiple(() =>
@@ -306,7 +318,7 @@ public class MongoRecoveryTests(string setting)
             Assert.That(finished, Is.SameAs(open), "the open was still waiting");
             Assert.That(open.Exception?.InnerException, Is.InstanceOf<AuditUnavailableException>());
             Assert.That(open.Exception?.InnerException?.Message,
-                Does.Contain("Recovery wrote nothing").And.Contain("within 00:00:02"));
+                Does.Contain("Recovery wrote nothing").And.Contain("within 00:00:30"));
             Assert.That(lines, Is.EqualTo(linesBefore));
             Assert.That(sink.EnsureReady, Throws.Nothing);
         });
@@ -328,12 +340,18 @@ public class MongoRecoveryTests(string setting)
     }
 
     /// <summary>
-    /// A third writer's store on a clock that never moves, so only the driver can end a wait, the gone writer its only
-    /// other writer, since the wait for a live one's lease would never end either.
+    /// A third writer's store on a clock that never moves, beside the gone writer, so only the driver can end a wait.
     /// </summary>
-    private async Task<MongoAuditStore> OnAStoppedClockBesideAGoneWriterAsync(HostLimits limits)
+    private Task<MongoAuditStore> OnAStoppedClockBesideAGoneWriterAsync(HostLimits limits) =>
+        BesideAGoneWriterAsync(limits, new FakeTimeProvider(DateTimeOffset.UtcNow));
+
+    /// <summary>
+    /// A third writer's store on this clock, the gone writer its only other writer, so an open waits out no live one's
+    /// lease on a clock only the test moves.
+    /// </summary>
+    private async Task<MongoAuditStore> BesideAGoneWriterAsync(HostLimits limits, FakeTimeProvider clock)
     {
-        MongoAuditStore third = ThirdWriter(limits, new FakeTimeProvider(DateTimeOffset.UtcNow));
+        MongoAuditStore third = ThirdWriter(limits, clock);
         await PlaceAGoneWritersStartAsync(third, "op-1");
         return third;
     }
@@ -354,10 +372,7 @@ public class MongoRecoveryTests(string setting)
     }
 
     /// <summary>A writer of its own on the same database, reached through the second way to the server.</summary>
-    private MongoAuditStore ThirdWriter() => ThirdWriter(new HostLimits());
-
-    /// <summary>The same, on these limits.</summary>
-    private MongoAuditStore ThirdWriter(HostLimits limits) => ThirdWriter(limits, TimeProvider.System);
+    private MongoAuditStore ThirdWriter() => ThirdWriter(new HostLimits(), TimeProvider.System);
 
     /// <summary>The same, on these limits counted by this clock.</summary>
     private MongoAuditStore ThirdWriter(HostLimits limits, TimeProvider clock) =>

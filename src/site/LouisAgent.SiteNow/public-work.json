@@ -1,11 +1,11 @@
 [
   {
     "Id": "FX440",
-    "Name": "FX440 · A safety test no longer fails now and then",
+    "Name": "FX440 · Two safety tests no longer fail now and then",
     "Status": "Done",
     "Kind": "Fix",
     "Completed": "2026-12-17",
-    "Detail": "A test of the record that agents leave of their work sometimes failed while it was tidying up. Only the test was wrong, never the record."
+    "Detail": "Two tests of the record that agents leave of their work sometimes failed on a matter of timing. Only the tests were wrong, never the record."
   },
   {
     "Id": "FX435",
