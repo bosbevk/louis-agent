@@ -20,7 +20,7 @@ internal sealed class ServerConnection : IAsyncDisposable
     private readonly McpServerLimits _limits;
     private readonly TimeProvider _clock;
     private readonly HttpClient _http;
-    private readonly HttpClientTransport _transport;
+    private readonly OneSendTransport _transport;
 
     /// <summary>Held by the one who finds or opens the client, so two never open two.</summary>
     private readonly SemaphoreSlim _opening = new(1, 1);
@@ -56,7 +56,7 @@ internal sealed class ServerConnection : IAsyncDisposable
             TransportMode = HttpTransportMode.StreamableHttp,
             EnableStandaloneGetStream = false,
         };
-        _transport = new HttpClientTransport(options, _http);
+        _transport = new OneSendTransport(server, new HttpClientTransport(options, _http));
     }
 
     /// <summary>

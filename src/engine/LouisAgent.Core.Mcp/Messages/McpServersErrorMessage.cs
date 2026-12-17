@@ -111,6 +111,12 @@ public enum McpServersErrorMessage
     AnswerCutShort,
 
     [Description("""
+        The server {Server} asked for another round before it finishes the call, and a call is sent only once
+        """)]
+    [Holes(typeof(AskedForAnotherRoundHoles))]
+    AskedForAnotherRound,
+
+    [Description("""
         The tool {Tool} says that it failed
         """)]
     [Holes(typeof(ToolFailedHoles))]
