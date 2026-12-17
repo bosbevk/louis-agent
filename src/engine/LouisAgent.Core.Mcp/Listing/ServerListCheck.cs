@@ -19,9 +19,16 @@ internal sealed class ServerListCheck(string server, McpServerOptions settings)
     /// <summary>The hash of the named tools in this list, which is what a person would copy.</summary>
     public ServerToolsHash HashOf(IReadOnlyList<Tool> list) => ServerToolsHash.Of(list, _named);
 
-    /// <summary>The named tools in this list, in the order the settings name them.</summary>
+    /// <summary>
+    /// The named tools this list has exactly once, in the order the settings name them. One that is listed twice is
+    /// left out, however many copies a server sends.
+    /// </summary>
     public IReadOnlyList<Tool> FindNamed(IReadOnlyList<Tool> list) =>
-        [.. _named.SelectMany(name => list.Where(tool => tool.Name == name))];
+    [
+        .. _named.Select(name => list.Where(tool => tool.Name == name).ToArray())
+            .Where(listed => listed.Length == 1)
+            .Select(listed => listed[0]),
+    ];
 
     /// <summary>What is wrong with this list and what to do about it, or nothing when it is the accepted one.</summary>
     /// <param name="list">The server's list.</param>

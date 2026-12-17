@@ -1,5 +1,4 @@
 using LouisAgent.Abstractions.Logging;
-using LouisAgent.Abstractions.Messages;
 using LouisAgent.Choices;
 using LouisAgent.Core.Mcp.Messages;
 using LouisAgent.Core.Mcp.Messages.Holes.Listing.Logged;
@@ -43,7 +42,10 @@ internal sealed class ServerSlotLog(string server, ILogger log)
         log.Log(LogLevel.Information, McpServersLogMessage.ToolsAccepted, accepted);
     }
 
-    /// <summary>A list was refused: why, and all that the server says of each tool the settings name.</summary>
+    /// <summary>
+    /// A list was refused: why, and all that the server says of these tools. Each line holds one text of the server's
+    /// at most, at its end, so none can pass for words of ours.
+    /// </summary>
     public void SayTheToolsAreRefused(string reason, string? version, IReadOnlyList<Tool> named)
     {
         var refused = new ToolsRefusedHoles(reason, ServerWords.ForLog(version));
@@ -51,38 +53,34 @@ internal sealed class ServerSlotLog(string server, ILogger log)
         foreach (Tool tool in named) SayAllOf(tool);
     }
 
-    /// <summary>All that a server says of one tool, nothing left out: a long text goes on lines of its own.</summary>
+    /// <summary>All that a server says of one tool, nothing left out: its hints, then each of its texts.</summary>
     private void SayAllOf(Tool tool)
     {
+        // The tool's name is one the settings name, letter for letter, so it is no text of the server's.
         ToolAnnotations? hints = tool.Annotations;
-        var title = new SaidText(ToolText.Title, ServerWords.InParts(tool.Title));
-        var secondTitle = new SaidText(ToolText.SecondTitle, ServerWords.InParts(hints?.Title));
-        var takes = new SaidText(ToolText.Takes, ServerWords.InParts(tool.InputSchema));
-        var gives = new SaidText(ToolText.Gives, ServerWords.InParts(tool.OutputSchema));
-        var description = new SaidText(ToolText.Description, ServerWords.InParts(tool.Description));
-
-        var said = new ToolSaidHoles(server, tool.Name, title.InLine, secondTitle.InLine,
+        var said = new ToolSaidHoles(server, tool.Name,
             ServerWords.ForLog(hints?.ReadOnlyHint), ServerWords.ForLog(hints?.DestructiveHint),
-            ServerWords.ForLog(hints?.IdempotentHint), ServerWords.ForLog(hints?.OpenWorldHint),
-            takes.InLine, gives.InLine, description.InLine);
+            ServerWords.ForLog(hints?.IdempotentHint), ServerWords.ForLog(hints?.OpenWorldHint));
         log.Log(LogLevel.Warning, McpServersLogMessage.ToolSaid, said);
-        foreach (SaidText text in (SaidText[])[title, secondTitle, takes, gives, description])
-            SayPartsOf(tool.Name, text);
+
+        SayPartsOf(tool.Name, ToolText.Title, ServerWords.InParts(tool.Title));
+        SayPartsOf(tool.Name, ToolText.SecondTitle, ServerWords.InParts(hints?.Title));
+        SayPartsOf(tool.Name, ToolText.Takes, ServerWords.InParts(tool.InputSchema));
+        SayPartsOf(tool.Name, ToolText.Gives, ServerWords.InParts(tool.OutputSchema));
+        SayPartsOf(tool.Name, ToolText.Description, ServerWords.InParts(tool.Description));
     }
 
-    /// <summary>A text too long for its tool's line, a line for each part; nothing for one that fitted.</summary>
-    private void SayPartsOf(string tool, SaidText text)
+    /// <summary>One text of a tool, a line for each part it needs.</summary>
+    private void SayPartsOf(string tool, ToolText text, IReadOnlyList<string> parts)
     {
-        if (text.Parts.Count == 1) return;
-
-        foreach ((int index, string words) in text.Parts.Index())
+        foreach ((int index, string words) in parts.Index())
         {
-            var part = new ToolSaidPartHoles(server, tool, text.Text.Wire(), index + 1, text.Parts.Count, words);
+            var part = new ToolSaidPartHoles(server, tool, text.Wire(), index + 1, parts.Count, words);
             log.Log(LogLevel.Warning, McpServersLogMessage.ToolSaidPart, part);
         }
     }
 
-    /// <summary>The texts a server gives of a tool, by the names the tool's line has for them.</summary>
+    /// <summary>The texts a server gives of a tool, by the names their lines have for them.</summary>
     private enum ToolText
     {
         /// <summary>The tool's own title.</summary>
@@ -99,21 +97,5 @@ internal sealed class ServerSlotLog(string server, ILogger log)
 
         /// <summary>What it says it does.</summary>
         [WireName("description")] Description,
-    }
-
-    /// <summary>One of the texts, in as many parts as it needs lines.</summary>
-    private sealed record SaidText(ToolText Text, IReadOnlyList<string> Parts)
-    {
-        /// <summary>What the tool's own line says of it: the text, or that it follows.</summary>
-        public string InLine
-        {
-            get
-            {
-                if (Parts.Count == 1) return Parts[0];
-
-                var follows = new FollowsInPartsHoles(Parts.Count);
-                return MessageText.Format(McpServersLogMessage.FollowsInParts, follows);
-            }
-        }
     }
 }

@@ -1,18 +1,12 @@
 namespace LouisAgent.Core.Mcp.Messages.Holes.Listing.Logged;
 
 /// <summary>
-/// All that a server says of one tool and that its hash covers, each on one line. The second title is the one among
-/// the tool's hints, where MCP has a place for it too.
+/// The four hints a server gives of one tool, each as our own yes, no or not given. None of the server's texts is here.
 /// </summary>
 public sealed record ToolSaidHoles(
     string Server,
     string Tool,
-    string Title,
-    string SecondTitle,
     string ReadOnly,
     string Destructive,
     string Idempotent,
-    string OpenWorld,
-    string InputSchema,
-    string OutputSchema,
-    string Description);
+    string OpenWorld);

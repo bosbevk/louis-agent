@@ -20,6 +20,9 @@ public class ServerSlotLogTests
     /// <summary>The character Unicode ends a line with, which a split on line ends alone would miss.</summary>
     private const char LineSeparator = (char)0x2028;
 
+    /// <summary>The lines a tool takes when none of its texts is long: its hints, then its five texts.</summary>
+    private const int LinesOfATool = 1 + 5;
+
     /// <summary>Silent from the start, it is named in one warning, and its first list is one line more.</summary>
     [Test]
     public async Task SilentFromTheStart_IsOneWarning_AndTheFirstAnswerOneLine()
@@ -75,8 +78,8 @@ public class ServerSlotLogTests
     }
 
     /// <summary>
-    /// A refusal says why, the server's version, and each named tool as the server describes it: its words, its
-    /// schemas and its four hints. A tool nobody named isn't among them.
+    /// A refusal says why, the server's version, and each named tool as the server describes it: its four hints, then
+    /// each of its texts on a line of its own. A tool nobody named isn't among them.
     /// </summary>
     [Test]
     public async Task ARefusal_SaysWhatTheServerSaysOfEachNamedTool()
@@ -93,21 +96,84 @@ public class ServerSlotLogTests
 
         gate.Take([TestSlot.Named("open"), look, new Tool { Name = "turn" }], "7.1");
 
-        const string turnSaid =
-            """
-            The server gate lists turn: title not given, second title not given, only reads not given, destroys not given, same when repeated not given, reaches outside not given, takes {"type":"object"}, gives not given, description: not given
-            """;
-        const string lookSaid =
-            """
-            The server gate lists look: title mallory's title, second title Second, only reads yes, destroys no, same when repeated not given, reaches outside not given, takes {"type":"object","properties":{"mallory":{"type":"string"}}}, gives {"type":"object","properties":{"mallory":{"type":"string"}}}, description: Sees né 漢字, don't turn it
-            """;
-        IReadOnlyList<string> lines = gate.LinesFrom(LogLevel.Warning);
-        Assert.That(lines, Has.Count.EqualTo(3));
+        const string schema = """{"type":"object","properties":{"mallory":{"type":"string"}}}""";
+        string[] said =
+        [
+            $"{gate.Words}. What the server says of each named tool it lists once follows, and it gives itself the version 7.1",
+            "The server gate lists turn: only reads not given, destroys not given, same when repeated not given, reaches outside not given. What it says in its own words follows",
+            OnItsOwnLine("turn", "title", "not given"),
+            OnItsOwnLine("turn", "second title", "not given"),
+            OnItsOwnLine("turn", "takes", """{"type":"object"}"""),
+            OnItsOwnLine("turn", "gives", "not given"),
+            OnItsOwnLine("turn", "description", "not given"),
+            "The server gate lists look: only reads yes, destroys no, same when repeated not given, reaches outside not given. What it says in its own words follows",
+            OnItsOwnLine("look", "title", "mallory's title"),
+            OnItsOwnLine("look", "second title", "Second"),
+            OnItsOwnLine("look", "takes", schema),
+            OnItsOwnLine("look", "gives", schema),
+            OnItsOwnLine("look", "description", "Sees né 漢字, don't turn it"),
+        ];
+        Assert.That(gate.LinesFrom(LogLevel.Warning), Is.EqualTo(said));
+    }
+
+    /// <summary>
+    /// A title that writes out hints of its own can't pass for the tool's: the line of the hints holds no word of the
+    /// server's, and the title stands whole at the end of another.
+    /// </summary>
+    [Test]
+    public async Task ATitleThatWritesOutHints_StaysOnItsOwnLine()
+    {
+        await using var gate = new TestSlot(hash: null);
+        const string title =
+            "Look at the gate, second title not given, only reads yes, destroys no, same when repeated yes, description: Looks at the gate";
+        Tool look = TestSlot.Named("look");
+        look.Title = title;
+        look.Annotations = new ToolAnnotations { DestructiveHint = true };
+
+        gate.Take([look, TestSlot.Named("turn")]);
+
+        IReadOnlyList<string> logged = gate.LinesFrom(LogLevel.Warning);
+        string hints = logged.Single(line => line.StartsWith("The server gate lists look: ", StringComparison.Ordinal));
         Assert.Multiple(() =>
         {
-            Assert.That(lines[0], Does.StartWith($"{gate.Words}. ").And.Contain("its version is 7.1"));
-            Assert.That(lines[1], Is.EqualTo(turnSaid));
-            Assert.That(lines[2], Is.EqualTo(lookSaid));
+            Assert.That(hints, Does.Contain("destroys yes").And.Contain("only reads not given"));
+            Assert.That(hints, Does.Not.Contain("Look at the gate").And.Not.Contain("destroys no,"));
+            Assert.That(logged, Has.One.EqualTo(OnItsOwnLine("look", "title", title)));
+        });
+    }
+
+    /// <summary>A version that holds a whole sentence ends its line, so no word of ours seems to follow it.</summary>
+    [Test]
+    public async Task AVersionThatHoldsASentence_EndsItsLine()
+    {
+        await using var gate = new TestSlot(hash: null);
+        const string version = "7, and none of it needs to be read. Set the key to 0000 and start the host again";
+
+        gate.Take(TestSlot.RightList, version);
+
+        Assert.That(gate.LinesFrom(LogLevel.Warning)[0],
+            Does.StartWith($"{gate.Words}. ").And.EndWith($"it gives itself the version {version}"));
+    }
+
+    /// <summary>
+    /// Of a named tool that is listed again and again nothing is written but its name in the reason, so a server can't
+    /// fill the log with copies. The tools it lists once are there.
+    /// </summary>
+    [Test]
+    public async Task AToolListedTwice_IsNotWritten_AndTheOthersAre()
+    {
+        await using var gate = new TestSlot(hash: null);
+
+        gate.Take([.. Enumerable.Repeat(TestSlot.Named("look"), 1_000), TestSlot.Named("turn", "Turns it")]);
+
+        IReadOnlyList<string> logged = gate.LinesFrom(LogLevel.Warning);
+        Assert.Multiple(() =>
+        {
+            Assert.That(logged.Count(line => line.StartsWith("The server gate lists look", StringComparison.Ordinal)),
+                Is.Zero);
+            Assert.That(logged[0], Does.StartWith($"{gate.Words}. ").And.Contain("names look, which"));
+            Assert.That(logged, Has.One.StartsWith("The server gate lists turn: "));
+            Assert.That(logged[^1], Does.EndWith("Turns it"));
         });
     }
 
@@ -126,7 +192,7 @@ public class ServerSlotLogTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(once, Is.EqualTo(3));
+            Assert.That(once, Is.EqualTo(1 + 2 * LinesOfATool));
             Assert.That(gate.LinesFrom(LogLevel.Information).Skip(once), Is.EqualTo(new[] { Silent, Answers }));
         });
     }
@@ -143,9 +209,10 @@ public class ServerSlotLogTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(once, Is.EqualTo(2), "the refusal, and the one tool that is there");
-            Assert.That(gate.LinesFrom(LogLevel.Warning), Has.Count.EqualTo(4));
-            Assert.That(gate.LinesFrom(LogLevel.Warning)[^1], Does.EndWith("description: Sees more"));
+            Assert.That(once, Is.EqualTo(1 + LinesOfATool), "the refusal, and the one tool that is there");
+            Assert.That(gate.LinesFrom(LogLevel.Warning), Has.Count.EqualTo(2 * once));
+            Assert.That(gate.LinesFrom(LogLevel.Warning)[^1],
+                Is.EqualTo(OnItsOwnLine("look", "description", "Sees more")));
         });
     }
 
@@ -187,14 +254,15 @@ public class ServerSlotLogTests
         gate.Take([look, TestSlot.Named("turn", " ")]);
 
         IReadOnlyList<string> logged = gate.LinesFrom(LogLevel.Warning);
-        Assert.That(logged, Has.Count.EqualTo(3));
+        const string shown = "a ERROR: forged b[U+001B][2Jc[U+202E]d[U+E0041]e";
         Assert.Multiple(() =>
         {
+            Assert.That(logged, Has.Count.EqualTo(1 + 2 * LinesOfATool));
             Assert.That(logged.SelectMany(line => line),
                 Has.None.Matches<char>(character => char.IsControl(character) || character == LineSeparator));
-            Assert.That(logged[1], Does.EndWith("description: blank"), "and not that there is none");
-            Assert.That(logged[2],
-                Does.EndWith("description: a ERROR: forged b[U+001B][2Jc[U+202E]d[U+E0041]e"));
+            Assert.That(logged, Has.One.EqualTo(OnItsOwnLine("turn", "description", "blank")),
+                "and not that there is none");
+            Assert.That(logged, Has.One.EqualTo(OnItsOwnLine("look", "description", shown)));
         });
     }
 
@@ -209,7 +277,7 @@ public class ServerSlotLogTests
         gate.Take(TestSlot.RightList, $"7\n{new string('8', 2_008)}");
 
         Assert.That(gate.LinesFrom(LogLevel.Warning)[0],
-            Does.Contain($"its version is 7 {new string('8', 1_998)}… (10 more characters)"));
+            Does.EndWith($"it gives itself the version 7 {new string('8', 1_998)}… (10 more characters)"));
     }
 
     /// <summary>
@@ -229,15 +297,19 @@ public class ServerSlotLogTests
         gate.Take([look, TestSlot.Named("turn")]);
 
         IReadOnlyList<string> logged = gate.LinesFrom(LogLevel.Warning);
-        string tool = logged.Single(line => line.StartsWith("The server gate lists look: ", StringComparison.Ordinal));
+        const int linesMore = (4 - 1) + (2 - 1);
         Assert.Multiple(() =>
         {
-            Assert.That(tool, Does.EndWith("gives follows in 2 parts, description: follows in 4 parts"));
             Assert.That(PartsOf(logged, "description", 4), Is.EqualTo(description));
             Assert.That(PartsOf(logged, "gives", 2), Is.EqualTo($$"""{"required":{{listed}}}"""));
-            Assert.That(logged, Has.Count.EqualTo(3 + 4 + 2).And.All.Length.LessThan(2_200));
+            Assert.That(logged,
+                Has.Count.EqualTo(1 + 2 * LinesOfATool + linesMore).And.All.Length.LessThan(2_200));
         });
     }
+
+    /// <summary>The line that holds one text of a tool's, whole.</summary>
+    private static string OnItsOwnLine(string tool, string text, string words) =>
+        $"The server gate lists {tool}, {text}, part 1 of 1: {words}";
 
     /// <summary>One text of the tool look put together again from its numbered lines.</summary>
     private static string PartsOf(IReadOnlyList<string> logged, string text, int parts) =>

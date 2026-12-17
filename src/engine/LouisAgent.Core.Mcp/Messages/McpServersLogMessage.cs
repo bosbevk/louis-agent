@@ -7,8 +7,8 @@ using LouisAgent.Core.Mcp.Messages.Holes.Words;
 namespace LouisAgent.Core.Mcp.Messages;
 
 /// <summary>
-/// Log lines about the servers: one that went silent or is back, and what one says of tools nobody accepted yet. Only
-/// <see cref="ServerSilentWhy"/> and <see cref="CallFailedWhy"/>, lines for a developer, may hold a server's address.
+/// Log lines about the servers, each with one text of a server's at most, at its end, so it can't pass for words of
+/// ours. Only <see cref="ServerSilentWhy"/> and <see cref="CallFailedWhy"/>, for a developer, may hold an address.
 /// </summary>
 public enum McpServersLogMessage
 {
@@ -25,13 +25,13 @@ public enum McpServersLogMessage
     ServerAnswers,
 
     [Description("""
-        {Reason}. The server says its version is {Version}, and each tool as it lists it follows
+        {Reason}. What the server says of each named tool it lists once follows, and it gives itself the version {Version}
         """)]
     [Holes(typeof(ToolsRefusedHoles))]
     ToolsRefused,
 
     [Description("""
-        The server {Server} lists {Tool}: title {Title}, second title {SecondTitle}, only reads {ReadOnly}, destroys {Destructive}, same when repeated {Idempotent}, reaches outside {OpenWorld}, takes {InputSchema}, gives {OutputSchema}, description: {Description}
+        The server {Server} lists {Tool}: only reads {ReadOnly}, destroys {Destructive}, same when repeated {Idempotent}, reaches outside {OpenWorld}. What it says in its own words follows
         """)]
     [Holes(typeof(ToolSaidHoles))]
     ToolSaid,
@@ -47,10 +47,6 @@ public enum McpServersLogMessage
     [Description("{Start}… ({More} more characters)")]
     [Holes(typeof(WordsCutHoles))]
     WordsCut,
-
-    [Description("follows in {Parts} parts")]
-    [Holes(typeof(FollowsInPartsHoles))]
-    FollowsInParts,
 
     [Description("The server {Server} lists {Tool}, {Text}, part {Part} of {Parts}: {Words}")]
     [Holes(typeof(ToolSaidPartHoles))]
