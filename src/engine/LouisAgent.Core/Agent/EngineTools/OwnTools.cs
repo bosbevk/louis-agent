@@ -1,6 +1,9 @@
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Agent.EngineTools.Clock;
 using LouisAgent.Core.Agent.EngineTools.Skills;
+using LouisAgent.Core.Agent.Messages;
+using LouisAgent.Core.Agent.Messages.Holes.Discovery;
 using LouisAgent.Core.Agent.Tools;
 using Microsoft.Extensions.AI;
 
@@ -38,11 +41,26 @@ internal static class OwnTools
         AddSkillTools(registry, agentSkills);
     }
 
-    /// <summary>A tool that is already made goes in as it is; any other object gives its public methods.</summary>
+    /// <summary>
+    /// A tool that is already made goes in as it is, and any other object gives its public methods. A made tool that
+    /// runs elsewhere is refused.
+    /// </summary>
     private static void AddToolsOf(ToolRegistry registry, object toolset)
     {
-        if (toolset is AITool tool) registry.Add(tool);
-        else registry.AddPublicMethods(toolset);
+        switch (toolset)
+        {
+            case AIFunction function:
+                registry.Add(function);
+                break;
+            case AITool elsewhere:
+                // The policy and the audit stand around the run of a function, so neither would see a call to this one.
+                var notAFunction = new ToolNotAFunctionHoles(elsewhere.Name, elsewhere.GetType().Name);
+                throw new InvalidOperationException(
+                    MessageText.Format(AgentErrorMessage.ToolNotAFunction, notAFunction));
+            default:
+                registry.AddPublicMethods(toolset);
+                break;
+        }
     }
 
     /// <summary>

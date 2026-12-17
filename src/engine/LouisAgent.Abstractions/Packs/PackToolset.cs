@@ -15,7 +15,8 @@ namespace LouisAgent.Abstractions.Packs;
 /// <param name="ParallelSafe">Whether the model's calls to these tools can run at once.</param>
 /// <param name="ToolNames">
 /// The names of tools <see cref="CreateTools"/> hands over already made, so the catalogue knows them before they
-/// exist. Null when every tool comes from a class in <paramref name="ToolTypes"/>.
+/// exist. Each is an <c>AIFunction</c>, which this process runs: the engine refuses any other kind, since no policy or
+/// audit could hold it. Null when every tool comes from a class in <paramref name="ToolTypes"/>.
 /// </param>
 /// <param name="Reason">
 /// Why the toolset is off, or a word about it while it still loads; null when it has nothing to say. Read once for

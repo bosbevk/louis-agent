@@ -2,6 +2,7 @@ using LouisAgent.Core.Agent.Messages.Holes;
 using LouisAgent.Core.Agent.Messages.Holes.Approvals;
 using LouisAgent.Core.Agent.Messages.Holes.Audit;
 using LouisAgent.Core.Agent.Messages.Holes.Catalog;
+using LouisAgent.Core.Agent.Messages.Holes.Discovery;
 using LouisAgent.Core.Agent.Messages.Holes.Replay;
 using System.ComponentModel;
 using LouisAgent.Abstractions.Messages;
@@ -21,6 +22,12 @@ public enum AgentErrorMessage
     [Description("Two tools are named '{Name}'; tool names must be unique across all toolsets.")]
     [Holes(typeof(DuplicateToolNameHoles))]
     DuplicateToolName,
+
+    [Description("""
+        Tool '{Tool}' is a {Kind}, which isn't run in this process, so no policy or audit could hold it: hand over an AIFunction.
+        """)]
+    [Holes(typeof(ToolNotAFunctionHoles))]
+    ToolNotAFunction,
 
     [Description("Unknown toolset(s): {Names}. Valid names: {Valid}.")]
     [Holes(typeof(UnknownToolsetsHoles))]

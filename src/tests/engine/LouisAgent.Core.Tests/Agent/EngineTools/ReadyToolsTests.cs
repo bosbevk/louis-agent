@@ -15,7 +15,8 @@ namespace LouisAgent.Core.Tests.Agent.EngineTools;
 
 /// <summary>
 /// A tool a toolset hands over already made goes into the engine as it is, under its own name, with the recording and
-/// the audit around it like any other; an object that isn't a tool still gives its public methods.
+/// the audit around it like any other, and one this process doesn't run is refused. An object that isn't a tool still
+/// gives its public methods.
 /// </summary>
 public class ReadyToolsTests
 {
@@ -62,6 +63,28 @@ public class ReadyToolsTests
 
         Assert.That(engine.Tools.Select(tool => tool.Name),
             Is.EquivalentTo(new[] { "GetToday", "gate_look", "Ping" }));
+    }
+
+    /// <summary>
+    /// A tool that runs elsewhere, at the model's provider or wherever a bare declaration is answered, would pass the
+    /// policy and the audit untouched, so there is no engine with one.
+    /// </summary>
+    [TestCaseSource(nameof(ToolsRunElsewhere))]
+    public void AToolTheProviderRuns_IsRefused_NamingIt(AITool elsewhere)
+    {
+        Assert.That(() => Engine(new FakeChatClient(), InMemoryAuditSink.Shared, elsewhere),
+            Throws.InvalidOperationException
+                .With.Message.Contains($"'{elsewhere.Name}'")
+                .And.Message.Contains(elsewhere.GetType().Name)
+                .And.Message.Contains("hand over an AIFunction"));
+    }
+
+    /// <summary>A tool the model's provider runs, and one that only says what it takes.</summary>
+    private static IEnumerable<TestCaseData> ToolsRunElsewhere()
+    {
+        yield return new TestCaseData(new HostedWebSearchTool()).SetArgDisplayNames("hosted");
+        AITool declaration = AIFunctionFactory.CreateDeclaration("gate_look", "Looks at the gate", default);
+        yield return new TestCaseData(declaration).SetArgDisplayNames("declared");
     }
 
     /// <summary>
