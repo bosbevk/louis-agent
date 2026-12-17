@@ -255,9 +255,7 @@ public class SkillLibraryTests
             var kept = new List<SkillDraftHash>();
             var statuses = new[]
             {
-                library.Reject(climb),
-                library.Approve(climb, null),
-                library.Keep(climb, null, kept.Add)
+                library.Reject(climb), library.Approve(climb, null), library.Keep(climb, null, kept.Add)
             };
 
             Assert.Multiple(() =>
@@ -340,7 +338,7 @@ public class SkillLibraryTests
 
     /// <summary>A script run that prints a line and ends cleanly.</summary>
     private static readonly ScriptRun Answering =
-        (ScriptLanguage _, string _, string _, TimeSpan _, out string? notInstalled) =>
+        (ScriptLanguage _, string _, string _, TimeSpan _, out string? notInstalled, CancellationToken _) =>
         {
             notInstalled = null;
             return new ProcessRunner.Result(0, "3", false);
@@ -353,7 +351,8 @@ public class SkillLibraryTests
     [Test]
     public async Task ADraft_IsProvedByTheOwnersRunner_BeforeItIsKept()
     {
-        var failing = new SkillRunner((ScriptLanguage _, string _, string _, TimeSpan _, out string? notInstalled) =>
+        var failing = new SkillRunner((ScriptLanguage _, string _, string _, TimeSpan _, out string? notInstalled,
+            CancellationToken _) =>
         {
             notInstalled = null;
             return new ProcessRunner.Result(1, "Traceback", false);

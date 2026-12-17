@@ -35,13 +35,14 @@ namespace LouisAgent.Api.Endpoints.Git.Changes;
 internal sealed class GitChangesHandlers(GitRunner git)
 {
     /// <summary>The checked-out branch and every changed file.</summary>
-    public async Task<StatusAnswer> GetStatus(AgentEngine engine) =>
-        Answer(await GitStatusRead.ReadAsync(git, engine));
+    public async Task<StatusAnswer> GetStatus(AgentEngine engine, CancellationToken cancellationToken) =>
+        Answer(await GitStatusRead.ReadAsync(git, engine, cancellationToken: cancellationToken));
 
     /// <summary>
     /// One file's diff, staged or not; an untracked file shows as wholly added. A secret file's diff is refused.
     /// </summary>
-    public async Task<DiffAnswer> GetDiff(string? path, bool? staged, AgentEngine engine, WorkspaceBoundary workspace)
+    public async Task<DiffAnswer> GetDiff(string? path, bool? staged, AgentEngine engine, WorkspaceBoundary workspace,
+        CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(path)) return Bad(MessageText.Format(ApiUserText.PathRequired));
         if (CheckPaths(workspace, [path]) is { } invalid) return invalid;
@@ -49,9 +50,10 @@ internal sealed class GitChangesHandlers(GitRunner git)
             return ApiErrors.Forbidden(MessageText.Format(ApiGitText.SecretDiffHidden));
 
         var status = await git.ReadAsync(engine,
-            ["status", .. GitReads.NoSubmoduleWorkTrees, "--porcelain=v1", "-z", "--untracked-files=all", "--", path]);
+            ["status", .. GitReads.NoSubmoduleWorkTrees, "--porcelain=v1", "-z", "--untracked-files=all", "--", path],
+            cancellationToken);
         bool untracked = status.Output.StartsWith("??", StringComparison.Ordinal);
-        var diff = await DiffAsync(engine, path, staged == true, untracked);
+        var diff = await DiffAsync(engine, path, staged == true, untracked, cancellationToken);
         // git diff --no-index exits 1 when the files differ, which is the expected case here.
         if (diff.ExitCode != 0 && !(untracked && diff.ExitCode == 1)) return GitError(diff);
 
@@ -84,13 +86,17 @@ internal sealed class GitChangesHandlers(GitRunner git)
     }
 
     /// <summary>The diff of a file: against nothing for a new file, else the staged or the working-tree side.</summary>
-    private Task<GitResult> DiffAsync(AgentEngine engine, string path, bool staged, bool untracked)
+    private Task<GitResult> DiffAsync(AgentEngine engine, string path, bool staged, bool untracked,
+        CancellationToken cancellationToken)
     {
         // Untracked files have no history, so they are shown as entirely added.
         if (untracked)
-            return git.ReadAsync(engine, ["diff", .. GitReads.NoDiffPrograms, "--no-index", "--", "/dev/null", path]);
-        if (staged) return git.ReadAsync(engine, ["diff", .. GitReads.NoDiffPrograms, "--cached", "-M", "--", path]);
-        return git.ReadAsync(engine, ["diff", .. GitReads.NoDiffPrograms, "-M", "--", path]);
+            return git.ReadAsync(engine, ["diff", .. GitReads.NoDiffPrograms, "--no-index", "--", "/dev/null", path],
+                cancellationToken);
+        if (staged)
+            return git.ReadAsync(engine, ["diff", .. GitReads.NoDiffPrograms, "--cached", "-M", "--", path],
+                cancellationToken);
+        return git.ReadAsync(engine, ["diff", .. GitReads.NoDiffPrograms, "-M", "--", path], cancellationToken);
     }
 
     /// <summary>Checks the paths, runs the change on them, and answers with the status after it.</summary>

@@ -167,14 +167,17 @@ audit does, never running one, and checks what is kept and what is hashed.
 When a person stops the turn, or a client lets go of its call, a tool gets a cancelled token. The tools that can run for
 minutes pass it on to the program they started, and it ends within seconds, with the programs it started:
 `BashRun`, `PowerShellRun`, `PythonRun` and `PythonInstallPackages`, and `DotNetBuild`, `DotNetRestore`, `DotNetClean`,
-`DotNetTest`, `DotNetRun` and `DotNetListPackages`. What such a call did before the stop is unknown, and the audit record
+`DotNetTest`, `DotNetRun` and `DotNetListPackages`. A skill's script stops the same way, and a draft whose script was
+stopped isn't kept. What such a call did before the stop is unknown, and the audit record
 says so. It says the same of a call that ran into its time limit, though the model still reads what the program
 printed.
 
 A program stays in its script's group even when the one that started it has ended, so a stop finds it: on Windows the
 group is a job, elsewhere a session, which every run gets for its own. Outside Windows a program can leave by opening a
 session itself, as `setsid` does. When such a program still holds the script's output at the time limit, the answer says
-that it may still be running. When it closed its output, nothing shows it. A script outside Windows has no terminal, so
+that it may still be running. When it closed its output, nothing shows it. The same warning goes to the
+host's log, for a stopped call too, which has no answer to carry it. Work a script hands to a build server that an
+earlier run left behind isn't stopped either, since that server isn't the script's. A script outside Windows has no terminal, so
 it can't ask at the host's keyboard.
 
 The git tools finish the command they are in, at most 30 seconds each, and `DotNetAddPackage` and `DotNetRemovePackage`

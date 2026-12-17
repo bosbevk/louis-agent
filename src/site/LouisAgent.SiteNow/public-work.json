@@ -16,6 +16,14 @@
     "Detail": "A page on another website could make your browser spend the free chats you have here for the day. Now it can't."
   },
   {
+    "Id": "FX433",
+    "Name": "FX433 · Stopping a chat stops the skill it was using",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-17",
+    "Detail": "When you stop an agent, a script one of its skills started now stops too, instead of running on for up to a minute."
+  },
+  {
     "Id": "FX432",
     "Name": "FX432 · The record no longer says a cut-off script ran",
     "Status": "Done",

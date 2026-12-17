@@ -1,6 +1,9 @@
 using LouisAgent.Abstractions.Tools;
 using LouisAgent.Abstractions.Tools.Scripts;
+using LouisAgent.Testing.Logging;
+using LouisAgent.Testing.Stopping;
 using Microsoft.Extensions.AI;
+using Microsoft.Extensions.Logging;
 
 namespace LouisAgent.Packs.Shell.IntegrationTests.Stopping;
 
@@ -66,23 +69,60 @@ public class ScriptTimeLimitTests
 
     /// <summary>
     /// A program that went out of the agent's reach, by taking a session of its own, is said to be running still,
-    /// never to be killed.
+    /// never to be killed, and the log says so too.
     /// </summary>
     [Test]
     public async Task AProgramOutOfReach_IsSaidToBeRunningStill()
     {
-        Assume.That(OperatingSystem.IsWindows(), Is.False, "a program on Windows can't leave the agent's job this way");
-        var found = ProcessRunner.Run("setsid", ["true"], _root, TimeSpan.FromSeconds(10), ChildAccount.Host);
-        Outside.Tool(found.ExitCode == 0, $"setsid is not installed: {found.Output}");
+        RequireSetsid();
+        using var log = KeptLog.OfTheTools();
 
         string answer = await AnswerOfAsync(
             $"setsid bash -c '{TickFile.BashLoop(Outlives)}' & printf 'x%.0s' $(seq 5000); echo printed");
 
+        Assert.That(log.LinesFrom(LogLevel.Warning),
+            Has.One.Match("^bash, process [0-9]+,.* may still be running$").And.None.Contains("setsid"));
         Assert.That(answer, Does.Contain("It may still be running").And.Contain("printed")
             .And.Not.Contain("was killed"));
         // A tool that answers with the end of an output keeps about this much, so what was said first stays in it.
         Assert.That(answer, Has.Length.LessThan(3000));
         Assert.That(await _ticks.IsGrowingAsync(), Is.True, "the program was stopped, so it wasn't out of reach");
+    }
+
+    /// <summary>
+    /// A run that left a program out of reach is marked so, for a caller that reads only part of its output.
+    /// </summary>
+    [Test]
+    public void AProgramOutOfReach_IsMarkedOnTheResult()
+    {
+        RequireSetsid();
+
+        var result = ProcessRunner.Run("bash", ["-c", $"setsid bash -c '{TickFile.BashLoop(Outlives)}' &"], _root,
+            TimeSpan.FromSeconds(Limit), ChildAccount.Host);
+
+        Assert.That((result.MayStillRun, result.TimedOut), Is.EqualTo((true, false)), result.Output);
+    }
+
+    /// <summary>Read apart, such a run says so as its error, and never as something the program printed.</summary>
+    [Test]
+    public async Task AProgramOutOfReach_ReadApart_IsSaidOnTheError()
+    {
+        RequireSetsid();
+        string[] script = ["-c", $"setsid bash -c '{TickFile.BashLoop(Outlives)}' & echo printed"];
+        var start = ProcessRunner.CreateStartInfo(BashRunner.FindBash(null)!, script, _root, ChildAccount.Host);
+
+        var result = await ProcessRunner.RunApartAsync(start, TimeSpan.FromSeconds(Limit));
+
+        Assert.That((result.MayStillRun, result.TimedOut, result.Output), Is.EqualTo((true, false, "")));
+        Assert.That(result.Error, Does.Contain("It may still be running").And.Contain("printed"));
+    }
+
+    /// <summary>Skips the test where no program can take a session of its own, as none can on Windows.</summary>
+    private void RequireSetsid()
+    {
+        Assume.That(OperatingSystem.IsWindows(), Is.False, "a program on Windows can't leave the agent's job this way");
+        var found = ProcessRunner.Run("setsid", ["true"], _root, TimeSpan.FromSeconds(10), ChildAccount.Host);
+        Outside.Tool(found.ExitCode == 0, $"setsid is not installed: {found.Output}");
     }
 
     /// <summary>What the bash tool answers for a script given the limit, checked to come in time.</summary>

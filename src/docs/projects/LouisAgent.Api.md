@@ -220,9 +220,9 @@ The first is `shop-prices`, which takes Stats SA's two spreadsheets.
 
 A session runs in memory, held by `AgentSessions`. It runs one turn at a time, so a second message while one is
 running gets a `409`. A turn is cancelled by `POST /v1/sessions/{id}/cancel`, or by the client disconnecting. A
-cancelled turn stops the script, build or test run it is in within seconds. Any other tool that doesn't listen for the
-stop finishes first, such as a git command, a package added to a project or a skill's script, each within its own time
-limit, and the chat stays busy that long. A call stopped half way is recorded as unknown, since it may have changed
+cancelled turn stops the script, build or test run it is in within seconds, a skill's script too. Any other tool that
+doesn't listen for the stop finishes first, such as a git command or a package added to a project, each within its own
+time limit, and the chat stays busy that long. A call stopped half way is recorded as unknown, since it may have changed
 something, and the model is told to check before making it again. A client can leave while a subagent's work is still
 streaming, in the middle of one of the turn's steps. The turn is then cancelled and that step waited for, for as long as
 its tool takes, before the turn is saved and the chat takes its next message. Each refusal is logged with how long the running turn has gone on and whether it was already
@@ -542,6 +542,12 @@ visitor opened, saying `cause` is for the host's own messages; each refusal is a
 
 Every path goes through core's `WorkspaceBoundary` and `SensitiveFiles` (`Guardrails/`). So the API keeps to the same
 boundary and secret-file rules as the agent itself. Git runs without a shell, with a 30-second timeout.
+The limit holds for what git starts too: a hook that leaves a program running can't keep the request waiting past it.
+The answer is then that git timed out, though the commit itself may have been made, so look at the log before making it
+again.
+
+A `GET` here only reads, so it stops when the client that asked has gone. A change never does. It finishes though nobody
+is waiting any more, because git killed half way through a change can leave the repository locked.
 
 The workspace is the agent's to write, so git there runs with no more rights than a child of the agent has. Every git
 call starts from `ProcessRunner.CreateStartInfo`, as the account the engine names for its children

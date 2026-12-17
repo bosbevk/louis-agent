@@ -505,8 +505,9 @@ path or the words that refuse it.
 
 When a tool starts a process, it hands over a list of arguments or environment variables, through the one
 `ProcessRunner`. The model's text is never spliced into a command line, so the model can't sneak in a second command.
-Stopping a turn stops the script, build or test run it is in, with the programs that started. A git command or a package
-edit finishes, since git killed half way can leave the repository locked.
+Stopping a turn stops the script, build or test run it is in, a skill's script too, with the programs that started. A
+git command or a package edit finishes, since git killed half way can leave the repository locked. When something may
+still be running after a stop, the host's log says so, with the program's name and its process id.
 And the web pack's `FetchUrl` refuses private, loopback and cloud-metadata addresses, through `SsrfGuard`, so the agent
 can't be talked into reading something inside our own network.
 

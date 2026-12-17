@@ -25,7 +25,7 @@ public class SkillRunnerTests
     {
         (ScriptLanguage Language, string Script, string Input, TimeSpan Limit)? asked = null;
         var runner = new SkillRunner((ScriptLanguage language, string script, string input, TimeSpan limit,
-            out string? notInstalled) =>
+            out string? notInstalled, CancellationToken _) =>
         {
             asked = (language, script, input, limit);
             notInstalled = null;
@@ -43,7 +43,8 @@ public class SkillRunnerTests
     [Test]
     public void AScriptStoppedAtTheLimit_SaysTheHostsLimit()
     {
-        var runner = new SkillRunner((ScriptLanguage _, string _, string _, TimeSpan _, out string? notInstalled) =>
+        var runner = new SkillRunner((ScriptLanguage _, string _, string _, TimeSpan _, out string? notInstalled,
+            CancellationToken _) =>
         {
             notInstalled = null;
             return new ProcessRunner.Result(0, "oops", TimedOut: true);
@@ -58,7 +59,8 @@ public class SkillRunnerTests
     [TestCase(0, false, "Python isn't installed.", "Python isn't installed.")]
     public void ARunThatFailed_SaysWhy(int exitCode, bool timedOut, string? notInstalledReason, string named)
     {
-        var runner = new SkillRunner((ScriptLanguage _, string _, string _, TimeSpan _, out string? notInstalled) =>
+        var runner = new SkillRunner((ScriptLanguage _, string _, string _, TimeSpan _, out string? notInstalled,
+            CancellationToken _) =>
         {
             notInstalled = notInstalledReason;
             return notInstalledReason is null ? new ProcessRunner.Result(exitCode, "oops", timedOut) : null;
@@ -73,7 +75,8 @@ public class SkillRunnerTests
     [Test]
     public void ARunThatPrintedNothing_SaysSo()
     {
-        var runner = new SkillRunner((ScriptLanguage _, string _, string _, TimeSpan _, out string? notInstalled) =>
+        var runner = new SkillRunner((ScriptLanguage _, string _, string _, TimeSpan _, out string? notInstalled,
+            CancellationToken _) =>
         {
             notInstalled = null;
             return new ProcessRunner.Result(0, "  \n", false);

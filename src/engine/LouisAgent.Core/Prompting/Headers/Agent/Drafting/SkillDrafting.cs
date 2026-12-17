@@ -38,7 +38,8 @@ public sealed class SkillDrafting(SkillLibrary library, SkillRunner runner)
     private const string ReplacedFolder = "-replaced";
 
     /// <summary>The skill drafted and proved, or every problem of the first stage that has any.</summary>
-    public SkillAnswer Draft(SkillDraft draft)
+    /// <exception cref="OperationCanceledException">It was stopped through its token, and nothing is kept.</exception>
+    public SkillAnswer Draft(SkillDraft draft, CancellationToken cancellationToken = default)
     {
         // The name and the two JSON fields' shape are checked first, together, before anything is written.
         List<DraftProblem> first = [.. NameProblems(draft.Name), .. ShapeProblems(draft)];
@@ -48,8 +49,12 @@ public sealed class SkillDrafting(SkillLibrary library, SkillRunner runner)
         string staging = Path.Combine(_skillsFolder, SkillFiles.Staging(Guid.NewGuid().ToString("N")));
         try
         {
-            var answer = Prove(Path.Combine(staging, draft.Name), draft);
-            if (answer.Succeeded) library.Publish(staging, draft.Name, ReplacedFolder);
+            var answer = Prove(Path.Combine(staging, draft.Name), draft, cancellationToken);
+            if (!answer.Succeeded) return answer;
+
+            // Stopped just as its example ended: the chat never hears of this draft, so it isn't kept either.
+            cancellationToken.ThrowIfCancellationRequested();
+            library.Publish(staging, draft.Name, ReplacedFolder);
             return answer;
         }
         finally
@@ -112,7 +117,7 @@ public sealed class SkillDrafting(SkillLibrary library, SkillRunner runner)
         new(MessageText.Format(message)) { Field = field.Wire() };
 
     /// <summary>The files written and read back, the example checked, then run; its answer either way.</summary>
-    private SkillAnswer Prove(string folder, SkillDraft draft)
+    private SkillAnswer Prove(string folder, SkillDraft draft, CancellationToken cancellationToken)
     {
         Directory.CreateDirectory(folder);
         File.WriteAllText(Path.Combine(folder, PromptFileName.Skill.Wire()), draft.SkillFile);
@@ -129,7 +134,7 @@ public sealed class SkillDrafting(SkillLibrary library, SkillRunner runner)
             .ToList();
         if (example.Count > 0) return Refused(draft.Name, example);
 
-        var run = runner.Run(skill, draft.Example);
+        var run = runner.Run(skill, draft.Example, cancellationToken);
         if (!run.Succeeded)
         {
             var failed = new ExampleFailedHoles(draft.Name, run.Text);

@@ -1,5 +1,9 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
+using LouisAgent.Abstractions.Logging;
+using LouisAgent.Abstractions.Tools.Processes.Messages;
+using LouisAgent.Abstractions.Tools.Processes.Messages.Holes;
+using Microsoft.Extensions.Logging;
 using Microsoft.Win32.SafeHandles;
 
 namespace LouisAgent.Abstractions.Tools.Processes;
@@ -16,6 +20,8 @@ internal sealed class ProcessTree : IDisposable
 
     /// <summary>The exit code Windows gives what a stop ended.</summary>
     private const uint StoppedExitCode = 1;
+
+    private static readonly ILogger Log = PackLog.For<ProcessTree>();
 
     private readonly Process _process;
     private readonly SafeWaitHandle? _job;
@@ -54,8 +60,47 @@ internal sealed class ProcessTree : IDisposable
 
         // An output still open after the stop is held by a program the stop didn't find. One the system refused to end
         // may hold it for as long as it runs, so there is nothing to wait for.
-        bool isStopped = TryStop() && ended.Wait(LastOutputWait, CancellationToken.None);
-        return isStopped ? TreeEnd.Stopped : TreeEnd.MayStillRun;
+        return DescribeStop(TryStop() && ended.Wait(LastOutputWait, CancellationToken.None));
+    }
+
+    /// <summary>
+    /// The same wait for a caller that reads the program's outputs itself and holds no thread meanwhile.
+    /// </summary>
+    /// <param name="outputs">Ends once the caller has read both outputs to their end.</param>
+    /// <param name="limit">How long the program may run.</param>
+    /// <param name="cancellationToken">Stops the program.</param>
+    public async Task<TreeEnd> WaitOrStopAsync(Task outputs, TimeSpan limit, CancellationToken cancellationToken)
+    {
+        // Nobody but the caller knows when the outputs are closed here, so the program's end alone isn't enough.
+        Task ended = Task.WhenAll(_process.WaitForExitAsync(CancellationToken.None), outputs);
+        if (await EndsWithinAsync(ended, limit, cancellationToken).ConfigureAwait(false))
+        {
+            // An output that couldn't be read is the caller's to hear of.
+            await ended.ConfigureAwait(false);
+            return TreeEnd.Ended;
+        }
+
+        return DescribeStop(TryStop() &&
+                            await EndsWithinAsync(ended, LastOutputWait, CancellationToken.None).ConfigureAwait(false));
+    }
+
+    /// <summary>Whether the task ended before the limit passed or the token was cancelled.</summary>
+    private static async Task<bool> EndsWithinAsync(Task task, TimeSpan limit, CancellationToken cancellationToken)
+    {
+        await task.WaitAsync(limit, cancellationToken).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+        return task.IsCompleted;
+    }
+
+    /// <summary>
+    /// How a stop came out. One that may have left something running is logged, for whoever keeps the machine.
+    /// </summary>
+    private TreeEnd DescribeStop(bool isStopped)
+    {
+        if (isStopped) return TreeEnd.Stopped;
+
+        var program = new ProgramMayStillRunHoles(Path.GetFileName(_process.StartInfo.FileName), _process.Id);
+        Log.Log(LogLevel.Warning, ProcessLogMessage.ProgramMayStillRun, program);
+        return TreeEnd.MayStillRun;
     }
 
     /// <summary>Lets the job go, which ends nothing that is in it.</summary>

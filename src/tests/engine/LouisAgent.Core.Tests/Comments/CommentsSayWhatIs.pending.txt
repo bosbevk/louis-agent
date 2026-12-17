@@ -530,7 +530,6 @@ src/tests/hosts/LouisAgent.Api.Evals.Tests/Conversations/AsFileRouteTests.cs
 src/tests/hosts/LouisAgent.Api.Evals.Tests/EvalRunPageTests.cs
 src/tests/hosts/LouisAgent.Api.Evals.Tests/ReplayRunTests.cs
 src/tests/hosts/LouisAgent.Api.IntegrationTests/ApiIntegrationPrompts.cs
-src/tests/hosts/LouisAgent.Api.IntegrationTests/Endpoints/Git/TempGitRepo.cs
 src/tests/hosts/LouisAgent.Api.IntegrationTests/Sessions/AccountReaderPack.cs
 src/tests/hosts/LouisAgent.Api.IntegrationTests/Sessions/AccountReaderTools.cs
 src/tests/hosts/LouisAgent.Api.IntegrationTests/Sessions/Store/MongoSessionResumedTests.cs

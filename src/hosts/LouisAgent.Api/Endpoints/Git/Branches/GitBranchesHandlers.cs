@@ -37,20 +37,23 @@ namespace LouisAgent.Api.Endpoints.Git.Branches;
 internal sealed class GitBranchesHandlers(GitRunner git)
 {
     /// <summary>Every branch, with how far each is ahead of and behind the checked-out one.</summary>
-    public Task<BranchesAnswer> GetBranches(AgentEngine engine) => BranchesAsync(engine);
+    public Task<BranchesAnswer> GetBranches(AgentEngine engine, CancellationToken cancellationToken) =>
+        BranchesAsync(engine, cancellationToken: cancellationToken);
 
     /// <summary>One branch: what merging it would bring in, as its commits and its diff.</summary>
-    public async Task<BranchAnswer> GetBranch(string name, AgentEngine engine)
+    public async Task<BranchAnswer> GetBranch(string name, AgentEngine engine, CancellationToken cancellationToken)
     {
-        var branches = await GitBranchList.ReadAsync(git, engine);
+        var branches = await GitBranchList.ReadAsync(git, engine, cancellationToken);
         if (branches.Error is { } error) return error;
         if (branches.Find(name) is not { } branch) return NoBranch(name);
 
         string reference = $"refs/heads/{branch.Name}";
-        var log = await git.ReadAsync(engine, ["log", $"--format={CommitFormat}{Record}", $"HEAD..{reference}"]);
+        var log = await git.ReadAsync(engine, ["log", $"--format={CommitFormat}{Record}", $"HEAD..{reference}"],
+            cancellationToken);
         if (log.ExitCode != 0) return GitError(log);
         // Three dots: what the branch changed since it split off, which is what merging it would bring in.
-        var patch = await git.ReadAsync(engine, ["diff", .. GitReads.NoDiffPrograms, "-M", $"HEAD...{reference}"]);
+        var patch = await git.ReadAsync(engine, ["diff", .. GitReads.NoDiffPrograms, "-M", $"HEAD...{reference}"],
+            cancellationToken);
         if (patch.ExitCode != 0) return GitError(patch);
 
         var (diff, truncated) = git.SafeDiff(patch.Output);
@@ -120,9 +123,10 @@ internal sealed class GitBranchesHandlers(GitRunner git)
     }
 
     /// <summary>The branch list, with a message saying what was just done, if anything.</summary>
-    private async Task<BranchesAnswer> BranchesAsync(AgentEngine engine, string? message = null)
+    private async Task<BranchesAnswer> BranchesAsync(AgentEngine engine, string? message = null,
+        CancellationToken cancellationToken = default)
     {
-        var branches = await GitBranchList.ReadAsync(git, engine);
+        var branches = await GitBranchList.ReadAsync(git, engine, cancellationToken);
         if (branches.Error is { } error) return error;
         return TypedResults.Json(new BranchesReply(branches.Current, branches.Items, message), WorkspaceJson.Web);
     }

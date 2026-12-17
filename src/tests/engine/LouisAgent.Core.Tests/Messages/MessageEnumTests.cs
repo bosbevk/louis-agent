@@ -4,6 +4,7 @@ using LouisAgent.Core.Ollama;
 using LouisAgent.Core.OpenAi;
 using LouisAgent.Core.Config;
 using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Tools.Processes.Messages;
 using LouisAgent.Choices.Messages;
 using LouisAgent.Core.Config.Messages;
 using LouisAgent.Core.Delegation.Messages;
@@ -46,16 +47,16 @@ public class MessageEnumTests
             Is.EquivalentTo(new[]
             {
                 "AgentErrorMessage", "AgentLogMessage", "AgentToolMessage", "AuditErrorMessage",
-                "MongoAuditErrorMessage", "MongoAuditLogMessage",
-                "BuilderErrorMessage", "BuilderLogMessage", "ChoiceMessage", "ClockToolMessage",
-                "ConfigErrorMessage", "ConfigLogMessage", "ErrorMessage", "ScreenMessage", "GuardrailErrorMessage",
-                "GuardrailToolMessage", "HostingErrorMessage", "HostingLogMessage", "LlmErrorMessage",
-                "LlmLogMessage", "LoggingErrorMessage", "LoggingLogMessage", "ModelPairToolMessage",
-                "PricingErrorMessage", "PricingLogMessage", "PromptHeaderMessage", "AnthropicErrorMessage",
-                "OpenAiErrorMessage", "SequenceToolMessage", "SessionErrorMessage", "RunnerToolMessage",
-                "SkillErrorMessage", "SkillLogMessage", "SkillReadToolMessage", "SkillToolMessage",
-                "SubSessionToolMessage", "TelemetryLogMessage", "TextErrorMessage", "ToolMessage", "UserText",
-                "UsageErrorMessage", "UsageLogMessage", "WebLogMessage", "WebToolMessage",
+                "MongoAuditErrorMessage", "MongoAuditLogMessage", "BuilderErrorMessage", "BuilderLogMessage",
+                "ChoiceMessage", "ClockToolMessage", "ConfigErrorMessage", "ConfigLogMessage", "ErrorMessage",
+                "ScreenMessage", "GuardrailErrorMessage", "GuardrailToolMessage", "HostingErrorMessage",
+                "HostingLogMessage", "LlmErrorMessage", "LlmLogMessage", "LoggingErrorMessage", "LoggingLogMessage",
+                "ModelPairToolMessage", "PricingErrorMessage", "PricingLogMessage", "ProcessLogMessage",
+                "PromptHeaderMessage", "AnthropicErrorMessage", "OpenAiErrorMessage", "SequenceToolMessage",
+                "SessionErrorMessage", "RunnerToolMessage", "SkillErrorMessage", "SkillLogMessage",
+                "SkillReadToolMessage", "SkillToolMessage", "SubSessionToolMessage", "TelemetryLogMessage",
+                "TextErrorMessage", "ToolMessage", "UserText", "UsageErrorMessage", "UsageLogMessage",
+                "WebLogMessage", "WebToolMessage",
             }));
     }
 
@@ -120,6 +121,7 @@ public class MessageEnumTests
         typeof(ToolMessage),
         typeof(WebLogMessage),
         typeof(ModelPairToolMessage),
+        typeof(ProcessLogMessage),
     ];
 
     /// <summary>In an enum that has its holes, a member with holes in its template names the record for them.</summary>

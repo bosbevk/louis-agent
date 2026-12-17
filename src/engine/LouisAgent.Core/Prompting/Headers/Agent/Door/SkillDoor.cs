@@ -35,14 +35,14 @@ public sealed class SkillDoor(ISkillLibrary library, SkillRunner runner)
     /// <param name="name">The skill's name.</param>
     /// <param name="arguments">The call's arguments; none to read the skill instead.</param>
     /// <param name="ownDrafts">The drafts the asking chat kept, each with the hash of the version it kept.</param>
-    /// <param name="cancellationToken">Ends the wait for the skills' owner.</param>
+    /// <param name="cancellationToken">Ends the wait for the skills' owner, and stops the skill's script.</param>
     public async Task<string> UseAsync(string name, JsonElement? arguments,
         IReadOnlyDictionary<string, SkillDraftHash> ownDrafts, CancellationToken cancellationToken = default)
     {
         try
         {
-            return await library.UseAsync(name, ownDrafts, skill => Answer(name, skill, arguments, ownDrafts),
-                cancellationToken);
+            return await library.UseAsync(name, ownDrafts,
+                skill => Answer(name, skill, arguments, ownDrafts, cancellationToken), cancellationToken);
         }
         catch (SkillRefusedException refused)
         {
@@ -52,7 +52,7 @@ public sealed class SkillDoor(ISkillLibrary library, SkillRunner runner)
 
     /// <summary>The skill read or run, or the list of skills when the chat can't use this one.</summary>
     private string Answer(string name, Skill? skill, JsonElement? arguments,
-        IReadOnlyDictionary<string, SkillDraftHash> ownDrafts)
+        IReadOnlyDictionary<string, SkillDraftHash> ownDrafts, CancellationToken cancellationToken)
     {
         // Core's built-in skills the model reads on demand, such as write-a-skill, have no script: read, never run.
         if (skill is null) return BuiltInSkills.TextOf(name) ?? Unknown(name, ownDrafts);
@@ -66,7 +66,7 @@ public sealed class SkillDoor(ISkillLibrary library, SkillRunner runner)
             return MessageText.Format(SkillToolMessage.ArgumentsDoNotFit, misfit);
         }
 
-        return runner.Run(skill, given).Text;
+        return runner.Run(skill, given, cancellationToken).Text;
     }
 
     /// <summary>The skill as the model reads it.</summary>

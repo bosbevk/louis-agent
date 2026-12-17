@@ -7,6 +7,7 @@ using LouisAgent.Core.Prompting.Headers.Agent.Drafting;
 using LouisAgent.Core.Prompting.Headers.Agent.Library;
 using LouisAgent.Core.Prompting.Headers.Agent.Library.Remote;
 using LouisAgent.SessionStream.Wire.Replies.Skills;
+using LouisAgent.Testing.Stopping;
 
 namespace LouisAgent.Api.IntegrationTests.Endpoints.Skills;
 
@@ -189,6 +190,25 @@ public class OneOwnerTests
             Assert.That(drafted.Succeeded, Is.False);
             Assert.That(drafted.Text, Does.Contain("can't be reached"));
         });
+    }
+
+    /// <summary>A draft stopped by the host that asked for it stops at the owner too, and none is kept there.</summary>
+    [Test]
+    public async Task ADraftStoppedByItsAsker_StopsAtTheOwner_AndIsNotKept()
+    {
+        var rider = Host("rider");
+        var ticks = new TickFile(_root);
+        // The owner runs a script in its own workspace, so this one goes to the test's folder to tick.
+        string script = $"import os\nos.chdir({JsonSerializer.Serialize(_root)})\n{TickFile.PythonLoop(times: 30)}\n";
+        using var stop = new CancellationTokenSource();
+
+        var drafting = rider.DraftAsync(Draft(script), stop.Token);
+        await ticks.WaitForFirstTickAsync();
+        await stop.CancelAsync();
+
+        Assert.That(async () => await drafting, Throws.InstanceOf<OperationCanceledException>());
+        Assert.That(await ticks.StopsGrowingAsync(StartedCall.StopLimit), Is.True, "the script runs on at the owner");
+        Assert.That(await Host("web-app").HashOfAsync(Name, CancellationToken.None), Is.Null, "the draft was kept");
     }
 
     /// <summary>Whether a Python is here, found as the owner's runner finds one.</summary>

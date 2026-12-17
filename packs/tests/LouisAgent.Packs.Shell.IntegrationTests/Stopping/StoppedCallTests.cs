@@ -4,6 +4,7 @@ using LouisAgent.Abstractions.Tools;
 using LouisAgent.Abstractions.Tools.Scripts;
 using LouisAgent.Core.Audit.Records;
 using LouisAgent.Testing.Audit;
+using LouisAgent.Testing.Stopping;
 using Microsoft.Extensions.AI;
 
 namespace LouisAgent.Packs.Shell.IntegrationTests.Stopping;
@@ -79,10 +80,7 @@ public class StoppedCallTests
     public async Task APowerShellScript_StopsWithItsCall()
     {
         var tools = new PowerShellTools(_root, new ScriptInterpreters());
-        var script = new AIFunctionArguments
-        {
-            ["script"] = $"1..{LongRun} | ForEach-Object {{ Add-Content {TickFile.Name} tick; Start-Sleep 1 }}"
-        };
+        var script = new AIFunctionArguments { ["script"] = TickFile.PowerShellLoop(LongRun) };
         Outside.Tool(new PowerShellRunner(_root, new ScriptInterpreters()).ResolveInterpreter() is not null,
             "PowerShell is not installed");
 
@@ -94,15 +92,7 @@ public class StoppedCallTests
     public async Task APythonProgram_StopsWithItsCall()
     {
         RequirePython();
-        var code = new AIFunctionArguments
-        {
-            ["code"] = $"""
-                        import time
-                        for i in range({LongRun}):
-                            with open("{TickFile.Name}", "a") as ticks: ticks.write("tick\n")
-                            time.sleep(1)
-                        """
-        };
+        var code = new AIFunctionArguments { ["code"] = TickFile.PythonLoop(LongRun) };
 
         await AssertTheProgramStops(Python(nameof(PythonTools.PythonRun), new ScriptInterpreters()), code);
     }

@@ -81,6 +81,24 @@ public class SkillDraftingTests
         });
     }
 
+    /// <summary>
+    /// A draft stopped just as its example ended isn't kept either, since the chat that asked never hears of it, and
+    /// the one waiting stays.
+    /// </summary>
+    [Test]
+    public void ADraftStoppedAsItsExampleEnded_IsNotKept()
+    {
+        Drafting(Answering("2")).Draft(DraftOf("word-count", SkillFile, "print(2)", Example));
+        var before = FilesOf(Path.Combine(_skills, "drafts", "word-count"));
+        using var stop = new CancellationTokenSource();
+
+        Assert.That(() => Drafting(Stopping(stop))
+                .Draft(DraftOf("word-count", SkillFile, "print(3)", Example), stop.Token),
+            Throws.InstanceOf<OperationCanceledException>());
+        Assert.That(FilesOf(Path.Combine(_skills, "drafts", "word-count")), Is.EqualTo(before));
+        Assert.That(StagingIsEmpty(), Is.True);
+    }
+
     /// <summary>A clean draft of a waiting one's name replaces it whole, and nothing is left in staging.</summary>
     [Test]
     public void ACleanReplacement_ReplacesTheWaitingDraft()
@@ -259,7 +277,7 @@ public class SkillDraftingTests
 
     /// <summary>A script run that counts that it ran, and ends cleanly.</summary>
     private ScriptRun Counting() =>
-        (ScriptLanguage _, string _, string _, TimeSpan _, out string? notInstalled) =>
+        (ScriptLanguage _, string _, string _, TimeSpan _, out string? notInstalled, CancellationToken _) =>
         {
             _runs++;
             notInstalled = null;
@@ -272,15 +290,24 @@ public class SkillDraftingTests
 
     /// <summary>A script run that prints this and ends cleanly.</summary>
     private static ScriptRun Answering(string output) =>
-        (ScriptLanguage _, string _, string _, TimeSpan _, out string? notInstalled) =>
+        (ScriptLanguage _, string _, string _, TimeSpan _, out string? notInstalled, CancellationToken _) =>
         {
             notInstalled = null;
             return new ProcessRunner.Result(0, output, false);
         };
 
+    /// <summary>A script run that ends cleanly just as its call is stopped.</summary>
+    private static ScriptRun Stopping(CancellationTokenSource stop) =>
+        (ScriptLanguage _, string _, string _, TimeSpan _, out string? notInstalled, CancellationToken _) =>
+        {
+            stop.Cancel();
+            notInstalled = null;
+            return new ProcessRunner.Result(0, "3", false);
+        };
+
     /// <summary>A script run that fails.</summary>
     private static ScriptRun Failing() =>
-        (ScriptLanguage _, string _, string _, TimeSpan _, out string? notInstalled) =>
+        (ScriptLanguage _, string _, string _, TimeSpan _, out string? notInstalled, CancellationToken _) =>
         {
             notInstalled = null;
             return new ProcessRunner.Result(1, "boom", false);

@@ -64,11 +64,12 @@ internal sealed class GitCommitsHandlers(GitRunner git)
     }
 
     /// <summary>The log across all branches, newest first, up to <paramref name="count"/> (200 by default).</summary>
-    public async Task<CommitsAnswer> GetCommits(int? count, AgentEngine engine)
+    public async Task<CommitsAnswer> GetCommits(int? count, AgentEngine engine, CancellationToken cancellationToken)
     {
         int limit = Math.Clamp(count ?? DefaultCommits, 1, MostCommits);
         var log = await git.ReadAsync(engine,
-            ["log", "--all", "--date-order", "-n", limit.ToString(), $"--format={CommitFormat}{Record}"]);
+            ["log", "--all", "--date-order", "-n", limit.ToString(), $"--format={CommitFormat}{Record}"],
+            cancellationToken);
         // A repository without commits has no log; that's an empty list, not an error.
         if (log.ExitCode != 0 && log.Error.Contains("does not have any commits"))
             return TypedResults.Json(new CommitsReply([]), WorkspaceJson.Web);
@@ -77,11 +78,12 @@ internal sealed class GitCommitsHandlers(GitRunner git)
     }
 
     /// <summary>One commit, with its whole message and its diff; a merge shows what it brought in.</summary>
-    public async Task<CommitAnswer> GetCommit(string sha, AgentEngine engine)
+    public async Task<CommitAnswer> GetCommit(string sha, AgentEngine engine, CancellationToken cancellationToken)
     {
         if (!CommitHash().IsMatch(sha)) return Bad(MessageText.Format(ApiGitText.ShaRequired));
 
-        var meta = await git.ReadAsync(engine, ["show", "-s", $"--format={CommitFormat}{Field}%B", sha]);
+        var meta = await git.ReadAsync(engine, ["show", "-s", $"--format={CommitFormat}{Field}%B", sha],
+            cancellationToken);
         if (meta.ExitCode != 0) return GitError(meta);
         string[] fields = meta.Output.Split(Field);
         var commit = ParseCommit(string.Join(Field, fields.Take(7)));
@@ -89,7 +91,8 @@ internal sealed class GitCommitsHandlers(GitRunner git)
 
         // A merge commit shows what it brought in: its diff against the first parent.
         var patch = await git.ReadAsync(engine,
-            ["show", .. GitReads.NoDiffPrograms, "--format=", "-M", "--diff-merges=first-parent", "--patch", sha]);
+            ["show", .. GitReads.NoDiffPrograms, "--format=", "-M", "--diff-merges=first-parent", "--patch", sha],
+            cancellationToken);
         if (patch.ExitCode != 0) return GitError(patch);
         var (diff, truncated) = git.SafeDiff(patch.Output);
         return TypedResults.Json(new CommitReply(commit, body, diff, truncated), WorkspaceJson.Web);

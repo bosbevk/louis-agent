@@ -5,14 +5,15 @@ using LouisAgent.Core.Audit.Hashing;
 using LouisAgent.Core.Audit.Sinks;
 using LouisAgent.Core.Config.Limits;
 using Microsoft.Extensions.AI;
+using NUnit.Framework;
 
-namespace LouisAgent.Packs.Shell.IntegrationTests.Stopping;
+namespace LouisAgent.Testing.Stopping;
 
 /// <summary>
 /// A tool call running on its own thread, made through the function the engine makes of a tool, so a test can stop it
 /// the way a host does.
 /// </summary>
-internal sealed class StartedCall : IDisposable
+public sealed class StartedCall : IDisposable
 {
     /// <summary>How long a call may still take once its token is cancelled or its time is up.</summary>
     public static readonly TimeSpan StopLimit = TimeSpan.FromSeconds(10);
