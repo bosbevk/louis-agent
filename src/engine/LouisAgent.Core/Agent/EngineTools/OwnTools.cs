@@ -30,12 +30,19 @@ internal static class OwnTools
         registry.AddPublicMethods(new ClockTools(clock, options.HostTimeZone));
         if (toolsets is not null)
         {
-            foreach (object toolset in toolsets) registry.AddPublicMethods(toolset);
+            foreach (object toolset in toolsets) AddToolsOf(registry, toolset);
             if (selfExtension) AddSkillTools(registry, agentSkills);
             return;
         }
 
         AddSkillTools(registry, agentSkills);
+    }
+
+    /// <summary>A tool that is already made goes in as it is; any other object gives its public methods.</summary>
+    private static void AddToolsOf(ToolRegistry registry, object toolset)
+    {
+        if (toolset is AITool tool) registry.Add(tool);
+        else registry.AddPublicMethods(toolset);
     }
 
     /// <summary>

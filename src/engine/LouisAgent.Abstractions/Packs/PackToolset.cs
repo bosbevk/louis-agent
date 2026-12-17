@@ -12,6 +12,10 @@ namespace LouisAgent.Abstractions.Packs;
 /// </param>
 /// <param name="ToolTypes">The tool classes, so the catalogue can name their tools without building them.</param>
 /// <param name="ParallelSafe">Whether the model's calls to these tools can run at once.</param>
+/// <param name="ToolNames">
+/// The names of tools <see cref="CreateTools"/> hands over already made, so the catalogue knows them before they
+/// exist. Null when every tool comes from a class in <paramref name="ToolTypes"/>.
+/// </param>
 public sealed record PackToolset(
     string Name,
     string Description,
@@ -19,7 +23,8 @@ public sealed record PackToolset(
     Func<IPackContext, IReadOnlyList<string>> MissingSettings,
     Func<IPackContext, IReadOnlyList<object>> CreateTools,
     IReadOnlyList<Type>? ToolTypes = null,
-    bool ParallelSafe = false)
+    bool ParallelSafe = false,
+    IReadOnlyList<string>? ToolNames = null)
 {
     /// <summary>Whether everything the toolset needs is set.</summary>
     public bool IsAvailable(IPackContext context) => MissingSettings(context).Count == 0;

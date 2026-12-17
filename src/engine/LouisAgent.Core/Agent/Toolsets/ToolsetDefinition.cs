@@ -29,6 +29,11 @@ namespace LouisAgent.Core.Agent.Toolsets;
 /// building them (<see cref="AgentCatalog.ToolNames"/>); a big toolset is several classes, one concern each (S,
 /// CL15), and <c>ToolsetCatalogTests</c> holds that the two lists agree. Null when the engine provides the tools.
 /// </param>
+/// <param name="ToolNames">
+/// The names of tools <see cref="CreateTools"/> hands over already made (an object that is itself a tool is added as
+/// it is), so the catalogue knows them before they exist. Null when every tool comes from a class in
+/// <paramref name="ToolTypes"/>.
+/// </param>
 public sealed record ToolsetDefinition(
     string Name,
     string Description,
@@ -36,7 +41,8 @@ public sealed record ToolsetDefinition(
     Func<ToolsetContext, IReadOnlyList<string>> MissingSettings,
     Func<ToolsetContext, IReadOnlyList<object>>? CreateTools,
     IReadOnlyList<Type>? ToolTypes = null,
-    bool ParallelSafe = false)
+    bool ParallelSafe = false,
+    IReadOnlyList<string>? ToolNames = null)
 {
     /// <summary>
     /// The tools this toolset keeps loaded when the rest wait to be found (F97.3): the ones its built-in skill names in
@@ -50,7 +56,8 @@ public sealed record ToolsetDefinition(
     /// </summary>
     public static ToolsetDefinition Of(PackToolset toolset) =>
         new(toolset.Name, toolset.Description, toolset.Skill, context => toolset.MissingSettings(context),
-            context => toolset.CreateTools(context), toolset.ToolTypes, toolset.ParallelSafe);
+            context => toolset.CreateTools(context), toolset.ToolTypes, toolset.ParallelSafe,
+            toolset.ToolNames);
 
     /// <summary>True when the engine adds these tools itself rather than from <see cref="CreateTools"/>.</summary>
     public bool IsEngineProvided => CreateTools is null;

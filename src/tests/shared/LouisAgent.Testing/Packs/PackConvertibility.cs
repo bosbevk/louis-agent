@@ -37,10 +37,14 @@ public static partial class PackConvertibility
         var problems = new List<string>();
         foreach (PackToolset toolset in pack.Toolsets)
         {
-            problems.AddRange(GuideProblems(pack, toolset));
+            // A toolset that states the names of tools it hands over made is asked only for safe names: its guide may
+            // be a built-in one, and there is no method to read.
+            if (toolset.ToolNames is { Count: > 0 }) problems.AddRange(StatedNameProblems(toolset));
+            else problems.AddRange(GuideProblems(pack, toolset));
             if (toolset.ToolTypes is null or { Count: 0 })
             {
-                problems.Add($"{toolset.Name}: no tool type, so its tools can't be listed");
+                if (toolset.ToolNames is not { Count: > 0 })
+                    problems.Add($"{toolset.Name}: no tool type, so its tools can't be listed");
                 continue;
             }
 
@@ -56,6 +60,10 @@ public static partial class PackConvertibility
 
         return problems;
     }
+
+    private static IEnumerable<string> StatedNameProblems(PackToolset toolset) =>
+        toolset.ToolNames!.Where(name => !Regex.IsMatch(name, NameRule))
+            .Select(name => $"{toolset.Name}/{name}: its name isn't {NameRule}");
 
     private static IEnumerable<string> GuideProblems(IAgentPack pack, PackToolset toolset)
     {

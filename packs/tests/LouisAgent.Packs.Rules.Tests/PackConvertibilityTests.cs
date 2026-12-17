@@ -1,6 +1,7 @@
 using System.Xml.Linq;
 using LouisAgent.Abstractions.Packs;
 using LouisAgent.Abstractions.Tools;
+using LouisAgent.Testing;
 using LouisAgent.Testing.Packs;
 using Microsoft.Extensions.FileProviders;
 
@@ -122,6 +123,26 @@ public class PackConvertibilityTests
             "fakenoguide: skills/fakenoguide/SKILL.md isn't in the pack's prompts",
         }));
     }
+
+    /// <summary>A pack with one toolset that hands over made tools, which it names, and the guide it gives.</summary>
+    private static FakePack ReadyPack(string? skill, params string[] tools) =>
+        new("ready", [new PackToolset("gate", "Made tools", skill, _ => [], _ => [], ToolNames: tools)]);
+
+    /// <summary>A toolset of made tools needs no tool class and no guide of its own.</summary>
+    [Test]
+    public void AToolsetOfReadyTools_WithNoGuide_IsConvertible() =>
+        Assert.That(PackConvertibility.Problems(ReadyPack(null, "gate_look", "gate_turn"), [FakeIdentity]), Is.Empty);
+
+    /// <summary>A toolset of made tools may name a built-in guide that isn't among the pack's own prompts.</summary>
+    [Test]
+    public void AToolsetOfReadyTools_NamingABuiltInGuide_IsConvertible() =>
+        Assert.That(PackConvertibility.Problems(ReadyPack("watching", "gate_look"), [FakeIdentity]), Is.Empty);
+
+    /// <summary>A toolset of made tools is still asked for safe names.</summary>
+    [Test]
+    public void AToolsetOfReadyTools_WithAnUnsafeName_IsNot() =>
+        Assert.That(PackConvertibility.Problems(ReadyPack(null, "gate_look", "gate look"), [FakeIdentity]),
+            Is.EqualTo(new[] { $"gate/gate look: its name isn't {PackConvertibility.NameRule}" }));
 }
 
 /// <summary>A pack that breaks every rule once, so the list of problems is checked against a known set.</summary>
