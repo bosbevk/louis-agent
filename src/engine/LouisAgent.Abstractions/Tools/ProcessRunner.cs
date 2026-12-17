@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Text;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Messages.Holes.Processes;
+using LouisAgent.Abstractions.Tools.Outcomes;
 using LouisAgent.Abstractions.Tools.Processes;
 
 namespace LouisAgent.Abstractions.Tools;
@@ -21,7 +22,17 @@ public static class ProcessRunner
     /// <summary>
     /// How a run ended: its exit code, everything it printed, and whether it ran out of time and was killed.
     /// </summary>
-    public sealed record Result(int ExitCode, string Output, bool TimedOut);
+    public sealed record Result(int ExitCode, string Output, bool TimedOut)
+    {
+        /// <summary>
+        /// What it printed on its error stream, or why the runner couldn't run or stop it, when the two outputs are
+        /// read apart; otherwise empty, and <see cref="Output"/> holds everything.
+        /// </summary>
+        public string Error { get; init; } = "";
+
+        /// <summary>It was to be stopped, but it or a program it started may still be running.</summary>
+        public bool MayStillRun { get; init; }
+    }
 
     /// <summary>Splits a command-line string on spaces, honouring double quotes.</summary>
     public static List<string> SplitArguments(string arguments)
@@ -122,6 +133,49 @@ public static class ProcessRunner
         TimeSpan timeout, ChildAccount account, IReadOnlyDictionary<string, string>? environment = null) =>
         Run(fileName, args, workingDirectory, timeout, account, null, environment, false, CancellationToken.None);
 
+    /// <summary>
+    /// Runs the program as its caller described it, and brings back its two outputs apart and exactly as written. It is
+    /// stopped as <see cref="Run"/> stops one, and is awaited, so a web request holds no thread while it runs.
+    /// </summary>
+    /// <param name="start">The program's start, as <see cref="CreateStartInfo"/> makes it.</param>
+    /// <param name="timeout">How long it may run.</param>
+    /// <param name="cancellationToken">Stops the run; one already cancelled starts nothing.</param>
+    /// <exception cref="OperationCanceledException">The run was stopped through its token.</exception>
+    public static async Task<Result> RunApartAsync(ProcessStartInfo start, TimeSpan timeout,
+        CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        try
+        {
+            using var process = new Process { StartInfo = start };
+            using ProcessTree tree = ProcessTree.Start(process);
+            // The program gets no input: one that asks for some finds it already ended.
+            if (start.RedirectStandardInput) process.StandardInput.Close();
+            using var output = new OutputRead(process.StandardOutput);
+            using var error = new OutputRead(process.StandardError);
+
+            TreeEnd end = await tree
+                .WaitOrStopAsync(Task.WhenAll(output.Ended, error.Ended), timeout, cancellationToken)
+                .ConfigureAwait(false);
+            ReportCutOff(end, cancellationToken);
+            return end switch
+            {
+                TreeEnd.Ended => new Result(process.ExitCode, output.Text, TimedOut: false) { Error = error.Text },
+                TreeEnd.Stopped => new Result(-1, output.Text, TimedOut: true) { Error = error.Text },
+                _ => new Result(-1, "", TimedOut: false)
+                {
+                    Error = SayNotStopped(start.FileName, $"{output.Text}{error.Text}"),
+                    MayStillRun = true
+                }
+            };
+        }
+        // A stop by the caller is the caller's, and always comes through.
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            return new Result(-1, "", TimedOut: false) { Error = SayNotRun(start.FileName, ex) };
+        }
+    }
+
     /// <summary>Runs a child with or without its diagnostic stream in the returned output.</summary>
     private static Result Run(string fileName, IEnumerable<string> args, string workingDirectory, TimeSpan timeout,
         ChildAccount account, string? standardInput, IReadOnlyDictionary<string, string>? environment,
@@ -156,32 +210,48 @@ public static class ProcessRunner
             _ = WriteInputAsync(process.StandardInput, standardInput);
 
             TreeEnd end = tree.WaitOrStop(timeout, cancellationToken);
-            if (end != TreeEnd.Ended) cancellationToken.ThrowIfCancellationRequested();
+            ReportCutOff(end, cancellationToken);
             string printed;
             lock (gate) printed = output.ToString();
             return end switch
             {
                 TreeEnd.Ended => new Result(process.ExitCode, printed, TimedOut: false),
                 TreeEnd.Stopped => new Result(-1, printed, TimedOut: true),
-                _ => DescribeNotStopped(fileName, printed)
+                // Not marked as timed out, since every tool tells the model that such a run was killed.
+                _ => new Result(-1, SayNotStopped(fileName, printed), TimedOut: false) { MayStillRun = true }
             };
         }
         // A stop by the caller is the caller's, and always comes through.
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            var failed = new ProcessStartFailedHoles(fileName, ex.Message);
-            return new Result(-1, MessageText.Format(ToolMessage.ProcessStartFailed, failed), TimedOut: false);
+            return new Result(-1, SayNotRun(fileName, ex), TimedOut: false);
         }
     }
 
     /// <summary>
-    /// The result of a run past its time that couldn't be stopped whole. It isn't marked as timed out, since every
-    /// tool tells the model that such a run was killed.
+    /// Accounts for a run that didn't end by itself: the caller's stop is thrown, a time limit reported.
     /// </summary>
-    private static Result DescribeNotStopped(string program, string printed)
+    private static void ReportCutOff(TreeEnd end, CancellationToken cancellationToken)
+    {
+        if (end == TreeEnd.Ended) return;
+
+        cancellationToken.ThrowIfCancellationRequested();
+        // Cut off at its limit: its tool answers with what it printed, and nobody knows how far it got.
+        EffectOutcome.ReportUnknown();
+    }
+
+    /// <summary>What is said of a program past its time that couldn't be stopped whole.</summary>
+    private static string SayNotStopped(string program, string printed)
     {
         var notStopped = new ProgramNotStoppedHoles(program, Tail(printed, NotStoppedTail));
-        return new Result(-1, MessageText.Format(ToolMessage.ProgramNotStopped, notStopped), TimedOut: false);
+        return MessageText.Format(ToolMessage.ProgramNotStopped, notStopped);
+    }
+
+    /// <summary>What is said of a program that couldn't be run.</summary>
+    private static string SayNotRun(string program, Exception why)
+    {
+        var failed = new ProcessStartFailedHoles(program, why.Message);
+        return MessageText.Format(ToolMessage.ProcessStartFailed, failed);
     }
 
     /// <summary>

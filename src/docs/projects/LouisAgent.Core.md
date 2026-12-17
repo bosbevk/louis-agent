@@ -505,8 +505,9 @@ path or the words that refuse it.
 
 When a tool starts a process, it hands over a list of arguments or environment variables, through the one
 `ProcessRunner`. The model's text is never spliced into a command line, so the model can't sneak in a second command.
-Stopping a turn stops the script, build or test run it is in, with the programs that started. A git command or a package
-edit finishes, since git killed half way can leave the repository locked.
+Stopping a turn stops the script, build or test run it is in, a skill's script too, with the programs that started. A
+git command or a package edit finishes, since git killed half way can leave the repository locked. When something may
+still be running after a stop, the host's log says so, with the program's name and its process id.
 And the web pack's `FetchUrl` refuses private, loopback and cloud-metadata addresses, through `SsrfGuard`, so the agent
 can't be talked into reading something inside our own network.
 
@@ -840,9 +841,13 @@ sink that can't write stops a read before it runs as surely as an effect.
 ![The audit record, one call that changes something: the sink is asked first, the start is on the disk before the tool runs, and the end follows; an end that can't be written, or an exception after the tool began, is unknown](diagrams/LouisAgent.Core-audit-an-effect.svg)
 
 What became of a call follows one rule, `CallOutcome`. A read that returns ran, one that throws failed, one that is
-cancelled was cancelled. An effect that returns ran. An effect that throws, times out or is cancelled is *unknown*,
-since it may have acted before it stopped, unless the tool threw `EffectNotAppliedException`, which a tool throws
-only before it has done anything, and then it failed. When an effect's end can't be written, the model reads that the
+cancelled was cancelled. An effect that returns ran, unless the code that cut it off reported its outcome unknown. A
+script killed at its time limit still answers, so the model can read what it printed, and nobody knows how far it got.
+So the process runner calls `EffectOutcome.ReportUnknown()`, as an ask of another agent does at its own limit, and the
+audit's wrapper, which listens around each call, records unknown while the model reads the same text. Finding out which
+Python or PowerShell is there comes before the work and changes nothing, so a slow look-up doesn't count. An effect that
+throws, times out or is cancelled is *unknown*, since it may have acted before it stopped, unless the tool threw
+`EffectNotAppliedException`, which a tool throws only before it has done anything, and then it failed. When an effect's end can't be written, the model reads that the
 outcome is unknown and that the call must not be repeated before its state is checked; when a read's end can't be
 written, its result is withheld from the model, since the record doesn't hold it. A record keeps the tool's name, its
 effect, the model's call id, the session, turn and host, the stage and the outcome, and never a result.
@@ -1083,7 +1088,7 @@ This part is for looking things up: every folder and file of core, and what's in
 | `Agent/Catalog/AgentCatalog.cs` | The catalogue the composition root builds from the contracts an identity or a pack implements (`IAgentIdentity`, `IAgentPack`, `IDataFeed`; CL15, ADR 0027; they live in `LouisAgent.Abstractions`' `Packs/`): core's toolsets then each pack's, every tool name, the packs' read-only feeds (ADR 0070), their data uploads (`Imports/`: `IDataImport` and its records, ADR 0071), the start-up checks (a name nothing provides, a name twice, a `Requires` cycle), refused with `AgentCatalogException` before the host listens |
 | `LouisAgent.Abstractions`' `Packs/Files/` | F171.1: what a pack may ask about a chat's files. `ISessionFiles` (`Find` a file by its name, `Forget` one), `SessionFile` (its name, kind and bytes), `FileMediaType` (the five kinds a model reads, by their wire names: `image/jpeg`, `image/png`, `image/gif`, `image/webp`, `application/pdf`) and `NoSessionFiles` (a host that keeps none); `IPackContext.Files` defaults to it, as `Places` defaults to `NoSitePlaces` |
 | `LouisAgent.SessionStream`'s `Wire/Requests/AttachmentRequest.cs` | A file that goes with a message: its name and its text, or, for a photo or a PDF a tool reads, its `Bytes` (base64 in the JSON) and `MediaType`, left out of the JSON when unset (F171.1) |
-| `Guardrails/` | `Network/SsrfGuard` (public addresses only, every hop and at connect time); `Auth/HostAuth` and `HostAuthDecision` (a host on the network fails closed without a key, FX18), with `Config/AuthMode` for a host's `Auth` setting. `WorkspaceBoundary` (relative, inside the root, no symbolic links) and `SensitiveFiles` are `LouisAgent.Abstractions`' `Guardrails/Workspace/` |
+| `Guardrails/` | `Network/SsrfGuard` (public addresses only, every hop and at connect time); `Auth/HostAuth` and `HostAuthDecision` (a host on the network fails closed without a key, FX18), `Auth/ThisMachine` (whether an address or a web page's origin is this machine, which the API and the MCP server ask), with `Config/AuthMode` for a host's `Auth` setting. `WorkspaceBoundary` (relative, inside the root, no symbolic links) and `SensitiveFiles` are `LouisAgent.Abstractions`' `Guardrails/Workspace/` |
 | `Hosting/AgentHost.cs`, `AgentHostContext.cs` | Bootstrap for every host (S, CL15: the flow only): options, client, prices, rates, ledger, the eval's recordings, the tool models, the catalogue (handed in, or built by the program's function from the tool models, F171.1), engine; `UsageLedger` (where the records go), `ToolsOnlyChatClient` (the MCP server's stand-in) |
 | `Hosting/Builder/` | F140.1: `LouisAgentStartup` (`AddLouisAgent` on .NET's `IHostApplicationBuilder`), `LouisAgentBuilder` (the catalogue and the host's parts), `CatalogEntries<T>` (a pack or an identity by its instance or its type), `CatalogPart` (which kind, as a refusal names it), `AgentHostRun` (a console host's start, run, stop and dispose), and `Messages/` (`BuilderErrorMessage` and its holes) |
 | `Hosting/Prompts/SkillLoader.cs` | The system prompt assembled from skill files: the principles, the role, the guides of the session's toolsets, each one as its body from `PromptCatalog` (no header, CL27); `ToolsetsOf`, the toolsets a role's header always loads (F33, ADR 0025), which the API's sessions add |

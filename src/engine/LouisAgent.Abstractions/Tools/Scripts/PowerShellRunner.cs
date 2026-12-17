@@ -1,5 +1,6 @@
 using System.Text;
 using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Tools.Outcomes;
 using LouisAgent.Abstractions.Tools.Scripts.Messages;
 
 namespace LouisAgent.Abstractions.Tools.Scripts;
@@ -14,7 +15,8 @@ namespace LouisAgent.Abstractions.Tools.Scripts;
 /// </remarks>
 public sealed class PowerShellRunner
 {
-    private static readonly TimeSpan ProbeTimeout = TimeSpan.FromSeconds(20);
+    /// <summary>How long one PowerShell may take to say its version before the next is asked.</summary>
+    internal TimeSpan LookUpLimit { get; init; } = TimeSpan.FromSeconds(20);
 
     // UTF-8 with BOM: Windows PowerShell 5.1 reads BOM-less scripts as ANSI and mangles non-ASCII text.
     private static readonly UTF8Encoding ScriptEncoding = new(encoderShouldEmitUTF8Identifier: true);
@@ -119,6 +121,8 @@ public sealed class PowerShellRunner
         candidates.Add("pwsh");
         if (OperatingSystem.IsWindows()) candidates.Add("powershell.exe");
 
+        // Watched apart from the call: asking a version changes nothing, so one cut off says nothing of the script.
+        using var lookUp = EffectOutcome.Watch();
         foreach (string candidate in candidates)
         {
             // ExecutionPolicy only exists on Windows; elsewhere scripts are always allowed.
@@ -126,7 +130,7 @@ public sealed class PowerShellRunner
                 ? ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass"]
                 : ["-NoProfile", "-NonInteractive"];
             var probe = ProcessRunner.Run(candidate, [.. baseArgs, "-Command", "$PSVersionTable.PSVersion.Major"],
-                WorkingDirectory, ProbeTimeout, Account);
+                WorkingDirectory, LookUpLimit, Account);
             if (probe.ExitCode == 0 && int.TryParse(probe.Output.Trim(), out _))
                 return new Interpreter(candidate, baseArgs);
         }

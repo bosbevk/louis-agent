@@ -80,9 +80,12 @@ stop ends the whole group, then waits at most five seconds for the last output. 
 program it detached, such as a build server. But when a script ends and a program it left still holds its output, the
 run isn't over: at the limit it is stopped, and reported as killed. Outside Windows a program can leave the group by
 opening a session of its own. When something still holds the output after a stop at the limit, or the system refuses to
-end it, the answer says it may still be running, never that it was killed.
-`ProcessRunner`'s `CreateStartInfo` builds the start alone, as an account's user with the host's settings taken out, for
-a caller that reads a program's two outputs apart, as the API's git does.
+end it, the answer says it may still be running, never that it was killed. A cancelled call has no answer to say it in, so
+the host's log says it as well, with the program's name and its process id and never its arguments.
+
+`ProcessRunner.RunApartAsync` is the same run for a caller that needs a program's two outputs apart and exactly as
+written, as the API's git does for a diff. `CreateStartInfo` builds the start alone, as an account's user with the
+host's settings taken out.
 `GitReads`, in `Tools/Git/`, holds what keeps a git read to a read, which the git pack and the API both ask. The file,
 script and dotnet packs use them, and so do the API's workspace and git endpoints.
 
@@ -102,6 +105,14 @@ call that isn't read-only as unknown when it throws, since a tool that failed ha
 work. A tool that stopped before anything that could change the world throws `EffectNotAppliedException`, in
 `Tools/Outcomes/`, and its call is recorded as failed instead. It is thrown only from such a point, since the record
 then says nothing was done. Its message is what the model reads, as with any failure.
+
+The other way round, a tool may answer with text though its effect was cut off, as a script killed at its time limit
+does. The code that cut it off calls `EffectOutcome.ReportUnknown()`, beside that exception, and the call is recorded
+as unknown. The report goes to whoever watches the call, the engine's audit, and not to the model, so no tool's text or
+signature says it. With nobody watching, as in a program of someone else's, it does nothing. A look-up on the way to the
+work, such as a script runner asking an interpreter its version, listens for itself with `EffectOutcome.Watch()`, so one
+cut off says nothing of the call. The Python look-up also switches off the Windows install manager's automatic install,
+since asking for a version must never install one.
 
 One more shared rule is about what the model reads rather than what a tool may touch. A page, a search's results,
 another agent's answer or a tool's result is text from outside, and `OutsideText` frames it: an opening line that
@@ -162,7 +173,7 @@ The place to look a file up. Paths are from `src/engine/LouisAgent.Abstractions/
 | `Messages/` | `MessageText`, `ToolMessage`, `ScreenMessage`, `TextErrorMessage`, `HolesAttribute`, and their holes |
 | `Logging/` | `MessageLogging`, `LogContent` and `LogContentMode`, `PackLog` |
 | `Guardrails/` | `Workspace/` (`WorkspaceBoundary`, `SensitiveFiles`, `SecretDiffs`), `Frames/` (`OutsideText`, `OutsideSource`, `OutsideSourceKind`), and `Messages/` with their holes |
-| `Tools/` | `ProcessRunner` and the script runners, `ScriptInterpreters`, `ToolEffectAttribute`, `EndsTurnAttribute` (with `Answer`, the name of the parameter that carries the person's words), `Listing/` (the workspace's walk and tree), `Processes/` (`ProcessTree`, a running program with all it started, waited for or stopped, and `ProcessSession`, the group it runs in outside Windows), `Git/` (`GitReads`, what keeps a git read to a read), `Answers/` (`AnswerBeside`, `AnswerKept` and `AnswerPart`, what the person reads of an answer said beside its call) and `Outcomes/` (`EffectNotAppliedException`, what a tool throws when it changed nothing) |
+| `Tools/` | `ProcessRunner` and the script runners, `ScriptInterpreters`, `ToolEffectAttribute`, `EndsTurnAttribute` (with `Answer`, the name of the parameter that carries the person's words), `Listing/` (the workspace's walk and tree), `Processes/` (`ProcessTree`, a running program with all it started, waited for or stopped, `ProcessSession`, the group it runs in outside Windows, `OutputRead`, one of its outputs read whole, and `Messages/`, the log's line on one that may still run), `Git/` (`GitReads`, what keeps a git read to a read), `Answers/` (`AnswerBeside`, `AnswerKept` and `AnswerPart`, what the person reads of an answer said beside its call) and `Outcomes/` (`EffectNotAppliedException`, what a tool throws when it changed nothing) |
 | `Prompts/` | `PromptFolder`, `PromptFileName` |
 | `Sessions/` | `TurnIdentity` |
 | `Drafts/` | `DraftProblem` |

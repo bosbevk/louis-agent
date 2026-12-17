@@ -10,6 +10,8 @@ namespace LouisAgent.Core.Tests.Agent.Audit;
 /// </summary>
 internal sealed class RecordingAuditSink : IAuditSink
 {
+    private readonly object _gate = new();
+
     /// <summary>Every tool call's record written, in order.</summary>
     public List<AuditEvent.ToolCall> Records { get; } = [];
 
@@ -49,14 +51,15 @@ internal sealed class RecordingAuditSink : IAuditSink
             if (decision.Decided == FailsDecision)
                 throw new AuditUnavailableException("the decision couldn't be written");
             OnDecision?.Invoke(decision);
-            Decisions.Add(decision);
+            lock (_gate) Decisions.Add(decision);
             return Task.CompletedTask;
         }
 
         if (record is not AuditEvent.ToolCall call) throw new ArgumentException("only a call or a decision here");
         if (call.Stage == Fails) throw new AuditUnavailableException("the record couldn't be written");
 
-        Records.Add(call);
+        // Two calls at once write from two threads, and a plain list can lose one of them.
+        lock (_gate) Records.Add(call);
         return Task.CompletedTask;
     }
 }

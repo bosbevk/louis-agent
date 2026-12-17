@@ -65,6 +65,7 @@ internal sealed class FaultyNetwork : IAsyncDisposable
     private volatile bool _losingWritersUpdates;
     private readonly TaskCompletionSource _released = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private volatile bool _gone;
+    private readonly TaskCompletionSource _heldCommandArrived = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
     /// <summary>Starts carrying connections to the server on a port of its own.</summary>
     private FaultyNetwork(MongoServerAddress server)
@@ -99,6 +100,9 @@ internal sealed class FaultyNetwork : IAsyncDisposable
         /// <summary>The find never reaches the server: the connection is cut as it is sent.</summary>
         Cut,
     }
+
+    /// <summary>Done once the command a test told the network to hold has arrived and is being held.</summary>
+    public Task HeldCommandArrived => _heldCommandArrived.Task;
 
     /// <summary>A network to the first server the address names, carrying every message as it is until told.</summary>
     public static FaultyNetwork To(MongoUrl url) => new(url.Server);
@@ -322,7 +326,12 @@ internal sealed class FaultyNetwork : IAsyncDisposable
     private byte[]? Sent(byte[] message)
     {
         if (_gone) return null;
-        if (TakeTheCommandToHold(message)) return Held;
+        if (TakeTheCommandToHold(message))
+        {
+            _heldCommandArrived.TrySetResult();
+            return Held;
+        }
+
         if (FaultOfTheFind(message) is { } failing) return failing == FindFault.Stalled ? Held : null;
         if (_losingWritersUpdates && IsCommand(message, "update", WriterDocument.Collection)) return null;
         if (!IsCommand(message, "insert", AuditLineDocument.Collection)) return message;

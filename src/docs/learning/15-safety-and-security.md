@@ -107,7 +107,8 @@ toolset.
 Failing shut. No identity, a cap of 0 or a cap that isn't a number all mean no door. The default is the old behaviour.
 
 A cap with a cheap memory. Counts per address per day, in memory, on one replica; a restart forgives the day. The
-model key's spend cap stays the real ceiling. The address is the first forwarded one, which the platform sets.
+model key's spend cap stays the real ceiling. The address is the connection's, which
+ASP.NET sets from the last forwarded one. The first one is whatever the caller wrote.
 
 The lesson: when a public door is needed, add a guard that admits one narrow thing and leaves the gate alone, rather
 than a flag that loosens the gate for everyone.

@@ -1,7 +1,9 @@
-namespace LouisAgent.Packs.Shell.IntegrationTests.Stopping;
+using System.Diagnostics;
+
+namespace LouisAgent.Testing.Stopping;
 
 /// <summary>A file a running program adds a line to every second, so a test sees whether it still runs.</summary>
-internal sealed class TickFile(string folder)
+public sealed class TickFile(string folder)
 {
     /// <summary>The file's name in the folder the program runs in.</summary>
     public const string Name = "ticks.txt";
@@ -18,10 +20,23 @@ internal sealed class TickFile(string folder)
     public static string BashLoop(int times) =>
         $"for i in $(seq 1 {times}); do echo tick >> {Name}; sleep 1; done";
 
-    /// <summary>Waits for the program's first tick.</summary>
-    public async Task WaitForFirstTickAsync()
+    /// <summary>A PowerShell loop that ticks this many times, a second apart.</summary>
+    public static string PowerShellLoop(int times) =>
+        $"1..{times} | ForEach-Object {{ Add-Content {Name} tick; Start-Sleep 1 }}";
+
+    /// <summary>A Python loop that ticks this many times, a second apart.</summary>
+    public static string PythonLoop(int times) =>
+        $"""
+         import time
+         for i in range({times}):
+             with open("{Name}", "a") as ticks: ticks.write("tick\n")
+             time.sleep(1)
+         """;
+
+    /// <summary>Waits for the program's first tick, longer than usual for one that is built first.</summary>
+    public async Task WaitForFirstTickAsync(TimeSpan? limit = null)
     {
-        using var late = new CancellationTokenSource(StartLimit);
+        using var late = new CancellationTokenSource(limit ?? StartLimit);
         while (Length == 0) await Task.Delay(TimeSpan.FromMilliseconds(50), late.Token);
     }
 
@@ -31,6 +46,19 @@ internal sealed class TickFile(string folder)
         long before = Length;
         await Task.Delay(Watched);
         return Length > before;
+    }
+
+    /// <summary>
+    /// Whether the program ticks no more within this long, for one that is stopped from another process, so a tick or
+    /// two may still come.
+    /// </summary>
+    public async Task<bool> StopsGrowingAsync(TimeSpan limit)
+    {
+        var watch = Stopwatch.StartNew();
+        while (await IsGrowingAsync())
+            if (watch.Elapsed > limit)
+                return false;
+        return true;
     }
 
     /// <summary>How much the program has written so far.</summary>

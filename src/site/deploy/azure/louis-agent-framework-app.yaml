@@ -43,7 +43,9 @@ properties:
           - name: OTEL_SERVICE_NAME
             value: louis-agent-site-framework
           # Container Apps ends https at its ingress, so the app reads the visitor's scheme from X-Forwarded-Proto,
-          # and a page's canonical address is https.
+          # and a page's canonical address is https. Orbi's daily cap needs it too: it makes the address the ingress saw
+          # the connection's, and without it every visitor shares one count. Set it only where a proxy adds that
+          # address, since with none in front a caller writes the header, and so picks the address they count under.
           - name: ASPNETCORE_FORWARDEDHEADERS_ENABLED
             value: 'true'
           # The model's key, both apps' one.

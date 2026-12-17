@@ -31,14 +31,17 @@ public sealed class SkillRunner(ScriptRun run, HostLimits limits)
     /// </summary>
     public static SkillRunner For(PythonRunner python, PowerShellRunner powerShell, BashRunner bash,
         HostLimits limits) =>
-        new((ScriptLanguage language, string script, string input, TimeSpan limit, out string? notInstalled) =>
-            language switch
-            {
-                ScriptLanguage.Python => python.RunScript(null, script, [], input, limit, out notInstalled),
-                ScriptLanguage.PowerShell => powerShell.RunScript(null, script, [], input, limit, out notInstalled),
-                ScriptLanguage.Bash => bash.RunScript(null, script, [], input, limit, strict: false, out notInstalled),
-                _ => throw new ArgumentOutOfRangeException(nameof(language), language, null)
-            }, limits);
+        new((ScriptLanguage language, string script, string input, TimeSpan limit, out string? notInstalled,
+            CancellationToken stop) => language switch
+        {
+            ScriptLanguage.Python => python.RunScript(null, script, [], input, limit, out notInstalled,
+                cancellationToken: stop),
+            ScriptLanguage.PowerShell => powerShell.RunScript(null, script, [], input, limit, out notInstalled,
+                cancellationToken: stop),
+            ScriptLanguage.Bash => bash.RunScript(null, script, [], input, limit, strict: false, out notInstalled,
+                cancellationToken: stop),
+            _ => throw new ArgumentOutOfRangeException(nameof(language), language, null)
+        }, limits);
 
     /// <summary>A runner whose scripts run in this workspace, with the interpreters the host was given.</summary>
     public static SkillRunner For(string workspaceRoot, ScriptInterpreters scripts, HostLimits limits) =>
@@ -46,10 +49,11 @@ public sealed class SkillRunner(ScriptRun run, HostLimits limits)
             new BashRunner(workspaceRoot, scripts), limits);
 
     /// <summary>What the skill's script answered to these arguments.</summary>
-    public SkillAnswer Run(Skill skill, JsonElement arguments)
+    /// <exception cref="OperationCanceledException">The script was stopped through its token.</exception>
+    public SkillAnswer Run(Skill skill, JsonElement arguments, CancellationToken cancellationToken = default)
     {
         var result = run(skill.Language, skill.Script, arguments.GetRawText(), limits.SkillScriptTimeout,
-            out string? notInstalled);
+            out string? notInstalled, cancellationToken);
         if (notInstalled is not null || result is null)
         {
             var missing = new ErrorWithReasonHoles(notInstalled ?? "");

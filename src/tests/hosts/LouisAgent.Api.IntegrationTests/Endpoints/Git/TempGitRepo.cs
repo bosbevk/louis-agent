@@ -26,7 +26,7 @@ internal sealed class TempGitRepo : IDisposable
         Git("config", "user.email", "test@example.com");
         Git("config", "user.name", "Test");
         Git("config", "commit.gpgsign", "false");
-        // No housekeeping in the background, which git starts by itself after a commit (FX212).
+        // No housekeeping in the background, which git starts by itself after a commit.
         Git("config", "maintenance.auto", "false");
         Git("config", "gc.auto", "0");
         Write("readme.md", "Hallo\n");
@@ -39,6 +39,15 @@ internal sealed class TempGitRepo : IDisposable
 
     /// <summary>Writes a file in the repository.</summary>
     public void Write(string name, string text) => File.WriteAllText(System.IO.Path.Combine(Path, name), text);
+
+    /// <summary>Writes a hook into the repository that runs these shell lines, and lets it run.</summary>
+    public void PlantHook(string name, string lines)
+    {
+        string hook = System.IO.Path.Combine(Path, ".git", "hooks", name);
+        File.WriteAllText(hook, $"#!/bin/sh\n{lines}\n");
+        if (!OperatingSystem.IsWindows())
+            File.SetUnixFileMode(hook, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+    }
 
     /// <summary>Runs git in the repository, with its arguments as a list, and hands back what it printed.</summary>
     public string Git(params string[] args)

@@ -53,6 +53,22 @@ writes no order of its own, and the accounts come before the key whatever order 
 the start-up stops before it listens, unless `Api:Auth` set to `off` says the API is open on purpose, which is logged as a
 warning. With a key, it adds `AgentKeyGate`, which asks the open door first.
 
+Open on purpose still means open to this machine only. With no key, every request must be made to `localhost` or a
+loopback address such as `127.0.0.1`, and one that names the page it comes from, in its `Origin`, must name a page this
+machine served; anything else gets a 403. The reason is the browser. A page on any site can point its own name at
+`127.0.0.1` and have a visitor's browser read and change files through an API left open there, which is called DNS
+rebinding. Such a read carries no `Origin` header, so the address the request was made to, its `Host`, is the one thing
+that shows it. It stops browsers, not programs: one on another machine can write any `Host` it likes, so an open API's
+port still stays on `127.0.0.1`. There is no setting for it, and both checks cover every path, `/health` and the web
+app's files too. An API that another machine or a container must reach is given a key.
+
+A browser names no `Origin` when a page only loads an address, as it does for a picture or a clicked link. The page
+can't read the answer, but the request could still start work, or tell the page whether a file is there. The browser
+does say how far away the page is, in `Sec-Fetch-Site`. So under `/v1` a request with no `Origin` that comes from
+another site is refused too, and a link on another site to such an address doesn't work; typing or pasting it does. The
+web app's pages and `/health` can still be loaded from another site, and a browser from before March 2023 may not send
+the header, so it gets through.
+
 The files and the pages are the site's (part 3). In the routes stage `Api()`'s part maps every route with
 `ApiMap.MapApi`, and the API's admin routes on the group that returns. A part whose routes sit beside the API's, as
 the evals', the budgets' and a site's own do through `Routes(…)`, is handed the same `/v1` group, made once, the first
@@ -211,9 +227,9 @@ The first is `shop-prices`, which takes Stats SA's two spreadsheets.
 
 A session runs in memory, held by `AgentSessions`. It runs one turn at a time, so a second message while one is
 running gets a `409`. A turn is cancelled by `POST /v1/sessions/{id}/cancel`, or by the client disconnecting. A
-cancelled turn stops the script, build or test run it is in within seconds. Any other tool that doesn't listen for the
-stop finishes first, such as a git command, a package added to a project or a skill's script, each within its own time
-limit, and the chat stays busy that long. A call stopped half way is recorded as unknown, since it may have changed
+cancelled turn stops the script, build or test run it is in within seconds, a skill's script too. Any other tool that
+doesn't listen for the stop finishes first, such as a git command or a package added to a project, each within its own
+time limit, and the chat stays busy that long. A call stopped half way is recorded as unknown, since it may have changed
 something, and the model is told to check before making it again. A client can leave while a subagent's work is still
 streaming, in the middle of one of the turn's steps. The turn is then cancelled and that step waited for, for as long as
 its tool takes, before the turn is saved and the chat takes its next message. Each refusal is logged with how long the running turn has gone on and whether it was already
@@ -232,7 +248,7 @@ chat up through `AgentSessions.GetAsync(id, caller)`, and a chat that isn't the 
 never was. What comes back is a `FoundSession`: the session, or nothing, or the reason a chat that is there can't be
 opened right now, which the route answers as a `503`. Who the chat answers to is read before anything else, so only
 its own caller ever learns that it is there. The unscoped lookup is private to `AgentSessions`, so a new route can't
-forget to ask. With `Api:Auth` off on purpose, every call has the operator's rights.
+forget to ask. With `Api:Auth` off on purpose, every call it lets in has the operator's rights.
 
 The audit record names whom the gate authenticated, never whom a request's body says it is. The gate marks on the
 request what it checked, and `SessionCaller.PrincipalOf` reads only those marks: a signed-in person, a cookie the
@@ -533,6 +549,12 @@ visitor opened, saying `cause` is for the host's own messages; each refusal is a
 
 Every path goes through core's `WorkspaceBoundary` and `SensitiveFiles` (`Guardrails/`). So the API keeps to the same
 boundary and secret-file rules as the agent itself. Git runs without a shell, with a 30-second timeout.
+The limit holds for what git starts too: a hook that leaves a program running can't keep the request waiting past it.
+The answer is then that git timed out, or that a program it started may still be running when one couldn't be stopped.
+The commit itself may have been made either way, so look at the log before making it again.
+
+A `GET` here only reads, so it stops when the client that asked has gone. A change never does. It finishes though nobody
+is waiting any more, because git killed half way through a change can leave the repository locked.
 
 The workspace is the agent's to write, so git there runs with no more rights than a child of the agent has. Every git
 call starts from `ProcessRunner.CreateStartInfo`, as the account the engine names for its children
@@ -566,6 +588,19 @@ A host may name some identities as open, with a cap: `Api:Door:Identities` (a li
 those identities, a few times a day from one address, counted across them all. The request is narrowed in code to the
 identity the door let in and its own toolsets, and it's tagged `open-door` on the ledger. The calls on that session
 pass, and past the cap the answer is a 429.
+
+What is counted is an opening the route could read, so only one sent as JSON. A page on another site can make a
+visitor's browser post plain text or a form here, but not JSON, which the browser asks this API's permission for first
+and doesn't get. So such a page can't use up a visitor's chats. An opening sent as JSON that is then refused, for a time
+zone nobody knows for example, still counts, which keeps a flood of failed ones under the same cap.
+
+The address counted is the connection's own, worked out in one place (`VisitorAddress`). Behind a proxy that would be
+the proxy's, so a host there sets `ASPNETCORE_FORWARDEDHEADERS_ENABLED`, as both sites in Azure do, and ASP.NET puts the
+last forwarded address, the one the proxy added, in its place. Nothing here reads the header itself, since everything
+before that last address is whatever the caller wrote. The switch belongs only where a proxy really is in front: without
+a proxy it lets any caller name an address, and behind one without the switch, all visitors share one count. One home on
+IPv6 has more addresses than could ever be counted, so its whole network, the first 64 bits, counts as one visitor. A
+connection with no address counts under one name shared by all such connections.
 
 When an admitted session's turn asks for another session (its `parent` tag) of an identity the door lists, that one
 counts as the same visitor's and is let in for them, so the visitor's window can carry on in it, with the secret of
@@ -668,7 +703,8 @@ and decides through a chat, whose routes keep the approval card and the ledger i
 `GET /v1/skills` lists the approved skills with an ETag, the tag of that list. A host that sends the tag it has back
 in `If-None-Match` gets a `304` and no body when nothing changed, which is how a host polls cheaply.
 `GET /v1/skills/drafts` lists the drafts waiting, `GET /v1/skills/drafts/{name}` reads one with its hash, and
-`POST /v1/skills/drafts` takes a draft to prove and keep, answering whether it was kept or what to fix.
+`POST /v1/skills/drafts` takes a draft to prove and keep, answering whether it was kept or what to fix, and whether its
+script was cut off, so the host that asked records that outcome as unknown.
 `POST /v1/skills/drafts/{name}/decide` approves, keeps or rejects a draft by the hash the person saw: `404` when there
 is no draft and `409` when it changed since. `GET /v1/skills/{name}/snapshot` hands back the files of the version a
 chat may run, the approved one or, with `?kept=` and its hash, only that version of a draft, and `404` when there is
@@ -701,7 +737,7 @@ written in the sessions API's snake case.
 | `Endpoints/Git/Branches/GitBranchesEndpoints.cs` | `GET /v1/git/branches`, `GET` and `DELETE /v1/git/branches/{name}`, `POST /v1/git/merge` |
 | `Endpoints/Git/GitRunner.cs`, `Output/` | The git runner, built by each git endpoint with the API's limits: as the engine's `ChildAccount` with the cleaned environment, every read through `ReadAsync` (`GitReads`), no shell, stopped after `Api:Limits:GitTimeout` (30 seconds by default), a diff with secret files' content dropped and cut at `Api:Limits:DiffCharacters` (500,000 by default); git's output parsed (`GitOutputParser` and its records) |
 | `Endpoints/Routing/` | `ApiMap` (the services and every route, the `/v1` group, the JSON 404, and `MapHostGroup`, the same group handed to a host for routes of its own through `MapLouisAgentHostGroup`, F142), `RouteAccess` and `WithAccess` (who may call a route), `AgentKeyGate` (the key check) |
-| `Endpoints/Routing/OpenDoor.cs`, `SessionHolding.cs`, `Config/OpenDoorOptions.cs` | The open door (part 16): who it lets in without a key, counted per address per day, what it learns of a session it didn't let in, and its two settings |
+| `Endpoints/Routing/OpenDoor.cs`, `SessionHolding.cs`, `Visitors/VisitorAddress.cs`, `Config/OpenDoorOptions.cs` | The open door (part 16): who it lets in without a key, counted per address per day, what it learns of a session it didn't let in, and its two settings |
 | `Endpoints/Answers/CreatedJson.cs` | A `201` with its `Location` and its JSON body |
 | `Endpoints/*/…Handlers.cs` | Each route's named handler beside its `…Endpoints.cs` (sessions, info, admin) |
 | `Messages/` | The API's own texts as enums (ADR 0009): errors, log lines, what the model reads (`ApiModelText`), what the user reads (`ApiUserText`, with the git tabs' answers in `ApiGitText` and approvals' in `ApiApprovalText`), and their holes |

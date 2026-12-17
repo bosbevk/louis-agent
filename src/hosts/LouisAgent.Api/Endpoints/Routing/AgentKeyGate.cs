@@ -1,7 +1,6 @@
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Api.Messages;
 using LouisAgent.Core.Guardrails.Auth;
-using LouisAgent.Core.Messages;
 
 namespace LouisAgent.Api.Endpoints.Routing;
 
@@ -25,17 +24,13 @@ internal static class AgentKeyGate
     }
 
     /// <summary>
-    /// With the key check off on purpose, every call is the operator's: each request is marked as if it brought the
-    /// key, so every chat answers to it, as every route does, and marked open mode, so the record names no one.
+    /// With the key check off on purpose, a call made to this machine is the operator's, marked as if it brought the
+    /// key and as open mode, so the record names no one. One made to another name, or shown by a browser to come from
+    /// another site's page, gets a 403, though such a page may still load a path outside <c>/v1</c>.
     /// </summary>
     public static WebApplication UseNoKey(this WebApplication app)
     {
-        app.Use((context, next) =>
-        {
-            MarkKeyed(context);
-            context.Items[OpenModeMark] = true;
-            return next(context);
-        });
+        app.Use(GuardWithoutKeyAsync);
         return app;
     }
 
@@ -46,6 +41,9 @@ internal static class AgentKeyGate
     /// </summary>
     internal static RouteAccess AccessFor(PathString path, Endpoint? endpoint) =>
         path.StartsWithSegments(ApiMap.Version) ? RouteAccessExtensions.AccessOf(endpoint) : RouteAccess.Open;
+
+    /// <summary>The header a browser says in how far away the page that makes a request is.</summary>
+    private const string FetchSiteHeader = "Sec-Fetch-Site";
 
     /// <summary>Where the gate marks a request that came with the key, which reaches every chat.</summary>
     private const string KeyedMark = "louis-agent.keyed";
@@ -67,6 +65,35 @@ internal static class AgentKeyGate
 
     /// <summary>Whether the key check was off for this request, so whoever called acts as the operator.</summary>
     internal static bool IsOpenMode(HttpContext context) => context.Items.ContainsKey(OpenModeMark);
+
+    /// <summary>Lets a call to this machine through as the operator's, or answers it with why not.</summary>
+    private static async Task GuardWithoutKeyAsync(HttpContext context, RequestDelegate next)
+    {
+        // Both are looked at: a site that points its own name at this machine reads with no origin, so only the host
+        // gives it away, and a page that calls this machine by its address is given away only by its origin.
+        var request = context.Request;
+        bool isAllowed = ThisMachine.IsHost(request.Host.Host) && ThisMachine.AllowsOrigins(request.Headers.Origin);
+
+        // A page that only loads an address names no origin. Its load is refused where it could start work; the web
+        // app's own pages may still be linked to from another site.
+        if (request.Path.StartsWithSegments(ApiMap.Version))
+        {
+            string[] fetchSites = request.Headers.GetCommaSeparatedValues(FetchSiteHeader);
+            isAllowed &= ThisMachine.AllowsLoad(request.Headers.Origin, fetchSites);
+        }
+
+        if (!isAllowed)
+        {
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            await context.Response.WriteAsJsonAsync(ApiErrors.Body(ApiErrorKind.Permission,
+                MessageText.Format(ApiUserText.OnlyThisMachine)));
+            return;
+        }
+
+        MarkKeyed(context);
+        context.Items[OpenModeMark] = true;
+        await next(context);
+    }
 
     /// <summary>Lets one call through, or answers it with why not.</summary>
     private static async Task GuardAsync(HttpContext context, RequestDelegate next, string apiKey, OpenDoor? door)

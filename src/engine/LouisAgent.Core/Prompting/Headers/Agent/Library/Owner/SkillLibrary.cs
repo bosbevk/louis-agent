@@ -302,7 +302,7 @@ public sealed class SkillLibrary : ISkillLibrary
 
     /// <inheritdoc />
     public Task<SkillAnswer> DraftAsync(SkillDraft draft, CancellationToken cancellationToken) =>
-        Task.FromResult(new SkillDrafting(this, _prover).Draft(draft));
+        Task.FromResult(new SkillDrafting(this, _prover).Draft(draft, cancellationToken));
 
     /// <inheritdoc />
     public Task<SkillDecisionStatus> ApproveAsync(string name, string? hash, CancellationToken cancellationToken) =>

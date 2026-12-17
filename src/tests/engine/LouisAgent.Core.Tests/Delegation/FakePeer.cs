@@ -33,7 +33,7 @@ internal static class FakePeer
 
     /// <summary>
     /// The same answer as a replay reports it: the same requests, but every one answered from the recording, so no
-    /// tokens and no cost (FX27).
+    /// tokens and no cost.
     /// </summary>
     public const string ReplayedAnswerStream = """
                                                event: message_start
@@ -65,7 +65,7 @@ internal static class FakePeer
 
     /// <summary>
     /// How the peer answers one request: sess_child created, a message answered with <paramref name="answer"/>, the
-    /// delete accepted; shared by a stub that plays more than one server (F127.3.2).
+    /// delete accepted; shared by a stub that plays more than one server.
     /// </summary>
     public static HttpResponseMessage Answer(HttpRequestMessage request, Func<HttpResponseMessage>? answer = null) =>
         request.Method.Method switch
@@ -80,7 +80,7 @@ internal static class FakePeer
             _ => new HttpResponseMessage(HttpStatusCode.NotFound)
         };
 
-    /// <summary>A reply that failed after some work: the API's error event carries what was charged (FX6).</summary>
+    /// <summary>A reply that failed after some work: the API's error event carries what was charged.</summary>
     public const string FailedStream = """
                                        event: error
                                        data: {"type":"error","error":{"type":"api_error","message":"the model refused"},"usage":{"input_tokens":500,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":50,"requests":2,"cost":0.002,"currency":"USD"}}
@@ -132,14 +132,21 @@ internal static class FakePeer
         };
     }
 
-    /// <summary>Creates the child, then never answers the message until cancelled; records the delete.</summary>
-    public sealed class SlowPeer : HttpMessageHandler
+    /// <summary>
+    /// Creates the child and answers its first messages, none unless a test says, then never answers another until
+    /// cancelled; records the delete.
+    /// </summary>
+    public sealed class SlowPeer(int answers = 0) : HttpMessageHandler
     {
+        /// <summary>How many messages it still answers.</summary>
+        private int _answersLeft = answers;
+
         /// <summary>Whether the child was deleted.</summary>
         public bool Deleted { get; private set; }
 
         /// <summary>
-        /// Creates the session, notes a delete, and waits on any message until the call is cancelled.
+        /// Creates the session, notes a delete, and waits on a message past the ones it answers until the call is
+        /// cancelled.
         /// </summary>
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,
             CancellationToken cancellationToken)
@@ -152,6 +159,9 @@ internal static class FakePeer
 
             if (request.RequestUri!.AbsolutePath == "/v1/sessions")
                 return Json(HttpStatusCode.Created, """{"session_id":"sess_child"}""");
+
+            // Asked what the child did, it says at once that it doesn't know; only a message is waited on.
+            if (request.Method == HttpMethod.Get || _answersLeft-- > 0) return Answer(request);
 
             await Task.Delay(Timeout.Infinite, cancellationToken);
             return new HttpResponseMessage(HttpStatusCode.OK);

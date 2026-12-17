@@ -1,5 +1,45 @@
 [
   {
+    "Id": "FX435",
+    "Name": "FX435 · The daily chat limit can't be dodged",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-17",
+    "Detail": "The limit on free chats now counts the address you really come from, so nobody gets more by making one up, or uses up someone else's."
+  },
+  {
+    "Id": "FX434",
+    "Name": "FX434 · Another website can't use up your free chats",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-17",
+    "Detail": "A page on another website could make your browser spend the free chats you have here for the day. Now it can't."
+  },
+  {
+    "Id": "FX433",
+    "Name": "FX433 · Stopping a chat stops the skill it was using",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-17",
+    "Detail": "When you stop an agent, a script one of its skills started now stops too, instead of running on for up to a minute."
+  },
+  {
+    "Id": "FX432",
+    "Name": "FX432 · The record no longer says a cut-off script ran",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-17",
+    "Detail": "When something an agent started runs out of time, the record of what it did now says nobody knows how far it got."
+  },
+  {
+    "Id": "FX431",
+    "Name": "FX431 · A website can't reach an agent you run at home",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-17",
+    "Detail": "An agent run on your own computer without a key now turns away other websites' pages, so none of them can use it through your browser."
+  },
+  {
     "Id": "FX430",
     "Name": "FX430 · A failed database read no longer stops every tool",
     "Status": "Done",

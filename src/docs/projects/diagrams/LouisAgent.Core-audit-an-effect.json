@@ -25,7 +25,7 @@
         "label": "it returns",
         "steps": [
           { "step": "reply", "from": "tool", "to": "audited", "text": "the result" },
-          { "step": "message", "from": "audited", "to": "sink", "text": "WriteAsync(ended: Ran, Flushed)" }
+          { "step": "message", "from": "audited", "to": "sink", "text": "ended: Ran, or Unknown if cut off" }
         ],
         "else": [
           {

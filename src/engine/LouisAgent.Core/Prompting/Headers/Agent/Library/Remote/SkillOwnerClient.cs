@@ -71,9 +71,7 @@ internal sealed class SkillOwnerClient(HttpClient http)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post,
             $"v1/skills/drafts/{Uri.EscapeDataString(name)}/decide")
-        {
-            Content = JsonContent.Create(decision)
-        };
+        { Content = JsonContent.Create(decision) };
         using var reply = await SendAsync(request, cancellationToken, HttpStatusCode.NotFound,
             HttpStatusCode.Conflict);
         return reply.StatusCode switch
@@ -121,7 +119,7 @@ internal sealed class SkillOwnerClient(HttpClient http)
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException &&
                                    !cancellationToken.IsCancellationRequested)
         {
-            throw Unreachable(ex.Message);
+            throw Unreachable(ex.Message, outcomeUnknown: !NeverConnected(ex));
         }
 
         if (reply.IsSuccessStatusCode || reply.StatusCode == HttpStatusCode.NotModified ||
@@ -129,18 +127,34 @@ internal sealed class SkillOwnerClient(HttpClient http)
             return reply;
 
         reply.Dispose();
-        throw Unreachable($"{(int)reply.StatusCode} {reply.ReasonPhrase}");
+        // A request turned away, for its key or its shape, did nothing; one the owner failed on may have.
+        throw Unreachable($"{(int)reply.StatusCode} {reply.ReasonPhrase}",
+            outcomeUnknown: reply.StatusCode >= HttpStatusCode.InternalServerError);
     }
+
+    /// <summary>Whether there was never a connection to send the request on, so the owner never saw it.</summary>
+    private static bool NeverConnected(Exception failure) =>
+        failure is HttpRequestException
+        {
+            HttpRequestError: HttpRequestError.NameResolutionError or HttpRequestError.ConnectionError
+            or HttpRequestError.SecureConnectionError
+        };
 
     /// <summary>The answer's body as this record; one that isn't is a refusal too.</summary>
     private static async Task<T> ReadAsync<T>(HttpResponseMessage reply, CancellationToken cancellationToken) =>
         await reply.Content.ReadFromJsonAsync<T>(SessionJson.SnakeCase, cancellationToken) ??
-        throw Unreachable(reply.ReasonPhrase ?? "");
+        throw Unreachable(reply.ReasonPhrase ?? "", outcomeUnknown: true);
 
-    /// <summary>The refusal for an owner that couldn't be reached, in words for the model.</summary>
-    private static SkillRefusedException Unreachable(string reason)
+    /// <summary>
+    /// The refusal for an owner that couldn't be reached, in words for the model, and whether it may have done what it
+    /// was asked all the same.
+    /// </summary>
+    private static SkillRefusedException Unreachable(string reason, bool outcomeUnknown)
     {
         var unreachable = new SkillsUnreachableHoles(reason);
-        return new SkillRefusedException(MessageText.Format(SkillToolMessage.SkillsUnreachable, unreachable));
+        return new SkillRefusedException(MessageText.Format(SkillToolMessage.SkillsUnreachable, unreachable))
+        {
+            OutcomeUnknown = outcomeUnknown
+        };
     }
 }

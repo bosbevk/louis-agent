@@ -1,6 +1,11 @@
 using LouisAgent.Abstractions.Tools;
 using LouisAgent.Abstractions.Tools.Scripts;
+using LouisAgent.Core.Audit.Records;
+using LouisAgent.Testing.Audit;
+using LouisAgent.Testing.Logging;
+using LouisAgent.Testing.Stopping;
 using Microsoft.Extensions.AI;
+using Microsoft.Extensions.Logging;
 
 namespace LouisAgent.Packs.Shell.IntegrationTests.Stopping;
 
@@ -48,35 +53,45 @@ public class RefusedKillTests
         }
     }
 
-    /// <summary>Past its time, the answer is that it may still be running, never that the script was killed.</summary>
+    /// <summary>
+    /// Past its time, the answer is that it may still be running, never that the script was killed, and the audit says
+    /// its outcome is unknown.
+    /// </summary>
     [Test]
     public async Task AScriptPastItsLimit_ThatCantBeKilled_SaysSo()
     {
+        var sink = new InMemoryAuditSink();
         var script = new AIFunctionArguments
         {
             ["script"] = StartsItAsRoot,
             ["timeoutSeconds"] = 3
         };
 
-        using var call = new StartedCall(Bash(), script);
+        using var call = new StartedCall(StartedCall.Audited(Bash(), sink), script);
         string answer = await call.AnswerInTimeAsync();
 
         Assert.That(answer, Does.Contain("It may still be running").And.Not.Contain("was killed"));
+        Assert.That(sink.Records.Select(record => record.Outcome),
+            Is.EqualTo(new AuditOutcome?[] { null, AuditOutcome.Unknown }));
         Assert.That(await _ticks.IsGrowingAsync(), Is.True, "the program was stopped, so nothing was refused");
     }
 
     /// <summary>
-    /// Stopped by its caller, the call still ends as stopped, so the audit says its outcome is unknown.
+    /// Stopped by its caller, the call still ends as stopped, and the log says the program may still be running, since
+    /// the call has no answer to say it in. The line names the program and never the script it ran.
     /// </summary>
     [Test]
-    public async Task AStoppedCall_WhoseScriptCantBeKilled_StillEndsAsStopped()
+    public async Task AStoppedCall_WhoseScriptCantBeKilled_StillEndsAsStopped_AndIsLogged()
     {
+        using var log = KeptLog.OfTheTools();
         var script = new AIFunctionArguments { ["script"] = StartsItAsRoot };
 
         using var call = new StartedCall(Bash(), script);
         await _ticks.WaitForFirstTickAsync();
 
         await call.AssertStopsAsync();
+        Assert.That(log.LinesFrom(LogLevel.Warning),
+            Has.One.Contains("may still be running").And.None.Contains("sudo"));
         Assert.That(await _ticks.IsGrowingAsync(), Is.True, "the program was stopped, so nothing was refused");
     }
 

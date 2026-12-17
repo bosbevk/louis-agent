@@ -1,4 +1,5 @@
 using LouisAgent.Abstractions.Tools;
+using LouisAgent.Abstractions.Tools.Outcomes;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Audit;
 using LouisAgent.Core.Agent.Replay;
@@ -77,6 +78,35 @@ public class ReplayIsAuditedTests
         {
             Assert.That(refusing.Runs, Is.Zero, "the tool was never reached");
             Assert.That(records, Is.EqualTo(new[] { playedBack }));
+        });
+    }
+
+    /// <summary>
+    /// An effect cut off on the live run is recorded there as unknown, and its replay is still recorded as played back,
+    /// handing on the same text.
+    /// </summary>
+    [Test]
+    public async Task AnEffectCutOffWhenRecorded_StillPlaysBack_WithTheSameText()
+    {
+        var sink = new RecordingAuditSink();
+        AIFunction cutOff = AIFunctionFactory.Create(() =>
+        {
+            EffectOutcome.ReportUnknown();
+            return "step 1 of 3 done";
+        }, "RunScript");
+        var audited = new AuditedTool(new RecordedTool(cutOff, _folder.Store), sink, AuditHashKey.Process,
+            new HostLimits(), TimeProvider.System);
+
+        object? live, replayed;
+        using (Flow(WebReplayMode.Record, model: false)) live = await audited.InvokeAsync(new AIFunctionArguments());
+        using (Flow(WebReplayMode.Replay, model: true)) replayed = await audited.InvokeAsync(new AIFunctionArguments());
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(sink.Records.Select(record => record.Outcome),
+                Is.EqualTo(new AuditOutcome?[] { null, AuditOutcome.Unknown, AuditOutcome.PlayedBack }));
+            Assert.That($"{live}", Is.EqualTo("step 1 of 3 done"));
+            Assert.That($"{replayed}", Is.EqualTo("step 1 of 3 done"));
         });
     }
 

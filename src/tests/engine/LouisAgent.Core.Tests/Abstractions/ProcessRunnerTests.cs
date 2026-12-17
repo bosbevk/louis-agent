@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using LouisAgent.Abstractions.Tools;
 
 namespace LouisAgent.Core.Tests.Abstractions;
@@ -103,6 +104,40 @@ public class ProcessRunnerTests
             Environment.SetEnvironmentVariable(setting, null);
         }
     }
+
+    /// <summary>A program whose two outputs are read apart has what it printed on each, exactly as it wrote it.</summary>
+    [Test]
+    public async Task AProgramReadApart_KeepsItsTwoOutputsApart()
+    {
+        var version = await ProcessRunner.RunApartAsync(Start("dotnet", "--version"), Timeout);
+        var missing = await ProcessRunner.RunApartAsync(Start("sort", "no-such-file.txt"), Timeout);
+
+        Assert.That((version.ExitCode, version.Error), Is.EqualTo((0, "")));
+        Assert.That(version.Output, Does.Match(@"^\d+\.\d+\S*\r?\n$"));
+        Assert.That(missing.ExitCode, Is.Not.Zero);
+        Assert.That(missing.Output, Is.Empty);
+        Assert.That(missing.Error.Trim(), Is.Not.Empty);
+    }
+
+    /// <summary>A program that couldn't start says so as an error, never as something it printed.</summary>
+    [Test]
+    public async Task AProgramReadApartThatCantStart_SaysSoAsItsError()
+    {
+        var result = await ProcessRunner.RunApartAsync(Start("no-such-program"), Timeout);
+
+        Assert.That((result.ExitCode, result.Output), Is.EqualTo((-1, "")));
+        Assert.That(result.Error, Does.StartWith("Error running no-such-program:"));
+    }
+
+    /// <summary>A run already stopped starts nothing, so even a program that doesn't exist gives no error.</summary>
+    [Test]
+    public void AProgramReadApart_AlreadyStopped_NeverStarts() =>
+        Assert.That(async () => await ProcessRunner.RunApartAsync(Start("no-such-program"), Timeout,
+            new CancellationToken(canceled: true)), Throws.InstanceOf<OperationCanceledException>());
+
+    /// <summary>The start of a program in the temp folder, as the host itself.</summary>
+    private static ProcessStartInfo Start(string program, params string[] arguments) =>
+        ProcessRunner.CreateStartInfo(program, arguments, Path.GetTempPath(), ChildAccount.Host);
 
     /// <summary>A program that prints its environment, on Windows and elsewhere.</summary>
     private static (string Program, string[] Arguments) EnvironmentPrinter() =>

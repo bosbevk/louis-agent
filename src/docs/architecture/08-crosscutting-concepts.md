@@ -42,7 +42,8 @@ signals, and the browser says what it is instead of passing itself off as a pers
 A host that serves the agent's tools over the network, the API or the MCP server over HTTP, fails closed. Without a
 key it refuses to start, unless its `Auth` setting (`Api:Auth`, `Mcp:Auth`) set to `off` says it may be open on purpose, and a key that is set is always
 checked. On a developer's machine these hosts are published on `127.0.0.1` only. The MCP server also refuses a request
-that a browser sends from another site's web page, with a key or without one.
+that a browser sends from another site's web page, with a key or without one, and an API with no key answers only
+requests made to this machine, and none under `/v1` that a browser says comes from another site.
 
 The web app renders markdown without raw HTML, and only allows http(s) and mailto links. And pushing stays with you:
 the web app never pushes (its commits and merges stay local), and the agent pushes only when you ask it to.

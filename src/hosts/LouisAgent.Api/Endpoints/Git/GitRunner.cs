@@ -45,47 +45,41 @@ internal sealed class GitRunner(ApiLimits limits)
     /// Runs a git read that runs no program the repository's configuration names; when git can't list them, the read
     /// doesn't run and says why.
     /// </summary>
-    internal async Task<GitResult> ReadAsync(AgentEngine engine, IEnumerable<string> args)
+    internal async Task<GitResult> ReadAsync(AgentEngine engine, IEnumerable<string> args,
+        CancellationToken cancellationToken = default)
     {
-        var listed = await RunAsync(engine, GitReads.DriverProgramListing, GitReads.Environment);
+        var listed = await RunAsync(engine, GitReads.DriverProgramListing, GitReads.Environment, cancellationToken);
         var unlisted = new GitConfigUnlistedHoles(listed.Error.Trim());
         if (!GitReads.ListedEveryKey(listed.ExitCode, listed.Output))
             return new GitResult(-1, "", MessageText.Format(ApiGitText.GitConfigUnlisted, unlisted));
 
         return await RunAsync(engine, [.. GitReads.Switches, .. GitReads.BlankEach(listed.Output), .. args],
-            GitReads.Environment);
+            GitReads.Environment, cancellationToken);
     }
 
     /// <summary>
     /// Runs git in the workspace and hands back its exit code and what it printed; a run that takes longer than the
-    /// host's wait is stopped and says so. A read goes through <see cref="ReadAsync"/>.
+    /// host's wait is stopped and says so, or that something may still be running. A read goes through
+    /// <see cref="ReadAsync"/>, and only a read is given a token, since a change stopped half way could leave the index
+    /// locked.
     /// </summary>
     internal async Task<GitResult> RunAsync(AgentEngine engine, IEnumerable<string> args,
-        IReadOnlyDictionary<string, string>? environment = null)
+        IReadOnlyDictionary<string, string>? environment = null, CancellationToken cancellationToken = default)
     {
         // As the account the agent's children run as, with no host setting: the workspace is theirs to write, so a
         // hook or a program it names runs with no more rights than they have. Non-ASCII paths are reported as-is.
         // stdout and stderr are kept apart: git prints warnings (e.g. about line endings) on stderr that would corrupt
         // the porcelain and diff output.
-        using var process = Process.Start(StartFor(engine, args, environment))!;
-        // Git reads nothing from the host: a hook that asks for input finds it already ended.
-        process.StandardInput.Close();
-        var output = process.StandardOutput.ReadToEndAsync();
-        var error = process.StandardError.ReadToEndAsync();
-        using var timeout = new CancellationTokenSource(limits.GitTimeout);
-        try
-        {
-            await process.WaitForExitAsync(timeout.Token);
-        }
-        catch (OperationCanceledException)
-        {
-            // Too slow: stop git and everything it started, and say how long it was given.
-            process.Kill(entireProcessTree: true);
-            var tooSlow = new GitTimedOutHoles((int)limits.GitTimeout.TotalSeconds);
-            return new GitResult(-1, "", MessageText.Format(ApiGitText.GitTimedOut, tooSlow));
-        }
+        var run = await ProcessRunner.RunApartAsync(StartFor(engine, args, environment), limits.GitTimeout,
+            cancellationToken);
+        if (!run.TimedOut && !run.MayStillRun) return new GitResult(run.ExitCode, run.Output, run.Error);
 
-        return new GitResult(process.ExitCode, await output, await error);
+        // Something may still run: the runner's own words say so, and the caller must hear it.
+        if (run.MayStillRun) return new GitResult(-1, "", run.Error);
+
+        // Stopped whole: the answer says how long git was given.
+        var tooSlow = new GitTimedOutHoles((int)limits.GitTimeout.TotalSeconds);
+        return new GitResult(-1, "", MessageText.Format(ApiGitText.GitTimedOut, tooSlow));
     }
 
     /// <summary>

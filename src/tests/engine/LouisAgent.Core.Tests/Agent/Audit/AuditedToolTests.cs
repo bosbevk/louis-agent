@@ -29,6 +29,9 @@ public class AuditedToolTests
     private static readonly ToolEffect Write = new(ReadOnly: false, Destructive: true, Idempotent: false,
         OpenWorld: false);
 
+    /// <summary>What a script printed, which its model reads whether it ended or was cut off.</summary>
+    private const string Printed = "step 1 of 3 done";
+
     private RecordingAuditSink _sink = null!;
     private int _runs;
 
@@ -138,6 +141,73 @@ public class AuditedToolTests
             Assert.That(_sink.Records.Last().Stage, Is.EqualTo(AuditStage.Ended));
             Assert.That(_sink.Records.Last().Outcome, Is.EqualTo(outcome));
         });
+    }
+
+    /// <summary>
+    /// A call that answers with text is recorded as ran, but an effect whose outcome was reported unknown is recorded
+    /// as unknown. A read changes nothing, so a report leaves it ran, and the model reads the same text each time.
+    /// </summary>
+    [TestCase(false, true, AuditOutcome.Unknown)]
+    [TestCase(false, false, AuditOutcome.Ran)]
+    [TestCase(true, true, AuditOutcome.Ran)]
+    public async Task ACallThatAnswers_EndsUnknown_OnlyWhenAnEffectReportedIt(bool readOnly, bool reports,
+        AuditOutcome outcome)
+    {
+        AIFunction tool = Tool("RunScript", readOnly ? Read : Write, () => CutOff(reports));
+
+        object? result = await Audited(tool).InvokeAsync(new());
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(_sink.Records.Last().Stage, Is.EqualTo(AuditStage.Ended));
+            Assert.That(_sink.Records.Last().Outcome, Is.EqualTo(outcome));
+            Assert.That(result?.ToString(), Is.EqualTo(Printed));
+        });
+    }
+
+    /// <summary>
+    /// Two effects run at once, as a round's calls may, and each has begun before the other ends: only the one whose
+    /// outcome was reported unknown is recorded as unknown.
+    /// </summary>
+    [Test]
+    public async Task OfTwoEffectsAtOnce_OnlyTheOneThatReported_IsUnknown()
+    {
+        using var bothRun = new Barrier(participantCount: 2);
+        AIFunction cutOff = Audited(Tool("CutOff", Write, () => Together(reports: true)));
+        AIFunction whole = Audited(Tool("Whole", Write, () => Together(reports: false)));
+
+        await Task.WhenAll(Task.Run(async () => await cutOff.InvokeAsync(new())),
+            Task.Run(async () => await whole.InvokeAsync(new())));
+
+        Assert.That((OutcomeOf("CutOff"), OutcomeOf("Whole")), Is.EqualTo((AuditOutcome.Unknown, AuditOutcome.Ran)));
+
+        string Together(bool reports)
+        {
+            Assert.That(bothRun.SignalAndWait(TimeSpan.FromSeconds(10)), Is.True, "the other effect never ran");
+            string answer = CutOff(reports);
+            bothRun.SignalAndWait(TimeSpan.FromSeconds(10));
+            return answer;
+        }
+    }
+
+    /// <summary>
+    /// An effect that calls another audited one has a line of its own: the inner call's report is the inner line's, and
+    /// the outer is unknown only when its own work was reported so.
+    /// </summary>
+    [TestCase(false, AuditOutcome.Ran)]
+    [TestCase(true, AuditOutcome.Unknown)]
+    public async Task AnEffectInsideAnother_ReportsForItsOwnLine(bool outerReports, AuditOutcome outer)
+    {
+        AIFunction inner = Audited(Tool("Inner", Write, () => CutOff(reports: true)));
+        AIFunction calls = Tool("Outer", Write, () =>
+        {
+            inner.InvokeAsync(new()).AsTask().GetAwaiter().GetResult();
+            return CutOff(outerReports);
+        });
+
+        await Audited(calls).InvokeAsync(new());
+
+        Assert.That((OutcomeOf("Inner"), OutcomeOf("Outer")), Is.EqualTo((AuditOutcome.Unknown, outer)));
     }
 
     /// <summary>
@@ -293,6 +363,17 @@ public class AuditedToolTests
             nameof(TimeoutException) => new TimeoutException("it took too long"),
             _ => new InvalidOperationException("it went wrong")
         };
+
+    /// <summary>Answers with what was printed, its outcome reported unknown first when it was cut off.</summary>
+    private static string CutOff(bool reports)
+    {
+        if (reports) EffectOutcome.ReportUnknown();
+        return Printed;
+    }
+
+    /// <summary>How the one call to this tool ended.</summary>
+    private AuditOutcome? OutcomeOf(string tool) =>
+        _sink.Records.Single(record => record.Tool == tool && record.Stage == AuditStage.Ended).Outcome;
 
     /// <summary>A tool that counts its runs.</summary>
     private string Counted()

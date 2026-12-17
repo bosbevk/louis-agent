@@ -2,11 +2,9 @@ using System.Net;
 using System.Net.Sockets;
 using LouisAgent.Abstractions.Tools;
 using LouisAgent.Abstractions.Tools.Scripts;
-using LouisAgent.Core.Agent.Audit;
-using LouisAgent.Core.Audit.Hashing;
 using LouisAgent.Core.Audit.Records;
-using LouisAgent.Core.Config.Limits;
 using LouisAgent.Testing.Audit;
+using LouisAgent.Testing.Stopping;
 using Microsoft.Extensions.AI;
 
 namespace LouisAgent.Packs.Shell.IntegrationTests.Stopping;
@@ -82,10 +80,7 @@ public class StoppedCallTests
     public async Task APowerShellScript_StopsWithItsCall()
     {
         var tools = new PowerShellTools(_root, new ScriptInterpreters());
-        var script = new AIFunctionArguments
-        {
-            ["script"] = $"1..{LongRun} | ForEach-Object {{ Add-Content {TickFile.Name} tick; Start-Sleep 1 }}"
-        };
+        var script = new AIFunctionArguments { ["script"] = TickFile.PowerShellLoop(LongRun) };
         Outside.Tool(new PowerShellRunner(_root, new ScriptInterpreters()).ResolveInterpreter() is not null,
             "PowerShell is not installed");
 
@@ -97,15 +92,7 @@ public class StoppedCallTests
     public async Task APythonProgram_StopsWithItsCall()
     {
         RequirePython();
-        var code = new AIFunctionArguments
-        {
-            ["code"] = $"""
-                        import time
-                        for i in range({LongRun}):
-                            with open("{TickFile.Name}", "a") as ticks: ticks.write("tick\n")
-                            time.sleep(1)
-                        """
-        };
+        var code = new AIFunctionArguments { ["code"] = TickFile.PythonLoop(LongRun) };
 
         await AssertTheProgramStops(Python(nameof(PythonTools.PythonRun), new ScriptInterpreters()), code);
     }
@@ -133,12 +120,68 @@ public class StoppedCallTests
     public async Task AStoppedScript_IsAuditedAsUnknown()
     {
         var sink = new InMemoryAuditSink();
-        var audited = (AIFunction)AuditedTool.Around(Bash(), sink, AuditHashKey.Process, new HostLimits(),
-            TimeProvider.System);
         var script = new AIFunctionArguments { ["script"] = TickFile.BashLoop(LongRun) };
 
-        await AssertTheProgramStops(audited, script);
+        await AssertTheProgramStops(StartedCall.Audited(Bash(), sink), script);
 
+        Assert.That(sink.Records.Select(record => record.Outcome),
+            Is.EqualTo(new AuditOutcome?[] { null, AuditOutcome.Unknown }));
+    }
+
+    /// <summary>
+    /// A script killed at its time limit may have changed something first, so its outcome is unknown, while the model
+    /// still reads that it was killed.
+    /// </summary>
+    [Test]
+    public async Task AScriptPastItsLimit_IsAuditedAsUnknown()
+    {
+        var sink = new InMemoryAuditSink();
+        var script = new AIFunctionArguments
+        {
+            ["script"] = TickFile.BashLoop(LongRun),
+            ["timeoutSeconds"] = 1
+        };
+
+        using var call = new StartedCall(StartedCall.Audited(Bash(), sink), script);
+        string answer = await call.AnswerInTimeAsync();
+
+        Assert.That(answer, Does.Contain("Script was still running after 1s and was killed."));
+        Assert.That(sink.Records.Select(record => record.Outcome),
+            Is.EqualTo(new AuditOutcome?[] { null, AuditOutcome.Unknown }));
+    }
+
+    /// <summary>
+    /// Making the virtual environment is the install's own work, so one cut off half way leaves the call unknown.
+    /// </summary>
+    [Test]
+    public async Task AnEnvironmentCutOffWhileItIsMade_IsAuditedAsUnknown()
+    {
+        // A Python that says its version and never finishes anything else.
+        string python = ProgramFile.Write(_root,
+            batch:
+            [
+                "if \"%~1\"==\"--version\" goto version",
+                "ping -n 60 127.0.0.1 > nul",
+                "exit /b 0",
+                ":version",
+                "echo Python 3.14.0",
+                "exit /b 0"
+            ],
+            shell: ["[ \"$1\" = --version ] || exec sleep 60", "echo Python 3.14.0"]);
+        var named = new ScriptInterpreters
+        {
+            PythonPath = python,
+            PythonVenv = Path.Combine(_root, "venv")
+        };
+        var tools = new PythonTools(_root, named) { EnvironmentLimit = TimeSpan.FromSeconds(1) };
+        var sink = new InMemoryAuditSink();
+        AIFunction install = StartedCall.FunctionOf(tools, nameof(PythonTools.PythonInstallPackages));
+        var packages = new AIFunctionArguments { ["packages"] = "six" };
+
+        using var call = new StartedCall(StartedCall.Audited(install, sink), packages);
+        string answer = await call.AnswerInTimeAsync();
+
+        Assert.That(answer, Does.Contain("virtual environment"));
         Assert.That(sink.Records.Select(record => record.Outcome),
             Is.EqualTo(new AuditOutcome?[] { null, AuditOutcome.Unknown }));
     }
@@ -173,7 +216,8 @@ public class StoppedCallTests
     [TestCase(nameof(PythonTools.PythonRun), "code")]
     public void ACallAlreadyStopped_StartsNoInterpreter(string tool, string parameter)
     {
-        string interpreter = WriteInterpreterThatLeavesAMark();
+        // An interpreter that only leaves a file where it was started.
+        string interpreter = ProgramFile.Write(_root, batch: ["echo started> started"], shell: ["touch started"]);
         var named = new ScriptInterpreters
         {
             PowerShellPath = interpreter,
@@ -189,17 +233,6 @@ public class StoppedCallTests
         Assert.That(async () => await function.InvokeAsync(script, new CancellationToken(canceled: true)),
             Throws.InstanceOf<OperationCanceledException>());
         Assert.That(File.Exists(Path.Combine(_root, "started")), Is.False);
-    }
-
-    /// <summary>An interpreter that only leaves a file where it was started, and where it is.</summary>
-    private string WriteInterpreterThatLeavesAMark()
-    {
-        bool windows = OperatingSystem.IsWindows();
-        string path = Path.Combine(_root, windows ? "interpreter.cmd" : "interpreter.sh");
-        File.WriteAllText(path, windows ? "@echo started> started\r\n" : "#!/bin/sh\ntouch started\n");
-        if (!OperatingSystem.IsWindows())
-            File.SetUnixFileMode(path, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
-        return path;
     }
 
     /// <summary>A script that ends by itself leaves what it detached running, as a build leaves its server.</summary>

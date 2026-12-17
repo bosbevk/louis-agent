@@ -17,13 +17,15 @@ internal sealed record GitStatusRead(StatusReply? Reply, JsonHttpResult<ApiError
     /// <summary>
     /// Asks git for the status and the branch; <paramref name="committed"/> names a commit just made.
     /// </summary>
-    public static async Task<GitStatusRead> ReadAsync(GitRunner git, AgentEngine engine, string? committed = null)
+    public static async Task<GitStatusRead> ReadAsync(GitRunner git, AgentEngine engine, string? committed = null,
+        CancellationToken cancellationToken = default)
     {
         var status = await git.ReadAsync(engine,
-            ["status", .. GitReads.NoSubmoduleWorkTrees, "--porcelain=v1", "-z", "--untracked-files=all"]);
+            ["status", .. GitReads.NoSubmoduleWorkTrees, "--porcelain=v1", "-z", "--untracked-files=all"],
+            cancellationToken);
         if (status.ExitCode != 0) return new GitStatusRead(null, GitError(status));
 
-        var branch = await git.ReadAsync(engine, ["rev-parse", "--abbrev-ref", "HEAD"]);
+        var branch = await git.ReadAsync(engine, ["rev-parse", "--abbrev-ref", "HEAD"], cancellationToken);
         string? name = branch.ExitCode == 0 ? branch.Output.Trim() : null;
         return new GitStatusRead(new StatusReply(name, ParseStatus(status.Output), committed), null);
     }

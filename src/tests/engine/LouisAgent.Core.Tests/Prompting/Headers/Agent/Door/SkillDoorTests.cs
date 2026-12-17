@@ -1,11 +1,7 @@
 using System.Text.Json;
-using LouisAgent.Abstractions.Tools;
-using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Prompting.Headers.Agent.Door;
 using LouisAgent.Core.Prompting.Headers.Agent.Library;
 using LouisAgent.Core.Prompting.Headers.Agent.Library.Owner;
-using LouisAgent.Core.Prompting.Headers.Agent.Running;
-using LouisAgent.Core.Prompting.Languages;
 using LouisAgent.Core.Tests.Prompting.Headers.Agent.Running;
 
 namespace LouisAgent.Core.Tests.Prompting.Headers.Agent.Door;
@@ -83,12 +79,8 @@ public class SkillDoorTests
             Does.Contain("reads its arguments as one JSON object from stdin"));
 
     /// <summary>The door over this test's skills, every script answering 2.</summary>
-    private SkillDoor Door() => new(SkillLibrary.Read(_skills, AnsweringRunner.Of("2")), new SkillRunner(
-        (ScriptLanguage _, string _, string _, TimeSpan _, out string? notInstalled) =>
-        {
-            notInstalled = null;
-            return new ProcessRunner.Result(0, "2", false);
-        }, new HostLimits()));
+    private SkillDoor Door() =>
+        new(SkillLibrary.Read(_skills, AnsweringRunner.Of("2")), AnsweringRunner.Of("2"));
 
     /// <summary>A good skill's folder, with its example.</summary>
     private void Skill(string folder)

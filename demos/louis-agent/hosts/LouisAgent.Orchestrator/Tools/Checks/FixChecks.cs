@@ -88,7 +88,8 @@ internal sealed class FixChecks(
         [Description("The API method, as in the error event (e.g. order-total).")]
         string method,
         [Description("The order id argument from the error event.")]
-        int orderId)
+        int orderId,
+        CancellationToken cancellationToken = default)
     {
         if (!methods.Contains(method))
         {
@@ -103,11 +104,19 @@ internal sealed class FixChecks(
         Directory.CreateDirectory(options.ReplayErrorsDirectory);
         var replayEnvironment = ReplayEnvironment(options);
         var run = ProcessRunner.Run("dotnet", ["run", "--project", options.ServiceProject, "--", method, order],
-            options.ServiceRoot, DotNetTimeout, account, environment: replayEnvironment);
+            options.ServiceRoot, DotNetTimeout, account, environment: replayEnvironment,
+            cancellationToken: cancellationToken);
+        return ReportReplay(run, $"{method} {order}");
+    }
+
+    /// <summary>Writes how a replay came out to the log and the comms log, and answers the model with it.</summary>
+    internal string ReportReplay(ProcessRunner.Result run, string request)
+    {
+        string check = $"{nameof(ReplayRequest)}({request})";
+        if (run.MayStillRun) return ReportStillRunning(run, check);
+
         string response = LastLine(run.Output, "200 ", "500 ") ?? ProcessRunner.Tail(run.Output, ResponseTail);
-        var responded = new ResultHoles(response);
-        Info(OrchestratorLogMessage.Result, responded);
-        comms.Check($"ReplayRequest({method} {orderId})", $"`{response.ReplaceLineEndings(" ")}`");
+        Report(check, response);
         return ExitCodeAnd(run, response);
     }
 
@@ -116,17 +125,44 @@ internal sealed class FixChecks(
                  "checked out. Returns the exit code and the end of the output with the pass/fail summary.")]
     // Runs the service's own build and tests, which can do more than this says.
     [ToolEffect(ReadOnly = false, Destructive = true, Idempotent = false, OpenWorld = true)]
-    public string RunServiceTests()
+    public string RunServiceTests(CancellationToken cancellationToken = default)
     {
         Info(OrchestratorLogMessage.RunningTests);
-        var run = ProcessRunner.Run("dotnet", ["test"], options.ServiceRoot, DotNetTimeout, account);
+        var run = ProcessRunner.Run("dotnet", ["test"], options.ServiceRoot, DotNetTimeout, account,
+            cancellationToken: cancellationToken);
+        return ReportTests(run);
+    }
+
+    /// <summary>Writes how a test run came out to the log and the comms log, and answers the model with it.</summary>
+    internal string ReportTests(ProcessRunner.Result run)
+    {
+        const string check = nameof(RunServiceTests);
+        if (run.MayStillRun) return ReportStillRunning(run, check);
+
         var exitCode = new ExitCodeHoles(run.ExitCode);
         string summary = LastLine(run.Output, "Passed!", "Failed!") ??
                          MessageText.Format(OrchestratorToolMessage.ExitCode, exitCode);
-        var summed = new ResultHoles(summary);
-        Info(OrchestratorLogMessage.Result, summed);
-        comms.Check("RunServiceTests", $"`{summary}`");
+        Report(check, summary);
         return ExitCodeAnd(run, ProcessRunner.Tail(run.Output, TestsTail));
+    }
+
+    /// <summary>
+    /// Reports a check whose program may still run by what the runner says of it. A line that program printed before it
+    /// hung would read as how the check came out.
+    /// </summary>
+    private string ReportStillRunning(ProcessRunner.Result run, string check)
+    {
+        string said = ProcessRunner.Tail(run.Output);
+        Report(check, said);
+        return ExitCodeAnd(run, said);
+    }
+
+    /// <summary>Writes a check's result to the log and, on one line, to the comms log.</summary>
+    private void Report(string check, string result)
+    {
+        var reported = new ResultHoles(result);
+        Info(OrchestratorLogMessage.Result, reported);
+        comms.Check(check, $"`{result.ReplaceLineEndings(" ")}`");
     }
 
     /// <summary>A process's result for the model: its exit code, whether it timed out, then its output.</summary>

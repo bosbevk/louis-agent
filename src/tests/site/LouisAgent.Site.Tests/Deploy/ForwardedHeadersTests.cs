@@ -1,15 +1,13 @@
 namespace LouisAgent.Site.Tests.Deploy;
 
 /// <summary>
-/// Both Azure apps read the scheme the visitor used from the proxy in front of them (FX68, Louis's screenshot:
-/// Google's "Error 400: redirect_uri_mismatch"). Container Apps ends https at its ingress and passes the request on as
-/// http, so without the forwarded headers the app told Google to send the person back to <c>http://…/signin-google</c>,
-/// which isn't the https address the Google client allows. ASP.NET Core's own switch turns the forwarded headers on.
+/// Both Azure apps turn on ASP.NET Core's own switch for the headers the proxy in front of them adds. Without it a
+/// sign-in sends the person back to an http address Google refuses, and every visitor shares one day's cap of chats.
 /// </summary>
 /// <remarks>Plain string checks on the file's lines, no regex (ADR 0057).</remarks>
 public class ForwardedHeadersTests
 {
-    /// <summary>The app's yaml sets the switch, and sets it on (Puls's app is not deployed since FX122).</summary>
+    /// <summary>The app's yaml sets the switch, and sets it on.</summary>
     [TestCase("louis-agent-app.yaml")]
     [TestCase("louis-agent-framework-app.yaml")]
     public void TheApp_ReadsTheForwardedScheme(string yaml)

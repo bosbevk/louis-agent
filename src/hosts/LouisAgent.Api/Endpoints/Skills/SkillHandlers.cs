@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text.Json;
 using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Tools.Outcomes;
 using LouisAgent.Api.Messages;
 using LouisAgent.Api.Messages.Holes.Approvals;
 using LouisAgent.Choices;
@@ -21,16 +22,20 @@ using LouisAgent.SessionStream.Wire.Replies.Skills.Library;
 using LouisAgent.SessionStream.Wire.Requests.Skills;
 using Microsoft.AspNetCore.Http.HttpResults;
 using ListAnswer = Microsoft.AspNetCore.Http.HttpResults.Results<
-    Microsoft.AspNetCore.Http.HttpResults.JsonHttpResult<LouisAgent.SessionStream.Wire.Replies.Skills.Library.SkillListReply>,
+    Microsoft.AspNetCore.Http.HttpResults.JsonHttpResult<
+        LouisAgent.SessionStream.Wire.Replies.Skills.Library.SkillListReply>,
     Microsoft.AspNetCore.Http.HttpResults.StatusCodeHttpResult>;
 using FilesAnswer = Microsoft.AspNetCore.Http.HttpResults.Results<
-    Microsoft.AspNetCore.Http.HttpResults.JsonHttpResult<LouisAgent.SessionStream.Wire.Replies.Skills.Library.SkillFilesReply>,
+    Microsoft.AspNetCore.Http.HttpResults.JsonHttpResult<
+        LouisAgent.SessionStream.Wire.Replies.Skills.Library.SkillFilesReply>,
     Microsoft.AspNetCore.Http.HttpResults.JsonHttpResult<LouisAgent.Api.Contracts.ApiError>>;
 using SeededAnswer = Microsoft.AspNetCore.Http.HttpResults.Results<
-    Microsoft.AspNetCore.Http.HttpResults.JsonHttpResult<LouisAgent.SessionStream.Wire.Replies.Skills.Library.SkillSeededReply>,
+    Microsoft.AspNetCore.Http.HttpResults.JsonHttpResult<
+        LouisAgent.SessionStream.Wire.Replies.Skills.Library.SkillSeededReply>,
     Microsoft.AspNetCore.Http.HttpResults.JsonHttpResult<LouisAgent.Api.Contracts.ApiError>>;
 using DecidedAnswer = Microsoft.AspNetCore.Http.HttpResults.Results<
-    Microsoft.AspNetCore.Http.HttpResults.JsonHttpResult<LouisAgent.SessionStream.Wire.Replies.Skills.Library.SkillDecidedReply>,
+    Microsoft.AspNetCore.Http.HttpResults.JsonHttpResult<
+        LouisAgent.SessionStream.Wire.Replies.Skills.Library.SkillDecidedReply>,
     Microsoft.AspNetCore.Http.HttpResults.JsonHttpResult<LouisAgent.Api.Contracts.ApiError>>;
 
 namespace LouisAgent.Api.Endpoints.Skills;
@@ -104,8 +109,10 @@ internal sealed class SkillHandlers
     public async Task<JsonHttpResult<SkillDraftedReply>> Draft(SkillDraftRequest request, AgentEngine engine,
         CancellationToken cancellationToken)
     {
+        // The host that asked keeps the audit of this draft, so it is told when the example was cut off here.
+        using var effect = EffectOutcome.Watch();
         var answer = await engine.Skills.DraftAsync(SkillDraft.Of(request), cancellationToken);
-        var drafted = new SkillDraftedReply(answer.Succeeded, answer.Text);
+        var drafted = new SkillDraftedReply(answer.Succeeded, answer.Text) { OutcomeUnknown = effect.IsUnknown };
         return TypedResults.Json(drafted, SessionJson.SnakeCase);
     }
 
