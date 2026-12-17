@@ -844,7 +844,8 @@ What became of a call follows one rule, `CallOutcome`. A read that returns ran, 
 cancelled was cancelled. An effect that returns ran, unless the code that cut it off reported its outcome unknown. A
 script killed at its time limit still answers, so the model can read what it printed, and nobody knows how far it got.
 So the process runner calls `EffectOutcome.ReportUnknown()`, as an ask of another agent does at its own limit, and the
-audit's wrapper, which listens around each call, records unknown while the model reads the same text. An effect that
+audit's wrapper, which listens around each call, records unknown while the model reads the same text. Finding out which
+Python or PowerShell is there comes before the work and changes nothing, so a slow look-up doesn't count. An effect that
 throws, times out or is cancelled is *unknown*, since it may have acted before it stopped, unless the tool threw
 `EffectNotAppliedException`, which a tool throws only before it has done anything, and then it failed. When an effect's end can't be written, the model reads that the
 outcome is unknown and that the call must not be repeated before its state is checked; when a read's end can't be

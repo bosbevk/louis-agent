@@ -3,8 +3,8 @@ using LouisAgent.Abstractions.Logging;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Tools;
 using LouisAgent.Abstractions.Tools.Git;
+using LouisAgent.Abstractions.Tools.Outcomes;
 using LouisAgent.Core.Logging;
-using LouisAgent.Core.Messages;
 using LouisAgent.Orchestrator.Messages;
 using LouisAgent.Orchestrator.Messages.Holes.BackToMain;
 using LouisAgent.Orchestrator.Messages.Holes.Checks;
@@ -25,7 +25,9 @@ namespace LouisAgent.Orchestrator.Tools;
 internal sealed class ServiceRepository(OrchestratorOptions options, ChildAccount account)
 {
     private static readonly ILogger Log = AgentLogging.For<ServiceRepository>();
-    private static readonly TimeSpan GitTimeout = TimeSpan.FromSeconds(30);
+
+    /// <summary>How long one git command may take.</summary>
+    internal TimeSpan GitLimit { get; init; } = TimeSpan.FromSeconds(30);
 
     /// <summary>The exit code of a read that didn't run, which no check takes for git's own answer.</summary>
     private const int NotRun = -1;
@@ -105,8 +107,10 @@ internal sealed class ServiceRepository(OrchestratorOptions options, ChildAccoun
         string status = Status();
         Check(OrchestratorToolMessage.CheckWorkingTreeClean, null, status.Length == 0, status.ReplaceLineEndings(", "));
 
-        report.AppendLine(Read(["show", .. GitReads.NoDiffPrograms, "--no-patch",
-            "--format=author: %an <%ae>%nmessage: %s", commit]).Output.Trim());
+        report.AppendLine(Read([
+            "show", .. GitReads.NoDiffPrograms, "--no-patch",
+            "--format=author: %an <%ae>%nmessage: %s", commit
+        ]).Output.Trim());
         return Finish();
 
         (string, bool) Finish() => (report.AppendLine(ok ? "VERIFIED" : "NOT VERIFIED").ToString(), ok);
@@ -141,6 +145,8 @@ internal sealed class ServiceRepository(OrchestratorOptions options, ChildAccoun
     /// </summary>
     private ProcessRunner.Result Read(params string[] args)
     {
+        // Watched apart from the call: a read changes nothing, so one cut off says nothing of how far the call got.
+        using var read = EffectOutcome.Watch();
         var listed = Run(GitReads.DriverProgramListing, GitReads.Environment);
         if (listed.TimedOut || !GitReads.ListedEveryKey(listed.ExitCode, listed.Output))
         {
@@ -158,5 +164,5 @@ internal sealed class ServiceRepository(OrchestratorOptions options, ChildAccoun
 
     /// <summary>Runs git in the service's repository, as the orchestrator's own user.</summary>
     private ProcessRunner.Result Run(IEnumerable<string> args, IReadOnlyDictionary<string, string>? environment) =>
-        ProcessRunner.Run("git", args, options.ServiceRoot, GitTimeout, account, environment: environment);
+        ProcessRunner.Run("git", args, options.ServiceRoot, GitLimit, account, environment: environment);
 }

@@ -158,7 +158,9 @@ failure.
 
 A tool with a time limit of its own usually answers at the limit with a text, and an answer is recorded as ran. A
 program run through `ProcessRunner` is covered: the runner reports the outcome unknown when it stops one. When your tool
-cuts its effect off any other way, call `EffectOutcome.ReportUnknown()`, from the same namespace, before it answers.
+cuts its effect off any other way, call `EffectOutcome.ReportUnknown()`, from the same namespace, before it answers. When
+it first runs a program only to look something up, put a `using` of `EffectOutcome.Watch()` around that look-up alone, so
+one cut off doesn't count against the call. Never do it around a program that changes something.
 
 `ParallelSafe`, on the toolset in step 4, answers a different question: whether a round's calls may run at once. It
 says nothing about what a tool does to the world, and no code reads one from the other.

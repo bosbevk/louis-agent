@@ -109,7 +109,10 @@ then says nothing was done. Its message is what the model reads, as with any fai
 The other way round, a tool may answer with text though its effect was cut off, as a script killed at its time limit
 does. The code that cut it off calls `EffectOutcome.ReportUnknown()`, beside that exception, and the call is recorded
 as unknown. The report goes to whoever watches the call, the engine's audit, and not to the model, so no tool's text or
-signature says it. With nobody watching, as in a program of someone else's, it does nothing.
+signature says it. With nobody watching, as in a program of someone else's, it does nothing. A look-up on the way to the
+work, such as a script runner asking an interpreter its version, listens for itself with `EffectOutcome.Watch()`, so one
+cut off says nothing of the call. The Python look-up also switches off the Windows install manager's automatic install,
+since asking for a version must never install one.
 
 One more shared rule is about what the model reads rather than what a tool may touch. A page, a search's results,
 another agent's answer or a tool's result is text from outside, and `OutsideText` frames it: an opening line that

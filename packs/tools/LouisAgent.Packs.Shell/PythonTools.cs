@@ -45,6 +45,9 @@ public sealed partial class PythonTools
     /// <summary>How long making the environment or an install may take.</summary>
     private static readonly TimeSpan InstallTimeout = TimeSpan.FromMinutes(5);
 
+    /// <summary>How long making the environment alone may take.</summary>
+    internal TimeSpan EnvironmentLimit { get; init; } = InstallTimeout;
+
     /// <summary>How long listing the environment's packages may take.</summary>
     private static readonly TimeSpan ListTimeout = TimeSpan.FromMinutes(1);
 
@@ -182,7 +185,7 @@ public sealed partial class PythonTools
 
         Directory.CreateDirectory(Path.GetDirectoryName(_runner.VenvDirectory)!);
         var result = ProcessRunner.Run(python.FileName, [.. python.PrefixArgs, "-m", "venv", _runner.VenvDirectory],
-            _runner.WorkingDirectory, InstallTimeout, _runner.Account, environment: PythonRunner.PythonEnvironment);
+            _runner.WorkingDirectory, EnvironmentLimit, _runner.Account, environment: PythonRunner.PythonEnvironment);
         var notMade = new VenvNotCreatedHoles(_runner.VenvDirectory, ProcessRunner.Tail(result.Output));
         if (result.ExitCode != 0 || !File.Exists(_runner.VenvPython))
             return MessageText.Format(ShellToolMessage.VenvNotCreated, notMade);

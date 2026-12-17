@@ -150,6 +150,42 @@ public class StoppedCallTests
             Is.EqualTo(new AuditOutcome?[] { null, AuditOutcome.Unknown }));
     }
 
+    /// <summary>
+    /// Making the virtual environment is the install's own work, so one cut off half way leaves the call unknown.
+    /// </summary>
+    [Test]
+    public async Task AnEnvironmentCutOffWhileItIsMade_IsAuditedAsUnknown()
+    {
+        // A Python that says its version and never finishes anything else.
+        string python = ProgramFile.Write(_root,
+            batch:
+            [
+                "if \"%~1\"==\"--version\" goto version",
+                "ping -n 60 127.0.0.1 > nul",
+                "exit /b 0",
+                ":version",
+                "echo Python 3.14.0",
+                "exit /b 0"
+            ],
+            shell: ["[ \"$1\" = --version ] || exec sleep 60", "echo Python 3.14.0"]);
+        var named = new ScriptInterpreters
+        {
+            PythonPath = python,
+            PythonVenv = Path.Combine(_root, "venv")
+        };
+        var tools = new PythonTools(_root, named) { EnvironmentLimit = TimeSpan.FromSeconds(1) };
+        var sink = new InMemoryAuditSink();
+        AIFunction install = StartedCall.FunctionOf(tools, nameof(PythonTools.PythonInstallPackages));
+        var packages = new AIFunctionArguments { ["packages"] = "six" };
+
+        using var call = new StartedCall(StartedCall.Audited(install, sink), packages);
+        string answer = await call.AnswerInTimeAsync();
+
+        Assert.That(answer, Does.Contain("virtual environment"));
+        Assert.That(sink.Records.Select(record => record.Outcome),
+            Is.EqualTo(new AuditOutcome?[] { null, AuditOutcome.Unknown }));
+    }
+
     /// <summary>A call stopped before it ran starts no script.</summary>
     [Test]
     public void ACallAlreadyStopped_StartsNoScript()
@@ -180,7 +216,8 @@ public class StoppedCallTests
     [TestCase(nameof(PythonTools.PythonRun), "code")]
     public void ACallAlreadyStopped_StartsNoInterpreter(string tool, string parameter)
     {
-        string interpreter = WriteInterpreterThatLeavesAMark();
+        // An interpreter that only leaves a file where it was started.
+        string interpreter = ProgramFile.Write(_root, batch: ["echo started> started"], shell: ["touch started"]);
         var named = new ScriptInterpreters
         {
             PowerShellPath = interpreter,
@@ -196,17 +233,6 @@ public class StoppedCallTests
         Assert.That(async () => await function.InvokeAsync(script, new CancellationToken(canceled: true)),
             Throws.InstanceOf<OperationCanceledException>());
         Assert.That(File.Exists(Path.Combine(_root, "started")), Is.False);
-    }
-
-    /// <summary>An interpreter that only leaves a file where it was started, and where it is.</summary>
-    private string WriteInterpreterThatLeavesAMark()
-    {
-        bool windows = OperatingSystem.IsWindows();
-        string path = Path.Combine(_root, windows ? "interpreter.cmd" : "interpreter.sh");
-        File.WriteAllText(path, windows ? "@echo started> started\r\n" : "#!/bin/sh\ntouch started\n");
-        if (!OperatingSystem.IsWindows())
-            File.SetUnixFileMode(path, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
-        return path;
     }
 
     /// <summary>A script that ends by itself leaves what it detached running, as a build leaves its server.</summary>
