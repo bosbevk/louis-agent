@@ -15,7 +15,7 @@ namespace LouisAgent.Core.Mcp.Tools;
 /// </summary>
 internal static class ServerToolFailure
 {
-    /// <summary>What a call that got no answer came to.</summary>
+    /// <summary>What a call that gave no result came to.</summary>
     public static Exception Of(Exception failure, string tool) =>
         failure is ServerNotReachedException ? NotRun(failure, tool) : MayHaveRun(failure, tool);
 

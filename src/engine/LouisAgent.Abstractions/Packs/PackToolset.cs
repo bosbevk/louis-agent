@@ -8,7 +8,7 @@ namespace LouisAgent.Abstractions.Packs;
 /// A toolset a pack offers: its name, what it's for, the settings it still needs, and how to build its tools.
 /// </summary>
 /// <param name="Skill">
-/// The name of the built-in skill the toolset always loads, which tells the model how to use its tools (F97.1);
+/// The name of the built-in skill the toolset always loads, which tells the model how to use its tools;
 /// <see cref="SkillFile"/> gives where it sits among the pack's prompts. Null when it loads none.
 /// </param>
 /// <param name="ToolTypes">The tool classes, so the catalogue can name their tools without building them.</param>

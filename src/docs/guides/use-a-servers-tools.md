@@ -63,7 +63,9 @@ McpServers:Servers:gate:Hash isn't set. Read in the log what the server gate say
 
 Below that line is everything the server says of each tool you named: its titles, its description, what it takes and
 gives, and its hints. Read it as if a stranger wrote it, since the model will read every word. Look for text that gives
-the agent orders, and for characters shown as numbers, such as `[U+200B]`, which are ones you wouldn't have seen.
+the agent orders, and for characters shown as numbers, such as `[U+200B]`, which are ones you wouldn't have seen. A
+description is logged on one line, so a change in its spaces or line ends alone gives a new hash and the same words in
+the log.
 
 ## 4. Copy the hash
 
@@ -123,7 +125,7 @@ Take care with a policy that runs whatever it doesn't name. It runs a server's t
 | "hasn't answered since this host started" | The server is off, or its address is wrong | Start it. It is asked again every 30 seconds, and joins the next chat on an API host |
 | "hasn't answered since" and a time | It worked and went silent. Its tools stay, and a call to it says it couldn't be reached | Start it. Nothing else |
 | "isn't set", or "aren't the ones … was set for" | No hash, or the server's words changed | Read the log again, copy the new hash, start the host again |
-| "which the server … doesn't list" | A tool you named isn't there | Fix the name in `Tools`, or update the server |
+| "which the server … doesn't list" | A tool you named isn't there, or the server declares its headers wrongly, and MCP has a client leave such a tool out | Fix the name in `Tools`, or update the server |
 
 A host with one engine for its whole run, the console or Rider's, has the servers that answered at its start. One that
 comes later joins at the next start.
@@ -133,6 +135,10 @@ comes later joins at the next start.
 The agent is told one of three things. The tool says it failed, in its own words. Or the tool was **not run**, because
 the server was never reached. Or it **may or may not have run**, and then the agent is told to check before it calls
 again and to tell the person. For a tool that acts on the world, say in the agent's voice how it can check.
+
+A chat that was already open keeps its tools, so it can still call one the server has since taken away. That usually
+ends as "may or may not have run" too, since the server's own error doesn't prove that nothing happened. The log has the
+reason at Debug, and a new chat doesn't get the tool once the changed list was seen.
 
 ## Check it
 

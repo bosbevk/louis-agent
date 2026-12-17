@@ -48,8 +48,7 @@ public class PackConvertibilityTests
 
     /// <summary>
     /// Our engine and its model providers, which no pack may reference: a tool that needs a model takes Microsoft's
-    /// <c>IChatClient</c> instead, so anyone can use the tool with their own model (ADR 0028, Louis's pick of three,
-    /// 2026-11-23, over an interface of our own and over waiting until a tool needs one).
+    /// <c>IChatClient</c> instead, so anyone can use the tool with their own model (ADR 0028).
     /// </summary>
     private static readonly string[] EngineProjects =
         ["LouisAgent.Core", "LouisAgent.Core.Anthropic", "LouisAgent.Core.Ollama", "LouisAgent.Core.OpenAi"];

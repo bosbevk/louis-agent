@@ -2,12 +2,13 @@ using LouisAgent.Core.Mcp.Connecting;
 using LouisAgent.Core.Mcp.Tests.Servers;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Time.Testing;
+using ModelContextProtocol;
 using ModelContextProtocol.Protocol;
 
 namespace LouisAgent.Core.Mcp.Tests.Tools.Endings;
 
 /// <summary>
-/// A call that left and got no answer is told as one that may have run, whatever went wrong after it, and the server
+/// A call that left and gave no result is told as one that may have run, whatever went wrong after it, and the server
 /// counts one call. It is never told as one that didn't run, which would have the model make it again.
 /// </summary>
 public class MayHaveRunTests
@@ -159,6 +160,22 @@ public class MayHaveRunTests
         });
 
         AssertOneCallThatMayHaveRun(await CallsEnd.OfAsync(_connection));
+    }
+
+    /// <summary>
+    /// A server that answers the call with an error of its own. It sends the same code for a tool it doesn't have and
+    /// for one that acted first, so the code never means that the tool didn't run.
+    /// </summary>
+    [Test]
+    public async Task AServerThatAnswersWithAnError()
+    {
+        _server.Answers = (_, _) => throw new McpProtocolException("Unknown tool: 'turn' at 10.1.2.3",
+            McpErrorCode.InvalidParams);
+
+        CallsEnd end = await CallsEnd.OfAsync(_connection);
+
+        AssertOneCallThatMayHaveRun(end);
+        Assert.That(_server.Calls, Has.Count.EqualTo(1));
     }
 
     /// <summary>

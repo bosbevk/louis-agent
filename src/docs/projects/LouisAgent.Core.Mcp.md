@@ -108,7 +108,8 @@ tools out with no policy in front of them.
 
 There is one HTTP client for each server, kept as long as the host runs. It goes to the address in the settings and
 nowhere else: redirects, proxies and cookies are off, and a handler under the client refuses any other address. A reply
-past 1 MB is cut off. The goodbye that ends a session waits no longer than the connect limit.
+past 1 MB is stopped, and the call or the list it answers fails with none of it passed on. The goodbye that ends a
+session waits no longer than the connect limit.
 
 A client that fails is let go and the next call opens another, so a server that restarts serves an open chat again.
 Nobody who was still using the old one is cut off: it ends after its last user has left.
@@ -137,11 +138,14 @@ A failure has three forms, because a call to another machine has three endings: 
 |---|---|---|
 | The tool says it failed | Its own words, cut to the host's limit for a result, then framed | Unknown |
 | No connection was ever made | The tool was NOT run | Failed |
-| Anything else: the connection was lost, the reply was too large, the time ran out, or the server wanted another round | It may or may not have run, so check before calling again, and tell the person | Unknown |
+| Anything else: the connection was lost, the reply was too large, the time ran out, the server answered with an error of its own, or it wanted another round | It may or may not have run, so check before calling again, and tell the person | Unknown |
 
 "Not run" is the dangerous one to get wrong, since the model may then make the call again. Only the handler under every
 request may say it, and only for a message that no connection was made for and not a byte of which was handed over. Any
 doubt is told as "may or may not have run".
+
+A server's own error, such as "unknown tool", is a doubt too. A server may send the same error before its tool ran or
+after, so the error never counts as "not run", and its text isn't given to the model.
 
 Each of them is thrown, not handed back, since only a thrown failure is marked as one for the model and on the record.
 
@@ -164,8 +168,8 @@ Each of them is thrown, not handed back, since only a thrown failure is marked a
 | `Tools/` | `ServerTool`, its effect, its answer and its failures |
 | `Messages/` | Every text: errors and reasons, log lines, and what the model reads |
 
-The package gives a product five public things: `AddMcpServers()`, the three settings classes, `ServerToolName` and
-`ServerToolsHash`.
+A product uses `AddMcpServers()`, the three settings classes, `ServerToolName` and `ServerToolsHash`. The message texts
+are public too.
 
 ## Configuration
 
@@ -202,7 +206,7 @@ clock the test moves. `HostsWaitForServersTests` holds that no host opens a chat
 
 It speaks HTTP only. A server started as a child process over stdio isn't supported, and neither are a server's
 resources and prompts. A connection carries no key or certificate of its own, so a server that asks for one can't be
-used. The four limits of time and the reply's size hold for every server alike.
+used. The five limits of time and the reply's size hold for every server alike.
 
 An engine that a test or a program builds by hand has no approval policy unless it names one with `WithApprovals`. Don't
 give such an engine a server's tools.

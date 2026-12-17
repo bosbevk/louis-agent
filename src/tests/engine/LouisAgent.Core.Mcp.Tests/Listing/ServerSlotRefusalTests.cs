@@ -15,6 +15,10 @@ public class ServerSlotRefusalTests
     /// <summary>The key a person names the tools under.</summary>
     private const string ToolsKey = "McpServers:Servers:gate:Tools";
 
+    /// <summary>What follows the names of tools the server's list doesn't give.</summary>
+    private const string NotListedEnding =
+        "which the server gate doesn't list, or lists in a way MCP has a client leave out";
+
     /// <summary>With no hash set, it names the key and the hash to copy.</summary>
     [Test]
     public async Task NoHash_IsRefused_WithTheKeyAndTheHash()
@@ -73,8 +77,8 @@ public class ServerSlotRefusalTests
         AssertOff(gate);
         Assert.Multiple(() =>
         {
-            Assert.That(gate.Words, Is.EqualTo($"{ToolsKey} names turn, which the server gate doesn't list"));
-            Assert.That(bare.Words, Is.EqualTo($"{ToolsKey} names turn, look, which the server gate doesn't list"));
+            Assert.That(gate.Words, Is.EqualTo($"{ToolsKey} names turn, {NotListedEnding}"));
+            Assert.That(bare.Words, Is.EqualTo($"{ToolsKey} names turn, look, {NotListedEnding}"));
         });
     }
 

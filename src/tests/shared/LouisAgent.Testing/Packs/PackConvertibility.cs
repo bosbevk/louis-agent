@@ -12,7 +12,7 @@ namespace LouisAgent.Testing.Packs;
 
 /// <summary>
 /// Every way a pack breaks the rule that packs stay convertible to an MCP server (ADR 0028), one line each; empty when
-/// it is convertible. Shared by every demo's tests (F106.3.2), so each catalogue holds every pack it loads to it.
+/// it is convertible. Shared by every demo's tests, so each catalogue holds every pack it loads to it.
 /// </summary>
 /// <remarks>
 /// It sees shapes, not behaviour: each tool's function is built as the engine builds it (from the tool type, so no
@@ -121,7 +121,7 @@ public static partial class PackConvertibility
         foreach (string identity in identities)
         {
             // A whole word, case ignored: "demonstrate" is not "Demo". A part of a web address, between slashes, is a
-            // page and not the agent: "/framework/packs" doesn't name the identity framework (F166.4).
+            // page and not the agent: "/framework/packs" doesn't name the identity framework.
             var names = new Regex($@"(?<!/)\b{Regex.Escape(identity)}\b(?!/)", RegexOptions.IgnoreCase);
             if (names.IsMatch(method.GetCustomAttribute<DescriptionAttribute>()?.Description ?? ""))
                 yield return $"{tool}: its description names the identity '{identity}'";

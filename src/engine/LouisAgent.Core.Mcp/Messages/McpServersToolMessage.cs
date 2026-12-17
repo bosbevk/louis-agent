@@ -7,7 +7,7 @@ namespace LouisAgent.Core.Mcp.Messages;
 
 /// <summary>
 /// What the model reads of a call in our own words: a line for what isn't text in an answer, and how a call that gave
-/// none ended. None holds a server's address.
+/// no result ended. None holds a server's address.
 /// </summary>
 public enum McpServersToolMessage
 {
@@ -51,7 +51,7 @@ public enum McpServersToolMessage
     ToolNotRun,
 
     [Description("""
-        No answer came back from {Tool}, so it may or may not have run. Check what it did before making the call again, and tell the person.
+        The call to {Tool} gave no result, so it may or may not have run. Check what it did before making the call again, and tell the person.
         """)]
     [Holes(typeof(ToolMayHaveRunHoles))]
     ToolMayHaveRun,

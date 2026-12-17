@@ -148,7 +148,7 @@ public enum McpServersErrorMessage
     ServerSilentSince,
 
     [Description("""
-        {Key} names {Tools}, which the server {Server} doesn't list
+        {Key} names {Tools}, which the server {Server} doesn't list, or lists in a way MCP has a client leave out
         """)]
     [Holes(typeof(ToolsNotListedHoles))]
     ToolsNotListed,

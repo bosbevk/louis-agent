@@ -1,7 +1,7 @@
 namespace LouisAgent.Core.Mcp.Tools;
 
 /// <summary>
-/// A server's tool that was called and gave no good answer: it said that it failed, or nothing came back and nobody
+/// A server's tool that was called and gave no good answer: it said that it failed, or it gave no result and nobody
 /// knows whether it ran. Its message is what the model reads, so it never holds the server's address.
 /// </summary>
 /// <param name="message">What the model is told.</param>
