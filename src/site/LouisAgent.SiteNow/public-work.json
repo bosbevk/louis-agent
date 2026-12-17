@@ -1,5 +1,13 @@
 [
   {
+    "Id": "FX440",
+    "Name": "FX440 · A safety test no longer fails now and then",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-17",
+    "Detail": "A test of the record that agents leave of their work sometimes failed while it was tidying up. Only the test was wrong, never the record."
+  },
+  {
     "Id": "FX435",
     "Name": "FX435 · The daily chat limit can't be dodged",
     "Status": "Done",
