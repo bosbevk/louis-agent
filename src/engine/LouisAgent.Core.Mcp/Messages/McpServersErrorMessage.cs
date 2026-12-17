@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using LouisAgent.Abstractions.Messages;
+using LouisAgent.Core.Mcp.Messages.Holes.Connecting;
 using LouisAgent.Core.Mcp.Messages.Holes.Settings.Limits;
 using LouisAgent.Core.Mcp.Messages.Holes.Settings.Servers;
 using LouisAgent.Core.Mcp.Messages.Holes.Settings.Tools;
@@ -7,7 +8,8 @@ using LouisAgent.Core.Mcp.Messages.Holes.Settings.Tools;
 namespace LouisAgent.Core.Mcp.Messages;
 
 /// <summary>
-/// Exception texts for the servers' settings: which key is wrong and what it should be, never a server's address.
+/// Exception texts for the servers: which setting's key is wrong and what it should be, and what went wrong as one was
+/// reached. None holds a server's address.
 /// </summary>
 public enum McpServersErrorMessage
 {
@@ -76,4 +78,16 @@ public enum McpServersErrorMessage
         """)]
     [Holes(typeof(ListLimitShorterThanConnectHoles))]
     ListLimitShorterThanConnect,
+
+    [Description("""
+        A request to another address than the one the settings name for the server {Server} was refused before it left
+        """)]
+    [Holes(typeof(OtherAddressRefusedHoles))]
+    OtherAddressRefused,
+
+    [Description("""
+        The server {Server} sent a reply larger than the {Limit} bytes one may hold
+        """)]
+    [Holes(typeof(ReplyTooLargeHoles))]
+    ReplyTooLarge,
 }
