@@ -173,10 +173,16 @@ public class LostAnswerTests(string setting)
     public async Task AReadOfTheEndTheServerNeverAnswers_RefusesTheLineWithinTheLimit_BeforeAnyInsert()
     {
         var limits = new HostLimits { AuditLockTimeout = TimeSpan.FromSeconds(2) };
-        ChainedAuditSink sink = Sink(limits);
+        var clock = new FakeTimeProvider(DateTimeOffset.UtcNow);
+        ChainedAuditSink sink = Sink(limits, clock);
         Network.StallTheNextFind(LinesCollection);
 
         Task write = sink.WriteAsync(Record("op-1"), CancellationToken.None);
+
+        // The host's limit is passed by its own clock only once the read is stalled on the network, long before the
+        // driver's own socket limit of two real seconds, so the host's limit always ends the wait first.
+        await Network.HeldCommandArrived.WaitAsync(TimeSpan.FromSeconds(10));
+        clock.Advance(limits.AuditLockTimeout);
         Task finished = await Task.WhenAny(write, Task.Delay(limits.AuditLockTimeout * 5));
 
         long lines = await Database.Lines.CountDocumentsAsync(Filter.Empty);
