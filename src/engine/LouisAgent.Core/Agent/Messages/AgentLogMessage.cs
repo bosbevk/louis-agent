@@ -73,6 +73,10 @@ public enum AgentLogMessage
     [Holes(typeof(OptionalToolsetSkippedHoles))]
     OptionalToolsetSkipped,
 
+    [Description("Optional toolset '{Name}' left out: {Reason}")]
+    [Holes(typeof(OptionalToolsetUnavailableHoles))]
+    OptionalToolsetUnavailable,
+
     [Description(
         """
         The answer to request {Request} still isn't on the audit record ({Reason}); its call stays closed, and the next turn tries again

@@ -5,11 +5,12 @@ using Microsoft.Extensions.FileProviders;
 namespace LouisAgent.Abstractions.Packs;
 
 /// <summary>
-/// What an agent can do (CL15, ADR 0027): one capability's toolsets, their guides, its own settings and state. A pack
-/// stays convertible to an MCP server, both ways (ADR 0028), so nothing here assumes it runs in this process:
+/// What an agent can do: one capability's toolsets, their guides, its own settings and state. A pack stays convertible
+/// to an MCP server, both ways, so nothing here assumes it runs in this process:
 /// <list type="bullet">
-/// <item>It is ready when built. Anything slow or async (a connection, a tool listing) happens before the catalogue is
-/// built, once when the host starts, and its toolsets and tools never change afterwards (ADR 0006, 0008).</item>
+/// <item>Its list is fixed when it is built: its toolsets, and the names of their tools, never change afterwards.
+/// Building it waits for nothing. The tools themselves are made when a chat opens, and another server's may arrive
+/// later than the host's start: until then their toolset is off, and its reason says why.</item>
 /// <item>Its tools take plain data (strings, numbers, booleans, enums, lists and records of those; a
 /// <see cref="CancellationToken"/> when they wait) and return text. A failure is text with its reason, never a thrown
 /// exception: in our own loop the model sees a thrown message, but served over MCP the SDK replaces it.</item>
@@ -23,12 +24,15 @@ namespace LouisAgent.Abstractions.Packs;
 /// code.</item>
 /// </list>
 /// </summary>
+/// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0006-toolsets-per-session.md">ADR 0006: toolsets per session</seealso>
+/// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0027-engine-identities-and-packs.md">ADR 0027: engine, identities and packs</seealso>
+/// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0028-packs-stay-convertible-to-mcp.md">ADR 0028: packs stay convertible to MCP</seealso>
 public interface IAgentPack
 {
     /// <summary>"shops": lowercase letters, digits and dashes.</summary>
     string Name { get; }
 
-    /// <summary>The seam: an MCP server arrives as one more <see cref="PackToolset"/> (F36).</summary>
+    /// <summary>What a session can load from it, another MCP server's tools among them.</summary>
     IReadOnlyList<PackToolset> Toolsets { get; }
 
     /// <summary>
@@ -38,8 +42,8 @@ public interface IAgentPack
     bool ComesBeforeTheEngine => false;
 
     /// <summary>
-    /// Its guides (<c>toolsets/{name}.md</c>) and, from CL16, its roles (the cook); over MCP only its tools convert, and
-    /// a role runs with the identity that loads it (ADR 0028, rule 8).
+    /// Its guides (<c>skills/{name}/SKILL.md</c>) and its roles; over MCP only its tools convert, and a role runs with
+    /// the identity that loads it.
     /// </summary>
     IFileProvider Prompts { get; }
 
@@ -47,12 +51,12 @@ public interface IAgentPack
     IReadOnlyList<string> Requires { get; }
 
     /// <summary>
-    /// The data it publishes for anyone to read, apart from its tools (ADR 0070): none unless it says so.
+    /// The data it publishes for anyone to read, apart from its tools: none unless it says so.
     /// </summary>
     IReadOnlyList<IDataFeed> Feeds => [];
 
     /// <summary>
-    /// The data a person may upload into it from the admin portal (F55): none unless it says so.
+    /// The data a person may upload into it from the admin portal: none unless it says so.
     /// </summary>
     IReadOnlyList<IDataImport> Imports => [];
 

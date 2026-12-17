@@ -283,6 +283,15 @@ JSON the API serves at `/v1/feeds/{name}`, for the client's application to put i
 
 Approving agent-built tools is never possible over MCP: that stays with the user.
 
+### The other way round: our agent as the client
+
+An agent can also *use* another server's tools. A program names the servers in its settings, and each becomes a
+toolset of its agent ([Use a server's tools](guides/use-a-servers-tools.md)). `LouisAgent.Core.Mcp` then speaks
+Streamable HTTP to each one's single address, with `tools/list` as the host starts and every few minutes after, and
+`tools/call` when the model calls a tool and the host's policy lets it run. Each call is sent once. A server that is
+silent is asked again every 30 seconds, and it never stops the host from starting. Our own MCP server doesn't hand
+those tools on.
+
 ## Agent to agent: the orchestrator and louis-agent
 
 The orchestrator ([its project doc](../../demos/louis-agent/docs/projects/LouisAgent.Orchestrator.md)) is a second agent built on `LouisAgent.Core`. It reads a

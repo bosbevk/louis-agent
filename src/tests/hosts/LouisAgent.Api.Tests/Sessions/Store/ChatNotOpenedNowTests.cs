@@ -35,6 +35,9 @@ public class ChatNotOpenedNowTests
     private const string Reason =
         $"Toolset '{SwitchedPack.Name}' needs {SwitchedPack.Setting} to be set on this instance.";
 
+    /// <summary>Why a chat on a toolset that says it is off can't open, in the toolset's own words.</summary>
+    private const string SaidReason = $"Toolset '{SwitchedPack.Name}' is unavailable: {SwitchedPack.Words}";
+
     /// <summary>What a visitor reads instead of the reason.</summary>
     private const string PlainWords = "This chat can't be opened right now. It is kept, so please try again later.";
 
@@ -74,6 +77,43 @@ public class ChatNotOpenedNowTests
 
         Assert.That(answers.Values, Is.All.EqualTo((HttpStatusCode.ServiceUnavailable, Reason, 1)),
             string.Join("; ", answers));
+    }
+
+    /// <summary>
+    /// A toolset that says it is off keeps a stored chat as a missing setting does: 503 with its words, one warning,
+    /// and the same chat answers once the toolset is back.
+    /// </summary>
+    [Test]
+    public async Task AToolsetThatSaysItIsOff_KeepsTheChat_As503WithItsWords()
+    {
+        var store = new InMemorySessionStore();
+        var lantern = new SwitchedPack(bySaying: true);
+        string id = await StoredAsync(store, lantern.Pack, OnTheLantern);
+        lantern.IsOff = true;
+        await using var app = await StartAsync(store, lantern.Pack, Answers("Lit."));
+
+        var (off, lines) = await TestConsole.ReadWhileAsync(() =>
+            AskAsync(app, HttpMethod.Get, $"/v1/sessions/{id}", ApiKeyHeader, Key));
+        lantern.IsOff = false;
+        var back = await SendAsync(app, id, "And now?");
+
+        Assert.That(off, Is.EqualTo((HttpStatusCode.ServiceUnavailable, SaidReason)));
+        Assert.That(lines, Does.Contain(WarningOf(id, SaidReason)));
+        Assert.That(back, Is.EqualTo(HttpStatusCode.OK));
+    }
+
+    /// <summary>A visitor whose chat sits on a toolset that says it is off reads the plain sentence, not its words.</summary>
+    [Test]
+    public async Task AVisitor_OnAToolsetThatSaysItIsOff_ReadsAPlainSentence()
+    {
+        var (app, _, chat) = await AVisitorsChatThatCantOpenAsync(bySaying: true);
+        await using var __ = app;
+
+        var (answer, lines) = await TestConsole.ReadWhileAsync(() =>
+            AskAsync(app, HttpMethod.Get, $"/v1/sessions/{chat.SessionId}", ApiHeaders.ChatSecret, chat.Secret!));
+
+        Assert.That(answer, Is.EqualTo((HttpStatusCode.ServiceUnavailable, PlainWords)));
+        Assert.That(lines, Does.Contain(WarningOf(chat.SessionId, SaidReason)));
     }
 
     /// <summary>
@@ -213,10 +253,10 @@ public class ChatNotOpenedNowTests
     /// A chat a visitor opened through the door, on a host started after the pack it needs was switched off.
     /// </summary>
     private static async Task<(WebApplication App, ISessionStore Store, SessionCreatedReply Chat)>
-        AVisitorsChatThatCantOpenAsync()
+        AVisitorsChatThatCantOpenAsync(bool bySaying = false)
     {
         var store = new InMemorySessionStore();
-        var lantern = new SwitchedPack();
+        var lantern = new SwitchedPack(bySaying);
         await using var before = await StartAsync(store, lantern.Pack);
         var chat = await OpenAsync(before, new CreateSessionRequest(null, null, null, Identity: Guide), key: null);
 

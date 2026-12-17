@@ -1,13 +1,14 @@
 # 11 · Protocols: an API is a contract
 
 > **Skill:** #11 in the [goal](../GOAL.md)'s map, with #15 (deny by default) and #18 (a pinned surface) · **Stages:**
-> CL20 API standards, steps 0 to 6 (2026-10-25); F56 the packs' feeds as MCP resources (2026-11-04) · **Written by** Claude, for Louis to read (2026-10-25) · **Next:** an
-> OpenAPI document for the engine package's `Hosts.Api`; someone else's MCP server as a pack (F36, Phase 8)
+> CL20 API standards, steps 0 to 6 (2026-10-25); F56 the packs' feeds as MCP resources (2026-11-04); F36.1 another
+> server's tools (2026-12-17) · **Written by** Claude, for Louis to read (2026-10-25) · **Next:** an
+> OpenAPI document for the engine package's `Hosts.Api`; a server's pictures, then its certificate and token (F36)
 
 What this answers: why the agent API's routes changed shape before the evals' client and the engine package are built
 on them, what the rule is, and how a change to a public surface is proved.
 
-![Protocols: routes under /v1 and closed by default, feeds as MCP resources, an agent on another server, and a header that says what the server did](diagrams/11-protocols.svg)
+![Protocols: routes under /v1 and closed by default, feeds as MCP resources, another server's tools, an agent on another server, and a header that says what the server did](diagrams/11-protocols.svg)
 
 Two places moved since. The route table's golden and the tests that hold the rule (`ApiRoutesSnapshot.json`,
 `ApiRouteRuleTests`, `AgentKeyGateTests`) are in `demos/puls/tests/LouisAgent.Api.Tests` now. And a site's host no
@@ -241,6 +242,40 @@ has to translate, so the feeds' scheme is plural now too: `feeds://shop-prices`.
 No alias keeps `feed://` working. Nothing outside our own parts reads it yet, and until something is sold nothing we
 send between our own parts is kept backward compatible (ADR 0049): an alias would be a second name to test and
 explain for a reader that doesn't exist.
+
+## Using someone else's tools (F36.1, 2026-12-17)
+
+Until now our side of MCP was the server: we gave tools out. F36.1 turns it round, so an agent can use the tools of a
+program we didn't write. The protocol is the small part, since the SDK speaks it. The work is in three questions a
+tool of our own never raises.
+
+**Who wrote the words the model reads?** A tool's description is part of the prompt, so a server that changes its
+description changes our prompt. This is called *tool poisoning*. No filter reads intent, so a person does, once, and a
+hash holds the words to what they read. Three things made the hash honest. Every part is written with its length or its
+kind before it, or a word could move from one tool to the next and leave the hash as it was. A schema is written in one
+set way first, so spacing doesn't count as a change. And the log cuts nothing: a first version stopped at 2,000
+characters, and a person could have accepted words they never saw.
+
+**Did it happen?** A call inside one process ends in two ways, and a call to another machine in three: done, not done,
+and nobody knows. Most code folds the third into the second and tries again. For a tool that moves a gate, that moves
+it twice. So "not run" is said only where it is proved, because no connection was made or the call was stopped before
+it was sent, and all else is told as "may or may not have run". For the same reason a call is sent once. The SDK would
+send one again by itself when a server asks for another round, and it took a wrapper around its transport to stop that.
+
+**What if it isn't there?** A server can be off when the host starts, come back at night, or go silent in the middle of
+a chat. The toolset is there from the start and says why it is off, each server is asked again by itself, and an open
+chat keeps the tools it opened with. A console chat taught us one more thing about .NET's host: a hosted service's
+start doesn't hold up the services made before it, so the first try runs in the phase before any of them starts.
+
+**Is it still the tool you accepted?** An open chat must keep its tools, or the model's earlier thinking no longer fits
+what it was sent with. We first read that as "so its calls go on too", and our own two reviews let it pass. A review from
+outside saw the hole: a trusted read that became an action would still run unasked. Having a tool and using it are
+two things. The chat keeps the tool, and each call first asks whether the last list was the accepted one.
+
+What it costs: a server that needs two rounds for a call can't be used, and a changed description takes a person and a
+restart. Nothing here was tried with a live model or with a real third-party server. The made-up server in the tests is
+a real MCP server on a real socket, built on the same SDK as our client, so a server that reads the protocol another way
+could still surprise us.
 
 ---
 [Learning write-ups](README.md) · [Goal](../GOAL.md) · [Plan](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/plans/CL20-api-standards.md) ·

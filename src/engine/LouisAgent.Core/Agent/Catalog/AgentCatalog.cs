@@ -211,8 +211,12 @@ public sealed class AgentCatalog
     internal static IEnumerable<MethodInfo> ToolMethodsOfType(Type type) =>
         type.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly);
 
-    /// <summary>The one place tool names come from: the tool methods' names.</summary>
-    private static IEnumerable<string> NamesOf(ToolsetDefinition toolset) => ToolMethodsOf(toolset).Select(m => m.Name);
+    /// <summary>
+    /// The one place tool names come from: the tool methods' names, then the names a toolset states for the tools it
+    /// hands over already made.
+    /// </summary>
+    private static IEnumerable<string> NamesOf(ToolsetDefinition toolset) =>
+        ToolMethodsOf(toolset).Select(m => m.Name).Concat(toolset.ToolNames ?? []);
 
     /// <summary>Stops start-up when two things of one kind share a name, case ignored.</summary>
     private static void CheckUnique(IEnumerable<string> names, string kind)

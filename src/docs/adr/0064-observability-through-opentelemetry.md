@@ -27,7 +27,8 @@ no endpoint, nothing listens and nothing is sent.
   (templates, hashing, tags in `AgentLogging`), the traces the reference SDK every instrumentation plugs into.
 - **.NET's own sources beside ours** (B2): `Microsoft.AspNetCore` and `System.Net.Http`, so every request is a span
   and an `HttpClient` call carries the W3C `traceparent`; a sub-session's turn nests under the parent's tool call
-  across the HTTP hop with nothing of ours.
+  across the HTTP hop with nothing of ours. A request to another MCP server is a span too, but carries no `traceparent`
+  or baggage, since the server isn't ours.
 - **A turn is `invoke_agent {agent}`, opened in `TurnRunner`** (C1), around both forms of a turn, tagged from the
   usage scope (session, host, turn, run, task) with the GenAI conventions' names where they have one (`SpanTag`).
   Never a word of the conversation on a span; under it, Microsoft.Extensions.AI opens no `orchestrate_tools`.

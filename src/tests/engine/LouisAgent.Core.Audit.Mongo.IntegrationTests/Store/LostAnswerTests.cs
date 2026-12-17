@@ -172,25 +172,26 @@ public class LostAnswerTests(string setting)
     [Test]
     public async Task AReadOfTheEndTheServerNeverAnswers_RefusesTheLineWithinTheLimit_BeforeAnyInsert()
     {
-        var limits = new HostLimits { AuditLockTimeout = TimeSpan.FromSeconds(2) };
+        var limits = new HostLimits();
         var clock = new FakeTimeProvider(DateTimeOffset.UtcNow);
+        var patience = TimeSpan.FromSeconds(10);
         ChainedAuditSink sink = Sink(limits, clock);
         Network.StallTheNextFind(LinesCollection);
 
         Task write = sink.WriteAsync(Record("op-1"), CancellationToken.None);
 
-        // The host's limit is passed by its own clock only once the read is stalled on the network, long before the
-        // driver's own socket limit of two real seconds, so the host's limit always ends the wait first.
-        await Network.HeldCommandArrived.WaitAsync(TimeSpan.FromSeconds(10));
+        // The clock passes the limit only once the read is stalled on the network. The driver counts the same limit in
+        // real seconds, far longer than the test waits, so only the host's limit can end the read.
+        await Network.HeldCommandArrived.WaitAsync(patience);
         clock.Advance(limits.AuditLockTimeout);
-        Task finished = await Task.WhenAny(write, Task.Delay(limits.AuditLockTimeout * 5));
+        Task finished = await Task.WhenAny(write, Task.Delay(patience));
 
         long lines = await Database.Lines.CountDocumentsAsync(Filter.Empty);
         Assert.Multiple(() =>
         {
             Assert.That(finished, Is.SameAs(write), "the write was still waiting");
             Assert.That(write.Exception?.InnerException?.Message,
-                Does.Contain("found no place at the record's end within 00:00:02"));
+                Does.Contain("found no place at the record's end within 00:00:30"));
             Assert.That(lines, Is.Zero);
             Assert.That(sink.EnsureReady, Throws.Nothing);
         });

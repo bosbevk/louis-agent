@@ -1,0 +1,29 @@
+{
+  "kind": "cards",
+  "title": "Use a server's tools at a glance",
+  "cards": {
+    "rows": [
+      { "cards": [
+        { "id": "server", "icon": "server", "title": "Another program's tools", "code": "gate_look",
+          "look": "highlight",
+          "text": "An MCP server you name becomes a toolset of your agent, under the name you gave it." }
+      ] },
+      { "cards": [
+        { "id": "line", "icon": "code", "title": "One line", "code": "AddMcpServers()",
+          "text": "In the program that composes the host." },
+        { "id": "settings", "icon": "settings", "title": "Its settings",
+          "text": "Where it is, the tools you allow, and whether you trust its word." },
+        { "id": "hash", "icon": "shield", "title": "One hash",
+          "text": "You read the tools in the log once and copy it." },
+        { "id": "policy", "icon": "checks", "title": "What may run",
+          "text": "A trusted read runs. The rest waits for a yes, or for your own policy." }
+      ] }
+    ],
+    "links": [
+      { "from": "server", "to": "line" },
+      { "from": "server", "to": "settings" },
+      { "from": "server", "to": "hash" },
+      { "from": "server", "to": "policy" }
+    ]
+  }
+}

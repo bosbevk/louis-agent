@@ -217,8 +217,9 @@ internal sealed class FaultyNetwork : IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         await _closing.CancelAsync();
-        _listener.Stop();
+        // The listener stops only once the loop is done: a loop between two accepts would ask a stopped listener.
         await _accepting;
+        _listener.Stop();
         await Task.WhenAll(_connections.Keys);
         _closing.Dispose();
     }

@@ -14,13 +14,16 @@ namespace LouisAgent.Packages.IntegrationTests;
 public class ConsumerBuildsAnAgentTests
 {
     /// <summary>How many packages the framework ships (PackagesTests holds which).</summary>
-    private const int PackageCount = 29;
+    private const int PackageCount = 30;
 
     /// <summary>What the outside project's agent answers, through the fake chat client.</summary>
     private const string Answer = "hello from the packages";
 
     /// <summary>What the sample agent's own pack answers, so the output shows its tool ran.</summary>
     private const string AgentAnswer = "hello from the sample agent's own pack";
+
+    /// <summary>What the outside project's own server answers its tool with, so the output shows the call reached it.</summary>
+    private const string ServerAnswer = "seen by the server outside";
 
     /// <summary>The Sass compiler the framework's sites use, the version they name.</summary>
     private const string SassCompilerVersion = "1.107.1";
@@ -35,7 +38,7 @@ public class ConsumerBuildsAnAgentTests
     private string _feed = null!;
 
     /// <summary>
-    /// The 29 packed once for the class into a folder of its own, at a version no other run has.
+    /// The 30 packed once for the class into a folder of its own, at a version no other run has.
     /// </summary>
     [OneTimeSetUp]
     public void Pack()
@@ -52,7 +55,7 @@ public class ConsumerBuildsAnAgentTests
     public void Tidy() => Directory.Delete(_root, recursive: true);
 
     /// <summary>
-    /// The 29 pack; a package's framework dependency names the version of the project it referenced, as "this one or
+    /// The 30 pack; a package's framework dependency names the version of the project it referenced, as "this one or
     /// higher"; and a project outside restores the packages from the folder and runs an agent that answers.
     /// </summary>
     [Test]
@@ -87,6 +90,26 @@ public class ConsumerBuildsAnAgentTests
             Assert.That(output, Does.Contain("calculators held: 1"));
             Assert.That(restored, Does.Contain($"LouisAgent.Agents.Sample/{_version}"));
             Assert.That(restored, Does.Contain($"LouisAgent.Packs.Calculator/{_version}"));
+        });
+    }
+
+    /// <summary>
+    /// A project outside the repository takes <c>LouisAgent.Core.Mcp</c> from its package, names a server in its
+    /// settings beside the one line that adds it, and its agent calls the server's tool: the server hears the call
+    /// once, and the package comes from the feed at this run's version, never as a project here.
+    /// </summary>
+    [Test]
+    public void AProjectOutside_UsesAServersTool_FromThePackage()
+    {
+        string consumer = WriteServerConsumer(_feed);
+        string output = RunDotnet(consumer, "run");
+
+        var restored = ListRestoredPackages(consumer);
+        Assert.Multiple(() =>
+        {
+            Assert.That(output, Does.Contain(ServerAnswer));
+            Assert.That(output, Does.Contain("server calls: 1"));
+            Assert.That(restored, Does.Contain($"LouisAgent.Core.Mcp/{_version}"));
         });
     }
 
@@ -238,6 +261,114 @@ public class ConsumerBuildsAnAgentTests
             var engine = host.Engines.GetOrCreate(catalog.ToolsetsOf(catalog.Identity("sample")!));
             Console.WriteLine(await engine.ProcessPromptAsync(engine.StartConversation(), "hello"));
             Console.WriteLine($"calculators held: {catalog.Packs.Count(pack => pack.Name == "calculator")}");
+
+            sealed class GivenModel(IChatClient model) : ILlmClientFactory
+            {
+                public IChatClient Create(LlmOptions options) => model;
+            }
+            """);
+        return project;
+    }
+
+    /// <summary>
+    /// A console program outside the repository that serves one tool over MCP on a free port of this machine, names
+    /// that server in its settings with the hash of its list, adds the servers with one line, and has an agent on a
+    /// scripted model call the tool. It prints what the agent read and how many calls the server got.
+    /// </summary>
+    private string WriteServerConsumer(string feed)
+    {
+        string project = Path.Combine(_root, "server-consumer");
+        Directory.CreateDirectory(project);
+        WriteSources(project, feed);
+
+        var properties = new XElement("PropertyGroup", new XElement("OutputType", "Exe"),
+            new XElement("TargetFramework", "net11.0"), new XElement("ImplicitUsings", "enable"),
+            new XElement("Nullable", "enable"));
+        var references = new XElement("ItemGroup",
+            new XElement("PackageReference", new XAttribute("Include", "LouisAgent.Core.Mcp"),
+                new XAttribute("Version", _version)),
+            new XElement("PackageReference", new XAttribute("Include", "LouisAgent.Testing"),
+                new XAttribute("Version", _version)),
+            new XElement("PackageReference", new XAttribute("Include", "ModelContextProtocol.AspNetCore"),
+                new XAttribute("Version", "2.4.1")));
+        new XElement("Project", new XAttribute("Sdk", "Microsoft.NET.Sdk.Web"), properties, references)
+            .Save(Path.Combine(project, "ServerConsumer.csproj"));
+
+        File.WriteAllText(Path.Combine(project, "Program.cs"), $$"""
+            using LouisAgent.Core.Agent.Catalog;
+            using LouisAgent.Core.Config;
+            using LouisAgent.Core.Config.Limits;
+            using LouisAgent.Core.Config.Settings;
+            using LouisAgent.Core.Hosting;
+            using LouisAgent.Core.Hosting.Builder;
+            using LouisAgent.Core.Llm;
+            using LouisAgent.Core.Mcp;
+            using LouisAgent.Core.Mcp.Listing;
+            using LouisAgent.Testing;
+            using LouisAgent.Testing.Audit;
+            using Microsoft.AspNetCore.Builder;
+            using Microsoft.Extensions.AI;
+            using Microsoft.Extensions.Configuration;
+            using Microsoft.Extensions.DependencyInjection;
+            using Microsoft.Extensions.Hosting;
+            using ModelContextProtocol.AspNetCore;
+            using ModelContextProtocol.Protocol;
+
+            // The server: one tool that only reads, on a free port of this machine.
+            var look = new Tool { Name = "look", Annotations = new ToolAnnotations { ReadOnlyHint = true } };
+            int serverCalls = 0;
+            var serverBuilder = WebApplication.CreateSlimBuilder();
+            serverBuilder.Logging.ClearProviders();
+            serverBuilder.WebHost.UseUrls("http://127.0.0.1:0");
+            serverBuilder.Services.AddMcpServer()
+                .WithHttpTransport(http => http.SessionMode = HttpServerSessionMode.Stateless)
+                .WithListToolsHandler((_, _) => ValueTask.FromResult(new ListToolsResult { Tools = [look] }))
+                .WithCallToolHandler((_, _) =>
+                {
+                    Interlocked.Increment(ref serverCalls);
+                    return ValueTask.FromResult(new CallToolResult
+                    {
+                        Content = [new TextContentBlock { Text = "{{ServerAnswer}}" }]
+                    });
+                });
+            await using var server = serverBuilder.Build();
+            server.MapMcp("/mcp");
+            await server.StartAsync();
+            string address = $"http://127.0.0.1:{new Uri(server.Urls.Single()).Port}/mcp";
+
+            // The host: the server named in its settings with the hash of what a person read, and one line to add it.
+            string hash = ServerToolsHash.Of([look], ["look"]).Value;
+            var bare = new HostApplicationBuilderSettings { DisableDefaults = true };
+            var builder = Host.CreateApplicationBuilder(bare);
+            builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["McpServers:Servers:gate:Address"] = address,
+                ["McpServers:Servers:gate:Trusted"] = "true",
+                ["McpServers:Servers:gate:Hash"] = hash,
+                ["McpServers:Servers:gate:Tools:0"] = "look",
+            });
+            builder.AddLouisAgent(agent =>
+            {
+                agent.Audit(new InMemoryAuditSink());
+                agent.AddMcpServers();
+            });
+            using var host = builder.Build();
+            await host.StartAsync();
+
+            // An agent on a scripted model that calls the server's tool and says what it read.
+            var call = new FunctionCallContent("call_1", "gate_look", new Dictionary<string, object?>());
+            var model = new FakeChatClient(
+                _ => new ChatResponse(new ChatMessage(ChatRole.Assistant, [call])),
+                messages => new ChatResponse(new ChatMessage(ChatRole.Assistant,
+                    messages.SelectMany(m => m.Contents).OfType<FunctionResultContent>().Last().Result?.ToString())));
+            var options = new AgentOptions { WorkspaceRoot = Environment.CurrentDirectory, RatesUrl = null };
+            var settings = new CoreSettings(options, new LlmSettings(), new EngineLimits());
+            var context = AgentHost.Build(host.Services.GetRequiredService<AgentCatalog>(),
+                host.Services.GetRequiredService<HostServices>(), settings, new GivenModel(model));
+
+            var engine = context.Engines.GetOrCreate(["gate"]);
+            Console.WriteLine(await engine.ProcessPromptAsync(engine.StartConversation(), "look"));
+            Console.WriteLine($"server calls: {serverCalls}");
 
             sealed class GivenModel(IChatClient model) : ILlmClientFactory
             {

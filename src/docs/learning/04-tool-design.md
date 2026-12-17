@@ -3,7 +3,7 @@
 > **Skill:** #4 in the [goal](../GOAL.md)'s map, with #11 (MCP) for the convertibility rule · **Stage:** the platform
 > plan's Phase 2, CL15 *Engine, identities and packs* (2026-10-19) · **Written by** Claude, for Louis to read
 > (2026-10-19) · **Next:** results as tool calls between agents (F39, Phase 6); approval per effect in the chat and
-> typed drafts (F41.2, F41.3); MCP servers as packs (F36, Phase 8)
+> typed drafts (F41.2, F41.3)
 
 What this answers: what changed in how a tool reaches the model when the shops left core for a pack, why a pack has a
 contract and a test instead of a convention, and what "convertible to MCP" buys before anything is converted.
@@ -69,8 +69,9 @@ The same move came for `PAYMO_API_KEY` and the DevOps keys when those became pac
 from its own `PaymoOptions`.
 
 A pack can't route itself. The shops' routing row left the coding agent's mode for the pack's guide, which loads only
-where the toolset does, so the coding agent never learns the shops exist. Nothing is lost today, and it is on the
-TODO: when F36 brings MCP packs, the routing rows come from each toolset's description.
+where the toolset does, so the coding agent never learns the shops exist. Nothing is lost by it.
+Another server's tools (F36.1) go the same way: the server's settings may name a guide, a built-in skill of ours that
+loads only where its toolset does.
 
 Shared state is the pack's, one per host. The store cache that remembered each town's store sat on the toolset
 context; it is now a field of `ShopsPack`, one instance however many engines a host builds, which is what F34 wanted

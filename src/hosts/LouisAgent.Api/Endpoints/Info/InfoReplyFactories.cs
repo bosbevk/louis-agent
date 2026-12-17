@@ -62,14 +62,15 @@ internal static class InfoReplyFactories
             new(limits.FileBytes, limits.ChatFileBytes, limits.UploadBytes);
     }
 
-    /// <summary>A toolset's row says whether it can load here, from the settings it lacks.</summary>
+    /// <summary>A toolset's row says whether it can load here, from the settings it lacks and what it says itself.</summary>
     extension(ToolsetRow)
     {
         /// <summary>One toolset as a session sees it before it chooses.</summary>
-        public static ToolsetRow Of(ToolsetDefinition toolset, ToolsetContext context) => new(
-            toolset.Name,
-            toolset.Description,
-            toolset.IsAvailable(context),
-            toolset.MissingSettings(context));
+        public static ToolsetRow Of(ToolsetDefinition toolset, ToolsetContext context)
+        {
+            var status = toolset.Status(context);
+            return new ToolsetRow(toolset.Name, toolset.Description, status.IsAvailable, status.Missing,
+                status.Reason?.Words);
+        }
     }
 }

@@ -77,7 +77,7 @@ public class InfoReplyJsonTests
 
         Assert.That(Names(json.RootElement), Is.EqualTo("default,toolsets"));
         Assert.That(Names(json.RootElement.GetProperty("toolsets")[0]),
-            Is.EqualTo("name,description,available,missing_settings"));
+            Is.EqualTo("name,description,available,missing_settings,reason"));
     }
 
     /// <summary>The display currency, its symbol, the base, the rate's date, and a symbol per currency.</summary>

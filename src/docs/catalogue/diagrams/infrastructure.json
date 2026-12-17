@@ -48,7 +48,7 @@
             "icon": "box",
             "title": "Packages",
             "code": "publish-packages.yml",
-            "text": "29 packages, one tag each, proved from outside."
+            "text": "30 packages, one tag each, proved from outside."
           },
           {
             "id": "deploy",

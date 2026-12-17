@@ -2,6 +2,7 @@ using LouisAgent.Core.Agent.Messages.Holes;
 using LouisAgent.Core.Agent.Messages.Holes.Approvals;
 using LouisAgent.Core.Agent.Messages.Holes.Audit;
 using LouisAgent.Core.Agent.Messages.Holes.Catalog;
+using LouisAgent.Core.Agent.Messages.Holes.Discovery;
 using LouisAgent.Core.Agent.Messages.Holes.Replay;
 using System.ComponentModel;
 using LouisAgent.Abstractions.Messages;
@@ -22,6 +23,12 @@ public enum AgentErrorMessage
     [Holes(typeof(DuplicateToolNameHoles))]
     DuplicateToolName,
 
+    [Description("""
+        Tool '{Tool}' is a {Kind}, which isn't run in this process, so no policy or audit could hold it: hand over an AIFunction.
+        """)]
+    [Holes(typeof(ToolNotAFunctionHoles))]
+    ToolNotAFunction,
+
     [Description("Unknown toolset(s): {Names}. Valid names: {Valid}.")]
     [Holes(typeof(UnknownToolsetsHoles))]
     UnknownToolsets,
@@ -29,6 +36,10 @@ public enum AgentErrorMessage
     [Description("Toolset '{Name}' needs {Settings} to be set on this instance.")]
     [Holes(typeof(ToolsetSettingsMissingHoles))]
     ToolsetSettingsMissing,
+
+    [Description("Toolset '{Name}' is unavailable: {Reason}")]
+    [Holes(typeof(ToolsetUnavailableHoles))]
+    ToolsetUnavailable,
 
     [Description("'{Name}' is registered twice as a {Kind}: a pack, toolset, feed, role or prompt path has one home.")]
     [Holes(typeof(CatalogNameTwiceHoles))]

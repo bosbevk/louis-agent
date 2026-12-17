@@ -1,0 +1,14 @@
+{
+  "FileLeftOut": "A file was left out: only text is passed on",
+  "LinkGiven": "A link, its address left out: <Name> (kind: <Kind>, size: <Size>)",
+  "LinkPartNotGiven": "not given",
+  "LinkSize": "<Bytes> bytes",
+  "NothingAnswered": "The tool answered with nothing",
+  "OtherKindLeftOut": "Something of another kind was left out: only text is passed on",
+  "PictureLeftOut": "A picture was left out: only text is passed on",
+  "SoundLeftOut": "A sound was left out: only text is passed on",
+  "ToolFailed": "<Tool> says that it failed:\n<Said>",
+  "ToolMayHaveRun": "The call to <Tool> gave no result, so it may or may not have run. Check what it did before making the call again, and tell the person.",
+  "ToolNoLongerAccepted": "<Tool> was NOT run: its server's tools are no longer the ones a person accepted, so the call wasn't sent and nothing was done. Don't make it again; tell the person.",
+  "ToolNotRun": "<Tool> was NOT run: its server couldn't be reached, so nothing was done. Tell the person."
+}

@@ -1,5 +1,13 @@
 [
   {
+    "Id": "FX440",
+    "Name": "FX440 · Two safety tests no longer fail now and then",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-17",
+    "Detail": "Two tests of the record that agents leave of their work sometimes failed on a matter of timing. Only the tests were wrong, never the record."
+  },
+  {
     "Id": "FX435",
     "Name": "FX435 · The daily chat limit can't be dodged",
     "Status": "Done",
@@ -1248,15 +1256,15 @@
     "Kind": "Feature",
     "Phase": "Now",
     "Children": 3,
-    "Detail": "The first part, the tools, is being built. The pictures and the security follow"
+    "Detail": "The first part, the tools, is in. The pictures and the security follow"
   },
   {
     "Id": "F36.1",
     "Name": "F36.1 · An agent uses a server's tools",
-    "Status": "In progress",
+    "Status": "Done",
     "Kind": "Feature",
-    "Phase": "Now",
-    "Detail": "The first step of eleven: the library that speaks MCP is on its newest version, and a test holds that stopping a call reaches the tool that is running."
+    "Completed": "2026-12-17",
+    "Detail": "An agent can use the tools of another program over MCP. A person reads them once before the agent gets them, each call is sent once, and when one fails the agent is told whether it ran."
   },
   {
     "Id": "CL101",

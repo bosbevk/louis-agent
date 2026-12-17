@@ -81,9 +81,7 @@ src/engine/LouisAgent.Abstractions/Packs/Files/FileMediaType.cs
 src/engine/LouisAgent.Abstractions/Packs/Files/ISessionFiles.cs
 src/engine/LouisAgent.Abstractions/Packs/Files/NoSessionFiles.cs
 src/engine/LouisAgent.Abstractions/Packs/IAgentIdentity.cs
-src/engine/LouisAgent.Abstractions/Packs/IAgentPack.cs
 src/engine/LouisAgent.Abstractions/Packs/IPackContext.cs
-src/engine/LouisAgent.Abstractions/Packs/PackToolset.cs
 src/engine/LouisAgent.Abstractions/Prompts/PromptFileName.cs
 src/engine/LouisAgent.Abstractions/Prompts/PromptFolder.cs
 src/engine/LouisAgent.Abstractions/Sites/ISitePlaces.cs
@@ -118,7 +116,6 @@ src/engine/LouisAgent.Core.Web/Search/Providers/TavilySearchProvider.cs
 src/engine/LouisAgent.Core.Web/WebPart.cs
 src/engine/LouisAgent.Core/Agent/Catalog/AgentCatalogException.cs
 src/engine/LouisAgent.Core/Agent/EngineTools/Clock/PartOfDay.cs
-src/engine/LouisAgent.Core/Agent/EngineTools/OwnTools.cs
 src/engine/LouisAgent.Core/Agent/EngineTools/Skills/AgentSkillTools.cs
 src/engine/LouisAgent.Core/Agent/EngineTools/Skills/ListedSkillsFunction.cs
 src/engine/LouisAgent.Core/Agent/EngineTools/ToolSearch/FoundTools.cs
@@ -127,7 +124,6 @@ src/engine/LouisAgent.Core/Agent/EngineTools/ToolSearch/ToolWords.cs
 src/engine/LouisAgent.Core/Agent/Replay/ToolKey.cs
 src/engine/LouisAgent.Core/Agent/Toolsets/CoreToolset.cs
 src/engine/LouisAgent.Core/Agent/Toolsets/SitePlacesSlot.cs
-src/engine/LouisAgent.Core/Agent/Toolsets/ToolsetDefinition.cs
 src/engine/LouisAgent.Core/Agent/Turns/Guards/MissingArguments.cs
 src/engine/LouisAgent.Core/Agent/Turns/Pacing/PacedStream.cs
 src/engine/LouisAgent.Core/Agent/Turns/Pacing/WaitingText.cs
@@ -569,7 +565,6 @@ src/tests/hosts/LouisAgent.Mcp.Tests/Resources/FeedResourcesTests.cs
 src/tests/shared/LouisAgent.Testing/FakeIdentity.cs
 src/tests/shared/LouisAgent.Testing/FakePack.cs
 src/tests/shared/LouisAgent.Testing/Outside.cs
-src/tests/shared/LouisAgent.Testing/Packs/PackConvertibility.cs
 src/tests/shared/LouisAgent.Testing/ProjectNames.cs
 src/tests/shared/LouisAgent.Testing/SampleEval.cs
 src/tests/shared/LouisAgent.Testing/SampleIdentity.cs

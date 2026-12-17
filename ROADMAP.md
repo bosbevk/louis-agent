@@ -315,8 +315,8 @@ repository. Its camera is meant to understand what it sees, speak to whoever is 
 takes the framework from software to hardware, so it is also the first time an agent of ours acts in the real world.
 
 Its brain is an agent on the framework, and its camera and lights are tools the brain calls over MCP. Calling another
-server's tools is F36, which is being built now. The bench demo is planned for 28 February 2027: recorded nights
-replayed, and one camera working on a desk. A trial at a home comes after it.
+server's tools is F36: the tools are built, and the pictures and the security follow. The bench demo is planned for
+28 February 2027: recorded nights replayed, and one camera working on a desk. A trial at a home comes after it.
 
 This milestone is also the slogan's first test. Every time Nagwag has to wait for something new in the framework, that
 shows a part of the machinery a developer still has to build themselves (see
@@ -373,9 +373,10 @@ never an identity (Louis, 2026-11-07: "abandon the workflow identity idea"). It 
 results read a delegated answer inside F42's frame. The draft's recovery contract was in its dropped Part B; when
 the triage workflow needs it, each recovery attempt is one of F42's audit lines.
 
-**Their systems** ([draft plan](src/docs/plans/F36-mcp-packs.md)). An MCP client with our guards around someone
-else's tools, listed once when the host starts, and annotations that only tighten approval. Every pack stays
-convertible to MCP until then (ADR 0028).
+**Their systems.** An agent uses someone else's MCP server with our guards around its tools: a person reads them once
+and sets a hash, a server's word counts only for a read and only from a server the settings trust, and a call is sent
+once (ADR 0028, [LouisAgent.Core.Mcp](src/docs/projects/LouisAgent.Core.Mcp.md)). The tools are built. A server's
+pictures come next, then its certificate and token.
 
 ## Risks
 

@@ -1,0 +1,32 @@
+{
+  "kind": "flow",
+  "type": "activity",
+  "title": "LouisAgent.Core.Mcp: what becomes of a server's list",
+  "caption": "Every list is compared in the same way, the first as the host starts and each one after it. A silent server is asked again after 30 seconds, one that answered after 5 minutes.",
+  "flow": {
+    "direction": "down",
+    "nodes": [
+      { "id": "ask", "label": "Ask the server\nfor its list", "icon": "server", "tone": "blue", "shape": "terminal" },
+      { "id": "came", "label": "A list in time?", "icon": "clock", "tone": "green", "shape": "decision" },
+      { "id": "before", "label": "Accepted before?", "icon": "branch", "tone": "green", "shape": "decision" },
+      { "id": "named", "label": "Every named tool\nthere once?", "icon": "search", "tone": "green", "shape": "decision" },
+      { "id": "hash", "label": "The hash\na person set?", "icon": "shield", "tone": "green", "shape": "decision" },
+      { "id": "off", "label": "Off: hasn't\nanswered yet", "icon": "clock", "tone": "red", "shape": "terminal" },
+      { "id": "silent", "label": "Tools stay, with\nsilent since when", "icon": "clock", "tone": "amber", "shape": "terminal" },
+      { "id": "missing", "label": "Off: the key,\nand the tool", "icon": "shield", "tone": "red", "shape": "terminal" },
+      { "id": "refused", "label": "Off: the key, and\nthe hash to copy", "icon": "shield", "tone": "red", "shape": "terminal" },
+      { "id": "accepted", "label": "New chats\nhave the tools", "icon": "checks", "tone": "green", "shape": "terminal" }
+    ],
+    "edges": [
+      { "from": "ask", "to": "came" },
+      { "from": "came", "to": "named", "word": "yes" },
+      { "from": "came", "to": "before", "word": "no" },
+      { "from": "before", "to": "off", "word": "no" },
+      { "from": "before", "to": "silent", "word": "yes" },
+      { "from": "named", "to": "hash", "word": "yes" },
+      { "from": "named", "to": "missing", "word": "no" },
+      { "from": "hash", "to": "accepted", "word": "yes" },
+      { "from": "hash", "to": "refused", "word": "no, or none set" }
+    ]
+  }
+}

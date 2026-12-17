@@ -3,9 +3,10 @@ using LouisAgent.Core.Tests.Layout.Reading;
 namespace LouisAgent.Core.Tests.Projects;
 
 /// <summary>
-/// Core ships no browser binary, no tracer and no database driver: its project file names neither PuppeteerSharp, an
-/// OpenTelemetry package nor MongoDB's driver; those are <c>LouisAgent.Core.Web</c>'s,
-/// <c>LouisAgent.Core.Telemetry</c>'s and <c>LouisAgent.Core.Audit.Mongo</c>'s, which a host opts into.
+/// Core ships no browser binary, no tracer, no database driver and no MCP client: its project file names neither
+/// PuppeteerSharp, an OpenTelemetry package, MongoDB's driver nor a ModelContextProtocol package; those are
+/// <c>LouisAgent.Core.Web</c>'s, <c>LouisAgent.Core.Telemetry</c>'s, <c>LouisAgent.Core.Audit.Mongo</c>'s and
+/// <c>LouisAgent.Core.Mcp</c>'s, which a host opts into.
 /// </summary>
 public class CorePackagesTests
 {
@@ -24,6 +25,7 @@ public class CorePackagesTests
     [TestCase("OllamaSharp")]
     [TestCase("Microsoft.Extensions.AI.OpenAI")]
     [TestCase("MongoDB.Driver")]
+    [TestCase("ModelContextProtocol")]
     public void Core_NamesNoPackageOf(string package) =>
         Assert.That(PackagesOf("src/engine/LouisAgent.Core/LouisAgent.Core.csproj")
             .Where(dependency => dependency.Reaches(package)), Is.Empty);
@@ -35,6 +37,7 @@ public class CorePackagesTests
     [TestCase("src/engine/LouisAgent.Core.Ollama/LouisAgent.Core.Ollama.csproj", "OllamaSharp")]
     [TestCase("src/engine/LouisAgent.Core.OpenAi/LouisAgent.Core.OpenAi.csproj", "Microsoft.Extensions.AI.OpenAI")]
     [TestCase("src/engine/LouisAgent.Core.Audit.Mongo/LouisAgent.Core.Audit.Mongo.csproj", "MongoDB.Driver")]
+    [TestCase("src/engine/LouisAgent.Core.Mcp/LouisAgent.Core.Mcp.csproj", "ModelContextProtocol")]
     public void TheLibraryOnCore_IsWhereThePackageLives(string project, string package) =>
         Assert.That(PackagesOf(project).Where(dependency => dependency.Reaches(package)), Is.Not.Empty);
 }
