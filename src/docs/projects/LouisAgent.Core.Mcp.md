@@ -61,8 +61,10 @@ the same bytes. Spacing and escapes in a schema change nothing, and neither does
 
 With no hash, or another one, the server is off, and the reason names the key and the hash to copy. If a named tool is
 missing from the list, or is there twice, the reason names the tool and offers no hash. The log then holds all that the
-server says of each named tool, long texts over several lines and nothing cut, with the characters nobody sees written
-as their numbers. That is what you read before you copy.
+server says of each named tool it lists once. The tool's hints come first, on a line of ours. Each of the server's own
+texts follows at the end of a line, so a title can't pass for a hint. A long text takes several lines. Nothing is cut, a
+run of spaces is shown as one, and the characters nobody sees are written as their numbers. That is what you read before
+you copy.
 
 The hash says the words are the ones you read. It doesn't say that the server behaves.
 
@@ -107,7 +109,8 @@ tools out with no policy in front of them.
 ### 6. One connection, to one address
 
 There is one HTTP client for each server, kept as long as the host runs. It goes to the address in the settings and
-nowhere else: redirects, proxies and cookies are off, and a handler under the client refuses any other address. A reply
+nowhere else: redirects, proxies and cookies are off, and a handler under the client refuses any other address. Each
+request shows in your own trace, but carries no trace header and nothing a caller attached to the trace. A reply
 past 1 MB is stopped, and the call or the list it answers fails with none of it passed on. The goodbye that ends a
 session waits no longer than the connect limit.
 
@@ -175,7 +178,7 @@ are public too.
 
 | Key under `McpServers` | What it is | Default |
 |---|---|---|
-| `Servers:{name}:Address` | The server's address, https, or http on this machine | none, and it is needed |
+| `Servers:{name}:Address` | The server's address, https, or http on this machine. Never put a key in it: a trace shows its path | none, and it is needed |
 | `Servers:{name}:Tools` | The tools your agent may have, by the server's own names | none, and at least one is needed |
 | `Servers:{name}:Hash` | The hash you copied after you read the tools | none, and the server is off without it |
 | `Servers:{name}:Trusted` | Whether "only reads" is believed | `false` |
@@ -207,6 +210,10 @@ clock the test moves. `HostsWaitForServersTests` holds that no host opens a chat
 It speaks HTTP only. A server started as a child process over stdio isn't supported, and neither are a server's
 resources and prompts. A connection carries no key or certificate of its own, so a server that asks for one can't be
 used. The five limits of time and the reply's size hold for every server alike.
+
+One tool's words may be as large as a reply, and a server that changes them at every list has them logged each time. A
+host that listens to the MCP SDK's own trace source, `Experimental.ModelContextProtocol`, sends the trace inside the
+message all the same; ours doesn't listen to it.
 
 An engine that a test or a program builds by hand has no approval policy unless it names one with `WithApprovals`. Don't
 give such an engine a server's tools.

@@ -46,8 +46,11 @@ The name is the first part of every tool's name, so the model sees `gate_look` a
 digits and dashes. Name it for the place or the job, not for the kind of thing: a server called `camera` with a tool
 `camera_pan` gives `camera_camera_pan`.
 
-The address is https, or plain http when the server runs on this machine. Set `Trusted` to `true` only for a server you
-run yourself or believe. It lets a tool that says it only reads run without asking you.
+The address is https, or plain http when the server runs on this machine. Never put a key in it, not in its path and not
+after a `?`, since a trace shows the path. A server that asks for a key isn't supported yet.
+
+Set `Trusted` to `true` only for a server you run yourself or believe. It lets a tool that says it only reads run
+without asking you.
 
 Keep `Tools` in one settings file. .NET joins a list in two files item by item, so a list in
 `appsettings.Development.json` lands on top of the first one's items.

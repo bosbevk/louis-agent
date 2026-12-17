@@ -360,7 +360,8 @@ toolset can also be on and still have something to tell, as when the server behi
 A toolset's tools are usually methods of its pack's classes. They can also be functions that are ready-made, which is
 how another MCP server's tools come in ([LouisAgent.Core.Mcp](LouisAgent.Core.Mcp.md)). The toolset then names them
 itself, and each function carries a `ToolOrigin`, which says it came from elsewhere. Our own MCP server never gives
-such a tool out again.
+such a tool out again. A ready tool has to be one this process runs. One that runs elsewhere, such as at the
+model's provider, is refused when the engine is built, since no policy could ask about it and no audit could record it.
 
 An agent can ask another agent, by its address, with `AskAgent` from the `agents` toolset. There are fences
 around that. The address has to be one the asking identity lists in its `Calls`. An address on another server, such
