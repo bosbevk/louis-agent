@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Net;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Mcp.Messages;
@@ -76,14 +77,16 @@ internal sealed class ServerConnection : IAsyncDisposable
         };
 
     /// <summary>
-    /// The sockets: straight to the server, with no redirect, proxy or cookie. They open no compressed reply, so the
-    /// bytes that are counted are the bytes that are kept.
+    /// The sockets: straight to the server, with no redirect, proxy or cookie, and no header of our trace or its
+    /// baggage. They open no compressed reply, so the bytes that are counted are the bytes that are kept.
     /// </summary>
     internal static SocketsHttpHandler BuildSockets(McpServerLimits limits) => new()
     {
         AllowAutoRedirect = false,
         UseProxy = false,
         UseCookies = false,
+        // Not null, which would take the request out of our own trace too.
+        ActivityHeadersPropagator = DistributedContextPropagator.CreateNoOutputPropagator(),
         AutomaticDecompression = DecompressionMethods.None,
         ConnectTimeout = limits.ConnectTimeout,
         PooledConnectionLifetime = ConnectionsLastFor,

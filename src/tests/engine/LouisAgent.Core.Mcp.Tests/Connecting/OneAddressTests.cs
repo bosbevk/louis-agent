@@ -1,3 +1,5 @@
+using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.Net;
 using LouisAgent.Core.Mcp.Connecting;
 using LouisAgent.Core.Mcp.Tests.Servers;
@@ -9,10 +11,13 @@ namespace LouisAgent.Core.Mcp.Tests.Connecting;
 
 /// <summary>
 /// The connection goes to the address it was given and nowhere else: no redirect, no proxy, no older way of talking
-/// that lets the server name another address, and nothing the server asked to be remembered.
+/// that lets the server name another address, nothing the server asked to be remembered, and nothing of our trace.
 /// </summary>
 public class OneAddressTests
 {
+    /// <summary>The headers .NET sends a trace and what is attached to it in.</summary>
+    private static readonly string[] TraceHeaders = ["traceparent", "tracestate", "baggage"];
+
     private MadeUpServer _server = null!;
     private MadeUpServer _other = null!;
 
@@ -127,6 +132,58 @@ public class OneAddressTests
         await connection.ListAsync(CancellationToken.None);
 
         Assert.That(sentBack, Is.Empty);
+    }
+
+    /// <summary>
+    /// A request carries no id of our trace and nothing attached to it, which may name a customer. It is in our own
+    /// trace all the same.
+    /// </summary>
+    [Test]
+    public async Task NoTraceOrBaggage_IsSent_AndTheRequestIsStillASpan()
+    {
+        ConcurrentQueue<string> sent = [];
+        _server.StepsIn = (context, next) =>
+        {
+            foreach (string header in TraceHeaders.Where(context.Request.Headers.ContainsKey)) sent.Enqueue(header);
+            return next(context);
+        };
+        using var asking = new Activity("asking");
+        asking.TraceStateString = "louis=agent";
+        asking.AddBaggage("customer", "mallory").Start();
+        ConcurrentQueue<Activity> spans = [];
+        using ActivityListener listener = ListenUnder(asking.TraceId, spans);
+        await using ServerConnection connection = _server.Connect();
+
+        await connection.ListAsync(CancellationToken.None);
+        await connection.CallAsync("look", new Dictionary<string, object?>(), CancellationToken.None);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(_server.Calls, Has.Count.EqualTo(1), "the call came");
+            Assert.That(sent.Distinct(), Is.Empty);
+            Assert.That(spans, Is.Not.Empty, "each request is a span of ours");
+        });
+    }
+
+    /// <summary>
+    /// Keeps .NET's spans of requests as they end, those of this trace alone. A listener hears the whole process, so
+    /// it takes no span of a test that runs beside this one.
+    /// </summary>
+    private static ActivityListener ListenUnder(ActivityTraceId trace, ConcurrentQueue<Activity> spans)
+    {
+        var listener = new ActivityListener
+        {
+            ShouldListenTo = source => source.Name == "System.Net.Http",
+            Sample = (ref ActivityCreationOptions<ActivityContext> options) => options.Parent.TraceId == trace
+                ? ActivitySamplingResult.AllDataAndRecorded
+                : ActivitySamplingResult.None,
+            ActivityStopped = span =>
+            {
+                if (span.TraceId == trace) spans.Enqueue(span);
+            },
+        };
+        ActivitySource.AddActivityListener(listener);
+        return listener;
     }
 
     /// <summary>
