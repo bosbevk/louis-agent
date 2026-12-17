@@ -97,7 +97,10 @@ public class McpServersChecksTests
         });
     }
 
-    /// <summary>An address with a user or a password is refused, and its message holds neither.</summary>
+    /// <summary>
+    /// An address with a user or a password is refused, and its message holds neither. It says that a server that asks
+    /// for one can't be used, and offers no other way.
+    /// </summary>
     [TestCase("http://user:s3cret@127.0.0.1:5100/mcp")]
     [TestCase("https://user@example.com/mcp")]
     [TestCase("https://:s3cret@example.com/mcp")]
@@ -108,6 +111,7 @@ public class McpServersChecksTests
         Assert.Multiple(() =>
         {
             Assert.That(refusals, Has.One.Contains($"{Gate("Address")} holds a user or a password"));
+            Assert.That(string.Concat(refusals), Does.Contain("isn't supported yet").And.Not.Contain("another way"));
             Assert.That(string.Concat(refusals), Does.Not.Contain(address).And.Not.Contain("s3cret"));
             Assert.That(string.Concat(refusals), Does.Not.Contain("example.com").And.Not.Contain("user@"));
         });
