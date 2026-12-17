@@ -3,11 +3,13 @@ using LouisAgent.Core.Mcp.Messages;
 
 namespace LouisAgent.Core.Mcp.Tests;
 
-/// <summary>Every message of the servers' project has its text, well-formed holes, and a holes record that matches.</summary>
+/// <summary>
+/// Every message of the servers' project has its text, well-formed holes, and a holes record that matches.
+/// </summary>
 public class McpServersMessagesTests
 {
     /// <summary>The project's message enums.</summary>
-    private static readonly Type[] MessageEnums = [typeof(McpServersErrorMessage)];
+    private static readonly Type[] MessageEnums = [typeof(McpServersErrorMessage), typeof(McpServersToolMessage)];
 
     /// <summary>Every member has its text.</summary>
     [Test]

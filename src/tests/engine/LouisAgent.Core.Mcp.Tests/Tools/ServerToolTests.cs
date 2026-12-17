@@ -112,15 +112,23 @@ public class ServerToolTests
         });
     }
 
-    /// <summary>The server's texts come back together, a line each.</summary>
+    /// <summary>
+    /// What the server answered comes back framed for the model, as a JSON text, which is how .NET's own functions hand
+    /// theirs back.
+    /// </summary>
     [Test]
-    public async Task TheServersTexts_ComeBack()
+    public async Task TheServersAnswer_ComesBackFramed_AsAJsonText()
     {
-        _server.Answers = (_, _) => Task.FromResult(MadeUpServer.Says("The gate is open.", "A car waits."));
+        CallToolResult said = MadeUpServer.Says("The gate is open.", "A car waits.");
+        _server.Answers = (_, _) => Task.FromResult(said);
 
         object? answer = await TrustedRead("look").InvokeAsync();
 
-        Assert.That(answer, Is.EqualTo("The gate is open.\nA car waits."));
+        Assert.Multiple(() =>
+        {
+            Assert.That((answer as JsonElement?)?.ValueKind, Is.EqualTo(JsonValueKind.String));
+            Assert.That($"{answer}", Is.EqualTo(ServerToolAnswer.Of(said, "gate_look").Text));
+        });
     }
 
     /// <summary>

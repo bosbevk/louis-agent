@@ -1,0 +1,10 @@
+{
+  "FileLeftOut": "A file was left out: only text is passed on",
+  "LinkGiven": "A link, its address left out: <Name> (kind: <Kind>, size: <Size>)",
+  "LinkPartNotGiven": "not given",
+  "LinkSize": "<Bytes> bytes",
+  "NothingAnswered": "The tool answered with nothing",
+  "OtherKindLeftOut": "Something of another kind was left out: only text is passed on",
+  "PictureLeftOut": "A picture was left out: only text is passed on",
+  "SoundLeftOut": "A sound was left out: only text is passed on"
+}

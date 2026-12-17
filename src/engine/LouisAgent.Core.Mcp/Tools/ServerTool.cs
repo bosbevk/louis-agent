@@ -38,7 +38,7 @@ internal sealed class ServerTool(string server, Tool tool, bool trusted, ServerC
     public override IReadOnlyDictionary<string, object?> AdditionalProperties { get; } =
         PropertiesOf(new ToolOrigin(server), ServerToolEffect.Of(tool, trusted));
 
-    /// <summary>Calls the server's tool, and gives its texts, a line each.</summary>
+    /// <summary>Calls the server's tool, and gives its answer as the model reads it.</summary>
     /// <exception cref="InvalidOperationException">The tool answered that it failed.</exception>
     protected override async ValueTask<object?> InvokeCoreAsync(AIFunctionArguments arguments,
         CancellationToken cancellationToken)
@@ -51,7 +51,9 @@ internal sealed class ServerTool(string server, Tool tool, bool trusted, ServerC
             throw new InvalidOperationException(MessageText.Format(McpServersErrorMessage.ToolFailed, failed));
         }
 
-        return string.Join('\n', answer.Content.OfType<TextContentBlock>().Select(block => block.Text));
+        // A JSON text, as .NET's own functions hand theirs back, so a recorded answer is played back to the same bytes.
+        string read = ServerToolAnswer.Of(answer, Name).Text;
+        return JsonSerializer.SerializeToElement(read, AIJsonUtilities.DefaultOptions);
     }
 
     /// <summary>What the function carries for its readers; a tool with no effect leaves that out.</summary>
