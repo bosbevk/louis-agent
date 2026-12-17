@@ -46,9 +46,17 @@ public class PersonsStopTests
         var stopped = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         _server.Answers = async (_, stop) =>
         {
-            await using CancellationTokenRegistration told = stop.Register(() => stopped.TrySetResult());
             came.TrySetResult();
-            await Task.Delay(Timeout.Infinite, stop);
+            // An endless wait ends only by the stop, so the stop is noted as the wait ends.
+            try
+            {
+                await Task.Delay(Timeout.Infinite, stop);
+            }
+            finally
+            {
+                stopped.TrySetResult();
+            }
+
             return MadeUpServer.Says("never");
         };
         var agent = new AgentOnAServer(_tool) { Policy = new RunsAll() };

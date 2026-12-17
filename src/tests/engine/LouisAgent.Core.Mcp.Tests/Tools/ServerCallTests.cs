@@ -75,9 +75,18 @@ public class ServerCallTests
         var stopped = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         server.Answers = async (_, stop) =>
         {
-            await using CancellationTokenRegistration told = stop.Register(() => stopped.TrySetResult());
             came.TrySetResult();
-            await Task.Delay(Timeout.InfiniteTimeSpan, stop);
+            // An endless wait ends only by the stop, so the stop is noted as the wait ends, never by a callback
+            // that a wait ending on another thread could outrun.
+            try
+            {
+                await Task.Delay(Timeout.InfiniteTimeSpan, stop);
+            }
+            finally
+            {
+                stopped.TrySetResult();
+            }
+
             return MadeUpServer.Says("never");
         };
         using var caller = new CancellationTokenSource();
@@ -114,12 +123,17 @@ public class ServerCallTests
         server.Answers = async (call, stop) =>
         {
             bool turns = call.Name == "turn";
-            await using CancellationTokenRegistration told = stop.Register(() =>
+            (turns ? turnCame : lookCame).TrySetResult();
+            // An endless wait ends only by the stop, so the stop is noted as the wait ends.
+            try
+            {
+                await Task.Delay(Timeout.InfiniteTimeSpan, stop);
+            }
+            finally
             {
                 if (turns) turnStopped.TrySetResult();
-            });
-            (turns ? turnCame : lookCame).TrySetResult();
-            await Task.Delay(Timeout.InfiniteTimeSpan, stop);
+            }
+
             return MadeUpServer.Says("never");
         };
 
