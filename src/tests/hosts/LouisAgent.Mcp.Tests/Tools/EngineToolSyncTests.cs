@@ -2,9 +2,11 @@ using LouisAgent.Abstractions.Tools;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Catalog;
+using LouisAgent.Core.Agent.Tools.Origins;
 using LouisAgent.Core.Audit.Records;
 using LouisAgent.Core.Audit.Sinks;
 using LouisAgent.Core.Prompting.Providers;
+using Microsoft.Extensions.AI;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 
@@ -71,6 +73,35 @@ public class EngineToolSyncTests
     }
 
     /// <summary>
+    /// A tool another server gave the engine is never given out again: a client sees ours beside it, and calling it by
+    /// name runs nothing.
+    /// </summary>
+    [Test]
+    public async Task AnotherServersTool_IsNotPublished()
+    {
+        int runs = 0;
+        var marked = new AIFunctionFactoryOptions
+        {
+            Name = "gate_look",
+            AdditionalProperties = new Dictionary<string, object?> { [ToolOrigin.Key] = new ToolOrigin("gate") },
+        };
+        AIFunction theirs = AIFunctionFactory.Create(() => ++runs, marked);
+        await using var mcp = await InMemoryMcp.StartAsync(Published(InMemoryAuditSink.Shared, theirs));
+
+        var listed = await mcp.Client.ListToolsAsync();
+        Exception? called = Assert.CatchAsync(async () => await mcp.Client.CallToolAsync("gate_look"));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(listed.Select(tool => tool.Name),
+                Is.SupersetOf(new[] { nameof(EffectTools.ReadNotes), nameof(EffectTools.SendNote) })
+                    .And.Not.Contains("gate_look"));
+            Assert.That(called, Is.Not.Null);
+            Assert.That(runs, Is.Zero);
+        });
+    }
+
+    /// <summary>
     /// The annotations a client reads for one of <see cref="EffectTools"/>' tools, from a running server.
     /// </summary>
     private static async Task<ToolAnnotations?> PublishedAnnotationsOf(string name)
@@ -82,13 +113,14 @@ public class EngineToolSyncTests
     }
 
     /// <summary>
-    /// The server's options, publishing an engine over <see cref="EffectTools"/> that keeps this audit.
+    /// The server's options, publishing an engine over <see cref="EffectTools"/>, and any tool already made, that keeps
+    /// this audit.
     /// </summary>
-    private static McpServerOptions Published(IAuditSink audit)
+    private static McpServerOptions Published(IAuditSink audit, params AIFunction[] ready)
     {
         var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(), TestPaths.Agent(),
                 new EngineLimits())
-            .WithToolsets([new EffectTools()]).WithAudit(audit).Build();
+            .WithToolsets([new EffectTools(), .. ready]).WithAudit(audit).Build();
         var options = new McpServerOptions();
         McpPrimitives.Add(options, engine, AgentCatalog.CoreOnly);
         return options;

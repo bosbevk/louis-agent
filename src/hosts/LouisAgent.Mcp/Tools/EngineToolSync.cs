@@ -1,6 +1,7 @@
 using LouisAgent.Abstractions.Logging;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Tools;
+using LouisAgent.Core.Agent.Tools.Origins;
 using LouisAgent.Core.Logging;
 using LouisAgent.Mcp.Messages;
 using LouisAgent.Mcp.Messages.Holes;
@@ -18,7 +19,8 @@ namespace LouisAgent.Mcp.Tools;
 public static class EngineToolSync
 {
     /// <summary>
-    /// Publishes the engine's tools now, and again every time the engine's tool list changes.
+    /// Publishes the engine's own tools now, and again every time the engine's tool list changes. One that came from
+    /// another server is never published.
     /// </summary>
     public static void Attach(AgentEngine engine, McpServerPrimitiveCollection<McpServerTool> collection)
     {
@@ -37,7 +39,9 @@ public static class EngineToolSync
             {
                 // One list_changed notification per sync, not one per added/removed tool.
                 using var _ = collection.DeferChangedEvents();
-                var current = engine.Tools.OfType<AIFunction>().ToDictionary(f => f.Name, StringComparer.Ordinal);
+                // No policy stands in front of a call from here, so a tool another server gave us stays with us.
+                var current = engine.Tools.OfType<AIFunction>().Where(f => ToolOrigin.Of(f) is null)
+                    .ToDictionary(f => f.Name, StringComparer.Ordinal);
 
                 foreach (var (name, entry) in published.ToList())
                 {
