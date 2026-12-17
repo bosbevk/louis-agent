@@ -4,9 +4,10 @@ using LouisAgent.Abstractions.Packs;
 using LouisAgent.Choices;
 using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Agent.Messages;
+using LouisAgent.Core.Agent.Messages.Holes.Toolsets;
+using LouisAgent.Core.Agent.Toolsets.Status;
 using LouisAgent.Core.Logging;
 using LouisAgent.Core.Delegation.Agents;
-using LouisAgent.Core.Prompting;
 using Microsoft.Extensions.Logging;
 
 namespace LouisAgent.Core.Agent.Toolsets;
@@ -96,9 +97,9 @@ public static class ToolsetCatalog
     /// <summary>
     /// Resolves a client's request to core's definitions, in the order of <see cref="All"/>; a host with packs
     /// resolves through its <see cref="AgentCatalog"/>. Throws <see cref="ToolsetException"/> for an unknown name
-    /// (listing the valid ones; an optional one too, so a typo is never skipped in silence) or a required toolset whose
-    /// settings are missing on this instance (listing them), before any tool is built. An optional toolset
-    /// (<c>shops?</c>) whose settings are missing is left out, and the log says why.
+    /// (listing the valid ones; an optional one too, so a typo is never skipped in silence) or a required toolset that
+    /// is unavailable on this instance (listing the settings it lacks, else saying what the toolset says), before any
+    /// tool is built. An optional toolset (<c>shops?</c>) that is unavailable is left out, and the log says why.
     /// </summary>
     public static IReadOnlyList<ToolsetDefinition> Resolve(IEnumerable<string>? names, ToolsetContext context) =>
         Resolve(names, context, All);
@@ -113,42 +114,61 @@ public static class ToolsetCatalog
 
         var unknown = requested.Where(n => Find(NameOf(n), toolsets) is null).ToList();
         if (unknown.Count > 0)
-            throw new ToolsetException(MessageText.Format(AgentErrorMessage.UnknownToolsets,
-                new
-                {
-                    Names = string.Join(", ", unknown),
-                    Valid = string.Join(", ", toolsets.Select(t => t.Name))
-                }));
+        {
+            var notKnown = new UnknownToolsetsHoles(string.Join(", ", unknown),
+                string.Join(", ", toolsets.Select(t => t.Name)));
+            throw new ToolsetException(MessageText.Format(AgentErrorMessage.UnknownToolsets, notKnown));
+        }
 
         var optional = requested.Where(IsOptional).Select(NameOf).ToHashSet(StringComparer.Ordinal);
         var resolved = toolsets.Where(t => requested.Select(NameOf).Contains(t.Name, StringComparer.Ordinal)).ToList();
 
+        // Each toolset is read once, so what it lacks and what it says are the one answer.
         var unavailable = resolved
-            .Select(t => (Toolset: t, Missing: t.MissingSettings(context)))
-            .Where(x => x.Missing.Count > 0)
+            .Select(t => (Toolset: t, Status: t.Status(context)))
+            .Where(x => !x.Status.IsAvailable)
             .ToList();
         foreach (var skipped in unavailable.Where(x => optional.Contains(x.Toolset.Name)))
         {
-            Log.Log(LogLevel.Information, AgentLogMessage.OptionalToolsetSkipped,
-                new
-                {
-                    skipped.Toolset.Name,
-                    Settings = string.Join(", ", skipped.Missing)
-                });
+            LogSkipped(skipped.Toolset, skipped.Status);
             resolved.Remove(skipped.Toolset);
         }
 
         var refused = unavailable.Where(x => !optional.Contains(x.Toolset.Name)).ToList();
         if (refused.Count > 0)
-            throw new ToolsetException(string.Join(" ", refused.Select(x =>
-                MessageText.Format(AgentErrorMessage.ToolsetSettingsMissing,
-                    new
-                    {
-                        x.Toolset.Name,
-                        Settings = string.Join(", ", x.Missing)
-                    }))));
+            throw new ToolsetException(string.Join(" ", refused.Select(x => RefusalOf(x.Toolset, x.Status))));
 
         return resolved;
+    }
+
+    /// <summary>
+    /// Why a required toolset can't load, in its own words: the settings it lacks first, since a person can set those,
+    /// else what the toolset says.
+    /// </summary>
+    private static string RefusalOf(ToolsetDefinition toolset, ToolsetStatus status)
+    {
+        if (status.Missing.Count == 0)
+        {
+            var off = new ToolsetUnavailableHoles(toolset.Name, status.Reason!.Words);
+            return MessageText.Format(AgentErrorMessage.ToolsetUnavailable, off);
+        }
+
+        var lacking = new ToolsetSettingsMissingHoles(toolset.Name, string.Join(", ", status.Missing));
+        return MessageText.Format(AgentErrorMessage.ToolsetSettingsMissing, lacking);
+    }
+
+    /// <summary>Says in the log why an optional toolset was left out, the missing settings first.</summary>
+    private static void LogSkipped(ToolsetDefinition toolset, ToolsetStatus status)
+    {
+        if (status.Missing.Count == 0)
+        {
+            var off = new OptionalToolsetUnavailableHoles(toolset.Name, status.Reason!.Words);
+            Log.Log(LogLevel.Information, AgentLogMessage.OptionalToolsetUnavailable, off);
+            return;
+        }
+
+        var lacking = new OptionalToolsetSkippedHoles(toolset.Name, string.Join(", ", status.Missing));
+        Log.Log(LogLevel.Information, AgentLogMessage.OptionalToolsetSkipped, lacking);
     }
 
     /// <summary>The tool objects for resolved toolsets. Engine-provided toolsets contribute nothing here.</summary>

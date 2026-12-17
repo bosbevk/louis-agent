@@ -30,6 +30,10 @@ public enum AgentErrorMessage
     [Holes(typeof(ToolsetSettingsMissingHoles))]
     ToolsetSettingsMissing,
 
+    [Description("Toolset '{Name}' is unavailable: {Reason}")]
+    [Holes(typeof(ToolsetUnavailableHoles))]
+    ToolsetUnavailable,
+
     [Description("'{Name}' is registered twice as a {Kind}: a pack, toolset, feed, role or prompt path has one home.")]
     [Holes(typeof(CatalogNameTwiceHoles))]
     CatalogNameTwice,

@@ -37,10 +37,16 @@ public sealed record ModelPairRow(string Model, string Effort, bool Default);
 public sealed record ToolsetsReply(IReadOnlyList<string> Default, IReadOnlyList<ToolsetRow> Toolsets);
 
 /// <summary>
-/// One toolset: its name, what it's for, and whether this instance can load it, with the settings it lacks if not.
-/// Never the tool definitions, so a general agent can choose without loading them.
+/// One toolset: its name, what it's for, and whether this instance can load it, with the settings it lacks if not and
+/// the words it says about itself (null when it says none). Never the tool definitions, so a general agent can choose
+/// without loading them.
 /// </summary>
-public sealed record ToolsetRow(string Name, string Description, bool Available, IReadOnlyList<string> MissingSettings);
+public sealed record ToolsetRow(
+    string Name,
+    string Description,
+    bool Available,
+    IReadOnlyList<string> MissingSettings,
+    string? Reason = null);
 
 /// <summary>
 /// The sizes a client checks before it sends, in bytes, the same ones the API holds every request to: one file in a

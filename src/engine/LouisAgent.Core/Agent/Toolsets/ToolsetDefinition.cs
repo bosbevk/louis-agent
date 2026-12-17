@@ -1,5 +1,7 @@
 using LouisAgent.Abstractions.Packs;
+using LouisAgent.Abstractions.Packs.Toolsets;
 using LouisAgent.Core.Agent.Catalog;
+using LouisAgent.Core.Agent.Toolsets.Status;
 using LouisAgent.Core.Prompting.Headers;
 
 namespace LouisAgent.Core.Agent.Toolsets;
@@ -29,6 +31,9 @@ namespace LouisAgent.Core.Agent.Toolsets;
 /// building them (<see cref="AgentCatalog.ToolNames"/>); a big toolset is several classes, one concern each (S,
 /// CL15), and <c>ToolsetCatalogTests</c> holds that the two lists agree. Null when the engine provides the tools.
 /// </param>
+/// <param name="Reason">
+/// Why the toolset is off, or a word about it while it still loads; null when it has nothing to say.
+/// </param>
 /// <param name="ToolNames">
 /// The names of tools <see cref="CreateTools"/> hands over already made (an object that is itself a tool is added as
 /// it is), so the catalogue knows them before they exist. Null when every tool comes from a class in
@@ -42,7 +47,8 @@ public sealed record ToolsetDefinition(
     Func<ToolsetContext, IReadOnlyList<object>>? CreateTools,
     IReadOnlyList<Type>? ToolTypes = null,
     bool ParallelSafe = false,
-    IReadOnlyList<string>? ToolNames = null)
+    IReadOnlyList<string>? ToolNames = null,
+    Func<ToolsetContext, ToolsetReason?>? Reason = null)
 {
     /// <summary>
     /// The tools this toolset keeps loaded when the rest wait to be found (F97.3): the ones its built-in skill names in
@@ -57,11 +63,16 @@ public sealed record ToolsetDefinition(
     public static ToolsetDefinition Of(PackToolset toolset) =>
         new(toolset.Name, toolset.Description, toolset.Skill, context => toolset.MissingSettings(context),
             context => toolset.CreateTools(context), toolset.ToolTypes, toolset.ParallelSafe,
-            toolset.ToolNames);
+            toolset.ToolNames, toolset.Reason is { } reason ? context => reason(context) : null);
 
     /// <summary>True when the engine adds these tools itself rather than from <see cref="CreateTools"/>.</summary>
     public bool IsEngineProvided => CreateTools is null;
 
-    /// <summary>True when this instance has every setting the toolset needs.</summary>
-    public bool IsAvailable(ToolsetContext context) => MissingSettings(context).Count == 0;
+    /// <summary>
+    /// Reads the toolset once: the settings this instance lacks and what the toolset says about itself.
+    /// </summary>
+    public ToolsetStatus Status(ToolsetContext context) => new(MissingSettings(context), Reason?.Invoke(context));
+
+    /// <summary>True when this instance has every setting the toolset needs and the toolset isn't off.</summary>
+    public bool IsAvailable(ToolsetContext context) => Status(context).IsAvailable;
 }

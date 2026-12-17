@@ -1,3 +1,4 @@
+using LouisAgent.Abstractions.Packs.Toolsets;
 using LouisAgent.Abstractions.Prompts;
 using LouisAgent.Choices;
 
@@ -16,6 +17,10 @@ namespace LouisAgent.Abstractions.Packs;
 /// The names of tools <see cref="CreateTools"/> hands over already made, so the catalogue knows them before they
 /// exist. Null when every tool comes from a class in <paramref name="ToolTypes"/>.
 /// </param>
+/// <param name="Reason">
+/// Why the toolset is off, or a word about it while it still loads; null when it has nothing to say. Read once for
+/// each answer, so what is available and what is said never disagree.
+/// </param>
 public sealed record PackToolset(
     string Name,
     string Description,
@@ -24,10 +29,12 @@ public sealed record PackToolset(
     Func<IPackContext, IReadOnlyList<object>> CreateTools,
     IReadOnlyList<Type>? ToolTypes = null,
     bool ParallelSafe = false,
-    IReadOnlyList<string>? ToolNames = null)
+    IReadOnlyList<string>? ToolNames = null,
+    Func<IPackContext, ToolsetReason?>? Reason = null)
 {
-    /// <summary>Whether everything the toolset needs is set.</summary>
-    public bool IsAvailable(IPackContext context) => MissingSettings(context).Count == 0;
+    /// <summary>Whether everything the toolset needs is set and its reason doesn't say it is off.</summary>
+    public bool IsAvailable(IPackContext context) =>
+        MissingSettings(context).Count == 0 && Reason?.Invoke(context) is not { IsOff: true };
 
     /// <summary>
     /// Where a built-in skill sits among a project's prompts: <c>skills/{name}/SKILL.md</c>, the shape of the Agent
