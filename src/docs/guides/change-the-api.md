@@ -54,7 +54,8 @@ only your own machine, so call it on `127.0.0.1` or `localhost`.
    the endpoint's `GitRunner`, which keeps to the host's limits, with its arguments as a list, never a shell line
    ([ADR 0004](../adr/0004-arguments-as-data.md)), and a read through its `ReadAsync`, so it runs nothing the
    repository names. A `GET` hands its request's `CancellationToken` to each read, so it stops with its client; a
-   change hands on none, so a client that leaves never cuts one short; only git's time limit does. Never a process of the host's own: `HostProcessStartsTests` fails on one.
+   change hands on none, so a client that leaves never cuts one short; only git's time limit does. Never a process of
+   the host's own: `HostProcessStartsTests` fails on one.
 7. **Errors and texts.** An error is `ApiErrors.Body(type, message)`, the shape Claude's API uses; every text is a
    member of `Messages/ApiUserText` (what a client sees), `ApiGitText` (what the git tabs see), `ApiApprovalText`
    (what a person approving sees), `ApiLogMessage` (a log line) or `ApiErrorMessage` (an exception's text)

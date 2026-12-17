@@ -59,8 +59,9 @@ internal sealed class GitRunner(ApiLimits limits)
 
     /// <summary>
     /// Runs git in the workspace and hands back its exit code and what it printed; a run that takes longer than the
-    /// host's wait is stopped and says so. A read goes through <see cref="ReadAsync"/>, and only a read is given a
-    /// token, since a change stopped half way could leave the index locked.
+    /// host's wait is stopped and says so, or that something may still be running. A read goes through
+    /// <see cref="ReadAsync"/>, and only a read is given a token, since a change stopped half way could leave the index
+    /// locked.
     /// </summary>
     internal async Task<GitResult> RunAsync(AgentEngine engine, IEnumerable<string> args,
         IReadOnlyDictionary<string, string>? environment = null, CancellationToken cancellationToken = default)
@@ -73,7 +74,10 @@ internal sealed class GitRunner(ApiLimits limits)
             cancellationToken);
         if (!run.TimedOut && !run.MayStillRun) return new GitResult(run.ExitCode, run.Output, run.Error);
 
-        // Too slow, whether or not all of it could be stopped: the answer says how long git was given.
+        // Something may still run: the runner's own words say so, and the caller must hear it.
+        if (run.MayStillRun) return new GitResult(-1, "", run.Error);
+
+        // Stopped whole: the answer says how long git was given.
         var tooSlow = new GitTimedOutHoles((int)limits.GitTimeout.TotalSeconds);
         return new GitResult(-1, "", MessageText.Format(ApiGitText.GitTimedOut, tooSlow));
     }

@@ -66,12 +66,15 @@ public class GitStopTests
     {
         _repo.PlantHook("post-commit", $"({TickFile.BashLoop(Outlives)}) &");
 
-        await AssertTheCommitTimesOutAsync();
+        await AssertTheCommitAnswersInTimeWithAsync("git timed out after 3s.");
 
         Assert.That(await _ticks.IsGrowingAsync(), Is.False, "the loop still runs");
     }
 
-    /// <summary>The answer comes in time too when what the hook left is out of the API's reach.</summary>
+    /// <summary>
+    /// The answer comes in time too when what the hook left is out of the API's reach, and says it may still be
+    /// running.
+    /// </summary>
     [Test]
     public async Task AHookWhoseLoopIsOutOfReach_StillAnswersInTime()
     {
@@ -80,8 +83,9 @@ public class GitStopTests
         Outside.Tool(found.ExitCode == 0, $"setsid is not installed: {found.Output}");
         _repo.PlantHook("post-commit", $"setsid sh -c '{TickFile.BashLoop(Outlives)}' &");
 
-        await AssertTheCommitTimesOutAsync();
+        string answer = await AssertTheCommitAnswersInTimeWithAsync("may still be running");
 
+        Assert.That(answer, Does.Not.Contain("git timed out"));
         Assert.That(await _ticks.IsGrowingAsync(), Is.True, "the loop was stopped, so it wasn't out of reach");
     }
 
@@ -143,8 +147,11 @@ public class GitStopTests
         Assert.That(log.LinesFrom(LogLevel.Error), Is.Empty);
     }
 
-    /// <summary>Commits through an API that gives git the short limit, and checks that it says so, in time.</summary>
-    private async Task AssertTheCommitTimesOutAsync()
+    /// <summary>
+    /// Commits through an API that gives git the short limit, checks that the answer comes in time and holds this
+    /// text, and hands the answer back.
+    /// </summary>
+    private async Task<string> AssertTheCommitAnswersInTimeWithAsync(string said)
     {
         await using var app = ApiTestHost.Build(workspaceRoot: _repo.Path,
             services: (builder, _) => builder.Services.AddSingleton(new ApiLimits { GitTimeout = GitLimit }));
@@ -157,7 +164,9 @@ public class GitStopTests
         Assert.That(committing.IsCompleted, Is.True, $"no answer in {StartedCall.StopLimit.TotalSeconds:0} s");
         using var response = await committing;
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
-        Assert.That(await response.Content.ReadAsStringAsync(), Does.Contain("git timed out after 3s."));
+        string answer = await response.Content.ReadAsStringAsync();
+        Assert.That(answer, Does.Contain(said));
+        return answer;
     }
 
     /// <summary>The API on a real port, where a client that leaves closes its connection, its log kept here.</summary>
