@@ -285,11 +285,17 @@ What each part of a `PackToolset` is for:
 | `CreateTools` | Builds one object per tool class for an engine. The `IPackContext` it receives holds what the engine shares: `WorkspaceRoot`, `Browser`, `WebSearch`, `Renderer`, `CurrencyRates`, and `NewFetcher()` for a fetcher with the guards around it |
 | `ParallelSafe` | True when the calls only read and don't depend on each other's order, so a round's calls run at once. It says nothing of a tool's effect, which is its `[ToolEffect]` |
 
+Two more parts are for a toolset whose tools live in another program, and a pack of C# tools leaves both out.
+`ToolNames` names tools that no class of yours declares, so the catalogue still knows them all. `Reason` is asked each
+time a chat opens, and says in a sentence why the toolset is off, or that it is on with something to tell.
+[LouisAgent.Core.Mcp](../projects/LouisAgent.Core.Mcp.md) is the pack that uses them.
+
 A pack of general tools also says `ComesBeforeTheEngine => true`: a session's tools keep their order, general ones, then the engine's, then a product's, because the order is part of the prefix the model's cache keys on.
 
 `Requires` names other packs this one needs, by name only (never their code). The catalogue refuses a name nobody
-registered and a cycle. The pack must be ready when built: anything slow (a connection, a listing) happens once at
-start-up, and its toolsets never change afterwards, so every chat keeps a cacheable prompt.
+registered and a cycle. The pack must know its toolsets and every tool's name when it is built, and neither changes
+afterwards. Anything slow, such as a connection or a listing, runs in a hosted service beside the pack, and until it is
+done the toolset's `Reason` says it is off. An open chat's tools never change, so every chat keeps a cacheable prompt.
 
 `Feeds` (optional, empty unless you list some) is data the pack publishes for anyone to read, apart from its tools: an
 `IDataFeed` with a name, a one-line description and `ReadJsonAsync`, which writes the data from the pack's own

@@ -55,7 +55,7 @@ want to know what an agent did.
 
 | Feature | What it does | Where it lives |
 | --- | --- | --- |
-| 30 packages | A project is a package only by saying `IsPackable`: the engine and its libraries, the contracts, the API and accounts, the web and accounts' web, the diagrams, six general packs, the session stream, the sample agent and the three test helpers | `Directory.Build.props`, `Directory.Build.targets` |
+| 30 packages | A project is a package only by saying `IsPackable`: the engine and its libraries (another server's tools over MCP among them), the contracts, the API and accounts, the web and accounts' web, the diagrams, six general packs, the session stream, the sample agent and the three test helpers | `Directory.Build.props`, `Directory.Build.targets` |
 | One version per package | MinVer reads each package's own tags | `Directory.Build.targets` |
 | A package carries what it needs | A web package brings its Sass and run-time files, so a product outside this repository builds | `Directory.Build.targets` |
 
@@ -73,7 +73,7 @@ Here are the 30 packages one by one, so you can find the one a product needs. A 
 | `LouisAgent.Core.Web` | The browser, search, `robots.txt`, rendering a page, and the recorders | `src/engine/` |
 | `LouisAgent.Core.Web.Abstractions` | The web's texts, choices and page readers a pack may share | `src/engine/` |
 | `LouisAgent.Core.Telemetry` | The tracer and the collector's sink | `src/engine/` |
-| `LouisAgent.Core.Mcp` | The settings for another MCP server's tools as an agent's own: each server, its tools, its limits, and the one name a tool carries | `src/engine/` |
+| `LouisAgent.Core.Mcp` | Another MCP server's tools as an agent's own ([what it does](hosts-and-api.md#another-servers-tools)) | `src/engine/` |
 | `LouisAgent.SessionStream` | The reader of a chat's event stream, for a client in .NET | `src/engine/` |
 | `LouisAgent.Api` | The HTTP API: chats, the admin, the skills, the site's pages | `src/hosts/` |
 | `LouisAgent.Api.Contracts` | The API's records and the options its JSON is written with | `src/hosts/` |

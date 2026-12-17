@@ -352,6 +352,16 @@ Core itself offers two toolsets. `skills` holds the self-extension tools: the do
 that makes one as a draft, and the reload that reads the skills from disk again. `agents` holds the tools for asking
 another agent. Every other toolset is a pack's.
 
+A toolset can be off, and it says why: a setting it lacks, or a reason of its own that is asked each time a chat opens.
+A chat that needs such a toolset is refused with that reason, and one that named it with a `?` opens without it. A
+toolset can also be on and still have something to tell, as when the server behind it has gone silent.
+`GET /v1/toolsets` shows both.
+
+A toolset's tools are usually methods of its pack's classes. They can also be functions that are ready-made, which is
+how another MCP server's tools come in ([LouisAgent.Core.Mcp](LouisAgent.Core.Mcp.md)). The toolset then names them
+itself, and each function carries a `ToolOrigin`, which says it came from elsewhere. Our own MCP server never gives
+such a tool out again.
+
 An agent can ask another agent, by its address, with `AskAgent` from the `agents` toolset. There are fences
 around that. The address has to be one the asking identity lists in its `Calls`. An address on another server, such
 as `partner:shop`, must be on a peer named in `Agent:AgentPeers`, and is checked against that server's list of

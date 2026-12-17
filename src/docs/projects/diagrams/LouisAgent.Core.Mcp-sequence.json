@@ -1,0 +1,24 @@
+{
+  "kind": "sequence",
+  "title": "LouisAgent.Core.Mcp: one call of a server's tool",
+  "caption": "The host's policy answers before anything leaves. The call then goes out once, and its answer comes back framed as outside text.",
+  "sequence": {
+    "participants": [
+      { "id": "E", "icon": "chip", "tone": "violet", "label": "The engine" },
+      { "id": "P", "icon": "shield", "tone": "amber", "label": "The host's policy" },
+      { "id": "T", "icon": "exchange", "tone": "green", "label": "ServerTool" },
+      { "id": "C", "icon": "server", "tone": "green", "label": "ServerConnection" },
+      { "id": "S", "icon": "server", "tone": "blue", "label": "The server" }
+    ],
+    "steps": [
+      { "step": "message", "from": "E", "to": "P", "text": "gate_turn: run, ask or refuse?" },
+      { "step": "reply", "from": "P", "to": "E", "text": "run, or a person said yes" },
+      { "step": "message", "from": "E", "to": "T", "text": "the arguments the model wrote" },
+      { "step": "message", "from": "T", "to": "C", "text": "turn, within the call limit" },
+      { "step": "message", "from": "C", "to": "S", "text": "tools/call, sent once" },
+      { "step": "reply", "from": "S", "to": "C", "text": "its answer, capped" },
+      { "step": "reply", "from": "C", "to": "T", "text": "the answer" },
+      { "step": "reply", "from": "T", "to": "E", "text": "its text, framed as outside text" }
+    ]
+  }
+}

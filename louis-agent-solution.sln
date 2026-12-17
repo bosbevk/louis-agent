@@ -598,6 +598,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "guides", "guides", "{7B2E4C
 		src\docs\guides\deploy-the-sites.md = src\docs\guides\deploy-the-sites.md
 		src\docs\guides\publish-the-framework.md = src\docs\guides\publish-the-framework.md
 		src\docs\guides\get-started.md = src\docs\guides\get-started.md
+		src\docs\guides\use-a-servers-tools.md = src\docs\guides\use-a-servers-tools.md
 		src\docs\guides\write-tests.md = src\docs\guides\write-tests.md
 	EndProjectSection
 EndProject
@@ -620,7 +621,6 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "plans", "plans", "{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0107}"
 	ProjectSection(SolutionItems) = preProject
 		src\docs\plans\README.md = src\docs\plans\README.md
-		src\docs\plans\F36-mcp-packs.md = src\docs\plans\F36-mcp-packs.md
 		src\docs\plans\F39-orchestration.md = src\docs\plans\F39-orchestration.md
 		src\docs\plans\F40-sales-playground.md = src\docs\plans\F40-sales-playground.md
 		src\docs\plans\phase-10-engine-package.md = src\docs\plans\phase-10-engine-package.md

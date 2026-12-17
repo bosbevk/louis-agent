@@ -19,4 +19,9 @@
     <PackageReference Include="ModelContextProtocol.Core" Version="2.4.1" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="..\..\docs\projects\LouisAgent.Core.Mcp.md" Link="docs\LouisAgent.Core.Mcp.md" />
+    <None Include="..\..\docs\guides\use-a-servers-tools.md" Link="docs\use-a-servers-tools.md" />
+  </ItemGroup>
+
 </Project>

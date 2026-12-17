@@ -18,8 +18,8 @@ not have a setting or mode?", "and have both", and "this is all one feature".
 (`SendLead`) and `site` (`ShowPage`, which the widget hears to move the browser, ADR 0105). Each message carries the
 page (ADR 0104) and every section has an address (ADR 0107). `LouisAgent.Mcp` serves the packs' tools and the feeds
 as `feed://` resources (F56, ADR 0072), but no public address serves it. Packs load in process as DLLs; ADR 0028 only
-keeps them convertible to MCP. The MCP client is F36's draft (`F36-mcp-packs.md`), not built; the Rider discovery
-only logs (known limitation 1).
+keeps them convertible to MCP. The MCP client is F36's ([LouisAgent.Core.Mcp](../projects/LouisAgent.Core.Mcp.md)),
+and no site uses it; the Rider discovery only logs (known limitation 1).
 
 **What the others do.** OpenAI's connectors take exactly a `search` and a `fetch` tool; Microsoft Learn's MCP server
 has `microsoft_docs_search` and `microsoft_docs_fetch`; the MCP spec serves documents as resources the app picks;
@@ -96,8 +96,8 @@ draws tool calls as components.
 | F125.7 | Three live demos: safe tools, a fixed task each, a daily cap | The cap stops the fourth run past it; no unsafe tool is reachable |
 | F125.8 | Tools over MCP (`TOOL_TRANSPORT`, Remote Proxy) and discovery (agent proposes, admin approves); F36's client folded in, a new ADR amending ADR 0028 | The guide runs with `mcp` and `in-process` and the eval holds on both; a registry server is proposed, approved and used in a new chat |
 
-F125.5 goes before F125.6 and F125.7 go live. The F36 row and its draft stay until F125.8 starts; that child's plan
-takes F36's draft as its source and removes the row.
+F125.5 goes before F125.6 and F125.7 go live. F125.8's plan takes F36's client as it is built
+([LouisAgent.Core.Mcp](../projects/LouisAgent.Core.Mcp.md)) as its source.
 
 ## Verification
 
@@ -142,4 +142,4 @@ time. Free checks: the registry search, Claude Desktop against the public server
   CL67 renamed `feed://` to `feeds://` to match.
 
 ---
-[Plans](README.md) · Related: [F36 draft](F36-mcp-packs.md) · [ADR 0105](../adr/0105-the-guide-acts-on-the-page-through-a-tool-the-widget-hears.md) · [ADR 0072](../adr/0072-feeds-are-mcp-resources.md)
+[Plans](README.md) · Related: [LouisAgent.Core.Mcp](../projects/LouisAgent.Core.Mcp.md) · [ADR 0105](../adr/0105-the-guide-acts-on-the-page-through-a-tool-the-widget-hears.md) · [ADR 0072](../adr/0072-feeds-are-mcp-resources.md)

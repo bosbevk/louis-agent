@@ -1,0 +1,29 @@
+{
+  "kind": "cards",
+  "title": "LouisAgent.Core.Mcp at a glance",
+  "cards": {
+    "rows": [
+      { "cards": [
+        { "id": "part", "icon": "exchange", "title": "Other servers' tools", "code": "AddMcpServers()",
+          "look": "highlight",
+          "text": "Each MCP server a host's settings name becomes a toolset of its agent, under the server's name." }
+      ] },
+      { "cards": [
+        { "id": "watch", "icon": "clock", "title": "Asked, and asked again",
+          "text": "Every server as the host starts, then each by itself. A late one joins the next chat." },
+        { "id": "hash", "icon": "shield", "title": "Held to a hash",
+          "text": "A person reads the tools and copies one hash. Any other list turns the server off." },
+        { "id": "connection", "icon": "server", "title": "One address, one send",
+          "text": "A request goes to the named address only, and a call leaves this process once." },
+        { "id": "endings", "icon": "branch", "title": "Told for what it is",
+          "text": "It answered, it says it failed, it was not run, or nobody knows whether it ran." }
+      ] }
+    ],
+    "links": [
+      { "from": "part", "to": "watch" },
+      { "from": "part", "to": "hash" },
+      { "from": "part", "to": "connection" },
+      { "from": "part", "to": "endings" }
+    ]
+  }
+}

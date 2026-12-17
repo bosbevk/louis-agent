@@ -18,14 +18,17 @@
       ] },
       { "cards": [
         { "id": "paced", "icon": "message", "title": "The server says what it did",
-          "text": "Stream-Paced: on, so the page doesn't pace the words a second time." }
+          "text": "Stream-Paced: on, so the page doesn't pace the words a second time." },
+        { "id": "client", "icon": "exchange", "title": "Another server's tools",
+          "text": "Its words read once and held by a hash, a call sent once, a failure told for what is known." }
       ] }
     ],
     "links": [
       { "from": "skill", "to": "routes" },
       { "from": "skill", "to": "mcp" },
       { "from": "skill", "to": "peer" },
-      { "from": "routes", "to": "paced" }
+      { "from": "routes", "to": "paced" },
+      { "from": "mcp", "to": "client" }
     ]
   }
 }

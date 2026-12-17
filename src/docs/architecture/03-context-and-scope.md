@@ -25,6 +25,7 @@ between them.
 | **Paymo, Azure DevOps** | Time entries and work items, only when their API keys are set |
 | **Orchestrator** | Fix requests as API sessions; branches and a `FIX-RESULT` back |
 | **MCP clients** | The tools, one call at a time; the client brings its own model |
+| **Other MCP servers** | Calls to the tools a program's settings name, and their answers, framed as outside text |
 
 **Out of scope:** durable sessions, which live in memory and end with a restart, and a real error tracker. See
 [risks and technical debt](11-risks-and-technical-debt.md).

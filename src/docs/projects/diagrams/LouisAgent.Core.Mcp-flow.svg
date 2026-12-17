@@ -1,0 +1,284 @@
+<svg viewBox="-24 -24 1007 860" width="1007" height="860" role="img" aria-label="LouisAgent.Core.Mcp: what becomes of a server's list" xmlns="http://www.w3.org/2000/svg">
+  <title>LouisAgent.Core.Mcp: what becomes of a server's list</title>
+  <style>svg {
+  --ground: #ffffff; --line: #d9dce0; --text: #15171a; --quiet: #5f656d; --chip: #eceef1; --accent: #3b6fc4; --blue-fill: #e3ecfa; --blue-line: #3b78e7; --blue-ink: #1d4ea6; --green-fill: #e2f3e7; --green-line: #2fa354; --green-ink: #17703a; --violet-fill: #e2dfff; --violet-line: #6b4dff; --violet-ink: #3a22c4; --teal-fill: #def2ef; --teal-line: #22a596; --teal-ink: #116f64; --red-fill: #f9e1e6; --red-line: #e2456c; --red-ink: #a51d42; --amber-fill: #fbeedd; --amber-line: #ef9a2d; --amber-ink: #a35d0c;
+  --mono: var(--bs-font-monospace, "Geist Mono", ui-monospace, Menlo, Consolas, monospace);
+}
+@media (prefers-color-scheme: dark) {
+  svg { --ground: #070708; --line: #2c2f35; --text: #e6e8eb; --quiet: #9aa0a8; --chip: #15171a; --accent: #7fa8e8; --blue-fill: #15213a; --blue-line: #6b9cf0; --blue-ink: #b9d0fa; --green-fill: #13281b; --green-line: #4cc173; --green-ink: #b6ebc6; --violet-fill: #110a40; --violet-line: #9282ff; --violet-ink: #e2dfff; --teal-fill: #0f2a27; --teal-line: #3cc4b3; --teal-ink: #b3ece4; --red-fill: #2e141c; --red-line: #ef6f8f; --red-ink: #f8c2d0; --amber-fill: #2c2010; --amber-line: #f2ad52; --amber-ink: #f8dcb4; }
+}
+[data-style="dark"] svg { --ground: #070708; --line: #2c2f35; --text: #e6e8eb; --quiet: #9aa0a8; --chip: #15171a; --accent: #7fa8e8; --blue-fill: #15213a; --blue-line: #6b9cf0; --blue-ink: #b9d0fa; --green-fill: #13281b; --green-line: #4cc173; --green-ink: #b6ebc6; --violet-fill: #110a40; --violet-line: #9282ff; --violet-ink: #e2dfff; --teal-fill: #0f2a27; --teal-line: #3cc4b3; --teal-ink: #b3ece4; --red-fill: #2e141c; --red-line: #ef6f8f; --red-ink: #f8c2d0; --amber-fill: #2c2010; --amber-line: #f2ad52; --amber-ink: #f8dcb4; }
+[data-style="light"] svg { --ground: #ffffff; --line: #d9dce0; --text: #15171a; --quiet: #5f656d; --chip: #eceef1; --accent: #3b6fc4; --blue-fill: #e3ecfa; --blue-line: #3b78e7; --blue-ink: #1d4ea6; --green-fill: #e2f3e7; --green-line: #2fa354; --green-ink: #17703a; --violet-fill: #e2dfff; --violet-line: #6b4dff; --violet-ink: #3a22c4; --teal-fill: #def2ef; --teal-line: #22a596; --teal-ink: #116f64; --red-fill: #f9e1e6; --red-line: #e2456c; --red-ink: #a51d42; --amber-fill: #fbeedd; --amber-line: #ef9a2d; --amber-ink: #a35d0c; }
+.ground { fill: var(--ground); }
+.arrow { fill: var(--quiet); }
+.caption {
+  fill: var(--quiet); font: 600 10.5px var(--mono); letter-spacing: 1.4px; text-transform: uppercase;
+}
+.arrow.tone-blue { fill: var(--blue-line); }
+.arrow.tone-green { fill: var(--green-line); }
+.arrow.tone-violet { fill: var(--violet-line); }
+.arrow.tone-teal { fill: var(--teal-line); }
+.arrow.tone-red { fill: var(--red-line); }
+.arrow.tone-amber { fill: var(--amber-line); }
+svg {
+  --sans: var(--bs-font-sans-serif, "Geist", system-ui, -apple-system, "Segoe UI", sans-serif);
+}
+.notebar { fill: var(--chip); stroke: var(--line); stroke-width: 1; }
+.note-icon {
+  fill: none; stroke: var(--accent); stroke-width: 2;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.notes { fill: var(--quiet); font: 400 12px var(--sans); }
+.note-head { fill: var(--text); font-weight: 700; }
+</style>
+  <style>
+svg {
+  --pic-body: rgba(27, 42, 74, .065); --pic-hair: rgba(27, 42, 74, .2); --pic-march: rgba(255, 255, 255, .95);
+  --pic-sans: var(--bs-font-sans-serif, "Geist", system-ui, -apple-system, "Segoe UI", sans-serif);
+}
+@media (prefers-color-scheme: dark) {
+  svg { --pic-body: rgba(255, 255, 255, .045); --pic-hair: rgba(255, 255, 255, .1); --pic-march: rgba(255, 255, 255, .75); }
+}
+[data-style="dark"] svg { --pic-body: rgba(255, 255, 255, .045); --pic-hair: rgba(255, 255, 255, .1); --pic-march: rgba(255, 255, 255, .75); }
+[data-style="light"] svg { --pic-body: rgba(27, 42, 74, .065); --pic-hair: rgba(27, 42, 74, .2); --pic-march: rgba(255, 255, 255, .95); }
+.pic-edge { stroke: var(--quiet); }
+.pic-tint { fill: var(--chip); }
+.pic-fill { fill: var(--quiet); }
+.pic-ink { fill: var(--text); }
+.pic-edge.tone-blue { stroke: var(--blue-line); }
+.pic-tint.tone-blue { fill: var(--blue-fill); }
+.pic-fill.tone-blue { fill: var(--blue-line); }
+.pic-ink.tone-blue { fill: var(--blue-ink); }
+.pic-edge.tone-green { stroke: var(--green-line); }
+.pic-tint.tone-green { fill: var(--green-fill); }
+.pic-fill.tone-green { fill: var(--green-line); }
+.pic-ink.tone-green { fill: var(--green-ink); }
+.pic-edge.tone-violet { stroke: var(--violet-line); }
+.pic-tint.tone-violet { fill: var(--violet-fill); }
+.pic-fill.tone-violet { fill: var(--violet-line); }
+.pic-ink.tone-violet { fill: var(--violet-ink); }
+.pic-edge.tone-teal { stroke: var(--teal-line); }
+.pic-tint.tone-teal { fill: var(--teal-fill); }
+.pic-fill.tone-teal { fill: var(--teal-line); }
+.pic-ink.tone-teal { fill: var(--teal-ink); }
+.pic-edge.tone-red { stroke: var(--red-line); }
+.pic-tint.tone-red { fill: var(--red-fill); }
+.pic-fill.tone-red { fill: var(--red-line); }
+.pic-ink.tone-red { fill: var(--red-ink); }
+.pic-edge.tone-amber { stroke: var(--amber-line); }
+.pic-tint.tone-amber { fill: var(--amber-fill); }
+.pic-fill.tone-amber { fill: var(--amber-line); }
+.pic-ink.tone-amber { fill: var(--amber-ink); }
+.pic-panel { fill: var(--pic-body); stroke: var(--pic-hair); stroke-width: 1; }
+.pic-group {
+  fill: var(--quiet); font: 600 10px var(--mono); letter-spacing: 1.4px; text-transform: uppercase;
+}
+.pic-name { fill: var(--text); font: 700 14px var(--pic-sans); letter-spacing: -.1px; }
+.pic-note { fill: var(--quiet); font: 11.5px var(--pic-sans); }
+.pic-means { fill: var(--text); font: 12px var(--pic-sans); }
+.pic-text { fill: var(--quiet); font: 12px var(--pic-sans); }
+.pic-word { fill: var(--quiet); font: 500 10px var(--mono); }
+.pic-pill { fill: var(--ground); stroke-width: 1; stroke-opacity: .6; }
+.pic-pill-word { font: 500 10px var(--mono); }
+.pic-badge-icon {
+  fill: none; stroke: var(--ground); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+.pic-port { fill: var(--ground); stroke-width: 1.25; }
+.pic-line { fill: none; stroke-width: 2; stroke-linecap: round; }
+.pic-line.reads { stroke-dasharray: 3 5; }
+.pic-march {
+  fill: none; stroke: var(--pic-march); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1 13;
+  animation: pic-march 1.1s linear infinite;
+}
+@keyframes pic-march { to { stroke-dashoffset: -14; } }
+@media (prefers-reduced-motion: reduce) {
+  .pic-march { display: none; }
+}
+svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top: .06; --mrq-sheet-end: .035; --mrq-hair: rgba(27, 42, 74, .18); }
+@media (prefers-color-scheme: dark) {
+  svg { --mrq-glow: .34; --mrq-glow-far: .1; --mrq-sheet: #ffffff; --mrq-sheet-top: .07; --mrq-sheet-end: .02; --mrq-hair: rgba(255, 255, 255, .1); }
+}
+[data-style="dark"] svg { --mrq-glow: .34; --mrq-glow-far: .1; --mrq-sheet: #ffffff; --mrq-sheet-top: .07; --mrq-sheet-end: .02; --mrq-hair: rgba(255, 255, 255, .1); }
+[data-style="light"] svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top: .06; --mrq-sheet-end: .035; --mrq-hair: rgba(27, 42, 74, .18); }
+.mrq-title { fill: var(--text); font: 600 13px var(--pic-sans); }
+.mrq-light { fill: url(#mrq-light); }
+.mrq-light-0 { stop-color: var(--violet-line); stop-opacity: var(--mrq-glow); }
+.mrq-light-1 { stop-color: var(--blue-line); stop-opacity: var(--mrq-glow-far); }
+.mrq-light-2 { stop-color: var(--blue-line); stop-opacity: 0; }
+.mrq-glass { fill: url(#mrq-glass); stroke: var(--mrq-hair); stroke-width: 1; }
+.mrq-glass-0 { stop-color: var(--mrq-sheet); stop-opacity: var(--mrq-sheet-top); }
+.mrq-glass-1 { stop-color: var(--mrq-sheet); stop-opacity: var(--mrq-sheet-end); }
+.mrq-edge { fill: url(#mrq-edge); }
+.mrq-edge-0 { stop-color: var(--violet-line); stop-opacity: 0; }
+.mrq-edge-1 { stop-color: var(--violet-line); }
+.mrq-edge-2 { stop-color: var(--violet-line); stop-opacity: 0; }
+.mrq-rule { fill: url(#mrq-edge); opacity: .7; }
+.mrq-pill { fill: none; stroke: var(--violet-line); stroke-width: 1; stroke-opacity: .6; }
+.mrq-code { fill: var(--violet-ink); font: 11px var(--mono); }
+.mrq-node { fill: var(--ground); stroke: var(--violet-line); stroke-width: 1.5; }
+.flow-shape { stroke: var(--quiet); stroke-width: 1.25; stroke-opacity: .8; stroke-linejoin: round; }.pic-name { fill: var(--text); font: 650 15px var(--pic-sans); letter-spacing: -.035em; }
+.pic-mark { fill: #6b4dff; font-size: 1.41em; }
+</style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path class="arrow" d="M 0 0 L 10 5 L 0 10 z" />
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path class="arrow tone-blue" d="M 0 0 L 10 5 L 0 10 z" />
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path class="arrow tone-green" d="M 0 0 L 10 5 L 0 10 z" />
+    </marker>
+    <radialGradient id="mrq-light">
+      <stop class="mrq-light-0" offset="0" />
+      <stop class="mrq-light-1" offset="0.5" />
+      <stop class="mrq-light-2" offset="1" />
+    </radialGradient>
+    <linearGradient id="mrq-edge" x1="0" y1="0" x2="1" y2="0">
+      <stop class="mrq-edge-0" offset="0" />
+      <stop class="mrq-edge-1" offset="0.5" />
+      <stop class="mrq-edge-2" offset="1" />
+    </linearGradient>
+  </defs>
+  <rect class="ground" x="-24" y="-24" width="1007" height="860" rx="14" />
+  <g class="drawing" transform="translate(0 0)">
+    <path class="mrq-light" d="M-24 74a503.5 190 0 1 0 1007 0a503.5 190 0 1 0 -1007 0Z" />
+    <text class="mrq-title" x="16" y="14" text-anchor="start">LouisAgent.Core.Mcp: what becomes of a server's list</text>
+    <text class="pic-group" x="943" y="14" text-anchor="end">Activity diagram</text>
+    <rect class="mrq-rule" x="0" y="26" width="959" height="1" rx="0" />
+    <g class="flow" transform="translate(0 44)">
+      <path class="pic-line pic-edge tone-blue" d="M361.8 68L361.8 128" marker-end="url(#arrow-blue)" />
+      <path class="pic-march" d="M361.8 68L361.8 128" />
+      <path class="pic-line pic-edge tone-green" d="M361.8 180L361.8 192Q361.8 204 373.8 204L588 204Q609 204 609 225L609 246" marker-end="url(#arrow-green)" />
+      <path class="pic-march" d="M361.8 180L361.8 192Q361.8 204 373.8 204L588 204Q609 204 609 225L609 246" />
+      <path class="pic-line pic-edge tone-green" d="M361.8 180L361.8 246" marker-end="url(#arrow-green)" />
+      <path class="pic-march" d="M361.8 180L361.8 246" />
+      <path class="pic-line pic-edge tone-green" d="M361.8 314L361.8 326Q361.8 338 349.8 338L135.6 338Q114.6 338 114.6 359L114.6 380" marker-end="url(#arrow-green)" />
+      <path class="pic-march" d="M361.8 314L361.8 326Q361.8 338 349.8 338L135.6 338Q114.6 338 114.6 359L114.6 380" />
+      <path class="pic-line pic-edge tone-green" d="M361.8 314L361.8 380" marker-end="url(#arrow-green)" />
+      <path class="pic-march" d="M361.8 314L361.8 380" />
+      <path class="pic-line pic-edge tone-green" d="M609 314L609 380" marker-end="url(#arrow-green)" />
+      <path class="pic-march" d="M609 314L609 380" />
+      <path class="pic-line pic-edge tone-green" d="M609 314L609 326Q609 338 621 338L835.2 338Q856.2 338 856.2 359L856.2 380" marker-end="url(#arrow-green)" />
+      <path class="pic-march" d="M609 314L609 326Q609 338 621 338L835.2 338Q856.2 338 856.2 359L856.2 380" />
+      <path class="pic-line pic-edge tone-green" d="M609 448L609 514" marker-end="url(#arrow-green)" />
+      <path class="pic-march" d="M609 448L609 514" />
+      <path class="pic-line pic-edge tone-green" d="M609 448L609 460Q609 472 597 472L382.8 472Q361.8 472 361.8 493L361.8 514" marker-end="url(#arrow-green)" />
+      <path class="pic-march" d="M609 448L609 460Q609 472 597 472L382.8 472Q361.8 472 361.8 493L361.8 514" />
+      <rect class="pic-pill pic-edge tone-green" x="615" y="208" width="29" height="18" rx="9" />
+      <text class="pic-pill-word pic-ink tone-green" x="629.5" y="220" text-anchor="middle">yes</text>
+      <rect class="pic-pill pic-edge tone-green" x="367.8" y="208" width="22" height="18" rx="9" />
+      <text class="pic-pill-word pic-ink tone-green" x="378.8" y="220" text-anchor="middle">no</text>
+      <rect class="pic-pill pic-edge tone-green" x="120.6" y="342" width="22" height="18" rx="9" />
+      <text class="pic-pill-word pic-ink tone-green" x="131.6" y="354" text-anchor="middle">no</text>
+      <rect class="pic-pill pic-edge tone-green" x="367.8" y="342" width="29" height="18" rx="9" />
+      <text class="pic-pill-word pic-ink tone-green" x="382.3" y="354" text-anchor="middle">yes</text>
+      <rect class="pic-pill pic-edge tone-green" x="615" y="342" width="29" height="18" rx="9" />
+      <text class="pic-pill-word pic-ink tone-green" x="629.5" y="354" text-anchor="middle">yes</text>
+      <rect class="pic-pill pic-edge tone-green" x="862.2" y="342" width="22" height="18" rx="9" />
+      <text class="pic-pill-word pic-ink tone-green" x="873.2" y="354" text-anchor="middle">no</text>
+      <rect class="pic-pill pic-edge tone-green" x="615" y="476" width="29" height="18" rx="9" />
+      <text class="pic-pill-word pic-ink tone-green" x="629.5" y="488" text-anchor="middle">yes</text>
+      <rect class="pic-pill pic-edge tone-green" x="367.8" y="476" width="113" height="18" rx="9" />
+      <text class="pic-pill-word pic-ink tone-green" x="424.3" y="488" text-anchor="middle">no, or none set</text>
+      <rect class="pic-panel flow-shape pic-edge tone-blue" x="258.6" y="0" width="206.4" height="68" rx="34" />
+      <rect class="pic-fill tone-blue" x="286.6" y="20" width="28" height="28" rx="9" />
+      <g class="pic-badge-icon" transform="translate(292.6 26) scale(0.6667)">
+        <path d="M3 4m0 3a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v2a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3z" />
+        <path d="M3 12m0 3a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v2a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3z" />
+        <path d="M7 8l0 .01" />
+        <path d="M7 16l0 .01" />
+      </g>
+      <text class="pic-name" x="322.6" y="31" text-anchor="start">Ask the server</text>
+      <text class="pic-name" x="322.6" y="47" text-anchor="start">for its list</text>
+      <path class="pic-panel flow-shape pic-edge tone-green" d="M260.8 154L282.8 128L440.8 128L462.8 154L440.8 180L282.8 180Z" />
+      <rect class="pic-fill tone-green" x="350.8" y="135" width="22" height="4" rx="2" />
+      <text class="pic-name" x="361.8" y="159" text-anchor="middle">A list in time?</text>
+      <path class="pic-panel flow-shape pic-edge tone-green" d="M257 280L279 246L444.6 246L466.6 280L444.6 314L279 314Z" />
+      <rect class="pic-fill tone-green" x="350.8" y="261" width="22" height="4" rx="2" />
+      <text class="pic-name" x="361.8" y="285" text-anchor="middle">Accepted before?</text>
+      <path class="pic-panel flow-shape pic-edge tone-green" d="M504.2 280L526.2 246L691.8 246L713.8 280L691.8 314L526.2 314Z" />
+      <rect class="pic-fill tone-green" x="598" y="253" width="22" height="4" rx="2" />
+      <text class="pic-name" x="609" y="277" text-anchor="middle">Every named tool</text>
+      <text class="pic-name" x="609" y="293" text-anchor="middle">there once?</text>
+      <rect class="pic-panel flow-shape pic-edge tone-red" x="12.6" y="380" width="204" height="68" rx="34" />
+      <rect class="pic-fill tone-red" x="40.6" y="400" width="28" height="28" rx="9" />
+      <g class="pic-badge-icon" transform="translate(46.6 406) scale(0.6667)">
+        <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" />
+        <path d="M12 7v5l3 3" />
+      </g>
+      <text class="pic-name" x="76.6" y="411" text-anchor="start">Off: hasn't</text>
+      <text class="pic-name" x="76.6" y="427" text-anchor="start">answered yet</text>
+      <rect class="pic-panel flow-shape pic-edge tone-amber" x="247.2" y="380" width="229.2" height="68" rx="34" />
+      <rect class="pic-fill tone-amber" x="275.2" y="400" width="28" height="28" rx="9" />
+      <g class="pic-badge-icon" transform="translate(281.2 406) scale(0.6667)">
+        <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" />
+        <path d="M12 7v5l3 3" />
+      </g>
+      <text class="pic-name" x="311.2" y="411" text-anchor="start">Tools stay, with</text>
+      <text class="pic-name" x="311.2" y="427" text-anchor="start">silent since when</text>
+      <path class="pic-panel flow-shape pic-edge tone-green" d="M513 414L535 380L683 380L705 414L683 448L535 448Z" />
+      <rect class="pic-fill tone-green" x="598" y="387" width="22" height="4" rx="2" />
+      <text class="pic-name" x="609" y="411" text-anchor="middle">The hash</text>
+      <text class="pic-name" x="609" y="427" text-anchor="middle">a person set?</text>
+      <rect class="pic-panel flow-shape pic-edge tone-red" x="754.2" y="380" width="204" height="68" rx="34" />
+      <rect class="pic-fill tone-red" x="782.2" y="400" width="28" height="28" rx="9" />
+      <g class="pic-badge-icon" transform="translate(788.2 406) scale(0.6667)">
+        <path d="M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1 -8.5 15a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3" />
+      </g>
+      <text class="pic-name" x="818.2" y="411" text-anchor="start">Off: the key,</text>
+      <text class="pic-name" x="818.2" y="427" text-anchor="start">and the tool</text>
+      <rect class="pic-panel flow-shape pic-edge tone-red" x="247.2" y="514" width="229.2" height="68" rx="34" />
+      <rect class="pic-fill tone-red" x="275.2" y="534" width="28" height="28" rx="9" />
+      <g class="pic-badge-icon" transform="translate(281.2 540) scale(0.6667)">
+        <path d="M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1 -8.5 15a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3" />
+      </g>
+      <text class="pic-name" x="311.2" y="545" text-anchor="start">Off: the key, and</text>
+      <text class="pic-name" x="311.2" y="561" text-anchor="start">the hash to copy</text>
+      <rect class="pic-panel flow-shape pic-edge tone-green" x="505.8" y="514" width="206.4" height="68" rx="34" />
+      <rect class="pic-fill tone-green" x="533.8" y="534" width="28" height="28" rx="9" />
+      <g class="pic-badge-icon" transform="translate(539.8 540) scale(0.6667)">
+        <path d="M7 12l5 5l10 -10" />
+        <path d="M2 12l5 5m5 -5l5 -5" />
+      </g>
+      <text class="pic-name" x="569.8" y="545" text-anchor="start">New chats</text>
+      <text class="pic-name" x="569.8" y="561" text-anchor="start">have the tools</text>
+      <circle class="pic-port pic-edge tone-blue" cx="361.8" cy="68" r="4" />
+      <circle class="pic-port pic-edge tone-green" cx="361.8" cy="180" r="4" />
+      <circle class="pic-port pic-edge tone-green" cx="361.8" cy="314" r="4" />
+      <circle class="pic-port pic-edge tone-green" cx="609" cy="314" r="4" />
+      <circle class="pic-port pic-edge tone-green" cx="609" cy="448" r="4" />
+    </g>
+    <rect class="mrq-rule" x="0" y="652" width="959" height="1" rx="0" />
+    <text class="pic-group" x="0" y="674" text-anchor="start">How to read it</text>
+    <rect class="pic-fill tone-blue" x="0" y="691" width="18" height="18" rx="6" />
+    <text class="pic-means" x="28" y="704.5" text-anchor="start">starts it</text>
+    <rect class="pic-fill tone-green" x="117.4" y="691" width="18" height="18" rx="6" />
+    <text class="pic-means" x="145.4" y="704.5" text-anchor="start">this project</text>
+    <rect class="pic-fill tone-red" x="254.6" y="691" width="18" height="18" rx="6" />
+    <text class="pic-means" x="282.6" y="704.5" text-anchor="start">outside the process</text>
+    <rect class="pic-fill tone-amber" x="438" y="691" width="18" height="18" rx="6" />
+    <text class="pic-means" x="466" y="704.5" text-anchor="start">files and data</text>
+    <path class="pic-panel flow-shape pic-edge" d="M588.4 700L596.4 692L610.4 692L618.4 700L610.4 708L596.4 708Z" />
+    <text class="pic-means" x="628.4" y="704.5" text-anchor="start">a decision</text>
+    <rect class="pic-panel flow-shape pic-edge" x="724.4" y="692" width="30" height="16" rx="8" />
+    <text class="pic-means" x="764.4" y="704.5" text-anchor="start">a start or an end</text>
+    <path class="flow-key pic-line pic-edge" d="M0 728H30" marker-end="url(#arrow)" />
+    <text class="pic-means" x="40" y="732.5" text-anchor="start">a line has the colour of the box it leaves</text>
+    <g class="pic-brand" transform="translate(0 0)">
+      <text class="pic-name" x="943" y="674" text-anchor="end" aria-label="louis-agent">l<tspan class="pic-mark" dy="1.5">•</tspan><tspan dy="-1.5">uis-agent</tspan></text>
+    </g>
+  </g>
+  <rect class="notebar" x="0" y="758" width="959" height="54" rx="8" />
+  <g class="note-icon" transform="translate(12 768) scale(0.6667)">
+    <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" />
+    <path d="M12 9h.01" />
+    <path d="M11 12h1v4h1" />
+  </g>
+  <text class="notes" x="38" y="780">
+    <tspan class="note-rest">Every list is compared in the same way, the first as the host starts and each one after it. A silent server is asked again</tspan>
+  </text>
+  <text class="notes" x="38" y="797">
+    <tspan class="note-rest">after 30 seconds, one that answered after 5 minutes.</tspan>
+  </text>
+</svg>

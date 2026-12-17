@@ -25,6 +25,7 @@ project, for when you change that project's code.
 | [Build an identity](build-an-identity.md) | Make a new agent: its voice and routing, its subagents, the packs it names, its tests, running it; the rules for modes, subagents and lookup agents |
 | [Ship an agent as a package](ship-an-agent.md) | Turn an identity and its packs into one package a host adds with one line: the package, its Add method, the host's instances, its test, its eval |
 | [Write and run tests](write-tests.md) | Run the tests, write one first, use the shared fakes, regenerate a golden, add a test project |
+| [Use a server's tools](use-a-servers-tools.md) | Give your agent the tools of another program that speaks MCP: its settings, the first hash, what may run, and what to do when the server goes silent or changes |
 | [Get started](get-started.md) | Build and run the agent on your machine for the first time: the settings files, the build, the tests, the CLI, the Docker stacks |
 | [Add a skill](add-a-skill.md) | Give the agent a function skill: the file, the pending folder and `/approve`, the `## Skill:` shape |
 | [Debug and logs](debug-and-logs.md) | Find what the agent did: the tool log, the run files, the usage ledger, the Docker habits |

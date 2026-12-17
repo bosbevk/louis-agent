@@ -1,8 +1,9 @@
 # LouisAgent.Mcp — design
 
-> **Kind:** host (a library, serving stdio or ASP.NET Core, Streamable HTTP) · **Path:** `src/hosts/LouisAgent.Mcp/` ·
-> **References:** LouisAgent.Core (and through it LouisAgent.Abstractions), ASP.NET Core, the ModelContextProtocol SDK and
-> its ASP.NET Core part · **Docker service:** `mcp-server`
+> **Kind:** host (a library that *serves* our tools to an outside client, over stdio or ASP.NET Core, Streamable HTTP;
+> an agent that *uses* another server's tools is [LouisAgent.Core.Mcp](LouisAgent.Core.Mcp.md)) ·
+> **Path:** `src/hosts/LouisAgent.Mcp/` · **References:** LouisAgent.Core (and through it LouisAgent.Abstractions),
+> ASP.NET Core, the ModelContextProtocol SDK and its ASP.NET Core part · **Docker service:** `mcp-server`
 > **Also shows:** `component`
 
 ![The MCP server, and its parts: the tools in sync, the feeds as resources, and its two transports](diagrams/LouisAgent.Mcp.svg)

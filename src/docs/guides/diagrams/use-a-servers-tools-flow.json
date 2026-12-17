@@ -1,0 +1,28 @@
+{
+  "kind": "flow",
+  "type": "activity",
+  "title": "Use a server's tools, step by step",
+  "caption": "The host starts twice: once to show you what the server says of its tools, and once with the hash that says you read it.",
+  "flow": {
+    "direction": "down",
+    "nodes": [
+      { "id": "line", "label": "Add AddMcpServers()\nto the program", "icon": "code", "tone": "blue", "shape": "terminal" },
+      { "id": "name", "label": "Name the server and\nits tools in the settings", "icon": "settings", "tone": "green" },
+      { "id": "start", "label": "Start the host and\nread the tools in the log", "icon": "search", "tone": "green" },
+      { "id": "fine", "label": "Happy with\nevery word?", "icon": "shield", "tone": "amber", "shape": "decision" },
+      { "id": "leave", "label": "Leave it off", "icon": "shield", "tone": "red", "shape": "terminal" },
+      { "id": "hash", "label": "Copy the hash and\nstart the host again", "icon": "settings", "tone": "green" },
+      { "id": "voice", "label": "Name the toolset in\nthe voice, with a ?", "icon": "message", "tone": "green" },
+      { "id": "policy", "label": "Decide what may run", "icon": "checks", "tone": "green", "shape": "terminal" }
+    ],
+    "edges": [
+      { "from": "line", "to": "name" },
+      { "from": "name", "to": "start" },
+      { "from": "start", "to": "fine" },
+      { "from": "fine", "to": "leave", "word": "no" },
+      { "from": "fine", "to": "hash", "word": "yes" },
+      { "from": "hash", "to": "voice" },
+      { "from": "voice", "to": "policy" }
+    ]
+  }
+}

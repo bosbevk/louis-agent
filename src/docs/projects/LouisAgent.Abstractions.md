@@ -33,7 +33,8 @@ ends with where the web's own parts went and why.
 A pack implements `IAgentPack`. It gives its name, its toolsets, its prompts as embedded files, and the settings it
 requires. It may also give read-only data feeds, imports and screens, and each of those defaults to none. A toolset
 is a `PackToolset`: its name, what it's for, the skill it always loads, which settings are still missing, and a
-function that builds its tools.
+function that builds its tools. One whose tools live in another program also names those tools itself, and may give a
+reason why it is off just now.
 
 An identity implements `IAgentIdentity`. It gives its name, its prompts and the packs it uses, by their names. The
 rest has a default: its default voice, whether it is a demonstration, the agents it may call, its sequences, and

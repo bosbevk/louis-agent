@@ -22,13 +22,26 @@ another folder.
 | Feature | What it does | Where it lives |
 | --- | --- | --- |
 | One builder | Every host composes with `builder.AddLouisAgent(agent => …)` on .NET's `IHostApplicationBuilder`, and a web host maps its routes with `app.UseLouisAgent()` | `src/engine/LouisAgent.Core/Hosting/Builder/` |
-| Parts a host opts into | `.Anthropic()`, `.OpenAi()`, `.Ollama()`, `.Web()`, `.Telemetry()`, `.MongoAudit()`, `.Api()`, `.Budgets()`, `.Evals()`, `.Accounts()`, `.Acp()`, `.Mcp()`, `.Console()`, `.Approvals()`, `.Discovery()` | each part's own project |
+| Parts a host opts into | `.Anthropic()`, `.OpenAi()`, `.Ollama()`, `.Web()`, `.Telemetry()`, `.MongoAudit()`, `.AddMcpServers()`, `.Api()`, `.Budgets()`, `.Evals()`, `.Accounts()`, `.Acp()`, `.Mcp()`, `.Console()`, `.Approvals()`, `.Discovery()` | each part's own project |
 | The catalogue | `.AddIdentity()`, `.AddPack()` and `.AddCatalog()` name what the agent is and can do; only a program's catalogue knows them all | `src/engine/LouisAgent.Core/Hosting/Builder/CatalogEntries.cs`, `src/engine/LouisAgent.Core/Agent/Catalog/` |
 | Settings checked at start | Every setting is a key of its section, bound once and checked as the host starts; a bad one stops it and names the key ([ADR 0139](../adr/0139-a-hosts-settings-are-options-appsettings-their-defaults.md)) | `src/engine/LouisAgent.Core/Config/` |
 | A pack's settings | A pack asks for its settings by type, and the host binds them from its own configuration | `src/engine/LouisAgent.Core/Hosting/Builder/PackSettings/` |
 | A host with no model | `AgentHost.BuildToolHost` builds an engine that only serves tools, as the MCP server does | `src/engine/LouisAgent.Core/Hosting/AgentHost.cs` |
 | An agent as one package | An agent ships as one package with one `Add` method a host calls in one line | `src/site/LouisAgent.Agents.*`, `src/tests/packages/LouisAgent.Agents.Sample` |
 | Graceful stop | A host stops within `ShutdownTimeout` (30 s), flushing its traces | `src/engine/LouisAgent.Core/Hosting/Builder/` |
+
+## Another server's tools
+
+An agent can use the tools of other MCP servers, on any host whose program says `.AddMcpServers()`. The guards on it are
+in [Safety](safety.md), and the steps in [Use a server's tools](../guides/use-a-servers-tools.md).
+
+| Feature | What it does | Where it lives |
+| --- | --- | --- |
+| A server as a toolset | Each server the settings name is a toolset under its name, its tools named for it, as `gate_look` | `src/engine/LouisAgent.Core.Mcp/McpServersPack.cs`, `src/engine/LouisAgent.Core.Mcp/ServerToolName.cs` |
+| Asked at the start, and again | Every server is asked as the host starts, a silent one every 30 seconds after and an answering one every 5 minutes; a late one joins the next chat the API opens | `src/engine/LouisAgent.Core.Mcp/Listing/ServerWatch.cs` |
+| Why a server is off | `GET /v1/toolsets` gives each server's state in a sentence: no answer yet, silent since when, a hash to copy or a tool that is missing | `src/engine/LouisAgent.Core.Mcp/Listing/ServerSlot.cs` |
+| A guide of your own | A server may name a built-in skill that tells the agent how to use its tools; one that isn't there stops the start | `src/engine/LouisAgent.Core.Mcp/Config/` |
+| Answers as text | Text, links and structured values reach the model; a picture, a sound or a file is said to be left out | `src/engine/LouisAgent.Core.Mcp/Tools/ServerToolAnswer.cs` |
 
 ## The CLI
 
