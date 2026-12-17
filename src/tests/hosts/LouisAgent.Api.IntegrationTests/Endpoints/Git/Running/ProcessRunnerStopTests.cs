@@ -1,4 +1,5 @@
 using LouisAgent.Abstractions.Tools;
+using LouisAgent.Abstractions.Tools.Scripts;
 using LouisAgent.Testing.Stopping;
 
 namespace LouisAgent.Api.IntegrationTests.Endpoints.Git.Running;
@@ -38,9 +39,9 @@ public class ProcessRunnerStopTests
     [Test]
     public async Task AProgramRunApart_IsStoppedWithItsCaller()
     {
-        var found = ProcessRunner.Run("bash", ["-c", "true"], _folder, TimeSpan.FromSeconds(10), ChildAccount.Host);
-        Outside.Tool(found.ExitCode == 0, $"bash is not installed: {found.Output}");
-        var start = ProcessRunner.CreateStartInfo("bash", ["-c", TickFile.BashLoop(Outlives)], _folder,
+        string? bash = BashRunner.FindBash(null);
+        Outside.Tool(bash is not null, "bash is not installed");
+        var start = ProcessRunner.CreateStartInfo(bash!, ["-c", TickFile.BashLoop(Outlives)], _folder,
             ChildAccount.Host);
         using var leaves = new CancellationTokenSource();
 
