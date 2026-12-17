@@ -6,6 +6,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 
 namespace LouisAgent.Core.Mcp;
 
@@ -30,6 +31,9 @@ public static class McpServersPart
         var pack = new McpServersPack(servers);
         agent.AddPack(pack);
         agent.Services.TryAddSingleton(TimeProvider.System);
+
+        // Checked as the host starts, once its catalogue exists, and so before any server is asked.
+        agent.Services.AddSingleton<IValidateOptions<McpServersOptions>, McpServerSkillChecks>();
         agent.Services.AddHostedService(provider => Watch(pack, servers, limits, provider));
         return agent;
     }

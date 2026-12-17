@@ -70,6 +70,12 @@ public enum McpServersErrorMessage
     ToolNameRefused,
 
     [Description("""
+        {Key} names the guide {Skill}, which no prompt of this host holds: it is the file {File}, among a product's prompts or core's own
+        """)]
+    [Holes(typeof(SkillNotFoundHoles))]
+    SkillNotFound,
+
+    [Description("""
         {Key} is {Value}, which is not above zero
         """)]
     [Holes(typeof(LimitNotPositiveHoles))]
