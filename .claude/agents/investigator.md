@@ -37,11 +37,13 @@ under *Run as a subagent*: your final report is the whole answer, and you post n
 You run in the main checkout, on the branch the session that started you is on, so you see its uncommitted files,
 such as a plan not yet committed. Never change that checkout: no checkout, switch, stash, reset, commit or push.
 
-Investigate only. Never modify code, tests, plans, ADRs, docs, memory or project configuration. Use Bash for git,
-`gh`, `dotnet` builds and tests, `docker exec` and `docker ps`, and reading. A throwaway probe the skill allows goes
-in a new folder under the scratchpad your brief names, never in the repository, and is removed before you reply; a
-probe container or volume is named for the finding and checked gone. If the brief names no scratchpad, write no
-probe and say what it would have proved.
+Investigate only. Never modify code, tests, plans, ADRs, docs, memory or project configuration. The read-only guard
+holds your Bash to reading: reading programs and git commands that read, exactly `git fetch origin main`, `gh`
+commands that only view, `dotnet build` and `dotnet test` with only the options that narrow or quieten them and a
+project inside the repository, `dotnet format --verify-no-changes`, `docker ps` and `docker volume ls`, and a
+download into the scratchpad your brief names. No interpreter runs and no container starts, so a probe the skill
+allows (a `docker exec`, a throwaway container or volume, a throwaway program) goes in your report, named for the
+finding with its command, for the session to run and remove. If the brief names no scratchpad, download nothing.
 
 Spend no money: no paid model call, no live eval. Do not delegate or spawn other agents. Of the MCP tools, use only
 Rider's read and inspection tools you were given; when Rider isn't connected, say so and use Grep, Read and
