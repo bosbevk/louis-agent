@@ -19,7 +19,9 @@
 #
 # Claude Code hands the call over as JSON on standard input, and blocks it only when the guard ends with code 2, or
 # with any other failure under onFailure "block". So every path out of this script that isn't a clear pass ends with
-# code 2. Its cases are in test-read-only-guard.sh beside it.
+# code 2. Its cases are in test-read-only-guard.sh beside it. It decodes and splits a command a character at a time,
+# so a judged agent's command over about 60 KB runs past its 10-second timeout and is refused with Claude Code's
+# timeout rather than this guard's words.
 
 # A call with no agent_type, the main session's, passes here, before anything else, with bash's own built-ins alone,
 # so a mistake further down never refuses the session's own commands. The key is matched as JSON writes it, so a
