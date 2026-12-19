@@ -136,8 +136,10 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = ".claude", ".claude", "{7B2E
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "hooks", "hooks", "{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C79}"
 	ProjectSection(SolutionItems) = preProject
+		.claude\hooks\model-guard.sh = .claude\hooks\model-guard.sh
 		.claude\hooks\refuse-claude-lines.sh = .claude\hooks\refuse-claude-lines.sh
 		.claude\hooks\set-the-author.sh = .claude\hooks\set-the-author.sh
+		.claude\hooks\test-model-guard.sh = .claude\hooks\test-model-guard.sh
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "agents", "agents", "{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C86}"
