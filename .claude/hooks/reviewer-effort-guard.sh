@@ -13,9 +13,12 @@
 # and a mistake further down can't block anyone this guard doesn't judge.
 #
 # Only the top level counts: a tool's own input can hold an effort or an agent_type, and a string's quotes arrive
-# escaped, so the input is walked as JSON. Claude Code resolves an agent's name without regard to case, so this does
-# too. It blocks a call when it ends with code 2, or with any other failure under onFailure "block", so every path out
-# of this script that isn't a clear pass ends with code 2. Its cases are in test-reviewer-effort-guard.sh beside it.
+# escaped, so the input is walked as JSON. The walk slows down as the square of the call's size, so a reviewer's call
+# over about 750 KB runs past the 10-second timeout and is refused with Claude Code's timeout rather than this guard's
+# words; a reviewer holds no Write or Edit, so nothing it sends comes near that. Claude Code resolves an agent's name
+# without regard to case, so this does too. It blocks a call when it ends with code 2, or with any other failure under
+# onFailure "block", so every path out of this script that isn't a clear pass ends with code 2. Its cases are in
+# test-reviewer-effort-guard.sh beside it.
 
 # The reviewers this guard judges.
 reviewers="code-reviewer|boundary-reviewer|plan-reviewer"
