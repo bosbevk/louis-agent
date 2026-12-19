@@ -41,6 +41,19 @@ scratch="$root/AppData/Local/Temp/claude/s/1/scratchpad"
 mkdir -p "$scratch/notes"
 repository "$scratch/lp"
 mkdir -p "$scratch/lp/louis-agent/docs"
+# A worktree of the other checkout beside it, and a checkout whose git folder is kept apart from it, each found by its
+# .git file.
+otherwt="$root/louis-agent-nagwag-w2"
+mkdir -p "$otherwt" "$other/.git/worktrees/w2"
+printf 'ref: refs/heads/w2\n' >"$other/.git/worktrees/w2/HEAD"
+printf '../..\n' >"$other/.git/worktrees/w2/commondir"
+printf '%s\n' "$otherwt/.git" >"$other/.git/worktrees/w2/gitdir"
+printf 'gitdir: %s\n' "$other/.git/worktrees/w2" >"$otherwt/.git"
+apart="$root/apart"
+apartgit="$root/apart-git"
+mkdir -p "$apart" "$apartgit/objects" "$apartgit/refs/heads"
+printf 'ref: refs/heads/main\n' >"$apartgit/HEAD"
+printf 'gitdir: %s\n' "$apartgit" >"$apart/.git"
 export CLAUDE_PROJECT_DIR="$repo"
 
 # The guard's refusal, with the agent and the reason left as %s.
@@ -284,6 +297,19 @@ refuses product-manager louis-agent/docs/x.md "no row claims louis-agent/docs/x.
 # planning clone's plans.
 refuses product-manager "$other/demos/louis-agent/docs/x.md" "no row claims $other/demos/louis-agent/docs/x.md outside louis-agent's checkout"
 refuses product-manager src/engine/X.cs "$(whose src/engine/X.cs "$se")"
+# Another checkout's worktree and one whose git folder is kept apart are read from their own roots too.
+allows product-manager "$otherwt/louis-agent/docs/x.md"
+allows product-manager "$apart/louis-agent/docs/x.md"
+
+# Another checkout's own git folder is no one's, as louis-agent's is: the planning clone's, another clone's, a
+# worktree's .git file and a git folder kept apart from its checkout, for everyone, whatever row its path would match.
+for agent in $builders implementer; do
+    for path in "$scratch/lp/.git/louis-agent/docs/x.md" "$other/.git/louis-agent/docs/x.md" "$other/.git/config" \
+        "$otherwt/.git" "$otherwt/.git/louis-agent/docs/x.md" "$apart/.git" "$apartgit/louis-agent/docs/x.md" \
+        "$apartgit/config"; do
+        refuses "$agent" "$path" "$path is inside git's own folder, which no agent writes"
+    done
+done
 
 # Refused outside every row: an unclaimed path, settings.local.json and .git for everyone, a .. part, another checkout,
 # a relative path, and a call that gives no path.

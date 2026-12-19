@@ -10,8 +10,9 @@
 # common git folder is the one CLAUDE_PROJECT_DIR's checkout has, so a worktree of louis-agent counts and another
 # checkout doesn't. Inside louis-agent a path is read from its checkout's root against rows 1 to 8; outside, against
 # rows 9 and 10 only, from the root of the checkout it is in, where a row's leading **/ stands for that root, or whole
-# when it is in none. A path no row claims, .claude/settings.local.json and anything in .git are refused for everyone,
-# and so is every write by an agent with no row.
+# when it is in none. A path no row claims, .claude/settings.local.json and anything in git's own folder, louis-agent's
+# or any other checkout's, where git says a folder is inside it or the path from a checkout's root starts at its .git,
+# are refused for everyone, and so is every write by an agent with no row.
 #
 # Rider's tools name their files from the solution's root, and their rootFolder, or projectPath, picks the solution: a
 # root outside louis-agent is refused, and a file given relative with no root to place it too. Rider's rename, safe
@@ -290,10 +291,10 @@ for given in "${targets[@]}"; do
     rooted=false
     if [ -n "$folder" ] && ask_git "$folder"; then
         checkout=true
+        if [ "${found[1]}" = true ]; then refuse "$target is inside git's own folder, which no agent writes"; fi
         rest="${target:${#folder}}"
         rel="${found[2]:-}${rest#/}"
         if ours "${found[0]}"; then
-            if [ "${found[1]}" = true ]; then refuse "$target is inside git's own folder, which no agent writes"; fi
             plain "$rel"
             # A refusal names the path as it was given: as many of its last parts as the path from the root has, since
             # git on Windows gives that path in the case on disk.
@@ -310,8 +311,17 @@ for given in "${targets[@]}"; do
             continue
         fi
     fi
-    # Outside louis-agent: a path in another checkout read from that checkout's root, and one in none read whole.
-    if $checkout; then rooted=true; plain "$rel"; else plain "$target"; fi
+    # Outside louis-agent: a path in another checkout read from that checkout's root, where its .git, a folder or the
+    # file of a worktree or of a git folder kept apart, is git's own, and one in none read whole.
+    if $checkout; then
+        rooted=true
+        plain "$rel"
+        case "$compared" in
+            .git | .git/*) refuse "$target is inside git's own folder, which no agent writes" ;;
+        esac
+    else
+        plain "$target"
+    fi
     owner_of "$inside" ${#agents[@]} "$compared"
     if [ -z "$owners" ]; then refuse "no row claims $target outside louis-agent's checkout"; fi
     if [[ " $owners " != *" $agent "* ]]; then whose "$owners"; refuse "$target is the $named"; fi
