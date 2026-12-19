@@ -118,7 +118,7 @@ In this order.
    An outside review's round is recorded by what it changed: each fix lands in the step or answer it touches, and
    the answer it amends says so.
 8. **Approved during the build.** Empty at first. Numbered, each item dated and naming its step, what changed and
-   whose pick it was (his, or the investigator's under "finish unattended").
+   whose pick it was (his, or the researching agent's under "finish unattended").
 
 A design choice the plan would have to make is put to Louis before the plan is written, with `/put-a-finding`.
 

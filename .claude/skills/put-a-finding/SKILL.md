@@ -13,11 +13,17 @@ A design choice is never Claude's call. Four stops come first.
 3. **Never add a package before asking.** Louis: "when choosing a package ask me first as a rule give me three
    options pros and cons". That holds for a test project's package too. Never `dotnet add package` first and ask
    later.
-4. **Research before you ask, by the investigator first.** A finding put without research is a guess. Every
-   finding, in a plan, a step or anything else, goes to the `investigator` agent before Louis sees it, without
-   being asked; its recommendation becomes the card's first option. The repo may already hold the thing you were
-   about to build, and then the first option is to use it. Start it on the model and effort the finding's difficulty
-   names (*Which model investigates it*), both passed and said in its brief with the reason.
+4. **Research before you ask, by its domain's owner first.** A finding put without research is a guess. Every
+   finding, in a plan, a step or anything else, goes before Louis sees it, without being asked, to the agent that
+   owns its domain in [`/route-specialist-work`](../route-specialist-work/SKILL.md)'s table, such as the technical
+   writer for a write-up, and to the `investigator` agent only when none fits (Louis, 2026-12-19: "make sure
+   findings go to the correct agent"). Its recommendation becomes the card's first option, and its brief says to
+   follow `/investigate-a-finding`'s layers and options. The session fetches `origin/main` first and puts into the
+   owner's brief the commit it read, the git facts, the plan's text and any probe's result, since an owner may not
+   fetch or start a probe; the owner reads the code and holds the rules and field layers. The repo may already
+   hold the thing you were about to build, and then the first option is to use it. Start it on the model and
+   effort the finding's difficulty names (*Which model investigates it*), both passed and said in its brief with
+   the reason.
 
 ## Is it a finding?
 
@@ -66,9 +72,10 @@ The order matters. The research comes before anything is said, so the recommenda
 
 ## Which model investigates it
 
-The investigator names no model or effort of its own. The session that starts it picks both by how hard the
-finding is, the way a step's implementer is picked, and the brief's first line says which and why (Louis's pick,
-2026-12-13, of three: a table, always Opus at high, or Opus with medium for a finding marked simple).
+The investigator names no model or effort of its own, and a domain owner's brief names them the same way. The
+session that starts it picks both by how hard the finding is, the way a step's implementer is picked, and the
+brief's first line says which and why (Louis's pick, 2026-12-13, of three: a table, always Opus at high, or Opus
+with medium for a finding marked simple).
 
 | The finding | Model and effort |
 |---|---|

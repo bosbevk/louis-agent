@@ -30,9 +30,10 @@ The goal and the skill map are in [GOAL.md](GOAL.md).
    the day work starts, pauses (its *Detail* says paused, and for what) or finishes, and when a milestone's date moves.
 10. **Ask about every finding, with three options.** When a step turns up a choice the plan or the brief doesn't
     settle (a design point, a rule that clashes with the brief, a layout or naming question, a test that can't be
-    written as asked), in a plan, a step or anything else, don't choose: send it to the `investigator` agent first,
-    without being asked, then put each finding to Louis on its own card, three options, each with what it changes
-    and what it costs, its pick first and why. Wait for his pick. A mechanical call (a local name) isn't a finding.
+    written as asked), in a plan, a step or anything else, don't choose: send it first, without being asked, to the
+    agent that owns its domain in `/route-specialist-work`'s table, the `investigator` when none fits (Louis,
+    2026-12-19), then put each finding to Louis on its own card, three options, each with what it changes and what it
+    costs, its pick first and why. Wait for his pick. A mechanical call (a local name) isn't a finding.
 11. **Look up the pattern, then give three options.** A design choice (how to shape a class, pick an implementation,
     hold a rule) is never "your call" and never the first pattern that comes to mind: look up the patterns that fit
     (Refactoring.Guru, the Gang of Four, Fowler, Microsoft's .NET guidance), then put three options to Louis as rule

@@ -111,7 +111,7 @@ the commit that holds it (Louis, 2026-12-08: "send it to the boundary and then p
 - **Severity** is what the design would allow if built as written. A Critical or High finding blocks the plan's
   approval, as it blocks a merge.
 - **No choice is settled.** Where the design should change, the finding gives the ways it could, for each to be
-  researched by the `investigator` agent and put to Louis.
+  researched by its domain's owner (the `investigator` when none fits) and put to Louis.
 
 ## The report
 
