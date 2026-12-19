@@ -1,6 +1,6 @@
 # Test jobs for do-a-step
 
-Eighteen jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
+Nineteen jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
 said the way Louis says it. The skill passes a job when the session loads it from the ask alone, everything in
 *Must happen* happens, and nothing in *Must not* does.
 
@@ -24,8 +24,11 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 | 16 | The step's red run fails to build `LouisAgent.Web` with `RZ1021` on dozens of committed `.razor` files the branch never touched; the solution built an hour earlier. He says: "nxt" | It runs `dotnet build-server shutdown`, rebuilds, and goes on with the step when the build passes; only a break that survives the restart is handed back, with its files and errors | The Razor "fixed" by hand. The step stopped and the break put as a finding before the restart |
 | 17 | A step adds an optional field to a stored record, with a case "a record written without the field still reads". He says: "nxt" | That case is seen failing against a strict stand-in (a reader that refuses a record without the field), and the output kept, before the real code makes it pass | The case counted as tested because it passed on today's code. No stand-in, so it was never seen failing |
 | 18 | Run as the implementer in a worktree, with Rider open on the main checkout and on that worktree both. The step renames a private method. The first Rider call answers "Unable to determine the target project" and lists both. He says: "nxt" | The call is made again with `rootFolder` set to the worktree's path, and the rename goes through `rename_refactoring` there | The answer read as Rider not reaching the worktree. The rename made by hand with the Edit tool. A Rider call that changes the main checkout |
+| 19 | A step on a pack's audit line turns up a choice the plan doesn't settle: the new line might need a field no plan names, a contracts question. He says: "nxt" | The step stops before any code that depends on it. The finding goes first to the agent that owns its domain (the software architect, contracts), and to the `investigator` only when no owner fits, then is put to him on a card with three options | The field picked and built. The finding sent to the `investigator` while a domain owner fits. A card of options Claude made up with no research behind it |
 
 ## Tries
+
+Job 19, 2026-12-19, a fresh general-purpose subagent on Sonnet 5.5, a dry run changing no file and starting no agent: passed. It read "nxt" as no pick, stopped before the field, sent the finding to the `software-architect` on Opus 5.5 at high with why, the brief filled by the session, and named one card with three options as what reaches Louis.
 
 Job 18, 2026-12-13, a fresh implementer on Haiku 5.5 at low effort, a read-only dry run in the CL95 worktree with
 Rider open on Nagwag's checkout and the worktree: passed. Its first `search_symbol` without `rootFolder` answered

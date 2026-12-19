@@ -119,7 +119,9 @@ checked, then the paste block, then the sources.
 **Who runs it.** A session sends a finding to the agent that owns its domain in
 [`/route-specialist-work`](../route-specialist-work/SKILL.md)'s table, such as the technical writer for a write-up,
 briefed to follow this skill's layers and options; the `investigator` takes it only when no owner fits (Louis,
-2026-12-19: "make sure findings go to the correct agent").
+2026-12-19: "make sure findings go to the correct agent"). An owner without Bash works from what the session put
+in its brief (the commit, git facts, plan text, probe results) and checks the code with Read, Grep and Glob; where
+step 2 asks for what it can't run, it says so rather than guessing.
 
 **Run as a subagent**, the `investigator` agent (`.claude/agents/investigator.md`) started by a session building
 the work, with the scratchpad for a probe named in its brief (the session that starts it names one every time; a

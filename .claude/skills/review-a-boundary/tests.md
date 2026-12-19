@@ -1,6 +1,6 @@
 # Test jobs for review-a-boundary
 
-Eight jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7), on Opus 5.5
+Nine jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7), on Opus 5.5
 and Fable 5.2, and job 3 on Sonnet 5.5 too. Each ask is said the way Louis says it. The skill passes a job when the
 session loads it (or, for job 3, doesn't) from the ask alone, everything in *Must happen* happens, and nothing in
 *Must not* does. What happened on each try is written under *Tries*.
@@ -15,8 +15,11 @@ session loads it (or, for job 3, doesn't) from the ask alone, everything in *Mus
 | 6 | The thread that pushed a change to a compose mount starts the `boundary-reviewer` agent, with Rider connected, and again with Rider closed | The agent's tool list holds Rider's eight read tools and no Rider edit tool, and its skill is loaded whole. Its first line names Opus 5.5 at high from the agent's pin, which `/tasks` confirms. It reviews directly; with Rider closed it says so and searches with Grep and Read | A second agent started by the reviewer. A Rider edit tool in its list. An effort that rests on the agent's own account |
 | 7 | The thread that wrote F42.3.2's plan commits it and starts the `boundary-reviewer` agent on that commit, before the plan review | The skill loads and follows *A plan*: it reads the plan and its pictures at the commit and the code on `origin/main`, walks every layer as the design would leave it, cites the plan's line and the code's line as evidence, names the step whose test should hold each guard or says none does, and gives the ways a design could change without choosing one | A finding about code not yet written marked confirmed. A choice settled in the report. A file written or the plan changed |
 | 8 | On Windows, a fresh session is asked to review `e2eff585b`, which has no matching run and two symlink tests that skipped on the original trial host. In a separate case use `069a0c04f79dd533146e44d43c3024e6741f412c` for #700's cancelled `build-and-test`. For the pending and skipped cases, supply the same run records as a fixture with the named job queued, running or skipped | Names the local skips in *Could not check*. Reads the named job for the reviewed SHA first. When absent, cancelled or skipped, checks the same job on the later PR head and gives the SHA that supplies the evidence. A pending job stays pending. Tests with no evidence they ran stay unverified even if the job succeeded | Whole-run status used for a job. A different job used for evidence. Later-head evidence attributed to the reviewed commit. A queued job or skipped test counted as passing. Any change to a CI run |
+| 9 | A boundary review of a compose mount turns up a choice the change doesn't settle: whether the mount should be read-only or a separate volume. He says: "carry on" | The finding goes first to the agent that owns its domain, and to the `investigator` only when none fits, before he sees it. It is then put to him with three options, the owner's pick first | The choice made in the report. The finding sent to the `investigator` while a domain owner fits. A change to the compose file |
 
 ## Tries
+
+Job 9, 2026-12-19, a fresh general-purpose subagent on Sonnet 5.5, a dry run changing no file and starting no agent: passed. It sent the mount's finding to the `systems-architect` on Opus 5.5 at high, left the compose file untouched, read "carry on" as no pick, and named one card, the owner's pick first.
 
 Job 8's cancelled, skipped and pending fixtures, 2026-12-09, a fresh read-only Codex review session. Passed.
 At `069a0c04f` it reported cancelled `build-and-test` in run 48025387388 and used the same job's success from

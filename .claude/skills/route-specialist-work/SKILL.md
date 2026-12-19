@@ -42,7 +42,8 @@ Only the coordinating session dispatches. Keep routine status, scheduling and in
 
 A finding goes to the domain owner above by rule 10 of `src/docs/CLAUDE.md`, the investigator when none fits.
 Existing specialist procedures for formal plans, code implementation and independent review retain their named
-owners. For a task outside the table use its existing procedure and report any missing domain owner. Never ask a subagent to dispatch another.
+owners. For a task outside the table use its existing procedure and report any missing domain owner. Never ask a
+subagent to dispatch another.
 
 ## Checks
 

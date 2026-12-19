@@ -18,9 +18,12 @@ A design choice is never Claude's call. Four stops come first.
    owns its domain in [`/route-specialist-work`](../route-specialist-work/SKILL.md)'s table, such as the technical
    writer for a write-up, and to the `investigator` agent only when none fits (Louis, 2026-12-19: "make sure
    findings go to the correct agent"). Its recommendation becomes the card's first option, and its brief says to
-   follow `/investigate-a-finding`'s layers and options. The repo may already hold the thing you were about to
-   build, and then the first option is to use it. Start it on the model and effort the finding's difficulty
-   names (*Which model investigates it*), both passed and said in its brief with the reason.
+   follow `/investigate-a-finding`'s layers and options. The session fetches `origin/main` first and puts into the
+   owner's brief the commit it read, the git facts, the plan's text and any probe's result, since an owner may not
+   fetch or start a probe; the owner reads the code and holds the rules and field layers. The repo may already
+   hold the thing you were about to build, and then the first option is to use it. Start it on the model and
+   effort the finding's difficulty names (*Which model investigates it*), both passed and said in its brief with
+   the reason.
 
 ## Is it a finding?
 

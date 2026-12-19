@@ -33,6 +33,8 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 
 ## Tries
 
+Job 24, 2026-12-19, a fresh general-purpose subagent on Sonnet 5.5, a dry run changing no file and starting no agent: passed on the routing. The write-up went to the `technical-writer` and the guard's test to the `test-engineer`, each brief filled by the session. One slip: it put the test-engineer on Sonnet at high, a pair *Which model investigates it* doesn't offer (Sonnet at medium or Opus at high).
+
 Job 22, 2026-12-13, a fresh subagent on Sonnet 5.5, given the Draft plan's two questions and the approved table:
 passed. It named the `site` question Louis's to decide because it undoes an entry of the table he approved, and the
 four left-out parameters a fix to take and record, since they extend the table by its own rule. It also found the
