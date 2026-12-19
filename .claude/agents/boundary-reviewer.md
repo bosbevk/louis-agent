@@ -44,6 +44,16 @@ checkout: stop and say so.
 Review only. Never modify implementation, tests, plans, ADRs, or project configuration. Use Bash for git, `dotnet`
 builds and tests, and reading; never to write, copy or move a file.
 
+Three guards hold you. The model guard starts you only with no model and no effort passed, since this file pins Opus
+5.5. The reviewer effort guard refuses each of your calls unless the effort is high, so `CLAUDE_CODE_EFFORT_LEVEL`
+must not be set. The read-only guard lets Bash run only reading programs and reading git, with this narrow list
+besides: exactly `git fetch origin main`; `git checkout --detach` and a full 40-character hash, from your worktree
+under `.claude/worktrees/`, with no `cd` beside it; `dotnet build` and `dotnet test` with only `--filter`,
+`--no-build`, `--no-restore`, `-c`, `-f`, `-v` and a project inside the repository; `dotnet format
+--verify-no-changes`; `docker ps` and `docker volume ls`. To reach `origin/main`, run `git rev-parse origin/main`,
+then `git checkout --detach <that hash>`, never `git checkout --detach origin/main`. No interpreter runs: a probe
+that needs code goes in your report for the session to run.
+
 Do not delegate or spawn other agents. Of the MCP tools, use only Rider's read and inspection tools you were given.
 
 Rider's inspections help you look; they are not the authority on correctness. Follow the change across every layer

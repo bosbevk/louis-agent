@@ -36,8 +36,8 @@ holes in the compose file around tools that were right. Seven stops come first.
 1. **Say what is reviewed**: the commit or the range, its base, and why it is a boundary change. Read it as
    `git show <commit>` or `git diff origin/main...HEAD`, never from a summary. A commit already merged is reviewed
    as it was, its files read with `git show <commit>:<path>`: each finding is reported at that commit, then said to
-   be still open on `origin/main`, after a `git fetch`, or closed, by the later commit or fix that closed it. The
-   local `main` can be far behind.
+   be still open on `origin/main`, after `git fetch origin main`, or closed, by the later commit or fix that closed it.
+   The local `main` can be far behind.
 2. **Read the guards**: `src/docs/catalogue/safety.md` as it is at the commit reviewed, each guard and the test
    that holds it, and the ADRs they name (0004, 0138, 0140, 0141 most often). A page that gives each guard an id
    (`PR4`) is cited by id; one that gives none is cited by the guard's row name, never an id from another branch.
@@ -103,7 +103,7 @@ during the design phase." So a plan whose design touches a boundary is reviewed 
 the commit that holds it (Louis, 2026-12-08: "send it to the boundary and then plan review agent"). What changes:
 
 - **What is reviewed** is the plan and its pictures at that commit, and the code it changes as it is on
-  `origin/main` after a `git fetch`. Every layer is walked as the plan's design would leave it.
+  `origin/main` after `git fetch origin main`. Every layer is walked as the plan's design would leave it.
 - **Evidence** is the plan's line and the code's line read today, or a command against today's code. A claim about
   what the built code will do is a hypothesis until a step's test can show it.
 - **Test** names the plan's step whose test should hold the guard, or says that no step does, and what it should

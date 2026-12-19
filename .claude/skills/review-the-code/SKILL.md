@@ -9,8 +9,8 @@ A code review reads a change as it is written, against the plan it answers to an
 says what is wrong, what is missing and what is good. Seven stops come first.
 
 1. **Don't ask whether: it runs.** Louis, 2026-12-02: "no you must do it always after a push auto". `/ship-it`
-   starts it on a pull request's push, once only ("only 1 review then merge"); his ask is the yes. On Opus 5.5
-   high, or Fable 5.2 medium if he names it (2026-11-29: "must be executed with Opus 5.5 high or Fable 5.2 medium").
+   starts it on a pull request's push, once only ("only 1 review then merge"). On Opus 5.5 high, or Fable 5.2 medium
+   if he names it, the session's own review after `/model fable` (2026-11-29: "Opus 5.5 high or Fable 5.2 medium").
 2. **Check the pair, and say it.** Before a file is read, say the model and the effort this session is on, and bring
    them to the pair (*The model and the effort*). On any other pair there is no review, not even a first look. The
    review's first line names the model and the effort it ran on.
@@ -49,19 +49,18 @@ says what is wrong, what is missing and what is good. Seven stops come first.
 
 ## The model and the effort
 
-A skill's header can pin it to one model and one effort, and it cannot hold "one of two" or ask a person. So
-this is a guard the review keeps, and the review says what it ran on so Louis can see it was kept.
+A skill's header pins one model and one effort, not "one of two" or a question to a person. So the review keeps
+this guard itself, and says what it ran on.
 
 | Where | The model is read from | How the pair is set |
 |---|---|---|
-| The `code-reviewer` agent a building thread starts | The agent's own definition, `.claude/agents/code-reviewer.md`, which pins `claude-opus-5-5` and `high`, since `${CLAUDE_EFFORT}` reaches a subagent unfilled and an agent's own account of its effort is not reliable | Pinned by the agent, unless `CLAUDE_CODE_EFFORT_LEVEL` is set, which overrides it; `/tasks` shows the effort it was given. The review's first line names both |
+| The `code-reviewer` agent a building thread starts | The agent's own definition, `.claude/agents/code-reviewer.md`, which pins `claude-opus-5-5` and `high`, since `${CLAUDE_EFFORT}` reaches a subagent unfilled and an agent's own account of its effort is not reliable | Pinned by the agent: the model guard starts it only with no model and no effort passed, and the reviewer effort guard refuses each of its calls unless the effort is high. The review's first line names both |
 | A project thread | The session's own record: the model it is set to, and the one that served the last turn | The thread's own tools switch the model and the effort, on his pick. Both hold from the next call to the model, so check the record again before the first file is read |
 | Rider, or a terminal | What Louis reads from `/status` (the model) and `/effort status` (the effort), since Claude Code gives a skill no value for the model and Claude's own word for it is not a check (his pick, 2026-11-30) | Claude cannot switch itself. Give him the two commands and stop: `/model opus` and `/effort high`, or `/model fable` and `/effort medium`. Then ask him to run `/status` and `/effort status` and say what they show. The review's first line says the pair is as he read it |
 
-The effort when this skill loaded was `${CLAUDE_EFFORT}`, Claude Code's, as old as the load: read it again after a
-switch. Unfilled, as in the `code-reviewer` agent, the agent's pin is the source; with neither, unknown. `fable` and
-`opus` move to the newest model of their family, so after a switch check by its name that the model is Opus 5.5 or
-Fable 5.2. If it's another, or the pair can't be reached (not offered, or an effort cap), say so and stop.
+`${CLAUDE_EFFORT}` is as old as the load: read it again after a switch. Unfilled, as in the `code-reviewer` agent,
+the agent's pin is the source; with neither, unknown. `fable` and `opus` move to the newest model of their family, so
+check by its name that it is Opus 5.5 or Fable 5.2. If not, or the pair can't be reached, say so and stop.
 
 ## What pass one asks
 
@@ -109,9 +108,10 @@ A review that only reads misses what a test says. Run these on the branch, each 
    scanned; if not, that is a finding.
 4. For a pull request, its checks on GitHub. A red or a running check is said, with its name.
 5. A failing test: does it read anything the change touched? Run it on `origin/main` in the reviewer's own worktree
-   (`git checkout --detach origin/main`), then check the reviewed commit out again. If it reads nothing the change
-   touched, fails on `origin/main` as well, and passes in the pull request's CI, it goes under *Could not check*,
-   main's and CI's results named; otherwise it blocks (`ProcessRunnerTests` on Windows' `sort`; CI's Linux passes).
+   (`git rev-parse origin/main`, then `git checkout --detach <that hash>`), then check the reviewed commit out again.
+   If it reads nothing the change touched, fails on `origin/main` as well, and passes in the pull request's CI, it
+   goes under *Could not check*, main's and CI's results named; otherwise it blocks (`ProcessRunnerTests` on Windows'
+   `sort`; CI's Linux passes).
 
 A cloud container has no .NET until installed, and cannot build the whole solution: run what builds, and say
 what was not run and why. A paid run against a model waits for Louis's word (`src/docs/CLAUDE.md`).
