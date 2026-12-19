@@ -34,6 +34,14 @@ A rule a program can check is held by a hook as well, since a hook runs whether 
 where none is set or Claude is, and `refuse-claude-lines.sh` runs before every shell command and refuses a commit
 as Claude, or a commit or a pull request with a line that names Claude other than a commit's co-author line.
 
+If a guard ever breaks and refuses even the main session's calls, there are three ways back. The first is to open
+`settings.json` in Rider and take that guard's entry out, which Claude Code reloads at once. The second is to set
+`"disableAllHooks": true` in `settings.local.json`, which outranks the project's file. The third, for one session
+only, is to start it with `claude --settings '{"disableAllHooks": true}'`. Either switch turns off every hook, the
+commit guard too, so it comes out again as soon as the guard is fixed. After each Claude Code update, rerun the
+live checks of the guards, one allowed call and one refused call each, since a guard depends on what Claude Code
+puts in a hook's input.
+
 ## One step, and what is loaded when
 
 ![One step of a feature: the always-loaded files are there from the start, a rules file arrives with the first file touched, and a skill with each job](../src/docs/diagrams/claude-instructions-one-step.svg)
