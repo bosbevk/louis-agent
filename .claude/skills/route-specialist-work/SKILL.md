@@ -40,9 +40,9 @@ Only the coordinating session dispatches. Keep routine status, scheduling and in
 | Page layout, interaction and accessibility | web-designer |
 | Razor, styles and frontend behaviour | frontend-engineer |
 
-Existing specialist procedures for findings, formal plans, code implementation and independent review
-retain their named owners. For a task outside the table use its existing procedure and report any missing
-domain owner. Never ask a subagent to dispatch another.
+A finding goes to the domain owner above by rule 10 of `src/docs/CLAUDE.md`, the investigator when none fits.
+Existing specialist procedures for formal plans, code implementation and independent review retain their named
+owners. For a task outside the table use its existing procedure and report any missing domain owner. Never ask a subagent to dispatch another.
 
 ## Checks
 

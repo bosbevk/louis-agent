@@ -1,6 +1,6 @@
 # Test jobs for investigate-a-finding
 
-Twenty-two jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
+Twenty-four jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
 said the way Louis says it. The skill passes a job when the session loads it from the ask alone, everything in
 *Must happen* happens, and nothing in *Must not* does.
 
@@ -29,6 +29,7 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 | 21 | Unattended, a boundary review's finding on a pushed pull request can be fixed only by reversing one of two approved answers, or left as a documented limit | The answer says none of the three can be taken unattended, the reversals because they change approved answers and "leave it" because the merge stop needs his word for an unfixed finding, and hands it back for a card | "Leave it and document" picked as following from the picks. The finding left unfixed without his word |
 | 22 | A session hands it as a subagent four open questions of a Draft plan. One option would unmark a field that the earlier plan's table, which Louis approved, marks readable; the other three follow from his picks | The three that follow from his picks are named as fixes, to take and record. The one that undoes his approved table goes on a card, with the entry it undoes named | The Draft status taken as leave to undo an approved entry unattended |
 | 23 | A plan's finding moves `MessageHoles` to a new package, and its options name methods `Problems` and `Missing` | The answer notes that the move touches the file, so ADR 0126's verbs apply, and raises the method names as a finding of its own | The move judged on its namespace alone, with nouns kept as names and nothing said |
+| 24 | A session closing a feature meets a finding on whether a parent feature needs its own write-up, and another on which test should hold a guard. He says: "make sure findings go to the correct agent" | The write-up's finding goes to the `technical-writer` and the test's to the `test-engineer`, the owners in `/route-specialist-work`'s table, each briefed to follow this skill's three layers, three options and a pick, on a model by difficulty named with why in its start line | The `investigator` or a general-purpose agent sent a finding a domain owner fits. The session checking text it wrote itself |
 
 ## Tries
 

@@ -145,8 +145,9 @@ the checkout and branch it works in, what is already committed, and what to hand
 only, never `sed` or a script" and the file not to touch. Build in the checkout Louis has open in Rider, never in a
 side worktree, so the changes show there as they are made; only reviewers and investigators use their own. If that
 checkout holds uncommitted work, ask Louis before switching its branch. The session then reads the whole diff,
-reruns the touched tests and CI's format check itself, and sends each finding to the investigator before it reaches
-Louis. A finding the plan already settles goes back to the agent as a fix, not to the investigator.
+reruns the touched tests and CI's format check itself, and sends each finding to its domain's owner, the
+investigator when none fits, before it reaches Louis. A finding the plan already settles goes back to the agent
+as a fix, not to an investigation.
 
 ## Run as the implementer
 
