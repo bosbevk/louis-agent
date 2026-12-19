@@ -8,9 +8,10 @@
 # a backslash read as a slash, and a path that holds a .. part is refused. Where a path lies, git says: the guard runs
 # git rev-parse in the path's nearest folder that exists, and takes that checkout as louis-agent's only when its
 # common git folder is the one CLAUDE_PROJECT_DIR's checkout has, so a worktree of louis-agent counts and another
-# checkout doesn't. Inside louis-agent a path is read from its checkout's root against rows 1 to 8; outside, whole,
-# against rows 9 and 10 only. A path no row claims, .claude/settings.local.json and anything in .git are refused for
-# everyone, and so is every write by an agent with no row.
+# checkout doesn't. Inside louis-agent a path is read from its checkout's root against rows 1 to 8; outside, against
+# rows 9 and 10 only, from the root of the checkout it is in, where a row's leading **/ stands for that root, or whole
+# when it is in none. A path no row claims, .claude/settings.local.json and anything in .git are refused for everyone,
+# and so is every write by an agent with no row.
 #
 # Rider's tools name their files from the solution's root, and their rootFolder, or projectPath, picks the solution: a
 # root outside louis-agent is refused, and a file given relative with no root to place it too. Rider's rename, safe
@@ -116,7 +117,8 @@ row "software-engineer technical-writer implementer" "louis-agent-solution.sln"
 # 8. The six prompt goldens, the software engineer's and the AI engineer's.
 row "software-engineer ai-engineer implementer" "demos/louis-agent/tests/LouisAgent.Coding.Catalog.Tests/Golden/ModelRequestSnapshot.json demos/louis-agent/tests/LouisAgent.Coding.Catalog.Tests/Golden/ToolMessageSnapshot.json packs/tests/LouisAgent.Packs.Calculator.Tests/Messages/CalculatorToolMessageSnapshot.json packs/tests/LouisAgent.Packs.Docs.Tests/Messages/DocsToolMessageSnapshot.json packs/tests/LouisAgent.Packs.Triage.Tests/Messages/TriageToolMessageSnapshot.json src/tests/engine/LouisAgent.Core.Mcp.Tests/Messages/McpServersToolMessageSnapshot.json"
 inside=${#agents[@]}
-# 9. Outside louis-agent only: the planning clone's plans, the product manager's, wherever it is cloned.
+# 9. Outside louis-agent only: the planning clone's plans, the product manager's, wherever it is cloned; in a checkout,
+# only its root's louis-agent/docs, so another louis-agent clone's demos/louis-agent/docs isn't one.
 row "product-manager" "**/louis-agent/docs/**"
 # 10. Outside louis-agent only: the session's scratchpad, every builder's, but not a checkout inside it, such as a
 # planning clone, whose plans stay row 9's.
@@ -179,9 +181,11 @@ if [ -n "${CLAUDE_PROJECT_DIR:-}" ] && ask_git "${CLAUDE_PROJECT_DIR//\\//}"; th
 # Says whether git's common folder is louis-agent's.
 ours() { plain "$1"; [ "${compared%/}" = "$home" ]; }
 
-# A glob as a regular expression of the whole path, in re.
+# A glob as a regular expression of the whole path, in re; read from another checkout's root, a leading **/ is that
+# root.
 glob_re() {
     local g="${1,,}" any=$'\x01' folders=$'\x02'
+    if $rooted; then g="${g#\*\*/}"; fi
     g="${g//./\\.}"; g="${g//+/\\+}"; g="${g//(/\\(}"; g="${g//)/\\)}"; g="${g//^/\\^}"; g="${g//\$/\\\$}"; g="${g//|/\\|}"
     g="${g//\*\*\//$folders}"; g="${g//\*\*/$any}"; g="${g//\*/[^/]*}"; g="${g//\?/[^/]}"
     g="${g//$folders/(.*/)?}"; g="${g//$any/.*}"
@@ -283,12 +287,13 @@ for given in "${targets[@]}"; do
     whole "$given"
     nearest "$target"
     checkout=false
+    rooted=false
     if [ -n "$folder" ] && ask_git "$folder"; then
         checkout=true
+        rest="${target:${#folder}}"
+        rel="${found[2]:-}${rest#/}"
         if ours "${found[0]}"; then
             if [ "${found[1]}" = true ]; then refuse "$target is inside git's own folder, which no agent writes"; fi
-            rest="${target:${#folder}}"
-            rel="${found[2]:-}${rest#/}"
             plain "$rel"
             # A refusal names the path as it was given: as many of its last parts as the path from the root has, since
             # git on Windows gives that path in the case on disk.
@@ -305,7 +310,8 @@ for given in "${targets[@]}"; do
             continue
         fi
     fi
-    plain "$target"
+    # Outside louis-agent: a path in another checkout read from that checkout's root, and one in none read whole.
+    if $checkout; then rooted=true; plain "$rel"; else plain "$target"; fi
     owner_of "$inside" ${#agents[@]} "$compared"
     if [ -z "$owners" ]; then refuse "no row claims $target outside louis-agent's checkout"; fi
     if [[ " $owners " != *" $agent "* ]]; then whose "$owners"; refuse "$target is the $named"; fi

@@ -36,7 +36,7 @@ printf 'gitdir: ../../../.git/worktrees/w1\n' >"$repo/.claude/worktrees/w1/.git"
 worktree="$repo/.claude/worktrees/w1"
 other="$root/louis-agent-nagwag"
 repository "$other"
-mkdir -p "$other/src"
+mkdir -p "$other/src" "$other/demos/louis-agent/docs"
 scratch="$root/AppData/Local/Temp/claude/s/1/scratchpad"
 mkdir -p "$scratch/notes"
 repository "$scratch/lp"
@@ -280,6 +280,9 @@ done
 refuses software-engineer "$scratch/lp/README.md" "no row claims $scratch/lp/README.md outside louis-agent's checkout"
 refuses product-manager "$scratch/lp/README.md" "no row claims $scratch/lp/README.md outside louis-agent's checkout"
 refuses product-manager louis-agent/docs/x.md "no row claims louis-agent/docs/x.md in louis-agent"
+# In another checkout a path is read from that checkout's root, so another louis-agent clone's demo docs aren't the
+# planning clone's plans.
+refuses product-manager "$other/demos/louis-agent/docs/x.md" "no row claims $other/demos/louis-agent/docs/x.md outside louis-agent's checkout"
 refuses product-manager src/engine/X.cs "$(whose src/engine/X.cs "$se")"
 
 # Refused outside every row: an unclaimed path, settings.local.json and .git for everyone, a .. part, another checkout,
