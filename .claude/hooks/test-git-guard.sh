@@ -312,6 +312,22 @@ refuses technical-writer 'git add' $'git status\ngit add y'
 refuses technical-writer 'git add' 'C:\\Program\ Files\\Git\\cmd\\git.EXE add y'
 refuses technical-writer 'git commit' 'for f in a; do git commit -m $f; done'
 
+# A shell's words are read again only where it runs them: for bash, sh, zsh and dash the first word that isn't an
+# option after a cluster that holds c, and every word when none is found, for eval all its words as one command, and
+# for pwsh, powershell and cmd all its words as one command and each alone, so a script a shell only checks, named by
+# a variable, is no program named by one.
+allows implementer 'for script in a.sh; do bash -n "$script"; done; git diff --stat'
+for command in 'bash -ec "git commit -m x"' 'bash -o pipefail -c "git commit -m x"' 'eval "git commit -m x"' \
+    'eval git commit -m x' 'bash -c -- "git commit -m x"' 'bash -c -e "git commit -m x"' \
+    'bash -c -o pipefail "git commit -m x"' 'bash -c --norc "git commit -m x"' 'bash -c --rcfile x "git commit -m x"' \
+    'bash --norc -c "git commit -m x"'; do
+    refuses implementer 'git commit' "$command"
+done
+refuses implementer 'git add' 'powershell git add y'
+refuses implementer 'git add' 'bash -c -o "git add y"'
+refuses implementer 'git add' 'bash -c -- -e "git add y"'
+refuses implementer 'a program named by a variable, $g' 'g=git; bash -c "$g add"'
+
 # A mistake below the guard's first check must not block the main session. A copy of the guard with one line that
 # isn't bash, put just after that check (the last line ending in || exit 0 before the guard's trap), still lets the
 # session's calls through, while bash -n refuses the copy and an agent's call reaches the broken line.

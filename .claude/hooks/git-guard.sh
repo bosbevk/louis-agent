@@ -27,6 +27,8 @@
 # It stops an honest slip, not a command built to hide git: a name spelt in an escape this doesn't read, text piped
 # into a shell, a script file the agent wrote, and for the lock a glob such as .claude/sett* or a program that writes
 # the file all get past it. A git word in a heredoc's body is read as a command, so such a heredoc is refused too.
+# It decodes a command a character at a time, so a subagent's command over about 80 KB (55 KB when it runs git) runs
+# past its 10-second timeout and is refused with Claude Code's timeout, not the guard's words.
 #
 # Claude Code hands the call over as JSON on standard input, and blocks it only when the guard ends with code 2, or
 # with any other failure under onFailure "block". So every path out of this script that isn't a clear pass ends with
@@ -299,10 +301,11 @@ check_gh() {
 }
 
 # One command from Bash: past its assignments and the shell's keywords, git and gh are judged, a wrapper's git or gh
-# found, and a shell's words read again as commands of their own.
+# found, and what a shell runs read again as a command of its own: bash's command string, eval's words as one
+# command, and PowerShell's or cmd's words as one command and each alone, since their options are many.
 check_segment() {
     local -a w=("$@")
-    local k
+    local k j
     while [ ${#w[@]} -gt 0 ]; do
         case "${w[0]}" in
             if | then | else | elif | do | while | until | '!' | '{' | '}' | time) w=("${w[@]:1}") ;;
@@ -327,7 +330,30 @@ check_segment() {
             for ((k = 1; k + 1 < ${#w[@]}; k++)); do
                 case "${w[k]}" in -exec | -execdir | -ok | -okdir) queue+=("${w[*]:k+1}") ;; esac
             done ;;
-        bash | sh | zsh | dash | eval | pwsh | powershell | cmd) queue+=("${w[@]:1}") ;;
+        bash | sh | zsh | dash)
+            # Only the command string runs: after an option cluster that holds c, as -c, -ec or -Cc, the first word
+            # that isn't an option, past other clusters, long options, the argument of -o, -O, --rcfile or
+            # --init-file, and --. A script's name or a bash -n's file is no command of its own. When no such word
+            # is found, or the one found starts as an option would, every word is read again, as nothing is passed
+            # unread.
+            for ((k = 1; k < ${#w[@]}; k++)); do
+                [[ "${w[k]}" =~ ^-[A-Za-z]*c[A-Za-z]*$ ]] || continue
+                for ((j = k + 1; j < ${#w[@]}; j++)); do
+                    case "${w[j]}" in
+                        --) j=$((j + 1)); break ;;
+                        -o | +o | -O | +O | --rcfile | --init-file) j=$((j + 1)) ;;
+                        --* | [-+][A-Za-z]*) ;;
+                        *) break ;;
+                    esac
+                done
+                if [ $j -lt ${#w[@]} ] && [[ "${w[j]}" != [-+]* ]]; then
+                    queue+=("${w[j]}")
+                else
+                    queue+=("${w[@]:1}")
+                fi
+            done ;;
+        eval) queue+=("${w[*]:1}") ;;
+        pwsh | powershell | cmd) queue+=("${w[*]:1}" "${w[@]:1}") ;;
     esac
     return 0
 }
