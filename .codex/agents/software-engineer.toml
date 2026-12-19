@@ -1,4 +1,3 @@
 name = "software-engineer"
-description = "Traces defects and prepares implementation briefs for the implementer for Louis Agent. Use for a read-only specialist brief."
-sandbox_mode = "read-only"
-developer_instructions = "Read .claude/agents/software-engineer.md in the Louis Agent checkout and follow its role, boundaries and referenced skills. Resolve links from their source directories. Report unavailable requirements to the orchestrator."
+description = "Builds louis-agent's software, one step test first by do-a-step, a fix by fix-a-bug, and investigates software findings; hands back uncommitted."
+developer_instructions = "Read .claude/agents/software-engineer.md from this checkout and follow its boundaries, skills and handoff. Verify model, effort, isolation and tools against the role before working. Return unmet requirements to the coordinator without making changes."
