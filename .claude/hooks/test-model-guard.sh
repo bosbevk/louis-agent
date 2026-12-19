@@ -21,7 +21,7 @@ pinned_advice='Its own file pins Opus 5.5 at high, so give it neither, Fable inc
 # The agents the guard judges by the two pairs, and the ones whose own file pins Opus 5.5 at high.
 judged_agents="investigator software-engineer technical-writer frontend-engineer ai-engineer product-manager
 systems-architect software-architect test-engineer web-designer implementer"
-pinned_agents="code-reviewer boundary-reviewer plan-reviewer planner"
+pinned_agents="code-reviewer boundary-reviewer plan-reviewer"
 
 # A start as Claude Code hands it over from the session: the session's own effort at the top, then the Agent tool's
 # input, and no agent_type, since the session isn't a subagent. A field given as - is left out.
@@ -113,8 +113,8 @@ for name in investigator implementer; do
     expect ask "$name" fable max 'effort \"max\"'
 done
 
-# A reviewer, and the planner while it lasts, start only with neither model nor effort passed, so their own file's
-# Opus 5.5 at high holds: any model or effort passed is refused, Fable and the judged agents' pairs included.
+# A reviewer starts only with neither model nor effort passed, so its own file's Opus 5.5 at high holds: any model or
+# effort passed is refused, Fable and the judged agents' pairs included.
 for name in $pinned_agents; do
     pinned 0 "$name" - -
     pinned 2 "$name" opus high 'this start gives model "opus" and effort "high"'
@@ -132,7 +132,6 @@ expect 0 INVESTIGATOR sonnet medium
 expect 2 IMPLEMENTER - - 'this start gives no model and no effort'
 expect ask Web-Designer fable high 'effort \"high\"'
 pinned 0 Code-Reviewer - -
-pinned 2 PLANNER opus high 'this start gives model "opus" and effort "high"'
 
 # The session's own start carries no agent_type, and is judged; a start from inside an agent is judged the same.
 expect_raw 2 software-engineer '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","prompt":"x"}}' \
@@ -194,8 +193,12 @@ expect_raw 2 implementer $'{"tool_name":"Agent","tool_input":{"subagent_type":"i
 
 # Every agent the guard doesn't list starts untouched, at its first line: another agent on any model, Fable too, the
 # default agent with no subagent_type, a name that only looks like a listed one, a plugin's agent, a start whose
-# prompt only names a listed agent, a call made from inside a listed agent, and a start it couldn't even read.
+# prompt only names a listed agent, a call made from inside a listed agent, and a start it couldn't even read. The
+# planner, folded into the product manager, is no longer listed, so its start passes on any model too.
 passes "$(start Explore haiku low)"
+passes "$(start planner opus high)"
+passes "$(start Planner haiku low)"
+passes "$(start PLANNER fable -)"
 passes "$(start general-purpose fable high)"
 passes "$(start code-simplifier:code-simplifier haiku -)"
 passes "$(start - opus -)"

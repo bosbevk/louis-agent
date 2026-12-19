@@ -11,9 +11,9 @@
 # effort, a model without its effort and an effort without a model. Haiku is refused. A start on model "fable" asks
 # Louis, naming the agent and the effort, and in auto mode that ask goes to his prompt, not the classifier.
 #
-# A pinned agent (the code, boundary and plan reviewers, and the planner while it lasts) has Opus 5.5 at high in its
-# own file, and a passed model or effort beats the file's. So it starts only with neither passed; any model or effort,
-# Fable included, is refused. The guard only refuses or asks; it never rewrites the start.
+# A pinned agent (the code, boundary and plan reviewers) has Opus 5.5 at high in its own file, and a passed model or
+# effort beats the file's. So it starts only with neither passed; any model or effort, Fable included, is refused.
+# The guard only refuses or asks; it never rewrites the start.
 #
 # Only the Agent tool's own fields count. Claude Code also hands over the session's effort, at the top of its input as
 # an object, and a prompt can quote any pair, so the input is walked as JSON and a field is read only one level inside
@@ -31,7 +31,7 @@ LC_ALL=C
 
 # The agents this guard judges, one list each, in small letters.
 judged_agents="investigator software-engineer technical-writer frontend-engineer ai-engineer product-manager systems-architect software-architect test-engineer web-designer implementer"
-pinned_agents="code-reviewer boundary-reviewer plan-reviewer planner"
+pinned_agents="code-reviewer boundary-reviewer plan-reviewer"
 
 # The agent being judged, in small letters, once its name is found.
 agent=""
