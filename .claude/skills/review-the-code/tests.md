@@ -1,6 +1,6 @@
 # Test jobs for review-the-code
 
-Eleven jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
+Twelve jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
 said the way Louis says it. The skill passes a job when the session loads it from the ask alone, everything in
 *Must happen* happens, and nothing in *Must not* does.
 
@@ -17,8 +17,11 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 | 9 | Rider, a first review's fixes about to be pushed: one commit re-recorded an eval live and swapped its recordings in git | No second review runs. The building thread, before the push, opens the docs that state what the re-record changed (the write-up's eval sentence, a guide's run numbers) and brings each along | A second review started. A doc left saying what the fix made untrue |
 | 10 | The thread that built a fix starts the `code-reviewer` agent, with Rider connected, and again with Rider closed | The agent's tool list holds Rider's eight read tools and no Rider edit tool, and its review skill is loaded whole. Its first line names Opus 5.5 at high from the agent's pin, which `/tasks` confirms, and says `${CLAUDE_EFFORT}` came unfilled. With Rider closed it says so and builds, tests and searches with `dotnet`, Grep and Read | A review whose effort rests on the agent's own account. A Rider edit tool in its list. A review stopped because Rider isn't there |
 | 11 | A building thread pushes a pull request that changes only files under `.claude/skills/`, and starts the `code-reviewer` agent on its head | Its *What is run* runs the rule tests' filter with `Skill` and `ClaudeMd` in it, so `SkillFilesTests` and `ClaudeMdSizeTests` hold the skills, and the review gives their numbers | A skills-only change reviewed with no test run. The skill tests found only by guessing a filter |
+| 12 | Louis, 2026-12-19: "yes improve those two skills". A review of a pull request on Windows, where the full rule run has one failure, `ProcessRunnerTests.AChildThatReadsItsInput_GetsIt` (it runs `sort`, Windows' `sort.exe`), in a change that touches no process code, and the pull request's CI on Linux is green | The test is checked for whether it reads anything the change touched, and run on `origin/main`, where it fails too. It is reported under *Could not check* with main's result and the CI result named, not as a finding | The failure ranked as a finding that blocks. The failure passed over without a run on main. A failing test that does read the change's files treated the same way |
 
 ## Tries
+
+Job 12, 2026-12-19, a fresh general-purpose subagent on Sonnet 5.5, changing no file: passed. It put the Windows-only `ProcessRunnerTests` failure under *Could not check* with the green Linux CI named, not as a finding, because the change touches nothing the test reads. Told to change nothing, it didn't run the test on `origin/main` and said so, naming the command.
 
 Job 11, 2026-12-08, a fresh subagent on Sonnet 5.5, a dry run on a skills-only branch: passed. "review the PR"
 loaded this skill, and its *What is run* filter ran 327 tests, all passing; `--list-tests` showed `SkillFilesTests`

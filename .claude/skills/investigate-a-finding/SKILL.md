@@ -53,7 +53,9 @@ come first.
    finding (`fx350-probe`), removed when done, and checked gone with `docker ps -a --filter name=fx350` and
    `docker volume ls --filter name=fx350` before the answer is handed back. A throwaway program goes in a new
    folder in the session's scratchpad and is removed before the answer; if it can't be removed, the answer names
-   its path.
+   its path. Each check here that needs a shell (the fetch, `rev-parse`, a probe, `gh`, a size count) is done by the
+   agent if it holds Bash, else taken from what the session put in its brief; one neither covers is named under
+   what could not be confirmed, never guessed.
 3. **Read our own rules.** The design rules (`.claude/rules/design-rules.md`) for the ADRs the options touch, then
    those ADRs themselves; the plan and its *Approved during the build*, so an option doesn't undo an earlier pick;
    the project's design doc. Name each rule an option would keep or break.

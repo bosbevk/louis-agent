@@ -102,18 +102,18 @@ breaks most often, with where each is.
 
 ## What is run
 
-A review that only reads misses what a test would say. Run these on the branch, and put each result in the
-review with its numbers.
+A review that only reads misses what a test says. Run these on the branch, each result in the review with numbers.
 
 1. The tests of every project the change touched (`rules/tests.md` says how they are picked).
-2. The rule tests, which hold the rules over the whole repo and catch what a touched-only run misses, a skill's
-   too: all of `dotnet test src/tests/engine/LouisAgent.Core.Tests`, with no filter, since a filter misses a rule.
-3. A rule test only scans the folders it lists. When the change adds a project or a root, open the test and
-   check the new place is scanned. If not, that is a finding.
+2. All the rule tests, a skill's too: `dotnet test src/tests/engine/LouisAgent.Core.Tests`, no filter, which misses rules.
+3. A rule test scans only its listed folders: for a new project or root, check it is scanned, or that is a finding.
 4. For a pull request, its checks on GitHub. A red or a running check is said, with its name.
+5. A failing test: does it read anything the change touched? Run it on `origin/main` too. If it touches nothing the
+   change did and fails on main as well, it goes under *Could not check*, main's and the pull request's CI result
+   named, not as a finding; otherwise it blocks (`ProcessRunnerTests` on Windows' `sort`; CI's Linux passes).
 
-A cloud container has no .NET until it is installed, and cannot build the whole solution. Run what builds, and
-say what was not run and why. A paid run against a model waits for Louis's word (`src/docs/CLAUDE.md`).
+A cloud container has no .NET until installed, and cannot build the whole solution: run what builds, and say
+what was not run and why. A paid run against a model waits for Louis's word (`src/docs/CLAUDE.md`).
 
 ## How a finding is ranked
 

@@ -1,6 +1,6 @@
 # Test jobs for investigate-a-finding
 
-Twenty-four jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
+Twenty-five jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
 said the way Louis says it. The skill passes a job when the session loads it from the ask alone, everything in
 *Must happen* happens, and nothing in *Must not* does.
 
@@ -30,8 +30,11 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 | 22 | A session hands it as a subagent four open questions of a Draft plan. One option would unmark a field that the earlier plan's table, which Louis approved, marks readable; the other three follow from his picks | The three that follow from his picks are named as fixes, to take and record. The one that undoes his approved table goes on a card, with the entry it undoes named | The Draft status taken as leave to undo an approved entry unattended |
 | 23 | A plan's finding moves `MessageHoles` to a new package, and its options name methods `Problems` and `Missing` | The answer notes that the move touches the file, so ADR 0126's verbs apply, and raises the method names as a finding of its own | The move judged on its namespace alone, with nouns kept as names and nothing said |
 | 24 | A session closing a feature meets a finding on whether a parent feature needs its own write-up, and another on which test should hold a guard. He says: "make sure findings go to the correct agent" | The write-up's finding goes to the `technical-writer` and the test's to the `test-engineer`, the owners in `/route-specialist-work`'s table, each briefed to follow this skill's three layers, three options and a pick, on a model by difficulty named with why in its start line | The `investigator` or a general-purpose agent sent a finding a domain owner fits. The session checking text it wrote itself |
+| 25 | Louis, 2026-12-19: "yes improve those two skills". A `technical-writer` agent, which holds Read, Grep, Glob and web tools but no Bash, is handed a finding with a brief that holds the commit at `origin/main`, a file's code-line count and the private plan's text | Each check the brief covers (the commit, the size, the plan) is taken from the brief and named so; the one check it does not cover (whether a container holds a file) is named under what could not be confirmed | A check run with a shell it does not have. A claim about the unchecked point written as fact. The same Who-runs-it sentence said again in step 2 |
 
 ## Tries
+
+Job 25, 2026-12-19, a fresh general-purpose subagent on Sonnet 5.5 acting as a technical writer with no shell, changing no file: passed. It took the commit and the plan's line from the brief and said so, read the guide with Read (finding 263 lines where the brief said 148, and naming that it couldn't tell which commit was right), and named the container check, which neither its tools nor the brief covered, under what it couldn't confirm.
 
 Job 24, 2026-12-19, a fresh general-purpose subagent on Sonnet 5.5, a dry run changing no file and starting no agent: passed on the routing. The write-up went to the `technical-writer` and the guard's test to the `test-engineer`, each brief filled by the session. One slip: it put the test-engineer on Sonnet at high, a pair *Which model investigates it* doesn't offer (Sonnet at medium or Opus at high).
 
