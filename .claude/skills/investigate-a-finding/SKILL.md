@@ -54,7 +54,7 @@ come first.
    `docker volume ls --filter name=fx350` before the answer is handed back. A throwaway program goes in a new
    folder in the session's scratchpad and is removed before the answer; if it can't be removed, the answer names
    its path. Each check here that needs a shell (the fetch, `rev-parse`, a probe, `gh`, a size count) is done by the
-   agent if it holds Bash, else taken from what the session put in its brief; one neither covers is named under
+   agent if it can run it, else taken from what the session put in its brief; one neither covers is named under
    what could not be confirmed, never guessed.
 3. **Read our own rules.** The design rules (`.claude/rules/design-rules.md`) for the ADRs the options touch, then
    those ADRs themselves; the plan and its *Approved during the build*, so an option doesn't undo an earlier pick;
@@ -121,9 +121,8 @@ checked, then the paste block, then the sources.
 **Who runs it.** A session sends a finding to the agent that owns its domain in
 [`/route-specialist-work`](../route-specialist-work/SKILL.md)'s table, such as the technical writer for a write-up,
 briefed to follow this skill's layers and options; the `investigator` takes it only when no owner fits (Louis,
-2026-12-19: "make sure findings go to the correct agent"). An owner without Bash works from what the session put
-in its brief (the commit, git facts, plan text, probe results) and checks the code with Read, Grep and Glob; where
-step 2 asks for what it can't run, it says so rather than guessing.
+2026-12-19: "make sure findings go to the correct agent"). An owner without Bash works from its brief, as step 2
+says, and checks the code with Read, Grep and Glob.
 
 **Run as a subagent**, the `investigator` agent (`.claude/agents/investigator.md`) started by a session building
 the work, with the scratchpad for a probe named in its brief (the session that starts it names one every time; a

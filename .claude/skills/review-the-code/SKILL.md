@@ -9,22 +9,21 @@ A code review reads a change as it is written, against the plan it answers to an
 says what is wrong, what is missing and what is good. Seven stops come first.
 
 1. **Don't ask whether: it runs.** Louis, 2026-12-02: "no you must do it always after a push auto". `/ship-it`
-   starts it once a pull request is pushed, and once only ("only 1 review then merge"); his own ask is the yes. On Opus 5.5 high, or Fable 5.2 medium when
-   he names it (2026-11-29: "must be executed with Opus 5.5 high or Fable 5.2 medium").
-2. **Check the pair, and say it.** Before a file is read, say the model and the effort this session is on, and
-   bring them to the pair (*The model and the effort*). On any other pair there is no review, not even a
-   first look. The review's first line names the model and the effort it ran on.
-3. **The reviewer never fixes.** Louis, 2026-11-29: "the code reviewer must not make the fixes he must just
-   report the fixes and the implementer agent must fix it". The review reads, runs and reports, with the fix for
-   each finding written out. The thread that built the work makes the fixes, also on "review fix merge".
-4. **Every standard, and say which.** Louis, 2026-10-24: "we must always review from our ADR and Standards".
-   Each ADR and rule that applies to the change is named in the review, with pass, finding or does not apply.
-   "Looks good" is not a review.
-5. **Nothing from memory.** A rule is read in its ADR or its rules file that day, a name of code is opened in
-   the code, and a fact about a package or a platform is read in its own docs on the web. What could not be
-   checked is said plainly, with what would check it.
-6. **A choice is a finding, one at a time.** A finding with more than one good answer goes to Louis on its own
-   card through `/put-a-finding`, with three options, and is never settled in a fix.
+   starts it on a pull request's push, once only ("only 1 review then merge"); his ask is the yes. On Opus 5.5
+   high, or Fable 5.2 medium if he names it (2026-11-29: "must be executed with Opus 5.5 high or Fable 5.2 medium").
+2. **Check the pair, and say it.** Before a file is read, say the model and the effort this session is on, and bring
+   them to the pair (*The model and the effort*). On any other pair there is no review, not even a first look. The
+   review's first line names the model and the effort it ran on.
+3. **The reviewer never fixes.** Louis, 2026-11-29: "the code reviewer must not make the fixes he must just report
+   the fixes and the implementer agent must fix it". The review reads, runs and reports, with the fix for each
+   finding written out. The thread that built the work makes the fixes, also on "review fix merge".
+4. **Every standard, and say which.** Louis, 2026-10-24: "we must always review from our ADR and Standards". Each
+   ADR and rule that applies is named in the review, with pass, finding or does not apply. "Looks good" is not a review.
+5. **Nothing from memory.** A rule is read in its ADR or its rules file that day, a name of code is opened in the
+   code, and a fact about a package or a platform is read in its own docs on the web. What could not be checked is
+   said plainly, with what would check it.
+6. **A choice is a finding, one at a time.** A finding with more than one good answer goes to Louis on its own card
+   through `/put-a-finding`, with three options, and is never settled in a fix.
 7. **Code is reviewed by a thread that did not write it** (Louis's pick, 2026-11-29). So when the change holds
    anything but docs and this thread built it, it starts the `code-reviewer` agent in its own worktree, told the
    exact commit by its full hash, its plans, and to change nothing; the agent checks that commit out, writes no
@@ -60,10 +59,9 @@ this is a guard the review keeps, and the review says what it ran on so Louis ca
 | Rider, or a terminal | What Louis reads from `/status` (the model) and `/effort status` (the effort), since Claude Code gives a skill no value for the model and Claude's own word for it is not a check (his pick, 2026-11-30) | Claude cannot switch itself. Give him the two commands and stop: `/model opus` and `/effort high`, or `/model fable` and `/effort medium`. Then ask him to run `/status` and `/effort status` and say what they show. The review's first line says the pair is as he read it |
 
 The effort when this skill loaded was `${CLAUDE_EFFORT}`, Claude Code's, as old as the load: read it again after a
-switch. Unfilled, as in the `code-reviewer` agent, the agent's pin is the source; with neither, unknown.
-
-`fable` and `opus` move to the newest model of their family, so after a switch check by its name that the model is
-Opus 5.5 or Fable 5.2. If it's another, or the pair can't be reached (not offered, or an effort cap), say so and stop.
+switch. Unfilled, as in the `code-reviewer` agent, the agent's pin is the source; with neither, unknown. `fable` and
+`opus` move to the newest model of their family, so after a switch check by its name that the model is Opus 5.5 or
+Fable 5.2. If it's another, or the pair can't be reached (not offered, or an effort cap), say so and stop.
 
 ## What pass one asks
 
@@ -105,20 +103,23 @@ breaks most often, with where each is.
 A review that only reads misses what a test says. Run these on the branch, each result in the review with numbers.
 
 1. The tests of every project the change touched (`rules/tests.md` says how they are picked).
-2. All the rule tests, a skill's too: `dotnet test src/tests/engine/LouisAgent.Core.Tests`, no filter, which misses rules.
-3. A rule test scans only its listed folders: for a new project or root, check it is scanned, or that is a finding.
+2. All the rule tests, a skill's too, since they hold the rules over the whole repo:
+   `dotnet test src/tests/engine/LouisAgent.Core.Tests` with no filter, because a filter misses a rule.
+3. A rule test scans only its listed folders: for a new project or root, open the test and check the new place is
+   scanned; if not, that is a finding.
 4. For a pull request, its checks on GitHub. A red or a running check is said, with its name.
-5. A failing test: does it read anything the change touched? Run it on `origin/main` too. If it touches nothing the
-   change did and fails on main as well, it goes under *Could not check*, main's and the pull request's CI result
-   named, not as a finding; otherwise it blocks (`ProcessRunnerTests` on Windows' `sort`; CI's Linux passes).
+5. A failing test: does it read anything the change touched? Run it on `origin/main` in the reviewer's own worktree
+   (`git checkout --detach origin/main`), then check the reviewed commit out again. If it reads nothing the change
+   touched, fails on `origin/main` as well, and passes in the pull request's CI, it goes under *Could not check*,
+   main's and CI's results named; otherwise it blocks (`ProcessRunnerTests` on Windows' `sort`; CI's Linux passes).
 
 A cloud container has no .NET until installed, and cannot build the whole solution: run what builds, and say
 what was not run and why. A paid run against a model waits for Louis's word (`src/docs/CLAUDE.md`).
 
 ## How a finding is ranked
 
-Each finding names its file and line, the rule it breaks with where that rule is, what is true instead, and
-the fix or the choice. It is about the code, never about who wrote it, and it says why, as Google's guide asks.
+Each finding names its file and line, the rule it breaks with where that rule is, what is true instead, and the
+fix or the choice. It is about the code, never about who wrote it, and it says why, as Google's guide asks.
 
 | Rank | It is | What happens to it |
 |---|---|---|
@@ -127,19 +128,19 @@ the fix or the choice. It is about the code, never about who wrote it, and it sa
 | Nit | Polish no rule asks for | Listed as "Nit", his to take or leave |
 | Good | Something done well, said plainly | Kept in the review. People learn from what they did well too |
 
-Google's standard is the measure for the whole: a change is ready when it "definitely improves the overall
-code health", even if it is not perfect. A broken rule of this repo is not polish, though, since the rules are
-this repo's style guide and "the style guide is the absolute authority".
+Google's standard is the measure for the whole: a change is ready when it "definitely improves the overall code
+health", even if it is not perfect. A broken rule of this repo is not polish, though, since the rules are this
+repo's style guide and "the style guide is the absolute authority".
 
 ## The review file
 
 In a project thread it goes in the project's files, `/mnt/project-files/reviews/{id}-review.md`, never in the
 repo. In Rider the same sections are given in the reply. It talks, as every doc here does.
 
-Its first line is the model and the effort. Then one paragraph: what was reviewed, at which commit, against
-which base, and whether the code is this thread's own. Then *What it does* in a few plain lines, *Checked*
-with a line per ADR and rule (pass, finding or does not apply), *What was run* with the numbers, the
-*Findings* by rank, *Could not check*, and, as they come, *Louis's picks* with the date and his words.
+Its first line is the model and the effort. Then one paragraph: what was reviewed, at which commit, against which
+base, and whether the code is this thread's own. Then *What it does* in a few plain lines, *Checked* with a line
+per ADR and rule (pass, finding or does not apply), *What was run* with the numbers, the *Findings* by rank, *Could
+not check*, and, as they come, *Louis's picks* with the date and his words.
 
 ## Checks before it is shown
 
@@ -151,10 +152,10 @@ with a line per ADR and rule (pass, finding or does not apply), *What was run* w
 
 ## Handing it over
 
-Post the review file with a few lines: how many findings block the merge, how many are choices, and the one
-that matters most, explained the way a friend would (`src/docs/CLAUDE.md`, rule 4). Then put the choices to
-Louis one at a time. The fixes go to the thread that built the work, with the review file: a message to that
-thread, or to Louis in Rider. The reviewer commits none of them.
+Post the review file with a few lines: how many findings block the merge, how many are choices, and the one that
+matters most, explained the way a friend would (`src/docs/CLAUDE.md`, rule 4). Then put the choices to Louis one at
+a time. The fixes go to the thread that built the work, with the review file: a message to that thread, or to Louis
+in Rider. The reviewer commits none of them.
 
 ## Before a merge
 
@@ -162,33 +163,32 @@ Louis, 2026-11-29: "this code review skill must run before each merge, and the f
 merged", and 2026-12-02, that it runs after every push without asking him. The rule is a hard stop in
 `src/docs/CLAUDE.md`, and `/ship-it` holds the push's review and the merge. Here is what resolved means.
 
-- The review is of the pull request's push, once. Its fixes are not reviewed again (stop 1): the thread that
-  fixes them checks that a fix which changes a fact, such as a run re-recorded or a rule moved, takes the docs
-  and the write-up saying it along.
+- The review is of the pull request's push, once. Its fixes are not reviewed again (stop 1): the thread that fixes
+  them checks that a fix which changes a fact, such as a run re-recorded or a rule moved, takes the docs and the
+  write-up saying it along.
 - A finding that blocks the merge is fixed by the implementer and its test passes. A choice has his pick, and the
   pick is built or opened as a GitHub issue by his word. A nit is fixed, or he said to leave it.
-- The review file ends with *Resolved*: a row per finding, with fixed and its commit, or left and his words.
-  A finding with no row means no merge.
+- The review file ends with *Resolved*: a row per finding, with fixed and its commit, or left and his words. A
+  finding with no row means no merge.
 - Then the merge is `/ship-it`'s: his word, and green checks for code.
 
 ## An example
 
 On 2026-11-07 Louis said "review fix merge" for CL58, a component's styles beside it (pull request #217, eleven
-commits). The review's *Checked* named the plan's nine steps and its done-when, then ADR 0034 with each new
-file's line count, ADR 0050, ADR 0057 for four new regexes, ADR 0085 and the rule tests, each with OK, and ADR
-0009 and 0024 as not touched. It found five slips with one right answer, each written down with its fix: the
-branch was behind `main`, the ADR's number clashed with a plan's, the ADR pointed at a deleted plan,
-`rules/razor.md` did not say where a component's styles go, and one summary was wrapped badly. They were fixed
-in one commit on the branch, and two nits were left and named. It merged on the last push's checks, green but
-for one film test that was red on `main` by Louis's call, and the file is `CL58-pr-217-review.md` in the
-project's files. Under stop 3 those fixes are the implementer's: the review writes each one out, and the
-thread that built the work makes them.
+commits). The review's *Checked* named the plan's nine steps and its done-when, then ADR 0034 with each new file's
+line count, ADR 0050, ADR 0057 for four new regexes, ADR 0085 and the rule tests, each with OK, and ADR 0009 and
+0024 as not touched. It found five slips with one right answer, each written down with its fix: the branch was
+behind `main`, the ADR's number clashed with a plan's, the ADR pointed at a deleted plan, `rules/razor.md` did not
+say where a component's styles go, and one summary was wrapped badly. They were fixed in one commit on the branch,
+and two nits were left and named. It merged on the last push's checks, green but for one film test that was red on
+`main` by Louis's call, and the file is `CL58-pr-217-review.md` in the project's files. Under stop 3 those fixes are
+the implementer's: the review writes each one out, and the thread that built the work makes them.
 
 ## References
 
-- [The design rules](../../rules/design-rules.md), [.claude/README.md](../../README.md) for the rules file of
-  each kind of file, and [the ADRs](../../../src/docs/adr/README.md)
-- `/put-a-finding`, how a choice goes to Louis, and `/ship-it`, how a fix is committed and merged
+- [The design rules](../../rules/design-rules.md), [.claude/README.md](../../README.md) for the rules file of each
+  kind of file, [the ADRs](../../../src/docs/adr/README.md), `/put-a-finding` (a choice goes to Louis) and `/ship-it`
+  (a fix is committed and merged)
 - Google, [What to look for in a code review](https://google.github.io/eng-practices/review/reviewer/looking-for.html):
   the design first, then every line, tests that fail when the code is broken, and the good things
 - Google, [The standard of code review](https://google.github.io/eng-practices/review/reviewer/standard.html):
