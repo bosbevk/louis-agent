@@ -29,7 +29,7 @@ where relevant. Preserve failing examples and identify which revision must be re
 ## Handing it over
 
 Return a table of requirement, fixture, expected result, failure signal, owner and evidence still needed.
-The implementer writes the failing test first. Report any physical trial separately.
+The step's builder writes the failing test first. Report any physical trial separately.
 
 ## An example
 

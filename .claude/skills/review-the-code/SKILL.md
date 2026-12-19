@@ -1,6 +1,6 @@
 ---
 name: review-the-code
-description: Reviews code that is written, a commit, a branch or a pull request, against every ADR and standard of the repo, and reports findings that each name their file, line, rule and fix, for the implementer to fix. Use when Louis asks to review code, a step, a commit, a branch or a pull request, says "review fix merge", or says merge, and after every push, when ship-it starts it without asking. Runs only on Opus 5.5 at high effort, or Fable 5.2 at medium when Louis names it. Holds the check of the model, what is read first, the two passes, what is run, how a finding is ranked, and the review file handed over. A plan is review-a-plan's, and how a site looks is review-a-design's.
+description: Reviews code that is written, a commit, a branch or a pull request, against every ADR and standard of the repo, and reports findings that each name their file, line, rule and fix, for its builder to fix. Use when Louis asks to review code, a step, a commit, a branch or a pull request, says "review fix merge", or says merge, and after every push, when ship-it starts it without asking. Runs only on Opus 5.5 at high effort, or Fable 5.2 at medium when Louis names it. Holds the check of the model, what is read first, the two passes, what is run, how a finding is ranked, and the review file handed over. A plan is review-a-plan's, and how a site looks is review-a-design's.
 ---
 
 # Review the code
@@ -123,7 +123,7 @@ fix or the choice. It is about the code, never about who wrote it, and it says w
 
 | Rank | It is | What happens to it |
 |---|---|---|
-| Blocks the merge | A bug, a broken rule or ADR, a missing test, a red test, a safety hole | Fixed by the implementer before the merge |
+| Blocks the merge | A bug, a broken rule or ADR, a missing test, a red test, a safety hole | Fixed by its builder before the merge |
 | A choice | More than one good answer, or a rule that clashes with the plan | A card through `/put-a-finding`, the one that changes the most first |
 | Nit | Polish no rule asks for | Listed as "Nit", his to take or leave |
 | Good | Something done well, said plainly | Kept in the review. People learn from what they did well too |
@@ -166,7 +166,7 @@ merged", and 2026-12-02, that it runs after every push without asking him. The r
 - The review is of the pull request's push, once. Its fixes are not reviewed again (stop 1): the thread that fixes
   them checks that a fix which changes a fact, such as a run re-recorded or a rule moved, takes the docs and the
   write-up saying it along.
-- A finding that blocks the merge is fixed by the implementer and its test passes. A choice has his pick, and the
+- A finding that blocks the merge is fixed by its builder and its test passes. A choice has his pick, and the
   pick is built or opened as a GitHub issue by his word. A nit is fixed, or he said to leave it.
 - The review file ends with *Resolved*: a row per finding, with fixed and its commit, or left and his words. A
   finding with no row means no merge.
@@ -182,7 +182,7 @@ behind `main`, the ADR's number clashed with a plan's, the ADR pointed at a dele
 say where a component's styles go, and one summary was wrapped badly. They were fixed in one commit on the branch,
 and two nits were left and named. It merged on the last push's checks, green but for one film test that was red on
 `main` by Louis's call, and the file is `CL58-pr-217-review.md` in the project's files. Under stop 3 those fixes are
-the implementer's: the review writes each one out, and the thread that built the work makes them.
+its builder's: the review writes each one out, and the thread that built the work makes them.
 
 ## References
 

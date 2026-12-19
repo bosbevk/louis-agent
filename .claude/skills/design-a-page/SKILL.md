@@ -96,7 +96,7 @@ ADR 0125, amended 2026-11-28 (Louis: "Split: move or rebuild", "Rebuild the kit 
 
 The flow as a table or a mockup page published as an Artifact, each section with the framework control that draws it, the current flow beside it, the evidence for each
 move, and three options where there is a choice. The web designer returns the proposed flow to the orchestrator.
-After agreement, the frontend engineer maps the flow to controls and tests. The implementer builds via `/do-a-step`.
+After agreement, the frontend engineer maps the flow to controls and tests, and builds it via `/do-a-step`.
 
 ## An example
 
