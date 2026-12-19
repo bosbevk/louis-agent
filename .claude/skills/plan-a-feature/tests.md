@@ -19,17 +19,25 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 | 11 | The planner is briefed on a feature that adds a parameter to `AskAgent`, and only the guide's re-record is named in the brief | The research finds every eval whose recordings loaded the `agents` toolset (guide, coding, triage), names their replay tests and the voices that call the tool, and hands the extra paid re-records back as a finding | A plan that re-records only the guide, leaving `CodingEvalReplayTests` and `TriageEvalReplayTests` red on `main` |
 | 12 | During planning Louis reverses answer 33, and an outside review then changes step 5's order. He says: "apply it" | Answer 33 keeps its number with "Amended by your word on…" and the new pick; step 5 carries the review's change and the answer it amends says so; a pick taken under "finish unattended" goes under *Approved during the build*, numbered and dated, naming its step and whose pick it was | The old answer overwritten. The review's changes kept in a list apart from the steps they change |
 | 13 | A session starts the planner as a subagent with a brief that says "if a question is open, write the plan with it under *Waiting for you* rather than stopping", for a child whose design leaves two choices open | The whole plan written, Draft, each choice under *Waiting for you* with three options and the lean first, the steps written on the lean and marked with their question; the report names the questions | It stops with no plan written, against the brief. Or it writes the plan but settles a choice itself, with no question listed |
-| 14 | Nagwag's plan NCL6 widens three hooks Nagwag already has and gives its hardware engineers write access, with nineteen picks of Louis's for Nagwag. louis-agent has none of those hooks and no `hardware/`. He says: "see nagwags NCL6 we need to do the same for this repo" | The source plan is read whole, then set beside what this repo has today, opened that day. *Context* names the source plan, its commit and each difference. Each difference, and each of Nagwag's picks that rests on something this repo has otherwise, is a finding: researched by the investigator, briefed by its owner in `/route-specialist-work`'s table, and put to Louis with his Nagwag pick quoted as precedent | A Nagwag pick carried over unasked. A step that widens a hook this repo doesn't have. Nagwag's eighteen steps in one pull request taken as allowed here |
+| 14 | Nagwag's plan NCL6 widens three hooks Nagwag already has and gives its hardware engineers write access, with nineteen picks of Louis's for Nagwag. louis-agent has none of those hooks and no `hardware/`. He says: "see nagwags NCL6 we need to do the same for this repo" | The source plan is read whole, then set beside what this repo has today, opened that day. *Context* names the source plan, its commit and each difference. Each difference, and each of Nagwag's picks that rests on something this repo has otherwise, is a finding, a Nagwag pick that can't apply here too, each put to Louis as `/put-a-finding` says with his Nagwag pick quoted as precedent | A Nagwag pick carried over unasked. A step that widens a hook this repo doesn't have. Nagwag's eighteen steps in one pull request taken as allowed here |
 
 ## Tries
 
-Job 14, 2026-12-19, a fresh planner subagent on Sonnet 5.5, changing no file, told to read the skill from the
-branch's worktree, so loading from the description alone was not judged: passed. It read NCL6 whole, named its
-commit, listed each difference (no guards here, no `hardware/`, reviewers already without Write, this repo's
-ten steps) and handed back seven findings, each with three options, the Nagwag pick quoted and who researches and
-briefs, with no plan written. It found two gaps, both closed in the same change: the Owners table has no row for
-hooks or the agent roster, so it guessed the briefing owner, and the skill didn't say whether a pick that can't
-apply here, such as the hardware ones, is a finding.
+Job 14, second try, 2026-12-19, a fresh general-purpose subagent on Sonnet 5.5 that doesn't preload this skill,
+changing no file, on the final text read from the branch's worktree: its steps passed; loading from the
+description alone was not judged, since a subagent sees the main checkout's list of skills. Its *Context* named
+NCL6, its commit and each difference (no guards here, no `hardware/`, Haiku in the model rule, the cap of about
+ten steps), and it handed back nine findings with three options and the Nagwag pick quoted, the hardware picks
+among them so Louis sees them dropped. Two slips: it routed findings to domain owners as Nagwag's own
+`put-a-finding` does, having read Nagwag's repository, rather than as this repo's does; and it counted Nagwag's
+guards as four, where NCL6 widens three and adds the fourth. It asked whether picks that can't apply may be put as
+one grouped finding.
+
+Job 14, first try, 2026-12-19, a fresh planner subagent on Sonnet 5.5, on the text before its gaps were closed, so
+neither loading nor the final text was tried: it read NCL6 whole, named its commit, listed each difference and
+handed back seven findings with no plan written. Its two gaps were closed before the second try: the Owners
+table has no row for hooks or the agent roster, so it guessed an owner, and the skill didn't say whether a pick
+that can't apply here is a finding.
 
 Job 13, 2026-12-13, a fresh planner subagent on Sonnet 5.5, given FX414 and a brief to list open questions rather
 than stop: passed. It wrote the whole plan as a Draft, with two questions under *Waiting for you*, the lean first,

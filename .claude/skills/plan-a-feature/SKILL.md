@@ -47,15 +47,15 @@ Do this first, and write the plan from what you found.
 - **An older draft, for its ideas only.** A draft or feature doc in the private planning repository written before the
   code moved, as Phase 7's was before the packs left core, names files, types and counts that may be gone. Take its ideas, and every path, type and count from
   today's code, opened that day. The plan's *Context* says the draft was stale where it was.
-- **A plan ported from a sister repository** (Louis, 2026-12-19: "see nagwags NCL6 we need to do the same for this
-  repo"). The source plan is a precedent, not a draft to copy: the other repo has built other things, its paths,
-  agents, hooks and rules differ, and Louis's picks there were made for there. Read it whole, then set each thing
-  it changes beside what this repo has today, opened that day. Each difference, and each of its *Your answers*
-  that rests on something this repo has otherwise (a hook it lacks, a craft it hasn't, this repo's ten steps), is
-  a finding, a pick that can't apply here too, so Louis sees it dropped: the investigator researches it as
-  `/put-a-finding` says, its owner in `/route-specialist-work`'s table briefs it (one no row owns is reported as a
-  missing owner, never guessed), and Louis picks, with his pick for the source quoted beside the options. Nothing
-  carries over unasked. The plan's *Context* names the source plan, its commit and each difference found.
+- **A plan ported from a sister repository** (Louis, 2026-12-19: "yes improve plan-a-feature for porting", and
+  "make sure findings go to the correct agent"). The source plan is a precedent, not a draft to copy: the other
+  repo has built other things, its paths, agents, hooks and rules differ, and Louis's picks there were made for
+  there. Read it whole, then set each thing it changes beside what this repo has today, opened that day. Each
+  difference is a finding. So is each of its *Your answers* that rests on something this repo has otherwise (a
+  hook it lacks, a builder it doesn't have, this repo's cap of about ten steps), and a pick that can't apply here
+  at all is a finding too, so Louis sees it dropped. Each goes to Louis as `/put-a-finding` says, with his pick
+  for the source quoted beside the options. Nothing carries over unasked. The plan's *Context* names the source
+  plan, its commit and each difference found.
 
 The plan's *Context* says what was looked up. What could not be confirmed is said plainly, with the step that
 will confirm it.
