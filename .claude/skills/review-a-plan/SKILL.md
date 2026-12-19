@@ -13,7 +13,7 @@ the code is, and says what is wrong and what is missing. Five stops come first.
 2. **Nothing from memory.** A name of code is opened in the code, a fact about a tool in its own docs on the web
    that day, a pick in Louis's words. What could not be checked is said plainly, with what would check it.
 3. **Not your own plan, alone.** A plan reviewed by the thread that wrote it misses what that thread assumed. When
-   the plan is this thread's own, or its planner's, commit it as a draft in the planning repository
+   the plan is this thread's own, or its product manager's, commit it as a draft in the planning repository
    (`/plan-a-feature`'s *Where the plan goes*) and start the `plan-reviewer` agent with the clone's path, that
    planning commit and the plan's path, and the code commit (a
    design that touches a boundary goes to the `boundary-reviewer` agent first, by `/review-a-boundary`'s *A plan*).
