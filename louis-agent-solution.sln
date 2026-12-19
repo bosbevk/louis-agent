@@ -138,12 +138,14 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "hooks", "hooks", "{7B2E4C10
 	ProjectSection(SolutionItems) = preProject
 		.claude\hooks\git-guard.sh = .claude\hooks\git-guard.sh
 		.claude\hooks\model-guard.sh = .claude\hooks\model-guard.sh
+		.claude\hooks\path-guard.sh = .claude\hooks\path-guard.sh
 		.claude\hooks\read-only-guard.sh = .claude\hooks\read-only-guard.sh
 		.claude\hooks\refuse-claude-lines.sh = .claude\hooks\refuse-claude-lines.sh
 		.claude\hooks\reviewer-effort-guard.sh = .claude\hooks\reviewer-effort-guard.sh
 		.claude\hooks\set-the-author.sh = .claude\hooks\set-the-author.sh
 		.claude\hooks\test-git-guard.sh = .claude\hooks\test-git-guard.sh
 		.claude\hooks\test-model-guard.sh = .claude\hooks\test-model-guard.sh
+		.claude\hooks\test-path-guard.sh = .claude\hooks\test-path-guard.sh
 		.claude\hooks\test-read-only-guard.sh = .claude\hooks\test-read-only-guard.sh
 		.claude\hooks\test-reviewer-effort-guard.sh = .claude\hooks\test-reviewer-effort-guard.sh
 	EndProjectSection

@@ -65,6 +65,17 @@
             "onFailure": "block"
           }
         ]
+      },
+      {
+        "matcher": "Write|Edit|mcp__rider__reformat_file|mcp__rider__rename_refactoring|mcp__rider__safe_delete|mcp__rider__move_type_to_namespace",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/path-guard.sh",
+            "timeout": 10,
+            "onFailure": "block"
+          }
+        ]
       }
     ]
   },
