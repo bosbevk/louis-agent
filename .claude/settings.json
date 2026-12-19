@@ -32,6 +32,17 @@
             "onFailure": "block"
           }
         ]
+      },
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/reviewer-effort-guard.sh",
+            "timeout": 10,
+            "onFailure": "block"
+          }
+        ]
       }
     ]
   }
