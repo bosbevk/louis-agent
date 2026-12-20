@@ -1,9 +1,10 @@
-# Publishes the framework's packages to GitHub Packages (F166.2): a version tag of a package's own name, as
-# LouisAgent.Core-0.1.0, releases that package and no other (Louis's pick: one tag per package, as OpenTelemetry .NET
-# contrib does). MinVer reads the version from the tag; the 30 packages and their settings are in Directory.Build.props
-# and PackagesTests. Tags of packages that belong together are pushed together: GitHub starts one run per tag, in no
-# set order, so each run publishes every package tagged on its commit as one batch, and a package already on the feed
-# is skipped, which leaves the later runs for the same commit nothing to do. The how-to is
+# Publishes the framework's packages to GitHub Packages: a version tag of a package's own name, as
+# LouisAgent.Core-0.1.0, releases that package and no other, one tag per package as OpenTelemetry .NET contrib does.
+# MinVer reads the version from the tag; the 30 packages and their settings are in Directory.Build.props and
+# PackagesTests. Tags of packages that belong together are pushed together: GitHub starts one run per tag, in no set
+# order, so each run publishes every package tagged on its commit as one batch, and a package already on the feed is
+# skipped, which leaves the later runs for the same commit nothing to do. Its last job proves the engine and the test
+# helpers from outside, at the versions that stand after the release. The how-to is
 # src/docs/guides/publish-the-framework.md.
 name: Publish packages
 
@@ -57,6 +58,9 @@ jobs:
     permissions:
       contents: read
       packages: write
+    outputs:
+      core-version: ${{ steps.versions.outputs.core }}
+      testing-version: ${{ steps.versions.outputs.testing }}
     steps:
       # The whole history, since MinVer finds a package's version in its tags. The token is not kept in the checkout's
       # config: the later steps use only local git, and the feed calls pass the token themselves.
@@ -117,3 +121,27 @@ jobs:
         run: |
           dotnet nuget push "out/*.nupkg" --source https://nuget.pkg.github.com/bosbevk/index.json \
             --api-key "$TOKEN" --skip-duplicate --no-symbols
+
+      # The engine's and the test helpers' versions as they now stand, from local git alone: each one's tag on this
+      # commit when the batch holds it, or else its newest tag on the history before it.
+      - name: Name the versions the check restores
+        id: versions
+        run: |
+          newest() {
+            tag=$( { git tag --points-at HEAD --list "$1-*"; git tag --list "$1-*" --merged HEAD --sort=-v:refname; } | head -n 1)
+            echo "${tag#"$1-"}"
+          }
+          echo "core=$(newest LouisAgent.Core)" >> "$GITHUB_OUTPUT"
+          echo "testing=$(newest LouisAgent.Testing)" >> "$GITHUB_OUTPUT"
+
+  # A project outside restores the engine and the test helpers from the feed and runs an agent, once the publish has
+  # passed. It may only read: the Consume packages check, with both versions passed as inputs.
+  consume:
+    needs: publish
+    permissions:
+      contents: read
+      packages: read
+    uses: ./.github/workflows/consume-packages.yml
+    with:
+      version: ${{ needs.publish.outputs.core-version }}
+      testing-version: ${{ needs.publish.outputs.testing-version }}

@@ -1,5 +1,13 @@
 [
   {
+    "Id": "FX441",
+    "Name": "FX441 · The check of a release builds today's agent",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-20",
+    "Detail": "The check that installs the framework's newest packages from outside, as a product would, still wrote its agent the old way and failed on the latest release. It now writes it the way the framework does today, and every change is tested against it, so it can't fall behind again."
+  },
+  {
     "Id": "FX440",
     "Name": "FX440 · Two safety tests no longer fail now and then",
     "Status": "Done",

@@ -16,17 +16,34 @@ public class ConsumerBuildsAnAgentTests
     /// <summary>How many packages the framework ships (PackagesTests holds which).</summary>
     private const int PackageCount = 30;
 
-    /// <summary>What the outside project's agent answers, through the fake chat client.</summary>
+    /// <summary>
+    /// What the Consume packages workflow's program prints: its agent's answer, through the fake chat client.
+    /// </summary>
     private const string Answer = "hello from the packages";
 
     /// <summary>What the sample agent's own pack answers, so the output shows its tool ran.</summary>
     private const string AgentAnswer = "hello from the sample agent's own pack";
 
-    /// <summary>What the outside project's own server answers its tool with, so the output shows the call reached it.</summary>
+    /// <summary>
+    /// What the outside project's own server answers its tool with, so the output shows the call reached it.
+    /// </summary>
     private const string ServerAnswer = "seen by the server outside";
 
     /// <summary>The Sass compiler the framework's sites use, the version they name.</summary>
     private const string SassCompilerVersion = "1.107.1";
+
+    /// <summary>
+    /// The MCP SDK's ASP.NET Core package the outside server is built on, the version the framework names.
+    /// </summary>
+    private const string McpAspNetCoreVersion = "2.4.1";
+
+    /// <summary>The .NET every project outside is built for, the framework's own.</summary>
+    private const string TargetFramework = "net11.0";
+
+    /// <summary>
+    /// How much of the run's version is kept: <c>0.0.0-local.</c> and the first 16 hex digits of a new GUID.
+    /// </summary>
+    private const int VersionLength = 28;
 
     /// <summary>This class's own folder, the feed and the consumers in it.</summary>
     private string _root = null!;
@@ -44,7 +61,8 @@ public class ConsumerBuildsAnAgentTests
     public void Pack()
     {
         _root = Directory.CreateTempSubdirectory("louis-packages-").FullName;
-        _version = $"0.0.0-local.{Guid.NewGuid():N}"[..28];
+        // Sixteen hex digits of a new GUID are enough that no two runs share a version.
+        _version = $"0.0.0-local.{Guid.NewGuid():N}"[..VersionLength];
         _feed = Path.Combine(_root, "feed");
         RunDotnet(TestPaths.RepoRoot, "pack", "louis-agent-solution.sln", "-o", _feed,
             $"-p:MinVerVersionOverride={_version}");
@@ -149,7 +167,7 @@ public class ConsumerBuildsAnAgentTests
                 new XAttribute("Version", SassCompilerVersion), new XAttribute("PrivateAssets", "all")),
             new XElement("PackageReference", new XAttribute("Include", "LouisAgent.Web"),
                 new XAttribute("Version", _version)));
-        var properties = new XElement("PropertyGroup", new XElement("TargetFramework", "net11.0"));
+        var properties = new XElement("PropertyGroup", new XElement("TargetFramework", TargetFramework));
         new XElement("Project", new XAttribute("Sdk", "Microsoft.NET.Sdk"), properties, references)
             .Save(Path.Combine(site, "Site.csproj"));
         File.WriteAllText(Path.Combine(site, "sasscompiler.json"), """
@@ -184,9 +202,7 @@ public class ConsumerBuildsAnAgentTests
         Directory.CreateDirectory(project);
         WriteSources(project, feed);
 
-        var properties = new XElement("PropertyGroup", new XElement("OutputType", "Exe"),
-            new XElement("TargetFramework", "net11.0"), new XElement("ImplicitUsings", "enable"),
-            new XElement("Nullable", "enable"));
+        var properties = BuildConsoleProperties();
         var references = new XElement("ItemGroup",
             new XElement("PackageReference", new XAttribute("Include", "LouisAgent.Core"),
                 new XAttribute("Version", _version)),
@@ -195,24 +211,36 @@ public class ConsumerBuildsAnAgentTests
         new XElement("Project", new XAttribute("Sdk", "Microsoft.NET.Sdk"), properties, references)
             .Save(Path.Combine(project, "Consumer.csproj"));
 
-        string program = $$"""
-            using LouisAgent.Core.Agent;
-            using LouisAgent.Core.Config;
-            using LouisAgent.Core.Config.Limits;
-            using LouisAgent.Core.Prompting.Providers;
-            using LouisAgent.Testing;
-            using Microsoft.Extensions.AI;
-
-            var answer = new ChatMessage(ChatRole.Assistant, "{{Answer}}");
-            var model = new FakeChatClient(_ => new ChatResponse(answer));
-            var options = new AgentOptions { WorkspaceRoot = Environment.CurrentDirectory };
-            var agent = AgentEngine.CreateBuilder(new CompositeSkillProvider(), model, options, new EngineLimits())
-                .WithSupportsTools(false).Build();
-            Console.WriteLine(await agent.ProcessPromptAsync(agent.StartConversation(), "hello"));
-            """;
-        File.WriteAllText(Path.Combine(project, "Program.cs"), program);
+        File.WriteAllText(Path.Combine(project, "Program.cs"), ReadWorkflowProgram());
         return project;
     }
+
+    /// <summary>
+    /// The program the Consume packages workflow writes to check a release from outside, read from its file, so that
+    /// program is built against today's code on every pull request and can't fall behind it.
+    /// </summary>
+    private static string ReadWorkflowProgram()
+    {
+        string[] lines = File.ReadAllLines(Path.Combine(TestPaths.RepoRoot, ".github/workflows/consume-packages.yml"));
+
+        // The program is the shell's heredoc: the lines after the one that starts it, up to its closing word.
+        int start = Array.FindIndex(lines, line => line.Trim() == "cat > Program.cs <<'EOF'") + 1;
+        Assert.That(start, Is.Positive, "the workflow writes no Program.cs");
+        int end = Array.FindIndex(lines, start, line => line.Trim() == "EOF");
+        Assert.That(end, Is.GreaterThan(start), "the workflow's Program.cs has no closing EOF");
+        string[] program = lines[start..end];
+        var written = program.Where(line => line.Trim().Length > 0).ToList();
+        Assert.That(written, Is.Not.Empty, "the workflow's Program.cs is empty");
+
+        // Takes the smallest indent of the program's lines off every line, and leaves a blank line empty.
+        int indent = written.Min(line => line.Length - line.TrimStart().Length);
+        return string.Join('\n', program.Select(line => line.Length > indent ? line[indent..] : ""));
+    }
+
+    /// <summary>The settings every console project outside shares: a program, on the framework's .NET.</summary>
+    private static XElement BuildConsoleProperties() =>
+        new("PropertyGroup", new XElement("OutputType", "Exe"), new XElement("TargetFramework", TargetFramework),
+            new XElement("ImplicitUsings", "enable"), new XElement("Nullable", "enable"));
 
     /// <summary>
     /// A console program outside the repository that installs the sample agent's package, adds both sample agents with
@@ -224,9 +252,7 @@ public class ConsumerBuildsAnAgentTests
         Directory.CreateDirectory(project);
         WriteSources(project, feed);
 
-        var properties = new XElement("PropertyGroup", new XElement("OutputType", "Exe"),
-            new XElement("TargetFramework", "net11.0"), new XElement("ImplicitUsings", "enable"),
-            new XElement("Nullable", "enable"));
+        var properties = BuildConsoleProperties();
         var references = new XElement("ItemGroup",
             new XElement("PackageReference", new XAttribute("Include", "LouisAgent.Agents.Sample"),
                 new XAttribute("Version", _version)),
@@ -281,16 +307,14 @@ public class ConsumerBuildsAnAgentTests
         Directory.CreateDirectory(project);
         WriteSources(project, feed);
 
-        var properties = new XElement("PropertyGroup", new XElement("OutputType", "Exe"),
-            new XElement("TargetFramework", "net11.0"), new XElement("ImplicitUsings", "enable"),
-            new XElement("Nullable", "enable"));
+        var properties = BuildConsoleProperties();
         var references = new XElement("ItemGroup",
             new XElement("PackageReference", new XAttribute("Include", "LouisAgent.Core.Mcp"),
                 new XAttribute("Version", _version)),
             new XElement("PackageReference", new XAttribute("Include", "LouisAgent.Testing"),
                 new XAttribute("Version", _version)),
             new XElement("PackageReference", new XAttribute("Include", "ModelContextProtocol.AspNetCore"),
-                new XAttribute("Version", "2.4.1")));
+                new XAttribute("Version", McpAspNetCoreVersion)));
         new XElement("Project", new XAttribute("Sdk", "Microsoft.NET.Sdk.Web"), properties, references)
             .Save(Path.Combine(project, "ServerConsumer.csproj"));
 

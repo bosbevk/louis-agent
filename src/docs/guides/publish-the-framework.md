@@ -27,7 +27,8 @@ tag of `LouisAgent.Testing` on the same commit.
 
 A release is a git tag. The tag is the package's name, a dash and the version, `LouisAgent.Core-0.2.0`, and it sits on
 a commit of `main`. Pushing it starts the *Publish packages* workflow, which packs that project, checks the packages
-it depends on, and pushes it to the feed with the run's own token. No secret is stored anywhere. MinVer reads the
+it depends on, and pushes it to the feed with the run's own token. Then it checks the release from outside, the way a
+product would use it. No secret is stored anywhere. MinVer reads the
 version from the tag, so nothing in a project file names a version. This guide walks through one release, then
 several at once, then what can stop one, and how to check a release the way a product would use it.
 
@@ -44,8 +45,14 @@ several at once, then what can stop one, and how to check a release the way a pr
    ```
 
 3. Watch *Publish packages* in the repository's Actions tab. It first runs the hosts' audit coverage in a job of its own, which
-   fails if no such test ran. Then the publish job's three steps pack the package, check what it depends on, and push
-   it; only that job may write packages. Each pushed package logs "Your package was pushed."
+   fails if no such test ran. Then the publish job's four steps pack the package, check what it depends on, push
+   it, and name the versions of `LouisAgent.Core` and `LouisAgent.Testing` that stand after it; only that job may
+   write packages. Each pushed package logs "Your package was pushed." Last, a third job, `consume`, checks the
+   release from outside with those two versions, and it may only read ([Check a release from
+   outside](#check-a-release-from-outside)).
+
+A red `consume` job means the packages just pushed don't work from outside, even though they're already on the feed:
+the check runs after the push, and the workflow doesn't take them back.
 
 The push skips a version the feed already holds (`--skip-duplicate`) and never replaces it. So a broken release is
 followed by the next version, `0.2.1`, never by `0.2.0` again.
@@ -86,10 +93,23 @@ commit keeps the version of its last tag. Releasing `LouisAgent.Web-0.3.0` on a 
 ## Check a release from outside
 
 *Consume packages* is the check a product would make. It writes a project in a folder outside any checkout that knows
-only GitHub Packages and nuget.org, restores `LouisAgent.Core` and `LouisAgent.Testing` at the version given, with
-nothing but the run's own token, and runs an agent on the fake chat client. The run passes when the agent's answer
-comes back. Run it from the Actions tab with the version just released. It also runs on any pull request that changes
-it.
+only GitHub Packages and nuget.org, restores `LouisAgent.Core` and `LouisAgent.Testing` with nothing but the run's own
+token, and runs an agent on the fake chat client. The run passes when the agent's answer comes back.
+
+It runs by itself, as the last job of every release. It takes two versions, because the test helpers are tagged apart
+from the engine and their numbers differ: `version` is `LouisAgent.Core`'s and `testing-version` is
+`LouisAgent.Testing`'s. The release hands it the ones that stand after it, read from the checkout's own git history.
+Each is that package's tag on the release commit, or else its newest tag before that commit.
+
+You can also run it by hand from the Actions tab. There the two default to 0.3.0
+and 0.4.0. Each must look like a version, `1.2.3` or `1.2.3-label`, or the run stops with an error that names the
+input. No pull request starts it any more.
+
+That's because a pull request that changes the engine has no release yet: the feed holds only what was tagged
+before it. So the pull request is proved against its own code instead. `ConsumerBuildsAnAgentTests` reads the
+`Program.cs` the workflow writes out of the workflow's own file, and builds and runs it on every pull request. When
+the engine changes in a way the program no longer builds against, that pull request fails, and the program is fixed
+in the same pull request. The check against the feed waits for the release that carries the change.
 
 GitHub Packages asks for a token even for a public package. In a workflow, the run's `GITHUB_TOKEN` with
 `packages: read` is enough. On a PC, a personal access token with `read:packages` goes in the project's `nuget.config`.
