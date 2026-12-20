@@ -1,7 +1,6 @@
 using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Mcp.Connecting;
-using LouisAgent.Core.Mcp.Connecting.Acceptance;
 using LouisAgent.Core.Mcp.Links;
 using LouisAgent.Core.Mcp.Tests.Links;
 using LouisAgent.Core.Mcp.Tests.Servers;
@@ -15,7 +14,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using ModelContextProtocol.Protocol;
 using ToolCall = LouisAgent.Core.Mcp.Tests.Tools.AgentOnAServer.ToolCall;
 
-namespace LouisAgent.Core.Mcp.Tests.Tools.Answers;
+namespace LouisAgent.Core.Mcp.Tests.Tools.Reads;
 
 /// <summary>
 /// A recorded read of a link is played back with the server switched off, and the model reads the same bytes. What was

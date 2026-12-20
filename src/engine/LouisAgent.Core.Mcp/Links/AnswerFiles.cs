@@ -2,12 +2,11 @@ using LouisAgent.Abstractions.Measures;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Packs.Files;
 using LouisAgent.Choices;
-using LouisAgent.Core.Mcp.Links;
 using LouisAgent.Core.Mcp.Messages;
 using LouisAgent.Core.Mcp.Messages.Holes.Links.Files;
 using ModelContextProtocol.Protocol;
 
-namespace LouisAgent.Core.Mcp.Tools;
+namespace LouisAgent.Core.Mcp.Links;
 
 /// <summary>
 /// What a reading server's answer holds besides text and links: a picture or a file of a kind a model reads, kept as

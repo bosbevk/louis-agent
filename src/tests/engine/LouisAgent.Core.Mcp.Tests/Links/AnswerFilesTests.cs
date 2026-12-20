@@ -3,15 +3,15 @@ using LouisAgent.Abstractions.Packs.Files;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Mcp.Links;
 using LouisAgent.Core.Mcp.Listing;
-using LouisAgent.Core.Mcp.Tests.Links;
 using LouisAgent.Core.Mcp.Tests.Servers;
+using LouisAgent.Core.Mcp.Tests.Tools;
 using LouisAgent.Core.Mcp.Tools;
 using LouisAgent.Core.Sessions.Files;
 using LouisAgent.Testing.Logging;
 using Microsoft.Extensions.Time.Testing;
 using ModelContextProtocol.Protocol;
 
-namespace LouisAgent.Core.Mcp.Tests.Tools.Answers;
+namespace LouisAgent.Core.Mcp.Tests.Links;
 
 /// <summary>
 /// A picture or a file of a kind a model reads, sent inside a reading server's answer, is kept as the chat's file and
