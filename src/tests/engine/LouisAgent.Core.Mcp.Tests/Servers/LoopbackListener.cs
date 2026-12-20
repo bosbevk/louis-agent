@@ -1,8 +1,8 @@
 using System.Net;
 using System.Net.Security;
 using System.Net.Sockets;
-using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
+using LouisAgent.Core.Mcp.Tests.Servers.Credentials;
 
 namespace LouisAgent.Core.Mcp.Tests.Servers;
 
@@ -35,7 +35,7 @@ internal sealed class LoopbackListener : IAsyncDisposable
     /// <summary>One that shows a certificate it signed itself.</summary>
     public static LoopbackListener ThatNobodyTrusts() => new(async (wire, stop) =>
     {
-        using X509Certificate2 own = SignItself();
+        using X509Certificate2 own = MadeCertificate.OnANewKey();
         var shown = new SslServerAuthenticationOptions { ServerCertificate = own };
         await using var secured = new SslStream(wire);
         await secured.AuthenticateAsServerAsync(shown, stop);
@@ -91,17 +91,5 @@ internal sealed class LoopbackListener : IAsyncDisposable
                 // The caller hung up, or this is being shut: either way the connection is over.
             }
         }
-    }
-
-    /// <summary>A certificate for this machine, signed by nobody but itself.</summary>
-    private static X509Certificate2 SignItself()
-    {
-        using var key = RSA.Create(2048);
-        var asked = new CertificateRequest("CN=127.0.0.1", key, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
-        using X509Certificate2 signed = asked.CreateSelfSigned(DateTimeOffset.UtcNow.AddDays(-1),
-            DateTimeOffset.UtcNow.AddDays(1));
-
-        // Windows serves only a key it has been given as a file would give it.
-        return X509CertificateLoader.LoadPkcs12(signed.Export(X509ContentType.Pkcs12), password: null);
     }
 }
