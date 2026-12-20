@@ -2328,6 +2328,40 @@ something new.
 
 No eval measured this. The guides can read these docs, but no prompt changed.
 
+## Folders that use each other (CL104, 2026-12-20)
+
+A project's folders are its concerns, and a dependency should run one way between them: the folder on top uses the
+ones below it, never the other way round. A cycle is two folders that use each other. It hurts because neither can be
+read, tested or changed without the other, so they are really one folder with a wall through it. And it grows: once two
+folders use each other, a third finds it easy to use both.
+
+`LouisAgent.Core.Mcp` had one. `Links/` held the chat's links and also the read tool, `LinkReader`, which uses
+`Tools/` for its framing and its failures. `Tools/` held the other tool and also `AnswerFiles`, which keeps a reading
+server's files under the chat's handles, so it uses the link book in `Links/`. Nobody designed the loop. Two files
+were put in the folder nearest to where they were first written, and each use then looked natural where it stood.
+
+The [acyclic dependencies principle](https://en.wikipedia.org/wiki/Acyclic_dependencies_principle) names two cures:
+apply the dependency inversion principle, so one use goes through an interface the lower folder owns, or create a new
+package (here, a folder) and move what both need into it. A third is cheaper when it fits: ask whether the cycle is
+real or only two misplaced files. Moving a thing to the place that uses it most is the refactoring Fowler calls
+[Move Function](https://refactoring.com/catalog/moveFunction.html) (also known as Move Method, and
+[explained by Refactoring.Guru](https://refactoring.guru/move-method) as lowering the dependency between classes),
+and here it is done on whole classes. Here the cycle was only misplaced files. A tool belongs
+with the tools, and files named by the chat's links belong with the links. After the two moves nothing needed a third
+folder or an interface, and only namespaces and usings changed.
+
+Fixing it once isn't enough, since the next file put in the wrong folder brings it back. So `McpLayersTests` gives each
+folder a layer: the texts at the bottom, then settings, connecting and links, then tools, then listing, then the
+project's root. A file may use its own folder, its subfolders and folders of a lower layer, and the test lists every
+break it finds. It is stricter than core's `ArchitectureTests` on purpose: two folders on one layer may not use each
+other either, and a new folder with no layer fails until it is placed. Two small loops stay allowed because they run
+only through a parent. The root's settings types are read by the folders below it, and `Connecting/Clients/` uses a
+type from `Connecting/` that holds it.
+
+The rule test's own tests are small made-up files, one for each way to break it: a sibling at the same layer, a folder
+above written out in full with no `using`, and a name core owns that only looks like a folder here. A rule that only
+passes on the real code has not been seen to fail.
+
 ---
 [Learning write-ups](README.md) · [Goal](../GOAL.md) · [Plans](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/plans/CL15-engine-identities-packs.md), [CL19](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/plans/CL19-config-by-place.md) · [Deploying to Azure](../guides/deploy-the-sites.md) ·
 [Write and run tests](../guides/write-tests.md) · [ADR 0027](../adr/0027-engine-identities-and-packs.md) · [ADR 0066](../../../demos/louis-agent/docs/adr/0066-the-site-is-static-razor.md) · [The site, now the app's](../../../demos/louis-agent/docs/projects/LouisAgent.CodeReview.md)

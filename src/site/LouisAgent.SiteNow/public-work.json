@@ -1,5 +1,13 @@
 [
   {
+    "Id": "CL104",
+    "Name": "CL104 · The MCP servers' folders run one way, and a test holds it",
+    "Status": "Done",
+    "Kind": "Cleanup",
+    "Completed": "2026-12-20",
+    "Detail": "The MCP servers' code keeps its folders in one direction, and a test holds it, before the next MCP step."
+  },
+  {
     "Id": "FX441",
     "Name": "FX441 · The check of a release builds today's agent",
     "Status": "Done",
