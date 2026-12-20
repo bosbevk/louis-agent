@@ -17,8 +17,19 @@ internal sealed class ChatLinks(string server, McpServerLimits limits, TimeProvi
     /// <summary>The number of the last handle given.</summary>
     private int _lastNumber;
 
+    /// <summary>The name of the server that gave these links.</summary>
+    public string Server { get; } = server;
+
     /// <summary>The name of the tool the model hands these links' handles to.</summary>
     public string Reader { get; } = ServerToolName.LinkReaderOf(server);
+
+    /// <summary>
+    /// The chat's next handle, for a file the server sent rather than a link it gave, so a name is never given twice.
+    /// </summary>
+    public string NextHandle()
+    {
+        lock (_lock) return ServerLink.HandleOf(Server, ++_lastNumber);
+    }
 
     /// <summary>Keeps a link the server gave, under the next handle, and hands it back with that handle.</summary>
     /// <param name="uri">The address the server gave.</param>
@@ -28,7 +39,7 @@ internal sealed class ChatLinks(string server, McpServerLimits limits, TimeProvi
         // The number, the keeping and the push-out are one step, so two links kept at once never share a handle.
         lock (_lock)
         {
-            string handle = ServerLink.HandleOf(server, ++_lastNumber);
+            string handle = ServerLink.HandleOf(Server, ++_lastNumber);
             var link = new ServerLink(handle, uri, mimeType, clock.GetUtcNow());
             _kept.Enqueue(link);
             while (_kept.Count > limits.LinksKept) _kept.Dequeue();
@@ -36,7 +47,9 @@ internal sealed class ChatLinks(string server, McpServerLimits limits, TimeProvi
         }
     }
 
-    /// <summary>The link kept under this handle, unless it was never given, was pushed out or is past its time.</summary>
+    /// <summary>
+    /// The link kept under this handle, unless it was never given, was pushed out or is past its time.
+    /// </summary>
     public ServerLink? Find(string handle)
     {
         DateTimeOffset now = clock.GetUtcNow();

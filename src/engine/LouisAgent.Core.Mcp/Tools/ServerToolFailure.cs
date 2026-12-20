@@ -6,13 +6,15 @@ using LouisAgent.Core.Mcp.Connecting.Acceptance;
 using LouisAgent.Core.Mcp.Messages;
 using LouisAgent.Core.Mcp.Messages.Holes.Calls;
 using LouisAgent.Core.Mcp.Messages.Holes.Failures;
+using LouisAgent.Core.Mcp.Messages.Holes.Links.Reader;
 using ModelContextProtocol.Protocol;
 
 namespace LouisAgent.Core.Mcp.Tools;
 
 /// <summary>
-/// Which of its endings a call that failed came to, as the failure the model is told: the tool said that it failed, it
-/// was never run, or nobody knows. Only what is sure is told as not run, since the model and the audit rely on it.
+/// Which of its endings a call or a read that failed came to, as the failure the model is told: the tool said that it
+/// failed, it was never run, what it read is gone, or nobody knows. Only what is sure is told as not run, since the
+/// model and the audit rely on it.
 /// </summary>
 internal static class ServerToolFailure
 {
@@ -21,6 +23,20 @@ internal static class ServerToolFailure
     {
         ToolsNotAcceptedException => NoLongerAccepted(failure, tool),
         ServerNotReachedException => NotRun(failure, tool),
+        _ => MayHaveRun(failure, tool),
+    };
+
+    /// <summary>
+    /// What a read that gave no result came to: what its link pointed to is gone, it was never sent, it ended in one of
+    /// the connection's own endings, told in our words, or nobody knows how.
+    /// </summary>
+    public static Exception OfRead(Exception failure, string tool, string server) => failure switch
+    {
+        ResourceNotFoundException => NoLongerThere(failure, tool, server),
+        ToolsNotAcceptedException => NoLongerAccepted(failure, tool),
+        ServerNotReachedException => NotRun(failure, tool),
+        TimeoutException or InvalidDataException or NotSupportedException => ReadFailed(failure, tool),
+        IOException when failure.GetType() == typeof(IOException) => ReadFailed(failure, tool),
         _ => MayHaveRun(failure, tool),
     };
 
@@ -44,6 +60,26 @@ internal static class ServerToolFailure
     {
         var notRun = new ToolNotRunHoles(tool);
         return new EffectNotAppliedException(MessageText.Format(McpServersToolMessage.ToolNotRun, notRun), failure);
+    }
+
+    /// <summary>
+    /// The server no longer has what the link pointed to, so nothing was read, which the audit knows.
+    /// </summary>
+    private static EffectNotAppliedException NoLongerThere(Exception failure, string tool, string server)
+    {
+        var gone = new LinkNoLongerThereHoles(tool, server);
+        return new EffectNotAppliedException(MessageText.Format(McpServersToolMessage.LinkNoLongerThere, gone),
+            failure);
+    }
+
+    /// <summary>
+    /// A read that ended in one of the connection's own endings, told in its words, which hold no address and nothing
+    /// of the server's.
+    /// </summary>
+    private static ServerToolException ReadFailed(Exception failure, string tool)
+    {
+        var failed = new LinkReadFailedHoles(tool, failure.Message);
+        return new ServerToolException(MessageText.Format(McpServersToolMessage.LinkReadFailed, failed), failure);
     }
 
     /// <summary>The tool may have done all of its work, some of it or none.</summary>

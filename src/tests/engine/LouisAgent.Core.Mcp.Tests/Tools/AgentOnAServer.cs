@@ -3,7 +3,6 @@ using LouisAgent.Abstractions.Sessions;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Approvals;
 using LouisAgent.Core.Config.Limits;
-using LouisAgent.Core.Mcp.Tools;
 using LouisAgent.Core.Prompting.Providers;
 using LouisAgent.Core.Sessions.Replay.Store;
 using LouisAgent.Testing.Audit;
@@ -12,10 +11,10 @@ using Microsoft.Extensions.AI;
 namespace LouisAgent.Core.Mcp.Tests.Tools;
 
 /// <summary>
-/// A real engine with a server's tools, on a made-up model that calls one of them and then says it is done, so a call
-/// goes through core's guard, the host's policy and the audit as a chat's does.
+/// A real engine with a server's tools, on a made-up model that calls them one after another and then says it is done,
+/// so a call goes through core's guard, the host's policy and the audit as a chat's does.
 /// </summary>
-internal sealed class AgentOnAServer(params ServerTool[] tools)
+internal sealed class AgentOnAServer(params AIFunction[] tools)
 {
     /// <summary>The host's rule for what runs: the default one until a test names another.</summary>
     public IApprovalPolicy Policy { get; init; } = AskBeforeDestructive.Instance;
@@ -32,21 +31,32 @@ internal sealed class AgentOnAServer(params ServerTool[] tools)
     /// <summary>What the model was sent in the last turn, a request at a time.</summary>
     public IReadOnlyList<IReadOnlyList<ChatMessage>> Requests { get; private set; } = [];
 
-    /// <summary>What the model read of its call in the last turn, or nothing while that waits for a person.</summary>
-    public FunctionResultContent? Read => Requests.SelectMany(messages => messages)
-        .SelectMany(message => message.Contents).OfType<FunctionResultContent>().LastOrDefault();
+    /// <summary>
+    /// What the model read of its last call in the last turn, or nothing while that waits for a person.
+    /// </summary>
+    public FunctionResultContent? Read => Results.Count == 0 ? null : Results[^1];
+
+    /// <summary>What the model read of each of its calls in the last turn, in the order they were made.</summary>
+    public IReadOnlyList<FunctionResultContent> Results => Requests.Count == 0
+        ? []
+        : [.. Requests[^1].SelectMany(message => message.Contents).OfType<FunctionResultContent>()];
 
     /// <summary>A turn in which the model calls the tool with these arguments, and all that was streamed.</summary>
-    public async Task<IReadOnlyList<AIContent>> CallAsync(string tool, string arguments = "{}",
+    public Task<IReadOnlyList<AIContent>> CallAsync(string tool, string arguments = "{}",
+        TurnIdentity? identity = null, CancellationToken stop = default) =>
+        CallEachAsync([[new ToolCall(tool, arguments)]], identity, stop);
+
+    /// <summary>
+    /// A turn in which the model makes these calls, a round of them at a time, in the order given, and all that was
+    /// streamed.
+    /// </summary>
+    public async Task<IReadOnlyList<AIContent>> CallEachAsync(IReadOnlyList<IReadOnlyList<ToolCall>> rounds,
         TurnIdentity? identity = null, CancellationToken stop = default)
     {
-        // The model's JSON read as the providers' clients read it, so a number stays as it was written.
-        var written = JsonSerializer.Deserialize<Dictionary<string, object?>>(arguments);
-        var call = new FunctionCallContent("call_1", tool, written);
         string[] texts = Summary is null ? ["done"] : [Summary, "done"];
         var model = new FakeChatClient(
         [
-            _ => new ChatResponse(new ChatMessage(ChatRole.Assistant, [call])),
+            .. rounds.Select(Calls),
             .. texts.Select(Says),
         ]);
         AgentEngine engine = Build(model);
@@ -65,7 +75,22 @@ internal sealed class AgentOnAServer(params ServerTool[] tools)
         AgentEngine.CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent(), new EngineLimits())
             .WithToolsets(tools).WithApprovals(Policy).WithAudit(Audit).WithReplay(Replay).Build();
 
+    /// <summary>The model making this round of calls, each with an id of its own, whatever it was asked.</summary>
+    private static Func<IList<ChatMessage>, ChatResponse> Calls(IReadOnlyList<ToolCall> round, int number)
+    {
+        // The model's JSON read as the providers' clients read it, so a number stays as it was written.
+        List<AIContent> calls =
+        [
+            .. round.Select((call, place) => new FunctionCallContent($"call_{number + 1}_{place + 1}", call.Tool,
+                JsonSerializer.Deserialize<Dictionary<string, object?>>(call.Arguments)))
+        ];
+        return _ => new ChatResponse(new ChatMessage(ChatRole.Assistant, calls));
+    }
+
     /// <summary>The model saying this, whatever it was asked.</summary>
     private static Func<IList<ChatMessage>, ChatResponse> Says(string text) =>
         _ => new ChatResponse(new ChatMessage(ChatRole.Assistant, text));
+
+    /// <summary>One call the made-up model makes: the tool's name and the JSON of its arguments.</summary>
+    public sealed record ToolCall(string Tool, string Arguments = "{}");
 }

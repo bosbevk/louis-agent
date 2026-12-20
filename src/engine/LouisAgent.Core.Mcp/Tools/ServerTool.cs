@@ -1,8 +1,7 @@
 using System.Text.Json;
 using LouisAgent.Abstractions.Logging;
+using LouisAgent.Abstractions.Packs.Files;
 using LouisAgent.Abstractions.Tools.Outcomes;
-using LouisAgent.Core.Agent.Tools;
-using LouisAgent.Core.Agent.Tools.Origins;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Mcp.Connecting;
 using LouisAgent.Core.Mcp.Connecting.Acceptance;
@@ -52,10 +51,17 @@ internal sealed class ServerTool(
 
     /// <summary>Where it came from, and what it does to the world when its server's word counts.</summary>
     public override IReadOnlyDictionary<string, object?> AdditionalProperties { get; } =
-        PropertiesOf(new ToolOrigin(server), ServerToolEffect.Of(tool, trusted));
+        ServerToolEffect.PropertiesOf(server, ServerToolEffect.Of(tool, trusted));
 
-    /// <summary>Where its server's links are kept for each chat, when the server reads them; none when it doesn't.</summary>
+    /// <summary>
+    /// Where its server's links are kept for each chat, when the server reads them; none when it doesn't.
+    /// </summary>
     public ServerLinkBook? Links { get; init; }
+
+    /// <summary>
+    /// Where a reading server's pictures and files are kept for the chat whose turn runs; none by default.
+    /// </summary>
+    public ISessionFiles Files { get; init; } = NoSessionFiles.Instance;
 
     /// <summary>Calls the server's tool, and gives its answer as the model reads it.</summary>
     /// <exception cref="ServerToolException">The tool answered that it failed, or may or may not have run.</exception>
@@ -85,15 +91,7 @@ internal sealed class ServerTool(
         if (answer.IsError is true) throw ServerToolFailure.Of(answer, Name, turns);
 
         // A JSON text, as .NET's own functions hand theirs back, so a recorded answer is played back to the same bytes.
-        string read = ServerToolAnswer.Of(answer, Name, Links?.LinksOfThisChat()).Text;
+        string read = ServerToolAnswer.Of(answer, Name, Links?.LinksOfThisChat(), Files).Text;
         return JsonSerializer.SerializeToElement(read, AIJsonUtilities.DefaultOptions);
-    }
-
-    /// <summary>What the function carries for its readers; a tool with no effect leaves that out.</summary>
-    private static Dictionary<string, object?> PropertiesOf(ToolOrigin origin, ToolEffect? effect)
-    {
-        var carried = new Dictionary<string, object?> { [ToolOrigin.Key] = origin };
-        if (effect is not null) carried[ToolEffect.Key] = effect;
-        return carried;
     }
 }

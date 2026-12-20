@@ -80,6 +80,14 @@ public class ServerToolEffectTests
         Assert.That(ServerToolEffect.Of(Look(hints), trusted: false), Is.Null);
     }
 
+    /// <summary>
+    /// A server's read tool is a read when the settings trust the server, and carries nothing otherwise.
+    /// </summary>
+    [TestCase(true)]
+    [TestCase(false)]
+    public void ALinkReader_IsARead_OnlyFromATrustedServer(bool trusted) =>
+        Assert.That(ServerToolEffect.OfReader(trusted), Is.EqualTo(trusted ? Read : null));
+
     /// <summary>A tool with these hints.</summary>
     private static Tool Look(ToolAnnotations? hints) => new()
     {

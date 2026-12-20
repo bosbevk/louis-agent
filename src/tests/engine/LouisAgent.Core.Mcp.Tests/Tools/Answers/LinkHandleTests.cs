@@ -26,7 +26,9 @@ public class LinkHandleTests
     /// <summary>A link as a camera gives one.</summary>
     private static readonly ResourceLinkBlock Link = LinkOf();
 
-    /// <summary>A reading server's link is one line: its name, kind and size, its handle and the reader's name.</summary>
+    /// <summary>
+    /// A reading server's link is one line: its name, kind and size, its handle and the reader's name.
+    /// </summary>
     [Test]
     public void AReadingServersLink_IsOneLine_WithItsHandleAndItsReader()
     {
@@ -131,7 +133,7 @@ public class LinkHandleTests
         await using var connection = server.Connect();
         ServerSlot slot = SlotOf(server, connection, readsLinks: true);
 
-        object? answer = await slot.Tools.Single().InvokeAsync(new());
+        object? answer = await slot.Tools.Single(tool => tool.Name == "gate_look").InvokeAsync(new());
 
         Assert.That(Inside($"{answer}"), Is.EqualTo(LinkGiven));
     }
