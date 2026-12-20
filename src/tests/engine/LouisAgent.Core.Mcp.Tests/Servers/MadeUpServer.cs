@@ -1,4 +1,5 @@
 using System.Net;
+using System.Security.Cryptography.X509Certificates;
 using System.Text.Json;
 using LouisAgent.Core.Mcp.Connecting;
 using LouisAgent.Core.Mcp.Listing;
@@ -38,11 +39,16 @@ internal sealed class MadeUpServer : IAsyncDisposable
     private readonly List<CallToolRequestParams> _calls = [];
     private WebApplication? _running;
     private int _port;
+    private X509Certificate2? _certificate;
 
     private MadeUpServer(HttpServerSessionMode sessions) => _sessions = sessions;
 
-    /// <summary>The address it answers on, the same after it was stopped and started again.</summary>
-    public Uri Address => new($"http://{IPAddress.Loopback}:{_port}{Path}");
+    /// <summary>
+    /// The address it answers on, the same after it was stopped and started again: https when it was given a
+    /// certificate to serve, and plain http when not.
+    /// </summary>
+    public Uri Address =>
+        new($"{(_certificate is null ? Uri.UriSchemeHttp : Uri.UriSchemeHttps)}://{IPAddress.Loopback}:{_port}{Path}");
 
     /// <summary>What it lists, asked for each page: one tool called <c>look</c> until a test changes it.</summary>
     public Func<ListToolsRequestParams?, ListToolsResult> Lists { get; set; } = _ => Page("look");
@@ -80,10 +86,11 @@ internal sealed class MadeUpServer : IAsyncDisposable
     }
 
     /// <summary>Starts a server on a free port, with no sessions unless the test wants them.</summary>
-    public static async Task<MadeUpServer> StartAsync(HttpServerSessionMode sessions = HttpServerSessionMode.Stateless)
+    public static async Task<MadeUpServer> StartAsync(HttpServerSessionMode sessions = HttpServerSessionMode.Stateless,
+        X509Certificate2? certificate = null)
     {
         var server = new MadeUpServer(sessions);
-        await server.StartAgainAsync();
+        await server.StartAgainAsync(certificate);
         return server;
     }
 
@@ -150,12 +157,19 @@ internal sealed class MadeUpServer : IAsyncDisposable
     public ServerConnection Connect(McpServerLimits? limits = null, TimeProvider? clock = null) =>
         new("gate", Address, limits ?? new McpServerLimits(), clock ?? TimeProvider.System);
 
-    /// <summary>Starts it on its port, or on a free one the first time, with none of its old sessions.</summary>
-    public async Task StartAgainAsync()
+    /// <summary>
+    /// Starts it on its port, or on a free one the first time, with none of its old sessions. The certificate it is
+    /// given is the one it serves from now on, and with none given it keeps the one it had; the test owns it.
+    /// </summary>
+    public async Task StartAgainAsync(X509Certificate2? certificate = null)
     {
+        _certificate = certificate ?? _certificate;
         WebApplicationBuilder builder = WebApplication.CreateSlimBuilder();
         builder.Logging.ClearProviders();
-        builder.WebHost.ConfigureKestrel(kestrel => kestrel.Listen(IPAddress.Loopback, _port));
+        builder.WebHost.ConfigureKestrel(kestrel => kestrel.Listen(IPAddress.Loopback, _port, listen =>
+        {
+            if (_certificate is { } serving) listen.UseHttps(serving);
+        }));
         var itself = new Implementation
         {
             Name = "made-up",

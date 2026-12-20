@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Net;
 using LouisAgent.Core.Mcp.Connecting;
+using LouisAgent.Core.Mcp.Connecting.Clients;
 using LouisAgent.Core.Mcp.Tests.Servers;
 using LouisAgent.Core.Mcp.Tests.Servers.Acceptance;
 using Microsoft.AspNetCore.Http;
@@ -195,9 +196,8 @@ public class OneAddressTests
     public void TheConnectLimit_IsTheSockets_AndTheClientHasNone()
     {
         var limits = new McpServerLimits { ConnectTimeout = TimeSpan.FromSeconds(3) };
-        using SocketsHttpHandler sockets = ServerConnection.BuildSockets(limits);
-        using HttpClient client =
-            ServerConnection.BuildHttpClient("gate", _server.Address, limits, TimeProvider.System);
+        using SocketsHttpHandler sockets = ServerHttpClient.BuildSockets(limits);
+        using HttpClient client = ServerHttpClient.Build("gate", _server.Address, limits, TimeProvider.System);
 
         Assert.Multiple(() =>
         {
