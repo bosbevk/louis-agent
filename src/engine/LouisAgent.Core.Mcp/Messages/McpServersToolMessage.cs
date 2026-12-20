@@ -151,6 +151,12 @@ public enum McpServersToolMessage
     LinkReadFailed,
 
     [Description("""
+        {Tool} gave no result and the cause isn't known, so nothing was read. A read changes nothing, so it may be made once more if that could help; if it fails again, tell the person.
+        """)]
+    [Holes(typeof(LinkReadFailedOtherwiseHoles))]
+    LinkReadFailedOtherwise,
+
+    [Description("""
         A file in the answer is kept as {File} in this chat: {Kind}, {Size}. What it holds isn't in this answer, and you can't see it yourself: hand the name {File} to a tool that reads pictures or files. Without such a tool, tell the person you can't look at it.
         """)]
     [Holes(typeof(FileInAnswerKeptHoles))]

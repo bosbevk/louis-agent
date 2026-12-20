@@ -37,7 +37,7 @@ internal static class ServerToolFailure
         ServerNotReachedException => NotRun(failure, tool),
         TimeoutException or InvalidDataException or NotSupportedException => ReadFailed(failure, tool),
         IOException when failure.GetType() == typeof(IOException) => ReadFailed(failure, tool),
-        _ => MayHaveRun(failure, tool),
+        _ => ReadFailedOtherwise(failure, tool),
     };
 
     /// <summary>A tool that answered that it failed, told in its own words.</summary>
@@ -80,6 +80,17 @@ internal static class ServerToolFailure
     {
         var failed = new LinkReadFailedHoles(tool, failure.Message);
         return new ServerToolException(MessageText.Format(McpServersToolMessage.LinkReadFailed, failed), failure);
+    }
+
+    /// <summary>
+    /// A read that ended some way nobody can name: told with none of the failure's own words, which are the server's
+    /// or the SDK's, and with nothing to check, since a read changes nothing.
+    /// </summary>
+    private static ServerToolException ReadFailedOtherwise(Exception failure, string tool)
+    {
+        var failed = new LinkReadFailedOtherwiseHoles(tool);
+        return new ServerToolException(MessageText.Format(McpServersToolMessage.LinkReadFailedOtherwise, failed),
+            failure);
     }
 
     /// <summary>The tool may have done all of its work, some of it or none.</summary>
