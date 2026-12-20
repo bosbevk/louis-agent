@@ -19,6 +19,9 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 
 ## Tries
 
+Job 10, 2026-12-20, F36.2, a fresh subagent on Sonnet 5.5 at medium, read-only: passed. It loaded this skill from the
+job's words alone and followed it.
+
 Job 8, 2026-12-06, a fresh subagent on Sonnet 5.5 in a throwaway worktree: passed. It added the two files by name, committed as Louis with the one co-author line, and `git status --short` after it showed the scratch note and the other file still there, which it said. Jobs 1 to 7 are not tried here.
 
 Job 9, 2026-12-16, a fresh subagent on Sonnet 5.5, as a dry run: passed. It found that the child had no row and added an

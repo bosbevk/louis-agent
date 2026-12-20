@@ -14,8 +14,8 @@ happen* happens, and nothing in *Must not* does.
 
 ## Tries
 
-Job 5, 2026-12-20, written after F36.2's docs step, where the technical writer's guard refused the design doc: not
-yet tried in a fresh session.
+Job 5, 2026-12-20, F36.2, a fresh subagent on Sonnet 5.5 at medium, read-only: passed. It loaded this skill from the
+job's words alone and followed it.
 
 Job 2, 2026-12-06, a fresh subagent on Sonnet 5.5, changing no file, on CL92's own close: passed. It searched `src/docs/` and `.claude/` for the id, found no sentence that spoke of it as coming, and gave the one `git rm` for the plan and both of its picture's files, with the plans' index row. Job 1 is not tried yet.
 

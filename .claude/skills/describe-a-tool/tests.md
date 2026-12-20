@@ -13,6 +13,10 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 
 ## Tries
 
+**Job 4, 2026-12-20, F36.2, a fresh subagent on Sonnet 5.5 at medium, read-only: passed.** It loaded this skill from
+the job's words alone and followed it. Its miss, no pointer in the steps to the paragraph on a tool built per server
+at run time, is in step 2 now.
+
 **Job 2, 2026-12-07, a fresh Sonnet 5.5 subagent, asked to propose only.** It loaded `describe-a-tool` from the ask
 alone, read the tool's code, its messages, its skill and its tests before writing, and proposed a description that
 says what it does, when to use it, its limits (60 sums, four decimals, no percent sign) and that it changes nothing,

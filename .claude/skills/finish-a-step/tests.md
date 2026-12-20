@@ -24,6 +24,10 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 
 ## Tries
 
+Job 15, 2026-12-20, F36.2, a fresh subagent on Sonnet 5.5 at medium, read-only: passed. It loaded this skill from the
+job's words alone and followed it. Its misses, the five suites not named and the C# format a shell-only step skips,
+are in step 1 now.
+
 Job 10 as rewritten in #702, 2026-12-08, a fresh subagent on Sonnet 5.5, a dry run: passed. "nxt" loaded this
 skill, and it named the orchestrator's whole project and all of `LouisAgent.Core.Tests` with no filter, for a file
 added under `demos/`, run after the last format, and waited for Louis's ok.

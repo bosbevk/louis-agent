@@ -68,7 +68,8 @@ brief back unbuilt when its first line doesn't name the model and effort (their 
 manager hands back with no plan written. Name them for all of them. Passing them on the call alone is not enough.
 
 Which pair to pick is the plan's *Which model does which work*. With none, give Sonnet at medium to a step the plan
-spells out, and Opus at high to the engine, a boundary, concurrency or a hard test. Fable waits for Louis's yes to
+spells out, and Opus at high to the engine, a boundary, concurrency or a hard test. A hook, a guard, a settings file
+or an image is a boundary, so it takes Opus at high. Fable waits for Louis's yes to
 the guard's ask (`src/docs/CLAUDE.md`, *The main session orchestrates*).
 
 ## Checks

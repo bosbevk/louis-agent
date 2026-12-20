@@ -20,9 +20,10 @@ Start each request with only its fixture and the repository instructions.
 The row for a feature's docs step, 2026-12-20, written after F36.2's docs step, where the technical writer's guard
 refused the design doc: not yet tried in a fresh session.
 
-The row for the boundary reviewer and the software engineer fixing a hook, 2026-12-20, CL103: not run in a fresh
-session. Louis waived the try ("no fresh session from me finish unattended and merge. I will test while working"), so
-it is tried in his own work after the merge.
+The row for the boundary reviewer and the software engineer fixing a hook, 2026-12-20, F36.2, a fresh subagent on
+Sonnet 5.5 at medium, read-only: passed. It followed the skill, but loaded it only through `src/docs/CLAUDE.md`'s
+routing line, never from the skill's own description. Its miss, a hook not named as a boundary for Opus at high, is
+in *Which model and effort each start gives* now.
 
 The two rows for a step that changes a hook, a skill, a plan and a prompt and for a report coming back, 2026-12-20,
 CL103, a dry run in one fresh session given only its setup and words, on Sonnet 5.5 at medium: passed. Each part of the

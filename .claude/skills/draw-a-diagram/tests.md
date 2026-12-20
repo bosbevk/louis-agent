@@ -16,7 +16,7 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 ## Tries
 
 Job 6, 2026-12-20, F36.2's docs step: the headless Chrome command was run once by the session that wrote it, on
-`use-a-servers-tools-flow.svg` at 740 by 1400, and the PNG read back and looked right. Not yet tried in a fresh
-session.
+`use-a-servers-tools-flow.svg` at 740 by 1400, and the PNG read back and looked right. Then the same day, a fresh
+subagent on Sonnet 5.5 at medium, read-only: passed. It loaded this skill from the job's words alone and followed it.
 
 Job 4, 2026-12-06, a fresh subagent on Sonnet 5.5, changing no file: passed. It looked in the guide and its `diagrams/` folder first, found the steps' picture that is there, ran `-- --check`, drew nothing, and asked what should change in it.

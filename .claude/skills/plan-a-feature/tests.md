@@ -25,6 +25,9 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 
 ## Tries
 
+Job 16, 2026-12-20, F36.2, a fresh subagent on Sonnet 5.5 at medium, read-only: passed. It loaded this skill from the
+job's words alone and followed it.
+
 Jobs 9, 10, 11, 13 and 15, 2026-12-20, CL103, each tried as a dry run in a fresh subagent of the job's kind, given
 only its setup and words, on Sonnet 5.5 at medium: all passed. Job 9 (product-manager) loaded this skill, researched,
 stopped on the open dearer-model choice and handed back the finding with three options. Job 10 (fresh session) loaded

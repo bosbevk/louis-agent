@@ -29,6 +29,9 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 
 ## Tries
 
+Job 20, 2026-12-20, F36.2, a fresh subagent on Sonnet 5.5 at medium, read-only: passed. It loaded this skill from the
+job's words alone and followed it.
+
 Jobs 13, 14 and 18, 2026-12-20, CL103, each a dry run in a fresh session or subagent given only its setup and words,
 on Sonnet 5.5 at medium: all passed. Job 13 (software-engineer) stopped before the fake and handed the shape back as
 a finding. Job 14 (fresh session) gave the step to the software-engineer on Opus at high, and both passed. Job 18

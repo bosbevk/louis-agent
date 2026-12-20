@@ -22,8 +22,10 @@ The step's test passes. This takes it to a commit. Four stops come first.
    A build that fails in files the step didn't touch is read about in
    [Common errors](../../../src/docs/guides/common-errors.md) first, before any code is read or changed: Razor's
    errors in an untouched `.razor` file are a stale compiler server, cleared by `dotnet build-server shutdown`.
-   A step that touches a guard runs each guard suite by its file name (`bash .claude/hooks/test-git-guard.sh`, and
-   so on for the other four), since a loop over `$suite` is refused for subagents by the git guard.
+   A step that touches a guard runs each of the five guard suites by its file name, `bash .claude/hooks/<suite>`:
+   `test-git-guard.sh`, `test-model-guard.sh`, `test-path-guard.sh`, `test-read-only-guard.sh` and
+   `test-reviewer-effort-guard.sh`, since a loop over `$suite` is refused for subagents by the git guard. A step that
+   changes only shell files has no C# to format, so it skips step 4.
 2. **Goldens.** If tools, their descriptions, the tool texts (the `*ToolMessage` enums) or the prompts under
    `prompts/` changed, regenerate the golden files (`LOUIS_UPDATE_GOLDEN=1`) and review their diff
    ([golden files](../../../src/docs/guides/write-tests.md#regenerate-a-golden-file)).

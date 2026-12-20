@@ -35,6 +35,7 @@ Five stops come first.
    For a rewrite with no miss, the tools of one toolset are the unit.
 2. **Read what the model saw.** The host's log for tool search, the toolset skill (its `loaded:` and its list), the
    descriptions, and the voice or skill that sent the agent there. Write down every place that speaks of the tool.
+   A tool built per server at run time has its words elsewhere: see the paragraph after these steps.
 3. **Read the tool's code**, and its `[ToolEffect]`, its message enum and its tests.
 4. **Read Anthropic's pages that day**: [Define tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools),
    [Tool search](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool) and
