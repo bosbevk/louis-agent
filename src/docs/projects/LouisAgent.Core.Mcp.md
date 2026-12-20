@@ -286,10 +286,11 @@ kind is left out as it always was. A sound is always left out.
 | `Tools/` | `ServerTool` and `LinkReader` (the read tool), a tool's effect, its answer, and its failures |
 | `Messages/` | Every text: errors and reasons, log lines, and what the model reads |
 
-The folders run one way, from the bottom up: `Messages/` uses nothing of the project, `Config/`, `Connecting/` and
-`Links/` use only the texts, `Tools/` uses those three, `Listing/` the tools, and the root uses them all. Two folders
-on the same level never use each other, so the read tool, being a tool, sits with `ServerTool`, and the files an
-answer keeps sit with the links they are named by. A folder below may still read the root's settings types, which it
+The folders run one way, from the bottom up, and each may use only the ones below it: `Messages/` may use nothing of
+the project, `Config/`, `Connecting/` and `Links/` only the texts, `Tools/` the three below it and the texts,
+`Listing/` the tools and everything below them, and the root any of them. Two folders on the same level never use
+each other, so the read tool, being a tool, sits with `ServerTool`, and the files an answer keeps sit with the links
+they are named by. A folder below may still read the root's settings types, which it
 reaches from its own namespace. `McpLayersTests`, in core's tests, holds the order.
 
 A product uses `AddMcpServers()`, the three settings classes, `ServerToolName` and `ServerToolsHash`. The message texts

@@ -6,16 +6,18 @@ namespace LouisAgent.Core.Tests.Layout.Engines;
 /// Keeps Core.Mcp's folders one way: a folder uses its own concern and the folders of a layer below, never a sibling
 /// at its own layer and never one above, so no two of its folders use each other.
 /// </summary>
-/// <remarks>
-/// The root is the one exception: its settings types are read by the folders below it, which reach them from their
-/// own namespaces with no using. That is also its blind spot: a folder that uses the root without a using is never
-/// seen, and a using of the root alone is let through as the exception.
-/// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0010-folders-by-concern.md">ADR 0010: folders by concern</seealso>
 public class McpLayersTests
 {
     private const string RootNamespace = "LouisAgent.Core.Mcp";
 
+    /// <summary>A type of a folder above, as a made-up file writes it out in full.</summary>
+    private const string WrittenOut = "LouisAgent.Core.Mcp.Tools.ServerTool";
+
+    // The root is the one exception: the folders below read its settings types, reaching them from their own
+    // namespaces with no using, so a folder that uses the root without a using is never seen, and a using of the root
+    // alone is let through. A partly written name is never seen either: Tools.ServerTool inside
+    // LouisAgent.Core.Mcp.Config resolves through the enclosing namespace, with no using and no full name to read.
     /// <summary>Core.Mcp's folders, each at its layer: a folder may use only the ones of a lower layer.</summary>
     private static readonly FolderLayers Layers = new(RootNamespace, new Dictionary<string, int>
     {
@@ -53,7 +55,9 @@ public class McpLayersTests
         Assert.That(folders.Where(folder => !Layers.Layers.ContainsKey(folder)), Is.Empty);
     }
 
-    /// <summary>A folder that uses a sibling at its own layer breaks the rule, though the sibling is no higher.</summary>
+    /// <summary>
+    /// A folder that uses a sibling at its own layer breaks the rule, though the sibling is no higher.
+    /// </summary>
     [Test]
     public void ASiblingAtItsOwnLayer_BreaksIt()
     {
@@ -78,23 +82,41 @@ public class McpLayersTests
     public void AWrittenOutName_WithNoUsing_BreaksIt()
     {
         var code = CodeFile.Parse(
-            """
-            namespace LouisAgent.Core.Mcp.Config;
+            $$"""
+              namespace LouisAgent.Core.Mcp.Config;
 
-            public sealed class Sample
-            {
-                private LouisAgent.Core.Mcp.Tools.ServerTool? _tool;
-            }
-            """, "Config/Sample.cs");
+              public sealed class Sample
+              {
+                  private {{WrittenOut}}? _tool;
+              }
+              """, "Config/Sample.cs");
 
         Assert.That(Layers.BreaksOf(code, [], CoreAndMcp),
             Is.EqualTo(new[]
             {
-                "Config/Sample.cs: Config (layer 1) uses Tools (layer 2), QualifiedName LouisAgent.Core.Mcp.Tools.ServerTool"
+                $"Config/Sample.cs: Config (layer 1) uses Tools (layer 2), QualifiedName {WrittenOut}"
             }));
     }
 
-    /// <summary>A name core owns is core's, never a folder of Core.Mcp, though Core.Mcp has a folder of that name.</summary>
+    /// <summary>A project's Using item of a folder above reaches every file, and breaks the rule in each.</summary>
+    [Test]
+    public void AProjectUsingOfAFolderAbove_BreaksIt()
+    {
+        var code = CodeFile.Parse("namespace LouisAgent.Core.Mcp.Config;\n\npublic sealed class Sample;",
+            "Config/Sample.cs");
+        Dependency[] projectUsings =
+            [new("LouisAgent.Core.Mcp.Listing", DependencyKind.ProjectUsing, "LouisAgent.Core.Mcp.csproj:9")];
+
+        Assert.That(Layers.BreaksOf(code, projectUsings, CoreAndMcp),
+            Is.EqualTo(new[]
+            {
+                "Config/Sample.cs: Config (layer 1) uses Listing (layer 3), ProjectUsing LouisAgent.Core.Mcp.Listing"
+            }));
+    }
+
+    /// <summary>
+    /// A name core owns is core's, never a folder of Core.Mcp, though Core.Mcp has a folder of that name.
+    /// </summary>
     [Test]
     public void ANameCoreOwns_IsNoFolderOfCoreMcp()
     {

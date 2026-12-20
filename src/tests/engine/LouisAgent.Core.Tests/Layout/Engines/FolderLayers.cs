@@ -3,12 +3,12 @@ using LouisAgent.Core.Tests.Layout.Reading;
 namespace LouisAgent.Core.Tests.Layout.Engines;
 
 /// <summary>
-/// An engine project's folders in layers, read strictly: a file may use its own concern, its subfolders as much as
-/// its parent, and only the folders of a layer below its own, so two folders at one layer never use each other.
+/// An engine project's folders in layers, read strictly: a file may use its own top folder and anything under it, and
+/// only the folders of a layer below its own, so two folders at one layer never use each other.
 /// </summary>
 /// <remarks>
-/// A Specification: one rule, asked of every file a test reads. A part of a name counts as a folder only when the
-/// table names it, so a type at the project's root, written out in full, is none.
+/// A Specification: the rule is one object the test asks of every file, so the scan of the real project and each
+/// made-up file are judged by exactly the same rule, and a fixture that passes proves what the scan holds.
 /// </remarks>
 /// <param name="RootNamespace">The project's root namespace, which its folders' namespaces start with.</param>
 /// <param name="Layers">Each top folder's layer, the files at the root under <see cref="Root" />.</param>

@@ -2354,7 +2354,8 @@ Fixing it once isn't enough, since the next file put in the wrong folder brings 
 folder a layer: the texts at the bottom, then settings, connecting and links, then tools, then listing, then the
 project's root. A file may use its own folder, its subfolders and folders of a lower layer, and the test lists every
 break it finds. It is stricter than core's `ArchitectureTests` on purpose: two folders on one layer may not use each
-other either, and a new folder with no layer fails until it is placed. Two small loops stay allowed because they run
+other either. Both tests fail a folder that has no layer, core's by a file inside it and this one by the folder on
+disk, so an empty or code-free folder fails here too. Two small loops stay allowed because they run
 only through a parent. The root's settings types are read by the folders below it, and `Connecting/Clients/` uses a
 type from `Connecting/` that holds it.
 
