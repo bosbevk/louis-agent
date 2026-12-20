@@ -1,6 +1,7 @@
 using LouisAgent.Abstractions.Logging;
 using LouisAgent.Choices;
 using LouisAgent.Core.Mcp.Messages;
+using LouisAgent.Core.Mcp.Messages.Holes.Listing.Checks;
 using LouisAgent.Core.Mcp.Messages.Holes.Listing.Logged;
 using LouisAgent.Core.Mcp.Messages.Holes.Words;
 using Microsoft.Extensions.Logging;
@@ -19,6 +20,13 @@ internal sealed class ServerSlotLog(string server, ILogger log)
     {
         var silent = new ServerSilentHoles(server);
         log.Log(LogLevel.Warning, McpServersLogMessage.ServerSilent, silent);
+    }
+
+    /// <summary>A check stopped the server, said in its own words: the pin seen, or how the token ended.</summary>
+    public void SayItWasStopped(string ending)
+    {
+        var stopped = new ServerStoppedByACheckHoles(server, ending);
+        log.Log(LogLevel.Warning, McpServersLogMessage.ServerStoppedByACheck, stopped);
     }
 
     /// <summary>Why a list didn't come, for a developer: the failure's words may hold the server's address.</summary>

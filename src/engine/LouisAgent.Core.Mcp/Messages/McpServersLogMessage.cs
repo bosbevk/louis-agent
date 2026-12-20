@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Mcp.Messages.Holes.Failures;
+using LouisAgent.Core.Mcp.Messages.Holes.Listing.Checks;
 using LouisAgent.Core.Mcp.Messages.Holes.Listing.Logged;
 using LouisAgent.Core.Mcp.Messages.Holes.Words;
 
@@ -15,6 +16,10 @@ public enum McpServersLogMessage
     [Description("The server {Server} doesn't answer, and is asked again by itself")]
     [Holes(typeof(ServerSilentHoles))]
     ServerSilent,
+
+    [Description("The server {Server} gave no list, and is asked again by itself: {Ending}")]
+    [Holes(typeof(ServerStoppedByACheckHoles))]
+    ServerStoppedByACheck,
 
     [Description("The server {Server} gave no list: {Why}")]
     [Holes(typeof(ServerSilentWhyHoles))]

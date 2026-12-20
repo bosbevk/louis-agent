@@ -8,8 +8,8 @@ using Microsoft.Extensions.AI;
 namespace LouisAgent.Core.Mcp.Listing;
 
 /// <summary>
-/// What the last list said of a server, in one of four ways and no other: it hasn't answered, its tools were refused,
-/// they were accepted, or they were accepted and it is silent now. A state never changes; the next one replaces it.
+/// What the last list said of a server, in one of five ways and no other: it hasn't answered, its tools were refused,
+/// its key isn't approved, they were accepted, or they were accepted and it is silent now. A state never changes; the next one replaces it.
 /// </summary>
 internal abstract record ServerState
 {
@@ -49,6 +49,18 @@ internal abstract record ServerState
     /// <param name="Words">What is wrong and what to do about it.</param>
     /// <param name="Tools">The tools accepted before it, for a chat that was already opening.</param>
     public sealed record Refused(ServerToolsHash Hash, string Words, IReadOnlyList<AIFunction> Tools) : ServerState
+    {
+        /// <inheritdoc />
+        public override ToolsetReason Reason => new(Words, IsOff: true);
+
+        /// <inheritdoc />
+        public override IReadOnlyList<AIFunction> Tools { get; } = Tools;
+    }
+
+    /// <summary>The server showed a key that isn't approved, so nothing was sent to it.</summary>
+    /// <param name="Words">What a person is told: the pin seen and the setting to write it in.</param>
+    /// <param name="Tools">The tools accepted before it, for a chat that was already opening.</param>
+    public sealed record CertificateNotApproved(string Words, IReadOnlyList<AIFunction> Tools) : ServerState
     {
         /// <inheritdoc />
         public override ToolsetReason Reason => new(Words, IsOff: true);
