@@ -25,13 +25,19 @@ internal sealed class ServerLinkBook(string server, McpServerLimits limits, Time
     /// <param name="chat">The chat the link was given in.</param>
     /// <param name="uri">The address the server gave.</param>
     /// <param name="mimeType">The kind the server said it holds, when it said.</param>
-    public ServerLink Keep(ChatKey chat, string uri, string? mimeType) =>
-        // GetValue finds or adds in one step, so a chat's first two links kept at once land in one list.
-        _chats.GetValue(chat, NewLinks).Keep(uri, mimeType);
+    public ServerLink Keep(ChatKey chat, string uri, string? mimeType) => LinksOf(chat).Keep(uri, mimeType);
 
     /// <summary>The link this chat was given under this handle, if it is still kept.</summary>
     public ServerLink? Find(ChatKey chat, string handle) =>
         _chats.TryGetValue(chat, out ChatLinks? links) ? links.Find(handle) : null;
+
+    /// <summary>The links of the chat whose turn is running; none outside a turn, where no chat could read one.</summary>
+    public ChatLinks? LinksOfThisChat() => ChatKey.Current is { } chat ? LinksOf(chat) : null;
+
+    /// <summary>This chat's links, a list of its own from its first.</summary>
+    public ChatLinks LinksOf(ChatKey chat) =>
+        // GetValue finds or adds in one step, so a chat's first two links kept at once land in one list.
+        _chats.GetValue(chat, NewLinks);
 
     /// <summary>A chat's links before its first one.</summary>
     private ChatLinks NewLinks(ChatKey chat) => new(server, limits, clock);

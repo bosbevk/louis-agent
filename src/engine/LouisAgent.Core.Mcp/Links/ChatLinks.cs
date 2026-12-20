@@ -17,6 +17,9 @@ internal sealed class ChatLinks(string server, McpServerLimits limits, TimeProvi
     /// <summary>The number of the last handle given.</summary>
     private int _lastNumber;
 
+    /// <summary>The name of the tool the model hands these links' handles to.</summary>
+    public string Reader { get; } = ServerToolName.LinkReaderOf(server);
+
     /// <summary>Keeps a link the server gave, under the next handle, and hands it back with that handle.</summary>
     /// <param name="uri">The address the server gave.</param>
     /// <param name="mimeType">The kind the server said it holds, when it said.</param>

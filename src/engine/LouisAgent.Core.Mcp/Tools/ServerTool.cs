@@ -6,6 +6,7 @@ using LouisAgent.Core.Agent.Tools.Origins;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Mcp.Connecting;
 using LouisAgent.Core.Mcp.Connecting.Acceptance;
+using LouisAgent.Core.Mcp.Links;
 using LouisAgent.Core.Mcp.Messages;
 using LouisAgent.Core.Mcp.Messages.Holes.Failures;
 using Microsoft.Extensions.AI;
@@ -53,6 +54,9 @@ internal sealed class ServerTool(
     public override IReadOnlyDictionary<string, object?> AdditionalProperties { get; } =
         PropertiesOf(new ToolOrigin(server), ServerToolEffect.Of(tool, trusted));
 
+    /// <summary>Where its server's links are kept for each chat, when the server reads them; none when it doesn't.</summary>
+    public ServerLinkBook? Links { get; init; }
+
     /// <summary>Calls the server's tool, and gives its answer as the model reads it.</summary>
     /// <exception cref="ServerToolException">The tool answered that it failed, or may or may not have run.</exception>
     /// <exception cref="EffectNotAppliedException">
@@ -81,7 +85,7 @@ internal sealed class ServerTool(
         if (answer.IsError is true) throw ServerToolFailure.Of(answer, Name, turns);
 
         // A JSON text, as .NET's own functions hand theirs back, so a recorded answer is played back to the same bytes.
-        string read = ServerToolAnswer.Of(answer, Name).Text;
+        string read = ServerToolAnswer.Of(answer, Name, Links?.LinksOfThisChat()).Text;
         return JsonSerializer.SerializeToElement(read, AIJsonUtilities.DefaultOptions);
     }
 

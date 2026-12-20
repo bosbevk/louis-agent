@@ -1,6 +1,7 @@
 {
   "FileLeftOut": "A file was left out: only text is passed on",
   "LinkGiven": "A link, its address left out: <Name> (kind: <Kind>, size: <Size>)",
+  "LinkGivenToRead": "A link, its address left out: <Name> (kind: <Kind>, size: <Size>). To read it, give <Reader> the handle <Handle>.",
   "LinkPartNotGiven": "not given",
   "LinkSize": "<Bytes> bytes",
   "NothingAnswered": "The tool answered with nothing",

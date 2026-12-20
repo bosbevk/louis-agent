@@ -32,8 +32,9 @@ internal sealed class TestSlot : IAsyncDisposable
             Hash = hash,
             Trusted = trusted,
         };
-        _connection = new ServerConnection("gate", new Uri($"https://{Host}/mcp"), new McpServerLimits(), Clock);
-        Slot = new ServerSlot("gate", Settings, _connection, new TurnLimits(), Clock, Log);
+        var limits = new McpServerLimits();
+        _connection = new ServerConnection("gate", new Uri($"https://{Host}/mcp"), limits, Clock);
+        Slot = new ServerSlot("gate", Settings, _connection, limits, new TurnLimits(), Clock, Log);
     }
 
     /// <summary>The settings it was made with.</summary>

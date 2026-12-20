@@ -42,7 +42,7 @@ internal sealed class ServerWatch : BackgroundService, IHostedLifecycleService, 
         {
             var connection = new ServerConnection(name, new Uri(settings.Address!), limits, clock);
             return new WatchedServer(name, connection,
-                new ServerSlot(name, settings, connection, turns, clock, log));
+                new ServerSlot(name, settings, connection, limits, turns, clock, log));
         }
     }
 

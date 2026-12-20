@@ -15,4 +15,8 @@ internal sealed record ServerLink(string Handle, string Uri, string? MimeType, D
 
     /// <summary>Whether the link has been kept for its whole time, and is forgotten from that moment on.</summary>
     public bool IsStale(DateTimeOffset now, TimeSpan lastsFor) => now - KeptAt >= lastsFor;
+
+    /// <summary>Whether a server's words write this link's address, which the model must never read.</summary>
+    public bool IsWrittenIn(string? said) =>
+        Uri.Length > 0 && said is not null && said.Contains(Uri, StringComparison.Ordinal);
 }

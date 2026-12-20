@@ -2,6 +2,7 @@ using System.ComponentModel;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Mcp.Messages.Holes.Calls;
 using LouisAgent.Core.Mcp.Messages.Holes.Failures;
+using LouisAgent.Core.Mcp.Messages.Holes.Links;
 
 namespace LouisAgent.Core.Mcp.Messages;
 
@@ -14,6 +15,12 @@ public enum McpServersToolMessage
     [Description("A link, its address left out: {Name} (kind: {Kind}, size: {Size})")]
     [Holes(typeof(LinkGivenHoles))]
     LinkGiven,
+
+    [Description("""
+        A link, its address left out: {Name} (kind: {Kind}, size: {Size}). To read it, give {Reader} the handle {Handle}.
+        """)]
+    [Holes(typeof(LinkGivenToReadHoles))]
+    LinkGivenToRead,
 
     [Description("{Bytes} bytes")]
     [Holes(typeof(LinkSizeHoles))]
