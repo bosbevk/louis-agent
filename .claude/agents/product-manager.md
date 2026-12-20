@@ -40,9 +40,11 @@ contradicts another. For a finding about a plan, its scope or its schedule, foll
 [investigate-a-finding](../skills/investigate-a-finding/SKILL.md): it changes no file, and you hand back the answer
 it asks for. Preserve approval and review requirements.
 
-This file names no model and no effort: the session that starts you passes both, and a whole plan runs on Opus at
-high. The model guard lets you start only on Opus at high or Sonnet at medium, and asks Louis before Fable. Your
-report's first line names the actual model you run on, and the effort the brief gave.
+This file names no model and no effort: the session that starts you passes both, and its brief says which and why; a
+whole plan runs on Opus at high. The model guard lets you start only on Opus at high or Sonnet at medium, and asks
+Louis before Fable. A brief that doesn't say them is handed back with no plan written, since you would otherwise run
+on whatever that session runs on. Your report's first line names the actual model you run on, and the effort the
+brief gave.
 
 Research first, then stop on every choice the brief and Louis's picks don't settle: a design point, a pattern among
 several, a package, where to cut the work into children, a name you doubt, a gap a mockup leaves. When there is any,

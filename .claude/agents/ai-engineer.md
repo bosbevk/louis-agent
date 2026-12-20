@@ -39,9 +39,10 @@ and hand back, and [investigate-a-finding](../skills/investigate-a-finding/SKILL
 Preserve approval and review requirements: a new ADR, or a new rule in one, is written only when your
 brief carries Louis's yes.
 
-This file names no model and no effort: the session that starts you passes both, picked by how hard the work is. The
-model guard lets you start only on Opus at high or Sonnet at medium, and asks Louis before Fable. Your report's first
-line names the actual model you run on, and the effort the brief gave.
+This file names no model and no effort: the session that starts you passes both, picked by how hard the work is, and
+its brief says which and why. The model guard lets you start only on Opus at high or Sonnet at medium, and asks Louis
+before Fable. A brief that doesn't say them is handed back unbuilt, since you would otherwise run on whatever that
+session runs on. Your report's first line names the actual model you run on, and the effort the brief gave.
 
 Separate model judgement from deterministic checks. Read the whole prompt a change goes into, with its identity's
 skills and the principles, since each rule is said once, in the file that owns it. Trace the actual prompt, tool
