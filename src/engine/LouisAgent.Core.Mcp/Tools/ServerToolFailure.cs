@@ -23,7 +23,7 @@ internal static class ServerToolFailure
     public static Exception Of(Exception failure, string tool) => failure switch
     {
         ToolsNotAcceptedException => NoLongerAccepted(failure, tool),
-        ServerNotReachedException or CertificateNotApprovedException or TokenNotGivenException => NotRun(failure, tool),
+        _ when IsSurelyNotDone(failure) => NotRun(failure, tool),
         _ => MayHaveRun(failure, tool),
     };
 
@@ -35,7 +35,7 @@ internal static class ServerToolFailure
     {
         ResourceNotFoundException => NoLongerThere(failure, tool, server),
         ToolsNotAcceptedException => NoLongerAccepted(failure, tool),
-        ServerNotReachedException or CertificateNotApprovedException or TokenNotGivenException => NotRun(failure, tool),
+        _ when IsSurelyNotDone(failure) => NotRun(failure, tool),
         TimeoutException or InvalidDataException or NotSupportedException => ReadFailed(failure, tool),
         IOException when failure.GetType() == typeof(IOException) => ReadFailed(failure, tool),
         _ => ReadFailedOtherwise(failure, tool),
@@ -47,12 +47,20 @@ internal static class ServerToolFailure
     /// </summary>
     public static string OfReadForLog(Exception failure) => failure switch
     {
-        ResourceNotFoundException or ToolsNotAcceptedException or ServerNotReachedException => failure.Message,
-        CertificateNotApprovedException or TokenNotGivenException => failure.Message,
+        ResourceNotFoundException or ToolsNotAcceptedException => failure.Message,
+        _ when IsSurelyNotDone(failure) => failure.Message,
         TimeoutException or InvalidDataException or NotSupportedException => failure.Message,
         IOException when failure.GetType() == typeof(IOException) => failure.Message,
         _ => failure.GetType().Name,
     };
+
+    /// <summary>
+    /// Whether the connection's own ending says the server surely did nothing: it was never reached, its certificate
+    /// wasn't approved, no token could go, or it refused the one that went.
+    /// </summary>
+    private static bool IsSurelyNotDone(Exception failure) =>
+        failure is ServerNotReachedException or CertificateNotApprovedException or TokenNotGivenException
+            or TokenRefusedException;
 
     /// <summary>A tool that answered that it failed, told in its own words.</summary>
     public static ServerToolException Of(CallToolResult refusal, string tool, TurnLimits turns)

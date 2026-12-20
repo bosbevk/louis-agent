@@ -26,6 +26,11 @@ internal sealed class RecordingTokens : IServerTokens
     public Func<string, int, CancellationToken, ValueTask<BearerToken?>> Answers { get; set; } =
         (server, ask, _) => ValueTask.FromResult<BearerToken?>(new BearerToken(TokenFor(server, ask)));
 
+    /// <summary>
+    /// Whether it fails when it is told of a refusal, after counting it, as a product's broken store would.
+    /// </summary>
+    public bool FailsToHearRefusals { get; set; }
+
     /// <summary>The text of the token it gives at first for this ask for this server.</summary>
     public static string TokenFor(string server, int ask) => $"{Seeded}-{server}-{ask}";
 
@@ -55,6 +60,10 @@ internal sealed class RecordingTokens : IServerTokens
         return Answers(server, ask, cancellationToken);
     }
 
-    /// <summary>Counts the refusal.</summary>
-    public void OnRefused(string server) => _refusals.AddOrUpdate(server, 1, (_, refused) => refused + 1);
+    /// <summary>Counts the refusal, then fails if the test wants it to.</summary>
+    public void OnRefused(string server)
+    {
+        _refusals.AddOrUpdate(server, 1, (_, refused) => refused + 1);
+        if (FailsToHearRefusals) throw new InvalidOperationException();
+    }
 }

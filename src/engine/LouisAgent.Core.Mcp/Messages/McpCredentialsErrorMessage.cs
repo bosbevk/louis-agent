@@ -72,4 +72,16 @@ public enum McpCredentialsErrorMessage
         the token the product's IServerTokens gave is empty, or holds a space, a line break or a character outside ASCII, which no header can carry
         """)]
     TokenUnfitForAHeader,
+
+    [Description("""
+        {Server} refused the token it was given, answering {Status} with the error code {Error}, so nothing was done; the product's IServerTokens was told, so that the next request asks it for a fresh one
+        """)]
+    [Holes(typeof(TokenRefusedHoles))]
+    TokenRefused,
+
+    [Description("""
+        {Server} refused the token it was given, answering {Status} with no error code, so nothing was done; the product's IServerTokens was told, so that the next request asks it for a fresh one
+        """)]
+    [Holes(typeof(TokenRefusedWithoutErrorCodeHoles))]
+    TokenRefusedWithoutErrorCode,
 }

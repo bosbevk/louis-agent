@@ -5,13 +5,14 @@ using LouisAgent.Core.Mcp.Credentials;
 using LouisAgent.Core.Mcp.Messages;
 using LouisAgent.Core.Mcp.Messages.Holes.Failures;
 using LouisAgent.Core.Mcp.Tools;
+using Microsoft.AspNetCore.Http;
 
 namespace LouisAgent.Core.Mcp.Tests.Connecting.Checks;
 
 /// <summary>
-/// A call or a read that a check stopped before anything left is told as one that didn't run, in the words the model
-/// already reads for that, and the log gets the check's own words: the pin seen or why no token was given, and no
-/// address.
+/// A call or a read that a check stopped before anything left, or whose token the server refused, is told as one that
+/// didn't run, in the words the model already reads for that. The log gets the check's own words: the pin seen, why no
+/// token was given or how it was refused, and no address.
 /// </summary>
 public class StoppedByACheckTests
 {
@@ -56,11 +57,25 @@ public class StoppedByACheckTests
         Assert.That(ServerToolFailure.OfReadForLog(NotGiven()),
             Does.Contain(MessageText.Format(McpCredentialsErrorMessage.TokenSourceGaveNone)));
 
+    /// <summary>A read whose token the server refused read nothing.</summary>
+    [Test]
+    public void ARead_WhoseTokenWasRefused_DidNotRun() =>
+        AssertNotRun(ServerToolFailure.OfRead(Refusal(), "gate_read_link", "gate"), "gate_read_link");
+
+    /// <summary>The log of a read gets the refusal's words: the status and the server's error code.</summary>
+    [Test]
+    public void TheLogOfARead_SaysTheTokenWasRefused_AndHow() =>
+        Assert.That(ServerToolFailure.OfReadForLog(Refusal()), Is.EqualTo(Refusal().Message)
+            .And.Contain("403").And.Contain("insufficient_scope"));
+
     /// <summary>The failure of a server whose key wasn't approved.</summary>
     private static CertificateNotApprovedException NotApproved() => new("gate", CertificatePin.Parse(Seen), Refused);
 
     /// <summary>The failure of a request the product gave no token for.</summary>
     private static TokenNotGivenException NotGiven() => new("gate", McpCredentialsErrorMessage.TokenSourceGaveNone);
+
+    /// <summary>The failure of a request whose token the server refused, for want of a scope.</summary>
+    private static TokenRefusedException Refusal() => new("gate", StatusCodes.Status403Forbidden, "insufficient_scope");
 
     /// <summary>It was told in the words the model reads for a tool that didn't run, and the audit knows.</summary>
     private static void AssertNotRun(Exception told, string tool)

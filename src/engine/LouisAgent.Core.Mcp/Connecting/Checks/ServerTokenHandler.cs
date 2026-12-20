@@ -6,7 +6,7 @@ namespace LouisAgent.Core.Mcp.Connecting.Checks;
 
 /// <summary>
 /// Puts a product's token on every request to a server that carries one, asked for that request and never kept. With
-/// no token to give, or only plain http to send it over, nothing is sent.
+/// no token to give, or only plain http to send it over, nothing is sent; a token the server refuses ends the request.
 /// </summary>
 /// <remarks>
 /// Chain of Responsibility, as .NET's message handlers are: it sits under the address check, so a request to another
@@ -32,6 +32,7 @@ internal sealed class ServerTokenHandler(
     /// <exception cref="TokenNotGivenException">
     /// There was no token to send, or only plain http to send it over.
     /// </exception>
+    /// <exception cref="TokenRefusedException">The server refused the token, with a 401 or a 403.</exception>
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,
         CancellationToken cancellationToken)
     {
@@ -41,7 +42,30 @@ internal sealed class ServerTokenHandler(
 
         BearerToken token = await AskAsync(cancellationToken);
         request.Headers.Authorization = new AuthenticationHeaderValue(Scheme, token.Value);
-        return await base.SendAsync(request, cancellationToken);
+        HttpResponseMessage reply = await base.SendAsync(request, cancellationToken);
+        if (!TokenRefusedException.IsSaidBy(reply)) return reply;
+
+        // A refusal ends the request here, never sent again, and the product hears of it once.
+        var refused = TokenRefusedException.Of(server, reply);
+        reply.Dispose();
+        TellTheProduct();
+        throw refused;
+    }
+
+    /// <summary>
+    /// Tells the product its token was refused, so its next one may be fresh. A product that fails at it changes
+    /// nothing of how the request ended.
+    /// </summary>
+    private void TellTheProduct()
+    {
+        try
+        {
+            tokens.OnRefused(server);
+        }
+        catch (Exception)
+        {
+            // The request ended as refused whatever the product does with the news.
+        }
     }
 
     /// <summary>
