@@ -1,8 +1,10 @@
+using LouisAgent.Abstractions.Packs;
 using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Hosting.Builder;
+using LouisAgent.Core.Hosting.SessionLlms;
 using LouisAgent.Core.Llm;
 using LouisAgent.Core.Mcp.Listing;
 using LouisAgent.Core.Mcp.Tests.Servers;
@@ -70,7 +72,8 @@ internal sealed class ServersHost : IAsyncDisposable
     /// log it will write and the audit record it will keep.
     /// </summary>
     public static HostsParts AddServers(IHostApplicationBuilder builder, Dictionary<string, McpServerOptions> servers,
-        Action<LouisAgentBuilder>? before = null, IChatClient? model = null)
+        Action<LouisAgentBuilder>? before = null, IChatClient? model = null,
+        Func<ToolModels, IAgentPack>? packOnModels = null)
     {
         var parts = new HostsParts(new WaitingClock(), new KeptLog(), new InMemoryAuditSink());
         builder.Configuration.AddInMemoryCollection(servers.SelectMany(server => KeysOf(server.Key, server.Value)));
@@ -86,19 +89,28 @@ internal sealed class ServersHost : IAsyncDisposable
         builder.Logging.AddProvider(parts.Log);
 
         // The same context a host builds itself, on a model that needs no key.
-        builder.Services.AddSingleton(provider => BuildContext(provider, model ?? new FakeChatClient()));
+        builder.Services.AddSingleton(provider =>
+            BuildContext(provider, model ?? new FakeChatClient(), packOnModels));
         return parts;
     }
 
     /// <summary>Stops nothing, and ends whatever the host holds.</summary>
     public async ValueTask DisposeAsync() => await ((IAsyncDisposable)Host).DisposeAsync();
 
-    /// <summary>The context over the host's own catalogue, services and limits.</summary>
-    private static AgentHostContext BuildContext(IServiceProvider provider, IChatClient model)
+    /// <summary>
+    /// The context over the host's own catalogue, services and limits, with one more pack when the test gives one,
+    /// built on the models a pack's tool is handed.
+    /// </summary>
+    private static AgentHostContext BuildContext(IServiceProvider provider, IChatClient model,
+        Func<ToolModels, IAgentPack>? packOnModels)
     {
         var settings = new CoreSettings(TestPaths.Agent(), new LlmSettings(),
             provider.GetRequiredService<CoreSettings>().Limits);
-        return AgentHost.Build(provider.GetRequiredService<AgentCatalog>(),
+        var catalog = provider.GetRequiredService<AgentCatalog>();
+        return AgentHost.Build(
+            models => packOnModels is null
+                ? catalog
+                : new AgentCatalog(catalog.Identities, [.. catalog.Packs, packOnModels(models)]),
             provider.GetRequiredService<HostServices>(), settings, new MadeUpModels(model));
     }
 
@@ -108,6 +120,7 @@ internal sealed class ServersHost : IAsyncDisposable
         new(McpServersOptions.KeyOf(server, nameof(McpServerOptions.Address)), settings.Address),
         new(McpServersOptions.KeyOf(server, nameof(McpServerOptions.Hash)), settings.Hash),
         new(McpServersOptions.KeyOf(server, nameof(McpServerOptions.Trusted)), $"{settings.Trusted}"),
+        new(McpServersOptions.KeyOf(server, nameof(McpServerOptions.ReadsLinks)), $"{settings.ReadsLinks}"),
         new(McpServersOptions.KeyOf(server, nameof(McpServerOptions.Skill)), settings.Skill),
         .. settings.Tools.Select((tool, place) => new KeyValuePair<string, string?>(
             $"{McpServersOptions.KeyOf(server, nameof(McpServerOptions.Tools))}:{place}", tool)),

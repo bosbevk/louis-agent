@@ -1,3 +1,4 @@
+using LouisAgent.Core.Mcp.Tests.Hosting.Pictures;
 using LouisAgent.Core.Prompting;
 
 namespace LouisAgent.Core.Mcp.Tests;
@@ -11,5 +12,6 @@ public class ServersPrompts
 {
     /// <summary>Registers them.</summary>
     [OneTimeSetUp]
-    public void Register() => SkillFileSource.Use([new McpServersPack(new McpServersOptions()).Prompts]);
+    public void Register() =>
+        SkillFileSource.Use([new McpServersPack(new McpServersOptions()).Prompts, PicturePack.Guides]);
 }
