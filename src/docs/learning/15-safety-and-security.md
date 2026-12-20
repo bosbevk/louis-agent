@@ -892,7 +892,8 @@ programs, git that reads, `git fetch origin main`, a narrow set of `dotnet build
 and `docker volume ls`, and for a reviewer `git checkout --detach` with a full hash, from its own worktree. The **git
 guard** covers every subagent, named or not. It refuses any git that changes state and any `gh` that merges, so the
 main session alone stages, commits and pushes. It also refuses a shell command that names `settings.json`,
-`settings.local.json` or a path under `.claude/hooks`, for everyone but the software engineer, and `settings.json` also
+`settings.local.json` or a path under `.claude/hooks` or `.git/hooks`, for every agent but the software engineer, who
+alone changes a guard, and the read-only agents, whose own guard refuses every write. `settings.json` also
 denies `Agent(fork)`, so no forked agent starts. Last, the **path guard** judges Write, Edit and Rider's four tools
 that write, rename, delete or move. It reads a table of which agent may write which paths, top to bottom, with the last
 matching row winning, as GitHub's code owners file does. A path no row claims is refused, and so is a write by an agent

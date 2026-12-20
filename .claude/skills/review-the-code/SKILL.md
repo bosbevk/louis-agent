@@ -54,12 +54,12 @@ this guard itself, and says what it ran on.
 
 | Where | The model is read from | How the pair is set |
 |---|---|---|
-| The `code-reviewer` agent a building thread starts | The agent's own definition, `.claude/agents/code-reviewer.md`, which pins `claude-opus-5-5` and `high`, since `${CLAUDE_EFFORT}` reaches a subagent unfilled and an agent's own account of its effort is not reliable | Pinned by the agent: the model guard starts it only with no model and no effort passed, and the reviewer effort guard refuses each of its calls unless the effort is high. The review's first line names both |
+| The `code-reviewer` agent a building thread starts | The agent's own definition, `.claude/agents/code-reviewer.md`, which pins `claude-opus-5-5` and `high`, since in a subagent `${CLAUDE_EFFORT}` may arrive unfilled or filled with the starting session's effort, never the reviewer's own, and an agent's own account of its effort is not reliable | Pinned by the agent: the model guard starts it only with no model and no effort passed, and the reviewer effort guard refuses each of its calls unless the effort is high. The review's first line names both |
 | A project thread | The session's own record: the model it is set to, and the one that served the last turn | The thread's own tools switch the model and the effort, on his pick. Both hold from the next call to the model, so check the record again before the first file is read |
 | Rider, or a terminal | What Louis reads from `/status` (the model) and `/effort status` (the effort), since Claude Code gives a skill no value for the model and Claude's own word for it is not a check (his pick, 2026-11-30) | Claude cannot switch itself. Give him the two commands and stop: `/model opus` and `/effort high`, or `/model fable` and `/effort medium`. Then ask him to run `/status` and `/effort status` and say what they show. The review's first line says the pair is as he read it |
 
-`${CLAUDE_EFFORT}` is as old as the load: read it again after a switch. Unfilled, as in the `code-reviewer` agent,
-the agent's pin is the source; with neither, unknown. `fable` and `opus` move to the newest model of their family, so
+`${CLAUDE_EFFORT}` is as old as the load: read it again after a switch. In a subagent, such as the `code-reviewer`, it may
+be unfilled or hold the starting session's effort, so the agent's pin and the reviewer effort guard are the source; with neither, unknown. `fable` and `opus` move to the newest model of their family, so
 check by its name that it is Opus 5.5 or Fable 5.2. If not, or the pair can't be reached, say so and stop.
 
 ## What pass one asks

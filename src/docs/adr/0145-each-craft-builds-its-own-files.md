@@ -52,7 +52,7 @@ where Claude Code runs them on Louis's machine, a cloud thread or Codex is held 
 - Anthropic, [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents):
   orchestrator-workers, routing and evaluator-optimizer; Claude Code, [Hooks](https://code.claude.com/docs/en/hooks):
   a hook can refuse a tool call and sees which agent made it; read 2026-12-19
-- CL103 in the [work log](../work-log.md); `.claude/agents/`, `.claude/hooks/`
+- CL103, [issue 225](https://github.com/bosbevk/louis-planning/issues/225); `.claude/agents/`, `.claude/hooks/`
 
 ---
 [Docs index](../README.md) · Related: [Architecture](../architecture/README.md) · [ADRs](README.md)
