@@ -1,7 +1,8 @@
 # Use a server's tools
 
 > **How-to.** Give your agent the tools of another program that speaks MCP over HTTP: name it in the settings, read its
-> tools, copy one hash, decide what may run, and let it read the links its tools give. **Elsewhere:** how it works
+> tools, copy one hash, decide what may run, let it read the links its tools give, and, for a server past this machine,
+> trust it by its key and hand it a token. **Elsewhere:** how it works
 > inside in
 > [LouisAgent.Core.Mcp](../projects/LouisAgent.Core.Mcp.md); handing *our* tools to an outside client in
 > [Change the MCP server](change-the-mcp-server.md); why a server is held to a hash in
@@ -11,7 +12,8 @@
 
 Use this when the tool you want already runs somewhere else, such as a camera's own program or a company's system. The
 [Model Context Protocol](https://modelcontextprotocol.io) (MCP) is how it offers its tools, and this guide calls such a
-program a *server*. A server needs an address that speaks Streamable HTTP and asks for no key.
+program a *server*. A server needs an address that speaks Streamable HTTP. One that asks for a token, or that runs on
+another machine and should be trusted by its key, is covered in steps 8 and 9.
 
 ![Using a server's tools, step by step: add the line, name the server, start and read the log, copy the hash, start again, and name the toolset in the voice](diagrams/use-a-servers-tools-flow.svg)
 
@@ -48,7 +50,8 @@ digits and dashes. Name it for the place or the job, not for the kind of thing: 
 `camera_pan` gives `camera_camera_pan`.
 
 The address is https, or plain http when the server runs on this machine. Never put a key in it, not in its path and not
-after a `?`, since a trace shows the path. A server that asks for a key isn't supported yet.
+after a `?`, since a trace shows the path, and no user or password either. A server that asks for a token is reached
+another way, which step 9 shows.
 
 Set `Trusted` to `true` only for a server you run yourself or believe. It lets a tool that says it only reads run
 without asking you.
@@ -172,6 +175,105 @@ can't be kept here. A handle reads in the chat that got it, for 15 minutes and w
 newest 64 links in the chat; `Limits:LinksLastFor` and `Limits:LinksKept` change those. A chat the API brings back
 from its store starts with no links, so the agent calls the tool again for a new handle.
 
+## 8. Trust a server by its key (when it runs past this machine)
+
+Out of the box the agent trusts a server's certificate the way a browser does: it does, if a certificate authority
+vouched for it. A device on a network often has a certificate no authority vouched for, and even a vouched one tells
+you little about *which* machine you're talking to. A *pin* says it for you. It is the fingerprint of the one key the
+server must show, and once you set one, nothing else is trusted: not another key, and not a key a certificate authority
+vouched for. Skip this step for a server on this machine, or one you're happy to trust the usual way.
+
+A pin is the SHA-256 of the certificate's public key, written as 64 hexadecimal characters. It is the key's, not the
+whole certificate's, so a server that renews its certificate on the same key still matches. You write it in capitals or
+small letters, with spaces round it if you like, but not with colons between the pairs. Three steps get it there:
+
+1. Name the server at its `https` address, with no pin, and start the host. If the certificate isn't one the usual
+   check trusts, the server is off, and the log has one Warning that gives the pin the server showed:
+
+   ```text
+   The server gate gave no list, and is asked again by itself: gate's certificate showed a key that isn't approved,
+   so nothing was sent to it. If that key is the server's, write its pin in McpServers:Servers:gate:Pins: 3b1f…
+   ```
+
+   `GET /v1/toolsets` gives the same words as the server's reason. The log gives a pin only when it refuses a
+   certificate. A server that already passes the usual check logs none, so get its pin from whoever makes its keys.
+2. Decide whether that key is the server's. The framework never accepts a key on first sight, since it can't tell your
+   device from someone else's. You can: check the pin on the device itself, or with the person who set it up.
+3. Write it in the settings and start the host again. A pin is read at the start, so a changed one takes a restart.
+
+   ```json
+   "gate": {
+     "Address": "https://10.0.0.7:5100/mcp",
+     "Pins": [ "3b1f…" ],
+     "Tools": [ "look", "turn" ]
+   }
+   ```
+
+From then on every new connection shows its certificate to the check, which refuses a key no pin names before a single
+byte of the request leaves. A connection is made new at least every two minutes, so a key that changes is noticed
+soon. A call that meets a refused key is told to the agent as **not run**. A pin you can't read as 64 hexadecimal characters
+stops the host at start, and so does a pin on a plain `http` address, which shows no certificate. Both messages name
+the key.
+
+**Never rely on one pin.** OWASP's pinning guide says to "never ship a single pin", and that a pin mismatch is "a denial
+of service against your own user base". For you that means the agent loses the server until you fix the pin. So list
+the next key's pin beside the current one before you ever need it, and rotate in this order:
+
+1. Add the next key's pin to `Pins`, beside the old one, and start the host again.
+2. Switch the server to the new key. The old pin and the new both match, so nothing is lost on the way.
+3. Remove the old pin, and start the host again.
+
+## 9. Hand the server a token (when it asks who you are)
+
+A server that wants to know its caller asks for a *bearer token*: a short secret in each request's `Authorization`
+header that says "whoever holds this may call". Getting one is your product's work. It may come from a token server, a
+pairing with the device or a file. The framework doesn't run OAuth, and never keeps a token. It asks your product for
+one each time it sends a request, and puts it in the header.
+
+Do two things. Mark the server in the settings:
+
+```json
+"gate": {
+  "Address": "https://10.0.0.7:5100/mcp",
+  "Pins": [ "3b1f…" ],
+  "CarriesToken": true,
+  "Tools": [ "look", "turn" ]
+}
+```
+
+Then write a class that implements `IServerTokens`, and register it in the host's `Services`, as you would any service:
+
+```csharp
+builder.Services.AddSingleton<IServerTokens, GateTokens>();
+```
+
+It has two members. `TokenForAsync(server, cancellationToken)` gives the token for one request to the named server, as
+`new BearerToken("…")`, or `null` for none. `OnRefused(server)` is called when that server refused a token you gave.
+One class serves every marked server, and it is told each one's name. It is asked for every request of a marked
+server, the list, the call, the read and the closing goodbye included, and never for a server the settings don't mark.
+A token is printed as nothing but its type's name in any log, message or audit record, and a token no header can carry
+is refused: it is empty, or holds a space, a line break or a character outside ASCII.
+
+A token goes only over `https`. A marked server at an `http` address stops the host at start, loopback too, and the
+message names the key. So does a marked server with no `IServerTokens` registered.
+
+Your product is waited for no longer than `McpServers:Limits:ConnectTimeout`, 5 seconds by default. The call's own
+limit, `CallTimeout`, 30 by default, must be longer than that, and a host whose call limit isn't stops at the start,
+naming both keys. A source that is slow, throws or gives `null` sends nothing, and the call is told to the agent as
+**not run**.
+
+**A refused token.** A server that doesn't accept the token answers 401 or 403. Either ends the call as **not run**, and
+the call is never sent again, not even with a fresh token. MCP says a server must validate the token and answer an
+invalid one with 401. That it does so before it acts is our reading, so "not run" is only as good as the server, and
+each server's own tests prove it. Your `OnRefused(server)` is called once for each refused request, the goodbye too, so your next `TokenForAsync` can give a fresh token. Then the next call asks again and goes out. At
+listing the server goes silent, with one Warning. The log says the status and the server's error code, and never the
+token.
+
+The two statuses want different help. A 401 usually means the token is old or unknown, and a fresh one cures it. A 403
+whose error code is `insufficient_scope` means the token is good but allows too little, and a fresh token won't change
+that. Your product has to get its permissions fixed. Both reach `OnRefused`, since it only says "refused". The log is
+where you tell them apart.
+
 ## When a server is off or goes silent
 
 | What you see | What it means | What to do |
@@ -179,6 +281,8 @@ from its store starts with no links, so the agent calls the tool again for a new
 | "hasn't answered since this host started" | The server is off, or its address is wrong | Start it. It is asked again every 30 seconds, and joins the next chat on an API host |
 | "hasn't answered since" and a time | It worked and went silent. Its tools stay, and a call to it says it couldn't be reached | Start it. Nothing else |
 | "isn't set", or "aren't the ones … was set for" | No hash, or the server's words changed | Read the log again, copy the new hash, start the host again |
+| "certificate showed a key that isn't approved" | The key the server showed isn't one a pin names, or no pin is set and the usual check refused it. Nothing was sent | Check the pin in the log is the server's, write it in `Pins`, start the host again |
+| "gave no list" with "no token was given" or "refused the token" | The product's `IServerTokens` gave none, was slow or failed, or the server answered 401 or 403 | Read the reason in the log; fix the source, or the token's permissions for `insufficient_scope`. It is asked again every 30 seconds |
 | "which the server … doesn't list" | A tool you named isn't there, or the server declares its headers wrongly, and MCP has a client leave such a tool out | Fix the name in `Tools`, or update the server |
 
 A host with one engine for its whole run, the console or Rider's, has the servers that answered at its start. One that
@@ -187,7 +291,8 @@ comes later joins at the next start.
 ## When a call fails
 
 The agent is told one of three things. The tool says it failed, in its own words. Or the tool was **not run**, because
-the server was never reached, or because its tools are no longer the ones you accepted. Or it **may or may not have
+the server was never reached, because its key isn't approved, because no token was given or the server refused the one it
+was given, or because its tools are no longer the ones you accepted. Or it **may or may not have
 run**, and then the agent is told to check before it calls again and to tell the person. For a tool that acts on the
 world, say in the agent's voice how it can check.
 
@@ -223,6 +328,11 @@ A read asks the server to change nothing, so its endings are told a little diffe
 - [ ] With `ReadsLinks` on, a link's line shows a handle and no address, and the read tool reads it in the same chat.
 - [ ] A picture the server keeps fits under `Limits:ReplyBytes`, with a third added for base64.
 - [ ] Your picture tool finds the file by the handle's name and forgets it once it has read it.
+- [ ] A server with a pin lists the next key's pin beside the one in use, and every pin is 64 hexadecimal characters.
+- [ ] With a wrong pin, the server is off with the pin it showed in the log, and `GET /v1/toolsets` gives the reason.
+- [ ] A marked server's address is `https`, `IServerTokens` is in `Services`, and `CallTimeout` is longer than
+  `ConnectTimeout`.
+- [ ] No log line, in your product's too, holds a token.
 
 ---
 [Guides](README.md) · [Docs index](../README.md) · Related: [LouisAgent.Core.Mcp](../projects/LouisAgent.Core.Mcp.md) · [Build an identity](build-an-identity.md)

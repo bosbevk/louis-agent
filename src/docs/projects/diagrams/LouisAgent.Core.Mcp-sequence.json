@@ -1,13 +1,15 @@
 {
   "kind": "sequence",
   "title": "LouisAgent.Core.Mcp: one call of a server's tool",
-  "caption": "The host's policy answers before anything leaves, and a refused list stops the call. It then goes out once, and its answer comes back framed as outside text.",
+  "caption": "The host's policy answers before anything leaves, and a refused list stops the call. It then goes out once, with the product's token if the server carries one and only to a key a pin names, and its answer comes back framed as outside text.",
   "sequence": {
     "participants": [
       { "id": "E", "icon": "chip", "tone": "violet", "label": "The engine" },
       { "id": "P", "icon": "shield", "tone": "amber", "label": "The host's policy" },
       { "id": "T", "icon": "exchange", "tone": "green", "label": "ServerTool" },
       { "id": "C", "icon": "server", "tone": "green", "label": "ServerConnection" },
+      { "id": "A", "icon": "shield", "tone": "green", "label": "The way out" },
+      { "id": "K", "icon": "settings", "tone": "violet", "label": "The product's IServerTokens" },
       { "id": "S", "icon": "server", "tone": "blue", "label": "The server" }
     ],
     "steps": [
@@ -16,8 +18,12 @@
       { "step": "message", "from": "E", "to": "T", "text": "the arguments the model wrote" },
       { "step": "message", "from": "T", "to": "C", "text": "turn, within the call limit" },
       { "step": "message", "from": "C", "to": "C", "text": "was the last list refused? then it ends here" },
-      { "step": "message", "from": "C", "to": "S", "text": "tools/call, sent once" },
-      { "step": "reply", "from": "S", "to": "C", "text": "its answer, capped" },
+      { "step": "message", "from": "C", "to": "A", "text": "tools/call, sent once" },
+      { "step": "message", "from": "A", "to": "K", "text": "a token for this request, if marked" },
+      { "step": "reply", "from": "K", "to": "A", "text": "the token, never kept" },
+      { "step": "message", "from": "A", "to": "S", "text": "over https, to the pinned key only" },
+      { "step": "reply", "from": "S", "to": "A", "text": "its answer, or a 401 or 403" },
+      { "step": "reply", "from": "A", "to": "C", "text": "the answer, capped" },
       { "step": "reply", "from": "C", "to": "T", "text": "the answer" },
       { "step": "reply", "from": "T", "to": "E", "text": "its text, framed as outside text" }
     ]
