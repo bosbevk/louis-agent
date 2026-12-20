@@ -18,11 +18,10 @@
 # as dotnet, passes. A PowerShell command that runs git is refused, since git is read from Bash, where this guard can
 # parse it.
 #
-# The settings lock: for every agent but the software engineer and the implementer, who change the guards, and the
-# read-only guard's agents, whose guard refuses every write already, a command that names settings.json or
-# settings.local.json as a whole file name, or a path under .claude/hooks or .git/hooks, is refused, from Bash or
-# PowerShell, since a write there would switch every guard off at once. appsettings.json and launchSettings.json are
-# other names, and pass.
+# The settings lock: for every agent but the software engineer, who changes the guards, and the read-only guard's
+# agents, whose guard refuses every write already, a command that names settings.json or settings.local.json as a
+# whole file name, or a path under .claude/hooks or .git/hooks, is refused, from Bash or PowerShell, since a write
+# there would switch every guard off at once. appsettings.json and launchSettings.json are other names, and pass.
 #
 # It stops an honest slip, not a command built to hide git: a name spelt in an escape this doesn't read, text piped
 # into a shell, a script file the agent wrote, and for the lock a glob such as .claude/sett* or a program that writes
@@ -50,7 +49,7 @@ LC_ALL=C
 
 # The agents the settings lock doesn't judge, then the ones that may fetch main and the ones that may check a commit
 # out, as the read-only guard's, each on one line.
-unlocked="software-engineer implementer investigator code-reviewer boundary-reviewer plan-reviewer systems-architect software-architect test-engineer web-designer"
+unlocked="software-engineer investigator code-reviewer boundary-reviewer plan-reviewer systems-architect software-architect test-engineer web-designer"
 fetchers="investigator code-reviewer boundary-reviewer plan-reviewer"
 checkers="code-reviewer boundary-reviewer plan-reviewer"
 

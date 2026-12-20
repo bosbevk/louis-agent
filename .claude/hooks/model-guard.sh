@@ -5,11 +5,11 @@
 # Claude Code resolves the agent's name without regard to case, so the guard does too.
 # Copied from Nagwag's .claude/hooks/investigator-model-by-difficulty.sh at commit caadab6, with louis-agent's lists.
 #
-# A judged agent (the investigator, the builders, the read-only owners, the implementer) starts on exactly one of two
-# pairs: model "opus" with effort "high", or model "sonnet" with effort "medium". A start that passes neither would
-# run on whatever the session runs on, so it is refused, as is every other model, alias or full name, every other
-# effort, a model without its effort and an effort without a model. Haiku is refused. A start on model "fable" asks
-# Louis, naming the agent and the effort, and in auto mode that ask goes to his prompt, not the classifier.
+# A judged agent (the investigator, the builders, the read-only owners) starts on exactly one of two pairs: model
+# "opus" with effort "high", or model "sonnet" with effort "medium". A start that passes neither would run on whatever
+# the session runs on, so it is refused, as is every other model, alias or full name, every other effort, a model
+# without its effort and an effort without a model. Haiku is refused. A start on model "fable" asks Louis, naming the
+# agent and the effort, and in auto mode that ask goes to his prompt, not the classifier.
 #
 # A pinned agent (the code, boundary and plan reviewers) has Opus 5.5 at high in its own file, and a passed model or
 # effort beats the file's. So it starts only with neither passed; any model or effort, Fable included, is refused.
@@ -30,7 +30,7 @@ set -o pipefail
 LC_ALL=C
 
 # The agents this guard judges, one list each, in small letters.
-judged_agents="investigator software-engineer technical-writer frontend-engineer ai-engineer product-manager systems-architect software-architect test-engineer web-designer implementer"
+judged_agents="investigator software-engineer technical-writer frontend-engineer ai-engineer product-manager systems-architect software-architect test-engineer web-designer"
 pinned_agents="code-reviewer boundary-reviewer plan-reviewer"
 
 # The agent being judged, in small letters, once its name is found.

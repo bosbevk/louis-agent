@@ -163,7 +163,6 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "agents", "agents", "{7B2E4C
 		.claude\agents\frontend-engineer.md = .claude\agents\frontend-engineer.md
 		.claude\agents\boundary-reviewer.md = .claude\agents\boundary-reviewer.md
 		.claude\agents\code-reviewer.md = .claude\agents\code-reviewer.md
-		.claude\agents\implementer.md = .claude\agents\implementer.md
 		.claude\agents\investigator.md = .claude\agents\investigator.md
 		.claude\agents\plan-reviewer.md = .claude\agents\plan-reviewer.md
 	EndProjectSection

@@ -81,6 +81,19 @@ public class AgentRosterTests
         Assert.That(Problems(_root), Has.Some.Contain("Owners table").And.Contain("test-engineer"));
     }
 
+    /// <summary>
+    /// Only the reviewers and the investigator may be left out of the Owners table, so a guard that lists the
+    /// implementer, which is gone, is found.
+    /// </summary>
+    [Test]
+    public void TheImplementerInAGuardsList_IsFound()
+    {
+        Plant(".claude/hooks/git-guard.sh", "unlocked=\"software-engineer ",
+            "unlocked=\"implementer software-engineer ");
+
+        Assert.That(Problems(_root), Has.Some.Contain("Owners table").And.Contain("implementer"));
+    }
+
     /// <summary>A builder the path guard has no row for could write nowhere, so it is found.</summary>
     [Test]
     public void ABuilderWithNoPathRow_IsFound()

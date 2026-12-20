@@ -70,14 +70,14 @@ passes 'the session, a tool whose own input names a reviewer' \
 
 # Every other agent's call passes, at any effort or none: a builder, the investigator, a built-in agent, a plugin's, a
 # name that only looks like a reviewer's, and one whose prompt names a reviewer.
-for name in implementer investigator software-engineer Explore general-purpose code-simplifier:code-simplifier \
+for name in technical-writer investigator software-engineer Explore general-purpose code-simplifier:code-simplifier \
     code-reviewer-x reviewer plan-reviewers; do
     passes "$name, Bash at medium" "$(call "$name" medium Bash "$bash_input")"
 done
-passes 'implementer, Write at low' "$(call implementer low Write "$write_input")"
+passes 'software-engineer, Write at low' "$(call software-engineer low Write "$write_input")"
 passes 'investigator, no effort' "$(call investigator - Bash "$bash_input")"
-passes 'implementer, starting a reviewer' \
-    "$(call implementer medium Agent '{"subagent_type":"code-reviewer","prompt":"Say \"agent_type\":\"plan-reviewer\"."}')"
+passes 'software-engineer, starting a reviewer' \
+    "$(call software-engineer medium Agent '{"subagent_type":"code-reviewer","prompt":"Say \"agent_type\":\"plan-reviewer\"."}')"
 
 # Each reviewer runs at effort high and at nothing else; with no effort its level is unknown, so it is refused too.
 for name in $reviewers; do
@@ -125,7 +125,7 @@ refused 'a reviewer, a level with a quote' code-reviewer 'this call runs at effo
 refused 'a reviewer, cut off' code-reviewer "this check can't read the call" \
     '{"agent_type":"code-reviewer","effort":{"level":"high"},"tool_name":"Bash","tool_input":{"command":"x"'
 refused 'a reviewer, two agent types' code-reviewer "this check can't read the call" \
-    '{"agent_type":"code-reviewer","agent_type":"implementer","effort":{"level":"high"},"tool_name":"Bash","tool_input":{}}'
+    '{"agent_type":"code-reviewer","agent_type":"software-engineer","effort":{"level":"high"},"tool_name":"Bash","tool_input":{}}'
 refused 'a reviewer, the level spelt in an escape' code-reviewer "this check can't read the call" \
     '{"agent_type":"code-reviewer","effort":{"lev\u0065l":"high"},"tool_name":"Bash","tool_input":{}}'
 refused 'a reviewer, a byte JSON never carries' code-reviewer "this check can't read the call" \
@@ -158,9 +158,9 @@ fi
 judge_with "$planted" 0 "$(call - medium Bash "$bash_input")" 'the session, through the broken copy'
 judge_with "$planted" 0 "$(call - medium Agent '{"subagent_type":"code-reviewer","prompt":"Review it."}')" \
     'the session starting a reviewer, through the broken copy'
-judge_with "$planted" 0 "$(call implementer medium Write "$write_input")" 'implementer, through the broken copy'
-judge_with "$planted" 0 "$(call implementer medium Agent '{"subagent_type":"plan-reviewer","prompt":"Review it."}')" \
-    'implementer starting a reviewer, through the broken copy'
+judge_with "$planted" 0 "$(call software-engineer medium Write "$write_input")" 'software-engineer, through the broken copy'
+judge_with "$planted" 0 "$(call software-engineer medium Agent '{"subagent_type":"plan-reviewer","prompt":"Review it."}')" \
+    'software-engineer starting a reviewer, through the broken copy'
 total=$((total + 1))
 printf '%s' "$(call code-reviewer high Bash "$bash_input")" | bash "$planted" >/dev/null 2>&1
 if [ "$?" != 2 ]; then

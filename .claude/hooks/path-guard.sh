@@ -89,19 +89,16 @@ unset GIT_DIR GIT_WORK_TREE GIT_COMMON_DIR
 
 # The table, top to bottom: each row the agents it names, then the paths it gives them, each list on one line. A path
 # is a glob from the checkout's root, where ** is any folders, * any name and {a,b} either; one that starts with ! takes
-# its match out of the row. Rows 1 to 8 hold inside louis-agent, and the implementer, until step 21, holds rows 1, 3,
-# 6, 7 and 8 and the row after row 2, which it shares with the technical writer.
+# its match out of the row. Rows 1 to 8 hold inside louis-agent.
 agents=()
 paths=()
 row() { agents+=("$1"); paths+=("$2"); }
 # 1. The software engineer's: the code and its tests, the guards, settings.json, CI and the build's own files.
-row "software-engineer implementer" "src/** packs/** demos/** .claude/hooks/** .claude/settings.json .github/** Directory.Build.* .editorconfig .gitattributes .gitignore .config/** .dockerignore .gitmessage THIRD-PARTY-NOTICES.md"
+row "software-engineer" "src/** packs/** demos/** .claude/hooks/** .claude/settings.json .github/** Directory.Build.* .editorconfig .gitattributes .gitignore .config/** .dockerignore .gitmessage THIRD-PARTY-NOTICES.md"
 # 2. The technical writer's: the docs and their diagrams, the agents, skills and rules, and the guides at the root.
 row "technical-writer" "src/docs/** packs/docs/** demos/*/docs/** .claude/{agents,skills,rules}/** .claude/README.md .codex/** .agents/** CLAUDE.md AGENTS.md README.md ROADMAP.md LICENSE src/engine/LouisAgent.Core/CLAUDE.md src/engine/LouisAgent.Core/AGENTS.md"
-# The implementer's share of the technical writer's, until step 21: the ADRs, the setup guide and the writer's own files.
-row "technical-writer implementer" "src/docs/adr/** .claude/README.md .claude/agents/technical-writer.md .codex/agents/technical-writer.toml"
 # 3. A project's design doc and its diagrams, its code's builder's.
-row "software-engineer implementer" "**/docs/projects/**"
+row "software-engineer" "**/docs/projects/**"
 # 4. The frontend engineer's: Razor, its code-behind, styles, scripts and wwwroot, and a page's words and content in the
 # web and site projects.
 row "frontend-engineer" "**/*.razor **/*.razor.cs **/*.css **/*.scss **/*.razor.js **/wwwroot/** src/web/LouisAgent.Web*/**/*Words.cs src/web/LouisAgent.Web*/**/Content/** src/site/LouisAgent.Site*/**/*Words.cs src/site/LouisAgent.Site*/**/Content/** packs/web/**/*Words.cs packs/web/**/Content/** demos/*/web/**/*Words.cs demos/*/web/**/Content/**"
@@ -112,11 +109,11 @@ row "frontend-engineer software-engineer" "src/tests/web/LouisAgent.Web.Tests/**
 row "ai-engineer" "**/agents/**/*.md !.claude/** !.codex/** !src/tests/**"
 row "ai-engineer" "src/engine/LouisAgent.Core/shared/** src/engine/LouisAgent.Core/skills/** packs/tools/*/skills/** **/agents/**/*.eval.json **/recordings/** **/wwwroot/evals/**"
 # 6. The framework's word machinery, the software engineer's.
-row "software-engineer implementer" "src/web/LouisAgent.Web/Words/PartWords.cs src/web/LouisAgent.Web/Chats/Calls/CallWords.cs src/web/LouisAgent.Web/Content/Source.cs src/web/LouisAgent.Web/Content/Sources.cs"
+row "software-engineer" "src/web/LouisAgent.Web/Words/PartWords.cs src/web/LouisAgent.Web/Chats/Calls/CallWords.cs src/web/LouisAgent.Web/Content/Source.cs src/web/LouisAgent.Web/Content/Sources.cs"
 # 7. The solution, the software engineer's and the technical writer's.
-row "software-engineer technical-writer implementer" "louis-agent-solution.sln"
+row "software-engineer technical-writer" "louis-agent-solution.sln"
 # 8. The six prompt goldens, the software engineer's and the AI engineer's.
-row "software-engineer ai-engineer implementer" "demos/louis-agent/tests/LouisAgent.Coding.Catalog.Tests/Golden/ModelRequestSnapshot.json demos/louis-agent/tests/LouisAgent.Coding.Catalog.Tests/Golden/ToolMessageSnapshot.json packs/tests/LouisAgent.Packs.Calculator.Tests/Messages/CalculatorToolMessageSnapshot.json packs/tests/LouisAgent.Packs.Docs.Tests/Messages/DocsToolMessageSnapshot.json packs/tests/LouisAgent.Packs.Triage.Tests/Messages/TriageToolMessageSnapshot.json src/tests/engine/LouisAgent.Core.Mcp.Tests/Messages/McpServersToolMessageSnapshot.json"
+row "software-engineer ai-engineer" "demos/louis-agent/tests/LouisAgent.Coding.Catalog.Tests/Golden/ModelRequestSnapshot.json demos/louis-agent/tests/LouisAgent.Coding.Catalog.Tests/Golden/ToolMessageSnapshot.json packs/tests/LouisAgent.Packs.Calculator.Tests/Messages/CalculatorToolMessageSnapshot.json packs/tests/LouisAgent.Packs.Docs.Tests/Messages/DocsToolMessageSnapshot.json packs/tests/LouisAgent.Packs.Triage.Tests/Messages/TriageToolMessageSnapshot.json src/tests/engine/LouisAgent.Core.Mcp.Tests/Messages/McpServersToolMessageSnapshot.json"
 inside=${#agents[@]}
 # 9. Outside louis-agent only: the planning clone's plans, the product manager's, wherever it is cloned; in a checkout,
 # only its root's louis-agent/docs, so another louis-agent clone's demos/louis-agent/docs isn't one.

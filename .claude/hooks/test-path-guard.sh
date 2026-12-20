@@ -61,7 +61,7 @@ words='Refused: the %s writes only the files of its own craft (.claude/hooks/pat
 
 # The agents by what the guard gives them.
 builders="software-engineer technical-writer frontend-engineer ai-engineer product-manager"
-rowless="investigator code-reviewer boundary-reviewer plan-reviewer systems-architect software-architect test-engineer web-designer planner general-purpose code-simplifier:code-simplifier Explore"
+rowless="investigator code-reviewer boundary-reviewer plan-reviewer systems-architect software-architect test-engineer web-designer planner implementer general-purpose code-simplifier:code-simplifier Explore"
 
 # A string as a JSON string's contents: a backslash and a quote escaped.
 quoted() {
@@ -129,9 +129,9 @@ refuses() {
     refuses_call "$1" "$3" Edit "$(edit_input "$(whole "$2")")"
 }
 
-# The reason a path in louis-agent is another craft's, and the owners of the rows the implementer shares until step 21.
+# The reason a path in louis-agent is another craft's, and the owner of the software engineer's rows.
 whose() { printf '%s in louis-agent is the %s' "$1" "$2"; }
-se="software-engineer's or the implementer's"
+se="software-engineer's"
 
 # The main session's calls carry no agent_type, so they pass whatever they write, and so does one whose content only
 # quotes an agent's fields.
@@ -236,7 +236,7 @@ done
 # software engineer's and the AI engineer's.
 allows software-engineer louis-agent-solution.sln
 allows technical-writer louis-agent-solution.sln
-refuses frontend-engineer louis-agent-solution.sln "$(whose louis-agent-solution.sln "software-engineer's or the technical-writer's or the implementer's")"
+refuses frontend-engineer louis-agent-solution.sln "$(whose louis-agent-solution.sln "software-engineer's or the technical-writer's")"
 for path in demos/louis-agent/tests/LouisAgent.Coding.Catalog.Tests/Golden/ModelRequestSnapshot.json \
     demos/louis-agent/tests/LouisAgent.Coding.Catalog.Tests/Golden/ToolMessageSnapshot.json \
     packs/tests/LouisAgent.Packs.Calculator.Tests/Messages/CalculatorToolMessageSnapshot.json \
@@ -245,29 +245,28 @@ for path in demos/louis-agent/tests/LouisAgent.Coding.Catalog.Tests/Golden/Model
     src/tests/engine/LouisAgent.Core.Mcp.Tests/Messages/McpServersToolMessageSnapshot.json; do
     allows software-engineer "$path"
     allows ai-engineer "$path"
-    refuses technical-writer "$path" "$(whose "$path" "software-engineer's or the ai-engineer's or the implementer's")"
+    refuses technical-writer "$path" "$(whose "$path" "software-engineer's or the ai-engineer's")"
 done
 
-# The implementer, until step 21: rows 1, 3, 6, 7 and 8, the ADRs, .claude/README.md and the technical writer's two
-# agent files, and nothing else of the technical writer's or the frontend engineer's.
+# The implementer, folded into the software engineer, has no row, so it writes none of the paths it once shared, in
+# any case of its name; the ADRs, .claude/README.md and the technical writer's own two files are the writer's alone.
 for path in src/engine/LouisAgent.Core/Agent/AgentLoop.cs .claude/hooks/path-guard.sh .claude/settings.json \
     src/docs/projects/core.md src/web/LouisAgent.Web/Words/PartWords.cs louis-agent-solution.sln \
     packs/tests/LouisAgent.Packs.Docs.Tests/Messages/DocsToolMessageSnapshot.json \
     src/docs/adr/0145-each-craft-builds-its-own-files.md .claude/README.md .claude/agents/technical-writer.md \
     .codex/agents/technical-writer.toml; do
-    allows implementer "$path"
+    refuses implementer "$path" "it has no row in the guard's table"
 done
-refuses implementer src/docs/guides/get-started.md "$(whose src/docs/guides/get-started.md "technical-writer's")"
-refuses implementer .claude/agents/code-reviewer.md "$(whose .claude/agents/code-reviewer.md "technical-writer's")"
-refuses implementer src/web/LouisAgent.Web/Controls/Cards/Panel.razor "$(whose src/web/LouisAgent.Web/Controls/Cards/Panel.razor "frontend-engineer's")"
-refuses implementer src/tests/web/LouisAgent.Web.Tests/X.cs "$(whose src/tests/web/LouisAgent.Web.Tests/X.cs "frontend-engineer's or the software-engineer's")"
-refuses implementer "$scratch/notes/a.md" "$scratch/notes/a.md is the software-engineer's or the technical-writer's or the frontend-engineer's or the ai-engineer's or the product-manager's"
+refuses Implementer src/engine/X.cs "it has no row in the guard's table"
+for path in src/docs/adr/0145-each-craft-builds-its-own-files.md .claude/README.md .claude/agents/technical-writer.md \
+    .codex/agents/technical-writer.toml; do
+    refuses software-engineer "$path" "$(whose "$path" "technical-writer's")"
+done
 
 # A worktree of louis-agent is read as louis-agent, from its own root.
 allows software-engineer "$worktree/src/engine/X.cs"
 allows technical-writer "$worktree/src/docs/guides/x.md"
 refuses software-engineer "$worktree/src/docs/guides/x.md" "$(whose src/docs/guides/x.md "technical-writer's")"
-refuses implementer "$worktree/src/docs/guides/x.md" "$(whose src/docs/guides/x.md "technical-writer's")"
 
 # A path is matched in any case, and a backslash read as a slash, as Windows gives it.
 allows software-engineer SRC/Engine/X.CS
@@ -303,7 +302,7 @@ allows product-manager "$apart/louis-agent/docs/x.md"
 
 # Another checkout's own git folder is no one's, as louis-agent's is: the planning clone's, another clone's, a
 # worktree's .git file and a git folder kept apart from its checkout, for everyone, whatever row its path would match.
-for agent in $builders implementer; do
+for agent in $builders; do
     for path in "$scratch/lp/.git/louis-agent/docs/x.md" "$other/.git/louis-agent/docs/x.md" "$other/.git/config" \
         "$otherwt/.git" "$otherwt/.git/louis-agent/docs/x.md" "$apart/.git" "$apartgit/louis-agent/docs/x.md" \
         "$apartgit/config"; do
@@ -313,7 +312,7 @@ done
 
 # Refused outside every row: an unclaimed path, settings.local.json and .git for everyone, a .. part, another checkout,
 # a relative path, and a call that gives no path.
-for agent in $builders implementer; do
+for agent in $builders; do
     refuses "$agent" .idea/workspace.xml "no row claims .idea/workspace.xml in louis-agent"
     refuses "$agent" .claude/settings.local.json ".claude/settings.local.json in louis-agent is no agent's to write"
     refuses "$agent" .git/config "$repo/.git/config is inside git's own folder, which no agent writes"
@@ -353,7 +352,7 @@ for tool in rename_refactoring safe_delete move_type_to_namespace; do
     allows_call software-engineer "mcp__rider__$tool" "$(rename_input src/engine/X.cs "$repo")"
     refuses_call software-engineer "$(whose src/docs/x.md "technical-writer's")" "mcp__rider__$tool" "$(rename_input src/docs/x.md "$repo")"
     refuses_call software-engineer "Rider's rootFolder $other isn't louis-agent's checkout or one of its worktrees" "mcp__rider__$tool" "$(rename_input src/x.cs "$other")"
-    for agent in frontend-engineer technical-writer ai-engineer product-manager implementer; do
+    for agent in frontend-engineer technical-writer ai-engineer product-manager; do
         refuses_call "$agent" "Rider's $tool changes files besides the one it names, which this check can't see, so only the software-engineer runs it" \
             "mcp__rider__$tool" "$(rename_input src/web/LouisAgent.Web/Controls/Cards/Panel.razor "$repo")"
     done

@@ -7,8 +7,7 @@ namespace LouisAgent.Core.Tests.Docs.Instructions;
 /// they disagree. A name kept in several places drifts apart, so each line it returns names the place out of step.
 /// </summary>
 /// <remarks>
-/// The implementer is the one agent the Owners table may leave out by name, until it is deleted. Reading a root
-/// instead of the repository lets a test plant one defect in a copy and see that check name it.
+/// Reading a root instead of the repository lets a test plant one defect in a copy and see that check name it.
 /// </remarks>
 internal static class AgentRoster
 {
@@ -39,8 +38,8 @@ internal static class AgentRoster
 
     private static readonly string[] Reviewers = ["code-reviewer", "boundary-reviewer", "plan-reviewer"];
 
-    /// <summary>Agents the Owners table leaves out: the reviewers, the investigator and the implementer.</summary>
-    private static readonly string[] NotInOwnersTable = [.. Reviewers, "investigator", "implementer"];
+    /// <summary>Agents the Owners table leaves out: the reviewers and the investigator.</summary>
+    private static readonly string[] NotInOwnersTable = [.. Reviewers, "investigator"];
 
     private static readonly string[] Reading = ["Read", "Grep", "Glob", "Bash", "WebFetch", "WebSearch"];
 
@@ -67,7 +66,6 @@ internal static class AgentRoster
         ["plan-reviewer"] = ([.. Reading, .. RiderReading], ["review-a-plan"]),
         ["investigator"] = ([.. Reading, .. RiderReading], ["investigate-a-finding"]),
         ["software-engineer"] = (Building, ["do-a-step", "fix-a-bug", "investigate-a-finding"]),
-        ["implementer"] = (Building, ["do-a-step"]),
         ["technical-writer"] = (Writing,
             ["write-the-docs", "write-a-skill", "draw-a-diagram", "investigate-a-finding", "plan-a-feature"]),
         ["frontend-engineer"] = (
@@ -178,8 +176,7 @@ internal static class AgentRoster
         var all = agents.Select(agent => agent.Name).ToList();
         var writers = agents.Where(agent => agent.All("tools").Contains("Write")).ToList();
         var readOnly = agents.Except(writers).Select(agent => agent.Name).ToList();
-        var unlocked = writers.Where(agent => agent.Name is "software-engineer" or "implementer")
-            .Select(agent => agent.Name);
+        var unlocked = writers.Where(agent => agent.Name is "software-engineer").Select(agent => agent.Name);
 
         var judged = ListIn(root, ModelGuard, "judged_agents", problems);
         var pinned = ListIn(root, ModelGuard, "pinned_agents", problems);

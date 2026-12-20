@@ -20,7 +20,7 @@ pinned_advice='Its own file pins Opus 5.5 at high, so give it neither, Fable inc
 
 # The agents the guard judges by the two pairs, and the ones whose own file pins Opus 5.5 at high.
 judged_agents="investigator software-engineer technical-writer frontend-engineer ai-engineer product-manager
-systems-architect software-architect test-engineer web-designer implementer"
+systems-architect software-architect test-engineer web-designer"
 pinned_agents="code-reviewer boundary-reviewer plan-reviewer"
 
 # A start as Claude Code hands it over from the session: the session's own effort at the top, then the Agent tool's
@@ -89,7 +89,7 @@ done
 
 # What a judged agent must refuse: a model without its effort, an effort without a model, the pairs crossed, Haiku in
 # every form, a full model name, another case of a model or effort, and inherit. Fable asks at any effort or none.
-for name in investigator implementer; do
+for name in investigator software-engineer; do
     expect 2 "$name" opus - 'this start gives model "opus" and no effort'
     expect 2 "$name" sonnet - 'this start gives model "sonnet" and no effort'
     expect 2 "$name" - high 'this start gives no model and effort "high"'
@@ -129,50 +129,50 @@ done
 # Claude Code finds an agent by its name in any case, so an agent named in another case is judged the same.
 expect 0 Software-Engineer opus high
 expect 0 INVESTIGATOR sonnet medium
-expect 2 IMPLEMENTER - - 'this start gives no model and no effort'
+expect 2 TEST-ENGINEER - - 'this start gives no model and no effort'
 expect ask Web-Designer fable high 'effort \"high\"'
 pinned 0 Code-Reviewer - -
 
 # The session's own start carries no agent_type, and is judged; a start from inside an agent is judged the same.
 expect_raw 2 software-engineer '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","prompt":"x"}}' \
     'this start gives no model and no effort'
-expect_raw 2 implementer '{"agent_type":"technical-writer","tool_name":"Agent","tool_input":{"subagent_type":"implementer","model":"haiku","effort":"low"}}' \
+expect_raw 2 software-engineer '{"agent_type":"technical-writer","tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","model":"haiku","effort":"low"}}' \
     'this start gives model "haiku" and effort "low"'
-passes '{"agent_type":"technical-writer","tool_name":"Agent","tool_input":{"subagent_type":"implementer","model":"opus","effort":"high"}}'
+passes '{"agent_type":"technical-writer","tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","model":"opus","effort":"high"}}'
 
 # A model or effort that isn't a plain name, given twice, or spelt in an escape, is refused; so is a Fable start whose
 # effort the ask can't show plainly.
-expect_raw 2 implementer '{"tool_name":"Agent","tool_input":{"subagent_type":"implementer","model":null}}' \
+expect_raw 2 software-engineer '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","model":null}}' \
     'this start gives a model that isn'"'"'t a name and no effort'
-expect_raw 2 implementer '{"tool_name":"Agent","tool_input":{"subagent_type":"implementer","model":"sonnet","effort":{"level":"medium"}}}' \
+expect_raw 2 software-engineer '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","model":"sonnet","effort":{"level":"medium"}}}' \
     'this start gives model "sonnet" and an effort that isn'"'"'t a name'
-expect_raw 2 implementer '{"tool_name":"Agent","tool_input":{"subagent_type":"implementer","model":"sonnet","effort":"medium","model":"opus"}}' \
+expect_raw 2 software-engineer '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","model":"sonnet","effort":"medium","model":"opus"}}' \
     'this start gives the model twice and effort "medium"'
-expect_raw 2 implementer '{"tool_name":"Agent","tool_input":{"subagent_type":"implementer","model":"sonn\u0065t","effort":"medium"}}' \
+expect_raw 2 software-engineer '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","model":"sonn\u0065t","effort":"medium"}}' \
     'this start gives model "sonn\u0065t" and effort "medium"'
-expect_raw 2 implementer '{"tool_name":"Agent","tool_input":{"subagent_type":"implementer","mod\u0065l":"opus"}}' \
+expect_raw 2 software-engineer '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","mod\u0065l":"opus"}}' \
     "this check can't read the start"
-expect_raw 2 implementer '{"tool_name":"Agent","tool_input":{"subagent_type":"implementer","model":"son\\net\"x","effort":"medium"}}' \
+expect_raw 2 software-engineer '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","model":"son\\net\"x","effort":"medium"}}' \
     'this start gives model "son\\net\"x" and effort "medium"'
-expect_raw 2 implementer '{"tool_name":"Agent","tool_input":{"subagent_type":"implementer","model":"fable","effort":"hi\"gh"}}' \
+expect_raw 2 software-engineer '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","model":"fable","effort":"hi\"gh"}}' \
     'this start gives model "fable" and effort "hi\"gh"'
-expect_raw 2 implementer '{"tool_name":"Agent","tool_input":{"subagent_type":"implementer","model":"fable","effort":3}}' \
+expect_raw 2 software-engineer '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","model":"fable","effort":3}}' \
     'this start gives model "fable" and an effort that isn'"'"'t a name'
 
 # A string that ends in an escaped backslash still ends at its quote, so the field after it is read.
-expect_raw 2 implementer '{"tool_name":"Agent","tool_input":{"subagent_type":"implementer","prompt":"C:\\x\\","model":"opus"}}' \
+expect_raw 2 software-engineer '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","prompt":"C:\\x\\","model":"opus"}}' \
     'this start gives model "opus" and no effort'
-passes '{"tool_name":"Agent","tool_input":{"subagent_type":"implementer","prompt":"\\\"\\\\\"","model":"sonnet","effort":"medium"}}'
+passes '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","prompt":"\\\"\\\\\"","model":"sonnet","effort":"medium"}}'
 
 # Only the Agent tool's own fields count: the session's effort at the top, and a prompt that quotes a pair, are
 # neither the agent's model nor its effort.
-expect_raw 2 implementer '{"effort":{"level":"high"},"tool_name":"Agent","tool_input":{"subagent_type":"implementer","prompt":"Not \"model\":\"opus\",\"effort\":\"high\" here, nor a \\ alone."}}' \
+expect_raw 2 software-engineer '{"effort":{"level":"high"},"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","prompt":"Not \"model\":\"opus\",\"effort\":\"high\" here, nor a \\ alone."}}' \
     'this start gives no model and no effort'
-passes '{"effort":{"level":"low"},"tool_name":"Agent","tool_input":{"prompt":"x","effort":"medium","subagent_type":"implementer","model":"sonnet"}}'
-expect_raw 2 implementer '{"tool_name":"Agent","tool_input":{"subagent_type":"implementer","model":"opus","prompt":"Start me with \"model\":\"sonnet\",\"effort\":\"medium\"."}}' \
+passes '{"effort":{"level":"low"},"tool_name":"Agent","tool_input":{"prompt":"x","effort":"medium","subagent_type":"software-engineer","model":"sonnet"}}'
+expect_raw 2 software-engineer '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","model":"opus","prompt":"Start me with \"model\":\"sonnet\",\"effort\":\"medium\"."}}' \
     'this start gives model "opus" and no effort'
-passes $'{\n  "tool_name": "Agent",\n  "tool_input": {\n    "subagent_type": "implementer",\n    "model": "sonnet",\n    "effort": "medium",\n    "run_in_background": false\n  }\n}'
-expect_raw 2 implementer $'{\n  "tool_name": "Agent",\n  "tool_input": {\n    "subagent_type": "implementer",\n    "model": "haiku"\n  }\n}' \
+passes $'{\n  "tool_name": "Agent",\n  "tool_input": {\n    "subagent_type": "software-engineer",\n    "model": "sonnet",\n    "effort": "medium",\n    "run_in_background": false\n  }\n}'
+expect_raw 2 software-engineer $'{\n  "tool_name": "Agent",\n  "tool_input": {\n    "subagent_type": "software-engineer",\n    "model": "haiku"\n  }\n}' \
     'this start gives model "haiku" and no effort'
 judge 2 'this start gives model "opus" and effort "high"' \
     '{"effort":{"level":"medium"},"tool_name":"Agent","tool_input":{"subagent_type":"code-reviewer","model":"opus","effort":"high","prompt":"Review it."}}' \
@@ -180,32 +180,37 @@ judge 2 'this start gives model "opus" and effort "high"' \
 passes '{"effort":{"level":"medium"},"tool_name":"Agent","tool_input":{"subagent_type":"code-reviewer","prompt":"Review \"model\":\"opus\" here."}}'
 
 # A start of a listed agent this guard can't read is refused.
-expect_raw 2 implementer '{"tool_name":"Agent","tool_input":{"subagent_type":"implementer","model":"opus"' \
+expect_raw 2 software-engineer '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","model":"opus"' \
     "this check can't read the start"
-expect_raw 2 implementer '{"tool_name":"Agent","tool_input":{"subagent_type":"implementer","prompt":"open}}' \
+expect_raw 2 software-engineer '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","prompt":"open}}' \
     "this check can't read the start"
-expect_raw 2 implementer '{"tool_name":"Agent","tool_input":{"subagent_type":"implementer"}} x' \
+expect_raw 2 software-engineer '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer"}} x' \
     "this check can't read the start"
-expect_raw 2 implementer '{"tool_name":"Agent","tool_input":"subagent_type","x":{"subagent_type":"implementer"}}' \
+expect_raw 2 software-engineer '{"tool_name":"Agent","tool_input":"subagent_type","x":{"subagent_type":"software-engineer"}}' \
     "this check can't read the start"
-expect_raw 2 implementer $'{"tool_name":"Agent","tool_input":{"subagent_type":"implementer","prompt":"a\x01b"}}' \
+expect_raw 2 software-engineer $'{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","prompt":"a\x01b"}}' \
     "this check can't read the start"
 
 # Every agent the guard doesn't list starts untouched, at its first line: another agent on any model, Fable too, the
 # default agent with no subagent_type, a name that only looks like a listed one, a plugin's agent, a start whose
 # prompt only names a listed agent, a call made from inside a listed agent, and a start it couldn't even read. The
-# planner, folded into the product manager, is no longer listed, so its start passes on any model too.
+# planner, folded into the product manager, and the implementer, folded into the software engineer, are no longer
+# listed, so their starts pass on any model too.
 passes "$(start Explore haiku low)"
 passes "$(start planner opus high)"
 passes "$(start Planner haiku low)"
 passes "$(start PLANNER fable -)"
+passes "$(start implementer haiku low)"
+passes "$(start implementer - -)"
+passes "$(start Implementer fable high)"
+passes "$(start IMPLEMENTER opus -)"
 passes "$(start general-purpose fable high)"
 passes "$(start code-simplifier:code-simplifier haiku -)"
 passes "$(start - opus -)"
 passes "$(start software-engineering - -)"
-passes "$(start implementer-x haiku low)"
+passes "$(start software-engineer-x haiku low)"
 passes "$(start reviewer opus high)"
-passes '{"tool_name":"Agent","tool_input":{"subagent_type":"Explore","model":"haiku","prompt":"Ask \"subagent_type\":\"implementer\" later."}}'
+passes '{"tool_name":"Agent","tool_input":{"subagent_type":"Explore","model":"haiku","prompt":"Ask \"subagent_type\":\"software-engineer\" later."}}'
 passes '{"agent_type":"investigator","tool_name":"Agent","tool_input":{"subagent_type":"Explore","model":"opus"}}'
 passes '{"tool_name":"Agent","tool_input":{"subagent_type":"Explore","model":'
 

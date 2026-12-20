@@ -95,7 +95,7 @@ jobs:
           exit $status
 
       - name: The guards' suites
-        # Every test-*.sh beside a guard; none yet passes (CL103 adds one per guard).
+        # Every test-*.sh beside a guard, one suite per guard; any wrong case fails the step.
         run: |
           status=0
           for suite in .claude/hooks/test-*.sh; do
@@ -226,7 +226,7 @@ jobs:
           exit $status
 
       - name: The guards' suites
-        # Every test-*.sh beside a guard; none yet passes (CL103 adds one per guard).
+        # Every test-*.sh beside a guard, one suite per guard; any wrong case fails the step.
         run: |
           status=0
           for suite in .claude/hooks/test-*.sh; do

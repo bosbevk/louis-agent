@@ -105,7 +105,7 @@ passes 'the session, rm' "$(call - 'rm -rf src')"
 passes 'the session, a command quoting an investigator' "$(call - 'echo "agent_type":"investigator" && rm x')"
 passes 'the session, PowerShell' \
     '{"cwd":"C:/x","hook_event_name":"PreToolUse","tool_name":"PowerShell","tool_input":{"command":"Remove-Item x"}}'
-for name in implementer software-engineer technical-writer Explore general-purpose code-simplifier:code-simplifier \
+for name in frontend-engineer software-engineer technical-writer Explore general-purpose code-simplifier:code-simplifier \
     code-reviewer-x reviewer investigators; do
     passes "$name, rm" "$(call "$name" 'rm -rf src')"
 done
@@ -466,7 +466,7 @@ elif bash -n "$planted" 2>/dev/null; then
     wrong=$((wrong + 1))
 fi
 judge_with "$planted" 0 "$(call - 'git commit -m x')" 'the session, through the broken copy'
-judge_with "$planted" 0 "$(call implementer 'git status')" 'implementer, through the broken copy'
+judge_with "$planted" 0 "$(call software-engineer 'git status')" 'software-engineer, through the broken copy'
 judge_with "$planted" 0 "$(call general-purpose 'rm x')" 'general-purpose, through the broken copy'
 total=$((total + 1))
 printf '%s' "$(call investigator 'git log -1')" | run_guard "$planted" >/dev/null 2>&1

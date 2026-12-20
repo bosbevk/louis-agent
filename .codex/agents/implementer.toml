@@ -1,3 +1,0 @@
-name = "implementer"
-description = "Builds the code of one step of a plan, test first, and hands the diff back uncommitted for the session that started it to check. Use for the do-a-step procedure when a session hands a step to a subagent, on the model and effort that session picks for the step, not for planning, reviewing, investigating a finding or committing."
-developer_instructions = "Read .claude/agents/implementer.md from this checkout and follow its boundaries, skills and handoff. Verify model, effort, isolation and tools against the role before working. Return unmet requirements to the coordinator without making changes."
