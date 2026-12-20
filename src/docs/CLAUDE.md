@@ -28,18 +28,18 @@ The goal and the skill map are in [GOAL.md](GOAL.md).
    [Private planning](https://github.com/bosbevk/louis-planning/tree/main/louis-agent) holds approved plans, history and limitations.
    This repository holds technical docs and ADRs. `/now` reads `src/site/LouisAgent.SiteNow/public-work.json`: change it
    the day work starts, pauses (its *Detail* says paused, and for what) or finishes, and when a milestone's date moves.
-10. **Ask about every finding, with three options.** When a step turns up a choice the plan or the brief doesn't
-    settle (a design point, a rule that clashes with the brief, a layout or naming question, a test that can't be
-    written as asked), in a plan, a step or anything else, don't choose: send it first, without being asked, to the
-    agent that owns its domain in `/route-specialist-work`'s table, the `investigator` when none fits (Louis,
-    2026-12-19), then put each finding to Louis on its own card, three options, each with what it changes and what it
-    costs, its pick first and why. Wait for his pick. A mechanical call (a local name) isn't a finding.
-11. **Look up the pattern, then give three options.** A design choice (how to shape a class, pick an implementation,
-    hold a rule) is never "your call" and never the first pattern that comes to mind: look up the patterns that fit
-    (Refactoring.Guru, the Gang of Four, Fowler, Microsoft's .NET guidance), then put three options to Louis as rule
-    10 says, each naming its pattern in plain words, with the sources and the one you recommend. The pick is named in
-    the commit and the explanation, and one later work must follow in an ADR; a comment says only what the code is and
-    why, never who picked it ([ADR 0050](adr/0050-summaries-like-a-person.md)).
+10. **Send every finding to its specialist, and take its recommended option.** A choice the plan or the brief
+    doesn't settle (a design point, a rule that clashes, a layout or naming question, a test that can't be written
+    as asked) goes first, unasked, to the agent that owns its domain in `/route-specialist-work`'s table, the
+    `investigator` when none fits (Louis, 2026-12-19). It gives three options, each with what it changes and costs,
+    its pick first. The session takes that pick (Louis, 2026-12-20: "just choose the reconmened option from the
+    specialsists") and names it, whose it was and why, in the plan's *Your answers* or *Approved during the build*,
+    the commit and the explanation; no card. Louis gets a card only for a hard stop's choice (an ADR, a package, a
+    paid run) or where the specialists disagree and the investigator can't settle it. A local name isn't a finding.
+11. **Look up the pattern first.** A design choice is never the first pattern that comes to mind: the specialist
+    looks up the ones that fit (Refactoring.Guru, the Gang of Four, Fowler, Microsoft's .NET guidance) and gives
+    three options as rule 10 says, each naming its pattern in plain words, with sources. One later work must follow
+    goes to an ADR; a comment never says who picked it ([ADR 0050](adr/0050-summaries-like-a-person.md)).
 
 ## The loop of a step
 
@@ -86,7 +86,7 @@ Never without Louis's word, each time. His yes for one is not a yes for the next
   larger, such as a long eval series.
 - **A new package.** Three options first, with what speaks for and against each.
 - **A new ADR, or a new rule in one.** Propose it in a few lines and wait.
-- **A design choice the plan doesn't settle** (rules 10 and 11).
+- **A finding the owning specialists disagree on**, which the investigator can't settle (rules 10 and 11).
 - **A commit.** Show the step first, and wait for his ok.
 - **The next step.** Stop after each one (rule 5).
 
@@ -98,8 +98,8 @@ where Claude Code runs them.
 
 **"Finish unattended" lifts the shipping stops only** (Louis's pick, 2026-11-21). For the work he named, it
 covers the stop after each step, the commit, the push, the pull request and the merge. It never covers a new ADR,
-a new package, a paid run or a design choice. Each of those goes to him on a card, and the work that doesn't
-depend on it carries on.
+a new package, a paid run or a finding the specialists disagree on. Each goes to him on a card, and the work that
+doesn't depend on it carries on.
 
 **The frontend is frozen while the framework gets ready** (Louis, 2026-11-30: "AI has reduced the cost of doing
 more, but it hasn't removed the need to decide what is worth doing"). No new frontend feature, theme, component or

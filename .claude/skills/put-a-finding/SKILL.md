@@ -1,23 +1,28 @@
 ---
 name: put-a-finding
-description: Puts a choice to Louis with three researched options and a recommendation, then waits for his pick. Use whenever work turns up something the plan or the brief doesn't settle, such as a design point, how to shape a class, a package, a rule that clashes with the ask, a layout or naming question, or a test that can't be written as asked.
+description: Sends a choice to the specialist that owns its domain for three researched options and a recommendation, then takes the recommended one and names it; only a hard stop's choice, or specialists who disagree, goes to Louis on a card. Use whenever work turns up something the plan or the brief doesn't settle, such as a design point, how to shape a class, a package, a rule that clashes with the ask, a layout or naming question, or a test that can't be written as asked.
 ---
 
-# Put a finding to Louis
+# Put a finding
 
-A design choice is never Claude's call. Four stops come first.
+A design choice is never the session's own guess: a specialist researches it, and its recommendation is taken and
+named (Louis, 2026-12-20: "just choose the reconmened option from the specialsists"). Four stops come first.
 
-1. **Don't choose.** Stop, put it to Louis, and wait for his pick. Nothing that depends on the choice is built
+1. **Don't choose before the research.** Send it to its owner first. The session then takes the owner's recommended
+   option itself, except where stop 2 or 3 says the choice is Louis's. Nothing that depends on the choice is built
    first.
-2. **One finding at a time.** Each on its own, with three options.
+2. **Louis decides these, on a card, and waits for his pick.** A new package. A new ADR, or a new rule in one. A
+   paid run. A push or a merge. A finding where the owning specialists disagree and the investigator can't settle
+   it. Each on its own card, with three options, the recommended one first.
 3. **Never add a package before asking.** Louis: "when choosing a package ask me first as a rule give me three
    options pros and cons". That holds for a test project's package too. Never `dotnet add package` first and ask
    later.
-4. **Research before you ask, by its domain's owner first.** A finding put without research is a guess. Every
-   finding, in a plan, a step or anything else, goes before Louis sees it, without being asked, to the agent that
+4. **Research first, by its domain's owner.** A finding put without research is a guess. Every
+   finding, in a plan, a step or anything else, goes first, without being asked, to the agent that
    owns its domain in [`/route-specialist-work`](../route-specialist-work/SKILL.md)'s table, such as the technical
    writer for a write-up, and to the `investigator` agent only when none fits (Louis, 2026-12-19: "make sure
-   findings go to the correct agent"). Its recommendation becomes the card's first option, and its brief says to
+   findings go to the correct agent"). Its recommendation is the first option, taken as the pick unless stop 2
+   says it is Louis's, and its brief says to
    follow `/investigate-a-finding`'s layers and options. The session fetches `origin/main` first and puts into the
    owner's brief the commit it read, the git facts, the plan's text and any probe's result, since an owner may not
    fetch or start a probe; the owner reads the code and holds the rules and field layers. The repo may already
@@ -68,7 +73,9 @@ The order matters. The research comes before anything is said, so the recommenda
    - where the research found it, so Louis can look
 4. **Recommend one, from the research.** Put it first. Say why it fits this case better than the other two, and
    name what you found that points to it. A recommendation with no reason from the research is a guess.
-5. **Wait for his pick.**
+5. **Take the pick, or wait for his.** For an ordinary design finding, take the owner's recommended option and say so
+   in the reply: the pick, whose recommendation it was and why. No card. For a stop 2 finding, put one card with
+   three options, the recommended one first, and wait for his pick.
 
 ## Which model investigates it
 
@@ -95,22 +102,25 @@ Offer these first, where they fit.
   is no third party to fulfil our needs". And before a package, what the repo already has.
 - **A choice about a look is made by looking.** Build the options as real pages he can open, not as descriptions.
 
-## After his pick
+## After the pick, his or the specialist's
 
-- **Name the pick** in the commit and in the explanation of the step, with what it was chosen over. The class's
+- **Name the pick** in the commit and in the explanation of the step, with what it was chosen over and whose
+  recommendation it was. A pick taken from a specialist is also written in the plan's *Your answers* (while the plan
+  is a draft) or *Approved during the build*, with the date, the owner and its reason. The class's
   `<remarks>` say what the code is and why, never who picked it or what lost (ADR 0050).
 - **If it changes an approved plan**, add it under the plan's *Approved during the build*, with the date and his
-  words.
+  words. A change that reverses a pick he made is his, on a card, never taken from a specialist.
 - **If later work must follow it**, it wants an ADR. Propose the ADR in a few lines, the rule and its reason, and
   wait for his yes. No ADR is written without it.
 
 ## An example
 
 Moving Orbi's free-website entry out of its voice. The research came first: ADR 0114 and the measure behind it
-showed that a model reads an on-demand skill only when it thinks of it. Three options went on a card. The start
+showed that a model reads an on-demand skill only when it thinks of it. Three options came back. The start
 stays in the voice and the rest is read on demand (recommended). The whole entry is always loaded. The whole entry
 is on demand. Each said what it changes and what it costs, and the recommendation named the finding it rested on:
-Louis's rule that the form comes first, with nothing before it.
+Louis's rule that the form comes first, with nothing before it. Today the session takes the first option, and the
+commit and the plan say so; it is a card only when a package, an ADR, a paid run or a split between owners is in it.
 
 ## References
 

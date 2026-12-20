@@ -11,8 +11,9 @@ A step is one commit with its test, small enough for Louis to review in about te
 2. **The test comes first, and you see it fail.** It fails on an assertion, not on a compile error. Keep the
    failing output. The step is shown with it, and it is told there and in the pull request, never in a comment in
    the test: no "written first", no "failed on the red run" (ADR 0050).
-3. **A choice the plan doesn't settle stops the step.** Put it to Louis with `/put-a-finding`, or, run as the
-   builder, hand it back (*Run as a builder*, below). Nothing that depends on the choice is built first.
+3. **A choice the plan doesn't settle stops the step.** Send it through `/put-a-finding`, which takes its owner's
+   recommended option, or, run as the builder, hand it back (*Run as a builder*, below). Nothing that depends on the
+   choice is built first.
 4. **Code changes by editing the file, never by a script.** A rename goes through Rider's rename, which follows
    every reference (ADR 0052). A pure move may copy whole line ranges, proved byte-identical (ADR 0054).
 
@@ -94,7 +95,7 @@ code's inside "without changing its observable behavior", so the tests already t
 must pass before and after, unchanged. When it is shown, name those tests and what they assert, and say that no
 new one was written. Logic that only moves, into a new class too, stays held by them. A refactor that adds logic the
 old code didn't have, or changes what a caller sees, is not pure: that part gets its test first. If no test holds
-the behaviour that moves, say so before moving it, and put it to Louis with `/put-a-finding`.
+the behaviour that moves, say so before moving it, and send it through `/put-a-finding`.
 
 The shared fakes, the golden files and where a new test project goes are in `src/docs/guides/write-tests.md`.
 
@@ -159,7 +160,7 @@ as a fix, not to an investigation.
 Louis, 2026-12-12: "you will never implement the code but hand it off to the implementer". Run as a builder (the
 agent file of your craft in `.claude/agents/`), on the model and effort its brief gives, you have no Louis to ask and no
 card to post. So a finding is handed back to the session that started you, with no code built on it: the question,
-the options you saw, what waits on it. That session has it investigated and put to Louis (`src/docs/CLAUDE.md`,
+the options you saw, what waits on it. That session has it investigated and takes the recommended option (`src/docs/CLAUDE.md`,
 rule 10). `/finish-a-step` and the commit are that session's too: your reply lists the files changed, the test
 failing and then passing, and the other tests run with their counts.
 

@@ -22,7 +22,8 @@ Only the coordinating session dispatches. Keep routine status, scheduling and in
    required skill and evidence to return. Provide only the context needed. Specialists report to this session.
 5. Compare findings against sources and inspect outputs. Resolve overlaps before assigning a writer.
    Return a specific failed check to its owner. If the same issue recurs without new evidence, report the
-   blocker instead of looping. Follow the existing finding procedure for unsettled design choices.
+   blocker instead of looping. Follow `/put-a-finding` for unsettled design choices: the owner's recommended option
+   is taken and named, and only a hard stop's choice or owners who disagree goes to Louis.
 6. Give each step to the builder of its craft (the owners marked builder below), with the approved scope,
    specialist brief, expected failure and any existing reproduction, and the model and effort in the brief's first
    line. A builder writes only its craft's files, and the path guard holds it there. A step that spans two crafts

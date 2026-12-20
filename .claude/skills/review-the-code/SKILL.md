@@ -22,8 +22,8 @@ says what is wrong, what is missing and what is good. Seven stops come first.
 5. **Nothing from memory.** A rule is read in its ADR or its rules file that day, a name of code is opened in the
    code, and a fact about a package or a platform is read in its own docs on the web. What could not be checked is
    said plainly, with what would check it.
-6. **A choice is a finding, one at a time.** A finding with more than one good answer goes to Louis on its own card
-   through `/put-a-finding`, with three options, and is never settled in a fix.
+6. **A choice is a finding, one at a time.** A finding with more than one good answer goes on its own through
+   `/put-a-finding`, which takes the owner's recommended option and cards Louis only where it says. Never settled in a fix.
 7. **Code is reviewed by a thread that did not write it** (Louis's pick, 2026-11-29). So when the change holds
    anything but docs and this thread built it, it starts the `code-reviewer` agent in its own worktree, told the
    exact commit by its full hash, its plans, and to change nothing; the agent checks that commit out, writes no
@@ -124,7 +124,7 @@ fix or the choice. It is about the code, never about who wrote it, and it says w
 | Rank | It is | What happens to it |
 |---|---|---|
 | Blocks the merge | A bug, a broken rule or ADR, a missing test, a red test, a safety hole | Fixed by its builder before the merge |
-| A choice | More than one good answer, or a rule that clashes with the plan | A card through `/put-a-finding`, the one that changes the most first |
+| A choice | More than one good answer, or a rule that clashes with the plan | Through `/put-a-finding`, the one that changes the most first |
 | Nit | Polish no rule asks for | Listed as "Nit", his to take or leave |
 | Good | Something done well, said plainly | Kept in the review. People learn from what they did well too |
 
@@ -153,8 +153,8 @@ not check*, and, as they come, *Louis's picks* with the date and his words.
 ## Handing it over
 
 Post the review file with a few lines: how many findings block the merge, how many are choices, and the one that
-matters most, explained the way a friend would (`src/docs/CLAUDE.md`, rule 4). Then put the choices to Louis one at
-a time. The fixes go to the thread that built the work, with the review file: a message to that thread, or to Louis
+matters most, explained the way a friend would (`src/docs/CLAUDE.md`, rule 4). Then send the choices through `/put-a-finding`
+one at a time. The fixes go to the thread that built the work, with the review file: a message to that thread, or to Louis
 in Rider. The reviewer commits none of them.
 
 ## Before a merge
@@ -166,8 +166,8 @@ merged", and 2026-12-02, that it runs after every push without asking him. The r
 - The review is of the pull request's push, once. Its fixes are not reviewed again (stop 1): the thread that fixes
   them checks that a fix which changes a fact, such as a run re-recorded or a rule moved, takes the docs and the
   write-up saying it along.
-- A finding that blocks the merge is fixed by its builder and its test passes. A choice has his pick, and the
-  pick is built or opened as a GitHub issue by his word. A nit is fixed, or he said to leave it.
+- A finding that blocks the merge is fixed by its builder and its test passes. A choice has its pick, taken
+  under `/put-a-finding`, and the pick is built or opened as a GitHub issue by his word. A nit is fixed, or he said to leave it.
 - The review file ends with *Resolved*: a row per finding, with fixed and its commit, or left and his words. A
   finding with no row means no merge.
 - Then the merge is `/ship-it`'s: his word, and green checks for code.

@@ -24,8 +24,9 @@ the code is, and says what is wrong and what is missing. Five stops come first.
    left worktree's copy twice. Where no agent can be
    started, ask Louis for a fresh thread. If he wants it reviewed here anyway, say so in the file's first paragraph,
    and run the pre-mortem twice as hard.
-4. **A gap is not a decision.** Each gap gets its research and three ways to close it, and goes to Louis on its own
-   card through `/put-a-finding`. A gap that changes the scope is never closed in the review.
+4. **A gap is not a decision.** Each gap gets its research and three ways to close it, and goes on its own through
+   `/put-a-finding`, which takes the owner's recommended way unless a card to Louis is due (a hard stop, owners who
+   disagree). A gap that changes the scope is never closed in the review, and is his, on a card.
 5. **Proofreading comes before gaps.** A plan that contradicts itself has to be read right before you can say what
    it lacks.
 
@@ -124,8 +125,9 @@ record a later thread reads.
 
 Post *A* and the review file's path with a few lines: how many findings are out of step, how many gaps, and the
 one gap that matters most. *B* stays in the file, never posted whole. The mechanical fixes of *A* can be made in the plan on Louis's word, as one change. Each gap in *B*
-then goes to him on its own card through `/put-a-finding`, the one that changes the most first. A plan already
-approved takes each pick under *Approved during the build*, with the date and his words.
+then goes through `/put-a-finding` on its own, the one that changes the most first: its recommended way is taken and
+named, a card to him only where that skill says. A plan already approved takes each pick under *Approved during the
+build*, with the date and whose pick it was.
 
 ## An example
 

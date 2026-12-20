@@ -1,6 +1,6 @@
 ---
 name: investigate-a-finding
-description: Investigates a finding Louis brings, often a design question Rider put with numbered options, by researching three layers before recommending one, the codebase as it is, our own rules and his picks, and the best practice for that kind of thing in the wider world. Use when Louis pastes a finding, a question with options or a Recommended pick and asks to investigate, research, check or recommend, or says which option or what do you think, and when a building session hands it a finding to research as a subagent, a code review's or a boundary review's finding too. Holds the three layers, checking every claim the options make, the answer with a block to paste back into Rider, and the card.
+description: Investigates a finding Louis brings, often a design question Rider put with numbered options, by researching three layers before recommending one, the codebase as it is, our own rules and his picks, and the best practice for that kind of thing in the wider world. Use when Louis pastes a finding, a question with options or a Recommended pick and asks to investigate, research, check or recommend, or says which option or what do you think, and when a building session hands it a finding to research as a subagent, a code review's or a boundary review's finding too. Holds the three layers, checking every claim the options make, the answer with a block to paste back into Rider, and the pick taken, with a card only for a hard stop.
 ---
 
 # Investigate a finding
@@ -19,8 +19,11 @@ come first.
    day and linked.
 3. **Plan and explain only.** The investigation changes no code and commits nothing. The building session does
    the work on his pick.
-4. **A design pick stays his** (rules 10 and 11). The answer recommends, and the card waits for his tap. Run as a
-   subagent, it posts no card: it hands the answer back, and the session that asked posts it (*Handing it over*).
+4. **The recommendation is taken, except a hard stop** (rules 10 and 11; Louis, 2026-12-20: "just choose the
+   reconmened option from the specialsists"). The answer recommends, and the session takes that option and names it.
+   A new package, a new ADR or rule, a paid run, a push or merge, specialists who disagree, or a reversal of a pick
+   of his waits for his tap on a card. Run as a subagent, it posts no card: it hands the answer back, and the
+   session that asked takes the pick or posts the card (*Handing it over*).
 5. **Say what could not be read.** An unpushed branch, a page the proxy refuses, a doc that is silent: say so,
    and say what was read instead.
 
@@ -111,10 +114,12 @@ A recommendation that rests on one layer only is half an answer. When the layers
 ## Handing it over
 
 Post the answer in plain words: the pick, then why, then what was checked, then the paste block, then the sources.
-Then a card with `request_decision` (where the session has no such tool, the same options as a numbered list at
-the end of the reply, then wait): the options as Louis put them (corrected where a claim was false), each with
-its pro and its con, the recommended one marked. When he taps, say in one line what follows: the paste block goes
-to Rider, and the pick goes under the plan's *Approved during the build*. The skills line closes the reply.
+Then take the recommended option and say in one line what follows: the paste block goes to Rider, and the pick,
+whose it was and why, goes under the plan's *Approved during the build*. A card with `request_decision` (where the
+session has no such tool, the same options as a numbered list at the end of the reply, then wait) goes only for a
+hard stop's choice, specialists who disagree, or a reversal of his pick: the options as Louis put them (corrected
+where a claim was false), each with its pro and its con, the recommended one marked; when he taps, say what
+follows. The skills line closes the reply.
 
 A fix (step 6) is posted without the card, in this order: the rule that settles it, with its link, then the claims
 checked, then the paste block, then the sources.
@@ -130,17 +135,18 @@ the work, with a scratchpad named in its brief for what it downloads (the sessio
 time) and each probe named in its report for the session to run (step 2), it has no card to post and no
 Louis to tap one, so its final report is the whole answer, in the same order: the pick, why, the claims checked,
 the three options each with its pro and its con, the paste block, the sources; for a fix, the order above, with no
-options. The session that asked carries it on. It takes the pick where
-Louis said so (2026-12-02, of unattended work: "when you are stuck or have an finding delegate it to investigate
-finding then pick the one it chooses"), names it in the commit and the plan's *Approved during the build*, and
-otherwise posts the card itself. A paid run, a new ADR or a new package it recommends still goes to Louis on a card.
+options. The session that asked carries it on. It takes the recommended pick (Louis, 2026-12-02, of unattended
+work: "when you are stuck or have an finding delegate it to investigate finding then pick the one it chooses",
+and 2026-12-20), names it in the commit and the plan's *Approved during the build*, and posts a card only where
+step 4 says. A paid run, a new ADR or a new package it recommends still goes to Louis on a card.
 So does a review finding whose only ways out reverse an approved answer or leave the finding unfixed: before a
 merge each finding "is fixed or has his word to leave it", so "leave it" is weighed against that stop too.
 
 **Several findings at once**, from one review or one brief, are answered one by one, each under its own heading
 with its own claims checked and its own paste block, so the session that asked can act on one and leave another.
 A choice gets its three options and its pick, and a fix the rule that settles it. Two that share a cause say so.
-In a thread each choice gets its own card, one at a time, as `/put-a-finding` holds. A finding the session that
+In a thread each choice that is Louis's (step 4) gets its own card, one at a time, as `/put-a-finding` holds; the
+rest are taken and named. A finding the session that
 asked settles while you work, because Louis picked it, is dropped: the report's first lines say which, and on whose
 word, and the rest is answered in the light of that pick. Linked questions under one finding, which share one
 design, keep their options apart but share one paste block.
