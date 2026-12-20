@@ -143,7 +143,7 @@ had. Louis's picks went under *Louis's picks* as they came, in `F168-review-2026
 ## References
 
 - `/plan-a-feature`, the shape a plan must have, and `/put-a-finding` and `/investigate-a-finding`, how a gap is
-  researched and goes to Louis
+  researched and its recommended way taken
 - [The design rules](../../rules/design-rules.md) and [the docs rules](../../rules/docs.md)
 - Malte Ubl, [Design docs at Google](https://www.industrialempathy.com/posts/design-docs-at-google/): the
   alternatives considered, and the cross-cutting concerns a review checks

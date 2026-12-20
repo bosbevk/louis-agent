@@ -12,8 +12,9 @@ named (Louis, 2026-12-20: "just choose the reconmened option from the specialsis
    option itself, except where stop 2 or 3 says the choice is Louis's. Nothing that depends on the choice is built
    first.
 2. **Louis decides these, on a card, and waits for his pick.** A new package. A new ADR, or a new rule in one. A
-   paid run. A push or a merge. A finding where the owning specialists disagree and the investigator can't settle
-   it. Each on its own card, with three options, the recommended one first.
+   paid run. A reversal of one of his picks or of an entry he approved. A change to an approved step's scope or
+   done-when. A finding where the owning specialists disagree and the investigator can't settle it. Each on its
+   own card, with three options, the recommended one first.
 3. **Never add a package before asking.** Louis: "when choosing a package ask me first as a rule give me three
    options pros and cons". That holds for a test project's package too. Never `dotnet add package` first and ask
    later.
@@ -100,7 +101,8 @@ Offer these first, where they fit.
 
 - **Reuse before building.** Louis, 2026-10-13: "use 3rd party over creating our own. Only create our own if there
   is no third party to fulfil our needs". And before a package, what the repo already has.
-- **A choice about a look is made by looking.** Build the options as real pages he can open, not as descriptions.
+- **A choice about a look is made by looking.** Build the options as real pages he can open, not as descriptions,
+  and put it to him on a card: only his eye says which looks right, so a specialist's pick doesn't stand in.
 
 ## After the pick, his or the specialist's
 
@@ -108,8 +110,9 @@ Offer these first, where they fit.
   recommendation it was. A pick taken from a specialist is also written in the plan's *Your answers* (while the plan
   is a draft) or *Approved during the build*, with the date, the owner and its reason. The class's
   `<remarks>` say what the code is and why, never who picked it or what lost (ADR 0050).
-- **If it changes an approved plan**, add it under the plan's *Approved during the build*, with the date and his
-  words. A change that reverses a pick he made is his, on a card, never taken from a specialist.
+- **If it changes an approved plan**, add it under the plan's *Approved during the build*, with the date and whose
+  pick it was. A specialist's pick may go there when it leaves an approved step's scope and done-when as they are;
+  one that changes either, or reverses a pick of his, is his, on a card.
 - **If later work must follow it**, it wants an ADR. Propose the ADR in a few lines, the rule and its reason, and
   wait for his yes. No ADR is written without it.
 

@@ -140,7 +140,7 @@ repo. In Rider the same sections are given in the reply. It talks, as every doc 
 Its first line is the model and the effort. Then one paragraph: what was reviewed, at which commit, against which
 base, and whether the code is this thread's own. Then *What it does* in a few plain lines, *Checked* with a line
 per ADR and rule (pass, finding or does not apply), *What was run* with the numbers, the *Findings* by rank, *Could
-not check*, and, as they come, *Louis's picks* with the date and his words.
+not check*, and, as they come, *Picks* with the date, whose each was, and his words where they are his.
 
 ## Checks before it is shown
 
@@ -187,7 +187,7 @@ its builder's: the review writes each one out, and the thread that built the wor
 ## References
 
 - [The design rules](../../rules/design-rules.md), [.claude/README.md](../../README.md) for the rules file of each
-  kind of file, [the ADRs](../../../src/docs/adr/README.md), `/put-a-finding` (a choice goes to Louis) and `/ship-it`
+  kind of file, [the ADRs](../../../src/docs/adr/README.md), `/put-a-finding` (a choice goes to its specialist) and `/ship-it`
   (a fix is committed and merged)
 - Google, [What to look for in a code review](https://google.github.io/eng-practices/review/reviewer/looking-for.html):
   the design first, then every line, tests that fail when the code is broken, and the good things

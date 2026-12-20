@@ -12,7 +12,8 @@ Nothing is built before its plan is approved. Five stops come first.
 2. **No step before Louis approves the plan.** Show it to him as one page, with its pictures drawn in place, and
    wait for his word.
 3. **An approved plan is not rewritten.** A change he approves during the build is added under *Approved during the
-   build*, with the date and his words. Everything else the build learns goes in the commit.
+   build*, with the date and his words, and so is a specialist's pick that leaves an approved step's scope and
+   done-when as they are; one that changes either is his, on a card. Everything else the build learns goes in the commit.
 4. **At most about ten steps.** Bigger work is a parent with dotted children (`F49.1`, `F49.2`). Each child has its
    own plan, branch, pull request to `main`, done-when and write-up. A parent's plan is written when the parent
    starts, and a child's when the child starts. Where the draft doesn't already group its steps, where to cut is
@@ -118,7 +119,7 @@ In this order.
    An outside review's round is recorded by what it changed: each fix lands in the step or answer it touches, and
    the answer it amends says so.
 8. **Approved during the build.** Empty at first. Numbered, each item dated and naming its step, what changed and
-   whose pick it was (his, or the researching agent's under "finish unattended").
+   whose pick it was (his, or the specialist's, with its reason).
 
 A design choice the plan would have to make goes through `/put-a-finding` before the plan is written: the owner's
 recommended option is taken and named. Louis gets a card only for a package, a paid run, an ADR, a reversal of his

@@ -98,7 +98,8 @@ records, links, and how big a file that Claude loads may be.
 ## The docs that have a lifecycle
 
 - **A plan** lives under louis-agent/docs in bosbevk/louis-planning, is approved before step 1, and is linked to its GitHub issue. It is never rewritten: a
-  change Louis approves during the build goes under *Approved during the build*. It holds at most about ten
+  change Louis approves during the build goes under *Approved during the build*, and so does a specialist's pick
+  that leaves an approved step's scope and done-when as they are. It holds at most about ten
   steps (Louis, 2026-10-28). Bigger work is a parent with dotted children (`F49.1`), each with its own plan,
   branch, PR, done-when and write-up, so `main` moves every few days. A parent's planned
   child count is in its row of `public-work.json`, which `/now` reads. A done plan is marked Done after its lasting

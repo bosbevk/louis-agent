@@ -29,17 +29,17 @@ The goal and the skill map are in [GOAL.md](GOAL.md).
    This repository holds technical docs and ADRs. `/now` reads `src/site/LouisAgent.SiteNow/public-work.json`: change it
    the day work starts, pauses (its *Detail* says paused, and for what) or finishes, and when a milestone's date moves.
 10. **Send every finding to its specialist, and take its recommended option.** A choice the plan or the brief
-    doesn't settle (a design point, a rule that clashes, a layout or naming question, a test that can't be written
-    as asked) goes first, unasked, to the agent that owns its domain in `/route-specialist-work`'s table, the
-    `investigator` when none fits (Louis, 2026-12-19). It gives three options, each with what it changes and costs,
-    its pick first. The session takes that pick (Louis, 2026-12-20: "just choose the reconmened option from the
-    specialsists") and names it, whose it was and why, in the plan's *Your answers* or *Approved during the build*,
-    the commit and the explanation; no card. Louis gets a card only for a hard stop's choice (an ADR, a package, a
-    paid run) or where the specialists disagree and the investigator can't settle it. A local name isn't a finding.
+    doesn't settle (a design point, a layout or naming question, a test that can't be written as asked) goes first,
+    unasked, to the agent that owns its domain in `/route-specialist-work`'s table, the `investigator` when none fits
+    (Louis, 2026-12-19), for three options, its pick first. The session takes that pick (Louis, 2026-12-20: "just
+    choose the reconmened option from the specialsists") and names it, whose and why, in the plan's *Your answers* or
+    *Approved during the build*, the commit and the explanation; no card. A card goes to him only for: a hard stop's
+    choice (an ADR or a rule in one, a package, a paid run), a reversal of one of his picks or of an entry he
+    approved, an approved step's scope or done-when changed, or owners the investigator can't reconcile.
 11. **Look up the pattern first.** A design choice is never the first pattern that comes to mind: the specialist
     looks up the ones that fit (Refactoring.Guru, the Gang of Four, Fowler, Microsoft's .NET guidance) and gives
-    three options as rule 10 says, each naming its pattern in plain words, with sources. One later work must follow
-    goes to an ADR; a comment never says who picked it ([ADR 0050](adr/0050-summaries-like-a-person.md)).
+    three options as rule 10 says, each naming its pattern, with sources. A pick later work must follow is proposed
+    as an ADR and waits for his yes (Hard stops); a comment never says who picked it ([ADR 0050](adr/0050-summaries-like-a-person.md)).
 
 ## The loop of a step
 
@@ -86,7 +86,7 @@ Never without Louis's word, each time. His yes for one is not a yes for the next
   larger, such as a long eval series.
 - **A new package.** Three options first, with what speaks for and against each.
 - **A new ADR, or a new rule in one.** Propose it in a few lines and wait.
-- **A finding the owning specialists disagree on**, which the investigator can't settle (rules 10 and 11).
+- **A finding rule 10 keeps for him** (a reversal, a scope change, owners who disagree).
 - **A commit.** Show the step first, and wait for his ok.
 - **The next step.** Stop after each one (rule 5).
 
@@ -98,8 +98,8 @@ where Claude Code runs them.
 
 **"Finish unattended" lifts the shipping stops only** (Louis's pick, 2026-11-21). For the work he named, it
 covers the stop after each step, the commit, the push, the pull request and the merge. It never covers a new ADR,
-a new package, a paid run or a finding the specialists disagree on. Each goes to him on a card, and the work that
-doesn't depend on it carries on.
+a new package, a paid run or a finding rule 10 keeps for him. Each goes to him on a card, and the work that doesn't
+depend on it carries on.
 
 **The frontend is frozen while the framework gets ready** (Louis, 2026-11-30: "AI has reduced the cost of doing
 more, but it hasn't removed the need to decide what is worth doing"). No new frontend feature, theme, component or

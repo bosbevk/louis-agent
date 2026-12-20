@@ -43,7 +43,7 @@ systems decide what to show for each query. An indexed page can have zero impres
    be reached.
 7. **Rank what was found**: first what stops a page being read or indexed at all, then what makes two
    addresses hold the same words, then a page that answers no search, then the words. A slip with one right
-   answer is told as a fix. A choice goes to Louis on its own, through `/put-a-finding`.
+   answer is told as a fix. A choice goes on its own, through `/put-a-finding`.
 8. **Hand it over** (*Handing it over*).
 
 ## Google's pages

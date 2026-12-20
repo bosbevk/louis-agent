@@ -21,8 +21,8 @@ come first.
    the work on his pick.
 4. **The recommendation is taken, except a hard stop** (rules 10 and 11; Louis, 2026-12-20: "just choose the
    reconmened option from the specialsists"). The answer recommends, and the session takes that option and names it.
-   A new package, a new ADR or rule, a paid run, a push or merge, specialists who disagree, or a reversal of a pick
-   of his waits for his tap on a card. Run as a subagent, it posts no card: it hands the answer back, and the
+   A new package, a new ADR or rule, a paid run, specialists who disagree, a reversal of a pick or an approved entry
+   of his, or a change to an approved step's scope or done-when waits for his tap on a card. Run as a subagent, it posts no card: it hands the answer back, and the
    session that asked takes the pick or posts the card (*Handing it over*).
 5. **Say what could not be read.** An unpushed branch, a page the proxy refuses, a doc that is silent: say so,
    and say what was read instead.
@@ -79,9 +79,9 @@ come first.
    holds the rule) and every option the rules allow would change the same thing, it is a fix, not a choice, as
    `/put-a-finding` says of an answer already named. Say so, with the rule and its link, and give the claims
    checked and the paste block, with no three options and no card. In a batch, only the findings that are choices
-   get options and a card. A fix that needs a package, a new ADR or a new rule in one, or a paid run still goes to
+   get options. A fix that needs a package, a new ADR or a new rule in one, or a paid run still goes to
    Louis on a card. So does an option that undoes an entry in a table or a list he approved, even inside a Draft
-   plan: what he approved is his to change.
+   plan, or changes an approved step's scope or done-when: what he approved is his to change.
 7. **Recommend one**, or a better one the research turned up, or the recommended one with corrections. Say why
    it fits here and why each other option doesn't, each reason tied to something read.
 8. **Write the block to paste into Rider**: a short quote that names the pick and every correction or extra test
