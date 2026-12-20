@@ -99,7 +99,8 @@ in ([the docs rules](../../rules/docs.md#what-every-doc-is), "explanatory and de
 - No build history: no "Claude picked", no "unattended", no dates of how the work went.
 - Every link and anchor resolves (`grep -rn "file.md#"` for a renamed heading), and the index line closes the doc.
 - An ADR another supersedes changes only its status line and its row in the index; the rest stays as written.
-- The Docs tests pass: `dotnet test src/tests/engine/LouisAgent.Core.Tests --filter "FullyQualifiedName~Docs"`.
+- The Docs tests and the solution's layout tests pass, so a new ADR, guide or skill file is also a solution item:
+  `dotnet test src/tests/engine/LouisAgent.Core.Tests --filter "FullyQualifiedName~Docs|FullyQualifiedName~SolutionLayout"`.
 
 ## Handing it over
 
