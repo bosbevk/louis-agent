@@ -111,7 +111,7 @@ the commit that holds it (Louis, 2026-12-08: "send it to the boundary and then p
 - **Severity** is what the design would allow if built as written. A Critical or High finding blocks the plan's
   approval, as it blocks a merge.
 - **No choice is settled.** Where the design should change, the finding gives the ways it could, for each to be
-  researched by its domain's owner (the `investigator` when none fits) and put to Louis.
+  researched by its domain's owner (the `investigator` when none fits) and taken through `/put-a-finding`.
 
 ## The report
 
@@ -167,7 +167,7 @@ the tests that can be shown to have run. Pending and not run stay unverified, an
 ## Handing it over
 
 Post the report with a few plain lines: how many findings block the merge, and the one that matters most,
-explained as a friend would. A choice goes to Louis on its own card through `/put-a-finding`. The fixes go to the
+explained as a friend would. A choice goes on its own through `/put-a-finding`. The fixes go to the
 thread that built the work.
 
 ## An example

@@ -50,8 +50,9 @@ Research first, then stop on every choice the brief and Louis's picks don't sett
 several, a package, where to cut the work into children, a name you doubt, a gap a mockup leaves. When there is any,
 hand back with no plan written. Give each finding on its own: the question, the options you saw with the one you
 lean to, what in the plan depends on it, and your research notes with their sources, so the plan can be written
-from them later. The session has each one investigated, puts it to Louis, and sends you his picks; then write the
-plan, with those picks under *Your answers* in his words and dates. A finding met while writing goes the same way:
+from them later. The session has each one investigated, takes the recommended option (a card to Louis only for a
+hard stop's choice or owners who disagree), and sends you the picks; then write the plan, with those picks under
+*Your answers*, his in his words, a specialist's with its owner and why, each dated. A finding met while writing goes the same way:
 stop and hand back, with no half plan saved anywhere. The one exception is a brief that asks for the plan with its
 questions listed: then write the whole plan, each open choice under *Waiting for you* with three options and your
 lean first, the steps written on the lean and marked with the question they rest on, and the status Draft.

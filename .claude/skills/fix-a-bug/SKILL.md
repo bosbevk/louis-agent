@@ -23,7 +23,7 @@ Four stops come first.
 - **From `main`**, after a fetch, when the broken code is on `main`.
 - **From the feature branch's tip**, when the code it fixes exists only on a feature branch that is not merged.
   The fix then merges back into that feature, or into `main` after it.
-- **Not clear which: ask Louis**, with `/put-a-finding`. Where an earlier fix was built is not a rule to copy.
+- **Not clear which: send it through** `/put-a-finding`. Where an earlier fix was built is not a rule to copy.
 
 ## Small fixes share a branch
 

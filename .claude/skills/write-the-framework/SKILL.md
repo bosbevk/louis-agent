@@ -12,16 +12,16 @@ come first.
 
 1. **The code is the truth.** A claim is checked by reading the code that does it, never from memory, a summary
    or another doc. A doc or a page that disagrees with the code is what changes.
-2. **Never change code to match a doc.** Code that looks wrong is a finding for Louis (`/put-a-finding`), or a
+2. **Never change code to match a doc.** Code that looks wrong is a finding (`/put-a-finding`), or a
    fix through `/fix-a-bug` on his word.
 3. **Say what could not be checked.** A claim you could not find in the code, or could not run, is marked so,
    never passed (the docs rules, "True to the code").
 4. **A page says only what a test holds.** A new claim on a framework page comes with the test that ties it to
    the repo, written first (`/do-a-step`, ADR 0100).
-5. **What goes on the pages is Louis's pick.** A held claim missing from the pages is reported; adding it is a
-   finding, not a step taken on your own.
+5. **What goes on the pages is a pick, not your own call.** A held claim missing from the pages is reported; adding
+   it is a finding (`/put-a-finding`), not a step taken on your own.
 6. **A check only reports.** Asked whether a doc is true, it changes no doc, page or code: the fixes are listed
-   in the claims table, and are made on his picks.
+   in the claims table, and are made on the picks.
 
 ## The steps
 
@@ -107,8 +107,8 @@ A claim is quoted short. Code is `file:line`. A cell with nothing found says "no
 
 ## Handing it over
 
-Show Louis the claims table, the count of each verdict, and the findings, each on its own with three options
-(`/put-a-finding`). On his picks, the doc fixes go through `/write-the-docs` and the page fixes as steps, one doc
+Show Louis the claims table, the count of each verdict, and the findings, each on its own through `/put-a-finding`
+with three options. On the picks, the doc fixes go through `/write-the-docs` and the page fixes as steps, one doc
 area or one page to a pull request, through `/ship-it`.
 
 ## An example

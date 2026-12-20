@@ -19,9 +19,10 @@ come first.
    and in dark, at 1920 by 1080 and at 390 wide. The picture shows it and the number proves it.
 4. **Nothing from memory.** A standard, a platform's rule and how a strong site does it are read at their source
    on the web that day, and named. What could not be confirmed is said plainly, with what was used instead.
-5. **One finding at a time, with three options he can see.** Each goes to Louis on its own card through
-   `/put-a-finding`, and each option is drawn on the real page, in light and dark. A slip with one right answer
-   is told as a clear fix, and is not put on a card.
+5. **One finding at a time, with three options he can see.** A choice about how something looks is made by looking,
+   so it still goes to Louis on its own card through `/put-a-finding` (a specialist's pick can't stand in for his
+   eye), and each option is drawn on the real page, in light and dark. A slip with one right answer is told as a
+   clear fix, and is not put on a card.
 6. **Measure again before a finding is put.** One reviewer misses things and gets things wrong: NN/g asks for
    three to five. So each finding is measured a second time on the day it is put, and what no longer holds is
    said and taken off the review page.
@@ -139,7 +140,7 @@ picture could not be read at its source, so the finding said so and used Meta's 
 
 ## References
 
-- `/put-a-finding`, how a finding goes to Louis, `/check-a-page`, how a site runs locally, and
+- `/put-a-finding`, how a finding is put (a look's choice still goes to Louis), `/check-a-page`, how a site runs locally, and
   `/design-a-graphic`, the brand's fixed parts
 - [The brand guide](../../../src/docs/brand/README.md)
 - NN/g, [Principles of visual design](https://www.nngroup.com/articles/principles-visual-design/),

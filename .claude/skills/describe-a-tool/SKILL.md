@@ -98,7 +98,7 @@ Sonnet 5.5 refuse (Anthropic, *Ask for an explanation, not reasoning*).
 ## Handing it over
 
 Show the miss as the run showed it, every place the tool's words live with the change in each, the golden's diff
-and the runs with their cost. A choice the runs don't settle, such as merging two near tools into one, goes to Louis
+and the runs with their cost. A choice the runs don't settle, such as merging two near tools into one, goes
 through `/put-a-finding`. Then `/finish-a-step`.
 
 ## An example

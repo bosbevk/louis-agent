@@ -105,7 +105,7 @@ in ([the docs rules](../../rules/docs.md#what-every-doc-is), "explanatory and de
 
 Show the doc before and after, the facts list ticked off, and the rule each change follows. One doc area goes in
 one pull request (the guides, then the projects, and so on), small enough to review in about ten minutes, through
-`/ship-it`. A choice the rules don't settle goes to Louis through `/put-a-finding`.
+`/ship-it`. A choice the rules don't settle goes through `/put-a-finding`.
 
 ## An example
 

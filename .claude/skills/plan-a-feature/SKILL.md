@@ -12,7 +12,8 @@ Nothing is built before its plan is approved. Five stops come first.
 2. **No step before Louis approves the plan.** Show it to him as one page, with its pictures drawn in place, and
    wait for his word.
 3. **An approved plan is not rewritten.** A change he approves during the build is added under *Approved during the
-   build*, with the date and his words. Everything else the build learns goes in the commit.
+   build*, with the date and his words, and so is a specialist's pick that leaves an approved step's scope and
+   done-when as they are; one that changes either is his, on a card. Everything else the build learns goes in the commit.
 4. **At most about ten steps.** Bigger work is a parent with dotted children (`F49.1`, `F49.2`). Each child has its
    own plan, branch, pull request to `main`, done-when and write-up. A parent's plan is written when the parent
    starts, and a child's when the child starts. Where the draft doesn't already group its steps, where to cut is
@@ -36,14 +37,13 @@ Do this first, and write the plan from what you found.
 - **Which model and effort each kind of work takes.** Every plan names them, so the work is not all done on
   whatever the session happens to be set to.
 - **The patterns that fit**, read on the web that day: Refactoring.Guru, the Gang of Four, Fowler, Microsoft's
-  .NET guidance. Where there is a choice among them, it goes to Louis with `/put-a-finding` before the plan is
-  written.
+  .NET guidance. Where there is a choice among them, it goes through `/put-a-finding` before the plan is written.
 - **How a tool really behaves**, when the plan rests on one: a package, a platform, an API, a price, a limit.
   Read its own documentation on the web that day, and link the page. Then plan a first step that proves it, and
   say the plan stops there if it doesn't hold.
 - **How others solved it**, for anything new to this repo. Look for two or three who built the same thing, and
   say what each did and what it cost them.
-- **What a mockup or a brief leaves open.** Each gap is a finding for Louis, not a detail for the build.
+- **What a mockup or a brief leaves open.** Each gap is a finding for `/put-a-finding`, not a detail for the build.
 - **An older draft, for its ideas only.** A draft or feature doc in the private planning repository written before the
   code moved, as Phase 7's was before the packs left core, names files, types and counts that may be gone. Take its ideas, and every path, type and count from
   today's code, opened that day. The plan's *Context* says the draft was stale where it was.
@@ -53,8 +53,8 @@ Do this first, and write the plan from what you found.
   there. Read it whole, then set each thing it changes beside what this repo has today, opened that day. Each
   difference is a finding. So is each of its *Your answers* that rests on something this repo has otherwise (a
   hook it lacks, a builder it doesn't have, this repo's cap of about ten steps), and a pick that can't apply here
-  at all is a finding too, so Louis sees it dropped. Each goes to Louis as `/put-a-finding` says, with his pick
-  for the source quoted beside the options. Nothing carries over unasked. The plan's *Context* names the source
+  at all is a finding too, so it is seen dropped. Each goes through `/put-a-finding`, with his pick for the source
+  quoted beside the options; dropping or changing a pick of his is his, on a card. Nothing carries over unasked. The plan's *Context* names the source
   plan, its commit and each difference found.
 
 The plan's *Context* says what was looked up. What could not be confirmed is said plainly, with the step that
@@ -113,14 +113,17 @@ In this order.
    **Done when**: what must be true before `/finish-a-feature` closes the work.
 5. **Concepts.** What each step teaches, and its skill in `src/docs/GOAL.md`.
 6. **Waiting for you.** What must be settled before step 1, or "Nothing waits".
-7. **Your answers.** Each pick Louis made while the plan was drafted, in his words, with its date. A pick he later
+7. **Your answers.** Each pick made while the plan was drafted: his in his words, a specialist's recommendation that
+   the session took with its owner and why (Louis, 2026-12-20), each with its date. A pick he later
    reverses keeps its number and gains "Amended by your word on…" with the new pick, so the old one is never lost.
    An outside review's round is recorded by what it changed: each fix lands in the step or answer it touches, and
    the answer it amends says so.
 8. **Approved during the build.** Empty at first. Numbered, each item dated and naming its step, what changed and
-   whose pick it was (his, or the researching agent's under "finish unattended").
+   whose pick it was (his, or the specialist's, with its reason).
 
-A design choice the plan would have to make is put to Louis before the plan is written, with `/put-a-finding`.
+A design choice the plan would have to make goes through `/put-a-finding` before the plan is written: the owner's
+recommended option is taken and named. Louis gets a card only for a package, a paid run, an ADR, a reversal of his
+pick, or owners who disagree.
 
 ## Who writes which part
 
@@ -161,7 +164,8 @@ Louis, 2026-12-12: "each plan gets written by him which you check". Run as the `
 sends a question or a plan to either, it goes back to the session that started you instead. A choice the plan would have to make
 stops you after the research, with no plan written: hand back each finding on its own, with the question, the
 options and the one you lean to, what in the plan depends on it, and your research notes with their sources. That
-session has each investigated and put to Louis, then resumes you with his picks, and you write the plan. When the
+session has each investigated and takes the recommended option (a card to Louis only where `/put-a-finding` says),
+then resumes you with the picks, and you write the plan. When the
 brief asks for the plan with its questions listed, write it instead: each open choice under *Waiting for you* with
 three options, your lean first, what each changes and costs, and the steps written on the lean, each step that rests
 on a question marked with it; the status stays Draft. The brief decides which of the two you do. A finished
