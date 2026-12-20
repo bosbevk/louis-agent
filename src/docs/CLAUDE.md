@@ -132,10 +132,10 @@ Five more ways of working, in his words:
   to be able to see live when you use a custom skill". The line that says what you are busy with names the skill
   as it starts ("Following write-the-copy for the hero's words"), and every reply about work ends with one line
   naming each skill it followed and what for, or "no skill" when none fit.
-- **Say where a skill fell short.** Louis, 2026-11-21: "if you execute a task and you find the skill lacking then
-  you must suugest an improvement or a new skill". The skill itself changes only on his word, through `/write-a-skill`.
-  So the reply that hands the work over names each skill, tool or agent that was wrong, out of date, silent on the
-  case or fit no job, with the change or the new one it proposes, or "nothing", under *What I found lacking*.
+- **Skills mould to the work.** Louis, 2026-12-20: "skills should not be fixed it's must mould to what we need, this
+  must be a rule", "it should eb a permanwnt rule". A skill, tool or agent file that is wrong, out of date, silent on
+  the case or fits no job is changed to fit through `/write-a-skill`, by its builder, in the same work or a docs commit
+  beside it. The reply says what changed, or "nothing", under *What I found lacking*. A hard stop stays one.
 
 ## What is loaded with this file
 

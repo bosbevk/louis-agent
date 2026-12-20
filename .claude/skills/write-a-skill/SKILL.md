@@ -15,8 +15,8 @@ when the job comes up. Five stops come first.
    from memory.
 3. **Look for one that is already there.** A job that an existing skill nearly covers changes that skill. Two
    skills that both fit one job make Claude guess.
-4. **Show it before it is committed.** The whole file, its sources, and what it was tried on. A new skill is
-   committed only on Louis's word, like any step.
+4. **Show it with the work.** The whole file, its sources, and what it was tried on. A skill is never fixed: one
+   that fell short is changed to fit, in the same work or a docs commit beside it.
 5. **Never "not tried".** A new or changed skill is run on its test jobs in a fresh session before it merges
    (Louis's pick, 2026-11-21). A thread can't start that session itself, so it asks for one.
 
