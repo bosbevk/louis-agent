@@ -180,6 +180,67 @@ public class SessionFilesKeptTests
         });
     }
 
+    /// <summary>A file of a few bytes, as a tool hands one over.</summary>
+    private static SessionFile Handed(string name, int bytes) =>
+        new(name, FileMediaType.Jpeg, new byte[bytes]);
+
+    /// <summary>A JPEG a tool hands over is kept, and found by its name afterwards.</summary>
+    [Test]
+    public async Task AJpegAToolHandsOver_IsKept_AndFound()
+    {
+        var (app, client, id) = await OpenAsync();
+        await using var _ = app;
+        var picture = Handed("gate-1", Megabyte);
+
+        var kept = Session(app, id).Files.TryKeep(picture, out var why);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(kept, Is.True);
+            Assert.That(why, Is.Null);
+            Assert.That(Session(app, id).Files.Find("gate-1"), Is.SameAs(picture));
+        });
+    }
+
+    /// <summary>A file past the host's file size is refused as too large, with its size and the limit.</summary>
+    [Test]
+    public async Task AFileAToolHandsOver_PastTheFileSize_IsRefused_TooLarge_WithBothNumbers()
+    {
+        var (app, client, id) = await OpenAsync();
+        await using var _ = app;
+
+        var kept = Session(app, id).Files.TryKeep(Handed("gate-1", 10 * Megabyte + 1), out var why);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(kept, Is.False);
+            Assert.That(why, Is.EqualTo(new FileNotKept(FileNotKeptReason.TooLarge, 10 * Megabyte + 1, 10 * Megabyte)));
+            Assert.That(Session(app, id).Files.Find("gate-1"), Is.Null);
+        });
+    }
+
+    /// <summary>A file that would take the chat past its total is refused as chat full, and earlier files stay.</summary>
+    [Test]
+    public async Task AFileAToolHandsOver_PastTheChatsTotal_IsRefused_ChatFull_AndEarlierFilesStay()
+    {
+        var (app, client, id) = await OpenAsync();
+        await using var _ = app;
+        Session(app, id).Files.TryKeep(Handed("one", 9 * Megabyte), out var firstWhy);
+        Session(app, id).Files.TryKeep(Handed("two", 9 * Megabyte), out var secondWhy);
+        Assert.That((firstWhy, secondWhy), Is.EqualTo(((FileNotKept?)null, (FileNotKept?)null)));
+
+        var kept = Session(app, id).Files.TryKeep(Handed("three", 3 * Megabyte), out var why);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(kept, Is.False);
+            Assert.That(why, Is.EqualTo(new FileNotKept(FileNotKeptReason.ChatFull, 21 * Megabyte, 20 * Megabyte)));
+            Assert.That(Session(app, id).Files.Find("three"), Is.Null);
+            Assert.That(Session(app, id).Files.Find("one"), Is.Not.Null);
+            Assert.That(Session(app, id).Files.Find("two"), Is.Not.Null);
+        });
+    }
+
     /// <summary>A text attachment is kept as it always was, as text, and is no file.</summary>
     [Test]
     public async Task ATextAttachment_IsKeptAsItAlwaysWas()

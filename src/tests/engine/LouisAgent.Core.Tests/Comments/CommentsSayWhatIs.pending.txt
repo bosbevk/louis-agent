@@ -78,7 +78,6 @@ src/engine/LouisAgent.Choices/WireExtensions.cs
 src/engine/LouisAgent.Abstractions/Messages/ToolMessage.cs
 src/engine/LouisAgent.Abstractions/Packs/EmbeddedPrompts.cs
 src/engine/LouisAgent.Abstractions/Packs/Files/FileMediaType.cs
-src/engine/LouisAgent.Abstractions/Packs/Files/ISessionFiles.cs
 src/engine/LouisAgent.Abstractions/Packs/Files/NoSessionFiles.cs
 src/engine/LouisAgent.Abstractions/Packs/IAgentIdentity.cs
 src/engine/LouisAgent.Abstractions/Packs/IPackContext.cs
@@ -178,7 +177,6 @@ src/engine/LouisAgent.Core/Prompting/Roles/RoleException.cs
 src/engine/LouisAgent.Core/Prompting/SkillFileSource.cs
 src/engine/LouisAgent.Core/Prompting/SkillFolder.cs
 src/engine/LouisAgent.Core/Sessions/Files/SessionFiles.cs
-src/engine/LouisAgent.Core/Sessions/Files/TurnSessionFiles.cs
 src/engine/LouisAgent.Core/Sessions/Replay/ReplayClock.cs
 src/engine/LouisAgent.Core/Sessions/SessionAttachments.cs
 src/engine/LouisAgent.Core/Sessions/SubSessions/AgentWork.cs
