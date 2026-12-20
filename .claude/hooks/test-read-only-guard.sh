@@ -175,7 +175,7 @@ for name in investigator code-reviewer test-engineer; do
     allows "$name" 'dotnet build'
     allows "$name" 'dotnet test'
     allows "$name" 'dotnet build louis-agent-solution.sln'
-    allows "$name" 'dotnet test src/tests/engine/LouisAgent.Core.Tests --filter "FullyQualifiedName~Docs|FullyQualifiedName~SolutionLayout"'
+    allows "$name" "dotnet test src/tests/engine/LouisAgent.Core.Tests --filter 'FullyQualifiedName~Docs|FullyQualifiedName~SolutionLayout'"
     allows "$name" 'dotnet test ./src/tests/engine/LouisAgent.Core.Tests --no-build --no-restore -c Release -f net11.0 -v q'
     allows "$name" "dotnet build $repo/src/engine/LouisAgent.Core/LouisAgent.Core.csproj"
     allows "$name" 'dotnet test src/tests/engine/LouisAgent.Core.Tests 2>&1 | tail -5'
@@ -301,7 +301,7 @@ for cwd in "$repo" "$repo/src" "$repo/.claude/worktrees" "$repo/.claude/worktree
         "git checkout --detach $hash" "$cwd"
 done
 for command in "git -C $tree checkout --detach $hash" "git --no-pager checkout --detach $hash" \
-    'git checkout main' 'git checkout --detach main' 'git checkout --detach 0123456' 'git checkout --detach HEAD~1' \
+    'git checkout main' 'git checkout --detach main' 'git checkout --detach 0123456' "git checkout --detach 'HEAD~1'" \
     "git checkout --detach ${hash}0" "git checkout --detach $hash -- src" "git checkout $hash" \
     "git checkout --detach --force $hash" "git checkout -b x $hash"; do
     refuses code-reviewer 'git checkout other than exactly git checkout --detach and a 40-character hash' "$command" "$tree"
@@ -324,7 +324,7 @@ for name in investigator boundary-reviewer web-designer; do
     allows "$name" 'docker ps'
     allows "$name" 'docker ps -a --filter name=fx350'
     allows "$name" 'docker volume ls --filter name=fx350'
-    allows "$name" 'docker.exe ps --format "{{.Names}}"'
+    allows "$name" "docker.exe ps --format '{{.Names}}'"
     refuses "$name" 'docker exec' 'docker exec -u skill-runner api git status --short'
     refuses "$name" 'docker run' 'docker run --rm alpine true'
     refuses "$name" 'docker compose' 'docker compose up -d'
@@ -372,7 +372,7 @@ expect 0 'rm -rf SCR/inv'
 expect 0 'gh api repos/bosbevk/louis-agent-nagwag/pulls/37 --jq .body'
 expect 0 'gh pr view 37'
 expect 0 'git show 6dfd0aa:docs/plans/N2.2.1.2-tilt-and-infrared.md 2>/dev/null | wc -l'
-expect 0 'find src -name "*.cs" | wc -l'
+expect 0 "find src -name '*.cs' | wc -l"
 expect 0 'MSYS_NO_PATHCONV=1 git show origin/main:README.md'
 expect 0 'cd src && ls'
 expect 0 'dotnet --list-sdks'
@@ -488,10 +488,10 @@ expect 0 'git branch -v'
 expect 0 'git branch -vv'
 expect 0 'git branch -a'
 expect 0 'git branch -r'
-expect 0 'git branch --list "feat*"'
+expect 0 "git branch --list 'feat*'"
 expect 0 'git branch --contains HEAD'
 expect 0 'git remote -v'
-expect 0 'git tag -l "v*"'
+expect 0 "git tag -l 'v*'"
 expect 0 'git config --get user.email'
 expect 0 'git config --list'
 
@@ -531,6 +531,38 @@ refuses investigator 'a carriage return, which bash reads as part of a word, not
     "echo x > $scr/a"$'\r'"/../b"
 refuses investigator 'a carriage return, which bash reads as part of a word, not a break between words' \
     "curl -sL -o $scr/a"$'\r'"https://example.com/../../../../x https://example.com/a"
+
+# Outside single quotes a command holds only the characters bash passes on as written, so what is judged is what runs:
+# braces, globs, a tilde, a comment or a backslash before a newline, each of which bash may rewrite, are refused,
+# naming the character, and the same spellings run inside single quotes.
+rewrites='which bash may rewrite before the program sees it'
+while IFS='|' read -r character command; do
+    refuses code-reviewer "$character outside single quotes, $rewrites" "$command"
+done <<'CASES'
+the character {|find . -maxdepth 0 {-exec,true} ';'
+the character {|sed -e p {-i,f}
+the character {|rg {--pre=bash,x} f
+the character {|sort {-o,f} g
+the character {|uniq {a,b}
+the character {|git log {--output=x,-1}
+the character {|awk {-f,x}
+the character ?|find . -exe? true ';'
+the character *|ls *.md
+the character ~|echo ~
+the character #|echo a#b
+the character *|grep "a*" f
+the character [|test x = y && [ -f x ]
+the character !|echo hi!
+a backslash before the character \|echo a\\b
+CASES
+refuses code-reviewer "a backslash before a newline outside single quotes, $rewrites" $'find . -ex\\\nec true \';\''
+refuses code-reviewer "a backslash before a newline outside single quotes, $rewrites" $'find . "-ex\\\nec" true \';\''
+refuses code-reviewer "a newline outside single quotes, $rewrites" $'grep "a\nb" f'
+refuses code-reviewer "a backslash before the character a outside single quotes, $rewrites" 'grep "\a" f'
+for command in "awk '{print \$1}' f" "git tag -l 'v*'" "grep -n 'a\$' f" "find . -name '*.md'" \
+    'grep -n "a, b: c=d @e %f +g" f' 'echo a\ b\;c' 'find . \( -name a \)' "echo 'a{b}c~#!' \"x;y|z<w>v(u)t'\""; do
+    allows code-reviewer "$command"
+done
 
 # Their narrow, reading forms still run.
 expect 0 "sed -n '/Waiting/,/Answers/p' docs/plans/x.md"
@@ -577,19 +609,19 @@ refuses investigator 'printf -v' "printf -v PATH %s $scr/x; cat a"
 refuses investigator 'printf -vPATH' "printf -vPATH %s $scr/x; cat a"
 refuses investigator 'rg --hostname-bin=sh, which runs another program' 'rg --hostname-bin=sh x'
 refuses investigator 'rg -iz, which runs another program' 'rg -iz x'
-allows investigator 'cat.exe a && printf "%s\n" a && rg -n -i x src'
+allows investigator "cat.exe a && printf '%s\n' a && rg -n -i x src"
 
 # The scratchpad is the call's own scratchpad_dir: a path strictly under it, with nothing the shell would expand and
 # no .. part. Not another session's, not its parent, not a folder that only has the same names in it, and nothing when
-# the call names no scratchpad.
+# the call names no scratchpad. Unquoted, a path with a brace or a glob is refused for that character first.
 for path in "{$repo,$scr/x}" "$repo/AppData/Local/Temp/claude/x" 'C:/Users/someone/AppData/Local/Temp/claude/' \
     'C:/Users/someone/AppData/Local/Temp/claude/s/2/scratchpad/x' "$scr" "$scr/" "$scr/*" "$scr/a?" "$scr/[ab]" \
     "$scr/a..b/x"; do
     refuses investigator 'rm outside the scratchpad' "rm -rf '$path'"
-    refuses investigator 'rm outside the scratchpad' "rm -rf $path"
+    refuses investigator '*' "rm -rf $path"
 done
-refuses investigator "a redirection to $scr/a*" "echo x > $scr/a*"
-refuses investigator 'curl writing outside the scratchpad' "curl -sL -o $scr/{a,b} https://example.com/a"
+refuses investigator "a redirection to $scr/a*" "echo x > '$scr/a*'"
+refuses investigator 'curl writing outside the scratchpad' "curl -sL -o '$scr/{a,b}' https://example.com/a"
 refused 'investigator, no scratchpad named' investigator 'mkdir outside the scratchpad' \
     "{\"agent_type\":\"investigator\",\"cwd\":\"C:/x\",\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"mkdir -p $scr/inv\"}}"
 for path in "$scr/inv" '/c/Users/someone/AppData/Local/Temp/claude/s/1/scratchpad/inv' \
@@ -614,7 +646,7 @@ for command in 'git grep -Osh x' 'git grep -nOsh x' 'git grep -n -O sh x' 'git g
     sub="${command#git }"
     refuses investigator "git ${sub%% *} writing out or running a tool" "$command"
 done
-for command in 'git grep -n x' 'git grep -l LOUIS_UPDATE_GOLDEN -- "*.cs"' 'git diff --exit-code' 'git status -uno' \
+for command in 'git grep -n x' "git grep -l LOUIS_UPDATE_GOLDEN -- '*.cs'" 'git diff --exit-code' 'git status -uno' \
     'git log --oneline --no-ext-diff' 'git branch'; do
     allows investigator "$command"
 done

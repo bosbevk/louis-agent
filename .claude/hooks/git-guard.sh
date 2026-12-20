@@ -15,10 +15,12 @@
 # worktree. After branch, tag, remote or config every word is checked against that subcommand's reading forms. A
 # command that runs gh, from Bash or gh.exe from PowerShell, passes only as a gh api GET that sends nothing or one of
 # gh's viewing and listing forms (check_gh, the read-only guard's too), so no agent merges. So the words judged are the
-# ones run, a command this guard reads may hold no carriage return, and a part that runs git or gh, a wrapper, find or
-# a shell no $ outside single quotes and no backquote's output, bar the command string a shell reads again. Every other
-# command, such as dotnet, passes. A PowerShell command that runs git is refused, since git is read from Bash, where this guard can
-# parse it.
+# ones run: a command that holds a $, a backquote, a brace or a backslash before a newline is read even when it doesn't
+# spell git or gh; a command this guard reads may hold no carriage return, backspace or form feed; every part's program
+# is a word as written, never one built by a $, a backquote or a $( ); and a part that runs git or gh, a wrapper, find
+# or a shell holds no $ outside single quotes and no backquote's output, bar the command string a shell reads again and
+# the words after a shell's literal -n. Every other command, such as dotnet, passes. A PowerShell command that runs git
+# is refused, since git is read from Bash, where this guard can parse it.
 #
 # The settings lock: for every agent but the software engineer, who changes the guards, the read-only guard's agents
 # too, beside the guard that refuses their writes, a command that names settings.json or settings.local.json, a guard's
@@ -92,7 +94,8 @@ while :; do
             n) command+=$'\n' ;;
             t) command+=$'\t' ;;
             r) command+=$'\r' ;;
-            b | f) command+=' ' ;;
+            b) command+=$'\b' ;;
+            f) command+=$'\f' ;;
             u)
                 # A letter below 128 is decoded, so g is still a g; anything above can't spell git.
                 hex="${rest:i+1:4}"
@@ -125,18 +128,25 @@ if [ "$tool" = PowerShell ] && [[ "${command,,}" =~ (^|[^a-z0-9_.-])git(\.exe)?(
     exit 2
 fi
 
-# A command that can't spell git, even split by quotes or backslashes, and names no gh, passes before any parsing.
+# A command that can't spell git, even split by quotes or backslashes, and names no gh, passes before any parsing,
+# unless it holds a $, a backquote, a brace or a backslash before a newline, any of which could build either name.
 gitish="g[\"'\\\\]*i[\"'\\\\]*t"
 ghish="(^|[^a-z0-9_.-])g[\"'\\\\]*h(\\.exe)?([^a-z0-9_.-]|\$)"
+builds='[$`{]'
 if [ "$tool" = PowerShell ]; then
     [[ "${command,,}" =~ $ghish ]] || exit 0
-elif ! [[ "${command,,}" =~ $gitish || "${command,,}" =~ $ghish ]] && [[ "$command" != *"\$'"* ]]; then
+elif ! [[ "${command,,}" =~ $gitish || "${command,,}" =~ $ghish || "$command" =~ $builds ]] &&
+    [[ "$command" != *$'\\\n'* ]]; then
     exit 0
 fi
 
-# A command this guard reads holds no carriage return, which bash keeps inside a word, so the words this guard would
-# split would not be bash's.
-[[ "$command" != *$'\r'* ]] || refuse "a carriage return, which bash reads as part of a word, not a break between words"
+# A command this guard reads holds no carriage return, backspace or form feed, which bash keeps inside a word, so the
+# words this guard would split would not be bash's.
+case "$command" in
+    *$'\r'*) refuse "a carriage return, which bash reads as part of a word, not a break between words" ;;
+    *$'\b'*) refuse "a backspace, which bash reads as part of a word, not a break between words" ;;
+    *$'\f'*) refuse "a form feed, which bash reads as part of a word, not a break between words" ;;
+esac
 
 # The reason a part is refused for a $ outside single quotes or a backquote: bash expands either before the program
 # sees it, so the words judged would not be the ones run.
@@ -161,6 +171,8 @@ tokenize() {
         if [ "$quote" != "'" ] && [[ "$c" = '$' || "$c${s:k+1:1}" = '\$' || "$c${s:k+1:1}" = '`$' ]]; then
             expanding=true
         fi
+        # Bash drops a backslash before a newline outside single quotes, joining the two lines' words.
+        if ! $ps && [ "$quote" != "'" ] && [ "$c${s:k+1:1}" = $'\\\n' ]; then k=$((k + 2)); continue; fi
         if [ "$quote" = "'" ]; then
             if [ "$c" = "'" ]; then quote=""; else word+="$c"; fi
         elif $ps && [ "$c" = '`' ]; then
@@ -362,6 +374,7 @@ check_segment() {
     done
     [ ${#w[@]} -gt 0 ] || return 0
     [[ "${w[0]}" != *'$'* ]] || refuse "a program named by a variable, ${w[0]}"
+    [ -n "${w[0]}" ] && ! ${m[0]} || refuse "a program named by a command's output${w[0]:+, ${w[0]}}"
     name_of "${w[0]}"
     case "$name" in
         git) check_git "${w[@]:1}"; if any_expanding; then refuse "$expands"; fi ;;
@@ -403,8 +416,12 @@ check_segment() {
                     queue+=("${w[@]:1}")
                 fi
             done
+            # A shell given a literal -n, as -n or -en, before any word with a $ only checks a script's syntax and
+            # runs none of it, as CI's parse of the guards does, so the words after it pass.
+            local checks=false
             for ((k = 1; k < ${#w[@]}; k++)); do
-                if ${m[k]} && [ $k -ne $string ]; then refuse "$expands"; fi
+                if ${m[k]} && [ $k -ne $string ] && ! $checks; then refuse "$expands"; fi
+                if ! ${m[k]} && [[ "${w[k]}" =~ ^-[A-Za-z]*n[A-Za-z]*$ && "${w[k]}" != *c* ]]; then checks=true; fi
             done ;;
         eval) queue+=("${w[*]:1}") ;;
         pwsh | powershell | cmd) queue+=("${w[*]:1}" "${w[@]:1}") ;;

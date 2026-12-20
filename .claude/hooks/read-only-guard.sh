@@ -10,8 +10,11 @@
 # These agents hold no Write or Edit, but a shell command can still write, so this guard judges every command before
 # it runs. A command passes only when each of its parts is a program on the read list below, named by its bare name and
 # never a path, used in a way that reads: a program that could write takes only the options listed for it, each spelt
-# whole. So the words judged are the ones run, a $ outside single quotes, which bash expands first, and a carriage
-# return, which bash keeps inside a word, are refused anywhere in the command. The one place they may write is strictly
+# whole. So the words judged are the ones run, outside single quotes a command may hold only letters, digits, spaces,
+# tabs, _ . / : = @ % + , -, the quotes and the operators this guard reads, and a backslash before one of those (inside
+# double quotes, only before a double quote): a $, which bash expands first, a brace, a glob, a tilde, a comment, a
+# backslash before a newline and any other character are refused, as is a carriage return, which bash keeps inside a
+# word, anywhere in the command. The one place they may write is strictly
 # under the scratchpad the call names in scratchpad_dir, for a page or a data sheet they download, by a path with
 # nothing in it the shell would expand. Beside reading, a narrow list: exactly git fetch origin main, for the
 # investigator and the reviewers; dotnet build and dotnet test with only the options that narrow or quieten them and a
@@ -99,6 +102,34 @@ heredoc="${command//<<</}"
 # says whether the word being read has a quote or a backslash in it. A $ is refused anywhere but inside single quotes,
 # escaped too: bash expands it before the program sees it, so the words judged here would not be the ones run.
 expands="a \$ outside single quotes, which bash expands before the program sees it"
+
+# Outside single quotes only the characters bash passes on as written may stand, so the words judged are the ones run:
+# a letter or a digit, a space or a tab, one of _ . / : = @ % + , -, and the quotes and operators this split reads
+# itself. Unquoted, a backslash may come before one of those, and a newline ends a command; inside double quotes, where
+# bash keeps a backslash before anything else, a backslash may come only before a double quote. Any other character,
+# such as a brace, a glob, a tilde, a comment or a backslash before a newline, which bash may rewrite, is refused.
+plain() { [[ "$1" == [A-Za-z0-9_./:=@%+,-] || "$1" = ' ' || "$1" = $'\t' ]]; }
+read_here() { [[ "$1" == [\;\|\&\<\>\(\)\"\'] ]]; }
+character_name() {
+    case "$1" in
+        '') named="the end of the command" ;;
+        $'\n') named="a newline" ;;
+        *) named="the character $1" ;;
+    esac
+}
+check_character() {
+    local c="$1" next="$2"
+    if [ "$c" = '\' ]; then
+        if [ "$quote" = '"' ] && [ "$next" = '"' ]; then return 0; fi
+        if [ "$quote" != '"' ] && { plain "$next" || read_here "$next"; }; then return 0; fi
+        character_name "$next"
+        refuse "a backslash before $named outside single quotes, which bash may rewrite before the program sees it"
+    fi
+    if plain "$c" || read_here "$c"; then return 0; fi
+    if [ "$quote" != '"' ] && [ "$c" = $'\n' ]; then return 0; fi
+    character_name "$c"
+    refuse "$named outside single quotes, which bash may rewrite before the program sees it"
+}
 tokens=()
 kinds=()
 word=""
@@ -110,7 +141,10 @@ i=0
 flush() { if $have; then tokens+=("$word"); kinds+=(w); fi; word=""; have=false; quoted=false; }
 while [ $i -lt $n ]; do
     c="${command:i:1}"
-    if [ "$quote" != "'" ] && [[ "$c" = '$' || "$c${command:i+1:1}" = '\$' ]]; then refuse "$expands"; fi
+    if [ "$quote" != "'" ]; then
+        if [[ "$c" = '$' || "$c${command:i+1:1}" = '\$' ]]; then refuse "$expands"; fi
+        check_character "$c" "${command:i+1:1}"
+    fi
     if [ "$quote" = "'" ]; then
         if [ "$c" = "'" ]; then quote=""; else word+="$c"; fi
     elif [ "$quote" = '"' ]; then
@@ -569,7 +603,7 @@ check_segment() {
     case "$p" in
         # Programs with no option that writes a file or runs another program.
         cat | head | tail | grep | egrep | fgrep | ls | wc | cut | tr | nl | column | diff | cmp | comm | stat | \
-            basename | dirname | realpath | pwd | echo | true | false | test | '[' | which | type | fold | \
+            basename | dirname | realpath | pwd | echo | true | false | test | which | type | fold | \
             sha256sum | md5sum | od | strings | cd | jq) return 0 ;;
         # printf -v sets a variable, such as PATH for the next part of the line.
         printf) [[ "${a[0]:-}" != -v* ]] || refuse "printf ${a[0]}" ;;

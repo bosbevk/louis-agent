@@ -374,6 +374,32 @@ refuses technical-writer "$expanding" 'gh api `echo -XPUT` repos/a/b/pulls/1/mer
 allows technical-writer 'echo `git rev-parse HEAD`'
 allows technical-writer 'echo "`git rev-parse HEAD`"'
 
+# A part's program is a word as written: one built by a $, a backquote or a $( ) could be git or gh, so it is refused,
+# and a command holding a $, a backquote, a brace or a backslash before a newline is read whole, never passed on its
+# look. A part that runs something else passes.
+while IFS='|' read -r reason command; do
+    refuses technical-writer "$reason" "$command"
+done <<'CASES'
+a program named by a command's output|"$(echo git)" commit -m x
+a program named by a command's output|`echo gh` pr merge 1
+a program named by a command's output|`echo git` commit -m x
+a program named by a command's output, g|g`echo it` commit -m x
+a program named by a variable, g${Z}it|g${Z}it commit -m x
+a program named by a variable, gi$@t|gi$@t push
+CASES
+refuses technical-writer 'git commit' $'gi\\\nt commit -m x'
+refuses technical-writer 'git commit' $'echo x; "gi\\\nt" commit -m x'
+allows technical-writer 'x=$(git rev-parse HEAD); echo $x'
+allows technical-writer 'echo {a,b} && git status'
+allows technical-writer 'echo $HOME'
+
+# A backspace or a form feed is part of a word to bash, as a carriage return is, so a command this guard reads holds
+# neither.
+refuses_raw technical-writer 'a backspace, which bash reads as part of a word, not a break between words' \
+    '{"agent_type":"technical-writer","tool_name":"Bash","tool_input":{"command":"git branch x\b--list"}}'
+refuses_raw technical-writer 'a form feed, which bash reads as part of a word, not a break between words' \
+    '{"agent_type":"technical-writer","tool_name":"Bash","tool_input":{"command":"git branch x\f--list"}}'
+
 # Bash reads a carriage return as a letter of a word, not a break between words, so this guard would judge other words
 # than bash runs: a carriage return is refused anywhere in a command it reads.
 refuses technical-writer 'a carriage return, which bash reads as part of a word, not a break between words' \
@@ -397,11 +423,12 @@ done
 
 # A shell's words are read again only where it runs them: for bash, sh, zsh and dash the first word that isn't an
 # option after a cluster that holds c, and every word when none is found, for eval all its words as one command, and
-# for pwsh, powershell and cmd all its words as one command and each alone. A script a shell only checks, named by a
-# variable, is a $ outside single quotes, which could expand to -c, so it is refused in a command that runs git, and
-# passes in one that names no git, such as CI's parse of the guards.
-refuses software-engineer "$expanding" 'for script in a.sh; do bash -n "$script"; done; git diff --stat'
+# for pwsh, powershell and cmd all its words as one command and each alone. A script a shell only checks with a literal
+# -n, named by a variable as CI's parse of the guards names it, passes; without the -n, a word with a $ could expand to
+# -c and is refused.
+allows software-engineer 'for script in a.sh; do bash -n "$script"; done; git diff --stat'
 allows software-engineer 'for script in a.sh; do bash -n "$script"; done'
+refuses software-engineer "$expanding" 'for script in a.sh; do bash "$script"; done; git diff --stat'
 for command in 'bash -ec "git commit -m x"' 'bash -o pipefail -c "git commit -m x"' 'eval "git commit -m x"' \
     'eval git commit -m x' 'bash -c -- "git commit -m x"' 'bash -c -e "git commit -m x"' \
     'bash -c -o pipefail "git commit -m x"' 'bash -c --norc "git commit -m x"' 'bash -c --rcfile x "git commit -m x"' \
