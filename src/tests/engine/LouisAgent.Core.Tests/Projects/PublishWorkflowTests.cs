@@ -1,22 +1,22 @@
 namespace LouisAgent.Core.Tests.Projects;
 
 /// <summary>
-/// F166.2: the workflow that publishes the framework's packages. A version tag starts it and nothing else does; it
-/// sees the history MinVer needs, packs the projects the commit's tags name and never the whole solution, and pushes
-/// to GitHub Packages with the run's own token (Louis's picks C, A and the updated A).
+/// The workflow that publishes the framework's packages. A version tag starts it and nothing else does; it sees the
+/// history MinVer needs, packs the projects the commit's tags name and never the whole solution, and pushes to GitHub
+/// Packages with the run's own token.
 /// </summary>
-/// <remarks>
-/// Plain string checks on the file's lines, as <c>DeployWorkflowTests</c> holds the deploy (ADR 0057).
-/// </remarks>
+/// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0057-regex-is-the-last-option.md">ADR 0057: regex is the last option</seealso>
 public class PublishWorkflowTests
 {
     /// <summary>The workflow's file.</summary>
     private static readonly string WorkflowPath =
         Path.Combine(TestPaths.RepoRoot, ".github/workflows/publish-packages.yml");
 
-    /// <summary>Its lines, trimmed; none when the file isn't there, so each test fails on what it holds.</summary>
-    private static List<string> Lines() =>
-        File.Exists(WorkflowPath) ? [.. File.ReadAllLines(WorkflowPath).Select(line => line.Trim())] : [];
+    /// <summary>Its lines as written; none when the file isn't there, so each test fails on what it holds.</summary>
+    private static string[] RawLines() => File.Exists(WorkflowPath) ? File.ReadAllLines(WorkflowPath) : [];
+
+    /// <summary>Its lines, trimmed.</summary>
+    private static List<string> Lines() => [.. RawLines().Select(line => line.Trim())];
 
     /// <summary>A package's tag starts it, and no branch, pull request or button does.</summary>
     [Test]
@@ -74,7 +74,8 @@ public class PublishWorkflowTests
     public void TheAuditCoverage_RunsBeforeTheFirstPack()
     {
         var lines = Lines();
-        int coverage = lines.FindIndex(line => line.StartsWith("dotnet test") && line.Contains("Category=AuditCoverage"));
+        int coverage = lines.FindIndex(line =>
+            line.StartsWith("dotnet test") && line.Contains("Category=AuditCoverage"));
         int pack = lines.FindIndex(line => line.StartsWith("dotnet pack"));
 
         Assert.Multiple(() =>
@@ -95,7 +96,8 @@ public class PublishWorkflowTests
         var lines = Lines();
         string? command = lines.Find(line => line.StartsWith("dotnet test") && line.Contains("Category="));
         string category = command?.Split("Category=")[1].Split('"')[0] ?? "";
-        int error = lines.FindIndex(line => line.Contains("::error::No audit-coverage test ran; the filter matches nothing."));
+        int error = lines.FindIndex(line =>
+            line.Contains("::error::No audit-coverage test ran; the filter matches nothing."));
 
         Assert.Multiple(() =>
         {
@@ -129,12 +131,15 @@ public class PublishWorkflowTests
         });
     }
 
-    /// <summary>Every checkout drops the token from the repository's config; no later step pushes or fetches by it.</summary>
+    /// <summary>
+    /// Every checkout drops the token from the repository's config; no later step pushes or fetches by it.
+    /// </summary>
     [Test]
     public void EveryCheckout_KeepsNoCredentials()
     {
         var lines = Lines();
-        var checkouts = lines.Select((line, index) => (line, index)).Where(item => item.line.Contains("actions/checkout")).ToList();
+        var checkouts = lines.Select((line, index) => (line, index))
+            .Where(item => item.line.Contains("actions/checkout")).ToList();
 
         Assert.That(checkouts, Has.Count.EqualTo(2));
         foreach (var (_, index) in checkouts)
@@ -147,15 +152,21 @@ public class PublishWorkflowTests
     /// <summary>A job's trimmed lines: the ones under its two-space key, up to the next job's.</summary>
     private static List<string> JobLines(string job)
     {
-        var raw = File.Exists(WorkflowPath) ? File.ReadAllLines(WorkflowPath) : [];
-        return [.. raw.SkipWhile(line => line != $"  {job}:")
-            .Skip(1).TakeWhile(line => !(line.StartsWith("  ") && !line.StartsWith("   ") && line.Trim() != ""))
-            .Select(line => line.Trim())];
+        return
+        [
+            .. RawLines().SkipWhile(line => line != $"  {job}:")
+                .Skip(1).TakeWhile(line => !IsJobKey(line))
+                .Select(line => line.Trim())
+        ];
     }
+
+    /// <summary>A job's own key line: indented two spaces under <c>jobs:</c>, and no deeper.</summary>
+    private static bool IsJobKey(string line) =>
+        line.StartsWith("  ") && !line.StartsWith("   ") && line.Trim() != "";
 
     /// <summary>
     /// Before anything is pushed, every framework package a packed one depends on is in the same batch or already on
-    /// the feed at the version it names; one that is neither stops the run (Louis's updated pick A, the guard).
+    /// the feed at the version it names; one that is neither stops the run.
     /// </summary>
     [Test]
     public void TheGuard_ChecksEachFrameworkDependency_BeforeThePush()
@@ -171,6 +182,35 @@ public class PublishWorkflowTests
             Assert.That(lines, Has.Some.Contains("out/$name.$version.nupkg"), "a package of the same batch counts");
             Assert.That(lines, Has.Some.Contains("users/bosbevk/packages/nuget/$name/versions"), "so does the feed");
             Assert.That(lines, Has.Some.Contains("exit 1"));
+        });
+    }
+
+    /// <summary>
+    /// Its last job, once the publish has passed, runs the Consume packages check on the engine and the test helpers
+    /// as they now stand: each one's tag on this commit, or else its newest before it. The check may only read.
+    /// </summary>
+    [Test]
+    public void AfterThePublish_TheEngineAndItsHelpers_AreProvedFromOutside()
+    {
+        var raw = RawLines();
+        var publish = JobLines("publish");
+        var consume = JobLines("consume");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(Array.IndexOf(raw, "  consume:"), Is.GreaterThan(Array.IndexOf(raw, "  publish:")),
+                "the check comes after the publish");
+            Assert.That(raw.LastOrDefault(IsJobKey), Is.EqualTo("  consume:"), "the check is the last job");
+            Assert.That(consume, Does.Contain("needs: publish"));
+            Assert.That(consume, Does.Contain("uses: ./.github/workflows/consume-packages.yml"));
+            Assert.That(consume, Does.Contain("version: ${{ needs.publish.outputs.core-version }}"));
+            Assert.That(consume, Does.Contain("testing-version: ${{ needs.publish.outputs.testing-version }}"));
+            Assert.That(consume, Does.Contain("contents: read").And.Contain("packages: read"));
+            Assert.That(consume, Has.None.Contains("write"), "the check may only read");
+            Assert.That(publish, Does.Contain("core-version: ${{ steps.versions.outputs.core }}"));
+            Assert.That(publish, Does.Contain("testing-version: ${{ steps.versions.outputs.testing }}"));
+            Assert.That(publish, Has.Some.Contains("git tag --points-at HEAD --list \"$1-*\""), "this commit's tag");
+            Assert.That(publish, Has.Some.Contains("--merged HEAD --sort=-v:refname"), "or the newest before it");
         });
     }
 }

@@ -1,8 +1,9 @@
 # Proves the framework works from its published packages: a project outside this repository knows only GitHub Packages
 # and nuget.org, restores the engine and the test helpers with nothing but this run's own token, and runs an agent on
-# the fake chat client. It is what a product on the framework, such as Puls in its own repository, does to get it. Run
-# it by hand from the Actions tab after a release; it also runs on a pull request that changes this file, so a change
-# to it is proved before it merges.
+# the fake chat client. It is what a product on the framework, such as Puls in its own repository, does to get it. The
+# Publish packages workflow calls it as its last job, with the versions that stand after each release; it can also be
+# run by hand from the Actions tab. No pull request starts it, since the versions it restores exist only once a
+# release is tagged: LouisAgent.Packages.IntegrationTests builds its program against the code on every pull request.
 name: Consume packages
 
 on:
@@ -15,9 +16,16 @@ on:
       testing-version:
         description: The test helpers' version to restore (LouisAgent.Testing)
         default: 0.4.0
-  pull_request:
-    paths:
-      - '.github/workflows/consume-packages.yml'
+  workflow_call:
+    inputs:
+      version:
+        description: The engine's version to restore (LouisAgent.Core)
+        required: true
+        type: string
+      testing-version:
+        description: The test helpers' version to restore (LouisAgent.Testing)
+        required: true
+        type: string
 
 # Reading packages, nothing else: no write, and no secret but the run's own token.
 permissions:
@@ -33,13 +41,19 @@ jobs:
           dotnet-version: 11.0.x
 
       # A folder outside any checkout: the project sees no Directory.Build.props and no project of the framework's.
-      # LouisAgent.Packages.IntegrationTests builds and runs this same Program.cs, read from this file, against today's
-      # code on every pull request, so it can't fall behind the engine. A pull request runs at the defaults.
+      # LouisAgent.Packages.IntegrationTests builds and runs this same Program.cs against today's code on every pull
+      # request, so it can't fall behind the engine: it reads the lines between `cat > Program.cs <<'EOF'` and the EOF
+      # that closes it, so those two lines keep their words.
+      # The inputs reach the script only through env, and each must be a version, nothing more, before it is written.
       - name: Write a project that knows only the feed
         env:
-          VERSION: ${{ inputs.version || '0.3.0' }}
-          TESTING_VERSION: ${{ inputs.testing-version || '0.4.0' }}
+          VERSION: ${{ inputs.version }}
+          TESTING_VERSION: ${{ inputs.testing-version }}
         run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] ||
+            { echo "::error::version is not a version such as 0.3.0"; exit 1; }
+          [[ "$TESTING_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] ||
+            { echo "::error::testing-version is not a version such as 0.4.0"; exit 1; }
           mkdir -p "$RUNNER_TEMP/consumer" && cd "$RUNNER_TEMP/consumer"
           cat > Consumer.csproj <<EOF
           <Project Sdk="Microsoft.NET.Sdk">
