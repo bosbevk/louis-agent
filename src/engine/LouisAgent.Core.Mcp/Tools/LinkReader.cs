@@ -8,15 +8,15 @@ using LouisAgent.Abstractions.Tools.Outcomes;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Mcp.Connecting;
 using LouisAgent.Core.Mcp.Connecting.Acceptance;
+using LouisAgent.Core.Mcp.Links;
 using LouisAgent.Core.Mcp.Messages;
 using LouisAgent.Core.Mcp.Messages.Holes.Failures;
 using LouisAgent.Core.Mcp.Messages.Holes.Links.Reader;
-using LouisAgent.Core.Mcp.Tools;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Logging;
 using ModelContextProtocol.Protocol;
 
-namespace LouisAgent.Core.Mcp.Links;
+namespace LouisAgent.Core.Mcp.Tools;
 
 /// <summary>
 /// A server's read tool: it reads what a link from one of the server's tools points to, by the handle the model was

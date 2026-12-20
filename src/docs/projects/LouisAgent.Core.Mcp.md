@@ -282,9 +282,16 @@ kind is left out as it always was. A sound is always left out.
 | `Connecting/` | `ServerConnection`, the handler that keeps to one address, the reply's cap, the one send, and a read's "not found" |
 | `Connecting/Clients/` | The client the callers share, and the ones that are still ending |
 | `Connecting/Acceptance/` | The question each call and read asks first: are the server's tools still the accepted ones |
-| `Links/` | `ServerLinkBook` and `ChatLinks` (each chat's links), `ServerLink` (one link and its handle), `LinkReader` (the read tool), `LinkContents` (what a read gives the model), `ServerFile` (a file's kind and its first bytes) |
-| `Tools/` | `ServerTool`, its effect, its answer, the files a reading server's answer keeps (`AnswerFiles`), and its failures |
+| `Links/` | `ServerLinkBook` and `ChatLinks` (each chat's links), `ServerLink` (one link and its handle), `LinkContents` (what a read gives the model), `AnswerFiles` (the files a reading server's answer keeps), `ServerFile` (a file's kind and its first bytes) |
+| `Tools/` | `ServerTool` and `LinkReader` (the read tool), a tool's effect, its answer, and its failures |
 | `Messages/` | Every text: errors and reasons, log lines, and what the model reads |
+
+The folders run one way, from the bottom up, and each may use only the ones below it: `Messages/` may use nothing of
+the project, `Config/`, `Connecting/` and `Links/` only the texts, `Tools/` the three below it and the texts,
+`Listing/` the tools and everything below them, and the root any of them. Two folders on the same level never use
+each other, so the read tool, being a tool, sits with `ServerTool`, and the files an answer keeps sit with the links
+they are named by. A folder below may still read the root's settings types, which it
+reaches from its own namespace. `McpLayersTests`, in core's tests, holds the order.
 
 A product uses `AddMcpServers()`, the three settings classes, `ServerToolName` and `ServerToolsHash`. The message texts
 are public too.

@@ -8,10 +8,10 @@ using LouisAgent.Core.Mcp.Connecting;
 using LouisAgent.Core.Mcp.Connecting.Acceptance;
 using LouisAgent.Core.Mcp.Links;
 using LouisAgent.Core.Mcp.Listing;
+using LouisAgent.Core.Mcp.Tests.Links;
 using LouisAgent.Core.Mcp.Tests.Servers;
 using LouisAgent.Core.Mcp.Tests.Servers.Acceptance;
 using LouisAgent.Core.Mcp.Tests.Servers.Resources;
-using LouisAgent.Core.Mcp.Tests.Tools;
 using LouisAgent.Core.Mcp.Tools;
 using LouisAgent.Core.Sessions.Files;
 using LouisAgent.Testing.Logging;
@@ -22,7 +22,7 @@ using ModelContextProtocol;
 using ModelContextProtocol.Protocol;
 using ToolCall = LouisAgent.Core.Mcp.Tests.Tools.AgentOnAServer.ToolCall;
 
-namespace LouisAgent.Core.Mcp.Tests.Links;
+namespace LouisAgent.Core.Mcp.Tests.Tools.Reads;
 
 /// <summary>
 /// A server's read tool, in a chat: it reads only a link the server's tool gave this chat, by its handle, once and from

@@ -65,6 +65,31 @@ public sealed record CodeFile(
         };
     }
 
+    /// <summary>
+    /// Reads every C# file of a project's folder, each by its path inside it, its build output left out.
+    /// </summary>
+    public static IReadOnlyList<CodeFile> ReadAll(string projectFolder) =>
+        Directory.EnumerateFiles(projectFolder, "*.cs", SearchOption.AllDirectories)
+            .Select(path => Path.GetRelativePath(projectFolder, path).Replace('\\', '/'))
+            .Where(file => !file.StartsWith("bin/", StringComparison.Ordinal) &&
+                           !file.StartsWith("obj/", StringComparison.Ordinal))
+            .Order(StringComparer.Ordinal)
+            .Select(file => Parse(File.ReadAllText(Path.Combine(projectFolder, file)), file))
+            .ToList();
+
+    /// <summary>
+    /// Each folder of a project the file reaches, once, by the first dependency that reaches it, its project's usings
+    /// counted too. A name counts only when that project is the engine project that owns it.
+    /// </summary>
+    public IEnumerable<(string Folder, Dependency Dependency)> FindFoldersReached(string root,
+        IEnumerable<Dependency> projectUsings, EngineNamespaces owners) =>
+        Dependencies.Concat(projectUsings)
+            .Where(dependency => owners.OwnerOf(dependency.Target) == root)
+            .Select(dependency => (Folder: dependency.FolderUnder(root), Dependency: dependency))
+            .Where(reach => reach.Folder is not null)
+            .Select(reach => (Folder: reach.Folder!, reach.Dependency))
+            .DistinctBy(reach => reach.Folder);
+
     /// <summary>What one tree of the file holds.</summary>
     private static CodeFile Read(CompilationUnitSyntax root, string where)
     {
