@@ -4,8 +4,8 @@ namespace LouisAgent.Core.Mcp;
 
 /// <summary>
 /// One server a host names: where it is, whether its word about its tools is trusted, which of its tools the agent
-/// may have, the hash a person copied to say they read them, and an optional built-in skill that tells the agent how
-/// to use them.
+/// may have, the hash a person copied to say they read them, whether the agent may read the links its tools give, and
+/// an optional built-in skill that tells the agent how to use them.
 /// </summary>
 /// <seealso href="https://learn.microsoft.com/dotnet/core/extensions/options">Options pattern in .NET</seealso>
 public sealed class McpServerOptions
@@ -29,6 +29,9 @@ public sealed class McpServerOptions
         get;
         set => field = SettingText.Given(value);
     }
+
+    /// <summary>Whether the agent may read the links this server's tools give, with a tool for it.</summary>
+    public bool ReadsLinks { get; set; }
 
     /// <summary>The built-in skill that tells the agent how to use this server's tools, if any.</summary>
     public string? Skill

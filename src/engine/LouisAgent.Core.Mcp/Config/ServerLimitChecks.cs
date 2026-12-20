@@ -27,6 +27,8 @@ internal static class ServerLimitChecks
         NotAboveZero(failures, nameof(McpServerLimits.AskAgainEvery), limits.AskAgainEvery);
         NotAboveZero(failures, nameof(McpServerLimits.ListAgainEvery), limits.ListAgainEvery);
         NotAboveZero(failures, nameof(McpServerLimits.ReplyBytes), limits.ReplyBytes);
+        NotAboveZero(failures, nameof(McpServerLimits.LinksKept), limits.LinksKept);
+        NotAboveZero(failures, nameof(McpServerLimits.LinksLastFor), limits.LinksLastFor);
 
         TooLong(failures, nameof(McpServerLimits.ConnectTimeout), limits.ConnectTimeout);
         TooLong(failures, nameof(McpServerLimits.ListTimeout), limits.ListTimeout);

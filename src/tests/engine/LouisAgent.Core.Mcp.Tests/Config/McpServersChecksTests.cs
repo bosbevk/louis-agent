@@ -189,6 +189,63 @@ public class McpServersChecksTests
         });
     }
 
+    /// <summary>
+    /// A tool the settings name read_link is refused when the server reads links, naming its key, since its reader
+    /// takes that name; with links off, the name is free.
+    /// </summary>
+    [Test]
+    public void AToolNamedReadLink_IsRefused_OnlyWhenTheServerReadsLinks()
+    {
+        List<string> reading = Refusals(Settings(Good(server =>
+        {
+            server.ReadsLinks = true;
+            server.Tools = ["look", "read_link"];
+        })));
+        List<string> notReading = Refusals(Settings(Good(server => server.Tools = ["look", "read_link"])));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(reading, Has.One.Contains($"{Gate("Tools:1")} names the tool read_link")
+                .And.Contains("gate_read_link"));
+            Assert.That(notReading, Is.Empty);
+        });
+    }
+
+    /// <summary>A reader whose composed name a provider refuses is refused when links are read, naming its key.</summary>
+    [Test]
+    public void AReaderNameAProviderRefuses_IsRefused_NamingTheReadsLinksKey()
+    {
+        var tooLongForTheReader = new string('a', ServerToolName.LongestName - "_read_link".Length + 1);
+        var settings = new McpServersOptions
+        {
+            Servers = new Dictionary<string, McpServerOptions>
+            {
+                [tooLongForTheReader] = Good(server => server.ReadsLinks = true)
+            }
+        };
+
+        Assert.That(Refusals(settings),
+            Has.One.Contains(
+                $"{McpServersOptions.KeyOf(tooLongForTheReader, nameof(McpServerOptions.ReadsLinks))} makes the tool name"));
+    }
+
+    /// <summary>A link limit at zero or below is refused, naming the limit's key.</summary>
+    [TestCase(nameof(McpServerLimits.LinksKept))]
+    [TestCase(nameof(McpServerLimits.LinksLastFor))]
+    public void ALinkLimitAtZeroOrBelow_IsRefused_NamingItsKey(string limit)
+    {
+        foreach (int amount in new[] { 0, -1 })
+        {
+            object value = limit == nameof(McpServerLimits.LinksKept) ? amount : TimeSpan.FromMinutes(amount);
+            var limits = new McpServerLimits();
+            typeof(McpServerLimits).GetProperty(limit)!.SetValue(limits, value);
+
+            Assert.That(Refusals(Settings(Good()), limits),
+                Has.One.Contains($"{McpServerLimits.Section}:{limit} is {value}, which is not above zero"),
+                $"{limit} at {value}");
+        }
+    }
+
     /// <summary>A limit at zero or below is refused, naming the limit's key.</summary>
     [TestCase(nameof(McpServerLimits.ConnectTimeout))]
     [TestCase(nameof(McpServerLimits.CallTimeout))]

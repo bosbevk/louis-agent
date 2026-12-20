@@ -70,6 +70,12 @@ public enum McpServersErrorMessage
     ToolNameRefused,
 
     [Description("""
+        {Key} names the tool {Tool}, which is the name the tool that reads this server's links takes as {Reader}: leave it out of the list, or set ReadsLinks to false
+        """)]
+    [Holes(typeof(ReaderNameTakenHoles))]
+    ReaderNameTaken,
+
+    [Description("""
         {Key} names the guide {Skill}, which no prompt of this host holds: it is the file {File}, among a product's prompts or core's own
         """)]
     [Holes(typeof(SkillNotFoundHoles))]

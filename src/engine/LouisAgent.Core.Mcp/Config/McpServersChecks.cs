@@ -39,7 +39,7 @@ internal sealed class McpServersChecks(IOptions<McpServerLimits> limits) : IVali
         }
 
         failures.AddRange(ServerAddressChecks.FindFailures(server, settings.Address));
-        failures.AddRange(ServerToolChecks.FindFailures(server, settings.Tools));
+        failures.AddRange(ServerToolChecks.FindFailures(server, settings));
         return failures;
     }
 }

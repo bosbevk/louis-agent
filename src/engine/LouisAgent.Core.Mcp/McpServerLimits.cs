@@ -33,4 +33,10 @@ public sealed class McpServerLimits
 
     /// <summary>The most bytes one reply from a server may hold: 1 MB.</summary>
     public long ReplyBytes { get; set; } = ByteSize.Megabyte;
+
+    /// <summary>The most links of a server one chat keeps to read; a newer one pushes out the oldest.</summary>
+    public int LinksKept { get; set; } = 64;
+
+    /// <summary>How long a link is kept to be read before it is forgotten.</summary>
+    public TimeSpan LinksLastFor { get; set; } = TimeSpan.FromMinutes(15);
 }

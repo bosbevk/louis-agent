@@ -54,8 +54,15 @@ internal sealed class McpServersPack : IAgentPack
     /// </summary>
     private PackToolset ToolsetOf(string server, McpServerOptions settings) =>
         new(server, Description, settings.Skill, MissingSettings: _ => [], CreateTools: _ => ToolsOf(server),
-            ToolNames: [.. settings.Tools.Select(tool => ServerToolName.Of(server, tool))],
+            ToolNames: [.. NamesOf(server, settings)],
             Reason: _ => ReasonOf(server));
+
+    /// <summary>The names of the tools this server has: those the settings name, and its link reader when it reads links.</summary>
+    private static IEnumerable<string> NamesOf(string server, McpServerOptions settings)
+    {
+        var named = settings.Tools.Select(tool => ServerToolName.Of(server, tool));
+        return settings.ReadsLinks ? named.Append(ServerToolName.LinkReaderOf(server)) : named;
+    }
 
     /// <summary>Why this server is off, a word about it while it stays, or nothing.</summary>
     private ToolsetReason? ReasonOf(string server) =>

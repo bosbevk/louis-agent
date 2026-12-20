@@ -20,6 +20,24 @@ public class McpServerLimitsTests
         });
     }
 
+    /// <summary>A chat keeps 64 links of a server, each for 15 minutes.</summary>
+    [Test]
+    public void TheLinkLimits_Are64Links_For15Minutes()
+    {
+        var limits = new McpServerLimits();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(limits.LinksKept, Is.EqualTo(64));
+            Assert.That(limits.LinksLastFor, Is.EqualTo(TimeSpan.FromMinutes(15)));
+        });
+    }
+
+    /// <summary>A server's links are read only when its settings say so.</summary>
+    [Test]
+    public void AServer_ReadsNoLinks_UnlessItsSettingsSay() =>
+        Assert.That(new McpServerOptions().ReadsLinks, Is.False);
+
     /// <summary>The limits sit in the host's servers section.</summary>
     [Test]
     public void TheLimits_SitInTheServersSection() =>

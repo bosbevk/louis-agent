@@ -16,8 +16,14 @@ public static class ServerToolName
     /// <summary>The character that ends the server's name and begins the tool's own.</summary>
     private const char Separator = '_';
 
+    /// <summary>The tool's own name that reads a server's links, the one name a server's own tool may not take.</summary>
+    public const string LinkReaderTool = "read_link";
+
     /// <summary>The name the model sees for this server's tool, as <c>gate_look</c>.</summary>
     public static string Of(string server, string tool) => $"{server}{Separator}{tool}";
+
+    /// <summary>The name the model sees for the tool that reads this server's links.</summary>
+    public static string LinkReaderOf(string server) => Of(server, LinkReaderTool);
 
     /// <summary>Whether a model's provider takes this tool name: letters, digits, dashes and underscores, up to 64.</summary>
     public static bool IsAccepted(string name) =>
