@@ -40,7 +40,7 @@ public class McpLayersTests
         var engine = EngineNamespaces.From(Path.Combine(TestPaths.RepoRoot, "src", "engine"));
         var usings = ProjectFile.For(Path.Combine(McpPath, "LouisAgent.Core.Mcp.csproj")).Usings.ToList();
 
-        var found = McpCode().SelectMany(code => Layers.BreaksOf(code, usings, engine)).ToList();
+        var found = CodeFile.ReadAll(McpPath).SelectMany(code => Layers.FindBreaks(code, usings, engine)).ToList();
 
         Assert.That(found, Is.Empty, $"Core.Mcp's folders run one way:\n{string.Join("\n", found)}");
     }
@@ -70,7 +70,7 @@ public class McpLayersTests
             public sealed class Sample;
             """, "Links/Sample.cs");
 
-        Assert.That(Layers.BreaksOf(code, [], CoreAndMcp),
+        Assert.That(Layers.FindBreaks(code, [], CoreAndMcp),
             Is.EqualTo(new[]
             {
                 "Links/Sample.cs: Links (layer 1) uses Connecting (layer 1), Using LouisAgent.Core.Mcp.Connecting"
@@ -91,7 +91,7 @@ public class McpLayersTests
               }
               """, "Config/Sample.cs");
 
-        Assert.That(Layers.BreaksOf(code, [], CoreAndMcp),
+        Assert.That(Layers.FindBreaks(code, [], CoreAndMcp),
             Is.EqualTo(new[]
             {
                 $"Config/Sample.cs: Config (layer 1) uses Tools (layer 2), QualifiedName {WrittenOut}"
@@ -107,7 +107,7 @@ public class McpLayersTests
         Dependency[] projectUsings =
             [new("LouisAgent.Core.Mcp.Listing", DependencyKind.ProjectUsing, "LouisAgent.Core.Mcp.csproj:9")];
 
-        Assert.That(Layers.BreaksOf(code, projectUsings, CoreAndMcp),
+        Assert.That(Layers.FindBreaks(code, projectUsings, CoreAndMcp),
             Is.EqualTo(new[]
             {
                 "Config/Sample.cs: Config (layer 1) uses Listing (layer 3), ProjectUsing LouisAgent.Core.Mcp.Listing"
@@ -130,7 +130,7 @@ public class McpLayersTests
             public sealed class Sample;
             """, "Messages/Sample.cs");
 
-        Assert.That(Layers.BreaksOf(code, [], CoreAndMcp), Is.Empty);
+        Assert.That(Layers.FindBreaks(code, [], CoreAndMcp), Is.Empty);
     }
 
     /// <summary>A subfolder that uses its parent stays in its own concern, so it breaks nothing.</summary>
@@ -146,16 +146,8 @@ public class McpLayersTests
             public sealed class Sample;
             """, "Connecting/Clients/Sample.cs");
 
-        Assert.That(Layers.BreaksOf(code, [], CoreAndMcp), Is.Empty);
+        Assert.That(Layers.FindBreaks(code, [], CoreAndMcp), Is.Empty);
     }
-
-    /// <summary>Every C# file of Core.Mcp, by its path inside the project.</summary>
-    private static IEnumerable<CodeFile> McpCode() =>
-        Directory.EnumerateFiles(McpPath, "*.cs", SearchOption.AllDirectories)
-            .Select(path => Path.GetRelativePath(McpPath, path).Replace('\\', '/'))
-            .Where(file => !file.StartsWith("bin/") && !file.StartsWith("obj/"))
-            .Order(StringComparer.Ordinal)
-            .Select(file => CodeFile.Parse(File.ReadAllText(Path.Combine(McpPath, file)), file));
 
     /// <summary>Where Core.Mcp's source is.</summary>
     private static string McpPath => Path.Combine(TestPaths.RepoRoot, "src", "engine", "LouisAgent.Core.Mcp");

@@ -53,7 +53,7 @@ public partial class ArchitectureTests
     [Test]
     public void NoViolations_BeyondThePendingList()
     {
-        List<string> unexpected = Violations().Where(v => !Pending.Contains(v)).ToList();
+        List<string> unexpected = FindViolations().Where(v => !Pending.Contains(v)).ToList();
 
         Assert.That(unexpected, Is.Empty,
             $"Layout violations (src/docs/CLAUDE.md, Project layout):\n{string.Join("\n", unexpected)}");
@@ -63,7 +63,7 @@ public partial class ArchitectureTests
     [Test]
     public void ThePendingList_OnlyHoldsRealViolations()
     {
-        HashSet<string> current = Violations().ToHashSet();
+        HashSet<string> current = FindViolations().ToHashSet();
         List<string> fixedAlready = Pending.Where(p => !current.Contains(p)).ToList();
 
         Assert.That(fixedAlready, Is.Empty,
@@ -87,7 +87,7 @@ public partial class ArchitectureTests
             public sealed class Sample;
             """, "Agent/Sample.cs");
 
-        Assert.That(NamespaceBreaks(code),
+        Assert.That(FindNamespaceBreaks(code),
             Is.EqualTo(new[] { "Agent/Sample.cs: namespace LouisAgent.Core.Hosting, expected LouisAgent.Core.Agent" }));
     }
 
@@ -111,7 +111,7 @@ public partial class ArchitectureTests
             }
             """, "Agent/Sample.cs");
 
-        Assert.That(NamespaceBreaks(code),
+        Assert.That(FindNamespaceBreaks(code),
             Is.EqualTo(new[] { "Agent/Sample.cs: namespace LouisAgent.Core.Hosting, expected LouisAgent.Core.Agent" }));
     }
 
@@ -135,7 +135,7 @@ public partial class ArchitectureTests
             }
             """, "Hosting/Agent/Sample.cs");
 
-        Assert.That(NamespaceBreaks(code),
+        Assert.That(FindNamespaceBreaks(code),
             Is.EqualTo(new[]
             {
                 "Hosting/Agent/Sample.cs: namespace LouisAgent.Core.Hosting, expected LouisAgent.Core.Hosting.Agent"
@@ -155,7 +155,8 @@ public partial class ArchitectureTests
             public sealed class Sample;
             """, "Config/Sample.cs");
 
-        Assert.That(LayerBreaks("Config/Sample.cs", code, [], CoreAlone), Has.One.Contains("uses Hosting (layer 4)"));
+        Assert.That(FindLayerBreaks("Config/Sample.cs", code, [], CoreAlone),
+            Has.One.Contains("uses Hosting (layer 4)"));
     }
 
     /// <summary>A project's Using item of a layer above reaches every file, and breaks the layers in each.</summary>
@@ -166,7 +167,7 @@ public partial class ArchitectureTests
             "Config/Sample.cs");
         Dependency[] projectUsings = [new("LouisAgent.Core.Agent", DependencyKind.ProjectUsing, "Core.csproj:9")];
 
-        Assert.That(LayerBreaks("Config/Sample.cs", code, projectUsings, CoreAlone),
+        Assert.That(FindLayerBreaks("Config/Sample.cs", code, projectUsings, CoreAlone),
             Has.One.Contains("uses Agent (layer 3)"));
     }
 
@@ -184,7 +185,8 @@ public partial class ArchitectureTests
             }
             """, "Config/Sample.cs");
 
-        Assert.That(LayerBreaks("Config/Sample.cs", code, [], CoreAlone), Has.One.Contains("uses Hosting (layer 4)"));
+        Assert.That(FindLayerBreaks("Config/Sample.cs", code, [], CoreAlone),
+            Has.One.Contains("uses Hosting (layer 4)"));
     }
 
     /// <summary>
@@ -206,7 +208,7 @@ public partial class ArchitectureTests
             """, "Config/Sample.cs");
         var owners = new EngineNamespaces([RootNamespace, "LouisAgent.Core.Web", "LouisAgent.Core.Web.Abstractions"]);
 
-        Assert.That(LayerBreaks("Config/Sample.cs", code, [], owners),
+        Assert.That(FindLayerBreaks("Config/Sample.cs", code, [], owners),
             Is.EqualTo(new[]
             {
                 "Config/Sample.cs: Config (layer 0) uses Hosting (layer 4), Using LouisAgent.Core.Hosting"
@@ -225,12 +227,9 @@ public partial class ArchitectureTests
 
             public sealed class Sample;
             """, "Sample.cs");
+        HashSet<string> subfolders = ["Roles", "Messages"];
 
-        Assert.That(PromptingBreaks("Sample.cs", code, [], new HashSet<string>
-            {
-                "Roles",
-                "Messages"
-            }),
+        Assert.That(FindPromptingBreaks("Sample.cs", code, [], subfolders),
             Is.EqualTo(new[] { "Prompting/Sample.cs uses Prompting.Roles" }));
     }
 
@@ -259,14 +258,14 @@ public partial class ArchitectureTests
     /// Walks every file in core and says what's out of place: the wrong namespace, two types in one file, a folder
     /// that isn't a concern, or a folder that uses one above it.
     /// </summary>
-    private static IEnumerable<string> Violations()
+    private static IEnumerable<string> FindViolations()
     {
         foreach (var code in CoreCode.Value)
         {
             string folder = FolderOf(code.Where);
             string concern = folder.Split('/')[0];
 
-            foreach (string namespaceBreak in NamespaceBreaks(code))
+            foreach (string namespaceBreak in FindNamespaceBreaks(code))
                 yield return namespaceBreak;
 
             if (code.TopLevelTypes.Count > 1)
@@ -275,19 +274,13 @@ public partial class ArchitectureTests
             if (!Layers.ContainsKey(concern))
                 yield return $"{code.Where}: '{(folder.Length == 0 ? "(root)" : concern)}' isn't a concern folder";
 
-            foreach (string layerBreak in LayerBreaks(code.Where, code, CoreProject.Value.Usings, Engine.Value))
+            foreach (string layerBreak in FindLayerBreaks(code.Where, code, CoreProject.Value.Usings, Engine.Value))
                 yield return layerBreak;
         }
     }
 
     /// <summary>Every C# file of core, each read once for all the rules that ask it, by its path inside core.</summary>
-    private static readonly Lazy<IReadOnlyList<CodeFile>> CoreCode = new(() =>
-        Directory.EnumerateFiles(CorePath, "*.cs", SearchOption.AllDirectories)
-            .Select(path => Path.GetRelativePath(CorePath, path).Replace('\\', '/'))
-            .Where(file => !file.StartsWith("bin/") && !file.StartsWith("obj/"))
-            .Order(StringComparer.Ordinal)
-            .Select(file => CodeFile.Parse(File.ReadAllText(Path.Combine(CorePath, file)), file))
-            .ToList());
+    private static readonly Lazy<IReadOnlyList<CodeFile>> CoreCode = new(() => CodeFile.ReadAll(CorePath));
 
     /// <summary>Core's project file, with the build files above it, for the usings it gives every file.</summary>
     private static readonly Lazy<ProjectFile> CoreProject =
@@ -321,7 +314,7 @@ public partial class ArchitectureTests
             .ToHashSet();
         var found = CoreCode.Value
             .Where(code => code.Where.StartsWith("Prompting/", StringComparison.Ordinal))
-            .SelectMany(code => PromptingBreaks(code.Where["Prompting/".Length..], code, CoreProject.Value.Usings,
+            .SelectMany(code => FindPromptingBreaks(code.Where["Prompting/".Length..], code, CoreProject.Value.Usings,
                 subfolders))
             .ToList();
 
@@ -395,7 +388,7 @@ public partial class ArchitectureTests
     }
 
     /// <summary>Each namespace a build could give a file of core that isn't its folder's.</summary>
-    internal static IEnumerable<string> NamespaceBreaks(CodeFile code)
+    internal static IEnumerable<string> FindNamespaceBreaks(CodeFile code)
     {
         string folder = FolderOf(code.Where);
         string expected = folder.Length == 0 ? RootNamespace : $"{RootNamespace}.{folder.Replace('/', '.')}";
@@ -404,24 +397,18 @@ public partial class ArchitectureTests
     }
 
     /// <summary>
-    /// The breaks of core's layers a file's dependencies make, with the usings its project gives it. A name counts as
-    /// a folder of core only when core is the engine project that owns it.
+    /// The breaks of core's layers a file's dependencies make, with the usings its project gives it, against the
+    /// folders of core that <see cref="CodeFile.FindFoldersReached" /> finds it reaches.
     /// </summary>
-    internal static IEnumerable<string> LayerBreaks(string file, CodeFile code, IEnumerable<Dependency> projectUsings,
-        EngineNamespaces owners)
+    internal static IEnumerable<string> FindLayerBreaks(string file, CodeFile code,
+        IEnumerable<Dependency> projectUsings, EngineNamespaces owners)
     {
         string concern = FolderOf(file).Split('/')[0];
         if (!Layers.TryGetValue(concern, out int layer)) yield break;
 
-        // Each folder of core the file reaches, once, by the first dependency that reaches it.
-        var reached = code.Dependencies.Concat(projectUsings)
-            .Where(dependency => owners.OwnerOf(dependency.Target) == RootNamespace)
-            .Select(dependency => (Folder: dependency.FolderUnder(RootNamespace), Dependency: dependency))
-            .Where(reach => reach.Folder is not null)
-            .DistinctBy(reach => reach.Folder);
-        foreach (var (used, dependency) in reached)
+        foreach (var (used, dependency) in code.FindFoldersReached(RootNamespace, projectUsings, owners))
         {
-            if (Layers.TryGetValue(used!, out int usedLayer) && usedLayer > layer)
+            if (Layers.TryGetValue(used, out int usedLayer) && usedLayer > layer)
             {
                 string how = $"{dependency.Kind} {dependency.Target}";
                 yield return $"{file}: {concern} (layer {layer}) uses {used} (layer {usedLayer}), {how}";
@@ -437,7 +424,7 @@ public partial class ArchitectureTests
     /// A part of a name counts only when it is a folder on disk, since a name written out in full may end in a type
     /// at Prompting's top.
     /// </summary>
-    internal static IEnumerable<string> PromptingBreaks(string file, CodeFile code,
+    internal static IEnumerable<string> FindPromptingBreaks(string file, CodeFile code,
         IEnumerable<Dependency> projectUsings, IReadOnlySet<string> subfolders)
     {
         string folder = FolderOf(file).Split('/')[0];
@@ -477,7 +464,7 @@ public partial class ArchitectureTests
     [Test]
     public void CoresModelVisibleText_NamesNoProduct_BeyondThePendingList()
     {
-        List<string> unexpected = ProductText().Where(v => !PendingProductText.Contains(v)).ToList();
+        List<string> unexpected = FindProductText().Where(v => !PendingProductText.Contains(v)).ToList();
         Assert.That(unexpected, Is.Empty,
             $"Core's model-visible text names a product:\n{string.Join("\n", unexpected)}");
     }
@@ -486,7 +473,7 @@ public partial class ArchitectureTests
     [Test]
     public void ThePendingProductText_OnlyHoldsRealPieces()
     {
-        HashSet<string> current = ProductText().ToHashSet();
+        HashSet<string> current = FindProductText().ToHashSet();
         List<string> gone = PendingProductText.Where(p => !current.Contains(p)).ToList();
         Assert.That(gone, Is.Empty,
             $"No longer there; remove them from PendingProductText:\n{string.Join("\n", gone)}");
@@ -496,7 +483,7 @@ public partial class ArchitectureTests
     /// Every "file: word" where a product shows up in what the model reads: core's embedded prompts and the
     /// [Description] texts of its C# (tool descriptions, ToolMessage members).
     /// </summary>
-    private static IEnumerable<string> ProductText()
+    private static IEnumerable<string> FindProductText()
     {
         string core = Path.Combine(TestPaths.RepoRoot, "src", "engine", "LouisAgent.Core");
         var pieces = new SortedSet<string>(StringComparer.Ordinal);

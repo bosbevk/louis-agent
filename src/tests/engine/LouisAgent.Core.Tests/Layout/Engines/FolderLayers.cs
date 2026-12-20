@@ -27,24 +27,19 @@ public sealed record FolderLayers(string RootNamespace, IReadOnlyDictionary<stri
     }
 
     /// <summary>
-    /// The breaks a file's dependencies make, with the usings its project gives every file. A name counts as one of
-    /// the project's folders only when the project is the engine project that owns it.
+    /// The breaks a file's dependencies make, with the usings its project gives every file, against the folders of
+    /// the project that <see cref="CodeFile.FindFoldersReached" /> finds it reaches.
     /// </summary>
-    public IEnumerable<string> BreaksOf(CodeFile code, IEnumerable<Dependency> projectUsings,
+    public IEnumerable<string> FindBreaks(CodeFile code, IEnumerable<Dependency> projectUsings,
         EngineNamespaces owners)
     {
         string concern = ConcernOf(code.Where);
         if (!Layers.TryGetValue(concern, out int layer)) yield break;
 
-        // Each folder of the project the file reaches, once, by the first dependency that reaches it.
-        var reached = code.Dependencies.Concat(projectUsings)
-            .Where(dependency => owners.OwnerOf(dependency.Target) == RootNamespace)
-            .Select(dependency => (Folder: dependency.FolderUnder(RootNamespace), Dependency: dependency))
-            .Where(reach => reach.Folder is not null && reach.Folder != concern)
-            .DistinctBy(reach => reach.Folder);
-        foreach (var (used, dependency) in reached)
+        // A folder of another concern breaks the rule at the file's own layer, as well as above it.
+        foreach (var (used, dependency) in code.FindFoldersReached(RootNamespace, projectUsings, owners))
         {
-            if (!Layers.TryGetValue(used!, out int usedLayer) || usedLayer < layer) continue;
+            if (used == concern || !Layers.TryGetValue(used, out int usedLayer) || usedLayer < layer) continue;
 
             string how = $"{dependency.Kind} {dependency.Target}";
             yield return $"{code.Where}: {concern} (layer {layer}) uses {used} (layer {usedLayer}), {how}";
