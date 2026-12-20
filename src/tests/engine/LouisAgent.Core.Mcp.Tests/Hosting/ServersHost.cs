@@ -86,6 +86,7 @@ internal sealed class ServersHost : IAsyncDisposable
             before?.Invoke(agent);
             agent.AddMcpServers();
         });
+        builder.Logging.SetMinimumLevel(LogLevel.Trace);
         builder.Logging.AddProvider(parts.Log);
 
         // The same context a host builds itself, on a model that needs no key.
@@ -122,9 +123,16 @@ internal sealed class ServersHost : IAsyncDisposable
         new(McpServersOptions.KeyOf(server, nameof(McpServerOptions.Trusted)), $"{settings.Trusted}"),
         new(McpServersOptions.KeyOf(server, nameof(McpServerOptions.ReadsLinks)), $"{settings.ReadsLinks}"),
         new(McpServersOptions.KeyOf(server, nameof(McpServerOptions.Skill)), settings.Skill),
-        .. settings.Tools.Select((tool, place) => new KeyValuePair<string, string?>(
-            $"{McpServersOptions.KeyOf(server, nameof(McpServerOptions.Tools))}:{place}", tool)),
+        new(McpServersOptions.KeyOf(server, nameof(McpServerOptions.CarriesToken)), $"{settings.CarriesToken}"),
+        .. ListKeysOf(server, nameof(McpServerOptions.Tools), settings.Tools),
+        .. ListKeysOf(server, nameof(McpServerOptions.Pins), settings.Pins),
     ];
+
+    /// <summary>A list setting as a person writes it: its key, a colon, the place and the value.</summary>
+    private static IEnumerable<KeyValuePair<string, string?>> ListKeysOf(string server, string setting,
+        IEnumerable<string> values) =>
+        values.Select((value, place) =>
+            new KeyValuePair<string, string?>($"{McpServersOptions.KeyOf(server, setting)}:{place}", value));
 
     /// <summary>What a composed host hands its test: the clock it runs on, the log it writes and its audit record.</summary>
     public sealed record HostsParts(WaitingClock Clock, KeptLog Log, InMemoryAuditSink Audit);
