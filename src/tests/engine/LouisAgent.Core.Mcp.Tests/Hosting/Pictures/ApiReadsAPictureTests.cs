@@ -143,8 +143,8 @@ public class ApiReadsAPictureTests
     /// <summary>Sends the chat a message and reads its answer to the end.</summary>
     private static async Task<string> SendAsync(HttpClient client, string chat)
     {
-        using HttpResponseMessage answer = await client.PostAsJsonAsync($"/v1/sessions/{chat}/messages",
-            new SendMessageRequest("look", null));
+        var message = new SendMessageRequest("look", null);
+        using HttpResponseMessage answer = await client.PostAsJsonAsync($"/v1/sessions/{chat}/messages", message);
         Assert.That(answer.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         return await answer.Content.ReadAsStringAsync();
     }

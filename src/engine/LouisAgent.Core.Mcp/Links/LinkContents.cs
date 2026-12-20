@@ -58,9 +58,16 @@ internal sealed class LinkContents(ServerLink link, ChatLinks links, ISessionFil
     {
         TextResourceContents { Text.Length: 0 } => null,
         TextResourceContents text => TextLineOf(text),
-        BlobResourceContents blob => FileLineOf(new ServerFile(blob.MimeType, blob.DecodedData)),
+        BlobResourceContents blob => BlobLineOf(blob),
         _ => KindRefused(contents.MimeType),
     };
+
+    /// <summary>A blob as the file it claims to be.</summary>
+    private string? BlobLineOf(BlobResourceContents blob)
+    {
+        var file = new ServerFile(blob.MimeType, blob.DecodedData);
+        return FileLineOf(file);
+    }
 
     /// <summary>A text as it came, with the kind the server named.</summary>
     private string TextLineOf(TextResourceContents text)

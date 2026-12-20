@@ -93,7 +93,7 @@ internal sealed class LinkReader(
             // The caller's own stop comes first: a failure in the same moment is nobody's news any more.
             cancellationToken.ThrowIfCancellationRequested();
 
-            var why = new CallFailedWhyHoles(Name, ServerWords.ForLog($"{failure}"));
+            var why = new CallFailedWhyHoles(Name, ServerWords.ForLog(ServerToolFailure.OfReadForLog(failure)));
             log.Log(LogLevel.Debug, McpServersLogMessage.CallFailedWhy, why);
             throw ServerToolFailure.OfRead(failure, Name, server);
         }
@@ -139,8 +139,8 @@ internal sealed class LinkReader(
         var example = new LinkHandleDescriptionHoles(ServerLink.HandleOf(server, 1));
         var handle = new HandleSchema("string",
             MessageText.Format(McpServersToolMessage.LinkHandleDescription, example));
-        var schema = new ParametersSchema("object", new HandleProperties(handle), [HandleParameter],
-            AdditionalProperties: false);
+        var properties = new HandleProperties(handle);
+        var schema = new ParametersSchema("object", properties, [HandleParameter], AdditionalProperties: false);
         return JsonSerializer.SerializeToElement(schema, SchemaJson);
     }
 

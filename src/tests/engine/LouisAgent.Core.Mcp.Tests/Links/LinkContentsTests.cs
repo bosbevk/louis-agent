@@ -1,4 +1,5 @@
 using LouisAgent.Abstractions.Packs.Files;
+using LouisAgent.Choices;
 using LouisAgent.Core.Mcp.Links;
 using Microsoft.Extensions.Time.Testing;
 using ModelContextProtocol.Protocol;
@@ -42,6 +43,19 @@ public class LinkContentsTests
             Assert.That(files.Find("gate-1")?.Bytes.ToArray(), Is.EqualTo(bytes));
             Assert.That(words, Does.Not.Contain("secret"));
         });
+    }
+
+    /// <summary>
+    /// Every kind a model here reads has a pattern of first bytes, and the first bytes of a file of that kind match it.
+    /// </summary>
+    [TestCaseSource(nameof(EveryKind))]
+    public void EveryKindAModelReads_HasAPatternItsFirstBytesMatch(FileMediaType kind)
+    {
+        byte[] bytes = (byte[])EachKindRead().First(read => (string)read.Arguments[0]! == kind.Wire()).Arguments[1]!;
+
+        var file = new ServerFile(kind.Wire(), bytes);
+
+        Assert.That(file.IsItsKind, Is.True);
     }
 
     /// <summary>A kind no model here reads is refused, named in the server's words, and nothing is kept.</summary>
@@ -191,6 +205,9 @@ public class LinkContentsTests
         yield return new TestCaseData("image/webp", "RIFF\u0001\0\0\0WEBPVP8 "u8.ToArray()).SetName("AWebp_IsKept");
         yield return new TestCaseData("application/pdf", "%PDF-1.7\n"u8.ToArray()).SetName("APdf_IsKept");
     }
+
+    /// <summary>Each kind a model here reads.</summary>
+    private static IEnumerable<FileMediaType> EveryKind() => Enum.GetValues<FileMediaType>();
 
     /// <summary>The answers that hold nothing a model could read.</summary>
     private static IEnumerable<TestCaseData> Empty()

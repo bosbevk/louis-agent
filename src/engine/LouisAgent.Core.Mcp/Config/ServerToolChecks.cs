@@ -17,7 +17,10 @@ internal static class ServerToolChecks
         var tools = settings.Tools;
         string key = McpServersOptions.KeyOf(server, nameof(McpServerOptions.Tools));
         if (tools.Count == 0)
-            return [MessageText.Format(McpServersErrorMessage.NoToolsNamed, new NoToolsNamedHoles(key))];
+        {
+            var none = new NoToolsNamedHoles(key);
+            return [MessageText.Format(McpServersErrorMessage.NoToolsNamed, none)];
+        }
 
         // A server whose own name is refused is told about that alone, since every tool name would repeat it.
         bool isServerNameRight = ServerToolName.IsServerName(server);
@@ -28,13 +31,26 @@ internal static class ServerToolChecks
             string entryKey = $"{key}:{place}";
             string tool = tools[place];
             if (string.IsNullOrWhiteSpace(tool))
-                failures.Add(MessageText.Format(McpServersErrorMessage.ToolBlank, new ToolBlankHoles(entryKey)));
-            else if (!named.Add(tool))
-                failures.Add(MessageText.Format(McpServersErrorMessage.ToolNamedTwice,
-                    new ToolNamedTwiceHoles(entryKey, tool)));
-            else if (isServerNameRight && !ServerToolName.IsAccepted(ServerToolName.Of(server, tool)))
+            {
+                var blank = new ToolBlankHoles(entryKey);
+                failures.Add(MessageText.Format(McpServersErrorMessage.ToolBlank, blank));
+                continue;
+            }
+
+            if (!named.Add(tool))
+            {
+                var twice = new ToolNamedTwiceHoles(entryKey, tool);
+                failures.Add(MessageText.Format(McpServersErrorMessage.ToolNamedTwice, twice));
+                continue;
+            }
+
+            if (isServerNameRight && !ServerToolName.IsAccepted(ServerToolName.Of(server, tool)))
+            {
                 failures.Add(Refused(entryKey, ServerToolName.Of(server, tool)));
-            else if (settings.ReadsLinks && tool == ServerToolName.LinkReaderTool)
+                continue;
+            }
+
+            if (settings.ReadsLinks && tool == ServerToolName.LinkReaderTool)
                 failures.Add(ReaderTaken(entryKey, server, tool));
         }
 

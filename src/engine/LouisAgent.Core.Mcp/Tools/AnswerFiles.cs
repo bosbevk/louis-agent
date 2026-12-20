@@ -22,17 +22,26 @@ internal sealed class AnswerFiles(ChatLinks links, ISessionFiles files)
     public ChatLinks Links => links;
 
     /// <summary>An inline picture, kept when its kind is read and its bytes are that kind.</summary>
-    public string LineOf(ImageContentBlock image) =>
-        LineOf(new ServerFile(image.MimeType, image.DecodedData), McpServersToolMessage.PictureLeftOut);
+    public string LineOf(ImageContentBlock image)
+    {
+        var file = new ServerFile(image.MimeType, image.DecodedData);
+        return LineOf(file, McpServersToolMessage.PictureLeftOut);
+    }
 
     /// <summary>An embedded resource: its text as it came, or its blob kept as a picture is.</summary>
     public string LineOf(EmbeddedResourceBlock embedded) => embedded.Resource switch
     {
         TextResourceContents text => text.Text,
-        BlobResourceContents blob => LineOf(new ServerFile(blob.MimeType, blob.DecodedData),
-            McpServersToolMessage.FileLeftOut),
+        BlobResourceContents blob => LineOf(blob),
         _ => MessageText.Format(McpServersToolMessage.FileLeftOut),
     };
+
+    /// <summary>An embedded blob, kept as a picture is.</summary>
+    private string LineOf(BlobResourceContents blob)
+    {
+        var file = new ServerFile(blob.MimeType, blob.DecodedData);
+        return LineOf(file, McpServersToolMessage.FileLeftOut);
+    }
 
     /// <summary>
     /// A file kept and named, or left out as it always was: alone when no model here could read it, and followed by

@@ -39,8 +39,8 @@ internal static class MadeUpResources
 
     /// <summary>What a server answers when it has nothing at the address, in this protocol error's code.</summary>
     public static Func<ReadResourceRequestParams, CancellationToken, Task<ReadResourceResult>> NothingThere(
-        McpErrorCode code) =>
-        (_, _) => throw new McpProtocolException("nothing at that address", code);
+        McpErrorCode code, string said = "nothing at that address") =>
+        (_, _) => throw new McpProtocolException(said, code);
 
     /// <summary>Answers a read with a wish for another round, and lets every other request through.</summary>
     public static Task AskForAnotherRound(HttpContext context, RequestDelegate next) =>

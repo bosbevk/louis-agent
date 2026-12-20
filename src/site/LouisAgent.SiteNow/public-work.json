@@ -1256,7 +1256,7 @@
     "Kind": "Feature",
     "Phase": "Now",
     "Children": 3,
-    "Detail": "The first part, the tools, is in. The pictures are being built, and the security follows"
+    "Detail": "The tools and the pictures are in, and the security follows"
   },
   {
     "Id": "CL103",
@@ -1277,10 +1277,10 @@
   {
     "Id": "F36.2",
     "Name": "F36.2 · The pictures",
-    "Status": "In progress",
+    "Status": "Done",
     "Kind": "Feature",
-    "Phase": "Now",
-    "Detail": "When another program's tool answers with a link to a picture, the agent will be able to follow it, and a tool that reads pictures can look at it, without the picture ever entering the conversation."
+    "Completed": "2026-12-20",
+    "Detail": "When another program's tool answers with a link to a picture, the agent can follow it, and a tool that reads pictures can look at it, without the picture ever entering the conversation."
   },
   {
     "Id": "CL101",

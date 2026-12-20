@@ -40,6 +40,18 @@ internal static class ServerToolFailure
         _ => ReadFailedOtherwise(failure, tool),
     };
 
+    /// <summary>
+    /// What of a failed read may be logged: the connection's own endings in their own words, and any other failure by
+    /// its type alone, since its text and its inner ones are the server's or the SDK's and may hold the link's address.
+    /// </summary>
+    public static string OfReadForLog(Exception failure) => failure switch
+    {
+        ResourceNotFoundException or ToolsNotAcceptedException or ServerNotReachedException => failure.Message,
+        TimeoutException or InvalidDataException or NotSupportedException => failure.Message,
+        IOException when failure.GetType() == typeof(IOException) => failure.Message,
+        _ => failure.GetType().Name,
+    };
+
     /// <summary>A tool that answered that it failed, told in its own words.</summary>
     public static ServerToolException Of(CallToolResult refusal, string tool, TurnLimits turns)
     {
