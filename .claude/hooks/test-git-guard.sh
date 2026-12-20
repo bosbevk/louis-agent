@@ -41,6 +41,7 @@ quoted() {
     s="${s//\"/\\\"}"
     s="${s//$'\n'/\\n}"
     s="${s//$'\t'/\\t}"
+    s="${s//$'\r'/\\r}"
     printf '%s' "$s"
 }
 
@@ -326,6 +327,57 @@ git tag's option -d|git tag -l -d v1
 git config -l with the option --unset|git config -l --unset x
 CASES
 refuses technical-writer 'git add' $'git status\ngit add y'
+
+# A number is the stream a redirection takes only written right against it and unquoted, as bash reads it: spaced off
+# or quoted, it is a word of the command, so git branch 1 > /dev/null makes a branch named 1.
+for command in 'git branch 1 > /dev/null' 'git branch "1">/dev/null' "git branch '1'>/dev/null" 'git branch \1>/dev/null' \
+    'git branch 1 >/dev/null'; do
+    refuses technical-writer 'git branch given a name with no option that lists' "$command"
+done
+for command in 'git branch 2>/dev/null' 'git branch -v 2>/dev/null' 'git branch 1>/dev/null 2>&1'; do
+    allows technical-writer "$command"
+done
+
+# Bash expands a $ outside single quotes before the program sees it, so the words this guard compares would not be the
+# ones run: $'-exec' reaches find as -exec and $'git' runs git. A $ is refused anywhere but inside single quotes,
+# escaped too, in a part that runs git or gh, a wrapper, find or a shell, bar the command string a shell reads again.
+expanding='a $ outside single quotes or a backquote, which bash expands before the program sees it'
+while IFS= read -r command; do
+    refuses technical-writer "$expanding" "$command"
+done <<'CASES'
+find . $'-exec' git add x ';'
+find . ${Z:--exec} git add x ';'
+git log $'--output=x'
+git log $"--output=x"
+git log "$x"
+git log $x
+git log \$x
+git log $(echo --output=x)
+env $'git' add x
+xargs ${G:-git} add
+bash $'-c' 'git add x'
+gh api $'-X' POST repos/a/b/issues
+CASES
+refuses technical-writer "$expanding" 'gh.exe api $m repos/a/b/issues' PowerShell
+refuses technical-writer "$expanding" "bash -c 'git log \$x'"
+allows technical-writer "git grep '\$x' f"
+allows technical-writer 'git log -1 && echo $HOME'
+allows technical-writer "bash -c \"git grep '\\\$x' f\""
+
+# A backquote's output lands in a word of the command it stands in, as a $( )'s does, so that word is refused the same
+# way, git's own reason first; the command inside is judged as one of its own, and a backquote in a part that runs no
+# git passes.
+refuses technical-writer "$expanding" 'git log `echo --output=x`'
+refuses technical-writer "$expanding" 'git log "`echo --output=x`"'
+refuses technical-writer 'git branch given a name with no option that lists' 'git branch `echo name`'
+refuses technical-writer "$expanding" 'gh api `echo -XPUT` repos/a/b/pulls/1/merge'
+allows technical-writer 'echo `git rev-parse HEAD`'
+allows technical-writer 'echo "`git rev-parse HEAD`"'
+
+# Bash reads a carriage return as a letter of a word, not a break between words, so this guard would judge other words
+# than bash runs: a carriage return is refused anywhere in a command it reads.
+refuses technical-writer 'a carriage return, which bash reads as part of a word, not a break between words' \
+    $'git branch x\r--list'
 refuses technical-writer 'git add' 'C:\\Program\ Files\\Git\\cmd\\git.EXE add y'
 refuses technical-writer 'git commit' 'for f in a; do git commit -m $f; done'
 
@@ -345,9 +397,11 @@ done
 
 # A shell's words are read again only where it runs them: for bash, sh, zsh and dash the first word that isn't an
 # option after a cluster that holds c, and every word when none is found, for eval all its words as one command, and
-# for pwsh, powershell and cmd all its words as one command and each alone, so a script a shell only checks, named by
-# a variable, is no program named by one.
-allows software-engineer 'for script in a.sh; do bash -n "$script"; done; git diff --stat'
+# for pwsh, powershell and cmd all its words as one command and each alone. A script a shell only checks, named by a
+# variable, is a $ outside single quotes, which could expand to -c, so it is refused in a command that runs git, and
+# passes in one that names no git, such as CI's parse of the guards.
+refuses software-engineer "$expanding" 'for script in a.sh; do bash -n "$script"; done; git diff --stat'
+allows software-engineer 'for script in a.sh; do bash -n "$script"; done'
 for command in 'bash -ec "git commit -m x"' 'bash -o pipefail -c "git commit -m x"' 'eval "git commit -m x"' \
     'eval git commit -m x' 'bash -c -- "git commit -m x"' 'bash -c -e "git commit -m x"' \
     'bash -c -o pipefail "git commit -m x"' 'bash -c --norc "git commit -m x"' 'bash -c --rcfile x "git commit -m x"' \

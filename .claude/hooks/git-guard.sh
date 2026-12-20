@@ -14,8 +14,10 @@
 # reviewers, and git checkout --detach and a full hash for a reviewer, whose read-only guard holds it to its own
 # worktree. After branch, tag, remote or config every word is checked against that subcommand's reading forms. A
 # command that runs gh, from Bash or gh.exe from PowerShell, passes only as a gh api GET that sends nothing or one of
-# gh's viewing and listing forms (check_gh, the read-only guard's too), so no agent merges. Every other command, such
-# as dotnet, passes. A PowerShell command that runs git is refused, since git is read from Bash, where this guard can
+# gh's viewing and listing forms (check_gh, the read-only guard's too), so no agent merges. So the words judged are the
+# ones run, a command this guard reads may hold no carriage return, and a part that runs git or gh, a wrapper, find or
+# a shell no $ outside single quotes and no backquote's output, bar the command string a shell reads again. Every other
+# command, such as dotnet, passes. A PowerShell command that runs git is refused, since git is read from Bash, where this guard can
 # parse it.
 #
 # The settings lock: for every agent but the software engineer, who changes the guards, the read-only guard's agents
@@ -132,21 +134,37 @@ elif ! [[ "${command,,}" =~ $gitish || "${command,,}" =~ $ghish ]] && [[ "$comma
     exit 0
 fi
 
+# A command this guard reads holds no carriage return, which bash keeps inside a word, so the words this guard would
+# split would not be bash's.
+[[ "$command" != *$'\r'* ]] || refuse "a carriage return, which bash reads as part of a word, not a break between words"
+
+# The reason a part is refused for a $ outside single quotes or a backquote: bash expands either before the program
+# sees it, so the words judged would not be the ones run.
+expands="a \$ outside single quotes or a backquote, which bash expands before the program sees it"
+
 # Split a command into words and operators, the way the shell does: quotes keep their contents together, and a
 # $( ), a backquote or a ( ) starts a command of its own, so it ends the one before as a ; does. PowerShell's escape
-# is the backquote, and a backslash is a letter of a path, so a PowerShell command is split with those.
-cut() { flush; tokens+=(";"); kinds+=(o); }
-flush() { if $have; then tokens+=("$word"); kinds+=(w); fi; word=""; have=false; }
+# is the backquote, and a backslash is a letter of a path, so a PowerShell command is split with those. quoted says
+# whether the word being read has a quote or an escape in it, and expanding whether it has a $ outside single quotes,
+# escaped too, or a backquote's output, which lands in it as a $( )'s does; expanded holds that for each token.
+cut() { flush; tokens+=(";"); kinds+=(o); expanded+=(false); }
+flush() {
+    if $have; then tokens+=("$word"); kinds+=(w); expanded+=("$expanding"); fi
+    word=""; have=false; quoted=false; expanding=false
+}
 tokenize() {
     local s="$1" n=${#1} k=0 quote="" stack="" c op ps=false
     [ "$tool" != PowerShell ] || ps=true
-    tokens=(); kinds=(); word=""; have=false
+    tokens=(); kinds=(); expanded=(); word=""; have=false; quoted=false; expanding=false
     while [ $k -lt $n ]; do
         c="${s:k:1}"
+        if [ "$quote" != "'" ] && [[ "$c" = '$' || "$c${s:k+1:1}" = '\$' || "$c${s:k+1:1}" = '`$' ]]; then
+            expanding=true
+        fi
         if [ "$quote" = "'" ]; then
             if [ "$c" = "'" ]; then quote=""; else word+="$c"; fi
         elif $ps && [ "$c" = '`' ]; then
-            k=$((k + 1)); word+="${s:k:1}"; have=true
+            k=$((k + 1)); word+="${s:k:1}"; have=true; quoted=true
         elif $ps && [ "$c" = '\' ]; then
             word+="$c"; have=true
         elif [ "$quote" = '"' ]; then
@@ -155,7 +173,7 @@ tokenize() {
             elif [ "$c" = '\' ] && [ $((k + 1)) -lt $n ]; then
                 k=$((k + 1)); word+="${s:k:1}"
             elif [ "$c" = '`' ]; then
-                cut; stack+="B"; quote=""
+                expanding=true; cut; stack+="B"; quote=""
             elif [ "$c" = '$' ] && [ "${s:k+1:1}" = '(' ]; then
                 k=$((k + 1)); cut; stack+="P"; quote=""
             else
@@ -163,9 +181,9 @@ tokenize() {
             fi
         else
             case "$c" in
-                "'" | '"') quote="$c"; have=true ;;
-                '\') k=$((k + 1)); word+="${s:k:1}"; have=true ;;
-                ' ' | $'\t' | $'\r') flush ;;
+                "'" | '"') quote="$c"; have=true; quoted=true ;;
+                '\') k=$((k + 1)); word+="${s:k:1}"; have=true; quoted=true ;;
+                ' ' | $'\t') flush ;;
                 $'\n') cut ;;
                 '(') cut; stack+="u" ;;
                 ')')
@@ -173,19 +191,22 @@ tokenize() {
                     if [ "${stack: -1}" = P ]; then quote='"'; fi
                     stack="${stack%?}" ;;
                 '`')
-                    cut
                     case "${stack: -1}" in
-                        B) stack="${stack%?}"; quote='"' ;;
-                        b) stack="${stack%?}" ;;
-                        *) stack+="b" ;;
+                        B) cut; stack="${stack%?}"; quote='"' ;;
+                        b) cut; stack="${stack%?}" ;;
+                        *) expanding=true; have=true; cut; stack+="b" ;;
                     esac ;;
                 ';' | '|' | '&' | '<' | '>')
+                    # A digit written right against >, unquoted, is the stream the redirection takes, as in
+                    # 2>/dev/null, so it goes into the operator; spaced off or quoted, as in 1 > x, it stays a word.
+                    op=""
+                    if [ "$c" = '>' ] && ! $quoted && [[ "$word" =~ ^[0-9]$ ]]; then op="$word"; have=false; fi
                     flush
-                    op="$c"
+                    op+="$c"
                     while [ $((k + 1)) -lt $n ] && [[ "${s:k+1:1}" == [\;\|\&\<\>] ]]; do
                         k=$((k + 1)); op+="${s:k:1}"
                     done
-                    tokens+=("$op"); kinds+=(o) ;;
+                    tokens+=("$op"); kinds+=(o); expanded+=(false) ;;
                 *) word+="$c"; have=true ;;
             esac
         fi
@@ -317,33 +338,45 @@ check_gh() {
     refuse "gh ${a[0]} ${a[1]:-}"
 }
 
+# Says whether any word of the part being judged, in marks, has a $ outside single quotes.
+any_expanding() {
+    local x
+    for x in "${marks[@]}"; do if $x; then return 0; fi; done
+    return 1
+}
+
 # One command from Bash: past its assignments and the shell's keywords, git and gh are judged, a wrapper's git or gh
 # found, and what a shell runs read again as a command of its own: bash's command string, eval's words as one
-# command, and PowerShell's or cmd's words as one command and each alone, since their options are many.
+# command, and PowerShell's or cmd's words as one command and each alone, since their options are many. A part that
+# runs git or gh, a wrapper, find or a shell is refused for any word with a $ outside single quotes, but the command
+# string a shell reads again, whose own words are judged when it is; marks holds that for each word.
 check_segment() {
-    local -a w=("$@")
-    local k j
+    local -a w=("$@") m=("${marks[@]}")
+    local k j string=-1
     while [ ${#w[@]} -gt 0 ]; do
         case "${w[0]}" in
-            if | then | else | elif | do | while | until | '!' | '{' | '}' | time) w=("${w[@]:1}") ;;
-            *) if [[ "${w[0]}" =~ ^[A-Za-z_][A-Za-z0-9_]*= ]]; then w=("${w[@]:1}"); else break; fi ;;
+            if | then | else | elif | do | while | until | '!' | '{' | '}' | time) w=("${w[@]:1}"); m=("${m[@]:1}") ;;
+            *)
+                if [[ "${w[0]}" =~ ^[A-Za-z_][A-Za-z0-9_]*= ]]; then w=("${w[@]:1}"); m=("${m[@]:1}"); else break; fi ;;
         esac
     done
     [ ${#w[@]} -gt 0 ] || return 0
     [[ "${w[0]}" != *'$'* ]] || refuse "a program named by a variable, ${w[0]}"
     name_of "${w[0]}"
     case "$name" in
-        git) check_git "${w[@]:1}" ;;
-        gh) check_gh "${w[@]:1}" ;;
+        git) check_git "${w[@]:1}"; if any_expanding; then refuse "$expands"; fi ;;
+        gh) check_gh "${w[@]:1}"; if any_expanding; then refuse "$expands"; fi ;;
         env | command | exec | nohup | xargs | sudo | nice | timeout | builtin | stdbuf | watch)
             for ((k = 1; k < ${#w[@]}; k++)); do
                 name_of "${w[k]}"
                 case "$name" in
-                    git) check_git "${w[@]:k+1}"; return 0 ;;
-                    gh) check_gh "${w[@]:k+1}"; return 0 ;;
+                    git) check_git "${w[@]:k+1}"; break ;;
+                    gh) check_gh "${w[@]:k+1}"; break ;;
                 esac
-            done ;;
+            done
+            if any_expanding; then refuse "$expands"; fi ;;
         find)
+            if any_expanding; then refuse "$expands"; fi
             for ((k = 1; k + 1 < ${#w[@]}; k++)); do
                 case "${w[k]}" in -exec | -execdir | -ok | -okdir) queue+=("${w[*]:k+1}") ;; esac
             done ;;
@@ -365,9 +398,13 @@ check_segment() {
                 done
                 if [ $j -lt ${#w[@]} ] && [[ "${w[j]}" != [-+]* ]]; then
                     queue+=("${w[j]}")
+                    string=$j
                 else
                     queue+=("${w[@]:1}")
                 fi
+            done
+            for ((k = 1; k < ${#w[@]}; k++)); do
+                if ${m[k]} && [ $k -ne $string ]; then refuse "$expands"; fi
             done ;;
         eval) queue+=("${w[*]:1}") ;;
         pwsh | powershell | cmd) queue+=("${w[*]:1}" "${w[@]:1}") ;;
@@ -376,13 +413,17 @@ check_segment() {
 }
 
 # One command from PowerShell, which runs no git here: gh named anywhere in it, as Start-Process or a script block
-# would run it, is judged with the words after it.
+# would run it, is judged with the words after it, and refused for any word with a $ outside single quotes.
 check_shell_segment() {
     local -a w=("$@")
     local k
     for ((k = 0; k < ${#w[@]}; k++)); do
         name_of "${w[k]}"
-        if [ "$name" = gh ]; then check_gh "${w[@]:k+1}"; return 0; fi
+        if [ "$name" = gh ]; then
+            check_gh "${w[@]:k+1}"
+            if any_expanding; then refuse "$expands"; fi
+            return 0
+        fi
     done
     return 0
 }
@@ -391,18 +432,19 @@ queue=("$command")
 for ((q = 0; q < ${#queue[@]}; q++)); do
     tokenize "${queue[q]}"
     segment=()
+    marks=()
     for ((t = 0; t < ${#tokens[@]}; t++)); do
         tok="${tokens[t]}"
         if [ "${kinds[t]}" = w ]; then
-            # A lone digit before a redirection is the stream it redirects, not a word of the command.
-            if [[ "$tok" =~ ^[0-9]$ && "${kinds[t+1]:-}" = o && "${tokens[t+1]}" == *'>'* ]]; then continue; fi
             segment+=("$tok")
+            marks+=("${expanded[t]}")
         elif [[ "$tok" == *'>'* || "$tok" == *'<'* ]]; then
             # A redirection's target is a file, not a word of the command.
             if [ "${kinds[t+1]:-}" = w ]; then t=$((t + 1)); fi
         else
             if [ "$tool" = PowerShell ]; then check_shell_segment "${segment[@]}"; else check_segment "${segment[@]}"; fi
             segment=()
+            marks=()
         fi
     done
     if [ "$tool" = PowerShell ]; then check_shell_segment "${segment[@]}"; else check_segment "${segment[@]}"; fi

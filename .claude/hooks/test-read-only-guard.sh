@@ -21,6 +21,32 @@ scr='C:/Users/someone/AppData/Local/Temp/claude/s/1/scratchpad'
 hash=0123456789abcdef0123456789abcdef01234567
 project="$repo"
 
+# A folder as the guard folds it into its words: backslashes read as /, none at the end, the drive letter small.
+fold() {
+    folded="${1//\\//}"
+    folded="${folded%/}"
+    if [[ "$folded" =~ ^([A-Za-z]):(.*)$ ]]; then folded="${BASH_REMATCH[1],,}:${BASH_REMATCH[2]}"; fi
+}
+
+# A real repository, for the checkout cases git judges: one commit, a reviewer's worktree under .claude/worktrees/ with
+# a folder inside it, a plain folder beside it that git reads as part of the checkout, a repository of its own there, a
+# folder whose .git file points at the checkout's own git folder, and a worktree under the reviewer's worktree's own
+# .claude/worktrees/, with a plain folder beside it, for a session started in a linked worktree. Each path is as git
+# writes it, so on Windows it starts C:/.
+made="$(mktemp -d)"
+trap 'rm -f "$errors" "$planted"; rm -rf "$made"' EXIT
+git -C "$made" init -q
+git -C "$made" -c user.name=suite -c user.email=suite@example.com -c commit.gpgsign=false commit -q --allow-empty -m first
+real="$(git -C "$made" rev-parse --show-toplevel)"
+real_tree="$real/.claude/worktrees/reviewer"
+nested="$real_tree/.claude/worktrees/nested"
+git -C "$real" worktree add -q --detach "$real_tree"
+git -C "$real" worktree add -q --detach "$nested"
+mkdir -p "$real_tree/src" "$real/.claude/worktrees/leftover" "$real_tree/.claude/worktrees/leftover"
+git init -q "$real/.claude/worktrees/other"
+mkdir -p "$real/.claude/worktrees/pointer"
+printf 'gitdir: %s/.git\n' "$real" >"$real/.claude/worktrees/pointer/.git"
+
 rule='only reads (.claude/hooks/read-only-guard.sh)'
 advice='Read with Read, Grep or a read-only git command; a download goes only into the scratchpad your brief names; a probe that runs code is named in your report for the session to run.'
 
@@ -36,6 +62,7 @@ quoted() {
     s="${s//\"/\\\"}"
     s="${s//$'\n'/\\n}"
     s="${s//$'\t'/\\t}"
+    s="${s//$'\r'/\\r}"
     printf '%s' "$s"
 }
 
@@ -211,20 +238,56 @@ refuses code-reviewer 'git checkout with the project'"'"'s folder unknown' "git 
 allows investigator 'git log -1'
 project='C:\Users\someone\louis-agent'
 allows investigator 'dotnet build'
-allows code-reviewer "git checkout --detach $hash" "$tree"
-project='c:\Users\someone\louis-agent\'
-allows code-reviewer "git checkout --detach $hash" "$tree"
 project="$repo"
 
-# git checkout --detach and a full hash, alone, for a reviewer, from its own worktree under .claude/worktrees/: the
-# folder read with backslashes as / and the drive letter in any case.
+# git checkout --detach and a full hash, alone, for a reviewer, from its own worktree: a real linked worktree of the
+# project's repository under .claude/worktrees/, the very folder git names its top. The folders, the project's too, are
+# read with backslashes as / and the drive letter in any case.
+project="$real"
+fold "$real_tree"
+small="$folded"
 for name in $reviewers; do
-    allows "$name" "git checkout --detach $hash" "$tree"
-    allows "$name" "git checkout --detach $hash" 'C:\Users\someone\louis-agent\.claude\worktrees\agent-a1'
-    allows "$name" "git checkout --detach $hash" 'c:/Users/someone/louis-agent/.claude/worktrees/agent-a1'
-    allows "$name" "git checkout --detach $hash" "$tree/src/engine"
-    allows "$name" "git checkout --detach $hash && git rev-parse HEAD" "$tree"
+    allows "$name" "git checkout --detach $hash" "$real_tree"
+    allows "$name" "git checkout --detach $hash" "${real_tree//\//\\}"
+    allows "$name" "git checkout --detach $hash" "$small"
+    allows "$name" "git checkout --detach $hash && git rev-parse HEAD" "$real_tree"
 done
+for project in "${real//\//\\}" "${real//\//\\}\\"; do
+    allows code-reviewer "git checkout --detach $hash" "$real_tree"
+done
+
+# A folder git doesn't read as that worktree's top is refused, naming what git found: a plain folder left under
+# .claude/worktrees/, which git reads as the session's own checkout, so a checkout there would move the session's HEAD;
+# a folder inside the worktree; a repository of its own; a folder whose .git file points at the checkout's own git
+# folder, which git reads as the session's own checkout under another top; and a folder git can't read, such as a
+# worktree removed.
+project="$real"
+fold "$real"
+top="$folded"
+fold "$real/.claude/worktrees/leftover"
+refuses code-reviewer "git checkout from $folded, which isn't the top of a worktree: git reads it as part of $top" \
+    "git checkout --detach $hash" "$real/.claude/worktrees/leftover"
+fold "$real_tree/src"
+refuses code-reviewer "git checkout from $folded, which isn't the top of a worktree: git reads it as part of $small" \
+    "git checkout --detach $hash" "$real_tree/src"
+fold "$real/.claude/worktrees/other"
+refuses code-reviewer "git checkout from $folded, which is a repository other than the project's" \
+    "git checkout --detach $hash" "$real/.claude/worktrees/other"
+fold "$real/.claude/worktrees/pointer"
+refuses code-reviewer "git checkout from $folded, which is the session's own checkout" \
+    "git checkout --detach $hash" "$real/.claude/worktrees/pointer"
+fold "$real/.claude/worktrees/gone"
+refuses code-reviewer "git checkout from $folded, which git can't read as a worktree" \
+    "git checkout --detach $hash" "$real/.claude/worktrees/gone"
+
+# A session started in a linked worktree: a reviewer's worktree under that worktree's .claude/worktrees/ is allowed,
+# a plain folder there refused.
+project="$real_tree"
+allows code-reviewer "git checkout --detach $hash" "$nested"
+fold "$real_tree/.claude/worktrees/leftover"
+refuses code-reviewer "git checkout from $folded, which isn't the top of a worktree: git reads it as part of $small" \
+    "git checkout --detach $hash" "$real_tree/.claude/worktrees/leftover"
+project="$repo"
 for name in investigator $owners; do
     refuses "$name" "git checkout from an agent that isn't a reviewer" "git checkout --detach $hash" "$tree"
 done
@@ -272,7 +335,9 @@ done
 
 # A chain is judged part by part: every part allowed lets it run, one part refused refuses it, for that part's reason.
 allows code-reviewer 'git log -1 && git status --short && docker ps | grep api; dotnet --version'
-allows plan-reviewer "git fetch origin main && git checkout --detach $hash && git rev-parse HEAD" "$tree"
+project="$real"
+allows plan-reviewer "git fetch origin main && git checkout --detach $hash && git rev-parse HEAD" "$real_tree"
+project="$repo"
 refuses code-reviewer 'git add' 'git status; git add -A'
 refuses code-reviewer "dotnet test's option -o" 'git fetch origin main && dotnet test src/x -o out'
 refuses boundary-reviewer 'rm outside the scratchpad' 'git log -1 || rm x'
@@ -429,6 +494,43 @@ expect 0 'git remote -v'
 expect 0 'git tag -l "v*"'
 expect 0 'git config --get user.email'
 expect 0 'git config --list'
+
+# A number is the stream a redirection takes only written right against it and unquoted, as bash reads it: spaced off
+# or quoted, it is a word of the command, so git branch 1 > /dev/null makes a branch named 1.
+for command in 'git branch 1 > /dev/null' 'git branch "1">/dev/null' "git branch '1'>/dev/null" 'git branch \1>/dev/null' \
+    'git branch 1 >/dev/null'; do
+    refuses investigator 'git branch given a name with no option that lists' "$command"
+done
+for command in 'git branch 2>/dev/null' 'git branch -v 2>/dev/null' 'git branch 1>/dev/null 2>&1'; do
+    allows investigator "$command"
+done
+
+# Bash expands a $ outside single quotes before the program sees it, so the words this guard compares would not be the
+# ones run: $'-exec' reaches find as -exec. A $ is refused anywhere but inside single quotes, escaped too.
+while IFS= read -r command; do
+    refuses code-reviewer 'a $ outside single quotes, which bash expands before the program sees it' "$command"
+done <<'CASES'
+find . $'-exec' true ';'
+find . ${Z:--exec} true ';'
+git log $'--output=x'
+git log $"--output=x"
+sed -e p $'-i' f
+awk $'-f' x
+sort $'-o' x
+echo $HOME
+grep "$x" f
+grep \$x f
+grep "\$x" f
+CASES
+allows code-reviewer "grep '\$x' f"
+allows code-reviewer "grep -n 'a\$' f | sed -n '\$p'"
+
+# Bash reads a carriage return as a letter of a word, not a break between words, so a target that seems to stop inside
+# the scratchpad would go on out of it: a carriage return is refused anywhere in the command.
+refuses investigator 'a carriage return, which bash reads as part of a word, not a break between words' \
+    "echo x > $scr/a"$'\r'"/../b"
+refuses investigator 'a carriage return, which bash reads as part of a word, not a break between words' \
+    "curl -sL -o $scr/a"$'\r'"https://example.com/../../../../x https://example.com/a"
 
 # Their narrow, reading forms still run.
 expect 0 "sed -n '/Waiting/,/Answers/p' docs/plans/x.md"

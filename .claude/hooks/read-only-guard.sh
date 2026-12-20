@@ -10,14 +10,17 @@
 # These agents hold no Write or Edit, but a shell command can still write, so this guard judges every command before
 # it runs. A command passes only when each of its parts is a program on the read list below, named by its bare name and
 # never a path, used in a way that reads: a program that could write takes only the options listed for it, each spelt
-# whole. The one place they may write is strictly under the scratchpad the call names in scratchpad_dir, for a page or
-# a data sheet they download, by a path with nothing in it the shell would expand. Beside reading,
-# a narrow list: exactly git fetch origin main, for the investigator and the reviewers; dotnet build and dotnet test
-# with only the options that narrow or quieten them and a project inside the repository, and dotnet format only to
-# verify; exactly git checkout --detach and a full hash, for a reviewer, from its own worktree under
-# .claude/worktrees/; docker ps and docker volume ls. No other code runs: no interpreter, no probe. A part that sets
-# GIT_DIR or GIT_WORK_TREE, on the line or through env or export, is refused as every assignment and those programs
-# are, and a cd beside a checkout or a dotnet command is refused, since either could take it out of its folder.
+# whole. So the words judged are the ones run, a $ outside single quotes, which bash expands first, and a carriage
+# return, which bash keeps inside a word, are refused anywhere in the command. The one place they may write is strictly
+# under the scratchpad the call names in scratchpad_dir, for a page or a data sheet they download, by a path with
+# nothing in it the shell would expand. Beside reading, a narrow list: exactly git fetch origin main, for the
+# investigator and the reviewers; dotnet build and dotnet test with only the options that narrow or quieten them and a
+# project inside the repository, and dotnet format only to verify; exactly git checkout --detach and a full hash, for a
+# reviewer, from its own worktree under .claude/worktrees/, which git must read as a linked worktree of the project's
+# repository with that folder its top; docker ps and docker volume ls. No other code runs: no interpreter, no probe. A
+# part that sets GIT_DIR or GIT_WORK_TREE, on the line or through env or export, is refused as every assignment and
+# those programs are, and a cd beside a checkout or a dotnet command is refused, since either could take it out of its
+# folder.
 #
 # Claude Code hands the call over as JSON on standard input, and blocks it only when the guard ends with code 2, or
 # with any other failure under onFailure "block". So every path out of this script that isn't a clear pass ends with
@@ -89,17 +92,25 @@ esac
 heredoc="${command//<<</}"
 [[ "$heredoc" != *'<<'* ]] || refuse "a heredoc"
 
-# Split the command into words and operators, the way the shell does: quotes keep their contents together.
+# Nor a carriage return, which bash keeps inside a word, so the words this check would split would not be bash's.
+[[ "$command" != *$'\r'* ]] || refuse "a carriage return, which bash reads as part of a word, not a break between words"
+
+# Split the command into words and operators, the way the shell does: quotes keep their contents together, and quoted
+# says whether the word being read has a quote or a backslash in it. A $ is refused anywhere but inside single quotes,
+# escaped too: bash expands it before the program sees it, so the words judged here would not be the ones run.
+expands="a \$ outside single quotes, which bash expands before the program sees it"
 tokens=()
 kinds=()
 word=""
 have=false
+quoted=false
 quote=""
 n=${#command}
 i=0
-flush() { if $have; then tokens+=("$word"); kinds+=(w); fi; word=""; have=false; }
+flush() { if $have; then tokens+=("$word"); kinds+=(w); fi; word=""; have=false; quoted=false; }
 while [ $i -lt $n ]; do
     c="${command:i:1}"
+    if [ "$quote" != "'" ] && [[ "$c" = '$' || "$c${command:i+1:1}" = '\$' ]]; then refuse "$expands"; fi
     if [ "$quote" = "'" ]; then
         if [ "$c" = "'" ]; then quote=""; else word+="$c"; fi
     elif [ "$quote" = '"' ]; then
@@ -112,13 +123,17 @@ while [ $i -lt $n ]; do
         fi
     else
         case "$c" in
-            "'" | '"') quote="$c"; have=true ;;
-            '\') i=$((i + 1)); word+="${command:i:1}"; have=true ;;
-            ' ' | $'\t' | $'\r') flush ;;
+            "'" | '"') quote="$c"; have=true; quoted=true ;;
+            '\') i=$((i + 1)); word+="${command:i:1}"; have=true; quoted=true ;;
+            ' ' | $'\t') flush ;;
             $'\n') flush; tokens+=(";"); kinds+=(o) ;;
             ';' | '|' | '&' | '<' | '>')
+                # A digit written right against >, unquoted, is the stream the redirection takes, as in 2>/dev/null,
+                # so it goes into the operator; spaced off or quoted, as in 1 > x, it stays a word of the command.
+                op=""
+                if [ "$c" = '>' ] && ! $quoted && [[ "$word" =~ ^[0-9]$ ]]; then op="$word"; have=false; fi
                 flush
-                op="$c"
+                op+="$c"
                 while [ $((i + 1)) -lt $n ] && [[ "${command:i+1:1}" == [\;\|\&\<\>] ]]; do
                     i=$((i + 1)); op+="${command:i:1}"
                 done
@@ -290,6 +305,41 @@ check_checkout() {
         refuse "git checkout outside a worktree under .claude/worktrees/ (from $working)"
     [ "$options" -eq 0 ] && [ $# -eq 2 ] && [ "$1" = --detach ] && [[ "$2" =~ ^[0-9a-fA-F]{40}$ ]] ||
         refuse "git checkout other than exactly git checkout --detach and a 40-character hash"
+    check_worktree
+}
+
+# Says, as git sees a folder, its top, its own git folder and the git folder its repository shares, each absolute and
+# folded, in top, own and shared; false when git can't read the folder as a checkout.
+git_folders() {
+    local out
+    local -a parts
+    out="$(git -C "$1" rev-parse --path-format=absolute --show-toplevel --git-dir --git-common-dir 2>/dev/null)" || return 1
+    mapfile -t parts <<<"$out"
+    [ ${#parts[@]} -eq 3 ] || return 1
+    folder "${parts[0]}"
+    top="$folded"
+    folder "${parts[1]}"
+    own="$folded"
+    folder "${parts[2]}"
+    shared="$folded"
+}
+
+# The working folder must be a linked worktree of the project's repository, as git itself reads it, not only a folder
+# whose path looks like one: a plain folder left under .claude/worktrees/ is part of the session's own checkout to git,
+# so a checkout there would move the session's HEAD. So git must name the working folder itself as its top, share the
+# project's repository, and keep a git folder of its own apart from the project's.
+check_worktree() {
+    local top own shared root_own root_shared
+    git_folders "$working" || refuse "git checkout from $working, which git can't read as a worktree"
+    [ "$top" = "$working" ] ||
+        refuse "git checkout from $working, which isn't the top of a worktree: git reads it as part of $top"
+    local tree_own="$own" tree_shared="$shared"
+    git_folders "$root" || refuse "git checkout from $working, with the project's folder one git can't read"
+    root_own="$own"
+    root_shared="$shared"
+    [ "$tree_shared" = "$root_shared" ] ||
+        refuse "git checkout from $working, which is a repository other than the project's"
+    [ "$tree_own" != "$root_own" ] || refuse "git checkout from $working, which is the session's own checkout"
 }
 
 # git branch or git tag only when it lists: every word one of its listing options, the commit or object after
@@ -596,10 +646,6 @@ segment=()
 for ((t = 0; t < ${#tokens[@]}; t++)); do
     tok="${tokens[t]}"
     if [ "${kinds[t]}" = w ]; then
-        # A lone digit before a redirection is the stream it redirects, not a word of the command.
-        if [[ "$tok" =~ ^[0-9]$ && "${kinds[t+1]:-}" = o && "${tokens[t+1]}" == *'>'* ]]; then
-            continue
-        fi
         segment+=("$tok")
         continue
     fi
