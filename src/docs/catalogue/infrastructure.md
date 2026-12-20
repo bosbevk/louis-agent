@@ -49,7 +49,7 @@ want to know what an agent did.
 | Rule tests | Tests that hold the rules of the code: file and folder sizes, names, layers, references, docs, golden files | `src/tests/engine/LouisAgent.Core.Tests/` and each project's tests |
 | The sites deployed | A push to `main` deploys louis-agent.dev and framework.louis-agent.dev to Azure Container Apps, signed in with OIDC | `.github/workflows/deploy-sites.yml` |
 | Packages published | A tag `LouisAgent.{Name}-{version}` on `main` publishes that one package to GitHub Packages, with a guard ([ADR 0130](../adr/0130-the-framework-is-published-as-packages-one-tag-each.md)) | `.github/workflows/publish-packages.yml` |
-| Proved from outside | A project outside the repository restores the engine and the test helpers from GitHub Packages and runs an agent, by hand or when the workflow itself changes | `.github/workflows/consume-packages.yml` |
+| Proved from outside | A project outside the repository restores the engine and the test helpers from GitHub Packages and runs an agent, after every release as the publish workflow's last job, or by hand | `.github/workflows/consume-packages.yml` |
 
 ## Packages
 
