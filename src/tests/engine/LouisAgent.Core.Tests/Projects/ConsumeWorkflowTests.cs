@@ -1,8 +1,8 @@
 namespace LouisAgent.Core.Tests.Projects;
 
 /// <summary>
-/// F166.2 step 7: the workflow that proves a project outside builds an agent from the published packages, restoring
-/// them from GitHub Packages with nothing but the run's own token, as Puls will (the plan's done-when).
+/// The workflow that proves a project outside builds an agent from the published packages, restoring them from GitHub
+/// Packages with nothing but the run's own token, as a product in its own repository does.
 /// </summary>
 /// <remarks>
 /// Plain string checks on the file's lines, as <c>PublishWorkflowTests</c> holds the publish (ADR 0057).
@@ -62,8 +62,26 @@ public class ConsumeWorkflowTests
             Assert.That(lines, Has.Some.Contains("https://nuget.pkg.github.com/bosbevk/index.json"));
             Assert.That(lines, Has.Some.Contains("Include=\"LouisAgent.Core\"")
                 .And.Some.Contains("Include=\"LouisAgent.Testing\""));
-            Assert.That(lines, Has.Some.Contains("new AgentEngine("));
+            Assert.That(lines, Has.Some.Contains("AgentEngine.CreateBuilder("));
             Assert.That(lines, Has.Some.Contains("grep -q \"hello from the packages\""));
+        });
+    }
+
+    /// <summary>
+    /// The test helpers are released on their own, so the run restores them at a version of their own, by hand and on a
+    /// pull request alike.
+    /// </summary>
+    [Test]
+    public void TheTestHelpers_AreRestoredAtTheirOwnVersion()
+    {
+        var lines = Lines();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(lines, Does.Contain("testing-version:"));
+            Assert.That(lines, Has.Some.StartsWith("TESTING_VERSION: ${{ inputs.testing-version || '"));
+            Assert.That(lines, Does.Contain(
+                "<PackageReference Include=\"LouisAgent.Testing\" Version=\"$TESTING_VERSION\" />"));
         });
     }
 }

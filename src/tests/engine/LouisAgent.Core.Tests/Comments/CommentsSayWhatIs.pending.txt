@@ -450,7 +450,6 @@ src/tests/engine/LouisAgent.Core.Tests/Logging/AgentLoggingTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Pricing/Prices/CostCalculatorTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Pricing/Prices/PriceTableTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Pricing/Rates/ExchangeRatesTests.cs
-src/tests/engine/LouisAgent.Core.Tests/Projects/ConsumeWorkflowTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Projects/PublishWorkflowTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Projects/TestPathsTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Prompting/Headers/Agent/Library/SkillListingTests.cs
