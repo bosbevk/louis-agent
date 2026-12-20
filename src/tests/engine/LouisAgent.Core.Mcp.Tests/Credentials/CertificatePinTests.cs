@@ -29,7 +29,9 @@ public class CertificatePinTests
         Assert.That(CertificatePin.Of(certificate).Value, Is.EqualTo(ofTheKey));
     }
 
-    /// <summary>A certificate issued again on the same key, for another name and other days, has the same pin.</summary>
+    /// <summary>
+    /// A certificate issued again on the same key, for another name and other days, has the same pin.
+    /// </summary>
     [Test]
     public void TheSameKeyIssuedAgain_HasTheSamePin()
     {
@@ -101,6 +103,20 @@ public class CertificatePinTests
             Assert.That(pin, Is.Null);
         });
     }
+
+    /// <summary>A pin read where it must be one gives the same pin as a try does.</summary>
+    [Test]
+    public void APinParsed_IsThePinItWrites()
+    {
+        CertificatePin.TryParse(Written, out CertificatePin? tried);
+
+        Assert.That(CertificatePin.Parse($" {Written.ToUpperInvariant()} "), Is.EqualTo(tried));
+    }
+
+    /// <summary>Text that is no pin, read where it must be one, is refused as text in the wrong form.</summary>
+    [Test]
+    public void TextThatIsNoPin_Parsed_IsRefused() =>
+        Assert.That(() => CertificatePin.Parse($"{Written}0"), Throws.TypeOf<FormatException>());
 
     /// <summary>Texts that hold a pin's bytes in another form, or nearly a pin, or nothing.</summary>
     private static IEnumerable<TestCaseData> NoPins()

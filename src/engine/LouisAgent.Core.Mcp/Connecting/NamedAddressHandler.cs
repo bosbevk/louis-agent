@@ -1,5 +1,7 @@
 using System.Net;
 using LouisAgent.Abstractions.Messages;
+using LouisAgent.Core.Mcp.Connecting.Checks;
+using LouisAgent.Core.Mcp.Credentials;
 using LouisAgent.Core.Mcp.Messages;
 using LouisAgent.Core.Mcp.Messages.Holes.Connecting;
 
@@ -17,12 +19,14 @@ namespace LouisAgent.Core.Mcp.Connecting;
 /// <param name="address">The one address the settings name.</param>
 /// <param name="limits">The limits the server keeps to.</param>
 /// <param name="clock">The clock a goodbye's limit runs on.</param>
+/// <param name="pinCheck">The check the sockets show the server's certificate to, which says what it refused.</param>
 /// <param name="network">What sends a request that was let through.</param>
 internal sealed class NamedAddressHandler(
     string server,
     Uri address,
     McpServerLimits limits,
     TimeProvider clock,
+    CertificatePinCheck pinCheck,
     HttpMessageHandler network) : DelegatingHandler(network)
 {
     /// <summary>Sends a request to the named address, and refuses any other before it leaves.</summary>
@@ -63,17 +67,22 @@ internal sealed class NamedAddressHandler(
 
     /// <summary>Sends a message, and says so when it surely never left.</summary>
     /// <exception cref="ServerNotReachedException">No connection was made for it.</exception>
+    /// <exception cref="CertificateNotApprovedException">The server's certificate wasn't trusted.</exception>
     private async Task<HttpResponseMessage> SendMessageAsync(HttpRequestMessage request, HttpContent message,
         CancellationToken cancellationToken)
     {
         var watched = new WatchedMessage(message);
         request.Content = watched;
+        long refusedBefore = pinCheck.Refusals;
         try
         {
             return await base.SendAsync(request, cancellationToken);
         }
         catch (Exception why) when (!watched.BeganToLeave && IsNoConnection(why))
         {
+            if (pinCheck.TryFindRefusedSince(refusedBefore, out CertificatePin? seen))
+                throw new CertificateNotApprovedException(server, seen, why);
+
             throw new ServerNotReachedException(server, why);
         }
     }

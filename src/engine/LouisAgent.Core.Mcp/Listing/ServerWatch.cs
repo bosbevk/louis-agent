@@ -1,5 +1,6 @@
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Mcp.Connecting;
+using LouisAgent.Core.Mcp.Credentials;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
@@ -40,7 +41,9 @@ internal sealed class ServerWatch : BackgroundService, IHostedLifecycleService, 
 
         WatchedServer Prepare(string name, McpServerOptions settings)
         {
-            var connection = new ServerConnection(name, new Uri(settings.Address!), limits, clock);
+            // The pins were read at start, so each reads as one here.
+            IReadOnlyList<CertificatePin> pins = [.. settings.Pins.Select(CertificatePin.Parse)];
+            var connection = new ServerConnection(name, new Uri(settings.Address!), pins, limits, clock);
             return new WatchedServer(name, connection,
                 new ServerSlot(name, settings, connection, limits, turns, clock, log));
         }

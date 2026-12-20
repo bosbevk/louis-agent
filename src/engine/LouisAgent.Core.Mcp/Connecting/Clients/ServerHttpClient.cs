@@ -1,12 +1,14 @@
 using System.Diagnostics;
 using System.Net;
-using LouisAgent.Core.Mcp.Connecting;
+using System.Net.Security;
+using LouisAgent.Core.Mcp.Connecting.Checks;
+using LouisAgent.Core.Mcp.Credentials;
 
 namespace LouisAgent.Core.Mcp.Connecting.Clients;
 
 /// <summary>
 /// Builds the one way a request leaves for a server: a client whose every request passes the address check, over
-/// sockets that go straight to the server.
+/// sockets that go straight to the server and show its certificate to the pin check.
 /// </summary>
 internal static class ServerHttpClient
 {
@@ -17,17 +19,19 @@ internal static class ServerHttpClient
     /// The client every request to the server goes through. It has no limit of its own, which would look the same as
     /// the sockets' connect limit, so that one alone means a connection was never made.
     /// </summary>
-    public static HttpClient Build(string server, Uri address, McpServerLimits limits, TimeProvider clock) =>
-        new(new NamedAddressHandler(server, address, limits, clock, BuildSockets(limits)))
-        {
-            Timeout = Timeout.InfiniteTimeSpan,
-        };
+    public static HttpClient Build(string server, Uri address, IReadOnlyList<CertificatePin> pins,
+        McpServerLimits limits, TimeProvider clock)
+    {
+        var pinCheck = new CertificatePinCheck(pins);
+        var named = new NamedAddressHandler(server, address, limits, clock, pinCheck, BuildSockets(limits, pinCheck));
+        return new HttpClient(named) { Timeout = Timeout.InfiniteTimeSpan };
+    }
 
     /// <summary>
     /// The sockets: straight to the server, with no redirect, proxy or cookie, and no header of our trace or its
     /// baggage. They open no compressed reply, so the bytes that are counted are the bytes that are kept.
     /// </summary>
-    public static SocketsHttpHandler BuildSockets(McpServerLimits limits) => new()
+    public static SocketsHttpHandler BuildSockets(McpServerLimits limits, CertificatePinCheck pinCheck) => new()
     {
         AllowAutoRedirect = false,
         UseProxy = false,
@@ -37,5 +41,11 @@ internal static class ServerHttpClient
         AutomaticDecompression = DecompressionMethods.None,
         ConnectTimeout = limits.ConnectTimeout,
         PooledConnectionLifetime = ConnectionsLastFor,
+        // With pins, no session is resumed, so every new connection shows its certificate to the check.
+        SslOptions = new SslClientAuthenticationOptions
+        {
+            RemoteCertificateValidationCallback = pinCheck.Accepts,
+            AllowTlsResume = !pinCheck.IsPinned,
+        },
     };
 }

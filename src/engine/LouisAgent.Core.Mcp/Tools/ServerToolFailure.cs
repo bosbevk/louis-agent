@@ -3,6 +3,7 @@ using LouisAgent.Abstractions.Tools.Outcomes;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Mcp.Connecting;
 using LouisAgent.Core.Mcp.Connecting.Acceptance;
+using LouisAgent.Core.Mcp.Connecting.Checks;
 using LouisAgent.Core.Mcp.Messages;
 using LouisAgent.Core.Mcp.Messages.Holes.Calls;
 using LouisAgent.Core.Mcp.Messages.Holes.Failures;
@@ -22,7 +23,7 @@ internal static class ServerToolFailure
     public static Exception Of(Exception failure, string tool) => failure switch
     {
         ToolsNotAcceptedException => NoLongerAccepted(failure, tool),
-        ServerNotReachedException => NotRun(failure, tool),
+        ServerNotReachedException or CertificateNotApprovedException => NotRun(failure, tool),
         _ => MayHaveRun(failure, tool),
     };
 
@@ -34,7 +35,7 @@ internal static class ServerToolFailure
     {
         ResourceNotFoundException => NoLongerThere(failure, tool, server),
         ToolsNotAcceptedException => NoLongerAccepted(failure, tool),
-        ServerNotReachedException => NotRun(failure, tool),
+        ServerNotReachedException or CertificateNotApprovedException => NotRun(failure, tool),
         TimeoutException or InvalidDataException or NotSupportedException => ReadFailed(failure, tool),
         IOException when failure.GetType() == typeof(IOException) => ReadFailed(failure, tool),
         _ => ReadFailedOtherwise(failure, tool),
@@ -47,6 +48,7 @@ internal static class ServerToolFailure
     public static string OfReadForLog(Exception failure) => failure switch
     {
         ResourceNotFoundException or ToolsNotAcceptedException or ServerNotReachedException => failure.Message,
+        CertificateNotApprovedException => failure.Message,
         TimeoutException or InvalidDataException or NotSupportedException => failure.Message,
         IOException when failure.GetType() == typeof(IOException) => failure.Message,
         _ => failure.GetType().Name,

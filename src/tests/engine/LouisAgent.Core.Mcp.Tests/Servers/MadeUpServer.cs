@@ -2,6 +2,7 @@ using System.Net;
 using System.Security.Cryptography.X509Certificates;
 using System.Text.Json;
 using LouisAgent.Core.Mcp.Connecting;
+using LouisAgent.Core.Mcp.Credentials;
 using LouisAgent.Core.Mcp.Listing;
 using LouisAgent.Core.Mcp.Tests.Servers.Resources;
 using Microsoft.AspNetCore.Builder;
@@ -57,7 +58,9 @@ internal sealed class MadeUpServer : IAsyncDisposable
     public Func<CallToolRequestParams, CancellationToken, Task<CallToolResult>> Answers { get; set; } =
         (_, _) => Task.FromResult(Says("seen"));
 
-    /// <summary>What it answers a read with: a text that says <c>seen</c>, at any address, until a test changes it.</summary>
+    /// <summary>
+    /// What it answers a read with: a text that says <c>seen</c>, at any address, until a test changes it.
+    /// </summary>
     public Func<ReadResourceRequestParams, CancellationToken, Task<ReadResourceResult>> Reads { get; set; } =
         (read, _) => Task.FromResult(MadeUpResources.Text(read.Uri, "seen"));
 
@@ -153,9 +156,12 @@ internal sealed class MadeUpServer : IAsyncDisposable
     /// <summary>How many requests came with this HTTP verb.</summary>
     public int CountOf(HttpMethod verb) => Requests.Count(request => request.Verb == verb.Method);
 
-    /// <summary>A connection to it, under the name <c>gate</c>, on the limits and the clock the test gives.</summary>
-    public ServerConnection Connect(McpServerLimits? limits = null, TimeProvider? clock = null) =>
-        new("gate", Address, limits ?? new McpServerLimits(), clock ?? TimeProvider.System);
+    /// <summary>
+    /// A connection to it, under the name <c>gate</c>, on the limits, the clock and the pins the test gives.
+    /// </summary>
+    public ServerConnection Connect(McpServerLimits? limits = null, TimeProvider? clock = null,
+        IReadOnlyList<CertificatePin>? pins = null) =>
+        new("gate", Address, pins ?? [], limits ?? new McpServerLimits(), clock ?? TimeProvider.System);
 
     /// <summary>
     /// Starts it on its port, or on a free one the first time, with none of its old sessions. The certificate it is
