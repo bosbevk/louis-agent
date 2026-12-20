@@ -18,6 +18,8 @@ Choose evidence that could disprove each requirement.
    failure for each case. Include a normal case, a boundary and a recovery or failure case where applicable.
 3. Pick the smallest repeatable check that exercises the claim. Identify what still needs integration,
    independent judgement or a real environment. Keep optional new trials outside the current milestone.
+   When the design is still open, write rows on the lean of each open choice, and mark each row with the finding it
+   rests on.
 4. For an AI task separate selection from outcome, exclude controls from enabled rates and reserve unseen
    inputs. A replay checks the grader. A changed agent needs fresh evidence before its rating is current.
 

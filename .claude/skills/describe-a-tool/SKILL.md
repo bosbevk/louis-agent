@@ -58,6 +58,10 @@ Five stops come first.
 10. **Run the evals of every agent that has the toolset**, live, on each model they ship on (`/write-a-prompt`,
     step 9), and read every miss. Commit one toolset a step, with the run quoted.
 
+A tool built per server at run time has no `[Description]` on a method and no toolset skill. Its description and its
+parameters' words are members of its message enum, with holes, pinned by that enum's golden. A product that uses
+tool search lists such a tool in its own skill's `loaded:`.
+
 ## The shape of a description
 
 Anthropic's *Define tools*: "Provide extremely detailed descriptions. This is by far the most important factor in

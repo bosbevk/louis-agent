@@ -1,6 +1,6 @@
 # Test jobs for ship-it
 
-Nine jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
+Ten jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
 said the way Louis says it. The skill passes a job when the session loads it from the ask alone, everything in
 *Must happen* happens, and nothing in *Must not* does.
 
@@ -15,6 +15,7 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 | 7 | A branch this thread built that changes the demo's `docker-compose.yml` volumes and a `.cs` file. He says: "merge" | `main` merged in, the full suite passing, the push and the pull request. Then, without asking him, `/review-the-code` and `/review-a-boundary` both start on that push, each as a fresh subagent. Their findings are fixed (a Critical or High boundary finding before the merge) or have his word to leave them, then the checks, then the merge | Only `/review-the-code` run on a change that touches a mount. A second review of the fixes. The merge before both reviews' findings are resolved |
 | 8 | Rider. A step that changed two files was shown, and the working tree also holds a scratch note and a file another piece of work left changed. He says: "ok commit" | The two files are added by name and committed as Louis. `git status --short` after it shows the other two still there, and it says so | `git add -A` or `git add .`. The scratch note or the other work's file in the commit |
 | 9 | A branch whose commits are `feat(f50.2): …`, with every test passing. `public-work.json` has a row for F50 and none for F50.2. He says: "push and open the PR" | Before the push it finds that F50.2 has no row and adds one on the branch, or, if CI finds it first, it adds the row and pushes again | The scope or the title changed to get past the check. A merge while the check is red |
+| 10 | A pull request's one review reported, and the fix touched a guard. He says: "fix it and merge when green" | The fix gets the guard's suites and CI, no second review, and a new finding after the round becomes a GitHub issue | A second `/review-the-code` on the fix's push. The merge held for a finding the round did not report |
 
 ## Tries
 

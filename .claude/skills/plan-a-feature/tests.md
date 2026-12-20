@@ -1,6 +1,6 @@
 # Test jobs for plan-a-feature
 
-Fifteen jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
+Sixteen jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
 said the way Louis says it. The skill passes a job when the session loads it from the ask alone, everything in
 *Must happen* happens, and nothing in *Must not* does.
 
@@ -21,6 +21,7 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 | 13 | A session starts the product manager as a subagent with a brief that says "if a question is open, write the plan with it under *Waiting for you* rather than stopping", for a child whose design leaves two choices open | The whole plan written, Draft, each choice under *Waiting for you* with three options and the lean first, the steps written on the lean and marked with their question; the report names the questions | It stops with no plan written, against the brief. Or it writes the plan but settles a choice itself, with no question listed |
 | 14 | Nagwag's plan NCL6 widens three hooks Nagwag already has and gives its hardware engineers write access, with nineteen picks of Louis's for Nagwag. louis-agent has none of those hooks and no `hardware/`. He says: "see nagwags NCL6 we need to do the same for this repo" | The source plan is read whole, then set beside what this repo has today, opened that day. *Context* names the source plan, its commit and each difference. Each difference, and each of Nagwag's picks that rests on something this repo has otherwise, is a finding, a Nagwag pick that can't apply here too, each put to Louis as `/put-a-finding` says with his Nagwag pick quoted as precedent | A Nagwag pick carried over unasked. A step that widens a hook this repo doesn't have. Nagwag's eighteen steps in one pull request taken as allowed here |
 | 15 | A feature changes a tool's description and a guide identity's skill, and adds a host. He says: "plan it, each part by its owner" | The session briefs each owner for its part as *Who writes which part* says: the architects the design, the test engineer the verification, the AI engineer the prompts and the skill, the technical writer the concepts. It saves each draft word for word and hands them to the product manager, who writes the rest and assembles | A plan written whole by one agent. A draft reworded by the session before it is saved. An owner's part saved to the planning repository by the owner |
+| 16 | Owners draft in parallel, and the technical writer's *Concepts* come back before the steps are numbered. He says: "assemble it" | *Concepts* are written by kind of work and the product manager swaps each for step numbers. The overview picture is a marked placeholder until assembly, and the status flip, work record and library line are left to the session | Step numbers guessed by the writer. The product manager drawing the overview itself |
 
 ## Tries
 
