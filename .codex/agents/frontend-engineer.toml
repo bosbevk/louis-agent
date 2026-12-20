@@ -1,4 +1,3 @@
 name = "frontend-engineer"
-description = "Maps approved Louis Agent designs to Razor controls, Bootstrap and Sass. Use for frontend implementation briefs, rendering defects and browser verification criteria."
-sandbox_mode = "read-only"
-developer_instructions = "Read and follow .claude/agents/frontend-engineer.md from the repository root and its linked skill instructions. Resolve paths relative to the source files. Return the implementation brief to the orchestrator."
+description = "Builds louis-agent's frontend, Razor controls and their code-behind, Sass on Bootstrap's layout, scripts, wwwroot and a page's words, one step test first by do-a-step, and looks at what a visitor sees by check-a-page; hands back uncommitted. Use for a frontend step, a rendering defect or a page's browser checks, on the model and effort the session picks, only for core work or a defect while the frontend is frozen; not for other C#, the prompts our agents read, docs, plans, reviews or committing."
+developer_instructions = "Read .claude/agents/frontend-engineer.md from this checkout and follow its boundaries, skills and handoff. Verify model, effort, isolation and tools against the role before working. Return unmet requirements to the coordinator without making changes."

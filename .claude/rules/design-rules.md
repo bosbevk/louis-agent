@@ -107,6 +107,8 @@ The design decisions every change keeps, one line each: the *why* is its ADR in 
   [ADR 0051](../../src/docs/adr/0051-flat-conditionals-and-named-endpoints.md), [ADR 0045](../../src/docs/adr/0045-typed-answers-and-a-shared-contract.md).
 - **Edit, never a script; layout only through the formatter; a rename through Rider; Rider's tools first.**
   [ADR 0052](../../src/docs/adr/0052-edit-never-script.md).
+- **Each craft builds its own files** — another craft reviews them, read-only; no agent commits or pushes; a guard holds
+  each builder to its paths, and only the software engineer changes a guard, with a boundary review each time; the main session never writes the work. [ADR 0145](../../src/docs/adr/0145-each-craft-builds-its-own-files.md).
 - **Test first**, and tests are platform-neutral (they run on Linux in the agent's containers).
   [ADR 0014](../../src/docs/adr/0014-test-first.md). **Test what you touch** while coding; the full suite once, when the feature is built. [ADR 0075](../../src/docs/adr/0075-test-what-you-touch.md).
 

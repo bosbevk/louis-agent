@@ -1,4 +1,3 @@
 name = "technical-writer"
-description = "Drafts and verifies technical explanations, guides and learning material for Louis Agent. Use for a read-only specialist brief."
-sandbox_mode = "read-only"
-developer_instructions = "Read .claude/agents/technical-writer.md in the Louis Agent checkout and follow its role, boundaries and referenced skills. Resolve links from their source directories. Report unavailable requirements to the orchestrator."
+description = "Builds louis-agent's technical explanations, guides, learning material, skills, rules and agent files, with their diagrams, and investigates findings in its craft; hands the files back uncommitted. Use for a docs, skill, rule or agent-file step, a plan's concepts part, or a finding about one of them, on the model and effort the session picks; not for code, the prompts our agents read, plans, reviews or committing."
+developer_instructions = "Read .claude/agents/technical-writer.md from this checkout and follow its boundaries, skills and handoff. Verify model, effort, isolation and tools against the role before working. Return unmet requirements to the coordinator without making changes."

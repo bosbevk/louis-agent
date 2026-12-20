@@ -53,9 +53,10 @@ come first.
    finding (`fx350-probe`), removed when done, and checked gone with `docker ps -a --filter name=fx350` and
    `docker volume ls --filter name=fx350` before the answer is handed back. A throwaway program goes in a new
    folder in the session's scratchpad and is removed before the answer; if it can't be removed, the answer names
-   its path. Each check here that needs a shell (the fetch, `rev-parse`, a probe, `gh`, a size count) is done by the
-   agent if it can run it, else taken from what the session put in its brief; one neither covers is named under
-   what could not be confirmed, never guessed.
+   its path. An agent under the read-only guard runs none of these probes: it names each, with its command, for the
+   session to run, and runs only `docker ps` and `docker volume ls` itself. Each other check here that needs a shell
+   (the fetch, `rev-parse`, `gh`, a size count) is done by the agent if its guard lets it, else taken from what the
+   session put in its brief; one neither covers is named under what could not be confirmed, never guessed.
 3. **Read our own rules.** The design rules (`.claude/rules/design-rules.md`) for the ADRs the options touch, then
    those ADRs themselves; the plan and its *Approved during the build*, so an option doesn't undo an earlier pick;
    the project's design doc. Name each rule an option would keep or break.
@@ -68,7 +69,7 @@ come first.
    with where, and put the pick on what is left. Mark each claim true, false or unconfirmed. When the finding
    brings its own fix, as a review's finding does, check the fix as well as the fault: does it close the path the
    scenario shows, what does it leave open, and what else would it change? A probe that showed the fault is run
-   again against the fix where that is free.
+   again against the fix where that is free; an agent under the read-only guard names it for the session to run.
    An option that moves, renames or touches a file is held to ADR 0126's names, since "a touched file is always
    fixed": a method not named as a verb is a finding of its own (CL95, 2026-12-13).
 6. **Ask whether it is a choice at all.** When our rules already settle it (an ADR, a design rule, a test that
@@ -121,12 +122,12 @@ checked, then the paste block, then the sources.
 **Who runs it.** A session sends a finding to the agent that owns its domain in
 [`/route-specialist-work`](../route-specialist-work/SKILL.md)'s table, such as the technical writer for a write-up,
 briefed to follow this skill's layers and options; the `investigator` takes it only when no owner fits (Louis,
-2026-12-19: "make sure findings go to the correct agent"). An owner without Bash works from its brief, as step 2
-says, and checks the code with Read, Grep and Glob.
+2026-12-19: "make sure findings go to the correct agent"). An owner under the read-only guard checks the code with
+Read, Grep, Glob and the commands its guard allows, and takes the rest from its brief, as step 2 says.
 
 **Run as a subagent**, the `investigator` agent (`.claude/agents/investigator.md`) started by a session building
-the work, with the scratchpad for a probe named in its brief (the session that starts it names one every time; a
-brief with none gets no probe, and the report names each probe it would have run), it has no card to post and no
+the work, with a scratchpad named in its brief for what it downloads (the session that starts it names one every
+time) and each probe named in its report for the session to run (step 2), it has no card to post and no
 Louis to tap one, so its final report is the whole answer, in the same order: the pick, why, the claims checked,
 the three options each with its pro and its con, the paste block, the sources; for a fix, the order above, with no
 options. The session that asked carries it on. It takes the pick where

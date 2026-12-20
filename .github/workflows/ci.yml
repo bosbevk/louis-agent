@@ -86,6 +86,24 @@ jobs:
         with:
           dotnet-version: 11.0.x
 
+      - name: The guards' scripts parse
+        # A syntax error before a guard's "is this my agent?" check makes it exit 2 and block every call in every
+        # session, so every script in .claude/hooks/ is parsed without being run (CL103).
+        run: |
+          status=0
+          for script in .claude/hooks/*.sh; do bash -n "$script" || status=1; done
+          exit $status
+
+      - name: The guards' suites
+        # Every test-*.sh beside a guard, one suite per guard; any wrong case fails the step.
+        run: |
+          status=0
+          for suite in .claude/hooks/test-*.sh; do
+            [ -e "$suite" ] || continue
+            bash "$suite" || status=1
+          done
+          exit $status
+
       - name: Build
         run: dotnet build louis-agent-solution.sln
 
@@ -190,6 +208,32 @@ jobs:
       # Only Windows makes a junction, so only here can the audit folder's walk be proved to follow one.
       - name: The audit folder's walk follows a junction
         run: dotnet test src/tests/engine/LouisAgent.Core.IntegrationTests --filter "FullyQualifiedName~AuditFolderInWorkspaceLinkTests"
+
+  guards-on-windows:
+    # The hooks run on Louis's Windows machine under Git Bash, so their suites run here too, not only on Linux (CL103).
+    # A job of its own beside acp-stop-on-windows, which builds and runs .NET test projects: these need no .NET.
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: The guards' scripts parse
+        run: |
+          status=0
+          for script in .claude/hooks/*.sh; do bash -n "$script" || status=1; done
+          exit $status
+
+      - name: The guards' suites
+        # Every test-*.sh beside a guard, one suite per guard; any wrong case fails the step.
+        run: |
+          status=0
+          for suite in .claude/hooks/test-*.sh; do
+            [ -e "$suite" ] || continue
+            bash "$suite" || status=1
+          done
+          exit $status
 
   bicep:
     # The framework's own Bicep file for what the two sites stand on (F170), built and linted on every pull request.

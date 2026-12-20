@@ -122,6 +122,22 @@ In this order.
 
 A design choice the plan would have to make is put to Louis before the plan is written, with `/put-a-finding`.
 
+## Who writes which part
+
+Each craft drafts its own part, and the product manager assembles them. The session briefs each owner for its part,
+saves each draft word for word, and hands them to the product manager.
+
+| Part of the plan | Written by |
+|---|---|
+| *Design*: the pictures, the namespace map, what is reused | The `software-architect` and the `systems-architect` |
+| *Verification*: the proof, the seeded defects, the **Done when** | The `test-engineer` |
+| Prompts, evals and agents' skills, wherever a step touches them | The `ai-engineer` |
+| *Concepts* | The `technical-writer` |
+| The rest (*Context*, *Steps*, *Which model does which work*, *Waiting for you*, *Your answers*) and the assembly | The `product-manager` |
+
+A part with nothing in it for this plan is left out, not padded. The product manager checks that the drafts agree,
+that every step has its test and its builder, and that no part contradicts another.
+
 ## The records that go with it
 
 - Its task record in GitHub Issues, with kind, status, phase, order, expected date, planned child count and parent links.
@@ -133,10 +149,10 @@ The plan is marked Done in the private planning repository when its work finishe
 that later work must follow into an ADR, which needs Louis's approval before it is written, the rest into the
 project's design doc or the write-up.
 
-## Run as the planner
+## Run as the product manager
 
-Louis, 2026-12-12: "each plan gets written by him which you check". Run as the `planner` agent
-(`.claude/agents/planner.md`), you cannot ask Louis or commit to the planning repository, so where this skill
+Louis, 2026-12-12: "each plan gets written by him which you check". Run as the `product-manager` agent
+(`.claude/agents/product-manager.md`), you cannot ask Louis or commit to the planning repository, so where this skill
 sends a question or a plan to either, it goes back to the session that started you instead. A choice the plan would have to make
 stops you after the research, with no plan written: hand back each finding on its own, with the question, the
 options and the one you lean to, what in the plan depends on it, and your research notes with their sources. That
@@ -145,7 +161,8 @@ brief asks for the plan with its questions listed, write it instead: each open c
 three options, your lean first, what each changes and costs, and the steps written on the lean, each step that rests
 on a question marked with it; the status stays Draft. The brief decides which of the two you do. A finished
 plan is handed back unsaved; the session checks it, sends it back, or commits it to the planning repository and
-opens its issue itself.
+opens its issue itself. An owner drafting its part (*Who writes which part*) hands that part back the same way,
+unsaved and with its sources.
 
 ## An example
 

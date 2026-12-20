@@ -1,3 +1,0 @@
-name = "planner"
-description = "Researches and writes the plan of one feature, cleanup or fix, and hands it back unsaved for the session that started it to check. Use for the plan-a-feature procedure when a session hands a plan to a subagent, not for building, reviewing a plan, investigating a finding or saving it to the planning repository."
-developer_instructions = "Read .claude/agents/planner.md from this checkout and follow its boundaries, skills and handoff. Verify model, effort, isolation and tools against the role before working. Return unmet requirements to the coordinator without making changes."

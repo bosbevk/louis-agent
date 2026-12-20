@@ -10,7 +10,7 @@ The goal and the skill map are in [GOAL.md](GOAL.md).
 2. **Small steps, small features.** Each step is one commit (or PR) with its test, small enough to review in about
    ten minutes. A feature holds at most about ten steps; anything bigger is a parent with dotted children (`F49.1`),
    each its own plan, branch, pull request to `main`, done-when and write-up, so `main` moves every few days.
-3. **Plan first, and keep the plan.** The `planner` agent writes it; you check it, send it back or commit it to
+3. **Plan first, and keep the plan.** The `product-manager` writes it; you check it, send it back or commit it to
    bosbevk/louis-planning's `main` under louis-agent/docs, marked Draft, as Nagwag's are; Louis's approval flips it
    before the first step. It is linked to its GitHub issue, and changes only under *Approved during the build*. When
    the work is done, move its lasting parts to an ADR, the project's design doc or a write-up, then mark it Done.
@@ -123,19 +123,19 @@ Five more ways of working, in his words:
   before every batch of work, saying what it does. He follows the work as it happens and can't tell a stall from
   thinking.
 - **The main session orchestrates.** Use [specialist routing](../../.claude/skills/route-specialist-work/SKILL.md)
-  for substantive work. Agents return to the main session without delegating. Louis, 2026-12-12: "you will never implement the code
-  but hand it off to the implementer". Each step's code goes to `.claude/agents/implementer.md`, always passing the
-  model and effort: the plan's *Which model does which work*; with none, Haiku low for a move, rename or setting,
+  for substantive work. Agents return to it without delegating, and each craft builds its own files: you never
+  write the work ([ADR 0145](adr/0145-each-craft-builds-its-own-files.md)). Each step goes to its craft's builder
+  in `.claude/agents/`, always passing the model and effort: the plan's *Which model does which work*; with none,
   Sonnet medium for a step the plan spells out, Opus high for the engine, a boundary, concurrency or a hard test, and
-  Fable only on his word. You brief it, check its diff, rerun the touched tests, and show the step.
+  Fable only on his yes to the guard's ask. You brief it, check its diff, rerun the touched tests, and show the step.
 - **Name the skills used, live, and why.** Louis, 2026-11-18: "always output the skills you used and why", "I need
   to be able to see live when you use a custom skill". The line that says what you are busy with names the skill
   as it starts ("Following write-the-copy for the hero's words"), and every reply about work ends with one line
   naming each skill it followed and what for, or "no skill" when none fit.
 - **Say where a skill fell short.** Louis, 2026-11-21: "if you execute a task and you find the skill lacking then
-  you must suugest an improvement or a new skill". A skill that was wrong, out of date or silent on the case, or
-  a job that no skill fit, is said in the reply that hands the work over: which skill, what it lacked, and the
-  change or the new skill proposed. The skill itself changes only on his word, through `/write-a-skill`.
+  you must suugest an improvement or a new skill". The skill itself changes only on his word, through `/write-a-skill`.
+  So the reply that hands the work over names each skill, tool or agent that was wrong, out of date, silent on the
+  case or fit no job, with the change or the new one it proposes, or "nothing", under *What I found lacking*.
 
 ## What is loaded with this file
 

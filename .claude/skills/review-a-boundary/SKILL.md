@@ -22,8 +22,8 @@ holes in the compose file around tools that were right. Seven stops come first.
    stack started, rebuilt or stopped unless Louis asked. No untrusted code run just to look at it.
 3. **No secret's value, ever.** A finding names a secret by its key or its path. A command that would print one
    is not run.
-4. **Risky behaviour is reproduced only in a throwaway container**, built from the change's own image, with no
-   network it doesn't need and nothing of the host mounted but what the question needs, then removed.
+4. **Risky behaviour is reproduced only in a throwaway container** from the change's own image, with no network or
+   host mount the question doesn't need, then removed. The reviewer names it, and the session runs it.
 5. **Confirmed means evidence.** A finding is confirmed only by something seen: a command and its output, a file
    and line read, a test that fails. Anything else is marked a hypothesis, with what would confirm it.
 6. **"No finding" is an answer.** A clean change gets a short report that says so and what was checked. A known,
@@ -36,8 +36,8 @@ holes in the compose file around tools that were right. Seven stops come first.
 1. **Say what is reviewed**: the commit or the range, its base, and why it is a boundary change. Read it as
    `git show <commit>` or `git diff origin/main...HEAD`, never from a summary. A commit already merged is reviewed
    as it was, its files read with `git show <commit>:<path>`: each finding is reported at that commit, then said to
-   be still open on `origin/main`, after a `git fetch`, or closed, by the later commit or fix that closed it. The
-   local `main` can be far behind.
+   be still open on `origin/main`, after `git fetch origin main`, or closed, by the later commit or fix that closed it.
+   The local `main` can be far behind.
 2. **Read the guards**: `src/docs/catalogue/safety.md` as it is at the commit reviewed, each guard and the test
    that holds it, and the ADRs they name (0004, 0138, 0140, 0141 most often). A page that gives each guard an id
    (`PR4`) is cited by id; one that gives none is cited by the guard's row name, never an id from another branch.
@@ -49,9 +49,9 @@ holes in the compose file around tools that were right. Seven stops come first.
 5. **Hold it to the framework's design** (*The second lens*).
 6. **Hold every list to the tool's own parser.** A change that keeps a list of a tool's commands or options,
    allowed or refused, is checked against the installed tool, not its `--help`: a hidden option or a deprecated
-   alias still works where the help never names it (*The tool's own list*).
+   alias still works where the help never names it (*The tool's own list*); each try is named for the session to run.
 7. **Gather the evidence** for each finding, within the stops: read files with their lines, run `git ls-files`,
-   `docker compose config`, or a command inside a throwaway container, as stop 4 allows.
+   `docker ps` or `docker volume ls`; `docker compose config` and a container probe are named for the session to run.
 8. **Write the report** (*The report*), rank each finding, and hand it over.
 
 ## The layers
@@ -77,12 +77,12 @@ in `/workspace`; FX332 was a file an older clone kept where every container that
 A list built from a tool's help misses what the help hides. Compose's help never names `--workdir`, yet
 `docker compose --workdir . version` runs: it is kept as another name for `--project-directory`, so a door that
 refused every folder option its help showed still let another project folder through. Read how the list was made,
-try each option you suspect on the installed tool with a command that starts nothing, and say which way the list
-works. One that names what is refused is open to every option it forgot; one that names what is allowed refuses an
-option nobody named, and is the one to propose. Where the tool is open source, read its flag definitions at the
-installed version too, the hidden ones among them (compose's `--insecure-registry` shows only there). And ask whether
-the check reads the same command the tool does: an option it doesn't know, taken with its value, makes it read that
-value as the command, so the real one is never checked.
+try each option you suspect on the installed tool with a command that starts nothing, named for the session to run,
+and say which way the list works. One that names what is refused is open to every option it forgot; one that names
+what is allowed refuses an option nobody named, and is the one to propose. Where the tool is open source, read its
+flag definitions at the installed version too, the hidden ones among them (compose's `--insecure-registry` shows only
+there). And ask whether the check reads the same command the tool does: an option it doesn't know, taken with its
+value, makes it read that value as the command, so the real one is never checked.
 
 ## The lifecycle
 
@@ -103,7 +103,7 @@ during the design phase." So a plan whose design touches a boundary is reviewed 
 the commit that holds it (Louis, 2026-12-08: "send it to the boundary and then plan review agent"). What changes:
 
 - **What is reviewed** is the plan and its pictures at that commit, and the code it changes as it is on
-  `origin/main` after a `git fetch`. Every layer is walked as the plan's design would leave it.
+  `origin/main` after `git fetch origin main`. Every layer is walked as the plan's design would leave it.
 - **Evidence** is the plan's line and the code's line read today, or a command against today's code. A claim about
   what the built code will do is a hypothesis until a step's test can show it.
 - **Test** names the plan's step whose test should hold the guard, or says that no step does, and what it should
@@ -175,9 +175,9 @@ thread that built the work.
 FX337, from the look that found it. The change laid a volume over `src/site/config` so the sites' secrets stayed
 out of the containers. Where: the demo's compose file, the API's volumes. Guard: none names it, so the report
 proposed one, "a container's `/workspace` shows the repository's tracked files as git does". Severity: High, since
-an agent's commit in `/workspace` would delete three tracked files. Evidence: `docker exec -u skill-runner api git
-status --short` in `/workspace` printed ` D src/site/config/README.md` and two more. Test: one that reads the
-compose file and fails when a folder laid over holds a file `git ls-files` knows
+an agent's commit in `/workspace` would delete three tracked files. Evidence, a probe named for the session to run:
+`docker exec -u skill-runner api git status --short` in `/workspace` printed ` D src/site/config/README.md` and two
+more. Test: one that reads the compose file and fails when a folder laid over holds a file `git ls-files` knows
 (`StackChildrenTests.NoServiceHidesAFolderOfTheRepository`).
 
 ## References

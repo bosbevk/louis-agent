@@ -12,7 +12,7 @@ A step is one commit with its test, small enough for Louis to review in about te
    failing output. The step is shown with it, and it is told there and in the pull request, never in a comment in
    the test: no "written first", no "failed on the red run" (ADR 0050).
 3. **A choice the plan doesn't settle stops the step.** Put it to Louis with `/put-a-finding`, or, run as the
-   implementer, hand it back (*Run as the implementer*, below). Nothing that depends on the choice is built first.
+   builder, hand it back (*Run as a builder*, below). Nothing that depends on the choice is built first.
 4. **Code changes by editing the file, never by a script.** A rename goes through Rider's rename, which follows
    every reference (ADR 0052). A pure move may copy whole line ranges, proved byte-identical (ADR 0054).
 
@@ -135,8 +135,12 @@ Finish the step with `/finish-a-step`.
 
 ## Who builds it
 
-The step's code is built by the `implementer` agent (`.claude/agents/implementer.md`), never by the session that
-talks to Louis (`src/docs/CLAUDE.md`, *A step's code is the implementer's*). The session reads the step as *Read
+The step's code is built by the builder of its craft, never by the session that talks to Louis
+([ADR 0145](../../../src/docs/adr/0145-each-craft-builds-its-own-files.md)). A step goes to the builder its files
+belong to: the `software-engineer` for C# and a project's design doc, the `frontend-engineer` for Razor, Sass and
+`wwwroot`, the `ai-engineer` for prompts and evals, the `technical-writer` for docs, skills, rules and agents, as the
+path guard's table says (`.claude/hooks/path-guard.sh`). A step whose files belong to two builders names both. The
+session reads the step as *Read
 before you write* says, then starts the agent with the model and the effort the plan's *Which model does which work*
 names for that kind of step, or the default `src/docs/CLAUDE.md` gives. Both are set on the call and written, with
 why, as the brief's first line: Claude Code's label shows the model but not the effort, and the agent hands back
@@ -149,10 +153,10 @@ reruns the touched tests and CI's format check itself, and sends each finding to
 investigator when none fits, before it reaches Louis. A finding the plan already settles goes back to the agent
 as a fix, not to an investigation.
 
-## Run as the implementer
+## Run as a builder
 
-Louis, 2026-12-12: "you will never implement the code but hand it off to the implementer". Run as the `implementer`
-agent (`.claude/agents/implementer.md`), on the model and effort its brief gives, you have no Louis to ask and no
+Louis, 2026-12-12: "you will never implement the code but hand it off to the implementer". Run as a builder (the
+agent file of your craft in `.claude/agents/`), on the model and effort its brief gives, you have no Louis to ask and no
 card to post. So a finding is handed back to the session that started you, with no code built on it: the question,
 the options you saw, what waits on it. That session has it investigated and put to Louis (`src/docs/CLAUDE.md`,
 rule 10). `/finish-a-step` and the commit are that session's too: your reply lists the files changed, the test

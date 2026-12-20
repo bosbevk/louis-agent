@@ -73,7 +73,7 @@ The order matters. The research comes before anything is said, so the recommenda
 ## Which model investigates it
 
 The investigator names no model or effort of its own, and a domain owner's brief names them the same way. The
-session that starts it picks both by how hard the finding is, the way a step's implementer is picked, and the
+session that starts it picks both by how hard the finding is, the way a step's builder is picked, and the
 brief's first line says which and why (Louis's pick, 2026-12-13, of three: a table, always Opus at high, or Opus
 with medium for a finding marked simple).
 

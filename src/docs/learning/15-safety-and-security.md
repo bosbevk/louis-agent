@@ -853,5 +853,94 @@ line if all the starts have ended. The retention anchor is a separate record. It
 starts, since its hash and sequence let a verifier check the months that remain. The interrupted-sync test shows
 that the old files stay available until the anchor is durable.
 
+## Least privilege for the agents that build it (CL103, 2026-12-20)
+
+Everything above protects the product from its visitors and its own mistakes. This part protects the repository from
+the agents that build it. The idea is least privilege, which NIST's glossary words like this: "each entity is granted
+the minimum system resources and authorizations that the entity needs to perform its function". A technical writer has
+no business writing C#. A reviewer has no business writing at all. An agent that was never given a tool can't misuse
+it, however it reads its instructions.
+
+That last part is the point. A rule written in a prompt is a wish: the agent may not read it, or may read it wrong.
+Before this, nothing but an agent's own instructions kept it from staging a commit, writing outside its job or
+starting on the wrong model. So each rule is now also held in code, by a guard that doesn't care what the agent
+understood.
+
+The first fence is the agent's own file. Claude Code's `tools` field is the list of what a subagent may use, and
+`disallowedTools` takes a tool away. The three reviewers lose Write and Edit that way, and run in a worktree of their
+own, a separate copy of the repository. But a tool list can only say "may write", not "may write here". The technical
+writer needs Write, and still must not touch `src/engine/`. For that you need something that sees which agent is
+calling and which file it names.
+
+That something is a hook, a script Claude Code runs before a tool call. A `PreToolUse` hook that ends with code 2
+blocks the call, and what it prints to stderr is the message the agent reads. Its input carries `agent_type`, the
+name of the agent making the call. One trap in the docs matters a lot. Any other failure, a crash, a bad exit code or a
+timeout, lets the call run, unless the hook sets `onFailure` to `"block"`. A guard that fails open is a guard that
+fails exactly when something is wrong. So all five guards in `settings.json` set it, and each script also traps its
+own errors into exit code 2.
+
+The five each hold one thing. The **model guard** judges how an agent starts. The builders, the read-only owners and
+the investigator start on Opus at high effort or Sonnet at medium, nothing else. A start that names neither would run
+on whatever the session runs on, so it is refused too, and Haiku is refused, as is an `isolation` other than `worktree`. A start on Fable asks Louis, and in auto
+mode that ask goes to his own prompt, so it stops an unattended run there. The three reviewers are the other way
+round: their file pins Opus at high, and a model or effort passed at the start would beat the pin, so they start with
+neither. The **reviewer effort guard** holds the same pin while they run. Claude Code lets the
+`CLAUDE_CODE_EFFORT_LEVEL` setting beat both the file and the start, and that is seen only inside the run, so the
+guard reads the effort on each reviewer call and refuses it unless it is high. The **read-only guard** covers the
+investigator, the reviewers and the four read-only owners. Their shell commands pass only when every part reads: reading
+programs (never one named by a path, and `sort` and `uniq` only with their known options), git that reads, `git fetch origin main`, a narrow set of `dotnet build` and `dotnet test` options, `docker ps`
+and `docker volume ls`, and for a reviewer `git checkout --detach` with a full hash, from its own worktree. The **git
+guard** covers every subagent, named or not. It refuses any git that changes state and any `gh` that merges, so the
+main session alone stages, commits and pushes. It also refuses a shell command that names `settings.json`,
+`settings.local.json`, a guard's script, git's config or `.gitconfig`, or a path under `.claude/hooks` or `.git/hooks`,
+for every agent but the software engineer, who alone changes a guard. The read-only agents are under the lock too, and
+read those files with Read and Grep. `settings.json` also
+denies `Agent(fork)`, so no forked agent starts. Last, the **path guard** judges Write, Edit and Rider's four tools
+that write, rename, delete or move. It reads a table of which agent may write which paths, top to bottom, with the last
+matching row winning, as GitHub's code owners file does. A path no row claims is refused, and so is a write by an agent
+with no row. Only the software engineer may use Rider's rename, safe delete and namespace move, since each changes
+files besides the one it names.
+
+Who guards the guards? A builder that could edit `settings.json` could switch every guard off while it ran. So only the
+software engineer may change a guard or that file, and the git guard's lock stops anyone else's shell from naming them.
+Each change to a guard also gets the boundary review on its push.
+
+A guard that runs on every call is dangerous in a second way. A matcher picks tools, not agents, so the reviewer effort
+guard runs on the main session's every call too. If a bash syntax error sits before a script's "is this my agent?"
+check, the script exits 2 and blocks every call in every session, whatever `onFailure` says. So each guard's first
+lines pass anyone it doesn't judge, using only bash's built-ins, and CI runs `bash -n` over every script in
+`.claude/hooks/`. Each guard also has a suite of cases beside it, `test-*.sh`. CI runs the suites on Ubuntu and on a
+Windows job under Git Bash, because the hooks run on Louis's Windows machine. If a guard ever does lock the main
+session, [`.claude/README.md`](../../../.claude/README.md) says the way back: take that guard's entry out of
+`settings.json`, or set `"disableAllHooks": true` in `settings.local.json`. And `AgentRosterTests` keeps the lists the
+guards hold, the agent files, `settings.json`, CI and the routing table saying the same thing.
+
+**What the guards don't hold.** They stop an honest slip, not a write built to get past them, and it is better to say
+where. A builder's write through Bash or PowerShell, such as `echo > file`, gets past the path guard, which watches only
+Write, Edit and Rider's four tools. On native Windows no sandbox stops a shell write either, so the diff the session
+reads and the reviews are the second line. A golden file that a test run rewrites isn't seen by the path guard
+either. The settings lock matches names, so a glob such as `.claude/sett*` or a program that writes the file gets
+past it. A reviewer or the investigator may run `dotnet test`, narrowed or not, and a test is code, so it runs. The
+guards also have size limits. The read-only guard reads a command a character at a time, so a judged agent's command
+over about 60 KB is refused when it hits the ten-second timeout, and the git guard does the same at about 80 KB, or 55
+KB when the command runs git. A reviewer's call over about 750 KB is refused the same way, with Claude Code's timeout
+and not the guard's own words. The model guard is matched on the Agent tool, so it doesn't see an agent a Workflow
+script starts; only the main session holds Workflow, and no guard judges the main session. No guard judges the main session, which has to keep committing, so that it never writes
+the work rests on [ADR 0145](../adr/0145-each-craft-builds-its-own-files.md) and on Louis reading its diffs. A skill's
+injected shell command is a different event that no guard sees, and none of our skills uses one. And the hooks run
+only where Claude Code runs them on Louis's machine: a cloud thread runs none of `settings.json`'s hooks, and Codex runs
+no Claude Code hook, so there the instructions alone hold.
+
+Why this design and not only better instructions? An instruction depends on the agent reading it right, and a guard
+doesn't. What it costs is five scripts to keep right, each with its suite and a test that holds them to the rest. Look hardest at the
+"fail closed" half: `onFailure` is easy to leave out, and without it each guard is a polite suggestion. On the skill
+map this is #15, safety and security, with #14, reliability, for failing closed, and #18, testing and shipping, for the
+suites. The builders and the pattern behind them are in
+[the orchestration write-up](10-multi-agent-orchestration.md#each-craft-builds-its-own-files-cl103-2026-12-20).
+
+*Decided in:* [ADR 0145](../adr/0145-each-craft-builds-its-own-files.md). *Read at the source on 2026-12-20:* NIST,
+[least privilege](https://csrc.nist.gov/glossary/term/least_privilege), and Claude Code's
+[Hooks](https://code.claude.com/docs/en/hooks) and [Sub-agents](https://code.claude.com/docs/en/sub-agents).
+
 ---
 [Learning write-ups](README.md) · [Goal](../GOAL.md)

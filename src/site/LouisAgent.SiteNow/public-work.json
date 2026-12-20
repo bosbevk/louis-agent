@@ -1259,6 +1259,14 @@
     "Detail": "The first part, the tools, is in. The pictures and the security follow"
   },
   {
+    "Id": "CL103",
+    "Name": "CL103 · Each craft builds its own files",
+    "Status": "In progress",
+    "Kind": "Cleanup",
+    "Phase": "Now",
+    "Detail": "Each kind of work gets its own builder agent that writes only its own files, and five checks that run before it writes keep it inside its job. It is built and reviewed, and waits for the checks a person runs by hand and the merge."
+  },
+  {
     "Id": "F36.1",
     "Name": "F36.1 · An agent uses a server's tools",
     "Status": "Done",

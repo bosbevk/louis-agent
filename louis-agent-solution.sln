@@ -136,8 +136,18 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = ".claude", ".claude", "{7B2E
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "hooks", "hooks", "{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C79}"
 	ProjectSection(SolutionItems) = preProject
+		.claude\hooks\git-guard.sh = .claude\hooks\git-guard.sh
+		.claude\hooks\model-guard.sh = .claude\hooks\model-guard.sh
+		.claude\hooks\path-guard.sh = .claude\hooks\path-guard.sh
+		.claude\hooks\read-only-guard.sh = .claude\hooks\read-only-guard.sh
 		.claude\hooks\refuse-claude-lines.sh = .claude\hooks\refuse-claude-lines.sh
+		.claude\hooks\reviewer-effort-guard.sh = .claude\hooks\reviewer-effort-guard.sh
 		.claude\hooks\set-the-author.sh = .claude\hooks\set-the-author.sh
+		.claude\hooks\test-git-guard.sh = .claude\hooks\test-git-guard.sh
+		.claude\hooks\test-model-guard.sh = .claude\hooks\test-model-guard.sh
+		.claude\hooks\test-path-guard.sh = .claude\hooks\test-path-guard.sh
+		.claude\hooks\test-read-only-guard.sh = .claude\hooks\test-read-only-guard.sh
+		.claude\hooks\test-reviewer-effort-guard.sh = .claude\hooks\test-reviewer-effort-guard.sh
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "agents", "agents", "{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C86}"
@@ -153,10 +163,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "agents", "agents", "{7B2E4C
 		.claude\agents\frontend-engineer.md = .claude\agents\frontend-engineer.md
 		.claude\agents\boundary-reviewer.md = .claude\agents\boundary-reviewer.md
 		.claude\agents\code-reviewer.md = .claude\agents\code-reviewer.md
-		.claude\agents\implementer.md = .claude\agents\implementer.md
 		.claude\agents\investigator.md = .claude\agents\investigator.md
 		.claude\agents\plan-reviewer.md = .claude\agents\plan-reviewer.md
-		.claude\agents\planner.md = .claude\agents\planner.md
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "rules", "rules", "{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C64}"
@@ -528,6 +536,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "adr", "adr", "{7B2E4C10-9D3
 		src\docs\adr\0142-words-the-visitor-must-read-travel-in-the-call.md = src\docs\adr\0142-words-the-visitor-must-read-travel-in-the-call.md
 		src\docs\adr\0143-a-run-records-what-it-was-measured-on.md = src\docs\adr\0143-a-run-records-what-it-was-measured-on.md
 		src\docs\adr\0144-auditable-tool-execution.md = src\docs\adr\0144-auditable-tool-execution.md
+		src\docs\adr\0145-each-craft-builds-its-own-files.md = src\docs\adr\0145-each-craft-builds-its-own-files.md
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "catalogue", "catalogue", "{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0177}"

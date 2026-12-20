@@ -1,4 +1,3 @@
 name = "ai-engineer"
-description = "Designs agent behaviour, tool boundaries and evaluations for Louis Agent. Use for a read-only specialist brief."
-sandbox_mode = "read-only"
+description = "Builds the prompts louis-agent's own agents read, each identity's voices, agents' skills and subagents under its agents/ folder, core's principles and skills, the packs' toolset skills and a tool's line in them, and the evals with their recordings, and investigates findings in that craft; hands the files back uncommitted. Use for a prompt, an agent's skill, a tool's skill line or an eval step, a plan's prompts, evals and agents' skills part, or a finding about one of them, on the model and effort the session picks; not for C#, the Claude Code agents under .claude/, the test projects, plans, reviews, paid runs or committing."
 developer_instructions = "Read .claude/agents/ai-engineer.md in the Louis Agent checkout and follow its role, boundaries and referenced skills. Resolve links from their source directories. Report unavailable requirements to the orchestrator."

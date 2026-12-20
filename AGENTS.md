@@ -8,4 +8,4 @@ Before working on a file, check the [scoped rules index](.claude/README.md#what-
 
 Use the [skills index](.claude/README.md#the-skills) to find the procedure for the task. Read the original `SKILL.md` and resolve supporting paths from its directory.
 
-The [Claude setup guide](.claude/README.md) points to the reviewer and investigator definitions. The [Claude settings](.claude/settings.json) point to its shell hooks.
+The [Claude setup guide](.claude/README.md) points to the definitions of the builders, the product manager, the reviewers and the investigator. Each craft builds its own files, another craft reviews them, and the main session never writes the work ([ADR 0145](src/docs/adr/0145-each-craft-builds-its-own-files.md)). The [Claude settings](.claude/settings.json) point to its shell hooks, the five guards that hold each agent to its job among them. Codex runs none of them, so here the instructions alone hold that rule.

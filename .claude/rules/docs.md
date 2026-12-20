@@ -102,7 +102,8 @@ records, links, and how big a file that Claude loads may be.
   steps (Louis, 2026-10-28). Bigger work is a parent with dotted children (`F49.1`), each with its own plan,
   branch, PR, done-when and write-up, so `main` moves every few days. A parent's planned
   child count is in its row of `public-work.json`, which `/now` reads. A done plan is marked Done after its lasting
-  parts are in an ADR, a project doc or a write-up. Its sections and diagrams are in `/plan-a-feature`.
+  parts are in an ADR, a project doc or a write-up. Its sections, diagrams and who writes which part (the product
+  manager assembles the owners' drafts) are in `/plan-a-feature`.
 - **A feature doc and a fix doc** live in the private planning repository database and say what and why. A fix doc has
   *Symptom* (the exact error), *Cause* (proved), *Fix*, *Tests* and *Confirmed*. When the work is done, the doc's
   lasting parts move to the project's design doc, the fixes table's row keeps the symptom and the cause, and the
