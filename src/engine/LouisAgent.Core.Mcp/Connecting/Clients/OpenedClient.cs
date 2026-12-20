@@ -91,20 +91,43 @@ internal sealed class OpenedClient(string server, McpClient client, McpServerLim
     }
 
     /// <summary>What a tool answered, by the server's own name for it. A stop of the call stops the tool.</summary>
-    public async Task<CallToolResult> CallAsync(string tool, IReadOnlyDictionary<string, object?> arguments,
+    public Task<CallToolResult> CallAsync(string tool, IReadOnlyDictionary<string, object?> arguments,
         CancellationToken cancellationToken)
     {
-        // The call gets its id here and not from the SDK, which keeps its own to itself: a stop has to name it.
-        var id = new RequestId(Guid.NewGuid().ToString("N"));
         var call = new CallToolRequestParams
         {
             Name = tool,
             Arguments = arguments.ToDictionary(argument => argument.Key, argument => JsonOf(argument.Value)),
         };
+        return SendAsync<CallToolRequestParams, CallToolResult>(RequestMethods.ToolsCall, call, cancellationToken);
+    }
+
+    /// <summary>What the server holds at this address. A stop of the read stops it at the server too.</summary>
+    /// <exception cref="ResourceNotFoundException">The server has nothing at that address.</exception>
+    public async Task<ReadResourceResult> ReadAsync(string uri, CancellationToken cancellationToken)
+    {
+        var read = new ReadResourceRequestParams { Uri = uri };
         try
         {
-            return await client.SendRequestAsync<CallToolRequestParams, CallToolResult>(RequestMethods.ToolsCall, call,
-                requestId: id, cancellationToken: cancellationToken);
+            return await SendAsync<ReadResourceRequestParams, ReadResourceResult>(RequestMethods.ResourcesRead, read,
+                cancellationToken);
+        }
+        catch (McpProtocolException failure) when (ResourceNotFoundException.IsSaidBy(failure))
+        {
+            throw new ResourceNotFoundException(server, failure);
+        }
+    }
+
+    /// <summary>Sends a request and gives its answer; a stop of it is told to a server that keeps a session.</summary>
+    private async Task<TResult> SendAsync<TParameters, TResult>(string method, TParameters sent,
+        CancellationToken cancellationToken) where TParameters : notnull where TResult : notnull
+    {
+        // The request gets its id here and not from the SDK, which keeps its own to itself: a stop has to name it.
+        var id = new RequestId(Guid.NewGuid().ToString("N"));
+        try
+        {
+            return await client.SendRequestAsync<TParameters, TResult>(method, sent, requestId: id,
+                cancellationToken: cancellationToken);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {

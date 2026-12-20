@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Mcp.Messages.Holes.Connecting;
+using LouisAgent.Core.Mcp.Messages.Holes.Connecting.Reads;
 using LouisAgent.Core.Mcp.Messages.Holes.Failures;
 using LouisAgent.Core.Mcp.Messages.Holes.Listing.Reasons;
 using LouisAgent.Core.Mcp.Messages.Holes.Settings.Limits;
@@ -134,6 +135,12 @@ public enum McpServersErrorMessage
         """)]
     [Holes(typeof(AskedForAnotherRoundHoles))]
     AskedForAnotherRound,
+
+    [Description("""
+        The server {Server} has nothing at the address it was asked to read
+        """)]
+    [Holes(typeof(ResourceNotFoundHoles))]
+    ResourceNotFound,
 
     [Description("""
         No connection to the server {Server} could be made

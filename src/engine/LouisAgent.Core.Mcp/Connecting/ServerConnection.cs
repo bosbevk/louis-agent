@@ -12,8 +12,8 @@ namespace LouisAgent.Core.Mcp.Connecting;
 
 /// <summary>
 /// The one way to one server, kept for the life of the process: it goes to the address the settings name and nowhere
-/// else, and opens a client when somebody needs the server, and another after it was lost. No call leaves while the
-/// server's last list is refused.
+/// else, and opens a client when somebody needs the server, and another after it was lost. No call or read leaves while
+/// the server's last list is refused.
 /// </summary>
 internal sealed class ServerConnection : IAsyncDisposable
 {
@@ -116,19 +116,27 @@ internal sealed class ServerConnection : IAsyncDisposable
     /// <exception cref="TimeoutException">No answer came in time.</exception>
     /// <exception cref="ObjectDisposedException">The connection ended.</exception>
     /// <exception cref="OperationCanceledException">The caller stopped it, and only then.</exception>
-    public async Task<CallToolResult> CallAsync(string tool, IReadOnlyDictionary<string, object?> arguments,
-        IToolsAcceptance acceptance, CancellationToken cancellationToken)
-    {
-        // Before a client is opened, so a server whose tools were refused hears nothing at all.
-        acceptance.ThrowIfRefused();
+    public Task<CallToolResult> CallAsync(string tool, IReadOnlyDictionary<string, object?> arguments,
+        IToolsAcceptance acceptance, CancellationToken cancellationToken) =>
+        SendOnceAsync((client, stop) => client.CallAsync(tool, arguments, stop), acceptance, cancellationToken);
 
-        return await AskAsync((client, _, stop) =>
-        {
-            // And as the last thing before the call leaves, since the client may have come with another list.
-            acceptance.ThrowIfRefused();
-            return client.CallAsync(tool, arguments, stop);
-        }, acceptance, _limits.CallTimeout, cancellationToken);
-    }
+    /// <summary>
+    /// What the server holds at an address, read within the call limit: opening a connection counts towards it.
+    /// </summary>
+    /// <param name="uri">The address, as the server gave it.</param>
+    /// <param name="acceptance">
+    /// Whether the server's tools are still the accepted ones; it is handed the list of a client this read opens.
+    /// </param>
+    /// <param name="cancellationToken">The caller's stop, which stops the read at the server too.</param>
+    /// <exception cref="ToolsNotAcceptedException">The last list was refused, so the read wasn't sent.</exception>
+    /// <exception cref="ServerNotReachedException">No connection was made, so nothing was read.</exception>
+    /// <exception cref="ResourceNotFoundException">The server has nothing at that address.</exception>
+    /// <exception cref="TimeoutException">No answer came in time.</exception>
+    /// <exception cref="ObjectDisposedException">The connection ended.</exception>
+    /// <exception cref="OperationCanceledException">The caller stopped it, and only then.</exception>
+    public Task<ReadResourceResult> ReadAsync(string uri, IToolsAcceptance acceptance,
+        CancellationToken cancellationToken) =>
+        SendOnceAsync((client, stop) => client.ReadAsync(uri, stop), acceptance, cancellationToken);
 
     /// <summary>Ends whatever still waits, then the client and its session, then the connections.</summary>
     public async ValueTask DisposeAsync()
@@ -142,6 +150,23 @@ internal sealed class ServerConnection : IAsyncDisposable
         if (_current is { } current) _ending.LetGo(current);
         await _ending.WaitAsync();
         _http.Dispose();
+    }
+
+    /// <summary>
+    /// Sends a call or a read within the call limit, never while the server's last list is refused.
+    /// </summary>
+    private async Task<T> SendOnceAsync<T>(Func<OpenedClient, CancellationToken, Task<T>> send,
+        IToolsAcceptance acceptance, CancellationToken caller)
+    {
+        // Before a client is opened, so a server whose tools were refused hears nothing at all.
+        acceptance.ThrowIfRefused();
+
+        return await AskAsync((client, _, stop) =>
+        {
+            // And as the last thing before it leaves, since the client may have come with another list.
+            acceptance.ThrowIfRefused();
+            return send(client, stop);
+        }, acceptance, _limits.CallTimeout, caller);
     }
 
     /// <summary>
