@@ -10,7 +10,8 @@ namespace LouisAgent.Core.Mcp.Tests.Connecting.Checks;
 
 /// <summary>
 /// A call or a read that a check stopped before anything left is told as one that didn't run, in the words the model
-/// already reads for that, and the log gets the check's own words, which hold the pin and no address.
+/// already reads for that, and the log gets the check's own words: the pin seen or why no token was given, and no
+/// address.
 /// </summary>
 public class StoppedByACheckTests
 {
@@ -39,8 +40,27 @@ public class StoppedByACheckTests
         Assert.That(ServerToolFailure.OfReadForLog(NotApproved()),
             Does.Contain(Seen).And.Contain("McpServers:Servers:gate:Pins").And.Not.Contain("127.0.0.1"));
 
+    /// <summary>A call stopped because there was no token to carry didn't run.</summary>
+    [Test]
+    public void ACall_StoppedForWantOfAToken_DidNotRun() =>
+        AssertNotRun(ServerToolFailure.Of(NotGiven(), "gate_turn"), "gate_turn");
+
+    /// <summary>A read stopped because there was no token to carry read nothing.</summary>
+    [Test]
+    public void ARead_StoppedForWantOfAToken_DidNotRun() =>
+        AssertNotRun(ServerToolFailure.OfRead(NotGiven(), "gate_read_link", "gate"), "gate_read_link");
+
+    /// <summary>The log of a read gets the check's words, which say why no token was given.</summary>
+    [Test]
+    public void TheLogOfARead_SaysWhyNoTokenWasGiven() =>
+        Assert.That(ServerToolFailure.OfReadForLog(NotGiven()),
+            Does.Contain(MessageText.Format(McpCredentialsErrorMessage.TokenSourceGaveNone)));
+
     /// <summary>The failure of a server whose key wasn't approved.</summary>
     private static CertificateNotApprovedException NotApproved() => new("gate", CertificatePin.Parse(Seen), Refused);
+
+    /// <summary>The failure of a request the product gave no token for.</summary>
+    private static TokenNotGivenException NotGiven() => new("gate", McpCredentialsErrorMessage.TokenSourceGaveNone);
 
     /// <summary>It was told in the words the model reads for a tool that didn't run, and the audit knows.</summary>
     private static void AssertNotRun(Exception told, string tool)

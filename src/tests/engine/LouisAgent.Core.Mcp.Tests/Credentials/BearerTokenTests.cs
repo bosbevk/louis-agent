@@ -51,10 +51,26 @@ public class BearerTokenTests
         Assert.That(MessageText.Format(SampleMessage.Sent, sent), Does.Not.Contain(Seeded));
     }
 
-    /// <summary>The token written as JSON, as a log that writes out what it is given would, holds no text of it.</summary>
+    /// <summary>
+    /// The token written as JSON, as a log that writes out what it is given would, holds no text of it.
+    /// </summary>
     [Test]
     public void AToken_WrittenAsJson_ShowsNothingOfIt() =>
         Assert.That(JsonSerializer.Serialize(new BearerToken(Seeded)), Does.Not.Contain(Seeded));
+
+    /// <summary>
+    /// A header carries a token only as some text of ASCII's visible characters: never an empty one, a space, a line
+    /// break, a tab or a letter outside ASCII.
+    /// </summary>
+    [TestCase("", false)]
+    [TestCase(" ", false)]
+    [TestCase("seeded token", false)]
+    [TestCase("seeded\r\ntoken", false)]
+    [TestCase("seeded\ttoken", false)]
+    [TestCase("seededé", false)]
+    [TestCase("eyJhbGciOi.J9-_~+/=", true)]
+    public void AToken_FitsAHeader_OnlyAsVisibleAscii(string text, bool fits) =>
+        Assert.That(new BearerToken(text).FitsAHeader, Is.EqualTo(fits));
 
     /// <summary>The framework still reads the text it was given, to send it.</summary>
     [Test]

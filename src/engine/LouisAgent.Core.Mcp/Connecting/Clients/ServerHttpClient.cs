@@ -20,10 +20,15 @@ internal static class ServerHttpClient
     /// the sockets' connect limit, so that one alone means a connection was never made.
     /// </summary>
     public static HttpClient Build(string server, Uri address, IReadOnlyList<CertificatePin> pins,
-        McpServerLimits limits, TimeProvider clock)
+        IServerTokens? tokens, McpServerLimits limits, TimeProvider clock)
     {
         var pinCheck = new CertificatePinCheck(pins);
-        var named = new NamedAddressHandler(server, address, limits, clock, pinCheck, BuildSockets(limits, pinCheck));
+        HttpMessageHandler sockets = BuildSockets(limits, pinCheck);
+
+        // Under the address check, so a request to another address is refused before the product is asked for a token.
+        HttpMessageHandler checkedOnes =
+            tokens is null ? sockets : new ServerTokenHandler(server, tokens, limits, clock, sockets);
+        var named = new NamedAddressHandler(server, address, limits, clock, pinCheck, checkedOnes);
         return new HttpClient(named) { Timeout = Timeout.InfiniteTimeSpan };
     }
 

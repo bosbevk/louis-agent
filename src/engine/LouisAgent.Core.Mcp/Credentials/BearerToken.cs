@@ -13,4 +13,10 @@ public sealed record BearerToken
     // Internal, so the record's printed members, and a writer of JSON, never see it.
     /// <summary>The token's text, read only by the framework to send it.</summary>
     internal string Value { get; }
+
+    /// <summary>
+    /// Whether a header can carry it as it is: some text, and nothing but ASCII's visible characters, so no space and
+    /// no line break.
+    /// </summary>
+    internal bool FitsAHeader => Value.Length > 0 && Value.All(character => character is >= '!' and <= '~');
 }

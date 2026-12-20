@@ -36,7 +36,7 @@ internal sealed class TestSlot : IAsyncDisposable
             ReadsLinks = readsLinks,
         };
         var limits = new McpServerLimits();
-        _connection = new ServerConnection("gate", new Uri($"https://{Host}/mcp"), [], limits, Clock);
+        _connection = new ServerConnection("gate", new Uri($"https://{Host}/mcp"), [], null, limits, Clock);
         Slot = new ServerSlot("gate", Settings, _connection, limits, new TurnLimits(), Clock, Log);
     }
 

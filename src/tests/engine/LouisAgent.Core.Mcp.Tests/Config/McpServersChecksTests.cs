@@ -211,7 +211,9 @@ public class McpServersChecksTests
         });
     }
 
-    /// <summary>A reader whose composed name a provider refuses is refused when links are read, naming its key.</summary>
+    /// <summary>
+    /// A reader whose composed name a provider refuses is refused when links are read, naming its key.
+    /// </summary>
     [Test]
     public void AReaderNameAProviderRefuses_IsRefused_NamingTheReadsLinksKey()
     {
@@ -224,9 +226,9 @@ public class McpServersChecksTests
             }
         };
 
-        Assert.That(Refusals(settings),
-            Has.One.Contains(
-                $"{McpServersOptions.KeyOf(tooLongForTheReader, nameof(McpServerOptions.ReadsLinks))} makes the tool name"));
+        string readsLinks = McpServersOptions.KeyOf(tooLongForTheReader, nameof(McpServerOptions.ReadsLinks));
+
+        Assert.That(Refusals(settings), Has.One.Contains($"{readsLinks} makes the tool name"));
     }
 
     /// <summary>A link limit at zero or below is refused, naming the limit's key.</summary>
@@ -268,7 +270,7 @@ public class McpServersChecksTests
 
     /// <summary>
     /// A time longer than .NET can wait is refused, naming its key, since it would fail every time it was waited for;
-    /// the longest one it can wait is taken.
+    /// the longest one it can wait is taken as a time, though a connect limit that long leaves no call limit longer.
     /// </summary>
     [TestCase(nameof(McpServerLimits.ConnectTimeout))]
     [TestCase(nameof(McpServerLimits.ListTimeout))]
@@ -286,7 +288,7 @@ public class McpServersChecksTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(atTheEdge, Is.Empty);
+            Assert.That(atTheEdge, Has.None.Contains("that can be waited for"));
             Assert.That(Refusals(Settings(Good()), limits),
                 Has.Some.Contains($"{McpServerLimits.Section}:{limit} is 24.20:31:23.6480000, longer than"));
         });
@@ -312,7 +314,30 @@ public class McpServersChecksTests
         });
     }
 
-    /// <summary>A list limit equal to the connect limit, and the defaults, start.</summary>
+    /// <summary>
+    /// A call limit no longer than the connect limit is refused, naming both keys: a call whose connection or token
+    /// never came must be told so before the call's own limit runs out.
+    /// </summary>
+    [TestCase(8)]
+    [TestCase(7)]
+    public void ACallLimitNoLongerThanTheConnectLimit_IsRefused_NamingBothKeys(int callSeconds)
+    {
+        var limits = new McpServerLimits
+        {
+            ConnectTimeout = TimeSpan.FromSeconds(8),
+            CallTimeout = TimeSpan.FromSeconds(callSeconds)
+        };
+
+        string section = McpServerLimits.Section;
+        string told =
+            $"{section}:CallTimeout is 00:00:0{callSeconds}, no longer than {section}:ConnectTimeout at 00:00:08";
+
+        Assert.That(Refusals(Settings(Good()), limits), Has.One.Contains(told));
+    }
+
+    /// <summary>
+    /// A list limit equal to the connect limit, a call limit a second longer than it, and the defaults, start.
+    /// </summary>
     [Test]
     public void ALimitAtTheEdge_AndTheDefaults_Start()
     {
@@ -321,10 +346,16 @@ public class McpServersChecksTests
             ConnectTimeout = TimeSpan.FromSeconds(10),
             ListTimeout = TimeSpan.FromSeconds(10)
         };
+        var callJustLonger = new McpServerLimits
+        {
+            ConnectTimeout = TimeSpan.FromSeconds(8),
+            CallTimeout = TimeSpan.FromSeconds(9)
+        };
 
         Assert.Multiple(() =>
         {
             Assert.That(Refusals(Settings(Good()), equal), Is.Empty);
+            Assert.That(Refusals(Settings(Good()), callJustLonger), Is.Empty);
             Assert.That(Refusals(Settings(Good())), Is.Empty);
         });
     }

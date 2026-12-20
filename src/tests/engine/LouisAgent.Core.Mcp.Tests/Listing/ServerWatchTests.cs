@@ -362,7 +362,7 @@ public class ServerWatchTests
         {
             Servers = servers.ToDictionary(server => server.Name, server => server.Server.Accept()),
         };
-        return new ServerWatch(settings, Limits, new TurnLimits(), _clock, new Logger<ServerWatch>(_log));
+        return new ServerWatch(settings, null, Limits, new TurnLimits(), _clock, new Logger<ServerWatch>(_log));
     }
 
     /// <summary>How a server can get its list wrong, each of which fails in another way.</summary>

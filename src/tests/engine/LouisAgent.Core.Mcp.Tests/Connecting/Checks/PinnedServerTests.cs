@@ -231,7 +231,7 @@ public class PinnedServerTests
         using X509Certificate2 shown = MadeCertificate.OnANewKey();
         using X509Certificate2 pinned = MadeCertificate.OnANewKey();
         await using MadeUpServer server = await MadeUpServer.StartAsync(certificate: shown);
-        using HttpClient client = ServerHttpClient.Build("gate", server.Address, [CertificatePin.Of(pinned)],
+        using HttpClient client = ServerHttpClient.Build("gate", server.Address, [CertificatePin.Of(pinned)], null,
             new McpServerLimits(), TimeProvider.System);
         using var message = new StringContent("{}", Encoding.UTF8, "application/json");
 
@@ -259,8 +259,8 @@ public class PinnedServerTests
         gate.Pins = [CertificatePin.Of(shown).Value];
         var settings = new McpServersOptions { Servers = new Dictionary<string, McpServerOptions> { ["gate"] = gate } };
         using var log = new KeptLog();
-        await using var watch = new ServerWatch(settings, new McpServerLimits(), new TurnLimits(), new WaitingClock(),
-            new Logger<ServerWatch>(log));
+        await using var watch = new ServerWatch(settings, null, new McpServerLimits(), new TurnLimits(),
+            new WaitingClock(), new Logger<ServerWatch>(log));
 
         await watch.StartingAsync(CancellationToken.None);
 

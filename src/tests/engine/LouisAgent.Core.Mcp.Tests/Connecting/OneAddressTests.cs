@@ -198,7 +198,8 @@ public class OneAddressTests
     {
         var limits = new McpServerLimits { ConnectTimeout = TimeSpan.FromSeconds(3) };
         using SocketsHttpHandler sockets = ServerHttpClient.BuildSockets(limits, new CertificatePinCheck([]));
-        using HttpClient client = ServerHttpClient.Build("gate", _server.Address, [], limits, TimeProvider.System);
+        using HttpClient client =
+            ServerHttpClient.Build("gate", _server.Address, [], null, limits, TimeProvider.System);
 
         Assert.Multiple(() =>
         {

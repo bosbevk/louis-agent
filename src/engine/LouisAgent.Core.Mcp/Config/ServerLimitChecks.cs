@@ -44,6 +44,15 @@ internal static class ServerLimitChecks
             failures.Add(MessageText.Format(McpServersErrorMessage.ListLimitShorterThanConnect, shorter));
         }
 
+        // A call limit at zero or below is already refused above. One no longer would end a call whose connection or
+        // token never came as one that may have run, before the connect limit could say that nothing left.
+        if (limits.CallTimeout > TimeSpan.Zero && limits.CallTimeout <= limits.ConnectTimeout)
+        {
+            var noLonger = new CallLimitNoLongerThanConnectHoles(KeyOf(nameof(McpServerLimits.CallTimeout)),
+                limits.CallTimeout, KeyOf(nameof(McpServerLimits.ConnectTimeout)), limits.ConnectTimeout);
+            failures.Add(MessageText.Format(McpServersErrorMessage.CallLimitNoLongerThanConnect, noLonger));
+        }
+
         return failures;
     }
 

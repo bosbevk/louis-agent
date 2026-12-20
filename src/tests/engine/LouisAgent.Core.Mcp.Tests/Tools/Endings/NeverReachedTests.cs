@@ -77,7 +77,7 @@ public class NeverReachedTests
     /// <summary>A call to this address is told as not run, and the log has the failure with this in it.</summary>
     private static async Task AssertNeverReachedAsync(Uri address, string raw, McpServerLimits? limits = null)
     {
-        await using var connection = new ServerConnection("gate", address, [], limits ?? new McpServerLimits(),
+        await using var connection = new ServerConnection("gate", address, [], null, limits ?? new McpServerLimits(),
             new FakeTimeProvider());
 
         CallsEnd end = await CallsEnd.OfAsync(connection);

@@ -101,6 +101,12 @@ public enum McpServersErrorMessage
     ListLimitShorterThanConnect,
 
     [Description("""
+        {Key} is {CallTimeout}, no longer than {ConnectKey} at {ConnectTimeout}: a call's limit must outlast the connect limit, so that a call whose connection or token never came is told that it didn't run
+        """)]
+    [Holes(typeof(CallLimitNoLongerThanConnectHoles))]
+    CallLimitNoLongerThanConnect,
+
+    [Description("""
         A request to another address than the one the settings name for the server {Server} was refused before it left
         """)]
     [Holes(typeof(OtherAddressRefusedHoles))]

@@ -27,12 +27,13 @@ internal sealed class ServerWatch : BackgroundService, IHostedLifecycleService, 
 
     /// <summary>Prepares a connection and a slot for each server, and asks nothing yet.</summary>
     /// <param name="servers">The servers, their settings checked.</param>
+    /// <param name="tokens">The product's source of tokens, if it registered one.</param>
     /// <param name="limits">The limits they keep to, and how often each is asked.</param>
     /// <param name="turns">The host's limits of a turn, for the servers' tools.</param>
     /// <param name="clock">The clock every wait is measured on.</param>
     /// <param name="log">Where a person reads what became of a server.</param>
-    public ServerWatch(McpServersOptions servers, McpServerLimits limits, TurnLimits turns, TimeProvider clock,
-        ILogger<ServerWatch> log)
+    public ServerWatch(McpServersOptions servers, IServerTokens? tokens, McpServerLimits limits, TurnLimits turns,
+        TimeProvider clock, ILogger<ServerWatch> log)
     {
         _limits = limits;
         _clock = clock;
@@ -41,9 +42,10 @@ internal sealed class ServerWatch : BackgroundService, IHostedLifecycleService, 
 
         WatchedServer Prepare(string name, McpServerOptions settings)
         {
-            // The pins were read at start, so each reads as one here.
+            // The pins were read at start, so each reads as one here; only a server marked for it is given the source.
             IReadOnlyList<CertificatePin> pins = [.. settings.Pins.Select(CertificatePin.Parse)];
-            var connection = new ServerConnection(name, new Uri(settings.Address!), pins, limits, clock);
+            IServerTokens? itsTokens = settings.CarriesToken ? tokens : null;
+            var connection = new ServerConnection(name, new Uri(settings.Address!), pins, itsTokens, limits, clock);
             return new WatchedServer(name, connection,
                 new ServerSlot(name, settings, connection, limits, turns, clock, log));
         }

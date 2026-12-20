@@ -40,15 +40,18 @@ internal sealed class ServerConnection : IAsyncDisposable
     /// <param name="server">The server's name in the settings, which every message here calls it by.</param>
     /// <param name="address">Its one address, checked as the host was composed.</param>
     /// <param name="pins">The pins a person wrote for it: with any, its key must match one of them.</param>
+    /// <param name="tokens">
+    /// The product's source of tokens, only for a server that carries one: every request to it then carries a token.
+    /// </param>
     /// <param name="limits">The limits it keeps to.</param>
     /// <param name="clock">The clock its limits run on.</param>
-    public ServerConnection(string server, Uri address, IReadOnlyList<CertificatePin> pins, McpServerLimits limits,
-        TimeProvider clock)
+    public ServerConnection(string server, Uri address, IReadOnlyList<CertificatePin> pins, IServerTokens? tokens,
+        McpServerLimits limits, TimeProvider clock)
     {
         _server = server;
         _limits = limits;
         _clock = clock;
-        _http = ServerHttpClient.Build(server, address, pins, limits, clock);
+        _http = ServerHttpClient.Build(server, address, pins, tokens, limits, clock);
 
         // Named for the server, since the SDK would name it by its address. No older way of talking, in which a server
         // names the address to post to, and no request that stands open to hear what it might say later.

@@ -157,11 +157,12 @@ internal sealed class MadeUpServer : IAsyncDisposable
     public int CountOf(HttpMethod verb) => Requests.Count(request => request.Verb == verb.Method);
 
     /// <summary>
-    /// A connection to it, under the name <c>gate</c>, on the limits, the clock and the pins the test gives.
+    /// A connection to it, under the name <c>gate</c>, on the limits, the clock, the pins and the source of tokens the
+    /// test gives.
     /// </summary>
     public ServerConnection Connect(McpServerLimits? limits = null, TimeProvider? clock = null,
-        IReadOnlyList<CertificatePin>? pins = null) =>
-        new("gate", Address, pins ?? [], limits ?? new McpServerLimits(), clock ?? TimeProvider.System);
+        IReadOnlyList<CertificatePin>? pins = null, IServerTokens? tokens = null) =>
+        new("gate", Address, pins ?? [], tokens, limits ?? new McpServerLimits(), clock ?? TimeProvider.System);
 
     /// <summary>
     /// Starts it on its port, or on a free one the first time, with none of its old sessions. The certificate it is
@@ -212,7 +213,7 @@ internal sealed class MadeUpServer : IAsyncDisposable
     /// <summary>Counts a request, then gives the test its turn before the server's.</summary>
     private async Task CountAndStepInAsync(HttpContext context, RequestDelegate next)
     {
-        Count(new ServerRequest(context.Request.Method, AsksOf(context)));
+        Count(new ServerRequest(context.Request.Method, AsksOf(context), context.Request.Headers.Authorization));
         await (StepsIn is { } stepIn ? stepIn(context, next) : next(context));
     }
 

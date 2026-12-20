@@ -41,4 +41,35 @@ public enum McpCredentialsErrorMessage
         """)]
     [Holes(typeof(CertificateNotApprovedHoles))]
     CertificateNotApproved,
+
+    [Description("""
+        No token was given for a request to {Server}, so nothing was sent to it: {Reason}
+        """)]
+    [Holes(typeof(TokenNotGivenHoles))]
+    TokenNotGiven,
+
+    [Description("""
+        the address is plain http
+        """)]
+    TokenNotGivenOverPlainHttp,
+
+    [Description("""
+        the product's IServerTokens failed
+        """)]
+    TokenSourceFailed,
+
+    [Description("""
+        the product's IServerTokens didn't answer in time
+        """)]
+    TokenSourceTookTooLong,
+
+    [Description("""
+        the product's IServerTokens gave none
+        """)]
+    TokenSourceGaveNone,
+
+    [Description("""
+        the token the product's IServerTokens gave is empty, or holds a space, a line break or a character outside ASCII, which no header can carry
+        """)]
+    TokenUnfitForAHeader,
 }
