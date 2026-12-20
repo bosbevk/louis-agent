@@ -46,9 +46,9 @@ internal sealed class SessionFileStore(ApiLimits limits) : ISessionFiles
             foreach (var file in incoming)
             {
                 total += file.Bytes.Length;
-                if (total <= limits.ChatFileBytes) continue;
-                var full = new SessionFilesFullHoles(file.Name, new ByteSize(total).About,
-                    new ByteSize(limits.ChatFileBytes).Text);
+                if (WouldFill(total) is not { } overTotal) continue;
+                var full = new SessionFilesFullHoles(file.Name, new ByteSize(overTotal.Bytes).About,
+                    new ByteSize(overTotal.Limit).Text);
                 refusal = MessageText.Format(ApiUserText.SessionFilesFull, full);
                 return false;
             }
@@ -57,6 +57,26 @@ internal sealed class SessionFileStore(ApiLimits limits) : ISessionFiles
         }
 
         refusal = string.Empty;
+        return true;
+    }
+
+    /// <inheritdoc/>
+    public bool TryKeep(SessionFile file, out FileNotKept? why)
+    {
+        why = TooLarge(file.Bytes.Length);
+        if (why is not null) return false;
+
+        lock (_files)
+        {
+            // What the chat would hold with this file: what it keeps under other names, plus this one.
+            long total = _files.Values.Where(kept => !SameName(file, kept)).Sum(kept => (long)kept.Bytes.Length)
+                         + file.Bytes.Length;
+            why = WouldFill(total);
+            if (why is not null) return false;
+
+            _files[file.Name] = file;
+        }
+
         return true;
     }
 
@@ -88,10 +108,10 @@ internal sealed class SessionFileStore(ApiLimits limits) : ISessionFiles
             return false;
         }
 
-        if (bytes.Length > limits.FileBytes)
+        if (TooLarge(bytes.Length) is { } over)
         {
-            var tooLarge = new SessionFileTooLargeHoles(attachment.Name, new ByteSize(bytes.Length).About,
-                new ByteSize(limits.FileBytes).Text);
+            var tooLarge = new SessionFileTooLargeHoles(attachment.Name, new ByteSize(over.Bytes).About,
+                new ByteSize(over.Limit).Text);
             refusal = MessageText.Format(ApiUserText.SessionFileTooLarge, tooLarge);
             return false;
         }
@@ -99,6 +119,14 @@ internal sealed class SessionFileStore(ApiLimits limits) : ISessionFiles
         file = new SessionFile(attachment.Name, known, bytes);
         return true;
     }
+
+    /// <summary>The refusal for a file of this size when it is over the host's file size, else none.</summary>
+    private FileNotKept? TooLarge(long bytes) =>
+        bytes > limits.FileBytes ? new FileNotKept(FileNotKeptReason.TooLarge, bytes, limits.FileBytes) : null;
+
+    /// <summary>The refusal for a chat whose files would come to this total when it is over the host's, else none.</summary>
+    private FileNotKept? WouldFill(long total) =>
+        total > limits.ChatFileBytes ? new FileNotKept(FileNotKeptReason.ChatFull, total, limits.ChatFileBytes) : null;
 
     /// <summary>Whether two files go by the same name, the case ignored, as the store keeps them.</summary>
     private static bool SameName(SessionFile one, SessionFile other) =>

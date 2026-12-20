@@ -30,6 +30,9 @@ public sealed class Conversation
     /// </summary>
     internal Conversation(IEnumerable<ChatMessage> opening) => _messages = [.. opening];
 
+    /// <summary>The name of this chat.</summary>
+    public ChatKey Key { get; } = new();
+
     /// <summary>Everything said so far, the system prompt first.</summary>
     public IReadOnlyList<ChatMessage> Messages => _messages;
 

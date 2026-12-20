@@ -8,7 +8,8 @@ the reads", the git reads turn off every program the repository could name; FX29
 drop attr-source", does that for every attribute source by blanking the driver programs); 2026-12-08 (F42.3.2,
 Louis's pick "Every method we describe": a tool method with no declaration is refused when its function is made);
 2026-12-16 (F36.1, Louis's picks: an agent uses another server's tools); 2026-12-17 (Louis's pick "Keep the tools, stop
-calls": a changed list stops the calls of open chats too)
+calls": a changed list stops the calls of open chats too); 2026-12-20 (F36.2, Louis's pick "Yes, add it (Recommended)":
+a server's link is read only by our read tool, and a picture never enters the conversation)
 
 ## Context
 
@@ -26,6 +27,16 @@ clients should prefix tool names, and servers should return tools in a fixed ord
 
 Considered: building `McpPack` now; async start and dispose on `IAgentPack`; `CreateTools` typed to `AITool`; listing
 when a session opens; doing nothing.
+
+A server's tool may answer with a link, MCP's `resource_link`, in place of what it made: a camera keeps its picture and
+answers with a link to it. The 2026-07-28 specification has the client read such a link with `resources/read`, says a
+link "is not guaranteed to appear in the results of a `resources/list` request", lets a client fetch an `https://` link
+straight from the web, and lets a server answer a read with "input required", as it may a call. A link's address is the
+server's choice, and the model never holds one. One engine serves every chat with the same tools, so a link kept for one
+chat must be kept apart from every other chat's. And history is append-only ([0008](0008-history-is-append-only.md)): a
+picture in the conversation would be sent again with every later request. Considered for the read (F36.2): a reader in
+`LouisAgent.Abstractions` that a pack's tool calls; a read tool for each server, with the picture kept as the chat's
+file; the links kept per host rather than per chat.
 
 ## Decision
 
@@ -76,6 +87,11 @@ when a session opens; doing nothing.
   `destructiveHint: false` relaxes nothing. Having a tool is not permission to run it: the host's policy says what runs.
   Our own tools' hints come from their declared effect (`ToolEffect`), never from `ParallelSafe`.
 - **A tool that came from another server is never given out again** by our own MCP server.
+- **A server's link is read only by our read tool, from the server that gave it**, and only a link that server's tool
+  gave in the same chat, by a handle we gave the model, never its address. A link is forgotten after `LinksLastFor` or
+  once `LinksKept` newer ones come. Nothing reads `resources/list` or a template, or fetches a link's `https` address
+  ourselves. A picture or a file never enters the conversation: it is kept as the chat's file, where a pack's tool
+  reads it with the model it was handed.
 
 ## Consequences
 
@@ -99,6 +115,14 @@ when a session opens; doing nothing.
 - A tool may fail in every round and the turn still ends in an answer: the loop's limit on failing rounds sits above its
   limit on rounds.
 - Someone else's code runs as their own MCP server, never as a DLL in our process (F37 cut).
+- A server reads links only where its settings say `ReadsLinks`, and then has one more tool, `{server}_read_link`, so a
+  tool of its own may not take that name. Its read is held to a call's rules: the one address and reply cap, the call
+  limit, no read while the list is refused, and sent once. A read from a trusted server is a read for the policy; from
+  any other it declares nothing, so the default policy asks.
+- A handle reads only in the chat that got it, so a chat brought back from a store starts with none, and a model that
+  waits past `LinksLastFor` must call the server's tool again. A host that keeps no chat files reads a text and can't
+  keep a picture, and a chat whose files are full refuses the next one, so a pack's tool forgets a picture it has read.
+- A sound has no file kind a model reads, so it stays a line that says it was left out.
 
 ## Links
 

@@ -107,7 +107,10 @@ locally.
 - **The code review comes first, and its findings are resolved** (Louis, 2026-11-29: "this code review skill
   must run before each merge, and the findings must be resolved, then merged"). Once the pull request is pushed,
   a docs-only one too, `/review-the-code` starts without asking him (stop 7), on Opus 5.5 at high effort. It
-  runs once: the push of its fixes gets no second review, only its checks, then the merge. The reviewer only
+  runs once: the push of its fixes gets no second review, only its checks, then the merge, also when a fix
+  touches a guard: it gets its suites and CI, and anything found after the one round becomes a GitHub issue
+  (Louis, 2026-12-20: "wtf I gave 1 review we are still busy", "with you guys this can litterally go on
+  forever"). The reviewer only
   reports. A finding is resolved when the thread that built the work fixed it, or when he said to leave it. A
   change that touches a boundary also gets `/review-a-boundary` on that push, and its Critical and High findings
   are resolved the same way before the merge.

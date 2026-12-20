@@ -67,7 +67,8 @@ A step that changes behaviour starts with its test (ADR 0014).
    ten minutes to copy and build (Louis, 2026-12-08: "we cannot wait 10mins for 1 test").
    `docker run --rm -v "<repo>/<test project>/bin/Debug/net11.0:/t:ro" mcr.microsoft.com/dotnet/sdk:11.0 bash -c
    'cp -r /t /w && dotnet test /w/<Project>.dll --filter "FullyQualifiedName~MyTests"'`, with `MSYS_NO_PATHCONV=1`
-   in Git Bash.
+   in Git Bash. When Docker isn't running or no WSL distro is there, say so, and rely on CI's Linux job as the
+   test's first run.
 3. **Write the code until it passes.** Then run the project's whole suite, not only the filter, and tidy with
    everything green.
 

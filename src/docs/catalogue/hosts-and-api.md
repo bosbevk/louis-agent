@@ -41,7 +41,8 @@ in [Safety](safety.md), and the steps in [Use a server's tools](../guides/use-a-
 | Asked at the start, and again | Every server is asked as the host starts, a silent one every 30 seconds after and an answering one every 5 minutes; a late one joins the next chat the API opens | `src/engine/LouisAgent.Core.Mcp/Listing/ServerWatch.cs` |
 | Why a server is off | `GET /v1/toolsets` gives each server's state in a sentence: no answer yet, silent since when, a hash to copy or a tool that is missing | `src/engine/LouisAgent.Core.Mcp/Listing/ServerSlot.cs` |
 | A guide of your own | A server may name a built-in skill that tells the agent how to use its tools; one that isn't there stops the start | `src/engine/LouisAgent.Core.Mcp/Config/` |
-| Answers as text | Text, links and structured values reach the model; a picture, a sound or a file is said to be left out | `src/engine/LouisAgent.Core.Mcp/Tools/ServerToolAnswer.cs` |
+| Answers as text | Text, links and structured values reach the model; a picture, a sound or a file is said to be left out, unless the server reads links | `src/engine/LouisAgent.Core.Mcp/Tools/ServerToolAnswer.cs` |
+| A server's links read | With `ReadsLinks`, a link reaches the model as a handle of its chat and never its address, and `{server}_read_link` reads it from that server with `resources/read`, sent once: a text framed, a picture or a PDF kept as the chat's file for a pack's tool, a picture inside an answer too | `src/engine/LouisAgent.Core.Mcp/Links/`, `src/engine/LouisAgent.Core.Mcp/Tools/AnswerFiles.cs` |
 
 ## The CLI
 

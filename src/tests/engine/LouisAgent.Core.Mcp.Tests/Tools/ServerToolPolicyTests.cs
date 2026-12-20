@@ -1,10 +1,12 @@
 using System.Text.Json;
+using LouisAgent.Abstractions.Packs.Files;
 using LouisAgent.Abstractions.Sessions;
 using LouisAgent.Core.Agent.Approvals;
 using LouisAgent.Core.Agent.Tools;
 using LouisAgent.Core.Audit.Records;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Mcp.Connecting;
+using LouisAgent.Core.Mcp.Links;
 using LouisAgent.Core.Mcp.Tests.Servers;
 using LouisAgent.Core.Mcp.Tests.Servers.Acceptance;
 using LouisAgent.Core.Mcp.Tools;
@@ -78,6 +80,28 @@ public class ServerToolPolicyTests
         {
             Assert.That(turn.OfType<ToolApprovalRequestContent>().Count(), Is.EqualTo(1));
             Assert.That(_server.Calls, Is.Empty);
+        });
+    }
+
+    /// <summary>
+    /// The default policy runs a trusted server's read tool with nobody asked, and asks about an untrusted one's; the
+    /// server is asked for nothing either way, since the chat holds no link.
+    /// </summary>
+    [TestCase(true, 0)]
+    [TestCase(false, 1)]
+    public async Task ALinkReader_RunsUnasked_OnlyFromATrustedServer(bool trusted, int asked)
+    {
+        var limits = new McpServerLimits();
+        var reader = new LinkReader("gate", new ServerLinkBook("gate", limits, TimeProvider.System), _connection,
+            new AcceptsEveryList(), limits, trusted, NoSessionFiles.Instance, NullLogger.Instance);
+        var agent = new AgentOnAServer(reader);
+
+        IReadOnlyList<AIContent> turn = await agent.CallAsync("gate_read_link", """{"handle":"gate-1"}""");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(turn.OfType<ToolApprovalRequestContent>().Count(), Is.EqualTo(asked));
+            Assert.That(_server.CountOf(RequestMethods.ResourcesRead), Is.Zero);
         });
     }
 

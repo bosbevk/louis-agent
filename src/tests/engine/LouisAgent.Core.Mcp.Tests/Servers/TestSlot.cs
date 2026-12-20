@@ -23,17 +23,21 @@ internal sealed class TestSlot : IAsyncDisposable
 
     private readonly ServerConnection _connection;
 
-    /// <summary>Prepares the slot with this hash in its settings, or none, and the server trusted or not.</summary>
-    public TestSlot(string? hash, bool trusted = false)
+    /// <summary>
+    /// Prepares the slot with this hash in its settings, or none, the server trusted or not, and reading links or not.
+    /// </summary>
+    public TestSlot(string? hash, bool trusted = false, bool readsLinks = false)
     {
         Settings = new McpServerOptions
         {
             Tools = ["turn", "look"],
             Hash = hash,
             Trusted = trusted,
+            ReadsLinks = readsLinks,
         };
-        _connection = new ServerConnection("gate", new Uri($"https://{Host}/mcp"), new McpServerLimits(), Clock);
-        Slot = new ServerSlot("gate", Settings, _connection, new TurnLimits(), Clock, Log);
+        var limits = new McpServerLimits();
+        _connection = new ServerConnection("gate", new Uri($"https://{Host}/mcp"), limits, Clock);
+        Slot = new ServerSlot("gate", Settings, _connection, limits, new TurnLimits(), Clock, Log);
     }
 
     /// <summary>The settings it was made with.</summary>

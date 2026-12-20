@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Mcp.Messages.Holes.Connecting;
+using LouisAgent.Core.Mcp.Messages.Holes.Connecting.Reads;
 using LouisAgent.Core.Mcp.Messages.Holes.Failures;
 using LouisAgent.Core.Mcp.Messages.Holes.Listing.Reasons;
 using LouisAgent.Core.Mcp.Messages.Holes.Settings.Limits;
@@ -70,6 +71,12 @@ public enum McpServersErrorMessage
     ToolNameRefused,
 
     [Description("""
+        {Key} names the tool {Tool}, which is the name the tool that reads this server's links takes as {Reader}: leave it out of the list, or set ReadsLinks to false
+        """)]
+    [Holes(typeof(ReaderNameTakenHoles))]
+    ReaderNameTaken,
+
+    [Description("""
         {Key} names the guide {Skill}, which no prompt of this host holds: it is the file {File}, among a product's prompts or core's own
         """)]
     [Holes(typeof(SkillNotFoundHoles))]
@@ -128,6 +135,12 @@ public enum McpServersErrorMessage
         """)]
     [Holes(typeof(AskedForAnotherRoundHoles))]
     AskedForAnotherRound,
+
+    [Description("""
+        The server {Server} has nothing at the address it was asked to read
+        """)]
+    [Holes(typeof(ResourceNotFoundHoles))]
+    ResourceNotFound,
 
     [Description("""
         No connection to the server {Server} could be made

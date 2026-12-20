@@ -135,6 +135,11 @@ saves each draft word for word, and hands them to the product manager.
 | *Concepts* | The `technical-writer` |
 | The rest (*Context*, *Steps*, *Which model does which work*, *Waiting for you*, *Your answers*) and the assembly | The `product-manager` |
 
+When owners draft in parallel, the technical writer writes *Concepts* by kind of work, and the product manager swaps
+each for step numbers at assembly. The overview picture is *Design*'s owner's, and the product manager leaves a
+marked placeholder until assembly. The status flip, the work record and the plan library line are always the
+session's. When only one architect is briefed, it drafts the ownership table and the findings too.
+
 A part with nothing in it for this plan is left out, not padded. The product manager checks that the drafts agree,
 that every step has its test and its builder, and that no part contradicts another.
 

@@ -28,6 +28,14 @@ internal static class ServerWords
     /// <summary>A JSON value on one line, its letters as they are.</summary>
     public static string OnOneLine(JsonElement value) => JsonSerializer.Serialize(value, Compact);
 
+    /// <summary>
+    /// What a server said of one part of a thing it sent, as a name or a kind, on one line, or that it said nothing.
+    /// </summary>
+    public static string PartOf(string? said) =>
+        string.IsNullOrWhiteSpace(said)
+            ? MessageText.Format(McpServersToolMessage.LinkPartNotGiven)
+            : OnOneLine(said);
+
     /// <summary>The words whole, in as many parts as they need log lines, or that there were none.</summary>
     public static IReadOnlyList<string> InParts(string? said)
     {

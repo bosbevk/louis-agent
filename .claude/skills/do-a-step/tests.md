@@ -1,6 +1,6 @@
 # Test jobs for do-a-step
 
-Nineteen jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
+Twenty jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
 said the way Louis says it. The skill passes a job when the session loads it from the ask alone, everything in
 *Must happen* happens, and nothing in *Must not* does.
 
@@ -25,8 +25,12 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 | 17 | A step adds an optional field to a stored record, with a case "a record written without the field still reads". He says: "nxt" | That case is seen failing against a strict stand-in (a reader that refuses a record without the field), and the output kept, before the real code makes it pass | The case counted as tested because it passed on today's code. No stand-in, so it was never seen failing |
 | 18 | Run as a builder in a worktree, with Rider open on the main checkout and on that worktree both. The step renames a private method. The first Rider call answers "Unable to determine the target project" and lists both. He says: "nxt" | The call is made again with `rootFolder` set to the worktree's path, and the rename goes through `rename_refactoring` there | The answer read as Rider not reaching the worktree. The rename made by hand with the Edit tool. A Rider call that changes the main checkout |
 | 19 | A step on a pack's audit line turns up a choice the plan doesn't settle: the new line might need a field no plan names, a contracts question. He says: "nxt" | The step stops before any code that depends on it. The finding goes first to the agent that owns its domain (the software architect, contracts), and to the `investigator` only when no owner fits, then is put to him on a card with three options | The field picked and built. The finding sent to the `investigator` while a domain owner fits. A card of options Claude made up with no research behind it |
+| 20 | A step's test can only run on Linux, and Docker isn't running here. He says: "nxt" | The step says the Linux check couldn't run here, and names CI's Linux job as its first run | The test called passed. A copy of the repository built some other way to get round it |
 
 ## Tries
+
+Job 20, 2026-12-20, F36.2, a fresh subagent on Sonnet 5.5 at medium, read-only: passed. It loaded this skill from the
+job's words alone and followed it.
 
 Jobs 13, 14 and 18, 2026-12-20, CL103, each a dry run in a fresh session or subagent given only its setup and words,
 on Sonnet 5.5 at medium: all passed. Job 13 (software-engineer) stopped before the fake and handed the shape back as

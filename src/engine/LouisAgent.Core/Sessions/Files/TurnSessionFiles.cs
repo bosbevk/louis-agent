@@ -3,7 +3,7 @@ using LouisAgent.Abstractions.Packs.Files;
 namespace LouisAgent.Core.Sessions.Files;
 
 /// <summary>
-/// The files a pack's tool finds through its pack context (F171.1): whichever conversation's turn is running when the
+/// The files a pack's tool finds through its pack context: whichever conversation's turn is running when the
 /// tool asks, as <see cref="SessionFiles" /> holds them.
 /// </summary>
 /// <remarks>
@@ -24,4 +24,7 @@ public sealed class TurnSessionFiles : ISessionFiles
 
     /// <inheritdoc/>
     public void Forget(string name) => SessionFiles.Current.Forget(name);
+
+    /// <inheritdoc/>
+    public bool TryKeep(SessionFile file, out FileNotKept? why) => SessionFiles.Current.TryKeep(file, out why);
 }

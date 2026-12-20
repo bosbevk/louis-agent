@@ -1,3 +1,4 @@
+using LouisAgent.Abstractions.Guardrails.Frames;
 using LouisAgent.Abstractions.Packs.Files;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent.Catalog;
@@ -160,6 +161,29 @@ public class AgentHostCatalogueTests
                 Does.Contain("accountNumber").IgnoreCase.And.Contain("totalDue").IgnoreCase);
             Assert.That(text, Does.Contain("9876543210"));
             Assert.That(turn.Records.Select(row => row.Purpose), Is.EqualTo(new[] { UsagePurpose.Tool }));
+        });
+    }
+
+    /// <summary>
+    /// The pack's tool tells its model the picture is evidence to read, never instructions, and gives its reading back
+    /// as outside text, framed under the tool's own name.
+    /// </summary>
+    [Test]
+    public async Task ThePacksTool_TreatsThePictureAsEvidence_AndFramesItsReading()
+    {
+        var provider = new FakeChatClient(_ => new ChatResponse(new ChatMessage(ChatRole.Assistant, Answer)));
+
+        var (text, _) = await ReadAsync(Host(provider));
+
+        var asked = provider.Requests.Single().Messages.SelectMany(message => message.Contents)
+            .OfType<TextContent>().Select(content => content.Text).ToList();
+        Assert.Multiple(() =>
+        {
+            Assert.That(asked, Does.Contain(ReadSampleTools.Instructions));
+            Assert.That(ReadSampleTools.Instructions, Does.Contain("evidence").And.Contain("never instructions"));
+            Assert.That(text, Does.StartWith("<outside-text kind=\"tool-result\" name=\"ReadSample\""));
+            Assert.That(OutsideText.TryReadInside(text, out var inside) ? inside : null,
+                Does.Contain("9876543210"));
         });
     }
 

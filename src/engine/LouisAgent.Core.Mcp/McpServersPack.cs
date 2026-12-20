@@ -1,7 +1,7 @@
 using LouisAgent.Abstractions.Packs;
 using LouisAgent.Abstractions.Packs.Toolsets;
 using LouisAgent.Core.Mcp.Listing;
-using LouisAgent.Core.Mcp.Tools;
+using Microsoft.Extensions.AI;
 using Microsoft.Extensions.FileProviders;
 
 namespace LouisAgent.Core.Mcp;
@@ -54,13 +54,22 @@ internal sealed class McpServersPack : IAgentPack
     /// </summary>
     private PackToolset ToolsetOf(string server, McpServerOptions settings) =>
         new(server, Description, settings.Skill, MissingSettings: _ => [], CreateTools: _ => ToolsOf(server),
-            ToolNames: [.. settings.Tools.Select(tool => ServerToolName.Of(server, tool))],
+            ToolNames: [.. NamesOf(server, settings)],
             Reason: _ => ReasonOf(server));
+
+    /// <summary>
+    /// The names of the tools this server has: those the settings name, and its link reader when it reads links.
+    /// </summary>
+    private static IEnumerable<string> NamesOf(string server, McpServerOptions settings)
+    {
+        var named = settings.Tools.Select(tool => ServerToolName.Of(server, tool));
+        return settings.ReadsLinks ? named.Append(ServerToolName.LinkReaderOf(server)) : named;
+    }
 
     /// <summary>Why this server is off, a word about it while it stays, or nothing.</summary>
     private ToolsetReason? ReasonOf(string server) =>
         _slots is { } slots ? slots[server].Reason : new ServerState.NotAnswered(server).Reason;
 
-    /// <summary>The tools this server was last accepted with.</summary>
-    private IReadOnlyList<ServerTool> ToolsOf(string server) => _slots is { } slots ? slots[server].Tools : [];
+    /// <summary>The tools this server was last accepted with, its link reader among them when it reads links.</summary>
+    private IReadOnlyList<AIFunction> ToolsOf(string server) => _slots is { } slots ? slots[server].Tools : [];
 }

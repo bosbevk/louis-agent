@@ -1,7 +1,8 @@
 # Use a server's tools
 
 > **How-to.** Give your agent the tools of another program that speaks MCP over HTTP: name it in the settings, read its
-> tools, copy one hash, and decide what may run. **Elsewhere:** how it works inside in
+> tools, copy one hash, decide what may run, and let it read the links its tools give. **Elsewhere:** how it works
+> inside in
 > [LouisAgent.Core.Mcp](../projects/LouisAgent.Core.Mcp.md); handing *our* tools to an outside client in
 > [Change the MCP server](change-the-mcp-server.md); why a server is held to a hash in
 > [ADR 0028](../adr/0028-packs-stay-convertible-to-mcp.md).
@@ -125,6 +126,52 @@ public ToolApproval Decide(ToolEffect effect, string tool, TurnIdentity? identit
 
 Take care with a policy that runs whatever it doesn't name. It runs a server's tools too.
 
+## 7. Let the agent read the links (when its tools give them)
+
+Some tools don't hand their result back in the answer. They answer with a *link*, MCP's `resource_link`, which says
+"it's here, ask me for it". A camera that keeps its picture and answers with a link to it works that way. Out of the
+box your agent reads such a link as one line, with its name, kind and size, and can't follow it. Skip this step if
+the server's tools only answer with text.
+
+To let the agent follow a server's links, set `ReadsLinks` on that server:
+
+```json
+"gate": {
+  "Address": "http://127.0.0.1:5100/mcp",
+  "Trusted": true,
+  "Tools": [ "capture" ],
+  "ReadsLinks": true
+}
+```
+
+The toolset gains one tool, `gate_read_link`, so don't name a tool of your own server `read_link`: the host refuses to
+start, and names the key. Each link in the server's answers now reaches the model as a *handle*, a short name such as
+`gate-1`, with the link's name, kind and size and the name of the tool that reads it. The model never reads the
+link's address. It hands the handle to `gate_read_link` in the same chat, and the read goes to that server and no
+other. A text comes back framed, as every answer from a server does. A JPEG, PNG, GIF, WebP or PDF is kept as one of
+the chat's files under the handle's name, and the model reads only that name. Any other kind, a sound among them, is
+refused. With `ReadsLinks` on, a picture or a PDF sent inside an answer, rather than linked, is kept the same way.
+
+Then do these, in order:
+
+1. Raise `McpServers:Limits:ReplyBytes` for a server that sends pictures. One reply may hold 1 MB by default, and a
+   picture travels inside it as base64, a third larger than its bytes. So the default lets through a picture of a
+   little under 768 KB. Set it from the size of the largest picture the server keeps.
+2. Give the agent a tool that looks at a picture, since the model running the chat never sees one. A pack's tool
+   takes it by its file name, as [Build a pack](build-a-pack.md#when-a-tool-needs-a-model-or-reads-a-photo-or-a-pdf)
+   shows, and when it has read the picture it calls `Forget` with that name. A chat's files have a limit in all, 20 MB
+   on the API by default, and once they're full the next picture isn't kept.
+3. Name `gate_read_link` in your server's guide, the skill its `Skill` setting names, if it has one. List it under
+   `metadata.loaded` in the guide's header beside your everyday tools, as `loaded: gate_capture, gate_read_link`, so
+   the read tool stays in the model's sight when tool search keeps the rest out of it.
+4. Name your picture tool in the agent's voice, so the model knows which tool takes the file's name the read tool
+   gives it.
+
+Only the API keeps a chat's files. On the console or in Rider, the read tool still reads a text, and says a picture
+can't be kept here. A handle reads in the chat that got it, for 15 minutes and while it is among that server's
+newest 64 links in the chat; `Limits:LinksLastFor` and `Limits:LinksKept` change those. A chat the API brings back
+from its store starts with no links, so the agent calls the tool again for a new handle.
+
 ## When a server is off or goes silent
 
 | What you see | What it means | What to do |
@@ -148,6 +195,19 @@ A call made in the minutes before a change is noticed still goes out. If the ser
 usually ends as "may or may not have run", since the server's own error doesn't prove that nothing happened. The log has
 the reason at Debug.
 
+## When a read fails
+
+A read asks the server to change nothing, so its endings are told a little differently from a call's.
+
+| What the agent is told | What it means | What it should do |
+|---|---|---|
+| The read tool was NOT run, since no link with that handle can be read in this chat now | The handle is past its 15 minutes, was pushed out by newer links, or isn't this chat's. Nothing was sent | Call the tool that gave the link again, for a new handle |
+| It read nothing, since the server no longer has what the link pointed to | The server answered "not found" | The same: call the tool again |
+| It was NOT run, since the server couldn't be reached, or its tools are no longer the ones you accepted | As for a call | Tell the person |
+| It gave no result, and why: too large, too slow, cut short, or the server asked for another round | The read failed on the way | It may try once more, then tell the person |
+| It wasn't kept, and why: this host keeps no files, the picture is past the size one file may be, or the chat's files are full | The read worked, but the chat wouldn't keep the picture | Tell the person; on a full chat, a tool should forget the pictures it has read |
+| Its bytes aren't the kind the server called them, or the kind isn't one that's read | Nothing was kept | Tell the person |
+
 ## Check it
 
 - [ ] `GET /v1/toolsets` shows the server as available, with no reason beside it.
@@ -160,6 +220,9 @@ the reason at Debug.
   it doesn't find your server's, set `Agent:ToolSearch` to `off`.
 - [ ] No hosted service of a console program takes `AgentHostContext` in its constructor. .NET makes every hosted
   service before the servers are asked, and the context would then build the one engine without them.
+- [ ] With `ReadsLinks` on, a link's line shows a handle and no address, and the read tool reads it in the same chat.
+- [ ] A picture the server keeps fits under `Limits:ReplyBytes`, with a third added for base64.
+- [ ] Your picture tool finds the file by the handle's name and forgets it once it has read it.
 
 ---
 [Guides](README.md) · [Docs index](../README.md) · Related: [LouisAgent.Core.Mcp](../projects/LouisAgent.Core.Mcp.md) · [Build an identity](build-an-identity.md)

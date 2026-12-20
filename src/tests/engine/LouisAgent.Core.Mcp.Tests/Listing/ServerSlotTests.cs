@@ -1,8 +1,9 @@
 using System.Globalization;
 using LouisAgent.Abstractions.Packs.Toolsets;
 using LouisAgent.Core.Agent.Tools;
+using LouisAgent.Core.Agent.Tools.Origins;
 using LouisAgent.Core.Mcp.Tests.Servers;
-using LouisAgent.Core.Mcp.Tools;
+using Microsoft.Extensions.AI;
 using ModelContextProtocol.Protocol;
 
 namespace LouisAgent.Core.Mcp.Tests.Listing;
@@ -70,7 +71,30 @@ public class ServerSlotTests
         });
     }
 
-    /// <summary>What was accepted stays what was accepted, whatever becomes of the settings while the host runs.</summary>
+    /// <summary>
+    /// A server whose settings say it reads links gives its read tool after the named ones, marked as the server's, and
+    /// a read's effect only when the settings trust the server.
+    /// </summary>
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task AServerThatReadsLinks_GivesItsReader_AfterItsTools(bool trusted)
+    {
+        await using var gate = new TestSlot(TestSlot.RightHash, trusted, readsLinks: true);
+
+        gate.Take(TestSlot.RightList);
+
+        AIFunction reader = gate.Slot.Tools[^1];
+        Assert.Multiple(() =>
+        {
+            Assert.That(gate.Tools, Is.EqualTo(Accepted.Append("gate_read_link")));
+            Assert.That(ToolOrigin.Of(reader), Is.EqualTo(new ToolOrigin("gate")));
+            Assert.That(reader.AdditionalProperties.ContainsKey(ToolEffect.Key), Is.EqualTo(trusted));
+        });
+    }
+
+    /// <summary>
+    /// What was accepted stays what was accepted, whatever becomes of the settings while the host runs.
+    /// </summary>
     [Test]
     public async Task SettingsThatChangeLater_ChangeNothing()
     {
@@ -215,7 +239,7 @@ public class ServerSlotTests
             if (gate.Slot.Reason is { IsOff: true }) continue;
 
             opened++;
-            IReadOnlyList<ServerTool> tools = gate.Slot.Tools;
+            IReadOnlyList<AIFunction> tools = gate.Slot.Tools;
             if (tools.Count != Accepted.Length) broken++;
         }
 

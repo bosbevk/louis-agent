@@ -102,7 +102,8 @@ public class ListedOverHttpTests
         await using ServerConnection connection = server.Connect();
         using var log = new KeptLog();
         var settings = new McpServerOptions { Tools = ["look"] };
-        var slot = new ServerSlot("gate", settings, connection, new TurnLimits(), TimeProvider.System, log);
+        var slot = new ServerSlot("gate", settings, connection, new McpServerLimits(), new TurnLimits(),
+            TimeProvider.System, log);
         await server.StopAsync();
 
         slot.Missed(Assert.CatchAsync(() => connection.ListAsync(CancellationToken.None))!);

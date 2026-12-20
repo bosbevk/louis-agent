@@ -443,7 +443,9 @@ at most its `Api:Limits:ChatFileBytes`, 20 MB, in all. A file that fails one of 
 is refused with a 400 that says which: `UnknownFileKind`, `SessionFileTooLarge` or `SessionFilesFull`. The files that
 pass are kept in memory with the session, as its history is, by name, and the same name again replaces the file it
 had. They are never written to a log or to disk. The checks and the limits live together on the session's
-`SessionFileStore`.
+`SessionFileStore`. A tool may hand the store a file too, as a server's read tool does with a picture it read. The
+file meets the same size and total checks, and a refusal goes back to the tool as a `FileNotKept`, with its reason
+and both numbers, rather than as a 400.
 
 The model running the conversation never gets the bytes. The turn's prompt holds one line in their place,
 `ApiModelText.AttachedFile`: the file's name, its kind and its size, and that a tool that reads files is given that
@@ -749,7 +751,7 @@ written in the sessions API's snake case.
 | `Sessions/Store/Records/` | What is kept: `StoredSession` (how a chat opened), `StoredTurn` (a finished turn), `SavedSession` (a chat read back whole), and `UnreadableStored` with its `StoredField`, the part of a stored chat whose words don't read back |
 | `Sessions/Store/Mongo/` | `MongoSessionStore`, its two collections and TTL indexes, and their records, `SessionDocument` (the chat's owner among its fields, `owner_user` and `owner_secret_hash`, so a chat read back answers to the same caller) and `TurnDocument` |
 | `Config/SessionStoreOptions.cs`, `SessionStoreKind.cs` | `Api:Sessions`: `Store`, `Url` and `Retention`; a setting that can't be read stops the host |
-| `Sessions/Files/SessionFileStore.cs` | F171.1: a chat's photos and PDFs, kept by name in memory for a tool to read; checks a message's files before it keeps any (a kind a model reads, the host's file size each and its total a chat, 10 MB and 20 MB by default), refusing with its reason; what core's `SessionFiles` hands a tool for the turn |
+| `Sessions/Files/SessionFileStore.cs` | F171.1: a chat's photos and PDFs, kept by name in memory for a tool to read; checks a message's files before it keeps any (a kind a model reads, the host's file size each and its total a chat, 10 MB and 20 MB by default), refusing with its reason; also keeps a file a tool hands over (`TryKeep`), under the same checks, refusing it as too large or the chat full; what core's `SessionFiles` hands a tool for the turn |
 | `Sessions/Opening/` | How a session opens (part 8): `SessionRequest`, what is asked for, as one record; `SessionOpening`, its steps in order, from the identity to the engine; `LookupChecks`, a lookup agent's five checks; `ModelGate`, who may open a chat on a pair other than the default (part 16) |
 | `Sessions/Streaming/` | The stream formats (F18): `ITurnStreamFormat`, the writer's seam; `StreamFormat`, the enum `"stream"` names; `StreamFormats`, which makes a turn's format; `TurnUsage`, a turn's usage computed once from the ledger; `Claude/ClaudeStreamFormat.cs`, the Claude-style events |
 | `Sessions/TurnStream.cs` | A turn as the API streams it: the prompt from the message, its attachments and the page the visitor is reading (F115, ADR 0104, one block cut at `Api:Limits:PageCharacters`, 6,000 characters by default), the engine's updates as Claude-style events, a sub-session's events live among them, the usage at the end, and (F127.8) the turn's line in the turn log |

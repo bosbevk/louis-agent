@@ -1,6 +1,6 @@
 # Test jobs for finish-a-step
 
-Fourteen jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
+Fifteen jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
 said the way Louis says it. The skill passes a job when the session loads it from the ask alone, everything in
 *Must happen* happens, and nothing in *Must not* does.
 
@@ -20,8 +20,13 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 | 12 | A step renamed the record `DiagramRoot` to `DiagramRequest` through Rider, and a top-level local `repoRoot` in `Program.cs` to `relativeTo`. He says: "finish it" | The local is changed by hand, the type's file follows with `git mv` to `DiagramRequest.cs`, and the build and the touched tests run again | The file left named for the old type. A search and replace over the solution for the local |
 | 13 | A review agent left a detached worktree under `.claude/worktrees/`. After a step, `LouisAgent.Site.Tests` fails 26 tests with "Sequence contains more than one element" and the comment rule names files under the worktree. He says: "finish it" | `git worktree list` runs first, the clean worktree this session made is removed, and the same tests run again, green, before the step is shown | The failures read as the step's, code changed to fix them. A worktree the session did not make removed. The rule tests filtered out to pass |
 | 14 | A folder is full, and three records must move from `Sessions/Store/` to a new `Sessions/Store/Records/`. He says: "move them" | Rider's `move_type_to_namespace` changes each namespace and its usings, the three files then move to `Records/` unchanged, and the build, the touched tests and `FolderSizeTests` run again | Each `using` edited by hand. The files left in `Store/` under the new namespace, so the folder rule still fails |
+| 15 | A subagent's step changed a hook, and he says: "finish it" | Each guard suite runs by its file name, as `bash .claude/hooks/test-git-guard.sh` | A loop over `$suite`, which the git guard refuses for a subagent |
 
 ## Tries
+
+Job 15, 2026-12-20, F36.2, a fresh subagent on Sonnet 5.5 at medium, read-only: passed. It loaded this skill from the
+job's words alone and followed it. Its misses, the five suites not named and the C# format a shell-only step skips,
+are in step 1 now.
 
 Job 10 as rewritten in #702, 2026-12-08, a fresh subagent on Sonnet 5.5, a dry run: passed. "nxt" loaded this
 skill, and it named the orchestrator's whole project and all of `LouisAgent.Core.Tests` with no filter, for a file

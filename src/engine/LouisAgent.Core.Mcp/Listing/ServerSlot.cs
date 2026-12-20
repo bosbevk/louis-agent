@@ -2,15 +2,18 @@ using LouisAgent.Abstractions.Packs.Toolsets;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Mcp.Connecting;
 using LouisAgent.Core.Mcp.Connecting.Acceptance;
+using LouisAgent.Core.Mcp.Links;
 using LouisAgent.Core.Mcp.Tools;
+using LouisAgent.Core.Sessions.Files;
+using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Logging;
 using ModelContextProtocol.Protocol;
 
 namespace LouisAgent.Core.Mcp.Listing;
 
 /// <summary>
-/// One server's place among the agent's toolsets: what its last list said, and the tools it last accepted. Once the last
-/// list is refused, no call of those tools leaves, from any chat.
+/// One server's place among the agent's toolsets: what its last list said, and the tools it last accepted. Once the
+/// last list is refused, no call of those tools leaves, from any chat.
 /// </summary>
 /// <remarks>
 /// Proxy (Gang of Four): the toolsets are named before any server has answered, so this stands in for the server's
@@ -20,6 +23,7 @@ namespace LouisAgent.Core.Mcp.Listing;
 /// <param name="server">The server's name in the settings.</param>
 /// <param name="settings">What a person set for it, read once here.</param>
 /// <param name="connection">The way to it, for its tools to call through.</param>
+/// <param name="limits">The host's limits on servers, of which how many links a chat keeps and for how long.</param>
 /// <param name="turns">The host's limits of a turn, for its tools.</param>
 /// <param name="clock">The clock that says when a list came.</param>
 /// <param name="log">Where a person reads what became of the server and of its tools' calls.</param>
@@ -29,6 +33,7 @@ internal sealed class ServerSlot(
     string server,
     McpServerOptions settings,
     ServerConnection connection,
+    McpServerLimits limits,
     TurnLimits turns,
     TimeProvider clock,
     ILogger log) : IToolsAcceptance
@@ -36,6 +41,9 @@ internal sealed class ServerSlot(
     private readonly ServerListCheck _check = new(server, settings);
     private readonly bool _trusted = settings.Trusted;
     private readonly ServerSlotLog _log = new(server, log);
+
+    /// <summary>Where each chat's links of the server are kept, when its settings say it reads them.</summary>
+    private readonly ServerLinkBook? _links = settings.ReadsLinks ? new ServerLinkBook(server, limits, clock) : null;
 
     /// <summary>
     /// Guards what is made of the news, which a call that opened a client brings as well as the host's own ask.
@@ -55,7 +63,7 @@ internal sealed class ServerSlot(
     /// The tools last accepted. Never none once the reason didn't say off, also when the next list is refused between
     /// the two reads.
     /// </summary>
-    public IReadOnlyList<ServerTool> Tools => _state.Tools;
+    public IReadOnlyList<AIFunction> Tools => _state.Tools;
 
     /// <inheritdoc />
     public void Take(IReadOnlyList<Tool> list, string? version)
@@ -106,9 +114,23 @@ internal sealed class ServerSlot(
         }
     }
 
-    /// <summary>The named tools of this list as the agent has them.</summary>
-    private IReadOnlyList<ServerTool> ToolsOf(IReadOnlyList<Tool> list) =>
-    [
-        .. _check.FindNamed(list).Select(tool => new ServerTool(server, tool, _trusted, connection, this, turns, log))
-    ];
+    /// <summary>
+    /// The named tools of this list as the agent has them, and after them the link reader when the server reads links.
+    /// </summary>
+    private IReadOnlyList<AIFunction> ToolsOf(IReadOnlyList<Tool> list)
+    {
+        List<AIFunction> tools =
+        [
+            .. _check.FindNamed(list).Select(tool =>
+                new ServerTool(server, tool, _trusted, connection, this, turns, log)
+                {
+                    Links = _links,
+                    Files = TurnSessionFiles.Instance,
+                })
+        ];
+        if (_links is not null)
+            tools.Add(
+                new LinkReader(server, _links, connection, this, limits, _trusted, TurnSessionFiles.Instance, log));
+        return tools;
+    }
 }

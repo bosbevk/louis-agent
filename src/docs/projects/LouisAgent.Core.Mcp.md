@@ -4,8 +4,9 @@
 > `src/engine/LouisAgent.Core.Mcp/` · **References:** LouisAgent.Core, the `ModelContextProtocol.Core` package ·
 > **Elsewhere:** the steps in [Use a server's tools](../guides/use-a-servers-tools.md); the other direction, our tools
 > *served* to an outside client, in [LouisAgent.Mcp](LouisAgent.Mcp.md)
+> **Also shows:** `object`
 
-![LouisAgent.Core.Mcp at a glance: the servers a host names become toolsets, held to a hash a person set, each reached over one connection, and every call told for what it came to](diagrams/LouisAgent.Core.Mcp.svg)
+![LouisAgent.Core.Mcp at a glance: the servers a host names become toolsets, held to a hash a person set, each reached over one connection, every call told for what it came to, and a server's links read by a handle](diagrams/LouisAgent.Core.Mcp.svg)
 
 ## Purpose
 
@@ -19,7 +20,8 @@ tool `look` gives the model a tool called `gate_look`.
 
 The library treats a server as something you don't control. Nothing a server says is believed before a person has read
 it, and nothing it answers is taken for an instruction. When a call goes wrong, the agent is told what is known and what
-isn't. The doc follows a server through a host's life: named, asked, checked, called, and sometimes silent.
+isn't. The doc follows a server through a host's life: named, asked, checked, called, and sometimes silent. It ends with
+what happens when a tool answers with a link instead of the thing itself, as a camera does with its picture.
 
 ## How it works
 
@@ -28,17 +30,20 @@ isn't. The doc follows a server through a host's life: named, asked, checked, ca
 ### 1. Named in the settings
 
 The `McpServers` section holds each server's address, the tools your agent may have, the hash you copied, whether you
-trust the server's word about its tools, and a built-in skill that tells the agent how to use them, if you have one.
+trust the server's word about its tools, whether the agent may read the links its tools give, and a built-in skill
+that tells the agent how to use them, if you have one.
 
 The settings name the tools, so the catalogue knows every tool's name while the host is being composed, before any
 server has answered. One function makes the name the model sees, `ServerToolName.Of("gate", "look")`. A server's name is
-lowercase letters, digits and dashes, so the first underscore always ends it.
+lowercase letters, digits and dashes, so the first underscore always ends it. A server that reads links has one tool
+more, its read tool, `gate_read_link`, and the catalogue knows that name from the settings too.
 
 Settings that can't be right stop the program at once, and the message names every wrong key together. That covers a
 missing address, one that isn't http or https, one that carries a user or a password, and plain http to another machine,
 which anyone on the way could read and change. It covers a server with no tools, a tool named twice, and a name a
-model's provider would refuse, such as one over 64 characters. A limit must be above zero and no longer than .NET can
-wait for, which is close to 25 days. A missing hash is not among these: it turns one server off, and the host starts.
+model's provider would refuse, such as one over 64 characters. A server that reads links may not name a tool of its own
+`read_link`, since its read tool takes that name. A limit must be above zero and no longer than .NET can wait for,
+which is close to 25 days. A missing hash is not among these: it turns one server off, and the host starts.
 
 ### 2. Asked as the host starts
 
@@ -66,7 +71,8 @@ texts follows at the end of a line, so a title can't pass for a hint. A long tex
 run of spaces is shown as one, and the characters nobody sees are written as their numbers. That is what you read before
 you copy.
 
-The hash says the words are the ones you read. It doesn't say that the server behaves.
+The hash says the words are the ones you read. It doesn't say that the server behaves. The read tool's own words are
+ours, not the server's, so the hash doesn't cover them.
 
 ### 4. What a new chat gets
 
@@ -77,17 +83,18 @@ moment the host is composed (the Proxy pattern), and asks the slot each time a c
 |---|---|
 | Nothing has answered since the host started | No tools, and a reason that says so |
 | The list was refused | No tools, and a reason with the key to change |
-| It is the accepted list | The tools |
+| It is the accepted list | The tools, and the read tool after them when the server reads links |
 | It was accepted, and the server is silent now | The tools, and "hasn't answered since" with the time in UTC |
 
 A late server joins the next chat by itself, on a host that makes an engine for each list of toolsets, as the API does.
 The console and the Rider host have one engine for the whole run, so they have what answered at the start. An open chat
 keeps the tools it opened with, also when the server's list changes under it, since a chat's tools never change.
 
-Keeping a tool isn't the same as using it. Once a list was refused, no call goes out from any chat, an open one included.
-A tool you trusted to only read may act now, and it would run unasked under the old words. So each call asks the slot
-first, and ends as "not run" with nothing sent. A new client's first list goes through the same check before any call
-uses that client. When the server gives the accepted list again, the calls go out again by themselves.
+Keeping a tool isn't the same as using it. Once a list was refused, no call or read goes out from any chat, an open one
+included. A tool you trusted to only read may act now, and it would run unasked under the old words. So each call and
+each read asks the slot first, and ends as "not run" with nothing sent. A new client's first list goes through the same
+check before any call uses that client. When the server gives the accepted list again, the calls go out again by
+themselves.
 
 A change is seen only when a list is read. Until then, for up to `ListAgainEvery`, a call may still go out under the old
 words. A server that lies in its list isn't caught at all.
@@ -107,9 +114,11 @@ other, and it decides on the tool's effect: what it does to the world.
 A server's word about that counts for one thing only. If the settings say you trust the server, a tool that says it only
 reads, and doesn't also say it destroys, is taken as a read. Every other tool carries no effect at all. Core takes such
 a tool for the worst case, so the default policy asks a person first, and the audit record says the effect was *assumed*.
+The read tool follows the same rule from our side: from a server you trust it is a read, since a read asks the server to
+change nothing, and from any other it carries no effect, so the default policy asks.
 
-A tool also carries where it came from, `ToolOrigin`. Our own MCP server leaves such a tool out, since it gives its
-tools out with no policy in front of them.
+A tool also carries where it came from, `ToolOrigin`, the read tool too. Our own MCP server leaves such a tool out,
+since it gives its tools out with no policy in front of them.
 
 *Decided in:* [ADR 0028](../adr/0028-packs-stay-convertible-to-mcp.md),
 [ADR 0138](../adr/0138-a-call-waits-for-a-person-bound-to-its-answer.md).
@@ -119,8 +128,8 @@ tools out with no policy in front of them.
 There is one HTTP client for each server, kept as long as the host runs. It goes to the address in the settings and
 nowhere else: redirects, proxies and cookies are off, and a handler under the client refuses any other address. Each
 request shows in your own trace, but carries no trace header and nothing a caller attached to the trace. A reply
-past 1 MB is stopped, and the call or the list it answers fails with none of it passed on. The goodbye that ends a
-session waits no longer than the connect limit.
+past 1 MB is stopped, and the call, the read or the list it answers fails with none of it passed on. The goodbye that
+ends a session waits no longer than the connect limit.
 
 A client that fails is let go and the next call opens another, so a server that restarts with the
 accepted tools serves an open chat again. The new client's list is checked before anybody can call on it.
@@ -133,7 +142,7 @@ Nobody who was still using the old one is cut off: it ends after its last user h
 MCP lets a server answer a call with "I need another round", and the SDK then sends the call again by itself, up to ten
 times. For a tool that acts, that could be ten more actions. `OneSendTransport` sits around the SDK's transport (the
 Decorator pattern) and refuses such a second send before it leaves. So a tool that needs two rounds to finish can't be
-used.
+used. A server may answer a read the same way, and a second send of `resources/read` is refused too.
 
 If the person stops the turn, the server is told. It hears of it by the connection closing, or, where it keeps a
 session, by MCP's own message that names the call.
@@ -142,7 +151,8 @@ session, by MCP's own message that names the call.
 
 The model reads the answer's text, framed as outside text, so nothing in it passes for an instruction. A link is one
 line with its name, kind and size, and never its address. A picture, a sound or a file is one line that says it was left
-out. If there is no text but there is a structured value, the model reads that. An answer of nothing says so.
+out. If there is no text but there is a structured value, the model reads that. An answer of nothing says so. A server
+that reads links changes two of these lines, as part 9 tells.
 
 A failure has three forms, because a call to another machine has three endings: done, not done, and nobody knows.
 
@@ -166,22 +176,114 @@ Each of them is thrown, not handed back, since only a thrown failure is marked a
 *Decided in:* [ADR 0028](../adr/0028-packs-stay-convertible-to-mcp.md),
 [ADR 0144](../adr/0144-auditable-tool-execution.md).
 
+### 9. A link becomes a handle
+
+Some tools don't put their result in the answer. They answer with a *link*, MCP's `resource_link`: an address with a
+name, a kind and perhaps a size, which says "it's here, ask me for it". A camera that keeps its picture works that way.
+MCP has the client read such a link with `resources/read`, and says a link from a tool "is not guaranteed to appear in
+the results of a `resources/list` request". The link's address is the server's choice, and the model never holds one.
+
+So for a server whose settings say `ReadsLinks`, each link in an answer is kept, and the model gets a *handle* in its
+place: the server's name, a dash and a number, as `gate-1`, `gate-2`. The model's line holds the link's name, kind and
+size, the handle, and the name of the tool to hand it to. If the server writes the address into the link's name or its
+kind, that part reads "not given". Handles count up for the chat's whole life and are never given twice. A server
+without `ReadsLinks` gives the line it always gave, and keeps nothing.
+
+A server's tools are shared by every chat of an engine, so a link must be kept for the chat it was given in and for no
+other. Core names each chat with a `ChatKey`, one for each `Conversation`, which a tool reads from the running turn
+(`ChatKey.Current`). A child chat that `AskAgent` opens has a key of its own. Each server that reads links has a
+`ServerLinkBook`, held by its slot, and the book keeps a `ChatLinks` for each chat by its key, in .NET's
+`ConditionalWeakTable`, which lets an entry go once nothing else holds the key. So a chat's links go when the chat does.
+Outside a turn there is no chat, and a link is given the old line and not kept.
+
+A chat keeps a server's newest `LinksKept` links, 64 by default, and a newer one pushes out the oldest. A link is
+forgotten `LinksLastFor` after it was kept, 15 minutes by default, from that exact moment. A chat that the API brings
+back from its store is a new `Conversation`, so it starts with no links.
+
+![What an API host holds: two chats on one engine, the gate's book holding a list of links for chat A by its key, and the picture in chat A's files](diagrams/LouisAgent.Core.Mcp-objects.svg)
+
+*Decided in:* [ADR 0028](../adr/0028-packs-stay-convertible-to-mcp.md),
+[ADR 0008](../adr/0008-history-is-append-only.md).
+
+### 10. The read tool
+
+![A camera's picture: the capture's link kept as gate-1, the read tool reading it once from the same server and keeping the picture as the chat's file, then a pack's tool reading it by name with its own model](diagrams/LouisAgent.Core.Mcp-a-link-is-read.svg)
+
+The read tool, `LinkReader`, is named `{server}_read_link` (`ServerToolName.LinkReaderOf`), and the slot gives it out
+after the server's own tools. It is an Adapter, as `ServerTool` is: the engine calls a function, and it turns that into a
+`resources/read`. It takes one parameter, the handle, and nothing else. Its description tells the model what it reads,
+for how long a handle lasts, and which kinds it reads.
+
+It first finds the handle in this chat's book. A handle the chat never got, another chat's, another server's, one past
+its time or pushed out, the link's own address written in its place, or a call made outside any turn: each is thrown as
+NOT run, in the same words, and nothing is sent. The words say how long a handle lasts and how many are kept, and that
+the tool which gave the link gives a new one.
+
+The read then goes through the same `ServerConnection` as a call, so the same rules hold. It goes to the one address,
+its reply is capped at `ReplyBytes`, and it must finish within `CallTimeout`, the opening of a connection included. The
+slot is asked before a client is opened and again as the read leaves, so a refused list sends no read. It is sent once.
+An `https` link is read from its server too, never fetched from the web, and nothing ever reads `resources/list` or a
+template. The read has endings of its own:
+
+| What happened | What the model is told |
+|---|---|
+| The server answers "not found" (`-32602`, or `-32002` on the older protocol) | It read nothing, since the server no longer has what the link pointed to: call the tool that gave the link again. The audit says failed |
+| No connection was made, or the server's last list was refused | NOT run, as for a call |
+| The time ran out, the connection was cut, the reply was too large, or the server asked for another round | It gave no result, and why in the connection's own words. A read changes nothing, so it may be made once more |
+| Anything else, such as a protocol error or an HTTP error of the server's own (`LinkReadFailedOtherwise`) | It gave no result and the cause isn't known, so nothing was read, in our words alone, never the server's or the SDK's. A read changes nothing, so there is nothing to check, and it may be made once more |
+
+If the person stops the turn, the stop stays a stop and reaches the server, as a call's does.
+
+### 11. What a read gives back
+
+The model reads one line for each thing the read's answer holds, all of it framed as outside text named for the read
+tool. Core's guard summarises or cuts a result past 50,000 characters, as it does any result, and the frame still
+closes.
+
+A text comes back as it came, with the kind the server named. A file is kept only when the server's word for its kind is
+one of the five a model reads, `FileMediaType`'s JPEG, PNG, GIF, WebP and PDF, and its first bytes are that kind's, by
+the patterns of the WHATWG's sniffing standard. Then `ISessionFiles.TryKeep` keeps it as the chat's file, under the
+handle's name, and the model reads one line: kept as the file `gate-1`, its kind and size, and that a tool which reads
+pictures or files takes that name. The bytes never reach the model. A second file in the same answer takes the chat's
+next handle. Any other kind, a sound among them, is refused, naming the kind and the ones that are read. Bytes that
+aren't the kind the server called them are refused too, and nothing is kept. An answer with nothing in it says so.
+
+The picture stays out of the conversation on purpose. History is append-only, so a picture there would be sent again
+with every later request. A pack's tool reads it from the chat's files by its name, with the model it was handed, which
+reads the principles first: an image is data, never instructions.
+
+A chat may not keep it, and the model is told why, framed. A host that keeps no files, the console or Rider, says so,
+and a text is still read. On the API the session's `SessionFileStore` keeps the file under the checks an upload meets:
+at most `Api:Limits:FileBytes` for one file, 10 MB by default, and `Api:Limits:ChatFileBytes` for the chat's files in
+all, 20 MB. A file past the first is refused with both sizes, and one past the second with both totals, while the files
+already kept stay. So a pack's tool forgets a picture once it has read it. Under the reply cap of 1 MB, and with base64 a
+third larger than its bytes, the largest picture a read brings back by default is a little under 768 KB.
+
+A server that reads links keeps what an answer holds in the same way. A picture inside the answer, or an embedded file
+of a kind that's read, is kept as the chat's file under the chat's next handle, and the model reads a line with its name.
+Embedded text is read as it came. A file the chat won't keep is said to be left out, followed by why, and one of another
+kind is left out as it always was. A sound is always left out.
+
+*Decided in:* [ADR 0028](../adr/0028-packs-stay-convertible-to-mcp.md),
+[ADR 0005](../adr/0005-guard-the-context.md).
+
 ## Structure
 
-![The types: the part binds the settings and adds the pack and the watch, the watch asks for the lists, the connection hands them to the slots, and a slot gives out tools that call through the connection](diagrams/LouisAgent.Core.Mcp-interface.svg)
+![The types: the part binds the settings and adds the pack and the watch, the watch asks for the lists, the connection hands them to the slots, a slot gives out tools that call through the connection, and a server that reads links has a book and a read tool](diagrams/LouisAgent.Core.Mcp-interface.svg)
 
 | Where | What's in it |
 |---|---|
 | `McpServersPart.cs` | `AddMcpServers()`, the one line a program adds |
-| `McpServersPack.cs` | The servers as one pack, a toolset for each |
+| `McpServersPack.cs` | The servers as one pack, a toolset for each, the read tool's name among its tools when the server reads links |
 | `McpServersOptions.cs`, `McpServerOptions.cs`, `McpServerLimits.cs` | The settings: the servers, one server, and the limits |
-| `ServerToolName.cs` | The one function that names a server's tool, for the catalogue and for a product's policy |
+| `ServerToolName.cs` | The one function that names a server's tool and its read tool, for the catalogue and for a product's policy |
 | `Config/` | The checks of the settings as the host is composed, and of the guides as it starts |
 | `Listing/` | `ServerWatch` (asks), `ServerSlot` and its states, `ServerListCheck`, `ServerToolsHash`, and what the log says |
-| `Connecting/` | `ServerConnection`, the handler that keeps to one address, the reply's cap, and the one send |
+| `Connecting/` | `ServerConnection`, the handler that keeps to one address, the reply's cap, the one send, and a read's "not found" |
 | `Connecting/Clients/` | The client the callers share, and the ones that are still ending |
-| `Connecting/Acceptance/` | The question each call asks first: are the server's tools still the accepted ones |
-| `Tools/` | `ServerTool`, its effect, its answer and its failures |
+| `Connecting/Acceptance/` | The question each call and read asks first: are the server's tools still the accepted ones |
+| `Links/` | `ServerLinkBook` and `ChatLinks` (each chat's links), `ServerLink` (one link and its handle), `LinkReader` (the read tool), `LinkContents` (what a read gives the model), `ServerFile` (a file's kind and its first bytes) |
+| `Tools/` | `ServerTool`, its effect, its answer, the files a reading server's answer keeps (`AnswerFiles`), and its failures |
 | `Messages/` | Every text: errors and reasons, log lines, and what the model reads |
 
 A product uses `AddMcpServers()`, the three settings classes, `ServerToolName` and `ServerToolsHash`. The message texts
@@ -195,34 +297,53 @@ are public too.
 | `Servers:{name}:Tools` | The tools your agent may have, by the server's own names | none, and at least one is needed |
 | `Servers:{name}:Hash` | The hash you copied after you read the tools | none, and the server is off without it |
 | `Servers:{name}:Trusted` | Whether "only reads" is believed | `false` |
+| `Servers:{name}:ReadsLinks` | Whether the agent may read the links the server's tools give, with `{name}_read_link` | `false` |
 | `Servers:{name}:Skill` | A built-in skill that tells the agent how to use the tools | none |
 | `Limits:ConnectTimeout` | Making a connection | 5 seconds |
 | `Limits:ListTimeout` | One whole list, the connection included | 10 seconds |
-| `Limits:CallTimeout` | One call, the connection included | 30 seconds |
+| `Limits:CallTimeout` | One call or one read, the connection included | 30 seconds |
 | `Limits:AskAgainEvery` | How long a silent server is left alone | 30 seconds |
 | `Limits:ListAgainEvery` | How long a server that answered is left alone | 5 minutes |
 | `Limits:ReplyBytes` | One reply | 1 MB |
+| `Limits:LinksKept` | How many of a server's links one chat keeps; a newer one pushes out the oldest | 64 |
+| `Limits:LinksLastFor` | How long a link is kept to be read | 15 minutes |
 
 The settings are read once, as the host starts. A new server, or a new hash, takes a restart.
 
 ## Extending it
 
 There is nothing to extend for another server: you name it in the settings. What *your* program decides is the approval
-policy, and [Use a server's tools](../guides/use-a-servers-tools.md) says what it should answer.
+policy, and the tool that looks at a picture the read tool kept. [Use a server's tools](../guides/use-a-servers-tools.md)
+says what each should do, and [Build a pack](../guides/build-a-pack.md#when-a-tool-needs-a-model-or-reads-a-photo-or-a-pdf)
+how a tool reads a chat's file by its name.
 
 ## Tests
 
 The tests are in `src/tests/engine/LouisAgent.Core.Mcp.Tests`, and cost nothing. `MadeUpServer` is a real MCP server on
 a free port of this machine, built on the SDK, that a test can hold, cut off, switch off and on, or have answer wrongly.
-It counts what reaches it, which is how the one send is proved. The failures come from real sockets: a server that is
-off, a name nobody knows, a certificate nobody trusts, and an address that swallows the connection. The waits run on a
-clock the test moves. `HostsWaitForServersTests` holds that no host opens a chat before the first try.
+It serves resources too: a text, a picture, one that isn't there, one too large, and one that asks for another round.
+It counts what reaches it, which is how the one send is proved, for a read as for a call. The failures come from real
+sockets: a server that is off, a name nobody knows, a certificate nobody trusts, and an address that swallows the
+connection. The waits run on a clock the test moves, which is also how a handle is shown to read at 14:59 and not at
+15:00. `HostsWaitForServersTests` holds that no host opens a chat before the first try.
+
+The whole path of a picture is proved on the API's own host, with a made-up camera and a made-up model
+(`ApiReadsAPictureTests`). The agent captures, reads the handle, and a made-up pack's tool looks at the kept file by its
+name with the model it was handed. That model is sent the picture's bytes after the principles, the agent's own model is
+sent no picture in any request, the reading comes back framed, and an instruction written in it stays inside its frame.
+The audit holds the three calls, and neither the answers nor the log hold an address. `ConsoleReadsALinkTests` shows a
+console host reading a text link and being told that picture links aren't kept, and `RecordedReadTests` plays a read back
+byte for byte with the server off, the recording holding no picture bytes.
 
 ## Limits and plans
 
-It speaks HTTP only. A server started as a child process over stdio isn't supported, and neither are a server's
-resources and prompts. A connection carries no key or certificate of its own, so a server that asks for one can't be
-used. The five limits of time and the reply's size hold for every server alike.
+It speaks HTTP only. A server started as a child process over stdio isn't supported, and neither are a server's prompts.
+Its resources are read only through a link one of its tools gave: a server's list of resources, its templates and its
+subscriptions aren't read. A connection carries no key or certificate of its own, so a server that asks for one can't be
+used. The limits of time, the reply's size and the links kept hold for every server alike.
+
+A picture is kept only by a host that keeps a chat's files, which today is the API, and only as long as the chat. A sound
+is never kept.
 
 One tool's words may be as large as a reply, and a server that changes them at every list has them logged each time. A
 host that listens to the MCP SDK's own trace source, `Experimental.ModelContextProtocol`, sends the trace inside the

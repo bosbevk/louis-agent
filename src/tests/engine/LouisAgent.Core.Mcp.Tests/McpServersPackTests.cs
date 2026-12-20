@@ -49,6 +49,36 @@ public class McpServersPackTests
         });
     }
 
+    /// <summary>
+    /// A server that reads links has one more tool, its reader, known by name before any server answers; one that
+    /// doesn't has only the tools the settings name.
+    /// </summary>
+    [Test]
+    public void AServerThatReadsLinks_KnowsItsReader_BeforeItAnswers()
+    {
+        var settings = new McpServersOptions
+        {
+            Servers = new Dictionary<string, McpServerOptions>
+            {
+                ["gate"] = new()
+                {
+                    Tools = ["look", "turn"],
+                    ReadsLinks = true
+                },
+                ["barn"] = new() { Tools = ["feed"] },
+            },
+        };
+
+        var pack = new McpServersPack(settings);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(pack.Toolsets[0].ToolNames, Is.EqualTo(new[] { "gate_look", "gate_turn", "gate_read_link" }));
+            Assert.That(pack.Toolsets[1].ToolNames, Is.EqualTo(new[] { "barn_feed" }));
+            Assert.That(PackConvertibility.Problems(pack, []), Is.Empty);
+        });
+    }
+
     /// <summary>Nobody vouches that a server's calls can run at once, so an engine never runs them so.</summary>
     [Test]
     public void AServersCalls_AreNeverRunSideBySide()

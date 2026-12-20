@@ -15,6 +15,12 @@ public class ServerToolNameTests
     public void OfAServerAndATool_IsTheServersNameAnUnderscoreAndTheTool(string server, string tool, string name) =>
         Assert.That(ServerToolName.Of(server, tool), Is.EqualTo(name));
 
+    /// <summary>The tool that reads a server's links is named for the server, as its own tools are.</summary>
+    [TestCase("gate", "gate_read_link")]
+    [TestCase("camera-2", "camera-2_read_link")]
+    public void TheLinkReaderOfAServer_IsItsNameAndReadLink(string server, string name) =>
+        Assert.That(ServerToolName.LinkReaderOf(server), Is.EqualTo(name));
+
     /// <summary>A name is accepted exactly when it matches the rule a pack's tool names are held to.</summary>
     [TestCase("gate_look")]
     [TestCase("a")]

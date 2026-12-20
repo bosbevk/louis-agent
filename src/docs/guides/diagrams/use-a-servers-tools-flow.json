@@ -2,7 +2,7 @@
   "kind": "flow",
   "type": "activity",
   "title": "Use a server's tools, step by step",
-  "caption": "The host starts twice: once to show you what the server says of its tools, and once with the hash that says you read it.",
+  "caption": "The host starts twice: once to show you what the server says of its tools, and once with the hash that says you read it. A server whose tools answer with links gets ReadsLinks, and a reply cap that fits its pictures.",
   "flow": {
     "direction": "down",
     "nodes": [
@@ -13,7 +13,10 @@
       { "id": "leave", "label": "Leave it off", "icon": "shield", "tone": "red", "shape": "terminal" },
       { "id": "hash", "label": "Copy the hash and\nstart the host again", "icon": "settings", "tone": "green" },
       { "id": "voice", "label": "Name the toolset in\nthe voice, with a ?", "icon": "message", "tone": "green" },
-      { "id": "policy", "label": "Decide what may run", "icon": "checks", "tone": "green", "shape": "terminal" }
+      { "id": "policy", "label": "Decide what may run", "icon": "checks", "tone": "green" },
+      { "id": "links", "label": "Do its tools\nanswer with links?", "icon": "tag", "tone": "amber", "shape": "decision" },
+      { "id": "done", "label": "Done", "icon": "checks", "tone": "green", "shape": "terminal" },
+      { "id": "reads", "label": "Set ReadsLinks, raise\nReplyBytes, add a picture tool", "icon": "file", "tone": "green", "shape": "terminal" }
     ],
     "edges": [
       { "from": "line", "to": "name" },
@@ -22,7 +25,10 @@
       { "from": "fine", "to": "leave", "word": "no" },
       { "from": "fine", "to": "hash", "word": "yes" },
       { "from": "hash", "to": "voice" },
-      { "from": "voice", "to": "policy" }
+      { "from": "voice", "to": "policy" },
+      { "from": "policy", "to": "links" },
+      { "from": "links", "to": "done", "word": "no" },
+      { "from": "links", "to": "reads", "word": "yes" }
     ]
   }
 }

@@ -1256,15 +1256,15 @@
     "Kind": "Feature",
     "Phase": "Now",
     "Children": 3,
-    "Detail": "The first part, the tools, is in. The pictures and the security follow"
+    "Detail": "The tools and the pictures are in, and the security follows"
   },
   {
     "Id": "CL103",
     "Name": "CL103 · Each craft builds its own files",
-    "Status": "In progress",
+    "Status": "Done",
     "Kind": "Cleanup",
-    "Phase": "Now",
-    "Detail": "Each kind of work gets its own builder agent that writes only its own files, and five checks that run before it writes keep it inside its job. It is built and reviewed, and waits for the checks a person runs by hand and the merge."
+    "Completed": "2026-12-20",
+    "Detail": "Each kind of work got its own builder agent that writes only its own files, and five checks that run before it writes keep it inside its job."
   },
   {
     "Id": "F36.1",
@@ -1273,6 +1273,14 @@
     "Kind": "Feature",
     "Completed": "2026-12-17",
     "Detail": "An agent can use the tools of another program over MCP. A person reads them once before the agent gets them, each call is sent once, and when one fails the agent is told whether it ran."
+  },
+  {
+    "Id": "F36.2",
+    "Name": "F36.2 · The pictures",
+    "Status": "Done",
+    "Kind": "Feature",
+    "Completed": "2026-12-20",
+    "Detail": "When another program's tool answers with a link to a picture, the agent can follow it, and a tool that reads pictures can look at it, without the picture ever entering the conversation."
   },
   {
     "Id": "CL101",

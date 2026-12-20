@@ -2,6 +2,7 @@ using System.Net;
 using System.Text.Json;
 using LouisAgent.Core.Mcp.Connecting;
 using LouisAgent.Core.Mcp.Listing;
+using LouisAgent.Core.Mcp.Tests.Servers.Resources;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -49,6 +50,10 @@ internal sealed class MadeUpServer : IAsyncDisposable
     /// <summary>What it answers a call with: the text <c>seen</c> until a test changes it.</summary>
     public Func<CallToolRequestParams, CancellationToken, Task<CallToolResult>> Answers { get; set; } =
         (_, _) => Task.FromResult(Says("seen"));
+
+    /// <summary>What it answers a read with: a text that says <c>seen</c>, at any address, until a test changes it.</summary>
+    public Func<ReadResourceRequestParams, CancellationToken, Task<ReadResourceResult>> Reads { get; set; } =
+        (read, _) => Task.FromResult(MadeUpResources.Text(read.Uri, "seen"));
 
     /// <summary>The version it gives itself from its next start on.</summary>
     public string Version { get; set; } = "1.0";
@@ -159,7 +164,8 @@ internal sealed class MadeUpServer : IAsyncDisposable
         builder.Services.AddMcpServer(server => server.ServerInfo = itself)
             .WithHttpTransport(http => http.SessionMode = _sessions)
             .WithListToolsHandler((request, _) => ValueTask.FromResult(Lists(request.Params)))
-            .WithCallToolHandler(async (request, stop) => await AnswerAsync(request.Params!, stop));
+            .WithCallToolHandler(async (request, stop) => await AnswerAsync(request.Params!, stop))
+            .WithReadResourceHandler(async (request, stop) => await Reads(request.Params!, stop));
 
         WebApplication app = builder.Build();
         app.Use(CountAndStepInAsync);
