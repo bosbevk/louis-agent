@@ -27,7 +27,13 @@ before writing a kind you have not written in this session.
    pictures live in the planning repository, so draw them with `-- --docs ../louis-planning/louis-agent/docs`; the docs tests'
    overlap checks don't reach them, so look at each SVG.
 3. **Link it** in the doc as a markdown image whose alt text says what the picture shows.
-4. **Check it.** `dotnet test src/tests/tools/LouisAgent.DocDiagrams.Tests`, then look at the SVG yourself.
+4. **Check it.** `dotnet test src/tests/tools/LouisAgent.DocDiagrams.Tests`, then look at the SVG yourself. The Read
+   tool shows a PNG but not an SVG, so a session that can't open the SVG makes a PNG of it in the scratchpad with
+   a headless browser, never beside the doc:
+   `"C:/Program Files/Google/Chrome/Application/chrome.exe" --headless --disable-gpu --screenshot=<scratchpad>/name.png --window-size=<the SVG's width>,<its height> file:///<the SVG's absolute path>`,
+   the size from the `width` and `height` on the SVG's first line, then reads the PNG. With no browser or converter on
+   the machine, it says the picture wasn't looked at and leans on the tool's own checks, `-- --check` and the overlap
+   tests. The hand-over names which of the two it did.
 
 ## The names an icon and a tone take
 
@@ -96,6 +102,7 @@ constructor and its public methods first: every part, port and connector is one 
 - The JSON and its SVG are both in the commit, and `dotnet run --project src/tools/LouisAgent.DocDiagrams -- --check`
   ends "0 stale, 0 that can't be drawn".
 - The doc links the SVG with alt text, beside the part it explains, and no picture it had was lost or doubled.
+- Each SVG was looked at, through a PNG in the scratchpad where Read can't show it, or the hand-over says it wasn't.
 
 ## Handing it over
 

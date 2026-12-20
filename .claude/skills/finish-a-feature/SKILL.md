@@ -43,6 +43,10 @@ A cleanup (`CL`) finishes by the same list, and so does each child of a parent (
    does, how far it is built and where it lives, a Planned row it builds becomes Built or Partial, and each new
    pack, tool, package or route is named there (`CatalogueTests` fails on one it doesn't name). Then search
    `src/docs/` and `.claude/` for the feature's id, and fix every sentence that still speaks of it as coming.
+   Each craft builds its own docs ([ADR 0145](../../../src/docs/adr/0145-each-craft-builds-its-own-files.md)), and the
+   path guard holds it: a project's design doc and its pictures (`docs/projects/**`, under `src/`, `packs/` or a demo)
+   go in the software engineer's brief, and every other doc and picture on this list in the technical writer's. A docs
+   step that spans both is two briefs, one for each.
 7. **Decisions:** if the feature made a lasting decision, its [ADR](../../../src/docs/adr/README.md) is in the same PR; a decision it
    changed is superseded, not edited.
 8. **Goal map:** in [docs/GOAL.md](../../../src/docs/GOAL.md#what-im-learning-the-whole-agent-architecture), move what the feature
