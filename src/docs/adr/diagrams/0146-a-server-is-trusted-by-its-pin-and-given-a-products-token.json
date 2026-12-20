@@ -1,0 +1,25 @@
+{
+  "kind": "cards",
+  "title": "0146 at a glance: a server is trusted by the pin a person wrote, the product hands over each request's token, and a refused token ends the call as not run, never sent again",
+  "cards": {
+    "rows": [
+      { "cards": [
+        { "id": "rule", "icon": "shield", "title": "A server is trusted by its pin and given a product's token", "look": "highlight",
+          "text": "Past loopback, the framework trusts only the key a person wrote down, and sends only the token the product hands over." }
+      ] },
+      { "cards": [
+        { "id": "pin", "icon": "file", "title": "The pin is the only trust",
+          "text": "The SHA-256 of the server's public key, one or more, written by a person. Set, it is checked on every new connection, and any other key is refused." },
+        { "id": "token", "icon": "server", "title": "The product hands over the token",
+          "text": "The framework runs no OAuth. It asks the product for a token on every request to a marked server, over https only, and never keeps it." },
+        { "id": "refused", "icon": "checks", "title": "A refused token ends the call as not run",
+          "text": "A 401 or 403 is never sent again. It rests on the server's promise to validate the token before it acts." }
+      ] }
+    ],
+    "links": [
+      { "from": "rule", "to": "pin" },
+      { "from": "rule", "to": "token" },
+      { "from": "rule", "to": "refused" }
+    ]
+  }
+}
