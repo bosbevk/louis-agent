@@ -351,6 +351,65 @@ can't run away, but a loop is stopped there rather than at the sequence.
 What it cost: nothing was paid for. The tests play both servers with a pretend handler, so every path (all three
 inputs, all three failures, a step on another server, the limits) ran without a model.
 
+## Each craft builds its own files (CL103, 2026-12-20)
+
+Everything above is about the agents inside the product. This part is about the agents that build louis-agent itself,
+the ones in `.claude/agents/`. The ideas are the same, and so are the questions: who decides, who does the work, and
+who checks it.
+
+Until now one generic agent, the implementer, built every step, whatever it was made of: C#, Razor, a prompt, a doc.
+On 2026-12-12 Louis put the rule that kept the main session out of the work: "you will never implement the code but
+hand it off to the implementer". That left a hole, and on 2026-12-19, working in Nagwag, he asked it in his own words:
+"but implementer of what, software hardware? you get me?" A builder that does everything writes files it knows little
+about. So each craft now has its own builder, and the builder of a file is the one that knows what the file is.
+
+**Orchestrator-workers.** Anthropic's *Building effective agents* describes this pattern as "a central LLM dynamically
+breaks down tasks, delegates them to worker LLMs, and synthesizes their results", and says it suits tasks "where you
+can't predict the subtasks needed". Ours is the same shape with one honest difference. The main session is the
+orchestrator and never writes the work. It briefs a worker, checks the diff, reruns the touched tests and shows the
+step to Louis. But it doesn't invent the subtasks as it goes: the plan, which Louis approved, already lists the steps
+and names the builder of each. So what is left of the pattern is its routing half, picking the worker by what the work
+is made of, from the table in `/route-specialist-work`. Anthropic names routing as a pattern of its own, and that is
+the part we lean on.
+
+There are five builders. The software engineer writes the C# and its tests, the guards, `settings.json`, CI and the
+build's own files, and also each project's design doc, since it built what the doc describes. The technical writer
+writes the docs and their diagrams, the skills, rules and agent files, and the guides at the root. The frontend
+engineer writes Razor, styles and `wwwroot`, and a page's words. The AI engineer writes the prompts our own agents
+read, the evals and their recordings. The product manager writes the plan, from the drafts of the read-only owners (the
+two architects, the test engineer and the web designer), and hands it back unsaved, so the main session saves it
+word for word. A file that belongs to two crafts goes to the builder of the thing it describes, and the other craft
+reviews it: the technical writer reviews a design doc, and one tool's words, its C# description and its line in a
+skill, are two builders' work in one step that names both.
+
+Every worker returns to the main session and delegates to nobody. Claude Code lets a subagent start subagents of its
+own, up to three layers down, unless `Agent` is left out of its `tools`. So no agent file here holds `Agent`, and
+`AgentRosterTests` holds each agent's tool list to the one it is meant to have. One level of workers is enough, and
+easy to follow.
+
+**Evaluator-optimizer.** Anthropic's other pattern is "one LLM call generates a response while another provides
+evaluation and feedback in a loop", and it fits where there are "clear evaluation criteria". Here the builder makes
+the files and a different agent reads them. The code, boundary and plan reviewers never review work they built. Each
+is pinned to Opus at high effort, runs in a worktree of its own, and has Write and Edit taken away, so it can only
+report. The thread that built the work fixes what it finds, and the fixes get no second review. So our loop is one
+round, not many, and the last word is a person's: each finding is fixed or has Louis's word to leave it. That is
+Anthropic's other sign of fit, a human whose feedback measurably improves the answer.
+
+Why this design and not the old one? With one generic builder, nothing said which files a step was fit to write, and
+nothing but its own prompt kept it inside them. Splitting by craft gives each builder a prompt, skills and tools for
+one kind of file. The price is more agents to keep in step. A builder's paths, a guard's lists, the routing table and
+each agent's Codex pointer all say who may do what, so a test reads them side by side rather than trusting them not to
+drift. Look at that test, `AgentRosterTests`, most closely: it plants one mistake in a copy of the repository for each
+field and checks that the check names it. How a builder is held to its files, rather than only asked, is in
+[the safety write-up](15-safety-and-security.md#least-privilege-for-the-agents-that-build-it-cl103-2026-12-20).
+
+On the skill map this is #10, multi-agent orchestration, with a look at #16, human in the loop, for the one ask that
+stops a run: a start on Fable goes to Louis's prompt.
+
+*Decided in:* [ADR 0145](../adr/0145-each-craft-builds-its-own-files.md). *Read at the source on 2026-12-20:*
+Anthropic, [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents), and
+Claude Code, [Sub-agents](https://code.claude.com/docs/en/sub-agents).
+
 ## Next
 
 Decide how often Puls should delegate (keep research and long work, answer short read-only questions itself?) and

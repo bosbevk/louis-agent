@@ -1261,10 +1261,10 @@
   {
     "Id": "CL103",
     "Name": "CL103 · Each craft builds its own files",
-    "Status": "In progress",
+    "Status": "Done",
     "Kind": "Cleanup",
-    "Phase": "Now",
-    "Detail": "Each kind of work gets its own builder, held to its own files by checks that run before it writes, so no agent can wander outside its job."
+    "Completed": "2026-12-20",
+    "Detail": "Each kind of work now has its own builder agent that writes only its own files, and five checks that run before it writes keep it inside its job."
   },
   {
     "Id": "F36.1",
