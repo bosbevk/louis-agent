@@ -86,10 +86,18 @@ commit keeps the version of its last tag. Releasing `LouisAgent.Web-0.3.0` on a 
 ## Check a release from outside
 
 *Consume packages* is the check a product would make. It writes a project in a folder outside any checkout that knows
-only GitHub Packages and nuget.org, restores `LouisAgent.Core` and `LouisAgent.Testing` at the version given, with
-nothing but the run's own token, and runs an agent on the fake chat client. The run passes when the agent's answer
-comes back. Run it from the Actions tab with the version just released. It also runs on any pull request that changes
-it.
+only GitHub Packages and nuget.org, restores `LouisAgent.Core` and `LouisAgent.Testing` with nothing but the run's own
+token, and runs an agent on the fake chat client. The run passes when the agent's answer comes back.
+
+Run it from the Actions tab with the versions just released. It asks for two, because the test helpers are tagged
+apart from the engine and their numbers differ: `version` is `LouisAgent.Core`'s, 0.3.0 by default, and
+`testing-version` is `LouisAgent.Testing`'s, 0.4.0 by default. It also runs on any pull request that changes it, and
+then it restores both at those defaults, so raise them when a newer release should be the one a pull request proves.
+
+The agent's program isn't kept in two places. `ConsumerBuildsAnAgentTests` reads the `Program.cs` the workflow writes
+out of the workflow's own file, and builds and runs it against today's code on every pull request. So when the engine
+changes in a way the program no longer builds against, that pull request fails, long before the next release is
+checked from outside.
 
 GitHub Packages asks for a token even for a public package. In a workflow, the run's `GITHUB_TOKEN` with
 `packages: read` is enough. On a PC, a personal access token with `read:packages` goes in the project's `nuget.config`.

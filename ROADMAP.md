@@ -251,9 +251,9 @@ release of each carries MIT ([ADR 0135](src/docs/adr/0135-licence-mit.md)).
 
 So from now on a package is tagged again as each feature lands (Louis's pick, 2026-11-30). The apps on the framework
 get the work as it comes, the versions stay `0.x`, and a version on GitHub Packages can be withdrawn while the
-framework settles. Before the first of those releases, the workflow that proves the packages from outside
-(`consume-packages.yml`) moves to the builder: it still makes an engine with its constructor, which is no longer
-public since the builder became the only way in.
+framework settles. The workflow that proves the packages from outside (`consume-packages.yml`) makes its engine
+through the builder, the only way in, and the packages' own tests build that same program on every pull request, so
+it can't fall behind the engine again.
 
 ### 1. The engine and the API, as packages
 
