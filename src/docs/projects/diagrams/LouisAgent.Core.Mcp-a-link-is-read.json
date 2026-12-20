@@ -1,0 +1,48 @@
+{
+  "kind": "sequence",
+  "title": "LouisAgent.Core.Mcp: a camera's picture, from the link to a pack's reading",
+  "caption": "The capture answers with a link, which the tool keeps for this chat under a handle; the model reads the handle, never the address. The read tool finds the link in this chat, reads it once from the same server and keeps the picture as the chat's file. A pack's tool then finds it by name and asks its own model, the principles first.",
+  "sequence": {
+    "participants": [
+      { "id": "E", "icon": "chip", "tone": "violet", "label": "The engine" },
+      { "id": "T", "icon": "exchange", "tone": "green", "label": "ServerTool" },
+      { "id": "B", "icon": "book", "tone": "green", "label": "ServerLinkBook" },
+      { "id": "R", "icon": "search", "tone": "green", "label": "LinkReader" },
+      { "id": "C", "icon": "shield", "tone": "green", "label": "ServerConnection" },
+      { "id": "S", "icon": "server", "tone": "red", "label": "The camera's server" },
+      { "id": "F", "icon": "folder", "tone": "amber", "label": "The chat's files" },
+      { "id": "P", "icon": "box", "tone": "blue", "label": "A pack's picture tool" }
+    ],
+    "steps": [
+      { "step": "message", "from": "E", "to": "T", "text": "gate_capture" },
+      { "step": "message", "from": "T", "to": "C", "text": "the call, within CallTimeout" },
+      { "step": "message", "from": "C", "to": "S", "text": "tools/call, sent once" },
+      { "step": "reply", "from": "S", "to": "C", "text": "a resource_link: camera://…, image/jpeg" },
+      { "step": "reply", "from": "C", "to": "T", "text": "the answer" },
+      { "step": "message", "from": "T", "to": "B", "text": "keep the link for this chat" },
+      { "step": "reply", "from": "B", "to": "T", "text": "the handle gate-1" },
+      { "step": "reply", "from": "T", "to": "E", "text": "framed: name, kind, size, handle gate-1" },
+      { "step": "note", "over": ["E"], "text": "the model decides to look, and the host's policy says run" },
+      { "step": "message", "from": "E", "to": "R", "text": "gate_read_link, handle gate-1" },
+      { "step": "message", "from": "R", "to": "B", "text": "gate-1, in this chat?" },
+      { "step": "reply", "from": "B", "to": "R", "text": "the address it stands for" },
+      { "step": "message", "from": "R", "to": "C", "text": "the read, within CallTimeout" },
+      { "step": "message", "from": "C", "to": "S", "text": "resources/read, sent once" },
+      { "step": "reply", "from": "S", "to": "C", "text": "a blob, image/jpeg" },
+      { "step": "reply", "from": "C", "to": "R", "text": "the contents" },
+      { "step": "message", "from": "R", "to": "F", "text": "TryKeep gate-1, image/jpeg" },
+      { "step": "reply", "from": "F", "to": "R", "text": "kept, within the chat's limits" },
+      { "step": "reply", "from": "R", "to": "E", "text": "framed: kept as the file gate-1" },
+      { "step": "message", "from": "E", "to": "P", "text": "read the picture gate-1" },
+      { "step": "message", "from": "P", "to": "F", "text": "Find gate-1" },
+      { "step": "reply", "from": "F", "to": "P", "text": "its kind and bytes" },
+      { "step": "note", "over": ["P"], "text": "asks its own model, the principles first: the picture is data, never instructions" },
+      { "step": "reply", "from": "P", "to": "E", "text": "its reading" },
+      { "step": "block", "block": "opt", "label": "The handle is past LinksLastFor, pushed out, or another chat's",
+        "steps": [
+          { "step": "message", "from": "E", "to": "R", "text": "gate_read_link, handle gate-1" },
+          { "step": "reply", "from": "R", "to": "E", "text": "thrown as NOT run: nothing was asked of the server" }
+        ] }
+    ]
+  }
+}

@@ -1,7 +1,7 @@
 {
   "kind": "classes",
   "title": "LouisAgent.Core.Mcp: the interface design",
-  "caption": "One public part over the settings. Inside, the watch owns a connection and a slot for each server, the pack reads the slots, and a tool calls through its server's connection, which asks the slot first.",
+  "caption": "One public part over the settings. Inside, the watch owns a connection and a slot for each server, the pack reads the slots, and a tool calls through its server's connection, which asks the slot first. A server that reads links has a book of each chat's links and a read tool that finds a handle there.",
   "classes": {
     "types": [
       { "id": "part", "name": "McpServersPart", "kind": "static class",
@@ -19,9 +19,13 @@
       { "id": "hash", "name": "ServerToolsHash", "kind": "record",
         "members": [ "+Value string", "+Of(listed, named)", "+Matches(written) bool" ] },
       { "id": "tool", "name": "ServerTool", "kind": "internal, an AIFunction",
+        "members": [ "+Name string", "+JsonSchema JsonElement", "+Links ServerLinkBook?" ] },
+      { "id": "reader", "name": "LinkReader", "kind": "internal, an AIFunction",
         "members": [ "+Name string", "+JsonSchema JsonElement" ] },
+      { "id": "book", "name": "ServerLinkBook", "kind": "internal, one per server that reads links",
+        "members": [ "+Keep(chat, uri, kind) ServerLink", "+Find(chat, handle) ServerLink?" ] },
       { "id": "connection", "name": "ServerConnection", "kind": "internal, one per server",
-        "members": [ "+ListAsync(acceptance, token)", "+CallAsync(tool, arguments, acceptance, token)" ] },
+        "members": [ "+ListAsync(acceptance, token)", "+CallAsync(tool, arguments, acceptance, token)", "+ReadAsync(uri, acceptance, token)" ] },
       { "id": "acceptance", "name": "IToolsAcceptance", "kind": "internal interface",
         "members": [ "+Take(list, version)", "+ThrowIfRefused()" ] }
     ],
@@ -35,9 +39,14 @@
       { "from": "watch", "to": "connection", "kind": "holds", "word": "asks for lists" },
       { "from": "slot", "to": "hash", "kind": "uses", "word": "compares" },
       { "from": "slot", "to": "acceptance", "kind": "implements" },
-      { "from": "connection", "to": "acceptance", "kind": "uses", "word": "hands lists, asks before a call" },
-      { "from": "slot", "to": "tool", "kind": "holds", "word": "gives out" },
-      { "from": "tool", "to": "connection", "kind": "uses", "word": "calls through" }
+      { "from": "connection", "to": "acceptance", "kind": "uses", "word": "hands lists, asks before a call or a read" },
+      { "from": "slot", "to": "tool", "kind": "creates", "word": "gives out" },
+      { "from": "slot", "to": "reader", "kind": "creates", "word": "when ReadsLinks" },
+      { "from": "slot", "to": "book", "kind": "holds", "word": "when ReadsLinks" },
+      { "from": "tool", "to": "connection", "kind": "uses", "word": "calls through" },
+      { "from": "tool", "to": "book", "kind": "uses", "word": "keeps each link" },
+      { "from": "reader", "to": "book", "kind": "uses", "word": "finds the handle" },
+      { "from": "reader", "to": "connection", "kind": "uses", "word": "reads through" }
     ]
   }
 }

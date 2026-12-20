@@ -1,0 +1,34 @@
+{
+  "kind": "flow",
+  "type": "object",
+  "title": "LouisAgent.Core.Mcp: what an API host holds, two chats on one engine",
+  "caption": "Chat A captured a picture and read it; chat B has no links. The gate's book holds a list of links for each chat, keyed by that chat's key, and lets it go with the chat. The picture is in chat A's files, not in its conversation.",
+  "flow": {
+    "nodes": [
+      { "id": "sessA", "label": "chat A's session", "icon": "user", "tone": "blue" },
+      { "id": "convA", "label": "Conversation A", "icon": "message", "tone": "violet" },
+      { "id": "keyA", "label": "ChatKey A", "icon": "tag", "tone": "violet" },
+      { "id": "filesA", "label": "SessionFileStore A\nthe file gate-1, image/jpeg", "icon": "folder", "tone": "amber", "shape": "data" },
+      { "id": "sessB", "label": "chat B's session", "icon": "user", "tone": "blue" },
+      { "id": "convB", "label": "Conversation B", "icon": "message", "tone": "violet" },
+      { "id": "keyB", "label": "ChatKey B", "icon": "tag", "tone": "violet" },
+      { "id": "engine", "label": "the engine\ngate_capture,\ngate_read_link", "icon": "chip", "tone": "violet" },
+      { "id": "slot", "label": "ServerSlot gate", "icon": "box", "tone": "green" },
+      { "id": "book", "label": "ServerLinkBook gate", "icon": "book", "tone": "green" },
+      { "id": "linksA", "label": "ChatLinks for key A\ngate-1 kept, next is 2", "icon": "tag", "tone": "teal" },
+      { "id": "conn", "label": "ServerConnection gate", "icon": "shield", "tone": "green" }
+    ],
+    "edges": [
+      { "from": "sessA", "to": "convA" },
+      { "from": "convA", "to": "keyA" },
+      { "from": "sessA", "to": "filesA" },
+      { "from": "sessB", "to": "convB" },
+      { "from": "convB", "to": "keyB" },
+      { "from": "engine", "to": "slot", "style": "dashed", "word": "its tools" },
+      { "from": "slot", "to": "book" },
+      { "from": "slot", "to": "conn" },
+      { "from": "book", "to": "linksA", "word": "weak key: ChatKey A" }
+    ],
+    "direction": "right"
+  }
+}
