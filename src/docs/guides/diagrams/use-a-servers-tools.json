@@ -16,14 +16,17 @@
         { "id": "hash", "icon": "shield", "title": "One hash",
           "text": "You read the tools in the log once and copy it." },
         { "id": "policy", "icon": "checks", "title": "What may run",
-          "text": "A trusted read runs. The rest waits for a yes, or for your own policy." }
+          "text": "A trusted read runs. The rest waits for a yes, or for your own policy." },
+        { "id": "links", "icon": "tag", "title": "Its links", "code": "ReadsLinks",
+          "text": "The agent reads a link by a handle, and a picture is kept as the chat's file." }
       ] }
     ],
     "links": [
       { "from": "server", "to": "line" },
       { "from": "server", "to": "settings" },
       { "from": "server", "to": "hash" },
-      { "from": "server", "to": "policy" }
+      { "from": "server", "to": "policy" },
+      { "from": "server", "to": "links" }
     ]
   }
 }

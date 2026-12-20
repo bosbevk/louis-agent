@@ -2,13 +2,14 @@
 
 > **Skill:** #11 in the [goal](../GOAL.md)'s map, with #15 (deny by default) and #18 (a pinned surface) · **Stages:**
 > CL20 API standards, steps 0 to 6 (2026-10-25); F56 the packs' feeds as MCP resources (2026-11-04); F36.1 another
-> server's tools (2026-12-17) · **Written by** Claude, for Louis to read (2026-10-25) · **Next:** an
-> OpenAPI document for the engine package's `Hosts.Api`; a server's pictures, then its certificate and token (F36)
+> server's tools (2026-12-17); F36.2 a server's pictures (2026-12-20) · **Written by** Claude, for Louis to read
+> (2026-10-25) · **Next:** an OpenAPI document for the engine package's `Hosts.Api`; a server's certificate and token
+> (F36.3)
 
 What this answers: why the agent API's routes changed shape before the evals' client and the engine package are built
 on them, what the rule is, and how a change to a public surface is proved.
 
-![Protocols: routes under /v1 and closed by default, feeds as MCP resources, another server's tools, an agent on another server, and a header that says what the server did](diagrams/11-protocols.svg)
+![Protocols: routes under /v1 and closed by default, feeds as MCP resources, another server's tools and its pictures, an agent on another server, and a header that says what the server did](diagrams/11-protocols.svg)
 
 Two places moved since. The route table's golden and the tests that hold the rule (`ApiRoutesSnapshot.json`,
 `ApiRouteRuleTests`, `AgentKeyGateTests`) are in `demos/puls/tests/LouisAgent.Api.Tests` now. And a site's host no
@@ -277,6 +278,53 @@ restart. Nothing here was tried with a live model or with a real third-party ser
 a real MCP server on a real socket, built on the same SDK as our client, so a server that reads the protocol another way
 could still surprise us.
 
+## Following a link a server gave (F36.2, 2026-12-20)
+
+F36.1 taught the agent the first thing MCP offers, tools. F36.2 teaches it the second, resources, and it's the first
+time a picture a server took reaches a model of ours. It touches skill 19, multimodal, as much as this one. A camera
+doesn't put its picture in the answer. It keeps it, and answers with a *link*, MCP's `resource_link`: a URI with a
+name, a kind and perhaps a size, which says "it's here, ask me for it". So nobody moves a picture they don't need. Four
+questions came with it.
+
+**Who chooses?** The model picks a tool in the middle of its thinking: MCP calls tools "model-controlled". It calls
+resources "application-driven", meaning the host decides what goes in front of the model. A link in a tool's answer
+sits between the two. The server pointed at it, and the client reads it with `resources/read`. The specification also
+warns that such a link "is not guaranteed to appear in the results of a `resources/list` request", so a client can't
+check a link against a list it read earlier. And a link is the server's word, as its tools' hints were. So the model
+never holds the address. Each link is kept for its chat under a *handle* we make, such as `gate-1`, and the model hands
+that back to one read tool for each server. That's the specification's own advice for handles too: opaque, with a
+bounded lifetime, and an error that says when one has gone. Ours last 15 minutes, and a chat keeps a server's newest
+64. The specification also lets a client fetch an `https://` link straight from the web. We never do, since every fetch
+of ours goes through the web's guards (ADR 0068), and a link is read only from the server that gave it.
+
+**Whose chat is it?** One engine serves every chat with the same tools, so a server's read tool is shared. A link kept
+for one chat must never be read from another. Core now names each chat with a key, one for each conversation, which a
+tool reads from the running turn. The links are kept by that key in a table that lets them go when the chat goes. It's
+the same thing a tool needs whenever it keeps something for a chat.
+
+**Where does a picture go?** Outside text is framed: it sits between two lines that share a boundary made from the
+text, and the principles say what's inside is data. A picture can't be framed that way. Its bytes have no lines to
+draw a boundary around, and words painted in it still reach the model as words. That's prompt injection through a
+picture (skill 15). So the picture never enters the conversation. History is append-only (ADR 0008), so a picture
+there would be sent again with every later request, and that would decide what every later turn costs (skill 13).
+It's kept as the chat's file, as a photo a person sends is (F171.1), and a pack's tool reads it by its name with the
+model it was handed, which reads the principles first. The conversation's model gets one line with the name. A tool
+that turns a picture into a short typed answer gives the conversation text instead of bytes (skill 4).
+
+**What do we believe?** A server states a link's kind and size, but those are its words. Only the bytes that arrive are
+facts. So a kind must be one of five a model reads, and the file's first bytes must say so too, or nothing is kept: a
+"JPEG" that holds a web page is refused before any model sees it. A read is held to every rule a call has: the one
+address, the reply cap, the call limit, no read while the server's list is refused, and sent once, since a server may
+answer a read with "input required" just as it may a call. The reply cap is now a cap on a picture as well. MCP carries
+bytes as base64, a third larger, so 1 MB of reply holds a picture of a little under 768 KB. That's deny by default,
+applied to bytes.
+
+What it costs: only the API keeps a chat's files, so the console and Rider can read a text link but not keep a picture.
+A chat brought back from its store starts with no links. A full chat refuses the next picture, so a pack's tool forgets
+one it has read. And everything here was proved against the made-up server and a fake model. What a real model makes of
+a real picture, one with words written on it among them, needs a paid run.
+
 ---
 [Learning write-ups](README.md) · [Goal](../GOAL.md) · [Plan](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/plans/CL20-api-standards.md) ·
-[ADR 0039](../adr/0039-api-routes-under-v1.md) · [ADR 0072](../adr/0072-feeds-are-mcp-resources.md)
+[ADR 0039](../adr/0039-api-routes-under-v1.md) · [ADR 0072](../adr/0072-feeds-are-mcp-resources.md) ·
+[ADR 0028](../adr/0028-packs-stay-convertible-to-mcp.md)

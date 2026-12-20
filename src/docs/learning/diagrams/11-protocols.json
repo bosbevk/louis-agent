@@ -20,7 +20,9 @@
         { "id": "paced", "icon": "message", "title": "The server says what it did",
           "text": "Stream-Paced: on, so the page doesn't pace the words a second time." },
         { "id": "client", "icon": "exchange", "title": "Another server's tools",
-          "text": "Its words read once and held by a hash, a call sent once, a failure told for what is known." }
+          "text": "Its words read once and held by a hash, a call sent once, a failure told for what is known." },
+        { "id": "links", "icon": "tag", "title": "A server's pictures",
+          "text": "A link reaches the model as a handle, read once from its server; a picture is kept as the chat's file." }
       ] }
     ],
     "links": [
@@ -28,7 +30,8 @@
       { "from": "skill", "to": "mcp" },
       { "from": "skill", "to": "peer" },
       { "from": "routes", "to": "paced" },
-      { "from": "mcp", "to": "client" }
+      { "from": "mcp", "to": "client" },
+      { "from": "mcp", "to": "links" }
     ]
   }
 }

@@ -434,6 +434,16 @@ The API keeps a chat's photos and PDFs for you, checked first: a JPEG, PNG, GIF 
 10 MB each and 20 MB a chat unless the host sets `Api:Limits:FileBytes` and `Api:Limits:ChatFileBytes`. The whole path is in [LouisAgent.Core](../projects/LouisAgent.Core.md#15-a-photo-or-a-pdf-a-tool-reads),
 and `AccountReaderTools` in the API's integration tests is this tool in full.
 
+A picture another server took reaches your tool the same way. When a server's settings say `ReadsLinks`, its read
+tool keeps the picture a link points to as one of the chat's files, named for the link's handle, such as `gate-1`,
+and the conversation's model reads that name and hands it to your tool
+([Use a server's tools](use-a-servers-tools.md#7-let-the-agent-read-the-links-when-its-tools-give-them)). So your
+tool needs nothing of MCP, and references nothing of it: it finds the file by its name, as above. Write its
+instructions so the model treats the picture as evidence to describe or read, since words painted in a picture reach
+the model as words. The model your pack is given reads the principles first, which say an image is data and never
+instructions, but the instructions are yours to get right too. Once the tool has read a picture, call
+`files.Forget(name)`: a chat's files have a limit in all, and a full chat refuses the next picture.
+
 ## 7. Test it
 
 ```bash
@@ -513,6 +523,8 @@ eval is one file of conversations beside the identity it proves: facts told in c
 - [ ] A parameter is marked `[ReadableInAudit]` only when it names the operation's target in the agent's own world,
   every such one is, and `ReadableFields.golden.txt` in `LouisAgent.Packs.Rules.Tests/Audit` lists each, edited by hand.
 - [ ] Session input (the user's place) also arrives as a parameter.
+- [ ] A tool that looks at a picture or a file finds it through `context.Files` by its name, asks the model it was
+  handed to treat it as evidence, and forgets it once read.
 - [ ] Outside data is framed as data; output is bounded.
 - [ ] Every text is a message enum member, with a golden of the model-facing ones.
 - [ ] The guide opens with its routing line and holds no `## Skill:`.

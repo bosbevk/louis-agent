@@ -292,6 +292,11 @@ Streamable HTTP to each one's single address, with `tools/list` as the host star
 silent is asked again every 30 seconds, and it never stops the host from starting. Our own MCP server doesn't hand
 those tools on.
 
+A server whose settings say `ReadsLinks` gets one more tool, `{server}_read_link`. When its tools answer with a
+`resource_link`, the model gets a handle of its chat in the address's place, and hands it to that tool, which sends
+`resources/read` to the same address, once. A text comes back framed, and a picture or a PDF is kept as the chat's file
+for a pack's tool to read. `resources/list` and templates are never asked for.
+
 ## Agent to agent: the orchestrator and louis-agent
 
 The orchestrator ([its project doc](../../demos/louis-agent/docs/projects/LouisAgent.Orchestrator.md)) is a second agent built on `LouisAgent.Core`. It reads a
