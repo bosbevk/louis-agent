@@ -1,6 +1,7 @@
 using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Hosting.Builder;
 using LouisAgent.Core.Mcp.Config;
+using LouisAgent.Core.Mcp.Config.Credentials;
 using LouisAgent.Core.Mcp.Listing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -34,6 +35,7 @@ public static class McpServersPart
 
         // Checked as the host starts, once its catalogue exists, and so before any server is asked.
         agent.Services.AddSingleton<IValidateOptions<McpServersOptions>, McpServerSkillChecks>();
+        agent.Services.AddSingleton<IValidateOptions<McpServersOptions>, ServerTokenChecks>();
         agent.Services.AddHostedService(provider => Watch(pack, servers, limits, provider));
         return agent;
     }

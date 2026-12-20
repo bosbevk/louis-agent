@@ -1,0 +1,37 @@
+using System.ComponentModel;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Core.Mcp.Messages.Holes.Settings.Credentials;
+
+namespace LouisAgent.Core.Mcp.Messages;
+
+/// <summary>
+/// What is wrong with a server's pins or its token as the host starts: which setting's key, and what it should be. None
+/// holds a server's address or a token.
+/// </summary>
+/// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0146-a-server-is-trusted-by-its-pin-and-given-a-products-token.md">ADR 0146: a server is trusted by its pin and given a product's token</seealso>
+public enum McpCredentialsErrorMessage
+{
+    [Description("""
+        {Key} isn't a pin: write the SHA-256 of the server's public key as 64 hexadecimal characters; it is left out here
+        """)]
+    [Holes(typeof(PinNotReadHoles))]
+    PinNotRead,
+
+    [Description("""
+        {Key} is set for an address that is plain http, which shows no certificate to pin: use an https address, or take the pins out
+        """)]
+    [Holes(typeof(PinOnPlainHttpHoles))]
+    PinOnPlainHttp,
+
+    [Description("""
+        {Key} is true for an address that is plain http, and a token goes only over https: use an https address, or set it to false
+        """)]
+    [Holes(typeof(TokenOnPlainHttpHoles))]
+    TokenOnPlainHttp,
+
+    [Description("""
+        {Key} is true, but this host registers no IServerTokens to give the token: register one in the host's services, or set the key to false
+        """)]
+    [Holes(typeof(TokenSourceMissingHoles))]
+    TokenSourceMissing,
+}

@@ -4,8 +4,9 @@ namespace LouisAgent.Core.Mcp;
 
 /// <summary>
 /// One server a host names: where it is, whether its word about its tools is trusted, which of its tools the agent
-/// may have, the hash a person copied to say they read them, whether the agent may read the links its tools give, and
-/// an optional built-in skill that tells the agent how to use them.
+/// may have, the hash a person copied to say they read them, whether the agent may read the links its tools give, an
+/// optional built-in skill that tells the agent how to use them, the pins its certificate must match, and whether its
+/// requests carry a token.
 /// </summary>
 /// <seealso href="https://learn.microsoft.com/dotnet/core/extensions/options">Options pattern in .NET</seealso>
 public sealed class McpServerOptions
@@ -39,4 +40,13 @@ public sealed class McpServerOptions
         get;
         set => field = SettingText.Given(value);
     }
+
+    /// <summary>
+    /// The pins a person wrote, each the hash of a public key this server may show. With one set, no other key is
+    /// trusted; with none, the usual validation of a certificate stands.
+    /// </summary>
+    public List<string> Pins { get; set; } = [];
+
+    /// <summary>Whether every request to this server carries the token the product hands over, over https only.</summary>
+    public bool CarriesToken { get; set; }
 }

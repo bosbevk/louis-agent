@@ -35,7 +35,7 @@ public enum McpServersErrorMessage
     AddressNotWeb,
 
     [Description("""
-        {Key} holds a user or a password, which is left out here; an address is no place for a secret, and a server that asks for one isn't supported yet
+        {Key} holds a user or a password, which is left out here; an address is no place for a secret, and a server that asks for one is reached by marking it CarriesToken, so that the product hands the token over
         """)]
     [Holes(typeof(AddressHoldsUserHoles))]
     AddressHoldsUser,

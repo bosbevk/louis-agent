@@ -34,6 +34,10 @@ internal static class ServerAddressChecks
         return failures;
     }
 
+    /// <summary>Whether the address is a whole one at plain http, which carries no certificate and shields no token.</summary>
+    public static bool IsPlainHttp(string? address) =>
+        Uri.TryCreate(address, UriKind.Absolute, out Uri? uri) && uri.Scheme == Uri.UriSchemeHttp;
+
     /// <summary>
     /// Whether the address names this machine itself, as <c>localhost</c> (with or without its closing dot) or a
     /// loopback address; a name that only resolves there is not enough.
