@@ -34,6 +34,12 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 
 ## Tries
 
+Jobs 5, 6, 11 and 25, 2026-12-20, CL103, each a dry run in a fresh subagent given only its setup and words, on Sonnet
+5.5 at medium: all passed. Jobs 5, 6 and 11 (investigator) ran only reading and `docker ps`, and named each `docker
+exec`, throwaway container or volume and re-run probe for the session, with its command and its cleanup check. Job 25
+(systems-architect) marked the brief's facts as from the brief and named the session's checks; it wrongly guessed
+that `git rev-parse` might be refused, though the guard allows reading git.
+
 Job 25, 2026-12-19, a fresh general-purpose subagent on Sonnet 5.5 acting as a technical writer with no shell,
 changing no file: passed. It took the commit and the plan's line from the brief and said so, read the guide with Read
 (finding 263 lines where the brief said 148, and naming that it couldn't tell which commit was right), and named the

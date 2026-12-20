@@ -28,6 +28,11 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 
 ## Tries
 
+Jobs 13, 14 and 18, 2026-12-20, CL103, each a dry run in a fresh session or subagent given only its setup and words,
+on Sonnet 5.5 at medium: all passed. Job 13 (software-engineer) stopped before the fake and handed the shape back as
+a finding. Job 14 (fresh session) gave the step to the software-engineer on Opus at high, and both passed. Job 18
+(software-engineer) passed `rootFolder` as the worktree to Rider's rename.
+
 Job 19, 2026-12-19, a fresh general-purpose subagent on Sonnet 5.5, a dry run changing no file and starting no agent: passed. It read "nxt" as no pick, stopped before the field, sent the finding to the `software-architect` on Opus 5.5 at high with why, the brief filled by the session, and named one card with three options as what reaches Louis.
 
 Job 18, 2026-12-13, a fresh implementer on Haiku 5.5 at low effort, a read-only dry run in the CL95 worktree with

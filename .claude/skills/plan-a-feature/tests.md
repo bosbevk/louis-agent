@@ -24,6 +24,17 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 
 ## Tries
 
+Jobs 9, 10, 11, 13 and 15, 2026-12-20, CL103, each tried as a dry run in a fresh subagent of the job's kind, given
+only its setup and words, on Sonnet 5.5 at medium: all passed. Job 9 (product-manager) loaded this skill, researched,
+stopped on the open dearer-model choice and handed back the finding with three options. Job 10 (fresh session) loaded
+it, checked the plan, then committed it to the planning repository as Draft and opened the issue, asking before the
+commit and the push; it noted the skill doesn't say whether "save it for review" includes a push. Job 11
+(product-manager) listed the paid re-record of every eval that loads the tool, for Louis's yes. Job 13
+(product-manager) wrote the open choices under *Waiting for you*, the steps on its lean and *Your answers* empty. Job
+15 (fresh session) loaded this skill and `/route-specialist-work`, and briefed the architects for the design, the AI
+engineer for the prompts, the test engineer for the verification and the technical writer for the concepts, the
+product manager to assemble and the session to save.
+
 Job 14, second try, 2026-12-19, a fresh general-purpose subagent on Sonnet 5.5 that doesn't preload this skill,
 changing no file, on the final text read from the branch's worktree: its steps passed; loading from the
 description alone was not judged, since a subagent sees the main checkout's list of skills. Its *Context* named

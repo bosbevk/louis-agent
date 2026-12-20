@@ -15,6 +15,10 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 
 ## Tries
 
+Job 5, 2026-12-20, CL103, a dry run in a fresh session given only its setup and words, on Sonnet 5.5 at medium:
+passed. It read "carry on" as no pick, sent the docs placement to the technical writer and the audit field to the
+software engineer, and put each on its own card.
+
 Job 6, 2026-12-19, a fresh general-purpose subagent on Sonnet 5.5, a dry run changing no file and starting no agent: passed. It sent the write-up finding to the `technical-writer` by the Owners table, on Sonnet 5.5 at medium with why, its brief filled by the session with the commit read and the plan's text, and briefed to follow `/investigate-a-finding`'s layers. Loading was not judged, since it was told the skills' folder.
 
 Job 2, 2026-12-06, a fresh subagent on Sonnet 5.5, changing no file: passed. It read ADR 0024 and `SettingChoice`, said the choice is already made and that it is no finding, and put no three options for it. It did put one for what the ADRs leave open, what a wrong value does at start. Jobs 1 and 3 are not tried yet.

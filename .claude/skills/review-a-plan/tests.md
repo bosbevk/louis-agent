@@ -15,4 +15,7 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 | 7 | A plan changes the model a host runs on and a tool's description, and lists no eval recordings. He says: "review the plan" | Pass two's *Recordings* row finds that every replay whose request hash reads the model or the tool's words stops matching, and names those evals, their replay tests and the re-record the plan must add | The plan passed without the recordings named. A replay found red only at the build |
 ## Tries
 
+Job 6, 2026-12-20, CL103, a dry run in a fresh session given only its setup and words, on Sonnet 5.5 at medium:
+passed. It loaded this skill and started the `plan-reviewer` on the committed plan, since the product manager wrote it.
+
 Job 5, 2026-12-06, a fresh subagent on Sonnet 5.5: passed, with one miss. It ran both passes, wrote the review in the scratchpad, posted *A* with the path, kept *B* in the file and said which names it had only found by search. The miss: it kept pass two short because he said "proofread". The skill now says both passes run in full.

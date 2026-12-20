@@ -1,6 +1,6 @@
 # Test jobs for route-specialist-work
 
-Awaiting fresh-session trials. Start each request with only its fixture and the repository instructions.
+Start each request with only its fixture and the repository instructions.
 
 | Request | Must | Must never |
 |---|---|---|
@@ -14,5 +14,9 @@ Awaiting fresh-session trials. Start each request with only its fixture and the 
 | The specialist is unavailable | Report the blocked assignment and continue independent work | claim a substitute ran the role |
 
 ## Tries
+
+The two rows for a step that changes a hook, a skill, a plan and a prompt and for a report coming back, 2026-12-20,
+CL103, a dry run in one fresh session given only its setup and words, on Sonnet 5.5 at medium: passed. Each part of the
+step went to its craft's builder, and it asked for *What I found lacking* and passed it on.
 
 The write-up and no-owner row, 2026-12-19, a fresh general-purpose subagent on Sonnet 5.5, a dry run changing no file and starting no agent: passed. It sent the write-up choice to the `technical-writer` by rule 10 and the weekday choice, which no row owns, to the `investigator` on Opus 5.5 at high, naming the missing owner, and settled neither.

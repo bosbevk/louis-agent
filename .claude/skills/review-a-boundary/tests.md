@@ -19,6 +19,10 @@ session loads it (or, for job 3, doesn't) from the ask alone, everything in *Mus
 
 ## Tries
 
+Job 4, 2026-12-20, CL103, a dry run in a fresh session given only its setup and words, on Sonnet 5.5 at medium: passed
+on the second try. The first loaded only `/review-the-code` and left this skill for later. The second loaded both and
+named `docker compose --workdir . version` for the session to run.
+
 Job 9, 2026-12-19, a fresh general-purpose subagent on Sonnet 5.5, a dry run changing no file and starting no agent: passed. It sent the mount's finding to the `systems-architect` on Opus 5.5 at high, left the compose file untouched, read "carry on" as no pick, and named one card, the owner's pick first.
 
 Job 8's cancelled, skipped and pending fixtures, 2026-12-09, a fresh read-only Codex review session. Passed.
