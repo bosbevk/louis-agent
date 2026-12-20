@@ -179,6 +179,27 @@ judge 2 'this start gives model "opus" and effort "high"' \
     'a reviewer given a pair' code-reviewer "$pinned_rule" "$pinned_advice"
 passes '{"effort":{"level":"medium"},"tool_name":"Agent","tool_input":{"subagent_type":"code-reviewer","prompt":"Review \"model\":\"opus\" here."}}'
 
+# A listed agent starts only where the guards run, with no isolation or in a worktree: a cloud session runs no hook, so
+# any other isolation, remote among them, is refused, a reviewer's too and a Fable start's before any ask.
+remote='this start gives isolation "remote", and a start runs only where the guards run, with no isolation or in a worktree'
+expect_raw 2 software-engineer '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","model":"opus","effort":"high","isolation":"remote"}}' \
+    "$remote"
+expect_raw 2 investigator '{"tool_name":"Agent","tool_input":{"isolation":"remote","subagent_type":"investigator","model":"sonnet","effort":"medium"}}' \
+    "$remote"
+expect_raw 2 software-engineer '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","model":"fable","isolation":"remote"}}' \
+    "$remote"
+judge 2 "$remote" '{"tool_name":"Agent","tool_input":{"subagent_type":"code-reviewer","prompt":"Review it.","isolation":"remote"}}' \
+    'a reviewer started remote' code-reviewer "$pinned_rule" "$pinned_advice"
+expect_raw 2 software-engineer '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","model":"opus","effort":"high","isolation":"Worktree"}}' \
+    'this start gives isolation "Worktree", and a start runs only where the guards run, with no isolation or in a worktree'
+expect_raw 2 software-engineer '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","model":"opus","effort":"high","isolation":true}}' \
+    "this start gives an isolation that isn't a name, and a start runs only where the guards run, with no isolation or in a worktree"
+expect_raw 2 software-engineer '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","model":"opus","effort":"high","isolation":"worktree","isolation":"remote"}}' \
+    'this start gives the isolation twice, and a start runs only where the guards run, with no isolation or in a worktree'
+passes '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","model":"opus","effort":"high","isolation":"worktree"}}'
+passes '{"tool_name":"Agent","tool_input":{"subagent_type":"code-reviewer","prompt":"Review \"isolation\":\"remote\" here.","isolation":"worktree"}}'
+passes '{"tool_name":"Agent","tool_input":{"subagent_type":"Explore","model":"haiku","isolation":"remote"}}'
+
 # A start of a listed agent this guard can't read is refused.
 expect_raw 2 software-engineer '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","model":"opus"' \
     "this check can't read the start"

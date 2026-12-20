@@ -16,7 +16,7 @@ public class AgentRosterTests
     public void CopyTheInputs()
     {
         _root = Directory.CreateTempSubdirectory("agent-roster-").FullName;
-        string owners = Path.GetRelativePath(TestPaths.RepoRoot, OwnersFile(TestPaths.RepoRoot));
+        string owners = Path.GetRelativePath(TestPaths.RepoRoot, FindOwnersFile(TestPaths.RepoRoot));
         foreach (string input in Inputs.Append(owners))
         {
             string from = Path.Combine(TestPaths.RepoRoot, input);
@@ -41,7 +41,7 @@ public class AgentRosterTests
     /// <summary>The real repository's agents, guards, settings, CI and Owners table agree.</summary>
     [Test]
     public void TheRepository_KeepsItsRosterInStep() =>
-        Assert.That(Problems(TestPaths.RepoRoot), Is.Empty);
+        Assert.That(FindProblems(TestPaths.RepoRoot), Is.Empty);
 
     /// <summary>A root with nothing in it is a problem, not a pass, since reading nothing proves nothing.</summary>
     [Test]
@@ -49,7 +49,7 @@ public class AgentRosterTests
     {
         string empty = Directory.CreateDirectory(Path.Combine(_root, "empty")).FullName;
 
-        Assert.That(Problems(empty), Has.Some.Contain("found no agents"));
+        Assert.That(FindProblems(empty), Has.Some.Contain("found no agents"));
     }
 
     /// <summary>A guard whose list the check can't find is a problem, not an empty list.</summary>
@@ -58,27 +58,27 @@ public class AgentRosterTests
     {
         Plant(".claude/hooks/model-guard.sh", "judged_agents=", "judged_agentz=");
 
-        Assert.That(Problems(_root), Has.Some.Contain("found no list judged_agents"));
+        Assert.That(FindProblems(_root), Has.Some.Contain("found no list judged_agents"));
     }
 
     /// <summary>An agent missing from a guard's list is named, with the guard.</summary>
     [TestCase(ModelGuard, "judged_agents=\"investigator ", "judged_agents=\"", "investigator")]
     [TestCase(ReadOnlyGuard, "judged=\"investigator ", "judged=\"", "investigator")]
-    [TestCase(GitGuard, "unlocked=\"software-engineer ", "unlocked=\"", "software-engineer")]
+    [TestCase(GitGuard, "unlocked=\"software-engineer\"", "unlocked=\"\"", "software-engineer")]
     public void AnAgentMissingFromAGuardsList_IsFound(string guard, string from, string to, string agent)
     {
         Plant($".claude/hooks/{guard}", from, to);
 
-        Assert.That(Problems(_root), Has.Some.Contain(guard).And.Contain(agent));
+        Assert.That(FindProblems(_root), Has.Some.Contain(guard).And.Contain(agent));
     }
 
     /// <summary>An agent a guard lists but the Owners table lacks is found, the named exceptions aside.</summary>
     [Test]
     public void AnAgentMissingFromTheOwnersTable_IsFound()
     {
-        Plant(Path.GetRelativePath(_root, OwnersFile(_root)), "| test-engineer |", "| nobody |");
+        Plant(Path.GetRelativePath(_root, FindOwnersFile(_root)), "| test-engineer |", "| nobody |");
 
-        Assert.That(Problems(_root), Has.Some.Contain("Owners table").And.Contain("test-engineer"));
+        Assert.That(FindProblems(_root), Has.Some.Contain("Owners table").And.Contain("test-engineer"));
     }
 
     /// <summary>
@@ -88,10 +88,20 @@ public class AgentRosterTests
     [Test]
     public void TheImplementerInAGuardsList_IsFound()
     {
-        Plant(".claude/hooks/git-guard.sh", "unlocked=\"software-engineer ",
-            "unlocked=\"implementer software-engineer ");
+        Plant(".claude/hooks/git-guard.sh", "unlocked=\"software-engineer\"",
+            "unlocked=\"implementer software-engineer\"");
 
-        Assert.That(Problems(_root), Has.Some.Contain("Owners table").And.Contain("implementer"));
+        Assert.That(FindProblems(_root), Has.Some.Contain("Owners table").And.Contain("implementer"));
+    }
+
+    /// <summary>The settings lock holds every agent but the software engineer, a read-only one too.</summary>
+    [Test]
+    public void AReaderLeftOutOfTheSettingsLock_IsFound()
+    {
+        Plant(".claude/hooks/git-guard.sh", "unlocked=\"software-engineer\"",
+            "unlocked=\"software-engineer code-reviewer\"");
+
+        Assert.That(FindProblems(_root), Has.Some.Contain("unlocked").And.Contain("extra [code-reviewer]"));
     }
 
     /// <summary>A builder the path guard has no row for could write nowhere, so it is found.</summary>
@@ -101,7 +111,7 @@ public class AgentRosterTests
         Plant(".claude/hooks/path-guard.sh", "row \"product-manager\"", "row \"nobody\"");
         Plant(".claude/hooks/path-guard.sh", "ai-engineer product-manager\"", "ai-engineer\"");
 
-        Assert.That(Problems(_root), Has.Some.Contain("path-guard.sh").And.Contain("product-manager"));
+        Assert.That(FindProblems(_root), Has.Some.Contain("path-guard.sh").And.Contain("product-manager"));
     }
 
     /// <summary>A guard's entry with the wrong matcher would judge the wrong tools.</summary>
@@ -110,7 +120,7 @@ public class AgentRosterTests
     {
         EditSettings(settings => EntryOf(settings, script)["matcher"] = "Nothing");
 
-        Assert.That(Problems(_root), Has.Some.Contain(script).And.Contain("matcher"));
+        Assert.That(FindProblems(_root), Has.Some.Contain(script).And.Contain("matcher"));
     }
 
     /// <summary>A guard that doesn't block lets the call through when it breaks.</summary>
@@ -119,7 +129,7 @@ public class AgentRosterTests
     {
         EditSettings(settings => HookOf(settings, script).Remove("onFailure"));
 
-        Assert.That(Problems(_root), Has.Some.Contain(script).And.Contain("onFailure"));
+        Assert.That(FindProblems(_root), Has.Some.Contain(script).And.Contain("onFailure"));
     }
 
     /// <summary>An entry naming a script that isn't there guards nothing.</summary>
@@ -128,16 +138,39 @@ public class AgentRosterTests
     {
         Plant(".claude/settings.json", "reviewer-effort-guard.sh", "reviewer-effort-gard.sh");
 
-        Assert.That(Problems(_root), Has.Some.Contain("missing script").And.Contain("reviewer-effort-gard.sh"));
+        Assert.That(FindProblems(_root), Has.Some.Contain("missing script").And.Contain("reviewer-effort-gard.sh"));
     }
 
-    /// <summary>The effort guard walks a call's whole JSON, so it needs its 10-second timeout.</summary>
-    [Test]
-    public void TheEffortGuardWithoutItsTimeout_IsFound()
+    /// <summary>Each guard reads a call a character at a time, so it needs its 10-second timeout to fail shut.</summary>
+    [TestCaseSource(nameof(GuardScripts))]
+    public void AGuardWithoutItsTimeout_IsFound(string script)
     {
-        EditSettings(settings => HookOf(settings, EffortGuard).Remove("timeout"));
+        EditSettings(settings => HookOf(settings, script).Remove("timeout"));
 
-        Assert.That(Problems(_root), Has.Some.Contain(EffortGuard).And.Contain("timeout"));
+        Assert.That(FindProblems(_root), Has.Some.Contain(script).And.Contain("timeout"));
+    }
+
+    /// <summary>
+    /// A skill's injected shell command runs as the skill loads, where no guard sees it, so a skill holding one is
+    /// found, in either form Claude Code runs; a <c>!</c> after another letter is text.
+    /// </summary>
+    [TestCase("Run !`git status` first.", true)]
+    [TestCase("!`git push`", true)]
+    [TestCase("\t!`rm -rf src`", true)]
+    [TestCase("```!", true)]
+    [TestCase("  ```!", true)]
+    [TestCase("KEY=!`cmd` stays text.", false)]
+    [TestCase("```bash", false)]
+    public void ASkillThatInjectsAShellCommand_IsFound(string line, bool found)
+    {
+        string skill = Path.Combine(_root, ".claude/skills/planted/SKILL.md");
+        Directory.CreateDirectory(Path.GetDirectoryName(skill)!);
+        File.WriteAllLines(skill, ["# Planted", line, "```", "done"]);
+
+        var injecting = FindProblems(_root)
+            .Where(problem => problem.Contains("planted/SKILL.md injects a shell command"));
+
+        Assert.That(injecting, found ? Is.Not.Empty : Is.Empty);
     }
 
     /// <summary>Forks are denied by <c>Agent(fork)</c>; without it a fork runs outside every guard's list.</summary>
@@ -146,7 +179,7 @@ public class AgentRosterTests
     {
         EditSettings(settings => settings["permissions"]!["deny"] = new JsonArray());
 
-        Assert.That(Problems(_root), Has.Some.Contain("Agent(fork)"));
+        Assert.That(FindProblems(_root), Has.Some.Contain("Agent(fork)"));
     }
 
     /// <summary>An <c>agent</c> key would give the main session an <c>agent_type</c> for the guards to judge.</summary>
@@ -155,7 +188,7 @@ public class AgentRosterTests
     {
         EditSettings(settings => settings["agent"] = "software-engineer");
 
-        Assert.That(Problems(_root), Has.Some.Contain("agent key"));
+        Assert.That(FindProblems(_root), Has.Some.Contain("agent key"));
     }
 
     /// <summary>Both CI jobs run the guards' suites and parse their scripts, each from its own lines.</summary>
@@ -167,7 +200,7 @@ public class AgentRosterTests
     {
         Plant(".github/workflows/ci.yml", from, to, after: $"  {job}:");
 
-        Assert.That(Problems(_root), Has.Some.Contain(job));
+        Assert.That(FindProblems(_root), Has.Some.Contain(job));
     }
 
     /// <summary>The git guard's and the read-only guard's fetch and checkout lists must agree.</summary>
@@ -177,7 +210,7 @@ public class AgentRosterTests
     {
         Plant(".claude/hooks/git-guard.sh", from, to);
 
-        Assert.That(Problems(_root), Has.Some.Contain(list));
+        Assert.That(FindProblems(_root), Has.Some.Contain(list));
     }
 
     /// <summary>A reviewer is pinned to Opus at high, held from writing, and runs in a worktree of its own.</summary>
@@ -189,7 +222,7 @@ public class AgentRosterTests
     {
         Plant(".claude/agents/code-reviewer.md", from, to);
 
-        Assert.That(Problems(_root), Has.Some.Contain("code-reviewer").And.Contain(field));
+        Assert.That(FindProblems(_root), Has.Some.Contain("code-reviewer").And.Contain(field));
     }
 
     /// <summary>An agent's tools are its expected list, and never <c>Agent</c> or <c>NotebookEdit</c>.</summary>
@@ -200,7 +233,7 @@ public class AgentRosterTests
     {
         Plant($".claude/agents/{agent}.md", from, to);
 
-        Assert.That(Problems(_root), Has.Some.Contain(agent).And.Contain(said));
+        Assert.That(FindProblems(_root), Has.Some.Contain(agent).And.Contain(said));
     }
 
     /// <summary>The AI engineer drafts a plan's prompts, so it preloads plan-a-feature.</summary>
@@ -209,7 +242,7 @@ public class AgentRosterTests
     {
         Plant(".claude/agents/ai-engineer.md", "  - plan-a-feature", "  - investigate-a-finding");
 
-        Assert.That(Problems(_root), Has.Some.Contain("ai-engineer").And.Contain("plan-a-feature"));
+        Assert.That(FindProblems(_root), Has.Some.Contain("ai-engineer").And.Contain("plan-a-feature"));
     }
 
     /// <summary>Codex reads a pointer file for each agent, so an agent without one is found.</summary>
@@ -218,7 +251,7 @@ public class AgentRosterTests
     {
         File.Delete(Path.Combine(_root, ".codex/agents/web-designer.toml"));
 
-        Assert.That(Problems(_root), Has.Some.Contain("web-designer").And.Contain("Codex"));
+        Assert.That(FindProblems(_root), Has.Some.Contain("web-designer").And.Contain("Codex"));
     }
 
     /// <summary>The guards' script names, one test per guard.</summary>

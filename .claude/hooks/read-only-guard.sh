@@ -8,8 +8,10 @@
 # narrow allow-list.
 #
 # These agents hold no Write or Edit, but a shell command can still write, so this guard judges every command before
-# it runs. A command passes only when each of its parts is a program on the read list below, used in a way that reads.
-# The one place they may write is the session's scratchpad, for a page or a data sheet they download. Beside reading,
+# it runs. A command passes only when each of its parts is a program on the read list below, named by its bare name and
+# never a path, used in a way that reads: a program that could write takes only the options listed for it, each spelt
+# whole. The one place they may write is strictly under the scratchpad the call names in scratchpad_dir, for a page or
+# a data sheet they download, by a path with nothing in it the shell would expand. Beside reading,
 # a narrow list: exactly git fetch origin main, for the investigator and the reviewers; dotnet build and dotnet test
 # with only the options that narrow or quieten them and a project inside the repository, and dotnet format only to
 # verify; exactly git checkout --detach and a full hash, for a reviewer, from its own worktree under
@@ -190,11 +192,44 @@ read_working_folder() {
     working="$folded"
 }
 
+# A path as the scratchpad check compares it: folded, in small letters, and Git Bash's /c/ read as c:/.
+scratch_form() {
+    folder "$1"
+    folded="${folded,,}"
+    if [[ "$folded" =~ ^/([a-z])(/.*)?$ ]]; then folded="${BASH_REMATCH[1]}:${BASH_REMATCH[2]}"; fi
+}
+
+# The session's scratchpad, from the call's scratchpad_dir, read once; none when the call names none.
+scratch=""
+read_scratchpad() {
+    local pattern='"scratchpad_dir"[[:space:]]*:[[:space:]]*"(([^"\\]|\\\\)*)"'
+    [ -z "$scratch" ] || return 0
+    [[ "$raw" =~ $pattern ]] || return 1
+    scratch_form "${BASH_REMATCH[1]}"
+    scratch="$folded"
+    [ -n "$scratch" ]
+}
+
+# Says whether a path lies strictly under the session's scratchpad, with nothing in it the shell would expand and no ..
 in_scratchpad() {
-    local p="${1//\\//}"
-    p="${p,,}"
-    case "$p" in *..* | *'$'* | *'~'*) return 1 ;; esac
-    case "$p" in */appdata/local/temp/claude/* | /tmp/claude/*) return 0 ;; esac
+    case "$1" in *'{'* | *'}'* | *'*'* | *'?'* | *'['* | *..* | *'$'* | *'~'*) return 1 ;; esac
+    read_scratchpad || return 1
+    scratch_form "$1"
+    [[ "$folded" == "$scratch"/?* ]]
+}
+
+# Says whether a word after git's subcommand writes out or runs a tool: -O in any short cluster, its command stuck on or
+# not, or a long option git would read as --output, --open-files-in-pager, --ext-diff, --upload-pack, --receive-pack or
+# --exec, since git takes a long option by any prefix of its name.
+writes_out() {
+    local name="${1%%=*}" long
+    case "$1" in
+        --?*)
+            for long in output open-files-in-pager ext-diff upload-pack receive-pack exec; do
+                [[ "$long" != "${name#--}"* ]] || return 0
+            done ;;
+        -[!-]*) [[ "$1" != *O* ]] || return 0 ;;
+    esac
     return 1
 }
 
@@ -213,10 +248,10 @@ check_git() {
     local -a o=("${a[@]:k+1}")
     local x
     for x in "${o[@]}"; do
-        case "$x" in --output* | -O | --open-files-in-pager* | --ext-diff) refuse "git $sub writing out or running a tool" ;; esac
+        if writes_out "$x"; then refuse "git $sub writing out or running a tool"; fi
     done
     case "$sub" in
-        log | show | diff | status | grep | ls-files | ls-tree | ls-remote | rev-parse | rev-list | blame | cat-file | \
+        log | show | diff | status | grep | ls-files | ls-tree | rev-parse | rev-list | blame | cat-file | \
             merge-base | describe | shortlog | for-each-ref | name-rev | show-ref | whatchanged) return 0 ;;
         fetch) check_fetch "$k" "${o[@]}"; return 0 ;;
         checkout) check_checkout "$k" "${o[@]}"; return 0 ;;
@@ -224,7 +259,7 @@ check_git() {
     local first="${o[0]:-}"
     case "$sub:$first" in
         worktree:list | stash:list) return 0 ;;
-        branch:?* | tag:*) check_listing "$sub" "${o[@]}"; return 0 ;;
+        branch:* | tag:*) check_listing "$sub" "${o[@]}"; return 0 ;;
         remote:-v | remote:--verbose) [ ${#o[@]} -eq 1 ] || refuse "git remote $first given more after it"; return 0 ;;
         config:--get | config:--get-all | config:--get-regexp | config:--list | config:-l)
             for x in "${o[@]:1}"; do [[ "$x" != -* ]] || refuse "git config $first with the option $x"; done
@@ -409,7 +444,9 @@ check_dotnet_build() {
             --no-build | --no-restore) ;;
             --filter | -c | -f | -v)
                 k=$((k + 1))
-                [ $k -lt ${#a[@]} ] && [[ "${a[k]}" != -* ]] || refuse "dotnet $verb's option $x without its value" ;;
+                [ $k -lt ${#a[@]} ] && [[ "${a[k]}" != -* ]] || refuse "dotnet $verb's option $x without its value"
+                # The configuration and the framework name folders dotnet writes into, so neither may lead elsewhere.
+                case "$x:${a[k]}" in -[cf]:*/* | -[cf]:*'\'* | -[cf]:*..*) refuse "dotnet $verb's option $x given ${a[k]}" ;; esac ;;
             --) refuse "dotnet $verb given arguments after --" ;;
             -*) refuse "dotnet $verb's option $x" ;;
             *) in_repository "$x" || refuse "dotnet $verb given $x outside the repository" ;;
@@ -441,6 +478,28 @@ check_dotnet_format() {
     $verified || refuse "dotnet format without --verify-no-changes"
 }
 
+# Reads a program's words against the options it may take, each spelt whole, since getopt also takes a long option by
+# a prefix of its name: short letters alone (flags), short letters that take a value, stuck on or next (valued), and
+# the long options alone or with a value. Any other option is refused; the other words are left in operands.
+check_options() {
+    local p="$1" flags="$2" valued="$3" longs=" $4 " valued_longs=" $5 " k x ended=false
+    local -a a=("${@:6}")
+    operands=()
+    for ((k = 0; k < ${#a[@]}; k++)); do
+        x="${a[k]}"
+        if $ended || [ "$x" = - ] || [[ "$x" != -* ]]; then operands+=("$x"); continue; fi
+        if [ "$x" = -- ]; then ended=true; continue; fi
+        if [[ "$x" == --* ]]; then
+            if [[ "$longs" == *" $x "* ]]; then continue; fi
+            [[ "$valued_longs" == *" ${x%%=*} "* ]] || refuse "$p's option $x"
+            [[ "$x" == *=* ]] || k=$((k + 1))
+            continue
+        fi
+        [[ "$x" =~ ^-[$flags]*([$valued].*)?$ ]] || refuse "$p's option $x"
+        if [ ${#BASH_REMATCH[1]} -eq 1 ]; then k=$((k + 1)); fi
+    done
+}
+
 check_segment() {
     local -a w=("$@")
     while [ ${#w[@]} -gt 0 ] && [[ "${w[0]}" =~ ^(MSYS_NO_PATHCONV|LC_ALL|LANG)=[A-Za-z0-9_.-]*$ ]]; do
@@ -448,6 +507,9 @@ check_segment() {
     done
     [ ${#w[@]} -gt 0 ] || return 0
     case "${w[0]}" in *=* | *'$'*) refuse "a program named by a variable or an assignment, ${w[0]}" ;; esac
+    # A program named by a path could be any file, one downloaded into the scratchpad too; a bare name is found on
+    # PATH, which no judged command can change.
+    case "${w[0]}" in */* | *'\'*) refuse "the program ${w[0]}, named by a path" ;; esac
     program_of "${w[0]}"
     local p="$program"
     local -a a=("${w[@]:1}")
@@ -457,16 +519,25 @@ check_segment() {
     case "$p" in
         # Programs with no option that writes a file or runs another program.
         cat | head | tail | grep | egrep | fgrep | ls | wc | cut | tr | nl | column | diff | cmp | comm | stat | \
-            basename | dirname | realpath | pwd | echo | printf | true | false | test | '[' | which | type | fold | \
+            basename | dirname | realpath | pwd | echo | true | false | test | '[' | which | type | fold | \
             sha256sum | md5sum | od | strings | cd | jq) return 0 ;;
+        # printf -v sets a variable, such as PATH for the next part of the line.
+        printf) [[ "${a[0]:-}" != -v* ]] || refuse "printf ${a[0]}" ;;
         sort)
-            for x in "${a[@]}"; do
-                case "$x" in -o* | --output* | --compress-program* | -T* | --temporary-directory*) refuse "sort $x" ;; esac
-            done ;;
-        uniq | xxd) [ ${#files[@]} -le 1 ] || refuse "$p given an output file" ;;
+            check_options sort bdfgiMhnRrVcCmsuz ktS \
+                "--ignore-leading-blanks --dictionary-order --ignore-case --general-numeric-sort --ignore-nonprinting --month-sort --human-numeric-sort --numeric-sort --random-sort --reverse --version-sort --check --merge --stable --unique --zero-terminated --debug" \
+                "--key --field-separator --sort --check --buffer-size --parallel --batch-size" "${a[@]}" ;;
+        uniq)
+            check_options uniq cdDiuz fsw \
+                "--count --repeated --unique --ignore-case --zero-terminated --all-repeated --group" \
+                "--skip-fields --skip-chars --check-chars --all-repeated --group" "${a[@]}"
+            [ ${#operands[@]} -le 1 ] || refuse "uniq given an output file" ;;
         rg)
             for x in "${a[@]}"; do
-                case "$x" in --pre* | -z | --search-zip) refuse "rg $x, which runs another program" ;; esac
+                case "$x" in
+                    --pre* | --hostname-bin* | --search-zip) refuse "rg $x, which runs another program" ;;
+                    -[!-]*) [[ "$x" != *z* ]] || refuse "rg $x, which runs another program" ;;
+                esac
             done ;;
         file)
             for x in "${a[@]}"; do case "$x" in -C | --compile) refuse "file $x" ;; esac; done ;;

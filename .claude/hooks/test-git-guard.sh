@@ -22,15 +22,17 @@ lock_words='Refused: the %s never touches the guards'"'"' own files (.claude/hoo
 
 # The agents by what the guard gives them. A builder, a built-in or a plugin's agent, and a call that carries an
 # agent_id with no agent_type (written id) are all judged; the reviewers may also fetch main and check a commit out,
-# the investigator only fetch, and the settings lock skips the software engineer and the read-only guard's agents.
-# The implementer, folded into the software engineer, is an agent on no list, and the lock judges it.
+# the investigator only fetch, and the settings lock skips the software engineer alone, the read-only guard's agents
+# held by it too, beside their own guard. The implementer, folded into the software engineer, is an agent on no list,
+# and the lock judges it.
 reviewers="code-reviewer boundary-reviewer plan-reviewer"
 owners="systems-architect software-architect test-engineer web-designer"
+readers="investigator $reviewers $owners"
 builders="technical-writer frontend-engineer ai-engineer product-manager"
 unlisted="general-purpose code-simplifier:code-simplifier Explore implementer id"
 locked="$builders $unlisted"
-unlocked="software-engineer investigator $reviewers $owners"
-everyone="$locked $unlocked"
+unlocked="software-engineer"
+everyone="$locked $unlocked $readers"
 
 # A command as a JSON string's contents.
 quoted() {
@@ -206,10 +208,10 @@ for name in technical-writer general-purpose id software-engineer code-reviewer;
     refuses "$name" 'gh pr merge' 'Start-Process gh pr merge 37' PowerShell
 done
 
-# The settings lock: a builder, an agent on no list and a call with an agent_id alone never name settings.json,
-# settings.local.json, .claude/hooks or .git/hooks, from Bash or PowerShell, in any case and past the quotes the shell
-# removes.
-for name in $locked; do
+# The settings lock: a builder, a read-only agent, an agent on no list and a call with an agent_id alone never name
+# settings.json, settings.local.json, .claude/hooks or .git/hooks, from Bash or PowerShell, in any case and past the
+# quotes the shell removes.
+for name in $locked $readers; do
     refuses_lock "$name" 'settings.json' 'echo {} > .claude/settings.json'
     refuses_lock "$name" 'settings.local.json' "sed -i 's/a/b/' .claude/settings.local.json"
     refuses_lock "$name" '.claude/hooks' 'Set-Content .claude/hooks/x y' PowerShell
@@ -226,8 +228,22 @@ for name in $locked; do
     allows "$name" 'ls .claude/hooks.md docs/my.settings.json docs/settings.jsonc' PowerShell
 done
 
-# The software engineer changes the guards, and the read-only guard's agents are held from every write by that guard,
-# so the lock doesn't judge them: a reviewer's git diff of settings.json passes.
+# Nor git's own config, the user's ~/.gitconfig, whose hooksPath or fsmonitor would run a command for the session, or
+# a guard's script by its own name, written from inside .claude or .claude/hooks; a suite beside it is another name.
+for name in technical-writer id code-reviewer investigator; do
+    refuses_lock "$name" '.git/config' 'echo "[core] fsmonitor = x" >> .git/config'
+    refuses_lock "$name" '.git\config' 'Add-Content .git\config x' PowerShell
+    refuses_lock "$name" '.git/config.worktree' 'echo x >> .git/config.worktree'
+    refuses_lock "$name" '.gitconfig' 'echo x >> ~/.gitconfig'
+    for script in model-guard.sh reviewer-effort-guard.sh read-only-guard.sh git-guard.sh path-guard.sh set-the-author.sh \
+        refuse-claude-lines.sh; do
+        refuses_lock "$name" "$script" "cd .claude && cp x hooks/$script"
+    done
+    refuses_lock "$name" 'git-guard.sh' 'echo exit 0 > git-guard.sh'
+    allows "$name" 'cat .git/configs src/x.gitconfig.md docs/test-git-guard.sh my-git-guard.shx'
+done
+
+# Only the software engineer, who changes the guards, is left out of the lock: its git diff of settings.json passes.
 for name in $unlocked; do
     allows "$name" 'git diff -- .claude/settings.json'
 done
@@ -312,6 +328,20 @@ CASES
 refuses technical-writer 'git add' $'git status\ngit add y'
 refuses technical-writer 'git add' 'C:\\Program\ Files\\Git\\cmd\\git.EXE add y'
 refuses technical-writer 'git commit' 'for f in a; do git commit -m $f; done'
+
+# git runs no other program from a reading subcommand: ls-remote is off the list, since its --upload-pack runs one;
+# grep's -O in every spelling; and a long option git would read as one that writes out or runs a tool, by any prefix
+# it accepts. A bare git branch only lists.
+refuses technical-writer 'git ls-remote' 'git ls-remote origin'
+refuses technical-writer 'git ls-remote writing out or running a tool' 'git ls-remote --upload-pack=sh .'
+for command in 'git grep -Osh x' 'git grep -nOsh x' 'git grep --open=sh x' 'git grep --ope sh x' 'git diff --outp=x' \
+    'git log -p --out x' 'git diff --ext' 'git show --upload-pack=sh' 'git log --exe=sh' 'git diff --receive-pack=sh'; do
+    sub="${command#git }"
+    refuses technical-writer "git ${sub%% *} writing out or running a tool" "$command"
+done
+for command in 'git branch' 'git grep -n x' 'git diff --exit-code' 'git status -uno' 'git log --oneline --no-ext-diff'; do
+    allows technical-writer "$command"
+done
 
 # A shell's words are read again only where it runs them: for bash, sh, zsh and dash the first word that isn't an
 # option after a cluster that holds c, and every word when none is found, for eval all its words as one command, and

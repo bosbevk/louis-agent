@@ -881,19 +881,20 @@ own errors into exit code 2.
 
 The five each hold one thing. The **model guard** judges how an agent starts. The builders, the read-only owners and
 the investigator start on Opus at high effort or Sonnet at medium, nothing else. A start that names neither would run
-on whatever the session runs on, so it is refused too, and Haiku is refused. A start on Fable asks Louis, and in auto
+on whatever the session runs on, so it is refused too, and Haiku is refused, as is an `isolation` other than `worktree`. A start on Fable asks Louis, and in auto
 mode that ask goes to his own prompt, so it stops an unattended run there. The three reviewers are the other way
 round: their file pins Opus at high, and a model or effort passed at the start would beat the pin, so they start with
 neither. The **reviewer effort guard** holds the same pin while they run. Claude Code lets the
 `CLAUDE_CODE_EFFORT_LEVEL` setting beat both the file and the start, and that is seen only inside the run, so the
 guard reads the effort on each reviewer call and refuses it unless it is high. The **read-only guard** covers the
 investigator, the reviewers and the four read-only owners. Their shell commands pass only when every part reads: reading
-programs, git that reads, `git fetch origin main`, a narrow set of `dotnet build` and `dotnet test` options, `docker ps`
+programs (never one named by a path, and `sort` and `uniq` only with their known options), git that reads, `git fetch origin main`, a narrow set of `dotnet build` and `dotnet test` options, `docker ps`
 and `docker volume ls`, and for a reviewer `git checkout --detach` with a full hash, from its own worktree. The **git
 guard** covers every subagent, named or not. It refuses any git that changes state and any `gh` that merges, so the
 main session alone stages, commits and pushes. It also refuses a shell command that names `settings.json`,
-`settings.local.json` or a path under `.claude/hooks` or `.git/hooks`, for every agent but the software engineer, who
-alone changes a guard, and the read-only agents, whose own guard refuses every write. `settings.json` also
+`settings.local.json`, a guard's script, git's config or `.gitconfig`, or a path under `.claude/hooks` or `.git/hooks`,
+for every agent but the software engineer, who alone changes a guard. The read-only agents are under the lock too, and
+read those files with Read and Grep. `settings.json` also
 denies `Agent(fork)`, so no forked agent starts. Last, the **path guard** judges Write, Edit and Rider's four tools
 that write, rename, delete or move. It reads a table of which agent may write which paths, top to bottom, with the last
 matching row winning, as GitHub's code owners file does. A path no row claims is refused, and so is a write by an agent
@@ -923,7 +924,8 @@ past it. A reviewer or the investigator may run `dotnet test`, narrowed or not, 
 guards also have size limits. The read-only guard reads a command a character at a time, so a judged agent's command
 over about 60 KB is refused when it hits the ten-second timeout, and the git guard does the same at about 80 KB, or 55
 KB when the command runs git. A reviewer's call over about 750 KB is refused the same way, with Claude Code's timeout
-and not the guard's own words. No guard judges the main session, which has to keep committing, so that it never writes
+and not the guard's own words. The model guard is matched on the Agent tool, so it doesn't see an agent a Workflow
+script starts; only the main session holds Workflow, and no guard judges the main session. No guard judges the main session, which has to keep committing, so that it never writes
 the work rests on [ADR 0145](../adr/0145-each-craft-builds-its-own-files.md) and on Louis reading its diffs. A skill's
 injected shell command is a different event that no guard sees, and none of our skills uses one. And the hooks run
 only where Claude Code runs them on Louis's machine: a cloud thread runs none of `settings.json`'s hooks, and Codex runs

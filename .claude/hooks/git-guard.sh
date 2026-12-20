@@ -18,10 +18,12 @@
 # as dotnet, passes. A PowerShell command that runs git is refused, since git is read from Bash, where this guard can
 # parse it.
 #
-# The settings lock: for every agent but the software engineer, who changes the guards, and the read-only guard's
-# agents, whose guard refuses every write already, a command that names settings.json or settings.local.json as a
-# whole file name, or a path under .claude/hooks or .git/hooks, is refused, from Bash or PowerShell, since a write
-# there would switch every guard off at once. appsettings.json and launchSettings.json are other names, and pass.
+# The settings lock: for every agent but the software engineer, who changes the guards, the read-only guard's agents
+# too, beside the guard that refuses their writes, a command that names settings.json or settings.local.json, a guard's
+# script or one of the two other hooks settings.json runs, git's config or the user's .gitconfig, each as a whole file
+# name, or a path under .claude/hooks or .git/hooks, is refused, from Bash or PowerShell, since a write there would
+# switch every guard off at once, or have git run a command for the session. appsettings.json, launchSettings.json and
+# a guard's suite, test-git-guard.sh, are other names, and pass; a reader reads the guards with Read or Grep.
 #
 # It stops an honest slip, not a command built to hide git: a name spelt in an escape this doesn't read, text piped
 # into a shell, a script file the agent wrote, and for the lock a glob such as .claude/sett* or a program that writes
@@ -49,7 +51,7 @@ LC_ALL=C
 
 # The agents the settings lock doesn't judge, then the ones that may fetch main and the ones that may check a commit
 # out, as the read-only guard's, each on one line.
-unlocked="software-engineer investigator code-reviewer boundary-reviewer plan-reviewer systems-architect software-architect test-engineer web-designer"
+unlocked="software-engineer"
 fetchers="investigator code-reviewer boundary-reviewer plan-reviewer"
 checkers="code-reviewer boundary-reviewer plan-reviewer"
 
@@ -112,7 +114,7 @@ done
 if ! listed "$unlocked"; then
     text="${command,,}"
     text="${text//[\"\'\`]/}"
-    guarded='(^|[^a-z0-9_.-])(settings\.json|settings\.local\.json|\.claude[/\\]+hooks|\.git[/\\]+hooks)([^a-z0-9_.-]|$)'
+    guarded='(^|[^a-z0-9_.-])(settings\.json|settings\.local\.json|\.claude[/\\]+hooks|\.git[/\\]+hooks|\.git[/\\]+config(\.worktree)?|\.gitconfig|model-guard\.sh|reviewer-effort-guard\.sh|read-only-guard\.sh|git-guard\.sh|path-guard\.sh|set-the-author\.sh|refuse-claude-lines\.sh)([^a-z0-9_.-]|$)'
     if [[ "$text" =~ $guarded ]]; then lock "${BASH_REMATCH[2]}"; fi
 fi
 
@@ -196,8 +198,24 @@ tokenize() {
 # A program's name as it runs: its last path part, in lower case, without .exe.
 name_of() { name="${1//\\//}"; name="${name##*/}"; name="${name,,}"; name="${name%.exe}"; }
 
-# git's options and subcommands that only read: a copy of read-only-guard.sh's check_git, check_fetch and
+# git's options and subcommands that only read: a copy of read-only-guard.sh's writes_out, check_git, check_fetch and
 # check_listing, their message aside, kept identical so both guards let the same git commands through.
+
+# Says whether a word after git's subcommand writes out or runs a tool: -O in any short cluster, its command stuck on or
+# not, or a long option git would read as --output, --open-files-in-pager, --ext-diff, --upload-pack, --receive-pack or
+# --exec, since git takes a long option by any prefix of its name.
+writes_out() {
+    local name="${1%%=*}" long
+    case "$1" in
+        --?*)
+            for long in output open-files-in-pager ext-diff upload-pack receive-pack exec; do
+                [[ "$long" != "${name#--}"* ]] || return 0
+            done ;;
+        -[!-]*) [[ "$1" != *O* ]] || return 0 ;;
+    esac
+    return 1
+}
+
 check_git() {
     local -a a=("$@")
     local k=0 sub
@@ -213,10 +231,10 @@ check_git() {
     local -a o=("${a[@]:k+1}")
     local x
     for x in "${o[@]}"; do
-        case "$x" in --output* | -O | --open-files-in-pager* | --ext-diff) refuse "git $sub writing out or running a tool" ;; esac
+        if writes_out "$x"; then refuse "git $sub writing out or running a tool"; fi
     done
     case "$sub" in
-        log | show | diff | status | grep | ls-files | ls-tree | ls-remote | rev-parse | rev-list | blame | cat-file | \
+        log | show | diff | status | grep | ls-files | ls-tree | rev-parse | rev-list | blame | cat-file | \
             merge-base | describe | shortlog | for-each-ref | name-rev | show-ref | whatchanged) return 0 ;;
         fetch) check_fetch "$k" "${o[@]}"; return 0 ;;
         checkout) check_checkout "$k" "${o[@]}"; return 0 ;;
@@ -224,7 +242,7 @@ check_git() {
     local first="${o[0]:-}"
     case "$sub:$first" in
         worktree:list | stash:list) return 0 ;;
-        branch:?* | tag:*) check_listing "$sub" "${o[@]}"; return 0 ;;
+        branch:* | tag:*) check_listing "$sub" "${o[@]}"; return 0 ;;
         remote:-v | remote:--verbose) [ ${#o[@]} -eq 1 ] || refuse "git remote $first given more after it"; return 0 ;;
         config:--get | config:--get-all | config:--get-regexp | config:--list | config:-l)
             for x in "${o[@]:1}"; do [[ "$x" != -* ]] || refuse "git config $first with the option $x"; done

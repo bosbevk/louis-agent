@@ -6,9 +6,6 @@ namespace LouisAgent.Core.Tests.Docs.Instructions;
 /// Reads the agent files, the guards' lists, <c>settings.json</c>, CI and the Owners table under a root, and says where
 /// they disagree. A name kept in several places drifts apart, so each line it returns names the place out of step.
 /// </summary>
-/// <remarks>
-/// Reading a root instead of the repository lets a test plant one defect in a copy and see that check name it.
-/// </remarks>
 internal static class AgentRoster
 {
     internal const string ModelGuard = "model-guard.sh";
@@ -18,6 +15,11 @@ internal static class AgentRoster
     internal const string PathGuard = "path-guard.sh";
     private const string Rider = "mcp__rider__";
     private const string ReviewerModel = "claude-opus-5-5";
+
+    /// <summary>
+    /// How long a guard may take before Claude Code stops it, and its <c>onFailure: block</c> refuses the call.
+    /// </summary>
+    private const int GuardTimeoutSeconds = 10;
 
     /// <summary>The files every check reads.</summary>
     internal static readonly string[] Inputs =
@@ -80,8 +82,11 @@ internal static class AgentRoster
         ["web-designer"] = (Reading, ["design-a-page"]),
     };
 
-    /// <summary>Every disagreement the checks find under a root, each saying where.</summary>
-    internal static List<string> Problems(string root)
+    /// <summary>
+    /// Every disagreement the checks find under a root, each saying where. A test hands it a copy of the repository
+    /// with one defect planted.
+    /// </summary>
+    internal static List<string> FindProblems(string root)
     {
         var problems = new List<string>();
         var agents = ReadAgents(root, problems);
@@ -90,8 +95,27 @@ internal static class AgentRoster
         CheckGuardLists(root, agents, problems);
         CheckSettings(root, problems);
         CheckCi(root, problems);
+        CheckSkills(root, problems);
         return problems;
     }
+
+    /// <summary>No skill holds a shell command Claude Code runs as the skill loads, which no guard sees.</summary>
+    private static void CheckSkills(string root, List<string> problems)
+    {
+        string skills = Path.Combine(root, ".claude/skills");
+        var files = Directory.Exists(skills) ? Directory.EnumerateFiles(skills, "*", SearchOption.AllDirectories) : [];
+        foreach (string file in files.Where(file => File.ReadLines(file).Any(InjectsACommand)))
+            problems.Add($"{Path.GetRelativePath(root, file).Replace('\\', '/')} injects a shell command");
+    }
+
+    /// <summary>
+    /// A line Claude Code runs as a command: a <c>!</c> and a backtick at its start or after a space, or a fence
+    /// opened with three backticks and a <c>!</c>.
+    /// </summary>
+    private static bool InjectsACommand(string line) =>
+        line.TrimStart().StartsWith("```!", StringComparison.Ordinal) ||
+        Enumerable.Range(0, line.Length).Any(at =>
+            line.AsSpan(at).StartsWith("!`") && (at == 0 || char.IsWhiteSpace(line[at - 1])));
 
     /// <summary>Reads each agent file's top block: its name, and its fields as lists.</summary>
     private static List<Agent> ReadAgents(string root, List<string> problems)
@@ -139,9 +163,9 @@ internal static class AgentRoster
                 continue;
             }
 
-            Same(problems, $"{agent.Name}'s tools", agent.All("tools"), expected.Tools);
-            Same(problems, $"{agent.Name}'s skills", agent.Skills, expected.Skills);
-            foreach (string tool in new[] { "Agent", "NotebookEdit" }.Intersect(agent.All("tools")))
+            AddDifference(problems, $"{agent.Name}'s tools", agent.ReadAll("tools"), expected.Tools);
+            AddDifference(problems, $"{agent.Name}'s skills", agent.Skills, expected.Skills);
+            foreach (string tool in new[] { "Agent", "NotebookEdit" }.Intersect(agent.ReadAll("tools")))
                 problems.Add($"{agent.Name} is granted {tool}");
         }
 
@@ -150,10 +174,12 @@ internal static class AgentRoster
 
         foreach (var reviewer in agents.Where(agent => Reviewers.Contains(agent.Name)))
         {
-            if (reviewer.One("model") != ReviewerModel) problems.Add($"{reviewer.Name}'s model isn't {ReviewerModel}");
-            if (reviewer.One("effort") != "high") problems.Add($"{reviewer.Name}'s effort isn't high");
-            if (reviewer.One("isolation") != "worktree") problems.Add($"{reviewer.Name}'s isolation isn't worktree");
-            foreach (string tool in new[] { "Write", "Edit" }.Except(reviewer.All("disallowedTools")))
+            if (reviewer.ReadOne("model") != ReviewerModel)
+                problems.Add($"{reviewer.Name}'s model isn't {ReviewerModel}");
+            if (reviewer.ReadOne("effort") != "high") problems.Add($"{reviewer.Name}'s effort isn't high");
+            if (reviewer.ReadOne("isolation") != "worktree")
+                problems.Add($"{reviewer.Name}'s isolation isn't worktree");
+            foreach (string tool in new[] { "Write", "Edit" }.Except(reviewer.ReadAll("disallowedTools")))
                 problems.Add($"{reviewer.Name}'s disallowedTools lacks {tool}");
         }
     }
@@ -174,34 +200,34 @@ internal static class AgentRoster
     private static void CheckGuardLists(string root, List<Agent> agents, List<string> problems)
     {
         var all = agents.Select(agent => agent.Name).ToList();
-        var writers = agents.Where(agent => agent.All("tools").Contains("Write")).ToList();
+        var writers = agents.Where(agent => agent.ReadAll("tools").Contains("Write")).ToList();
         var readOnly = agents.Except(writers).Select(agent => agent.Name).ToList();
         var unlocked = writers.Where(agent => agent.Name is "software-engineer").Select(agent => agent.Name);
 
-        var judged = ListIn(root, ModelGuard, "judged_agents", problems);
-        var pinned = ListIn(root, ModelGuard, "pinned_agents", problems);
-        Same(problems, "model-guard.sh's judged and pinned agents", [.. judged, .. pinned], all);
-        Same(problems, "model-guard.sh's pinned agents", pinned, Reviewers);
+        var judged = ReadList(root, ModelGuard, "judged_agents", problems);
+        var pinned = ReadList(root, ModelGuard, "pinned_agents", problems);
+        AddDifference(problems, "model-guard.sh's judged and pinned agents", [.. judged, .. pinned], all);
+        AddDifference(problems, "model-guard.sh's pinned agents", pinned, Reviewers);
 
-        var readOnlyJudged = ListIn(root, ReadOnlyGuard, "judged", problems);
-        Same(problems, "read-only-guard.sh's judged agents", readOnlyJudged, readOnly);
+        var readOnlyJudged = ReadList(root, ReadOnlyGuard, "judged", problems);
+        AddDifference(problems, "read-only-guard.sh's judged agents", readOnlyJudged, readOnly);
 
-        var unlockedByGit = ListIn(root, GitGuard, "unlocked", problems);
-        Same(problems, "git-guard.sh's unlocked agents", unlockedByGit, [.. readOnly, .. unlocked]);
+        var unlockedByGit = ReadList(root, GitGuard, "unlocked", problems);
+        AddDifference(problems, "git-guard.sh's unlocked agents", unlockedByGit, unlocked);
 
-        var fetchers = ListIn(root, ReadOnlyGuard, "fetchers", problems);
-        var checkers = ListIn(root, ReadOnlyGuard, "checkers", problems);
-        var gitFetchers = ListIn(root, GitGuard, "fetchers", problems);
-        var gitCheckers = ListIn(root, GitGuard, "checkers", problems);
-        Same(problems, "the fetchers of git-guard.sh and read-only-guard.sh", gitFetchers, fetchers);
-        Same(problems, "the checkers of git-guard.sh and read-only-guard.sh", gitCheckers, checkers);
-        Same(problems, "the fetchers", fetchers, [.. Reviewers, "investigator"]);
-        Same(problems, "the checkers", checkers, Reviewers);
+        var fetchers = ReadList(root, ReadOnlyGuard, "fetchers", problems);
+        var checkers = ReadList(root, ReadOnlyGuard, "checkers", problems);
+        var gitFetchers = ReadList(root, GitGuard, "fetchers", problems);
+        var gitCheckers = ReadList(root, GitGuard, "checkers", problems);
+        AddDifference(problems, "the fetchers of git-guard.sh and read-only-guard.sh", gitFetchers, fetchers);
+        AddDifference(problems, "the checkers of git-guard.sh and read-only-guard.sh", gitCheckers, checkers);
+        AddDifference(problems, "the fetchers", fetchers, [.. Reviewers, "investigator"]);
+        AddDifference(problems, "the checkers", checkers, Reviewers);
 
-        var effort = ListIn(root, EffortGuard, "reviewers", problems);
-        Same(problems, "reviewer-effort-guard.sh's reviewers", effort, Reviewers);
+        var effort = ReadList(root, EffortGuard, "reviewers", problems);
+        AddDifference(problems, "reviewer-effort-guard.sh's reviewers", effort, Reviewers);
 
-        var rowAgents = PathRowAgents(root, problems);
+        var rowAgents = ReadPathRowAgents(root, problems);
         foreach (var writer in writers.Where(agent => !rowAgents.Contains(agent.Name)))
             problems.Add($"{writer.Name} has no row in path-guard.sh");
 
@@ -210,7 +236,7 @@ internal static class AgentRoster
     }
 
     /// <summary>The names in a guard's <c>name="a b"</c> or <c>name="a|b"</c> line; no line is a problem.</summary>
-    private static List<string> ListIn(string root, string script, string variable, List<string> problems)
+    private static List<string> ReadList(string root, string script, string variable, List<string> problems)
     {
         string path = Path.Combine(root, ".claude/hooks", script);
         string prefix = variable + "=\"";
@@ -227,7 +253,7 @@ internal static class AgentRoster
     }
 
     /// <summary>The agents the path guard's table names, from the first quoted word of each <c>row</c> line.</summary>
-    private static HashSet<string> PathRowAgents(string root, List<string> problems)
+    private static HashSet<string> ReadPathRowAgents(string root, List<string> problems)
     {
         string path = Path.Combine(root, ".claude/hooks", PathGuard);
         var rows = File.Exists(path) ? File.ReadAllLines(path).Where(line => line.StartsWith("row \"")).ToList() : [];
@@ -237,7 +263,7 @@ internal static class AgentRoster
     }
 
     /// <summary>The routing skill's file, in the one folder that starts <c>route-</c>; empty when none.</summary>
-    internal static string OwnersFile(string root)
+    internal static string FindOwnersFile(string root)
     {
         string skills = Path.Combine(root, ".claude/skills");
         var folders = Directory.Exists(skills) ? Directory.EnumerateDirectories(skills, "route-*") : [];
@@ -247,7 +273,7 @@ internal static class AgentRoster
     /// <summary>Every agent a guard lists is a row of the Owners table, but the named exceptions.</summary>
     private static void CheckOwnersTable(string root, IEnumerable<string> listed, List<string> problems)
     {
-        string path = OwnersFile(root);
+        string path = FindOwnersFile(root);
         var lines = File.Exists(path) ? File.ReadAllLines(path) : [];
         var table = lines.SkipWhile(line => line != "## Owners").Skip(1).TakeWhile(line => !line.StartsWith("## "))
             .Where(line => line.StartsWith('|')).ToList();
@@ -280,12 +306,12 @@ internal static class AgentRoster
 
         var entries = top.TryGetProperty("hooks", out var hooks) && hooks.TryGetProperty("PreToolUse", out var before)
             ? before.EnumerateArray().SelectMany(entry => entry.GetProperty("hooks").EnumerateArray()
-                .Select(hook => (Matcher: Text(entry, "matcher"), Hook: hook))).ToList()
+                .Select(hook => (Matcher: ReadString(entry, "matcher"), Hook: hook))).ToList()
             : [];
 
         foreach (var (_, hook) in entries)
         {
-            string command = Text(hook, "command");
+            string command = ReadString(hook, "command");
             string script = command.Split('/').Last();
             if (command.Contains("/.claude/hooks/") && !File.Exists(Path.Combine(root, ".claude/hooks", script)))
                 problems.Add($"settings.json names a missing script {script}");
@@ -294,11 +320,11 @@ internal static class AgentRoster
         foreach (var (script, matcher) in Guards) CheckEntry(entries, script, matcher, problems);
     }
 
-    /// <summary>One guard's entry: found, matcher, <c>onFailure: block</c>, and the effort guard's timeout.</summary>
+    /// <summary>One guard's entry: found, matcher, <c>onFailure: block</c>, and its timeout.</summary>
     private static void CheckEntry(
         List<(string Matcher, JsonElement Hook)> entries, string script, string matcher, List<string> problems)
     {
-        var found = entries.Where(entry => Text(entry.Hook, "command").EndsWith("/" + script)).ToList();
+        var found = entries.Where(entry => ReadString(entry.Hook, "command").EndsWith("/" + script)).ToList();
         if (found.Count == 0)
         {
             problems.Add($"settings.json has no entry for {script}");
@@ -307,14 +333,14 @@ internal static class AgentRoster
 
         var (actual, hook) = found[0];
         if (actual != matcher) problems.Add($"settings.json's matcher for {script} isn't {matcher}");
-        if (Text(hook, "onFailure") != "block")
+        if (ReadString(hook, "onFailure") != "block")
             problems.Add($"settings.json's entry for {script} lacks onFailure block");
-        bool timed = hook.TryGetProperty("timeout", out var timeout) && timeout.GetInt32() == 10;
-        if (script == EffortGuard && !timed) problems.Add($"settings.json's entry for {script} lacks a timeout of 10");
+        bool timed = hook.TryGetProperty("timeout", out var timeout) && timeout.GetInt32() == GuardTimeoutSeconds;
+        if (!timed) problems.Add($"settings.json's entry for {script} lacks a timeout of {GuardTimeoutSeconds}");
     }
 
     /// <summary>A string property of a JSON element, or empty when it has none.</summary>
-    private static string Text(JsonElement element, string name) =>
+    private static string ReadString(JsonElement element, string name) =>
         element.TryGetProperty(name, out var value) ? value.GetString() ?? "" : "";
 
     /// <summary>Both CI jobs parse the guards' scripts and run their suites, in lines that aren't comments.</summary>
@@ -337,7 +363,7 @@ internal static class AgentRoster
         line.Length > 2 && line.StartsWith("  ") && line[2] is not (' ' or '#') && line.EndsWith(':');
 
     /// <summary>The two lists are the same set of names, or a problem says which names differ.</summary>
-    private static void Same(
+    private static void AddDifference(
         List<string> problems, string what, IEnumerable<string> actual, IEnumerable<string> expected)
     {
         var have = actual.ToList();
@@ -353,12 +379,12 @@ internal static class AgentRoster
     private sealed record Agent(string Name, Dictionary<string, List<string>> Fields)
     {
         /// <summary>The skills it preloads.</summary>
-        public List<string> Skills => All(nameof(Skills).ToLowerInvariant());
+        public List<string> Skills => ReadAll(nameof(Skills).ToLowerInvariant());
 
         /// <summary>The field's items, none when the file lacks it.</summary>
-        public List<string> All(string key) => Fields.GetValueOrDefault(key, []);
+        public List<string> ReadAll(string key) => Fields.GetValueOrDefault(key, []);
 
         /// <summary>The field's one value, or empty when it has none or several.</summary>
-        public string One(string key) => All(key) is [var only] ? only : "";
+        public string ReadOne(string key) => ReadAll(key) is [var only] ? only : "";
     }
 }

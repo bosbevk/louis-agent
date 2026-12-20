@@ -12,7 +12,8 @@
 # rows 9 and 10 only, from the root of the checkout it is in, where a row's leading **/ stands for that root, or whole
 # when it is in none. A path no row claims, .claude/settings.local.json and anything in git's own folder, louis-agent's
 # or any other checkout's, where git says a folder is inside it or the path from a checkout's root starts at its .git,
-# are refused for everyone, and so is every write by an agent with no row.
+# are refused for everyone, and so is every write by an agent with no row. So is a device path, \\?\ or \\.\, and a
+# network path, \\host\share, as a file or as Rider's root, in backslashes or slashes, which git can't place.
 #
 # Rider's tools name their files from the solution's root, and their rootFolder, or projectPath, picks the solution: a
 # root outside louis-agent is refused, and a file given relative with no root to place it too. Rider's rename, safe
@@ -234,11 +235,18 @@ whose() {
     for name in "${names[@]:1}"; do named+=" or the $name's"; done
 }
 
+# Refuses a path, its backslashes read as slashes, that starts with two: a device path, \\?\ or \\.\, or a network
+# path, \\host\share, which git and the table can't place.
+device_or_network() {
+    if [[ "$2" == //* ]]; then refuse "$1 is a device or a network path, which this check can't place"; fi
+}
+
 # A path made whole and plain: a relative one placed from the solution's root, or refused; .. refused, . and doubled
 # slashes dropped.
 whole() {
     local path="${1//\\//}" part lead="" built=""
     local -a parts
+    device_or_network "the path $path" "$path"
     if ! [[ "$path" =~ ^([A-Za-z]:)?/ ]]; then
         if ! $rider; then refuse "the path $path isn't a whole path"; fi
         if [ -z "$solution" ]; then refuse "the path $path isn't a whole path, and the call gives no rootFolder to place it"; fi
@@ -273,6 +281,7 @@ solution=""
 for key in rootFolder projectPath; do
     field "$key" || continue
     given="${value//\\//}"
+    device_or_network "Rider's $key $given" "$given"
     if ! [ -d "$given" ] || ! ask_git "$given" || ! ours "${found[0]}" ||
         ! top=$(git -C "$given" rev-parse --show-toplevel 2>/dev/null); then
         refuse "Rider's $key $given isn't louis-agent's checkout or one of its worktrees"

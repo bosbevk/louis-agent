@@ -42,8 +42,8 @@ asks Louis, and a reviewer starts only with no model or effort passed, so its ow
 `reviewer-effort-guard.sh` runs before every call and refuses a reviewer's call that doesn't run at effort high.
 `read-only-guard.sh` lets the investigator, the three reviewers and the four read-only owners run only commands that
 read, with a narrow list beside them. `git-guard.sh` refuses every subagent's git that changes state and a merge
-through `gh`. It also refuses a command that names the settings files or a hooks folder, for every agent but the
-software engineer, who alone changes a guard, and the read-only agents, whose own guard refuses every write.
+through `gh`. It also refuses a command that names the settings files, a hooks folder, a guard's script, git's config
+or `.gitconfig`, for every agent but the software engineer, who alone changes a guard.
 `path-guard.sh` holds each builder's writes to its own craft's files. Each guard lets a call it doesn't judge through
 at its first check: the model guard a start of an agent it doesn't list, the other four every call of the main
 session's own. Each blocks the call when it fails to run (`onFailure: "block"`), and each has its suite beside it,

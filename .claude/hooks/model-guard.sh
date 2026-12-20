@@ -13,7 +13,8 @@
 #
 # A pinned agent (the code, boundary and plan reviewers) has Opus 5.5 at high in its own file, and a passed model or
 # effort beats the file's. So it starts only with neither passed; any model or effort, Fable included, is refused.
-# The guard only refuses or asks; it never rewrites the start.
+# Every listed agent starts with no isolation or in a worktree, never elsewhere, such as remote: a cloud session runs
+# none of settings.json's hooks. The guard only refuses or asks; it never rewrites the start.
 #
 # Only the Agent tool's own fields count. Claude Code also hands over the session's effort, at the top of its input as
 # an object, and a prompt can quote any pair, so the input is walked as JSON and a field is read only one level inside
@@ -84,6 +85,7 @@ inputs=0
 sub_count=0 sub_kind="" sub=""
 model_count=0 model_kind="" model=""
 effort_count=0 effort_kind="" effort=""
+isolation_count=0 isolation_kind="" isolation=""
 
 # Records a value where the walk stands. Only a field one level inside tool_input counts, and tool_input must be an
 # object.
@@ -95,6 +97,7 @@ take() {
         subagent_type) sub_count=$((sub_count + 1)); sub_kind="$kind"; sub="$value" ;;
         model) model_count=$((model_count + 1)); model_kind="$kind"; model="$value" ;;
         effort) effort_count=$((effort_count + 1)); effort_kind="$kind"; effort="$value" ;;
+        isolation) isolation_count=$((isolation_count + 1)); isolation_kind="$kind"; isolation="$value" ;;
     esac
 }
 
@@ -177,6 +180,23 @@ gives() {
         [ "$effort_count" -eq 1 ] && [ "$effort_kind" = name ] && [ "$effort" = "$2" ]
 }
 
+# Says what the start gave for one field: none, twice, something that isn't a name, or the name.
+given() {
+    local field="$1" count="$2" kind="$3" value="$4" article="$5"
+    if [ "$count" -eq 0 ]; then echo "no $field"; return 0; fi
+    if [ "$count" -gt 1 ]; then echo "the $field twice"; return 0; fi
+    if [ "$kind" != name ]; then echo "$article $field that isn't a name"; return 0; fi
+    value="${value//$bs/\\\\}"
+    echo "$field \"${value//$q/\\\"}\""
+}
+
+# Every listed agent starts only where the guards run, with no isolation or in a worktree, since a cloud session runs
+# no hook; that comes before any pass or ask.
+if [ "$isolation_count" -gt 0 ] &&
+    ! { [ "$isolation_count" -eq 1 ] && [ "$isolation_kind" = name ] && [ "$isolation" = worktree ]; }; then
+    refuse "this start gives $(given isolation "$isolation_count" "$isolation_kind" "$isolation" an), and a start runs only where the guards run, with no isolation or in a worktree"
+fi
+
 # A pinned agent passes with neither field; a judged one on either pair.
 if pinned && [ "$model_count" -eq 0 ] && [ "$effort_count" -eq 0 ]; then exit 0; fi
 if ! pinned && { gives opus high || gives sonnet medium; }; then exit 0; fi
@@ -188,15 +208,5 @@ if ! pinned && [ "$model_count" -eq 1 ] && [ "$model_kind" = name ] && [ "$model
     printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"ask","permissionDecisionReason":"Start the %s on model \\"fable\\" with %s? Fable runs only on Louis'"'"'s word (.claude/hooks/model-guard.sh)."}}' "$agent" "$shown"
     exit 0
 fi
-
-# Says what the start gave for one field: none, twice, something that isn't a name, or the name.
-given() {
-    local field="$1" count="$2" kind="$3" value="$4" article="$5"
-    if [ "$count" -eq 0 ]; then echo "no $field"; return 0; fi
-    if [ "$count" -gt 1 ]; then echo "the $field twice"; return 0; fi
-    if [ "$kind" != name ]; then echo "$article $field that isn't a name"; return 0; fi
-    value="${value//$bs/\\\\}"
-    echo "$field \"${value//$q/\\\"}\""
-}
 
 refuse "this start gives $(given model "$model_count" "$model_kind" "$model" a) and $(given effort "$effort_count" "$effort_kind" "$effort" an)"

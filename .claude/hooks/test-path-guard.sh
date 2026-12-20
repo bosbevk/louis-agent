@@ -321,6 +321,22 @@ for agent in $builders; do
     refuses "$agent" "src/../.claude/settings.local.json" "the path $repo/src/../.claude/settings.local.json holds a .. part"
     refuses "$agent" "$other/src/x.cs" "no row claims $other/src/x.cs outside louis-agent's checkout"
 done
+# A device path, \\?\ or \\.\, and a network path, \\host\share, in backslashes or slashes, can't be placed, even one
+# that names a builder's own file or holds louis-agent/docs, so each is refused for everyone.
+win_repo="${repo//\//\\}"
+win_scratch="${scratch//\//\\}"
+for agent in software-engineer product-manager; do
+    for path in "\\\\?\\$win_repo\\src\\engine\\X.cs" "\\\\.\\$win_repo\\src\\engine\\X.cs" "//?/$repo/src/engine/X.cs" \
+        "//./$repo/src/engine/X.cs" "\\\\?\\$win_scratch\\lp\\louis-agent\\docs\\x.md" \
+        '\\host\share\louis-agent\docs\x.md' '//host/share/louis-agent/docs/x.md' '\\host\share\notes\a.md'; do
+        refuses_call "$agent" "the path ${path//\\//} is a device or a network path, which this check can't place" Write \
+            "$(write_input "$path")"
+    done
+done
+refuses_call software-engineer "Rider's rootFolder //?/$repo is a device or a network path, which this check can't place" \
+    mcp__rider__reformat_file "$(reformat_input src/engine/X.cs "\\\\?\\$win_repo")"
+refuses_call software-engineer "Rider's rootFolder //host/share is a device or a network path, which this check can't place" \
+    mcp__rider__reformat_file "$(reformat_input src/engine/X.cs '\\host\share')"
 refuses_call software-engineer "the path src/x.cs isn't a whole path" Write "$(write_input src/x.cs)"
 refuses_call software-engineer "the call names no file" Write '{"content":"x"}'
 refuses_call software-engineer "this check can't read the call" Write "{\"file_path\":\"$(quoted "$repo/src/x.cs")\",\"content\":\"x\",\"file_path\":\"$(quoted "$repo/src/y.cs")\"}"
