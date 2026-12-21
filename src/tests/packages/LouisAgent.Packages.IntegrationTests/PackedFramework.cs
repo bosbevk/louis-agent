@@ -76,11 +76,21 @@ public class PackedFramework
     }
 
     /// <summary>
-    /// Runs dotnet with its arguments as a list and hands back what it printed, failing with it if it failed. No
-    /// build helper is left behind: MSBuild otherwise keeps a worker alive for 15 minutes, and that worker holds our
-    /// output pipes open, so reading them doesn't end until the worker does.
+    /// Runs dotnet with its arguments as a list and hands back what it printed, failing with it if it failed.
     /// </summary>
     public static string RunDotnet(string folder, params string[] arguments)
+    {
+        bool succeeded = TryRunDotnet(folder, out string printed, arguments);
+        Assert.That(succeeded, Is.True, $"dotnet {string.Join(' ', arguments)}\n{printed}");
+        return printed;
+    }
+
+    /// <summary>
+    /// Runs dotnet with its arguments as a list, for a run that is meant to fail too, and hands back what it printed.
+    /// No build helper is left behind: MSBuild otherwise keeps a worker alive for 15 minutes, and that worker holds our
+    /// output pipes open, so reading them doesn't end until the worker does.
+    /// </summary>
+    public static bool TryRunDotnet(string folder, out string printed, params string[] arguments)
     {
         var start = new ProcessStartInfo("dotnet")
         {
@@ -96,8 +106,7 @@ public class PackedFramework
         var errors = process.StandardError.ReadToEndAsync();
         process.WaitForExit();
 
-        Assert.That(process.ExitCode, Is.Zero,
-            $"dotnet {string.Join(' ', arguments)}\n{output.Result}\n{errors.Result}");
-        return output.Result;
+        printed = $"{output.Result}\n{errors.Result}";
+        return process.ExitCode == 0;
     }
 }
