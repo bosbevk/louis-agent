@@ -2375,12 +2375,13 @@ tests for free. Everything it taught is about what changes when code leaves the 
 of the API's test kit could call. That works in a repository and breaks the moment the helper is a package, since a
 product isn't a friend. So it builds through the three public extensions a product's own program calls, which is the
 Facade pattern: one simple, public way into a larger system. The lesson became a rule test,
-`EveryPackage_ReferencesOnlyPackages`: what a package needs must itself be something that ships. It holds that every project reference of a package names
-another package and doesn't hide it with `PrivateAssets="all"`, which would leave the DLL out instead of naming it.
+`EveryPackage_ReferencesOnlyPackages`: what a package needs must itself be something that ships. It holds that every
+project reference of a package names another package and doesn't hide it with `PrivateAssets="all"`, which would
+leave the DLL out instead of naming it.
 
 **A hermetic fixture, as far as it goes.** That in-memory API is built with the environment Production and the
-package's folder as its content root, on an empty configuration that holds only the settings the replay is handed and
-its own key. A default builder would also read a product's `appsettings.json`, its secrets, its environment and its
+application's base directory (the product's test project output folder) as its content root, on an empty
+configuration that holds only the settings the replay is handed and its own key. A default builder would also read a product's `appsettings.json`, its secrets, its environment and its
 command line, so a stray setting in someone's CI could change what a test's API does. The packs are the part that is
 not sealed: they read their settings from the process environment, where the replay writes the handed settings for its
 run and restores them after, so a variable it isn't handed still reaches a pack, and one replay runs at a time in a
@@ -2415,7 +2416,8 @@ either run passed no test, so a run that skipped its tests can't look green.
 to it is a new version a product has to take. A product takes `LouisAgent.Evals` and `LouisAgent.Api.Evals` at 0.2.0,
 and `LouisAgent.Evals.Contracts` and `LouisAgent.Api.Evals.Testing` at 0.1.0. The 0.1.0 of the first two, on the feed
 from before, is the design ADR 0134 replaced, and NuGet restores the lowest version a reference allows, so a product
-names the version it means. The release follows the merge at once. So the feed check expects each
+names the version it means. The release is asked for right after the merge, and goes on Louis's word. So the feed
+check expects each
 of the four at its own version, read from `project.assets.json`, and the engine and the test helpers are pinned beside
 them, as a product pins them. The eval routes and the replay helper are a pair: the publish run passes both or neither,
 and a release with only one stops before anything is pushed.

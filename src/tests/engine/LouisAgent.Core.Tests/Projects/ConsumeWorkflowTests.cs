@@ -20,13 +20,13 @@ public class ConsumeWorkflowTests
     private const string EvalJob = "evals";
 
     /// <summary>Its lines as written; none when the file isn't there, so each test fails on what it holds.</summary>
-    private static string[] RawLines() => File.Exists(WorkflowPath) ? File.ReadAllLines(WorkflowPath) : [];
+    private static string[] ReadRawLines() => File.Exists(WorkflowPath) ? File.ReadAllLines(WorkflowPath) : [];
 
     /// <summary>Its lines, trimmed.</summary>
-    private static List<string> Lines() => [.. RawLines().Select(line => line.Trim())];
+    private static List<string> ReadLines() => [.. ReadRawLines().Select(line => line.Trim())];
 
     /// <summary>
-    /// The lines the eval job writes into its nuget.config: the engine's packages from the framework's feed alone,
+    /// The lines the eval job writes into its nuget.config: the framework's packages from the framework's feed alone,
     /// everything else from nuget.org, which the nugetconfig template names <c>nuget</c>.
     /// </summary>
     private static readonly string[] SourceMapping =
@@ -46,11 +46,11 @@ public class ConsumeWorkflowTests
         """MAPPING="$mapping" awk '/<\/configuration>/ { print ENVIRON["MAPPING"] } { print }' nuget.config > mapped""";
 
     /// <summary>A job's lines as written: the ones under its two-space key, up to the next job's.</summary>
-    private static IEnumerable<string> RawJobLines(string job) =>
-        RawLines().SkipWhile(line => line != $"  {job}:").Skip(1).TakeWhile(line => !IsJobKey(line));
+    private static IEnumerable<string> ReadRawJobLines(string job) =>
+        ReadRawLines().SkipWhile(line => line != $"  {job}:").Skip(1).TakeWhile(line => !IsJobKey(line));
 
     /// <summary>A job's trimmed lines.</summary>
-    private static List<string> JobLines(string job) => [.. RawJobLines(job).Select(line => line.Trim())];
+    private static List<string> ReadJobLines(string job) => [.. ReadRawJobLines(job).Select(line => line.Trim())];
 
     /// <summary>
     /// A job's trimmed lines cut at each of its steps, the job's own lines before its first step coming first, so a
@@ -59,7 +59,7 @@ public class ConsumeWorkflowTests
     private static List<List<string>> SplitIntoSteps(string job)
     {
         var parts = new List<List<string>> { new() };
-        foreach (string line in RawJobLines(job))
+        foreach (string line in ReadRawJobLines(job))
         {
             // A step opens at the steps' own column, six spaces in, and no deeper.
             if (line.StartsWith("      - ")) parts.Add([]);
@@ -76,11 +76,11 @@ public class ConsumeWorkflowTests
     /// <summary>
     /// The lines of its shell scripts: each <c>run:</c> line, and the lines under it that are indented deeper.
     /// </summary>
-    private static List<string> RunLines()
+    private static List<string> ReadRunLines()
     {
         var run = new List<string>();
         int? runIndent = null;
-        foreach (string line in RawLines())
+        foreach (string line in ReadRawLines())
         {
             // A blank line, or one deeper than the run key, is still inside its script.
             int indent = line.Length - line.TrimStart().Length;
@@ -106,7 +106,7 @@ public class ConsumeWorkflowTests
     [Test]
     public void ItRunsByHand_AndAfterEveryRelease()
     {
-        var lines = Lines();
+        var lines = ReadLines();
 
         Assert.Multiple(() =>
         {
@@ -127,7 +127,7 @@ public class ConsumeWorkflowTests
     [Test]
     public void TheEvalVersions_AreEmptyUnlessGiven()
     {
-        var lines = Lines();
+        var lines = ReadLines();
 
         Assert.Multiple(() =>
         {
@@ -143,7 +143,7 @@ public class ConsumeWorkflowTests
     [Test]
     public void TheEvalCheck_IsItsOwnJob_RunWhenEitherVersionIsGiven()
     {
-        var job = JobLines(EvalJob);
+        var job = ReadJobLines(EvalJob);
 
         Assert.Multiple(() =>
         {
@@ -161,7 +161,7 @@ public class ConsumeWorkflowTests
     [Test]
     public void TheEvalJob_RefusesAHalfPair_AndChecksEachVersionFirst()
     {
-        var job = JobLines(EvalJob);
+        var job = ReadJobLines(EvalJob);
         var steps = job.Where(line => line.StartsWith("- ")).ToList();
         int pair = job.IndexOf("if [ -z \"$EVALS_VERSION\" ] || [ -z \"$EVALS_TESTING_VERSION\" ]; then");
         int project = job.IndexOf("cat > Night.Tests.csproj <<EOF");
@@ -188,7 +188,7 @@ public class ConsumeWorkflowTests
     [Test]
     public void TheEvalProject_PinsTheEngineAndItsHelpers_BesideTheEvalPackages()
     {
-        var job = JobLines(EvalJob);
+        var job = ReadJobLines(EvalJob);
 
         Assert.Multiple(() =>
         {
@@ -212,7 +212,7 @@ public class ConsumeWorkflowTests
     [Test]
     public void TheFourEvalPackages_AreFound_EachAtItsOwnVersion()
     {
-        var job = JobLines(EvalJob);
+        var job = ReadJobLines(EvalJob);
         var steps = SplitIntoSteps(EvalJob);
         const string firstRelease = "if [ \"$EVALS_VERSION/$EVALS_TESTING_VERSION\" = \"0.2.0/0.1.0\" ]; then";
         int first = job.IndexOf(firstRelease);
@@ -238,11 +238,11 @@ public class ConsumeWorkflowTests
     }
 
     /// <summary>
-    /// Before the eval job restores, it maps the engine's packages to the framework's feed alone and everything else to
+    /// Before the eval job restores, it maps the framework's packages to the framework's feed alone and everything else to
     /// nuget.org, so a package named like ours on nuget.org can't stand in for it.
     /// </summary>
     [Test]
-    public void TheEvalJob_RestoresTheEnginesPackages_FromTheFeedAlone()
+    public void TheEvalJob_RestoresTheFrameworksPackages_FromTheFeedAlone()
     {
         var restore = SplitIntoSteps(EvalJob).FirstOrDefault(step => step.Contains("dotnet restore")) ?? [];
         int source = restore.FindIndex(line =>
@@ -272,7 +272,7 @@ public class ConsumeWorkflowTests
     {
         var steps = SplitIntoSteps(EvalJob);
         var withToken = steps.Where(step => step.Any(line => line.Contains("TOKEN"))).ToList();
-        var tests = JobLines(EvalJob).Where(line => line.StartsWith("dotnet test")).ToList();
+        var tests = ReadJobLines(EvalJob).Where(line => line.StartsWith("dotnet test")).ToList();
 
         Assert.Multiple(() =>
         {
@@ -312,7 +312,7 @@ public class ConsumeWorkflowTests
     [Test]
     public void TheEvalJob_RecordsThenReplays_AndShowsItsTestsRan()
     {
-        var job = JobLines(EvalJob);
+        var job = ReadJobLines(EvalJob);
         int record = job.FindIndex(line =>
             line.StartsWith("dotnet test") && line.Contains("Name=RecordsALiveRun_AndReplaysItThroughTheRoutes"));
         int replay = job.FindIndex(line =>
@@ -335,11 +335,32 @@ public class ConsumeWorkflowTests
         });
     }
 
+    /// <summary>
+    /// The night project's keyed session must open: a refusal, a missing route or a server error each fail it, so a
+    /// package that can't open a session never passes.
+    /// </summary>
+    [Test]
+    public void TheNightTest_AssertsTheKeyedSessionOpens()
+    {
+        var job = ReadJobLines(EvalJob);
+        int opened = job.FindIndex(line => line.StartsWith("using var opened = await OpenSessionAsync("));
+        var check = job.Skip(opened + 1).Take(3).ToList();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(opened, Is.Positive, "the night test opens a keyed session");
+            Assert.That(check.FirstOrDefault(), Does.Contain("opened.IsSuccessStatusCode, Is.True"),
+                "anything but a success fails it");
+            Assert.That(check, Has.None.Contains("Is.Not.EqualTo(HttpStatusCode"), "not only two statuses are refused");
+            Assert.That(check, Has.Some.Contains("opened.Content.ReadAsStringAsync()"), "the body is the message");
+        });
+    }
+
     /// <summary>It may read packages and nothing more, and its only key is the run's own token.</summary>
     [Test]
     public void ItReadsPackages_WithTheRunsTokenAlone()
     {
-        var lines = Lines();
+        var lines = ReadLines();
 
         Assert.Multiple(() =>
         {
@@ -358,7 +379,7 @@ public class ConsumeWorkflowTests
     [Test]
     public void AProjectOutside_RestoresFromTheFeed_AndRunsAnAgent()
     {
-        var lines = Lines();
+        var lines = ReadLines();
 
         Assert.Multiple(() =>
         {
@@ -376,7 +397,7 @@ public class ConsumeWorkflowTests
     [Test]
     public void TheTestHelpers_AreRestoredAtTheirOwnVersion()
     {
-        var lines = Lines();
+        var lines = ReadLines();
 
         Assert.Multiple(() =>
         {
@@ -394,7 +415,7 @@ public class ConsumeWorkflowTests
     [Test]
     public void NoScript_HoldsAnInputInItsText()
     {
-        var run = RunLines();
+        var run = ReadRunLines();
 
         Assert.Multiple(() =>
         {
@@ -410,7 +431,7 @@ public class ConsumeWorkflowTests
     [Test]
     public void EachVersion_IsCheckedBeforeTheProjectIsWritten()
     {
-        var lines = Lines();
+        var lines = ReadLines();
         int project = lines.IndexOf("cat > Consumer.csproj <<EOF");
         int engine = lines.FindIndex(line => line.StartsWith($"[[ \"$VERSION\" =~ {VersionShape} ]] ||"));
         int helpers = lines.FindIndex(line => line.StartsWith($"[[ \"$TESTING_VERSION\" =~ {VersionShape} ]] ||"));

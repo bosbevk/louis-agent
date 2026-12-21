@@ -101,10 +101,11 @@ public static class EvalReplay
         var factsOnly = KeepFactsOnly(file!, held);
 
         // The product's API as its program builds it, on a test server, behind a proxy that forwards the caller's
-        // address as a deployed site is. Its environment is Production and its content root this package's folder,
-        // whatever an ASPNETCORE_ or DOTNET_ variable says, and the API's configuration holds only the settings
-        // handed in (Api:Door too) and the replay's key. The packs read their settings from the process's
-        // environment, where the replay writes the handed settings for its run and puts them back after.
+        // address as a deployed site is. Its environment is Production and its content root the application's own
+        // folder (AppContext.BaseDirectory, the test project's output folder), whatever an ASPNETCORE_ or DOTNET_
+        // variable says, and the API's configuration holds only the settings handed in (Api:Door too) and the
+        // replay's key, which wins. The packs read their settings from the process's environment, where the replay
+        // writes the handed settings for its run and puts them back after.
         var pinned = new WebApplicationOptions
         {
             EnvironmentName = Environments.Production,
@@ -113,7 +114,9 @@ public static class EvalReplay
         };
         var builder = WebApplication.CreateBuilder(pinned);
         builder.Configuration.Sources.Clear();
-        builder.Configuration.AddInMemoryCollection([.. given, KeyValuePair.Create(ApiKeySetting, (string?)Key)]);
+        // The replay's key goes in a source of its own after the given settings, so it wins over one the product holds.
+        builder.Configuration.AddInMemoryCollection(given);
+        builder.Configuration.AddInMemoryCollection([KeyValuePair.Create(ApiKeySetting, (string?)Key)]);
         builder.WebHost.UseTestServer();
         builder.WebHost.UseSetting(ForwardedHeadersSetting, "true");
         builder.AddLouisAgentApi(host);

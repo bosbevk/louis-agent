@@ -33,8 +33,9 @@ The four eval packages are released together, as four tags on one commit: `Louis
 put the current one above it. Four tags are more than GitHub starts a run for, so the release is followed by the
 re-push below.
 
-A release follows the merge of any change to a package's source, or to what it ships, at once. It is the next version
-of each changed package, tagged on the merge commit; it doesn't wait for a separate word.
+A release follows the merge of any change to a package's source, or to what it ships. Right after the merge, work out
+the next version of each changed package, as the diff below shows, and ask Louis for his word to release them. Pushing
+a tag needs his word each time. On his yes, tag the merge commit by its hash, not `origin/main`, which may have moved.
 
 A release is a git tag. The tag is the package's name, a dash and the version, `LouisAgent.Core-0.2.0`, and it sits on
 a commit of `main`. Pushing it starts the *Publish packages* workflow, which packs that project, checks the packages
@@ -122,8 +123,9 @@ It takes two more inputs, `evals-version` (`LouisAgent.Api.Evals`'s) and `evals-
 second job of its own, `evals`, shows as skipped and never as a quiet pass. Given both, that job writes the same kind
 of product as the pull request's test does, with the engine and the test helpers at the versions the first two inputs
 name, restores it from the feed, and checks in `project.assets.json` that all four eval packages came as packages at
-their own versions. Those are 0.2.0 for `LouisAgent.Evals` and `LouisAgent.Api.Evals`, and 0.1.0 for the other two. Then it records an eval and replays it in two processes, and fails if either run passed no
-test, so a run that skipped its tests can't look green. A half pair fails the run, in the job's first step.
+their own versions. Those are 0.2.0 for `LouisAgent.Evals` and `LouisAgent.Api.Evals`, and 0.1.0 for the other two.
+Then it records an eval and replays it in two processes, and fails if either run passed no test, so a run that skipped
+its tests can't look green. A half pair fails the run, in the job's first step.
 
 The publish run hands the pair over, and checks it first. While the newest `LouisAgent.Api.Evals` tag is the old
 0.1.0 and no `LouisAgent.Api.Evals.Testing` tag exists, it passes neither. Once either of the two is tagged, a release

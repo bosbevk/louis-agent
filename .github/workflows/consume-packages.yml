@@ -384,8 +384,7 @@ jobs:
                   Assert.That(refused.StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized),
                       "a session of the night agent opens without the key, so the door is open");
                   using var opened = await OpenSessionAsync(http);
-                  Assert.That(opened.StatusCode,
-                      Is.Not.EqualTo(HttpStatusCode.Unauthorized).And.Not.EqualTo(HttpStatusCode.NotFound),
+                  Assert.That(opened.IsSuccessStatusCode, Is.True,
                       await opened.Content.ReadAsStringAsync());
                   await app.StopAsync();
               }

@@ -296,8 +296,9 @@ API on a scripted model, replays it through the routes, and then replays the rec
 a second process on a model that throws if it is called. It reads its project from the heredocs of the consume
 workflow's eval job, so the test and the workflow can't drift apart. The sample's own run, a scripted model calling
 its pack's tool, is `LouisAgent.Agents.Sample.Tests`, a project of its own, since a process takes every prompt before
-the first is read. `PackagesTests` in `LouisAgent.Core.Tests` holds which projects are packages, and `PublishWorkflowTests` and `ConsumeWorkflowTests` hold the two workflows that publish them and
-restore them from GitHub Packages ([Publish the framework](../guides/publish-the-framework.md)).
+the first is read. `PackagesTests` in `LouisAgent.Core.Tests` holds which projects are packages, and
+`PublishWorkflowTests` and `ConsumeWorkflowTests` hold the two workflows that publish them and restore them from
+GitHub Packages ([Publish the framework](../guides/publish-the-framework.md)).
 
 `src/tests/web/LouisAgent.Web.Testing` holds what they share: the fixture replay, the stub API (`FixtureApi`: fixed
 JSON for what the apps read at start-up, one session, the recorded turn streamed, and the workspace and git reads
@@ -399,10 +400,11 @@ going run stopped and one that isn't going refused, the desk reading a cut-off r
 its replay. `LouisAgent.Api.Evals.Testing` is a class library, not a test project, and it ships as a package:
 `EvalReplay` replays an eval from recordings kept in git on a product's own API, facts only and with no key, and the
 site's tests use it for the guide. It builds that API on the API's public seams, `AddLouisAgentApi`,
-`UseLouisAgentKey` and `MapLouisAgentApi`, with the environment Production and the package's folder as its content
-root, whatever an `ASPNETCORE_` or `DOTNET_` variable says, on a configuration with no sources but the settings it is
-handed and its own key. A product's packs read their settings from the process environment, where the replay writes
-the handed settings for its run and restores them after, so a variable it isn't handed still reaches a pack. The design is in
+`UseLouisAgentKey` and `MapLouisAgentApi`, with the environment Production and the application's own folder as its
+content root (`AppContext.BaseDirectory`, the test project's output folder), whatever an `ASPNETCORE_` or `DOTNET_`
+variable says, on a configuration with no sources but the settings it is handed and its own key. A product's packs
+read their settings from the process environment, where the replay writes the handed settings for its run and
+restores them after, so a variable it isn't handed still reaches a pack. The design is in
 [LouisAgent.Api.Evals](LouisAgent.Api.Evals.md).
 
 What a page asks of a run, its counts, cost, time, first miss and order, is `RunAnswersTests` in

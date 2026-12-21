@@ -281,9 +281,10 @@ evaluate.
 **Replay in the product's tests.** Call `EvalReplay.AssertFactsMetAsync` with the product's catalogue, its host
 services, the settings the replay should see, the eval's name and the folder of recordings in git. It copies the
 recordings aside, replays them with no model, fails on any fact that is not met and otherwise hands back the ids of
-the conversations it played. The replay's API is built with the environment Production and the package's own folder
-as its content root, whatever an `ASPNETCORE_` or `DOTNET_` variable says, and its configuration holds only the settings you hand it plus the
-replay's own key: the product's `appsettings.json` and secrets don't reach it. The product's packs are different. They
+the conversations it played. The replay's API is built with the environment Production and the application's base
+directory (`AppContext.BaseDirectory`, the product's test project output folder) as its content root, whatever an
+`ASPNETCORE_` or `DOTNET_` variable says. Its configuration holds only the settings you hand it plus the replay's own
+key: the product's `appsettings.json` and secrets don't reach it. The product's packs are different. They
 read their settings from the process environment, where the replay writes the settings you handed it for its run and
 restores them after, so a variable you didn't hand it still reaches a pack. Hold the exact conversation ids the replay
 returns in the test. A replay plays only the conversations its recordings hold, so a conversation renamed in the eval

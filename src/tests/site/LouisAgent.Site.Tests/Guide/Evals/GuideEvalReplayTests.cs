@@ -129,6 +129,21 @@ public class GuideEvalReplayTests
         }
     }
 
+    /// <summary>
+    /// A product whose own settings already hold the API's key, in any letter case, still replays: the replay's key
+    /// stands in its place, and the replay passes.
+    /// </summary>
+    [Test]
+    public async Task SettingsThatAlreadyHoldTheApiKey_StillReplay()
+    {
+        var settings = new Dictionary<string, string>(SiteSettings) { ["api:apikey"] = "the-products-own-key" };
+
+        var replayed = await EvalReplay.AssertFactsMetAsync(() => Catalogue.Value, Services, settings, "guide",
+            Recordings);
+
+        Assert.That(replayed, Is.EqualTo(ReadEveryConversation()));
+    }
+
     /// <summary>The ids of every conversation in the guide's eval file, in the file's order.</summary>
     private static IEnumerable<string> ReadEveryConversation()
     {
