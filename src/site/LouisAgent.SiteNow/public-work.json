@@ -1253,9 +1253,9 @@
     "Name": "F42 · Safety and audit, a parent with nine children: the boundary-review skill, one untrusted frame, the audit record (itself six: the record, what a record says, the pack",
     "Status": "In progress",
     "Kind": "Feature",
-    "Phase": "Next",
+    "Phase": "Now",
     "Children": 9,
-    "Detail": "Waits its turn now that reaching another server's tools is done. The boundary review and the untrusted frame are in, and of the audit record only F42.3.7 is left"
+    "Detail": "Boundary review, untrusted frame and most of the audit record are in. Left are rate limits, browser proxy, output guardrails, skill sandbox, repo protection and injection tests."
   },
   {
     "Id": "F42.3.5",
