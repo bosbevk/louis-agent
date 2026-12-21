@@ -1,0 +1,30 @@
+{
+  "kind": "flow",
+  "type": "activity",
+  "title": "A merge to main releases what it changed",
+  "caption": "find names the releases; publish packs and pushes them; tag records them on the commit; consume checks them from outside.",
+  "flow": {
+    "nodes": [
+      { "id": "merge", "label": "A merge to main,\nor a hand tag", "icon": "branch", "tone": "blue", "shape": "terminal" },
+      { "id": "find", "label": "find\nwhich packages, which versions", "icon": "search", "tone": "violet" },
+      { "id": "any", "label": "Anything to release?", "tone": "green", "shape": "decision" },
+      { "id": "none", "label": "The run ends,\nevery later job skipped", "icon": "file", "tone": "green", "shape": "terminal" },
+      { "id": "audit", "label": "audit-coverage\nevery host's audit record", "icon": "checks", "tone": "violet" },
+      { "id": "publish", "label": "publish\npack, guard, push to the feed", "icon": "box", "tone": "violet" },
+      { "id": "feed", "label": "GitHub Packages", "icon": "database", "tone": "amber", "shape": "data" },
+      { "id": "tag", "label": "tag\none tag a release on the commit", "icon": "tag", "tone": "violet" },
+      { "id": "consume", "label": "consume\nrestore from outside, run an agent", "icon": "world", "tone": "red" }
+    ],
+    "edges": [
+      { "from": "merge", "to": "find" },
+      { "from": "find", "to": "any" },
+      { "from": "any", "to": "none", "word": "nothing" },
+      { "from": "any", "to": "audit", "word": "releases" },
+      { "from": "audit", "to": "publish" },
+      { "from": "publish", "to": "feed", "word": "push" },
+      { "from": "publish", "to": "tag", "word": "pushed" },
+      { "from": "tag", "to": "consume" }
+    ],
+    "direction": "down"
+  }
+}

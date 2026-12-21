@@ -300,6 +300,31 @@ the first is read. `PackagesTests` in `LouisAgent.Core.Tests` holds which projec
 `PublishWorkflowTests` and `ConsumeWorkflowTests` hold the two workflows that publish them and restore them from
 GitHub Packages ([Publish the framework](../guides/publish-the-framework.md)).
 
+`PublishWorkflowTests` reads the publish workflow as YAML, never as lines of text, so a test asks a job for its
+`needs`, its permissions, a step's environment or its script and can't be fooled by indentation or a comment. It holds
+the order of the jobs: a first job that only reads says what a run releases, the audit coverage and the publish wait
+for it and run only when it names something, and a last job tags the commit once the publish has passed. It also holds
+who may write: the token that writes packages is in the publish job alone, and the one that writes the repository is
+in the tag job alone.
+
+The release scripts themselves run for real, in `src/tests/engine/LouisAgent.Core.IntegrationTests/Projects/`, as
+bash does in GitHub's runner. `FindReleasesTests` runs the finder, which says what a merge releases and each package's
+next version, in a throwaway git repository that `ReleaseRepository` lays out like the framework's: a few packages,
+their release tags and an `origin/main`. The repository has a git config of its own and reads none of the
+machine's, and it goes with the test. The finder is also held to releasing nothing from a commit `origin/main`
+doesn't hold, and nothing under a tag that isn't a release's name, one that a shell would read as more than text
+included. `TagReleasesTests` runs the script that tags a commit against `StandInGitHub`, a stand-in `gh` first on the
+`PATH`. It answers what a test sets, writes down each request, and ends as the real one does: a refusal fails with its
+status, and a request with no answer fails with nothing, as when GitHub can't be reached. So the tests hold that a
+missing tag is made, a tag already on the commit is left alone, a tag on another commit is never moved, and any
+answer the script can't read stops the run. `FeedCheckTests` runs the publish workflow's own step, the check that no
+version is on the feed already without its tag: it reads the step's script out of the workflow and runs it, so the test
+can't drift from what GitHub runs.
+
+`PackagesTests` also holds a rule for release. A package is released when its source changes, so a file it ships from
+outside its own folder must be on the finder's `outside_sources` list, and the list may name nothing else. The test
+reads each packable project's file for what it packs from elsewhere and compares that with the list.
+
 `src/tests/web/LouisAgent.Web.Testing` holds what they share: the fixture replay, the stub API (`FixtureApi`: fixed
 JSON for what the apps read at start-up, one session, the recorded turn streamed, and the workspace and git reads
 empty), `RecordingJSRuntime`, which lists every JS call, the snapshot helper and `SassStylesheet`. The account pages, the docs, the framework's pages, the places, the themes and the diagrams each have a test project of

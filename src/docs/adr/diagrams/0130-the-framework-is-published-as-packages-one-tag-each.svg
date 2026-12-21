@@ -250,9 +250,9 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
         <path d="M4 16l8 4l8 -4" />
       </g>
       <text class="crd-name" x="370" y="263" text-anchor="start">One commit, one batch</text>
-      <text class="pic-text" x="324" y="298" text-anchor="start">A release is a tag on main; every</text>
-      <text class="pic-text" x="324" y="316" text-anchor="start">package tagged on the commit is</text>
-      <text class="pic-text" x="324" y="334" text-anchor="start">published together.</text>
+      <text class="pic-text" x="324" y="298" text-anchor="start">A merge that changes a package releases</text>
+      <text class="pic-text" x="324" y="316" text-anchor="start">it and what is built on it, tagged after</text>
+      <text class="pic-text" x="324" y="334" text-anchor="start">the push; a hand tag still releases.</text>
       <rect class="mrq-glass" x="612" y="222" width="284" height="132" rx="14" />
       <rect class="mrq-edge" x="640" y="221.5" width="228" height="1.6" rx="0" />
       <rect class="crd-tint" x="630" y="240" width="34" height="34" rx="10" />
