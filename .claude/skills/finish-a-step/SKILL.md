@@ -60,7 +60,8 @@ The step's test passes. This takes it to a commit. Four stops come first.
    2. Rider's own formatter on each, through its MCP server: it is the one that wraps lines to 120, which
       `dotnet format` never does. Leave out a file whose layout Rider breaks and wrap it by hand: an enum whose
       members carry `[Description]` and `[Holes]` (Rider folds them onto one line, which `dotnet format` refuses),
-      and a test holding a program in a raw string (Rider pushes the program's lines far to the right). Read the
+      and a file holding any raw string, a program, a JSON line or a pinned text (Rider lines its content up under
+      the opening quotes, past 120 and in strings the step never touched, and `dotnet format` keeps it). Read the
       diff it returns, and put such a file back from git if it was formatted. It still gets steps 3 to 6;
    3. Rider's inspections on each (its file-problems or lint tool), instead of re-reading the file;
    4. the `//` and `///` lines over 120 wrapped by hand: Rider's formatter never wraps a comment (JetBrains issue

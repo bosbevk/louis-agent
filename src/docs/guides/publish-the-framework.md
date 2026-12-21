@@ -192,7 +192,11 @@ order matters.
 keeps the outputs of the jobs that passed, and runs the failed ones and those that depend on them. You can do this up
 to 30 days after the run ([GitHub's docs](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs)).
 A red `consume` job is the exception: the packages are on the feed already, and the workflow doesn't take them back.
-Fix the cause and let the next merge release the next version.
+Read its log first, since what to do depends on what failed. If the feed or the runner failed, choose *Re-run failed
+jobs*. If the check itself is wrong, fix the workflow in a pull request and prove the fix with a hand run of *Consume
+packages* from the Actions tab ([Check a release from outside](#check-a-release-from-outside)). If the package is
+broken, change it in a pull request: its merge releases the next version. A merge that changes only documents
+releases nothing.
 
 **A later run that stops on a version built from another commit.** An earlier run pushed its packages and then failed
 before its `tag` job tagged its commit. This run counted the same versions again, since no tag moved them on, found

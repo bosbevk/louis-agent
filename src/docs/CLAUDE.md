@@ -72,9 +72,9 @@ does; *Brave mode* stays off. The tool-to-job table per Rider version is in [the
 
 Never without Louis's word, each time. His yes for one is not a yes for the next.
 
-- **A push or a merge.** He merges, unless he says "merge" (rule 7). A pull request that changes code merges
-  only on green checks; one that changes only docs may merge once the Docs tests pass locally (his pick,
-  2026-11-21, in `/ship-it`).
+- **A push or a merge.** He merges, unless he says "merge" (rule 7). Every pull request merges only
+  on green checks, one that changes only docs too, after its Docs tests pass locally; the admin's bypass is used
+  only when he names it for that merge (his pick, 2026-12-21).
 - **A merge without its code review.** Louis, 2026-11-29: "this code review skill must run before each merge,
   and the findings must be resolved, then merged". Once a pull request is pushed, a docs-only one too,
   `/review-the-code` starts on that push by itself, once (Louis, 2026-12-02: "always after a push auto"); its
