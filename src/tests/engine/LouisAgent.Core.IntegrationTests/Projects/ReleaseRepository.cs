@@ -39,6 +39,12 @@ internal sealed class ReleaseRepository : IDisposable
         "LouisAgent.C.Evals-0.1.0"
     ];
 
+    /// <summary>The release tagged on the second commit, whose version sorts below the first's as plain text.</summary>
+    private const string SecondRelease = "LouisAgent.C-0.10.0";
+
+    /// <summary>A source file of C.</summary>
+    private const string FileOfC = "LouisAgent.C/Change.cs";
+
     private readonly string _root;
     private readonly string _bash;
     private int _changes;
@@ -73,26 +79,57 @@ internal sealed class ReleaseRepository : IDisposable
         }
     }
 
-    /// <summary>A new commit on main, which origin/main now holds.</summary>
-    public void CommitOnMain()
+    /// <summary>A new commit on main that changes C, which origin/main now holds.</summary>
+    public void CommitOnMain() => CommitOnMain("fix(c): a change on main", FileOfC);
+
+    /// <summary>A new commit on main under this message that changes the file, which origin/main now holds.</summary>
+    public void CommitOnMain(string message, string file)
     {
-        Change();
-        Commit("fix(c): a change on main");
-        Git("update-ref", "refs/remotes/origin/main", "HEAD");
+        Change(file);
+        Commit(message);
+        MoveOriginMain();
+    }
+
+    /// <summary>
+    /// A change to the file committed under this message on a branch, then merged into main by a merge commit, as a
+    /// pull request is.
+    /// </summary>
+    public void MergeIntoMain(string message, string file)
+    {
+        Git("checkout", "-q", "-b", "merged");
+        Change(file);
+        Commit(message);
+        Git("checkout", "-q", "main");
+        Git("merge", "-q", "--no-ff", "-m", "Merge pull request #1 from merged", "merged");
+        MoveOriginMain();
     }
 
     /// <summary>A new commit on a branch of its own, which origin/main doesn't hold.</summary>
     public void CommitOffMain()
     {
         Git("checkout", "-q", "-b", "unmerged");
-        Change();
+        Change(FileOfC);
         Commit("fix(c): a change nobody merged");
     }
+
+    /// <summary>A package that is new on main, with no tag yet.</summary>
+    public void AddPackage(string name)
+    {
+        WritePackage(new Package(name, []));
+        Commit($"feat: the package {name}");
+        MoveOriginMain();
+    }
+
+    /// <summary>Goes back to the commit before this one, which origin/main still holds.</summary>
+    public void StepBack() => Git("checkout", "-q", "HEAD~1");
 
     /// <summary>Tags the commit the repository is on.</summary>
     public void Tag(string name) => Git("tag", name);
 
-    /// <summary>Runs the finder there, through bash, as the workflow does; with no mode, it is given no argument.</summary>
+    /// <summary>Takes every release tag away, as a checkout that fetched none has it.</summary>
+    public void RemoveTags() => Git(["tag", "-d", .. FirstReleases, SecondRelease]);
+
+    /// <summary>Runs the finder there, through bash, as the workflow does; with no mode it gets no argument.</summary>
     public ScriptRun FindReleases(string? mode)
     {
         var start = StartOf(_bash);
@@ -134,19 +171,23 @@ internal sealed class ReleaseRepository : IDisposable
         Write("Directory.Build.targets", EmptyProject);
         Write("src/web/FrameworkSass.props", EmptyProject);
         Write("docs/x.md", "A doc no package packs.\n");
-        foreach (var package in Packages)
-            Write($"{package.Name}/{package.Name}.csproj", ProjectFile("true", package.References));
+        foreach (var package in Packages) WritePackage(package);
         Write("LouisAgent.A.Tests/LouisAgent.A.Tests.csproj", ProjectFile("false", ["LouisAgent.A"]));
         Directory.CreateDirectory(Path.Combine(Folder, ".github", "scripts"));
         File.Copy(finder, Path.Combine(Folder, Finder));
         Commit("feat: the first packages");
         foreach (string release in FirstReleases) Tag(release);
 
-        Change();
-        Commit("fix(c): the next release of C");
-        Tag("LouisAgent.C-0.10.0");
-        Git("update-ref", "refs/remotes/origin/main", "HEAD");
+        CommitOnMain("fix(c): the next release of C", FileOfC);
+        Tag(SecondRelease);
     }
+
+    /// <summary>Moves origin/main to the commit the repository is on.</summary>
+    private void MoveOriginMain() => Git("update-ref", "refs/remotes/origin/main", "HEAD");
+
+    /// <summary>Writes a package's project file, in a folder of the package's name.</summary>
+    private void WritePackage(Package package) =>
+        Write($"{package.Name}/{package.Name}.csproj", ProjectFile("true", package.References));
 
     /// <summary>
     /// A project file that links the doc without packing it, with its references written as the solution writes them,
@@ -169,15 +210,18 @@ internal sealed class ReleaseRepository : IDisposable
                 """;
     }
 
-    /// <summary>Changes a file in C, a different text each time.</summary>
-    private void Change() => Write("LouisAgent.C/Change.cs", $"// Change {++_changes}.\n");
+    /// <summary>Changes a file, new or there already, by a line of its own.</summary>
+    private void Change(string file) => File.AppendAllText(MakeRoomFor(file), $"// Change {++_changes}.\n");
 
-    /// <summary>Writes a file of the repository, making its folder.</summary>
-    private void Write(string name, string text)
+    /// <summary>Writes a file of the repository.</summary>
+    private void Write(string file, string text) => File.WriteAllText(MakeRoomFor(file), text);
+
+    /// <summary>Makes the folder a file goes in, and hands back the file's whole path.</summary>
+    private string MakeRoomFor(string file)
     {
-        string path = Path.Combine(Folder, name);
+        string path = Path.Combine(Folder, file);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        File.WriteAllText(path, text);
+        return path;
     }
 
     /// <summary>Commits every change in the folder.</summary>
@@ -221,7 +265,9 @@ internal sealed class ReleaseRepository : IDisposable
         return start;
     }
 
-    /// <summary>Runs a program to its end and hands back what it wrote; one that hangs is stopped, and fails the test.</summary>
+    /// <summary>
+    /// Runs a program to its end and hands back what it wrote; one that hangs is stopped, and fails the test.
+    /// </summary>
     private static ScriptRun Run(ProcessStartInfo start)
     {
         using var process = Process.Start(start)!;

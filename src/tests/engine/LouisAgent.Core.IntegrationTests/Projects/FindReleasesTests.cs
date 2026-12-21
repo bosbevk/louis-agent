@@ -1,9 +1,9 @@
 namespace LouisAgent.Core.IntegrationTests.Projects;
 
 /// <summary>
-/// The script that says what a run of the publish workflow releases. Given <c>--tags</c> it lists the release tags on
-/// the commit, and in every mode it releases nothing from a commit origin/main doesn't hold, or under a tag that isn't
-/// a release's name.
+/// The script that says what a run of the publish workflow releases: the packages a merge changed, each at its next
+/// version, or, given <c>--tags</c>, the release tags on the commit. In every mode it releases nothing from a commit
+/// origin/main doesn't hold, or under a tag that isn't a release's name.
 /// </summary>
 [Category("Integration")]
 public class FindReleasesTests
@@ -26,7 +26,9 @@ public class FindReleasesTests
     [TearDown]
     public void RemoveTheRepository() => _repository?.Dispose();
 
-    /// <summary>Every release tag on the commit is listed, a pre-release too, on one line; the older ones aren't.</summary>
+    /// <summary>
+    /// Every release tag on the commit is listed, a pre-release too, on one line; the older ones aren't.
+    /// </summary>
     [Test]
     public void TheTagMode_ListsTheReleasesTaggedOnTheCommit()
     {
@@ -61,7 +63,9 @@ public class FindReleasesTests
         });
     }
 
-    /// <summary>A tag that isn't a release's name stops the run, naming it, and nothing is listed, not even the good one.</summary>
+    /// <summary>
+    /// A tag that isn't a release's name stops the run, naming it, and nothing is listed, not even the good one.
+    /// </summary>
     [Test]
     public void ATagThatIsNotAReleasesName_StopsTheRun()
     {
@@ -76,6 +80,205 @@ public class FindReleasesTests
             Assert.That(run.ExitCode, Is.Not.Zero);
             Assert.That(run.Output, Is.Empty);
             Assert.That(run.Error, Does.Contain($"'{CraftedTag}' is not a release tag"));
+        });
+    }
+
+    /// <summary>
+    /// A package that changed is released, and no other, one version above its newest tag: 0.10.0 is newer than 0.9.0.
+    /// </summary>
+    [Test]
+    public void AChangedPackage_IsReleasedAboveItsNewestTag()
+    {
+        Repository.CommitOnMain("fix(c): a repair", "LouisAgent.C/Change.cs");
+
+        AssertReleases("LouisAgent.C-0.10.1");
+    }
+
+    /// <summary>Every package built on the changed one is released too, however many references lie between.</summary>
+    [Test]
+    public void EveryPackageBuiltOnAChangedOne_IsReleasedToo()
+    {
+        Repository.CommitOnMain("fix(a): a repair", "LouisAgent.A/Change.cs");
+
+        AssertReleases("LouisAgent.A-0.1.1 LouisAgent.B-0.1.1 LouisAgent.D-0.1.1");
+    }
+
+    /// <summary>A build file every package is built with releases them all.</summary>
+    [TestCase("Directory.Build.props")]
+    [TestCase("Directory.Build.targets")]
+    [TestCase("src/web/FrameworkSass.props")]
+    public void ASharedBuildFile_ReleasesEveryPackage(string file)
+    {
+        Repository.CommitOnMain("fix: the build", file);
+
+        AssertReleases(
+            "LouisAgent.A-0.1.1 LouisAgent.B-0.1.1 LouisAgent.C-0.10.1 LouisAgent.C.Evals-0.1.1 LouisAgent.D-0.1.1");
+    }
+
+    /// <summary>
+    /// What no package ships releases nothing, and that is no error: a doc, a test of a package, and a doc the project
+    /// files link without packing it.
+    /// </summary>
+    [TestCase("docs/guide.md")]
+    [TestCase("LouisAgent.A.Tests/ATests.cs")]
+    [TestCase("docs/x.md")]
+    public void AFileNoPackageShips_ReleasesNothing(string file)
+    {
+        Repository.CommitOnMain("feat: not for a package", file);
+
+        AssertReleases("");
+    }
+
+    /// <summary>
+    /// The commit's type says which number moves, read on the branch a merge brought in: a feature or a breaking
+    /// change moves the minor, never to 1.0, and anything else the patch.
+    /// </summary>
+    [TestCase("fix(x): a repair", "0.1.1")]
+    [TestCase("chore: a tidy-up", "0.1.1")]
+    [TestCase("feat: something new", "0.2.0")]
+    [TestCase("feat(x)!: something new that breaks", "0.2.0")]
+    [TestCase("fix!: a repair that breaks", "0.2.0")]
+    public void AMergedCommitsType_ChoosesTheVersion(string message, string version)
+    {
+        Repository.MergeIntoMain(message, "LouisAgent.B/Change.cs");
+
+        AssertReleases($"LouisAgent.B-{version} LouisAgent.D-{version}");
+    }
+
+    /// <summary>
+    /// From 1.0 on the mark of a breaking change isn't read: the type alone chooses, and a new major is a person's tag.
+    /// </summary>
+    [TestCase("feat!: something new that breaks", "1.1.0")]
+    [TestCase("fix!: a repair that breaks", "1.0.1")]
+    public void FromOneOn_ABreakingMarkIsNotRead(string message, string version)
+    {
+        Repository.Tag("LouisAgent.C-1.0.0");
+        Repository.CommitOnMain(message, "LouisAgent.C/Change.cs");
+
+        AssertReleases($"LouisAgent.C-{version}");
+    }
+
+    /// <summary>Each package's version comes from the commits that touch it, not another package's feature.</summary>
+    [Test]
+    public void EachPackage_IsVersionedByItsOwnCommits()
+    {
+        Repository.CommitOnMain("feat(c): something new", "LouisAgent.C/Change.cs");
+        Repository.CommitOnMain("fix(b): a repair", "LouisAgent.B/Change.cs");
+
+        AssertReleases("LouisAgent.B-0.1.1 LouisAgent.C-0.11.0 LouisAgent.D-0.1.1");
+    }
+
+    /// <summary>A package with no tag yet starts at 0.1.0.</summary>
+    [Test]
+    public void ANewPackage_StartsAtItsFirstVersion()
+    {
+        Repository.AddPackage("LouisAgent.E");
+
+        AssertReleases("LouisAgent.E-0.1.0");
+    }
+
+    /// <summary>A package a person tagged on this commit is released by that tag, not a second time.</summary>
+    [Test]
+    public void APackageTaggedOnTheCommit_IsNotReleasedAgain()
+    {
+        Repository.CommitOnMain("feat(c): something new", "LouisAgent.C/Change.cs");
+        Repository.Tag("LouisAgent.C-0.11.0");
+
+        AssertReleases("");
+    }
+
+    /// <summary>With no release tag at all the last releases are unknown, so the run stops and says why.</summary>
+    [Test]
+    public void NoTagAtAll_StopsTheRun()
+    {
+        Repository.CommitOnMain();
+        Repository.RemoveTags();
+
+        var run = Repository.FindReleases(null);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(run.ExitCode, Is.Not.Zero);
+            Assert.That(run.Output, Is.Empty);
+            Assert.That(run.Error, Does.Contain("no LouisAgent.* tag"));
+        });
+    }
+
+    /// <summary>A file a package ships from outside its folder is its source as well.</summary>
+    [Test]
+    public void AFileShippedFromOutsideItsFolder_ReleasesThePackage()
+    {
+        Repository.AddPackage("LouisAgent.Web.Testing");
+        Repository.Tag("LouisAgent.Web.Testing-0.1.0");
+        Repository.CommitOnMain("fix: a recording",
+            "src/tests/engine/LouisAgent.SessionStream.Tests/Fixtures/session-stream.sse");
+
+        AssertReleases("LouisAgent.Web.Testing-0.1.1");
+    }
+
+    /// <summary>Two packages whose names start alike keep their folders and their tags apart.</summary>
+    [TestCase("LouisAgent.C.Evals/Change.cs", "LouisAgent.C.Evals-0.1.1")]
+    [TestCase("LouisAgent.C/Change.cs", "LouisAgent.C-0.10.1")]
+    public void ANameThatStartsAnother_IsAPackageOfItsOwn(string file, string release)
+    {
+        Repository.CommitOnMain("fix: a repair", file);
+
+        AssertReleases(release);
+    }
+
+    /// <summary>A release is newer than its own pre-release, so the next version counts from the release.</summary>
+    [Test]
+    public void ARelease_IsNewerThanItsPreRelease()
+    {
+        Repository.AddPackage("LouisAgent.E");
+        Repository.Tag("LouisAgent.E-0.2.0-beta.1");
+        Repository.Tag("LouisAgent.E-0.2.0");
+        Repository.CommitOnMain("fix(e): a repair", "LouisAgent.E/Change.cs");
+
+        AssertReleases("LouisAgent.E-0.2.1");
+    }
+
+    /// <summary>A package whose newest tag is a pre-release is left for a hand tag, and that is said.</summary>
+    [Test]
+    public void APackageInPreRelease_IsLeftForAHandTag()
+    {
+        Repository.AddPackage("LouisAgent.E");
+        Repository.Tag("LouisAgent.E-0.2.0");
+        Repository.Tag("LouisAgent.E-0.3.0-beta.1");
+        Repository.CommitOnMain("fix(e): a repair", "LouisAgent.E/Change.cs");
+
+        AssertReleases("", "LouisAgent.E is not released: its newest tag, LouisAgent.E-0.3.0-beta.1, is a pre-release");
+    }
+
+    /// <summary>
+    /// A version only goes up: a package with a newer tag on a later commit is not released from this one, and that is
+    /// said.
+    /// </summary>
+    [Test]
+    public void APackageReleasedFromALaterCommit_IsNotReleasedFromThisOne()
+    {
+        Repository.CommitOnMain("fix(a): a repair", "LouisAgent.A/Change.cs");
+        Repository.CommitOnMain("fix(a): another", "LouisAgent.A/Change.cs");
+        Repository.Tag("LouisAgent.A-0.1.1");
+        Repository.StepBack();
+
+        AssertReleases("LouisAgent.B-0.1.1 LouisAgent.D-0.1.1",
+            "LouisAgent.A is not released: its newest tag, LouisAgent.A-0.1.1, is not in this commit's history");
+    }
+
+    /// <summary>
+    /// Runs the finder as a merge does and holds it to exactly these releases, on one line, and to the reason it gives
+    /// for one it leaves out.
+    /// </summary>
+    private void AssertReleases(string releases, string reason = "")
+    {
+        var run = Repository.FindReleases(null);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(run.ExitCode, Is.Zero, run.Error);
+            Assert.That(run.Output, Is.EqualTo(releases.Length == 0 ? "" : $"{releases}\n"));
+            Assert.That(run.Error, Does.Contain(reason));
         });
     }
 }

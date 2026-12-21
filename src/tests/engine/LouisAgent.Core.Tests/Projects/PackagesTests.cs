@@ -45,16 +45,29 @@ public class PackagesTests
     /// <summary>The shared build file a package that holds Sass carries, beside the web projects it serves.</summary>
     private const string FrameworkSassFile = "src/web/FrameworkSass.props";
 
+    /// <summary>The line by which a project says it is a package.</summary>
+    private const string PackageMark = "<IsPackable>true</IsPackable>";
+
+    /// <summary>The script that works out what a merge releases.</summary>
+    private const string ReleaseFinder = ".github/scripts/find-releases.sh";
+
+    /// <summary>The items a package ships without being told to: compiled into its DLL, or its content.</summary>
+    private static readonly string[] ItemsShippedUnasked = ["Compile", "EmbeddedResource", "Content"];
+
+    /// <summary>Every project file under the repository's three roots.</summary>
+    private static IEnumerable<string> ProjectPaths() =>
+        SourceTree.Roots
+            .SelectMany(root => Directory.EnumerateFiles(Path.Combine(TestPaths.RepoRoot, root), "*.csproj",
+                SearchOption.AllDirectories))
+            .Where(file => !file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"));
+
     /// <summary>
-    /// Every project file under the repository's three roots, by its name and its text; a sample the coding agent
-    /// works on may stand twice, so a name is not a key.
+    /// Every project file, by its name and its text; a sample the coding agent works on may stand twice, so a name is
+    /// not a key.
     /// </summary>
     private static List<KeyValuePair<string, string>> ReadProjects() =>
     [
-        .. new[] { "src", "packs", "demos" }
-            .SelectMany(root => Directory.EnumerateFiles(Path.Combine(TestPaths.RepoRoot, root), "*.csproj",
-                SearchOption.AllDirectories))
-            .Where(file => !file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"))
+        .. ProjectPaths()
             .Select(file => KeyValuePair.Create(Path.GetFileNameWithoutExtension(file), File.ReadAllText(file)))
     ];
 
@@ -62,7 +75,7 @@ public class PackagesTests
     [Test]
     public void TheListed_AndNoOther_ArePackable()
     {
-        var packable = ReadProjects().Where(project => project.Value.Contains("<IsPackable>true</IsPackable>"))
+        var packable = ReadProjects().Where(project => project.Value.Contains(PackageMark))
             .Select(project => project.Key);
 
         Assert.That(packable, Is.EquivalentTo(Packages));
@@ -75,8 +88,7 @@ public class PackagesTests
     [Test]
     public void EveryPackage_ReferencesOnlyPackages()
     {
-        var packable = ReadProjects().Where(project => project.Value.Contains("<IsPackable>true</IsPackable>"))
-            .ToList();
+        var packable = ReadProjects().Where(project => project.Value.Contains(PackageMark)).ToList();
         var packages = packable.Select(project => project.Key).ToHashSet(StringComparer.Ordinal);
         var outside = packable
             .SelectMany(project => ProjectFile.Parse(project.Value, project.Key).References)
@@ -140,6 +152,56 @@ public class PackagesTests
             Assert.That(targets, Does.Contain("<MinVerTagPrefix>$(MSBuildProjectName)-</MinVerTagPrefix>"));
             Assert.That(ownPrefix, Is.Empty);
         });
+    }
+
+    /// <summary>
+    /// A package is released when its source changes, so a file it ships from outside its own folder is on the release
+    /// finder's list, and the list names nothing else.
+    /// </summary>
+    [Test]
+    public void EveryFileAPackageShipsFromOutsideItsFolder_CountsAsItsSource()
+    {
+        var shipped = ProjectPaths()
+            .Where(path => File.ReadAllText(path).Contains(PackageMark))
+            .SelectMany(ReadOutsideSources);
+        var listed = File.ReadLines(Path.Combine(TestPaths.RepoRoot, ReleaseFinder))
+            .SkipWhile(line => line != "outside_sources=(").Skip(1)
+            .TakeWhile(line => line != ")")
+            .Select(line => line.Trim().Trim('"'));
+
+        Assert.That(listed, Is.EquivalentTo(shipped),
+            $"outside_sources in {ReleaseFinder} lists each package and the file it ships from outside its folder");
+    }
+
+    /// <summary>
+    /// What a package's project file ships from outside its folder, each as the package's name, a space and the path
+    /// from the repository's root.
+    /// </summary>
+    private static IEnumerable<string> ReadOutsideSources(string path)
+    {
+        string folder = SourceTree.Relative(Path.GetDirectoryName(path)!);
+        return XDocument.Load(path).Descendants()
+            .Where(IsShipped)
+            .SelectMany(item => ((string?)item.Attribute("Include") ?? "")
+                .Split(';', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+            .Select(include => ResolveFrom(folder, include))
+            .Where(source => !source.StartsWith($"{folder}/", StringComparison.Ordinal))
+            .Select(source => $"{Path.GetFileNameWithoutExtension(path)} {source}");
+    }
+
+    /// <summary>Whether a project file's item goes into the package, by its own word or by its kind.</summary>
+    private static bool IsShipped(XElement item) =>
+        ((string?)item.Attribute("Pack") ?? (string?)item.Element("Pack")) is { } pack
+            ? pack.Trim().Equals("true", StringComparison.OrdinalIgnoreCase)
+            : ItemsShippedUnasked.Contains(item.Name.LocalName);
+
+    /// <summary>An item's path from the repository's root.</summary>
+    private static string ResolveFrom(string folder, string include)
+    {
+        // A path built from a property can't be followed here, so it is kept as written, which counts as outside.
+        if (include.Contains("$(")) return include;
+        return SourceTree.Relative(
+            Path.GetFullPath(Path.Combine(TestPaths.RepoRoot, folder, include.Replace('\\', '/'))));
     }
 
     /// <summary>
