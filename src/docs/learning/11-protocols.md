@@ -375,13 +375,16 @@ give it more permissions. The log tells it from a 401 by that code.
 **Failing shut.** A pin that doesn't match refuses the connection. A server marked as carrying a token, with no source
 registered, stops the host at start. A token that would travel over plain http is never sent. A source that throws or
 is slow means nothing leaves, and the wait for it is shorter than the call's own limit, so a call whose token never
-came can't be told it may have run. The model reads the same "not run" words for all of these, and the person finds
-the real reason in the log. Each case was proved with a defect put in by hand, such as a pin that matched whenever .NET
+came is told as not run. The model reads the same "not run" words for all of these, and the person finds the real
+reason in the log. One case is told the other way, on purpose: when a call's or list's own limit runs out during the
+token wait, nothing was sent, but the client gives up before it can say which request it held back, so the call is
+told as one that may have run. The rule is never wrongly "not run". Each case was proved with a defect put in by hand, such as a pin that matched whenever .NET
 saw no policy errors, and watched fail.
 
 **Keeping a secret out of the logs.** A token must never appear in a log, an exception, a model's reason or the audit.
-Three habits hold that. The token's own type prints as nothing but its name. A log line gets the status and the
-error code of a refusal, never a header. And a test seeds a recognisable token and searches every line of a whole run,
+Three habits hold that. The token's own type prints as nothing but its name. A log line gets the status of a
+refusal, and its error code only when RFC 6750 names it, since any other code is the server's own text. It never gets a
+header. And a test seeds a recognisable token and searches every line of a whole run,
 Debug ones too, for it. The pin is the opposite case: it is a hash of a public key, so printing it is fine and useful.
 
 What it costs: a pin changed in the settings takes a restart, and a server that rotates its key without telling you is

@@ -89,8 +89,10 @@ internal sealed class ServerTokenHandler(
         {
             token = await tokens.TokenForAsync(server, stop.Token).AsTask().WaitAsync(stop.Token);
         }
-        catch (Exception) when (!cancellationToken.IsCancellationRequested)
+        catch (Exception)
         {
+            // Every end is a token not given, a stop too: this token holds the connection's limits as well as the
+            // caller, so here they are the same, and the layers above turn the caller's own stop into a cancel.
             // The product's own failure is not kept: its words are the product's, and may hold the token.
             McpCredentialsErrorMessage reason = stop.IsCancellationRequested
                 ? McpCredentialsErrorMessage.TokenSourceTookTooLong

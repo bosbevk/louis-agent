@@ -137,7 +137,7 @@ public class CertificateNotApprovedTests
     /// <summary>What the check throws when a server shows the key of this pin.</summary>
     private static CertificateNotApprovedException NotApproved(string pin)
     {
-        CertificatePin.TryParse(pin, out CertificatePin? seen);
+        Assert.That(CertificatePin.TryParse(pin, out CertificatePin? seen), Is.True);
         return new CertificateNotApprovedException("gate", seen!, Failed);
     }
 }

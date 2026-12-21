@@ -71,7 +71,7 @@ public class StoppedByACheckTests
     /// <summary>The failure of a server whose key wasn't approved.</summary>
     private static CertificateNotApprovedException NotApproved()
     {
-        CertificatePin.TryParse(Seen, out CertificatePin? seen);
+        Assert.That(CertificatePin.TryParse(Seen, out CertificatePin? seen), Is.True);
         return new CertificateNotApprovedException("gate", seen!, Refused);
     }
 

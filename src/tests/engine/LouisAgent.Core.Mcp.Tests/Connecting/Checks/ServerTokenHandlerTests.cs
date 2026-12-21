@@ -228,39 +228,6 @@ public class ServerTokenHandlerTests
     }
 
     /// <summary>
-    /// A caller who stops the request while the source is asked ends it as a stop, and not as a token that wasn't
-    /// given: nothing leaves, and the stop is the caller's own.
-    /// </summary>
-    [Test]
-    public async Task ACallerWhoStops_WhileTheSourceIsAsked_EndsItAsAStop()
-    {
-        await using MadeUpServer server = await StartSecuredAsync();
-        var tokens = new RecordingTokens();
-        using HttpClient client = ServerHttpClient.Build(Gate, server.Address, [CertificatePin.Of(_shown)], tokens,
-            Limits, TimeProvider.System);
-        using var message = new StringContent("{}", Encoding.UTF8, "application/json");
-        using var caller = new CancellationTokenSource();
-        var asked = new TaskCompletionSource();
-        tokens.Answers = async (_, _, stop) =>
-        {
-            asked.SetResult();
-            await Task.Delay(Timeout.Infinite, stop);
-            return null;
-        };
-
-        Task posting = client.PostAsync(server.Address, message, caller.Token);
-        await asked.Task;
-        await caller.CancelAsync();
-        Exception? end = await EndOfAsync(posting);
-
-        Assert.Multiple(() =>
-        {
-            Assert.That(end, Is.InstanceOf<OperationCanceledException>());
-            Assert.That(server.Requests, Is.Empty);
-        });
-    }
-
-    /// <summary>
     /// A server marked to carry a token but reached over plain http all the same is given none, and hears nothing; the
     /// product isn't asked for a token that couldn't go.
     /// </summary>

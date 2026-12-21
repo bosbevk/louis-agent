@@ -171,8 +171,10 @@ initialize, the list, the call, the read, the cancel notice and the goodbye too.
 your program's `IServerTokens` for it, each time, and never keeps it: your program owns where it comes from, and a
 short-lived one is always fresh. It is under the address check so a request to another address is refused before your
 program is asked, and inside the call limit. If your source throws, takes too long, gives none, or gives a token no
-header can carry, or if the address is plain http, nothing is sent. If the caller stops the request while your source
-is asked, it ends as the caller's own stop. A 401 or a 403 ends the request, and your program
+header can carry, or if the address is plain http, nothing is sent. If the request is stopped while your source
+is asked, by the caller or by a limit, nothing is sent, and what your source threw is never kept. The caller's own stop
+still reaches it as a cancel, since the layers above turn it into one; a limit that runs out in that moment is
+told as a call that may have run, because the client gives up before it says which request it held back. A 401 or a 403 ends the request, and your program
 is told once for each refused request through `OnRefused`, so its next token may be fresh. The request is never sent
 again. A 403 is logged with its error code, often `insufficient_scope`, which a fresh token won't cure: that one is for
 your program's permissions to fix. The token never appears in a log, an exception, a reason or the audit record.

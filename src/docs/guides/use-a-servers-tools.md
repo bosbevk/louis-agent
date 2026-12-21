@@ -265,15 +265,18 @@ message names the key. So does a marked server with no `IServerTokens` registere
 
 Your product is waited for no longer than `McpServers:Limits:ConnectTimeout`, 5 seconds by default. The call's own
 limit, `CallTimeout`, 30 by default, must be longer than that, and a host whose call limit isn't stops at the start,
-naming both keys. A source that is slow, throws or gives `null` sends nothing, and the call is told to the agent as
-**not run**.
+naming both keys. A source that throws, takes longer than that or gives `null` sends nothing, and the call is told to
+the agent as **not run**. There is one exception. If the call's or the list's own limit runs out while your source is
+still being asked, nothing is sent either, but the client gives up before it can say which request it held back, so the
+call is told as one that **may or may not have run**. It is never wrongly told as not run.
 
 **A refused token.** A server that doesn't accept the token answers 401 or 403. Either ends the call as **not run**, and
 the call is never sent again, not even with a fresh token. MCP says a server must validate the token and answer an
 invalid one with 401. That it does so before it acts is our reading, so "not run" is only as good as the server, and
 each server's own tests prove it. Your `OnRefused(server)` is called once for each refused request, the goodbye too, so your next `TokenForAsync` can give a fresh token. Then the next call asks again and goes out. At
-listing the server goes silent, with one Warning. The log says the status and the server's error code, and never the
-token.
+listing the server goes silent, with one Warning. The log says the status, and the server's error code when it is one RFC 6750
+names (`invalid_request`, `invalid_token` or `insufficient_scope`). Any other text is the server's own, so the log says
+it gave no code. The token is never in the log.
 
 The two statuses want different help. A 401 usually means the token is old or unknown, and a fresh one cures it. A 403
 whose error code is `insufficient_scope` means the token is good but allows too little, and a fresh token won't change
