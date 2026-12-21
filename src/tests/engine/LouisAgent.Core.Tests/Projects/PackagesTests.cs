@@ -1,3 +1,4 @@
+using System.Xml.Linq;
 using LouisAgent.Core.Tests.Layout.Reading;
 using LouisAgent.Core.Tests.RepeatedNames.Scanning;
 
@@ -26,8 +27,20 @@ public class PackagesTests
         "LouisAgent.Diagrams", "LouisAgent.Diagrams.Engine", "LouisAgent.Packs.Calculator",
         "LouisAgent.Packs.DotNet", "LouisAgent.Packs.Files", "LouisAgent.Packs.Git", "LouisAgent.Packs.Shell",
         "LouisAgent.Packs.Web", "LouisAgent.Testing", "LouisAgent.Web.Testing",
-        "LouisAgent.Abstractions.Testing"
+        "LouisAgent.Abstractions.Testing",
+        "LouisAgent.Evals.Contracts", "LouisAgent.Evals", "LouisAgent.Api.Evals", "LouisAgent.Api.Evals.Testing"
     ];
+
+    /// <summary>
+    /// Each eval package and the only projects it shows its internals to: its own tests, and nobody else.
+    /// </summary>
+    private static readonly Dictionary<string, string[]> EvalFriends = new()
+    {
+        ["LouisAgent.Evals.Contracts"] = [],
+        ["LouisAgent.Evals"] = ["LouisAgent.Evals.Tests", "LouisAgent.Evals.IntegrationTests"],
+        ["LouisAgent.Api.Evals"] = ["LouisAgent.Api.Evals.Tests"],
+        ["LouisAgent.Api.Evals.Testing"] = []
+    };
 
     /// <summary>The shared build file a package that holds Sass carries, beside the web projects it serves.</summary>
     private const string FrameworkSassFile = "src/web/FrameworkSass.props";
@@ -71,6 +84,24 @@ public class PackagesTests
             .Select(reference => reference.ToString());
 
         Assert.That(outside, Is.Empty, "a package references a project that isn't a package, or keeps one private");
+    }
+
+    /// <summary>
+    /// An eval package shows its internals to its own tests only, so a product that takes it can't be named a friend
+    /// by mistake.
+    /// </summary>
+    [Test]
+    public void EachEvalPackage_ShowsItsInternalsOnlyToItsTests()
+    {
+        var projects = ReadProjects().ToDictionary(project => project.Key, project => project.Value);
+
+        foreach (var (package, friends) in EvalFriends)
+        {
+            var shown = XDocument.Parse(projects[package]).Descendants("InternalsVisibleTo")
+                .Select(item => (string?)item.Attribute("Include"));
+
+            Assert.That(shown, Is.EquivalentTo(friends), $"{package} shows its internals to its own tests alone");
+        }
     }
 
     /// <summary>

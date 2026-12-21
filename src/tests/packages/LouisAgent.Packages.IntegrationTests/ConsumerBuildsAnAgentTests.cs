@@ -14,7 +14,7 @@ namespace LouisAgent.Packages.IntegrationTests;
 public class ConsumerBuildsAnAgentTests
 {
     /// <summary>How many packages the framework ships (PackagesTests holds which).</summary>
-    private const int PackageCount = 30;
+    private const int PackageCount = 34;
 
     /// <summary>
     /// What the Consume packages workflow's program prints: its agent's answer, through the fake chat client.
@@ -55,7 +55,7 @@ public class ConsumerBuildsAnAgentTests
     private string _feed = null!;
 
     /// <summary>
-    /// The 30 packed once for the class into a folder of its own, at a version no other run has.
+    /// The 34 packed once for the class into a folder of its own, at a version no other run has.
     /// </summary>
     [OneTimeSetUp]
     public void Pack()
@@ -73,7 +73,7 @@ public class ConsumerBuildsAnAgentTests
     public void Tidy() => Directory.Delete(_root, recursive: true);
 
     /// <summary>
-    /// The 30 pack; a package's framework dependency names the version of the project it referenced, as "this one or
+    /// The 34 pack; a package's framework dependency names the version of the project it referenced, as "this one or
     /// higher"; and a project outside restores the packages from the folder and runs an agent that answers.
     /// </summary>
     [Test]
@@ -82,6 +82,14 @@ public class ConsumerBuildsAnAgentTests
         var packages = Directory.EnumerateFiles(_feed, "*.nupkg").ToList();
         Assert.That(packages, Has.Count.EqualTo(PackageCount));
         Assert.That(ReadDependencyVersion(_feed, "LouisAgent.Web", "LouisAgent.Abstractions"), Is.EqualTo(_version));
+        // Each eval package names its neighbours at this run's version, never the old 0.1.0 on the feed.
+        Assert.That(ReadDependencyVersion(_feed, "LouisAgent.Evals", "LouisAgent.Evals.Contracts"),
+            Is.EqualTo(_version));
+        Assert.That(ReadDependencyVersion(_feed, "LouisAgent.Evals", "LouisAgent.Api.Contracts"),
+            Is.EqualTo(_version));
+        Assert.That(ReadDependencyVersion(_feed, "LouisAgent.Api.Evals", "LouisAgent.Evals"), Is.EqualTo(_version));
+        Assert.That(ReadDependencyVersion(_feed, "LouisAgent.Api.Evals.Testing", "LouisAgent.Api.Evals"),
+            Is.EqualTo(_version));
 
         string consumer = WriteConsumer(_feed);
         string output = RunDotnet(consumer, "run");

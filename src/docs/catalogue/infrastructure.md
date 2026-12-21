@@ -55,11 +55,11 @@ want to know what an agent did.
 
 | Feature | What it does | Where it lives |
 | --- | --- | --- |
-| 30 packages | A project is a package only by saying `IsPackable`: the engine and its libraries (another server's tools over MCP among them), the contracts, the API and accounts, the web and accounts' web, the diagrams, six general packs, the session stream, the sample agent and the three test helpers | `Directory.Build.props`, `Directory.Build.targets` |
+| 34 packages | A project is a package only by saying `IsPackable`: the engine and its libraries (another server's tools over MCP among them), the contracts, the API and accounts, the evals with their contracts and the routes that run them, the web and accounts' web, the diagrams, six general packs, the session stream, the sample agent and the four test helpers | `Directory.Build.props`, `Directory.Build.targets` |
 | One version per package | MinVer reads each package's own tags | `Directory.Build.targets` |
 | A package carries what it needs | A web package brings its Sass and run-time files, so a product outside this repository builds | `Directory.Build.targets` |
 
-Here are the 30 packages one by one, so you can find the one a product needs. A product starts with
+Here are the 34 packages one by one, so you can find the one a product needs. A product starts with
 `LouisAgent.Core` and adds a provider; everything else is added as the product needs it.
 
 | Package | What it holds | Where it lives |
@@ -77,6 +77,9 @@ Here are the 30 packages one by one, so you can find the one a product needs. A 
 | `LouisAgent.SessionStream` | The reader of a chat's event stream, for a client in .NET | `src/engine/` |
 | `LouisAgent.Api` | The HTTP API: chats, the admin, the skills, the site's pages | `src/hosts/` |
 | `LouisAgent.Api.Contracts` | The API's records and the options its JSON is written with | `src/hosts/` |
+| `LouisAgent.Api.Evals` | The eval routes a product's API maps, so someone with the admin key can start, follow, stop and read a run | `src/hosts/` |
+| `LouisAgent.Evals.Contracts` | The shapes of an eval file's runs: the records a run is written and read as, on nothing of ours | `src/evals/` |
+| `LouisAgent.Evals` | The evals engine: it reads an eval file, grades a turn, plays a run and keeps it | `src/evals/` |
 | `LouisAgent.Accounts` | Accounts on ASP.NET Identity and SQL Server | `src/hosts/` |
 | `LouisAgent.Accounts.Contracts` | The accounts' records, for the account pages to read | `src/hosts/` |
 | `LouisAgent.Accounts.Hosting` | The accounts as a part of a web host, with their routes under `/account` | `src/hosts/` |
@@ -94,6 +97,7 @@ Here are the 30 packages one by one, so you can find the one a product needs. A 
 | `LouisAgent.Testing` | The shared fakes and `TestPaths`, for a product's own tests | `src/tests/shared/` |
 | `LouisAgent.Web.Testing` | What a site's component tests need | `src/tests/web/` |
 | `LouisAgent.Abstractions.Testing` | The checks on a product's message enums, which need only the contracts | `src/tests/shared/` |
+| `LouisAgent.Api.Evals.Testing` | The replay of an eval from its recordings in a product's own tests, with no model and no key | `src/tests/hosts/` |
 
 ## Docker and Azure
 

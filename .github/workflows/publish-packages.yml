@@ -1,6 +1,6 @@
 # Publishes the framework's packages to GitHub Packages: a version tag of a package's own name, as
 # LouisAgent.Core-0.1.0, releases that package and no other, one tag per package as OpenTelemetry .NET contrib does.
-# MinVer reads the version from the tag; the 30 packages and their settings are in Directory.Build.props and
+# MinVer reads the version from the tag; the 34 packages and their settings are in Directory.Build.props and
 # PackagesTests. Tags of packages that belong together are pushed together: GitHub starts one run per tag, in no set
 # order, so each run publishes every package tagged on its commit as one batch, and a package already on the feed is
 # skipped, which leaves the later runs for the same commit nothing to do. Its last job proves the engine and the test
