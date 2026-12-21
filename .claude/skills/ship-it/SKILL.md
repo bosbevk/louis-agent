@@ -100,8 +100,8 @@ CI runs on every push to a pull request, on Ubuntu: the build, the formatting of
 the unit tests, then the integration tests. Last it asks that each item named in the commits' scopes or the title has
 a row in `public-work.json`, which `/now` reads; a missing one is added on the branch. A push to a branch with no pull
 request runs nothing, and a merge to `main` runs no CI, only the deploy and *Publish packages*. `main`'s ruleset
-"main: build-and-test is green" requires the `build-and-test` check on every pull request. A red check is the same failure its command shows
-locally.
+"main: build-and-test is green" requires the `build-and-test` check on every pull request. A red check is the same
+failure its command shows locally.
 
 ## The merge, and after
 
@@ -122,16 +122,13 @@ locally.
   its full hash, the plans it answers to, and that it changes nothing. Each replies with its report, and this
   thread saves it in its scratchpad and fixes what they report. A docs-only branch is reviewed
   where it was written.
-- **Code waits for green checks, and docs don't** (Louis's pick, 2026-11-21). A pull request that changes only
-  docs merges on his word once the Docs tests pass locally:
-  `dotnet test src/tests/engine/LouisAgent.Core.Tests --filter "FullyQualifiedName~Docs"`. One that changes
-  anything else waits until CI is green on its last push, about twenty minutes, on "finish unattended" too. The
-  ruleset on `main` now holds the `build-and-test` check for every pull request, so a docs-only one waits for it
-  as well, or is merged with the repository admin's bypass, `gh pr merge --admin`, only on his word for that
-  merge (Louis, 2026-12-21: require it, with his bypass). A plain "merge" while `build-and-test` runs means merge
-  when it is green: wait, then merge, without asking again. The bypass needs him to name it for that merge. Docs
-  are the `.md` files and the pictures in a `diagrams/` folder. A file under `prompts/` is not a doc, since the
-  model reads it. `git diff --name-only origin/main...HEAD` shows which kind a branch is. A line in
+- **Every pull request waits for green `build-and-test`** (the ruleset on `main`, Louis, 2026-12-21: require it,
+  with his bypass). A docs-only one still has its Docs tests run locally first:
+  `dotnet test src/tests/engine/LouisAgent.Core.Tests --filter "FullyQualifiedName~Docs"`. CI takes about twenty
+  minutes, and the merge waits for it on "finish unattended" too. Only the repository admin's bypass,
+  `gh pr merge --admin`, skips the wait, and only when Louis names it for that merge. A plain "merge" while
+  `build-and-test` runs means merge when it is green: wait, then merge, without asking again. Docs are the `.md`
+  files and the pictures in a `diagrams/` folder. A file under `prompts/` is not a doc, since the model reads it. `git diff --name-only origin/main...HEAD` shows which kind a branch is. A line in
   `louis-agent-solution.sln` that only lists docs, such as a skill's files, counts as docs for who reviews it,
   and the merge still waits for green checks, since CI builds that file (Louis's pick, 2026-11-29).
 - **The deploy follows the merge at once.** Wait for it to land. Where the change is one a visitor sees, look at
@@ -152,13 +149,16 @@ nothing for it. What it does is watch. How the run chooses, what stops it and ho
    may take a moment to appear.
 2. **Watch it to its end** with `gh run watch <id>`.
 3. **Give Louis its link and what it released.** The `find` job's log lists the releases on one line, under
-   "Releases:". A merge
-   that changes no package ends the run at `find`, with every later job skipped: say so in one line.
-4. **A red run is put right by the guide's *Put a red run right*,** never by undoing the merge, deleting a tag or
-   tagging by hand to get round it. A red `consume` means the packages are on the feed but don't work from outside:
-   it needs a fix that changes the package, by a pull request, and that merge releases the next version (a
-   docs-only merge releases nothing). To "undo it", offer that fix, or a revert pull request, and wait for his pick.
-   The guide's recovery for a run older than 30 days tags by hand: allowed, on his word like any hand tag.
+   "Releases:". A merge that changes no package ends the run at `find`, with every later job skipped: say so in one
+   line.
+4. **A red run is put right by the guide's *Put a red run right*.** Never undo the merge, delete a tag or tag by hand
+   to get round a run. Where the guide's recovery itself tags by hand (a release the `tag` job didn't reach, a run
+   older than 30 days) or deletes a refused tag, do exactly that, on his word. A red `consume` means the packages
+   are on the feed but don't work from outside. Read its log first, then one of three: the feed or the runner failed,
+   so *Re-run failed jobs*, which only reads and needs no word of his; the check is wrong, so fix the workflow by a pull request and prove it with a hand run of
+   *Consume packages*; the package is broken, so change it in a pull request, and its merge releases the next version
+   (a docs-only merge releases nothing). A published version stays on the feed: a revert pull request too only
+   releases a next one. To "undo it", offer the fix or a revert pull request, and wait for his pick.
 5. **A hand tag stays a push, and needs his word.** A pre-release (`0.4.0-beta.1`), the first `1.0`, or a package a
    merge holds is released by tagging the commit, as the guide's *Release by hand* says. Tag the commit by its hash,
    push three tags or fewer in a command, and watch that run the same way.
