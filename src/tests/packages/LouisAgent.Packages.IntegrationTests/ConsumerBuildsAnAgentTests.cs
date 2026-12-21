@@ -184,30 +184,11 @@ public class ConsumerBuildsAnAgentTests
         new XElement("Project", new XAttribute("Sdk", "Microsoft.NET.Sdk"), properties, references)
             .Save(Path.Combine(project, "Consumer.csproj"));
 
-        File.WriteAllText(Path.Combine(project, "Program.cs"), ReadWorkflowProgram());
+        // The program the workflow writes to check a release from outside, so it is built against today's code too.
+        var workflowFiles = ReadWorkflowFiles("consume");
+        Assert.That(workflowFiles, Does.ContainKey("Program.cs"), "the workflow writes no Program.cs");
+        File.WriteAllText(Path.Combine(project, "Program.cs"), workflowFiles["Program.cs"]);
         return project;
-    }
-
-    /// <summary>
-    /// The program the Consume packages workflow writes to check a release from outside, read from its file, so that
-    /// program is built against today's code on every pull request and can't fall behind it.
-    /// </summary>
-    private static string ReadWorkflowProgram()
-    {
-        string[] lines = File.ReadAllLines(Path.Combine(TestPaths.RepoRoot, ".github/workflows/consume-packages.yml"));
-
-        // The program is the shell's heredoc: the lines after the one that starts it, up to its closing word.
-        int start = Array.FindIndex(lines, line => line.Trim() == "cat > Program.cs <<'EOF'") + 1;
-        Assert.That(start, Is.Positive, "the workflow writes no Program.cs");
-        int end = Array.FindIndex(lines, start, line => line.Trim() == "EOF");
-        Assert.That(end, Is.GreaterThan(start), "the workflow's Program.cs has no closing EOF");
-        string[] program = lines[start..end];
-        var written = program.Where(line => line.Trim().Length > 0).ToList();
-        Assert.That(written, Is.Not.Empty, "the workflow's Program.cs is empty");
-
-        // Takes the smallest indent of the program's lines off every line, and leaves a blank line empty.
-        int indent = written.Min(line => line.Length - line.TrimStart().Length);
-        return string.Join('\n', program.Select(line => line.Length > indent ? line[indent..] : ""));
     }
 
     /// <summary>

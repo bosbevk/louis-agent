@@ -20,6 +20,16 @@ public class PackedFramework
     /// </summary>
     private const int VersionLength = 28;
 
+    /// <summary>The workflow that checks a release from the feed, whose jobs write the projects the tests build.</summary>
+    private static readonly string ConsumeWorkflow =
+        Path.Combine(TestPaths.RepoRoot, ".github/workflows/consume-packages.yml");
+
+    /// <summary>
+    /// How a line that writes one of a job's files ends: a quoted heredoc's word, or a bare one, whose file has holes
+    /// the shell fills.
+    /// </summary>
+    private static readonly string[] HeredocWords = [" <<'EOF'", " <<EOF"];
+
     /// <summary>The run's own folder, the feed and the consumers in it.</summary>
     public static string Root { get; private set; } = null!;
 
@@ -63,6 +73,63 @@ public class PackedFramework
                 .Where(library => library.Value.GetProperty("type").GetString() == "package")
                 .Select(library => library.Name)
         ];
+    }
+
+    /// <summary>
+    /// The files a job of the Consume packages workflow writes, by their paths, read from its heredocs, so a project a
+    /// test builds against today's code is the one that job restores from the feed and can't fall behind it.
+    /// </summary>
+    public static IReadOnlyDictionary<string, string> ReadWorkflowFiles(string job)
+    {
+        string[] lines = ReadJobLines(job);
+        var files = new Dictionary<string, string>();
+        for (int at = 0; at < lines.Length; at++)
+        {
+            string? file = WrittenFile(lines[at]);
+            if (file is null) continue;
+
+            // The file is the lines after the one that starts it, up to its closing word.
+            int end = Array.FindIndex(lines, at + 1, line => line.Trim() == "EOF");
+            Assert.That(end, Is.GreaterThan(at + 1), $"the workflow's {file} has no closing EOF, or no lines");
+            files[file] = Dedented(lines[(at + 1)..end]);
+            at = end;
+        }
+
+        Assert.That(files, Is.Not.Empty, $"the workflow's {job} job writes no file");
+        return files;
+    }
+
+    /// <summary>A job's lines as written: the ones under its two-space key, up to the next job's.</summary>
+    private static string[] ReadJobLines(string job)
+    {
+        string[] lines =
+        [
+            .. File.ReadAllLines(ConsumeWorkflow).SkipWhile(line => line != $"  {job}:")
+                .Skip(1).TakeWhile(line => !IsJobKey(line))
+        ];
+        Assert.That(lines, Is.Not.Empty, $"the workflow has no {job} job");
+        return lines;
+    }
+
+    /// <summary>A job's own key line: indented two spaces under <c>jobs:</c>, and no deeper.</summary>
+    private static bool IsJobKey(string line) =>
+        line.StartsWith("  ") && !line.StartsWith("   ") && line.Trim() != "";
+
+    /// <summary>The file a line writes, as <c>cat > Night.cs &lt;&lt;'EOF'</c> writes Night.cs, or none.</summary>
+    private static string? WrittenFile(string line)
+    {
+        const string start = "cat > ";
+        string trimmed = line.Trim();
+        string? word = HeredocWords.FirstOrDefault(trimmed.EndsWith);
+        return trimmed.StartsWith(start) && word is not null ? trimmed[start.Length..^word.Length] : null;
+    }
+
+    /// <summary>The lines with their shared indent taken off, a blank one left empty, joined as one text.</summary>
+    private static string Dedented(string[] lines)
+    {
+        var written = lines.Where(line => line.Trim().Length > 0).ToList();
+        int indent = written.Min(line => line.Length - line.TrimStart().Length);
+        return string.Join('\n', lines.Select(line => line.Length > indent ? line[indent..] : ""));
     }
 
     /// <summary>A nuget.config that knows only the folder of packages and nuget.org.</summary>

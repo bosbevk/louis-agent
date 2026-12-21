@@ -4,8 +4,8 @@
 # PackagesTests. Tags of packages that belong together are pushed together: GitHub starts one run per tag, in no set
 # order, so each run publishes every package tagged on its commit as one batch, and a package already on the feed is
 # skipped, which leaves the later runs for the same commit nothing to do. Its last job proves the engine and the test
-# helpers from outside, at the versions that stand after the release. The how-to is
-# src/docs/guides/publish-the-framework.md.
+# helpers from outside, at the versions that stand after the release, and the eval packages with them once their pair
+# is released. The how-to is src/docs/guides/publish-the-framework.md.
 name: Publish packages
 
 on:
@@ -61,6 +61,8 @@ jobs:
     outputs:
       core-version: ${{ steps.versions.outputs.core }}
       testing-version: ${{ steps.versions.outputs.testing }}
+      evals-version: ${{ steps.versions.outputs.evals }}
+      evals-testing-version: ${{ steps.versions.outputs.evals-testing }}
     steps:
       # The whole history, since MinVer finds a package's version in its tags. The token is not kept in the checkout's
       # config: the later steps use only local git, and the feed calls pass the token themselves.
@@ -114,16 +116,10 @@ jobs:
             exit 1
           fi
 
-      # To this account's feed with the run's own token. The symbols stay out: GitHub Packages takes the package only.
-      - name: Push them to GitHub Packages
-        env:
-          TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          dotnet nuget push "out/*.nupkg" --source https://nuget.pkg.github.com/bosbevk/index.json \
-            --api-key "$TOKEN" --skip-duplicate --no-symbols
-
-      # The engine's and the test helpers' versions as they now stand, from local git alone: each one's tag on this
-      # commit when the batch holds it, or else its newest tag on the history before it.
+      # The versions as they will stand, from local git alone: each one's tag on this commit when the batch holds it, or
+      # else its newest tag on the history before it. The eval routes and the replay helper are a pair the check takes
+      # whole: the old design's routes at 0.1.0 are no half of it, so before the replay helper's first tag neither
+      # goes, and once either of the two is tagged, a release without the other stops here, before anything is pushed.
       - name: Name the versions the check restores
         id: versions
         run: |
@@ -133,9 +129,31 @@ jobs:
           }
           echo "core=$(newest LouisAgent.Core)" >> "$GITHUB_OUTPUT"
           echo "testing=$(newest LouisAgent.Testing)" >> "$GITHUB_OUTPUT"
+          evals=$(newest LouisAgent.Api.Evals)
+          evals_testing=$(newest LouisAgent.Api.Evals.Testing)
+          if [ "$evals" = "0.1.0" ]; then
+            evals=""
+          fi
+          if [ -z "$evals" ] && [ -z "$evals_testing" ]; then
+            echo "No eval pair is released yet, so the check restores the engine alone."
+          elif [ -z "$evals" ] || [ -z "$evals_testing" ]; then
+            echo "::error::LouisAgent.Api.Evals (${evals:-none}) and LouisAgent.Api.Evals.Testing (${evals_testing:-none}) are a pair: tag them together."
+            exit 1
+          fi
+          echo "evals=$evals" >> "$GITHUB_OUTPUT"
+          echo "evals-testing=$evals_testing" >> "$GITHUB_OUTPUT"
+
+      # To this account's feed with the run's own token. The symbols stay out: GitHub Packages takes the package only.
+      - name: Push them to GitHub Packages
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          dotnet nuget push "out/*.nupkg" --source https://nuget.pkg.github.com/bosbevk/index.json \
+            --api-key "$TOKEN" --skip-duplicate --no-symbols
 
   # A project outside restores the engine and the test helpers from the feed and runs an agent, once the publish has
-  # passed. It may only read: the Consume packages check, with both versions passed as inputs.
+  # passed, and with the eval pair, when one stands, records and replays an eval. It may only read: the Consume
+  # packages check, with the versions passed as inputs, the eval pair empty before its first release.
   consume:
     needs: publish
     permissions:
@@ -145,3 +163,5 @@ jobs:
     with:
       version: ${{ needs.publish.outputs.core-version }}
       testing-version: ${{ needs.publish.outputs.testing-version }}
+      evals-version: ${{ needs.publish.outputs.evals-version }}
+      evals-testing-version: ${{ needs.publish.outputs.evals-testing-version }}

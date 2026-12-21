@@ -213,4 +213,54 @@ public class PublishWorkflowTests
             Assert.That(publish, Has.Some.Contains("--merged HEAD --sort=-v:refname"), "or the newest before it");
         });
     }
+
+    /// <summary>
+    /// The eval routes' and the replay helper's versions are named as the engine's are, and handed to the check as a
+    /// pair, which may only read.
+    /// </summary>
+    [Test]
+    public void TheEvalPair_IsNamed_AndHandedToTheCheck()
+    {
+        var publish = JobLines("publish");
+        var consume = JobLines("consume");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(publish, Does.Contain("evals=$(newest LouisAgent.Api.Evals)"));
+            Assert.That(publish, Does.Contain("evals_testing=$(newest LouisAgent.Api.Evals.Testing)"));
+            Assert.That(publish, Does.Contain("echo \"evals=$evals\" >> \"$GITHUB_OUTPUT\"")
+                .And.Contain("echo \"evals-testing=$evals_testing\" >> \"$GITHUB_OUTPUT\""));
+            Assert.That(publish, Does.Contain("evals-version: ${{ steps.versions.outputs.evals }}"));
+            Assert.That(publish, Does.Contain("evals-testing-version: ${{ steps.versions.outputs.evals-testing }}"));
+            Assert.That(consume, Does.Contain("evals-version: ${{ needs.publish.outputs.evals-version }}"));
+            Assert.That(consume, Does.Contain(
+                "evals-testing-version: ${{ needs.publish.outputs.evals-testing-version }}"));
+        });
+    }
+
+    /// <summary>
+    /// Before the replay helper's first tag neither eval version goes, the old design's routes at 0.1.0 being no half
+    /// of the pair; once one of the two is tagged on this commit or before it, a release without the other stops
+    /// before anything is pushed.
+    /// </summary>
+    [Test]
+    public void AHalfPair_StopsTheRelease_BeforeThePush()
+    {
+        var lines = Lines();
+        int old = lines.IndexOf("if [ \"$evals\" = \"0.1.0\" ]; then");
+        int neither = lines.IndexOf("if [ -z \"$evals\" ] && [ -z \"$evals_testing\" ]; then");
+        int half = lines.IndexOf("elif [ -z \"$evals\" ] || [ -z \"$evals_testing\" ]; then");
+        int named = lines.IndexOf("- name: Name the versions the check restores");
+        int push = lines.IndexOf("- name: Push them to GitHub Packages");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(old, Is.Positive.And.LessThan(neither), "the old routes are set aside first");
+            Assert.That(lines.ElementAtOrDefault(old + 1), Is.EqualTo("evals=\"\""), "as no version");
+            Assert.That(neither, Is.Positive.And.LessThan(half), "neither is let through");
+            Assert.That(lines.ElementAtOrDefault(half + 1), Does.Contain("::error::LouisAgent.Api.Evals"));
+            Assert.That(lines.ElementAtOrDefault(half + 2), Is.EqualTo("exit 1"), "a half pair fails the run");
+            Assert.That(named, Is.Positive.And.LessThan(push), "the versions are named before the push");
+        });
+    }
 }
