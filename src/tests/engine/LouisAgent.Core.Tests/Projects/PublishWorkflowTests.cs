@@ -1,9 +1,11 @@
+using YamlDotNet.RepresentationModel;
+
 namespace LouisAgent.Core.Tests.Projects;
 
 /// <summary>
-/// The workflow that publishes the framework's packages. A version tag starts it and nothing else does; it sees the
-/// history MinVer needs, packs the projects the commit's tags name and never the whole solution, and pushes to GitHub
-/// Packages with the run's own token.
+/// The workflow that publishes the framework's packages. A version tag starts it and nothing else does; a first job
+/// that only reads says what it releases, it sees the history MinVer needs, packs the projects the commit's tags name
+/// and never the whole solution, and pushes to GitHub Packages with the run's own token.
 /// </summary>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0057-regex-is-the-last-option.md">ADR 0057: regex is the last option</seealso>
 public class PublishWorkflowTests
@@ -17,6 +19,91 @@ public class PublishWorkflowTests
 
     /// <summary>Its lines, trimmed.</summary>
     private static List<string> ReadLines() => [.. ReadRawLines().Select(line => line.Trim())];
+
+    /// <summary>The permissions of a job that may only read the code.</summary>
+    private static readonly Dictionary<string, string> ReadOnly = new() { ["contents"] = "read" };
+
+    /// <summary>
+    /// A first job, which may only read, runs the finder over the whole history and hands on its one line of
+    /// releases; the audit coverage and the publish wait for it, and run only when that line names something.
+    /// </summary>
+    [Test]
+    public void TheFindJob_RunsFirst_AndOnlyReads()
+    {
+        var find = Job("find");
+        var checkout = Steps(find).FirstOrDefault(IsCheckout);
+        string run = string.Join("\n", Steps(find).Select(step => Text(step, "run") ?? ""));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(Texts(Child(find, "needs")), Is.Empty, "it waits for no job");
+            Assert.That(Pairs(Child(find, "permissions")), Is.EqualTo(ReadOnly), "it may only read the code");
+            Assert.That(Text(checkout, "with", "fetch-depth"), Is.EqualTo("0"), "it sees the whole history");
+            Assert.That(Text(checkout, "with", "persist-credentials"), Is.EqualTo("false"));
+            Assert.That(run, Does.Contain("$(bash .github/scripts/find-releases.sh"), "it runs the finder by bash");
+            Assert.That(run, Does.Contain("echo \"releases=$releases\" >> \"$GITHUB_OUTPUT\""), "as one line");
+            Assert.That(Text(find, "outputs", "releases"), Is.EqualTo("${{ steps.releases.outputs.releases }}"));
+            foreach (string job in new[] { "audit-coverage", "publish" })
+            {
+                Assert.That(Texts(Child(Job(job), "needs")), Does.Contain("find"), $"{job} waits for it");
+                Assert.That(Text(Job(job), "if"), Is.EqualTo("needs.find.outputs.releases != ''"),
+                    $"{job} runs only when there is something to release");
+            }
+        });
+    }
+
+    /// <summary>The workflow as YAML; an empty map when the file isn't there, so each test fails on what it holds.</summary>
+    private static YamlMappingNode ReadWorkflow()
+    {
+        if (!File.Exists(WorkflowPath)) return new YamlMappingNode();
+        var stream = new YamlStream();
+        using var reader = new StringReader(File.ReadAllText(WorkflowPath));
+        stream.Load(reader);
+        return stream.Documents[0].RootNode as YamlMappingNode ?? new YamlMappingNode();
+    }
+
+    /// <summary>A job of the workflow, or none.</summary>
+    private static YamlNode? Job(string name) => Child(ReadWorkflow(), "jobs", name);
+
+    /// <summary>The node down this path of keys, or none where a key is missing.</summary>
+    private static YamlNode? Child(YamlNode? node, params string[] keys)
+    {
+        foreach (string key in keys)
+        {
+            if (node is not YamlMappingNode map || !map.Children.TryGetValue(new YamlScalarNode(key), out node))
+                return null;
+        }
+
+        return node;
+    }
+
+    /// <summary>The text down this path of keys, or none.</summary>
+    private static string? Text(YamlNode? node, params string[] keys) => (Child(node, keys) as YamlScalarNode)?.Value;
+
+    /// <summary>The texts of a list, or the one text a key holds alone, as <c>needs: find</c> does.</summary>
+    private static List<string> Texts(YamlNode? node) => node switch
+    {
+        YamlSequenceNode list => [.. list.Children.Select(item => Text(item) ?? "")],
+        YamlScalarNode one => [one.Value ?? ""],
+        _ => []
+    };
+
+    /// <summary>A map's keys and their texts, as a job's permissions are.</summary>
+    private static Dictionary<string, string> Pairs(YamlNode? node) => node is YamlMappingNode map
+        ? map.Children.ToDictionary(pair => Text(pair.Key) ?? "", pair => Text(pair.Value) ?? "")
+        : [];
+
+    /// <summary>A job's steps; a job that calls another workflow has none.</summary>
+    private static IEnumerable<YamlMappingNode> Steps(YamlNode? job) =>
+        (Child(job, "steps") as YamlSequenceNode)?.Children.OfType<YamlMappingNode>() ?? [];
+
+    /// <summary>Every step of every job.</summary>
+    private static IEnumerable<YamlMappingNode> AllSteps() =>
+        (Child(ReadWorkflow(), "jobs") as YamlMappingNode)?.Children.Values.SelectMany(Steps) ?? [];
+
+    /// <summary>A step that checks the repository out.</summary>
+    private static bool IsCheckout(YamlNode step) =>
+        Text(step, "uses")?.StartsWith("actions/checkout", StringComparison.Ordinal) == true;
 
     /// <summary>A package's tag starts it, and no branch, pull request or button does.</summary>
     [Test]
@@ -126,7 +213,7 @@ public class PublishWorkflowTests
             Assert.That(publish, Does.Contain("packages: write"));
             Assert.That(coverageJob, Has.Some.StartsWith("dotnet test").And.Some.Contains("Category="));
             Assert.That(coverageJob, Has.None.Contains("packages:").And.None.Contains("continue-on-error"));
-            Assert.That(publish, Does.Contain("needs: audit-coverage"));
+            Assert.That(Texts(Child(Job("publish"), "needs")), Does.Contain("audit-coverage"));
             Assert.That(publish, Has.None.StartsWith("dotnet test"));
         });
     }
@@ -137,16 +224,10 @@ public class PublishWorkflowTests
     [Test]
     public void EveryCheckout_KeepsNoCredentials()
     {
-        var lines = ReadLines();
-        var checkouts = lines.Select((line, index) => (line, index))
-            .Where(item => item.line.Contains("actions/checkout")).ToList();
+        var checkouts = AllSteps().Where(IsCheckout).ToList();
 
-        Assert.That(checkouts, Has.Count.EqualTo(2));
-        foreach (var (_, index) in checkouts)
-        {
-            var step = lines.Skip(index + 1).TakeWhile(line => !line.StartsWith("- ")).ToList();
-            Assert.That(step, Does.Contain("persist-credentials: false"));
-        }
+        Assert.That(checkouts, Has.Count.EqualTo(3), "the finder's, the audit coverage's and the publish's");
+        Assert.That(checkouts.Select(step => Text(step, "with", "persist-credentials")), Has.All.EqualTo("false"));
     }
 
     /// <summary>A job's trimmed lines: the ones under its two-space key, up to the next job's.</summary>

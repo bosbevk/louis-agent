@@ -23,12 +23,37 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # What this run releases, before anything else, in a job that may only read: the release tags on this commit, as
+  # one line. The script stops the run when origin/main doesn't hold the commit, so a tag on a branch nobody merged
+  # publishes nothing, and when a tag isn't a release's name. An empty line skips every job after it. The whole
+  # history is fetched, origin/main with it.
+  find:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      releases: ${{ steps.releases.outputs.releases }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Find what this run releases
+        id: releases
+        run: |
+          releases=$(bash .github/scripts/find-releases.sh --tags)
+          echo "Releases: ${releases:-none}"
+          echo "releases=$releases" >> "$GITHUB_OUTPUT"
+
   # Every host's audit coverage before anything is packed: each host's own fixture proves that a tool call
   # leaves its record naming the caller the host let in. It runs the whole solution's tests of that category, so a
   # new host's fixture is included with no list to keep, the orchestrator demo's too. A failing test fails the job, and
   # the publish job, which waits for it, never starts. The whole history is fetched since MinVer reads the tags when
   # the solution builds.
   audit-coverage:
+    needs: find
+    if: needs.find.outputs.releases != ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -53,7 +78,8 @@ jobs:
 
   # Packs what the commit's tags name and pushes it, once the audit coverage has passed.
   publish:
-    needs: audit-coverage
+    needs: [ find, audit-coverage ]
+    if: needs.find.outputs.releases != ''
     runs-on: ubuntu-latest
     permissions:
       contents: read
