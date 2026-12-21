@@ -1,4 +1,4 @@
-namespace LouisAgent.Core.IntegrationTests.Projects;
+namespace LouisAgent.Core.IntegrationTests.Projects.Publishing;
 
 /// <summary>
 /// The script that tags a commit with what the publish workflow put on the feed. It makes a missing tag, leaves one
@@ -157,7 +157,9 @@ public class TagReleasesTests
         });
     }
 
-    /// <summary>An annotated tag for another commit, or one GitHub won't read, stops the run as a plain one does.</summary>
+    /// <summary>
+    /// An annotated tag for another commit, or one GitHub won't read, stops the run as a plain one does.
+    /// </summary>
     [TestCase(200, $"{First} is on {OtherCommit}")]
     [TestCase(404, "HTTP 404")]
     public void AnAnnotatedTagNotOnTheCommit_StopsTheRun(int status, string reason)
@@ -175,7 +177,7 @@ public class TagReleasesTests
         });
     }
 
-    /// <summary>With no releases handed to it, it stops, since a run with nothing to release never gets this far.</summary>
+    /// <summary>With no releases handed to it, it stops: a run with nothing to release never gets this far.</summary>
     [Test]
     public void NoReleases_StopTheRun()
     {

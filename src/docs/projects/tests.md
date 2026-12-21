@@ -311,15 +311,38 @@ The release scripts themselves run for real, in `src/tests/engine/LouisAgent.Cor
 bash does in GitHub's runner. `FindReleasesTests` runs the finder, which says what a merge releases and each package's
 next version, in a throwaway git repository that `ReleaseRepository` lays out like the framework's: a few packages,
 their release tags and an `origin/main`. The repository has a git config of its own and reads none of the
-machine's, and it goes with the test. The finder is also held to releasing nothing from a commit `origin/main`
-doesn't hold, and nothing under a tag that isn't a release's name, one that a shell would read as more than text
-included. `TagReleasesTests` runs the script that tags a commit against `StandInGitHub`, a stand-in `gh` first on the
-`PATH`. It answers what a test sets, writes down each request, and ends as the real one does: a refusal fails with its
-status, and a request with no answer fails with nothing, as when GitHub can't be reached. So the tests hold that a
-missing tag is made, a tag already on the commit is left alone, a tag on another commit is never moved, and any
-answer the script can't read stops the run. `FeedCheckTests` runs the publish workflow's own step, the check that no
-version is on the feed already without its tag: it reads the step's script out of the workflow and runs it, so the test
-can't drift from what GitHub runs.
+machine's, and it goes with the test.
+
+A few of those packages are built on one another, since that is where a release goes wrong quietly. When one changes,
+the tests hold that every package built on it is released too, one that was tagged after the change included, because
+its version on the feed still points at the older neighbour. When one is in pre-release or was released from a later
+commit, they hold that everything built on it is left alone and that the finder says which package holds it. And a
+tag put by hand on a package whose changed neighbour has no tag stops the run, naming the neighbour. The finder is
+also held to releasing nothing from a commit `origin/main` doesn't hold, even when a tag called `origin/main` sits on
+that commit, and nothing under a tag that isn't a release's name, one that a shell would read as more than text
+included.
+
+The publish job's own tests are in the `Publishing/` folder beside it. Three of them run steps of the workflow itself:
+`WorkflowStep` reads the step's script out of the workflow and the test runs that, so it can't drift from what GitHub
+runs. `TagCheckoutTests` runs the step that tags the run's own checkout, in the same kind of throwaway repository, and
+holds that the commit ends with exactly the tags the finder listed. A tag somebody added since is taken out of the
+checkout, so it isn't packed. `VersionsToCheckTests` runs the step that names the versions the check from outside
+restores, and holds that a release is newer than its own pre-release, so the check never gets the beta of a version
+that is out.
+
+`FeedCheckTests` runs the step that looks for each version on the feed before the push. A version that is there already
+has to come from this very commit, which the step reads in the package itself. One from another commit stops the run
+and is named with that commit, and so does one that can't be downloaded or names no commit. The tests also hold that
+the feed's token is in nothing the step writes. `TagReleasesTests` runs the script that tags the commit after the push:
+a missing tag is made, a tag already on the commit is left alone, a tag on another commit is never moved, and any
+answer the script can't read stops the run.
+
+Both reach GitHub through `StandInGitHub`, which puts a `gh` and a `curl` of its own before the machine's, so no test
+leaves the machine. They answer what a test sets, write down each request, and end as the real ones do: a refusal
+fails with its status, a request with no answer fails, and a download without the token is refused, or with the token
+among curl's arguments, where every process could read it. The packages it hands out are real zip files. The step
+opens them with `unzip`, which GitHub's runner has. Git Bash on Windows has none, so there the stand-in gives the step
+the package's text instead, and the real `unzip` is tried on CI alone.
 
 `PackagesTests` also holds a rule for release. A package is released when its source changes, so a file it ships from
 outside its own folder must be on the finder's `outside_sources` list, and the list may name nothing else. The test

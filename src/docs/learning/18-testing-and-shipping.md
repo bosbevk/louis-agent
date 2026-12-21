@@ -2456,8 +2456,9 @@ only reads; then the push; then the tag. And every step can run twice with the s
 there, the tag job skips a tag already on its commit and never moves one on another, so "re-run the failed jobs" is the
 whole recovery. This is the Idempotent Receiver pattern, and retry beats an undo when the steps are safe to repeat,
 which Microsoft's Compensating Transaction page also says. One hole a re-run alone can't close is covered by a guard:
-a later run that finds a version on the feed with no tag stops, naming it, and the guide says the order to put it
-right in. The guard runs on a first attempt only, so the order, the earlier run first, matters.
+before the push, on every attempt, the run asks the feed for each version it is about to push and reads the commit the
+package was built from. A version built from another commit stops the run, naming it, and the guide says the order to
+put it right in. Because the guard asks the package and not the tags, a re-run can't slip past it.
 
 **Least privilege for the write token.** The run's own token is the only key, and nothing is stored. The `find` job may
 only read, the `publish` job alone may write packages, and the `tag` job alone may write the repository. It fetches one
@@ -2479,6 +2480,16 @@ ones. Each seeded wrong version turned a test red: the main check removed, a loo
 read as "the tag is there", `contents: write` on the publish job, the tag job not waiting for the publish, and the
 find job's condition removed. The last of those are the part a reviewer should read with care, since each is one line in
 a workflow file.
+
+**What the review caught: release a graph from the bottom up.** The first release the finder made put `LouisAgent.Core`
+and `LouisAgent.Api` at 0.3.0 on the feed, and both ask for `LouisAgent.SessionStream` 0.2.0. That version lacks a
+property the new code uses, because SessionStream had changed too and was never tagged: a dependent with no commits of
+its own was simply not released. A product restoring Core 0.3.0 would have got a package that doesn't build against its
+own dependency. A package's dependencies are pinned to versions, so a package is only as good as the newest version of
+everything below it. The release has to go from the bottom of the graph up: a change released in a dependency pulls a
+new version of every package built on it, even one with no commit of its own, and a hand tag on a package whose
+changed dependency is not in the list stops the run, naming it. The same review made the feed guard ask each version's own commit, kept a refused
+tag from blocking its package, and made the publish step push exactly the list `find` made.
 
 ---
 [Learning write-ups](README.md) · [Goal](../GOAL.md) · [Plans](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/plans/CL15-engine-identities-packs.md), [CL19](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/plans/CL19-config-by-place.md) · [Deploying to Azure](../guides/deploy-the-sites.md) ·

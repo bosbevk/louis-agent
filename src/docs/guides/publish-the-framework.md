@@ -24,10 +24,10 @@ them on its own enums. `LouisAgent.Testing` and `LouisAgent.Web.Testing` hold th
 `LouisAgent.Api.Evals.Testing`, holds `EvalReplay`, which replays a product's eval from its recordings in the
 product's own tests ([Run an eval](run-an-eval.md#in-a-product-outside-this-repository)).
 
-The four eval packages are `LouisAgent.Evals` and `LouisAgent.Api.Evals` at 0.2.0, and
-`LouisAgent.Evals.Contracts` and `LouisAgent.Api.Evals.Testing` at 0.1.0. A 0.1.0 of `LouisAgent.Evals` and
-`LouisAgent.Api.Evals` is also on the feed, from the design before ADR 0134, and the 0.2.0 tags put the current one
-above it.
+The four eval packages are `LouisAgent.Evals`, `LouisAgent.Api.Evals`, `LouisAgent.Evals.Contracts` and
+`LouisAgent.Api.Evals.Testing`. The feed holds their versions, including older ones of `LouisAgent.Evals` and
+`LouisAgent.Api.Evals` from the design before ADR 0134, so read a current version from the feed or the newest tag, not
+from a doc.
 
 ## A merge is the release
 
@@ -44,7 +44,8 @@ The first job, `find`, may only read. It runs `.github/scripts/find-releases.sh`
 release names such as `LouisAgent.Core-0.3.1`, or with nothing. A merge that changes no package ends the run there,
 and every job after `find` is skipped. Otherwise the hosts' audit coverage runs next, in a job of its own, and fails
 if no such test ran. Then the `publish` job tags its own checkout with the names, so that the build reads them as it
-reads a person's tag, and packs each package. It checks the packages they depend on, and pushes them to the feed. Only
+reads a person's tag, and packs each package. A tag on the checkout that `find` didn't list is deleted there first, so
+the run publishes exactly `find`'s list. It checks the packages they depend on, and pushes them to the feed. Only
 that job may write packages. Once the push has passed, the `tag` job puts each release's tag on the merge commit, and
 it alone may write the repository. Last, `consume` checks the release from outside ([Check a release from
 outside](#check-a-release-from-outside)).
@@ -70,10 +71,21 @@ So a change deep in the engine releases the packages built on it, since each one
 version. The eval routes and the replay helper release together for the same reason: `LouisAgent.Api.Evals.Testing`
 references `LouisAgent.Api.Evals`.
 
-A package with no tag at all is released at 0.1.0 on the next merge. Two packages are left alone even when they
-changed, and the finder says why in the `find` job's log. One is a package whose newest tag is on a later commit than
-the merge, since a version only goes up. The other is a package whose newest tag is a pre-release such as
-`0.2.0-beta.1`, whose next release is a tag put by hand.
+A package is due in two cases. One is when anything in its closure, itself included, has no tag that holds its source:
+it has no tag at all, or it differs from its own newest tag. The other is when anything in the closure changed since the
+package's own newest tag, although the dependency has been released since, by hand or by an earlier merge. So a package
+with no commit of its own is still released when something it is built on is, at the next patch. Its package points at
+the new version below it, and one left behind would ask the feed for a dependency version that lacks what its code uses.
+
+A package with no tag at all is released at 0.1.0 on the next merge. One case is left alone, and the finder says why in
+the `find` job's log. A package is held when its newest tag that `main` holds is a pre-release such as `0.2.0-beta.1`,
+or is not in the merge's history, since a version only goes up. A due package is left alone when it or anything it is
+built on is held, because a stable release should not depend on a pre-release (NuGet's warning NU5104, which
+`dotnet pack` gives). The held one and what is built on it wait for a tag put by hand on the held package. That has a cost: while `LouisAgent.Core`'s
+newest tag is a beta, no merge releases anything built on Core, which is most of the packages, until you tag Core's
+stable release by hand. A tag that `main` doesn't hold, such as one
+refused earlier, counts for nothing: the next version is counted from the newest tag `main` does hold, and if that name
+is already taken by such a tag, the patch goes up until it is free.
 
 ### How the next version is chosen
 
@@ -94,10 +106,22 @@ A tag you put on a commit releases that one package, as before, and is the way t
 tag may carry a pre-release after its version, as `0.2.0-beta.1`.
 
 A tag counts only on a commit `main` holds. `find` stops the run when `origin/main` doesn't contain the commit, in both
-modes, so a tag on a branch nobody merged publishes nothing. It also stops on a name that isn't a release's: a
-package's name, a dash and a version.
+modes, so a tag on a branch nobody merged publishes nothing. It also stops on a name that isn't a release's (a
+package's name, a dash and a version), and on a tag that names no package.
+
+One more check closes a hand tag. When a package you tagged is built on another that changed and has no tag since,
+the run stops, naming that package, because releasing the first alone would point it at a version that lacks the
+change. Tag the changed one on the same commit, and the run goes on. Release tags already on the commit are listed in
+both modes, so a package a merge also tagged on that commit is not made twice.
+
+GitHub runs the workflow file the tagged commit carries. A commit from before this check has none, so a tag on an
+unmerged one still publishes. Tag only commits `main` holds.
 
 ## Release by hand
+
+Use it for a pre-release, a `1.0`, or a package a merge holds. If a refused tag is already on the remote, delete it
+first with `git push origin :refs/tags/<the tag>`, since a tag that `main` doesn't hold stays on the remote until
+someone removes it.
 
 1. Make sure the change is merged to `main` and CI passed on it.
 2. Tag the commit by its hash, and push the tag:
@@ -141,9 +165,11 @@ feed. One that is in neither stops the run with every missing one named, and not
 every package built on a change, so the batch is whole; for a hand release, tag the missing ones too, on the same
 commit, and push again.
 
-**A version on the feed with no tag.** On a merge's first attempt, before the push, the run asks the feed for each
-version it is about to push. One already there with no tag means an earlier run pushed it and stopped before it tagged
-its commit, and going on would put this commit's tag on that run's package. The run stops, naming it
+**A version on the feed built from another commit.** On every attempt, in both modes, before the push, the run asks
+the feed for each version it is about to push. For one that is already there, it downloads the package and reads the
+commit written in its nuspec's `<repository>`. The same commit as this run's means an earlier attempt of this run
+pushed it, and the run goes on. Another commit, no commit at all, or a download that fails stops the run, naming the
+release and its commit, since going on would tag this commit for a package built from another
 ([Put a red run right](#put-a-red-run-right)). Only a 404 from the feed says a package has no versions yet. Any other
 answer stops the run too, since nothing is pushed on a guess.
 
@@ -168,20 +194,22 @@ to 30 days after the run ([GitHub's docs](https://docs.github.com/en/actions/how
 A red `consume` job is the exception: the packages are on the feed already, and the workflow doesn't take them back.
 Fix the cause and let the next merge release the next version.
 
-**A later run that stops with "On the feed already, with no tag".** An earlier run pushed its packages and then failed
+**A later run that stops on a version built from another commit.** An earlier run pushed its packages and then failed
 before its `tag` job tagged its commit. This run counted the same versions again, since no tag moved them on, found
-them on the feed, and stopped. Put it right in this order.
+them on the feed built from the earlier commit, and stopped, naming the release and that commit. Put it right in this
+order.
 
-1. Open the earlier red run and choose *Re-run failed jobs*. Its `tag` job tags its own commit, and now each of those
+1. Go to that commit's run and choose *Re-run failed jobs*. Its `tag` job tags its own commit, and now each of those
    versions has its tag.
 2. Open the run that stopped and choose *Re-run all jobs*. The `find` job runs again and counts from the new tags, so
    this commit gets the versions that come next.
 
-The order matters because the feed check runs only on a run's first attempt. If you re-run the later run first, its
-second attempt skips the check. Its `find` still counts the same versions (the tags aren't there yet), its push skips
-them as duplicates, and its `tag` job puts the earlier release's tags on this later commit. The feed then holds a
-package built from one commit and a tag naming another. *Re-run failed jobs* on the later run is no better, since it
-keeps `find`'s old answer.
+The order matters because *Re-run all jobs* here before the tags exist only counts the same versions again, and the
+feed check stops it again. *Re-run failed jobs* on the later run is no better, since it keeps `find`'s old answer.
+
+When that commit's run is more than 30 days old, it can't be re-run. Tag its commit by hand for each release that
+run's `find` job lists under "Releases:", as in [Release by hand](#release-by-hand): the push finds each version on the feed already and
+skips it, and the tags are made. Then re-run all jobs on the stopped run.
 
 **A tag that is on another commit.** The `tag` job never moves a tag. It stops at the first release whose tag is on a
 commit other than the merge's, and names it. The releases after it in the line were not reached, so they have no tag.
@@ -209,8 +237,8 @@ It takes two more inputs, `evals-version` (`LouisAgent.Api.Evals`'s) and `evals-
 (`LouisAgent.Api.Evals.Testing`'s), and they are a pair: both, or neither. Both empty is the default, and then a
 second job of its own, `evals`, shows as skipped and never as a quiet pass. Given both, that job writes the same kind
 of product as the pull request's test does, with the engine and the test helpers at the versions the first two inputs
-name, restores it from the feed, and checks in `project.assets.json` that all four eval packages came as packages at
-their own versions. Those are 0.2.0 for `LouisAgent.Evals` and `LouisAgent.Api.Evals`, and 0.1.0 for the other two.
+name, restores it from the feed, and checks in `project.assets.json` that all four eval packages came as packages. The
+two versions it was given are checked as asked, and the other two are checked at the versions those two declare.
 Then it records an eval and replays it in two processes, and fails if either run passed no test, so a run that skipped
 its tests can't look green. A half pair fails the run, in the job's first step.
 

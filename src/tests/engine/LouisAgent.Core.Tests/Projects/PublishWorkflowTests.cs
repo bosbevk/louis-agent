@@ -59,7 +59,9 @@ public class PublishWorkflowTests
         });
     }
 
-    /// <summary>The workflow as YAML; an empty map when the file isn't there, so each test fails on what it holds.</summary>
+    /// <summary>
+    /// The workflow as YAML; an empty map when the file isn't there, so each test fails on what it holds.
+    /// </summary>
     private static YamlMappingNode ReadWorkflow()
     {
         if (!File.Exists(WorkflowPath)) return new YamlMappingNode();
@@ -168,8 +170,8 @@ public class PublishWorkflowTests
     }
 
     /// <summary>
-    /// The publish tags its own checkout with each release before it packs, so a merge's releases are packed as a
-    /// person's tags are. A tag already on the commit is left as it is.
+    /// The publish leaves its own checkout with a tag for each release and no other before it packs, so a merge's
+    /// releases are packed as a person's tags are. A release's tag already on the commit is left as it is.
     /// </summary>
     [Test]
     public void TheReleases_AreTaggedLocally_BeforeThePack()
@@ -353,24 +355,29 @@ public class PublishWorkflowTests
     }
 
     /// <summary>
-    /// On a merge's first attempt, a version on the feed with no tag stops the run right before the push. A later
-    /// attempt, or a person's tag, meets its own versions there and goes on.
+    /// Every run, whatever started it and however often it was run again, stops right before the push when a version is
+    /// on the feed from another commit.
     /// </summary>
     [Test]
-    public void AVersionOnTheFeedWithoutItsTag_StopsAFirstAttempt_BeforeThePush()
+    public void AVersionOnTheFeedFromAnotherCommit_StopsEveryRun_BeforeThePush()
     {
         var steps = Steps(Job("publish")).ToList();
-        int check = steps.FindIndex(step => Text(step, "name") == "Check no version is on the feed without its tag");
+        int check = steps.FindIndex(step =>
+            Text(step, "name") == "Check no version is on the feed from another commit");
         int push = steps.FindIndex(step => Text(step, "name") == "Push them to GitHub Packages");
         var step = steps.ElementAtOrDefault(check);
 
         Assert.Multiple(() =>
         {
             Assert.That(check, Is.GreaterThanOrEqualTo(0).And.LessThan(push), "checked, and then pushed");
-            Assert.That(Text(step, "if"), Is.EqualTo("github.ref_type == 'branch' && github.run_attempt == 1"));
+            Assert.That(Child(step, "if"), Is.Null, "a merge or a tag, a first attempt or a later one");
+            Assert.That(ReadLines(), Has.None.Contains("run_attempt"));
             Assert.That(Text(step, "env", "RELEASES"), Is.EqualTo(FoundReleases), "what this run releases");
             Assert.That(Text(step, "env", "GH_TOKEN"), Is.EqualTo("${{ secrets.GITHUB_TOKEN }}"));
-            Assert.That(Text(step, "run") ?? "", Does.Contain("exit 1"), "a version there fails the step");
+            Assert.That(Text(step, "run") ?? "", Does.Contain("$GITHUB_SHA").And.Contain("exit 1"),
+                "another commit than this one fails the step");
+            Assert.That(ReadLines(), Has.None.Contains("--location-trusted"),
+                "and the token never follows the download to another host");
         });
     }
 
@@ -406,13 +413,16 @@ public class PublishWorkflowTests
             Assert.That(lines, Has.Some.Contains("unzip -p").And.Some.Contains("<dependency id=\"LouisAgent\\."));
             Assert.That(lines, Has.Some.Contains("out/$name.$version.nupkg"), "a package of the same batch counts");
             Assert.That(lines, Has.Some.Contains("users/bosbevk/packages/nuget/$name/versions"), "so does the feed");
+            Assert.That(lines.Where(line => line.Contains("packages/nuget/$name/versions")),
+                Has.All.Contains("--paginate"), "every page of it");
             Assert.That(lines, Has.Some.Contains("exit 1"));
         });
     }
 
     /// <summary>
-    /// Its last job, once the publish and the tags are done, runs the Consume packages check on the engine and the test helpers
-    /// as they now stand: each one's tag on this commit, or else its newest before it. The check may only read.
+    /// Its last job, once the publish and the tags are done, runs the Consume packages check on the engine and the test
+    /// helpers as they now stand: each one's newest tag on this commit, or else its newest before it. The check may
+    /// only read.
     /// </summary>
     [Test]
     public void AfterThePublish_TheEngineAndItsHelpers_AreProvedFromOutside()
@@ -434,8 +444,12 @@ public class PublishWorkflowTests
             Assert.That(consume, Has.None.Contains("write"), "the check may only read");
             Assert.That(publish, Does.Contain("core-version: ${{ steps.versions.outputs.core }}"));
             Assert.That(publish, Does.Contain("testing-version: ${{ steps.versions.outputs.testing }}"));
-            Assert.That(publish, Has.Some.Contains("git tag --points-at HEAD --list \"$1-*\""), "this commit's tag");
-            Assert.That(publish, Has.Some.Contains("--merged HEAD --sort=-v:refname"), "or the newest before it");
+            Assert.That(publish, Does.Contain(
+                    "git -c versionsort.suffix=- tag --points-at HEAD --list \"$1-*\" --sort=-v:refname"),
+                "this commit's newest tag");
+            Assert.That(publish, Does.Contain(
+                    "git -c versionsort.suffix=- tag --merged HEAD --list \"$1-*\" --sort=-v:refname"),
+                "or the newest before it");
         });
     }
 

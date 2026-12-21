@@ -109,6 +109,9 @@ internal sealed class ReleaseRepository : IDisposable
         Commit("fix(c): a change nobody merged");
     }
 
+    /// <summary>Goes back to main, from a branch nobody merged.</summary>
+    public void ReturnToMain() => Git("checkout", "-q", "main");
+
     /// <summary>A package that is new on main, with no tag yet.</summary>
     public void AddPackage(string name)
     {
@@ -135,6 +138,29 @@ internal sealed class ReleaseRepository : IDisposable
         return ScriptRun.Of(start);
     }
 
+    /// <summary>
+    /// Runs the script of one of the workflow's steps there for these releases, with <c>bash -e</c>, as GitHub does.
+    /// </summary>
+    public ScriptRun RunStep(string script, string releases = "")
+    {
+        string path = Path.Combine(_root, "step.sh");
+        File.WriteAllText(path, script);
+
+        var start = StartOf(_bash);
+        start.ArgumentList.Add("-e");
+        start.ArgumentList.Add(path);
+        start.Environment["RELEASES"] = releases;
+        start.Environment["GITHUB_OUTPUT"] = StepOutputs;
+        return ScriptRun.Of(start);
+    }
+
+    /// <summary>What the step handed on to later jobs, each as its name, an equals sign and its value.</summary>
+    public string[] ReadStepOutputs() => File.Exists(StepOutputs) ? File.ReadAllLines(StepOutputs) : [];
+
+    /// <summary>The tags on the commit the repository is on, by name.</summary>
+    public string[] ReadTagsOnTheCommit() =>
+        Git("tag", "--points-at", "HEAD", "--sort=refname").Split('\n', StringSplitOptions.RemoveEmptyEntries);
+
     /// <summary>Removes the repository; git makes its object files read-only, so that is cleared first.</summary>
     public void Dispose()
     {
@@ -149,6 +175,9 @@ internal sealed class ReleaseRepository : IDisposable
 
     /// <summary>A home folder of its own, so git finds no config of the person running the test.</summary>
     private string Home => Path.Combine(_root, "home");
+
+    /// <summary>The file a step writes its outputs to.</summary>
+    private string StepOutputs => Path.Combine(_root, "outputs");
 
     /// <summary>An empty file in place of the machine's global git config.</summary>
     private string GlobalConfig => Path.Combine(_root, "gitconfig");
@@ -228,14 +257,18 @@ internal sealed class ReleaseRepository : IDisposable
         Git("commit", "-q", "-m", message);
     }
 
-    /// <summary>Runs git in the repository, with its arguments as a list, and stops the test when it fails.</summary>
-    private void Git(params string[] arguments)
+    /// <summary>
+    /// Runs git in the repository, with its arguments as a list, and hands back what it wrote; one that fails stops the
+    /// test.
+    /// </summary>
+    private string Git(params string[] arguments)
     {
         var start = StartOf("git");
         foreach (string argument in arguments) start.ArgumentList.Add(argument);
         var run = ScriptRun.Of(start);
         if (run.ExitCode != 0)
             throw new InvalidOperationException($"git {string.Join(' ', arguments)} failed: {run.Error}");
+        return run.Output;
     }
 
     /// <summary>A program started in the repository, with git told to read only the repository's own config.</summary>

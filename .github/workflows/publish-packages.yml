@@ -1,14 +1,18 @@
-# Publishes the framework's packages to GitHub Packages. A merge to main releases every package whose source it
-# changed, and every package built on one, each at the next version its commits ask for; a merge that changes no
-# package runs the find job alone. A version tag a person puts on a commit of main, as LouisAgent.Core-0.1.0, releases
-# that package and no other, one tag per package as OpenTelemetry .NET contrib does. MinVer reads the version from the
-# tag, which for a merge the run makes in its own checkout, and puts on the repository's commit once the packages are on
-# the feed; the 34 packages and their settings are in Directory.Build.props and PackagesTests. Tags of packages that
-# belong together are pushed together: GitHub starts one run per tag, in no set order, so each run publishes every
-# package tagged on its commit as one batch, and a package already on the feed is skipped, which leaves the later runs
-# for the same commit nothing to do. Its last job proves the engine and the test helpers from outside, at the versions
-# that stand after the release, and the eval packages with them once their pair is released. The how-to is
-# src/docs/guides/publish-the-framework.md.
+# Publishes the framework's packages to GitHub Packages. A merge to main releases every package that changed since its
+# last release, and every package built on one, each at the next version its commits ask for, with whatever is tagged on
+# the commit already; when there is nothing to release, the find job runs alone. A package in pre-release, or released
+# from a later commit, is left alone, and so is every package built on it. A version tag a person puts on a commit of
+# main, as LouisAgent.Core-0.1.0, releases the packages tagged on that commit and no other, one tag per package as
+# OpenTelemetry .NET contrib does, and stops when one is built on a changed package that has no tag there.
+#
+# MinVer reads the version from the tag, which for a merge the run makes in its own checkout, and puts on the
+# repository's commit once the packages are on the feed; the 34 packages and their settings are in
+# Directory.Build.props and PackagesTests. Tags of packages that belong together are pushed together: GitHub starts one
+# run per tag, in no set order, so each run publishes every package tagged on its commit as one batch, and a package
+# this commit put on the feed already is skipped, which leaves the later runs for the same commit nothing to do. One
+# that is there from another commit stops the run before the push. Its last job proves the engine and the test helpers
+# from outside, at the versions that stand after the release, and the eval packages with them once their pair is
+# released. The how-to is src/docs/guides/publish-the-framework.md.
 name: Publish packages
 
 # Every merge, with no filter on paths: which files make a package is the finder's to say.
@@ -31,10 +35,11 @@ concurrency:
   queue: max
 
 jobs:
-  # What this run releases, before anything else, in a job that may only read, as one line: on a merge the packages it
-  # changed, each at its next version, and on a tag's push the release tags on this commit. The script stops the run
-  # when origin/main doesn't hold the commit, so a tag on a branch nobody merged publishes nothing, and when a name
-  # isn't a release's. An empty line skips every job after it. The whole history is fetched, origin/main with it.
+  # What this run releases, before anything else, in a job that may only read, as one line: the release tags on this
+  # commit and, on a merge, every package due a release, each at its next version. The script stops the run when
+  # origin/main doesn't hold the commit, so a tag on a branch nobody merged publishes nothing, when a name isn't a
+  # release's, and when a tag would leave behind a changed package it is built on. An empty line skips every job after
+  # it. The whole history is fetched, origin/main with it.
   find:
     runs-on: ubuntu-latest
     permissions:
@@ -116,14 +121,21 @@ jobs:
         with:
           dotnet-version: 11.0.x
 
-      # A merge's releases get their tags here, in this checkout alone, so the pack, MinVer and the versions below read
-      # them as they read a person's. A tag already on this commit stays as it is; one on another commit can't be made
-      # again, which stops the run before anything is packed. The names come through the environment, never written
-      # into the script, so none of them can run as a command.
+      # The tags on this commit become exactly what the find job listed, in this checkout alone, so the pack, MinVer and
+      # the versions below read the run's releases and no other. A tag the finder didn't list goes first, such as one
+      # put on the commit since, which has a run of its own coming. Then each release with no tag gets one, as a
+      # merge's have none; one already on this commit stays as it is, and one on another commit can't be made again,
+      # which stops the run before anything is packed. The names come through the environment, never written into the
+      # script, so none of them can run as a command.
       - name: Tag this checkout with what the run releases
         env:
           RELEASES: ${{ needs.find.outputs.releases }}
         run: |
+          for tag in $(git tag --points-at HEAD --list 'LouisAgent.*'); do
+            if [[ " $RELEASES " != *" $tag "* ]]; then
+              git tag --delete "$tag"
+            fi
+          done
           for release in $RELEASES; do
             if [ -z "$(git tag --points-at HEAD --list "$release")" ]; then
               git tag "$release" HEAD
@@ -161,7 +173,7 @@ jobs:
               name="${dependency%@*}"
               version="${dependency#*@}"
               [ -f "out/$name.$version.nupkg" ] && continue
-              if ! gh api "users/bosbevk/packages/nuget/$name/versions" --jq '.[].name' 2>/dev/null | grep -qx "$version"; then
+              if ! gh api --paginate "users/bosbevk/packages/nuget/$name/versions?per_page=100" --jq '.[].name' 2>/dev/null | grep -qx "$version"; then
                 missing="$missing $name $version (for $id);"
               fi
             done
@@ -171,15 +183,19 @@ jobs:
             exit 1
           fi
 
-      # The versions as they will stand, from local git alone: each one's tag on this commit when the batch holds it, or
-      # else its newest tag on the history before it. The eval routes and the replay helper are a pair the check takes
-      # whole: the old design's routes at 0.1.0 are no half of it, so before the replay helper's first tag neither
-      # goes, and once either of the two is tagged, a release without the other stops here, before anything is pushed.
+      # The versions as they will stand, from local git alone: each one's newest tag on this commit when the batch holds
+      # it, or else its newest on the history before it, where a release is above its own pre-release, as in the finder.
+      # The eval routes and the replay helper are a pair the check takes whole: the old design's routes at 0.1.0 are no
+      # half of it, so before the replay helper's first tag neither goes, and once either of the two is tagged, a
+      # release without the other stops here, before anything is pushed.
       - name: Name the versions the check restores
         id: versions
         run: |
           newest() {
-            tag=$( { git tag --points-at HEAD --list "$1-*"; git tag --list "$1-*" --merged HEAD --sort=-v:refname; } | head -n 1)
+            tag=$( {
+              git -c versionsort.suffix=- tag --points-at HEAD --list "$1-*" --sort=-v:refname
+              git -c versionsort.suffix=- tag --merged HEAD --list "$1-*" --sort=-v:refname
+            } | head -n 1)
             echo "${tag#"$1-"}"
           }
           echo "core=$(newest LouisAgent.Core)" >> "$GITHUB_OUTPUT"
@@ -198,20 +214,24 @@ jobs:
           echo "evals=$evals" >> "$GITHUB_OUTPUT"
           echo "evals-testing=$evals_testing" >> "$GITHUB_OUTPUT"
 
-      # A merge's versions are new: the finder counted them from the newest tags, so none had a tag of its own. One that
-      # is on the feed all the same was pushed by an earlier run that stopped before it tagged, from another commit, and
-      # going on would put this commit's tag on that run's package. So a first attempt stops here, naming it and the
-      # order to recover in; a later attempt meets what its first one pushed, and goes on. Only a 404 says the feed has
-      # no such package. gh fails on that as it does on a network error, so the status is read from the answer.
-      - name: Check no version is on the feed without its tag
-        if: github.ref_type == 'branch' && github.run_attempt == 1
+      # The push skips a version the feed has already, so what is there must be this commit's own, as it is when a run
+      # is run again or a second tag on the commit started this one. One from another commit is another run's, such as
+      # one that stopped before it tagged, and going on would put this commit's tag on that run's package. So every
+      # attempt of every run asks the package itself, whose nuspec names the commit it was built from, and stops on
+      # another one, naming it and the order to recover in, or when it can't tell. Only a 404 says the feed has no such
+      # package. gh fails on that as it does on a network error, so the status is read from the answer.
+      #
+      # The feed asks for a token even to read. curl gets it on its input, since a command's arguments can be read by
+      # every process on the machine, and sends it to the feed alone, not on to the storage the download redirects to.
+      - name: Check no version is on the feed from another commit
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASES: ${{ needs.find.outputs.releases }}
         run: |
-          untagged=""
+          elsewhere=""
           for release in $RELEASES; do
             name="${release%%-*}"
+            version="${release#*-}"
             answered=yes
             versions=$(gh api --include --paginate "users/bosbevk/packages/nuget/$name/versions?per_page=100" --jq '.[].name') || answered=no
             read -r protocol status _ <<< "$versions"
@@ -221,12 +241,26 @@ jobs:
               "no HTTP/"*) echo "::error::The feed didn't say which versions of $name it has (HTTP $status), so nothing is pushed."; exit 1 ;;
               *) echo "::error::The feed didn't say which versions of $name it has (no answer), so nothing is pushed."; exit 1 ;;
             esac
-            if grep -qxF "${release#*-}" <<< "$versions"; then
-              untagged="$untagged $release"
+            grep -qxF "$version" <<< "$versions" || continue
+
+            file="${name,,}.${version,,}.nupkg"
+            if ! curl --silent --show-error --fail --location --config - --output "$RUNNER_TEMP/$file" \
+                "https://nuget.pkg.github.com/bosbevk/download/${name,,}/${version,,}/$file" \
+                <<< "user = \"$GITHUB_ACTOR:$GH_TOKEN\""; then
+              echo "::error::$release is on the feed already, and its package could not be downloaded to see which commit it is from, so nothing is pushed."
+              exit 1
+            fi
+            commit=$(unzip -p "$RUNNER_TEMP/$file" '*.nuspec' | grep -o '<repository [^>]*' | grep -o ' commit="[^"]*' | cut -d '"' -f 2)
+            if [ -z "$commit" ]; then
+              echo "::error::$release is on the feed already, and its package names no commit, so nothing is pushed."
+              exit 1
+            fi
+            if [ "$commit" != "$GITHUB_SHA" ]; then
+              elsewhere="$elsewhere $release from $commit;"
             fi
           done
-          if [ -n "$untagged" ]; then
-            echo "::error::On the feed already, with no tag:$untagged. An earlier run pushed them and stopped before it tagged its commit. Go back to that run first and choose 'Re-run failed jobs', which tags them there; then come back to this run and choose 'Re-run all jobs', which works its versions out again."
+          if [ -n "$elsewhere" ]; then
+            echo "::error::On the feed already, from another commit:$elsewhere so nothing is pushed. Go to that commit's run and choose 'Re-run failed jobs', then 'Re-run all jobs' here."
             exit 1
           fi
 

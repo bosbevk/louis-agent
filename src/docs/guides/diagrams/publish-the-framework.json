@@ -14,9 +14,9 @@
         { "id": "hand", "icon": "tag", "title": "A hand tag",
           "text": "LouisAgent.Core-0.2.0 on a commit of main still releases; more than three tags at once need a re-push." },
         { "id": "guard", "icon": "shield", "title": "The guard",
-          "text": "A dependency neither in the batch nor on the feed, or a commit main doesn't hold, stops the run." },
+          "text": "A dependency neither in the batch nor on the feed, a feed version built from another commit, or a commit main doesn't hold stops the run." },
         { "id": "recover", "icon": "exchange", "title": "Put a red run right",
-          "text": "Re-run failed jobs first; the order matters when a later run stops on a version with no tag." },
+          "text": "Re-run failed jobs first; the order matters when a later run stops on a version built from another commit." },
         { "id": "consume", "icon": "checks", "title": "Check it from outside",
           "text": "consume-packages.yml restores the packages with only a run's token and runs an agent." }
       ] }

@@ -1,9 +1,9 @@
 namespace LouisAgent.Core.IntegrationTests.Projects;
 
 /// <summary>
-/// The script that says what a run of the publish workflow releases: the packages a merge changed, each at its next
-/// version, or, given <c>--tags</c>, the release tags on the commit. In every mode it releases nothing from a commit
-/// origin/main doesn't hold, or under a tag that isn't a release's name.
+/// The script that says what a run of the publish workflow releases: the release tags on the commit and, for a merge,
+/// the packages it changed with every package built on one, each at its next version. In every mode it releases nothing
+/// from a commit origin/main doesn't hold, or under a tag that isn't a release's name.
 /// </summary>
 [Category("Integration")]
 public class FindReleasesTests
@@ -53,14 +53,7 @@ public class FindReleasesTests
         Repository.CommitOffMain();
         Repository.Tag("LouisAgent.C-0.11.0");
 
-        var run = Repository.FindReleases(mode);
-
-        Assert.Multiple(() =>
-        {
-            Assert.That(run.ExitCode, Is.Not.Zero);
-            Assert.That(run.Output, Is.Empty);
-            Assert.That(run.Error, Does.Contain("origin/main does not hold"));
-        });
+        AssertStops(mode, "origin/main does not hold");
     }
 
     /// <summary>
@@ -73,14 +66,7 @@ public class FindReleasesTests
         Repository.Tag("LouisAgent.C-0.11.0");
         Repository.Tag(CraftedTag);
 
-        var run = Repository.FindReleases(TagMode);
-
-        Assert.Multiple(() =>
-        {
-            Assert.That(run.ExitCode, Is.Not.Zero);
-            Assert.That(run.Output, Is.Empty);
-            Assert.That(run.Error, Does.Contain($"'{CraftedTag}' is not a release tag"));
-        });
+        AssertStops(TagMode, $"'{CraftedTag}' is not a release tag");
     }
 
     /// <summary>
@@ -177,14 +163,14 @@ public class FindReleasesTests
         AssertReleases("LouisAgent.E-0.1.0");
     }
 
-    /// <summary>A package a person tagged on this commit is released by that tag, not a second time.</summary>
+    /// <summary>A package a person tagged on this commit is listed at that tag, and at no other version.</summary>
     [Test]
     public void APackageTaggedOnTheCommit_IsNotReleasedAgain()
     {
         Repository.CommitOnMain("feat(c): something new", "LouisAgent.C/Change.cs");
         Repository.Tag("LouisAgent.C-0.11.0");
 
-        AssertReleases("");
+        AssertReleases("LouisAgent.C-0.11.0");
     }
 
     /// <summary>With no release tag at all the last releases are unknown, so the run stops and says why.</summary>
@@ -194,14 +180,7 @@ public class FindReleasesTests
         Repository.CommitOnMain();
         Repository.RemoveTags();
 
-        var run = Repository.FindReleases(null);
-
-        Assert.Multiple(() =>
-        {
-            Assert.That(run.ExitCode, Is.Not.Zero);
-            Assert.That(run.Output, Is.Empty);
-            Assert.That(run.Error, Does.Contain("no LouisAgent.* tag"));
-        });
+        AssertStops(null, "no LouisAgent.* tag");
     }
 
     /// <summary>A file a package ships from outside its folder is its source as well.</summary>
@@ -251,26 +230,152 @@ public class FindReleasesTests
     }
 
     /// <summary>
-    /// A version only goes up: a package with a newer tag on a later commit is not released from this one, and that is
-    /// said.
+    /// A version only goes up: a package with a newer tag on a later commit of main is not released from this one, and
+    /// neither is a package built on it, which is said with the package that holds it.
     /// </summary>
     [Test]
-    public void APackageReleasedFromALaterCommit_IsNotReleasedFromThisOne()
+    public void APackageReleasedFromALaterCommit_HoldsWhatIsBuiltOnIt()
     {
         Repository.CommitOnMain("fix(a): a repair", "LouisAgent.A/Change.cs");
         Repository.CommitOnMain("fix(a): another", "LouisAgent.A/Change.cs");
         Repository.Tag("LouisAgent.A-0.1.1");
         Repository.StepBack();
 
-        AssertReleases("LouisAgent.B-0.1.1 LouisAgent.D-0.1.1",
-            "LouisAgent.A is not released: its newest tag, LouisAgent.A-0.1.1, is not in this commit's history");
+        AssertReleases("",
+            "LouisAgent.A is not released: its newest tag, LouisAgent.A-0.1.1, is not in this commit's history",
+            "LouisAgent.B is not released: it is built on LouisAgent.A, whose newest tag, LouisAgent.A-0.1.1, is not",
+            "LouisAgent.D is not released: it is built on LouisAgent.A, whose newest tag, LouisAgent.A-0.1.1, is not");
     }
 
     /// <summary>
-    /// Runs the finder as a merge does and holds it to exactly these releases, on one line, and to the reason it gives
+    /// A package in pre-release holds what is built on it even when it didn't change itself, since a release should
+    /// never depend on a pre-release; what it is built on is released all the same.
+    /// </summary>
+    [Test]
+    public void APackageInPreRelease_HoldsWhatIsBuiltOnIt()
+    {
+        Repository.Tag("LouisAgent.B-0.2.0-beta.1");
+        Repository.CommitOnMain("fix(a): a repair", "LouisAgent.A/Change.cs");
+
+        AssertReleases("LouisAgent.A-0.1.1",
+            "LouisAgent.B is not released: its newest tag, LouisAgent.B-0.2.0-beta.1, is a pre-release",
+            "LouisAgent.D is not released: it is built on LouisAgent.B, whose newest tag, LouisAgent.B-0.2.0-beta.1");
+    }
+
+    /// <summary>
+    /// A package released by hand after a change to one it is built on is released again with that one, although
+    /// nothing changed since its own tag: the version on the feed points at the older neighbour.
+    /// </summary>
+    [Test]
+    public void APackageTaggedBeforeWhatItIsBuiltOn_IsReleasedWithIt()
+    {
+        Repository.CommitOnMain("fix(a): a repair", "LouisAgent.A/Change.cs");
+        Repository.Tag("LouisAgent.B-0.1.1");
+        Repository.CommitOnMain("docs: a guide", "docs/guide.md");
+
+        AssertReleases("LouisAgent.A-0.1.1 LouisAgent.B-0.1.2 LouisAgent.D-0.1.1");
+    }
+
+    /// <summary>What is built on a package a person tagged on this commit is released with that tag.</summary>
+    [Test]
+    public void WhatIsBuiltOnATaggedPackage_IsReleasedWithIt()
+    {
+        Repository.CommitOnMain("fix(a): a repair", "LouisAgent.A/Change.cs");
+        Repository.Tag("LouisAgent.A-0.2.0");
+
+        AssertReleases("LouisAgent.A-0.2.0 LouisAgent.B-0.1.1 LouisAgent.D-0.1.1");
+    }
+
+    /// <summary>
+    /// A tag on a commit main doesn't hold was refused, so it neither holds its package nor counts as its last release;
+    /// only its name is taken, and the next free one is used.
+    /// </summary>
+    [Test]
+    public void ARefusedTag_HoldsNothing_ButItsName()
+    {
+        Repository.CommitOffMain();
+        Repository.Tag("LouisAgent.A-0.1.1");
+        Repository.Tag("LouisAgent.E-0.1.0");
+        Repository.ReturnToMain();
+        Repository.AddPackage("LouisAgent.E");
+        Repository.CommitOnMain("fix(a): a repair", "LouisAgent.A/Change.cs");
+
+        AssertReleases("LouisAgent.A-0.1.2 LouisAgent.B-0.1.1 LouisAgent.D-0.1.1 LouisAgent.E-0.1.1");
+    }
+
+    /// <summary>
+    /// A tag by hand never leaves behind a changed package it is built on, whose version on the feed lacks the change:
+    /// the run stops, naming that package.
+    /// </summary>
+    [Test]
+    public void AHandTag_BuiltOnAChangedPackageWithNoTag_StopsTheRun()
+    {
+        Repository.CommitOnMain("fix(a): a repair", "LouisAgent.A/Change.cs");
+        Repository.Tag("LouisAgent.B-0.1.1");
+
+        AssertStops(TagMode, "LouisAgent.B-0.1.1 is built on LouisAgent.A, which changed");
+    }
+
+    /// <summary>With the changed package tagged on the commit too, the two are released together.</summary>
+    [Test]
+    public void AHandTag_WithTheChangedPackageTaggedToo_IsListed()
+    {
+        Repository.CommitOnMain("fix(a): a repair", "LouisAgent.A/Change.cs");
+        Repository.Tag("LouisAgent.A-0.1.1");
+        Repository.Tag("LouisAgent.B-0.1.1");
+
+        var run = Repository.FindReleases(TagMode);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(run.ExitCode, Is.Zero, run.Error);
+            Assert.That(run.Output, Is.EqualTo("LouisAgent.A-0.1.1 LouisAgent.B-0.1.1\n"));
+        });
+    }
+
+    /// <summary>
+    /// A merge's run holds a tag on its commit to the same rule: a changed package it is built on that the merge may
+    /// not release itself stops the run.
+    /// </summary>
+    [Test]
+    public void AHandTagOnAMerge_BuiltOnAChangedPackageLeftAlone_StopsTheRun()
+    {
+        Repository.Tag("LouisAgent.A-0.2.0-beta.1");
+        Repository.CommitOnMain("fix(a): a repair", "LouisAgent.A/Change.cs");
+        Repository.Tag("LouisAgent.B-0.1.1");
+
+        AssertStops(null, "LouisAgent.B-0.1.1 is built on LouisAgent.A, which changed");
+    }
+
+    /// <summary>A tag of something that is no package stops the run, naming it.</summary>
+    [Test]
+    public void ATagOfNoPackage_StopsTheRun()
+    {
+        Repository.Tag("LouisAgent.Nowhere-1.0.0");
+
+        AssertStops(TagMode, "LouisAgent.Nowhere-1.0.0 names no package");
+    }
+
+    /// <summary>
+    /// The check reads the remote's main and nothing else that goes by the same short name, such as a tag called
+    /// origin/main on the very commit it would let through.
+    /// </summary>
+    [TestCase(TagMode)]
+    [TestCase(null)]
+    public void ATagNamedAsMain_DoesNotStandInForIt(string? mode)
+    {
+        Repository.CommitOffMain();
+        Repository.Tag("LouisAgent.C-0.11.0");
+        Repository.Tag("origin/main");
+
+        AssertStops(mode, "origin/main does not hold");
+    }
+
+    /// <summary>
+    /// Runs the finder as a merge does and holds it to exactly these releases, on one line, and to each reason it gives
     /// for one it leaves out.
     /// </summary>
-    private void AssertReleases(string releases, string reason = "")
+    private void AssertReleases(string releases, params string[] reasons)
     {
         var run = Repository.FindReleases(null);
 
@@ -278,6 +383,19 @@ public class FindReleasesTests
         {
             Assert.That(run.ExitCode, Is.Zero, run.Error);
             Assert.That(run.Output, Is.EqualTo(releases.Length == 0 ? "" : $"{releases}\n"));
+            foreach (string reason in reasons) Assert.That(run.Error, Does.Contain(reason));
+        });
+    }
+
+    /// <summary>Runs the finder in this mode and holds it to list nothing, to fail, and to say this.</summary>
+    private void AssertStops(string? mode, string reason)
+    {
+        var run = Repository.FindReleases(mode);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(run.ExitCode, Is.Not.Zero);
+            Assert.That(run.Output, Is.Empty);
             Assert.That(run.Error, Does.Contain(reason));
         });
     }

@@ -87,8 +87,8 @@ The design decisions every change keeps, one line each: the *why* is its ADR in 
   PascalCase (`LouisAgent.Packs.Web`), its tests `.Tests` or `.IntegrationTests`. [ADR 0129](../../src/docs/adr/0129-a-project-is-named-for-its-namespace.md).
 - **The framework ships as packages, one tag each**: a project is a package only by saying `IsPackable`; a merge to
   `main` that changes a package releases it and what is built on it, tagged `LouisAgent.Core-0.2.0` after the push
-  (a hand tag on a commit of `main` still works, none is released from another), published with a guard; a package carries all a product needs outside this
-  repository (its Sass, its run-time files), proved from outside. [ADR 0130](../../src/docs/adr/0130-the-framework-is-published-as-packages-one-tag-each.md).
+  (a hand tag on a commit of `main` still works, none is released from another), published with a guard; a package
+  carries all a product needs outside this repository (its Sass, its run-time files), proved from outside. [ADR 0130](../../src/docs/adr/0130-the-framework-is-published-as-packages-one-tag-each.md).
 - **A host's settings are options, appsettings their defaults** — every setting a key of its section, bound once by
   `SettingsSection.Bind` and checked at start, naming the key; a program's `appsettings.json` names each at its default,
   an environment's file only what that place changes, a secret never in the repository. [ADR 0139](../../src/docs/adr/0139-a-hosts-settings-are-options-appsettings-their-defaults.md).
