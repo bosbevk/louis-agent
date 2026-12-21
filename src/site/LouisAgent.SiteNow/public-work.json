@@ -1255,7 +1255,7 @@
     "Kind": "Feature",
     "Phase": "Next",
     "Children": 9,
-    "Detail": "Paused while F36 is built. The boundary review and the untrusted frame are in, and of the audit record only F42.3.7 is left"
+    "Detail": "Waits its turn now that reaching another server's tools is done. The boundary review and the untrusted frame are in, and of the audit record only F42.3.7 is left"
   },
   {
     "Id": "F42.3.5",
@@ -1268,11 +1268,11 @@
   {
     "Id": "F36",
     "Name": "F36 · An agent uses another server's tools over MCP: the tools, the pictures, then the certificate and the token",
-    "Status": "In progress",
+    "Status": "Done",
     "Kind": "Feature",
-    "Phase": "Now",
+    "Completed": "2026-12-21",
     "Children": 3,
-    "Detail": "The tools and the pictures are in, and the security follows"
+    "Detail": "An agent reaches another server's tools and pictures, knows the server by its key, and hands it the product's own pass."
   },
   {
     "Id": "CL103",
