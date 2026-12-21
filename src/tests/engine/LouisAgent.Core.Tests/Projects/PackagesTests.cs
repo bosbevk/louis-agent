@@ -56,6 +56,24 @@ public class PackagesTests
     }
 
     /// <summary>
+    /// A package reaches only what a product can restore: each project it references is a package too, and none is
+    /// kept private, which would leave that project's DLL out of the package.
+    /// </summary>
+    [Test]
+    public void EveryPackage_ReferencesOnlyPackages()
+    {
+        var packable = ReadProjects().Where(project => project.Value.Contains("<IsPackable>true</IsPackable>"))
+            .ToList();
+        var packages = packable.Select(project => project.Key).ToHashSet(StringComparer.Ordinal);
+        var outside = packable
+            .SelectMany(project => ProjectFile.Parse(project.Value, project.Key).References)
+            .Where(reference => reference.IsPrivate || !packages.Contains(reference.Target))
+            .Select(reference => reference.ToString());
+
+        Assert.That(outside, Is.Empty, "a package references a project that isn't a package, or keeps one private");
+    }
+
+    /// <summary>
     /// The message checks stand apart from the shared fakes so a product outside takes them without core or a test
     /// framework: the project file's own items are one project, the contracts, and no package.
     /// </summary>

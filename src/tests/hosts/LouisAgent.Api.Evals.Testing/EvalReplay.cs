@@ -1,6 +1,6 @@
 using System.Text.Json;
+using LouisAgent.Api.Config;
 using LouisAgent.Api.Config.Settings;
-using LouisAgent.Api.Testing;
 using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Hosting;
@@ -12,6 +12,8 @@ using LouisAgent.Evals.Runs;
 using LouisAgent.Evals.Runs.Store;
 using LouisAgent.Evals.Sessions;
 using LouisAgent.Testing.Audit;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Configuration;
@@ -35,6 +37,12 @@ namespace LouisAgent.Api.Evals.Testing;
 public static class EvalReplay
 {
     private const string Key = "eval-replay-key";
+
+    /// <summary>The setting the API's own key is read from.</summary>
+    private const string ApiKeySetting = $"{ApiSettingsBinding.Section}:{nameof(ApiSettings.ApiKey)}";
+
+    /// <summary>ASP.NET's own switch that makes the last forwarded address the connection's.</summary>
+    private const string ForwardedHeadersSetting = "ForwardedHeaders_Enabled";
 
     /// <summary>
     /// The eval replayed from its recordings on the product's catalogue, services and settings, each conversation its
@@ -76,11 +84,10 @@ public static class EvalReplay
     private static async Task<EvalRun> ReplayAsync(AgentCatalog catalog, HostServices services,
         IReadOnlyDictionary<string, string> settings, string eval, string kept, IReadOnlyList<string> recorded)
     {
-        // Core's and the API's settings bound from the given keys (Agent:HostTimeZone, Llm:Profile, Api:Door), as the
-        // product's builder binds them.
-        var configuration = new ConfigurationBuilder()
-            .AddInMemoryCollection(settings.Select(setting => KeyValuePair.Create(setting.Key, (string?)setting.Value)))
-            .Build();
+        // Core's settings bound from the given keys (Agent:HostTimeZone, Llm:Profile), as the product's builder binds
+        // them.
+        var given = settings.Select(setting => KeyValuePair.Create(setting.Key, (string?)setting.Value)).ToList();
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(given).Build();
         var core = CoreSettingsBinding.From(configuration);
         core.Agent.ReplayDirectory = kept;
         // Each played-back call is recorded as a product host records it, here in memory, so no file is left behind.
@@ -93,8 +100,18 @@ public static class EvalReplay
         var held = RecordedConversations(recorded);
         var factsOnly = FactsOnly(file!, held);
 
-        await using var app = ApiTestHost.Build(apiKey: Key, openDoor: ApiSettingsBinding.From(configuration).Door,
-            host: host);
+        // The product's API as its program builds it, on a test server, behind a proxy that forwards the caller's
+        // address as a deployed site is. Its configuration holds the settings handed in (Api:Door too) and the
+        // replay's key alone, so nothing in the process's environment, a settings file or a secret reaches it.
+        var builder = WebApplication.CreateBuilder();
+        builder.Configuration.Sources.Clear();
+        builder.Configuration.AddInMemoryCollection([.. given, KeyValuePair.Create(ApiKeySetting, (string?)Key)]);
+        builder.WebHost.UseTestServer();
+        builder.WebHost.UseSetting(ForwardedHeadersSetting, "true");
+        builder.AddLouisAgentApi(host);
+        await using var app = builder.Build();
+        app.UseLouisAgentKey();
+        app.MapLouisAgentApi(host);
         await app.StartAsync();
         var http = app.GetTestClient();
         http.DefaultRequestHeaders.Add("x-api-key", Key);

@@ -78,11 +78,23 @@ public sealed record ProjectFile(string Where, IReadOnlyList<Dependency> Depende
         return item.Name.LocalName switch
         {
             "ProjectReference" => new Dependency(ProjectName(include), DependencyKind.ProjectReference, line,
-                FileFrom(folder, include)),
+                FileFrom(folder, include))
+            { IsPrivate = KeepsAllAssetsPrivate(item) },
             "PackageReference" => new Dependency(include, DependencyKind.PackageReference, line),
             "Using" => new Dependency(include, DependencyKind.ProjectUsing, line),
             _ => null,
         };
+    }
+
+    /// <summary>
+    /// Whether an item's <c>PrivateAssets</c> is <c>all</c>, written as an attribute or as an element inside it, as
+    /// MSBuild takes either.
+    /// </summary>
+    private static bool KeepsAllAssetsPrivate(XElement item)
+    {
+        string? assets = item.Attribute("PrivateAssets")?.Value
+                         ?? item.Elements().FirstOrDefault(child => child.Name.LocalName == "PrivateAssets")?.Value;
+        return string.Equals(assets?.Trim(), "all", StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>

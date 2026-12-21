@@ -19,6 +19,12 @@ namespace LouisAgent.Core.Tests.Layout.Reading;
 public sealed record Dependency(string Target, DependencyKind Kind, string Where, string? File = null)
 {
     /// <summary>
+    /// Whether a project reference keeps all of the project's assets to itself (<c>PrivateAssets</c> all), so a
+    /// package packed from it neither names the project nor carries its DLL.
+    /// </summary>
+    public bool IsPrivate { get; init; }
+
+    /// <summary>
     /// Whether it reaches that namespace or one under it, on a dot: <c>LouisAgent.Packs</c> reaches
     /// <c>LouisAgent.Packs.Web</c>, never <c>LouisAgent.PacksExtra</c>.
     /// </summary>

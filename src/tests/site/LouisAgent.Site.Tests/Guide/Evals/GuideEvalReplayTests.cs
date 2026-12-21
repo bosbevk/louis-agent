@@ -1,4 +1,5 @@
 using LouisAgent.Api.Evals.Testing;
+using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Anthropic;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Web;
@@ -60,6 +61,22 @@ public class GuideEvalReplayTests
     private static readonly HostServices Services = new(WebAccess.Create, Providers: [AnthropicProvider.Instance]);
 
     /// <summary>
+    /// The site's catalogue, made once for both replays when the first asks for it, its settings set by then: a
+    /// second catalogue would bring its prompts again, which the engine refuses.
+    /// </summary>
+    private static readonly Lazy<AgentCatalog> Catalogue = new(SiteCatalogue.FromEnvironment);
+
+    /// <summary>
+    /// Settings of the API left in the environment, as a container or CI would set them: a door naming another
+    /// identity first, which the guide's own door setting hides, and a session store no API has, which it doesn't.
+    /// </summary>
+    private static readonly IReadOnlyDictionary<string, string> Strays = new Dictionary<string, string>
+    {
+        ["Api__Door__Identities__0"] = "not-the-guide",
+        ["Api__Sessions__Store"] = "not-a-store"
+    };
+
+    /// <summary>
     /// Every fact of every turn of the guide's eval is met in the replay, and every conversation of the eval is
     /// replayed, over no docs at all: the baseline's first repeat of each is kept, so a conversation with no recording
     /// fails here, and so does one whose tools' answers weren't recorded.
@@ -67,12 +84,44 @@ public class GuideEvalReplayTests
     [Test]
     public async Task TheGuidesEval_ReplayedFromItsRecordings_MeetsEveryFact_InEveryConversation_OverNoDocs()
     {
-        var replayed = await EvalReplay.AssertFactsMetAsync(SiteCatalogue.FromEnvironment, Services, SiteSettings,
-            "guide", Recordings);
+        var replayed = await EvalReplay.AssertFactsMetAsync(() => Catalogue.Value, Services, SiteSettings, "guide",
+            Recordings);
 
+        Assert.That(replayed, Is.EqualTo(EveryConversation()));
+    }
+
+    /// <summary>
+    /// Settings of the API's left in the process's environment don't reach the replay's API: it reads only the
+    /// settings it is handed, so the replay passes as it does without them.
+    /// </summary>
+    [Test]
+    public async Task StraySettingsInTheEnvironment_DoNotChangeTheReplay()
+    {
+        var before = Strays.Keys.ToDictionary(name => name, Environment.GetEnvironmentVariable);
+        foreach (var (name, value) in Strays) Environment.SetEnvironmentVariable(name, value);
+        try
+        {
+            // A stray that leaks fails the replay, and the failure under this message names the setting it read.
+            IReadOnlyList<string> replayed = [];
+            string strays = string.Join(", ", Strays.Select(stray => $"{stray.Key}={stray.Value}"));
+            await Assert.ThatAsync(
+                async () => replayed = await EvalReplay.AssertFactsMetAsync(() => Catalogue.Value, Services,
+                    SiteSettings, "guide", Recordings), Throws.Nothing,
+                $"A stray setting in the environment reached the replay's API, one of {strays}");
+
+            Assert.That(replayed, Is.EqualTo(EveryConversation()));
+        }
+        finally
+        {
+            foreach (var (name, value) in before) Environment.SetEnvironmentVariable(name, value);
+        }
+    }
+
+    /// <summary>The ids of every conversation in the guide's eval file, in the file's order.</summary>
+    private static IEnumerable<string> EveryConversation()
+    {
         using var file = new StreamReader(new GuideIdentity().Prompts
             .GetFileInfo("agents/louis-agent-guide/guide.eval.json").CreateReadStream());
-        var every = EvalFileReader.Read(file.ReadToEnd()).Conversations.Select(conversation => conversation.Id);
-        Assert.That(replayed, Is.EqualTo(every));
+        return EvalFileReader.Read(file.ReadToEnd()).Conversations.Select(conversation => conversation.Id).ToList();
     }
 }
