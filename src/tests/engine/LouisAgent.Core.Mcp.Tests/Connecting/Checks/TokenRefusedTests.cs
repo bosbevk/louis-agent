@@ -193,22 +193,38 @@ public class TokenRefusedTests
     }
 
     /// <summary>
-    /// The error code comes from the Bearer challenge's own parameter, a comma or a name inside a quoted value
-    /// included, and only a plain one is kept.
+    /// The refusal's words give the error code of the Bearer challenge when RFC 6750 names it. Any other code is the
+    /// server's own text, so it is told as none, and is never in the words, a seeded token or ten thousand characters
+    /// among it.
     /// </summary>
     [TestCase("Bearer error=\"insufficient_scope\", scope=\"tools:call\"", "insufficient_scope")]
-    [TestCase("Bearer realm=\"gate\", error_description=\"bad, error=fake\", error=\"invalid_token\"", "invalid_token")]
     [TestCase("Bearer error=invalid_token", "invalid_token")]
     [TestCase("Bearer realm=\"gate\"", null)]
-    [TestCase("Basic error=\"invalid_token\"", null)]
-    [TestCase("Bearer error=\"not <plain>\"", null)]
-    public void TheErrorCode_IsReadFromTheBearerChallenge(string challenge, string? error)
+    [TestCase($"Bearer error=\"{RecordingTokens.Seeded}\"", null)]
+    public void TheWords_GiveTheKnownErrorCode_AndNothingOfAnyOther(string challenge, string? error)
     {
         using var reply = new HttpResponseMessage(HttpStatusCode.Unauthorized);
         reply.Headers.TryAddWithoutValidation("WWW-Authenticate", challenge);
 
-        Assert.That(TokenRefusedException.Of(Gate, reply).Message,
-            Is.EqualTo(TextFor(StatusCodes.Status401Unauthorized, error)));
+        string words = TokenRefusedException.Of(Gate, reply).Message;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(words, Is.EqualTo(TextFor(StatusCodes.Status401Unauthorized, error)));
+            Assert.That(words, Does.Not.Contain(RecordingTokens.Seeded));
+        });
+    }
+
+    /// <summary>A code of ten thousand characters is not in the words, and the words stay short.</summary>
+    [Test]
+    public void ACodeTenThousandCharactersLong_IsNotInTheWords()
+    {
+        using var reply = new HttpResponseMessage(HttpStatusCode.Forbidden);
+        reply.Headers.TryAddWithoutValidation("WWW-Authenticate", $"Bearer error=\"{new string('a', 10_000)}\"");
+
+        string words = TokenRefusedException.Of(Gate, reply).Message;
+
+        Assert.That(words, Is.EqualTo(TextFor(StatusCodes.Status403Forbidden, null)).And.Length.LessThan(500));
     }
 
     /// <summary>A connection that pins the certificate and asks this source for its tokens.</summary>

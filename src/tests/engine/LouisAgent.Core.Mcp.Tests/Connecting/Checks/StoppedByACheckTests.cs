@@ -69,7 +69,11 @@ public class StoppedByACheckTests
             .And.Contain("403").And.Contain("insufficient_scope"));
 
     /// <summary>The failure of a server whose key wasn't approved.</summary>
-    private static CertificateNotApprovedException NotApproved() => new("gate", CertificatePin.Parse(Seen), Refused);
+    private static CertificateNotApprovedException NotApproved()
+    {
+        CertificatePin.TryParse(Seen, out CertificatePin? seen);
+        return new CertificateNotApprovedException("gate", seen!, Refused);
+    }
 
     /// <summary>The failure of a request the product gave no token for.</summary>
     private static TokenNotGivenException NotGiven() => new("gate", McpCredentialsErrorMessage.TokenSourceGaveNone);

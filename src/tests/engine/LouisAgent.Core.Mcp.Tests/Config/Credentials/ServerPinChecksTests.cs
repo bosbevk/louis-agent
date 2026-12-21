@@ -32,7 +32,9 @@ public class ServerPinChecksTests
         return checks.Validate(null, options).Failures?.ToList() ?? [];
     }
 
-    /// <summary>A pin as 64 hex characters, in capitals or with space around it, an https server with none, start.</summary>
+    /// <summary>
+    /// A pin as 64 hex characters, in capitals or with space around it, an https server with none, start.
+    /// </summary>
     [Test]
     public void APinThatReads_AndNoPin_Start()
     {

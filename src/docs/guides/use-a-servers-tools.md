@@ -223,6 +223,12 @@ the next key's pin beside the current one before you ever need it, and rotate in
 2. Switch the server to the new key. The old pin and the new both match, so nothing is lost on the way.
 3. Remove the old pin, and start the host again.
 
+Keep a server's `Pins` in one place: one settings file, or one set of environment variables, never two. .NET joins a
+list from two sources item by item, not as a whole. Say `[a, b]` in `appsettings.json` and `[c]` in a later source, and
+the host gets `[c, b]`. The later list wins the first place and leaves the rest alone. So the pin you took out in the
+later source, `b` here, is still trusted, and a key you meant to retire still gets in. Write the whole list where you
+change it, and take the old pin out of that one place.
+
 ## 9. Hand the server a token (when it asks who you are)
 
 A server that wants to know its caller asks for a *bearer token*: a short secret in each request's `Authorization`

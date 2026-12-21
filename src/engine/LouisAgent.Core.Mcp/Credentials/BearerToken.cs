@@ -8,7 +8,11 @@ namespace LouisAgent.Core.Mcp.Credentials;
 public sealed record BearerToken
 {
     /// <summary>A token with this text.</summary>
-    public BearerToken(string value) => Value = value;
+    public BearerToken(string value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        Value = value;
+    }
 
     // Internal, so the record's printed members, and a writer of JSON, never see it.
     /// <summary>The token's text, read only by the framework to send it.</summary>

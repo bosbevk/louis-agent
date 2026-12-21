@@ -57,7 +57,9 @@ internal sealed class ServerSlot(
     /// <summary>Whether the last ask went unanswered, read and written under the lock.</summary>
     private bool _isSilent;
 
-    /// <summary>The words of the check's ending last told while silent, or none, read and written under the lock.</summary>
+    /// <summary>
+    /// The words of the check's ending last told while silent, or none, read and written under the lock.
+    /// </summary>
     private string? _toldEnding;
 
     /// <summary>Why the server's tools are off, a word about it while they stay, or nothing.</summary>
@@ -109,9 +111,7 @@ internal sealed class ServerSlot(
     public void Missed(Exception why)
     {
         // A check's own ending is told in its own words, which hold no address and no token, and nothing else of it.
-        string? ending = why is CertificateNotApprovedException or TokenNotGivenException or TokenRefusedException
-            ? why.Message
-            : null;
+        string? ending = CheckEnding.Includes(why) ? why.Message : null;
 
         lock (_news)
         {

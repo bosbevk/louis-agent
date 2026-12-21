@@ -45,7 +45,9 @@ public class CertificateNotApprovedTests
         });
     }
 
-    /// <summary>The Warning is one line, with the pin and the setting, and nothing in the log holds the address.</summary>
+    /// <summary>
+    /// The Warning is one line, with the pin and the setting, and nothing in the log holds the address.
+    /// </summary>
     [Test]
     public async Task TheWarning_IsOne_WithThePinSeenAndTheKey_AndNoAddress()
     {
@@ -133,6 +135,9 @@ public class CertificateNotApprovedTests
     }
 
     /// <summary>What the check throws when a server shows the key of this pin.</summary>
-    private static CertificateNotApprovedException NotApproved(string pin) =>
-        new("gate", CertificatePin.Parse(pin), Failed);
+    private static CertificateNotApprovedException NotApproved(string pin)
+    {
+        CertificatePin.TryParse(pin, out CertificatePin? seen);
+        return new CertificateNotApprovedException("gate", seen!, Failed);
+    }
 }

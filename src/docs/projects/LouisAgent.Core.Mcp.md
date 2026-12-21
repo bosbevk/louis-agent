@@ -119,8 +119,10 @@ the server in its own off state, whatever the settings had before, unless its la
 one warning, give the pin it showed, ready to copy, and the key to write it in. A warning comes again only when the pin
 seen changes, and the server is listed again by itself. A token that wasn't given, or that the server refused, leaves
 the server silent as any other silence does, but the one warning names the server and how it ended: the status and the
-error code the server's own challenge gave, or why the product's source gave none. Neither ending logs the failure at
-Debug level, since the failure inside it may hold an address or what a product's source wrote.
+error code of the server's challenge, if it is one of the three RFC 6750 names (`invalid_request`, `invalid_token`,
+`insufficient_scope`), or why the product's source gave none. Any other code is the server's own text, so it is told as
+none, whatever it holds or however long it is. Neither ending logs the failure at Debug level, since the failure inside
+it may hold an address, and a source that fails is told as a failure and no more: its own words may hold the token.
 
 *Decided in:* [ADR 0028](../adr/0028-packs-stay-convertible-to-mcp.md),
 [ADR 0006](../adr/0006-toolsets-per-session.md), [ADR 0146](../adr/0146-a-server-is-trusted-by-its-pin-and-given-a-products-token.md).
@@ -169,7 +171,8 @@ initialize, the list, the call, the read, the cancel notice and the goodbye too.
 your program's `IServerTokens` for it, each time, and never keeps it: your program owns where it comes from, and a
 short-lived one is always fresh. It is under the address check so a request to another address is refused before your
 program is asked, and inside the call limit. If your source throws, takes too long, gives none, or gives a token no
-header can carry, or if the address is plain http, nothing is sent. A 401 or a 403 ends the request, and your program
+header can carry, or if the address is plain http, nothing is sent. If the caller stops the request while your source
+is asked, it ends as the caller's own stop. A 401 or a 403 ends the request, and your program
 is told once for each refused request through `OnRefused`, so its next token may be fresh. The request is never sent
 again. A 403 is logged with its error code, often `insufficient_scope`, which a fresh token won't cure: that one is for
 your program's permissions to fix. The token never appears in a log, an exception, a reason or the audit record.
@@ -332,7 +335,7 @@ kind is left out as it always was. A sound is always left out.
 | `Config/Credentials/` | The check of the pins, and the check, as the host starts, that a marked server has a source of tokens and an https address |
 | `Listing/` | `ServerWatch` (asks), `ServerSlot` and its states, a key that isn't approved among them, `ServerListCheck`, `ServerToolsHash`, and what the log says |
 | `Connecting/` | `ServerConnection`, the handler that keeps to one address, the reply's cap, the one send, and a read's "not found" |
-| `Connecting/Checks/` | The pin check, the token handler, and the three endings they give: a key not approved, a token not given, a token refused |
+| `Connecting/Checks/` | The pin check, the token handler, the three endings they give (a key not approved, a token not given, a token refused) and `CheckEnding`, which says whether a failure is one of them; `Challenges/` reads a refusal's error code |
 | `Connecting/Clients/` | `ServerHttpClient`, which builds the way out, the client the callers share, and the ones that are still ending |
 | `Connecting/Acceptance/` | The question each call and read asks first: are the server's tools still the accepted ones |
 | `Links/` | `ServerLinkBook` and `ChatLinks` (each chat's links), `ServerLink` (one link and its handle), `LinkContents` (what a read gives the model), `AnswerFiles` (the files a reading server's answer keeps), `ServerFile` (a file's kind and its first bytes) |

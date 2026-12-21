@@ -36,11 +36,6 @@ internal sealed record CertificatePin
         return isPin;
     }
 
-    /// <summary>Reads a pin a person wrote, and refuses text that isn't one.</summary>
-    /// <exception cref="FormatException">It isn't a pin.</exception>
-    public static CertificatePin Parse(string written) =>
-        TryParse(written, out CertificatePin? pin) ? pin : throw new FormatException();
-
     /// <summary>The pin as a person writes it, ready to copy.</summary>
     public override string ToString() => Value;
 }

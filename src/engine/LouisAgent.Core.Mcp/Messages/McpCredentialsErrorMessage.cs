@@ -80,7 +80,7 @@ public enum McpCredentialsErrorMessage
     TokenRefused,
 
     [Description("""
-        {Server} refused the token it was given, answering {Status} with no error code, so nothing was done; the product's IServerTokens was told, so that the next request asks it for a fresh one
+        {Server} refused the token it was given, answering {Status} with no error code RFC 6750 names, so nothing was done; the product's IServerTokens was told, so that the next request asks it for a fresh one
         """)]
     [Holes(typeof(TokenRefusedWithoutErrorCodeHoles))]
     TokenRefusedWithoutErrorCode,

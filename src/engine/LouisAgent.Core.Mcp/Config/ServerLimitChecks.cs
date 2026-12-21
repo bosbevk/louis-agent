@@ -6,8 +6,8 @@ using LouisAgent.Core.Mcp.Messages.Holes.Settings.Limits;
 namespace LouisAgent.Core.Mcp.Config;
 
 /// <summary>
-/// Checks the servers' limits: each above zero and no longer than can be waited for, and a list that may take at least
-/// as long as its connection.
+/// Checks the servers' limits: each above zero and no longer than can be waited for, a list allowed at least as long as
+/// its connection, and a call allowed longer than its connection.
 /// </summary>
 internal static class ServerLimitChecks
 {

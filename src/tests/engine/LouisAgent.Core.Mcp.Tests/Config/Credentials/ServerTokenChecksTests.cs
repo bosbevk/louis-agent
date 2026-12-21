@@ -95,7 +95,9 @@ public class ServerTokenChecksTests
         });
     }
 
-    /// <summary>A host whose one server is marked, at plain http when it has a source and at https when it hasn't.</summary>
+    /// <summary>
+    /// A host whose one server is marked, at plain http when it has a source and at https when it hasn't.
+    /// </summary>
     private static ServersHost Compose(bool hasSource)
     {
         var servers = new Dictionary<string, McpServerOptions>

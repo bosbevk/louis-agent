@@ -47,6 +47,8 @@ public sealed class McpServerOptions
     /// </summary>
     public List<string> Pins { get; set; } = [];
 
-    /// <summary>Whether every request to this server carries the token the product hands over, over https only.</summary>
+    /// <summary>
+    /// Whether every request to this server carries the token the product hands over, over https only.
+    /// </summary>
     public bool CarriesToken { get; set; }
 }

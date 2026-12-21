@@ -68,7 +68,9 @@ public class TokenSilenceTests
         });
     }
 
-    /// <summary>A silence for any other reason says what it always did, and keeps the failure for a developer.</summary>
+    /// <summary>
+    /// A silence for any other reason says what it always did, and keeps the failure for a developer.
+    /// </summary>
     [Test]
     public async Task AnyOtherSilence_IsToldAsItWas()
     {

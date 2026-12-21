@@ -89,12 +89,13 @@ internal sealed class ServerTokenHandler(
         {
             token = await tokens.TokenForAsync(server, stop.Token).AsTask().WaitAsync(stop.Token);
         }
-        catch (Exception failure)
+        catch (Exception) when (!cancellationToken.IsCancellationRequested)
         {
+            // The product's own failure is not kept: its words are the product's, and may hold the token.
             McpCredentialsErrorMessage reason = stop.IsCancellationRequested
                 ? McpCredentialsErrorMessage.TokenSourceTookTooLong
                 : McpCredentialsErrorMessage.TokenSourceFailed;
-            throw new TokenNotGivenException(server, reason, failure);
+            throw new TokenNotGivenException(server, reason);
         }
 
         if (token is null) throw new TokenNotGivenException(server, McpCredentialsErrorMessage.TokenSourceGaveNone);

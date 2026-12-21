@@ -134,7 +134,9 @@ internal sealed class ServersHost : IAsyncDisposable
         values.Select((value, place) =>
             new KeyValuePair<string, string?>($"{McpServersOptions.KeyOf(server, setting)}:{place}", value));
 
-    /// <summary>What a composed host hands its test: the clock it runs on, the log it writes and its audit record.</summary>
+    /// <summary>
+    /// What a composed host hands its test: the clock it runs on, the log it writes and its audit record.
+    /// </summary>
     public sealed record HostsParts(WaitingClock Clock, KeptLog Log, InMemoryAuditSink Audit);
 
     /// <summary>Hands out a made-up model.</summary>

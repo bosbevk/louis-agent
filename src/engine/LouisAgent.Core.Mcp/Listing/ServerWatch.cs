@@ -1,6 +1,9 @@
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Mcp.Connecting;
 using LouisAgent.Core.Mcp.Credentials;
+using LouisAgent.Core.Mcp.Messages;
+using LouisAgent.Core.Mcp.Messages.Holes.Settings.Credentials;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
@@ -43,12 +46,23 @@ internal sealed class ServerWatch : BackgroundService, IHostedLifecycleService, 
         WatchedServer Prepare(string name, McpServerOptions settings)
         {
             // The pins were read at start, so each reads as one here; only a server marked for it is given the source.
-            IReadOnlyList<CertificatePin> pins = [.. settings.Pins.Select(CertificatePin.Parse)];
+            IReadOnlyList<CertificatePin> pins = [.. settings.Pins.Select((pin, place) => ReadPin(name, place, pin))];
             IServerTokens? itsTokens = settings.CarriesToken ? tokens : null;
             var connection = new ServerConnection(name, new Uri(settings.Address!), pins, itsTokens, limits, clock);
             return new WatchedServer(name, connection,
                 new ServerSlot(name, settings, connection, limits, turns, clock, log));
         }
+    }
+
+    /// <summary>A pin the settings wrote, which the start checks read first, or words that name its key.</summary>
+    /// <exception cref="FormatException">The text is no pin.</exception>
+    private static CertificatePin ReadPin(string server, int place, string written)
+    {
+        if (CertificatePin.TryParse(written, out CertificatePin? pin)) return pin;
+
+        string key = McpServersOptions.KeyOf(server, nameof(McpServerOptions.Pins));
+        var unread = new PinNotReadHoles($"{key}:{place}");
+        throw new FormatException(MessageText.Format(McpCredentialsErrorMessage.PinNotRead, unread));
     }
 
     /// <summary>The slot of each server, by its name.</summary>

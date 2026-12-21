@@ -21,10 +21,6 @@ The design decisions every change keeps, one line each: the *why* is its ADR in 
 - **Packs stay convertible to MCP** (`PackConvertibilityTests` holds the shapes) and **MCP exposes tools, not a
   model**: `LouisAgent.Mcp` hands an external client the raw tools; to have the agent do a whole task, call
   the API's sessions; a tool that needs a model takes Microsoft's `IChatClient`, never a provider of ours. [ADR 0028](../../src/docs/adr/0028-packs-stay-convertible-to-mcp.md), [AGENT_COMMUNICATION.md](../../src/docs/AGENT_COMMUNICATION.md).
-- **A server is trusted by its pin and given a product's token** — a pin a person wrote (SHA-256 of the server's public
-  key, one or more) is the only trust where set; the framework runs no OAuth, a product hands each marked server's token
-  through `IServerTokens` on every request, https only, never kept; a 401 or 403 ends the call as not run, never sent
-  again. [ADR 0146](../../src/docs/adr/0146-a-server-is-trusted-by-its-pin-and-given-a-products-token.md).
 - **Provider strategies** — where providers differ, one interface with an implementation per provider, picked in
   `LlmClientFactory`; never branch on the provider's name elsewhere. [ADR 0003](../../src/docs/adr/0003-provider-strategies.md).
 - **Toolsets per session** — a session names its toolsets when it opens and keeps them; an engine per toolset list; a
@@ -54,6 +50,10 @@ The design decisions every change keeps, one line each: the *why* is its ADR in 
 - **A call waits for a person, bound to its answer** — the host's policy says run, ask or refuse, and core enforces it;
   an approval reaches only its exact call, recording runs nothing, a set goes on whole; a visitor approves nothing;
   every host answers through the same engine operations. [ADR 0138](../../src/docs/adr/0138-a-call-waits-for-a-person-bound-to-its-answer.md).
+- **A server is trusted by its pin and given a product's token** — a pin a person wrote (SHA-256 of the server's public
+  key, one or more) is the only trust where set; the framework runs no OAuth, a product hands each marked server's token
+  through `IServerTokens` on every request, https only, never kept; a 401 or 403 ends the call as not run, never sent
+  again. [ADR 0146](../../src/docs/adr/0146-a-server-is-trusted-by-its-pin-and-given-a-products-token.md).
 - **A typed draft is one record, checked whole** — what the model proposes to keep is its tool's one parameter,
   nested; each stage of its check hands back every problem as a `DraftProblem`, a later stage only once the earlier
   are clean; proved aside, kept only whole, decided on the version read. [ADR 0140](../../src/docs/adr/0140-a-typed-draft-is-one-record-checked-whole.md).

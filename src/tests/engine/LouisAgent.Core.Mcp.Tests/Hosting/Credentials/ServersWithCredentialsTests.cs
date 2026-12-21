@@ -112,7 +112,9 @@ public class ServersWithCredentialsTests
         AssertReachedOnceWithTheToken(tokens, parts.Audit.Records);
     }
 
-    /// <summary>A server marked as carrying a token, with no source in the host's services, stops the host at start.</summary>
+    /// <summary>
+    /// A server marked as carrying a token, with no source in the host's services, stops the host at start.
+    /// </summary>
     [Test]
     public async Task AMarkedServerWithNoSource_StopsTheHostAtStart_NamingTheKey()
     {
@@ -164,6 +166,35 @@ public class ServersWithCredentialsTests
     }
 
     /// <summary>
+    /// A source that fails with the seeded token in its own words has the call end as not run, the server hears
+    /// nothing of it, and the token is in no log line at any level, no audit record and nothing the model reads.
+    /// </summary>
+    [Test]
+    public async Task ASourceThatFailsWithTheToken_LeavesItNowhere_AndTheCallDidNotRun()
+    {
+        var tokens = new RecordingTokens();
+        var model = new FakeChatClient(Calls("c1", "gate_look"), Says("done"));
+        await using ServersHost host = ServersHost.Compose(Servers(), WithTokens(tokens), model);
+
+        List<AIContent> streamed = await RunAChatAsync(host, () => tokens.Answers = (_, _, _) =>
+            throw new InvalidOperationException($"the store holds {RecordingTokens.Seeded}"));
+
+        string logged = string.Join('\n', host.Log.LinesFrom(LogLevel.Trace));
+        string audited = string.Join('\n', host.Audit.Records.Select(JsonOf));
+        string told = ModelWords(model, streamed);
+        Assert.Multiple(() =>
+        {
+            Assert.That(_server.Calls, Is.Empty, "nothing was sent for the call");
+            Assert.That(told, Does.Contain("was NOT run"));
+            Assert.That(logged, Does.Contain("gate_look failed"),
+                "the failure was logged, so the search had it to read");
+            Assert.That(logged, Does.Not.Contain(RecordingTokens.Seeded));
+            Assert.That(audited, Does.Not.Contain(RecordingTokens.Seeded));
+            Assert.That(told, Does.Not.Contain(RecordingTokens.Seeded));
+        });
+    }
+
+    /// <summary>
     /// The server is called once, and each request it saw carried a token of the product's, as the audit says.
     /// </summary>
     private void AssertReachedOnceWithTheToken(RecordingTokens tokens, IReadOnlyList<AuditEvent.ToolCall> records)
@@ -196,11 +227,12 @@ public class ServersWithCredentialsTests
         agent => agent.Services.AddSingleton<IServerTokens>(tokens);
 
     /// <summary>One chat of one message in a console host, and what the turn streamed.</summary>
-    private static async Task<List<AIContent>> RunAChatAsync(ServersHost host)
+    private static async Task<List<AIContent>> RunAChatAsync(ServersHost host, Action? beforeTheChat = null)
     {
         List<AIContent> streamed = [];
         await host.Host.RunAgentAsync(async (AgentHostContext context, CancellationToken stop) =>
         {
+            beforeTheChat?.Invoke();
             var chat = context.Engine.StartConversation();
             await foreach (ChatResponseUpdate update in context.Engine.StreamPromptAsync(chat, "look", stop))
                 streamed.AddRange(update.Contents);

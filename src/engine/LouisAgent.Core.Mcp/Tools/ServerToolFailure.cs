@@ -59,8 +59,7 @@ internal static class ServerToolFailure
     /// wasn't approved, no token could go, or it refused the one that went.
     /// </summary>
     private static bool IsSurelyNotDone(Exception failure) =>
-        failure is ServerNotReachedException or CertificateNotApprovedException or TokenNotGivenException
-            or TokenRefusedException;
+        failure is ServerNotReachedException || CheckEnding.Includes(failure);
 
     /// <summary>A tool that answered that it failed, told in its own words.</summary>
     public static ServerToolException Of(CallToolResult refusal, string tool, TurnLimits turns)

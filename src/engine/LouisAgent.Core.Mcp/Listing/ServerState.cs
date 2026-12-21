@@ -9,7 +9,8 @@ namespace LouisAgent.Core.Mcp.Listing;
 
 /// <summary>
 /// What the last list said of a server, in one of five ways and no other: it hasn't answered, its tools were refused,
-/// its key isn't approved, they were accepted, or they were accepted and it is silent now. A state never changes; the next one replaces it.
+/// its key isn't approved, they were accepted, or they were accepted and it is silent now. A state never changes; the
+/// next one replaces it.
 /// </summary>
 internal abstract record ServerState
 {

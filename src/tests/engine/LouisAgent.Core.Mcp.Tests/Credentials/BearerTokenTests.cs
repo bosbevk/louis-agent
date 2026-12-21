@@ -31,6 +31,11 @@ public class BearerTokenTests
     public void AToken_PrintedOnItsOwn_ShowsNothingOfIt() =>
         Assert.That(new BearerToken(Seeded).ToString(), Does.Not.Contain(Seeded));
 
+    /// <summary>A token with no text at all is refused as it is made, not when it is sent.</summary>
+    [Test]
+    public void AToken_WithNoText_IsRefused() =>
+        Assert.That(() => new BearerToken(null!), Throws.TypeOf<ArgumentNullException>());
+
     /// <summary>The token in a text built around it holds no text of it.</summary>
     [Test]
     public void AToken_InAText_ShowsNothingOfIt()
