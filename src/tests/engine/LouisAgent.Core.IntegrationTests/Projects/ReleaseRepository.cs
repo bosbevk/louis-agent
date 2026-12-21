@@ -19,9 +19,6 @@ internal sealed class ReleaseRepository : IDisposable
     /// <summary>A build file that sets nothing.</summary>
     private const string EmptyProject = "<Project>\n</Project>\n";
 
-    /// <summary>Longer than the finder or git ever take, so a run still going has hung.</summary>
-    private static readonly TimeSpan Patience = TimeSpan.FromMinutes(1);
-
     /// <summary>The packages, each in a folder of its own, with the packages it references.</summary>
     private static readonly Package[] Packages =
     [
@@ -135,7 +132,7 @@ internal sealed class ReleaseRepository : IDisposable
         var start = StartOf(_bash);
         start.ArgumentList.Add(Finder);
         if (mode is not null) start.ArgumentList.Add(mode);
-        return Run(start);
+        return ScriptRun.Of(start);
     }
 
     /// <summary>Removes the repository; git makes its object files read-only, so that is cleared first.</summary>
@@ -236,7 +233,7 @@ internal sealed class ReleaseRepository : IDisposable
     {
         var start = StartOf("git");
         foreach (string argument in arguments) start.ArgumentList.Add(argument);
-        var run = Run(start);
+        var run = ScriptRun.Of(start);
         if (run.ExitCode != 0)
             throw new InvalidOperationException($"git {string.Join(' ', arguments)} failed: {run.Error}");
     }
@@ -263,23 +260,6 @@ internal sealed class ReleaseRepository : IDisposable
         start.Environment["GIT_COMMITTER_NAME"] = AuthorName;
         start.Environment["GIT_COMMITTER_EMAIL"] = AuthorEmail;
         return start;
-    }
-
-    /// <summary>
-    /// Runs a program to its end and hands back what it wrote; one that hangs is stopped, and fails the test.
-    /// </summary>
-    private static ScriptRun Run(ProcessStartInfo start)
-    {
-        using var process = Process.Start(start)!;
-        var output = process.StandardOutput.ReadToEndAsync();
-        var error = process.StandardError.ReadToEndAsync();
-        if (!process.WaitForExit(Patience))
-        {
-            process.Kill(entireProcessTree: true);
-            Assert.Fail($"{start.FileName} did not end within {Patience}");
-        }
-
-        return new ScriptRun(process.ExitCode, output.Result, error.Result);
     }
 
     /// <summary>A package: its name, which is its folder's, and the packages it references.</summary>

@@ -2,12 +2,13 @@
 # changed, and every package built on one, each at the next version its commits ask for; a merge that changes no
 # package runs the find job alone. A version tag a person puts on a commit of main, as LouisAgent.Core-0.1.0, releases
 # that package and no other, one tag per package as OpenTelemetry .NET contrib does. MinVer reads the version from the
-# tag, which for a merge the run makes in its own checkout; the 34 packages and their settings are in
-# Directory.Build.props and PackagesTests. Tags of packages that belong together are pushed together: GitHub starts one
-# run per tag, in no set order, so each run publishes every package tagged on its commit as one batch, and a package
-# already on the feed is skipped, which leaves the later runs for the same commit nothing to do. Its last job proves
-# the engine and the test helpers from outside, at the versions that stand after the release, and the eval packages
-# with them once their pair is released. The how-to is src/docs/guides/publish-the-framework.md.
+# tag, which for a merge the run makes in its own checkout, and puts on the repository's commit once the packages are on
+# the feed; the 34 packages and their settings are in Directory.Build.props and PackagesTests. Tags of packages that
+# belong together are pushed together: GitHub starts one run per tag, in no set order, so each run publishes every
+# package tagged on its commit as one batch, and a package already on the feed is skipped, which leaves the later runs
+# for the same commit nothing to do. Its last job proves the engine and the test helpers from outside, at the versions
+# that stand after the release, and the eval packages with them once their pair is released. The how-to is
+# src/docs/guides/publish-the-framework.md.
 name: Publish packages
 
 # Every merge, with no filter on paths: which files make a package is the finder's to say.
@@ -17,7 +18,8 @@ on:
     tags: [ 'LouisAgent.*-*' ]
 
 # The run only reads the code by default; the publish job alone is given the right to write packages, so the tests
-# before it never run with that right. The run's own token is the key, and no secret is stored.
+# before it never run with that right, and the tag job alone the right to write tags, so nothing that builds or tests
+# has it. The run's own token is the key, and no secret is stored.
 permissions:
   contents: read
 
@@ -196,6 +198,38 @@ jobs:
           echo "evals=$evals" >> "$GITHUB_OUTPUT"
           echo "evals-testing=$evals_testing" >> "$GITHUB_OUTPUT"
 
+      # A merge's versions are new: the finder counted them from the newest tags, so none had a tag of its own. One that
+      # is on the feed all the same was pushed by an earlier run that stopped before it tagged, from another commit, and
+      # going on would put this commit's tag on that run's package. So a first attempt stops here, naming it and the
+      # order to recover in; a later attempt meets what its first one pushed, and goes on. Only a 404 says the feed has
+      # no such package. gh fails on that as it does on a network error, so the status is read from the answer.
+      - name: Check no version is on the feed without its tag
+        if: github.ref_type == 'branch' && github.run_attempt == 1
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASES: ${{ needs.find.outputs.releases }}
+        run: |
+          untagged=""
+          for release in $RELEASES; do
+            name="${release%%-*}"
+            answered=yes
+            versions=$(gh api --include --paginate "users/bosbevk/packages/nuget/$name/versions?per_page=100" --jq '.[].name') || answered=no
+            read -r protocol status _ <<< "$versions"
+            case "$answered $protocol $status" in
+              "yes HTTP/"*) ;;
+              "no HTTP/"*" 404") continue ;;
+              "no HTTP/"*) echo "::error::The feed didn't say which versions of $name it has (HTTP $status), so nothing is pushed."; exit 1 ;;
+              *) echo "::error::The feed didn't say which versions of $name it has (no answer), so nothing is pushed."; exit 1 ;;
+            esac
+            if grep -qxF "${release#*-}" <<< "$versions"; then
+              untagged="$untagged $release"
+            fi
+          done
+          if [ -n "$untagged" ]; then
+            echo "::error::On the feed already, with no tag:$untagged. An earlier run pushed them and stopped before it tagged its commit. Go back to that run first and choose 'Re-run failed jobs', which tags them there; then come back to this run and choose 'Re-run all jobs', which works its versions out again."
+            exit 1
+          fi
+
       # To this account's feed with the run's own token. The symbols stay out: GitHub Packages takes the package only.
       - name: Push them to GitHub Packages
         env:
@@ -204,11 +238,36 @@ jobs:
           dotnet nuget push "out/*.nupkg" --source https://nuget.pkg.github.com/bosbevk/index.json \
             --api-key "$TOKEN" --skip-duplicate --no-symbols
 
+  # Tags the commit with what went on the feed, and only then: a publish that failed or was skipped skips this job too,
+  # so no tag claims a version nobody can restore. It alone may write the repository, and nothing else, so it fetches
+  # its one script, keeps no credentials and builds nothing. A tag there already, as a person's is, stays as it is, so
+  # a red run is put right by running its failed jobs again. A tag made with the run's own token starts no other run.
+  tag:
+    needs: [ find, publish ]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: .github/scripts/tag-releases.sh
+          sparse-checkout-cone-mode: false
+
+      - name: Tag the commit with what was published
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASES: ${{ needs.find.outputs.releases }}
+          SHA: ${{ github.sha }}
+        run: bash .github/scripts/tag-releases.sh
+
   # A project outside restores the engine and the test helpers from the feed and runs an agent, once the publish has
-  # passed, and with the eval pair, when one stands, records and replays an eval. It may only read: the Consume
-  # packages check, with the versions passed as inputs, the eval pair empty before its first release.
+  # passed and its commit is tagged, and with the eval pair, when one stands, records and replays an eval. It may only
+  # read: the Consume packages check, with the versions passed as inputs, the eval pair empty before its first release.
   consume:
-    needs: publish
+    needs: [ publish, tag ]
     permissions:
       contents: read
       packages: read

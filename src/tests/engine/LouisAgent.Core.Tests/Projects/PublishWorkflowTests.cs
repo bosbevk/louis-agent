@@ -5,7 +5,7 @@ namespace LouisAgent.Core.Tests.Projects;
 /// <summary>
 /// The workflow that publishes the framework's packages, started by a merge to main or a version tag. A first job that
 /// only reads says what it releases; the publish packs those projects, never the whole solution, and pushes them to
-/// GitHub Packages with the run's own token.
+/// GitHub Packages with the run's own token, and a job of its own then tags the commit.
 /// </summary>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0057-regex-is-the-last-option.md">ADR 0057: regex is the last option</seealso>
 public class PublishWorkflowTests
@@ -298,8 +298,80 @@ public class PublishWorkflowTests
     {
         var checkouts = AllSteps().Where(IsCheckout).ToList();
 
-        Assert.That(checkouts, Has.Count.EqualTo(3), "the finder's, the audit coverage's and the publish's");
+        Assert.That(checkouts, Has.Count.EqualTo(4), "the finder's, the audit coverage's, the publish's and the tag's");
         Assert.That(checkouts.Select(step => Text(step, "with", "persist-credentials")), Has.All.EqualTo("false"));
+    }
+
+    /// <summary>The permissions of the job that tags, which may write no package.</summary>
+    private static readonly Dictionary<string, string> WritesContents = new() { ["contents"] = "write" };
+
+    /// <summary>The tag job's checkout: its script alone, at the commit it tags, with no credentials kept.</summary>
+    private static readonly Dictionary<string, string> TheTagScriptAlone = new()
+    {
+        ["ref"] = "${{ github.sha }}",
+        ["fetch-depth"] = "1",
+        ["persist-credentials"] = "false",
+        ["sparse-checkout"] = ".github/scripts/tag-releases.sh",
+        ["sparse-checkout-cone-mode"] = "false"
+    };
+
+    /// <summary>What the tag job hands its script: the run's own token, the releases and the commit.</summary>
+    private static readonly Dictionary<string, string> TheTagScriptsEnvironment = new()
+    {
+        ["GH_TOKEN"] = "${{ secrets.GITHUB_TOKEN }}",
+        ["RELEASES"] = FoundReleases,
+        ["SHA"] = "${{ github.sha }}"
+    };
+
+    /// <summary>
+    /// The token writes the repository in the tag job alone, which only runs its script, and only once the publish has
+    /// passed, so no tag claims a version the feed doesn't have. The check from outside waits for it.
+    /// </summary>
+    [Test]
+    public void OnlyTheTagJob_MayWriteContents()
+    {
+        var tag = Job("tag");
+        var steps = Steps(tag).ToList();
+        var lines = ReadJobLines("tag");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(ReadLines().Count(line => line.StartsWith("contents: write")), Is.EqualTo(1), "in one job");
+            Assert.That(Pairs(Child(tag, "permissions")), Is.EqualTo(WritesContents), "the tag job, and no more");
+            Assert.That(Texts(Child(tag, "needs")), Is.EquivalentTo(new[] { "find", "publish" }));
+            Assert.That(Child(tag, "if"), Is.Null, "a publish that failed or was skipped tags nothing");
+            Assert.That(ReadLines(), Has.None.Contains("always()").And.None.Contains("cancelled()"));
+            Assert.That(ReadLines(), Has.None.Contains("failure()").And.None.Contains("continue-on-error"));
+            Assert.That(lines, Has.None.Contains("dotnet"), "it runs nothing of the framework's");
+
+            Assert.That(steps, Has.Count.EqualTo(2), "a checkout and the script");
+            Assert.That(Pairs(Child(steps.FirstOrDefault(IsCheckout), "with")), Is.EqualTo(TheTagScriptAlone));
+            Assert.That(Text(steps.LastOrDefault(), "run"), Is.EqualTo("bash .github/scripts/tag-releases.sh"));
+            Assert.That(Pairs(Child(steps.LastOrDefault(), "env")), Is.EqualTo(TheTagScriptsEnvironment));
+            Assert.That(Texts(Child(Job("consume"), "needs")), Does.Contain("tag"), "the check comes last");
+        });
+    }
+
+    /// <summary>
+    /// On a merge's first attempt, a version on the feed with no tag stops the run right before the push. A later
+    /// attempt, or a person's tag, meets its own versions there and goes on.
+    /// </summary>
+    [Test]
+    public void AVersionOnTheFeedWithoutItsTag_StopsAFirstAttempt_BeforeThePush()
+    {
+        var steps = Steps(Job("publish")).ToList();
+        int check = steps.FindIndex(step => Text(step, "name") == "Check no version is on the feed without its tag");
+        int push = steps.FindIndex(step => Text(step, "name") == "Push them to GitHub Packages");
+        var step = steps.ElementAtOrDefault(check);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(check, Is.GreaterThanOrEqualTo(0).And.LessThan(push), "checked, and then pushed");
+            Assert.That(Text(step, "if"), Is.EqualTo("github.ref_type == 'branch' && github.run_attempt == 1"));
+            Assert.That(Text(step, "env", "RELEASES"), Is.EqualTo(FoundReleases), "what this run releases");
+            Assert.That(Text(step, "env", "GH_TOKEN"), Is.EqualTo("${{ secrets.GITHUB_TOKEN }}"));
+            Assert.That(Text(step, "run") ?? "", Does.Contain("exit 1"), "a version there fails the step");
+        });
     }
 
     /// <summary>A job's trimmed lines: the ones under its two-space key, up to the next job's.</summary>
@@ -339,7 +411,7 @@ public class PublishWorkflowTests
     }
 
     /// <summary>
-    /// Its last job, once the publish has passed, runs the Consume packages check on the engine and the test helpers
+    /// Its last job, once the publish and the tags are done, runs the Consume packages check on the engine and the test helpers
     /// as they now stand: each one's tag on this commit, or else its newest before it. The check may only read.
     /// </summary>
     [Test]
@@ -354,7 +426,7 @@ public class PublishWorkflowTests
             Assert.That(Array.IndexOf(raw, "  consume:"), Is.GreaterThan(Array.IndexOf(raw, "  publish:")),
                 "the check comes after the publish");
             Assert.That(raw.LastOrDefault(IsJobKey), Is.EqualTo("  consume:"), "the check is the last job");
-            Assert.That(consume, Does.Contain("needs: publish"));
+            Assert.That(Texts(Child(Job("consume"), "needs")), Is.EquivalentTo(new[] { "publish", "tag" }));
             Assert.That(consume, Does.Contain("uses: ./.github/workflows/consume-packages.yml"));
             Assert.That(consume, Does.Contain("version: ${{ needs.publish.outputs.core-version }}"));
             Assert.That(consume, Does.Contain("testing-version: ${{ needs.publish.outputs.testing-version }}"));
