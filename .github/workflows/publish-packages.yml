@@ -1,15 +1,19 @@
-# Publishes the framework's packages to GitHub Packages: a version tag of a package's own name, as
-# LouisAgent.Core-0.1.0, releases that package and no other, one tag per package as OpenTelemetry .NET contrib does.
-# MinVer reads the version from the tag; the 34 packages and their settings are in Directory.Build.props and
-# PackagesTests. Tags of packages that belong together are pushed together: GitHub starts one run per tag, in no set
-# order, so each run publishes every package tagged on its commit as one batch, and a package already on the feed is
-# skipped, which leaves the later runs for the same commit nothing to do. Its last job proves the engine and the test
-# helpers from outside, at the versions that stand after the release, and the eval packages with them once their pair
-# is released. The how-to is src/docs/guides/publish-the-framework.md.
+# Publishes the framework's packages to GitHub Packages. A merge to main releases every package whose source it
+# changed, and every package built on one, each at the next version its commits ask for; a merge that changes no
+# package runs the find job alone. A version tag a person puts on a commit of main, as LouisAgent.Core-0.1.0, releases
+# that package and no other, one tag per package as OpenTelemetry .NET contrib does. MinVer reads the version from the
+# tag, which for a merge the run makes in its own checkout; the 34 packages and their settings are in
+# Directory.Build.props and PackagesTests. Tags of packages that belong together are pushed together: GitHub starts one
+# run per tag, in no set order, so each run publishes every package tagged on its commit as one batch, and a package
+# already on the feed is skipped, which leaves the later runs for the same commit nothing to do. Its last job proves
+# the engine and the test helpers from outside, at the versions that stand after the release, and the eval packages
+# with them once their pair is released. The how-to is src/docs/guides/publish-the-framework.md.
 name: Publish packages
 
+# Every merge, with no filter on paths: which files make a package is the finder's to say.
 on:
   push:
+    branches: [ main ]
     tags: [ 'LouisAgent.*-*' ]
 
 # The run only reads the code by default; the publish job alone is given the right to write packages, so the tests
@@ -17,16 +21,18 @@ on:
 permissions:
   contents: read
 
-# One publish at a time, and never one stopped half-way through its pushes.
+# One publish at a time, and never one stopped half-way through its pushes. The runs behind it all wait their turn:
+# without the queue GitHub keeps only the newest one waiting, and a hand tag's release would be dropped with the rest.
 concurrency:
   group: publish-packages
   cancel-in-progress: false
+  queue: max
 
 jobs:
-  # What this run releases, before anything else, in a job that may only read: the release tags on this commit, as
-  # one line. The script stops the run when origin/main doesn't hold the commit, so a tag on a branch nobody merged
-  # publishes nothing, and when a tag isn't a release's name. An empty line skips every job after it. The whole
-  # history is fetched, origin/main with it.
+  # What this run releases, before anything else, in a job that may only read, as one line: on a merge the packages it
+  # changed, each at its next version, and on a tag's push the release tags on this commit. The script stops the run
+  # when origin/main doesn't hold the commit, so a tag on a branch nobody merged publishes nothing, and when a name
+  # isn't a release's. An empty line skips every job after it. The whole history is fetched, origin/main with it.
   find:
     runs-on: ubuntu-latest
     permissions:
@@ -41,8 +47,14 @@ jobs:
 
       - name: Find what this run releases
         id: releases
+        env:
+          REF_TYPE: ${{ github.ref_type }}
         run: |
-          releases=$(bash .github/scripts/find-releases.sh --tags)
+          case "$REF_TYPE" in
+            tag) releases=$(bash .github/scripts/find-releases.sh --tags) ;;
+            branch) releases=$(bash .github/scripts/find-releases.sh) ;;
+            *) echo "::error::A push of a branch or a tag starts this run, not of '$REF_TYPE'."; exit 1 ;;
+          esac
           echo "Releases: ${releases:-none}"
           echo "releases=$releases" >> "$GITHUB_OUTPUT"
 
@@ -76,7 +88,8 @@ jobs:
             exit 1
           fi
 
-  # Packs what the commit's tags name and pushes it, once the audit coverage has passed.
+  # Tags its own checkout with what the find job found, packs what the commit's tags name and pushes it, once the audit
+  # coverage has passed.
   publish:
     needs: [ find, audit-coverage ]
     if: needs.find.outputs.releases != ''
@@ -100,6 +113,20 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 11.0.x
+
+      # A merge's releases get their tags here, in this checkout alone, so the pack, MinVer and the versions below read
+      # them as they read a person's. A tag already on this commit stays as it is; one on another commit can't be made
+      # again, which stops the run before anything is packed. The names come through the environment, never written
+      # into the script, so none of them can run as a command.
+      - name: Tag this checkout with what the run releases
+        env:
+          RELEASES: ${{ needs.find.outputs.releases }}
+        run: |
+          for release in $RELEASES; do
+            if [ -z "$(git tag --points-at HEAD --list "$release")" ]; then
+              git tag "$release" HEAD
+            fi
+          done
 
       # Each tag on this commit names its package: the name is everything before the first dash, since a project's
       # name has none (ADR 0129) and a version may (0.2.0-beta.1). A tag that names no package stops the run.

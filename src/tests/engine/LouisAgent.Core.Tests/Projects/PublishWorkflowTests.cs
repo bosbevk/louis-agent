@@ -3,9 +3,9 @@ using YamlDotNet.RepresentationModel;
 namespace LouisAgent.Core.Tests.Projects;
 
 /// <summary>
-/// The workflow that publishes the framework's packages. A version tag starts it and nothing else does; a first job
-/// that only reads says what it releases, it sees the history MinVer needs, packs the projects the commit's tags name
-/// and never the whole solution, and pushes to GitHub Packages with the run's own token.
+/// The workflow that publishes the framework's packages, started by a merge to main or a version tag. A first job that
+/// only reads says what it releases; the publish packs those projects, never the whole solution, and pushes them to
+/// GitHub Packages with the run's own token.
 /// </summary>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0057-regex-is-the-last-option.md">ADR 0057: regex is the last option</seealso>
 public class PublishWorkflowTests
@@ -24,15 +24,17 @@ public class PublishWorkflowTests
     private static readonly Dictionary<string, string> ReadOnly = new() { ["contents"] = "read" };
 
     /// <summary>
-    /// A first job, which may only read, runs the finder over the whole history and hands on its one line of
-    /// releases; the audit coverage and the publish wait for it, and run only when that line names something.
+    /// A first job, which may only read, runs the finder over the whole history, for the tags on a tag's push and for
+    /// what changed on a merge, and hands on its one line of releases. The audit coverage and the publish wait for it,
+    /// and run only when that line names something.
     /// </summary>
     [Test]
     public void TheFindJob_RunsFirst_AndOnlyReads()
     {
         var find = Job("find");
         var checkout = Steps(find).FirstOrDefault(IsCheckout);
-        string run = string.Join("\n", Steps(find).Select(step => Text(step, "run") ?? ""));
+        var finder = Steps(find).FirstOrDefault(step => Text(step, "id") == "releases");
+        string run = Text(finder, "run") ?? "";
 
         Assert.Multiple(() =>
         {
@@ -40,7 +42,12 @@ public class PublishWorkflowTests
             Assert.That(Pairs(Child(find, "permissions")), Is.EqualTo(ReadOnly), "it may only read the code");
             Assert.That(Text(checkout, "with", "fetch-depth"), Is.EqualTo("0"), "it sees the whole history");
             Assert.That(Text(checkout, "with", "persist-credentials"), Is.EqualTo("false"));
-            Assert.That(run, Does.Contain("$(bash .github/scripts/find-releases.sh"), "it runs the finder by bash");
+            Assert.That(Text(finder, "env", "REF_TYPE"), Is.EqualTo("${{ github.ref_type }}"),
+                "GitHub says which push");
+            Assert.That(run, Does.Contain("tag) releases=$(bash .github/scripts/find-releases.sh --tags) ;;"),
+                "a tag's push releases the tags on its commit");
+            Assert.That(run, Does.Contain("branch) releases=$(bash .github/scripts/find-releases.sh) ;;"),
+                "a merge releases what it changed");
             Assert.That(run, Does.Contain("echo \"releases=$releases\" >> \"$GITHUB_OUTPUT\""), "as one line");
             Assert.That(Text(find, "outputs", "releases"), Is.EqualTo("${{ steps.releases.outputs.releases }}"));
             foreach (string job in new[] { "audit-coverage", "publish" })
@@ -105,17 +112,82 @@ public class PublishWorkflowTests
     private static bool IsCheckout(YamlNode step) =>
         Text(step, "uses")?.StartsWith("actions/checkout", StringComparison.Ordinal) == true;
 
-    /// <summary>A package's tag starts it, and no branch, pull request or button does.</summary>
+    /// <summary>
+    /// Every merge to main starts it, whatever files it changed, and so does a package's tag; no other branch, pull
+    /// request or button does.
+    /// </summary>
     [Test]
-    public void OnlyAPackagesTag_StartsIt()
+    public void AMergeToMain_OrAPackagesTag_StartsIt()
     {
-        var lines = ReadLines();
+        var on = Child(ReadWorkflow(), "on");
+        var push = Child(on, "push");
 
         Assert.Multiple(() =>
         {
-            Assert.That(lines, Does.Contain("tags: [ 'LouisAgent.*-*' ]"));
-            Assert.That(lines, Has.None.StartsWith("branches:").And.None.StartsWith("pull_request:")
-                .And.None.StartsWith("workflow_dispatch:"));
+            Assert.That(Pairs(on).Keys, Is.EqualTo(new[] { "push" }), "a push, and nothing else");
+            Assert.That(Pairs(push).Keys, Is.EquivalentTo(new[] { "branches", "tags" }), "with no filter on paths");
+            Assert.That(Texts(Child(push, "branches")), Is.EqualTo(new[] { "main" }));
+            Assert.That(Texts(Child(push, "tags")), Is.EqualTo(new[] { "LouisAgent.*-*" }));
+        });
+    }
+
+    /// <summary>One release runs at a time, and the ones behind it wait their turn instead of being dropped.</summary>
+    [Test]
+    public void OnePublishAtATime_TheRestQueued()
+    {
+        var oneAtATime = new Dictionary<string, string>
+        {
+            ["group"] = "publish-packages",
+            ["cancel-in-progress"] = "false",
+            ["queue"] = "max"
+        };
+
+        Assert.That(Pairs(Child(ReadWorkflow(), "concurrency")), Is.EqualTo(oneAtATime));
+    }
+
+    /// <summary>What a step reads the finder's line of releases by.</summary>
+    private const string FoundReleases = "${{ needs.find.outputs.releases }}";
+
+    /// <summary>
+    /// A step gets the releases as a variable of its environment, so a name can never run as a command; no script has
+    /// a value written into it.
+    /// </summary>
+    [Test]
+    public void TheReleases_ReachAStepOnlyThroughItsEnvironment()
+    {
+        int written = ReadLines().Count(line => line.Contains(FoundReleases));
+        int throughTheEnvironment = AllSteps()
+            .Sum(step => Pairs(Child(step, "env")).Values.Count(value => value == FoundReleases));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(throughTheEnvironment, Is.Positive, "a step reads them");
+            Assert.That(written, Is.EqualTo(throughTheEnvironment), "and nothing takes them any other way");
+            Assert.That(AllSteps().Select(step => Text(step, "run") ?? ""), Has.None.Contains("${{"));
+        });
+    }
+
+    /// <summary>
+    /// The publish tags its own checkout with each release before it packs, so a merge's releases are packed as a
+    /// person's tags are. A tag already on the commit is left as it is.
+    /// </summary>
+    [Test]
+    public void TheReleases_AreTaggedLocally_BeforeThePack()
+    {
+        var steps = Steps(Job("publish")).ToList();
+        int tagging = steps.FindIndex(step => Text(step, "env", "RELEASES") == FoundReleases);
+        int pack = steps.FindIndex(step => Text(step, "name") == "Pack the packages tagged on this commit");
+        string run = Text(steps.ElementAtOrDefault(tagging), "run") ?? "";
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(tagging, Is.GreaterThanOrEqualTo(0).And.LessThan(pack), "tagged, and then packed");
+            Assert.That(run, Does.Contain("for release in $RELEASES; do"), "each release");
+            Assert.That(run, Does.Contain("if [ -z \"$(git tag --points-at HEAD --list \"$release\")\" ]; then"),
+                "that isn't on the commit yet");
+            Assert.That(run, Does.Contain("git tag \"$release\" HEAD"), "gets a lightweight tag on it");
+            Assert.That(AllSteps().Select(step => Text(step, "run") ?? ""), Has.None.Contains("git push"),
+                "which stays in the run's own checkout");
         });
     }
 
