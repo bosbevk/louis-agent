@@ -10,7 +10,9 @@ namespace LouisAgent.Core.Mcp.Tests.Servers.Credentials;
 /// </summary>
 public class MadeUpServerTests
 {
-    /// <summary>A server given a certificate answers at an https address, and one given none at an http address.</summary>
+    /// <summary>
+    /// A server given a certificate answers at an https address, and one given none at an http address.
+    /// </summary>
     [Test]
     public async Task AServer_GivenACertificate_AnswersAtAnHttpsAddress()
     {
@@ -25,18 +27,39 @@ public class MadeUpServerTests
         });
     }
 
-    /// <summary>A certificate no authority vouched for is refused by the usual validation, naming the certificate.</summary>
+    /// <summary>
+    /// A certificate no authority vouched for is refused by the usual validation: the chain has errors, and the
+    /// handshake fails as an authentication that failed. The operating system's own wording is not asserted.
+    /// </summary>
     [Test]
     public async Task ASelfSignedCertificate_IsRefused_ByTheUsualValidation()
     {
         using X509Certificate2 certificate = MadeCertificate.OnANewKey();
         await using MadeUpServer server = await MadeUpServer.StartAsync(certificate: certificate);
-        using var client = new HttpClient();
+        SslPolicyErrors? seen = null;
+        using var sockets = new SocketsHttpHandler
+        {
+            SslOptions = new SslClientAuthenticationOptions
+            {
+                // The usual validation: only a certificate with no error is accepted.
+                RemoteCertificateValidationCallback = (_, _, _, errors) =>
+                {
+                    seen = errors;
+                    return errors == SslPolicyErrors.None;
+                },
+            },
+        };
+        using var client = new HttpClient(sockets);
 
         var refused = Assert.ThrowsAsync<HttpRequestException>(async () => await client.GetAsync(server.Address));
 
-        Assert.That(refused.InnerException, Is.TypeOf<AuthenticationException>()
-            .With.Message.Contains("remote certificate"));
+        Assert.Multiple(() =>
+        {
+            Assert.That(seen,
+                Is.Not.Null.And.Matches<SslPolicyErrors?>(errors =>
+                    errors!.Value.HasFlag(SslPolicyErrors.RemoteCertificateChainErrors)));
+            Assert.That(refused.InnerException, Is.TypeOf<AuthenticationException>());
+        });
     }
 
     /// <summary>
@@ -77,7 +100,9 @@ public class MadeUpServerTests
         Assert.That(await ThumbprintSeenAsync(server.Address), Is.EqualTo(certificate.Thumbprint));
     }
 
-    /// <summary>The thumbprint of the certificate a new connection to this address is shown, whoever vouches for it.</summary>
+    /// <summary>
+    /// The thumbprint of the certificate a new connection to this address is shown, whoever vouches for it.
+    /// </summary>
     private static async Task<string> ThumbprintSeenAsync(Uri address)
     {
         string? seen = null;
