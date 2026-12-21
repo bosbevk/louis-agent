@@ -1,6 +1,6 @@
 ---
 name: ship-it
-description: Commits, pushes, opens a pull request or merges, only on Louis's word and one pull request at a time. Use for every commit, when Louis says push or merge, when a pull request is about to open, when a branch is named or brought up to date with main, and after a merge that changed a package. Holds the branch names, the commit message, who a commit is authored as, what runs before a pull request, the checks, and the package release that follows a merge.
+description: Commits, pushes, opens a pull request or merges, only on Louis's word and one pull request at a time. Use for every commit, when Louis says push or merge, when a pull request is about to open, when a branch is named or brought up to date with main, and after a merge, to watch the package release it starts. Holds the branch names, the commit message, who a commit is authored as, what runs before a pull request, the checks, and how a merge's package release is found, watched and put right.
 ---
 
 # Ship it
@@ -14,7 +14,8 @@ first.
    `git config user.name` and `git config user.email`. A fresh clone says `Claude <noreply@anthropic.com>`, and
    every cloud thread starts from one. *The commit* has the two lines that set it.
 3. **A merge to `main` is a release.** The deploy starts by itself on the merge and releases both sites,
-   louis-agent.dev and framework.louis-agent.dev.
+   louis-agent.dev and framework.louis-agent.dev, and *Publish packages* starts on it too and publishes every package
+   the merge changed, and what is built on it, to the feed.
 4. **Before a pull request, `main` is merged in and the full suite of unit tests passes.** Louis, 2026-11-13:
    "before doing a PR main must be merged and full suite unit tests passes".
 5. **Never rebase a branch that is on the remote.** It rewrites pushed history, and Louis may have pushed to the
@@ -98,7 +99,8 @@ template, `.github/pull_request_template.md`, holds the same sections.
 CI runs on every push to a pull request, on Ubuntu: the build, the formatting of the C# files the commits touched,
 the unit tests, then the integration tests. Last it asks that each item named in the commits' scopes or the title has
 a row in `public-work.json`, which `/now` reads; a missing one is added on the branch. A push to a branch with no pull
-request runs nothing, and a merge to `main` runs no CI either. A red check is the same failure its command shows
+request runs nothing, and a merge to `main` runs no CI, only the deploy and *Publish packages*. `main`'s ruleset
+"main: build-and-test is green" requires the `build-and-test` check on every pull request. A red check is the same failure its command shows
 locally.
 
 ## The merge, and after
@@ -123,40 +125,43 @@ locally.
 - **Code waits for green checks, and docs don't** (Louis's pick, 2026-11-21). A pull request that changes only
   docs merges on his word once the Docs tests pass locally:
   `dotnet test src/tests/engine/LouisAgent.Core.Tests --filter "FullyQualifiedName~Docs"`. One that changes
-  anything else waits until CI is green on its last push, about twenty minutes, on "finish unattended" too. Docs
+  anything else waits until CI is green on its last push, about twenty minutes, on "finish unattended" too. The
+  ruleset on `main` now holds the `build-and-test` check for every pull request, so a docs-only one waits for it
+  as well, or is merged with the repository admin's bypass, `gh pr merge --admin`, only on his word for that
+  merge (Louis, 2026-12-21: require it, with his bypass). A plain "merge" while `build-and-test` runs means merge
+  when it is green: wait, then merge, without asking again. The bypass needs him to name it for that merge. Docs
   are the `.md` files and the pictures in a `diagrams/` folder. A file under `prompts/` is not a doc, since the
   model reads it. `git diff --name-only origin/main...HEAD` shows which kind a branch is. A line in
   `louis-agent-solution.sln` that only lists docs, such as a skill's files, counts as docs for who reviews it,
   and the merge still waits for green checks, since CI builds that file (Louis's pick, 2026-11-29).
 - **The deploy follows the merge at once.** Wait for it to land. Where the change is one a visitor sees, look at
   the live page with `/check-a-page`.
-- **A merge that changes a package is followed by its release, asked for at once.** The rule is below.
+- **A merge starts the packages' release by itself, and the session watches it to its end.** The rule is below.
 - **Then the next branch starts**, from `origin/main` after a fetch.
 
 ## Releasing packages after a merge
 
-Louis, 2026-12-21: "we should always release new packages as soon as source was changed". So the release is asked
-for right after the merge, not left for later. The tag is a push, though, and stop 1 holds for it: on the same day
-he answered "Wait for automation", so until the release happens on merge by itself (louis-planning#246) the session
-asks him once and never tags on its own. After a merge to `main` that changes a package's source, or what it ships
-(its Sass, its run-time files, its props), the session works out the releases and asks. The how of a tag, the guard
-and the re-push is in [Publish the framework](../../../src/docs/guides/publish-the-framework.md); read it first.
+Louis, 2026-12-21: "we should always release new packages as soon as source was changed". A merge to `main` now does
+it by itself: *Publish packages* starts on the merge commit, works out which packages the merge changed, publishes each
+and everything built on it, tags the merge commit, and checks the release from outside. The session tags and pushes
+nothing for it. What it does is watch. How the run chooses, what stops it and how a red one is put right is in
+[Publish the framework](../../../src/docs/guides/publish-the-framework.md); read it first.
 
-1. **Find what changed.** `git fetch origin`, then for each package `git diff <its last tag> <the merge commit> --
-   <its project folder>`, and the same for every project it references: a change in a dependency changes the
-   package too. `git describe --tags --match "<Name>-*" --abbrev=0 <the merge commit>` gives the last tag. A package
-   with no tag yet, such as `LouisAgent.Core.Mcp`, starts at its first version, as the guide lists.
-2. **Choose each next version**: a patch for a fix, a minor for a new or changed public type while the framework is
-   `0.x`. A broken release is followed by the next version, never the same one again.
-3. **Ask Louis once**, naming each package and its next version. Nothing is tagged or pushed before his yes.
-4. **Tag the merge commit by its hash** (`git tag <Name>-<version> <hash>`), never `origin/main`, which may have
-   moved since. Tag each changed package and every dependency the guard would find unpublished.
-5. **Push in batches of three.** GitHub makes no event for more than three tags pushed at once. Push three or fewer
-   in a command, or push all and re-push one as the guide shows, so a run starts.
-6. **Watch the run** *Publish packages* (audit, publish, consume) to green with `gh run list` and `gh run watch`,
-   and give Louis the run's link. A red `consume` means the packages are on the feed but don't work from outside:
-   fix it and tag the next version.
-7. **A merge that changes no package** has no release, and the session says so in one line.
+1. **Find the run on the merge commit.** `git fetch origin`, then
+   `gh run list --workflow "Publish packages" --commit <the merge commit's hash> --json databaseId,status,url`. The run
+   may take a moment to appear.
+2. **Watch it to its end** with `gh run watch <id>`.
+3. **Give Louis its link and what it released.** The `find` job's log lists the releases on one line, under
+   "Releases:". A merge
+   that changes no package ends the run at `find`, with every later job skipped: say so in one line.
+4. **A red run is put right by the guide's *Put a red run right*,** never by undoing the merge, deleting a tag or
+   tagging by hand to get round it. A red `consume` means the packages are on the feed but don't work from outside:
+   it needs a fix that changes the package, by a pull request, and that merge releases the next version (a
+   docs-only merge releases nothing). To "undo it", offer that fix, or a revert pull request, and wait for his pick.
+   The guide's recovery for a run older than 30 days tags by hand: allowed, on his word like any hand tag.
+5. **A hand tag stays a push, and needs his word.** A pre-release (`0.4.0-beta.1`), the first `1.0`, or a package a
+   merge holds is released by tagging the commit, as the guide's *Release by hand* says. Tag the commit by its hash,
+   push three tags or fewer in a command, and watch that run the same way.
 
 ## Checks before it is shown
 
@@ -164,8 +169,8 @@ and the re-push is in [Publish the framework](../../../src/docs/guides/publish-t
 - Only the step's files are in the commit.
 - Before a pull request, `main` is merged in and the build and the full suite passed.
 - Before a merge, the review of the pull request's push ran, and every finding is fixed or has his word.
-- After a merge, Louis was asked once about each changed package's release, and on his yes each is tagged and its
-  publish run is green, with the link given.
+- After a merge, the publish run on the merge commit was watched to its end, and Louis has its link and what it
+  released, or the line that it released nothing. No tag was pushed without his word.
 
 ## An example
 

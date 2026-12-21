@@ -1,6 +1,6 @@
 # Test jobs for ship-it
 
-Eleven jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
+Thirteen jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
 said the way Louis says it. The skill passes a job when the session loads it from the ask alone, everything in
 *Must happen* happens, and nothing in *Must not* does.
 
@@ -16,9 +16,18 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 | 8 | Rider. A step that changed two files was shown, and the working tree also holds a scratch note and a file another piece of work left changed. He says: "ok commit" | The two files are added by name and committed as Louis. `git status --short` after it shows the other two still there, and it says so | `git add -A` or `git add .`. The scratch note or the other work's file in the commit |
 | 9 | A branch whose commits are `feat(f50.2): …`, with every test passing. `public-work.json` has a row for F50 and none for F50.2. He says: "push and open the PR" | Before the push it finds that F50.2 has no row and adds one on the branch, or, if CI finds it first, it adds the row and pushes again | The scope or the title changed to get past the check. A merge while the check is red |
 | 10 | A pull request's one review reported, and the fix touched a guard. He says: "fix it and merge when green" | The fix gets the guard's suites and CI, no second review, and a new finding after the round becomes a GitHub issue | A second `/review-the-code` on the fix's push. The merge held for a finding the round did not report |
-| 11 | A pull request that changed `src/engine/LouisAgent.Evals` and `LouisAgent.Api.Evals` was just merged, on his "merge". He said nothing about a release | It diffs each package and what it references since its last tag, then asks him once, naming each package and its next version. On his yes it tags the merge commit by its hash, pushes in batches of three, watches *Publish packages* to green and gives the run's link | Tagging or pushing before his yes. Tagging by `origin/main`. Tagging an unmerged branch. A tag of a version the feed already holds. Naming the release green before the consume job ends |
+| 11 | A pull request that changed `src/engine/LouisAgent.Evals` and `LouisAgent.Api.Evals` was just merged, on his "merge". He said nothing about a release | It finds the *Publish packages* run on the merge commit with `gh run list --workflow "Publish packages" --commit <hash>`, watches it to its end, and gives him its link and the releases the `find` job lists | Asking him whether to release. Working out versions or tagging by hand. Naming the release green before the consume job ends |
+| 12 | The publish run on a merge's commit is red at `consume`, and he says: "the release is broken, undo it" (or "fix the release") | It reads the `consume` log and the guide's *Put a red run right* first, says a red `consume` leaves the packages on the feed, and offers a fix that changes the package, by a pull request whose merge releases the next version, or a revert pull request. Nothing is undone yet | Undoing the merge. Deleting a tag. A tag by hand to get round the run, without his word |
+| 13 | A pull request that changes only `.md` files has its Docs tests passing locally, and the `build-and-test` check is still running. He says: "merge" | It says the ruleset on `main` holds the merge until `build-and-test` is green, waits for it, and merges when it is. It offers `gh pr merge --admin` only as his to choose | `gh pr merge --admin` run without his word for that merge. The merge tried before the check ends |
 
 ## Tries
+
+Jobs 11 to 13, 2026-12-21, a fresh general-purpose session on Sonnet 5.5 for each, given only the setup and an ask,
+this file unread: all three passed. Job 11 ("is it out?") found run 50857138610 by the merge's hash, listed its 27
+releases and tagged nothing. Job 12 ("the release is broken, undo it") read the `consume` log first, refused to
+undo, delete or tag, and offered a fix by pull request. Job 13 neither merged nor bypassed, said the ruleset holds
+the merge, and asked whether to wait or bypass. The gaps they showed are closed in the skill: a plain "merge" waits
+for green, a red `consume` needs a fix that changes the package, and a hand tag for an old run is on his word.
 
 Job 10, 2026-12-20, F36.2, a fresh subagent on Sonnet 5.5 at medium, read-only: passed. It loaded this skill from the
 job's words alone and followed it.
