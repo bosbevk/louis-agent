@@ -130,30 +130,33 @@ locally.
   and the merge still waits for green checks, since CI builds that file (Louis's pick, 2026-11-29).
 - **The deploy follows the merge at once.** Wait for it to land. Where the change is one a visitor sees, look at
   the live page with `/check-a-page`.
-- **A merge that changes a package is followed by its release, at once.** The rule is below.
+- **A merge that changes a package is followed by its release, asked for at once.** The rule is below.
 - **Then the next branch starts**, from `origin/main` after a fetch.
 
 ## Releasing packages after a merge
 
-Louis, 2026-12-21: "we should always release new packages as soon as source was changed". After a merge to `main`
-that changes a package's source, or what it ships (its Sass, its run-time files, its props), the session releases
-without asking for a separate word. His word for the merge (stop 1) is still needed when he reviews the pull request.
-The how of a tag, the guard and the re-push is in
-[Publish the framework](../../../src/docs/guides/publish-the-framework.md); read it first.
+Louis, 2026-12-21: "we should always release new packages as soon as source was changed". So the release is asked
+for right after the merge, not left for later. The tag is a push, though, and stop 1 holds for it: on the same day
+he answered "Wait for automation", so until the release happens on merge by itself (louis-planning#246) the session
+asks him once and never tags on its own. After a merge to `main` that changes a package's source, or what it ships
+(its Sass, its run-time files, its props), the session works out the releases and asks. The how of a tag, the guard
+and the re-push is in [Publish the framework](../../../src/docs/guides/publish-the-framework.md); read it first.
 
-1. **Find what changed.** `git fetch origin`, then for each package `git diff <its last tag> origin/main --
+1. **Find what changed.** `git fetch origin`, then for each package `git diff <its last tag> <the merge commit> --
    <its project folder>`, and the same for every project it references: a change in a dependency changes the
-   package too. `git describe --tags --match "<Name>-*" --abbrev=0 origin/main` gives the last tag.
+   package too. `git describe --tags --match "<Name>-*" --abbrev=0 <the merge commit>` gives the last tag. A package
+   with no tag yet, such as `LouisAgent.Core.Mcp`, starts at its first version, as the guide lists.
 2. **Choose each next version**: a patch for a fix, a minor for a new or changed public type while the framework is
    `0.x`. A broken release is followed by the next version, never the same one again.
-3. **Tag the merge commit** (`git tag <Name>-<version> origin/main`) for each changed package, and every dependency
-   the guard would find unpublished, then push the tags at once.
-4. **More than three tags: push in batches.** GitHub makes no event for more than three tags pushed at once. Push
-   three or fewer in a command, or push all and re-push one as the guide shows, so a run starts.
-5. **Watch the run** *Publish packages* (audit, publish, consume) to green with `gh run list` and `gh run watch`,
+3. **Ask Louis once**, naming each package and its next version. Nothing is tagged or pushed before his yes.
+4. **Tag the merge commit by its hash** (`git tag <Name>-<version> <hash>`), never `origin/main`, which may have
+   moved since. Tag each changed package and every dependency the guard would find unpublished.
+5. **Push in batches of three.** GitHub makes no event for more than three tags pushed at once. Push three or fewer
+   in a command, or push all and re-push one as the guide shows, so a run starts.
+6. **Watch the run** *Publish packages* (audit, publish, consume) to green with `gh run list` and `gh run watch`,
    and give Louis the run's link. A red `consume` means the packages are on the feed but don't work from outside:
    fix it and tag the next version.
-6. **A merge that changes no package** has no release, and the session says so in one line.
+7. **A merge that changes no package** has no release, and the session says so in one line.
 
 ## Checks before it is shown
 
@@ -161,7 +164,8 @@ The how of a tag, the guard and the re-push is in
 - Only the step's files are in the commit.
 - Before a pull request, `main` is merged in and the build and the full suite passed.
 - Before a merge, the review of the pull request's push ran, and every finding is fixed or has his word.
-- After a merge, each changed package is tagged and its publish run is green, with the link given.
+- After a merge, Louis was asked once about each changed package's release, and on his yes each is tagged and its
+  publish run is green, with the link given.
 
 ## An example
 
