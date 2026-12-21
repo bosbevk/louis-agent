@@ -1253,9 +1253,9 @@
     "Name": "F42 · Safety and audit, a parent with nine children: the boundary-review skill, one untrusted frame, the audit record (itself six: the record, what a record says, the pack",
     "Status": "In progress",
     "Kind": "Feature",
-    "Phase": "Next",
+    "Phase": "Now",
     "Children": 9,
-    "Detail": "Waits on the eval packages. Boundary review, untrusted frame, most of the audit are in. Left are rate limits, browser proxy, guardrails, sandbox, repo protection, injection tests"
+    "Detail": "Boundary review, untrusted frame, most of the audit are in. Left are rate limits, browser proxy, guardrails, sandbox, repo protection, injection tests"
   },
   {
     "Id": "F42.3.5",
@@ -1309,10 +1309,10 @@
   {
     "Id": "F202",
     "Name": "F202 · The eval projects as packages",
-    "Status": "In progress",
+    "Status": "Done",
     "Kind": "Feature",
-    "Phase": "Now",
-    "Detail": "The evals are becoming packages, so an app built apart from this one can check its own agent and replay those checks from recordings, at no cost."
+    "Completed": "2026-12-21",
+    "Detail": "An app built apart from this one can now take the eval packages, check its own agent, and replay those checks from recordings at no cost."
   },
   {
     "Id": "CL101",

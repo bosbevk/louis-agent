@@ -199,7 +199,7 @@ src/hosts/LouisAgent.Api.Evals/
 ├── EvalsOptions.cs     # the settings, read once
 └── Messages/           # EvalsApiMessage and its Holes/
 src/tests/hosts/LouisAgent.Api.Evals.Tests/     # the routes, the desk, the judge's replay, a replayed run
-src/tests/hosts/LouisAgent.Api.Evals.Testing/   # EvalReplay: an eval replayed from recordings, as one test
+src/tests/hosts/LouisAgent.Api.Evals.Testing/   # EvalReplay: an eval replayed from recordings, as one test; a package
 ```
 
 ## Configuration
@@ -233,8 +233,11 @@ holds a re-grade, its refusals, its stop, and a replay that plays again after a 
 serves the judge's typed call, and `ReplayRunTests` holds a live run recording and a replay giving the same marks
 with no model called, or stopping when its recording is out of date.
 
-`LouisAgent.Api.Evals.Testing` holds `EvalReplay`, which a site's tests use to replay an eval from recordings kept
-in git, on the site's own API in memory, facts only, with no key. It replays each conversation its recordings hold
+`LouisAgent.Api.Evals.Testing` holds `EvalReplay`, which a product's tests use to replay an eval from recordings kept
+in git, on the product's own API in memory, facts only, with no key. It ships as a package at 0.1.0 and builds that
+API on the API's public building blocks, `AddLouisAgentApi`, `UseLouisAgentKey` and `MapLouisAgentApi`, on a
+configuration emptied of its sources, so nothing from the process's environment, a settings file or a secret reaches
+it. It replays each conversation its recordings hold
 and answers their ids, so a test says which it expects and an eval that grew past its recordings can't pass by
 replaying nothing. The guide's is
 `GuideEvalReplayTests` in `LouisAgent.Site.Tests`.
@@ -243,7 +246,13 @@ replaying nothing. The guide's is
 
 One run goes at a time, and nothing starts one on a schedule. The admin's pages start, follow and stop a run
 ([LouisAgent.Web.Evals](LouisAgent.Web.Evals.md)), and the routes stay open to `curl` with the admin key. The
-project is not a package ([ADR 0130](../adr/0130-the-framework-is-published-as-packages-one-tag-each.md)).
+project is a package ([ADR 0130](../adr/0130-the-framework-is-published-as-packages-one-tag-each.md)).
+
+A product takes it as `LouisAgent.Api.Evals` at 0.2.0, not the 0.1.0 of the older design, and adds
+`.Api().Evals()` to its program. The routes it brings sit behind the admin group, so they answer only to the admin
+key, and they find the eval files its identity embeds. It shows its internals to its own unit tests alone. Its replay
+helper, `LouisAgent.Api.Evals.Testing`, is the pair it is released with: the two are tagged together, and a release
+that holds one without the other stops before anything is pushed.
 
 ## Related docs
 

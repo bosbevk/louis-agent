@@ -4,9 +4,10 @@
 
 **Amended:** 13 December 2026 (CL95): 29 packages are published after it, with the message checks as
 `LouisAgent.Abstractions.Testing`; the 31 of the *Decision* was the count on the day; 17 December 2026 (F36.1): 30,
-with `LouisAgent.Core.Mcp`.
+with `LouisAgent.Core.Mcp`; 21 December 2026 (F202): 34, with `LouisAgent.Evals.Contracts`, `LouisAgent.Evals`,
+`LouisAgent.Api.Evals` and `LouisAgent.Api.Evals.Testing`.
 
-![The 30 packages, a version from a tag, one commit's tags as one batch, and a guard that refuses what can't be restored](diagrams/0130-the-framework-is-published-as-packages-one-tag-each.svg)
+![The 34 packages, a version from a tag, one commit's tags as one batch, and a guard that refuses what can't be restored](diagrams/0130-the-framework-is-published-as-packages-one-tag-each.svg)
 
 ## Context
 

@@ -9,9 +9,9 @@
 
 ![Publish the framework: tag a release, push more than three tags, the guard, and checking a release from outside](diagrams/publish-the-framework.svg)
 
-The framework ships as 30 NuGet packages on GitHub Packages, at `https://nuget.pkg.github.com/bosbevk/index.json`.
+The framework ships as 34 NuGet packages on GitHub Packages, at `https://nuget.pkg.github.com/bosbevk/index.json`.
 They are the projects a product built on the framework needs: the engine, the API and accounts, the web,
-the diagrams, the general packs, the three test helpers, and a sample agent that proves an agent installs from the
+the diagrams, the evals, the general packs, the four test helpers, and a sample agent that proves an agent installs from the
 others with one line. Each package has a version of its own, so releasing
 `LouisAgent.Core` doesn't move `LouisAgent.Web`. A product such as Puls takes them like any other NuGet package.
 
@@ -19,11 +19,19 @@ One of them has no release yet: `LouisAgent.Core.Mcp`, which gives an agent anot
 `LouisAgent.Core` and `LouisAgent.Abstractions` that are newer than their last release, so its first tag goes on the
 same commit as a new tag of each.
 
-Of the three test helpers, `LouisAgent.Abstractions.Testing` is the one a product outside takes without core: it holds
+Of the four test helpers, `LouisAgent.Abstractions.Testing` is the one a product outside takes without core: it holds
 the checks on message enums and references only `LouisAgent.Abstractions`, so a product with no engine of ours can run
 them on its own enums. `LouisAgent.Testing` and `LouisAgent.Web.Testing` hold the fakes. `LouisAgent.Web.Testing`'s
 `SiteProject` calls `LouisAgent.Testing`'s `RepositoryWalk`, so the next tag of `LouisAgent.Web.Testing` goes with a
-tag of `LouisAgent.Testing` on the same commit.
+tag of `LouisAgent.Testing` on the same commit. The fourth, `LouisAgent.Api.Evals.Testing`, holds `EvalReplay`, which
+replays a product's eval from its recordings in the product's own tests
+([Run an eval](run-an-eval.md#in-a-product-outside-this-repository)).
+
+The four eval packages are released together, as four tags on one commit: `LouisAgent.Evals` and
+`LouisAgent.Api.Evals` at 0.2.0, `LouisAgent.Evals.Contracts` and `LouisAgent.Api.Evals.Testing` at 0.1.0. A 0.1.0 of
+`LouisAgent.Evals` and `LouisAgent.Api.Evals` is already on the feed, from the design before ADR 0134, and the 0.2.0
+tags put the current one above it. Four tags are more than GitHub starts a run for, so the release is followed by the
+re-push below.
 
 A release is a git tag. The tag is the package's name, a dash and the version, `LouisAgent.Core-0.2.0`, and it sits on
 a commit of `main`. Pushing it starts the *Publish packages* workflow, which packs that project, checks the packages
@@ -77,7 +85,7 @@ The first release of all 31 at `0.1.0` went out exactly this way.
 
 ## What stops a release
 
-**A tag that names no package.** The name before the first dash must be one of the 30 packable projects. A tag such
+**A tag that names no package.** The name before the first dash must be one of the 34 packable projects. A tag such
 as `LouisAgent.Site-1.0.0` names a project that isn't a package, and the run stops, naming it.
 
 **A dependency that isn't published.** A project reference becomes a package dependency on "this version or higher"
@@ -105,6 +113,19 @@ You can also run it by hand from the Actions tab. There the two default to 0.3.0
 and 0.4.0. Each must look like a version, `1.2.3` or `1.2.3-label`, or the run stops with an error that names the
 input. No pull request starts it any more.
 
+It takes two more inputs, `evals-version` (`LouisAgent.Api.Evals`'s) and `evals-testing-version`
+(`LouisAgent.Api.Evals.Testing`'s), and they are a pair: both, or neither. Both empty is the default, and then a
+second job of its own, `evals`, shows as skipped and never as a quiet pass. Given both, that job writes the same kind
+of product as the pull request's test does, with the engine and the test helpers at the versions the first two inputs
+name, restores it from the feed, and checks in `project.assets.json` that all four eval packages came as packages at
+their own versions. For the first release those are 0.2.0 for `LouisAgent.Evals` and `LouisAgent.Api.Evals`, and
+0.1.0 for the other two. Then it records an eval and replays it in two processes, and fails if either run passed no
+test, so a run that skipped its tests can't look green. A half pair fails the run, in the job's first step.
+
+The publish run hands the pair over, and checks it first. While the newest `LouisAgent.Api.Evals` tag is the old
+0.1.0 and no `LouisAgent.Api.Evals.Testing` tag exists, it passes neither. Once either of the two is tagged, a release
+without the other stops before anything is pushed, naming both.
+
 That's because a pull request that changes the engine has no release yet: the feed holds only what was tagged
 before it. So the pull request is proved against its own code instead. `ConsumerBuildsAnAgentTests` reads the
 `Program.cs` the workflow writes out of the workflow's own file, and builds and runs it on every pull request. When
@@ -114,8 +135,10 @@ in the same pull request. The check against the feed waits for the release that 
 GitHub Packages asks for a token even for a public package. In a workflow, the run's `GITHUB_TOKEN` with
 `packages: read` is enough. On a PC, a personal access token with `read:packages` goes in the project's `nuget.config`.
 
-The repository's own tests make the same check without the feed: `LouisAgent.Packages.IntegrationTests` packs the 30
-into a folder at a version of its own and runs an agent from them, on every pull request. The same tests check that
+The repository's own tests make the same check without the feed: `LouisAgent.Packages.IntegrationTests` packs the 34
+into a folder at a version of its own and runs an agent from them, on every pull request. It also builds a product in
+a temporary folder from those packages alone, records an eval of that product's agent, and replays it in a process of
+its own with no model. The same tests check that
 the packages carry what a product needs besides their code, which the next part is about.
 
 ## What a package carries besides its code

@@ -412,6 +412,15 @@ skip without one, in CI too. The judge's replay and a whole run on the API in me
 
 ## Limits and plans
 
+This library is a package ([ADR 0130](../adr/0130-the-framework-is-published-as-packages-one-tag-each.md)), and a
+product outside this repository takes it from the feed as `LouisAgent.Evals` at 0.2.0. Version 0.1.0 of that name is
+the old design, so a product types 0.2.0 for it and does not copy one number to every eval package: the records are
+`LouisAgent.Evals.Contracts` at 0.1.0, the routes `LouisAgent.Api.Evals` at 0.2.0 and the replay helper
+`LouisAgent.Api.Evals.Testing` at 0.1.0. It stands only on packages, Core, the contracts and the API's own contracts,
+and it shows its internals to its own two test projects and to no one else. A project in a temporary folder, restoring
+from the packed framework alone, records a run with it and replays it with no model, so a type a product needs but
+this library left internal fails there.
+
 The page sent is read on the server, so what only a screen knows (the section in view, an open card) is never in
 it, and words a site hides with CSS alone are. A re-grade can only grade what was stored: a conversation whose asks
 changed needs a live run. A person's flips correct a run's numbers and say which criterion wants rewording; they

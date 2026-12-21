@@ -290,7 +290,11 @@ framework dependencies at the versions it was packed with, and writes a console 
 knows only that folder and nuget.org, then runs an agent from it. A second console project installs an agent the
 way a host would: `LouisAgent.Agents.Sample`, a test-only package beside it with two sample agents, one pack of their
 own and the framework's calculator, which the outside project restores from the folder as packages and adds with one
-line each. The sample's own run, a scripted model calling its pack's tool, is `LouisAgent.Agents.Sample.Tests`, a
+line each. A third outside project, written by `ConsumerReplaysAnEvalTests`, does the same for the evals: an NUnit project in a temporary
+folder that embeds its own identity and eval file, records a run through the routes of its own API on a scripted
+model, replays it through the routes, and then replays the recording on disk through `EvalReplay` in a second
+process on a model that throws if it is called. It reads its project from the heredocs of the consume workflow's eval
+job, so the test and the workflow can't drift apart. The sample's own run, a scripted model calling its pack's tool, is `LouisAgent.Agents.Sample.Tests`, a
 project of its own, since a process takes every prompt before the first is read. `PackagesTests` in
 `LouisAgent.Core.Tests` holds which projects
 are packages, and `PublishWorkflowTests` and `ConsumeWorkflowTests` hold the two workflows that publish them and
@@ -393,9 +397,12 @@ a folder of its own, and the evals found in file providers built in memory.
 `LouisAgent.Api.Evals.Tests` runs the API in memory with the evals mapped, a test identity whose folder holds an
 eval, a fake model for the agent and one for the judge. It holds the five routes and every refusal of a start, a
 going run stopped and one that isn't going refused, the desk reading a cut-off run and stopping a going one, the proof that the engine's replay client serves the judge, and a live run recording and
-its replay. `LouisAgent.Api.Evals.Testing` is a class library, not a test project: `EvalReplay` replays an eval from
-recordings kept in git on a product's own API, facts only and with no key, and the site's tests use it for the
-guide. The design is in [LouisAgent.Api.Evals](LouisAgent.Api.Evals.md).
+its replay. `LouisAgent.Api.Evals.Testing` is a class library, not a test project, and it ships as a package:
+`EvalReplay` replays an eval from recordings kept in git on a product's own API, facts only and with no key, and the
+site's tests use it for the guide. It builds that API on the API's public seams, `AddLouisAgentApi`,
+`UseLouisAgentKey` and `MapLouisAgentApi`, on a configuration with no sources but the settings it is handed and its
+own key, so a stray setting in the process's environment changes nothing. The design is in
+[LouisAgent.Api.Evals](LouisAgent.Api.Evals.md).
 
 What a page asks of a run, its counts, cost, time, first miss and order, is `RunAnswersTests` in
 `LouisAgent.Evals.Tests`. The admin's eval pages are `LouisAgent.Web.Evals.Tests`, in `src/tests/web/`: the client
