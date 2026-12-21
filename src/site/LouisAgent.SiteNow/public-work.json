@@ -1307,6 +1307,14 @@
     "Detail": "A server the agent reaches is known by the key it shows, and every call carries the product's own short-lived pass."
   },
   {
+    "Id": "F202",
+    "Name": "F202 · The eval projects as packages",
+    "Status": "Done",
+    "Kind": "Feature",
+    "Completed": "2026-12-21",
+    "Detail": "The eval projects are now packages, proved from a packed folder by a project outside this repository that records an eval and replays it at no cost."
+  },
+  {
     "Id": "CL101",
     "Name": "CL101 · A test that fails when this page goes stale",
     "Status": "Done",

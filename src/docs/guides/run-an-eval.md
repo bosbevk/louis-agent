@@ -1,8 +1,9 @@
 # Run an eval
 
 > **How-to.** Start a run of a site's eval from its admin or through its API, follow it, stop it, read its file,
-> replay it for free, correct the judge on a mark, re-grade a run, copy a conversation into the eval file, and what to
-> do when a replay says its recording is out of date. **Elsewhere:** how a run works in
+> replay it for free, correct the judge on a mark, re-grade a run, copy a conversation into the eval file, what to
+> do when a replay says its recording is out of date, and how a product outside this repository records and replays
+> an eval of its own. **Elsewhere:** how a run works in
 > [LouisAgent.Evals](../projects/LouisAgent.Evals.md), the routes and their settings in
 > [LouisAgent.Api.Evals](../projects/LouisAgent.Api.Evals.md), what an eval is in
 > [ADR 0134](../adr/0134-an-eval-is-one-file-of-conversations.md).
@@ -238,6 +239,68 @@ is played back too. When it turns red after a change to the guide, copy a new li
 file from `src/site/data/recordings/trials/` whose name starts with the run's id and ends in `_1-…`, and each file
 in `src/site/data/recordings/answers/` that their lines name by their `hash`. Delete the
 old run's files, read every new file before you stage it, since the repository is public, and run the test again.
+
+## In a product outside this repository
+
+A product built on the framework from the packages can keep an eval of its own agent, record a run of it, and replay
+that run in its tests with no model and no cost. Everything above works the same there. This part is only what a
+product does differently, since it has no project to reference and no file of ours beside it. The worked example is
+`ConsumerReplaysAnEvalTests` in `LouisAgent.Packages.IntegrationTests`: it writes a small product in a temporary
+folder that knows only the packed packages, records an eval and replays it. The eval job of
+`.github/workflows/consume-packages.yml` runs the same product against the feed after each release.
+
+**The packages, and the version of each.** Add `LouisAgent.Api.Evals` for the eval routes and `.Evals()`, and
+`LouisAgent.Api.Evals.Testing` for `EvalReplay` in your tests. They bring `LouisAgent.Evals` and
+`LouisAgent.Evals.Contracts` with them. The versions are not one number. A product takes `LouisAgent.Api.Evals` and
+`LouisAgent.Evals` at 0.2.0, and `LouisAgent.Api.Evals.Testing` and `LouisAgent.Evals.Contracts` at 0.1.0. The feed also
+holds a 0.1.0 of `LouisAgent.Evals` and `LouisAgent.Api.Evals`, the design before ADR 0134, and it is not the one to
+take. NuGet restores the lowest version a reference allows, so name the version you mean.
+
+**The eval file sits beside the identity's voice.** Put `{name}.eval.json` in the agent's folder, next to `voice.md`,
+and embed both in the identity's assembly with `<EmbeddedResource Include="agents\**\*.md" />` and
+`<EmbeddedResource Include="agents\**\*.eval.json" />`. The identity reads its files through an embedded manifest, so
+the project sets `GenerateEmbeddedFilesManifest` to `true`, and it references `Microsoft.Extensions.FileProviders.Embedded`
+itself. The package's build targets, which write that manifest, don't reach a project through the framework's
+packages, so the reference has to be the product's own. The host reads every eval file when it starts. A host with no
+eval file still starts, and a start for an eval it doesn't hold answers `404` and records nothing, so a missing file
+shows as that answer and not as a failed start.
+
+**The settings are the product's.** A live run needs `Agent:ReplayDirectory`, where the recordings go, and
+`Evals:DataFolder`, where the runs are kept; without them a start is refused. The judge is read from `Evals:JudgeProfile`,
+`Evals:JudgeModel` and `Evals:JudgeThinking`, and the host's own model when they are unset. Every model profile in
+`Llm:Profiles` needs its `Alias`, since a run names its model by that word and an effort. The eval routes sit behind
+the admin group, so a start needs the admin key, `Api:Admin:Key`, or `Api:ApiKey` when there is none. The host is
+composed as any product's is, with `.Api().Evals()` added to the builder.
+
+**The agent is evaluated as its visitors get it.** An eval session opens with no toolsets named, so it loads the
+toolsets its voice's header declares: a `toolsets:` line under `metadata`
+([ADR 0025](../adr/0025-a-role-declares-its-toolsets.md)). Declare what the agent needs there. An identity behind the
+visitor door is evaluated through that door, the way a visitor reaches it, so never open a visitor door just to
+evaluate.
+
+**Replay in the product's tests.** Call `EvalReplay.AssertFactsMetAsync` with the product's catalogue, its host
+services, the settings the replay should see, the eval's name and the folder of recordings in git. It copies the
+recordings aside, replays them with no model, fails on any fact that is not met and otherwise hands back the ids of
+the conversations it played. The replay's API is built with the environment Production and the application's base
+directory (`AppContext.BaseDirectory`, the product's test project output folder) as its content root, whatever an
+`ASPNETCORE_` or `DOTNET_` variable says. Its configuration holds only the settings you hand it plus the replay's own
+key: the product's `appsettings.json` and secrets don't reach it. The product's packs are different. They
+read their settings from the process environment, where the replay writes the settings you handed it for its run and
+restores them after, so a variable you didn't hand it still reaches a pack. Hold the exact conversation ids the replay
+returns in the test. A replay plays only the conversations its recordings hold, so a conversation renamed in the eval
+file would pass having played nothing, and only its id tells you it did.
+
+Two limits come from the process. A process holds one catalogue, since a second one in the same process throws
+`PromptsAddedAfterRead`, so build it once and share it between the tests. And run one replay at a time in a process:
+the helper changes the process's environment for its run and puts it back after, so two at once can clash.
+
+**The schema is the product's own copy.** `EvalSchema.Write()` returns the schema an editor checks an eval file
+against. No file ships: write it into the product's folder, and hold it there with a golden test of its own, so a
+change to the records shows in review.
+
+**A recording goes stale.** It answers only the requests it was made from. When the framework changes what the model
+reads (the principles, a tool's words), the replay ends as could-not-finish and says a live run is needed. Each
+re-record is a live run, so it costs money, and it waits for a go.
 
 ## Publish a run
 

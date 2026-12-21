@@ -29,6 +29,31 @@ public class ProjectFileTests
             Is.EqualTo(new[] { "LouisAgent.Abstractions", "LouisAgent.Packs.Web", "LouisAgent.Choices" }));
     }
 
+    /// <summary>
+    /// A reference whose assets stay in its project says so, whether <c>PrivateAssets</c> is an attribute or an
+    /// element, and one with other assets kept private or none doesn't.
+    /// </summary>
+    [Test]
+    public void AReferenceWithPrivateAssetsAll_SaysItIsPrivate_HoweverItIsWritten()
+    {
+        var project = ProjectFile.Parse(
+            """
+            <Project Sdk="Microsoft.NET.Sdk">
+              <ItemGroup>
+                <ProjectReference Include="..\A\A.csproj" PrivateAssets="All" />
+                <ProjectReference Include="..\B\B.csproj">
+                  <PrivateAssets>all</PrivateAssets>
+                </ProjectReference>
+                <ProjectReference Include="..\C\C.csproj" PrivateAssets="analyzers" />
+                <ProjectReference Include="..\D\D.csproj" />
+              </ItemGroup>
+            </Project>
+            """, "A.csproj");
+
+        Assert.That(project.References.Where(reference => reference.IsPrivate).Select(reference => reference.Target),
+            Is.EqualTo(new[] { "A", "B" }));
+    }
+
     /// <summary>A reference inside a comment, or an item that only updates or removes, is no dependency.</summary>
     [Test]
     public void ACommentAndAnUpdate_AreNoReference()

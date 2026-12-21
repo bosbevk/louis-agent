@@ -1,24 +1,26 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- F126.3.1: an eval replayed from recordings kept in git, as one test a site's test project runs, with no key
-       and no model. A class library, not a test project, so a site's tests reference it as they do Api.Testing. -->
+  <!-- An eval replayed from the recordings a product keeps in git, as one test its own test project runs, with no key
+       and no model. It builds the product's API in memory on the API's public building blocks, the ones a product's
+       program calls, so it needs no other project's internals. A class library, not a test project. -->
   <PropertyGroup>
     <RootNamespace>LouisAgent.Api.Evals.Testing</RootNamespace>
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <IsPackable>false</IsPackable>
+    <IsPackable>true</IsPackable>
     <IsTestProject>false</IsTestProject>
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.TestHost" Version="11.0.0" />
     <PackageReference Include="NUnit" Version="4.3.2" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\hosts\LouisAgent.Api.Evals\LouisAgent.Api.Evals.csproj" />
-    <!-- The API in memory, as the eval routes' own tests run it. -->
-    <ProjectReference Include="..\LouisAgent.Api.Testing\LouisAgent.Api.Testing.csproj" />
+    <!-- The in-memory audit sink each played-back call is recorded in. -->
+    <ProjectReference Include="..\..\shared\LouisAgent.Testing\LouisAgent.Testing.csproj" />
   </ItemGroup>
 
 </Project>

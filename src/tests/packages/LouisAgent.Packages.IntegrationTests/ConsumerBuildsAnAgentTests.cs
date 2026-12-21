@@ -1,7 +1,6 @@
-using System.Diagnostics;
 using System.IO.Compression;
-using System.Text.Json;
 using System.Xml.Linq;
+using static LouisAgent.Packages.IntegrationTests.PackedFramework;
 
 namespace LouisAgent.Packages.IntegrationTests;
 
@@ -14,7 +13,7 @@ namespace LouisAgent.Packages.IntegrationTests;
 public class ConsumerBuildsAnAgentTests
 {
     /// <summary>How many packages the framework ships (PackagesTests holds which).</summary>
-    private const int PackageCount = 30;
+    private const int PackageCount = 34;
 
     /// <summary>
     /// What the Consume packages workflow's program prints: its agent's answer, through the fake chat client.
@@ -37,53 +36,27 @@ public class ConsumerBuildsAnAgentTests
     /// </summary>
     private const string McpAspNetCoreVersion = "2.4.1";
 
-    /// <summary>The .NET every project outside is built for, the framework's own.</summary>
-    private const string TargetFramework = "net11.0";
-
     /// <summary>
-    /// How much of the run's version is kept: <c>0.0.0-local.</c> and the first 16 hex digits of a new GUID.
-    /// </summary>
-    private const int VersionLength = 28;
-
-    /// <summary>This class's own folder, the feed and the consumers in it.</summary>
-    private string _root = null!;
-
-    /// <summary>The version this run packs at, one no other run has.</summary>
-    private string _version = null!;
-
-    /// <summary>The folder the packages are packed into, the consumers' only feed of ours.</summary>
-    private string _feed = null!;
-
-    /// <summary>
-    /// The 30 packed once for the class into a folder of its own, at a version no other run has.
-    /// </summary>
-    [OneTimeSetUp]
-    public void Pack()
-    {
-        _root = Directory.CreateTempSubdirectory("louis-packages-").FullName;
-        // Sixteen hex digits of a new GUID are enough that no two runs share a version.
-        _version = $"0.0.0-local.{Guid.NewGuid():N}"[..VersionLength];
-        _feed = Path.Combine(_root, "feed");
-        RunDotnet(TestPaths.RepoRoot, "pack", "louis-agent-solution.sln", "-o", _feed,
-            $"-p:MinVerVersionOverride={_version}");
-    }
-
-    /// <summary>Deletes the folder, whatever happened.</summary>
-    [OneTimeTearDown]
-    public void Tidy() => Directory.Delete(_root, recursive: true);
-
-    /// <summary>
-    /// The 30 pack; a package's framework dependency names the version of the project it referenced, as "this one or
+    /// The 34 pack; a package's framework dependency names the version of the project it referenced, as "this one or
     /// higher"; and a project outside restores the packages from the folder and runs an agent that answers.
     /// </summary>
     [Test]
     public void AProjectOutside_BuildsAnAgent_FromThePackagesAlone()
     {
-        var packages = Directory.EnumerateFiles(_feed, "*.nupkg").ToList();
+        var packages = Directory.EnumerateFiles(Feed, "*.nupkg").ToList();
         Assert.That(packages, Has.Count.EqualTo(PackageCount));
-        Assert.That(ReadDependencyVersion(_feed, "LouisAgent.Web", "LouisAgent.Abstractions"), Is.EqualTo(_version));
+        Assert.That(ReadDependencyVersion(Feed, "LouisAgent.Web", "LouisAgent.Abstractions"),
+            Is.EqualTo(PackedVersion));
+        // Each eval package names its neighbours at this run's version, never the old 0.1.0 on the feed.
+        Assert.That(ReadDependencyVersion(Feed, "LouisAgent.Evals", "LouisAgent.Evals.Contracts"),
+            Is.EqualTo(PackedVersion));
+        Assert.That(ReadDependencyVersion(Feed, "LouisAgent.Evals", "LouisAgent.Api.Contracts"),
+            Is.EqualTo(PackedVersion));
+        Assert.That(ReadDependencyVersion(Feed, "LouisAgent.Api.Evals", "LouisAgent.Evals"), Is.EqualTo(PackedVersion));
+        Assert.That(ReadDependencyVersion(Feed, "LouisAgent.Api.Evals.Testing", "LouisAgent.Api.Evals"),
+            Is.EqualTo(PackedVersion));
 
-        string consumer = WriteConsumer(_feed);
+        string consumer = WriteConsumer(Feed);
         string output = RunDotnet(consumer, "run");
 
         Assert.That(output, Does.Contain(Answer));
@@ -98,7 +71,7 @@ public class ConsumerBuildsAnAgentTests
     [Test]
     public void AProjectOutside_InstallsAnAgent_AndAddsItWithOneLine()
     {
-        string consumer = WriteAgentConsumer(_feed);
+        string consumer = WriteAgentConsumer(Feed);
         string output = RunDotnet(consumer, "run");
 
         var restored = ListRestoredPackages(consumer);
@@ -106,8 +79,8 @@ public class ConsumerBuildsAnAgentTests
         {
             Assert.That(output, Does.Contain(AgentAnswer));
             Assert.That(output, Does.Contain("calculators held: 1"));
-            Assert.That(restored, Does.Contain($"LouisAgent.Agents.Sample/{_version}"));
-            Assert.That(restored, Does.Contain($"LouisAgent.Packs.Calculator/{_version}"));
+            Assert.That(restored, Does.Contain($"LouisAgent.Agents.Sample/{PackedVersion}"));
+            Assert.That(restored, Does.Contain($"LouisAgent.Packs.Calculator/{PackedVersion}"));
         });
     }
 
@@ -119,7 +92,7 @@ public class ConsumerBuildsAnAgentTests
     [Test]
     public void AProjectOutside_UsesAServersTool_FromThePackage()
     {
-        string consumer = WriteServerConsumer(_feed);
+        string consumer = WriteServerConsumer(Feed);
         string output = RunDotnet(consumer, "run");
 
         var restored = ListRestoredPackages(consumer);
@@ -127,7 +100,7 @@ public class ConsumerBuildsAnAgentTests
         {
             Assert.That(output, Does.Contain(ServerAnswer));
             Assert.That(output, Does.Contain("server calls: 1"));
-            Assert.That(restored, Does.Contain($"LouisAgent.Core.Mcp/{_version}"));
+            Assert.That(restored, Does.Contain($"LouisAgent.Core.Mcp/{PackedVersion}"));
         });
     }
 
@@ -138,7 +111,7 @@ public class ConsumerBuildsAnAgentTests
     [Test]
     public void TheWebTestHelpers_CarryTheirRecordings_IntoAConsumersOutput()
     {
-        using var archive = ZipFile.OpenRead(Path.Combine(_feed, $"LouisAgent.Web.Testing.{_version}.nupkg"));
+        using var archive = ZipFile.OpenRead(Path.Combine(Feed, $"LouisAgent.Web.Testing.{PackedVersion}.nupkg"));
         using var nuspec = archive.GetEntry("LouisAgent.Web.Testing.nuspec")!.Open();
         var copiedToOutput = XDocument.Load(nuspec).Descendants()
             .Select(element => (string?)element.Attribute("copyToOutput")).ToList();
@@ -158,15 +131,15 @@ public class ConsumerBuildsAnAgentTests
     [Test]
     public void ASiteOutside_CompilesTheFrameworksSass_FromThePackage()
     {
-        string site = Path.Combine(_root, "site");
+        string site = Path.Combine(Root, "site");
         Directory.CreateDirectory(Path.Combine(site, "Styles"));
-        WriteSources(site, _feed);
+        WriteSources(site, Feed);
 
         var references = new XElement("ItemGroup",
             new XElement("PackageReference", new XAttribute("Include", "AspNetCore.SassCompiler"),
                 new XAttribute("Version", SassCompilerVersion), new XAttribute("PrivateAssets", "all")),
             new XElement("PackageReference", new XAttribute("Include", "LouisAgent.Web"),
-                new XAttribute("Version", _version)));
+                new XAttribute("Version", PackedVersion)));
         var properties = new XElement("PropertyGroup", new XElement("TargetFramework", TargetFramework));
         new XElement("Project", new XAttribute("Sdk", "Microsoft.NET.Sdk"), properties, references)
             .Save(Path.Combine(site, "Site.csproj"));
@@ -185,7 +158,7 @@ public class ConsumerBuildsAnAgentTests
     /// <summary>The version a package's nuspec names for one of its dependencies.</summary>
     private string ReadDependencyVersion(string feed, string package, string dependency)
     {
-        using var archive = ZipFile.OpenRead(Path.Combine(feed, $"{package}.{_version}.nupkg"));
+        using var archive = ZipFile.OpenRead(Path.Combine(feed, $"{package}.{PackedVersion}.nupkg"));
         using var nuspec = archive.GetEntry($"{package}.nuspec")!.Open();
         return XDocument.Load(nuspec).Descendants().First(element =>
                 element.Name.LocalName == "dependency" && (string?)element.Attribute("id") == dependency)
@@ -198,49 +171,25 @@ public class ConsumerBuildsAnAgentTests
     /// </summary>
     private string WriteConsumer(string feed)
     {
-        string project = Path.Combine(_root, "consumer");
+        string project = Path.Combine(Root, "consumer");
         Directory.CreateDirectory(project);
         WriteSources(project, feed);
 
         var properties = BuildConsoleProperties();
         var references = new XElement("ItemGroup",
             new XElement("PackageReference", new XAttribute("Include", "LouisAgent.Core"),
-                new XAttribute("Version", _version)),
+                new XAttribute("Version", PackedVersion)),
             new XElement("PackageReference", new XAttribute("Include", "LouisAgent.Testing"),
-                new XAttribute("Version", _version)));
+                new XAttribute("Version", PackedVersion)));
         new XElement("Project", new XAttribute("Sdk", "Microsoft.NET.Sdk"), properties, references)
             .Save(Path.Combine(project, "Consumer.csproj"));
 
-        File.WriteAllText(Path.Combine(project, "Program.cs"), ReadWorkflowProgram());
+        // The program the workflow writes to check a release from outside, so it is built against today's code too.
+        var workflowFiles = ReadWorkflowFiles("consume");
+        Assert.That(workflowFiles, Does.ContainKey("Program.cs"), "the workflow writes no Program.cs");
+        File.WriteAllText(Path.Combine(project, "Program.cs"), workflowFiles["Program.cs"]);
         return project;
     }
-
-    /// <summary>
-    /// The program the Consume packages workflow writes to check a release from outside, read from its file, so that
-    /// program is built against today's code on every pull request and can't fall behind it.
-    /// </summary>
-    private static string ReadWorkflowProgram()
-    {
-        string[] lines = File.ReadAllLines(Path.Combine(TestPaths.RepoRoot, ".github/workflows/consume-packages.yml"));
-
-        // The program is the shell's heredoc: the lines after the one that starts it, up to its closing word.
-        int start = Array.FindIndex(lines, line => line.Trim() == "cat > Program.cs <<'EOF'") + 1;
-        Assert.That(start, Is.Positive, "the workflow writes no Program.cs");
-        int end = Array.FindIndex(lines, start, line => line.Trim() == "EOF");
-        Assert.That(end, Is.GreaterThan(start), "the workflow's Program.cs has no closing EOF");
-        string[] program = lines[start..end];
-        var written = program.Where(line => line.Trim().Length > 0).ToList();
-        Assert.That(written, Is.Not.Empty, "the workflow's Program.cs is empty");
-
-        // Takes the smallest indent of the program's lines off every line, and leaves a blank line empty.
-        int indent = written.Min(line => line.Length - line.TrimStart().Length);
-        return string.Join('\n', program.Select(line => line.Length > indent ? line[indent..] : ""));
-    }
-
-    /// <summary>The settings every console project outside shares: a program, on the framework's .NET.</summary>
-    private static XElement BuildConsoleProperties() =>
-        new("PropertyGroup", new XElement("OutputType", "Exe"), new XElement("TargetFramework", TargetFramework),
-            new XElement("ImplicitUsings", "enable"), new XElement("Nullable", "enable"));
 
     /// <summary>
     /// A console program outside the repository that installs the sample agent's package, adds both sample agents with
@@ -248,16 +197,16 @@ public class ConsumerBuildsAnAgentTests
     /// </summary>
     private string WriteAgentConsumer(string feed)
     {
-        string project = Path.Combine(_root, "agent-consumer");
+        string project = Path.Combine(Root, "agent-consumer");
         Directory.CreateDirectory(project);
         WriteSources(project, feed);
 
         var properties = BuildConsoleProperties();
         var references = new XElement("ItemGroup",
             new XElement("PackageReference", new XAttribute("Include", "LouisAgent.Agents.Sample"),
-                new XAttribute("Version", _version)),
+                new XAttribute("Version", PackedVersion)),
             new XElement("PackageReference", new XAttribute("Include", "LouisAgent.Testing"),
-                new XAttribute("Version", _version)));
+                new XAttribute("Version", PackedVersion)));
         new XElement("Project", new XAttribute("Sdk", "Microsoft.NET.Sdk"), properties, references)
             .Save(Path.Combine(project, "AgentConsumer.csproj"));
 
@@ -303,16 +252,16 @@ public class ConsumerBuildsAnAgentTests
     /// </summary>
     private string WriteServerConsumer(string feed)
     {
-        string project = Path.Combine(_root, "server-consumer");
+        string project = Path.Combine(Root, "server-consumer");
         Directory.CreateDirectory(project);
         WriteSources(project, feed);
 
         var properties = BuildConsoleProperties();
         var references = new XElement("ItemGroup",
             new XElement("PackageReference", new XAttribute("Include", "LouisAgent.Core.Mcp"),
-                new XAttribute("Version", _version)),
+                new XAttribute("Version", PackedVersion)),
             new XElement("PackageReference", new XAttribute("Include", "LouisAgent.Testing"),
-                new XAttribute("Version", _version)),
+                new XAttribute("Version", PackedVersion)),
             new XElement("PackageReference", new XAttribute("Include", "ModelContextProtocol.AspNetCore"),
                 new XAttribute("Version", McpAspNetCoreVersion)));
         new XElement("Project", new XAttribute("Sdk", "Microsoft.NET.Sdk.Web"), properties, references)
@@ -400,56 +349,5 @@ public class ConsumerBuildsAnAgentTests
             }
             """);
         return project;
-    }
-
-    /// <summary>
-    /// The packages a project restored, each as "id/version", read from its <c>obj/project.assets.json</c>, where NuGet
-    /// writes every library it resolved and whether it came as a package or a project.
-    /// </summary>
-    private static IReadOnlyList<string> ListRestoredPackages(string project)
-    {
-        using var assets = JsonDocument.Parse(File.ReadAllText(Path.Combine(project, "obj", "project.assets.json")));
-        return
-        [
-            .. assets.RootElement.GetProperty("libraries").EnumerateObject()
-                .Where(library => library.Value.GetProperty("type").GetString() == "package")
-                .Select(library => library.Name)
-        ];
-    }
-
-    /// <summary>A nuget.config that knows only the folder of packages and nuget.org.</summary>
-    private static void WriteSources(string project, string feed)
-    {
-        var sources = new XElement("packageSources", new XElement("clear"),
-            new XElement("add", new XAttribute("key", "framework"), new XAttribute("value", feed)),
-            new XElement("add", new XAttribute("key", "nuget.org"),
-                new XAttribute("value", "https://api.nuget.org/v3/index.json")));
-        new XElement("configuration", sources).Save(Path.Combine(project, "nuget.config"));
-    }
-
-    /// <summary>
-    /// Runs dotnet with its arguments as a list and hands back what it printed, failing with it if it failed. No
-    /// build helper is left behind: MSBuild otherwise keeps a worker alive for 15 minutes, and that worker holds our
-    /// output pipes open, so reading them doesn't end until the worker does.
-    /// </summary>
-    private static string RunDotnet(string folder, params string[] arguments)
-    {
-        var start = new ProcessStartInfo("dotnet")
-        {
-            WorkingDirectory = folder,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true
-        };
-        foreach (string argument in arguments) start.ArgumentList.Add(argument);
-        start.ArgumentList.Add("-nodeReuse:false");
-
-        using var process = Process.Start(start)!;
-        var output = process.StandardOutput.ReadToEndAsync();
-        var errors = process.StandardError.ReadToEndAsync();
-        process.WaitForExit();
-
-        Assert.That(process.ExitCode, Is.Zero,
-            $"dotnet {string.Join(' ', arguments)}\n{output.Result}\n{errors.Result}");
-        return output.Result;
     }
 }

@@ -175,8 +175,11 @@ routes' rows are `EvalRoutesTests` in `LouisAgent.Api.Evals.Tests`.
 
 ## Limits and plans
 
-The project is not a package ([ADR 0130](../adr/0130-the-framework-is-published-as-packages-one-tag-each.md)): no
-product outside this repository runs an eval yet.
+The project is a package ([ADR 0130](../adr/0130-the-framework-is-published-as-packages-one-tag-each.md)), the
+first of the four eval packages. A product takes it as `LouisAgent.Evals.Contracts` at 0.1.0. It
+references nothing, so it brings nothing with it, and it shows its internals to no one. A product rarely names it: it
+arrives with [LouisAgent.Evals](LouisAgent.Evals.md), which a product takes at 0.2.0 and which is built
+on these records.
 
 ## Related docs
 

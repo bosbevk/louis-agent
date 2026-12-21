@@ -13,16 +13,16 @@ public class PublishWorkflowTests
         Path.Combine(TestPaths.RepoRoot, ".github/workflows/publish-packages.yml");
 
     /// <summary>Its lines as written; none when the file isn't there, so each test fails on what it holds.</summary>
-    private static string[] RawLines() => File.Exists(WorkflowPath) ? File.ReadAllLines(WorkflowPath) : [];
+    private static string[] ReadRawLines() => File.Exists(WorkflowPath) ? File.ReadAllLines(WorkflowPath) : [];
 
     /// <summary>Its lines, trimmed.</summary>
-    private static List<string> Lines() => [.. RawLines().Select(line => line.Trim())];
+    private static List<string> ReadLines() => [.. ReadRawLines().Select(line => line.Trim())];
 
     /// <summary>A package's tag starts it, and no branch, pull request or button does.</summary>
     [Test]
     public void OnlyAPackagesTag_StartsIt()
     {
-        var lines = Lines();
+        var lines = ReadLines();
 
         Assert.Multiple(() =>
         {
@@ -36,7 +36,7 @@ public class PublishWorkflowTests
     [Test]
     public void ItWritesPackages_AndSeesTheTags()
     {
-        var lines = Lines();
+        var lines = ReadLines();
 
         Assert.Multiple(() =>
         {
@@ -54,7 +54,7 @@ public class PublishWorkflowTests
     [Test]
     public void ItPacksTheTaggedProjects_AndPushesWithTheRunsToken()
     {
-        var lines = Lines();
+        var lines = ReadLines();
 
         Assert.Multiple(() =>
         {
@@ -73,7 +73,7 @@ public class PublishWorkflowTests
     [Test]
     public void TheAuditCoverage_RunsBeforeTheFirstPack()
     {
-        var lines = Lines();
+        var lines = ReadLines();
         int coverage = lines.FindIndex(line =>
             line.StartsWith("dotnet test") && line.Contains("Category=AuditCoverage"));
         int pack = lines.FindIndex(line => line.StartsWith("dotnet pack"));
@@ -93,7 +93,7 @@ public class PublishWorkflowTests
     [Test]
     public void TheAuditCoverage_NamesTheFixturesCategory_AndFailsWhenNoTestRan()
     {
-        var lines = Lines();
+        var lines = ReadLines();
         string? command = lines.Find(line => line.StartsWith("dotnet test") && line.Contains("Category="));
         string category = command?.Split("Category=")[1].Split('"')[0] ?? "";
         int error = lines.FindIndex(line =>
@@ -116,9 +116,9 @@ public class PublishWorkflowTests
     [Test]
     public void OnlyThePublishJob_MayWritePackages_AfterTheCoverageJob()
     {
-        var all = Lines();
-        var publish = JobLines("publish");
-        var coverageJob = JobLines("audit-coverage");
+        var all = ReadLines();
+        var publish = ReadJobLines("publish");
+        var coverageJob = ReadJobLines("audit-coverage");
 
         Assert.Multiple(() =>
         {
@@ -137,7 +137,7 @@ public class PublishWorkflowTests
     [Test]
     public void EveryCheckout_KeepsNoCredentials()
     {
-        var lines = Lines();
+        var lines = ReadLines();
         var checkouts = lines.Select((line, index) => (line, index))
             .Where(item => item.line.Contains("actions/checkout")).ToList();
 
@@ -150,11 +150,11 @@ public class PublishWorkflowTests
     }
 
     /// <summary>A job's trimmed lines: the ones under its two-space key, up to the next job's.</summary>
-    private static List<string> JobLines(string job)
+    private static List<string> ReadJobLines(string job)
     {
         return
         [
-            .. RawLines().SkipWhile(line => line != $"  {job}:")
+            .. ReadRawLines().SkipWhile(line => line != $"  {job}:")
                 .Skip(1).TakeWhile(line => !IsJobKey(line))
                 .Select(line => line.Trim())
         ];
@@ -171,7 +171,7 @@ public class PublishWorkflowTests
     [Test]
     public void TheGuard_ChecksEachFrameworkDependency_BeforeThePush()
     {
-        var lines = Lines();
+        var lines = ReadLines();
         int guard = lines.FindIndex(line => line == "- name: Check every framework package they need is published");
         int push = lines.FindIndex(line => line == "- name: Push them to GitHub Packages");
 
@@ -192,9 +192,9 @@ public class PublishWorkflowTests
     [Test]
     public void AfterThePublish_TheEngineAndItsHelpers_AreProvedFromOutside()
     {
-        var raw = RawLines();
-        var publish = JobLines("publish");
-        var consume = JobLines("consume");
+        var raw = ReadRawLines();
+        var publish = ReadJobLines("publish");
+        var consume = ReadJobLines("consume");
 
         Assert.Multiple(() =>
         {
@@ -211,6 +211,56 @@ public class PublishWorkflowTests
             Assert.That(publish, Does.Contain("testing-version: ${{ steps.versions.outputs.testing }}"));
             Assert.That(publish, Has.Some.Contains("git tag --points-at HEAD --list \"$1-*\""), "this commit's tag");
             Assert.That(publish, Has.Some.Contains("--merged HEAD --sort=-v:refname"), "or the newest before it");
+        });
+    }
+
+    /// <summary>
+    /// The eval routes' and the replay helper's versions are named as the engine's are, and handed to the check as a
+    /// pair, which may only read.
+    /// </summary>
+    [Test]
+    public void TheEvalPair_IsNamed_AndHandedToTheCheck()
+    {
+        var publish = ReadJobLines("publish");
+        var consume = ReadJobLines("consume");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(publish, Does.Contain("evals=$(newest LouisAgent.Api.Evals)"));
+            Assert.That(publish, Does.Contain("evals_testing=$(newest LouisAgent.Api.Evals.Testing)"));
+            Assert.That(publish, Does.Contain("echo \"evals=$evals\" >> \"$GITHUB_OUTPUT\"")
+                .And.Contain("echo \"evals-testing=$evals_testing\" >> \"$GITHUB_OUTPUT\""));
+            Assert.That(publish, Does.Contain("evals-version: ${{ steps.versions.outputs.evals }}"));
+            Assert.That(publish, Does.Contain("evals-testing-version: ${{ steps.versions.outputs.evals-testing }}"));
+            Assert.That(consume, Does.Contain("evals-version: ${{ needs.publish.outputs.evals-version }}"));
+            Assert.That(consume, Does.Contain(
+                "evals-testing-version: ${{ needs.publish.outputs.evals-testing-version }}"));
+        });
+    }
+
+    /// <summary>
+    /// Before the replay helper's first tag neither eval version goes, the old design's routes at 0.1.0 being no half
+    /// of the pair; once one of the two is tagged on this commit or before it, a release without the other stops
+    /// before anything is pushed.
+    /// </summary>
+    [Test]
+    public void AHalfPair_StopsTheRelease_BeforeThePush()
+    {
+        var lines = ReadLines();
+        int old = lines.IndexOf("if [ \"$evals\" = \"0.1.0\" ]; then");
+        int neither = lines.IndexOf("if [ -z \"$evals\" ] && [ -z \"$evals_testing\" ]; then");
+        int half = lines.IndexOf("elif [ -z \"$evals\" ] || [ -z \"$evals_testing\" ]; then");
+        int named = lines.IndexOf("- name: Name the versions the check restores");
+        int push = lines.IndexOf("- name: Push them to GitHub Packages");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(old, Is.Positive.And.LessThan(neither), "the old routes are set aside first");
+            Assert.That(lines.ElementAtOrDefault(old + 1), Is.EqualTo("evals=\"\""), "as no version");
+            Assert.That(neither, Is.Positive.And.LessThan(half), "neither is let through");
+            Assert.That(lines.ElementAtOrDefault(half + 1), Does.Contain("::error::LouisAgent.Api.Evals"));
+            Assert.That(lines.ElementAtOrDefault(half + 2), Is.EqualTo("exit 1"), "a half pair fails the run");
+            Assert.That(named, Is.Positive.And.LessThan(push), "the versions are named before the push");
         });
     }
 }

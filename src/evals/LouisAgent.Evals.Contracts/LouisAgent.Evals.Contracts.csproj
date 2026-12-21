@@ -2,8 +2,8 @@
 
   <PropertyGroup>
     <RootNamespace>LouisAgent.Evals.Contracts</RootNamespace>
-    <!-- Not a package yet (ADR 0130): no product outside this repository reads an eval before F171.4. -->
-    <IsPackable>false</IsPackable>
+    <!-- A package (ADR 0130): a product, or a page in its browser, takes it to read the records of a run. -->
+    <IsPackable>true</IsPackable>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>

@@ -2363,6 +2363,68 @@ The rule test's own tests are small made-up files, one for each way to break it:
 above written out in full with no `using`, and a name core owns that only looks like a folder here. A rule that only
 passes on the real code has not been seen to fail.
 
+## The evals as packages (F202, 2026-12-21)
+
+Inside this repository every project can see every other, and a test can reach an internal by being named a friend.
+Outside, a product sees only what was packed, and only what is public. F202 made four eval projects packages
+(`LouisAgent.Evals.Contracts`, `LouisAgent.Evals`, `LouisAgent.Api.Evals` and the replay helper,
+`LouisAgent.Api.Evals.Testing`) so a product can keep an eval of its own agent, record a run and replay it in its
+tests for free. Everything it taught is about what changes when code leaves the place it was written in.
+
+**A package references only packages.** The replay helper built its in-memory API through a test host that only friends
+of the API's test kit could call. That works in a repository and breaks the moment the helper is a package, since a
+product isn't a friend. So it builds through the three public extensions a product's own program calls, which is the
+Facade pattern: one simple, public way into a larger system. The lesson became a rule test,
+`EveryPackage_ReferencesOnlyPackages`: what a package needs must itself be something that ships. It holds that every
+project reference of a package names another package and doesn't hide it with `PrivateAssets="all"`, which would
+leave the DLL out instead of naming it.
+
+**A hermetic fixture, as far as it goes.** That in-memory API is built with the environment Production and the
+application's base directory (the product's test project output folder) as its content root, on an empty
+configuration that holds only the settings the replay is handed and its own key. A default builder would also read a product's `appsettings.json`, its secrets, its environment and its
+command line, so a stray setting in someone's CI could change what a test's API does. The packs are the part that is
+not sealed: they read their settings from the process environment, where the replay writes the handed settings for its
+run and restores them after, so a variable it isn't handed still reaches a pack, and one replay runs at a time in a
+process. The guide's own replay test sets strays on purpose: a door naming another identity, a session store no API
+has, a content root that isn't there, and an environment named Development, and the replay must come out the same.
+Fowler's word for a fake that is made from a real run is
+a self-initializing fake, and it is what a recording is: a replay answers from what a live run once saw.
+
+**The second process.** The proof of the whole path is a small product written in a temporary folder that knows only
+the packed folder and nuget.org. It records a live run through the eval routes on a scripted model, and replays it
+through them. Then the recording on disk is replayed in a second `dotnet test` process, on a model that throws if it
+is called. One process also shares its catalogue, its environment and its memory, so a replay in the recording's
+process could pass from what that process still holds. Only a process of its own proves the recording on disk is all a
+replay needs, which is how a product's night runner will work.
+
+**Nothing went wrong is not the same as it worked.** A replay plays only the conversations its recordings hold, and a
+run that plays none still finishes with no fact failed. So the test holds the exact conversation id the replay hands
+back. A conversation renamed in the eval file after the live run, with the eval's name kept, is the seeded defect that
+makes the check go red.
+
+**Proof from outside.** A test inside the repository can't tell whether a package works, since every path it needs is
+on disk. Two things came up only from outside. The eval file is read through the identity's embedded files, and the
+build targets that write their manifest don't flow from a package to the project that takes it, so a product names
+`Microsoft.Extensions.FileProviders.Embedded` itself. And a pack that is made once for the whole namespace, in an NUnit
+`[SetUpFixture]`, lets two test classes share it without packing twice.
+
+**A loud skip.** After a release, the same project runs against the feed, and a check that can be skipped has to say so.
+The eval job shows as skipped when both versions are absent, never as a pass. It refuses a half pair, and it fails if
+either run passed no test, so a run that skipped its tests can't look green.
+
+**The version pair.** Once a type is in a published package it is what Fowler calls a published interface, and a change
+to it is a new version a product has to take. A product takes `LouisAgent.Evals` and `LouisAgent.Api.Evals` at 0.2.0,
+and `LouisAgent.Evals.Contracts` and `LouisAgent.Api.Evals.Testing` at 0.1.0. The 0.1.0 of the first two, on the feed
+from before, is the design ADR 0134 replaced, and NuGet restores the lowest version a reference allows, so a product
+names the version it means. The release is asked for right after the merge, and goes on Louis's word. So the feed
+check expects each
+of the four at its own version, read from `project.assets.json`, and the engine and the test helpers are pinned beside
+them, as a product pins them. The eval routes and the replay helper are a pair: the publish run passes both or neither,
+and a release with only one stops before anything is pushed.
+
+What the free replay can't do is last for ever. A recording answers only the requests it was made from, so each time
+the framework changes what the model reads, a product's recordings go stale and each re-record is a paid run.
+
 ---
 [Learning write-ups](README.md) · [Goal](../GOAL.md) · [Plans](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/plans/CL15-engine-identities-packs.md), [CL19](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/plans/CL19-config-by-place.md) · [Deploying to Azure](../guides/deploy-the-sites.md) ·
 [Write and run tests](../guides/write-tests.md) · [ADR 0027](../adr/0027-engine-identities-and-packs.md) · [ADR 0066](../../../demos/louis-agent/docs/adr/0066-the-site-is-static-razor.md) · [The site, now the app's](../../../demos/louis-agent/docs/projects/LouisAgent.CodeReview.md)
