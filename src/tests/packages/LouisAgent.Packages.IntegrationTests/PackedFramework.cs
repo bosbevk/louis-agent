@@ -20,6 +20,9 @@ public class PackedFramework
     /// </summary>
     private const int VersionLength = 28;
 
+    /// <summary>How long one dotnet run may take before it is stopped.</summary>
+    private static readonly TimeSpan RunTimeLimit = TimeSpan.FromMinutes(10);
+
     /// <summary>The workflow that checks a release from the feed, whose jobs write the projects the tests build.</summary>
     private static readonly string ConsumeWorkflow =
         Path.Combine(TestPaths.RepoRoot, ".github/workflows/consume-packages.yml");
@@ -85,13 +88,13 @@ public class PackedFramework
         var files = new Dictionary<string, string>();
         for (int at = 0; at < lines.Length; at++)
         {
-            string? file = WrittenFile(lines[at]);
+            string? file = FindWrittenFile(lines[at]);
             if (file is null) continue;
 
             // The file is the lines after the one that starts it, up to its closing word.
             int end = Array.FindIndex(lines, at + 1, line => line.Trim() == "EOF");
             Assert.That(end, Is.GreaterThan(at + 1), $"the workflow's {file} has no closing EOF, or no lines");
-            files[file] = Dedented(lines[(at + 1)..end]);
+            files[file] = Dedent(lines[(at + 1)..end]);
             at = end;
         }
 
@@ -116,7 +119,7 @@ public class PackedFramework
         line.StartsWith("  ") && !line.StartsWith("   ") && line.Trim() != "";
 
     /// <summary>The file a line writes, as <c>cat > Night.cs &lt;&lt;'EOF'</c> writes Night.cs, or none.</summary>
-    private static string? WrittenFile(string line)
+    private static string? FindWrittenFile(string line)
     {
         const string start = "cat > ";
         string trimmed = line.Trim();
@@ -125,7 +128,7 @@ public class PackedFramework
     }
 
     /// <summary>The lines with their shared indent taken off, a blank one left empty, joined as one text.</summary>
-    private static string Dedented(string[] lines)
+    private static string Dedent(string[] lines)
     {
         var written = lines.Where(line => line.Trim().Length > 0).ToList();
         int indent = written.Min(line => line.Length - line.TrimStart().Length);
@@ -171,8 +174,16 @@ public class PackedFramework
         using var process = Process.Start(start)!;
         var output = process.StandardOutput.ReadToEndAsync();
         var errors = process.StandardError.ReadToEndAsync();
-        process.WaitForExit();
 
+        // A run that never ends is stopped with the processes it started, and fails naming its command.
+        if (!process.WaitForExit(RunTimeLimit))
+        {
+            process.Kill(entireProcessTree: true);
+            process.WaitForExit();
+            Assert.Fail($"dotnet {string.Join(' ', arguments)} ran past {RunTimeLimit} and was stopped");
+        }
+
+        process.WaitForExit();
         printed = $"{output.Result}\n{errors.Result}";
         return process.ExitCode == 0;
     }

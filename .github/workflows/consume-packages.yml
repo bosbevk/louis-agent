@@ -490,12 +490,13 @@ jobs:
           }
           EOF
 
-      # After the restore, each of the four eval packages must be there as a package, each at its own version: the
-      # first release's as they were tagged, since NuGet takes the lowest version a range allows and 0.1.0 of the evals
-      # is the old design; a later release's two the project names at the versions given, the other two at the versions
-      # those declare. Then the recording and its replay run as two processes, and each must have passed a test, since
-      # a filter that matches nothing passes too. GitHub Packages asks for a token even for a public package.
-      - name: Restore from GitHub Packages, find the four eval packages, record and replay
+      # GitHub Packages asks for a token even for a public package, so this step alone holds the run's own. Its source
+      # mapping takes every LouisAgent.* package from the framework's feed and nothing else, and the rest from
+      # nuget.org, which the nugetconfig template names nuget, so a package of our name on nuget.org can't stand in for
+      # one of ours. No dotnet command writes a mapping, so its lines go in just before the file's closing tag. Once the
+      # restore is done, the feed leaves the file and its stored token with it, so no later step can read the token
+      # there; the mapping stays, and the steps after restore nothing.
+      - name: Restore from GitHub Packages, with the framework's packages from it alone
         working-directory: ${{ runner.temp }}/night
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -504,7 +505,30 @@ jobs:
           dotnet new nugetconfig
           dotnet nuget add source https://nuget.pkg.github.com/bosbevk/index.json --name framework \
             --username "$ACTOR" --password "$TOKEN" --store-password-in-clear-text --configfile nuget.config
+          mapping=$(cat <<'EOF'
+            <packageSourceMapping>
+              <packageSource key="framework">
+                <package pattern="LouisAgent.*" />
+              </packageSource>
+              <packageSource key="nuget">
+                <package pattern="*" />
+              </packageSource>
+            </packageSourceMapping>
+          EOF
+          )
+          MAPPING="$mapping" awk '/<\/configuration>/ { print ENVIRON["MAPPING"] } { print }' nuget.config > mapped
+          mv mapped nuget.config
           dotnet restore
+          dotnet nuget remove source framework --configfile nuget.config
+
+      # With no token, each of the four eval packages must be there as a package, each at its own version: the first
+      # release's as they were tagged, since NuGet takes the lowest version a range allows and 0.1.0 of the evals is the
+      # old design; a later release's two the project names at the versions given, the other two at the versions those
+      # declare. Then the recording and its replay run as two processes, restoring nothing again, and each must have
+      # passed a test, since a filter that matches nothing passes too.
+      - name: Find the four eval packages, record and replay
+        working-directory: ${{ runner.temp }}/night
+        run: |
           declared() {
             jq -r --arg package "$1/$2" --arg dependency "$3" \
               '.targets[][$package].dependencies[$dependency]' obj/project.assets.json

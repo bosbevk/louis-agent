@@ -68,7 +68,7 @@ public class ConsumerReplaysAnEvalTests
         var restored = ListRestoredPackages(project);
         Assert.Multiple(() =>
         {
-            Assert.That(Collapsed(replayed), Does.Contain(OnePassed), replayed);
+            Assert.That(CollapseSpaces(replayed), Does.Contain(OnePassed), replayed);
             foreach (string package in EvalPackages)
                 Assert.That(restored, Does.Contain($"{package}/{PackedVersion}"));
         });
@@ -118,7 +118,7 @@ public class ConsumerReplaysAnEvalTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(Collapsed(refused), Does.Contain(OnePassed), refused);
+            Assert.That(CollapseSpaces(refused), Does.Contain(OnePassed), refused);
             Assert.That(passed, Is.False, printed);
             Assert.That(printed, Does.Contain($"The catalogue holds no eval named '{Eval}'"));
         });
@@ -131,7 +131,7 @@ public class ConsumerReplaysAnEvalTests
     {
         string project = Write(Eval);
         string recorded = RunDotnet(project, "test", "--filter", $"Name={RecordTest}");
-        Assert.That(Collapsed(recorded), Does.Contain(OnePassed), recorded);
+        Assert.That(CollapseSpaces(recorded), Does.Contain(OnePassed), recorded);
         return project;
     }
 
@@ -139,7 +139,7 @@ public class ConsumerReplaysAnEvalTests
     /// What a run printed with each run of spaces taken down to one, so its summary reads the same however its numbers
     /// are padded.
     /// </summary>
-    private static string Collapsed(string printed) =>
+    private static string CollapseSpaces(string printed) =>
         string.Join(' ', printed.Split(' ', StringSplitOptions.RemoveEmptyEntries));
 
     /// <summary>Copies a folder and everything in it, as a person copies recordings into another checkout.</summary>
@@ -170,7 +170,7 @@ public class ConsumerReplaysAnEvalTests
         {
             string path = Path.Combine(project, file);
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            File.WriteAllText(path, file == ProjectFile ? Packed(text, withEvalFile) : text);
+            File.WriteAllText(path, file == ProjectFile ? FillVersions(text, withEvalFile) : text);
         }
 
         return project;
@@ -180,7 +180,7 @@ public class ConsumerReplaysAnEvalTests
     /// The workflow's project file with every version it fills from its inputs at this run's, and built without its
     /// eval file, the line that embeds it left out.
     /// </summary>
-    private static string Packed(string projectFile, bool withEvalFile)
+    private static string FillVersions(string projectFile, bool withEvalFile)
     {
         string filled = VersionHoles.Aggregate(projectFile, (text, hole) => text.Replace(hole, PackedVersion));
         Assert.That(filled, Does.Not.Contain("\"$"), "the workflow's project file has a version this test can't fill");

@@ -234,10 +234,13 @@ serves the judge's typed call, and `ReplayRunTests` holds a live run recording a
 with no model called, or stopping when its recording is out of date.
 
 `LouisAgent.Api.Evals.Testing` holds `EvalReplay`, which a product's tests use to replay an eval from recordings kept
-in git, on the product's own API in memory, facts only, with no key. It ships as a package at 0.1.0 and builds that
-API on the API's public building blocks, `AddLouisAgentApi`, `UseLouisAgentKey` and `MapLouisAgentApi`, on a
-configuration emptied of its sources, so nothing from the process's environment, a settings file or a secret reaches
-it. It replays each conversation its recordings hold
+in git, on the product's own API in memory, facts only, with no key. It is a package, and a product takes it at 0.1.0. It builds that API on the API's public building blocks, `AddLouisAgentApi`, `UseLouisAgentKey` and
+`MapLouisAgentApi`, with the environment Production and the package's folder as its content root, whatever an
+`ASPNETCORE_` or `DOTNET_` variable says, and on a configuration emptied of its sources. That configuration holds only
+the settings handed in and the replay's own key, so no settings file or secret reaches the API. The product's packs
+are another matter: they read their settings from the process environment, where the replay writes the handed
+settings for its run and restores them after, so a variable it isn't handed still reaches a pack. For that reason one
+replay runs at a time in a process. It replays each conversation its recordings hold
 and answers their ids, so a test says which it expects and an eval that grew past its recordings can't pass by
 replaying nothing. The guide's is
 `GuideEvalReplayTests` in `LouisAgent.Site.Tests`.
@@ -248,11 +251,14 @@ One run goes at a time, and nothing starts one on a schedule. The admin's pages 
 ([LouisAgent.Web.Evals](LouisAgent.Web.Evals.md)), and the routes stay open to `curl` with the admin key. The
 project is a package ([ADR 0130](../adr/0130-the-framework-is-published-as-packages-one-tag-each.md)).
 
-A product takes it as `LouisAgent.Api.Evals` at 0.2.0, not the 0.1.0 of the older design, and adds
-`.Api().Evals()` to its program. The routes it brings sit behind the admin group, so they answer only to the admin
-key, and they find the eval files its identity embeds. It shows its internals to its own unit tests alone. Its replay
-helper, `LouisAgent.Api.Evals.Testing`, is the pair it is released with: the two are tagged together, and a release
-that holds one without the other stops before anything is pushed.
+A product takes it as `LouisAgent.Api.Evals` at 0.2.0, and names that version, since a 0.1.0 of the same name is the
+older design. A product adds `.Api().Evals()` to its program. The routes it brings sit behind the admin group, so
+they answer only to the admin key, and they find the eval files its identity embeds. It shows its internals to its own
+unit tests alone. Its replay helper, `LouisAgent.Api.Evals.Testing`, is the pair it is released with: the two are
+tagged together. A release whose batch or history holds the replay helper must carry both versions, or it stops before
+anything is pushed. A later lone `LouisAgent.Api.Evals` tag passes that check, since the newest tag of each is still
+found in the history, so only the feed check after the push proves the two together
+([Publish the framework](../guides/publish-the-framework.md)).
 
 ## Related docs
 

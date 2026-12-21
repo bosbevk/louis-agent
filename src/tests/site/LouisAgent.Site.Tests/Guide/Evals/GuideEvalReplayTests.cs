@@ -67,13 +67,24 @@ public class GuideEvalReplayTests
     private static readonly Lazy<AgentCatalog> Catalogue = new(SiteCatalogue.FromEnvironment);
 
     /// <summary>
-    /// Settings of the API left in the environment, as a container or CI would set them: a door naming another
-    /// identity first, which the guide's own door setting hides, and a session store no API has, which it doesn't.
+    /// Settings left in the environment, as a container or CI would set them: a door naming another identity first,
+    /// a session store no API has, and a content root that isn't there.
     /// </summary>
     private static readonly IReadOnlyDictionary<string, string> Strays = new Dictionary<string, string>
     {
         ["Api__Door__Identities__0"] = "not-the-guide",
-        ["Api__Sessions__Store"] = "not-a-store"
+        ["Api__Sessions__Store"] = "not-a-store",
+        ["ASPNETCORE_CONTENTROOT"] = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"))
+    };
+
+    /// <summary>
+    /// An environment the host would read as Development: these hold the replay's pinned environment only, and the
+    /// replay passes with them whether it is pinned or not.
+    /// </summary>
+    private static readonly IReadOnlyDictionary<string, string> PinGuards = new Dictionary<string, string>
+    {
+        ["ASPNETCORE_ENVIRONMENT"] = "Development",
+        ["DOTNET_ENVIRONMENT"] = "Development"
     };
 
     /// <summary>
@@ -87,29 +98,30 @@ public class GuideEvalReplayTests
         var replayed = await EvalReplay.AssertFactsMetAsync(() => Catalogue.Value, Services, SiteSettings, "guide",
             Recordings);
 
-        Assert.That(replayed, Is.EqualTo(EveryConversation()));
+        Assert.That(replayed, Is.EqualTo(ReadEveryConversation()));
     }
 
     /// <summary>
-    /// Settings of the API's left in the process's environment don't reach the replay's API: it reads only the
-    /// settings it is handed, so the replay passes as it does without them.
+    /// The API's settings and the host's own left in the process's environment don't reach the replay's API: its
+    /// environment and content root are pinned and it reads only the settings it is handed, so the replay passes.
     /// </summary>
     [Test]
     public async Task StraySettingsInTheEnvironment_DoNotChangeTheReplay()
     {
-        var before = Strays.Keys.ToDictionary(name => name, Environment.GetEnvironmentVariable);
-        foreach (var (name, value) in Strays) Environment.SetEnvironmentVariable(name, value);
+        var left = Strays.Concat(PinGuards).ToDictionary(stray => stray.Key, stray => stray.Value);
+        var before = left.Keys.ToDictionary(name => name, Environment.GetEnvironmentVariable);
+        foreach (var (name, value) in left) Environment.SetEnvironmentVariable(name, value);
         try
         {
             // A stray that leaks fails the replay, and the failure under this message names the setting it read.
             IReadOnlyList<string> replayed = [];
-            string strays = string.Join(", ", Strays.Select(stray => $"{stray.Key}={stray.Value}"));
+            string strays = string.Join(", ", left.Select(stray => $"{stray.Key}={stray.Value}"));
             await Assert.ThatAsync(
                 async () => replayed = await EvalReplay.AssertFactsMetAsync(() => Catalogue.Value, Services,
                     SiteSettings, "guide", Recordings), Throws.Nothing,
                 $"A stray setting in the environment reached the replay's API, one of {strays}");
 
-            Assert.That(replayed, Is.EqualTo(EveryConversation()));
+            Assert.That(replayed, Is.EqualTo(ReadEveryConversation()));
         }
         finally
         {
@@ -118,7 +130,7 @@ public class GuideEvalReplayTests
     }
 
     /// <summary>The ids of every conversation in the guide's eval file, in the file's order.</summary>
-    private static IEnumerable<string> EveryConversation()
+    private static IEnumerable<string> ReadEveryConversation()
     {
         using var file = new StreamReader(new GuideIdentity().Prompts
             .GetFileInfo("agents/louis-agent-guide/guide.eval.json").CreateReadStream());

@@ -25,15 +25,48 @@ public class ConsumeWorkflowTests
     /// <summary>Its lines, trimmed.</summary>
     private static List<string> Lines() => [.. RawLines().Select(line => line.Trim())];
 
-    /// <summary>A job's trimmed lines: the ones under its two-space key, up to the next job's.</summary>
-    private static List<string> JobLines(string job)
+    /// <summary>
+    /// The lines the eval job writes into its nuget.config: the engine's packages from the framework's feed alone,
+    /// everything else from nuget.org, which the nugetconfig template names <c>nuget</c>.
+    /// </summary>
+    private static readonly string[] SourceMapping =
+    [
+        "<packageSourceMapping>",
+        "<packageSource key=\"framework\">",
+        "<package pattern=\"LouisAgent.*\" />",
+        "</packageSource>",
+        "<packageSource key=\"nuget\">",
+        "<package pattern=\"*\" />",
+        "</packageSource>",
+        "</packageSourceMapping>"
+    ];
+
+    /// <summary>The line that writes the mapping into the eval job's nuget.config, before its closing tag.</summary>
+    private const string MappingWriter =
+        """MAPPING="$mapping" awk '/<\/configuration>/ { print ENVIRON["MAPPING"] } { print }' nuget.config > mapped""";
+
+    /// <summary>A job's lines as written: the ones under its two-space key, up to the next job's.</summary>
+    private static IEnumerable<string> RawJobLines(string job) =>
+        RawLines().SkipWhile(line => line != $"  {job}:").Skip(1).TakeWhile(line => !IsJobKey(line));
+
+    /// <summary>A job's trimmed lines.</summary>
+    private static List<string> JobLines(string job) => [.. RawJobLines(job).Select(line => line.Trim())];
+
+    /// <summary>
+    /// A job's trimmed lines cut at each of its steps, the job's own lines before its first step coming first, so a
+    /// key set for the whole job counts as a part of its own.
+    /// </summary>
+    private static List<List<string>> SplitIntoSteps(string job)
     {
-        return
-        [
-            .. RawLines().SkipWhile(line => line != $"  {job}:")
-                .Skip(1).TakeWhile(line => !IsJobKey(line))
-                .Select(line => line.Trim())
-        ];
+        var parts = new List<List<string>> { new() };
+        foreach (string line in RawJobLines(job))
+        {
+            // A step opens at the steps' own column, six spaces in, and no deeper.
+            if (line.StartsWith("      - ")) parts.Add([]);
+            parts[^1].Add(line.Trim());
+        }
+
+        return parts;
     }
 
     /// <summary>A job's own key line: indented two spaces under <c>jobs:</c>, and no deeper.</summary>
@@ -172,20 +205,23 @@ public class ConsumeWorkflowTests
     }
 
     /// <summary>
-    /// After the restore, each of the four eval packages is found as a package at its own version: the first release's
-    /// as they were tagged, a later release's two the project names at the versions given and the other two at the
-    /// versions those declare.
+    /// After the restore, in a step of their own, each of the four eval packages is found as a package at its own
+    /// version: the first release's as they were tagged, a later release's two the project names at the versions given
+    /// and the other two at the versions those declare.
     /// </summary>
     [Test]
     public void TheFourEvalPackages_AreFound_EachAtItsOwnVersion()
     {
         var job = JobLines(EvalJob);
-        int restore = job.IndexOf("dotnet restore");
-        int first = job.IndexOf("if [ \"$EVALS_VERSION/$EVALS_TESTING_VERSION\" = \"0.2.0/0.1.0\" ]; then");
+        var steps = SplitIntoSteps(EvalJob);
+        const string firstRelease = "if [ \"$EVALS_VERSION/$EVALS_TESTING_VERSION\" = \"0.2.0/0.1.0\" ]; then";
+        int first = job.IndexOf(firstRelease);
+        int restoreStep = steps.FindIndex(step => step.Contains("dotnet restore"));
+        int readStep = steps.FindIndex(step => step.Contains(firstRelease));
 
         Assert.Multiple(() =>
         {
-            Assert.That(restore, Is.Positive.And.LessThan(first), "the restore comes first");
+            Assert.That(restoreStep, Is.Positive.And.LessThan(readStep), "the packages are read in a later step");
             Assert.That(job.Skip(first + 1).Take(2), Is.EqualTo(new[] { "evals=0.2.0", "contracts=0.1.0" }));
             Assert.That(job,
                 Does.Contain("evals=$(declared LouisAgent.Api.Evals \"$EVALS_VERSION\" LouisAgent.Evals)"));
@@ -198,6 +234,74 @@ public class ConsumeWorkflowTests
                 .And.Contain("expect LouisAgent.Api.Evals.Testing \"$EVALS_TESTING_VERSION\"")
                 .And.Contain("expect LouisAgent.Evals \"$evals\"")
                 .And.Contain("expect LouisAgent.Evals.Contracts \"$contracts\""));
+        });
+    }
+
+    /// <summary>
+    /// Before the eval job restores, it maps the engine's packages to the framework's feed alone and everything else to
+    /// nuget.org, so a package named like ours on nuget.org can't stand in for it.
+    /// </summary>
+    [Test]
+    public void TheEvalJob_RestoresTheEnginesPackages_FromTheFeedAlone()
+    {
+        var restore = SplitIntoSteps(EvalJob).FirstOrDefault(step => step.Contains("dotnet restore")) ?? [];
+        int source = restore.FindIndex(line =>
+            line.StartsWith(
+                "dotnet nuget add source https://nuget.pkg.github.com/bosbevk/index.json --name framework"));
+        int mapping = restore.IndexOf(SourceMapping[0]);
+        int written = restore.IndexOf(MappingWriter);
+        int restored = restore.IndexOf("dotnet restore");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(source, Is.Not.Negative, "the restore's step adds the framework's feed");
+            Assert.That(mapping, Is.GreaterThan(source), "and maps its packages after");
+            Assert.That(restore.Skip(mapping).Take(SourceMapping.Length), Is.EqualTo(SourceMapping));
+            Assert.That(written, Is.GreaterThan(mapping), "the mapping goes into nuget.config, before its end");
+            Assert.That(restore.ElementAtOrDefault(written + 1), Is.EqualTo("mv mapped nuget.config"));
+            Assert.That(restored, Is.GreaterThan(written + 1), "before the restore");
+        });
+    }
+
+    /// <summary>
+    /// Only the restore's step holds the run's token: the reads of what was restored and the eval's tests run in a step
+    /// with none, and restore nothing again.
+    /// </summary>
+    [Test]
+    public void TheEvalJob_TestsWithNoToken_AndNoRestore()
+    {
+        var steps = SplitIntoSteps(EvalJob);
+        var withToken = steps.Where(step => step.Any(line => line.Contains("TOKEN"))).ToList();
+        var tests = JobLines(EvalJob).Where(line => line.StartsWith("dotnet test")).ToList();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(withToken, Has.Count.EqualTo(1), "one step of the eval job holds the token");
+            Assert.That(withToken.FirstOrDefault(), Does.Contain("dotnet restore"), "the restore's");
+            Assert.That(withToken.FirstOrDefault(), Has.None.StartsWith("dotnet test"), "and runs no test");
+            Assert.That(tests, Has.Count.EqualTo(2), "the recording and the replay");
+            Assert.That(tests, Is.All.Contains(" --no-restore "), "each restores nothing again");
+        });
+    }
+
+    /// <summary>
+    /// The restore's step ends by taking the framework's feed out of nuget.config, its stored token with it, so no
+    /// later step can read the token from the file.
+    /// </summary>
+    [Test]
+    public void TheEvalJob_RestoreStep_EndsByRemovingTheFeedAndItsToken()
+    {
+        var restore = SplitIntoSteps(EvalJob).FirstOrDefault(step => step.Contains("dotnet restore")) ?? [];
+        // Its commands only: a comment at the steps' column introduces the next step, though it is read with this.
+        var commands = restore.Where(line => line.Length > 0 && !line.StartsWith('#')).ToList();
+        int restored = commands.IndexOf("dotnet restore");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(commands.LastOrDefault(),
+                Is.EqualTo("dotnet nuget remove source framework --configfile nuget.config"),
+                "the step's last command");
+            Assert.That(restored, Is.Not.Negative.And.LessThan(commands.Count - 1), "after the restore");
         });
     }
 

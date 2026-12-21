@@ -1255,7 +1255,7 @@
     "Kind": "Feature",
     "Phase": "Now",
     "Children": 9,
-    "Detail": "Boundary review, untrusted frame, most of the audit are in. Left are rate limits, browser proxy, guardrails, sandbox, repo protection, injection tests"
+    "Detail": "Boundary review, untrusted frame and most of the audit record are in. Left are rate limits, browser proxy, output guardrails, skill sandbox, repo protection and injection tests."
   },
   {
     "Id": "F42.3.5",
@@ -1312,7 +1312,7 @@
     "Status": "Done",
     "Kind": "Feature",
     "Completed": "2026-12-21",
-    "Detail": "An app built apart from this one can now take the eval packages, check its own agent, and replay those checks from recordings at no cost."
+    "Detail": "The eval projects are now packages, proved from a packed folder by a project outside this repository that records an eval and replays it at no cost."
   },
   {
     "Id": "CL101",

@@ -13,10 +13,10 @@ using LouisAgent.Evals.Runs.Store;
 using LouisAgent.Evals.Sessions;
 using LouisAgent.Testing.Audit;
 using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
 using NUnit.Framework;
 
 namespace LouisAgent.Api.Evals.Testing;
@@ -54,13 +54,13 @@ public static class EvalReplay
         HostServices services,
         IReadOnlyDictionary<string, string> settings, string eval, string recordings)
     {
-        string kept = Copied(recordings);
+        string kept = CopyRecordings(recordings);
         // A pack reads its own settings from the process, so they are set for the replay and put back after.
         var before = settings.Keys.ToDictionary(name => name, Environment.GetEnvironmentVariable);
         foreach (var (name, value) in settings) Environment.SetEnvironmentVariable(name, value);
         try
         {
-            var recorded = RecordedTrials(kept);
+            var recorded = ReadRecordedTrials(kept);
             if (recorded.Count == 0)
                 Assert.Fail($"Nothing is recorded in {recordings}: a live run of '{eval}' is needed.");
 
@@ -68,7 +68,7 @@ public static class EvalReplay
             if (run.Status != RunStatus.Finished)
                 Assert.Fail($"The replay of '{eval}' could not finish: {run.StoppedBecause}");
 
-            var unmet = Unmet(run);
+            var unmet = ListUnmet(run);
             if (unmet.Count > 0)
                 Assert.Fail($"Facts not met in the replay of '{eval}':\n  {string.Join("\n  ", unmet)}");
             return [.. run.Conversations.Select(conversation => conversation.Id)];
@@ -97,13 +97,21 @@ public static class EvalReplay
         var file = EvalCatalog.Read(catalog).Find(eval);
         Assert.That(file, Is.Not.Null, $"The catalogue holds no eval named '{eval}'.");
         // Only the conversations the recordings hold are replayed: one with none recorded has nothing to play back.
-        var held = RecordedConversations(recorded);
-        var factsOnly = FactsOnly(file!, held);
+        var held = ReadRecordedConversations(recorded);
+        var factsOnly = KeepFactsOnly(file!, held);
 
         // The product's API as its program builds it, on a test server, behind a proxy that forwards the caller's
-        // address as a deployed site is. Its configuration holds the settings handed in (Api:Door too) and the
-        // replay's key alone, so nothing in the process's environment, a settings file or a secret reaches it.
-        var builder = WebApplication.CreateBuilder();
+        // address as a deployed site is. Its environment is Production and its content root this package's folder,
+        // whatever an ASPNETCORE_ or DOTNET_ variable says, and the API's configuration holds only the settings
+        // handed in (Api:Door too) and the replay's key. The packs read their settings from the process's
+        // environment, where the replay writes the handed settings for its run and puts them back after.
+        var pinned = new WebApplicationOptions
+        {
+            EnvironmentName = Environments.Production,
+            ContentRootPath = AppContext.BaseDirectory,
+            ApplicationName = typeof(EvalReplay).Assembly.GetName().Name
+        };
+        var builder = WebApplication.CreateBuilder(pinned);
         builder.Configuration.Sources.Clear();
         builder.Configuration.AddInMemoryCollection([.. given, KeyValuePair.Create(ApiKeySetting, (string?)Key)]);
         builder.WebHost.UseTestServer();
@@ -132,7 +140,7 @@ public static class EvalReplay
     /// <summary>
     /// The eval's conversations its recordings hold, with their criteria left out, so only code tells the turns.
     /// </summary>
-    private static EvalFile FactsOnly(EvalFile file, IReadOnlySet<string> held) => file with
+    private static EvalFile KeepFactsOnly(EvalFile file, IReadOnlySet<string> held) => file with
     {
         Conversations = file.Conversations.Where(conversation => held.Contains(conversation.Id))
             .Select(conversation => conversation with
@@ -142,7 +150,7 @@ public static class EvalReplay
     };
 
     /// <summary>Every fact not met, with the conversation, the repeat and what code saw.</summary>
-    private static IReadOnlyList<string> Unmet(EvalRun run) =>
+    private static IReadOnlyList<string> ListUnmet(EvalRun run) =>
         run.Conversations.SelectMany(conversation => conversation.Repeats.SelectMany(repeat => repeat.Turns
                 .SelectMany(turn => turn.Facts).Where(mark => !mark.Met)
                 .Select(mark => $"{conversation.Id}.{repeat.Number}: {mark.Text} ({mark.Reason})")))
@@ -151,12 +159,12 @@ public static class EvalReplay
     /// <summary>
     /// The conversations the recorded trials are of: a trial is named <c>{run}/{conversation}.{repeat}</c>.
     /// </summary>
-    private static IReadOnlySet<string> RecordedConversations(IReadOnlyList<string> trials) => trials
+    private static IReadOnlySet<string> ReadRecordedConversations(IReadOnlyList<string> trials) => trials
         .Select(trial => trial[(trial.IndexOf('/') + 1)..trial.LastIndexOf('.')])
         .ToHashSet(StringComparer.Ordinal);
 
     /// <summary>The trials a recordings folder holds, by name, in order.</summary>
-    private static IReadOnlyList<string> RecordedTrials(string folder)
+    private static IReadOnlyList<string> ReadRecordedTrials(string folder)
     {
         string trials = Path.Combine(folder, "trials");
         if (!Directory.Exists(trials)) return [];
@@ -167,7 +175,7 @@ public static class EvalReplay
     }
 
     /// <summary>A copy of the recordings, so a replay never writes into the folder git keeps.</summary>
-    private static string Copied(string recordings)
+    private static string CopyRecordings(string recordings)
     {
         string copy = Directory.CreateTempSubdirectory("eval-replay-").FullName;
         if (!Directory.Exists(recordings)) return copy;

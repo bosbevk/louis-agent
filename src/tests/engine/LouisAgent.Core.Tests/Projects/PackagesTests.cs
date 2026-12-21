@@ -93,11 +93,12 @@ public class PackagesTests
     [Test]
     public void EachEvalPackage_ShowsItsInternalsOnlyToItsTests()
     {
-        var projects = ReadProjects().ToDictionary(project => project.Key, project => project.Value);
+        var projects = ReadProjects();
 
         foreach (var (package, friends) in EvalFriends)
         {
-            var shown = XDocument.Parse(projects[package]).Descendants("InternalsVisibleTo")
+            var shown = XDocument.Parse(projects.First(project => project.Key == package).Value)
+                .Descendants("InternalsVisibleTo")
                 .Select(item => (string?)item.Attribute("Include"));
 
             Assert.That(shown, Is.EquivalentTo(friends), $"{package} shows its internals to its own tests alone");

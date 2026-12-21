@@ -11,8 +11,8 @@
 
 The framework ships as 34 NuGet packages on GitHub Packages, at `https://nuget.pkg.github.com/bosbevk/index.json`.
 They are the projects a product built on the framework needs: the engine, the API and accounts, the web,
-the diagrams, the evals, the general packs, the four test helpers, and a sample agent that proves an agent installs from the
-others with one line. Each package has a version of its own, so releasing
+the diagrams, the evals, the general packs, the four test helpers, and a sample agent that proves an agent installs
+from the others with one line. Each package has a version of its own, so releasing
 `LouisAgent.Core` doesn't move `LouisAgent.Web`. A product such as Puls takes them like any other NuGet package.
 
 One of them has no release yet: `LouisAgent.Core.Mcp`, which gives an agent another server's tools. It uses parts of
@@ -29,9 +29,12 @@ replays a product's eval from its recordings in the product's own tests
 
 The four eval packages are released together, as four tags on one commit: `LouisAgent.Evals` and
 `LouisAgent.Api.Evals` at 0.2.0, `LouisAgent.Evals.Contracts` and `LouisAgent.Api.Evals.Testing` at 0.1.0. A 0.1.0 of
-`LouisAgent.Evals` and `LouisAgent.Api.Evals` is already on the feed, from the design before ADR 0134, and the 0.2.0
-tags put the current one above it. Four tags are more than GitHub starts a run for, so the release is followed by the
+`LouisAgent.Evals` and `LouisAgent.Api.Evals` is also on the feed, from the design before ADR 0134, and the 0.2.0 tags
+put the current one above it. Four tags are more than GitHub starts a run for, so the release is followed by the
 re-push below.
+
+A release follows the merge of any change to a package's source, or to what it ships, at once. It is the next version
+of each changed package, tagged on the merge commit; it doesn't wait for a separate word.
 
 A release is a git tag. The tag is the package's name, a dash and the version, `LouisAgent.Core-0.2.0`, and it sits on
 a commit of `main`. Pushing it starts the *Publish packages* workflow, which packs that project, checks the packages
@@ -43,7 +46,8 @@ several at once, then what can stop one, and how to check a release the way a pr
 ## Release one package
 
 1. Make sure the change is merged to `main` and CI passed on it. A tag runs the workflow its commit holds, so a tag on
-   an unmerged branch would publish code nobody reviewed.
+   an unmerged branch would publish code nobody reviewed. Then tag at once: to find which packages changed, diff each
+   package's project and the projects it depends on since its last tag.
 2. Tag `main` and push the tag:
 
    ```bash
@@ -118,8 +122,7 @@ It takes two more inputs, `evals-version` (`LouisAgent.Api.Evals`'s) and `evals-
 second job of its own, `evals`, shows as skipped and never as a quiet pass. Given both, that job writes the same kind
 of product as the pull request's test does, with the engine and the test helpers at the versions the first two inputs
 name, restores it from the feed, and checks in `project.assets.json` that all four eval packages came as packages at
-their own versions. For the first release those are 0.2.0 for `LouisAgent.Evals` and `LouisAgent.Api.Evals`, and
-0.1.0 for the other two. Then it records an eval and replays it in two processes, and fails if either run passed no
+their own versions. Those are 0.2.0 for `LouisAgent.Evals` and `LouisAgent.Api.Evals`, and 0.1.0 for the other two. Then it records an eval and replays it in two processes, and fails if either run passed no
 test, so a run that skipped its tests can't look green. A half pair fails the run, in the job's first step.
 
 The publish run hands the pair over, and checks it first. While the newest `LouisAgent.Api.Evals` tag is the old

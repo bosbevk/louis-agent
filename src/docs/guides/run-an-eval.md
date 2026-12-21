@@ -251,10 +251,10 @@ folder that knows only the packed packages, records an eval and replays it. The 
 
 **The packages, and the version of each.** Add `LouisAgent.Api.Evals` for the eval routes and `.Evals()`, and
 `LouisAgent.Api.Evals.Testing` for `EvalReplay` in your tests. They bring `LouisAgent.Evals` and
-`LouisAgent.Evals.Contracts` with them. The versions are not one number. Take `LouisAgent.Api.Evals` and
-`LouisAgent.Evals` at 0.2.0, and `LouisAgent.Api.Evals.Testing` and `LouisAgent.Evals.Contracts` at 0.1.0. A 0.1.0 of
-`LouisAgent.Evals` or `LouisAgent.Api.Evals` is the design before ADR 0134, which is still on the feed. NuGet restores
-the lowest version a reference allows, so name the version you mean.
+`LouisAgent.Evals.Contracts` with them. The versions are not one number. A product takes `LouisAgent.Api.Evals` and
+`LouisAgent.Evals` at 0.2.0, and `LouisAgent.Api.Evals.Testing` and `LouisAgent.Evals.Contracts` at 0.1.0. The feed also
+holds a 0.1.0 of `LouisAgent.Evals` and `LouisAgent.Api.Evals`, the design before ADR 0134, and it is not the one to
+take. NuGet restores the lowest version a reference allows, so name the version you mean.
 
 **The eval file sits beside the identity's voice.** Put `{name}.eval.json` in the agent's folder, next to `voice.md`,
 and embed both in the identity's assembly with `<EmbeddedResource Include="agents\**\*.md" />` and
@@ -281,14 +281,17 @@ evaluate.
 **Replay in the product's tests.** Call `EvalReplay.AssertFactsMetAsync` with the product's catalogue, its host
 services, the settings the replay should see, the eval's name and the folder of recordings in git. It copies the
 recordings aside, replays them with no model, fails on any fact that is not met and otherwise hands back the ids of
-the conversations it played. It reads only the settings you hand it, not the product's `appsettings.json`, secrets or
-environment: its API is built on an empty configuration. Hold the exact conversation ids the replay returns in the
-test. A replay plays only the conversations its recordings hold, so a conversation renamed in the eval file would pass
-having played nothing, and only its id tells you it did.
+the conversations it played. The replay's API is built with the environment Production and the package's own folder
+as its content root, whatever an `ASPNETCORE_` or `DOTNET_` variable says, and its configuration holds only the settings you hand it plus the
+replay's own key: the product's `appsettings.json` and secrets don't reach it. The product's packs are different. They
+read their settings from the process environment, where the replay writes the settings you handed it for its run and
+restores them after, so a variable you didn't hand it still reaches a pack. Hold the exact conversation ids the replay
+returns in the test. A replay plays only the conversations its recordings hold, so a conversation renamed in the eval
+file would pass having played nothing, and only its id tells you it did.
 
 Two limits come from the process. A process holds one catalogue, since a second one in the same process throws
 `PromptsAddedAfterRead`, so build it once and share it between the tests. And run one replay at a time in a process:
-the helper changes the process's settings for its run and puts them back after, so two at once can clash.
+the helper changes the process's environment for its run and puts it back after, so two at once can clash.
 
 **The schema is the product's own copy.** `EvalSchema.Write()` returns the schema an editor checks an eval file
 against. No file ships: write it into the product's folder, and hold it there with a golden test of its own, so a
