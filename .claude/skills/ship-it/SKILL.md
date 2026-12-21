@@ -1,6 +1,6 @@
 ---
 name: ship-it
-description: Commits, pushes, opens a pull request or merges, only on Louis's word and one pull request at a time. Use for every commit, when Louis says push or merge, when a pull request is about to open, and when a branch is named or brought up to date with main. Holds the branch names, the commit message, who a commit is authored as, what runs before a pull request, and the checks.
+description: Commits, pushes, opens a pull request or merges, only on Louis's word and one pull request at a time. Use for every commit, when Louis says push or merge, when a pull request is about to open, when a branch is named or brought up to date with main, and after a merge that changed a package. Holds the branch names, the commit message, who a commit is authored as, what runs before a pull request, the checks, and the package release that follows a merge.
 ---
 
 # Ship it
@@ -130,7 +130,30 @@ locally.
   and the merge still waits for green checks, since CI builds that file (Louis's pick, 2026-11-29).
 - **The deploy follows the merge at once.** Wait for it to land. Where the change is one a visitor sees, look at
   the live page with `/check-a-page`.
+- **A merge that changes a package is followed by its release, at once.** The rule is below.
 - **Then the next branch starts**, from `origin/main` after a fetch.
+
+## Releasing packages after a merge
+
+Louis, 2026-12-21: "we should always release new packages as soon as source was changed". After a merge to `main`
+that changes a package's source, or what it ships (its Sass, its run-time files, its props), the session releases
+without asking for a separate word. His word for the merge (stop 1) is still needed when he reviews the pull request.
+The how of a tag, the guard and the re-push is in
+[Publish the framework](../../../src/docs/guides/publish-the-framework.md); read it first.
+
+1. **Find what changed.** `git fetch origin`, then for each package `git diff <its last tag> origin/main --
+   <its project folder>`, and the same for every project it references: a change in a dependency changes the
+   package too. `git describe --tags --match "<Name>-*" --abbrev=0 origin/main` gives the last tag.
+2. **Choose each next version**: a patch for a fix, a minor for a new or changed public type while the framework is
+   `0.x`. A broken release is followed by the next version, never the same one again.
+3. **Tag the merge commit** (`git tag <Name>-<version> origin/main`) for each changed package, and every dependency
+   the guard would find unpublished, then push the tags at once.
+4. **More than three tags: push in batches.** GitHub makes no event for more than three tags pushed at once. Push
+   three or fewer in a command, or push all and re-push one as the guide shows, so a run starts.
+5. **Watch the run** *Publish packages* (audit, publish, consume) to green with `gh run list` and `gh run watch`,
+   and give Louis the run's link. A red `consume` means the packages are on the feed but don't work from outside:
+   fix it and tag the next version.
+6. **A merge that changes no package** has no release, and the session says so in one line.
 
 ## Checks before it is shown
 
@@ -138,6 +161,7 @@ locally.
 - Only the step's files are in the commit.
 - Before a pull request, `main` is merged in and the build and the full suite passed.
 - Before a merge, the review of the pull request's push ran, and every finding is fixed or has his word.
+- After a merge, each changed package is tagged and its publish run is green, with the link given.
 
 ## An example
 
