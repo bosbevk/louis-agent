@@ -237,8 +237,9 @@ with no model called, or stopping when its recording is out of date.
 in git, on the product's own API in memory, facts only, with no key. It is a package, and a product takes it at 0.1.0.
 It builds that API on the API's public building blocks, `AddLouisAgentApi`, `UseLouisAgentKey` and `MapLouisAgentApi`,
 with the environment Production and the application's own folder as its content root (`AppContext.BaseDirectory`,
-which is the test project's output folder), whatever an `ASPNETCORE_` or `DOTNET_` variable says, and on a configuration emptied of its sources. That configuration holds only
-the settings handed in and the replay's own key, so no settings file or secret reaches the API. The product's packs
+which is the test project's output folder), whatever an `ASPNETCORE_` or `DOTNET_` variable says. The host is built
+empty, so it never reads a settings file, an environment variable or a secret, not even one that is broken, and its
+configuration holds only the settings handed in and the replay's own key. The product's packs
 are another matter: they read their settings from the process environment, where the replay writes the handed
 settings for its run and restores them after, so a variable it isn't handed still reaches a pack. For that reason one
 replay runs at a time in a process. It replays each conversation its recordings hold

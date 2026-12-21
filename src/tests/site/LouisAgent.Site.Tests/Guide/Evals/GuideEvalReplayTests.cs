@@ -87,6 +87,13 @@ public class GuideEvalReplayTests
         ["DOTNET_ENVIRONMENT"] = "Development"
     };
 
+    /// <summary>The settings files a web host reads from its content root in Production.</summary>
+    private static readonly IReadOnlyList<string> ContentRootSettingsFiles =
+        ["appsettings.json", "appsettings.Production.json"];
+
+    /// <summary>A settings file cut off halfway, which no configuration reader can parse.</summary>
+    private const string MalformedSettings = """{ "Api": { "ApiKey": """;
+
     /// <summary>
     /// Every fact of every turn of the guide's eval is met in the replay, and every conversation of the eval is
     /// replayed, over no docs at all: the baseline's first repeat of each is kept, so a conversation with no recording
@@ -130,6 +137,37 @@ public class GuideEvalReplayTests
     }
 
     /// <summary>
+    /// Settings files in the replay's content root, the test's output folder, that no host could read don't reach the
+    /// replay's API: it reads only the settings it is handed, so the replay passes. The files the build copied there
+    /// are put back as they were after.
+    /// </summary>
+    [Test]
+    [NonParallelizable]
+    public async Task MalformedSettingsFilesInTheContentRoot_DoNotStopTheReplay()
+    {
+        var kept = ContentRootSettingsFiles
+            .Select(name => SettingsFileCopy.From(Path.Combine(AppContext.BaseDirectory, name)))
+            .ToList();
+        foreach (var file in kept) File.WriteAllText(file.Path, MalformedSettings);
+        try
+        {
+            // A file that is read fails the replay, and the failure under this message names the file's error.
+            IReadOnlyList<string> replayed = [];
+            string files = string.Join(", ", ContentRootSettingsFiles);
+            await Assert.ThatAsync(
+                async () => replayed = await EvalReplay.AssertFactsMetAsync(() => Catalogue.Value, Services,
+                    SiteSettings, "guide", Recordings), Throws.Nothing,
+                $"A settings file in the content root reached the replay's API, one of {files}");
+
+            Assert.That(replayed, Is.EqualTo(ReadEveryConversation()));
+        }
+        finally
+        {
+            foreach (var file in kept) file.PutBack();
+        }
+    }
+
+    /// <summary>
     /// A product whose own settings already hold the API's key, in any letter case, still replays: the replay's key
     /// stands in its place, and the replay passes.
     /// </summary>
@@ -150,5 +188,30 @@ public class GuideEvalReplayTests
         using var file = new StreamReader(new GuideIdentity().Prompts
             .GetFileInfo("agents/louis-agent-guide/guide.eval.json").CreateReadStream());
         return EvalFileReader.Read(file.ReadToEnd()).Conversations.Select(conversation => conversation.Id).ToList();
+    }
+
+    /// <summary>
+    /// A file of the test's output folder as the build left it, so a test that writes over it can put it back, its
+    /// time too, and the next build still sees it as copied.
+    /// </summary>
+    private sealed record SettingsFileCopy(string Path, byte[]? Bytes, DateTime WrittenUtc)
+    {
+        /// <summary>The file as it is now, or none if the build copied none.</summary>
+        public static SettingsFileCopy From(string path) => File.Exists(path)
+            ? new SettingsFileCopy(path, File.ReadAllBytes(path), File.GetLastWriteTimeUtc(path))
+            : new SettingsFileCopy(path, null, default);
+
+        /// <summary>Puts the file back as it was, or takes it away if there was none.</summary>
+        public void PutBack()
+        {
+            if (Bytes is null)
+            {
+                File.Delete(Path);
+                return;
+            }
+
+            File.WriteAllBytes(Path, Bytes);
+            File.SetLastWriteTimeUtc(Path, WrittenUtc);
+        }
     }
 }
