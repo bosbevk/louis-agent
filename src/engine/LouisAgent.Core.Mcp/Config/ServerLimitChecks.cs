@@ -6,8 +6,8 @@ using LouisAgent.Core.Mcp.Messages.Holes.Settings.Limits;
 namespace LouisAgent.Core.Mcp.Config;
 
 /// <summary>
-/// Checks the servers' limits: each above zero and no longer than can be waited for, and a list that may take at least
-/// as long as its connection.
+/// Checks the servers' limits: each above zero and no longer than can be waited for, a list allowed at least as long as
+/// its connection, and a call allowed longer than its connection.
 /// </summary>
 internal static class ServerLimitChecks
 {
@@ -42,6 +42,15 @@ internal static class ServerLimitChecks
             var shorter = new ListLimitShorterThanConnectHoles(KeyOf(nameof(McpServerLimits.ListTimeout)),
                 limits.ListTimeout, limits.ConnectTimeout);
             failures.Add(MessageText.Format(McpServersErrorMessage.ListLimitShorterThanConnect, shorter));
+        }
+
+        // A call limit at zero or below is already refused above. One no longer would end a call whose connection or
+        // token never came as one that may have run, before the connect limit could say that nothing left.
+        if (limits.CallTimeout > TimeSpan.Zero && limits.CallTimeout <= limits.ConnectTimeout)
+        {
+            var noLonger = new CallLimitNoLongerThanConnectHoles(KeyOf(nameof(McpServerLimits.CallTimeout)),
+                limits.CallTimeout, KeyOf(nameof(McpServerLimits.ConnectTimeout)), limits.ConnectTimeout);
+            failures.Add(MessageText.Format(McpServersErrorMessage.CallLimitNoLongerThanConnect, noLonger));
         }
 
         return failures;

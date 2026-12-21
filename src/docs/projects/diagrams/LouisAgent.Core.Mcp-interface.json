@@ -1,7 +1,7 @@
 {
   "kind": "classes",
   "title": "LouisAgent.Core.Mcp: the interface design",
-  "caption": "One public part over the settings. Inside, the watch owns a connection and a slot for each server, the pack reads the slots, and a tool calls through its server's connection, which asks the slot first. A server that reads links has a book of each chat's links and a read tool that finds a handle there.",
+  "caption": "One public part over the settings. Inside, the watch owns a connection and a slot for each server, the pack reads the slots, and a tool calls through its server's connection, which asks the slot first. A server that reads links has a book of each chat's links and a read tool that finds a handle there. The connection builds its client with ServerHttpClient, whose token handler asks the product's IServerTokens on every request and whose certificate callback compares the key a server shows with its pins.",
   "classes": {
     "types": [
       { "id": "part", "name": "McpServersPart", "kind": "static class",
@@ -27,7 +27,19 @@
       { "id": "connection", "name": "ServerConnection", "kind": "internal, one per server",
         "members": [ "+ListAsync(acceptance, token)", "+CallAsync(tool, arguments, acceptance, token)", "+ReadAsync(uri, acceptance, token)" ] },
       { "id": "acceptance", "name": "IToolsAcceptance", "kind": "internal interface",
-        "members": [ "+Take(list, version)", "+ThrowIfRefused()" ] }
+        "members": [ "+Take(list, version)", "+ThrowIfRefused()" ] },
+      { "id": "tokens", "name": "IServerTokens", "kind": "public interface, the product's", "tone": "violet",
+        "members": [ "+TokenForAsync(server, token) BearerToken?", "+OnRefused(server)" ] },
+      { "id": "bearer", "name": "BearerToken", "kind": "public record",
+        "members": [ "+Value string, never printed" ] },
+      { "id": "pin", "name": "CertificatePin", "kind": "internal record",
+        "members": [ "+Value string", "+Of(certificate)", "+TryParse(written)" ] },
+      { "id": "client", "name": "ServerHttpClient", "kind": "internal static class",
+        "members": [ "+Build(server, address, pins, tokens, limits, clock)" ] },
+      { "id": "handler", "name": "ServerTokenHandler", "kind": "internal, a DelegatingHandler",
+        "members": [ "+SendAsync(request, token)" ] },
+      { "id": "pincheck", "name": "CertificatePinCheck", "kind": "internal, the certificate callback",
+        "members": [ "+Accepts(...) bool", "+IsPinned bool" ] }
     ],
     "relations": [
       { "from": "part", "to": "options", "kind": "uses", "word": "binds and checks" },
@@ -46,7 +58,14 @@
       { "from": "tool", "to": "connection", "kind": "uses", "word": "calls through" },
       { "from": "tool", "to": "book", "kind": "uses", "word": "keeps each link" },
       { "from": "reader", "to": "book", "kind": "uses", "word": "finds the handle" },
-      { "from": "reader", "to": "connection", "kind": "uses", "word": "reads through" }
+      { "from": "reader", "to": "connection", "kind": "uses", "word": "reads through" },
+      { "from": "part", "to": "tokens", "kind": "uses", "word": "resolves, optional" },
+      { "from": "connection", "to": "client", "kind": "uses", "word": "builds its client with" },
+      { "from": "client", "to": "handler", "kind": "creates", "word": "under the address check" },
+      { "from": "client", "to": "pincheck", "kind": "creates", "word": "its certificate callback" },
+      { "from": "handler", "to": "tokens", "kind": "uses", "word": "asks on every request" },
+      { "from": "tokens", "to": "bearer", "kind": "uses", "word": "gives" },
+      { "from": "pincheck", "to": "pin", "kind": "uses", "word": "compares the key shown" }
     ]
   }
 }

@@ -35,7 +35,7 @@ public enum McpServersErrorMessage
     AddressNotWeb,
 
     [Description("""
-        {Key} holds a user or a password, which is left out here; an address is no place for a secret, and a server that asks for one isn't supported yet
+        {Key} holds a user or a password, which is left out here; an address is no place for a secret, and a server that asks for one is reached by marking it CarriesToken, so that the product hands the token over
         """)]
     [Holes(typeof(AddressHoldsUserHoles))]
     AddressHoldsUser,
@@ -99,6 +99,12 @@ public enum McpServersErrorMessage
         """)]
     [Holes(typeof(ListLimitShorterThanConnectHoles))]
     ListLimitShorterThanConnect,
+
+    [Description("""
+        {Key} is {CallTimeout}, no longer than {ConnectKey} at {ConnectTimeout}: a call's limit must outlast the connect limit, so that a call whose connection or token never came is told that it didn't run
+        """)]
+    [Holes(typeof(CallLimitNoLongerThanConnectHoles))]
+    CallLimitNoLongerThanConnect,
 
     [Description("""
         A request to another address than the one the settings name for the server {Server} was refused before it left

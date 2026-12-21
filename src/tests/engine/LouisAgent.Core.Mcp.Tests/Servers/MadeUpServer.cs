@@ -1,6 +1,8 @@
 using System.Net;
+using System.Security.Cryptography.X509Certificates;
 using System.Text.Json;
 using LouisAgent.Core.Mcp.Connecting;
+using LouisAgent.Core.Mcp.Credentials;
 using LouisAgent.Core.Mcp.Listing;
 using LouisAgent.Core.Mcp.Tests.Servers.Resources;
 using Microsoft.AspNetCore.Builder;
@@ -38,11 +40,16 @@ internal sealed class MadeUpServer : IAsyncDisposable
     private readonly List<CallToolRequestParams> _calls = [];
     private WebApplication? _running;
     private int _port;
+    private X509Certificate2? _certificate;
 
     private MadeUpServer(HttpServerSessionMode sessions) => _sessions = sessions;
 
-    /// <summary>The address it answers on, the same after it was stopped and started again.</summary>
-    public Uri Address => new($"http://{IPAddress.Loopback}:{_port}{Path}");
+    /// <summary>
+    /// The address it answers on, the same after it was stopped and started again: https when it was given a
+    /// certificate to serve, and plain http when not.
+    /// </summary>
+    public Uri Address =>
+        new($"{(_certificate is null ? Uri.UriSchemeHttp : Uri.UriSchemeHttps)}://{IPAddress.Loopback}:{_port}{Path}");
 
     /// <summary>What it lists, asked for each page: one tool called <c>look</c> until a test changes it.</summary>
     public Func<ListToolsRequestParams?, ListToolsResult> Lists { get; set; } = _ => Page("look");
@@ -51,7 +58,9 @@ internal sealed class MadeUpServer : IAsyncDisposable
     public Func<CallToolRequestParams, CancellationToken, Task<CallToolResult>> Answers { get; set; } =
         (_, _) => Task.FromResult(Says("seen"));
 
-    /// <summary>What it answers a read with: a text that says <c>seen</c>, at any address, until a test changes it.</summary>
+    /// <summary>
+    /// What it answers a read with: a text that says <c>seen</c>, at any address, until a test changes it.
+    /// </summary>
     public Func<ReadResourceRequestParams, CancellationToken, Task<ReadResourceResult>> Reads { get; set; } =
         (read, _) => Task.FromResult(MadeUpResources.Text(read.Uri, "seen"));
 
@@ -80,10 +89,11 @@ internal sealed class MadeUpServer : IAsyncDisposable
     }
 
     /// <summary>Starts a server on a free port, with no sessions unless the test wants them.</summary>
-    public static async Task<MadeUpServer> StartAsync(HttpServerSessionMode sessions = HttpServerSessionMode.Stateless)
+    public static async Task<MadeUpServer> StartAsync(HttpServerSessionMode sessions = HttpServerSessionMode.Stateless,
+        X509Certificate2? certificate = null)
     {
         var server = new MadeUpServer(sessions);
-        await server.StartAgainAsync();
+        await server.StartAgainAsync(certificate);
         return server;
     }
 
@@ -146,16 +156,27 @@ internal sealed class MadeUpServer : IAsyncDisposable
     /// <summary>How many requests came with this HTTP verb.</summary>
     public int CountOf(HttpMethod verb) => Requests.Count(request => request.Verb == verb.Method);
 
-    /// <summary>A connection to it, under the name <c>gate</c>, on the limits and the clock the test gives.</summary>
-    public ServerConnection Connect(McpServerLimits? limits = null, TimeProvider? clock = null) =>
-        new("gate", Address, limits ?? new McpServerLimits(), clock ?? TimeProvider.System);
+    /// <summary>
+    /// A connection to it, under the name <c>gate</c>, on the limits, the clock, the pins and the source of tokens the
+    /// test gives.
+    /// </summary>
+    public ServerConnection Connect(McpServerLimits? limits = null, TimeProvider? clock = null,
+        IReadOnlyList<CertificatePin>? pins = null, IServerTokens? tokens = null) =>
+        new("gate", Address, pins ?? [], tokens, limits ?? new McpServerLimits(), clock ?? TimeProvider.System);
 
-    /// <summary>Starts it on its port, or on a free one the first time, with none of its old sessions.</summary>
-    public async Task StartAgainAsync()
+    /// <summary>
+    /// Starts it on its port, or on a free one the first time, with none of its old sessions. The certificate it is
+    /// given is the one it serves from now on, and with none given it keeps the one it had; the test owns it.
+    /// </summary>
+    public async Task StartAgainAsync(X509Certificate2? certificate = null)
     {
+        _certificate = certificate ?? _certificate;
         WebApplicationBuilder builder = WebApplication.CreateSlimBuilder();
         builder.Logging.ClearProviders();
-        builder.WebHost.ConfigureKestrel(kestrel => kestrel.Listen(IPAddress.Loopback, _port));
+        builder.WebHost.ConfigureKestrel(kestrel => kestrel.Listen(IPAddress.Loopback, _port, listen =>
+        {
+            if (_certificate is { } serving) listen.UseHttps(serving);
+        }));
         var itself = new Implementation
         {
             Name = "made-up",
@@ -192,7 +213,7 @@ internal sealed class MadeUpServer : IAsyncDisposable
     /// <summary>Counts a request, then gives the test its turn before the server's.</summary>
     private async Task CountAndStepInAsync(HttpContext context, RequestDelegate next)
     {
-        Count(new ServerRequest(context.Request.Method, AsksOf(context)));
+        Count(new ServerRequest(context.Request.Method, AsksOf(context), context.Request.Headers.Authorization));
         await (StepsIn is { } stepIn ? stepIn(context, next) : next(context));
     }
 

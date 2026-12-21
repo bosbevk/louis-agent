@@ -16,14 +16,24 @@ internal static class ServerAddressChecks
     {
         string key = McpServersOptions.KeyOf(server, nameof(McpServerOptions.Address));
         if (address is null)
-            return [MessageText.Format(McpServersErrorMessage.AddressMissing, new AddressMissingHoles(key))];
+        {
+            var missing = new AddressMissingHoles(key);
+            return [MessageText.Format(McpServersErrorMessage.AddressMissing, missing)];
+        }
 
-        if (!Uri.TryCreate(address, UriKind.Absolute, out Uri? uri) || uri.Scheme is not ("http" or "https"))
-            return [MessageText.Format(McpServersErrorMessage.AddressNotWeb, new AddressNotWebHoles(key))];
+        if (!Uri.TryCreate(address, UriKind.Absolute, out Uri? uri) ||
+            (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+        {
+            var notWeb = new AddressNotWebHoles(key);
+            return [MessageText.Format(McpServersErrorMessage.AddressNotWeb, notWeb)];
+        }
 
         List<string> failures = [];
         if (uri.UserInfo.Length > 0)
-            failures.Add(MessageText.Format(McpServersErrorMessage.AddressHoldsUser, new AddressHoldsUserHoles(key)));
+        {
+            var holdsUser = new AddressHoldsUserHoles(key);
+            failures.Add(MessageText.Format(McpServersErrorMessage.AddressHoldsUser, holdsUser));
+        }
 
         if (uri.Scheme == Uri.UriSchemeHttp && !IsThisMachine(uri))
         {
@@ -33,6 +43,12 @@ internal static class ServerAddressChecks
 
         return failures;
     }
+
+    /// <summary>
+    /// Whether the address is a whole one at plain http, which carries no certificate and shields no token.
+    /// </summary>
+    public static bool IsPlainHttp(string? address) =>
+        Uri.TryCreate(address, UriKind.Absolute, out Uri? uri) && uri.Scheme == Uri.UriSchemeHttp;
 
     /// <summary>
     /// Whether the address names this machine itself, as <c>localhost</c> (with or without its closing dot) or a

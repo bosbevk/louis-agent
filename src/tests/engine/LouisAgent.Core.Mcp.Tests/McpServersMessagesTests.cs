@@ -10,7 +10,10 @@ public class McpServersMessagesTests
 {
     /// <summary>The project's message enums.</summary>
     private static readonly Type[] MessageEnums =
-        [typeof(McpServersErrorMessage), typeof(McpServersLogMessage), typeof(McpServersToolMessage)];
+    [
+        typeof(McpServersErrorMessage), typeof(McpServersLogMessage), typeof(McpServersToolMessage),
+        typeof(McpCredentialsErrorMessage)
+    ];
 
     /// <summary>Every member has its text.</summary>
     [Test]

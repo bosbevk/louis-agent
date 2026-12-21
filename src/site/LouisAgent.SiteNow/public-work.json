@@ -1299,6 +1299,14 @@
     "Detail": "When another program's tool answers with a link to a picture, the agent can follow it, and a tool that reads pictures can look at it, without the picture ever entering the conversation."
   },
   {
+    "Id": "F36.3",
+    "Name": "F36.3 · The certificate and the token",
+    "Status": "Done",
+    "Kind": "Feature",
+    "Completed": "2026-12-21",
+    "Detail": "A server the agent reaches is known by the key it shows, and every call carries the product's own short-lived pass."
+  },
+  {
     "Id": "CL101",
     "Name": "CL101 · A test that fails when this page goes stale",
     "Status": "Done",

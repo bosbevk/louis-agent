@@ -206,7 +206,7 @@ public class MayHaveRunTests
     {
         await using LoopbackListener hole = LoopbackListener.ThatSwallows();
         var patient = new McpServerLimits { ConnectTimeout = TimeSpan.FromHours(1) };
-        await using var connection = new ServerConnection("gate", hole.Address, patient, _clock);
+        await using var connection = new ServerConnection("gate", hole.Address, [], null, patient, _clock);
 
         Task<CallsEnd> call = CallsEnd.OfAsync(connection);
         await hole.Came;

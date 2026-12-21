@@ -1,6 +1,8 @@
 using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Hosting.Builder;
 using LouisAgent.Core.Mcp.Config;
+using LouisAgent.Core.Mcp.Config.Credentials;
+using LouisAgent.Core.Mcp.Credentials;
 using LouisAgent.Core.Mcp.Listing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -34,6 +36,7 @@ public static class McpServersPart
 
         // Checked as the host starts, once its catalogue exists, and so before any server is asked.
         agent.Services.AddSingleton<IValidateOptions<McpServersOptions>, McpServerSkillChecks>();
+        agent.Services.AddSingleton<IValidateOptions<McpServersOptions>, ServerTokenChecks>();
         agent.Services.AddHostedService(provider => Watch(pack, servers, limits, provider));
         return agent;
     }
@@ -56,14 +59,15 @@ public static class McpServersPart
     }
 
     /// <summary>
-    /// What asks the servers, made as the host starts with the host's own limits, clock and log, and the slots it
-    /// fills handed to the pack.
+    /// What asks the servers, made as the host starts with the host's own limits, clock and log, the product's source
+    /// of tokens if it registered one, and the slots it fills handed to the pack.
     /// </summary>
     private static ServerWatch Watch(McpServersPack pack, McpServersOptions servers, McpServerLimits limits,
         IServiceProvider provider)
     {
-        var watch = new ServerWatch(servers, limits, provider.GetRequiredService<CoreSettings>().Limits.Turns,
-            provider.GetRequiredService<TimeProvider>(), provider.GetRequiredService<ILogger<ServerWatch>>());
+        var watch = new ServerWatch(servers, provider.GetService<IServerTokens>(), limits,
+            provider.GetRequiredService<CoreSettings>().Limits.Turns, provider.GetRequiredService<TimeProvider>(),
+            provider.GetRequiredService<ILogger<ServerWatch>>());
         pack.Serve(watch.Slots);
         return watch;
     }

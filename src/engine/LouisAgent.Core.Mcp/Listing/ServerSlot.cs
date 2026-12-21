@@ -2,6 +2,7 @@ using LouisAgent.Abstractions.Packs.Toolsets;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Mcp.Connecting;
 using LouisAgent.Core.Mcp.Connecting.Acceptance;
+using LouisAgent.Core.Mcp.Connecting.Checks;
 using LouisAgent.Core.Mcp.Links;
 using LouisAgent.Core.Mcp.Tools;
 using LouisAgent.Core.Sessions.Files;
@@ -56,6 +57,11 @@ internal sealed class ServerSlot(
     /// <summary>Whether the last ask went unanswered, read and written under the lock.</summary>
     private bool _isSilent;
 
+    /// <summary>
+    /// The words of the check's ending last told while silent, or none, read and written under the lock.
+    /// </summary>
+    private string? _toldEnding;
+
     /// <summary>Why the server's tools are off, a word about it while they stay, or nothing.</summary>
     public ToolsetReason? Reason => _state.Reason;
 
@@ -82,6 +88,7 @@ internal sealed class ServerSlot(
 
             if (_isSilent) _log.SayItAnswers();
             _isSilent = false;
+            _toldEnding = null;
 
             // The settings stay as they are, so a list with the hash of the one before is refused for the same reason.
             bool isToldAlready = before is ServerState.Refused earlier && earlier.Hash == hash;
@@ -103,15 +110,30 @@ internal sealed class ServerSlot(
     /// </summary>
     public void Missed(Exception why)
     {
+        // A check's own ending is told in its own words, which hold no address and no token, and nothing else of it.
+        string? ending = CheckEnding.Includes(why) ? why.Message : null;
+
         lock (_news)
         {
-            if (_state is ServerState.Accepted accepted)
+            // A refused list stays refused; a key that isn't approved is off in a state of its own.
+            if (why is CertificateNotApprovedException && _state is not ServerState.Refused)
+                _state = new ServerState.CertificateNotApproved(why.Message, _state.Tools);
+            else if (_state is ServerState.Accepted accepted)
                 _state = new ServerState.Silent(server, accepted.Tools, accepted.AnsweredAt);
 
-            if (!_isSilent) _log.SayItIsSilent();
+            if (ending is null) SayAnyOtherSilence(why);
+            else if (!_isSilent || ending != _toldEnding) _log.SayItWasStopped(ending);
+
+            _toldEnding = ending;
             _isSilent = true;
-            _log.SayWhy(why);
         }
+    }
+
+    /// <summary>A silence that no check caused: told once, with the failure for a developer.</summary>
+    private void SayAnyOtherSilence(Exception why)
+    {
+        if (!_isSilent) _log.SayItIsSilent();
+        _log.SayWhy(why);
     }
 
     /// <summary>

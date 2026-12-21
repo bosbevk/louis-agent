@@ -14,7 +14,7 @@
         { "id": "hash", "icon": "shield", "title": "Held to a hash",
           "text": "A person reads the tools and copies one hash. Any other list turns the server off." },
         { "id": "connection", "icon": "server", "title": "One address, one send",
-          "text": "A request goes to the named address only, and a call or a read leaves this process once." },
+          "text": "A request goes to the named address only, to a key a person pinned, with the product's token, and a call or a read leaves this process once." },
         { "id": "endings", "icon": "branch", "title": "Told for what it is",
           "text": "It answered, it says it failed, it was not run, or nobody knows whether it ran." },
         { "id": "links", "icon": "tag", "title": "A link becomes a handle",

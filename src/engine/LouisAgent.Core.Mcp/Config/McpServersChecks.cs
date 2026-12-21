@@ -1,4 +1,5 @@
 using LouisAgent.Abstractions.Messages;
+using LouisAgent.Core.Mcp.Config.Credentials;
 using LouisAgent.Core.Mcp.Messages;
 using LouisAgent.Core.Mcp.Messages.Holes.Settings.Servers;
 using Microsoft.Extensions.Options;
@@ -40,6 +41,7 @@ internal sealed class McpServersChecks(IOptions<McpServerLimits> limits) : IVali
 
         failures.AddRange(ServerAddressChecks.FindFailures(server, settings.Address));
         failures.AddRange(ServerToolChecks.FindFailures(server, settings));
+        failures.AddRange(ServerPinChecks.FindFailures(server, settings));
         return failures;
     }
 }

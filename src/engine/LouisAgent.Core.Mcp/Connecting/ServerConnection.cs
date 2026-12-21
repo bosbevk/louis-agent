@@ -1,8 +1,8 @@
 using System.Diagnostics;
-using System.Net;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Mcp.Connecting.Acceptance;
 using LouisAgent.Core.Mcp.Connecting.Clients;
+using LouisAgent.Core.Mcp.Credentials;
 using LouisAgent.Core.Mcp.Messages;
 using LouisAgent.Core.Mcp.Messages.Holes.Connecting;
 using ModelContextProtocol.Client;
@@ -17,9 +17,6 @@ namespace LouisAgent.Core.Mcp.Connecting;
 /// </summary>
 internal sealed class ServerConnection : IAsyncDisposable
 {
-    /// <summary>How long a connection is used before a new one looks the server's name up again.</summary>
-    private static readonly TimeSpan ConnectionsLastFor = TimeSpan.FromMinutes(2);
-
     private readonly string _server;
     private readonly McpServerLimits _limits;
     private readonly TimeProvider _clock;
@@ -42,14 +39,19 @@ internal sealed class ServerConnection : IAsyncDisposable
     /// <summary>Prepares the way to a server, and sends nothing yet.</summary>
     /// <param name="server">The server's name in the settings, which every message here calls it by.</param>
     /// <param name="address">Its one address, checked as the host was composed.</param>
+    /// <param name="pins">The pins a person wrote for it: with any, its key must match one of them.</param>
+    /// <param name="tokens">
+    /// The product's source of tokens, only for a server that carries one: every request to it then carries a token.
+    /// </param>
     /// <param name="limits">The limits it keeps to.</param>
     /// <param name="clock">The clock its limits run on.</param>
-    public ServerConnection(string server, Uri address, McpServerLimits limits, TimeProvider clock)
+    public ServerConnection(string server, Uri address, IReadOnlyList<CertificatePin> pins, IServerTokens? tokens,
+        McpServerLimits limits, TimeProvider clock)
     {
         _server = server;
         _limits = limits;
         _clock = clock;
-        _http = BuildHttpClient(server, address, limits, clock);
+        _http = ServerHttpClient.Build(server, address, pins, tokens, limits, clock);
 
         // Named for the server, since the SDK would name it by its address. No older way of talking, in which a server
         // names the address to post to, and no request that stands open to hear what it might say later.
@@ -62,33 +64,6 @@ internal sealed class ServerConnection : IAsyncDisposable
         };
         _transport = new OneSendTransport(server, new HttpClientTransport(options, _http));
     }
-
-    /// <summary>
-    /// The client every request to the server goes through. It has no limit of its own, which would look the same as
-    /// the sockets' connect limit, so that one alone means a connection was never made.
-    /// </summary>
-    internal static HttpClient BuildHttpClient(string server, Uri address, McpServerLimits limits,
-        TimeProvider clock) =>
-        new(new NamedAddressHandler(server, address, limits, clock, BuildSockets(limits)))
-        {
-            Timeout = Timeout.InfiniteTimeSpan,
-        };
-
-    /// <summary>
-    /// The sockets: straight to the server, with no redirect, proxy or cookie, and no header of our trace or its
-    /// baggage. They open no compressed reply, so the bytes that are counted are the bytes that are kept.
-    /// </summary>
-    internal static SocketsHttpHandler BuildSockets(McpServerLimits limits) => new()
-    {
-        AllowAutoRedirect = false,
-        UseProxy = false,
-        UseCookies = false,
-        // Not null, which would take the request out of our own trace too.
-        ActivityHeadersPropagator = DistributedContextPropagator.CreateNoOutputPropagator(),
-        AutomaticDecompression = DecompressionMethods.None,
-        ConnectTimeout = limits.ConnectTimeout,
-        PooledConnectionLifetime = ConnectionsLastFor,
-    };
 
     /// <summary>The server's list of tools, whole, asked now and within the list limit.</summary>
     /// <param name="acceptance">Who is handed the list, before a call can use a client that was opened for it.</param>

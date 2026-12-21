@@ -89,7 +89,7 @@ once, or when getting it wrong costs a lot.
    the session has Anthropic's `skill-creator`, use it beside this skill: it runs the jobs as evals and tunes
    the description, and this skill keeps our rules.
 8. **Run the tests** of what it touched:
-   `dotnet test src/tests/engine/LouisAgent.Core.Tests --filter "FullyQualifiedName~Docs"`.
+   `dotnet test src/tests/engine/LouisAgent.Core.Tests --filter "FullyQualifiedName~Docs|FullyQualifiedName~SolutionLayout"`.
 
 ## How the body is written
 

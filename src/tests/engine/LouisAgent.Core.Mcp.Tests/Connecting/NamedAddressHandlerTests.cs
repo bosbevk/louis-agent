@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using LouisAgent.Core.Mcp.Connecting;
+using LouisAgent.Core.Mcp.Connecting.Checks;
 using Microsoft.Extensions.Time.Testing;
 
 namespace LouisAgent.Core.Mcp.Tests.Connecting;
@@ -146,7 +147,9 @@ public class NamedAddressHandlerTests
             : "application/json; charset=utf-8,  long: \"7 up\""));
     }
 
-    /// <summary>A miss names the server and no address, with .NET's failure under it; any other is .NET's own.</summary>
+    /// <summary>
+    /// A miss names the server and no address, with .NET's failure under it; any other is .NET's own.
+    /// </summary>
     private static void AssertIsNotReached(Exception? thrown, Exception failure, bool never) => Assert.Multiple(() =>
     {
         Assert.That(thrown is ServerNotReachedException, Is.EqualTo(never), $"{thrown}");
@@ -166,7 +169,9 @@ public class NamedAddressHandlerTests
     private static HttpMessageInvoker Over(HttpMessageHandler network)
     {
         var limits = new McpServerLimits { ReplyBytes = 100 };
-        return new HttpMessageInvoker(new NamedAddressHandler("gate", Named, limits, new FakeTimeProvider(), network));
+        var unpinned = new CertificatePinCheck([]);
+        return new HttpMessageInvoker(new NamedAddressHandler("gate", Named, limits, new FakeTimeProvider(), unpinned,
+            network));
     }
 
     /// <summary>A JSON reply of this many bytes that says it has one.</summary>

@@ -8,6 +8,8 @@
     "nodes": [
       { "id": "ask", "label": "Ask the server\nfor its list", "icon": "server", "tone": "blue", "shape": "terminal" },
       { "id": "came", "label": "A list in time?", "icon": "clock", "tone": "green", "shape": "decision" },
+      { "id": "key", "label": "A key not\napproved?", "icon": "shield", "tone": "green", "shape": "decision" },
+      { "id": "keyoff", "label": "Off: the pin seen,\nand the key to set", "icon": "shield", "tone": "red", "shape": "terminal" },
       { "id": "before", "label": "Accepted before?", "icon": "branch", "tone": "green", "shape": "decision" },
       { "id": "named", "label": "Every named tool\nthere once?", "icon": "search", "tone": "green", "shape": "decision" },
       { "id": "hash", "label": "The hash\na person set?", "icon": "shield", "tone": "green", "shape": "decision" },
@@ -20,7 +22,9 @@
     "edges": [
       { "from": "ask", "to": "came" },
       { "from": "came", "to": "named", "word": "yes" },
-      { "from": "came", "to": "before", "word": "no" },
+      { "from": "came", "to": "key", "word": "no" },
+      { "from": "key", "to": "keyoff", "word": "yes" },
+      { "from": "key", "to": "before", "word": "no" },
       { "from": "before", "to": "off", "word": "no" },
       { "from": "before", "to": "silent", "word": "yes" },
       { "from": "named", "to": "hash", "word": "yes" },

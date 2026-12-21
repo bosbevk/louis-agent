@@ -22,6 +22,7 @@ public class McpLayersTests
     private static readonly FolderLayers Layers = new(RootNamespace, new Dictionary<string, int>
     {
         ["Messages"] = 0,
+        ["Credentials"] = 0,
         ["Config"] = 1,
         ["Connecting"] = 1,
         ["Links"] = 1,

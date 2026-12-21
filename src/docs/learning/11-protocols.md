@@ -2,9 +2,9 @@
 
 > **Skill:** #11 in the [goal](../GOAL.md)'s map, with #15 (deny by default) and #18 (a pinned surface) · **Stages:**
 > CL20 API standards, steps 0 to 6 (2026-10-25); F56 the packs' feeds as MCP resources (2026-11-04); F36.1 another
-> server's tools (2026-12-17); F36.2 a server's pictures (2026-12-20) · **Written by** Claude, for Louis to read
-> (2026-10-25) · **Next:** an OpenAPI document for the engine package's `Hosts.Api`; a server's certificate and token
-> (F36.3)
+> server's tools (2026-12-17); F36.2 a server's pictures (2026-12-20); F36.3 a server's key and a product's token
+> (2026-12-21) · **Written by** Claude, for Louis to read (2026-10-25) · **Next:** an OpenAPI document for the engine
+> package's `Hosts.Api`
 
 What this answers: why the agent API's routes changed shape before the evals' client and the engine package are built
 on them, what the rule is, and how a change to a public surface is proved.
@@ -324,7 +324,75 @@ A chat brought back from its store starts with no links. A full chat refuses the
 one it has read. And everything here was proved against the made-up server and a fake model. What a real model makes of
 a real picture, one with words written on it among them, needs a paid run.
 
+## A server's key and a product's token (F36.3, 2026-12-21)
+
+F36.1 and F36.2 talked to a server on this machine, where trusting it costs nothing. F36.3 is about a server on a
+network, a device in a house say, where two questions come up that loopback never asked. *Which machine am I talking
+to?* And *does it know who is calling?* Our client answers the first with a pin and the second with a token, and what
+ties them together is a habit: when trust is missing or wrong, refuse, and say why. It touches skill 15, safety, as much
+as this one.
+
+**Trusting a server by its key, not by who vouched for it.** A browser trusts a site because a certificate authority
+vouched for its certificate. That is a fine answer for the whole web, and a loose one for your own device, where you
+know exactly which machine you mean. A *pin* is the stricter way: you write down the one key you expect, and you
+accept nothing else. The pin is the SHA-256 of the certificate's public key and not of the certificate, and
+[OWASP's pinning cheat sheet](https://cheatsheetseries.owasp.org/cheatsheets/Pinning_Cheat_Sheet.html) says why: "Pin
+the hash of the certificate's public key, not the whole certificate." A certificate changes on every renewal, so a
+pin of it breaks each time. A key stays as long as the server keeps it. The same page gives the price: a mismatch "is a
+denial of service against your own user base", and you should "never ship a single pin". That is why a server here may
+list several pins, so a key is rotated in a fixed order: add the next pin, restart, switch the server to the new key,
+remove the old pin, restart.
+
+Who decides is a person, as in OpenSSH. [`ssh_config`](https://man.openbsd.org/ssh_config) has `StrictHostKeyChecking`
+refuse a host whose key has changed under `yes`, `accept-new` and `ask`, and only `no` lets it through. Ours never
+accepts a key on first sight. When it refuses one, the log prints the pin it saw, ready to copy, and leaves the
+decision to a person, who checks it against the device and writes it down. Once a pin is set it is the only trust:
+chain, name and dates count for nothing, and a key an authority vouched for is refused if no pin names it. TLS
+resumption is off for a pinned server, through [`AllowTlsResume`](https://learn.microsoft.com/dotnet/api/system.net.security.sslclientauthenticationoptions.allowtlsresume),
+which is on by default, so that every new connection shows its certificate to our check.
+
+**A token on every request, from the product.** A bearer token is a secret that says "whoever holds this may call".
+[RFC 6750](https://www.rfc-editor.org/rfc/rfc6750) has a client send it in the `Authorization` header and always over
+TLS, and not in page addresses. [MCP's authorization
+page](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization) goes further: authorization "MUST
+be included in every HTTP request from client to server", and a token "MUST NOT" go in the query string. So the
+opening, the list, a call, a read and the closing goodbye all carry one. We don't run OAuth ourselves. Where a token
+comes from changes from product to product, so it sits behind one small interface, `IServerTokens`. That's the
+[Strategy pattern](https://refactoring.guru/design-patterns/strategy): one interface, an implementation the product
+picks, and a caller that never learns which. The model providers sit behind a seam of the same shape (skill 1), and the
+product registers its implementation through the host's `Services`, as ADR 0137 has it. The framework asks for the
+token each time and keeps none, so a short-lived token is always fresh.
+
+**Never send again when a call may have acted.** MCP lets a client that meets a 401 or 403 run a step-up flow and
+retry the original request "no more than a few times". That fits a read. It doesn't fit a call that moves a gate. So the
+one-send rule of F36.1 holds: a call whose token was refused ends as not run, is never sent again, even with a fresh
+token, and the product is told through `OnRefused`, so its next token is fresh. "Not run" rests on a promise, since MCP
+says a server must validate a token and answer an invalid one with 401, and that it does so before it acts is our
+reading of that. It can't be proved from here. The made-up server in our tests only models it, and each server's own
+tests prove it for that server, a real device's among them. A 403 with the error code `insufficient_scope` is the one the product has to fix, because a fresh token won't
+give it more permissions. The log tells it from a 401 by that code.
+
+**Failing shut.** A pin that doesn't match refuses the connection. A server marked as carrying a token, with no source
+registered, stops the host at start. A token that would travel over plain http is never sent. A source that throws or
+is slow means nothing leaves, and the wait for it is shorter than the call's own limit, so a call whose token never
+came is told as not run. The model reads the same "not run" words for all of these, and the person finds the real
+reason in the log. One case is told the other way, on purpose: when a call's or list's own limit runs out during the
+token wait, nothing was sent, but the client gives up before it can say which request it held back, so the call is
+told as one that may have run. The rule is never wrongly "not run". Each case was proved with a defect put in by hand, such as a pin that matched whenever .NET
+saw no policy errors, and watched fail.
+
+**Keeping a secret out of the logs.** A token must never appear in a log, an exception, a model's reason or the audit.
+Three habits hold that. The token's own type prints as nothing but its name. A log line gets the status of a
+refusal, and its error code only when RFC 6750 names it, since any other code is the server's own text. It never gets a
+header. And a test seeds a recognisable token and searches every line of a whole run,
+Debug ones too, for it. The pin is the opposite case: it is a hash of a public key, so printing it is fine and useful.
+
+What it costs: a pin changed in the settings takes a restart, and a server that rotates its key without telling you is
+off until you write the new pin. We never fetch a token, so a product that wants OAuth writes that part. And here too
+everything was proved against a made-up server on a real socket, with a fake token source. No real device or token
+server took part.
+
 ---
 [Learning write-ups](README.md) · [Goal](../GOAL.md) · [Plan](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/plans/CL20-api-standards.md) ·
 [ADR 0039](../adr/0039-api-routes-under-v1.md) · [ADR 0072](../adr/0072-feeds-are-mcp-resources.md) ·
-[ADR 0028](../adr/0028-packs-stay-convertible-to-mcp.md)
+[ADR 0028](../adr/0028-packs-stay-convertible-to-mcp.md) · [ADR 0146](../adr/0146-a-server-is-trusted-by-its-pin-and-given-a-products-token.md)
