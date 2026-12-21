@@ -48,7 +48,7 @@
             "icon": "box",
             "title": "Packages",
             "code": "publish-packages.yml",
-            "text": "34 packages, evals among them, one tag each, proved from outside."
+            "text": "34 packages; a merge releases what it changed, tagged after the push, proved from outside."
           },
           {
             "id": "deploy",

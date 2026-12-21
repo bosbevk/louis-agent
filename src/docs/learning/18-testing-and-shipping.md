@@ -2425,6 +2425,72 @@ and a release with only one stops before anything is pushed.
 What the free replay can't do is last for ever. A recording answers only the requests it was made from, so each time
 the framework changes what the model reads, a product's recordings go stale and each re-record is a paid run.
 
+## The release on merge (F203, 2026-12-21)
+
+For a while a release was a person's job. After a merge, someone worked out which packages had changed, what their next
+versions were, and pushed a tag for each, and the tag started the run that published them. F203 gives that job to the
+run. A merge to `main` is now the release: the run it starts finds the packages the merge changed, and every package
+built on them, chooses each next version, packs and pushes them, and only then tags the merge commit. The tag is a
+record of what was released, no longer the trigger. Nothing is released from a commit `main` doesn't hold, and a hand
+tag still works for what a script shouldn't decide, such as a pre-release.
+
+**A dependency closure.** Which packages changed is a question about a graph. A package changes when anything it is
+built from changes, so the finder follows every project reference to any depth, and adds the files every package
+shares (`Directory.Build.props` and `.targets`, `FrameworkSass.props`) and the few files one packs from outside its
+folder. A change deep in the engine therefore releases the packages built on it, since their packages point at the
+engine's new version. The list of outside files is a rule test's to keep honest: it reads what each project packs and
+fails when a packed file isn't on the list. The finder is a bash script, tested in a throwaway git repository, so the
+rule can be run offline on both Windows and CI's Ubuntu.
+
+**SemVer from Conventional Commits.** The next version is not typed, it is read. A `feat` commit raises the minor, a
+breaking mark (`!`) does too while the major is 0, and anything else raises the patch. The history people already write
+decides the number, which is how release-please does it. The cases the tests pin are the ones a hand release gets
+right by eye and a script gets wrong without a sound: `0.10.0` is above `0.9.0` only when git sorts by version, a
+`feat` hidden in a pull request's own commits is seen only when every side of a merge is walked, and a pre-release is
+below its release. Seeded versions of each (a lexical sort, `--first-parent`, one level of references, backslashes kept
+in a project's path) each turned a test red.
+
+**Idempotent steps, and why the irreversible one comes last.** A package pushed to the feed can't be taken back, and a
+tag that claims a version nobody can restore is a lie. So the order is the safe one: the checks first, in a job that
+only reads; then the push; then the tag. And every step can run twice with the same result. The push skips what is
+there, the tag job skips a tag already on its commit and never moves one on another, so "re-run the failed jobs" is the
+whole recovery. This is the Idempotent Receiver pattern, and retry beats an undo when the steps are safe to repeat,
+which Microsoft's Compensating Transaction page also says. One hole a re-run alone can't close is covered by a guard:
+before the push, on every attempt, the run asks the feed for each version it is about to push and reads the commit the
+package was built from. A version built from another commit stops the run, naming it, and the guide says the order to
+put it right in. Because the guard asks the package and not the tags, a re-run can't slip past it.
+
+**Least privilege for the write token.** The run's own token is the only key, and nothing is stored. The `find` job may
+only read, the `publish` job alone may write packages, and the `tag` job alone may write the repository. It fetches one
+script, keeps no credentials in its checkout and builds nothing. The release names reach a step only through its
+environment, never written into a command, so a crafted tag name can't run as shell.
+
+**Why GitHub's own token starts no run.** Events made with the `GITHUB_TOKEN` do not create a new workflow run, with
+`workflow_dispatch` and `repository_dispatch` aside. That is what lets the run tag its own commit without starting
+another run, and it is why the three-tag limit no longer touches a merge's release. It is also why a stored personal
+token was never needed for this.
+
+**What the probe proved.** Before the tag job was written, a throwaway branch's run tested the one thing the design
+rested on and couldn't read in the docs: whether the run's own token may make a tag at a commit whose history changed a
+workflow. It may. The probe also showed that creating the same tag twice answers 422, which the script's status table
+needed, and that such a tag starts no run.
+
+**What the tests caught.** Each rule was seen red before it passed, on a script that wasn't there and then on wrong
+ones. Each seeded wrong version turned a test red: the main check removed, a loose version match, any answer but 404
+read as "the tag is there", `contents: write` on the publish job, the tag job not waiting for the publish, and the
+find job's condition removed. The last of those are the part a reviewer should read with care, since each is one line in
+a workflow file.
+
+**What the review caught: release a graph from the bottom up.** The first release the finder made put `LouisAgent.Core`
+and `LouisAgent.Api` at 0.3.0 on the feed, and both ask for `LouisAgent.SessionStream` 0.2.0. That version lacks a
+property the new code uses, because SessionStream had changed too and was never tagged: a dependent with no commits of
+its own was simply not released. A product restoring Core 0.3.0 would have got a package that doesn't build against its
+own dependency. A package's dependencies are pinned to versions, so a package is only as good as the newest version of
+everything below it. The release has to go from the bottom of the graph up: a change released in a dependency pulls a
+new version of every package built on it, even one with no commit of its own, and a hand tag on a package whose
+changed dependency is not in the list stops the run, naming it. The same review made the feed guard ask each version's own commit, kept a refused
+tag from blocking its package, and made the publish step push exactly the list `find` made.
+
 ---
 [Learning write-ups](README.md) · [Goal](../GOAL.md) · [Plans](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/plans/CL15-engine-identities-packs.md), [CL19](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/plans/CL19-config-by-place.md) · [Deploying to Azure](../guides/deploy-the-sites.md) ·
 [Write and run tests](../guides/write-tests.md) · [ADR 0027](../adr/0027-engine-identities-and-packs.md) · [ADR 0066](../../../demos/louis-agent/docs/adr/0066-the-site-is-static-razor.md) · [The site, now the app's](../../../demos/louis-agent/docs/projects/LouisAgent.CodeReview.md)

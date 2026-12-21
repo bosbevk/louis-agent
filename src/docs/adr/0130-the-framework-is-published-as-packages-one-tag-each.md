@@ -5,7 +5,9 @@
 **Amended:** 13 December 2026 (CL95): 29 packages are published after it, with the message checks as
 `LouisAgent.Abstractions.Testing`; the 31 of the *Decision* was the count on the day; 17 December 2026 (F36.1): 30,
 with `LouisAgent.Core.Mcp`; 21 December 2026 (F202): 34, with `LouisAgent.Evals.Contracts`, `LouisAgent.Evals`,
-`LouisAgent.Api.Evals` and `LouisAgent.Api.Evals.Testing`.
+`LouisAgent.Api.Evals` and `LouisAgent.Api.Evals.Testing`; 21 December 2026 (F203): a release is no longer only a
+person's tag. A merge to `main` that changes a package releases it, and the tag is made after the push. The release
+bullet of the *Decision* and the consequences of the tags below are changed to say so.
 
 ![The 34 packages, a version from a tag, one commit's tags as one batch, and a guard that refuses what can't be restored](diagrams/0130-the-framework-is-published-as-packages-one-tag-each.svg)
 
@@ -37,8 +39,12 @@ We publish the framework as NuGet packages, one tag each.
 - **Each package has its own version**, read by MinVer from a tag of the package's own name: `LouisAgent.Core-0.2.0`.
   `MinVerIgnoreHeight` keeps an untagged package at its last tag's version, so a release of one package depends on
   its neighbours' published versions.
-- **A release is a tag on a commit of `main`.** The publish workflow packs every package tagged on that commit as one
-  batch, since GitHub starts one run per tag in no set order, and pushes with the run's own token.
+- **A merge to `main` that changes a package releases it and every package that references it:** the next version is
+  packed and pushed by the run the merge starts, and only then tagged on that commit. A hand tag on a commit of `main`
+  still releases. Nothing is released from a commit `main` doesn't hold. The next version is a minor for a `feat` or a
+  breaking commit while the major is 0, otherwise a patch, and a package with no tag starts at 0.1.0. The run packs
+  every package tagged on its commit as one batch, since GitHub starts one run per hand tag in no set order, and
+  pushes with the run's own token.
 - **Nothing is published that can't be restored.** Before the push, a guard finds each package's framework
   dependency in the batch or on the feed at the version it names; one that is neither stops the run.
 - **A package carries everything a product needs to use it outside this repository** (added 2026-11-21, F166.3): its
@@ -51,9 +57,17 @@ We publish the framework as NuGet packages, one tag each.
 - A product installs the framework like any NuGet package; Puls is the first. The proof is a project outside the
   repository that restores the packages with only a workflow's token and runs an agent (`consume-packages.yml`), and
   the same without the feed on every pull request (`LouisAgent.Packages.IntegrationTests`).
-- Packages move at their own pace, so a change across several means tagging each of them, together, on one commit.
-- GitHub makes no event when more than three tags are pushed at once; one tag is then deleted and pushed again, and
-  its run publishes the whole batch. [Publish the framework](../guides/publish-the-framework.md) says how.
+- Packages move at their own pace, but nobody works out a release. The run finds each changed package and every
+  package built on it, so a change across several is released together. A hand release still means tagging each of
+  them on one commit.
+- A tag is a record made after the push: a push that fails leaves no tag claiming a version nobody can restore, and a
+  red run is put right by running its failed jobs again. A later run that meets a version on the feed with no tag
+  stops, and the order to re-run in is in [Publish the framework](../guides/publish-the-framework.md#put-a-red-run-right).
+- The tags a run makes with its own token start no run. GitHub makes no event when more than three tags are pushed at
+  once, so only a hand release meets that limit: one tag is then deleted and pushed again, and its run publishes the
+  whole batch. [Publish the framework](../guides/publish-the-framework.md) says how.
+- A merge that breaks a package releases it with no person in between. It is caught where a hand release was caught,
+  by the pull request's checks before the merge and the check from outside after the push.
 - A version is never published twice: a broken release is followed by the next version.
 - A test that packs a project says the version it means, since a project's version now comes from its tags (FX218).
 - Puls's first build on its own found four such gaps, each fixed in the framework and held by a test there: the web
@@ -62,7 +76,7 @@ We publish the framework as NuGet packages, one tag each.
 
 ## Links
 
-- F166.2, the framework as packages; [Publish the framework](../guides/publish-the-framework.md)
+- F166.2, the framework as packages; F203, a merge releases; [Publish the framework](../guides/publish-the-framework.md)
 - [ADR 0129](0129-a-project-is-named-for-its-namespace.md), a project is named for its namespace
 - [ADR 0135](0135-licence-mit.md), the licence
 - MinVer: <https://github.com/adamralph/minver> · OpenTelemetry .NET contrib's releasing:

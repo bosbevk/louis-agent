@@ -1315,6 +1315,14 @@
     "Detail": "The eval projects are now packages, proved from a packed folder by a project outside this repository that records an eval and replays it at no cost."
   },
   {
+    "Id": "F203",
+    "Name": "F203 · A package is released when a merge changes it",
+    "Status": "In progress",
+    "Kind": "Feature",
+    "Phase": "Now",
+    "Detail": "When a change to the framework is merged, each package it touches will go out as a new version by itself, so an app built on the framework gets a fix without anyone having to remember to release it."
+  },
+  {
     "Id": "CL101",
     "Name": "CL101 · A test that fails when this page goes stale",
     "Status": "Done",
