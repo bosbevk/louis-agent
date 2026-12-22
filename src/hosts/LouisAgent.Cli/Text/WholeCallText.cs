@@ -39,7 +39,7 @@ internal static class WholeCallText
         catch (InvalidOperationException)
         {
             // A text with half of a surrogate pair can't be read as a string, but the JSON holds that half as a code.
-            return VisibleText.WriteCodes(json.GetRawText());
+            return VisibleText.Escape(json.GetRawText());
         }
     }
 

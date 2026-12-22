@@ -14,24 +14,24 @@ internal static class VisibleText
     /// or pass for a code.
     /// </summary>
     public static string Quote(string text) =>
-        $"\"{WriteCodes(text.Replace(@"\", @"\\").Replace("\"", "\\\""))}\"";
+        $"\"{Escape(text.Replace(@"\", @"\\").Replace("\"", "\\\""))}\"";
 
     /// <summary>
     /// The text's lines, each with a code for every character in it that doesn't show. A line ends at a line feed; a
     /// carriage return alone doesn't end one, since a terminal would write over the line it stands in.
     /// </summary>
-    public static IEnumerable<string> WriteLines(string text) =>
-        text.Replace("\r\n", "\n").Split('\n').Select(WriteCodes);
+    public static IEnumerable<string> EscapeLines(string text) =>
+        text.Replace("\r\n", "\n").Split('\n').Select(Escape);
 
     /// <summary>The text with a code for each character that doesn't show, and the rest as it is.</summary>
-    public static string WriteCodes(string text)
+    public static string Escape(string text)
     {
         var written = new StringBuilder();
         for (var rest = text.AsSpan(); !rest.IsEmpty;)
         {
             // Half of a surrogate pair is read as the replacement character, which is written as a code too.
             Rune.DecodeFromUtf16(rest, out var rune, out int length);
-            written.Append(Write(rune, rest[..length]));
+            written.Append(EscapeIfHidden(rune, rest[..length]));
             rest = rest[length..];
         }
 
@@ -39,7 +39,7 @@ internal static class VisibleText
     }
 
     /// <summary>The character, or half of a pair, as JSON's code for it.</summary>
-    public static string WriteCode(char unit) => unit switch
+    public static string EscapeCharacter(char unit) => unit switch
     {
         '\n' => @"\n",
         '\r' => @"\r",
@@ -48,8 +48,8 @@ internal static class VisibleText
     };
 
     /// <summary>One character: as it is when it shows, else its code, two codes when it takes a pair.</summary>
-    private static string Write(Rune rune, ReadOnlySpan<char> text) =>
-        Shows(rune) ? text.ToString() : string.Concat(text.ToArray().Select(WriteCode));
+    private static string EscapeIfHidden(Rune rune, ReadOnlySpan<char> text) =>
+        Shows(rune) ? text.ToString() : string.Concat(text.ToArray().Select(EscapeCharacter));
 
     /// <summary>The person can see the character, or it is a plain space.</summary>
     private static bool Shows(Rune rune) => Rune.GetUnicodeCategory(rune) switch

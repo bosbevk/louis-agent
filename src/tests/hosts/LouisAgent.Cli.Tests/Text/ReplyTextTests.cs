@@ -3,6 +3,7 @@ using System.Text;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Tools;
 using LouisAgent.Cli.Messages;
+using LouisAgent.Cli.Text;
 using LouisAgent.Cli.Tests.Paying;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Approvals;
@@ -105,6 +106,23 @@ public class ReplyTextTests
             Assert.That(await ShowAsync("one\r", "\ntwo"), Is.EqualTo("one\r\ntwo"));
             Assert.That(await ShowAsync("one\r", "two"), Is.EqualTo(@"one\rtwo"));
         });
+    }
+
+    /// <summary>
+    /// A carriage return that ends all that is printed is its code once the writer is flushed, and a second flush adds
+    /// nothing.
+    /// </summary>
+    [Test]
+    public void ACarriageReturnAtTheEnd_IsItsCodeOnceFlushed()
+    {
+        var screen = new StringWriter();
+        var writer = new PlainTextWriter(screen);
+
+        writer.Write("one\r");
+        writer.Flush();
+        writer.Flush();
+
+        Assert.That(screen.ToString(), Is.EqualTo(@"one\r"));
     }
 
     /// <summary>

@@ -176,7 +176,7 @@ internal sealed class ConsoleChat(AgentEngine engine, TextReader? input = null, 
     private void WriteOpening(TextWriter writer)
     {
         if (string.IsNullOrWhiteSpace(Opening)) return;
-        foreach (string line in VisibleText.WriteLines(Opening.TrimEnd())) writer.WriteLine(line);
+        foreach (string line in VisibleText.EscapeLines(Opening.TrimEnd())) writer.WriteLine(line);
         writer.WriteLine();
     }
 
@@ -276,7 +276,7 @@ internal sealed class ConsoleChat(AgentEngine engine, TextReader? input = null, 
     {
         var previous = Console.ForegroundColor;
         Console.ForegroundColor = ConsoleColor.DarkGray;
-        string line = PlainTextWriter.WriteOnOneLine(status);
+        string line = PlainTextWriter.EscapeToOneLine(status);
         _output.WriteLine(line.Length > MaxStatusChars ? $"{line[..MaxStatusChars]}..." : line);
         Console.ForegroundColor = previous;
     }

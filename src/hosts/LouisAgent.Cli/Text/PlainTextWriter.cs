@@ -22,9 +22,9 @@ internal sealed class PlainTextWriter(TextWriter screen) : TextWriter
     public override Encoding Encoding => screen.Encoding;
 
     /// <summary>The text on one line, a line break in it written as its code too.</summary>
-    public static string WriteOnOneLine(string text) =>
+    public static string EscapeToOneLine(string text) =>
         string.Concat(text.Select(letter => letter is '\n' || DrivesTheTerminal(letter)
-            ? VisibleText.WriteCode(letter)
+            ? VisibleText.EscapeCharacter(letter)
             : letter.ToString()));
 
     /// <inheritdoc/>
@@ -37,19 +37,27 @@ internal sealed class PlainTextWriter(TextWriter screen) : TextWriter
         foreach (char letter in value ?? string.Empty)
         {
             // Before a line feed it is a Windows line break; alone it would write over the line it stands in.
-            if (_returned) written.Append(letter is '\n' ? "\r" : VisibleText.WriteCode('\r'));
+            if (_returned) written.Append(letter is '\n' ? "\r" : VisibleText.EscapeCharacter('\r'));
             _returned = letter is '\r';
             if (_returned) continue;
 
             // Letter by letter, so a picture whose pair came in two pieces is whole again on the screen.
-            written.Append(DrivesTheTerminal(letter) ? VisibleText.WriteCode(letter) : letter.ToString());
+            written.Append(DrivesTheTerminal(letter) ? VisibleText.EscapeCharacter(letter) : letter.ToString());
         }
 
         screen.Write(written.ToString());
     }
 
-    /// <inheritdoc/>
-    public override void Flush() => screen.Flush();
+    /// <summary>
+    /// Lets go of all that was held back, so a carriage return still waiting is its code. A reply's pieces are written
+    /// with no flush between them, or a line break cut in two would no longer be one.
+    /// </summary>
+    public override void Flush()
+    {
+        if (_returned) screen.Write(VisibleText.EscapeCharacter('\r'));
+        _returned = false;
+        screen.Flush();
+    }
 
     /// <summary>
     /// A control character other than a line feed or a tab, a line or paragraph separator, or one of Unicode's
