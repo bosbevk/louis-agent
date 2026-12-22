@@ -35,7 +35,7 @@ project, for when you change that project's code.
 
 | Guide | Project | Read it to… |
 |---|---|---|
-| [Change the CLI](change-the-cli.md) | `src/hosts/LouisAgent.Cli` | Change how the terminal shows a turn, add a chat command |
+| [Change the CLI](change-the-cli.md) | `src/hosts/LouisAgent.Cli` | Put the terminal chat in your own program, from its package; change how it shows a turn or asks about a call; add a chat command |
 | [Change the ACP server](change-the-acp-server.md) | `src/hosts/LouisAgent.Acp` | Run it in Rider, add a protocol method or a `session/update` kind |
 | [Change the API](change-the-api.md) | `src/hosts/LouisAgent.Api` | Add an endpoint (and protect it), a session option, an event; serve the other web app |
 | [Change the MCP server](change-the-mcp-server.md) | `src/hosts/LouisAgent.Mcp` | Publish a tool, add an MCP-only tool, pick the transport, check it with a client |

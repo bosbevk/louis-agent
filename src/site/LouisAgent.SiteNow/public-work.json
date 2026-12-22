@@ -1325,10 +1325,10 @@
   {
     "Id": "F204",
     "Name": "F204 · The terminal chat as a package: a yes means what was seen, and a stop means stop",
-    "Status": "In progress",
+    "Status": "Done",
     "Kind": "Feature",
-    "Phase": "Now",
-    "Detail": "When the agent asks before it acts, the terminal chat now shows all of what it would do, with nothing hidden, and a stop means none of it runs. Next, the chat becomes a package another program can use."
+    "Completed": "2026-12-22",
+    "Detail": "When the agent asks before it acts, the terminal chat shows all of what it would do, with nothing hidden, and a stop means none of it runs. Another program can now have the same chat, with only the tools it names."
   },
   {
     "Id": "CL101",

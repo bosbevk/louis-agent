@@ -1,7 +1,7 @@
 # LouisAgent.Cli — design
 
-> **Kind:** host (a library) · **Path:** `src/hosts/LouisAgent.Cli/` · **References:** LouisAgent.Core · **Docker service:**
-> `local-agent`
+> **Kind:** host (a library, and a package) · **Path:** `src/hosts/LouisAgent.Cli/` ·
+> **References:** LouisAgent.Core · **Docker service:** `local-agent`
 > **Also shows:** `component`
 
 ![The terminal host, and what it does: a chat, one prompt for a script, and its local commands](diagrams/LouisAgent.Cli.svg)
@@ -11,12 +11,28 @@
 This is the simplest way to use the agent: a chat in your terminal, or a single prompt from a script. It has no
 protocol of its own, which also makes it the quickest host for trying out a change to core.
 
-The rest of this doc follows one run: how it starts, what you see as a reply comes in, how you stop it, the commands
-that never reach the model, the cost line after each answer, and how it finds its settings.
+It's a package too, so a program of your own, in a repository of its own, can have the same chat without writing a
+loop. All it sees is one call, `RunCliAsync`.
+
+The rest of this doc follows one run: how your program gets the chat and starts it, what you see as a reply comes in,
+how you stop it, the commands that never reach the model, the cost line after each answer, and how it finds its
+settings.
 
 ## How it works
 
 ### 1. Starting
+
+A program outside this repository takes the chat from the framework's feed on GitHub Packages:
+
+```bash
+dotnet add package LouisAgent.Cli
+```
+
+The feed asks for a token even to read, so your `nuget.config` names the feed and holds one
+([Publish the framework](../guides/publish-the-framework.md) says which). `LouisAgent.Core` and .NET's host,
+`Microsoft.Extensions.Hosting`, come with the package. A model doesn't: you take the provider you want beside it, such
+as `LouisAgent.Core.Anthropic`, and the packs your agent uses. The package has a version of its own, so read the newest
+one from the feed. A program inside this repository references the project instead, as the coding demo does.
 
 Your program makes .NET's host builder with `Host.CreateApplicationBuilder()`, with no arguments: the command
 line's words are the prompt, never the host's settings. It names its providers, its parts and its catalogue in one
@@ -65,8 +81,8 @@ pass for a toolset that happens to be off.
 
 The last argument is an opening: what your program wants to say before the first question. The chat prints it
 after the start's log and the banner, just before the first `You:`, so it's the last thing on your screen when you
-start typing. It's said once. With a single prompt it goes to stderr instead, so a script that reads stdout still
-gets the answer alone. Leave it out, or blank, and nothing is added.
+start typing. It's said once. With a single prompt it goes to stderr instead, so a script that reads the reply from
+stdout doesn't find it there. Leave it out, or blank, and nothing is added.
 
 An opening can hold words your program read from somewhere else, such as the names of a device's parts. So its line
 breaks stay, but any other character that doesn't show is written as a code, the way the question about a call does
@@ -145,9 +161,10 @@ After each answer, including stopped and failed ones, a grey line goes to **stde
 `turn: 3 requests · 28k tokens (26k cached) · $0.006 · session $0.04`.
 
 With a single prompt (`-- "…"`), that line leaves out the session total, since one prompt is the whole session. And
-because it's on stderr, stdout stays the answer alone, which is what a script wants. You only get the line when the
-ledger is on, meaning `Agent:LogDirectory` is set. The cost is shown in the display currency, `Agent:DisplayCurrency`
-or the region's.
+because it's on stderr, a script that reads stdout gets no usage text. What it does get is the whole reply, not the
+answer alone: the thinking, a status line for each tool call and its result, and a question about a call that waits
+are written to stdout too. You only get the usage line when the ledger is on, meaning `Agent:LogDirectory` is set. The
+cost is shown in the display currency, `Agent:DisplayCurrency` or the region's.
 
 In the usage ledger, each run is one session of its own, named `cli_` and a new id, and each answer one turn of it.
 
@@ -186,7 +203,10 @@ These are the types involved:
 | `ConsoleAnswer.cs` | The three letters you can answer with, `y`, `a` and `n` (ADR 0024) |
 | `Messages/CliUserText.cs` | The screen's words: the banner, the prompts, the status lines, the question about a call (ADR 0009) |
 | `Messages/Holes/` | The records that fill those words' holes: an error's reason, a tool call and how it ended, a call asked about (ADR 0119) |
-| `LouisAgent.Cli.csproj` | References core only |
+| `LouisAgent.Cli.csproj` | References core and .NET's host, and says the project is a package ([ADR 0130](../adr/0130-the-framework-is-published-as-packages-one-tag-each.md)) |
+
+`CliHost` is the only type the package shows. The rest, the screen's words among them, is internal, so the chat can
+change inside without breaking a program built on it.
 
 The program that starts it is your own. The coding agent's is `demos/louis-agent/hosts/LouisAgent.CodingCli`, which names no
 packs ([ADR 0074](../adr/0074-the-folders-say-what-ships.md)).
@@ -225,11 +245,26 @@ builder as yours does, gives it a model that follows a script, and keeps what re
 the order the two came in. On it, `NamedToolsetsTests` reads the tools the model was really sent, and holds that a
 toolset that can't be used stops and disposes the host with nothing asked of the model. `OpeningLineTests` holds
 where the opening stands, and that a script never finds it on stdout. `OneWayInTests` holds that `RunCliAsync`, with
-and without named toolsets, is all the library offers a program.
+and without named toolsets, is all the library offers a program, and that `CliHost` is the one type it shows.
+
+The package is proved from outside. `ConsumerChatsInATerminalTests`, in `LouisAgent.Packages.IntegrationTests`, writes
+a console program in a temporary folder that knows only the packed framework and nuget.org. It takes `LouisAgent.Cli`
+as a package, names the web toolset, and answers one question on a scripted model, which was offered that toolset's
+tools and the clock and no others.
 
 ## Limits and plans
 
 The history is lost when you exit, and a session can't be picked back up.
+
+A chat waiting for you to type can't be interrupted, so a host asked to stop while it waits ends only after core's
+grace period (part 3).
+
+A script can't ask for the answer alone. Stdout holds the thinking and the tool lines as well (part 5), so a script
+gets only the answer when the model neither thinks nor calls a tool.
+
+The screen's words are the chat's own, and your program can't change them. The banner says `Louis Agent CLI` in every
+program, and it lists the commands for the skills an agent makes even in a chat whose toolsets leave skills out. What
+your program can add is its opening.
 
 ## Related docs
 

@@ -42,8 +42,8 @@ public class OpeningLineTests
     }
 
     /// <summary>
-    /// For a single question the opening goes to stderr, after the start's log and before the answer, so stdout is
-    /// the answer alone.
+    /// For a single question the opening goes to stderr, after the start's log and before the answer, so stdout holds
+    /// only the reply: here the answer, since this model neither thinks nor calls a tool.
     /// </summary>
     [Test]
     public async Task ForASingleQuestion_TheOpeningIsOnStderr_NeverOnStdout()

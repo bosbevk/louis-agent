@@ -13,8 +13,8 @@ namespace LouisAgent.Cli;
 
 /// <summary>
 /// The CLI's chat on the console: the interactive loop and single-prompt mode. It maps the engine's stream to the
-/// terminal (the answer on stdout, thinking and tool status in grey, the usage line on stderr), and puts a call the
-/// host's policy asks about to the person; the engine holds no console code, as hosts stay thin.
+/// terminal (the answer on stdout, the thinking and tool status there too, in grey, and the usage line on stderr), and
+/// puts a call the host's policy asks about to the person; the engine holds no console code, as hosts stay thin.
 /// </summary>
 /// <remarks>
 /// It reads and writes through a <see cref="TextReader"/> and a <see cref="TextWriter"/>, the console's unless a test
@@ -144,7 +144,7 @@ internal sealed class ConsoleChat(AgentEngine engine, TextReader? input = null, 
     {
         using var principal = TurnPrincipal.Use(TurnPrincipal.ForThisMachine());
         using var usage = UsageScope.Begin(host: Host, session: $"{Host}_{Guid.NewGuid():N}", turn: 1);
-        // On stderr, so a script reading stdout is given the answer alone.
+        // On stderr, so a script reading the reply from stdout isn't given the program's own words.
         WriteOpening(Console.Error);
         try
         {
@@ -178,8 +178,8 @@ internal sealed class ConsoleChat(AgentEngine engine, TextReader? input = null, 
     }
 
     /// <summary>
-    /// The usage line, in grey on stderr: stdout stays the answer alone, so a script reading a single prompt's answer
-    /// isn't given usage text.
+    /// The usage line, in grey on stderr, so a script reading a single prompt's reply from stdout isn't given usage
+    /// text.
     /// </summary>
     private static void WriteUsageLine(string? line)
     {

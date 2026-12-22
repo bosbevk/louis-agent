@@ -317,5 +317,65 @@ reason: the triage agent's `AskAgent` to its investigator came back 401. The dem
 the key it needs to ask itself (FX327). The run was thrown away, not kept as a result. A failed run says something
 about the agent only once its tools were working, so read the misses' reasons before the score.
 
+## F204: a yes means what was seen, and a stop means stop (2026-12-22)
+
+F41.2 bound an answer to its exact call. That rule holds in the engine, but a person meets it in a host, and the
+terminal chat broke it in two places. The question didn't show the whole call. And a yes could still run after the
+person had stopped the reply. F204 mends both, and then makes the chat a package, so a program in another repository
+can have it.
+
+**What you see is what you sign.** The question was built from the same short text as the grey status line. It cut each
+value at 60 characters, turned a line break into a space, and printed any other character as it was. So a long message
+could keep its last words to itself. A character that clears a line or turns the reading direction around could change
+what the person read, while the tool got the real value. OWASP's page on authorizing a transaction names the rule this
+breaks, [What You See Is What You Sign](https://cheatsheetseries.owasp.org/cheatsheets/Transaction_Authorization_Cheat_Sheet.html):
+a person must be able to check the data that matters before they agree.
+[Trojan Source](https://trojansource.codes/) is the same trick played on a code reviewer. Now the question has a text of
+its own. Every value is whole and written as JSON, and a character that doesn't show is written as its code. The quotes
+do quiet work here: `amount=5` is a number, `amount="5"` is a text, and a text holding `5, to=Bob` can't pass for two
+values. The strongest test takes every character there is, and holds that the question hides none and reads back as
+exactly the value.
+
+**Collect first, then commit.** The chat recorded each answer as it was typed. That looks harmless, because recording
+an answer runs nothing. But the engine treats a set with every answer in it as decided, and sends it with the next
+message. The tests that went red showed what that costs, with a tool that pays. The model asked to pay 5 and to pay 7.
+The person typed `y`, stopped at the second question, and then wrote "hello". With no line left at the stopped
+question, 5 was paid. With a `y` still waiting to be read there, 5 and 7 were both paid. And when the input simply
+ended after the first `y`, the missing answer counted as a no, so the set was whole and 5 was paid at once. A payment
+allowed for the chat earlier was paid again in the same way.
+
+Now the chat asks every question first, and hands the answers over only when all are there, with no stop and no
+missing line. The engine didn't change. It already rejects a set that isn't whole when a new message comes, so the cure
+was to stop handing it half-made decisions. The lesson is about where a safe step stops being safe: "recording runs
+nothing" was true of the one call, and wrong as a reason to record early, because the last answer is what releases the
+set.
+
+**What it costs.** A Windows path reads `C:\\temp`, since a backslash in a text gets another in front. Some emoji show
+a code beside them, because they carry a character that doesn't show. Both are the price of a question that never
+guesses. And one trick still gets through: a letter that looks like another, such as a Cyrillic `а` for a Latin `a`,
+does show, so it is left as it is.
+
+**What didn't work at first.** JSON from a model can hold half of a character, the first of a pair with no second.
+An early version of the question threw an exception on it instead of asking. A test found that, and such a value is now
+shown as the model sent it, the half as its code. A guard that fails on strange input has to fail by asking, never by
+going quiet.
+
+**A side lesson for #20 and #15: the program decides which tools exist.** A chat about one device needs that device's
+tools and nothing else. Until now a program could only take every toolset its host could load. In the tests' own
+program that was 13 tools, and with the web toolset named it is three: its two and the clock. No prompt has to ask the
+model to leave the others alone, since it is never told of them. The list can't be left out by accident either. It is a
+parameter with no default, an empty one means no toolset, and a name the host can't use stops the program before
+anything reaches a model.
+
+**A side lesson for #18: what a package shows is a promise.** As a package, the chat shows a program one type,
+`CliHost`. Its words and the records that fill them were public before, and each would have been something a product
+could build on and a later change could break. It is proved from outside, by a program in a temporary folder that knows
+only the packed framework.
+
+**What wasn't measured, and what is left.** No eval measured any of this. The tests hold it, on a model that follows a
+script. Nothing was run in a real terminal with a real Ctrl+C: the tests stop a reply through the same method the
+Ctrl+C handler calls, so the key itself is still to be tried by hand. And Rider's host has the second fault too, by a
+reading of its code. It still records each answer as it is given, so that half is open.
+
 ---
 [Write-ups](README.md) · [Goal](../GOAL.md) · [12 · Evaluation](12-evaluation.md)

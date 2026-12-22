@@ -5,7 +5,7 @@
     "rows": [
       { "cards": [
         { "id": "cli", "icon": "terminal", "title": "The terminal", "code": "LouisAgent.Cli", "look": "highlight",
-          "text": "The simplest way to use the agent, and the quickest host for trying a change to core." }
+          "text": "The simplest way to use the agent, and a package your own program can take." }
       ] },
       { "cards": [
         { "id": "chat", "icon": "message", "title": "A chat",

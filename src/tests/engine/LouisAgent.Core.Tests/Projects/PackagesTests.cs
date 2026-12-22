@@ -23,7 +23,7 @@ public class PackagesTests
         "LouisAgent.Core.Web.Abstractions",
         "LouisAgent.SessionStream", "LouisAgent.Accounts", "LouisAgent.Accounts.Contracts",
         "LouisAgent.Accounts.Hosting", "LouisAgent.Api",
-        "LouisAgent.Api.Contracts", "LouisAgent.Web", "LouisAgent.Web.Accounts",
+        "LouisAgent.Api.Contracts", "LouisAgent.Cli", "LouisAgent.Web", "LouisAgent.Web.Accounts",
         "LouisAgent.Diagrams", "LouisAgent.Diagrams.Engine", "LouisAgent.Packs.Calculator",
         "LouisAgent.Packs.DotNet", "LouisAgent.Packs.Files", "LouisAgent.Packs.Git", "LouisAgent.Packs.Shell",
         "LouisAgent.Packs.Web", "LouisAgent.Testing", "LouisAgent.Web.Testing",

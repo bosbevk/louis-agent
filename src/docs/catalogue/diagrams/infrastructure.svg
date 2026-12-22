@@ -290,7 +290,7 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <text class="crd-name" x="64" y="457" text-anchor="start">Packages</text>
       <rect class="mrq-pill" x="18" y="474" width="156" height="22" rx="11" />
       <text class="mrq-code" x="28" y="489" text-anchor="start">publish-packages.yml</text>
-      <text class="pic-text" x="18" y="520" text-anchor="start">34 packages; a merge releases what it changed, tagged after the</text>
+      <text class="pic-text" x="18" y="520" text-anchor="start">35 packages; a merge releases what it changed, tagged after the</text>
       <text class="pic-text" x="18" y="538" text-anchor="start">push, proved from outside.</text>
       <rect class="mrq-glass" x="459" y="416" width="437" height="142" rx="14" />
       <rect class="mrq-edge" x="487" y="415.5" width="381" height="1.6" rx="0" />
