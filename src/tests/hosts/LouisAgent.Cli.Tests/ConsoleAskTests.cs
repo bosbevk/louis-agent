@@ -1,14 +1,13 @@
 using LouisAgent.Abstractions.Messages;
-using LouisAgent.Abstractions.Tools;
 using LouisAgent.Cli.Messages;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Cli.Messages.Holes;
+using LouisAgent.Cli.Tests.Paying;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Approvals;
 using LouisAgent.Core.Audit.Records.Decisions;
 using LouisAgent.Core.Prompting.Providers;
 using Microsoft.Extensions.AI;
-using DescriptionAttribute = System.ComponentModel.DescriptionAttribute;
 
 namespace LouisAgent.Cli.Tests;
 
@@ -21,22 +20,6 @@ public class ConsoleAskTests
 {
     /// <summary>What the model says once the call is answered.</summary>
     private const string Done = "All done.";
-
-    /// <summary>A destructive tool that keeps the amounts it paid.</summary>
-    private sealed class PayTools
-    {
-        /// <summary>The amounts paid, in order.</summary>
-        internal List<int> Paid { get; } = [];
-
-        /// <summary>Pays the amount.</summary>
-        [Description("Pays an amount.")]
-        [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
-        public string Pay([Description("The amount.")] int amount)
-        {
-            Paid.Add(amount);
-            return $"paid {amount}";
-        }
-    }
 
     /// <summary>The person is asked about the call, and it runs only on a yes; the reply ends either way.</summary>
     [TestCase("y", true)]

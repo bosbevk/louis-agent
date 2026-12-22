@@ -1323,6 +1323,14 @@
     "Detail": "A merged change to the framework now goes out as a new version of each package it touches, and of what is built on it, by itself, so an app built on the framework gets a fix without anyone having to remember to release it."
   },
   {
+    "Id": "F204",
+    "Name": "F204 · The terminal chat as a package: a yes means what was seen, and a stop means stop",
+    "Status": "In progress",
+    "Kind": "Feature",
+    "Phase": "Now",
+    "Detail": "When the agent asks before it acts, the terminal chat now shows all of what it would do, with nothing hidden, and a stop means none of it runs. Next, the chat becomes a package another program can use."
+  },
+  {
     "Id": "CL101",
     "Name": "CL101 · A test that fails when this page goes stale",
     "Status": "Done",

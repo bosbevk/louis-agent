@@ -24,9 +24,10 @@
       {
         "id": "ask",
         "name": "ConsoleAsk",
-        "kind": "a call put to you",
+        "kind": "the calls put to you",
         "members": [
-          "+Ask(request) ApprovalChoice"
+          "+AskEach(requests) answers, all or none",
+          "+Ask(request) one answer, or none"
         ]
       },
       {

@@ -44,6 +44,17 @@ internal sealed class ConsoleChat(AgentEngine engine, TextReader? input = null, 
     /// <summary>Puts a call waiting on the person to them, on the same lines as the chat.</summary>
     private ConsoleAsk Asker => field ??= new ConsoleAsk(_input, _output);
 
+    /// <summary>What stops the reply in progress; none between replies.</summary>
+    private CancellationTokenSource? _reply;
+
+    /// <summary>Stops the reply in progress, as Ctrl+C does, if there is one.</summary>
+    internal bool TryStopReply()
+    {
+        if (Volatile.Read(ref _reply) is not { } active) return false;
+        active.Cancel();
+        return true;
+    }
+
     /// <summary>
     /// Run the interactive chat loop for the person at this machine, until they end it or <paramref name="stopping"/>
     /// is cancelled, which the loop notices before each prompt and a reply in progress at once. A read already waiting
@@ -60,12 +71,9 @@ internal sealed class ConsoleChat(AgentEngine engine, TextReader? input = null, 
         var sessionUsage = new UsageSession(engine.Display);
 
         // Ctrl+C stops the reply in progress; with no reply running it exits as usual.
-        CancellationTokenSource? turn = null;
         Console.CancelKeyPress += (_, e) =>
         {
-            if (Volatile.Read(ref turn) is not { } active) return;
-            e.Cancel = true;
-            active.Cancel();
+            if (TryStopReply()) e.Cancel = true;
         };
 
         _output.WriteLine(MessageText.Format(CliUserText.Banner));
@@ -98,7 +106,7 @@ internal sealed class ConsoleChat(AgentEngine engine, TextReader? input = null, 
 
             // Cancelled by Ctrl+C, or by the host stopping.
             using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(stopping);
-            Volatile.Write(ref turn, cancellation);
+            Volatile.Write(ref _reply, cancellation);
             using var usage = UsageScope.Begin(host: Host, session: session, turn: ++turns);
             try
             {
@@ -117,7 +125,7 @@ internal sealed class ConsoleChat(AgentEngine engine, TextReader? input = null, 
             }
             finally
             {
-                Volatile.Write(ref turn, null);
+                Volatile.Write(ref _reply, null);
                 // After a stopped or failed reply too: what its requests used was still charged.
                 WriteUsageLine(sessionUsage.EndTurn(usage.Records));
             }
@@ -167,8 +175,8 @@ internal sealed class ConsoleChat(AgentEngine engine, TextReader? input = null, 
     }
 
     /// <summary>
-    /// Writes the reply as it streams. A reply that ends waiting on calls puts each to the person, and once every one
-    /// has its answer, writes the reply they send the same way.
+    /// Writes the reply as it streams. A reply that ends waiting on calls puts each to the person, and only once every
+    /// one has its answer keeps them and writes the reply they send the same way.
     /// </summary>
     private async Task StreamToConsoleAsync(Conversation conversation, string userInput,
         CancellationToken cancellationToken = default)
@@ -178,19 +186,14 @@ internal sealed class ConsoleChat(AgentEngine engine, TextReader? input = null, 
         {
             var asked = await WriteTurnAsync(turn);
             if (asked.Count == 0) return;
+            // With an answer missing nothing is kept, so the engine drops the whole set at the person's next message.
+            if (Asker.AskEach(asked, cancellationToken) is not { } answers) return;
 
-            AnswerEach(conversation, asked);
-            cancellationToken.ThrowIfCancellationRequested();
+            foreach (var (request, answer) in asked.Zip(answers))
+                engine.AnswerApproval(conversation, request.RequestId, answer);
             if (!conversation.ApprovalsAnswered) return;
             turn = engine.StreamAnswersAsync(conversation, cancellationToken);
         }
-    }
-
-    /// <summary>Puts each waiting call to the person, and keeps the answer, which runs nothing yet.</summary>
-    private void AnswerEach(Conversation conversation, List<ToolApprovalRequestContent> asked)
-    {
-        foreach (var request in asked)
-            engine.AnswerApproval(conversation, request.RequestId, Asker.Ask(request));
     }
 
     /// <summary>

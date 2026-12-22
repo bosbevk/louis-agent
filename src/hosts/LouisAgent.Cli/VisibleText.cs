@@ -1,0 +1,69 @@
+using System.Globalization;
+using System.Text;
+
+namespace LouisAgent.Cli;
+
+/// <summary>
+/// Text written so that nothing in it is hidden: a line break, and any character that doesn't show, becomes a code
+/// such as <c>\n</c> or <c>\u202E</c>.
+/// </summary>
+internal static class VisibleText
+{
+    /// <summary>
+    /// The text in quotes, as JSON writes it. A quote or a backslash of its own is marked, so the text can't end early
+    /// or pass for a code.
+    /// </summary>
+    public static string Quote(string text) =>
+        $"\"{WriteCodes(text.Replace(@"\", @"\\").Replace("\"", "\\\""))}\"";
+
+    /// <summary>The text with a code for each character that doesn't show, and the rest as it is.</summary>
+    public static string WriteCodes(string text)
+    {
+        var written = new StringBuilder();
+        for (var rest = text.AsSpan(); !rest.IsEmpty;)
+        {
+            // Half of a surrogate pair is read as the replacement character, which is written as a code too.
+            Rune.DecodeFromUtf16(rest, out var rune, out int length);
+            written.Append(Write(rune, rest[..length]));
+            rest = rest[length..];
+        }
+
+        return written.ToString();
+    }
+
+    /// <summary>One character: as it is when it shows, else its code.</summary>
+    private static string Write(Rune rune, ReadOnlySpan<char> text) => rune.Value switch
+    {
+        '\n' => @"\n",
+        '\r' => @"\r",
+        '\t' => @"\t",
+        _ => Shows(rune) ? text.ToString() : WriteCode(text)
+    };
+
+    /// <summary>The character as JSON's code for it, two codes when it takes a pair.</summary>
+    private static string WriteCode(ReadOnlySpan<char> text)
+    {
+        var code = new StringBuilder();
+        foreach (char unit in text) code.Append(CultureInfo.InvariantCulture, $"\\u{(int)unit:X4}");
+        return code.ToString();
+    }
+
+    /// <summary>The person can see the character, or it is a plain space.</summary>
+    private static bool Shows(Rune rune) => Rune.GetUnicodeCategory(rune) switch
+    {
+        UnicodeCategory.Control or UnicodeCategory.Format or UnicodeCategory.Surrogate => false,
+        UnicodeCategory.PrivateUse or UnicodeCategory.OtherNotAssigned => false,
+        UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator => false,
+        UnicodeCategory.SpaceSeparator => rune.Value == ' ',
+        _ => !IsBlank(rune)
+    };
+
+    /// <summary>
+    /// A letter, mark or symbol by its category that draws nothing: those Unicode lists as
+    /// Default_Ignorable_Code_Point, the blank Braille pattern, and the replacement character, which stands for one
+    /// that couldn't be read.
+    /// </summary>
+    private static bool IsBlank(Rune rune) => rune.Value is
+        0x034F or 0x115F or 0x1160 or 0x17B4 or 0x17B5 or (>= 0x180B and <= 0x180F) or 0x2800 or 0x3164
+        or (>= 0xFE00 and <= 0xFE0F) or 0xFFA0 or 0xFFFD or (>= 0xE0100 and <= 0xE01EF);
+}
