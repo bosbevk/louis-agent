@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text;
 
-namespace LouisAgent.Cli;
+namespace LouisAgent.Cli.Text;
 
 /// <summary>
 /// Text written so that nothing in it is hidden: a line break, and any character that doesn't show, becomes a code
@@ -38,22 +38,18 @@ internal static class VisibleText
         return written.ToString();
     }
 
-    /// <summary>One character: as it is when it shows, else its code.</summary>
-    private static string Write(Rune rune, ReadOnlySpan<char> text) => rune.Value switch
+    /// <summary>The character, or half of a pair, as JSON's code for it.</summary>
+    public static string WriteCode(char unit) => unit switch
     {
         '\n' => @"\n",
         '\r' => @"\r",
         '\t' => @"\t",
-        _ => Shows(rune) ? text.ToString() : WriteCode(text)
+        _ => string.Create(CultureInfo.InvariantCulture, $"\\u{(int)unit:X4}")
     };
 
-    /// <summary>The character as JSON's code for it, two codes when it takes a pair.</summary>
-    private static string WriteCode(ReadOnlySpan<char> text)
-    {
-        var code = new StringBuilder();
-        foreach (char unit in text) code.Append(CultureInfo.InvariantCulture, $"\\u{(int)unit:X4}");
-        return code.ToString();
-    }
+    /// <summary>One character: as it is when it shows, else its code, two codes when it takes a pair.</summary>
+    private static string Write(Rune rune, ReadOnlySpan<char> text) =>
+        Shows(rune) ? text.ToString() : string.Concat(text.ToArray().Select(WriteCode));
 
     /// <summary>The person can see the character, or it is a plain space.</summary>
     private static bool Shows(Rune rune) => Rune.GetUnicodeCategory(rune) switch

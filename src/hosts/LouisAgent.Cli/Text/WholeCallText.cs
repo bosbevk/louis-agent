@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Microsoft.Extensions.AI;
 
-namespace LouisAgent.Cli;
+namespace LouisAgent.Cli.Text;
 
 /// <summary>
 /// A call as the person is asked about it: every value whole, written as JSON, so what they read is what would run.

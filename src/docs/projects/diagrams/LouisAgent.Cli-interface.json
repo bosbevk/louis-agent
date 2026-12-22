@@ -1,7 +1,7 @@
 {
   "kind": "classes",
   "title": "LouisAgent.Cli: the interface design",
-  "caption": "Its main types: the run your program calls on the host it built, the chat that reads a line and streams the engine's answer, and the question it puts to you about a call that waits.",
+  "caption": "Its main types: the run your program calls on the host it built, the chat that reads a line and streams the engine's answer, the writer all of that is printed through, and the question it puts to you about a call that waits.",
   "classes": {
     "types": [
       {
@@ -30,6 +30,14 @@
         "members": [
           "+AskEach(requests) answers, all or none",
           "+Ask(request) one answer, or none"
+        ]
+      },
+      {
+        "id": "writer",
+        "name": "PlainTextWriter",
+        "kind": "what all it prints goes through",
+        "members": [
+          "+Write(text) no command of the terminal's"
         ]
       },
       {
@@ -96,6 +104,12 @@
         "to": "ask",
         "kind": "holds",
         "word": "a call that waits"
+      },
+      {
+        "from": "chat",
+        "to": "writer",
+        "kind": "holds",
+        "word": "prints through"
       },
       {
         "from": "chat",

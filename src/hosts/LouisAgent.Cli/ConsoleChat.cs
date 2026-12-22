@@ -2,6 +2,7 @@ using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Sessions;
 using LouisAgent.Cli.Messages;
 using LouisAgent.Cli.Messages.Holes;
+using LouisAgent.Cli.Text;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Turns;
 using LouisAgent.Core.Usage.Records;
@@ -38,8 +39,10 @@ internal sealed class ConsoleChat(AgentEngine engine, TextReader? input = null, 
     /// <summary>Where the person's lines come from.</summary>
     private readonly TextReader _input = input ?? Console.In;
 
-    /// <summary>Where the reply goes.</summary>
-    private readonly TextWriter _output = output ?? Console.Out;
+    /// <summary>
+    /// Where everything the chat prints goes, as text alone, so nothing a model or a tool wrote can drive the terminal.
+    /// </summary>
+    private readonly PlainTextWriter _output = new(output ?? Console.Out);
 
     /// <summary>What the program says before the first question; nothing when it is blank.</summary>
     public string? Opening { get; init; }
@@ -227,9 +230,6 @@ internal sealed class ConsoleChat(AgentEngine engine, TextReader? input = null, 
             switch (content)
             {
                 case ToolApprovalRequestContent request:
-                    // The question starts on a line of its own, once the turn has ended.
-                    if (midLine) _output.WriteLine();
-                    midLine = false;
                     asked.Add(request);
                     break;
                 case TextReasoningContent { Text.Length: > 0 } thinking:
@@ -263,17 +263,20 @@ internal sealed class ConsoleChat(AgentEngine engine, TextReader? input = null, 
             }
         }
 
+        // The question never shares a line with what the model wrote, before the call or after it.
+        if (asked.Count > 0 && midLine) _output.WriteLine();
         return asked;
 
         // The first line of a tool's answer, trimmed; nothing when it gave none.
         static string FirstLine(string? text) => (text ?? string.Empty).Split('\n', 2)[0].Trim();
     }
 
-    /// <summary>A status line in grey, cut short when it runs long.</summary>
-    private void WriteStatus(string line)
+    /// <summary>A status in grey, on one line whatever it holds, cut short when it runs long.</summary>
+    private void WriteStatus(string status)
     {
         var previous = Console.ForegroundColor;
         Console.ForegroundColor = ConsoleColor.DarkGray;
+        string line = PlainTextWriter.WriteOnOneLine(status);
         _output.WriteLine(line.Length > MaxStatusChars ? $"{line[..MaxStatusChars]}..." : line);
         Console.ForegroundColor = previous;
     }

@@ -320,9 +320,9 @@ about the agent only once its tools were working, so read the misses' reasons be
 ## F204: a yes means what was seen, and a stop means stop (2026-12-22)
 
 F41.2 bound an answer to its exact call. That rule holds in the engine, but a person meets it in a host, and the
-terminal chat broke it in two places. The question didn't show the whole call. And a yes could still run after the
-person had stopped the reply. F204 mends both, and then makes the chat a package, so a program in another repository
-can have it.
+terminal chat broke it in three places. The question didn't show the whole call. What was printed before the question
+could hide it. And a yes could still run after the person had stopped the reply. F204 mends all three, and makes the
+chat a package, so a program in another repository can have it.
 
 **What you see is what you sign.** The question was built from the same short text as the grey status line. It cut each
 value at 60 characters, turned a line break into a space, and printed any other character as it was. So a long message
@@ -335,6 +335,21 @@ its own. Every value is whole and written as JSON, and a character that doesn't 
 do quiet work here: `amount=5` is a number, `amount="5"` is a text, and a text holding `5, to=Bob` can't pass for two
 values. The strongest test takes every character there is, and holds that the question hides none and reads back as
 exactly the value.
+
+**Guard the screen, not only the question.** The question was whole now, but what stood before it wasn't guarded, and
+the boundary review found that. A terminal obeys some characters instead of showing them:
+[one sequence erases the screen, another makes the text after it invisible](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html).
+The model's own words could hold one, and so could the first line of a tool's answer. So a perfect question could be
+printed and never seen. The weakness has a name,
+[CWE-150](https://cwe.mitre.org/data/definitions/150.html): control sequences passed on without being made harmless.
+Now all the chat prints on stdout goes through one writer, `PlainTextWriter`, which writes such a character as its
+code. With the guard in the writer, a new line of the chat's can't forget it. The question also starts on a line of its
+own, even when the model writes on after its call.
+
+The writer is gentler than the question, on purpose. You sign the question, so it shows every character that would
+otherwise be invisible. A reply is there to be read. The joiner inside some emoji, and the marks that Arabic, Persian
+and Hindi need, don't show either, and written as codes they would spoil an honest answer. So the writer stops only
+what drives the terminal or turns the reading order around.
 
 **Collect first, then commit.** The chat recorded each answer as it was typed. That looks harmless, because recording
 an answer runs nothing. But the engine treats a set with every answer in it as decided, and sends it with the next
@@ -350,10 +365,16 @@ was to stop handing it half-made decisions. The lesson is about where a safe ste
 nothing" was true of the one call, and wrong as a reason to record early, because the last answer is what releases the
 set.
 
-**What it costs.** A Windows path reads `C:\\temp`, since a backslash in a text gets another in front. Some emoji show
-a code beside them, because they carry a character that doesn't show. Both are the price of a question that never
-guesses. And one trick still gets through: a letter that looks like another, such as a Cyrillic `а` for a Latin `a`,
-does show, so it is left as it is.
+**What it costs, and what still gets through.** In the question, a Windows path reads `C:\\temp`, since a backslash in
+a text gets another in front. Some emoji there show a code beside them, because they carry a character that doesn't
+show. Both are the price of a question that never guesses.
+
+Four tricks are left. A letter that looks like another, such as a Cyrillic `а` for a Latin `a`, does show, so it is
+left as it is. The model can write a question of its own in plain words, though the real one is always the last. A
+character that only draws nothing, such as a zero-width space, passes unseen in a reply and in a command's reply, so a
+draft skill that `/skills <Name>` shows you can hold one. And core's log goes to stderr, usually on the same screen, and
+doesn't pass through the chat's writer. By default it shows a hash of a tool's result, but with `Agent:LogContent` set
+to `full` it shows the result raw.
 
 **What didn't work at first.** JSON from a model can hold half of a character, the first of a pair with no second.
 An early version of the question threw an exception on it instead of asking. A test found that, and such a value is now
@@ -374,8 +395,9 @@ only the packed framework.
 
 **What wasn't measured, and what is left.** No eval measured any of this. The tests hold it, on a model that follows a
 script. Nothing was run in a real terminal with a real Ctrl+C: the tests stop a reply through the same method the
-Ctrl+C handler calls, so the key itself is still to be tried by hand. And Rider's host has the second fault too, by a
-reading of its code. It still records each answer as it is given, so that half is open.
+Ctrl+C handler calls, so the key itself is still to be tried by hand. They also read the text the chat writes, not
+what a terminal draws from it. And in Rider's host a yes can still run after a stop, by a reading of its code. It
+records each answer as it is given, so that half is open.
 
 ---
 [Write-ups](README.md) · [Goal](../GOAL.md) · [12 · Evaluation](12-evaluation.md)

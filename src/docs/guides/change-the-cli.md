@@ -123,11 +123,17 @@ yours.
 
 ## Change the question about a call
 
-The question a person answers with `y`, `a` or `n` is not a status line, and two things about it must stay true.
+The question a person answers with `y`, `a` or `n` is not a status line, and three things about it must stay true.
 
-**It shows the whole call.** A yes counts for what the person saw, so `WholeCallText` never cuts a value, and
-`VisibleText` writes every character that doesn't show as a code. Only the grey status line is cut. If you change either
-class, `QuestionTextTests` tells you when a value could hide something.
+**It shows the whole call.** A yes counts for what the person saw, so `Text/WholeCallText` never cuts a value, and
+`Text/VisibleText` writes every character that doesn't show as a code. Only the grey status line is cut. If you change
+either class, `QuestionTextTests` tells you when a value could hide something.
+
+**Nothing the chat prints can hide it.** In `ConsoleChat`, print through `_output`, never `Console.Out`. A model or a
+tool can write characters a terminal obeys, such as the ones that clear the screen, and they could wipe out the question
+or draw over it. `_output` is a `Text/PlainTextWriter`, which writes each of those as a code and leaves ordinary text in
+any language as it is. `ConsoleAsk` is handed the same writer. Keep the question on a line of its own too, as the end of
+`WriteTurnAsync` does. `ReplyTextTests` holds both.
 
 **All the answers count, or none.** `ConsoleAsk.AskEach` asks every question first. Only when each has its answer does
 `ConsoleChat.StreamToConsoleAsync` hand them to the engine. So never record an answer as it is typed: after a stop, or
@@ -148,9 +154,9 @@ did. A new command needs no code in the CLI.
 
 ## Test it
 
-The CLI's own tests are in `src/tests/hosts/LouisAgent.Cli.Tests`. They cover the question, a stop, the toolsets a
-program names and its opening. They hand the chat its lines and read what it wrote, with a model that follows a script. The engine's loop
-and the commands are tested in core's tests.
+The CLI's own tests are in `src/tests/hosts/LouisAgent.Cli.Tests`. They cover the question, what is
+printed before it, a stop, the toolsets a program names and its opening. They hand the chat its lines and read what it
+wrote, with a model that follows a script. The engine's loop and the commands are tested in core's tests.
 
 ```bash
 dotnet build louis-agent-solution.sln
@@ -167,6 +173,7 @@ the question, stop at one by hand too.
 - [ ] The demo's `Program.cs` still only names what it composes and starts the host; behaviour went to core.
 - [ ] Every printed word is a `CliUserText` member.
 - [ ] A one-shot prompt still writes its usage line and its opening to stderr, never to stdout.
+- [ ] Everything on stdout is printed through `_output`, never `Console.Out`.
 - [ ] The question still shows every value whole, and a stop at it still runs nothing.
 
 ---
