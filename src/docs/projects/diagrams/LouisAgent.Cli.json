@@ -13,7 +13,7 @@
         { "id": "prompt", "icon": "code", "title": "One prompt",
           "text": "A prompt passed as an argument is answered once, for a script." },
         { "id": "commands", "icon": "settings", "title": "Local commands",
-          "text": "/tools, /approve, /reject and /usage are answered here, never sent to the model." }
+          "text": "/skills, /approve, /reject and /usage are answered here, never sent to the model." }
       ] }
     ],
     "links": [

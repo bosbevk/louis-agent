@@ -36,10 +36,42 @@ await builder.Build().RunCliAsync(args);
 ```
 
 `RunCliAsync` asks the host for its context, which core builds with `AgentHost.Build` the
-first time it is asked, and hands the engine to a `ConsoleChat`. That is the one way in. If you passed a prompt, the
-chat answers that one prompt and stops (`RunSinglePromptAsync`). Otherwise it opens the interactive loop
-(`RunAsync`). The library never picks a pack itself: your program names its
-identities and packs in the catalogue it hands over, because a library can't reference someone else's project.
+first time it is asked, and hands the engine to a `ConsoleChat`. If you passed a prompt, the chat answers that one
+prompt and stops (`RunSinglePromptAsync`). Otherwise it opens the interactive loop (`RunAsync`). The library never
+picks a pack itself: your program names its identities and packs in the catalogue it hands over, because a library
+can't reference someone else's project.
+
+Called like that, the chat has every toolset the host can load, the one for making and running skills among them.
+Often your program wants less: a chat about one device should have that device's tools and nothing else. So the same
+call also takes the toolsets by name:
+
+```csharp
+await builder.Build().RunCliAsync(args, ["web"], "Ask me about any page.");
+```
+
+Now the model is offered the web toolset's tools and the clock, which every chat has. There's one more only when the
+chat's identity has skills to read on demand: `ReadSkill`, the tool that reads them. The list is exact, so an
+empty one means no toolset at all, never every one. The commands you type yourself, `/skills` among them, still
+answer, since they're yours and not the model's.
+
+If the host doesn't know a toolset you named, or can't use it, because a setting is missing or the toolset itself
+says it's off, the chat never opens. `RunCliAsync` stops the host, disposes it, and throws a `ToolsetException` that
+says which toolset and why, before anything is sent to a model. Your program catches it if it wants to say so in its
+own words.
+
+A name that ends in `?`, such as `web?`, is one you can do without: when the host can't use it, it's left out, the
+log says so, and the chat opens on the rest. A name nobody knows is refused even then, so a typing mistake doesn't
+pass for a toolset that happens to be off.
+
+The last argument is an opening: what your program wants to say before the first question. The chat prints it
+after the start's log and the banner, just before the first `You:`, so it's the last thing on your screen when you
+start typing. It's said once. With a single prompt it goes to stderr instead, so a script that reads stdout still
+gets the answer alone. Leave it out, or blank, and nothing is added.
+
+An opening can hold words your program read from somewhere else, such as the names of a device's parts. So its line
+breaks stay, but any other character that doesn't show is written as a code, the way the question about a call does
+it (part 2): nothing in it can clear your screen or write over a line. The chat can't tell your line breaks from
+one inside a value, so a program puts such a value on one line itself.
 
 `ConsoleChat` only turns the engine's stream into text on the terminal. The turn itself is core's
 `AgentEngine.StreamPromptAsync`, the same one every other host uses. A chat looks like this:
@@ -146,11 +178,11 @@ These are the types involved:
 
 | File | What's in it |
 |---|---|
-| `CliHost.cs` | The one call a program makes: `RunCliAsync` on the host the builder made; then one-shot or interactive |
-| `ConsoleChat.cs` | The chat on the console: the loop, a single prompt, the stream drawn as text, the usage line, and the calls waiting on you asked about before the reply goes on |
+| `CliHost.cs` | The call a program makes, `RunCliAsync` on the host the builder made: on every toolset, or on the ones it names, with an opening; then one-shot or interactive |
+| `ConsoleChat.cs` | The chat on the console: the opening, the loop, a single prompt, the stream drawn as text, the usage line, and the calls waiting on you asked about before the reply goes on |
 | `ConsoleAsk.cs` | The calls put to you one after the other, and the lines you type read as answers, all of them or none |
 | `WholeCallText.cs` | A call as the question shows it: its names, and every value whole, as JSON |
-| `VisibleText.cs` | A text in quotes, with a code for each character that doesn't show |
+| `VisibleText.cs` | A text with a code for each character that doesn't show: in quotes for the question, line by line for the opening |
 | `ConsoleAnswer.cs` | The three letters you can answer with, `y`, `a` and `n` (ADR 0024) |
 | `Messages/CliUserText.cs` | The screen's words: the banner, the prompts, the status lines, the question about a call (ADR 0009) |
 | `Messages/Holes/` | The records that fill those words' holes: an error's reason, a tool call and how it ended, a call asked about (ADR 0119) |
@@ -187,6 +219,13 @@ handler calls and a test calls too. `UnfinishedAnswersTests` uses it to stop a r
 that nothing is paid then or on the next message. `QuestionTextTests` holds what the question shows: a long value
 whole, a code for each kind of character that doesn't show, and, for every character there is, a text that reads back
 as exactly the value.
+
+The start is tested on a whole program. `TerminalProgram`, in the tests' `Hosting/` folder, composes a host with the
+builder as yours does, gives it a model that follows a script, and keeps what reaches stdout, what reaches stderr, and
+the order the two came in. On it, `NamedToolsetsTests` reads the tools the model was really sent, and holds that a
+toolset that can't be used stops and disposes the host with nothing asked of the model. `OpeningLineTests` holds
+where the opening stands, and that a script never finds it on stdout. `OneWayInTests` holds that `RunCliAsync`, with
+and without named toolsets, is all the library offers a program.
 
 ## Limits and plans
 

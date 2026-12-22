@@ -208,7 +208,7 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <rect class="seq-life" x="728.3" y="84" width="1.5" height="628" rx="0" />
       <rect class="seq-kind" x="14" y="216" width="37" height="20" rx="10" />
       <text class="mrq-code" x="32.5" y="230" text-anchor="middle">alt</text>
-      <text class="seq-tab" x="61" y="230.5" text-anchor="start">it's a command: /tools, /approve,</text>
+      <text class="seq-tab" x="61" y="230.5" text-anchor="start">it's a command: /skills, /approve,</text>
       <text class="seq-tab" x="61" y="245.5" text-anchor="start">/reject, /usage</text>
       <path class="seq-divide" d="M0 361H773" />
       <rect class="seq-else" x="14" y="371" width="44" height="20" rx="10" />
@@ -228,7 +228,7 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <path class="pic-march" d="M430 184H721" />
       <path class="seq-tip" d="M721 184H729" marker-end="url(#arrow-blue)" />
       <circle class="mrq-node" cx="430" cy="184" r="4.5" />
-      <text class="seq-call-words" x="579.5" y="175" text-anchor="middle">HandleUserCommand</text>
+      <text class="seq-call-words" x="579.5" y="175" text-anchor="middle">HandleUserCommandAsync</text>
       <path class="seq-answer" d="M729 288H430" marker-end="url(#arrow)" />
       <circle class="seq-quiet-node" cx="729" cy="288" r="4.5" />
       <text class="seq-answer-words" x="579.5" y="279" text-anchor="middle">the answer, with no model involved</text>

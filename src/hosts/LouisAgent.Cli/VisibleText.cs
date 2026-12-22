@@ -16,6 +16,13 @@ internal static class VisibleText
     public static string Quote(string text) =>
         $"\"{WriteCodes(text.Replace(@"\", @"\\").Replace("\"", "\\\""))}\"";
 
+    /// <summary>
+    /// The text's lines, each with a code for every character in it that doesn't show. A line ends at a line feed; a
+    /// carriage return alone doesn't end one, since a terminal would write over the line it stands in.
+    /// </summary>
+    public static IEnumerable<string> WriteLines(string text) =>
+        text.Replace("\r\n", "\n").Split('\n').Select(WriteCodes);
+
     /// <summary>The text with a code for each character that doesn't show, and the rest as it is.</summary>
     public static string WriteCodes(string text)
     {

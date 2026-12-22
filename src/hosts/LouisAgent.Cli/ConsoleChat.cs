@@ -41,6 +41,9 @@ internal sealed class ConsoleChat(AgentEngine engine, TextReader? input = null, 
     /// <summary>Where the reply goes.</summary>
     private readonly TextWriter _output = output ?? Console.Out;
 
+    /// <summary>What the program says before the first question; nothing when it is blank.</summary>
+    public string? Opening { get; init; }
+
     /// <summary>Puts a call waiting on the person to them, on the same lines as the chat.</summary>
     private ConsoleAsk Asker => field ??= new ConsoleAsk(_input, _output);
 
@@ -79,6 +82,7 @@ internal sealed class ConsoleChat(AgentEngine engine, TextReader? input = null, 
         _output.WriteLine(MessageText.Format(CliUserText.Banner));
         _output.WriteLine(MessageText.Format(CliUserText.BannerHelp));
         _output.WriteLine(MessageText.Format(CliUserText.BannerCommands));
+        WriteOpening(_output);
 
         while (!stopping.IsCancellationRequested)
         {
@@ -140,6 +144,8 @@ internal sealed class ConsoleChat(AgentEngine engine, TextReader? input = null, 
     {
         using var principal = TurnPrincipal.Use(TurnPrincipal.ForThisMachine());
         using var usage = UsageScope.Begin(host: Host, session: $"{Host}_{Guid.NewGuid():N}", turn: 1);
+        // On stderr, so a script reading stdout is given the answer alone.
+        WriteOpening(Console.Error);
         try
         {
             await StreamToConsoleAsync(engine.StartConversation(), userInput, stopping);
@@ -158,6 +164,17 @@ internal sealed class ConsoleChat(AgentEngine engine, TextReader? input = null, 
             _output.WriteLine(MessageText.Format(CliUserText.PromptError, failure));
             Environment.Exit(1);
         }
+    }
+
+    /// <summary>
+    /// The program's opening with a blank line after it. It may hold a value read from elsewhere, so nothing in it
+    /// is hidden.
+    /// </summary>
+    private void WriteOpening(TextWriter writer)
+    {
+        if (string.IsNullOrWhiteSpace(Opening)) return;
+        foreach (string line in VisibleText.WriteLines(Opening.TrimEnd())) writer.WriteLine(line);
+        writer.WriteLine();
     }
 
     /// <summary>

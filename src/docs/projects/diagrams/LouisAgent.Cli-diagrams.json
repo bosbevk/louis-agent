@@ -41,19 +41,19 @@
         "shape": "data",
         "icon": "file",
         "tone": "amber",
-        "label": "stderr: the usage line"
+        "label": "stderr: the usage line, and\na single prompt's opening"
       }
     ],
     "edges": [
       {
         "from": "program",
         "to": "host",
-        "word": "args and AgentCatalog"
+        "word": "the host, args, and maybe\ntoolsets and an opening"
       },
       {
         "from": "host",
         "to": "engine",
-        "word": "AgentHost.Build"
+        "word": "the engine with every toolset,\nor with those named"
       },
       {
         "from": "host",
@@ -62,7 +62,7 @@
       {
         "from": "chat",
         "to": "engine",
-        "word": "StreamPromptAsync,\nHandleUserCommand"
+        "word": "StreamPromptAsync,\nHandleUserCommandAsync"
       },
       {
         "from": "chat",
