@@ -2,9 +2,10 @@
   {
     "Id": "CL72",
     "Name": "CL72 · A fancier terminal chat",
-    "Status": "In progress",
+    "Status": "Done",
     "Kind": "Cleanup",
-    "Detail": "The chat in the terminal has a new look. A program opens under its own name, a question stands in a box with the whole action in it, and a clear word says how each action ended. A yes typed before the question was there counts for nothing, the program's log waits while you read a question, and a mistyped command is answered at once, without asking the AI. A small sign turns while the chat waits for an answer."
+    "Completed": "2026-12-23",
+    "Detail": "The chat in the terminal has a new look. A program opens under its own name, a question stands in a box with the whole action in it, and a clear word says how each action ended. A yes typed before the question was there counts for nothing, and stopping at a question runs none of the actions it asked about. Typing /help lists the commands, a small sign turns while you wait, and a program can keep its everyday log lines off the screen."
   },
   {
     "Id": "FX442",
