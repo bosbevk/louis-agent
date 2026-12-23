@@ -278,10 +278,12 @@ then `Screens/Rich/Live/EarlyKeys` throws away every key that waits, Enter too. 
 asked for a line. Keep that order, and keep `EarlyKeys` the only file that reads keys. `EarlyKeysTests` holds the order,
 and `ConsoleUseTests` the one file. The plain screen throws nothing away, so an early `y` can still answer there.
 
-**All the answers count, or none.** `ConsoleAsk.AskEach` asks every question first. Only when each has its answer does
-`ConsoleChat.StreamToConsoleAsync` hand them to the engine. So never record an answer as it is typed: after a stop, or
-when the input ends, no call of that set may run, then or with the next message. `UnfinishedAnswersTests` holds this,
-and the rule that a set is settled whole is
+**All the answers count, or none.** `ConsoleAsk.AskEachAsync` asks every question first. Only when each has its answer
+does `ConsoleChat.StreamToConsoleAsync` hand them to the engine. So never record an answer as it is typed: after a stop
+or when the input ends, no call of that set may run, then or with the next message. When a question's read gives no line,
+the chat waits at most a second for a Ctrl+C before it takes the input as ended, since Windows ends the read before it
+tells the program of the key. `UnfinishedAnswersTests` holds that no call runs, and `StopAtAQuestionTests` holds the
+wait. The rule that a set is settled whole is
 [ADR 0138](../adr/0138-a-call-waits-for-a-person-bound-to-its-answer.md)'s.
 
 ## Add a chat command

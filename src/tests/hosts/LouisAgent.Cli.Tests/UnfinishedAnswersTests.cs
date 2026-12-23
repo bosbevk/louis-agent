@@ -4,12 +4,9 @@ using LouisAgent.Cli.Screens.Rich;
 using LouisAgent.Cli.Screens.Rich.Live;
 using LouisAgent.Cli.Tests.Paying;
 using LouisAgent.Cli.Tests.Terminal;
-using LouisAgent.Core.Agent;
-using LouisAgent.Core.Agent.Approvals;
-using LouisAgent.Core.Config.Limits;
-using LouisAgent.Core.Prompting.Providers;
-using Microsoft.Extensions.AI;
+using LouisAgent.Cli.Tests.Terminal.Time;
 using Microsoft.Extensions.Time.Testing;
+using static LouisAgent.Cli.Tests.Paying.PayScript;
 
 namespace LouisAgent.Cli.Tests;
 
@@ -27,8 +24,8 @@ public class UnfinishedAnswersTests
     public async Task AYesAndThenTheInputEnds_PaysNothing()
     {
         var tools = new PayTools();
-        var chat = new ConsoleChat(Engine(tools, Paying(5, 7), Says(Done)), new StringReader("pay both\ny\n"),
-            new StringWriter());
+        var chat = new ConsoleChat(Engine(tools, Pays(5, 7), Says(Done)), new StringReader("pay both\ny\n"),
+            new StringWriter(), new HurriedClock());
 
         await chat.RunAsync();
 
@@ -46,7 +43,7 @@ public class UnfinishedAnswersTests
         var tools = new PayTools();
         var output = new StringWriter();
         var input = new StopAtRead(3, "pay both", "y", secondRead, "hello", "exit");
-        var chat = new ConsoleChat(Engine(tools, Paying(5, 7), Says(Done), Says(Done)), input, output);
+        var chat = new ConsoleChat(Engine(tools, Pays(5, 7), Says(Done), Says(Done)), input, output);
         input.Stop = () => chat.TryStopReply();
 
         await chat.RunAsync();
@@ -72,7 +69,7 @@ public class UnfinishedAnswersTests
         var input = new StopAtRead(3, "pay both", "y", secondRead, "hello", "exit");
         var noKeys = new EarlyKeys(() => false, () => { });
         var screen = new RichScreen(new RichConsole(terminal, 80), new FakeTimeProvider(), terminal: null, noKeys);
-        var chat = new ConsoleChat(Engine(tools, Paying(5, 7), Says(Done), Says(Done)), screen, input);
+        var chat = new ConsoleChat(Engine(tools, Pays(5, 7), Says(Done), Says(Done)), screen, input);
         input.Stop = () => chat.TryStopReply();
 
         await chat.RunAsync();
@@ -99,7 +96,7 @@ public class UnfinishedAnswersTests
         var tools = new PayTools();
         var input = new StopAtRead(4, "pay 5", "a", "pay both", stoppedRead, "hello", "exit");
         var chat = new ConsoleChat(
-            Engine(tools, Paying(5), Says(Done), Paying(5, 7), Says(Done), Says(Done)), input, new StringWriter());
+            Engine(tools, Pays(5), Says(Done), Pays(5, 7), Says(Done), Says(Done)), input, new StringWriter());
         input.Stop = () => chat.TryStopReply();
 
         await chat.RunAsync();
@@ -116,8 +113,8 @@ public class UnfinishedAnswersTests
     public async Task ACallAllowedEarlier_IsNotPaidAgain_WhenTheInputEndsAtTheQuestionBesideIt()
     {
         var tools = new PayTools();
-        var chat = new ConsoleChat(Engine(tools, Paying(5), Says(Done), Paying(5, 7), Says(Done)),
-            new StringReader("pay 5\na\npay both\n"), new StringWriter());
+        var chat = new ConsoleChat(Engine(tools, Pays(5), Says(Done), Pays(5, 7), Says(Done)),
+            new StringReader("pay 5\na\npay both\n"), new StringWriter(), new HurriedClock());
 
         await chat.RunAsync();
 
@@ -130,7 +127,7 @@ public class UnfinishedAnswersTests
     {
         var output = new StringWriter();
         var input = new StopAtRead(2, "pay both", "y", "exit");
-        var chat = new ConsoleChat(Engine(new PayTools(), Paying(5, 7), Says(Done)), input, output);
+        var chat = new ConsoleChat(Engine(new PayTools(), Pays(5, 7), Says(Done)), input, output);
         input.Stop = () => chat.TryStopReply();
 
         await chat.RunAsync();
@@ -147,7 +144,7 @@ public class UnfinishedAnswersTests
     public async Task AYesAndThenANo_PaysTheFirstAlone()
     {
         var tools = new PayTools();
-        var chat = new ConsoleChat(Engine(tools, Paying(5, 7), Says(Done)),
+        var chat = new ConsoleChat(Engine(tools, Pays(5, 7), Says(Done)),
             new StringReader("pay both\ny\nn\nexit\n"), new StringWriter());
 
         await chat.RunAsync();
@@ -159,31 +156,6 @@ public class UnfinishedAnswersTests
     [Test]
     public void WithNoReply_ThereIsNothingToStop() =>
         Assert.That(new ConsoleChat(Engine(new PayTools())).TryStopReply(), Is.False);
-
-    /// <summary>A reply that pays these amounts, a call each.</summary>
-    private static ChatMessage Paying(params int[] amounts) =>
-        new(ChatRole.Assistant, [.. amounts.Select(PayCall)]);
-
-    /// <summary>One call to pay the amount, with an id of its own.</summary>
-    private static AIContent PayCall(int amount)
-    {
-        var arguments = new Dictionary<string, object?> { ["amount"] = amount };
-        return new FunctionCallContent($"{Guid.NewGuid():N}", nameof(PayTools.Pay), arguments);
-    }
-
-    /// <summary>A reply in words.</summary>
-    private static ChatMessage Says(string text) => new(ChatRole.Assistant, text);
-
-    /// <summary>An engine that asks before anything destructive, its model giving these replies in turn.</summary>
-    private static AgentEngine Engine(PayTools tools, params ChatMessage[] replies)
-    {
-        var script = replies.Select<ChatMessage, Func<IList<ChatMessage>, ChatResponse>>(reply =>
-            _ => new ChatResponse(reply));
-        var model = new FakeChatClient([.. script]);
-        return AgentEngine.CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent(), new EngineLimits())
-            .WithToolsets([tools]).WithApprovals(AskBeforeDestructive.Instance).WithAudit(InMemoryAuditSink.Shared)
-            .Build();
-    }
 
     /// <summary>
     /// Hands out the lines, and stops the reply while one of them is being read, as Ctrl+C at a question does. A null

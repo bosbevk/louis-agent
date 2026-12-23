@@ -3,6 +3,7 @@ using LouisAgent.Cli.Messages;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Cli.Messages.Holes;
 using LouisAgent.Cli.Tests.Paying;
+using LouisAgent.Cli.Tests.Terminal.Time;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Approvals;
 using LouisAgent.Core.Audit.Records.Decisions;
@@ -70,7 +71,8 @@ public class ConsoleAskTests
     {
         var tools = new PayTools();
 
-        await new ConsoleChat(Engine(tools), new StringReader("pay 5\n"), new StringWriter()).RunAsync();
+        await new ConsoleChat(Engine(tools), new StringReader("pay 5\n"), new StringWriter(), new HurriedClock())
+            .RunAsync();
 
         Assert.That(tools.Paid, Is.Empty);
     }

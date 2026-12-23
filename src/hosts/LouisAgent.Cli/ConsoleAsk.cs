@@ -15,18 +15,26 @@ namespace LouisAgent.Cli;
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0138-a-call-waits-for-a-person-bound-to-its-answer.md">ADR 0138: a call waits for a person, bound to its answer</seealso>
 /// <param name="input">Where the person's answers come from.</param>
 /// <param name="screen">What shows each question.</param>
-internal sealed class ConsoleAsk(TextReader input, IChatScreen screen)
+/// <param name="clock">Times the wait for a stop; the computer's own, unless a test hands its own.</param>
+internal sealed class ConsoleAsk(TextReader input, IChatScreen screen, TimeProvider? clock = null)
 {
     /// <summary>Asks on a plain screen that writes to the given writer.</summary>
-    public ConsoleAsk(TextReader input, TextWriter output) : this(input, new PlainScreen(output))
+    public ConsoleAsk(TextReader input, TextWriter output, TimeProvider? clock = null)
+        : this(input, new PlainScreen(output), clock)
     {
     }
+
+    /// <summary>How long a stop may take to follow the read it ended.</summary>
+    internal static readonly TimeSpan StopFollowsWithin = TimeSpan.FromSeconds(1);
+
+    /// <summary>Times the wait for a stop.</summary>
+    private readonly TimeProvider _clock = clock ?? TimeProvider.System;
 
     /// <summary>
     /// Asks about each call in turn and gives every answer, in the same order, or none at all when the input ends
     /// first. A stop throws, so the answers given before it count for nothing.
     /// </summary>
-    public IReadOnlyList<ApprovalChoice>? AskEach(IReadOnlyList<ToolApprovalRequestContent> requests,
+    public async Task<IReadOnlyList<ApprovalChoice>?> AskEachAsync(IReadOnlyList<ToolApprovalRequestContent> requests,
         CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -36,8 +44,15 @@ internal sealed class ConsoleAsk(TextReader input, IChatScreen screen)
             var answer = Ask(request);
             // A stop at a question may still leave a line to read, so it is looked for before the line counts.
             cancellationToken.ThrowIfCancellationRequested();
-            if (answer is not { } choice) return null;
-            answers.Add(choice);
+            if (answer is { } choice)
+            {
+                answers.Add(choice);
+                continue;
+            }
+
+            // Windows ends the read before it tells us of the Ctrl+C, so no line may still be a stop: that throws here.
+            await Task.Delay(StopFollowsWithin, _clock, cancellationToken);
+            return null;
         }
 
         return answers;

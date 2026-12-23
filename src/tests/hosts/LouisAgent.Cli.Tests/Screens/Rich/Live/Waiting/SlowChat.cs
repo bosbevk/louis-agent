@@ -82,7 +82,7 @@ internal sealed class SlowChat : IDisposable
                 TestPaths.Agent(), new EngineLimits())
             .WithToolsets([tools]).WithApprovals(AskBeforeDestructive.Instance)
             .WithAudit(InMemoryAuditSink.Shared).Build();
-        return new ConsoleChat(engine, Screen, person);
+        return new ConsoleChat(engine, Screen, person, new HurriedClock());
     }
 
     /// <summary>Closes the screen.</summary>

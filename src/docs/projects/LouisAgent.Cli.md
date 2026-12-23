@@ -449,9 +449,16 @@ What if you press Ctrl+C at the very moment a reply ends? Then one of the two co
 before the end, and you see `[stopped]`, even when the last word is already there, or the error if the reply was just
 failing. Press after it, and there was nothing left to stop, so it counts as Ctrl+C at `You:` and the program ends.
 `RunningReply` settles which came first, under a lock it holds only for that. What a stop sets off, such as closing the
-connection to the model, runs on another thread. So the Ctrl+C handler never waits for the chat, and the chat never waits
-for the handler. The chat does wait until everything that listens for the stop has been told, and only then lets the
-reply go.
+connection to the model, runs on another thread, so the Ctrl+C handler never waits for the chat. The chat does wait
+until everything that listens for the stop has been told, and only then lets the reply go.
+
+At a question the chat waits for the key as well. Windows ends the read there first and tells the program of the key
+just after, on another thread. So a question that gets no line may have been stopped, or the input may really have
+ended, and .NET gives the chat the same empty answer for both. `ConsoleAsk` gives a stop one second to come in
+(`StopFollowsWithin`). When it comes, you see `[stopped]` and the chat goes on. When it doesn't, the reply ends there
+with no call run. A script's input that has ended then ends the chat too, while Ctrl+Z in a Windows console ends one
+read only, and you're back at `You:`. Without that second the reply would be over before the stop arrived, and Ctrl+C at
+a question would end the whole program. At `You:` there's no reply to lose, so nothing waits there.
 
 .NET has one list of Ctrl+C handlers for the whole program, so the chat takes its own off when it ends, also when it
 ends on an error. A second chat in the same program then has the key to itself.
@@ -695,7 +702,15 @@ holds that a call you refused, or one that never ran, shows none of it.
 A test can't press Ctrl+C, so what the key does is a method of `ConsoleChat`, `OnCtrlC`, which the handler calls and a
 test calls too. It stops the reply with another, `TryStopReply`, and `UnfinishedAnswersTests` uses that one to stop a
 reply at its second question, and holds that nothing is paid then or on the next message, on both screens.
-`RunningReplyTests`, in the tests' `Replies/` folder, brings a stop and the end of a reply together in both orders, and
+
+`StopAtAQuestionTests`, in the tests' `Replies/` folder, plays the order Windows keeps: the read gives no line, and
+only then comes the key, from another thread. Its clock, `NoticedClock`, presses the key the moment the chat starts to
+wait. It holds that the program goes on, on both screens and at a first and a second question, that nothing is paid,
+and that a chat whose input really ended does end once the second is over. A stop that comes later than that still
+ends the program, with the terminal put back. A test in which nothing comes takes `HurriedClock`, on which that wait is
+over at once.
+
+`RunningReplyTests`, beside it, brings a stop and the end of a reply together in both orders, and
 `ConsoleChatTests` holds that a chat takes its handler off however it ends. `QuestionTextTests` holds what
 the question shows: a long value whole, a code for each kind of character that doesn't show, and, for every character
 there is, a text that reads back as exactly the value.
@@ -747,6 +762,10 @@ The history is lost when you exit, and a session can't be picked back up.
 
 A chat waiting for you to type can't be interrupted, so a host asked to stop while it waits ends only after core's
 grace period (part 3).
+
+On Linux Ctrl+C at a question doesn't end the read. The reply is stopped at once, but the chat only sees it, and shows
+`[stopped]`, after your next Enter. Whatever you typed on that line is used up: it's neither an answer nor your next
+message, so press Enter alone and then type.
 
 A result's word rests on the call's id, so a model that uses one id twice makes things harder. Say a note was read, and
 the model then asks to pay under the note's id. The engine takes that id for a call that already has its result. So the

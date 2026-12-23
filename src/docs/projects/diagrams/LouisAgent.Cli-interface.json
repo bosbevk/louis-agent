@@ -39,7 +39,7 @@
         "name": "ConsoleAsk",
         "kind": "the calls put to you",
         "members": [
-          "+AskEach(requests) answers, all or none",
+          "+AskEachAsync(requests) answers, all or none",
           "+Ask(request) one answer, or none"
         ]
       },

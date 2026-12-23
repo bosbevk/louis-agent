@@ -22,11 +22,17 @@ namespace LouisAgent.Cli;
 /// <param name="engine">The agent it chats with.</param>
 /// <param name="screen">What shows the chat.</param>
 /// <param name="input">Where the user's lines come from: the console's, unless a test hands its own.</param>
-internal sealed class ConsoleChat(AgentEngine engine, IChatScreen screen, TextReader? input = null)
+/// <param name="clock">Times the wait for a stop; the computer's own, unless a test hands its own.</param>
+internal sealed class ConsoleChat(
+    AgentEngine engine,
+    IChatScreen screen,
+    TextReader? input = null,
+    TimeProvider? clock = null)
 {
     /// <summary>A chat on a plain screen, writing to the given writer or the console's.</summary>
-    public ConsoleChat(AgentEngine engine, TextReader? input = null, TextWriter? output = null)
-        : this(engine, new PlainScreen(output), input)
+    public ConsoleChat(AgentEngine engine, TextReader? input = null, TextWriter? output = null,
+        TimeProvider? clock = null)
+        : this(engine, new PlainScreen(output), input, clock)
     {
     }
 
@@ -46,7 +52,7 @@ internal sealed class ConsoleChat(AgentEngine engine, IChatScreen screen, TextRe
     public CliLook Look { get; init; } = new();
 
     /// <summary>Puts a call waiting on the person to them, on the same screen as the chat.</summary>
-    private ConsoleAsk Asker => field ??= new ConsoleAsk(_input, screen);
+    private ConsoleAsk Asker => field ??= new ConsoleAsk(_input, screen, clock);
 
     /// <summary>What became of each call, kept across replies, since a stop carries some into the next one.</summary>
     private readonly CallStates _calls = new();
@@ -233,7 +239,7 @@ internal sealed class ConsoleChat(AgentEngine engine, IChatScreen screen, TextRe
             // None of them runs until each has its answer, so a stop or a closed input from here leaves them so marked.
             _calls.MarkNotRun(asked);
             // With an answer missing nothing is kept, so the engine drops the whole set at the person's next message.
-            if (Asker.AskEach(asked, cancellationToken) is not { } answers) return;
+            if (await Asker.AskEachAsync(asked, cancellationToken) is not { } answers) return;
 
             foreach (var (request, answer) in asked.Zip(answers))
                 engine.AnswerApproval(conversation, request.RequestId, answer);

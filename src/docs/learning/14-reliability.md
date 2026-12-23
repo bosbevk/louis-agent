@@ -238,9 +238,9 @@ turns on the row where the next words will come:
 ```
 
 It says `Thinking` while the model works, and names the tool that runs, or counts them: `Running 2 tools`. A call you
-said no to is never said to run. The sign comes only after 300 milliseconds, so a quick reply never flickers, and then it
-changes about ten times a second. It turns only on a free row. When the model stops halfway through a line, that row has words on it, and
-nothing turns.
+said no to is never said to run. The sign comes only after 300 milliseconds, so a quick reply never flickers, and then
+it changes about ten times a second. It turns only on a free row. When the model stops halfway through a line, that row
+has words on it, and nothing turns.
 
 Drawing the sign is the easy half. The hard half is its end. A timer draws each picture, on a thread of its own. If it
 goes off just as the reply's next words arrive, its picture could land on top of them. So each wait is a small object
@@ -280,13 +280,16 @@ call from inside a write, and another logs two thousand messages while a questio
 once, and the question stays the last thing on the screen. A stop and the end of a reply are played in both orders.
 
 One test leans on numbers instead. The sign's timer, the log, a reply and a closing screen all work at the same moment,
-300 rounds long. No round locked up, mixed two rows or left a timer behind. Nobody has looked at the sign in Windows
-Terminal or on Linux yet, or in a window made narrower while it turns.
+300 rounds long. No round locked up, mixed two rows or left a timer behind. The sign was also looked at on Linux, and in
+a window made narrower while it turned, in a stand-in terminal, and it left nothing behind. Windows Terminal itself
+wasn't resized.
 
-Ctrl+C was also sent to the running chat in a Windows console and in a Linux container, by a small program and not by a
-hand. A stop at a question ran none of its calls. But `[stopped]` came only after one more Enter, since the chat was
-still waiting for that line. At `You:` it ended the program, and the console had its old encoding back. No eval measures
-any of this.
+Ctrl+C was tried at a question too, and it ran none of the calls. A test that played the key while the read still waited
+passed, but on Windows a real key ended the read first, and the program ended. Only trying it by hand showed that. So the
+chat now waits up to a second for the stop, and on Windows you read `[stopped]` at once and the chat goes on. On Linux,
+and with an event a program sends instead of a key, the read keeps waiting, so `[stopped]` comes only after one more
+Enter. At `You:` such an event ended the program, and the console had its old encoding back. No eval measures any of
+this.
 
 Concept: *14 Reliability*, for a program where several things happen at once. Decide which of two events came first
 instead of hoping they never meet. Give back what you borrowed on every way out. And let nothing in the background wait
