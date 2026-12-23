@@ -102,10 +102,11 @@ window, the peer's normal idle-session cleanup is the fallback.
 | `GET /v1/model` | — | `{ "provider", "model" }` |
 
 Closing the connection also cancels the reply. The API answers a command itself, so it never reaches the model:
-`/help` (lists what you can type), `/skills`, `/skills <Name>`, `/approve <Name> <Hash>`, `/reject <Name>` or `/usage`
-(the session's tokens and cost, by purpose). A mistyped one, such as `/usgae`, is answered too, with the command it
-looks like, and that command isn't run. A lone word that is near no command, such as `/foo`, is answered with where
-they are listed. A visitor's chat has no commands, so there the same words go to the model as an ordinary message.
+`/help` (lists what you can type), `/tools` (the chat's tools, and which wait for your yes), `/skills`,
+`/skills <Name>`, `/approve <Name> <Hash>`, `/reject <Name>` or `/usage` (the session's tokens and cost, by purpose). A
+mistyped one, such as `/usgae`, is answered too, with the command it looks like, and that command isn't run. A lone word
+that is near no command, such as `/foo`, is answered with where they are listed. A visitor's chat has no commands, so
+there the same words go to the model as an ordinary message.
 
 ### The event stream
 
@@ -167,7 +168,7 @@ data: {"type":"message_stop"}
 (a turn can be several: one per tool round, plus any summary). As in Claude's, the four kinds don't overlap:
 `input_tokens` is the uncached input. Added: `requests`, `cost` and `currency` (`null` when no request was priced:
 "price unknown", never 0), and `unpriced`, the requests without a price. It is left out for commands (`/usage`,
-`/help` and the rest), when the API records no usage (`Agent:UsageLedger` off or no `Agent:LogDirectory`), and on an
+`/tools` and the rest), when the API records no usage (`Agent:UsageLedger` off or no `Agent:LogDirectory`), and on an
 `error` before any request returned. Claude clients ignore the extra fields.
 
 Try it:
@@ -264,7 +265,7 @@ JSON-RPC over its stdin/stdout:
 | agent → Rider | `session/request_permission` | A call the host's policy asks about first, with three choices: `allow_once`, `allow_always` (this call, with the same arguments, for the rest of the chat) and `reject_once`; Rider's reply names the option, and a `cancelled` outcome or an option the server never offered runs nothing |
 
 The file open in Rider's editor arrives as a `resource_link` too: the server uses it to find that file's git repository
-and works there, but reads into the prompt only the files you attached. As in the API, `/help`, `/skills`,
+and works there, but reads into the prompt only the files you attached. As in the API, `/help`, `/tools`, `/skills`,
 `/skills <Name>`, `/approve <Name> <Hash>`, `/reject <Name>` and `/usage` are answered by the server itself, and so is
 a mistyped one. With `Agent:UsageInChat` on, each answer ends with its usage line (F3).
 

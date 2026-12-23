@@ -46,7 +46,8 @@ you wait, a small sign turns and says whether the model is thinking or which too
 prompt, and with `NO_COLOR` set, the same chat is plain text. Either way a tool call gets a status line, and its result
 says in a word whether it is done, failed, was refused, never ran or may have run.
 
-Ctrl+C stops the current reply. Type `/help` to list what you can type. You manage the skills the agent made for itself with
+Ctrl+C stops the current reply. Type `/help` to list what you can type, and `/tools` to see the agent's tools and which
+wait for your yes. You manage the skills the agent made for itself with
 `/skills`, `/skills <Name>`, `/approve <Name> <Hash>` and `/reject <Name>`, and `/usage` shows the session's tokens and
 cost. None of these commands is sent to the model, and neither is a mistyped one.
 
@@ -227,10 +228,10 @@ the history and the chain of chat clients, and it's the one face the hosts talk 
 `ToolRegistry` (in `Agent/Tools/`) keeps the tools in name order, `ToolCallGuards` (in `Agent/Turns/Guards/`) guards
 each call, the skills toolset's tools are in `Agent/EngineTools/Skills/` (`SkillDoorTools` holds `UseSkill`,
 `SkillMakingTools` `CreateSkill`, `SkillReloadTools` `ReloadSkills`), and `UserCommands` (in `Agent/Commands/`)
-answers `/help`, `/skills`, `/approve`, `/reject` and `/usage`, and `MistypedCommand` beside it answers one typed
-wrong. Core's pure safety checks are in `Guardrails/`: the hosts' key rule (`Auth/`) and the address rule
-(`Network/SsrfGuard`). The console chat belongs to the CLI (`ConsoleChat`). Everything the engine sends uses LF line
-endings, whatever the checkout.
+answers `/help`, `/tools`, `/skills`, `/approve`, `/reject` and `/usage`, with `ToolList` writing what `/tools` says,
+and `MistypedCommand` beside it answers one typed wrong. Core's pure safety checks are in `Guardrails/`: the hosts' key
+rule (`Auth/`) and the address rule (`Network/SsrfGuard`). The console chat belongs to the CLI (`ConsoleChat`).
+Everything the engine sends uses LF line endings, whatever the checkout.
 
 A host starts a chat with `StartConversation()`, which gives it a `Conversation`: the chat's messages, opening with
 the system prompt, which the host can read and add to but never change. It hands the engine a message with

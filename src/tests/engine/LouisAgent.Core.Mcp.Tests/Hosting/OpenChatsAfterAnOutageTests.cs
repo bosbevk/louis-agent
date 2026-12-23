@@ -123,6 +123,61 @@ public class OpenChatsAfterAnOutageTests
         });
     }
 
+    /// <summary>
+    /// A person who types /tools in the open chat still finds the server's tool, and reads that the server is away for
+    /// as long as it is.
+    /// </summary>
+    [Test]
+    public async Task TheListOfTools_SaysAServerIsAway_UntilItIsBack()
+    {
+        var engine = _host.Context.Engines.GetOrCreate(["gate"]);
+        string? before = await engine.HandleUserCommandAsync("/tools");
+
+        await _gate.StopAsync();
+        await LetTheHostAskAsync(ServersHost.Limits.ListAgainEvery, ServersHost.Limits.AskAgainEvery);
+        string? away = await engine.HandleUserCommandAsync("/tools");
+
+        await _gate.StartAgainAsync();
+        await LetTheHostAskAsync(ServersHost.Limits.AskAgainEvery, ServersHost.Limits.ListAgainEvery);
+        string? back = await engine.HandleUserCommandAsync("/tools");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(before, Does.Contain("- `gate_look`").And.Not.Contain("Note:"));
+            Assert.That(away, Does.Contain("- `gate_look`"));
+            Assert.That(away, Does.Match("\n\nNote: The server gate hasn't answered since .*Its tools stay"));
+            Assert.That(back, Is.EqualTo(before));
+        });
+    }
+
+    /// <summary>
+    /// When the server comes back with another list the open chat still has its tool, so /tools lists it, and says that
+    /// the server's tools are off.
+    /// </summary>
+    [Test]
+    public async Task TheListOfTools_SaysAServerIsOff_WhenItsToolsChanged()
+    {
+        var engine = _host.Context.Engines.GetOrCreate(["gate"]);
+        await LoseItAsync();
+        await ComeBackDestroyingAsync();
+        AssertNotRun();
+
+        string? list = await engine.HandleUserCommandAsync("/tools");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(list, Does.Contain("- `gate_look`").And.Not.Contain("Note:"));
+            Assert.That(list, Does.Match("\n\nOff now: .*gate"));
+        });
+    }
+
+    /// <summary>Has the host ask the server again, and waits until it has its answer or its silence.</summary>
+    private async Task LetTheHostAskAsync(TimeSpan wait, TimeSpan next)
+    {
+        _host.Clock.Advance(wait);
+        await _host.Clock.SeeAWaitOfAsync(next);
+    }
+
     /// <summary>Stops the server, and has a call of the open chat find that out.</summary>
     private async Task LoseItAsync()
     {
@@ -141,7 +196,9 @@ public class OpenChatsAfterAnOutageTests
         await _gate.StartAgainAsync();
     }
 
-    /// <summary>A call of the open chat ends as one that wasn't sent, since the tools aren't the accepted ones.</summary>
+    /// <summary>
+    /// A call of the open chat ends as one that wasn't sent, since the tools aren't the accepted ones.
+    /// </summary>
     private void AssertNotRun() => Assert.That(async () => await _look.InvokeAsync(),
         Throws.TypeOf<EffectNotAppliedException>().With.Message.Contains("no longer the ones a person accepted"));
 

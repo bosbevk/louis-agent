@@ -1,5 +1,6 @@
 using System.Text.Json;
 using LouisAgent.Abstractions.Logging;
+using LouisAgent.Abstractions.Packs.Toolsets;
 using LouisAgent.Choices;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.EngineTools.Skills;
@@ -90,6 +91,8 @@ internal sealed class ProfileEngineBuilder(AgentEngineFactoryParts parts, Toolse
             SelfExtension = resolved.Any(t => t.IsEngineProvided),
             ConcurrentToolCalls = ToolsetCatalog.RunsInParallel(resolved),
             Kept = resolved.SelectMany(t => t.Loaded).ToHashSet(),
+            // Asked each time, since a server goes away and comes back under an open chat.
+            ToolsetNotes = () => [.. resolved.Select(t => t.Reason?.Invoke(context)).OfType<ToolsetReason>()],
             SkillsDirectory = _skills.Folder,
             SharedSkills = _skills.Library,
             // A trace names the agent: the role it plays, or the mode a session without one runs.

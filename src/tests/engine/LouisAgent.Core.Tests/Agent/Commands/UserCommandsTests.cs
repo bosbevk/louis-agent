@@ -4,13 +4,14 @@ using LouisAgent.Core.Prompting.Headers.Agent.Library;
 using LouisAgent.Core.Prompting.Headers.Agent.Library.Owner;
 using LouisAgent.Core.Prompting.Headers.Agent.Library.Remote;
 using LouisAgent.Core.Tests.Prompting.Headers.Agent.Running;
+using Microsoft.Extensions.AI;
 
 namespace LouisAgent.Core.Tests.Agent.Commands;
 
 /// <summary>
-/// What the user types that the model never sees: /help, /skills, /approve, /reject and /usage are answered here;
-/// anything else is a prompt. The drafts approved and rejected are SkillCommandsTests' and SkillDecisionsTests', and
-/// a command typed wrong is MistypedCommandTests'.
+/// What the user types that the model never sees: /help, /tools, /skills, /approve, /reject and /usage are answered
+/// here; anything else is a prompt. What /tools lists is ToolListTests', the drafts approved and rejected are
+/// SkillCommandsTests' and SkillDecisionsTests', and a command typed wrong is MistypedCommandTests'.
 /// </summary>
 public class UserCommandsTests
 {
@@ -18,8 +19,12 @@ public class UserCommandsTests
     private static UserCommands Commands()
     {
         var library = SkillLibrary.Read(Path.Combine(Path.GetTempPath(), "no-skills-here"), AnsweringRunner.Of("2"));
-        return new UserCommands(() => library, new SkillDecisions(() => library), () => null);
+        return new UserCommands(() => library, new SkillDecisions(() => library), () => null, OneTool);
     }
+
+    /// <summary>A chat with one tool, under no rule.</summary>
+    private static ToolList OneTool =>
+        new([AIFunctionFactory.Create(() => "", "Look", "")], approvals: null, toolsetNotes: null);
 
     /// <summary>The commands on a host whose skills' owner refuses every connection.</summary>
     private static UserCommands CommandsWithNoOwner()
@@ -28,12 +33,13 @@ public class UserCommandsTests
         string copies = Path.Combine(Path.GetTempPath(), "no-copies-here");
         var http = new HttpClient(owner) { BaseAddress = new Uri("http://owner.test/") };
         var library = new RemoteSkillLibrary(http, copies);
-        return new UserCommands(() => library, new SkillDecisions(() => library), () => null);
+        return new UserCommands(() => library, new SkillDecisions(() => library), () => null, OneTool);
     }
 
     /// <summary>What /help says on a host that adds nothing of its own.</summary>
     private const string Help = """
                                 - /help: lists what you can type
+                                - /tools: lists the agent's tools, and which of them wait for your yes
                                 - /skills: lists the skills the agent made; /skills <Name> shows a waiting one
                                 - /approve <Name> <Hash>: gives a waiting skill to every chat
                                 - /reject <Name>: deletes a waiting skill
@@ -103,11 +109,13 @@ public class UserCommandsTests
         Assert.That(await Commands().HandleAsync("/skills", sessionUsage: null),
             Is.EqualTo("No drafts are waiting.\nNo skills are approved yet."));
 
-    /// <summary>/tools is gone with the agent-built tools, so it is a word like any other no command is near.</summary>
+    /// <summary>
+    /// /tools lists the chat's tools, however it is typed, also when the skills' owner can't be reached.
+    /// </summary>
     [Test]
-    public async Task Tools_IsNoLongerACommand() =>
-        Assert.That(await Commands().HandleAsync("  /TOOLS  ", sessionUsage: null),
-            Is.EqualTo("I don't know /TOOLS. /help lists what you can type."));
+    public async Task Tools_ListsTheChatsTools() =>
+        Assert.That(await CommandsWithNoOwner().HandleAsync("  /TOOLS  ", sessionUsage: null),
+            Is.EqualTo("Doesn't need your yes:\n- `Look`"));
 
     /// <summary>/approve or /reject of a name no draft has says so, and where the drafts are listed.</summary>
     [TestCase("/approve line-count 4c0e81fb")]

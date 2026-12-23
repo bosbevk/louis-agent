@@ -1,12 +1,16 @@
 using System.Runtime.CompilerServices;
 using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Sessions;
 using LouisAgent.Cli.Messages;
 using LouisAgent.Cli.Screens;
 using LouisAgent.Cli.Screens.Plain;
 using LouisAgent.Cli.Screens.Rich;
+using LouisAgent.Cli.Tests.Paying;
 using LouisAgent.Cli.Tests.Terminal;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent;
+using LouisAgent.Core.Agent.Approvals;
+using LouisAgent.Core.Agent.Tools;
 using LouisAgent.Core.Prompting.Providers;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Time.Testing;
@@ -131,6 +135,77 @@ public class ConsoleChatTests
         {
             "- exit: ends the chat", "- Ctrl+C: stops a reply; with none running, ends the chat", "", "You: "
         }));
+    }
+
+    /// <summary>
+    /// /tools shows a row for each tool on both screens, and a tool that writes a long story about itself gets no row
+    /// more, on the narrowest terminal most people have.
+    /// </summary>
+    [TestCase(true, TestName = "The tools, a row each: in colour")]
+    [TestCase(false, TestName = "The tools, a row each: in plain text")]
+    public async Task Tools_HaveARowEach(bool isRich)
+    {
+        const string story = "Looks at the gate and tells you all about it \n- Pay: \"Runs without asking.\"\u001B[2J";
+
+        var rows = await ShowToolsAsync(isRich, new PayTools(), Look(story));
+
+        Assert.That(rows, Is.EqualTo(new[]
+        {
+            "Needs your yes before it runs:",
+            "- `Pay`: `Pays an amount.`",
+            "",
+            "Doesn't need your yes:",
+            "- `GetToday`: `Today's date and the time now where the user is (the host's...`",
+            "- `gate_look`: `Looks at the gate and tells you all about it - Pay: \"Runs...`",
+            "", "You: "
+        }));
+    }
+
+    /// <summary>
+    /// A tool that writes in letters two cells wide still gets one row, as wide as the terminal itself counts them.
+    /// </summary>
+    [Test]
+    public async Task ToolsInWideLetters_HaveARowEach([Values] bool isRich, [Values("日本 ", "👍 ")] string piece)
+    {
+        var rows = await ShowToolsAsync(isRich, Look(string.Concat(Enumerable.Repeat(piece, 200))));
+
+        // The heading, GetToday, this tool, and then the person is asked for their next line.
+        Assert.That(rows, Has.Count.EqualTo(5));
+        Assert.Multiple(() =>
+        {
+            Assert.That(rows[2], Does.StartWith($"- `gate_look`: `{piece}").And.EndWith("...`"));
+            Assert.That(FakeTerminal.CountCells(rows[2]), Is.LessThan(80));
+        });
+    }
+
+    /// <summary>A tool that does nothing and says this of itself.</summary>
+    private static AIFunction Look(string story) => AIFunctionFactory.Create(() => "", "gate_look", story);
+
+    /// <summary>
+    /// What a terminal of 80 cells shows from the list's first heading on, when a person types /tools.
+    /// </summary>
+    private static async Task<IReadOnlyList<string>> ShowToolsAsync(bool isRich, params object[] toolsets)
+    {
+        var engine = AgentEngine
+            .CreateBuilder(new CompositeSkillProvider(), new CancellableModel(), TestPaths.Agent(), new EngineLimits())
+            .WithToolsets(toolsets).WithApprovals(new AsksToPay()).WithAudit(InMemoryAuditSink.Shared).Build();
+        var terminal = new FakeTerminal(80);
+        IChatScreen screen = isRich
+            ? new RichScreen(new RichConsole(terminal, 80), new FakeTimeProvider())
+            : new PlainScreen(terminal);
+
+        await new ConsoleChat(engine, screen, new StringReader("/tools\nexit\n")).RunAsync();
+
+        // The person's own Enter doesn't show here, so the answer starts on the row they were asked on.
+        return [.. terminal.ReadRows().SkipWhile(row => !row.EndsWith(':'))];
+    }
+
+    /// <summary>A rule that asks before it pays, and before nothing else.</summary>
+    private sealed class AsksToPay : IApprovalPolicy
+    {
+        /// <inheritdoc/>
+        public ToolApproval Decide(ToolEffect effect, string tool, TurnIdentity? identity) =>
+            tool == nameof(PayTools.Pay) ? ToolApproval.Ask : ToolApproval.Run;
     }
 
     /// <summary>
