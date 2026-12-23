@@ -30,6 +30,9 @@ internal sealed class FakeTerminal(int width) : TextWriter
     /// <summary>What it was sent and doesn't know, written so it shows.</summary>
     private readonly List<string> _unknown = [];
 
+    /// <summary>What was noted, and the rows as they were then.</summary>
+    private readonly List<Moment> _moments = [];
+
     /// <summary>What came in and isn't whole yet: a code, a picture's first half or a carriage return.</summary>
     private string _unfinished = "";
 
@@ -49,6 +52,15 @@ internal sealed class FakeTerminal(int width) : TextWriter
     public IReadOnlyList<string> ReadRows() => UnknownCodes.Count > 0
         ? throw new InvalidOperationException($"The terminal was sent {string.Join(", ", UnknownCodes)}")
         : [.. _rows.Select(row => row.ToString())];
+
+    /// <summary>Everything noted, in order, each with what stood on the screen by then.</summary>
+    public IReadOnlyList<Moment> Moments => _moments;
+
+    /// <summary>Notes that something else happens now, such as a line being read.</summary>
+    public void Note(string what) => _moments.Add(new Moment(what, ReadRows()));
+
+    /// <summary>Shows a key a person typed, where the chat stopped writing. Their Enter ends the row.</summary>
+    public void Echo(char key) => Read(key);
 
     /// <summary>How many cells wide a text is.</summary>
     public static int CountCells(string text) => text.EnumerateRunes().Sum(CountCells);

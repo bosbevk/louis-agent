@@ -1,4 +1,8 @@
+using LouisAgent.Cli.Screens;
+using LouisAgent.Cli.Screens.Plain;
+using LouisAgent.Cli.Screens.Rich;
 using LouisAgent.Cli.TestHost;
+using LouisAgent.Cli.Tests.Terminal;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Approvals;
 using LouisAgent.Core.Config.Limits;
@@ -36,6 +40,45 @@ public class KeywordModelTests
     }
 
     /// <summary>
+    /// One call longer than a screen is wide, whose last word changes what it means: 300 spaces come before it, and
+    /// letters two cells wide.
+    /// </summary>
+    [Test]
+    public async Task Long_AsksAboutACallThatDoesntFit()
+    {
+        string screen = await PlayAsync("long", "y", "exit");
+
+        string question = screen.Split("? [y] yes")[0].Split("? Run ")[1];
+        Assert.Multiple(() =>
+        {
+            Assert.That(question, Does.StartWith("Pay amount=5, note=\"").And.EndsWith("TWICE\""));
+            Assert.That(question, Does.Contain(new string(' ', 300)).And.Contain("日本語").And.Contain("👍"));
+            Assert.That(Results(screen), Has.Length.EqualTo(1).And.All.StartsWith("done: paid 5"));
+        });
+    }
+
+    /// <summary>
+    /// A reply that thinks, calls, thinks again and answers, so the rich screen's names for them can be seen.
+    /// </summary>
+    [Test]
+    public async Task Think_ThinksBeforeTheCallAndAfterIt()
+    {
+        var terminal = new FakeTerminal(200);
+        var screen = new RichScreen(new RichConsole(terminal, 200));
+
+        await PlayAsync(screen, "think", "y", "exit");
+
+        string[] shown = ["Thinking", "Answer", "    done: paid 5"];
+        Assert.That(terminal.ReadRows().Where(shown.Contains),
+            Is.EqualTo(new[] { "Thinking", "    done: paid 5", "Thinking", "Answer" }));
+    }
+
+    /// <summary>The words that say how to use it name every word it answers to.</summary>
+    [Test]
+    public void HowToUse_NamesEveryWord([Values("pay", "two", "long", "think")] string word) =>
+        Assert.That(KeywordModel.HowToUse.Split(' ', ',', '\n'), Does.Contain(word));
+
+    /// <summary>
     /// Any other word gets a plain reply, after a payment too, so nothing is called that the last word didn't ask for.
     /// </summary>
     [Test]
@@ -55,15 +98,20 @@ public class KeywordModelTests
     private static async Task<string> PlayAsync(params string[] typed)
     {
         var output = new StringWriter();
+        await PlayAsync(new PlainScreen(output), typed);
+        return output.ToString();
+    }
+
+    /// <summary>Plays the same chat on this screen.</summary>
+    private static async Task PlayAsync(IChatScreen screen, params string[] typed)
+    {
         var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), new KeywordModel("keyword"),
                 TestPaths.Agent(), new EngineLimits())
             .WithToolsets([new BenchTools()]).WithApprovals(AskBeforeDestructive.Instance)
             .WithAudit(InMemoryAuditSink.Shared).Build();
         string lines = string.Concat(typed.Select(line => $"{line}\n"));
 
-        await new ConsoleChat(engine, new StringReader(lines), output).RunAsync();
-
-        return output.ToString();
+        await new ConsoleChat(engine, screen, new StringReader(lines)).RunAsync();
     }
 
     /// <summary>The result lines, without their indent; no other line of the chat starts four spaces in.</summary>

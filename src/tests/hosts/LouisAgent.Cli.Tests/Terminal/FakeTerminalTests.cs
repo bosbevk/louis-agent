@@ -110,6 +110,42 @@ public class FakeTerminalTests
         Assert.That(terminal.UnknownCodes, Is.Not.Empty);
     }
 
+    /// <summary>A note comes with the rows of its moment, so what is written too late isn't among them.</summary>
+    [Test]
+    public void WhatIsWrittenTooLate_IsNotInTheMoment()
+    {
+        var terminal = new FakeTerminal(80);
+
+        terminal.Write("the question");
+        terminal.Note("a line is read");
+        terminal.Write("\nmore of it");
+        terminal.Note("a key is taken");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(terminal.Moments.Select(moment => moment.What),
+                Is.EqualTo(new[] { "a line is read", "a key is taken" }));
+            Assert.That(terminal.Moments[0].Rows, Is.EqualTo(new[] { "the question" }));
+            Assert.That(terminal.Moments[1].Rows, Is.EqualTo(new[] { "the question", "more of it" }));
+        });
+    }
+
+    /// <summary>
+    /// What a person types shows on the row the chat stopped on. Without their Enter, what comes next shares that row.
+    /// </summary>
+    [TestCase("y\n", new[] { "Pay? y", "done" }, TestName = "Terminal: an answer and Enter")]
+    [TestCase("y", new[] { "Pay? ydone" }, TestName = "Terminal: an answer with no Enter")]
+    public void WhatIsTyped_ShowsAfterWhatWasWritten(string typed, string[] rows)
+    {
+        var terminal = new FakeTerminal(80);
+
+        terminal.Write("Pay? ");
+        foreach (char key in typed) terminal.Echo(key);
+        terminal.Write("done");
+
+        Assert.That(terminal.ReadRows(), Is.EqualTo(rows));
+    }
+
     /// <summary>What a terminal this wide shows of the text.</summary>
     private static IReadOnlyList<string> Show(int width, string text)
     {

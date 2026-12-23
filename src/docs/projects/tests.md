@@ -442,7 +442,8 @@ What the chat writes is pinned to the letter. `TranscriptTests`, in `Replies/`, 
 single prompt and compares everything on stdout and stderr, leaving out core's own log lines, so code can move inside
 the chat without changing a character of what you read. `ConsoleUseTests`, in `Rules/`, reads the chat's source and
 fails when a file outside `Screens/` names the console for anything but the input or Ctrl+C. It lists, too, each file
-that touches the console and what it may touch there, and holds that none reads keys past the program's own reader.
+that touches the console and what it may touch there, and holds that `EarlyKeys` alone reads keys and that nothing else
+goes past the program's own reader.
 `GreyTextTests`, in `Screens/`, holds that the plain screen's grey is put back even when a write fails, and that
 `NO_COLOR` takes the grey away.
 
@@ -452,9 +453,15 @@ the screen's own interface, so a new way can't be forgotten. `RichAttackTests` p
 in colour, and pads a tool's status with every number of spaces there is room for, so no row of it can pass for a line of
 the chat's. `ScreenClosingTests` holds that the terminal is put back when the chat ends, its encoding too, and at Ctrl+C
 as well. `ReplyHeadingTests` holds that a reply that thinks has `Thinking` and `Answer` above the right words, however its
-text is cut into pieces, and that a reply that doesn't has neither. `WelcomeTests` holds what a chat opens with on both screens, under a program's own name or the chat's, in any
-window from one cell wide. `CellRowsTests`, in `Boxes/`, holds that a text cut into rows is the same text when you put the
-rows after each other. Those that swap the test run's own console run alone.
+text is cut into pieces, and that a reply that doesn't has neither. `WelcomeTests` holds what a chat opens with on both
+screens, under a program's own name or the chat's, in any window from one cell wide. `CellRowsTests`, in `Boxes/`, holds
+that a text cut into rows is the same text when you put the rows after each other. `QuestionBoxTests`, beside it, holds
+the same for a call that waits for a yes, read back out of its box. Those that swap the test run's own console run alone.
+
+`EarlyKeysTests`, in `Screens/Rich/Live/`, holds that a question is answered only by what is typed after it stood on the
+screen. It types on `FakeKeyboard`, in `Terminal/`, whose early keys and lines come from one place, as a real keyboard's
+do. The keyboard and `FakeTerminal` share one list of moments, each with the rows that stood on the screen then. So a test
+can hold not only what happened but in which order, and a key thrown away before the box was whole fails it.
 
 `ResultWordsTests`, in `Replies/` too, holds that the word a result gets is true. A call you refused reads `refused`, a
 set you didn't finish reads `not run`, and a call cut off while it was open reads `may have run`. A wrong word the other
@@ -484,7 +491,8 @@ read in its source what it does with a text, and only then add it to the list.
 A few things only a person at a terminal can check, such as a real Ctrl+C. For that there is
 `LouisAgent.Cli.TestHost`, a small program that starts the chat through `RunCliAsync`, as a program of your own does.
 Its model needs no key and no network, and answers by the last word you type: `pay` for one call that asks, `two` for
-two of them, a plain reply for anything else. Nothing is really paid. Run it with `dotnet run` from its own folder,
+two of them, `long` for one longer than a row, `think` for a reply that thinks before its call and after it, and a plain
+reply for anything else. Nothing is really paid. Run it with `dotnet run` from its own folder,
 since it reads its settings from there. `KeywordModelTests`, in the CLI's tests, plays the program's model and tool on
 the chat. It doesn't start the program: core reads its prompts once per process, so a second program with a pack of its
 own can't start inside the tests'.

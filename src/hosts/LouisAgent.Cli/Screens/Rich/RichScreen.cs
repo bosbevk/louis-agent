@@ -5,18 +5,21 @@ using LouisAgent.Cli.Messages.Holes;
 using LouisAgent.Cli.Messages.Holes.Screen;
 using LouisAgent.Cli.Screens.Plain;
 using LouisAgent.Cli.Screens.Rich.Boxes;
+using LouisAgent.Cli.Screens.Rich.Live;
 using LouisAgent.Cli.Text;
 using Spectre.Console;
 
 namespace LouisAgent.Cli.Screens.Rich;
 
 /// <summary>
-/// The chat in colour, for a person at a terminal. Every colour is the chat's own word about something, so a question
-/// and what the person types have none.
+/// The chat in colour, for a person at a terminal. Every colour is the chat's own word about something, so a call it
+/// asks about and what the person types have none.
 /// </summary>
 /// <param name="console">The one way out to the terminal.</param>
 /// <param name="terminal">Puts back what was set on the terminal for this screen; a test may have nothing set.</param>
-internal sealed class RichScreen(RichConsole console, IDisposable? terminal = null) : IChatScreen
+/// <param name="keys">What was typed before a question: at the keyboard, unless a test hands its own.</param>
+internal sealed class RichScreen(RichConsole console, IDisposable? terminal = null, EarlyKeys? keys = null)
+    : IChatScreen
 {
     /// <summary>
     /// What a row that a status goes on in starts with. No line of the chat's own begins this far in, which is how a
@@ -29,6 +32,9 @@ internal sealed class RichScreen(RichConsole console, IDisposable? terminal = nu
     /// before the terminal is put back.
     /// </summary>
     private readonly Lock _closing = new();
+
+    /// <summary>What a person typed before they could read a question.</summary>
+    private readonly EarlyKeys _keys = keys ?? EarlyKeys.OfKeyboard();
 
     /// <summary>The terminal has been given back.</summary>
     private bool _isClosed;
@@ -112,9 +118,12 @@ internal sealed class RichScreen(RichConsole console, IDisposable? terminal = nu
     public void ShowQuestion(AskToRunHoles call)
     {
         _name = null;
-        Write(MessageText.Format(CliUserText.AskToRun, call), ScreenColours.Plain);
+        console.Draw(QuestionBox.DrawCall(call));
+        Write(QuestionBox.OfferAnswers(call.Name, console.Width), ScreenColours.Plain);
         // The person's own Enter ends the row.
         _breaks = 1;
+        // Only now is there anything to answer, and the next thing that happens is the reading of their line.
+        _keys.ThrowAway();
     }
 
     /// <inheritdoc/>
@@ -202,7 +211,7 @@ internal sealed class RichScreen(RichConsole console, IDisposable? terminal = nu
         _breaks = end == 0 ? _breaks + breaks : breaks;
     }
 
-    /// <summary>The colour of an outcome's word. A tool that failed politely is done too, so done isn't green.</summary>
+    /// <summary>The colour of an outcome's word. A tool that failed politely is done too, so it isn't green.</summary>
     private static Style ColourOf(ToolOutcome outcome) => outcome switch
     {
         ToolOutcome.Done => ScreenColours.Accent,

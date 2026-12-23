@@ -21,13 +21,20 @@ public class ConsoleUseTests
         ["Screens/TerminalFacts.cs"] = ["IsInputRedirected", "IsOutputRedirected", "Out"],
         ["Screens/Plain/GreyText.cs"] = ["ForegroundColor"],
         ["Screens/Plain/PlainScreen.cs"] = ["Error", "Out"],
-        ["Screens/Rich/TerminalSettings.cs"] = ["OutputEncoding"]
+        ["Screens/Rich/TerminalSettings.cs"] = ["OutputEncoding"],
+        [EarlyKeys] = ["KeyAvailable", "ReadKey"]
     };
+
+    /// <summary>The one file that takes keys from the keyboard, and only to throw them away.</summary>
+    private const string EarlyKeys = "Screens/Rich/Live/EarlyKeys.cs";
 
     /// <summary>
     /// What would read the keyboard around the reader a program put in front, or make .NET throw that reader away.
     /// </summary>
-    private static readonly string[] PastTheReader = ["InputEncoding", "OpenStandardInput", "ReadKey", "KeyAvailable"];
+    private static readonly string[] PastTheReader = ["InputEncoding", "OpenStandardInput"];
+
+    /// <summary>What takes a key around that reader, which only the keys typed too early may be.</summary>
+    private static readonly string[] TakesAKey = ["ReadKey", "KeyAvailable"];
 
     /// <summary>Outside <c>Screens/</c>, no file names another member of the console, or imports its members.</summary>
     [Test]
@@ -70,15 +77,20 @@ public class ConsoleUseTests
         });
     }
 
-    /// <summary>Every line a person types comes through the program's own reader, since no file reads past it.</summary>
+    /// <summary>
+    /// Every line a person types comes through the program's own reader, since no file reads past it. One takes keys
+    /// from the keyboard, those typed before a question stood there.
+    /// </summary>
     [Test]
-    public void NothingReadsTheConsole_PastTheProgramsReader()
+    public void NothingReadsTheConsole_PastTheProgramsReader() => Assert.Multiple(() =>
     {
-        var reading = ReadCode().Where(file => file.Lines.Any(line => PastTheReader.Any(line.Contains)))
-            .Select(file => file.Name);
+        Assert.That(FilesNaming(PastTheReader), Is.Empty);
+        Assert.That(FilesNaming(TakesAKey), Is.EqualTo(new[] { EarlyKeys }));
+    });
 
-        Assert.That(reading, Is.Empty);
-    }
+    /// <summary>The files with one of these words in their code.</summary>
+    private static IEnumerable<string> FilesNaming(string[] words) =>
+        ReadCode().Where(file => file.Lines.Any(line => words.Any(line.Contains))).Select(file => file.Name);
 
     /// <summary>Every file of the chat with its lines of code, comments left out.</summary>
     private static IEnumerable<(string Name, string[] Lines)> ReadCode()

@@ -57,7 +57,10 @@ public class RichReplyTests
             screen.ShowResult(ToolOutcome.Done, new ToolResultStatusHoles("done", text)),
         ["ShowResult(ToolOutcome, NamedToolResultStatusHoles)"] = (screen, text) =>
             screen.ShowResult(ToolOutcome.Failed, new NamedToolResultStatusHoles("failed", text, text)),
-        ["ShowQuestion(AskToRunHoles)"] = (screen, text) => screen.ShowQuestion(new AskToRunHoles(text, text)),
+        ["ShowQuestion(AskToRunHoles): the call in its box"] = (screen, text) =>
+            screen.ShowQuestion(new AskToRunHoles("Pay", text)),
+        ["ShowQuestion(AskToRunHoles): the tool's name, in the box and on the answer line"] = (screen, text) =>
+            screen.ShowQuestion(new AskToRunHoles(text, "")),
         ["ShowNotice(ChatNotice, String)"] = (screen, text) =>
         {
             foreach (var kind in Enum.GetValues<ChatNotice>()) screen.ShowNotice(kind, text);
@@ -122,7 +125,11 @@ public class RichReplyTests
             "",
             "Answer",
             "Paying.",
-            "  ? Run Pay amount=5? [y] yes, [a] yes for this chat, [n] no:   > Pay amount=5",
+            "╭───────────────────╮",
+            "│ waiting for a yes │",
+            "│ Run Pay amount=5? │",
+            "╰───────────────────╯",
+            "  Pay? [y] yes, [a] yes for this chat, [n] no:   > Pay amount=5",
             "    done: paid 5",
             "Answer",
             Done,
@@ -149,7 +156,7 @@ public class RichReplyTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(terminal.ReadRows(), Has.Some.StartsWith("  ? Run Pay amount=5? [y] yes"));
+            Assert.That(terminal.ReadRows(), Has.Some.StartsWith("│ Run Pay amount=5? │"));
             Assert.That(input.WasColoured, Is.EqualTo(new[] { false, false, false }));
         });
     }
@@ -175,9 +182,9 @@ public class RichReplyTests
     }
 
     /// <summary>
-    /// A program that put a reader of its own in front gets every line typed, at the prompt and at a question, also when
-    /// the rich screen switches the output's encoding after it. This one turns a yes into the end of the input, and so
-    /// the call doesn't run.
+    /// A program that put a reader of its own in front gets every line typed, at the prompt and at a question, also
+    /// when the rich screen switches the output's encoding after it. This one turns a yes into the end of the input,
+    /// and so the call doesn't run.
     /// </summary>
     [TestCase(true)]
     [TestCase(false)]
@@ -213,7 +220,8 @@ public class RichReplyTests
         {
             Assert.That(own!.Lines, Is.EqualTo(new[] { "build it", "y" }));
             Assert.That(own.Encodings, Is.All.EqualTo(written), "the switch came after the reader was in front");
-            Assert.That(program.Output, Does.Contain("? Run DotNetBuild ?").And.Not.Contain("done"));
+            Assert.That(program.Output, Does.Contain("Run DotNetBuild ?").And.Not.Contain("done"));
+            Assert.That(program.Output.Contains("waiting for a yes"), Is.EqualTo(isRich), "in a box on the rich one");
             Assert.That(program.Output.Contains('\u001B'), Is.EqualTo(isRich), "colour on the rich screen alone");
         });
     }

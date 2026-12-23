@@ -151,8 +151,9 @@ reader. So one class, `RichConsole`, holds Spectre's console and hands it to nob
 something with: to write a piece of text and to draw a drawing. Text goes through the same `PlainTextWriter` as the
 plain screen's. A drawing goes through `GuardedDrawing`, which steps in where Spectre is about to write: it writes a
 character that would drive the terminal as its code, leaves a link's address out, and lets nothing else through but a
-colour. The chat draws two things, the box around the name and the table under it, both in `WelcomeCard`. All the rest is
-text. The colours are the few in `ScreenColours`, named for what they mean.
+colour. The chat draws three things: the box around the name and the table under it, both in `WelcomeCard`, and the box
+around a call that waits for your yes, in `QuestionBox`. All the rest is text. The colours are the few in
+`ScreenColours`, named for what they mean.
 
 One thing the guard can't mend. Spectre measures a text before the guard sees it, and it measures a raw control
 character wrong. Such a text can't harm the terminal, but a box can come out too narrow and leave a word out. So text
@@ -193,12 +194,14 @@ result another: a word for how it ended, and usually the first line of what the 
 shares its line with what the model wrote. A status line longer than 160 characters is cut, with `...` at the end. Blank
 lines you type are ignored.
 
-The rich screen says the same, with three differences you'll notice. `Assistant` stands on a row of its own, so an answer
-starts at the left edge. When the model thinks, the chat names what you're reading. And a few words have a colour:
+The rich screen says the same, with four differences you'll notice. `Assistant` stands on a row of its own, so an answer
+starts at the left edge. When the model thinks, the chat names what you're reading. A call that waits for your yes stands
+in a box, which comes further down. And a few words have a colour:
 `You:`, `Assistant` and those names in cyan, `[stopped]` in yellow, an error in red, and in a result only the chat's own
 word for how it ended. That word is red when the call failed, and yellow when it was refused, not run or may have run.
 `done` is cyan and never green, since a tool that failed politely is done too. What the tool said stays grey, so it can't
-borrow the look of a good end. The question about a call has no colour at all, and neither has what you type.
+borrow the look of a good end. A call that waits for you stands in a box with yellow edges, but the call itself has no
+colour, and neither has what you type.
 
 The names are there because grey alone doesn't tell you what the grey is, and a thought is easily read as the answer. So
 `Thinking` stands on a row of its own above every stretch of thinking, and `Answer` above the answer:
@@ -268,8 +271,18 @@ answer was cut short, you see the answer's first line as it is. A call that was 
 keeps the chat's reason and shows none of the answer.
 
 Some calls wait for you. When the host's approval policy asks about a call before it runs, a destructive one by
-default, the reply stops there, and the chat asks you on a line of its own: `? Run Pay amount=5? [y] yes, [a] yes for
-this chat, [n] no:`. Type `y` and it runs this once. Type `a` and it runs, and so does the same tool with exactly the
+default, the reply stops there, and the chat asks you. The plain screen does it on a line of its own: `? Run Pay
+amount=5? [y] yes, [a] yes for this chat, [n] no:`. The rich screen puts the call in a box and asks under it:
+
+```text
+╭───────────────────╮
+│ waiting for a yes │
+│ Run Pay amount=5? │
+╰───────────────────╯
+  Pay? [y] yes, [a] yes for this chat, [n] no:
+```
+
+Type `y` and it runs this once. Type `a` and it runs, and so does the same tool with exactly the
 same arguments for the rest of the chat, without asking again. Type `n` and it doesn't run, its result reads `refused`,
 and the model is told you said no. Capitals and spaces around it don't matter, `yes` and `no` work as well, and so does
 the code's own name for `a`, `ForThisChat`. Anything else, a blank line among them, counts as no, so nothing runs on an
@@ -285,6 +298,27 @@ A line break in a value is written as `\n`, and any character that doesn't show 
 screen or hide a word from you. A quote or a backslash that is really in the text gets a backslash in front of it, which
 is why a Windows path reads `C:\\temp`. The names of the tool and of its values are held to the same rule: one that
 isn't plain letters, digits, dots, dashes and underscores is put in quotes.
+
+The box holds to all of that. A call longer than a row goes on in the next one, cut by `CellRows`, so no space and no
+word is missing however wide the window is. A long call makes a tall box, and its top can scroll off the screen. That's
+why the line under it says the tool's name again. Only there a long name is cut, with `...`, so the three answers fit
+beside it, and the box above still has the name whole. In a window under six cells wide there's no room for edges, and
+you get the call without them. The box is ordinary output: it stays in your scrollback, and nothing is drawn over it.
+
+On the rich screen, only what you type after you could read the question answers it. A chat that is busy doesn't stop you
+from typing, and your keys wait until something reads them. So a `y` you typed for one thing could say yes to another
+that came up in the meantime. Once the box and its line are drawn, and just before the chat reads your answer, `EarlyKeys`
+throws away every key that waits, Enter too. The next question does the same, so a second line typed at the first one
+isn't its answer. Then your program's own reader is asked for one line, as it always is.
+
+A key you type while no question comes isn't lost. It goes to the next `You:`, as it did. And where there's no keyboard
+to ask, or it's gone, nothing is thrown away and the chat reads on. Only the keyboard's own keys are thrown away, so a
+reader of yours that holds lines back looks after those itself. The plain screen throws nothing away: there a `y` typed
+before the question was shown can still answer it.
+
+Text you paste at a question is several lines at once. The first one is your answer, and so a no unless it is exactly one
+of the answers above. If another question follows, the lines that have arrived by then are thrown away. If none does,
+each of them is your next message.
 
 What comes before the question can't hide it either. A terminal takes some characters as commands: one sequence clears
 the screen, another makes everything after it invisible. A file the agent reads could hold them, and so could the
@@ -408,8 +442,10 @@ These are the types involved:
 | `Screens/Plain/GreyText.cs` | Writing in grey, and the colour put back after it; no grey when you asked for no colour |
 | `Screens/Rich/RichScreen.cs` | The screen in colour: each moment, which word gets which colour, where `Thinking` and `Answer` stand, and where a long status goes on |
 | `Screens/Rich/Boxes/WelcomeCard.cs` | The name in its box and the table of what is working |
-| `Screens/Rich/Boxes/RowsBox.cs` | A text in a box with round corners, or without one in a window too narrow for it |
+| `Screens/Rich/Boxes/QuestionBox.cs` | A call that waits for your yes, whole in its box, and the line you answer on |
+| `Screens/Rich/Boxes/RowsBox.cs` | Texts in a box with round corners, or without one in a window too narrow for it |
 | `Screens/Rich/Boxes/CellRows.cs` | A text cut into rows by the cells its letters take, with nothing lost |
+| `Screens/Rich/Live/EarlyKeys.cs` | The keys typed before a question stood there, thrown away; the only file that reads keys |
 | `Screens/Rich/TerminalSettings.cs` | What is set on the terminal while the rich screen is open, colour codes and UTF-8, and put back |
 | `Screens/Rich/ConsoleMode.cs` | The Windows console's mode: remembered, set so colours work, and put back |
 | `Screens/Rich/RichConsole.cs` | The one holder of Spectre's console and of the lock every write takes; it also asks Spectre whether a terminal shows colour |
@@ -421,7 +457,7 @@ These are the types involved:
 | `Text/ShownAnswer.cs` | The one line of a tool's answer a result shows, with text from outside after its label |
 | `Text/VisibleText.cs` | A text with a code for each character that doesn't show: in quotes for the question, line by line for the opening |
 | `Messages/CliUserText.cs` | The screen's words: the banner, the prompts, the names above the thinking and the answer, the status lines, the question about a call (ADR 0009) |
-| `Messages/Holes/` | The records that fill those words' holes: an error's reason, a tool call and how it ended, a line of outside text, a call asked about, a program's name (ADR 0119) |
+| `Messages/Holes/` | The records that fill those words' holes: an error's reason, a tool call and how it ended, a line of outside text, a call asked about, the tool your answer is about, a program's name (ADR 0119) |
 | `LouisAgent.Cli.csproj` | References core, .NET's host and Spectre.Console, keeps the last one from a program's own code, and says the project is a package ([ADR 0130](../adr/0130-the-framework-is-published-as-packages-one-tag-each.md)) |
 
 The package shows four types: `CliHost`, and the three in `Looks/` a program describes itself with. The rest, the
@@ -458,7 +494,7 @@ blank line, a word it doesn't know or a closed input.
 they write to the letter, leaving out core's log lines. `ConsoleUseTests`, in `Rules/`, holds that no file outside
 `Screens/` writes to the console: elsewhere the chat may only read its input and take Ctrl+C. It also lists every file
 that touches the console with what it touches there. `RichScreen` isn't on that list, so it can't write around its
-guard, and no file at all reads keys past your program's reader. `GreyTextTests`, in `Screens/`, holds that the grey is
+guard. `EarlyKeys` alone may read keys, and the test finds any other file that goes past your program's reader. `GreyTextTests`, in `Screens/`, holds that the grey is
 put back when a write fails, and that there is none when you asked for no colour.
 
 `ScreenChoiceTests`, beside it, is the table of when you get which screen. Three more, in `Screens/Rich/`, are the rich
@@ -470,6 +506,13 @@ starts like the chat's own. `ScreenClosingTests` holds that the terminal is put 
 `exit`, at the end of the input, when the chat never opens, and at Ctrl+C. It also closes the screen twice, and after a
 write that failed. The console's real mode only a Windows console has, so there the test holds the sum alone, and a
 person looks at the rest.
+
+Two hold the rich question. `QuestionBoxTests`, in `Boxes/`, asks about 300 spaces and a last word, Japanese, emoji and
+one word with no end, at three widths, and holds that the rows in the box are the call again and its edges stand straight.
+It also asks in windows from one to nine cells wide. `EarlyKeysTests`, in `Live/`, types on a `FakeKeyboard`: before a
+question, while its box is being drawn, after a first answer, and when no question comes. The fake terminal notes what
+stood on the screen at each key and each read, so the test holds the order too: the box, the keys thrown away, and one
+line asked of the program's reader.
 
 `ReplyHeadingTests`, beside them, holds where `Thinking` and `Answer` stand. It plays replies that think, call and answer
 in several orders, cuts them into small and blank pieces, stops one half way through a thought, and holds that a name the
@@ -493,7 +536,7 @@ holds that a call you refused, or one that never ran, shows none of it.
 
 A test can't press Ctrl+C, so what the key does is a method of `ConsoleChat`, `OnCtrlC`, which the handler calls and a
 test calls too. It stops the reply with another, `TryStopReply`, and `UnfinishedAnswersTests` uses that one to stop a
-reply at its second question, and holds that nothing is paid then or on the next message. `QuestionTextTests` holds what
+reply at its second question, and holds that nothing is paid then or on the next message, on both screens. `QuestionTextTests` holds what
 the question shows: a long value whole, a code for each kind of character that doesn't show, and, for every character
 there is, a text that reads back as exactly the value.
 
@@ -518,8 +561,9 @@ where the opening stands, and that a script never finds it on stdout. `OneWayInT
 and without named toolsets, is all the library offers a program, and that it shows `CliHost`, the look and no other type.
 
 You can try the chat by hand for free, with no key and no network. `src/tests/hosts/LouisAgent.Cli.TestHost` is a small
-program whose model answers by the last word you type: `pay` makes one call that asks you first, `two` makes two, and
-any other word gets a plain reply. It opens as `Bench`, with a row in green, in yellow and in red. The tool it calls only
+program whose model answers by the last word you type: `pay` makes one call that asks you first, and `two` makes two.
+`long` asks about a call longer than a row, with 300 spaces and then the words that matter. `think` thinks, asks about a
+call, thinks again and answers. Any other word gets a plain reply that names those four. It opens as `Bench`, with a row in green, in yellow and in red. The tool it calls only
 says it paid. Start it with `dotnet run` from its own folder, where its log and its audit record land in a `logs` folder
 that git ignores. `KeywordModelTests` plays that model and that tool on the chat, so what you see there by hand is the
 chat's doing. The program itself is only started by hand.
@@ -562,7 +606,12 @@ see that note, cut, and no outside text.
 A box and a table are as straight as the terminal lets them be. The chat works out how many cells a letter takes, and a
 terminal that draws an emoji wider or narrower than that shifts an edge. On the plain screen the columns are counted in
 letters, so a Japanese word pushes what follows it out of line. And the rich table needs 14 cells: in a narrower window
-it can leave letters out.
+it can leave letters out. Arabic and Hebrew take the cells the chat counts. The older Windows console joins Arabic letters
+and then draws that row's edge a little to the left. How other terminals draw a box with such text in it isn't known here.
+
+Early keys are thrown away once, just before your answer is read. A long text you paste while the chat is busy can still
+be arriving at that moment. The part that comes later is read as your answer, so it's a no unless its first line is exactly
+one of the answers. Don't paste while a chat that can ask you something is working.
 
 A terminal on Linux or macOS that is set to something other than UTF-8 gets a question mark for each letter its encoding
 doesn't have, the box's corners among them.
@@ -572,8 +621,8 @@ gets only the answer when the model neither thinks nor calls a tool.
 
 The model can still write a line in plain words that looks like the question, since the chat doesn't judge what a
 sentence says. The real question is always the last thing the chat prints before it waits, and your `y` answers only
-that call, so read the question your cursor stands behind. With no real question waiting, a `y` is only your next
-message, and approves nothing.
+that call, so read the question your cursor stands behind. On the rich screen a model can draw a box as well, but never
+one with yellow edges. With no real question waiting, a `y` is only your next message, and approves nothing.
 
 A character that draws nothing, such as a zero-width space, is written as a code in the question but not in a reply,
 an error or a command's reply. So a draft skill that `/skills <Name>` shows you can hold one you don't see.

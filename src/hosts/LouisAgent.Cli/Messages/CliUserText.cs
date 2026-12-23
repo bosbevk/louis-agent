@@ -82,4 +82,14 @@ internal enum CliUserText
     [Description("  ? Run {Name} {Arguments}? [y] yes, [a] yes for this chat, [n] no: ")]
     [Holes(typeof(AskToRunHoles))]
     AskToRun,
+
+    [Description("waiting for a yes")] WaitingForYes,
+
+    [Description("Run {Name} {Arguments}?")]
+    [Holes(typeof(AskToRunHoles))]
+    CallToRun,
+
+    [Description("  {Name}? [y] yes, [a] yes for this chat, [n] no: ")]
+    [Holes(typeof(AnswerKeysHoles))]
+    AnswerKeys,
 }

@@ -65,6 +65,7 @@ public class SpectreMembersTests
         "Panel.set_Border(BoxBorder)",
         "Panel.set_BorderStyle(Style?)",
         "Panel.set_Padding(Padding?)",
+        "Rows..ctor(IRenderable[])",
 
         // The colours, each by its name and never read from a text.
         "Color.get_Green()",
@@ -84,7 +85,7 @@ public class SpectreMembersTests
         "AnsiCapabilities", "AnsiConsole", "AnsiConsoleOutput", "AnsiConsoleSettings", "AnsiSupport", "AnsiWriter",
         "BoxBorder", "Color", "ColorSystem", "ColorSystemSupport", "Decoration", "Grid", "GridColumn", "IAnsiConsole",
         "IAnsiConsoleOutput", "IRenderable", "Link", "Measurement", "Padding", "Panel", "Profile", "ProfileEnrichment",
-        "RenderOptions", "Segment", "Style"
+        "RenderOptions", "Rows", "Segment", "Style"
     ];
 
     /// <summary>

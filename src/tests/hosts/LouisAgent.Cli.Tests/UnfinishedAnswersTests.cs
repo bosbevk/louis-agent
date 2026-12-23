@@ -1,6 +1,9 @@
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Cli.Messages;
+using LouisAgent.Cli.Screens.Rich;
+using LouisAgent.Cli.Screens.Rich.Live;
 using LouisAgent.Cli.Tests.Paying;
+using LouisAgent.Cli.Tests.Terminal;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Approvals;
 using LouisAgent.Core.Config.Limits;
@@ -52,6 +55,35 @@ public class UnfinishedAnswersTests
             Assert.That(tools.Paid, Is.Empty);
             Assert.That(output.ToString(), Does.Contain(MessageText.Format(CliUserText.Stopped)));
             Assert.That(output.ToString(), Does.Contain(Done), "hello has its own reply");
+        });
+    }
+
+    /// <summary>
+    /// The rich screen holds the same: after a yes in the first box and a stop at the second, neither is paid, then or
+    /// with the next message, and both calls come back as not run.
+    /// </summary>
+    [TestCase(null)]
+    [TestCase("y")]
+    public async Task OnTheRichScreen_AYesAndThenAStop_PaysNothing_ThenOrOnTheNextMessage(string? secondRead)
+    {
+        var tools = new PayTools();
+        var terminal = new FakeTerminal(80);
+        var input = new StopAtRead(3, "pay both", "y", secondRead, "hello", "exit");
+        var noKeys = new EarlyKeys(() => false, () => { });
+        var screen = new RichScreen(new RichConsole(terminal, 80), terminal: null, noKeys);
+        var chat = new ConsoleChat(Engine(tools, Paying(5, 7), Says(Done), Says(Done)), screen, input);
+        input.Stop = () => chat.TryStopReply();
+
+        await chat.RunAsync();
+
+        string[] rows = [.. terminal.ReadRows()];
+        Assert.Multiple(() =>
+        {
+            Assert.That(tools.Paid, Is.Empty);
+            Assert.That(rows.Count(row => row.StartsWith("│ waiting for a yes")), Is.EqualTo(2), "both were asked");
+            Assert.That(rows, Does.Contain("[stopped]"));
+            Assert.That(rows.Count(row => row.StartsWith("    not run, Pay amount=")), Is.EqualTo(2));
+            Assert.That(rows, Does.Contain(Done), "hello has its own reply");
         });
     }
 

@@ -155,6 +155,10 @@ Your program may want to see each line before the chat does, to keep a note of w
 your own in front with `Console.SetIn` before you call `RunCliAsync`. Every line comes through it, at `You:` and at a
 question about a call, in the plain chat and in the colour one.
 
+In the colour chat, keys typed before a question stood on the screen are thrown away before your reader is asked, so
+they never reach it. That goes for the keyboard's own keys: a reader of yours that holds lines back looks after those
+itself.
+
 In a program like the one above, add this line before `RunCliAsync`:
 
 ```csharp
@@ -226,19 +230,30 @@ only that an answer came, so a tool that reports an error in its answer reads `d
 
 ## Change the question about a call
 
-The question a person answers with `y`, `a` or `n` is not a status line, and three things about it must stay true.
+The question a person answers with `y`, `a` or `n` is not a status line, and four things about it must stay true.
+
+The plain screen writes it as one line, `CliUserText.AskToRun`. The colour screen draws it with
+`Screens/Rich/Boxes/QuestionBox`: the call in a box with yellow edges, and under it a line that repeats the tool's name,
+cut when it is long. Its words are `WaitingForYes`, `CallToRun` and `AnswerKeys`, so a change of wording usually touches
+both screens.
 
 **It shows the whole call.** A yes counts for what the person saw, so `Text/WholeCallText` never cuts a value, and
 `Text/VisibleText` writes every character that doesn't show as a code. Only the status line is cut. If you change
-either class, `QuestionTextTests` tells you when a value could hide something.
+either class, `QuestionTextTests` tells you when a value could hide something. In colour, the box holds the call whole
+too, cut into rows by `CellRows` with no letter lost, and `QuestionBoxTests` holds that.
 
 **Nothing the chat prints can hide it.** A model or a tool can write characters a terminal obeys, such as the ones that
 clear the screen. They could wipe out the question or draw over it. So in `PlainScreen`, print to stdout through
 `_output`, never `Console.Out`, and in `RichScreen` through `console`. Both send text through a `Text/PlainTextWriter`,
 which writes each of those characters as a code and leaves ordinary text in any language as it is. The colour screen
-gives the question no colour. `ConsoleAsk` shows its question on the same screen. Keep the question on a line of its own
-too, as the end of `TurnPrinter.PrintAsync` does. `ReplyTextTests` holds both for the plain chat, and `RichAttackTests`
-for the colour one.
+gives the call and the answer line no colour; only the box's edges are yellow. `ConsoleAsk` shows its question on the
+same screen. Keep the question on a line of its own too, as the end of `TurnPrinter.PrintAsync` does. `ReplyTextTests`
+holds both for the plain chat, and `RichAttackTests` for the colour one.
+
+**In colour, only what is typed after it answers it.** `RichScreen.ShowQuestion` draws the box and the answer line, and
+then `Screens/Rich/Live/EarlyKeys` throws away every key that waits, Enter too. Only after that is your program's reader
+asked for a line. Keep that order, and keep `EarlyKeys` the only file that reads keys. `EarlyKeysTests` holds the order,
+and `ConsoleUseTests` the one file. The plain screen throws nothing away, so an early `y` can still answer there.
 
 **All the answers count, or none.** `ConsoleAsk.AskEach` asks every question first. Only when each has its answer does
 `ConsoleChat.StreamToConsoleAsync` hand them to the engine. So never record an answer as it is typed: after a stop, or
@@ -272,8 +287,10 @@ The colour screen has tests in `Screens/Rich/`. `RichReplyTests` holds what read
 the terminal is put back, its encoding too. `ScreenChoiceTests`, in `Screens/`, holds which screen you get.
 
 `WelcomeTests`, in `Screens/Rich/`, holds what a chat opens with on both screens, so run it when you change the look.
-`CellRowsTests`, in `Screens/Rich/Boxes/`, holds that a text cut into rows loses no letter. `OneWayInTests` holds what
-the package shows a program, so a new public type or argument changes it too.
+`CellRowsTests`, in `Screens/Rich/Boxes/`, holds that a text cut into rows loses no letter, and `QuestionBoxTests`,
+beside it, that a call reads back whole from its box. `EarlyKeysTests`, in `Screens/Rich/Live/`, holds that only what is
+typed after a question answers it. `OneWayInTests` holds what the package shows a program, so a new public type or
+argument changes it too.
 
 ```bash
 dotnet build louis-agent-solution.sln
@@ -291,8 +308,9 @@ dotnet run
 ```
 
 It opens as `Bench`, with a row in green, one in yellow and one in red, so you can check a look by eye. Its pretend
-model answers by the last word you type. `pay` makes one call that asks you first, `two` makes two, and any other word
-gets a plain reply. The tool only says it paid, and nothing it answers comes from outside, so you won't
+model answers by the last word you type. `pay` makes one call that asks you first, and `two` makes two. `long` asks
+about a call longer than a row, and `think` thinks, asks about a call, thinks again and answers. Any other word gets a
+plain reply that names those four. The tool only says it paid, and nothing it answers comes from outside, so you won't
 see the `outside text:` label here.
 
 No test presses a real Ctrl+C: they call what the key calls, `ConsoleChat.OnCtrlC`, or `TryStopReply`, which it calls
@@ -308,6 +326,7 @@ at `You:` as well, and check your terminal comes back in its own colour.
       `RichConsole`.
 - [ ] Something new that a screen shows is drawn by both screens.
 - [ ] The question still shows every value whole, and a stop at it still runs nothing.
+- [ ] In colour, a key typed before the question still answers nothing.
 
 ---
 [Guides](README.md) · [Docs index](../README.md)

@@ -56,12 +56,14 @@ public class RichAttackTests
             _ => Reply(new TextContent(Done)));
 
         string[] rows = [.. terminal.ReadRows()];
-        int question = Array.FindIndex(rows, row => row.StartsWith("  ? Run Pay amount=5? [y] yes"));
+        int question = Array.IndexOf(rows, "│ waiting for a yes │");
         Assert.Multiple(() =>
         {
-            Assert.That(question, Is.GreaterThan(0), "the real question has a row of its own");
-            Assert.That(rows[Math.Max(question - 1, 0)], Does.StartWith(@"    done: \u001BE  ? Run ReadNote?"));
-            Assert.That(rows.Count(row => row.StartsWith("  ? Run")), Is.EqualTo(1), "no other row asks");
+            Assert.That(question, Is.GreaterThan(1), "the real question has a box of its own");
+            Assert.That(rows[Math.Max(question - 2, 0)], Does.StartWith(@"    done: \u001BE  ? Run ReadNote?"));
+            Assert.That(rows[question + 1], Is.EqualTo("│ Run Pay amount=5? │"));
+            Assert.That(rows.Count(row => row.StartsWith("│ Run")), Is.EqualTo(1), "no other box asks");
+            Assert.That(rows.Any(row => row.StartsWith("  ? Run")), Is.False, "nor does a row");
             Assert.That(tools.Paid, Is.Empty);
         });
     }
@@ -119,11 +121,13 @@ public class RichAttackTests
     }
 
     /// <summary>
-    /// The question is the plain one to the letter, with every character there is in the call, and holds no colour.
+    /// The call in the box is the plain question's to the letter, with every character there is in it, and nothing
+    /// between the edges has a colour. How its spaces read back is held where the box is.
     /// </summary>
     [Test]
     public void TheQuestion_IsThePlainOne_ToTheLetter()
     {
+        const string left = "\u001B[33m│\u001B[0m ", right = " \u001B[33m│\u001B[0m";
         var arguments = new Dictionary<string, object?> { [$"to{Every[..200]}"] = Every, ["amount"] = 5 };
         var asked = new ToolApprovalRequestContent("r1", new FunctionCallContent("c1", "Pay\u001B[2K", arguments));
         var plain = new StringWriter();
@@ -132,7 +136,16 @@ public class RichAttackTests
         new ConsoleAsk(new StringReader("n\n"), plain).Ask(asked);
         new ConsoleAsk(new StringReader("n\n"), Open(rich)).Ask(asked);
 
-        Assert.That(rich.ToString() == plain.ToString(), Is.True, "the same text, and no code beside it");
+        // The answers stand on the last row of both, after the call in plain and under the box here.
+        string whole = plain.ToString()["  ? ".Length..].Split(" [y] yes,")[0];
+        string[] rows = [.. rich.ToString().ReplaceLineEndings("\n").Split('\n').Where(row => row.StartsWith(left))];
+        Assert.Multiple(() =>
+        {
+            Assert.That(rows, Is.Not.Empty.And.All.EndsWith(right));
+            string call = string.Concat(rows.Skip(1).Select(row => row[left.Length..^right.Length]));
+            Assert.That(call.Contains('\u001B'), Is.False, "no code between the edges");
+            Assert.That(call.Replace(" ", "") == whole.Replace(" ", ""), Is.True, "the same letters");
+        });
     }
 
     /// <summary>A tool's status stays one short line, whatever its name, its values or its answer hold.</summary>
@@ -154,7 +167,7 @@ public class RichAttackTests
 
     /// <summary>
     /// However many spaces a tool puts before its words, in a window too narrow for them they never start a row: the
-    /// row goes on further in than any line of the chat's begins. Nothing of them is lost, and a tab counts as its code.
+    /// row goes on further in than any line of the chat's begins. Nothing is lost, and a tab counts as its code.
     /// </summary>
     [Test]
     public void APaddedStatus_CantStartARowLikeTheChats([Values(20, 40, 80)] int width,
@@ -172,7 +185,8 @@ public class RichAttackTests
             string[] rows = [.. terminal.ReadRows().SkipLast(1)];
             string[] later = [.. rows.Skip(1)];
             pretending.AddRange(later.Where(row => !row.StartsWith(further, StringComparison.Ordinal)));
-            string whole = $"{rows[0]}{string.Concat(later.Select(row => row[Math.Min(further.Length, row.Length)..]))}";
+            string rest = string.Concat(later.Select(row => row[Math.Min(further.Length, row.Length)..]));
+            string whole = $"{rows[0]}{rest}";
             if (!whole.EndsWith(said.Replace("\t", @"\t"), StringComparison.Ordinal)) lost.Add(whole);
         }
 

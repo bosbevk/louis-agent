@@ -4,16 +4,23 @@ using Spectre.Console.Rendering;
 namespace LouisAgent.Cli.Screens.Rich.Boxes;
 
 /// <summary>
-/// A text in a box with round corners, no wider than it needs. A window too narrow for the box gets the text alone.
+/// Texts under each other in a box with round corners, no wider than they need. A window too narrow for the box gets
+/// the texts alone.
 /// </summary>
-/// <param name="rows">The text.</param>
-internal sealed class RowsBox(CellRows rows) : IRenderable
+/// <param name="texts">The texts, each starting a row of its own.</param>
+internal sealed class RowsBox(params CellRows[] texts) : IRenderable
 {
-    /// <summary>The edges, the space inside them and one letter of two cells.</summary>
-    private const int Narrowest = 8;
+    /// <summary>The two edges, the space before the text and one letter of two cells.</summary>
+    private const int NarrowestInside = 5;
 
-    /// <summary>The space between the text and the edges.</summary>
-    private static readonly Padding Inside = new(1, 0, 3, 0);
+    /// <summary>The texts as one drawing.</summary>
+    private readonly Rows _rows = new(texts);
+
+    /// <summary>The colour of the edges.</summary>
+    public Style Edge { get; init; } = ScreenColours.Accent;
+
+    /// <summary>The cells between the text and the right edge.</summary>
+    public int SpaceAfter { get; init; } = 3;
 
     /// <inheritdoc/>
     public Measurement Measure(RenderOptions options, int maxWidth) => Fit(maxWidth).Measure(options, maxWidth);
@@ -25,12 +32,12 @@ internal sealed class RowsBox(CellRows rows) : IRenderable
     private IRenderable Fit(int maxWidth)
     {
         // Spectre's box never ends drawing itself when there is no cell left inside its edges.
-        if (maxWidth < Narrowest) return rows;
-        return new Panel(rows)
+        if (maxWidth < NarrowestInside + SpaceAfter) return _rows;
+        return new Panel(_rows)
         {
             Border = BoxBorder.Rounded,
-            BorderStyle = ScreenColours.Accent,
-            Padding = Inside
+            BorderStyle = Edge,
+            Padding = new Padding(1, 0, SpaceAfter, 0)
         };
     }
 }
