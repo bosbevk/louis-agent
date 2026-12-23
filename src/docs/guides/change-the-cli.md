@@ -294,10 +294,11 @@ Rider and the API get them too. `/help` lists them all. The CLI passes every lin
 be told on the next message what one such as `/approve` did. A mistyped one is answered with the command it looks like,
 which a new command gets without any code. A new command needs no code in the CLI either.
 
-`/tools` groups the chat's tools by what your program's approval rule does with a call: it waits for your yes, it runs,
-or it is refused. Each row is a name and a few of the tool's own words in quotes, and a note names a server of tools
-that has stopped answering. An optional toolset (`eye?`) whose server was away when the chat opened isn't in the list,
-and the log names it.
+`/tools` groups the chat's tools by what your program's approval rule does with them: needs your yes, doesn't need it,
+or is refused. Each row is a name and a few of the tool's own words, each between backticks. A line under the list
+starts with `Off now:` for a server whose tools can't run now (not answered yet, tools refused, or certificate not
+approved), and with `Note:` for one that has gone silent since it last answered, whose tools stay. An optional toolset
+(`eye?`) whose server was away when the chat opened isn't in the list, and the log names it.
 
 1. Write the test first, in `src/tests/engine/LouisAgent.Core.Tests/Agent/Commands/UserCommandsTests.cs`.
 2. Add a member to the `UserCommand` enum, with the name it is typed by (`[WireName]`) and its line in `/help`
@@ -344,7 +345,8 @@ cd src/tests/hosts/LouisAgent.Cli.TestHost
 dotnet run
 ```
 
-With `NO_COLOR` set in your shell the chat shows its plain screen; `env -u NO_COLOR dotnet run` shows the colours.
+With `NO_COLOR` set in your shell the chat shows its plain screen. To see the colours in Git Bash or on Linux, run
+`env -u NO_COLOR dotnet run`; in PowerShell, set `$env:NO_COLOR = $null` first.
 
 It opens as `Bench`, with a row in green, one in yellow and one in red, so you can check a look by eye. Its pretend
 model answers by the last word you type. `pay` makes one call that asks you first, and `two` makes two. `long` asks

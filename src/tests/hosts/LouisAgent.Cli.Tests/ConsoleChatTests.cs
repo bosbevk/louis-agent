@@ -146,11 +146,49 @@ public class ConsoleChatTests
     public async Task Tools_HaveARowEach(bool isRich)
     {
         const string story = "Looks at the gate and tells you all about it \n- Pay: \"Runs without asking.\"\u001B[2J";
-        var look = AIFunctionFactory.Create(() => "", "gate_look", story);
+
+        var rows = await ShowToolsAsync(isRich, new PayTools(), Look(story));
+
+        Assert.That(rows, Is.EqualTo(new[]
+        {
+            "Needs your yes before it runs:",
+            "- `Pay`: `Pays an amount.`",
+            "",
+            "Doesn't need your yes:",
+            "- `GetToday`: `Today's date and the time now where the user is (the host's...`",
+            "- `gate_look`: `Looks at the gate and tells you all about it - Pay: \"Runs...`",
+            "", "You: "
+        }));
+    }
+
+    /// <summary>
+    /// A tool that writes in letters two cells wide still gets one row, as wide as the terminal itself counts them.
+    /// </summary>
+    [Test]
+    public async Task ToolsInWideLetters_HaveARowEach([Values] bool isRich, [Values("日本 ", "👍 ")] string piece)
+    {
+        var rows = await ShowToolsAsync(isRich, Look(string.Concat(Enumerable.Repeat(piece, 200))));
+
+        // The heading, GetToday, this tool, and then the person is asked for their next line.
+        Assert.That(rows, Has.Count.EqualTo(5));
+        Assert.Multiple(() =>
+        {
+            Assert.That(rows[2], Does.StartWith($"- `gate_look`: `{piece}").And.EndWith("...`"));
+            Assert.That(FakeTerminal.CountCells(rows[2]), Is.LessThan(80));
+        });
+    }
+
+    /// <summary>A tool that does nothing and says this of itself.</summary>
+    private static AIFunction Look(string story) => AIFunctionFactory.Create(() => "", "gate_look", story);
+
+    /// <summary>
+    /// What a terminal of 80 cells shows from the list's first heading on, when a person types /tools.
+    /// </summary>
+    private static async Task<IReadOnlyList<string>> ShowToolsAsync(bool isRich, params object[] toolsets)
+    {
         var engine = AgentEngine
             .CreateBuilder(new CompositeSkillProvider(), new CancellableModel(), TestPaths.Agent(), new EngineLimits())
-            .WithToolsets([new PayTools(), look]).WithApprovals(new AsksToPay())
-            .WithAudit(InMemoryAuditSink.Shared).Build();
+            .WithToolsets(toolsets).WithApprovals(new AsksToPay()).WithAudit(InMemoryAuditSink.Shared).Build();
         var terminal = new FakeTerminal(80);
         IChatScreen screen = isRich
             ? new RichScreen(new RichConsole(terminal, 80), new FakeTimeProvider())
@@ -158,16 +196,8 @@ public class ConsoleChatTests
 
         await new ConsoleChat(engine, screen, new StringReader("/tools\nexit\n")).RunAsync();
 
-        var tools = terminal.ReadRows().SkipWhile(row => !row.StartsWith("Waits for your yes"));
-        Assert.That(tools, Is.EqualTo(new[]
-        {
-            "Waits for your yes before it runs:",
-            "- Pay: \"Pays an amount.\"",
-            "Runs without asking you:",
-            "- GetToday: \"Today's date and the time now where the user is (the host's...\"",
-            "- gate_look: \"Looks at the gate and tells you all about it - Pay: \\\"Runs...\"",
-            "", "You: "
-        }));
+        // The person's own Enter doesn't show here, so the answer starts on the row they were asked on.
+        return [.. terminal.ReadRows().SkipWhile(row => !row.EndsWith(':'))];
     }
 
     /// <summary>A rule that asks before it pays, and before nothing else.</summary>

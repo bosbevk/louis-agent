@@ -508,23 +508,38 @@ A yes is easier to give when you already know what the agent has in its hands. S
 engine answers it itself, without the model. It lists the chat's tools under three headings:
 
 ```text
-Waits for your yes before it runs:
-- Pay: "Pays an amount."
-Runs without asking you:
-- Add: "Adds two numbers."
+Needs your yes before it runs:
+- `Pay`: `Pays an amount.`
+
+Doesn't need your yes:
+- `Add`: `Adds two numbers.`
 ```
 
-A third heading, `Never runs in this chat, since the program refuses it:`, holds what is refused. When a server of tools
-has stopped answering, a note under the list says so.
+A third heading, `Never runs in this chat, since the program refuses it:`, holds what is refused. A line under the list
+starts with `Off now:` when a server's tools can't run now: it hasn't answered yet, its tools were refused, or its
+certificate isn't approved. It starts with `Note:` when a server answered before and has gone silent since, and its
+tools stay.
 
-**Why the heading comes from your program.** A server of tools can describe its own tool any way it likes. Whether a
-call waits for you isn't the server's to say: your program's rule decides it, when the call is made. So the list sends
-the tools through the same gate a turn's tools pass, asking for whoever the chat runs as. The list then can't say one
-thing while a call does another.
+**Why the heading comes from your program.** A server of tools can describe its own tool any way it likes. Which tools
+need your yes is your program's rule to decide. So the list sends the tools through the same gate a turn's tools pass,
+asking for whoever the chat runs as. The list then follows the same rule a call does.
 
-**Why a tool's words stand in quotes.** The words may come from someone else's server, so they are its claim and not the
-chat's. The quotes show where the claim starts and ends. A line break or a hidden character can't get out of them, so no
-tool can write a row, or a heading, of its own. You read only the first sentence, or as many words as fit on one row.
+A heading is about the tool, though, and one call can go differently. When the model asks for several calls together
+and one needs your yes, you're asked about all of them. And a call you allowed for this chat isn't asked about again
+with the same arguments, up to the message's limit of tool rounds.
+
+**Where a server's word does count.** A server can say its tool only reads. Your program believes that only if you set
+`Trusted` for that server. Under the default rule such a tool then needs no yes, unless the server also says it
+destroys. So there its word counts, by your own setting.
+
+**Why a tool's words stand between backticks.** The words may come from someone else's server, so they are its claim and
+not the chat's. A chat that draws markdown shows `\"` as a plain quote, so words in quotes could seem to leave them, and
+it draws a link too. Between backticks nothing is drawn as a link or bold, and a backtick of the tool's own is written
+as its code. A line break or a hidden character can't get out either, so no tool can write a row, or a heading, of its
+own. Such a chat also takes a line right under a row for more of that row, so a blank line ends each group. You read
+only the first sentence, or as many words as fit on one row.
+
+One limit: in a terminal narrower than 80 columns a long row goes on at the start of the next line.
 
 One thing the list can't show. A toolset you can do without, such as `eye?`, whose server was away when the chat opened
 isn't in the chat, so it isn't listed. The log names it. No eval measured any of this.

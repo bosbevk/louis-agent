@@ -76,7 +76,8 @@ public class AgentEngineToolSearchTests
 
         string? reply = await engine.HandleUserCommandAsync("/tools", chat: engine.StartConversation());
 
-        var listed = (reply ?? "").Split('\n').Where(row => row.StartsWith("- ")).Select(row => row[2..].Split(':')[0]);
+        // A row opens with the name between backticks.
+        var listed = (reply ?? "").Split('\n').Where(row => row.StartsWith("- `")).Select(row => row.Split('`')[1]);
         Assert.Multiple(() =>
         {
             Assert.That(search.Deferred(), Is.Not.Empty);

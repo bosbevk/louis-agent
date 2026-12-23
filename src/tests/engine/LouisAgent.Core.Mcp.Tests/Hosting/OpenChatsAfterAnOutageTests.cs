@@ -143,10 +143,31 @@ public class OpenChatsAfterAnOutageTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(before, Does.Contain("- gate_look").And.Not.Contain("Note:"));
-            Assert.That(away, Does.Contain("- gate_look"));
-            Assert.That(away, Does.Match("\nNote: The server gate hasn't answered since .*Its tools stay"));
+            Assert.That(before, Does.Contain("- `gate_look`").And.Not.Contain("Note:"));
+            Assert.That(away, Does.Contain("- `gate_look`"));
+            Assert.That(away, Does.Match("\n\nNote: The server gate hasn't answered since .*Its tools stay"));
             Assert.That(back, Is.EqualTo(before));
+        });
+    }
+
+    /// <summary>
+    /// When the server comes back with another list the open chat still has its tool, so /tools lists it, and says that
+    /// the server's tools are off.
+    /// </summary>
+    [Test]
+    public async Task TheListOfTools_SaysAServerIsOff_WhenItsToolsChanged()
+    {
+        var engine = _host.Context.Engines.GetOrCreate(["gate"]);
+        await LoseItAsync();
+        await ComeBackDestroyingAsync();
+        AssertNotRun();
+
+        string? list = await engine.HandleUserCommandAsync("/tools");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(list, Does.Contain("- `gate_look`").And.Not.Contain("Note:"));
+            Assert.That(list, Does.Match("\n\nOff now: .*gate"));
         });
     }
 
@@ -175,7 +196,9 @@ public class OpenChatsAfterAnOutageTests
         await _gate.StartAgainAsync();
     }
 
-    /// <summary>A call of the open chat ends as one that wasn't sent, since the tools aren't the accepted ones.</summary>
+    /// <summary>
+    /// A call of the open chat ends as one that wasn't sent, since the tools aren't the accepted ones.
+    /// </summary>
     private void AssertNotRun() => Assert.That(async () => await _look.InvokeAsync(),
         Throws.TypeOf<EffectNotAppliedException>().With.Message.Contains("no longer the ones a person accepted"));
 

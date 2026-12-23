@@ -115,7 +115,7 @@ public class UserCommandsTests
     [Test]
     public async Task Tools_ListsTheChatsTools() =>
         Assert.That(await CommandsWithNoOwner().HandleAsync("  /TOOLS  ", sessionUsage: null),
-            Is.EqualTo("Runs without asking you:\n- Look"));
+            Is.EqualTo("Doesn't need your yes:\n- `Look`"));
 
     /// <summary>/approve or /reject of a name no draft has says so, and where the drafts are listed.</summary>
     [TestCase("/approve line-count 4c0e81fb")]

@@ -1,3 +1,4 @@
+using LouisAgent.Abstractions.Packs.Toolsets;
 using LouisAgent.Core.Llm.ToolChoice;
 using LouisAgent.Core.Agent.Approvals;
 using LouisAgent.Core.Audit.Sinks;
@@ -92,7 +93,7 @@ internal sealed record AgentEngineParts(EngineLimits Limits)
     /// What the engine's toolsets say about themselves at the time, such as a server that stopped answering; none when
     /// nobody asks them.
     /// </summary>
-    public Func<IReadOnlyList<string>>? ToolsetNotes { get; init; }
+    public Func<IReadOnlyList<ToolsetReason>>? ToolsetNotes { get; init; }
 
     /// <summary>
     /// The host's rule for which tools run, are asked about first or are refused; none runs every tool, as an engine

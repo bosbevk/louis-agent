@@ -142,10 +142,10 @@ public enum UserText
     [Description("No skills are approved yet.")]
     NoApprovedSkills,
 
-    [Description("Waits for your yes before it runs:")]
+    [Description("Needs your yes before it runs:")]
     ToolsThatWaitHeading,
 
-    [Description("Runs without asking you:")]
+    [Description("Doesn't need your yes:")]
     ToolsThatRunHeading,
 
     [Description("Never runs in this chat, since the program refuses it:")]
@@ -165,4 +165,8 @@ public enum UserText
     [Description("Note: {Note}.")]
     [Holes(typeof(ToolsetNoteHoles))]
     ToolsetNote,
+
+    [Description("Off now: {Note}.")]
+    [Holes(typeof(ToolsetOffHoles))]
+    ToolsetOff,
 }

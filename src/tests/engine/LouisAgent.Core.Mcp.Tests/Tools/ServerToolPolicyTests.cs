@@ -155,9 +155,9 @@ public class ServerToolPolicyTests
     /// /tools puts a trusted server's tool under what the host's policy says of it, also when the server's own hints
     /// say the opposite.
     /// </summary>
-    [TestCase(true, false, ToolApproval.Ask, "Waits for your yes before it runs:",
+    [TestCase(true, false, ToolApproval.Ask, "Needs your yes before it runs:",
         TestName = "AReadThePolicyAsksAbout_IsListedAsWaiting")]
-    [TestCase(false, true, ToolApproval.Run, "Runs without asking you:",
+    [TestCase(false, true, ToolApproval.Run, "Doesn't need your yes:",
         TestName = "ADestroyingToolThePolicyRuns_IsListedAsRunning")]
     public async Task TheListOfTools_FollowsThePolicy(bool reads, bool destroys, ToolApproval said, string heading)
     {
@@ -173,8 +173,8 @@ public class ServerToolPolicyTests
         string[] rows = (list ?? "").Split('\n');
         Assert.Multiple(() =>
         {
-            Assert.That(rows, Has.One.EqualTo("- gate_turn"));
-            Assert.That(rows.TakeWhile(row => row != "- gate_turn").Last(row => !row.StartsWith("- ")),
+            Assert.That(rows, Has.One.EqualTo("- `gate_turn`"));
+            Assert.That(rows.TakeWhile(row => row != "- `gate_turn`").LastOrDefault(row => !row.StartsWith("- ")),
                 Is.EqualTo(heading));
         });
     }

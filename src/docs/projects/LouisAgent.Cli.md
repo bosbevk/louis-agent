@@ -510,10 +510,24 @@ own, which the chat hands to core with the command: `exit` ends the chat, and Ct
 none is running. `/usage` gives you the session's tokens and cost, split by purpose.
 
 `/tools` lists what the agent in front of you can do. Each tool has a row with its name and a few words of its own, and
-it stands under what your program does with a call to it: it waits for your yes, it runs without asking, or it never
-runs since the program refuses it. When a server of tools has stopped answering, a note under the list says so and since
-when. The words in quotes are the tool's, and with a tool of someone else's server they're that server's claim about it.
-The headings are your program's own rule. A row is made for a window of 80 columns, so a narrower one breaks it in two.
+it stands under what your program's rule says of it:
+
+```
+Needs your yes before it runs:
+- `Pay`: `Pays an amount.`
+
+Doesn't need your yes:
+- `Look`: `Looks around.`
+```
+
+A third heading holds the tools that never run here, since the program refuses them. The headings are your program's
+own rule. What stands between backticks is the tool's, and with a tool of someone else's server it's that server's claim
+about it. When the agent asks for several calls at once and one needs your yes, you are asked about all of them. A call
+you allowed for this chat isn't asked about again when it comes with the same arguments.
+
+A server of tools can have something to say too, and it stands under the list, a blank line above it. `Note:` opens what
+you may want to know, such as a server that has stopped answering, with the time since when. `Off now:` says that a
+server's tools are off for now, and why. A row is made for a window of 80 columns, so a narrower one breaks it in two.
 
 A mistyped command stops here too. Type `/usgae` and you read `I don't know /usgae, did you mean /usage?`, and the
 command it names isn't run. A word that is near no command, such as `/foo`, gets
