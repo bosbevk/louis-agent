@@ -436,7 +436,16 @@ console it can't use fail the job rather than skip the test.
 The CLI's chat has tests of its own, in `LouisAgent.Cli.Tests`. `ConsoleChat` reads and writes through a reader and a
 writer, the console's unless a test hands its own, so `ConsoleChatTests` can hold what it does with the host's stop:
 a chat whose host is already stopping ends before its first prompt, a stop between turns ends it before the next line
-is read, and a single prompt the stop cancels ends said as stopped, never on the error path that ends the process.
+is read, and a single prompt the stop cancels ends said as stopped, never on the error path that ends the process. It
+also holds that a chat takes its handler off Ctrl+C however it ends. .NET doesn't show who listens to that key, but it
+keeps every listener in memory, so the test lets the chat go, collects the garbage, and looks whether the chat is still
+there.
+
+`RunningReplyTests`, in `Replies/`, holds what happens when a stop and the end of a reply come together. It leaves none
+of that to luck. It takes hold of the reply while the model answers and stops it only once the reply has ended, or
+stops it from the very write that puts the last word on the screen. Either way the stop breaks nothing. The late one says
+it stopped nothing, and after the other the chat shows `[stopped]`. It also holds that what a stop sets off never runs
+inside the Ctrl+C handler.
 
 What the chat writes is pinned to the letter. `TranscriptTests`, in `Replies/`, plays one long scripted chat and one
 single prompt and compares everything on stdout and stderr, leaving out core's own log lines, so code can move inside
@@ -451,10 +460,10 @@ The chat in colour is held beside it. `ScreenChoiceTests` is the table of when a
 text. In `Screens/Rich/`, `RichReplyTests` attacks every way a text can reach a screen, by a list it compares with
 the screen's own interface, so a new way can't be forgotten. `RichAttackTests` plays the plain chat's hostile texts again
 in colour, and pads a tool's status with every number of spaces there is room for, so no row of it can pass for a line of
-the chat's. `ScreenClosingTests` holds that the terminal is put back when the chat ends, its encoding too, and at Ctrl+C
-as well. `ReplyHeadingTests` holds that a reply that thinks has `Thinking` and `Answer` above the right words, however its
-text is cut into pieces, and that a reply that doesn't has neither. `WelcomeTests` holds what a chat opens with on both
-screens, under a program's own name or the chat's, in any window from one cell wide. `CellRowsTests`, in `Boxes/`, holds
+the chat's. `ScreenClosingTests` holds that the terminal is put back when the chat ends and before its host stops, its
+encoding too, and at Ctrl+C as well. `ReplyHeadingTests` holds that a reply that thinks has `Thinking` and `Answer` above
+the right words, however its text is cut into pieces, and that a reply that doesn't has neither. `WelcomeTests` holds what
+a chat opens with on both screens, under a program's own name or the chat's, in any window from one cell wide. `CellRowsTests`, in `Boxes/`, holds
 that a text cut into rows is the same text when you put the rows after each other. `QuestionBoxTests`, beside it, holds
 the same for a call that waits for a yes, read back out of its box. Those that swap the test run's own console run alone.
 

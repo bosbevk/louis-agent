@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Cli.Messages;
 using LouisAgent.Core.Config.Limits;
@@ -81,6 +82,44 @@ public class ConsoleChatTests
         Assert.That(output.ToString(), Does.Contain(MessageText.Format(CliUserText.Stopped)));
     }
 
+    /// <summary>
+    /// However a chat ends, it takes its handler off Ctrl+C, so the next chat of the program has the key to itself.
+    /// </summary>
+    [TestCase("hello\nexit\n", false, TestName = "Ctrl+C is let go: the person leaves")]
+    [TestCase("hello\n", false, TestName = "Ctrl+C is let go: the input ends")]
+    [TestCase("", true, TestName = "Ctrl+C is let go: the host is stopping")]
+    [TestCase(null, false, TestName = "Ctrl+C is let go: the chat fails")]
+    public void HoweverAChatEnds_ItLetsGoOfCtrlC(string? typed, bool hostStops)
+    {
+        var chat = RunToItsEnd(typed is null ? new BrokenReader() : new StringReader(typed), hostStops);
+
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+        GC.Collect();
+
+        Assert.That(chat.IsAlive, Is.False, "the console still holds the chat that ended");
+    }
+
+    /// <summary>
+    /// Runs a chat to its end and hands back only a weak hold on it, so what still keeps it is what it left behind. It
+    /// has a frame of its own, or this test's would keep the chat too.
+    /// </summary>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static WeakReference RunToItsEnd(TextReader input, bool hostStops)
+    {
+        var chat = new ConsoleChat(Engine(), input, new StringWriter());
+        try
+        {
+            chat.RunAsync(new CancellationToken(hostStops)).GetAwaiter().GetResult();
+        }
+        catch (IOException)
+        {
+            // The chat whose input broke ends on that error.
+        }
+
+        return new WeakReference(chat);
+    }
+
     /// <summary>An engine on a model that honours its cancellation, as a real one's client does.</summary>
     private static AgentEngine Engine() =>
         AgentEngine.CreateBuilder(new CompositeSkillProvider(), new CancellableModel(), TestPaths.Agent(),
@@ -117,6 +156,13 @@ public class ConsoleChatTests
         public void Dispose()
         {
         }
+    }
+
+    /// <summary>An input that can't be read.</summary>
+    private sealed class BrokenReader : TextReader
+    {
+        /// <inheritdoc/>
+        public override string? ReadLine() => throw new IOException("gone");
     }
 
     /// <summary>Hands out lines, and cancels the stop once the first one has been read.</summary>

@@ -51,19 +51,17 @@ internal sealed class ConsoleChat(AgentEngine engine, IChatScreen screen, TextRe
     /// <summary>What became of each call, kept across replies, since a stop carries some into the next one.</summary>
     private readonly CallStates _calls = new();
 
-    /// <summary>What stops the reply in progress; none between replies.</summary>
-    private CancellationTokenSource? _reply;
+    /// <summary>The reply in progress; none between replies.</summary>
+    private volatile RunningReply? _reply;
 
     /// <summary>The person left with Ctrl+C, so a line that still comes in is no message.</summary>
     private volatile bool _isLeft;
 
+    /// <summary>The reply Ctrl+C would stop now; none between replies.</summary>
+    internal RunningReply? Reply => _reply;
+
     /// <summary>Stops the reply in progress, as Ctrl+C does, if there is one.</summary>
-    internal bool TryStopReply()
-    {
-        if (Volatile.Read(ref _reply) is not { } active) return false;
-        active.Cancel();
-        return true;
-    }
+    internal bool TryStopReply() => Reply is { } reply && reply.TryStop();
 
     /// <summary>
     /// Stops the reply in progress and lets the program go on. With none in progress the program ends, and nothing
@@ -84,6 +82,28 @@ internal sealed class ConsoleChat(AgentEngine engine, IChatScreen screen, TextRe
     /// </summary>
     public async Task RunAsync(CancellationToken stopping = default)
     {
+        // The console keeps a handler for as long as the program runs, so the chat takes its own off again. The screen
+        // is closed first: without the handler, a Ctrl+C while the host stops would leave the terminal as it is.
+        Console.CancelKeyPress += OnCancelKeyPress;
+        try
+        {
+            using (screen) await ChatAsync(stopping);
+        }
+        finally
+        {
+            Console.CancelKeyPress -= OnCancelKeyPress;
+        }
+    }
+
+    /// <summary>Ctrl+C was pressed: the program goes on when there was a reply to stop, and else it ends as usual.</summary>
+    private void OnCancelKeyPress(object? sender, ConsoleCancelEventArgs e)
+    {
+        if (OnCtrlC()) e.Cancel = true;
+    }
+
+    /// <summary>Asks for a message and shows its reply, until the chat ends.</summary>
+    private async Task ChatAsync(CancellationToken stopping)
+    {
         // Every turn and every answer typed here is the person's at this machine.
         using var principal = TurnPrincipal.Use(TurnPrincipal.ForThisMachine());
         var conversation = engine.StartConversation();
@@ -91,12 +111,6 @@ internal sealed class ConsoleChat(AgentEngine engine, IChatScreen screen, TextRe
         string session = $"{Host}_{Guid.NewGuid():N}";
         int turns = 0;
         var sessionUsage = new UsageSession(engine.Display);
-
-        // Ctrl+C stops the reply in progress; with no reply running it exits as usual.
-        Console.CancelKeyPress += (_, e) =>
-        {
-            if (OnCtrlC()) e.Cancel = true;
-        };
 
         screen.ShowWelcome(Look, Opening);
 
@@ -126,14 +140,12 @@ internal sealed class ConsoleChat(AgentEngine engine, IChatScreen screen, TextRe
             }
 
             // Cancelled by Ctrl+C, or by the host stopping.
-            using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(stopping);
-            Volatile.Write(ref _reply, cancellation);
+            await using var reply = new RunningReply(stopping);
+            _reply = reply;
             using var usage = UsageScope.Begin(host: Host, session: session, turn: ++turns);
             try
             {
-                screen.StartReply();
-                await StreamToConsoleAsync(conversation, userInput, cancellation.Token);
-                screen.EndReply();
+                await ShowReplyAsync(conversation, userInput, reply);
             }
             catch (OperationCanceledException)
             {
@@ -146,11 +158,30 @@ internal sealed class ConsoleChat(AgentEngine engine, IChatScreen screen, TextRe
             }
             finally
             {
-                Volatile.Write(ref _reply, null);
+                _reply = null;
                 // After a stopped or failed reply too: what its requests used was still charged.
                 if (sessionUsage.EndTurn(usage.Records) is { } line) screen.ShowUsage(line);
             }
         }
+    }
+
+    /// <summary>Shows one reply from its name to its last line; one that was stopped before it ended throws.</summary>
+    private async Task ShowReplyAsync(Conversation conversation, string userInput, RunningReply reply)
+    {
+        screen.StartReply();
+        try
+        {
+            await StreamToConsoleAsync(conversation, userInput, reply.Token);
+        }
+        finally
+        {
+            // Whichever way it ended: from here on there is nothing left to stop.
+            reply.End();
+        }
+
+        // Every word may be there already, but whoever stopped it in time was told that it stopped.
+        reply.Token.ThrowIfCancellationRequested();
+        screen.EndReply();
     }
 
     /// <summary>

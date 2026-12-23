@@ -345,10 +345,22 @@ approved the same way whichever host you use.
 `exit`, or reaching the end of the input, quits too. A reply that fails shows its error, and the chat carries on. A
 single prompt that fails prints its error and exits with code 1, so a script can tell.
 
+What if you press Ctrl+C at the very moment a reply ends? Then one of the two comes first, and that one counts. Press
+before the end, and you see `[stopped]`, even when the last word is already there, or the error if the reply was just
+failing. Press after it, and there was nothing left to stop, so it counts as Ctrl+C at `You:` and the program ends.
+`RunningReply` settles which came first, under a lock it holds only for that. What a stop sets off, such as closing the
+connection to the model, runs on another thread. So the Ctrl+C handler never waits for the chat, and the chat never waits
+for the handler. The chat does wait until everything that listens for the stop has been told, and only then lets the
+reply go.
+
+.NET has one list of Ctrl+C handlers for the whole program, so the chat takes its own off when it ends, also when it
+ends on an error. A second chat in the same program then has the key to itself.
+
 The rich screen gives your terminal back as it was: its colour, and on Windows the console's mode and the encoding of its
-output. Usually that happens
-when the chat ends. But Ctrl+C at `You:` ends the program before anything after the chat can run, so there the Ctrl+C
-handler closes the screen itself. Closing it twice does no harm, and neither does closing it on a terminal that's gone.
+output. The chat does that as it ends, before its handler comes off and before the host stops, so a Ctrl+C while the host
+is still stopping finds the terminal in order. Ctrl+C at `You:` ends the program before the chat gets that far, so there
+the handler closes the screen itself. `RunCliAsync` closes it once more at the very end, which covers a chat that never
+opened. Closing it twice does no harm, and neither does closing it on a terminal that's gone.
 
 A stop also counts while the chat is asking you about a call. Whatever you answered before it counts for nothing: no
 call that reply was waiting on runs, then or with your next message. When you type that message, the engine tells the
@@ -429,6 +441,7 @@ These are the types involved:
 | `ConsoleAsk.cs` | The calls put to you one after the other, and the lines you type read as answers, all of them or none |
 | `ConsoleAnswer.cs` | The three letters you can answer with, `y`, `a` and `n` (ADR 0024) |
 | `Replies/TurnPrinter.cs` | One reply walked piece by piece: what to show, where a line breaks, and which calls it ended waiting on |
+| `Replies/RunningReply.cs` | One reply while it runs: what stops it, and whether a stop came before its end |
 | `Replies/CallStates.cs` | What became of each call, matched by its id and kept for the whole chat |
 | `Replies/EndedCall.cs` | A call that ended: its outcome, and which call it was when several were open |
 | `Screens/IChatScreen.cs` | What a screen can be told |
@@ -503,9 +516,9 @@ chat's. `RichReplyTests` hands a hostile text to a screen in every way there is,
 has none, and that a program's own reader gets every line. `RichAttackTests` plays the plain chat's attacks again on the
 rich one, and pads a status with every number of spaces there is room for, at three widths, to hold that no row of it ever
 starts like the chat's own. `ScreenClosingTests` holds that the terminal is put back, its colour and its encoding: at
-`exit`, at the end of the input, when the chat never opens, and at Ctrl+C. It also closes the screen twice, and after a
-write that failed. The console's real mode only a Windows console has, so there the test holds the sum alone, and a
-person looks at the rest.
+`exit`, at the end of the input, when the chat never opens, and at Ctrl+C, and that a chat does it before its host stops.
+It also closes the screen twice, and after a write that failed. The console's real mode only a Windows console has, so
+there the test holds the sum alone, and a person looks at the rest.
 
 Two hold the rich question. `QuestionBoxTests`, in `Boxes/`, asks about 300 spaces and a last word, Japanese, emoji and
 one word with no end, at three widths, and holds that the rows in the box are the call again and its edges stand straight.
@@ -536,7 +549,9 @@ holds that a call you refused, or one that never ran, shows none of it.
 
 A test can't press Ctrl+C, so what the key does is a method of `ConsoleChat`, `OnCtrlC`, which the handler calls and a
 test calls too. It stops the reply with another, `TryStopReply`, and `UnfinishedAnswersTests` uses that one to stop a
-reply at its second question, and holds that nothing is paid then or on the next message, on both screens. `QuestionTextTests` holds what
+reply at its second question, and holds that nothing is paid then or on the next message, on both screens.
+`RunningReplyTests`, in the tests' `Replies/` folder, brings a stop and the end of a reply together in both orders, and
+`ConsoleChatTests` holds that a chat takes its handler off however it ends. `QuestionTextTests` holds what
 the question shows: a long value whole, a code for each kind of character that doesn't show, and, for every character
 there is, a text that reads back as exactly the value.
 

@@ -121,20 +121,25 @@ public class ScreenClosingTests
         var written = new StringWriter();
         var terminal = new CountedTerminal();
         bool goesOn = false;
+        int? putBack = null;
         var model = new FakeChatClient(_ =>
         {
             goesOn = chat!.OnCtrlC();
             throw new OperationCanceledException();
+        }, _ =>
+        {
+            putBack = terminal.TimesPutBack;
+            return new ChatResponse(new ChatMessage(ChatRole.Assistant, "Melktert"));
         });
-        chat = new ConsoleChat(Engine(model), Open(written, terminal), new StringReader("hello\nexit\n"));
+        chat = new ConsoleChat(Engine(model), Open(written, terminal), new StringReader("hello\nagain\nexit\n"));
 
         await chat.RunAsync();
 
         Assert.Multiple(() =>
         {
             Assert.That(goesOn, Is.True);
-            Assert.That(terminal.TimesPutBack, Is.Zero);
-            Assert.That(written.ToString(), Does.Contain("[stopped]"));
+            Assert.That(putBack, Is.Zero, "still open while the next message has its reply");
+            Assert.That(written.ToString(), Does.Contain("[stopped]").And.Contain("Melktert"));
         });
     }
 
@@ -170,6 +175,26 @@ public class ScreenClosingTests
             Assert.That(program.Output, Does.EndWith(end));
             Assert.That(Console.OutputEncoding, Is.EqualTo(Encoding.Latin1));
         });
+    }
+
+    /// <summary>
+    /// The chat gives the terminal back as it ends, before its host stops: a Ctrl+C while the host is still busy
+    /// stopping ends the program, and nothing would put the terminal back after that.
+    /// </summary>
+    [Test]
+    public async Task AChatThatEnds_PutsTheTerminalBack_BeforeItsHostStops()
+    {
+        var program = new TerminalProgram("exit");
+        string stopping = "";
+
+        await program.RunAsync(host =>
+        {
+            host.Services.GetRequiredService<IHostApplicationLifetime>().ApplicationStopping
+                .Register(() => stopping = Console.OutputEncoding.WebName);
+            return CliHost.RunCliAsync(host, [], [], opening: null, look: null, Terminals.Rich);
+        });
+
+        Assert.That(stopping, Is.EqualTo(Encoding.Latin1.WebName));
     }
 
     /// <summary>A colour that is still on is turned off, and nothing is written once the screen is closed.</summary>
