@@ -1,7 +1,7 @@
 {
   "kind": "classes",
   "title": "LouisAgent.Cli: the interface design",
-  "caption": "Its main types: the run your program calls on the host it built, the chat that reads a line and streams the engine's answer, the writer all of that is printed through, and the question it puts to you about a call that waits.",
+  "caption": "Its main types: the run your program calls on the host it built, the chat that decides what happens, the screen it tells and the writer that screen prints through, and the question about a call that waits.",
   "classes": {
     "types": [
       {
@@ -31,6 +31,29 @@
           "+AskEach(requests) answers, all or none",
           "+Ask(request) one answer, or none"
         ]
+      },
+      {
+        "id": "printer",
+        "name": "TurnPrinter",
+        "kind": "one reply, piece by piece",
+        "members": [
+          "+PrintAsync(turn) the calls that wait"
+        ]
+      },
+      {
+        "id": "screen",
+        "name": "IChatScreen",
+        "kind": "interface, what a screen is told",
+        "members": [
+          "+ShowAnswer(text)",
+          "+ShowQuestion(call)",
+          "and the other moments"
+        ]
+      },
+      {
+        "id": "plain",
+        "name": "PlainScreen",
+        "kind": "plain text and one grey"
       },
       {
         "id": "writer",
@@ -107,6 +130,28 @@
       },
       {
         "from": "chat",
+        "to": "printer",
+        "kind": "creates",
+        "word": "a reply"
+      },
+      {
+        "from": "chat",
+        "to": "screen",
+        "kind": "holds",
+        "word": "tells"
+      },
+      {
+        "from": "printer",
+        "to": "screen",
+        "kind": "uses"
+      },
+      {
+        "from": "plain",
+        "to": "screen",
+        "kind": "implements"
+      },
+      {
+        "from": "plain",
         "to": "writer",
         "kind": "holds",
         "word": "prints through"

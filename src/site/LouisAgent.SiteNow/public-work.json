@@ -1,5 +1,12 @@
 [
   {
+    "Id": "CL72",
+    "Name": "CL72 · A fancier terminal chat",
+    "Status": "In progress",
+    "Kind": "Cleanup",
+    "Detail": "The chat in the terminal is getting a new look: the program's own name at the top, a sign that it is busy, a box around any question it asks, and a clear word on how each action ended. First its insides are tidied, so the new look has somewhere to go."
+  },
+  {
     "Id": "FX442",
     "Name": "FX442 · A badly written skill can't stop the agent",
     "Status": "Done",

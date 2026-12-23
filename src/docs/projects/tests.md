@@ -436,6 +436,12 @@ writer, the console's unless a test hands its own, so `ConsoleChatTests` can hol
 a chat whose host is already stopping ends before its first prompt, a stop between turns ends it before the next line
 is read, and a single prompt the stop cancels ends said as stopped, never on the error path that ends the process.
 
+What the chat writes is pinned to the letter. `TranscriptTests`, in `Replies/`, plays one long scripted chat and one
+single prompt and compares everything on stdout and stderr, leaving out core's own log lines, so code can move inside
+the chat without changing a character of what you read. `ConsoleUseTests`, in `Rules/`, reads the chat's source and
+fails when a file outside `Screens/` names the console for anything but the input or Ctrl+C. `GreyTextTests`, in
+`Screens/`, holds that the plain screen's grey is put back even when a write fails.
+
 ### 12. The evals' tests
 
 `LouisAgent.Evals.Tests` holds the evals' unit tests, over transcripts written by hand and a fake judge's model.

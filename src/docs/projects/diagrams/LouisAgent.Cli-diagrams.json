@@ -1,8 +1,8 @@
 {
   "kind": "flow",
   "type": "component",
-  "caption": "The host is one small call on top of core: all the agent's work is in the engine, and ConsoleChat only draws it.",
-  "title": "The terminal host: from your program through ConsoleChat to the engine and the output",
+  "caption": "The host is one small call on top of core: all the agent's work is in the engine, ConsoleChat decides what happens, and the screen draws it.",
+  "title": "The terminal host: from your program through ConsoleChat to the engine and the screen",
   "flow": {
     "nodes": [
       {
@@ -28,6 +28,12 @@
         "icon": "message",
         "tone": "green",
         "label": "ConsoleChat"
+      },
+      {
+        "id": "screen",
+        "icon": "terminal",
+        "tone": "green",
+        "label": "PlainScreen"
       },
       {
         "id": "out",
@@ -66,10 +72,15 @@
       },
       {
         "from": "chat",
+        "to": "screen",
+        "word": "what happened"
+      },
+      {
+        "from": "screen",
         "to": "out"
       },
       {
-        "from": "chat",
+        "from": "screen",
         "to": "err"
       }
     ],

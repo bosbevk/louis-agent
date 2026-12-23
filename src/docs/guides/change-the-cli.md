@@ -4,12 +4,12 @@
 > turn is shown, the question about a call, a chat command, its texts, and trying it. **Elsewhere:** how it works in
 > [LouisAgent.Cli](../projects/LouisAgent.Cli.md); the engine it runs in [Change the engine](change-the-engine.md).
 
-![The CLI: CliHost runs a chat or one prompt on the toolsets a program names, ConsoleChat writes the turn, ConsoleAsk asks about a call, and its texts are CliUserText](diagrams/change-the-cli.svg)
+![The CLI: CliHost runs a chat or one prompt on the toolsets a program names, ConsoleChat decides what happens, PlainScreen draws it, ConsoleAsk asks about a call, and its texts are CliUserText](diagrams/change-the-cli.svg)
 
 The CLI is the thinnest host. A demo's `Program.cs` makes .NET's host builder with no arguments, since the command
 line's words are the prompt. It names its providers, its parts and its catalogue in one `AddLouisAgent` call (the
 coding demo hands it `CodingCliComposition.Compose`). Then it runs the host it made with `RunCliAsync(args)`, which
-builds the agent, and `ConsoleChat` writes the engine's stream to the terminal.
+builds the agent. From there `ConsoleChat` decides what happens, and a screen draws it on the terminal.
 
 That makes the CLI the quickest place to try a change to core, and the wrong place for behaviour: anything the agent
 should do in every host belongs in core.
@@ -110,15 +110,17 @@ yours.
 
 ## Change how a turn is shown
 
-![Changing how a turn is shown: find the case in WriteTurnAsync, change it, put its words in CliUserText, keep extras off stdout](diagrams/change-the-cli-flow.svg)
+![Changing how a turn is shown: change what is shown in TurnPrinter or how it looks in PlainScreen, put its words in CliUserText, keep extras off stdout](diagrams/change-the-cli-flow.svg)
 
-1. **Open `ConsoleChat.WriteTurnAsync`.** Its `switch` takes each streamed update's contents in turn: a call that waits
-   for the person, thinking, text, a tool call, a tool result.
-2. **Change the case you need**, or add one for a new kind of content. Keep it to writing, with no decision about the
-   turn.
-3. **Put every word you print in `Messages/CliUserText`**, with its template in `[Description]`, never as a string in
+1. **To change how something looks, open `Screens/Plain/PlainScreen.cs`.** It has a method for each thing the chat can
+   show, such as `ShowThinking`, `ShowCall` or `ShowUsage`. The grey is written by `GreyText`, beside it.
+2. **To change what is shown, or where a line breaks, open `Replies/TurnPrinter.cs`.** Its `switch` takes each
+   streamed update's contents in turn: a call that waits for the person, thinking, text, a tool call, a tool result.
+3. **For a new kind of content, change both.** Add a case to `TurnPrinter`, a method to `Screens/IChatScreen`, and draw
+   it in `PlainScreen`. Only `Screens/` writes to the console, and `ConsoleUseTests` fails when another file does.
+4. **Put every word you print in `Messages/CliUserText`**, with its template in `[Description]`, never as a string in
    the code ([ADR 0009](../adr/0009-message-text-as-enum-templates.md)).
-4. **Keep extras off stdout.** A script reads a single prompt's answer there, so the usage line and the opening go to
+5. **Keep extras off stdout.** A script reads a single prompt's answer there, so the usage line and its opening go to
    stderr. The thinking and the tool status lines do go to stdout, in the same stream as the answer.
 
 ## Change the question about a call
@@ -129,11 +131,11 @@ The question a person answers with `y`, `a` or `n` is not a status line, and thr
 `Text/VisibleText` writes every character that doesn't show as a code. Only the grey status line is cut. If you change
 either class, `QuestionTextTests` tells you when a value could hide something.
 
-**Nothing the chat prints can hide it.** In `ConsoleChat`, print through `_output`, never `Console.Out`. A model or a
-tool can write characters a terminal obeys, such as the ones that clear the screen, and they could wipe out the question
-or draw over it. `_output` is a `Text/PlainTextWriter`, which writes each of those as a code and leaves ordinary text in
-any language as it is. `ConsoleAsk` is handed the same writer. Keep the question on a line of its own too, as the end of
-`WriteTurnAsync` does. `ReplyTextTests` holds both.
+**Nothing the chat prints can hide it.** In `PlainScreen`, print to stdout through `_output`, never `Console.Out`. A
+model or a tool can write characters a terminal obeys, such as the ones that clear the screen. They could wipe out the
+question or draw over it. `_output` is a `Text/PlainTextWriter`, which writes each of those as a code and leaves
+ordinary text in any language as it is. `ConsoleAsk` shows its question on the same screen. Keep the question on a line
+of its own too, as the end of `TurnPrinter.PrintAsync` does. `ReplyTextTests` holds both.
 
 **All the answers count, or none.** `ConsoleAsk.AskEach` asks every question first. Only when each has its answer does
 `ConsoleChat.StreamToConsoleAsync` hand them to the engine. So never record an answer as it is typed: after a stop, or
@@ -158,6 +160,9 @@ The CLI's own tests are in `src/tests/hosts/LouisAgent.Cli.Tests`. They cover th
 printed before it, a stop, the toolsets a program names and its opening. They hand the chat its lines and read what it
 wrote, with a model that follows a script. The engine's loop and the commands are tested in core's tests.
 
+`TranscriptTests` compares everything a scripted chat and a single prompt write, to the letter, leaving out core's log
+lines. So when you change what is shown on purpose, change its expected text too.
+
 ```bash
 dotnet build louis-agent-solution.sln
 dotnet test src/tests/hosts/LouisAgent.Cli.Tests
@@ -173,7 +178,7 @@ the question, stop at one by hand too.
 - [ ] The demo's `Program.cs` still only names what it composes and starts the host; behaviour went to core.
 - [ ] Every printed word is a `CliUserText` member.
 - [ ] A one-shot prompt still writes its usage line and its opening to stderr, never to stdout.
-- [ ] Everything on stdout is printed through `_output`, never `Console.Out`.
+- [ ] Only `Screens/` writes to the console, and what goes to stdout goes through `PlainScreen`'s `_output`.
 - [ ] The question still shows every value whole, and a stop at it still runs nothing.
 
 ---

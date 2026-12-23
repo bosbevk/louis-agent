@@ -21,6 +21,12 @@
         "icon": "chip",
         "tone": "violet",
         "label": "AgentEngine"
+      },
+      {
+        "id": "S",
+        "icon": "terminal",
+        "tone": "green",
+        "label": "PlainScreen"
       }
     ],
     "steps": [
@@ -48,10 +54,10 @@
             "text": "the answer, with no model involved"
           },
           {
-            "step": "reply",
+            "step": "message",
             "from": "C",
-            "to": "Y",
-            "text": "prints it"
+            "to": "S",
+            "text": "ShowNotice"
           }
         ],
         "else": [
@@ -76,18 +82,18 @@
                     "text": "an update"
                   },
                   {
-                    "step": "reply",
+                    "step": "message",
                     "from": "C",
-                    "to": "Y",
-                    "text": "thinking in grey, the text, a line per tool"
+                    "to": "S",
+                    "text": "thinking, answer, a line per tool"
                   }
                 ]
               },
               {
-                "step": "reply",
+                "step": "message",
                 "from": "C",
-                "to": "Y",
-                "text": "the turn\u0027s usage, on stderr"
+                "to": "S",
+                "text": "ShowUsage, on stderr"
               }
             ]
           }

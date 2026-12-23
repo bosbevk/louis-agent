@@ -89,8 +89,15 @@ breaks stay, but any other character that doesn't show is written as a code, the
 it (part 2): nothing in it can clear your screen or write over a line. The chat can't tell your line breaks from
 one inside a value, so a program puts such a value on one line itself.
 
-`ConsoleChat` only turns the engine's stream into text on the terminal. The turn itself is core's
-`AgentEngine.StreamPromptAsync`, the same one every other host uses. A chat looks like this:
+Inside, the chat is split in two: one part decides what happens, and another draws it. `ConsoleChat` runs the loop,
+watches for a stop and keeps your answers, and `TurnPrinter` walks each reply as it comes in. Neither writes to the
+terminal. They tell a *screen* what happened, through `IChatScreen`: here is some thinking, this tool was called, ask
+about this call. The screen that does the drawing is `PlainScreen`, the only part that writes to the console or
+changes its colour. That split is what lets a test hold the chat with no terminal, and it keeps the chat's decisions
+apart from how they look.
+
+The turn itself is core's `AgentEngine.StreamPromptAsync`, the same one every other host uses. A chat looks like
+this:
 
 ```text
 You: What branch am I on?
@@ -104,9 +111,10 @@ You: exit
 ### 2. What you see
 
 The model's thinking is printed in grey, and the answer appears as it's written, after a blank line that separates
-it from the thinking. Each tool call gets one grey status line, `> Name args`, and its result another, `done:` or
-`failed:` with the first line of what the tool said. A status line longer than 160 characters is cut, with `...` at
-the end. Blank lines you type are ignored.
+it from the thinking. The grey never outlasts its own text: if a write fails, as it can when the output is a pipe that
+closed, your terminal still gets its colour back. Each tool call gets one grey status line, `> Name args`, and its
+result another, `done:` or `failed:` with the first line of what the tool said. A status line longer than 160
+characters is cut, with `...` at the end. Blank lines you type are ignored.
 
 Some calls wait for you. When the host's approval policy asks about a call before it runs, a destructive one by
 default, the reply stops there, and the chat asks you on a line of its own: `? Run Pay amount=5? [y] yes, [a] yes for
@@ -128,9 +136,9 @@ isn't plain letters, digits, dots, dashes and underscores is put in quotes.
 
 What comes before the question can't hide it either. A terminal takes some characters as commands: one sequence clears
 the screen, another makes everything after it invisible. A file the agent reads could hold them, and so could the
-model's own words. So everything the chat prints goes through one writer, `PlainTextWriter`, which writes such a
-character as its code instead: every control character but a line break and a tab, and the ones that turn the reading
-order around. That covers the thinking, the answer, the tool lines, an error's reason and a command's reply. A carriage
+model's own words. So everything the chat prints on stdout goes through one writer, `PlainTextWriter`, which writes
+such a character as its code instead: every control character but a line break and a tab, and the ones that turn
+the reading order around. That covers the thinking, the answer, the tool lines, an error's reason and a command's reply. A carriage
 return is written as `\r` unless a line feed follows it, since alone it would let a line be written over. The question
 also never shares its line with what the model wrote, before the call or after it, and a tool's status stays on one
 line whatever its name holds.
@@ -196,7 +204,7 @@ program's own folder, as Rider does. Started anywhere else, `AppSettingsFile` st
 names the folder it looked in, rather than letting it run on nothing but defaults. In Docker, the image runs it from
 its own folder, where its files are.
 
-![The terminal host: from your program through ConsoleChat to the engine and the output](diagrams/LouisAgent.Cli-diagrams.svg)
+![The terminal host: from your program through ConsoleChat to the engine and the screen](diagrams/LouisAgent.Cli-diagrams.svg)
 
 ![One line typed: a command is answered with no model, a message streams from the engine with its usage at the end](diagrams/LouisAgent.Cli-diagrams-2.svg)
 
@@ -209,10 +217,16 @@ These are the types involved:
 | File | What's in it |
 |---|---|
 | `CliHost.cs` | The call a program makes, `RunCliAsync` on the host the builder made: on every toolset, or on the ones it names, with an opening; then one-shot or interactive |
-| `ConsoleChat.cs` | The chat on the console: the opening, the loop, a single prompt, the stream drawn as text, the usage line, and the calls waiting on you asked about before the reply goes on |
+| `ConsoleChat.cs` | The chat's decisions: the loop, the stops, a single prompt, when the usage line is due, and the calls waiting on you asked about before the reply goes on |
 | `ConsoleAsk.cs` | The calls put to you one after the other, and the lines you type read as answers, all of them or none |
 | `ConsoleAnswer.cs` | The three letters you can answer with, `y`, `a` and `n` (ADR 0024) |
-| `Text/PlainTextWriter.cs` | The writer all of it goes through: a code for each character that would drive the terminal, and the rest as it is |
+| `Replies/TurnPrinter.cs` | One reply walked piece by piece: what to show, where a line breaks, and which calls it ended waiting on |
+| `Screens/IChatScreen.cs` | What a screen can be told |
+| `Screens/ChatNotice.cs` | The kinds of thing the chat says itself: a command's reply, stopped, failed |
+| `Screens/Plain/PlainScreen.cs` | The screen as plain text: stdout, the grey, and the usage line on stderr |
+| `Screens/Plain/PlainOpening.cs` | Your program's opening, with what is hidden written as codes |
+| `Screens/Plain/GreyText.cs` | Writing in grey, and the colour put back after it |
+| `Text/PlainTextWriter.cs` | The writer all of stdout goes through: a code for each character that would drive the terminal, and the rest as it is |
 | `Text/WholeCallText.cs` | A call as the question shows it: its names, and every value whole, as JSON |
 | `Text/VisibleText.cs` | A text with a code for each character that doesn't show: in quotes for the question, line by line for the opening |
 | `Messages/CliUserText.cs` | The screen's words: the banner, the prompts, the status lines, the question about a call (ADR 0009) |
@@ -235,9 +249,9 @@ It uses core's settings ([Setup](../SETUP.md)), and has none of its own.
 
 ## Extending it
 
-The steps are in [Change the CLI](../guides/change-the-cli.md). In short: how things look on the terminal lives in
-`ConsoleChat`, and which characters may reach it in `Text/`. The commands are core's `UserCommands`, shared with Rider
-and the API. And the program stays a bootstrap that does nothing but start it.
+The steps are in [Change the CLI](../guides/change-the-cli.md). In short: what the chat does lives in `ConsoleChat`
+and `Replies/`, how it looks on the terminal in `Screens/`, and which characters may reach it in `Text/`. The commands
+are core's `UserCommands`, shared with Rider and the API. And the program stays a bootstrap that does nothing but start it.
 
 ## Tests
 
@@ -247,6 +261,11 @@ and writes through a reader and a writer, the console's unless a test hands its 
 chat whose host is stopping and read what it wrote. `ConsoleAskTests` plays a model that calls a destructive tool
 under a policy that asks, types each kind of answer, and holds that the call runs only on `y` or `a`, never on `n`, a
 blank line, a word it doesn't know or a closed input.
+
+`TranscriptTests`, in the tests' `Replies/` folder, plays a scripted chat and a single prompt and compares everything
+they write to the letter, leaving out core's log lines. `ConsoleUseTests`, in `Rules/`, holds that no file outside
+`Screens/` writes to the console: elsewhere the chat may only read its input and take Ctrl+C. `GreyTextTests`, in
+`Screens/`, holds that the grey is put back when a write fails.
 
 A test can't press Ctrl+C, so `ConsoleChat` has one method that stops the reply, `TryStopReply`, which the Ctrl+C
 handler calls and a test calls too. `UnfinishedAnswersTests` uses it to stop a reply at its second question, and holds

@@ -1,7 +1,7 @@
-using LouisAgent.Abstractions.Messages;
 using LouisAgent.Choices;
-using LouisAgent.Cli.Messages;
 using LouisAgent.Cli.Messages.Holes;
+using LouisAgent.Cli.Screens;
+using LouisAgent.Cli.Screens.Plain;
 using LouisAgent.Cli.Text;
 using LouisAgent.SessionStream.Wire.Requests.Approvals;
 using Microsoft.Extensions.AI;
@@ -13,8 +13,15 @@ namespace LouisAgent.Cli;
 /// lets a call run; a blank line or anything else is a no.
 /// </summary>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0138-a-call-waits-for-a-person-bound-to-its-answer.md">ADR 0138: a call waits for a person, bound to its answer</seealso>
-internal sealed class ConsoleAsk(TextReader input, TextWriter output)
+/// <param name="input">Where the person's answers come from.</param>
+/// <param name="screen">What shows each question.</param>
+internal sealed class ConsoleAsk(TextReader input, IChatScreen screen)
 {
+    /// <summary>Asks on a plain screen that writes to the given writer.</summary>
+    public ConsoleAsk(TextReader input, TextWriter output) : this(input, new PlainScreen(output))
+    {
+    }
+
     /// <summary>
     /// Asks about each call in turn and gives every answer, in the same order, or none at all when the input ends
     /// first. A stop throws, so the answers given before it count for nothing.
@@ -42,7 +49,7 @@ internal sealed class ConsoleAsk(TextReader input, TextWriter output)
         if (request.ToolCall is not FunctionCallContent call) return ApprovalChoice.Rejected;
         var asked = new AskToRunHoles(WholeCallText.DescribeName(call.Name),
             WholeCallText.DescribeArguments(call.Arguments));
-        output.Write(MessageText.Format(CliUserText.AskToRun, asked));
+        screen.ShowQuestion(asked);
 
         if (input.ReadLine() is not { } typed) return null;
         if (!SettingChoice.TryParse(typed.Trim(), out ConsoleAnswer? answer)) return ApprovalChoice.Rejected;
