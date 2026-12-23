@@ -12,7 +12,7 @@ namespace LouisAgent.Cli.Tests.Hosting;
 public class OpeningLineTests
 {
     /// <summary>What the program says.</summary>
-    private const string Opening = "Pretend on this Eye: camera.";
+    private const string Opening = "Made up on this computer: the numbers.";
 
     /// <summary>The toolset these programs name.</summary>
     private static readonly string Web = TestToolset.Web.Wire();

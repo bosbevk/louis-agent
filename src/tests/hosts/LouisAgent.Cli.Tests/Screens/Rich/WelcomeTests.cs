@@ -7,6 +7,7 @@ using LouisAgent.Cli.Screens.Plain;
 using LouisAgent.Cli.Screens.Rich;
 using LouisAgent.Cli.Tests.Hosting;
 using LouisAgent.Cli.Tests.Terminal;
+using Microsoft.Extensions.Time.Testing;
 
 namespace LouisAgent.Cli.Tests.Screens.Rich;
 
@@ -18,7 +19,7 @@ namespace LouisAgent.Cli.Tests.Screens.Rich;
 public class WelcomeTests
 {
     /// <summary>What the program says before the first question.</summary>
-    private const string Opening = "Pretend on this Eye: camera.";
+    private const string Opening = "Made up on this computer: the numbers.";
 
     /// <summary>How to use the chat, the one line above the table.</summary>
     private const string Help = "Type 'exit' to quit; Ctrl+C stops a reply; /help lists the commands";
@@ -29,22 +30,22 @@ public class WelcomeTests
     /// <summary>All a program can give, with three rows, one with nothing more to say.</summary>
     private static readonly CliLook Look = new()
     {
-        Name = "Nagwag",
-        Version = "0.1.0",
-        Purpose = "A night watcher being built.",
-        Address = "nagwag.louis-agent.dev",
+        Name = "Sums",
+        Version = "1.0.0",
+        Purpose = "Works out your sums.",
+        Address = "sums.example",
         Status =
         [
-            new CliStatus("Camera", "ok", CliStatusLevel.Good) { Note = "real" },
-            new CliStatus("Gate motor", "slow", CliStatusLevel.Warning) { Note = "check the rail" },
-            new CliStatus("Horn", "off", CliStatusLevel.Bad)
+            new CliStatus("Calculator", "ok", CliStatusLevel.Good) { Note = "for your sums" },
+            new CliStatus("Printer", "slow", CliStatusLevel.Warning) { Note = "check the paper" },
+            new CliStatus("Scanner", "off", CliStatusLevel.Bad)
         ]
     };
 
     /// <summary>The table's rows, its columns three spaces apart.</summary>
     private static readonly string[] Table =
     [
-        "  Camera       ok     real", "  Gate motor   slow   check the rail", "  Horn         off"
+        "  Calculator   ok     for your sums", "  Printer      slow   check the paper", "  Scanner      off"
     ];
 
     /// <summary>The card, one line on how to use the chat, the table, and what the program says.</summary>
@@ -55,9 +56,9 @@ public class WelcomeTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(shown[3], Does.StartWith("▄███ ████▄     │ Nagwag 0.1.0 "));
-            Assert.That(shown[3], Does.EndWith(" nagwag.louis-agent.dev │"));
-            Assert.That(shown[4], Does.Contain("│ A night watcher being built. "));
+            Assert.That(shown[3], Does.StartWith("▄███ ████▄     │ Sums 1.0.0 "));
+            Assert.That(shown[3], Does.EndWith(" sums.example │"));
+            Assert.That(shown[4], Does.Contain("│ Works out your sums. "));
             Assert.That(shown[5], Does.Contain($"│ {RunsOn} ").And.EndsWith(" framework.louis-agent.dev │"));
             Assert.That(shown[7..], Is.EqualTo(new[]
             {
@@ -71,9 +72,9 @@ public class WelcomeTests
     public void InPlainText_TheSameWordsStandUnderEachOther() =>
         Assert.That(ShowPlain(Look, Opening), Is.EqualTo(new[]
         {
-            "=== Nagwag 0.1.0 ===",
-            "nagwag.louis-agent.dev",
-            "A night watcher being built.",
+            "=== Sums 1.0.0 ===",
+            "sums.example",
+            "Works out your sums.",
             RunsOn,
             "framework.louis-agent.dev",
             Help,
@@ -87,9 +88,9 @@ public class WelcomeTests
     /// <summary>In plain text too, what a program leaves out has no row.</summary>
     [Test]
     public void InPlainText_ANameAlone_StandsWithWhatItRunsOn() =>
-        Assert.That(ShowPlain(new CliLook { Name = "Nagwag" }), Is.EqualTo(new[]
+        Assert.That(ShowPlain(new CliLook { Name = "Sums" }), Is.EqualTo(new[]
         {
-            "=== Nagwag ===", RunsOn, "framework.louis-agent.dev", Help, "", ""
+            "=== Sums ===", RunsOn, "framework.louis-agent.dev", Help, "", ""
         }));
 
     /// <summary>A program that gives no name gets louis-agent's, and one that gives no rows gets no table.</summary>
@@ -167,7 +168,7 @@ public class WelcomeTests
     /// <summary>However narrow the window, the chat opens.</summary>
     [Test]
     public void HoweverNarrowTheWindow_TheChatOpens([Range(1, 20)] int width) =>
-        Assert.That(string.Concat(ShowRich(Look, Opening, width)), Does.Contain('N').And.Contain('w'));
+        Assert.That(string.Concat(ShowRich(Look, Opening, width)), Does.Contain('S').And.Contain('W'));
 
     /// <summary>The level colours the word alone, which is there to read without it.</summary>
     [TestCase(CliStatusLevel.Neutral, "ok")]
@@ -179,7 +180,7 @@ public class WelcomeTests
         var output = new StringWriter();
         var look = new CliLook { Status = [new CliStatus("Camera", "ok", level) { Note = "real" }] };
 
-        new RichScreen(new RichConsole(output, 200)).ShowWelcome(look, opening: null);
+        new RichScreen(new RichConsole(output, 200), new FakeTimeProvider()).ShowWelcome(look, opening: null);
 
         Assert.That(output.ToString(), Does.Contain($"  Camera   {word}   real"));
     }
@@ -188,9 +189,9 @@ public class WelcomeTests
     /// The look a program gives is what its chat opens with, on whichever screen its terminal gets, and the mark is in
     /// violet only where the terminal shows it.
     /// </summary>
-    [TestCase(true, true, "│ Nagwag 0.1.0 ", TestName = "A program's look: in 24-bit colour")]
-    [TestCase(true, false, "│ Nagwag 0.1.0 ", TestName = "A program's look: in sixteen colours")]
-    [TestCase(false, false, "=== Nagwag 0.1.0 ===", TestName = "A program's look: in plain text")]
+    [TestCase(true, true, "│ Sums 1.0.0 ", TestName = "A program's look: in 24-bit colour")]
+    [TestCase(true, false, "│ Sums 1.0.0 ", TestName = "A program's look: in sixteen colours")]
+    [TestCase(false, false, "=== Sums 1.0.0 ===", TestName = "A program's look: in plain text")]
     public async Task AProgramsLook_OpensItsChat(bool isRich, bool inTrueColour, string name)
     {
         var program = new TerminalProgram("exit");
@@ -207,7 +208,7 @@ public class WelcomeTests
         foreach (string code in new[] { "\u001B[38;5;6m", "\u001B[36m", "\u001B[0m" }) shown = shown.Replace(code, "");
         Assert.Multiple(() =>
         {
-            Assert.That(shown, Does.Contain(name).And.Contain("  Camera ").And.Contain(Opening));
+            Assert.That(shown, Does.Contain(name).And.Contain("  Calculator ").And.Contain(Opening));
             Assert.That(shown.Contains("\u001B[48;2;107;77;255m"), Is.EqualTo(inTrueColour));
         });
     }
@@ -223,7 +224,7 @@ public class WelcomeTests
         Assert.Multiple(() =>
         {
             Assert.That(program.Output.Trim(), Is.EqualTo(TerminalProgram.Answer));
-            Assert.That(program.Errors, Does.Contain(Opening).And.Not.Contain("Nagwag").And.Not.Contain("Camera"));
+            Assert.That(program.Errors, Does.Contain(Opening).And.Not.Contain("Sums").And.Not.Contain("Calculator"));
         });
     }
 
@@ -257,7 +258,7 @@ public class WelcomeTests
     private static string[] ShowRich(CliLook look, string? opening = null, int width = 200)
     {
         var terminal = new FakeTerminal(width);
-        new RichScreen(new RichConsole(terminal, width)).ShowWelcome(look, opening);
+        new RichScreen(new RichConsole(terminal, width), new FakeTimeProvider()).ShowWelcome(look, opening);
         return [.. terminal.ReadRows().Select(row => row.TrimEnd())];
     }
 

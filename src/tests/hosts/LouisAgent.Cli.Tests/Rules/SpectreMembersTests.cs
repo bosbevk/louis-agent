@@ -40,6 +40,12 @@ public class SpectreMembersTests
         "IAnsiConsole.Write(IRenderable)",
         "IAnsiConsole.WriteAnsi(Action<AnsiWriter>)",
 
+        // Blanking the one row that turns while the person waits, and the pictures that turn there.
+        "AnsiWriter.EraseInLine(Int32)",
+        "Known.get_Dots()",
+        "Spinner.get_Frames()",
+        "Spinner.get_Interval()",
+
         // Guarding a drawing's pieces. A piece's link is never read, and none is ever made.
         "IRenderable.Measure(RenderOptions, Int32)",
         "IRenderable.Render(RenderOptions, Int32)",
@@ -85,8 +91,8 @@ public class SpectreMembersTests
     [
         "AnsiCapabilities", "AnsiConsole", "AnsiConsoleOutput", "AnsiConsoleSettings", "AnsiSupport", "AnsiWriter",
         "BoxBorder", "Color", "ColorSystem", "ColorSystemSupport", "Decoration", "Grid", "GridColumn", "IAnsiConsole",
-        "IAnsiConsoleOutput", "IRenderable", "Link", "Measurement", "Padding", "Panel", "Profile", "ProfileEnrichment",
-        "RenderOptions", "Rows", "Segment", "Style"
+        "IAnsiConsoleOutput", "IRenderable", "Known", "Link", "Measurement", "Padding", "Panel", "Profile",
+        "ProfileEnrichment", "RenderOptions", "Rows", "Segment", "Spinner", "Style"
     ];
 
     /// <summary>

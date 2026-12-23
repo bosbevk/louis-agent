@@ -9,6 +9,7 @@ using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Prompting.Providers;
 using Microsoft.Extensions.AI;
+using Microsoft.Extensions.Time.Testing;
 
 namespace LouisAgent.Cli.Tests;
 
@@ -118,7 +119,9 @@ public class ConsoleChatTests
     public async Task Help_EndsWithHowToLeave(bool isRich)
     {
         var terminal = new FakeTerminal(80);
-        IChatScreen screen = isRich ? new RichScreen(new RichConsole(terminal, 80)) : new PlainScreen(terminal);
+        IChatScreen screen = isRich
+            ? new RichScreen(new RichConsole(terminal, 80), new FakeTimeProvider())
+            : new PlainScreen(terminal);
 
         await new ConsoleChat(Engine(), screen, new StringReader("/help\nexit\n")).RunAsync();
 

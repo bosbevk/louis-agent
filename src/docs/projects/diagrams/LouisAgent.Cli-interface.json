@@ -1,7 +1,7 @@
 {
   "kind": "classes",
   "title": "LouisAgent.Cli: the interface design",
-  "caption": "Its main types: the run your program calls on the host it built, the look it may hand over, the chat that decides what happens, the two screens it can tell and the one that picks between them, the writer their text goes through, the question about a call that waits with its box and the keys typed before it, the log that finds its own place on the screen, what became of each call, and the line you see of its answer.",
+  "caption": "Its main types: the run your program calls on the host it built, the look it may hand over, the chat that decides what happens, the two screens it can tell and the one that picks between them, the writer their text goes through, the question about a call that waits with its box and the keys typed before it, the sign that turns while you wait, the log that finds its own place on the screen, what became of each call, and the line you see of its answer.",
   "classes": {
     "types": [
       {
@@ -57,6 +57,7 @@
         "kind": "what became of each call",
         "members": [
           "+MarkNotRun(asked)",
+          "+Running the tools at work now",
           "+MarkAnswered(asked, answers)",
           "+End(result) how the call ended"
         ]
@@ -77,6 +78,7 @@
           "+ShowWelcome(look, opening)",
           "+ShowAnswer(text)",
           "+ShowQuestion(call)",
+          "+ShowWaiting(running) until let go",
           "and the other moments"
         ]
       },
@@ -109,7 +111,17 @@
           "+Write(text, style)",
           "+Draw(drawing)",
           "+DrawBrand(drawing) in 24-bit colour",
-          "+TryWriteLog(message) now, or once it fits"
+          "+TryWriteLog(message) now, or once it fits",
+          "+TryShowWaiting(picture, words)"
+        ]
+      },
+      {
+        "id": "waiting",
+        "name": "WaitingLine",
+        "kind": "the sign that turns, for one wait",
+        "members": [
+          "+Start(console, running, clock)",
+          "+DisposeAsync() its row blank again"
         ]
       },
       {
@@ -356,6 +368,18 @@
         "to": "early",
         "kind": "holds",
         "word": "empties at a question"
+      },
+      {
+        "from": "rich",
+        "to": "waiting",
+        "kind": "creates",
+        "word": "one for each wait"
+      },
+      {
+        "from": "waiting",
+        "to": "console",
+        "kind": "holds",
+        "word": "draws each picture"
       },
       {
         "from": "question",

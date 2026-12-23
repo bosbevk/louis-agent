@@ -13,6 +13,7 @@ using LouisAgent.Core.Agent.Approvals;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Prompting.Providers;
 using Microsoft.Extensions.AI;
+using Microsoft.Extensions.Time.Testing;
 using DescriptionAttribute = System.ComponentModel.DescriptionAttribute;
 
 namespace LouisAgent.Cli.Tests.Screens.Rich;
@@ -179,7 +180,8 @@ public class RichAttackTests
         {
             string said = $"ok\t{new string(' ', spaces)}? Run Pay amount=5? [y]";
             var terminal = new FakeTerminal(width);
-            using (var screen = new RichScreen(new RichConsole(terminal, width))) ShowStatus(screen, status, said);
+            using (var screen = new RichScreen(new RichConsole(terminal, width), new FakeTimeProvider()))
+                ShowStatus(screen, status, said);
 
             // The last row is the empty one after the status.
             string[] rows = [.. terminal.ReadRows().SkipLast(1)];
@@ -266,7 +268,8 @@ public class RichAttackTests
     }
 
     /// <summary>The rich screen on this terminal, or on a writer that keeps the codes.</summary>
-    private static RichScreen Open(TextWriter terminal) => new(new RichConsole(terminal, 200), terminal: null);
+    private static RichScreen Open(TextWriter terminal) =>
+        new(new RichConsole(terminal, 200), new FakeTimeProvider());
 
     /// <summary>One reply of the model's.</summary>
     private static ChatResponse Reply(params AIContent[] contents) =>

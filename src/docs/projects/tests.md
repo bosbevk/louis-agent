@@ -484,6 +484,14 @@ message can start a row like the chat's or drive the terminal, and that a termin
 `HeldLogTests` holds how much may wait, and that what found no room is counted. The first two work on `LoggedScreen`, in
 `Terminal/`, which opens a screen on a `FakeTerminal` in the place of stderr and puts everything back.
 
+Three more, in `Live/Waiting/`, hold the sign that turns while a person waits, and no test there sleeps. They run on
+`WatchedClock`, in `Terminal/Time/`, a clock that stands still until it's moved and counts the timers made on it. In
+`SlowChat` the model or the tool the chat waits for moves it, so the test knows for certain what stood on the screen in
+the middle of that wait. `WaitingLineTests` holds when the sign comes and what it says. `WaitingEndTests` holds that
+nothing of it is left before a question, or after a stop, an error or the end, and that a terminal that fails under it
+never ends the chat. `WaitingLogTests` holds that a log message and a tool's own report stand whole beside it, and has
+a timer, a log, a reply and a closing screen come from four threads at once, three hundred times.
+
 `ResultWordsTests`, in `Replies/` too, holds that the word a result gets is true. A call you refused reads `refused`, a
 set you didn't finish reads `not run`, and a call cut off while it was open reads `may have run`. A wrong word the other
 way would make a person repeat a payment, so it also holds that a call which ran later never reads as if it didn't, even
@@ -500,10 +508,10 @@ The chat in colour writes through a guard around a drawing library, Spectre.Cons
 `DrawingTests`, in `Screens/Rich/`, puts hostile text, a link and a bare control code into drawings and reads what a
 terminal would be sent. It reads it on `FakeTerminal`, in `Terminal/`, which wraps at a width, counts letters two cells
 wide, puts a code cut in two together again, and knows seven codes, written out in the test. When it plays a terminal with
-24-bit colour it knows six more, the ones the opening's violet and white need. A test can't read the fake's screen once it
-was sent any other code. It can ask whether a colour is still on, and which one each letter has. A plain writer wouldn't
-do, since a hostile code is only more text to it. `FakeTerminalTests` gives each of those rules a bad input,
-so the fake itself can be trusted.
+24-bit colour it knows six more, the ones the opening's violet and white need. A test can also tell it to blank rows, and
+then it knows the one code that does so. A test can't read the fake's screen once it was sent any other code. It can ask
+whether a colour is still on, and which one each letter has. A plain writer wouldn't do, since a hostile code is only
+more text to it. `FakeTerminalTests` gives each of those rules a bad input, so the fake itself can be trusted.
 
 `SpectreMembersTests`, in `Rules/`, guards the way in. It reads the compiled `LouisAgent.Cli.dll`, lists every member and
 type of Spectre's it refers to, and compares that with two lists written out in the test. So a prompt that would read
@@ -514,11 +522,12 @@ A few things only a person at a terminal can check, such as a real Ctrl+C. For t
 `LouisAgent.Cli.TestHost`, a small program that starts the chat through `RunCliAsync`, as a program of your own does.
 Its model needs no key and no network, and answers by the last word you type: `pay` for one call that asks, `two` for
 two of them, `long` for one longer than a row, `think` for a reply that thinks before its call and after it, `log` for one
-that logs while it answers and while its question waits, and a plain reply for anything else. It hands over a name, a
-version, a purpose and an address too, so the whole card shows. Nothing is really paid. Run it with `dotnet run` from its
-own folder, since it reads its settings from there. `KeywordModelTests`, in the CLI's tests, plays the program's
-model and tool on the chat. It doesn't start the program: core reads its prompts once per process, so a second program with a pack of its
-own can't start inside the tests'.
+that logs while it answers and while its question waits, `slow` for one that takes its time, runs a tool that writes to
+stderr and then asks, and a plain reply for anything else. It hands over a name, a version, a purpose and an address too,
+so the whole card shows. Nothing is really paid. Run it with `dotnet run` from its own folder, since it reads its
+settings from there. `KeywordModelTests`, in the CLI's tests, plays the program's model and tools on the chat. It doesn't
+start the program: core reads its prompts once per process, so a second program with a pack of its own can't start inside
+the tests'.
 
 ### 12. The evals' tests
 

@@ -13,7 +13,11 @@ namespace LouisAgent.Cli.Tests.Terminal;
 /// </remarks>
 /// <param name="width">How many cells fit on one row.</param>
 /// <param name="showsTrueColour">It knows the opening's own colours too, and not only the sixteen.</param>
-internal sealed class FakeTerminal(int width, bool showsTrueColour = false) : TextWriter
+/// <param name="erasesRows">
+/// It knows the one code that blanks the row it writes on, for a test in which the person waits. Without it nothing on
+/// the screen can go away again.
+/// </param>
+internal sealed class FakeTerminal(int width, bool showsTrueColour = false, bool erasesRows = false) : TextWriter
 {
     /// <summary>Starts every code.</summary>
     private const char Escape = '\u001B';
@@ -23,6 +27,12 @@ internal sealed class FakeTerminal(int width, bool showsTrueColour = false) : Te
 
     /// <summary>Back to normal.</summary>
     private const string Normal = "\u001B[0m";
+
+    /// <summary>
+    /// Back to the left edge and the whole row blank. The two come as one: a carriage return alone would write over
+    /// what stands there, and a blank row with the cursor in the middle would leave a gap.
+    /// </summary>
+    private const string EraseRow = "\r\u001B[2K";
 
     /// <summary>What every terminal knows: back to normal, reversed, red, green, yellow, cyan and grey.</summary>
     private static readonly string[] Sixteen =
@@ -39,7 +49,8 @@ internal sealed class FakeTerminal(int width, bool showsTrueColour = false) : Te
     ];
 
     /// <summary>Every code it knows.</summary>
-    private readonly string[] _known = showsTrueColour ? [.. Sixteen, .. TrueColours] : Sixteen;
+    private readonly string[] _known =
+        [.. Sixteen, .. showsTrueColour ? TrueColours : [], .. erasesRows ? [EraseRow] : Array.Empty<string>()];
 
     /// <summary>The rows, the last one still being written: each letter, and the colour it was written in.</summary>
     private readonly List<List<(string Letter, string Colour)>> _rows = [[]];
@@ -102,7 +113,8 @@ internal sealed class FakeTerminal(int width, bool showsTrueColour = false) : Te
             case "\r" when value is '\n':
                 _rows.Add([]);
                 break;
-            case [Escape, ..]:
+            case "\r" when value is Escape && erasesRows:
+            case [Escape, ..] or ['\r', Escape, ..]:
                 ReadCode($"{held}{value}");
                 break;
             case [var first] when char.IsSurrogatePair(first, value):
@@ -142,7 +154,8 @@ internal sealed class FakeTerminal(int width, bool showsTrueColour = false) : Te
     /// <summary>A known code is done, the start of one waits for the rest, and anything else is unknown.</summary>
     private void ReadCode(string code)
     {
-        if (_known.Contains(code)) _colour = code == Normal ? "" : code;
+        if (erasesRows && code == EraseRow) _rows[^1].Clear();
+        else if (_known.Contains(code)) _colour = code == Normal ? "" : code;
         else if (_known.Any(known => known.StartsWith(code, StringComparison.Ordinal))) _unfinished = code;
         else _unknown.Add(Name(code));
     }

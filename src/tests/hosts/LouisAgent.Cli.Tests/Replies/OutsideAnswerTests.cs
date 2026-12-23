@@ -53,7 +53,7 @@ public class OutsideAnswerTests
     [Test]
     public async Task OurLinesAroundIt_AreNotTakenForIt()
     {
-        string answer = $"[The earliest 900 characters are left out.]\n{Frame("moved to 20")}\n\n[Answered by eye]";
+        string answer = $"[The earliest 900 characters are left out.]\n{Frame("moved to 20")}\n\n[Answered by clerk]";
 
         Assert.That(await ShowAsync(answer),
             Is.EqualTo("done: [The earliest 900 characters are left out.] outside text: moved to 20"));
@@ -142,7 +142,7 @@ public class OutsideAnswerTests
             Is.EqualTo("may have run: it stopped before its answer came. Check before you repeat it"));
     }
 
-    /// <summary>The one line for a call that comes back with an answer from outside, these things being known.</summary>
+    /// <summary>The one line for a call that comes back with an answer from outside, with this known of it.</summary>
     private static async Task<string> PrintAnswerAsync(CallStates calls)
     {
         var answer = new FunctionResultContent("c1", Frame("moved to 5"));

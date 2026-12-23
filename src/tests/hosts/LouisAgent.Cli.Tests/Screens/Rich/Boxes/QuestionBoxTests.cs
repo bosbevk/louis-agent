@@ -2,6 +2,7 @@ using LouisAgent.Cli.Screens.Rich;
 using LouisAgent.Cli.Screens.Rich.Live;
 using LouisAgent.Cli.Tests.Terminal;
 using Microsoft.Extensions.AI;
+using Microsoft.Extensions.Time.Testing;
 
 namespace LouisAgent.Cli.Tests.Screens.Rich.Boxes;
 
@@ -169,7 +170,8 @@ public class QuestionBoxTests
     /// <summary>Puts the call to a person, whose answer shows nowhere.</summary>
     private static void Ask(string tool, Dictionary<string, object?> arguments, RichConsole console)
     {
-        var screen = new RichScreen(console, terminal: null, new EarlyKeys(() => false, () => { }));
+        var noKeys = new EarlyKeys(() => false, () => { });
+        var screen = new RichScreen(console, new FakeTimeProvider(), terminal: null, noKeys);
         var call = new FunctionCallContent("c1", tool, arguments);
         new ConsoleAsk(new StringReader("n\n"), screen).Ask(new ToolApprovalRequestContent("r1", call));
     }

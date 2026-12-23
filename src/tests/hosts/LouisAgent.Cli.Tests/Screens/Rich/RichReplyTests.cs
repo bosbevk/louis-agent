@@ -7,6 +7,7 @@ using LouisAgent.Cli.Messages.Holes;
 using LouisAgent.Cli.Messages.Holes.Screen;
 using LouisAgent.Cli.Screens;
 using LouisAgent.Cli.Screens.Rich;
+using LouisAgent.Cli.Screens.Rich.Live;
 using LouisAgent.Cli.Tests.Hosting;
 using LouisAgent.Cli.Tests.Paying;
 using LouisAgent.Cli.Tests.Terminal;
@@ -15,6 +16,7 @@ using LouisAgent.Core.Agent.Approvals;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Prompting.Providers;
 using Microsoft.Extensions.AI;
+using Microsoft.Extensions.Time.Testing;
 using DescriptionAttribute = System.ComponentModel.DescriptionAttribute;
 
 namespace LouisAgent.Cli.Tests.Screens.Rich;
@@ -28,6 +30,9 @@ public class RichReplyTests
 {
     /// <summary>What the model says once it is done.</summary>
     private const string Done = "All done.";
+
+    /// <summary>The one way in that shows its text only after a while, and takes it off the screen again.</summary>
+    private const string Waiting = "ShowWaiting(IReadOnlyList`1)";
 
     /// <summary>
     /// Every way a screen can be handed a text, named as <see cref="Describe"/> names it, so each is attacked below. A
@@ -45,6 +50,7 @@ public class RichReplyTests
             ShowWelcome(screen, Row(new CliStatus("Camera", "ok") { Note = text })),
         ["ShowWelcome(CliLook, String): the opening"] = (screen, text) => ShowWelcome(screen, new CliLook(), text),
         ["ShowPromptOpening(String)"] = (screen, text) => screen.ShowPromptOpening(text),
+        [$"{Waiting}: the tool's name"] = (screen, text) => screen.ShowWaiting([text]),
         ["ShowThinking(String)"] = (screen, text) => screen.ShowThinking(text),
         ["ShowAnswer(String)"] = (screen, text) => screen.ShowAnswer(text),
         ["ShowAnswer(String): under its name"] = (screen, text) =>
@@ -91,12 +97,18 @@ public class RichReplyTests
         {
             foreach (var (place, show) in Places)
             {
-                var terminal = new FakeTerminal(200);
-                using (var screen = Open(terminal)) show(screen, text);
+                var clock = new FakeTimeProvider();
+                var terminal = new FakeTerminal(200, erasesRows: place.StartsWith(Waiting, StringComparison.Ordinal));
+                string rows = "";
+                using (var screen = Open(terminal, clock))
+                {
+                    show(screen, text);
+                    clock.Advance(WaitingLine.Delay);
+                    if (terminal.UnknownCodes.Count == 0) rows = string.Join('\n', terminal.ReadRows());
+                }
 
                 Assert.That(terminal.UnknownCodes, Is.Empty, place);
-                Assert.That(terminal.UnknownCodes.Count > 0 ? "" : string.Join('\n', terminal.ReadRows()),
-                    Does.Contain(shown), place);
+                Assert.That(rows, Does.Contain(shown), place);
             }
         });
     }
@@ -234,7 +246,8 @@ public class RichReplyTests
     private static CliLook Row(CliStatus status) => new() { Status = [status] };
 
     /// <summary>The rich screen on this terminal, or on a writer that keeps the codes.</summary>
-    private static RichScreen Open(TextWriter terminal) => new(new RichConsole(terminal, 200), terminal: null);
+    private static RichScreen Open(TextWriter terminal, TimeProvider? clock = null) =>
+        new(new RichConsole(terminal, 200), clock ?? new FakeTimeProvider());
 
     /// <summary>A chat on the rich screen, in which the person types these lines.</summary>
     private static ConsoleChat Chat(TextWriter terminal, AgentEngine engine, params string[] typed) =>

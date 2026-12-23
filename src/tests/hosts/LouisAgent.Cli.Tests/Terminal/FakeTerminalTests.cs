@@ -63,6 +63,28 @@ public class FakeTerminalTests
         if (isKnown) Assert.That(terminal.ReadLetters()[0], Is.EqualTo(new[] { ("x", code) }));
     }
 
+    /// <summary>
+    /// The row it writes on goes blank for one code alone, and only on a terminal opened for it. Half of that code, or
+    /// one that blanks more or less, is unknown.
+    /// </summary>
+    [TestCase(true, "one\ntwo\r\u001B[2Kx", new[] { "one", "x" }, TestName = "Terminal: a row blanked")]
+    [TestCase(false, "one\r\u001B[2Kx", null, TestName = "Terminal: a row blanked, where nobody waits")]
+    [TestCase(true, "one\u001B[2Kx", null, TestName = "Terminal: a row blanked from the middle")]
+    [TestCase(true, "one\r\u001B[Kx", null, TestName = "Terminal: the rest of a row blanked")]
+    [TestCase(true, "one\r\u001B[2Jx", null, TestName = "Terminal: the screen blanked from the edge")]
+    [TestCase(true, "one\rx", null, TestName = "Terminal: a carriage return alone, where rows go blank")]
+    [TestCase(true, "one\r\u001B[31mx", null, TestName = "Terminal: a carriage return and a colour")]
+    [TestCase(true, "one\u001B[1Ax", null, TestName = "Terminal: a row up")]
+    public void ARow_GoesBlankForOneCodeAlone(bool erasesRows, string written, string[]? rows)
+    {
+        var terminal = new FakeTerminal(80, erasesRows: erasesRows);
+
+        terminal.Write(written);
+
+        Assert.That(terminal.UnknownCodes.Count == 0, Is.EqualTo(rows is not null));
+        if (rows is not null) Assert.That(terminal.ReadRows(), Is.EqualTo(rows));
+    }
+
     /// <summary>A code cut in two between writes is still read as one, a known one and an unknown one.</summary>
     [Test]
     public void ACodeCutInTwo_IsReadAsOne()

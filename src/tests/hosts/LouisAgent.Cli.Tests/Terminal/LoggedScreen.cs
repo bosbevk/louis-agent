@@ -1,5 +1,6 @@
 using LouisAgent.Cli.Screens.Rich;
 using LouisAgent.Cli.Screens.Rich.Live;
+using Microsoft.Extensions.Time.Testing;
 
 namespace LouisAgent.Cli.Tests.Terminal;
 
@@ -19,13 +20,16 @@ internal sealed class LoggedScreen : IDisposable
     private readonly StringWriter _stderr = new();
 
     /// <summary>Opens the screen on a terminal this wide.</summary>
-    public LoggedScreen(int width = 80)
+    /// <param name="width">How many cells fit on a row.</param>
+    /// <param name="clock">Times what turns while the person waits; with none, time stands still.</param>
+    public LoggedScreen(int width = 80, TimeProvider? clock = null)
     {
-        Terminal = new FakeTerminal(width);
+        Terminal = new FakeTerminal(width, erasesRows: clock is not null);
         Console.SetError(_stderr);
         Stream = Console.Error;
         Way = new RichConsole(Terminal, width);
-        Screen = new RichScreen(Way, terminal: null, keys: null, ScreenLog.Open(Way, Stream));
+        Screen = new RichScreen(Way, clock ?? new FakeTimeProvider(), terminal: null, keys: null,
+            ScreenLog.Open(Way, Stream));
     }
 
     /// <summary>What the person looks at.</summary>

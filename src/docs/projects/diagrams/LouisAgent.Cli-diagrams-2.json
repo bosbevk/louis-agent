@@ -76,6 +76,12 @@
                 "label": "as the reply comes",
                 "steps": [
                   {
+                    "step": "message",
+                    "from": "C",
+                    "to": "S",
+                    "text": "ShowWaiting, until the update is here"
+                  },
+                  {
                     "step": "reply",
                     "from": "E",
                     "to": "C",

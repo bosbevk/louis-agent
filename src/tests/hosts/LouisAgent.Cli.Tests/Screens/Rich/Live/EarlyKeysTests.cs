@@ -7,6 +7,7 @@ using LouisAgent.Core.Agent.Approvals;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Prompting.Providers;
 using Microsoft.Extensions.AI;
+using Microsoft.Extensions.Time.Testing;
 
 namespace LouisAgent.Cli.Tests.Screens.Rich.Live;
 
@@ -235,7 +236,7 @@ public class EarlyKeysTests
                 TestPaths.Agent(), new EngineLimits())
             .WithToolsets([tools]).WithApprovals(AskBeforeDestructive.Instance).WithAudit(InMemoryAuditSink.Shared)
             .Build();
-        var screen = new RichScreen(new RichConsole(terminal, 80), terminal: null, keys);
+        var screen = new RichScreen(new RichConsole(terminal, 80), new FakeTimeProvider(), terminal: null, keys);
         return new ConsoleChat(engine, screen, input).RunAsync();
     }
 

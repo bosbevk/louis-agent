@@ -2,6 +2,7 @@ using System.ComponentModel;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Cli.Messages.Holes;
 using LouisAgent.Cli.Messages.Holes.Screen;
+using LouisAgent.Cli.Messages.Holes.Waiting;
 
 namespace LouisAgent.Cli.Messages;
 
@@ -45,6 +46,16 @@ internal enum CliUserText
     [Description("Thinking\n")] ThinkingRow,
 
     [Description("Answer\n")] AnswerRow,
+
+    [Description("Thinking")] WaitingForModel,
+
+    [Description("Running {Name}")]
+    [Holes(typeof(RunningToolHoles))]
+    RunningTool,
+
+    [Description("Running {Count} tools")]
+    [Holes(typeof(RunningToolsHoles))]
+    RunningTools,
 
     [Description("\n[stopped]\n")] Stopped,
 

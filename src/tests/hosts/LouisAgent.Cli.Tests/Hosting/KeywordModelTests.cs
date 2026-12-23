@@ -65,7 +65,7 @@ public class KeywordModelTests
     public async Task Think_ThinksBeforeTheCallAndAfterIt()
     {
         var terminal = new FakeTerminal(200);
-        var screen = new RichScreen(new RichConsole(terminal, 200));
+        var screen = new RichScreen(new RichConsole(terminal, 200), new FakeTimeProvider());
 
         await PlayAsync(screen, "think", "y", "exit");
 
@@ -111,9 +111,56 @@ public class KeywordModelTests
         });
     }
 
+    /// <summary>
+    /// A reply that takes long, then a tool that takes long and writes to stderr as it goes, and then a question. So
+    /// the row that turns can be seen before each, and a key pressed while it turns meets a question.
+    /// </summary>
+    [Test]
+    [NonParallelizable]
+    public async Task Slow_WaitsAndWorks_AndThenAsks()
+    {
+        var clock = new FakeTimeProvider();
+        var start = clock.GetUtcNow();
+        using var opened = new LoggedScreen(200, clock);
+        var asked = TimeSpan.Zero;
+        var input = new TimedReader(["slow", "y", "exit"], line =>
+        {
+            if (line == 2) asked = clock.GetUtcNow() - start;
+        });
+
+        var playing = new ConsoleChat(Engine(new KeywordModel("keyword", clock), clock), opened.Screen, input)
+            .RunAsync();
+        // Time goes on in steps shorter than any wait, for as long as the chat needs it.
+        using var patience = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+        while (!playing.IsCompleted && !patience.IsCancellationRequested)
+        {
+            clock.Advance(TimeSpan.FromMilliseconds(50));
+            await Task.Yield();
+        }
+
+        Assert.That(playing.IsCompleted, Is.True);
+        await playing;
+        // Only what the tool writes itself: core logs the call too.
+        string[] rows = [.. opened.Terminal.ReadRows().Where(row => !row.StartsWith("[TOOL] "))];
+        int called = Array.FindIndex(rows, row => row.StartsWith("  > WorkSlowly"));
+        Assert.Multiple(() =>
+        {
+            Assert.That(asked, Is.GreaterThanOrEqualTo(KeywordModel.Slowly * 2 + BenchTools.Step * 3));
+            Assert.That(called, Is.Positive);
+            Assert.That(rows.Skip(called + 1).Take(9), Is.EqualTo(new[]
+            {
+                "Still working", "Still working", "Still working",
+                "A report of three lines in one write", "      this is the second", "      and this the third",
+                "Then a line by itself", "And one more",
+                "    done: worked"
+            }));
+            Assert.That(rows, Does.Contain("│ Run Pay amount=5? │").And.Contain("    done: paid 5"));
+        });
+    }
+
     /// <summary>The words that say how to use it name every word it answers to.</summary>
     [Test]
-    public void HowToUse_NamesEveryWord([Values("pay", "two", "long", "think", "log")] string word) =>
+    public void HowToUse_NamesEveryWord([Values("pay", "two", "long", "think", "log", "slow")] string word) =>
         Assert.That(KeywordModel.HowToUse.Split(' ', ',', '\n'), Does.Contain(word));
 
     /// <summary>
@@ -148,10 +195,10 @@ public class KeywordModelTests
         await new ConsoleChat(Engine(new KeywordModel("keyword")), screen, new StringReader(lines)).RunAsync();
     }
 
-    /// <summary>An engine on the program's model and its tool, which asks before anything destructive.</summary>
-    private static AgentEngine Engine(KeywordModel model) =>
+    /// <summary>An engine on the program's model and its tools, which asks before anything destructive.</summary>
+    private static AgentEngine Engine(KeywordModel model, TimeProvider? clock = null) =>
         AgentEngine.CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent(), new EngineLimits())
-            .WithToolsets([new BenchTools()]).WithApprovals(AskBeforeDestructive.Instance)
+            .WithToolsets([new BenchTools(clock)]).WithApprovals(AskBeforeDestructive.Instance)
             .WithAudit(InMemoryAuditSink.Shared).Build();
 
     /// <summary>The result lines, without their indent; no other line of the chat starts four spaces in.</summary>

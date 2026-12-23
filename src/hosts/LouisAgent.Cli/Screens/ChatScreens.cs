@@ -24,6 +24,6 @@ internal static class ChatScreens
         var terminal = TerminalSettings.Open(facts.TakesEncoding);
         var console = new RichConsole(Console.Out, showsTrueColour: facts.ShowsTrueColour);
         var log = errors is null ? null : ScreenLog.Open(console, errors);
-        return new RichScreen(console, terminal, keys: null, log);
+        return new RichScreen(console, TimeProvider.System, terminal, keys: null, log);
     }
 }

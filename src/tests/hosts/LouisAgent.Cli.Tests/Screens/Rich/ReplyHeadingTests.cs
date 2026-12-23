@@ -3,6 +3,7 @@ using LouisAgent.Cli.Screens;
 using LouisAgent.Cli.Screens.Rich;
 using LouisAgent.Cli.Tests.Terminal;
 using Microsoft.Extensions.AI;
+using Microsoft.Extensions.Time.Testing;
 
 namespace LouisAgent.Cli.Tests.Screens.Rich;
 
@@ -177,7 +178,8 @@ public class ReplyHeadingTests
     }
 
     /// <summary>The rich screen on this terminal, or on a writer that keeps the codes.</summary>
-    private static RichScreen Open(TextWriter terminal) => new(new RichConsole(terminal, 200));
+    private static RichScreen Open(TextWriter terminal) =>
+        new(new RichConsole(terminal, 200), new FakeTimeProvider());
 
     /// <summary>A piece of thinking.</summary>
     private static AIContent Thought(string text) => new TextReasoningContent(text);

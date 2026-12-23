@@ -26,9 +26,10 @@ internal sealed class TurnPrinter(IChatScreen screen, CallStates calls)
         try
         {
             // Every piece of every update, in the order they came, as one stream.
-            await foreach (var content in turn.SelectMany(update => update.Contents))
+            await using var pieces = turn.SelectMany(update => update.Contents).GetAsyncEnumerator();
+            while (await TryTakeNextAsync(pieces))
             {
-                switch (content)
+                switch (pieces.Current)
                 {
                     case ApprovalsWrittenOverContent dropped:
                         calls.CountDropped(dropped);
@@ -83,6 +84,17 @@ internal sealed class TurnPrinter(IChatScreen screen, CallStates calls)
         // The question never shares a line with what the model wrote, before the call or after it.
         if (asked.Count > 0 && midLine) screen.BreakLine();
         return asked;
+    }
+
+    /// <summary>
+    /// Takes the reply's next piece, and has the screen show the wait for it. By the time the piece is here nothing of
+    /// that wait is left.
+    /// </summary>
+    private async ValueTask<bool> TryTakeNextAsync(IAsyncEnumerator<AIContent> pieces)
+    {
+        // Before the piece is asked for, since a tool may do all its work before the asking comes back.
+        await using var waiting = screen.ShowWaiting(calls.Running);
+        return await pieces.MoveNextAsync();
     }
 
     /// <summary>

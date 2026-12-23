@@ -48,6 +48,9 @@ internal sealed class PlainScreen(TextWriter? output = null, GreyText? grey = nu
     /// <inheritdoc/>
     public void EndReply() => _output.WriteLine("\n");
 
+    /// <summary>Plain text has nothing that moves, so a wait shows nothing.</summary>
+    public IAsyncDisposable? ShowWaiting(IReadOnlyList<string> running) => null;
+
     /// <inheritdoc/>
     public void ShowThinking(string text) => _grey.Write(() => _output.Write(text));
 

@@ -4,7 +4,7 @@
     "Name": "CL72 · A fancier terminal chat",
     "Status": "In progress",
     "Kind": "Cleanup",
-    "Detail": "The chat in the terminal is getting a new look: the program's own name at the top, a sign that it is busy, a box around any question it asks, and a clear word on how each action ended. First its insides are tidied, so the new look has somewhere to go."
+    "Detail": "The chat in the terminal has a new look. A program opens under its own name, a question stands in a box with the whole action in it, and a clear word says how each action ended. A yes typed before the question was there counts for nothing, the program's log waits while you read a question, and a mistyped command is answered at once, without asking the AI. A small sign turns while the chat waits for an answer."
   },
   {
     "Id": "FX442",

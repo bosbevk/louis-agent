@@ -197,7 +197,9 @@ gets, and `null` ends the input.
 1. **To change how something looks, open the screen.** `Screens/Plain/PlainScreen.cs` is plain text, and its grey is
    written by `GreyText`, beside it. `Screens/Rich/RichScreen.cs` is the colour chat, and its colours are in
    `Screens/Rich/ScreenColours.cs`, named for what they mean. Both have a method for each thing the chat can show, such
-   as `ShowThinking`, `ShowCall` or `ShowUsage`.
+   as `ShowThinking`, `ShowCall` or `ShowUsage`. The sign that turns while you wait is
+   `Screens/Rich/Live/WaitingLine.cs`, and its words are `WaitingForModel`, `RunningTool` and `RunningTools` in
+   `CliUserText`. The plain screen has no such sign.
 2. **To change what is shown, or where a line breaks, open `Replies/TurnPrinter.cs`.** Its `switch` takes each
    streamed update's contents in turn: the calls the engine dropped, a call that waits for the person, thinking, text,
    a tool call, a tool result.
@@ -300,8 +302,12 @@ the terminal is put back, its encoding too. `ScreenChoiceTests`, in `Screens/`, 
 `CellRowsTests`, in `Screens/Rich/Boxes/`, holds that a text cut into rows loses no letter, and `QuestionBoxTests`,
 beside it, that a call reads back whole from its box. `EarlyKeysTests`, in `Screens/Rich/Live/`, holds that only what is
 typed after a question answers it. Three more there hold the log: `ScreenLogTests` when a line may show, `LogRowsTests`
-what it looks like, and `HeldLogTests` how much may wait. `OneWayInTests` holds what the package shows a program, so a new public type or
-argument changes it too.
+what it looks like, and `HeldLogTests` how much may wait. `OneWayInTests` holds what the package shows a program, so a
+new public type or argument changes it too.
+
+The sign that turns while you wait has three tests in `Screens/Rich/Live/Waiting/`. `WaitingLineTests` holds when it
+shows and on which row, `WaitingEndTests` that nothing of it stays, and `WaitingLogTests` the log beside it. They run on
+a clock they move themselves, so none of them sleeps.
 
 ```bash
 dotnet build louis-agent-solution.sln
@@ -321,9 +327,10 @@ dotnet run
 It opens as `Bench`, with a row in green, one in yellow and one in red, so you can check a look by eye. Its pretend
 model answers by the last word you type. `pay` makes one call that asks you first, and `two` makes two. `long` asks
 about a call longer than a row, and `think` thinks, asks about a call, thinks again and answers. `log` logs a line in
-the middle of a row and a message of three rows, asks about a call, and logs a line every second until you answer. Any
-other word gets a plain reply that names those five. The tool only says it paid, and nothing it answers comes from
-outside, so you won't see the `outside text:` label here.
+the middle of a row and a message of three rows, asks about a call, and logs a line every second until you answer.
+`slow` takes three seconds before each thing it says, runs a tool that writes to stderr as it works, and then asks to
+pay, so you can watch the sign turn. Any other word gets a plain reply that names those six. The tool that pays only says
+it paid, and nothing here comes from outside, so you won't see the `outside text:` label.
 
 No test presses a real Ctrl+C: they call what the key calls, `ConsoleChat.OnCtrlC`, or `TryStopReply`, which it calls
 to stop a reply. So if you touched the question, stop at one by hand too. If you touched the colour screen, press Ctrl+C

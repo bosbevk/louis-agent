@@ -30,6 +30,13 @@ internal interface IChatScreen : IDisposable
     /// <summary>The reply has come whole.</summary>
     void EndReply();
 
+    /// <summary>
+    /// The chat waits for the reply's next piece, and shows nothing else until it lets go of what this gives back. A
+    /// screen that shows no wait gives nothing.
+    /// </summary>
+    /// <param name="running">The tools that run now, by name; none when the model is at work.</param>
+    IAsyncDisposable? ShowWaiting(IReadOnlyList<string> running);
+
     /// <summary>A piece of the model's thinking.</summary>
     void ShowThinking(string text);
 

@@ -16,6 +16,9 @@ namespace LouisAgent.Cli.Screens.Rich;
 /// </remarks>
 internal sealed class RichConsole : IDisposable
 {
+    /// <summary>What a terminal calls a row from its first cell to its last, when it is told to blank one.</summary>
+    private const int WholeRow = 2;
+
     /// <summary>Held for every write, so two threads can't write through each other.</summary>
     private readonly Lock _lock = new();
 
@@ -24,6 +27,9 @@ internal sealed class RichConsole : IDisposable
 
     /// <summary>What draws louis-agent's own violet and white, on the same terminal.</summary>
     private readonly IAnsiConsole _brand;
+
+    /// <summary>The terminal itself, for the one code of the chat's that moves the cursor.</summary>
+    private readonly TextWriter _output;
 
     /// <summary>Where text goes that is shown as it comes in, on the same terminal.</summary>
     private readonly PlainTextWriter _text;
@@ -34,7 +40,10 @@ internal sealed class RichConsole : IDisposable
     /// <summary>The log waits, wherever the last row ends.</summary>
     private bool _isHolding;
 
-    /// <summary>How many line breaks the screen ends on.</summary>
+    /// <summary>What turns on the last row while the person waits; none when that row is blank.</summary>
+    private (string Picture, string Words)? _waiting;
+
+    /// <summary>How many line breaks the screen ends on, apart from what turns there.</summary>
     private int _breaks = 1;
 
     /// <summary>The style the terminal writes in now.</summary>
@@ -52,6 +61,7 @@ internal sealed class RichConsole : IDisposable
         ShowsTrueColour = showsTrueColour;
         _console = Open(output, width, ColorSystemSupport.Standard);
         _brand = Open(output, width, showsTrueColour ? ColorSystemSupport.TrueColor : ColorSystemSupport.Standard);
+        _output = output;
         _text = new PlainTextWriter(output);
     }
 
@@ -72,6 +82,9 @@ internal sealed class RichConsole : IDisposable
 
     /// <summary>The thread that asks is the one writing now.</summary>
     internal bool IsWriting => _lock.IsHeldByCurrentThread;
+
+    /// <summary>The last row is nobody's: not begun, not the person's, and with no line break half written.</summary>
+    private bool IsRowFree => _breaks > 0 && !_isHolding && !_text.HoldsReturn;
 
     /// <summary>
     /// Whether the terminal behind this writer shows colour. Asking can switch the codes on in a Windows console, so
@@ -102,6 +115,7 @@ internal sealed class RichConsole : IDisposable
         lock (_lock)
         {
             if (_isClosed) return;
+            EraseWaiting();
             ChangeStyle(style);
             _text.Write(text);
 
@@ -161,6 +175,33 @@ internal sealed class RichConsole : IDisposable
     }
 
     /// <summary>
+    /// Shows this on the row that is free, in the place of the picture before it, and leaves it out where a row has
+    /// begun. It says no when the terminal has been given back.
+    /// </summary>
+    /// <param name="picture">What turns, in the chat's colour.</param>
+    /// <param name="words">What the person waits for, with nothing in it hidden.</param>
+    public bool TryShowWaiting(string picture, string words)
+    {
+        lock (_lock)
+        {
+            if (_isClosed) return false;
+            if (!IsRowFree) return true;
+            EraseWaiting();
+            DrawWaiting(picture, words);
+            return true;
+        }
+    }
+
+    /// <summary>The wait is over, so its row is blank again.</summary>
+    public void EndWaiting()
+    {
+        lock (_lock)
+        {
+            if (!_isClosed) EraseWaiting();
+        }
+    }
+
+    /// <summary>
     /// Lets out the log that waits and gives the terminal its own colour back, after which nothing more is written. A
     /// terminal that is gone can't be told, and that is no failure.
     /// </summary>
@@ -173,6 +214,7 @@ internal sealed class RichConsole : IDisposable
 
             try
             {
+                EraseWaiting();
                 _text.Flush();
                 WriteLastOfLog();
                 // Said whatever colour we think is on, since a write that failed half way may have left another.
@@ -209,6 +251,7 @@ internal sealed class RichConsole : IDisposable
         lock (_lock)
         {
             if (_isClosed) return;
+            EraseWaiting();
             // Let go of a carriage return that still waits for its line feed, or it would come after the drawing.
             _text.Flush();
             ChangeStyle(ScreenColours.Plain);
@@ -218,11 +261,13 @@ internal sealed class RichConsole : IDisposable
         }
     }
 
-    /// <summary>Writes the log that waits, unless it is held or would land in a row.</summary>
+    /// <summary>Writes the log that waits, once a row is free for it. What turns there goes on under it.</summary>
     private void WriteHeldLog()
     {
-        if (_held.IsEmpty || _isHolding || _breaks == 0 || _text.HoldsReturn) return;
+        if (_held.IsEmpty || !IsRowFree) return;
 
+        var waiting = _waiting;
+        EraseWaiting();
         ChangeStyle(ScreenColours.Plain);
         // The rows are cut now and not as a message comes in, since the window can change while it waits.
         int width = Width;
@@ -230,6 +275,35 @@ internal sealed class RichConsole : IDisposable
             foreach (string row in CellRows.CutFurtherIn(message.TrimEnd('\r', '\n'), width))
                 _text.Write($"{row}{Environment.NewLine}");
         _breaks = 1;
+        if (waiting is var (picture, words)) DrawWaiting(picture, words);
+    }
+
+    /// <summary>
+    /// Draws what turns, cut so that the row's last cell stays free: a full row starts the next one, and only one row
+    /// is ever blanked. A window with no room for a word gets none of it.
+    /// </summary>
+    private void DrawWaiting(string picture, string words)
+    {
+        int room = Width - 1 - CellRows.CountCells(picture);
+        if (room < 1) return;
+
+        // Kept first, so a picture that breaks off half way is blanked too.
+        _waiting = (picture, words);
+        ChangeStyle(ScreenColours.Accent);
+        _text.Write(picture);
+        ChangeStyle(ScreenColours.Plain);
+        _text.Write(CellRows.Cut($" {words}", room)[0]);
+    }
+
+    /// <summary>Blanks the row that turns, if one does, with the cursor back at its left edge.</summary>
+    private void EraseWaiting()
+    {
+        if (_waiting is null) return;
+
+        _output.Write('\r');
+        _console.WriteAnsi(codes => codes.EraseInLine(WholeRow));
+        // Forgotten last, so when this fails once the next write blanks it.
+        _waiting = null;
     }
 
     /// <summary>

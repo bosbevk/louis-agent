@@ -126,7 +126,7 @@ write new skills and build its own tools, and those wait for your approval.
 | **Rider** | `src/hosts/LouisAgent.Acp` | [Agent Client Protocol](https://agentclientprotocol.com) server for Rider's AI chat |
 | **Web app** | `demos/louis-agent/web/LouisAgent.CodeReview` | Blazor chat with a file browser, a Changes view (review, stage, commit) and a Branches view (review, merge) |
 | **HTTP API** | `src/hosts/LouisAgent.Api` | Sessions with answers streamed as Server-Sent Events; it also serves the web app |
-| **CLI** | `src/hosts/LouisAgent.Cli` | Interactive or one-shot prompts in the terminal |
+| **CLI** | `src/hosts/LouisAgent.Cli` | A chat in the terminal that puts a call needing your yes in a box, or a single prompt as plain text for a script |
 | **MCP server** | `src/hosts/LouisAgent.Mcp` | Hands the tools to any MCP client, which brings its own model |
 | **Orchestrator** | `demos/louis-agent/hosts/LouisAgent.Orchestrator` | A proof of concept: a second agent reads a service's errors and has louis-agent fix and verify them |
 

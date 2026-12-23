@@ -24,23 +24,23 @@ public class WelcomeCardTests
     private static readonly char[] Frame = [' ', '╭', '╮', '╰', '╯', '─', '│'];
 
     /// <summary>A program that gives all there is to give.</summary>
-    private static readonly CliLook Nagwag = new()
+    private static readonly CliLook Sums = new()
     {
-        Name = "Nagwag",
-        Version = "0.1.0",
-        Purpose = "A night watcher being built. Talk to its camera, the Eye.",
-        Address = "nagwag.louis-agent.dev"
+        Name = "Sums",
+        Version = "1.0.0",
+        Purpose = "Works out your sums, and shows you every step on the way.",
+        Address = "sums.example"
     };
 
     /// <summary>The whole opening, with two blank rows above the mark and two below it.</summary>
     [Test]
     public void TheCard_StandsBesideTheMark_AsHighAsItIs() =>
-        Assert.That(string.Join('\n', Show(Nagwag, 80)), Is.EqualTo("""
+        Assert.That(string.Join('\n', Show(Sums, 80)), Is.EqualTo("""
 
 
              ▄▄████▄▄      ╭─────────────────────────────────────────────────────────────╮
-            ▄███ ████▄     │ Nagwag 0.1.0                         nagwag.louis-agent.dev │
-            ████ █████     │ A night watcher being built. Talk to its camera, the Eye.   │
+            ▄███ ████▄     │ Sums 1.0.0                                     sums.example │
+            ████ █████     │ Works out your sums, and shows you every step on the way.   │
             ▀███ ████▀     │ Runs on louis-agent 0.3.2         framework.louis-agent.dev │
              ▀▀████▀▀      ╰─────────────────────────────────────────────────────────────╯
 
@@ -83,19 +83,19 @@ public class WelcomeCardTests
     [Test]
     public void InTrueColour_OnlyLouisAgentsRowIsViolet()
     {
-        var card = ReadColours(Nagwag, 80, inTrueColour: true);
+        var card = ReadColours(Sums, 80, inTrueColour: true);
 
         Assert.Multiple(() =>
         {
             Assert.That(card[0], Is.EqualTo(new[] { ($"╭{new string('─', 61)}╮", Accent) }));
             Assert.That(card[1], Is.EqualTo(new[]
             {
-                ("│", Accent), ($" Nagwag 0.1.0{new string(' ', 25)}", ""), ("nagwag.louis-agent.dev", Accent),
+                ("│", Accent), ($" Sums 1.0.0{new string(' ', 37)}", ""), ("sums.example", Accent),
                 (" ", ""), ("│", Accent)
             }));
             Assert.That(card[2], Is.EqualTo(new[]
             {
-                ("│", Accent), (" A night watcher being built. Talk to its camera, the Eye.   ", ""), ("│", Accent)
+                ("│", Accent), (" Works out your sums, and shows you every step on the way.   ", ""), ("│", Accent)
             }));
             Assert.That(card[3], Is.EqualTo(new[]
             {
@@ -112,11 +112,11 @@ public class WelcomeCardTests
     {
         const string cyan = "\u001B[36m", reversed = "\u001B[7m";
 
-        var card = ReadColours(Nagwag, 80, inTrueColour: false);
+        var card = ReadColours(Sums, 80, inTrueColour: false);
 
         Assert.Multiple(() =>
         {
-            Assert.That(card[1][2], Is.EqualTo(("nagwag.louis-agent.dev", cyan)));
+            Assert.That(card[1][2], Is.EqualTo(("sums.example", cyan)));
             Assert.That(card[3], Is.EqualTo(new[]
             {
                 ("│", cyan),
@@ -132,9 +132,9 @@ public class WelcomeCardTests
     [Test]
     public void InANarrowerWindow_TheMarkGoesFirst()
     {
-        string[] beside = [.. Show(Nagwag, 78).Skip(2).Take(5).Select(row => row[15..])];
+        string[] beside = [.. Show(Sums, 78).Skip(2).Take(5).Select(row => row[15..])];
 
-        string[] alone = Show(Nagwag, 77);
+        string[] alone = Show(Sums, 77);
 
         Assert.That(alone, Is.EqualTo(beside.Append("")));
     }
@@ -145,17 +145,18 @@ public class WelcomeCardTests
     /// </summary>
     [TestCase(57, true, true)]
     [TestCase(56, true, false)]
-    [TestCase(41, true, false)]
-    [TestCase(40, false, false)]
+    [TestCase(29, true, false)]
+    [TestCase(28, false, false)]
     public void ThenAnAddressGoes_ThatNoLongerFitsBesideItsText(int width, bool programs, bool frameworks)
     {
-        string shown = string.Concat(Show(Nagwag, width));
+        string shown = string.Concat(Show(Sums, width));
 
         Assert.Multiple(() =>
         {
-            Assert.That(shown.Contains("nagwag.louis-agent.dev"), Is.EqualTo(programs));
+            Assert.That(shown.Contains("sums.example"), Is.EqualTo(programs));
+            Assert.That(shown.Contains(".example"), Is.EqualTo(programs));
             Assert.That(shown.Contains("framework.louis-agent.dev"), Is.EqualTo(frameworks));
-            Assert.That(shown.Contains(".dev"), Is.EqualTo(programs));
+            Assert.That(shown.Contains(".dev"), Is.EqualTo(frameworks));
         });
     }
 
@@ -163,14 +164,14 @@ public class WelcomeCardTests
     [Test]
     public void NoOtherWord_IsEverLost([Range(1, 80)] int width)
     {
-        string[] rows = Show(Nagwag, width);
+        string[] rows = Show(Sums, width);
 
         string shown = string.Concat(string.Concat(rows).Where(letter => !Frame.Contains(letter)));
         // From six cells on there is a box.
         string[] card = [.. rows.Where(row => row.Contains('│')).Select(row => row[row.IndexOf('│')..])];
         Assert.Multiple(() =>
         {
-            foreach (string text in new[] { "Nagwag 0.1.0", Nagwag.Purpose!, "Runs on louis-agent 0.3.2" })
+            foreach (string text in new[] { "Sums 1.0.0", Sums.Purpose!, "Runs on louis-agent 0.3.2" })
                 Assert.That(shown, Does.Contain(text.Replace(" ", "")));
             Assert.That(card.Length > 0, Is.EqualTo(width >= 6));
             Assert.That(card.Select(FakeTerminal.CountCells).Distinct().Count(), Is.LessThanOrEqualTo(1));
@@ -182,7 +183,7 @@ public class WelcomeCardTests
     [Test]
     public void LouisAgentsRow_IsWhiteWhereItGoesOn()
     {
-        var card = ReadColours(Nagwag, 20, inTrueColour: true);
+        var card = ReadColours(Sums, 20, inTrueColour: true);
 
         // Sixteen cells for the text and one on each side of it.
         Assert.That(card[^3..^1], Is.EqualTo(new[]
@@ -212,22 +213,22 @@ public class WelcomeCardTests
     private static IEnumerable<TestCaseData> LessThanAll()
     {
         const string runsOn = "Runs on louis-agent 0.3.2", address = "framework.louis-agent.dev";
-        const string purpose = "A night watcher being built. Talk to its camera, the Eye.  ";
+        const string purpose = "Works out your sums, and shows you every step on the way.  ";
         // With a purpose the card is as wide as that makes it, and without one as wide as louis-agent's row.
         string wide = $"{runsOn}         {address}", narrow = $"{runsOn}   {address}";
 
-        yield return Case(Nagwag with { Version = null }, "no version",
-            $"Nagwag{new string(' ', 31)}nagwag.louis-agent.dev", purpose, wide);
-        yield return Case(Nagwag with { Purpose = null }, "no purpose",
-            $"Nagwag 0.1.0{new string(' ', 19)}nagwag.louis-agent.dev", new string(' ', 53), narrow);
-        yield return Case(Nagwag with { Address = null }, "no address",
-            $"Nagwag 0.1.0{new string(' ', 47)}", purpose, wide);
-        yield return Case(Nagwag with { Version = null, Address = null }, "the name alone on its row",
-            $"Nagwag{new string(' ', 53)}", purpose, wide);
-        yield return Case(new CliLook { Name = "Nagwag" }, "the name alone",
-            $"Nagwag{new string(' ', 47)}", new string(' ', 53), narrow);
-        yield return Case(new CliLook { Name = "Nagwag", Version = " ", Purpose = "\n", Address = "" }, "only spaces",
-            $"Nagwag{new string(' ', 47)}", new string(' ', 53), narrow);
+        yield return Case(Sums with { Version = null }, "no version",
+            $"Sums{new string(' ', 43)}sums.example", purpose, wide);
+        yield return Case(Sums with { Purpose = null }, "no purpose",
+            $"Sums 1.0.0{new string(' ', 31)}sums.example", new string(' ', 53), narrow);
+        yield return Case(Sums with { Address = null }, "no address",
+            $"Sums 1.0.0{new string(' ', 49)}", purpose, wide);
+        yield return Case(Sums with { Version = null, Address = null }, "the name alone on its row",
+            $"Sums{new string(' ', 55)}", purpose, wide);
+        yield return Case(new CliLook { Name = "Sums" }, "the name alone",
+            $"Sums{new string(' ', 49)}", new string(' ', 53), narrow);
+        yield return Case(new CliLook { Name = "Sums", Version = " ", Purpose = "\n", Address = "" }, "only spaces",
+            $"Sums{new string(' ', 49)}", new string(' ', 53), narrow);
     }
 
     /// <summary>A look, what its card says inside its edges, and what it is called in the test's name.</summary>

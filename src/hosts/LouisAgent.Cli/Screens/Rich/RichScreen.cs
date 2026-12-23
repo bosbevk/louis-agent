@@ -16,11 +16,13 @@ namespace LouisAgent.Cli.Screens.Rich;
 /// asks about and what the person types have none.
 /// </summary>
 /// <param name="console">The one way out to the terminal.</param>
+/// <param name="clock">Times what moves while the person waits.</param>
 /// <param name="terminal">Puts back what was set on the terminal for this screen; a test may have nothing set.</param>
 /// <param name="keys">What was typed before a question: at the keyboard, unless a test hands its own.</param>
 /// <param name="log">Has stderr while this screen is open; none where stderr goes to a file or a program.</param>
 internal sealed class RichScreen(
     RichConsole console,
+    TimeProvider clock,
     IDisposable? terminal = null,
     EarlyKeys? keys = null,
     ScreenLog? log = null) : IChatScreen
@@ -36,6 +38,9 @@ internal sealed class RichScreen(
 
     /// <summary>The terminal has been given back.</summary>
     private bool _isClosed;
+
+    /// <summary>The last wait that was shown, let go or not; none before the first.</summary>
+    private WaitingLine? _waiting;
 
     /// <summary>The name that stands above what the model says now; none until its next first word.</summary>
     private CliUserText? _name;
@@ -88,6 +93,17 @@ internal sealed class RichScreen(
 
     /// <inheritdoc/>
     public void EndReply() => WriteBeforeLog("\n", ScreenColours.Plain);
+
+    /// <inheritdoc/>
+    public IAsyncDisposable? ShowWaiting(IReadOnlyList<string> running)
+    {
+        LetLogGo();
+        lock (_closing)
+        {
+            // Started after the screen has closed, nobody would stop it.
+            return _isClosed ? null : _waiting = WaitingLine.Start(console, running, clock);
+        }
+    }
 
     /// <inheritdoc/>
     public void ShowThinking(string text) => ShowUnder(CliUserText.ThinkingRow, text, ScreenColours.Quiet);
@@ -146,6 +162,7 @@ internal sealed class RichScreen(
         {
             if (_isClosed) return;
             _isClosed = true;
+            _waiting?.Stop();
 
             try
             {

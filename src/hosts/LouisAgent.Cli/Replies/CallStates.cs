@@ -39,6 +39,13 @@ internal sealed class CallStates
     /// <summary>No call the chat already knows something about is still to come back.</summary>
     private bool _settled = true;
 
+    /// <summary>
+    /// The tools of the calls that run now, by name. A call the chat knows won't run isn't among them, though its
+    /// result is still to come.
+    /// </summary>
+    public IReadOnlyList<string> Running =>
+        _open.Where(call => call.Known is null).Select(call => call.Name).ToList();
+
     /// <summary>These calls are being asked about, and none runs unless every question gets its answer.</summary>
     public void MarkNotRun(IReadOnlyList<ToolApprovalRequestContent> asked)
     {
@@ -140,6 +147,9 @@ internal sealed class CallStates
     {
         /// <summary>The id its result will carry.</summary>
         public string Id => call.CallId;
+
+        /// <summary>The tool's name.</summary>
+        public string Name => call.Name;
 
         /// <summary>What the chat knows of it before its result; none for an ordinary call.</summary>
         public ToolOutcome? Known { get; set; }

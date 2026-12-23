@@ -40,8 +40,13 @@ Each project also has its own design doc in [projects/](../projects/README.md).
 
 ### CLI
 
-The CLI streams the answer as it's written. Thinking shows in grey unless you set `NO_COLOR`, and each tool call gets one status line. Ctrl+C
-stops the current reply. Type `/help` to list what you can type. You manage the skills the agent made for itself with
+The CLI streams the answer as it's written. In a terminal that shows colour, the chat opens with a card that says which
+program it is. Thinking and the answer each stand under their name, and a call that needs your yes stands in a box. While
+you wait, a small sign turns and says whether the model is thinking or which tool runs. In a file, a pipe or a single
+prompt, and with `NO_COLOR` set, the same chat is plain text. Either way a tool call gets a status line, and its result
+says in a word whether it is done, failed, was refused, never ran or may have run.
+
+Ctrl+C stops the current reply. Type `/help` to list what you can type. You manage the skills the agent made for itself with
 `/skills`, `/skills <Name>`, `/approve <Name> <Hash>` and `/reject <Name>`, and `/usage` shows the session's tokens and
 cost. None of these commands is sent to the model, and neither is a mistyped one.
 

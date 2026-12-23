@@ -9,7 +9,8 @@
 What this answers: why grading answers is now one page with three keys instead of a walk through the runs, what the
 build decided on its own and why, and what a person in the loop is for when the judge is already a model. Later parts
 carry the same idea further: a preview that is the check before data is saved (F55), and a visitor's click or form as
-the yes before an agent acts (F127.4.1, F127.4.3).
+the yes before an agent acts (F127.4.1, F127.4.3). The last two are about a yes in the terminal: what it means (F204),
+and how the chat shows you what you are answering (CL72).
 
 ![Human in the loop: grading as a queue, a preview that is the check, a click that is the yes, and a form for what only a person knows](diagrams/16-human-in-the-loop.svg)
 
@@ -342,8 +343,8 @@ the boundary review found that. A terminal obeys some characters instead of show
 The model's own words could hold one, and so could the first line of a tool's answer. So a perfect question could be
 printed and never seen. The weakness has a name,
 [CWE-150](https://cwe.mitre.org/data/definitions/150.html): control sequences passed on without being made harmless.
-Now all the chat prints on stdout goes through one writer, `PlainTextWriter`, which writes such a character as its
-code. With the guard in the writer, a new line of the chat's can't forget it. The question also starts on a line of its
+Now all the text the chat prints on stdout goes through one writer, `PlainTextWriter`, which writes such a character as
+its code. With the guard in the writer, a new line of the chat's can't forget it. The question also starts on a line of its
 own, even when the model writes on after its call.
 
 The writer is gentler than the question, on purpose. You sign the question, so it shows every character that would
@@ -389,16 +390,117 @@ model to leave the others alone, since it is never told of them. The list can't 
 parameter with no default, an empty one means no toolset, and a name the host can't use stops the program before
 anything reaches a model.
 
-**A side lesson for #18: what a package shows is a promise.** As a package, the chat shows a program one type,
-`CliHost`. Its words and the records that fill them were public before, and each would have been something a product
-could build on and a later change could break. It is proved from outside, by a program in a temporary folder that knows
-only the packed framework.
+**A side lesson for #18: what a package shows is a promise.** As a package, the chat showed a program one type,
+`CliHost`, and since CL72 three more that describe the program itself. Its words and the records that fill them were
+public before, and each would have been something a product could build on and a later change could break. It is proved
+from outside, by a program in a temporary folder that knows only the packed framework.
 
 **What wasn't measured, and what is left.** No eval measured any of this. The tests hold it, on a model that follows a
-script. Nothing was run in a real terminal with a real Ctrl+C: the tests stop a reply through the method the
-Ctrl+C handler's own call ends in, so the key itself is still to be tried by hand. They also read the text the chat writes, not
-what a terminal draws from it. And in Rider's host a yes can still run after a stop, by a reading of its code. It
-records each answer as it is given, so that half is open.
+script. No test presses a real Ctrl+C: they stop a reply through the method the Ctrl+C handler's own call ends in. What a
+real terminal did with one is in [CL72's part of write-up 14](14-reliability.md#cl72-one-terminal-and-everyone-who-wants-it-2026-12-23).
+F204's tests also read the text the chat writes, not what a terminal draws from it. And in Rider's host a yes can still
+run after a stop, by a reading of its code. It records each answer as it is given, so that half is open.
+
+## CL72: a chat that shows what you are answering (2026-12-23)
+
+F204 made a yes in the terminal count only for what you saw. CL72 is about the seeing. The chat now has a look of its
+own, and most of that look is there to answer three questions: what am I being asked, what became of it, and who is
+speaking?
+
+**What you see now.** The chat opens with louis-agent's mark and a card beside it. The card has your program's name,
+what it is for, and the version of louis-agent it runs on. Under it stands a small table of what is working, if your
+program gives one. In a reply that thinks, `Thinking` stands above each stretch of thinking and `Answer` above the
+answer. A call that needs your yes stands in a box, and its result says in a word how it ended:
+
+```text
+Assistant
+╭───────────────────╮
+│ waiting for a yes │
+│ Run Pay amount=5? │
+╰───────────────────╯
+  Pay? [y] yes, [a] yes for this chat, [n] no: y
+  > Pay amount=5
+    done: paid 5
+```
+
+You get all this only in a chat at a terminal that shows colour. A file, a pipe and a single prompt stay plain text, and
+so does a chat with [`NO_COLOR`](https://no-color.org/) set. Inside, the chat decides what happens and tells a *screen*
+to show it. There are two screens, a plain one and a rich one, and the chat doesn't know which it has. That is the
+Strategy pattern, and it is why a test can hold every decision without a terminal.
+
+**Text from outside must never drive the terminal.** A terminal obeys some characters instead of showing them, and F204
+put one writer in front of it. A library that draws boxes and colours opens a second road. Spectre.Console passes such a
+character on, can turn `[red]` in a text into a colour, and makes links. Its prompts also read the keyboard themselves,
+past any check your program put in front.
+
+You could clean each text by hand before you draw it, but one forgotten call would be a hole. So one class holds the
+library's console and gives it to nobody. Every drawing passes a guard at the last moment, just before it is written.
+That guard writes a dangerous character as its code and lets only colour through. A test then reads the compiled chat
+and compares each part of the library it uses with a written list. A new part fails the test until a person adds it.
+
+Harmless characters can lie too, by where they stand. A server could put many spaces before its words, so the terminal
+wraps them onto a row of their own. There they would look like the chat's own line. So the rich chat cuts long lines
+itself and starts each further row six spaces in, deeper than any line of its own. An answer from another server also
+stands behind a label that is always the chat's:
+
+```text
+    done: outside text: moved to 20
+```
+
+**The chat's word, and what it can know.** Say no to a call, and the chat used to print `done` for it. Now it says
+`done`, `failed`, `refused`, `not run` or `may have run`. The word never comes from the tool, because a tool can write
+anything about itself. It comes from what the chat knows of that call's id: whether it asked you, what you said, and
+whether an answer came.
+
+The two ways to be wrong don't cost the same. If a call that never ran reads `may have run`, you check for nothing. If a
+call that ran reads `not run`, you may pay twice. So every doubt falls to `may have run`, and most of the tests look for
+the second mistake. `done` has a limit of its own. It means only that an answer came, so a tool that fails politely is
+`done` too. That is why the word is never green.
+
+**A yes is typed after the question.** You can type while a chat is busy, and the terminal keeps your keys until
+something reads them. So a `y` meant for one thing could approve a payment that came up a moment later. The rich chat
+draws the box and the line you answer on, throws away every key that waits, and only then reads your answer. The order is
+the whole idea: throw the keys away before the box is drawn, and a key pressed during the drawing still counts.
+
+The price is that half a message you were typing goes with it. When no question comes, your keys go to the next `You:`
+as before. Two gaps are left. The end of a long paste can still arrive after the keys were thrown away, and it is then
+read as your answer. And the plain chat throws nothing away, so an early `y` can still answer there.
+
+**Commands and slips, answered without paying.** `/help` lists what you can type, and the engine answers it itself. The
+list is made from the commands, one enum with a line for each, so a new command can't be left out. A slip such as
+`/usgae` used to go to the model as a message, and you paid for an answer about nothing. Now the engine says
+`I don't know /usgae, did you mean /usage?`.
+
+It doesn't run the command it names. The [Command Line Interface Guidelines](https://clig.dev/) warn against guessing
+when the guess changes something, and here `/aprove` must never approve. The hard part is what not to catch.
+`/etc is full, why?` is a real message. So the engine steps in only when the first word is a slash and plain letters, and
+then only if it stands alone or is one slip from a command. A slip is one letter too many, one missing, one wrong, or two
+swapped. A command with two slips and more words after it still goes to the model, which can't approve anything. A
+visitor on a site has no commands, so there every word is a message.
+
+**What didn't work at first.** Grey was meant to say "this is a thought". In real use the thinking read as if it were the
+answer, and no test could have said so. The two names fixed it. Counting results to match them to calls didn't hold
+either, because the chat isn't asked about a call you allowed earlier, so one call would get another's word. Matching by
+id does hold. But a model can use an id twice, so an id whose call has ended never gets `refused` or `not run` again.
+
+**A side lesson for #18.** The chat's output was written down to the letter in a test before its code was split, so the
+split showed it changed nothing. The rich chat is tested on a small pretend terminal that fails on any code it doesn't
+know. And the code was broken on purpose, one promise at a time, to see a test fail.
+`AYTypedWhileTheQuestionIsDrawn_AnswersNothing` is there for one such break: the keys thrown away before the box is
+drawn, and not after.
+
+**A side lesson for #20.** A program hands the chat a small record of words, `CliLook`, and never drawing code. So the
+package shows four types where it showed one, and the drawing library stays hidden. The package can draw with something
+else one day without breaking a program. The new argument is optional, so a program's code stays as it is, but it must be
+built again against the new version.
+
+**What was measured, and what wasn't.** Nothing here was measured with an eval, and nobody counted how often a slip
+reached the model, so the saving has no number. The tests ask about a call with 300 spaces and a last word, with
+Japanese and with emoji, at three widths, and read it back whole. Throwing keys away was tried by a small program that
+typed into a real Windows console and into a Linux container. Both kept only what was typed after the question.
+
+The other half of this work is about time: Ctrl+C as a reply ends, a log that waits, and a sign that turns while you do.
+That is in [14 · Reliability](14-reliability.md#cl72-one-terminal-and-everyone-who-wants-it-2026-12-23).
 
 ---
 [Write-ups](README.md) · [Goal](../GOAL.md) · [12 · Evaluation](12-evaluation.md)

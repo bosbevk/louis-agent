@@ -9,6 +9,7 @@ using LouisAgent.Core.Agent.Approvals;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Prompting.Providers;
 using Microsoft.Extensions.AI;
+using Microsoft.Extensions.Time.Testing;
 
 namespace LouisAgent.Cli.Tests;
 
@@ -70,7 +71,7 @@ public class UnfinishedAnswersTests
         var terminal = new FakeTerminal(80);
         var input = new StopAtRead(3, "pay both", "y", secondRead, "hello", "exit");
         var noKeys = new EarlyKeys(() => false, () => { });
-        var screen = new RichScreen(new RichConsole(terminal, 80), terminal: null, noKeys);
+        var screen = new RichScreen(new RichConsole(terminal, 80), new FakeTimeProvider(), terminal: null, noKeys);
         var chat = new ConsoleChat(Engine(tools, Paying(5, 7), Says(Done), Says(Done)), screen, input);
         input.Stop = () => chat.TryStopReply();
 

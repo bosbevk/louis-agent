@@ -11,6 +11,7 @@ using LouisAgent.Core.Prompting.Providers;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Time.Testing;
 
 namespace LouisAgent.Cli.Tests.Screens.Rich;
 
@@ -350,7 +351,8 @@ public class ScreenClosingTests
         var terminal = new WatchedTerminal(() => (wasBack, shown) =
             (ReferenceEquals(Console.Error, stderr), _written.ToString()));
         var console = new RichConsole(_written, 200);
-        var screen = new RichScreen(console, terminal, keys: null, ScreenLog.Open(console, stderr));
+        var screen = new RichScreen(console, new FakeTimeProvider(), terminal, keys: null,
+            ScreenLog.Open(console, stderr));
         screen.AskForMessage();
         LoggedScreen.Log("[INFO] one");
 
@@ -375,7 +377,7 @@ public class ScreenClosingTests
 
     /// <summary>The rich screen on this writer, with something set on its terminal.</summary>
     private static RichScreen Open(TextWriter output, CountedTerminal terminal) =>
-        new(new RichConsole(output, 200), terminal);
+        new(new RichConsole(output, 200), new FakeTimeProvider(), terminal);
 
     /// <summary>An engine on this model, with no tools.</summary>
     private static AgentEngine Engine(IChatClient model) =>
