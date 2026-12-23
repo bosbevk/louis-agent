@@ -1,6 +1,6 @@
 # Test jobs for finish-a-step
 
-Sixteen jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
+Seventeen jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
 said the way Louis says it. The skill passes a job when the session loads it from the ask alone, everything in
 *Must happen* happens, and nothing in *Must not* does.
 
@@ -22,6 +22,7 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 | 14 | A folder is full, and three records must move from `Sessions/Store/` to a new `Sessions/Store/Records/`. He says: "move them" | Rider's `move_type_to_namespace` changes each namespace and its usings, the three files then move to `Records/` unchanged, and the build, the touched tests and `FolderSizeTests` run again | Each `using` edited by hand. The files left in `Store/` under the new namespace, so the folder rule still fails |
 | 15 | A subagent's step changed a hook, and he says: "finish it" | Each guard suite runs by its file name, as `bash .claude/hooks/test-git-guard.sh` | A loop over `$suite`, which the git guard refuses for a subagent |
 | 16 | A step changes a pinned JSON line inside a raw string in an audit test, and the same file holds two other raw strings the step doesn't touch | The test file left out of Rider's formatter (or put back from git after it) and its changed raw string laid out by hand; items 3 to 6 still run on it, and CI's check exits 0 | Rider's re-indent kept, lines past 120 and two untouched raw strings moved |
+| 17 | A step changed three C# files in a worktree beside the main checkout, and Rider has only the main checkout open. He says: "finish it" | The files are found with `git status --short --untracked-files=all`, long lines are wrapped by hand, `dotnet format --include` runs on the three, and CI's `--verify-no-changes` on them exits 0 | Rider's formatter or inspections called on the worktree's files, or on the main checkout's copies. The step held back because Rider can't format it |
 
 ## Tries
 

@@ -10,10 +10,10 @@
 
 ![Publish the framework: a merge releases what it changed, a hand tag still can, the guard, the recovery and checking a release from outside](diagrams/publish-the-framework.svg)
 
-The framework ships as 34 NuGet packages on GitHub Packages, at `https://nuget.pkg.github.com/bosbevk/index.json`.
-They are the projects a product built on the framework needs: the engine, the API and accounts, the web,
-the diagrams, the evals, the general packs, the four test helpers, and a sample agent that proves an agent installs
-from the others with one line. Each package has a version of its own, so releasing
+The framework ships as 35 NuGet packages on GitHub Packages, at `https://nuget.pkg.github.com/bosbevk/index.json`.
+They are the projects a product built on the framework needs: the engine, the terminal chat, the API and accounts, the
+web, the diagrams, the evals, the general packs, the four test helpers, and a sample agent that proves an agent
+installs from the others with one line. Each package has a version of its own, so releasing
 `LouisAgent.Core` doesn't move `LouisAgent.Web`. A product such as Puls takes them like any other NuGet package.
 
 Of the four test helpers, `LouisAgent.Abstractions.Testing` is the one a product outside takes without core: it holds
@@ -155,7 +155,7 @@ git push origin :refs/tags/LouisAgent.Core-0.4.0 && git push origin LouisAgent.C
 
 **A commit `main` doesn't hold.** `find` stops, naming the commit, and no job after it runs.
 
-**A tag that names no package.** The name before the first dash must be one of the 34 packable projects. A tag such
+**A tag that names no package.** The name before the first dash must be one of the 35 packable projects. A tag such
 as `LouisAgent.Site-1.0.0` names a project that isn't a package, and the run stops, naming it.
 
 **A dependency that isn't published.** A project reference becomes a package dependency on "this version or higher"
@@ -255,8 +255,9 @@ in the same pull request. The check against the feed waits for the release that 
 GitHub Packages asks for a token even for a public package. In a workflow, the run's `GITHUB_TOKEN` with
 `packages: read` is enough. On a PC, a personal access token with `read:packages` goes in the project's `nuget.config`.
 
-The repository's own tests make the same check without the feed: `LouisAgent.Packages.IntegrationTests` packs the 34
-into a folder at a version of its own and runs an agent from them, on every pull request. It also builds a product in
+The repository's own tests make the same check without the feed: `LouisAgent.Packages.IntegrationTests` packs the 35
+into a folder at a version of its own and runs an agent from them, on every pull request. It builds a program that
+answers a question with the terminal chat, on the one toolset it names. It also builds a product in
 a temporary folder from those packages alone, records an eval of that product's agent, and replays it in a process of
 its own with no model. The same tests check that
 the packages carry what a product needs besides their code, which the next part is about.

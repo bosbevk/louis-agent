@@ -296,7 +296,14 @@ API on a scripted model, replays it through the routes, and then replays the rec
 a second process on a model that throws if it is called. It reads its project from the heredocs of the consume
 workflow's eval job, so the test and the workflow can't drift apart. The sample's own run, a scripted model calling
 its pack's tool, is `LouisAgent.Agents.Sample.Tests`, a project of its own, since a process takes every prompt before
-the first is read. `PackagesTests` in `LouisAgent.Core.Tests` holds which projects are packages, and
+the first is read.
+
+A fourth is a terminal program, written by `ConsumerChatsInATerminalTests`. It takes the chat as a package, names one
+toolset and an opening, and is asked one question on its command line. The test holds that it answers, and that its
+model was offered that toolset's tools and the clock alone. A fifth takes `LouisAgent.Core.Mcp`, serves one tool over
+MCP itself, and has an agent call it: the server hears the call once.
+
+`PackagesTests` in `LouisAgent.Core.Tests` holds which projects are packages, and
 `PublishWorkflowTests` and `ConsumeWorkflowTests` hold the two workflows that publish them and restore them from
 GitHub Packages ([Publish the framework](../guides/publish-the-framework.md)).
 

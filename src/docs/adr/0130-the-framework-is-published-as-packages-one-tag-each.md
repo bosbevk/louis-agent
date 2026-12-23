@@ -7,9 +7,10 @@
 with `LouisAgent.Core.Mcp`; 21 December 2026 (F202): 34, with `LouisAgent.Evals.Contracts`, `LouisAgent.Evals`,
 `LouisAgent.Api.Evals` and `LouisAgent.Api.Evals.Testing`; 21 December 2026 (F203): a release is no longer only a
 person's tag. A merge to `main` that changes a package releases it, and the tag is made after the push. The release
-bullet of the *Decision* and the consequences of the tags below are changed to say so.
+bullet of the *Decision* and the consequences of the tags below are changed to say so; 22 December 2026 (F204): 35,
+with `LouisAgent.Cli`.
 
-![The 34 packages, a version from a tag, one commit's tags as one batch, and a guard that refuses what can't be restored](diagrams/0130-the-framework-is-published-as-packages-one-tag-each.svg)
+![The 35 packages, a version from a tag, one commit's tags as one batch, and a guard that refuses what can't be restored](diagrams/0130-the-framework-is-published-as-packages-one-tag-each.svg)
 
 ## Context
 

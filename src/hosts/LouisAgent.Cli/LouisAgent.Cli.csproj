@@ -1,7 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+    <!-- The chat in a terminal, on core: a program names its parts on the builder and runs the host it made. It is a
+         package, so a program outside this repository chats in a terminal without a loop of its own. -->
     <PropertyGroup>
         <RootNamespace>LouisAgent.Cli</RootNamespace>
+        <IsPackable>true</IsPackable>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
     </PropertyGroup>
@@ -11,12 +14,13 @@
     </ItemGroup>
 
     <ItemGroup>
-      <!-- FX278: the chat's handling of the host's stop is tested through its reader and writer. -->
+      <!-- A program sees the host alone; the tests play the chat itself through its reader and writer. -->
       <InternalsVisibleTo Include="LouisAgent.Cli.Tests" />
     </ItemGroup>
 
     <ItemGroup>
-      <!-- F140.1, Louis's pick: the CLI runs on .NET's own host, made by Host.CreateApplicationBuilder. -->
+      <!-- The chat runs on .NET's own host. A program gets the package with this one, so it can make its host with
+           Host.CreateApplicationBuilder. -->
       <PackageReference Include="Microsoft.Extensions.Hosting" Version="11.0.0" />
     </ItemGroup>
 

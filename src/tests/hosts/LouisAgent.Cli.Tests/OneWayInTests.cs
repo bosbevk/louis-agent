@@ -3,13 +3,39 @@ using System.Reflection;
 namespace LouisAgent.Cli.Tests;
 
 /// <summary>
-/// The terminal's host has one way in: a program names its parts on the builder and runs the host it made.
+/// The terminal's host has one way in: a program names its parts on the builder and runs the host it made, on every
+/// toolset or on the ones it names.
 /// </summary>
 public class OneWayInTests
 {
-    /// <summary>The host's only public call is the builder's run.</summary>
+    /// <summary>
+    /// The host's only public calls are the builder's run and the same run on named toolsets, whose list no program
+    /// can leave out by accident.
+    /// </summary>
     [Test]
-    public void TheHost_OffersOnlyTheBuildersRun() =>
-        Assert.That(typeof(CliHost).GetMethods(BindingFlags.Public | BindingFlags.Static).Select(method => method.Name),
-            Is.EquivalentTo(new[] { nameof(CliHost.RunCliAsync) }));
+    public void TheHost_OffersOnlyTheBuildersRun_AndTheSameOnNamedToolsets()
+    {
+        var calls = typeof(CliHost).GetMethods(BindingFlags.Public | BindingFlags.Static).Select(Describe);
+
+        Assert.That(calls, Is.EquivalentTo(new[]
+        {
+            "RunCliAsync(host, args)",
+            "RunCliAsync(host, args, toolsets, opening?)"
+        }));
+    }
+
+    /// <summary>
+    /// The package shows a program the host and no other type, so what the chat is made of, its words too, can change
+    /// without breaking a program built on it.
+    /// </summary>
+    [Test]
+    public void ThePackage_ShowsAProgramTheHostAlone() =>
+        Assert.That(typeof(CliHost).Assembly.GetExportedTypes(), Is.EqualTo(new[] { typeof(CliHost) }));
+
+    /// <summary>A method's name and its parameters, a question mark after one a caller may leave out.</summary>
+    private static string Describe(MethodInfo method)
+    {
+        var parameters = method.GetParameters().Select(given => $"{given.Name}{(given.IsOptional ? "?" : "")}");
+        return $"{method.Name}({string.Join(", ", parameters)})";
+    }
 }

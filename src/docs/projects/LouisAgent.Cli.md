@@ -1,7 +1,7 @@
 # LouisAgent.Cli — design
 
-> **Kind:** host (a library) · **Path:** `src/hosts/LouisAgent.Cli/` · **References:** LouisAgent.Core · **Docker service:**
-> `local-agent`
+> **Kind:** host (a library, and a package) · **Path:** `src/hosts/LouisAgent.Cli/` ·
+> **References:** LouisAgent.Core · **Docker service:** `local-agent`
 > **Also shows:** `component`
 
 ![The terminal host, and what it does: a chat, one prompt for a script, and its local commands](diagrams/LouisAgent.Cli.svg)
@@ -11,12 +11,28 @@
 This is the simplest way to use the agent: a chat in your terminal, or a single prompt from a script. It has no
 protocol of its own, which also makes it the quickest host for trying out a change to core.
 
-The rest of this doc follows one run: how it starts, what you see as a reply comes in, how you stop it, the commands
-that never reach the model, the cost line after each answer, and how it finds its settings.
+It's a package too, so a program of your own, in a repository of its own, can have the same chat without writing a
+loop. All it sees is one call, `RunCliAsync`.
+
+The rest of this doc follows one run: how your program gets the chat and starts it, what you see as a reply comes in,
+how you stop it, the commands that never reach the model, the cost line after each answer, and how it finds its
+settings.
 
 ## How it works
 
 ### 1. Starting
+
+A program outside this repository takes the chat from the framework's feed on GitHub Packages:
+
+```bash
+dotnet add package LouisAgent.Cli
+```
+
+The feed asks for a token even to read, so your `nuget.config` names the feed and holds one
+([Publish the framework](../guides/publish-the-framework.md) says which). `LouisAgent.Core` and .NET's host,
+`Microsoft.Extensions.Hosting`, come with the package. A model doesn't: you take the provider you want beside it, such
+as `LouisAgent.Core.Anthropic`, and the packs your agent uses. The package has a version of its own, so read the newest
+one from the feed. A program inside this repository references the project instead, as the coding demo does.
 
 Your program makes .NET's host builder with `Host.CreateApplicationBuilder()`, with no arguments: the command
 line's words are the prompt, never the host's settings. It names its providers, its parts and its catalogue in one
@@ -36,10 +52,42 @@ await builder.Build().RunCliAsync(args);
 ```
 
 `RunCliAsync` asks the host for its context, which core builds with `AgentHost.Build` the
-first time it is asked, and hands the engine to a `ConsoleChat`. That is the one way in. If you passed a prompt, the
-chat answers that one prompt and stops (`RunSinglePromptAsync`). Otherwise it opens the interactive loop
-(`RunAsync`). The library never picks a pack itself: your program names its
-identities and packs in the catalogue it hands over, because a library can't reference someone else's project.
+first time it is asked, and hands the engine to a `ConsoleChat`. If you passed a prompt, the chat answers that one
+prompt and stops (`RunSinglePromptAsync`). Otherwise it opens the interactive loop (`RunAsync`). The library never
+picks a pack itself: your program names its identities and packs in the catalogue it hands over, because a library
+can't reference someone else's project.
+
+Called like that, the chat has every toolset the host can load, the one for making and running skills among them.
+Often your program wants less: a chat about one device should have that device's tools and nothing else. So the same
+call also takes the toolsets by name:
+
+```csharp
+await builder.Build().RunCliAsync(args, ["web"], "Ask me about any page.");
+```
+
+Now the model is offered the web toolset's tools and the clock, which every chat has. There's one more only when the
+chat's identity has skills to read on demand: `ReadSkill`, the tool that reads them. The list is exact, so an
+empty one means no toolset at all, never every one. The commands you type yourself, `/skills` among them, still
+answer, since they're yours and not the model's.
+
+If the host doesn't know a toolset you named, or can't use it, because a setting is missing or the toolset itself
+says it's off, the chat never opens. `RunCliAsync` stops the host, disposes it, and throws a `ToolsetException` that
+says which toolset and why, before anything is sent to a model. Your program catches it if it wants to say so in its
+own words.
+
+A name that ends in `?`, such as `web?`, is one you can do without: when the host can't use it, it's left out, the
+log says so, and the chat opens on the rest. A name nobody knows is refused even then, so a typing mistake doesn't
+pass for a toolset that happens to be off.
+
+The last argument is an opening: what your program wants to say before the first question. The chat prints it
+after the start's log and the banner, just before the first `You:`, so it's the last thing on your screen when you
+start typing. It's said once. With a single prompt it goes to stderr instead, so a script that reads the reply from
+stdout doesn't find it there. Leave it out, or blank, and nothing is added.
+
+An opening can hold words your program read from somewhere else, such as the names of a device's parts. So its line
+breaks stay, but any other character that doesn't show is written as a code, the way the question about a call does
+it (part 2): nothing in it can clear your screen or write over a line. The chat can't tell your line breaks from
+one inside a value, so a program puts such a value on one line itself.
 
 `ConsoleChat` only turns the engine's stream into text on the terminal. The turn itself is core's
 `AgentEngine.StreamPromptAsync`, the same one every other host uses. A chat looks like this:
@@ -64,16 +112,48 @@ Some calls wait for you. When the host's approval policy asks about a call befor
 default, the reply stops there, and the chat asks you on a line of its own: `? Run Pay amount=5? [y] yes, [a] yes for
 this chat, [n] no:`. Type `y` and it runs this once. Type `a` and it runs, and so does the same tool with exactly the
 same arguments for the rest of the chat, without asking again. Type `n` and it doesn't run, and the model is told
-you said no. Anything else, a blank line or the end of the input among them, counts as no, so nothing runs on an
-answer the chat didn't understand. When a reply waits on several calls, each is asked in turn, and once every one
-has its answer the reply goes on, written the same way. Each answer goes to the engine the way the API's answer
-route and the web chat's buttons send theirs, so a call is approved the same way whichever host you use.
+you said no. Anything else, a blank line among them, counts as no, so nothing runs on an answer the chat didn't
+understand.
+
+What you read in that question is what would run. The grey status line is cut short, but the question shows every
+value whole, however long it is. The values are written as JSON, the form the model sends them in, so a number is
+bare and a text stands in quotes: `? Run Send to="Bob", amount=5?`. The quotes show you where a text starts and ends,
+so a text that says `5, to=Bob` can't pass for a second value. An object or a list is written out too.
+
+A line break in a value is written as `\n`, and any character that doesn't show on a screen as a code such as
+`\u202E`, which turns the reading direction around. So a value can't break the question in two, clear the
+screen or hide a word from you. A quote or a backslash that is really in the text gets a backslash in front of it, which
+is why a Windows path reads `C:\\temp`. The names of the tool and of its values are held to the same rule: one that
+isn't plain letters, digits, dots, dashes and underscores is put in quotes.
+
+What comes before the question can't hide it either. A terminal takes some characters as commands: one sequence clears
+the screen, another makes everything after it invisible. A file the agent reads could hold them, and so could the
+model's own words. So everything the chat prints goes through one writer, `PlainTextWriter`, which writes such a
+character as its code instead: every control character but a line break and a tab, and the ones that turn the reading
+order around. That covers the thinking, the answer, the tool lines, an error's reason and a command's reply. A carriage
+return is written as `\r` unless a line feed follows it, since alone it would let a line be written over. The question
+also never shares its line with what the model wrote, before the call or after it, and a tool's status stays on one
+line whatever its name holds.
+
+The rule for a reply is looser than the one for the question, because a reply is there to be read. Joined emoji,
+spaces that don't break, and the marks that Arabic, Persian or Hindi need stay as they are, though some of them don't
+show. A reply arrives in pieces, and an emoji or a Windows line break cut in two between them still comes out whole.
+
+When a reply waits on several calls, each is asked in turn. Your answers are kept only once every question has one, and
+then the reply goes on, written the same way. If the input ends before the last question is answered, none of those
+calls runs, not even one you said yes to, or allowed with `a` earlier in the chat, and the reply ends there.
+Each answer goes to the engine the way the API's answer route and the web chat's buttons send theirs, so a call is
+approved the same way whichever host you use.
 
 ### 3. Stopping and quitting
 
 **Ctrl+C** stops the reply that's running, and the chat shows `[stopped]`. If no reply is running, it exits. Typing
 `exit`, or reaching the end of the input, quits too. A reply that fails shows its error, and the chat carries on. A
 single prompt that fails prints its error and exits with code 1, so a script can tell.
+
+A stop also counts while the chat is asking you about a call. Whatever you answered before it counts for nothing: no
+call that reply was waiting on runs, then or with your next message. When you type that message, the engine tells the
+model that those calls were left unanswered, and goes on from your words.
 
 The host can be asked to stop too, by SIGTERM, as `docker stop` sends it. Then the chat is told through a
 cancellation token: a reply in progress stops and shows `[stopped]`, and the loop ends before its next prompt. A
@@ -94,9 +174,10 @@ After each answer, including stopped and failed ones, a grey line goes to **stde
 `turn: 3 requests · 28k tokens (26k cached) · $0.006 · session $0.04`.
 
 With a single prompt (`-- "…"`), that line leaves out the session total, since one prompt is the whole session. And
-because it's on stderr, stdout stays the answer alone, which is what a script wants. You only get the line when the
-ledger is on, meaning `Agent:LogDirectory` is set. The cost is shown in the display currency, `Agent:DisplayCurrency`
-or the region's.
+because it's on stderr, a script that reads stdout gets no usage text. What it does get is the whole reply, not the
+answer alone: the thinking, a status line for each tool call and its result, and a question about a call that waits
+are written to stdout too. You only get the usage line when the ledger is on, meaning `Agent:LogDirectory` is set. The
+cost is shown in the display currency, `Agent:DisplayCurrency` or the region's.
 
 In the usage ledger, each run is one session of its own, named `cli_` and a new id, and each answer one turn of it.
 
@@ -127,16 +208,22 @@ These are the types involved:
 
 | File | What's in it |
 |---|---|
-| `CliHost.cs` | The one call a program makes: `RunCliAsync` on the host the builder made; then one-shot or interactive |
-| `ConsoleChat.cs` | The chat on the console: the loop, a single prompt, the stream drawn as text, the usage line, and the calls waiting on you asked about before the reply goes on |
-| `ConsoleAsk.cs` | One call put to you, and the line you type read as an answer |
+| `CliHost.cs` | The call a program makes, `RunCliAsync` on the host the builder made: on every toolset, or on the ones it names, with an opening; then one-shot or interactive |
+| `ConsoleChat.cs` | The chat on the console: the opening, the loop, a single prompt, the stream drawn as text, the usage line, and the calls waiting on you asked about before the reply goes on |
+| `ConsoleAsk.cs` | The calls put to you one after the other, and the lines you type read as answers, all of them or none |
 | `ConsoleAnswer.cs` | The three letters you can answer with, `y`, `a` and `n` (ADR 0024) |
+| `Text/PlainTextWriter.cs` | The writer all of it goes through: a code for each character that would drive the terminal, and the rest as it is |
+| `Text/WholeCallText.cs` | A call as the question shows it: its names, and every value whole, as JSON |
+| `Text/VisibleText.cs` | A text with a code for each character that doesn't show: in quotes for the question, line by line for the opening |
 | `Messages/CliUserText.cs` | The screen's words: the banner, the prompts, the status lines, the question about a call (ADR 0009) |
 | `Messages/Holes/` | The records that fill those words' holes: an error's reason, a tool call and how it ended, a call asked about (ADR 0119) |
-| `LouisAgent.Cli.csproj` | References core only |
+| `LouisAgent.Cli.csproj` | References core and .NET's host, and says the project is a package ([ADR 0130](../adr/0130-the-framework-is-published-as-packages-one-tag-each.md)) |
 
-The program that starts it is your own. The coding agent's is `demos/louis-agent/hosts/LouisAgent.CodingCli`, which names no
-packs ([ADR 0074](../adr/0074-the-folders-say-what-ships.md)).
+`CliHost` is the only type the package shows. The rest, the screen's words among them, is internal, so the chat can
+change inside without breaking a program built on it.
+
+The program that starts it is your own. The coding agent's is `demos/louis-agent/hosts/LouisAgent.CodingCli`, which
+names no packs ([ADR 0074](../adr/0074-the-folders-say-what-ships.md)).
 
 ## Configuration
 
@@ -149,8 +236,8 @@ It uses core's settings ([Setup](../SETUP.md)), and has none of its own.
 ## Extending it
 
 The steps are in [Change the CLI](../guides/change-the-cli.md). In short: how things look on the terminal lives in
-`ConsoleChat`. The commands are core's `UserCommands`, shared with Rider and the API. And the program stays a
-bootstrap that does nothing but start it.
+`ConsoleChat`, and which characters may reach it in `Text/`. The commands are core's `UserCommands`, shared with Rider
+and the API. And the program stays a bootstrap that does nothing but start it.
 
 ## Tests
 
@@ -159,11 +246,57 @@ chat does with the host's stop has tests of its own, in `src/tests/hosts/LouisAg
 and writes through a reader and a writer, the console's unless a test hands its own, so `ConsoleChatTests` can play a
 chat whose host is stopping and read what it wrote. `ConsoleAskTests` plays a model that calls a destructive tool
 under a policy that asks, types each kind of answer, and holds that the call runs only on `y` or `a`, never on `n`, a
-blank line, a word it doesn't know or a closed input, and that the reply ends either way.
+blank line, a word it doesn't know or a closed input.
+
+A test can't press Ctrl+C, so `ConsoleChat` has one method that stops the reply, `TryStopReply`, which the Ctrl+C
+handler calls and a test calls too. `UnfinishedAnswersTests` uses it to stop a reply at its second question, and holds
+that nothing is paid then or on the next message. `QuestionTextTests` holds what the question shows: a long value
+whole, a code for each kind of character that doesn't show, and, for every character there is, a text that reads back
+as exactly the value.
+
+`ReplyTextTests`, in the tests' `Text/` folder, holds what comes before the question. A model thinks, answers and reads
+a note that all try to hide a question about paying or draw a false one, and the real one still stands on its own line
+after the last status. For every character there is, a reply leaves none on the screen that drives it, while ordinary
+replies in several languages come out exactly as they were written.
+
+The start is tested on a whole program. `TerminalProgram`, in the tests' `Hosting/` folder, composes a host with the
+builder as yours does, gives it a model that follows a script, and keeps what reaches stdout, what reaches stderr, and
+the order the two came in. On it, `NamedToolsetsTests` reads the tools the model was really sent, and holds that a
+toolset that can't be used stops and disposes the host with nothing asked of the model. `OpeningLineTests` holds
+where the opening stands, and that a script never finds it on stdout. `OneWayInTests` holds that `RunCliAsync`, with
+and without named toolsets, is all the library offers a program, and that `CliHost` is the one type it shows.
+
+The package is proved from outside. `ConsumerChatsInATerminalTests`, in `LouisAgent.Packages.IntegrationTests`, writes
+a console program in a temporary folder that knows only the packed framework and nuget.org. It takes `LouisAgent.Cli`
+as a package, names the web toolset, and answers one question on a scripted model, which was offered that toolset's
+tools and the clock and no others.
 
 ## Limits and plans
 
 The history is lost when you exit, and a session can't be picked back up.
+
+A chat waiting for you to type can't be interrupted, so a host asked to stop while it waits ends only after core's
+grace period (part 3).
+
+A script can't ask for the answer alone. Stdout holds the thinking and the tool lines as well (part 5), so a script
+gets only the answer when the model neither thinks nor calls a tool.
+
+The model can still write a line in plain words that looks like the question, since the chat doesn't judge what a
+sentence says. The real question is always the last thing the chat prints before it waits, and your `y` answers only
+that call, so read the question your cursor stands behind. With no real question waiting, a `y` is only your next
+message, and approves nothing.
+
+A character that draws nothing, such as a zero-width space, is written as a code in the question but not in a reply,
+an error or a command's reply. So a draft skill that `/skills <Name>` shows you can hold one you don't see.
+
+The log goes to stderr, usually on the same screen, and doesn't pass through the chat's writer. By default it holds a
+hash in place of what a tool was given and gave back. With `Agent:LogContent` set to `full` it holds the start of a
+tool's result as it came, and that can drive the terminal just before a question. Keep it `hashed` in a chat where you
+approve calls, or send stderr to a file.
+
+The screen's words are the chat's own, and your program can't change them. The banner says `Louis Agent CLI` in every
+program, and it lists the commands for the skills an agent makes even in a chat whose toolsets leave skills out. What
+your program can add is its opening.
 
 ## Related docs
 

@@ -7,7 +7,7 @@ namespace LouisAgent.Cli.Messages;
 /// <summary>
 /// The CLI's screen text: the banner, the prompts, a reply's status lines, and a call put to the person.
 /// </summary>
-public enum CliUserText
+internal enum CliUserText
 {
     [Description("=== Louis Agent CLI ===")]
     Banner,

@@ -32,11 +32,12 @@ A cleanup (`CL`) finishes by the same list, and so does each child of a parent (
    write-up says plainly that no eval measured it.
 6. **The docs of every project it touched** (Louis, 2026-11-13): list the projects the feature's commits changed
    (`git diff --name-only main...HEAD`, by folder). For each one, read its design doc and its how-to (both show under
-   `docs/` in the project in Rider) against the code as it is now: the parts, the structure table, the settings, how
-   to extend it. Its pictures too: one that no longer shows the code is changed in its JSON and redrawn with the tool
-   ([Draw a diagram](../../../src/docs/guides/draw-a-diagram.md)), never by hand. Then what users see (settings in
-   [SETUP](../../../src/docs/SETUP.md)), and the lists no single feature owns, when the feature adds a project, a pack, a host or a
-   setting: the README's *Where it stands*, the relevant project pages, the indexes
+   `docs/` in the project in Rider), and what `src/docs/architecture/` says of it, against the code as it is now: the
+   parts, the structure table, the settings, how to extend it. Its pictures too: one that no longer shows the code is
+   changed in its JSON and redrawn with the tool ([Draw a diagram](../../../src/docs/guides/draw-a-diagram.md)), never
+   by hand. Then what users see (settings in [SETUP](../../../src/docs/SETUP.md)), and the
+   lists no single feature owns, when the feature adds a project, a pack, a host or a setting: the README's *Where it
+   stands*, the relevant project pages, the indexes
    ([docs](../../../src/docs/README.md), [projects](../../../src/docs/projects/README.md), [guides](../../../src/docs/guides/README.md)) and the project
    structure in the [development guide](../../rules/repo-map.md). Last, the
    [feature catalogue](../../../src/docs/catalogue/README.md): the feature's row on its area's page says what it

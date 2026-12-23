@@ -1,7 +1,7 @@
 {
   "kind": "classes",
   "title": "LouisAgent.Cli: the interface design",
-  "caption": "Its main types: the run your program calls on the host it built, the chat that reads a line and streams the engine's answer, and the question it puts to you about a call that waits.",
+  "caption": "Its main types: the run your program calls on the host it built, the chat that reads a line and streams the engine's answer, the writer all of that is printed through, and the question it puts to you about a call that waits.",
   "classes": {
     "types": [
       {
@@ -9,7 +9,8 @@
         "name": "CliHost",
         "kind": "static, what your program calls",
         "members": [
-          "+RunCliAsync(this IHost, args)"
+          "+RunCliAsync(this IHost, args)",
+          "+RunCliAsync(this IHost, args, toolsets, opening?)"
         ]
       },
       {
@@ -17,6 +18,7 @@
         "name": "ConsoleChat",
         "kind": "one per run",
         "members": [
+          "+Opening",
           "+RunAsync()",
           "+RunSinglePromptAsync(input)"
         ]
@@ -24,9 +26,18 @@
       {
         "id": "ask",
         "name": "ConsoleAsk",
-        "kind": "a call put to you",
+        "kind": "the calls put to you",
         "members": [
-          "+Ask(request) ApprovalChoice"
+          "+AskEach(requests) answers, all or none",
+          "+Ask(request) one answer, or none"
+        ]
+      },
+      {
+        "id": "writer",
+        "name": "PlainTextWriter",
+        "kind": "what all it prints goes through",
+        "members": [
+          "+Write(text) no command of the terminal's"
         ]
       },
       {
@@ -50,7 +61,8 @@
         "kind": "LouisAgent.Core",
         "tone": "violet",
         "members": [
-          "+Engine"
+          "+Engine every toolset",
+          "+Engines one for the toolsets named"
         ]
       },
       {
@@ -92,6 +104,12 @@
         "to": "ask",
         "kind": "holds",
         "word": "a call that waits"
+      },
+      {
+        "from": "chat",
+        "to": "writer",
+        "kind": "holds",
+        "word": "prints through"
       },
       {
         "from": "chat",

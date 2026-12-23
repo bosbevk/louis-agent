@@ -6,7 +6,7 @@
 # OpenTelemetry .NET contrib does, and stops when one is built on a changed package that has no tag there.
 #
 # MinVer reads the version from the tag, which for a merge the run makes in its own checkout, and puts on the
-# repository's commit once the packages are on the feed; the 34 packages and their settings are in
+# repository's commit once the packages are on the feed; the 35 packages and their settings are in
 # Directory.Build.props and PackagesTests. Tags of packages that belong together are pushed together: GitHub starts one
 # run per tag, in no set order, so each run publishes every package tagged on its commit as one batch, and a package
 # this commit put on the feed already is skipped, which leaves the later runs for the same commit nothing to do. One

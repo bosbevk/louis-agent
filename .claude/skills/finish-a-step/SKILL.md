@@ -53,7 +53,8 @@ The step's test passes. This takes it to a commit. Four stops come first.
    for in the tests (`31`, `>= 30`), since an integration test or a sanity floor may still hold the old number. And a
    name Rider's rename can't reach, such as a top-level local, is changed by hand and built. A type renamed through
    Rider keeps its old file name, so the file follows with `git mv` and the build runs again.
-4. **Format** every C# file in the commit, in this order and once:
+4. **Format** every C# file in the commit, in this order and once. In a worktree Rider doesn't have open,
+   `dotnet format` alone does it (items 1, 5 and 6), and every long line is wrapped by hand, as in a cloud session:
    1. the commit's files (Rider's git status tool, or `git status --short --untracked-files=all`;
       `git diff --name-only` alone leaves out new files; in a worktree Rider doesn't have open, its tools
       answer for the main checkout, so use the command);

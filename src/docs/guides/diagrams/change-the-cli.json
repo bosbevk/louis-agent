@@ -6,16 +6,17 @@
     "rows": [
       { "cards": [
         { "id": "cli", "icon": "terminal", "title": "The CLI", "code": "LouisAgent.Cli", "look": "highlight",
-          "text": "A chat with the agent in your terminal, or one prompt." }
+          "text": "A chat with the agent in your terminal, or one prompt. A package any program can add." }
       ] },
       { "cards": [
-        { "id": "host", "icon": "chip", "title": "CliHost", "text": "Builds the agent from what the demo names." },
-        { "id": "chat", "icon": "message", "title": "ConsoleChat", "text": "Writes the engine's stream to the terminal." },
-        { "id": "texts", "icon": "file", "title": "CliUserText", "text": "Every word it prints." }
+        { "id": "host", "icon": "chip", "title": "CliHost", "text": "Runs your program's host, on every toolset or the ones you name." },
+        { "id": "chat", "icon": "message", "title": "ConsoleChat", "text": "Writes your opening, then the engine's stream, to the terminal." },
+        { "id": "texts", "icon": "file", "title": "CliUserText", "text": "Every word it prints of its own." }
       ] },
       { "cards": [
+        { "id": "ask", "icon": "shield", "title": "ConsoleAsk", "text": "Shows a call whole and asks. All the answers count, or none." },
         { "id": "commands", "icon": "code", "title": "Chat commands", "text": "Core's UserCommands, for every host." },
-        { "id": "tests", "icon": "checks", "title": "Its tests", "text": "Through AgentEngine, in core's tests." }
+        { "id": "tests", "icon": "checks", "title": "Its tests", "text": "LouisAgent.Cli.Tests for the chat, core's for the loop." }
       ] }
     ],
     "links": [

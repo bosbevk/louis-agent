@@ -2,6 +2,7 @@ using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Sessions;
 using LouisAgent.Cli.Messages;
 using LouisAgent.Cli.Messages.Holes;
+using LouisAgent.Cli.Text;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Turns;
 using LouisAgent.Core.Usage.Records;
@@ -13,8 +14,8 @@ namespace LouisAgent.Cli;
 
 /// <summary>
 /// The CLI's chat on the console: the interactive loop and single-prompt mode. It maps the engine's stream to the
-/// terminal (the answer on stdout, thinking and tool status in grey, the usage line on stderr), and puts a call the
-/// host's policy asks about to the person; the engine holds no console code, as hosts stay thin.
+/// terminal (the answer on stdout, the thinking and tool status there too, in grey, and the usage line on stderr), and
+/// puts a call the host's policy asks about to the person; the engine holds no console code, as hosts stay thin.
 /// </summary>
 /// <remarks>
 /// It reads and writes through a <see cref="TextReader"/> and a <see cref="TextWriter"/>, the console's unless a test
@@ -38,11 +39,27 @@ internal sealed class ConsoleChat(AgentEngine engine, TextReader? input = null, 
     /// <summary>Where the person's lines come from.</summary>
     private readonly TextReader _input = input ?? Console.In;
 
-    /// <summary>Where the reply goes.</summary>
-    private readonly TextWriter _output = output ?? Console.Out;
+    /// <summary>
+    /// Where everything the chat prints goes, as text alone, so nothing a model or a tool wrote can drive the terminal.
+    /// </summary>
+    private readonly PlainTextWriter _output = new(output ?? Console.Out);
+
+    /// <summary>What the program says before the first question; nothing when it is blank.</summary>
+    public string? Opening { get; init; }
 
     /// <summary>Puts a call waiting on the person to them, on the same lines as the chat.</summary>
     private ConsoleAsk Asker => field ??= new ConsoleAsk(_input, _output);
+
+    /// <summary>What stops the reply in progress; none between replies.</summary>
+    private CancellationTokenSource? _reply;
+
+    /// <summary>Stops the reply in progress, as Ctrl+C does, if there is one.</summary>
+    internal bool TryStopReply()
+    {
+        if (Volatile.Read(ref _reply) is not { } active) return false;
+        active.Cancel();
+        return true;
+    }
 
     /// <summary>
     /// Run the interactive chat loop for the person at this machine, until they end it or <paramref name="stopping"/>
@@ -60,17 +77,15 @@ internal sealed class ConsoleChat(AgentEngine engine, TextReader? input = null, 
         var sessionUsage = new UsageSession(engine.Display);
 
         // Ctrl+C stops the reply in progress; with no reply running it exits as usual.
-        CancellationTokenSource? turn = null;
         Console.CancelKeyPress += (_, e) =>
         {
-            if (Volatile.Read(ref turn) is not { } active) return;
-            e.Cancel = true;
-            active.Cancel();
+            if (TryStopReply()) e.Cancel = true;
         };
 
         _output.WriteLine(MessageText.Format(CliUserText.Banner));
         _output.WriteLine(MessageText.Format(CliUserText.BannerHelp));
         _output.WriteLine(MessageText.Format(CliUserText.BannerCommands));
+        WriteOpening(_output);
 
         while (!stopping.IsCancellationRequested)
         {
@@ -98,7 +113,7 @@ internal sealed class ConsoleChat(AgentEngine engine, TextReader? input = null, 
 
             // Cancelled by Ctrl+C, or by the host stopping.
             using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(stopping);
-            Volatile.Write(ref turn, cancellation);
+            Volatile.Write(ref _reply, cancellation);
             using var usage = UsageScope.Begin(host: Host, session: session, turn: ++turns);
             try
             {
@@ -117,7 +132,7 @@ internal sealed class ConsoleChat(AgentEngine engine, TextReader? input = null, 
             }
             finally
             {
-                Volatile.Write(ref turn, null);
+                Volatile.Write(ref _reply, null);
                 // After a stopped or failed reply too: what its requests used was still charged.
                 WriteUsageLine(sessionUsage.EndTurn(usage.Records));
             }
@@ -132,6 +147,8 @@ internal sealed class ConsoleChat(AgentEngine engine, TextReader? input = null, 
     {
         using var principal = TurnPrincipal.Use(TurnPrincipal.ForThisMachine());
         using var usage = UsageScope.Begin(host: Host, session: $"{Host}_{Guid.NewGuid():N}", turn: 1);
+        // On stderr, so a script reading the reply from stdout isn't given the program's own words.
+        WriteOpening(Console.Error);
         try
         {
             await StreamToConsoleAsync(engine.StartConversation(), userInput, stopping);
@@ -153,8 +170,19 @@ internal sealed class ConsoleChat(AgentEngine engine, TextReader? input = null, 
     }
 
     /// <summary>
-    /// The usage line, in grey on stderr: stdout stays the answer alone, so a script reading a single prompt's answer
-    /// isn't given usage text.
+    /// The program's opening with a blank line after it. It may hold a value read from elsewhere, so nothing in it
+    /// is hidden.
+    /// </summary>
+    private void WriteOpening(TextWriter writer)
+    {
+        if (string.IsNullOrWhiteSpace(Opening)) return;
+        foreach (string line in VisibleText.EscapeLines(Opening.TrimEnd())) writer.WriteLine(line);
+        writer.WriteLine();
+    }
+
+    /// <summary>
+    /// The usage line, in grey on stderr, so a script reading a single prompt's reply from stdout isn't given usage
+    /// text.
     /// </summary>
     private static void WriteUsageLine(string? line)
     {
@@ -167,8 +195,8 @@ internal sealed class ConsoleChat(AgentEngine engine, TextReader? input = null, 
     }
 
     /// <summary>
-    /// Writes the reply as it streams. A reply that ends waiting on calls puts each to the person, and once every one
-    /// has its answer, writes the reply they send the same way.
+    /// Writes the reply as it streams. A reply that ends waiting on calls puts each to the person, and only once every
+    /// one has its answer keeps them and writes the reply they send the same way.
     /// </summary>
     private async Task StreamToConsoleAsync(Conversation conversation, string userInput,
         CancellationToken cancellationToken = default)
@@ -178,19 +206,14 @@ internal sealed class ConsoleChat(AgentEngine engine, TextReader? input = null, 
         {
             var asked = await WriteTurnAsync(turn);
             if (asked.Count == 0) return;
+            // With an answer missing nothing is kept, so the engine drops the whole set at the person's next message.
+            if (Asker.AskEach(asked, cancellationToken) is not { } answers) return;
 
-            AnswerEach(conversation, asked);
-            cancellationToken.ThrowIfCancellationRequested();
+            foreach (var (request, answer) in asked.Zip(answers))
+                engine.AnswerApproval(conversation, request.RequestId, answer);
             if (!conversation.ApprovalsAnswered) return;
             turn = engine.StreamAnswersAsync(conversation, cancellationToken);
         }
-    }
-
-    /// <summary>Puts each waiting call to the person, and keeps the answer, which runs nothing yet.</summary>
-    private void AnswerEach(Conversation conversation, List<ToolApprovalRequestContent> asked)
-    {
-        foreach (var request in asked)
-            engine.AnswerApproval(conversation, request.RequestId, Asker.Ask(request));
     }
 
     /// <summary>
@@ -207,9 +230,6 @@ internal sealed class ConsoleChat(AgentEngine engine, TextReader? input = null, 
             switch (content)
             {
                 case ToolApprovalRequestContent request:
-                    // The question starts on a line of its own, once the turn has ended.
-                    if (midLine) _output.WriteLine();
-                    midLine = false;
                     asked.Add(request);
                     break;
                 case TextReasoningContent { Text.Length: > 0 } thinking:
@@ -243,17 +263,20 @@ internal sealed class ConsoleChat(AgentEngine engine, TextReader? input = null, 
             }
         }
 
+        // The question never shares a line with what the model wrote, before the call or after it.
+        if (asked.Count > 0 && midLine) _output.WriteLine();
         return asked;
 
         // The first line of a tool's answer, trimmed; nothing when it gave none.
         static string FirstLine(string? text) => (text ?? string.Empty).Split('\n', 2)[0].Trim();
     }
 
-    /// <summary>A status line in grey, cut short when it runs long.</summary>
-    private void WriteStatus(string line)
+    /// <summary>A status in grey, on one line whatever it holds, cut short when it runs long.</summary>
+    private void WriteStatus(string status)
     {
         var previous = Console.ForegroundColor;
         Console.ForegroundColor = ConsoleColor.DarkGray;
+        string line = PlainTextWriter.EscapeToOneLine(status);
         _output.WriteLine(line.Length > MaxStatusChars ? $"{line[..MaxStatusChars]}..." : line);
         Console.ForegroundColor = previous;
     }

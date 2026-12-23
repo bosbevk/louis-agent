@@ -31,9 +31,10 @@ before writing a kind you have not written in this session.
    tool shows a PNG but not an SVG, so a session that can't open the SVG makes a PNG of it in the scratchpad with
    a headless browser, never beside the doc:
    `"C:/Program Files/Google/Chrome/Application/chrome.exe" --headless --disable-gpu --screenshot=<scratchpad>/name.png --window-size=<the SVG's width>,<its height> file:///<the SVG's absolute path>`,
-   the size from the `width` and `height` on the SVG's first line, then reads the PNG. With no browser or converter on
-   the machine, it says the picture wasn't looked at and leans on the tool's own checks, `-- --check` and the overlap
-   tests. The hand-over names which of the two it did.
+   the size from the `width` and `height` on the SVG's first line, then reads the PNG. Type the sizes as numbers, one
+   command a picture: the git guard refuses a shell variable there. With no browser or converter on the machine, it says
+   the picture wasn't looked at and leans on the tool's own checks, `-- --check` and the overlap tests. The hand-over
+   names which of the two it did.
 
 ## The names an icon and a tone take
 
