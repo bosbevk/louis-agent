@@ -26,14 +26,9 @@ namespace LouisAgent.Core.Prompting.Headers;
 ///   toolsets: files?
 /// ---
 /// </code>
-/// A file that doesn't open with the fence has no header and is read whole.
+/// A file that doesn't open with the fence has no header and is read whole, and a header that says anything the reader
+/// doesn't take refuses the file and names it.
 /// </summary>
-/// <remarks>
-/// A strict reader (ADR 0049, no lenient reader): the YAML is read as YamlDotNet's node model, every key checked
-/// against the few it takes, so a misspelled <c>toolset</c> refuses the file instead of quietly loading nothing, and
-/// an anchor or an alias refuses it too. Each refusal names the file.
-/// The metadata values are text, as the spec's map of strings is; the toolsets a comma list.
-/// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0049-nothing-is-compatible-before-a-sale.md">ADR 0049: nothing is backward compatible until something is sold</seealso>
 public static class PromptHeaders
 {

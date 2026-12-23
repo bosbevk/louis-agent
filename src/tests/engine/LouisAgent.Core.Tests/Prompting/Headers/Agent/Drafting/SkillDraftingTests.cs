@@ -153,7 +153,7 @@ public class SkillDraftingTests
         {
             Assert.That(answer.Succeeded, Is.False);
             Assert.That(ProblemLines(answer.Text), Is.EqualTo(new[] { "skillFile" }), answer.Text);
-            Assert.That(answer.Text, Does.Contain("Write the value out"));
+            Assert.That(answer.Text, Does.Contain("Write the value out").And.Not.Contain("isn't YAML"));
             Assert.That(_runs, Is.Zero);
             Assert.That(Directory.Exists(Path.Combine(_skills, "drafts", "word-count")), Is.False);
             Assert.That(StagingIsEmpty(), Is.True);

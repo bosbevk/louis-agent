@@ -151,7 +151,8 @@ public class PromptHeadersTests
         var refused = Assert.Throws<PromptHeaderException>(() =>
             PromptHeaders.Split(Path, $"---\n{header}---\n# Cook\n"));
 
-        Assert.That(refused!.Message, Does.StartWith(Path).And.Contain("Write the value out"));
+        Assert.That(refused!.Message,
+            Does.StartWith(Path).And.Contain("Write the value out").And.Not.Contain("isn't YAML"));
     }
 
     /// <summary>An ampersand or a star inside a text, or at the start of a quoted one, is only text.</summary>
@@ -179,8 +180,8 @@ public class PromptHeadersTests
     }
 
     /// <summary>
-    /// Lists or mappings nested by the thousand refuse the file, since reading them all the way down would run out of
-    /// stack.
+    /// Lists or mappings nested past the reader's depth limit refuse the file. The limit is there so that no header is
+    /// followed down until the stack runs out.
     /// </summary>
     [TestCase("[", "]")]
     [TestCase("{a: ", "}")]
