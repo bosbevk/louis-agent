@@ -1,0 +1,153 @@
+using System.Globalization;
+using System.Text;
+
+namespace LouisAgent.Cli.Tests.Terminal;
+
+/// <summary>
+/// A terminal that knows the few codes the chat may send it and no other, so a test that draws on it also proves that
+/// nothing else came through. It wraps at its width, as a real one does.
+/// </summary>
+/// <remarks>
+/// Fake: a real terminal can't be read back in a test, and a plain text writer would take a hostile code for text. The
+/// codes are written out here and never asked of the chat, or a wrong one in the chat would allow itself.
+/// </remarks>
+/// <param name="width">How many cells fit on one row.</param>
+internal sealed class FakeTerminal(int width) : TextWriter
+{
+    /// <summary>Starts every code.</summary>
+    private const char Escape = '\u001B';
+
+    /// <summary>How far apart a terminal's tab stops stand.</summary>
+    private const int TabStop = 8;
+
+    /// <summary>Every code it knows: back to normal, red, green, yellow, cyan and grey.</summary>
+    private static readonly string[] KnownCodes =
+        ["\u001B[0m", "\u001B[31m", "\u001B[32m", "\u001B[33m", "\u001B[36m", "\u001B[90m"];
+
+    /// <summary>The rows, the last one still being written.</summary>
+    private readonly List<StringBuilder> _rows = [new()];
+
+    /// <summary>What it was sent and doesn't know, written so it shows.</summary>
+    private readonly List<string> _unknown = [];
+
+    /// <summary>What came in and isn't whole yet: a code, a picture's first half or a carriage return.</summary>
+    private string _unfinished = "";
+
+    /// <summary>Raised as each character comes in.</summary>
+    public event Action? Writing;
+
+    /// <inheritdoc/>
+    public override Encoding Encoding => Encoding.UTF8;
+
+    /// <summary>What it was sent and doesn't know, and what never became whole.</summary>
+    public IReadOnlyList<string> UnknownCodes => _unfinished.Length > 0 ? [.. _unknown, Name(_unfinished)] : _unknown;
+
+    /// <summary>The rows on the screen, which nobody can read once it was sent a code it doesn't know.</summary>
+    public IReadOnlyList<string> ReadRows() => UnknownCodes.Count > 0
+        ? throw new InvalidOperationException($"The terminal was sent {string.Join(", ", UnknownCodes)}")
+        : [.. _rows.Select(row => row.ToString())];
+
+    /// <summary>How many cells wide a text is.</summary>
+    public static int CountCells(string text) => text.EnumerateRunes().Sum(CountCells);
+
+    /// <inheritdoc/>
+    public override void Write(char value)
+    {
+        Writing?.Invoke();
+        string held = _unfinished;
+        _unfinished = "";
+        switch (held)
+        {
+            case "":
+                Read(value);
+                break;
+            case "\r" when value is '\n':
+                _rows.Add(new StringBuilder());
+                break;
+            case [Escape, ..]:
+                ReadCode($"{held}{value}");
+                break;
+            case [var first] when char.IsSurrogatePair(first, value):
+                Put(new Rune(first, value));
+                break;
+            default:
+                // Half of something, and this isn't its other half.
+                _unknown.Add(Name(held));
+                Read(value);
+                break;
+        }
+    }
+
+    /// <summary>Takes the first character of something: a letter, a line break, or what needs more after it.</summary>
+    private void Read(char value)
+    {
+        switch (value)
+        {
+            case Escape or '\r' or (>= '\uD800' and <= '\uDBFF'):
+                _unfinished = value.ToString();
+                break;
+            case '\n':
+                _rows.Add(new StringBuilder());
+                break;
+            case '\t':
+                Tab();
+                break;
+            case var letter when Drives(letter) || char.IsLowSurrogate(letter):
+                _unknown.Add(Name(letter.ToString()));
+                break;
+            default:
+                Put(new Rune(value));
+                break;
+        }
+    }
+
+    /// <summary>A known code is done, the start of one waits for the rest, and anything else is unknown.</summary>
+    private void ReadCode(string code)
+    {
+        if (KnownCodes.Contains(code)) return;
+        if (KnownCodes.Any(known => known.StartsWith(code, StringComparison.Ordinal))) _unfinished = code;
+        else _unknown.Add(Name(code));
+    }
+
+    /// <summary>Puts a letter on the row, or on the next one when it doesn't fit.</summary>
+    private void Put(Rune letter)
+    {
+        if (CountCells(_rows[^1].ToString()) + CountCells(letter) > width) _rows.Add(new StringBuilder());
+        _rows[^1].Append(letter.ToString());
+    }
+
+    /// <summary>Moves to the next tab stop, or to the row's end.</summary>
+    private void Tab()
+    {
+        int column = CountCells(_rows[^1].ToString());
+        _rows[^1].Append(' ', Math.Min(TabStop - column % TabStop, width - column));
+    }
+
+    /// <summary>
+    /// A control character, a line or paragraph separator, or one that turns the reading order around. A real terminal
+    /// may obey any of them.
+    /// </summary>
+    private static bool Drives(char letter) =>
+        char.IsControl(letter) || letter is (>= '\u2028' and <= '\u202E') or (>= '\u2066' and <= '\u2069');
+
+    /// <summary>
+    /// How many cells one letter takes: none for a mark that joins the letter before it, two for the letters of China,
+    /// Japan and Korea and for pictures, and one for the rest.
+    /// </summary>
+    private static int CountCells(Rune letter) => letter.Value switch
+    {
+        _ when Rune.GetUnicodeCategory(letter) is UnicodeCategory.NonSpacingMark or UnicodeCategory.EnclosingMark
+            or UnicodeCategory.Format => 0,
+        (>= 0x1100 and <= 0x115F) or (>= 0x2E80 and <= 0xA4CF) or (>= 0xAC00 and <= 0xD7A3) => 2,
+        (>= 0xF900 and <= 0xFAFF) or (>= 0xFE30 and <= 0xFE6F) or (>= 0xFF00 and <= 0xFF60) => 2,
+        (>= 0xFFE0 and <= 0xFFE6) or (>= 0x1F300 and <= 0x1F64F) or (>= 0x1F680 and <= 0x1F9FF) => 2,
+        >= 0x20000 and <= 0x3FFFD => 2,
+        _ => 1
+    };
+
+    /// <summary>What was sent, each character in it that doesn't show as its code.</summary>
+    private static string Name(string sent) => string.Concat(sent.Select(letter =>
+        letter is > ' ' and <= '~'
+            ? letter.ToString()
+            : string.Create(CultureInfo.InvariantCulture, $"\\u{(int)letter:X4}")));
+}

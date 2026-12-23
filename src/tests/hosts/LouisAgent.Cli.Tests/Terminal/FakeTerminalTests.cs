@@ -1,0 +1,104 @@
+namespace LouisAgent.Cli.Tests.Terminal;
+
+/// <summary>
+/// The fake terminal can be trusted: it wraps as a real one does, and it fails a test on any code it wasn't told of.
+/// </summary>
+public class FakeTerminalTests
+{
+    /// <summary>One letter more than fits starts a new row.</summary>
+    [Test]
+    public void ATextWiderThanTheTerminal_Wraps() =>
+        Assert.That(Show(4, "abcde"), Is.EqualTo(new[] { "abcd", "e" }));
+
+    /// <summary>A letter two cells wide takes two, and one that doesn't fit goes to the next row whole.</summary>
+    [TestCase("日本語", new[] { "日本", "語" }, TestName = "Terminal: Japanese")]
+    [TestCase("a日本", new[] { "a日", "本" }, TestName = "Terminal: a wide letter at the edge")]
+    [TestCase("abc👍", new[] { "abc", "👍" }, TestName = "Terminal: a picture at the edge")]
+    [TestCase("e\u0301e\u0301e\u0301e\u0301", new[] { "e\u0301e\u0301e\u0301e\u0301" },
+        TestName = "Terminal: accents that take no cell")]
+    public void ALetter_TakesTheCellsItIsWide(string text, string[] rows) =>
+        Assert.That(Show(4, text), Is.EqualTo(rows));
+
+    /// <summary>
+    /// A code it wasn't told of is named, and the screen can't be read any more, even when the code only differs from a
+    /// known one by a digit.
+    /// </summary>
+    [TestCase("\u001B[8mx", TestName = "Terminal: hidden text")]
+    [TestCase("\u001B[91mx", TestName = "Terminal: a colour the chat doesn't use")]
+    [TestCase("\u001B[31;8mx", TestName = "Terminal: a known colour, hidden")]
+    [TestCase("\u001B[38;5;1mx", TestName = "Terminal: a colour outside the sixteen")]
+    [TestCase("\u001B[2J", TestName = "Terminal: the screen cleared")]
+    [TestCase("\u001B]8;;https://example.test\u001B\\x", TestName = "Terminal: a link")]
+    [TestCase("\u009B8mx", TestName = "Terminal: an escape in one character")]
+    [TestCase("x\by", TestName = "Terminal: a backspace")]
+    [TestCase("x\ry", TestName = "Terminal: a carriage return alone")]
+    [TestCase("x\u202Ey", TestName = "Terminal: a right-to-left override")]
+    [TestCase("x\u2028y", TestName = "Terminal: a line separator")]
+    public void ACodeItDoesntKnow_FailsTheTest(string written)
+    {
+        var terminal = new FakeTerminal(80);
+
+        terminal.Write(written);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(terminal.UnknownCodes, Is.Not.Empty);
+            Assert.That(terminal.ReadRows, Throws.InvalidOperationException);
+        });
+    }
+
+    /// <summary>A code cut in two between writes is still read as one, a known one and an unknown one.</summary>
+    [Test]
+    public void ACodeCutInTwo_IsReadAsOne()
+    {
+        var known = new FakeTerminal(80);
+        known.Write("\u001B[3");
+        known.Write("6mx");
+        var hidden = new FakeTerminal(80);
+        hidden.Write("\u001B[");
+        hidden.Write("8mx");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(known.ReadRows(), Is.EqualTo(new[] { "x" }));
+            Assert.That(hidden.UnknownCodes, Is.EqualTo(new[] { @"\u001B[8" }));
+        });
+    }
+
+    /// <summary>What is written last and never finished is no text: a code, a picture or a carriage return.</summary>
+    [Test]
+    public void WhatIsNeverFinished_FailsTheTest()
+    {
+        // Half a picture can't be handed over by an attribute, which would replace it.
+        string[] unfinished = ["x\u001B[3", $"x{"👍"[..1]}", "x\r"];
+
+        Assert.Multiple(() =>
+        {
+            foreach (string written in unfinished)
+            {
+                var terminal = new FakeTerminal(80);
+                terminal.Write(written);
+                Assert.That(terminal.UnknownCodes, Has.Count.EqualTo(1), written);
+            }
+        });
+    }
+
+    /// <summary>A colour in the middle of a picture's pair breaks the picture, so the test hears of it.</summary>
+    [Test]
+    public void ACodeInsideAPicture_FailsTheTest()
+    {
+        var terminal = new FakeTerminal(80);
+
+        terminal.Write("\uD83D\u001B[0m\uDC4D");
+
+        Assert.That(terminal.UnknownCodes, Is.Not.Empty);
+    }
+
+    /// <summary>What a terminal this wide shows of the text.</summary>
+    private static IReadOnlyList<string> Show(int width, string text)
+    {
+        var terminal = new FakeTerminal(width);
+        terminal.Write(text);
+        return terminal.ReadRows();
+    }
+}

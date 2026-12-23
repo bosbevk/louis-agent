@@ -454,6 +454,18 @@ the failure of a server's tool from `LouisAgent.Core.Mcp` itself. Then it tries 
 words, forge the label or a closing tag, or hold characters that drive the terminal. Each stays on one line after the
 label.
 
+The chat also has a guarded way to draw with a library, Spectre.Console, which it doesn't use yet. Two fixtures hold
+that guard. `DrawingTests`, in `Screens/Rich/`, puts hostile text, a link and a bare control code into drawings and
+reads what a terminal would be sent. It reads it on `FakeTerminal`, in `Terminal/`, which wraps at a width, counts
+letters two cells wide, puts a code cut in two together again, and knows six codes, written out in the test. A test
+can't read the fake's screen once it was sent any other code. A plain writer wouldn't do, since a hostile code
+is only more text to it. `FakeTerminalTests` gives each of those rules a bad input, so the fake itself can be trusted.
+
+`SpectreMembersTests`, in `Rules/`, guards the way in. It reads the compiled `LouisAgent.Cli.dll`, lists every member and
+type of Spectre's it refers to, and compares that with two lists written out in the test. So a prompt that would read
+keys, or a call that takes a text for styling, fails the test the day it is added. When you need another part of Spectre,
+read in its source what it does with a text, and only then add it to the list.
+
 A few things only a person at a terminal can check, such as a real Ctrl+C. For that there is
 `LouisAgent.Cli.TestHost`, a small program that starts the chat through `RunCliAsync`, as a program of your own does.
 Its model needs no key and no network, and answers by the last word you type: `pay` for one call that asks, `two` for

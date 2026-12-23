@@ -30,9 +30,10 @@ dotnet add package LouisAgent.Cli
 
 The feed asks for a token even to read, so your `nuget.config` names the feed and holds one
 ([Publish the framework](../guides/publish-the-framework.md) says which). `LouisAgent.Core` and .NET's host,
-`Microsoft.Extensions.Hosting`, come with the package. A model doesn't: you take the provider you want beside it, such
-as `LouisAgent.Core.Anthropic`, and the packs your agent uses. The package has a version of its own, so read the newest
-one from the feed. A program inside this repository references the project instead, as the coding demo does.
+`Microsoft.Extensions.Hosting`, come with the package, and so does `Spectre.Console`, a library that draws boxes, tables
+and colours in a terminal. A model doesn't: you take the provider you want beside it, such as
+`LouisAgent.Core.Anthropic`, and the packs your agent uses. The package has a version of its own, so read the newest one
+from the feed. A program inside this repository references the project instead, as the coding demo does.
 
 Your program makes .NET's host builder with `Host.CreateApplicationBuilder()`, with no arguments: the command
 line's words are the prompt, never the host's settings. It names its providers, its parts and its catalogue in one
@@ -95,6 +96,23 @@ terminal. They tell a *screen* what happened, through `IChatScreen`: here is som
 about this call. The screen that does the drawing is `PlainScreen`, the only part that writes to the console or
 changes its colour. That split is what lets a test hold the chat with no terminal, and it keeps the chat's decisions
 apart from how they look.
+
+Beside it, in `Screens/Rich/`, stands a guarded way to draw with Spectre.Console. The chat doesn't use it yet, so what
+you see is all `PlainScreen`'s. A drawing library is one more road for a model's text to your terminal, and Spectre
+has several: it passes on a raw character that drives the terminal, it can turn `[red]` in a text into a colour or an
+address into a link, and its prompts read keys past your program's own reader. So one class, `RichConsole`, holds
+Spectre's console and hands it to nobody. It offers two things only, to write a piece of text and to draw a drawing.
+Text goes through the same `PlainTextWriter` as the plain screen's. A drawing goes through `GuardedDrawing`, which
+steps in where Spectre is about to write: it writes a character that would drive the terminal as its code, leaves a
+link's address out, and lets nothing else through but a colour. The colours are the few in `ScreenColours`, named for
+what they mean.
+
+One thing the guard can't mend. Spectre measures a text before the guard sees it, and it measures a raw control
+character wrong. Such a text can't harm the terminal, but a box can come out too narrow and leave a word out. So text
+from outside goes into a drawing with its codes written already.
+
+Only one thread writes at a time. `RichConsole` holds a lock for every write, a whole drawing included, so two can't
+end up through each other.
 
 The turn itself is core's `AgentEngine.StreamPromptAsync`, the same one every other host uses. A chat looks like
 this:
@@ -278,13 +296,16 @@ These are the types involved:
 | `Screens/Plain/PlainScreen.cs` | The screen as plain text: stdout, the grey, and the usage line on stderr |
 | `Screens/Plain/PlainOpening.cs` | Your program's opening, with what is hidden written as codes |
 | `Screens/Plain/GreyText.cs` | Writing in grey, and the colour put back after it |
+| `Screens/Rich/RichConsole.cs` | The one holder of Spectre's console and of the lock every write takes; the chat doesn't use it yet |
+| `Screens/Rich/GuardedDrawing.cs` | A drawing whose text can't drive the terminal, with no link and no control code |
+| `Screens/Rich/ScreenColours.cs` | The colours of a rich screen, by what they mean |
 | `Text/PlainTextWriter.cs` | The writer all of stdout goes through: a code for each character that would drive the terminal, and the rest as it is |
 | `Text/WholeCallText.cs` | A call as the question shows it: its names, and every value whole, as JSON |
 | `Text/ShownAnswer.cs` | The one line of a tool's answer a result shows, with text from outside after its label |
 | `Text/VisibleText.cs` | A text with a code for each character that doesn't show: in quotes for the question, line by line for the opening |
 | `Messages/CliUserText.cs` | The screen's words: the banner, the prompts, the status lines, the question about a call (ADR 0009) |
 | `Messages/Holes/` | The records that fill those words' holes: an error's reason, a tool call and how it ended, a line of outside text, a call asked about (ADR 0119) |
-| `LouisAgent.Cli.csproj` | References core and .NET's host, and says the project is a package ([ADR 0130](../adr/0130-the-framework-is-published-as-packages-one-tag-each.md)) |
+| `LouisAgent.Cli.csproj` | References core, .NET's host and Spectre.Console, and says the project is a package ([ADR 0130](../adr/0130-the-framework-is-published-as-packages-one-tag-each.md)) |
 
 `CliHost` is the only type the package shows. The rest, the screen's words among them, is internal, so the chat can
 change inside without breaking a program built on it.
@@ -341,6 +362,14 @@ as exactly the value.
 a note that all try to hide a question about paying or draw a false one, and the real one still stands on its own line
 after the last status. For every character there is, a reply leaves none on the screen that drives it, while ordinary
 replies in several languages come out exactly as they were written.
+
+The guarded way to draw is attacked before anything is drawn with it. `DrawingTests`, in `Screens/Rich/`, draws texts,
+a box, a table, a link and a bare control code that all try to reach the terminal, on a `FakeTerminal` that knows six
+codes and names every other one it is sent. It also holds that each colour is one of those six, that a drawing keeps
+to its width beside letters two cells wide, and that every single character is written under the lock.
+`SpectreMembersTests`, in `Rules/`, reads the compiled chat and compares every part of Spectre it uses with a list
+written out in the test. No prompt, no key reading and no reader of `[red]` is on it, so using one fails the test. It
+can't see the value behind an enum or a constant, nor a type named only in an attribute or a string.
 
 The start is tested on a whole program. `TerminalProgram`, in the tests' `Hosting/` folder, composes a host with the
 builder as yours does, gives it a model that follows a script, and keeps what reaches stdout, what reaches stderr, and
