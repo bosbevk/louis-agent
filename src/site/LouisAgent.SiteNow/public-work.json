@@ -8,6 +8,14 @@
     "Detail": "The chat in the terminal has a new look. A program opens under its own name, a question stands in a box with the whole action in it, and a clear word says how each action ended. A yes typed before the question was there counts for nothing, and stopping at a question runs none of the actions it asked about. Typing /help lists the commands, a small sign turns while you wait, and a program can keep its everyday log lines off the screen."
   },
   {
+    "Id": "FX443",
+    "Name": "FX443 · A chat works again as soon as its database is back",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-23",
+    "Detail": "If the database that keeps the chats was away at the first message after a start, no chat worked until the whole program was started again. Now the next message simply tries again."
+  },
+  {
     "Id": "FX442",
     "Name": "FX442 · A badly written skill can't stop the agent",
     "Status": "Done",
