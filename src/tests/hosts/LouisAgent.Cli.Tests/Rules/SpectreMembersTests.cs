@@ -15,6 +15,11 @@ public class SpectreMembersTests
     /// <summary>Every member the chat calls, as the compiler names it.</summary>
     private static readonly string[] Members =
     [
+        // Asking whether the terminal shows colour, which writes nothing and reads no key.
+        "AnsiCapabilities.Create(TextWriter)",
+        "AnsiCapabilities.get_Ansi()",
+        "AnsiCapabilities.get_ColorSystem()",
+
         // Opening the console, with nothing guessed.
         "AnsiConsole.Create(AnsiConsoleSettings)",
         "AnsiConsoleOutput..ctor(TextWriter)",
@@ -56,9 +61,9 @@ public class SpectreMembersTests
     /// <summary>Every type the chat names, in a call, a signature or alone.</summary>
     private static readonly string[] Types =
     [
-        "AnsiConsole", "AnsiConsoleOutput", "AnsiConsoleSettings", "AnsiSupport", "AnsiWriter", "Color",
-        "ColorSystemSupport", "Decoration", "IAnsiConsole", "IAnsiConsoleOutput", "IRenderable", "Link", "Measurement",
-        "Profile", "ProfileEnrichment", "RenderOptions", "Segment", "Style"
+        "AnsiCapabilities", "AnsiConsole", "AnsiConsoleOutput", "AnsiConsoleSettings", "AnsiSupport", "AnsiWriter",
+        "Color", "ColorSystem", "ColorSystemSupport", "Decoration", "IAnsiConsole", "IAnsiConsoleOutput", "IRenderable",
+        "Link", "Measurement", "Profile", "ProfileEnrichment", "RenderOptions", "Segment", "Style"
     ];
 
     /// <summary>

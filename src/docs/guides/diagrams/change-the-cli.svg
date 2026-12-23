@@ -269,10 +269,10 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
         <path d="M5 7l5 5l-5 5" />
         <path d="M12 19l7 0" />
       </g>
-      <text class="crd-name" x="523" y="263" text-anchor="start">PlainScreen</text>
-      <text class="pic-text" x="477" y="298" text-anchor="start">Draws it all: the answer,</text>
-      <text class="pic-text" x="477" y="316" text-anchor="start">the grey lines and the usage</text>
-      <text class="pic-text" x="477" y="334" text-anchor="start">line.</text>
+      <text class="crd-name" x="523" y="263" text-anchor="start">Two screens</text>
+      <text class="pic-text" x="477" y="298" text-anchor="start">PlainScreen in text,</text>
+      <text class="pic-text" x="477" y="316" text-anchor="start">RichScreen in colour.</text>
+      <text class="pic-text" x="477" y="334" text-anchor="start">ChatScreens picks one.</text>
       <rect class="mrq-glass" x="688.5" y="222" width="207.5" height="132" rx="14" />
       <rect class="mrq-edge" x="716.5" y="221.5" width="151.5" height="1.6" rx="0" />
       <rect class="crd-tint" x="706.5" y="240" width="34" height="34" rx="10" />
@@ -323,6 +323,6 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
   </g>
   <text class="notes" x="38" y="607">
     <tspan class="note-head">The thinnest host:</tspan>
-    <tspan class="note-rest">CliHost runs it, ConsoleChat decides, PlainScreen draws, and behaviour stays in core.</tspan>
+    <tspan class="note-rest">CliHost runs it, ConsoleChat decides, a screen draws, and behaviour stays in core.</tspan>
   </text>
 </svg>

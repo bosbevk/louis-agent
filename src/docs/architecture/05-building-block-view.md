@@ -40,7 +40,7 @@ Each project also has its own design doc in [projects/](../projects/README.md).
 
 ### CLI
 
-The CLI streams the answer as it's written. Thinking shows in grey, and each tool call gets one status line. Ctrl+C
+The CLI streams the answer as it's written. Thinking shows in grey unless you set `NO_COLOR`, and each tool call gets one status line. Ctrl+C
 stops the current reply. You manage the skills the agent made for itself with `/skills`, `/skills <Name>`,
 `/approve <Name> <Hash>` and `/reject <Name>`, and those commands are never sent to the model.
 

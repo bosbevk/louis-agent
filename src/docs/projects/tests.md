@@ -439,8 +439,16 @@ is read, and a single prompt the stop cancels ends said as stopped, never on the
 What the chat writes is pinned to the letter. `TranscriptTests`, in `Replies/`, plays one long scripted chat and one
 single prompt and compares everything on stdout and stderr, leaving out core's own log lines, so code can move inside
 the chat without changing a character of what you read. `ConsoleUseTests`, in `Rules/`, reads the chat's source and
-fails when a file outside `Screens/` names the console for anything but the input or Ctrl+C. `GreyTextTests`, in
-`Screens/`, holds that the plain screen's grey is put back even when a write fails.
+fails when a file outside `Screens/` names the console for anything but the input or Ctrl+C. It lists, too, each file
+that touches the console and what it may touch there, and holds that none reads keys past the program's own reader.
+`GreyTextTests`, in `Screens/`, holds that the plain screen's grey is put back even when a write fails, and that
+`NO_COLOR` takes the grey away.
+
+The chat in colour is held beside it. `ScreenChoiceTests` is the table of when a person gets that chat and when plain
+text. In `Screens/Rich/`, `RichReplyTests` attacks every way a text can reach a screen, by a list it compares with
+the screen's own interface, so a new way can't be forgotten. `RichAttackTests` plays the plain chat's hostile texts again
+in colour, and `ScreenClosingTests` holds that the terminal is put back when the chat ends, at Ctrl+C too. Those that
+swap the test run's own console run alone.
 
 `ResultWordsTests`, in `Replies/` too, holds that the word a result gets is true. A call you refused reads `refused`, a
 set you didn't finish reads `not run`, and a call cut off while it was open reads `may have run`. A wrong word the other
@@ -454,11 +462,10 @@ the failure of a server's tool from `LouisAgent.Core.Mcp` itself. Then it tries 
 words, forge the label or a closing tag, or hold characters that drive the terminal. Each stays on one line after the
 label.
 
-The chat also has a guarded way to draw with a library, Spectre.Console, which it doesn't use yet. Two fixtures hold
-that guard. `DrawingTests`, in `Screens/Rich/`, puts hostile text, a link and a bare control code into drawings and
+The chat in colour writes through a guard around a drawing library, Spectre.Console. Two fixtures hold that guard. `DrawingTests`, in `Screens/Rich/`, puts hostile text, a link and a bare control code into drawings and
 reads what a terminal would be sent. It reads it on `FakeTerminal`, in `Terminal/`, which wraps at a width, counts
 letters two cells wide, puts a code cut in two together again, and knows six codes, written out in the test. A test
-can't read the fake's screen once it was sent any other code. A plain writer wouldn't do, since a hostile code
+can't read the fake's screen once it was sent any other code, and it can ask whether a colour is still on. A plain writer wouldn't do, since a hostile code
 is only more text to it. `FakeTerminalTests` gives each of those rules a bad input, so the fake itself can be trusted.
 
 `SpectreMembersTests`, in `Rules/`, guards the way in. It reads the compiled `LouisAgent.Cli.dll`, lists every member and

@@ -12,7 +12,7 @@ namespace LouisAgent.Cli.Screens.Rich;
 /// Protection Proxy over Spectre's console. That console would also write a code, follow a link, read a key or take a
 /// text for styling, so it is kept in here and handed to nobody, and what this class offers is all the chat can do.
 /// </remarks>
-internal sealed class RichConsole
+internal sealed class RichConsole : IDisposable
 {
     /// <summary>Held for every write, so two threads can't write through each other.</summary>
     private readonly Lock _lock = new();
@@ -25,6 +25,9 @@ internal sealed class RichConsole
 
     /// <summary>The style the terminal writes in now.</summary>
     private Style _style = ScreenColours.Plain;
+
+    /// <summary>The terminal has its colour back, and nothing more is written.</summary>
+    private bool _isClosed;
 
     /// <summary>Opens it on a terminal that is known to show colour.</summary>
     /// <param name="output">Where it writes.</param>
@@ -50,6 +53,16 @@ internal sealed class RichConsole
     internal bool IsWriting => _lock.IsHeldByCurrentThread;
 
     /// <summary>
+    /// Whether the terminal behind this writer shows colour. Asking can switch the codes on in a Windows console, so
+    /// keep its mode around the question.
+    /// </summary>
+    public static bool FindsColour(TextWriter output)
+    {
+        var found = AnsiCapabilities.Create(output);
+        return found.Ansi && found.ColorSystem != ColorSystem.NoColors;
+    }
+
+    /// <summary>
     /// Writes a piece of text as it comes in, with no line of it moved or cut. A letter cut in two between two pieces
     /// of one style is whole again on the screen.
     /// </summary>
@@ -57,6 +70,7 @@ internal sealed class RichConsole
     {
         lock (_lock)
         {
+            if (_isClosed) return;
             ChangeStyle(style);
             _text.Write(text);
         }
@@ -70,10 +84,35 @@ internal sealed class RichConsole
     {
         lock (_lock)
         {
+            if (_isClosed) return;
             // Let go of a carriage return that still waits for its line feed, or it would come after the drawing.
             _text.Flush();
             ChangeStyle(ScreenColours.Plain);
             _console.Write(new GuardedDrawing(drawing));
+        }
+    }
+
+    /// <summary>
+    /// Gives the terminal its own colour back, after which nothing more is written. A terminal that is gone can't be
+    /// told, and that is no failure.
+    /// </summary>
+    public void Dispose()
+    {
+        lock (_lock)
+        {
+            if (_isClosed) return;
+            _isClosed = true;
+
+            try
+            {
+                _text.Flush();
+                // Said whatever colour we think is on, since a write that failed half way may have left another.
+                _console.WriteAnsi(codes => codes.ResetStyle());
+            }
+            catch (IOException)
+            {
+                // There is no terminal left to put right.
+            }
         }
     }
 

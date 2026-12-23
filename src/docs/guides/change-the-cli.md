@@ -4,12 +4,16 @@
 > turn is shown, the question about a call, a chat command, its texts, and trying it. **Elsewhere:** how it works in
 > [LouisAgent.Cli](../projects/LouisAgent.Cli.md); the engine it runs in [Change the engine](change-the-engine.md).
 
-![The CLI: CliHost runs a chat or one prompt on the toolsets a program names, ConsoleChat decides what happens, PlainScreen draws it, ConsoleAsk asks about a call, and its texts are CliUserText](diagrams/change-the-cli.svg)
+![The CLI: CliHost runs a chat or one prompt on the toolsets a program names, ConsoleChat decides what happens, a plain or a colour screen draws it, ConsoleAsk asks about a call, and its texts are CliUserText](diagrams/change-the-cli.svg)
 
 The CLI is the thinnest host. A demo's `Program.cs` makes .NET's host builder with no arguments, since the command
 line's words are the prompt. It names its providers, its parts and its catalogue in one `AddLouisAgent` call (the
 coding demo hands it `CodingCliComposition.Compose`). Then it runs the host it made with `RunCliAsync(args)`, which
 builds the agent. From there `ConsoleChat` decides what happens, and a screen draws it on the terminal.
+
+There are two screens. `RichScreen` draws a chat in colour, for someone at a terminal that shows colour and hasn't set
+`NO_COLOR`. `PlainScreen` draws everything else: a file, a pipe or a single prompt. `ChatScreens` picks one when the run
+starts.
 
 That makes the CLI the quickest place to try a change to core, and the wrong place for behaviour: anything the agent
 should do in every host belongs in core.
@@ -108,21 +112,59 @@ Your line breaks stay. Any other character that doesn't show is written as a cod
 holds a value you read from somewhere else, put that value on one line first: the chat can't tell its line breaks from
 yours.
 
+### Read each line first
+
+Your program may want to see each line before the chat does, to keep a note of what was typed for one. Put a reader of
+your own in front with `Console.SetIn` before you call `RunCliAsync`. Every line comes through it, at `You:` and at a
+question about a call, in the plain chat and in the colour one.
+
+In a program like the one above, add this line before `RunCliAsync`:
+
+```csharp
+Console.SetIn(new NotingReader(Console.In));
+```
+
+Then add the class at the end of the file, after the last statement:
+
+```csharp
+internal sealed class NotingReader(TextReader keyboard) : TextReader
+{
+    public override string? ReadLine()
+    {
+        string? typed = keyboard.ReadLine();
+        if (typed is not null) File.AppendAllText("typed.log", typed + Environment.NewLine);
+        return typed;
+    }
+}
+```
+
+The chat reads only with `ReadLine`, so that is the one method to override. What your reader returns is what the chat
+gets, and `null` ends the input.
+
 ## Change how a turn is shown
 
-![Changing how a turn is shown: change what is shown in TurnPrinter or how it looks in PlainScreen, put its words in CliUserText, keep extras off stdout](diagrams/change-the-cli-flow.svg)
+![Changing how a turn is shown: change what is shown in TurnPrinter or how it looks in the two screens, put its words in CliUserText, and keep a single prompt's extras on stderr](diagrams/change-the-cli-flow.svg)
 
-1. **To change how something looks, open `Screens/Plain/PlainScreen.cs`.** It has a method for each thing the chat can
-   show, such as `ShowThinking`, `ShowCall` or `ShowUsage`. The grey is written by `GreyText`, beside it.
+1. **To change how something looks, open the screen.** `Screens/Plain/PlainScreen.cs` is plain text, and its grey is
+   written by `GreyText`, beside it. `Screens/Rich/RichScreen.cs` is the colour chat, and its colours are in
+   `Screens/Rich/ScreenColours.cs`, named for what they mean. Both have a method for each thing the chat can show, such
+   as `ShowThinking`, `ShowCall` or `ShowUsage`.
 2. **To change what is shown, or where a line breaks, open `Replies/TurnPrinter.cs`.** Its `switch` takes each
    streamed update's contents in turn: the calls the engine dropped, a call that waits for the person, thinking, text,
    a tool call, a tool result.
-3. **For a new kind of content, change both.** Add a case to `TurnPrinter`, a method to `Screens/IChatScreen`, and draw
-   it in `PlainScreen`. Only `Screens/` writes to the console, and `ConsoleUseTests` fails when another file does.
-4. **Put every word you print in `Messages/CliUserText`**, with its template in `[Description]`, never as a string in
+3. **For something new a screen shows, add it in every layer.** Add a case to `TurnPrinter` or `ConsoleChat`, a method
+   to `Screens/IChatScreen`, and draw it in both screens. A method that takes text also goes in `RichReplyTests`'
+   `Places` list, which fails until it is there.
+4. **In the colour screen, write only through `RichConsole`.** Its `Write` takes text and a style, and its `Draw` takes
+   a Spectre drawing. It is the one holder of Spectre's console, so never call that console yourself. Before you put
+   text from outside in a drawing, write its hidden characters as codes, or Spectre measures it wrong. A new part of
+   Spectre goes on the list in `SpectreMembersTests`.
+5. **Only `Screens/` writes to the console.** `ConsoleUseTests` fails when another file does.
+6. **Put every word you print in `Messages/CliUserText`**, with its template in `[Description]`, never as a string in
    the code ([ADR 0009](../adr/0009-message-text-as-enum-templates.md)).
-5. **Keep extras off stdout.** A script reads a single prompt's answer there, so the usage line and its opening go to
-   stderr. The thinking and the tool status lines do go to stdout, in the same stream as the answer.
+7. **Keep a single prompt's extras off stdout.** A script reads the answer there, so the usage line and the opening go to
+   stderr. The thinking and the tool status lines do go to stdout, in the same stream as the answer. A single prompt
+   always gets the plain screen.
 
 ## Change the word a result gets
 
@@ -150,14 +192,16 @@ only that an answer came, so a tool that reports an error in its answer reads `d
 The question a person answers with `y`, `a` or `n` is not a status line, and three things about it must stay true.
 
 **It shows the whole call.** A yes counts for what the person saw, so `Text/WholeCallText` never cuts a value, and
-`Text/VisibleText` writes every character that doesn't show as a code. Only the grey status line is cut. If you change
+`Text/VisibleText` writes every character that doesn't show as a code. Only the status line is cut. If you change
 either class, `QuestionTextTests` tells you when a value could hide something.
 
-**Nothing the chat prints can hide it.** In `PlainScreen`, print to stdout through `_output`, never `Console.Out`. A
-model or a tool can write characters a terminal obeys, such as the ones that clear the screen. They could wipe out the
-question or draw over it. `_output` is a `Text/PlainTextWriter`, which writes each of those as a code and leaves
-ordinary text in any language as it is. `ConsoleAsk` shows its question on the same screen. Keep the question on a line
-of its own too, as the end of `TurnPrinter.PrintAsync` does. `ReplyTextTests` holds both.
+**Nothing the chat prints can hide it.** A model or a tool can write characters a terminal obeys, such as the ones that
+clear the screen. They could wipe out the question or draw over it. So in `PlainScreen`, print to stdout through
+`_output`, never `Console.Out`, and in `RichScreen` through `console`. Both send text through a `Text/PlainTextWriter`,
+which writes each of those characters as a code and leaves ordinary text in any language as it is. The colour screen
+gives the question no colour. `ConsoleAsk` shows its question on the same screen. Keep the question on a line of its own
+too, as the end of `TurnPrinter.PrintAsync` does. `ReplyTextTests` holds both for the plain chat, and `RichAttackTests`
+for the colour one.
 
 **All the answers count, or none.** `ConsoleAsk.AskEach` asks every question first. Only when each has its answer does
 `ConsoleChat.StreamToConsoleAsync` hand them to the engine. So never record an answer as it is typed: after a stop, or
@@ -186,6 +230,10 @@ wrote, with a model that follows a script. The engine's loop and the commands ar
 `TranscriptTests` compares everything a scripted chat and a single prompt write, to the letter, leaving out core's log
 lines. So when you change what is shown on purpose, change its expected text too.
 
+The colour screen has tests in `Screens/Rich/`. `RichReplyTests` holds what reads where and in which colour,
+`RichAttackTests` what can't reach the terminal, `ScreenClosingTests` that the terminal is put back, and `DrawingTests`
+the guard itself. `ScreenChoiceTests`, in `Screens/`, holds which screen you get.
+
 ```bash
 dotnet build louis-agent-solution.sln
 dotnet test src/tests/hosts/LouisAgent.Cli.Tests
@@ -205,15 +253,18 @@ Its pretend model answers by the last word you type. `pay` makes one call that a
 any other word gets a plain reply. The tool only says it paid, and nothing it answers comes from outside, so you won't
 see the `outside text:` label here.
 
-No test presses a real Ctrl+C: they call `ConsoleChat.TryStopReply`, the method its handler calls. So if you touched
-the question, stop at one by hand too.
+No test presses a real Ctrl+C: they call what the key calls, `ConsoleChat.OnCtrlC`, or `TryStopReply`, which it calls
+to stop a reply. So if you touched the question, stop at one by hand too. If you touched the colour screen, press Ctrl+C
+at `You:` as well, and check your terminal comes back in its own colour.
 
 ## Before you ask for a review
 
 - [ ] The demo's `Program.cs` still only names what it composes and starts the host; behaviour went to core.
 - [ ] Every printed word is a `CliUserText` member.
 - [ ] A one-shot prompt still writes its usage line and its opening to stderr, never to stdout.
-- [ ] Only `Screens/` writes to the console, and what goes to stdout goes through `PlainScreen`'s `_output`.
+- [ ] Only `Screens/` writes to the console: `PlainScreen` writes stdout through `_output`, and `RichScreen` through
+      `RichConsole`.
+- [ ] Something new that a screen shows is drawn by both screens.
 - [ ] The question still shows every value whole, and a stop at it still runs nothing.
 
 ---

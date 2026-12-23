@@ -14,9 +14,6 @@ namespace LouisAgent.Cli.Screens.Plain;
 /// <param name="grey">How the grey is written: the console's, unless a test hands its own.</param>
 internal sealed class PlainScreen(TextWriter? output = null, GreyText? grey = null) : IChatScreen
 {
-    /// <summary>How long a tool's status line may be before it is cut, so one call can't fill the screen.</summary>
-    private const int MaxStatusChars = 160;
-
     /// <summary>
     /// Where everything on stdout goes, as text alone, so nothing a model or a tool wrote can drive the terminal.
     /// </summary>
@@ -82,10 +79,11 @@ internal sealed class PlainScreen(TextWriter? output = null, GreyText? grey = nu
         Console.Error.WriteLine();
     });
 
-    /// <summary>A status in grey, on one line whatever it holds, cut short when it runs long.</summary>
-    private void ShowStatus(string status) => _grey.Write(() =>
+    /// <summary>The plain screen changes nothing that outlasts a line, so it has nothing to put back.</summary>
+    public void Dispose()
     {
-        string line = PlainTextWriter.EscapeToOneLine(status);
-        _output.WriteLine(line.Length > MaxStatusChars ? $"{line[..MaxStatusChars]}..." : line);
-    });
+    }
+
+    /// <summary>A tool's status in grey.</summary>
+    private void ShowStatus(string status) => _grey.Write(() => _output.WriteLine(StatusLine.Of(status)));
 }

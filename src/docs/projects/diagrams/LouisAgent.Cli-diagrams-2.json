@@ -26,7 +26,7 @@
         "id": "S",
         "icon": "terminal",
         "tone": "green",
-        "label": "PlainScreen"
+        "label": "The screen"
       }
     ],
     "steps": [
@@ -93,7 +93,7 @@
                 "step": "message",
                 "from": "C",
                 "to": "S",
-                "text": "ShowUsage, on stderr"
+                "text": "ShowUsage"
               }
             ]
           }

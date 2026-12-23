@@ -37,8 +37,8 @@ Out of scope: billing users, and anything that changes *how much* a request cost
 (§4.2), and tagged with its task and run (§4.3). The M1 baseline is in
 [BENCHMARKS.md at `pre-cl10`](https://github.com/bosbevk/louis-agent/blob/pre-cl10/docs/BENCHMARKS.md).
 
-**Shown (F3).** A usage line after every answer (CLI on stderr, the web app with the chat's total, Rider with
-`Agent:UsageInChat` on), `/usage` in every host, `usage` on the API's `message_delta` (Claude's four token fields,
+**Shown (F3).** A usage line after every answer (the CLI on the screen in its colour chat and on stderr otherwise, the
+web app with the chat's total, Rider with `Agent:UsageInChat` on), `/usage` in every host, `usage` on the API's `message_delta` (Claude's four token fields,
 summed over the turn, plus `requests`, `cost`, `currency`, `unpriced`) and on `error` when a request had returned, and
 cost per reply, per error and per run in the orchestrator's comms log, which equals the ledger's total for the run. A
 usage tab and API over the whole ledger are F11.

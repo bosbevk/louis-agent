@@ -394,8 +394,8 @@ could build on and a later change could break. It is proved from outside, by a p
 only the packed framework.
 
 **What wasn't measured, and what is left.** No eval measured any of this. The tests hold it, on a model that follows a
-script. Nothing was run in a real terminal with a real Ctrl+C: the tests stop a reply through the same method the
-Ctrl+C handler calls, so the key itself is still to be tried by hand. They also read the text the chat writes, not
+script. Nothing was run in a real terminal with a real Ctrl+C: the tests stop a reply through the method the
+Ctrl+C handler's own call ends in, so the key itself is still to be tried by hand. They also read the text the chat writes, not
 what a terminal draws from it. And in Rider's host a yes can still run after a stop, by a reading of its code. It
 records each answer as it is given, so that half is open.
 

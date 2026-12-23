@@ -85,8 +85,8 @@ Search the web for the latest Microsoft.Extensions.AI release notes and summaris
 
 ## Reading what it did
 
-Every tool call is visible: as a card in the web app and Rider, as a grey `> Tool args` / `done:` line in the CLI, and
-in the logs:
+Every tool call is visible: as a card in the web app and Rider, as a `> Tool args` line and a `done:` line in the CLI,
+and in the logs:
 
 ```
 [INFO] LLM: anthropic:claude-haiku-5-5 (endpoint=default, apiKey=set); tools=on; thinking=medium
@@ -111,8 +111,9 @@ These commands work in the CLI, Rider and the web app, and are never sent to the
 
 ## What it costs
 
-Every answer says what it used: a grey line on stderr in the CLI, a quiet line under the answer in the web app (with
-the chat's total above the message box), and in Rider when `Agent:UsageInChat` is `true`:
+Every answer says what it used: a line in the CLI, a quiet line under the answer in the web app (with the chat's total
+above the message box), and in Rider when `Agent:UsageInChat` is `true`. The CLI writes it on the screen in a colour
+chat, and to stderr in a plain chat or for a single prompt:
 
 ```
 turn: 3 requests · 28k tokens (26k cached) · $0.006 · session $0.04

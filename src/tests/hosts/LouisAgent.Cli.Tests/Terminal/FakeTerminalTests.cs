@@ -65,6 +65,22 @@ public class FakeTerminalTests
         });
     }
 
+    /// <summary>A colour stays on until the terminal is told to go back to normal.</summary>
+    [Test]
+    public void AColourLeftOn_IsNoticed()
+    {
+        var left = new FakeTerminal(80);
+        left.Write("\u001B[90mx\n");
+        var closed = new FakeTerminal(80);
+        closed.Write("\u001B[90mx\u001B[0m\n");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(left.IsColoured, Is.True);
+            Assert.That(closed.IsColoured, Is.False);
+        });
+    }
+
     /// <summary>What is written last and never finished is no text: a code, a picture or a carriage return.</summary>
     [Test]
     public void WhatIsNeverFinished_FailsTheTest()

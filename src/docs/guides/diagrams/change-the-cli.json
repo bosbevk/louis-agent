@@ -1,7 +1,7 @@
 {
   "kind": "cards",
   "title": "Change the CLI at a glance",
-  "caption": "The thinnest host: CliHost runs it, ConsoleChat decides, PlainScreen draws, and behaviour stays in core.",
+  "caption": "The thinnest host: CliHost runs it, ConsoleChat decides, a screen draws, and behaviour stays in core.",
   "cards": {
     "rows": [
       { "cards": [
@@ -11,7 +11,7 @@
       { "cards": [
         { "id": "host", "icon": "chip", "title": "CliHost", "text": "Runs your program's host, on every toolset or the ones you name." },
         { "id": "chat", "icon": "message", "title": "ConsoleChat", "text": "Decides what happens. TurnPrinter walks each reply for it." },
-        { "id": "screen", "icon": "terminal", "title": "PlainScreen", "text": "Draws it all: the answer, the grey lines and the usage line." },
+        { "id": "screen", "icon": "terminal", "title": "Two screens", "text": "PlainScreen in text, RichScreen in colour. ChatScreens picks one." },
         { "id": "texts", "icon": "file", "title": "CliUserText", "text": "Every word it prints of its own." }
       ] },
       { "cards": [

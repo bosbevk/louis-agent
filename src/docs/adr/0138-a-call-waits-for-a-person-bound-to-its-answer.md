@@ -2,7 +2,8 @@
 
 **Status:** Accepted · **Date:** 2026-11-30 · **Recorded:** 2026-11-30 (F41.2, Louis's pick "one ADR covering all four
 rules") · **Amended:** 2026-12-02 (F41.3.2, the draft's decision bound to its content, approved with its plan) ·
-**Amended:** 2026-12-02 (FX305, a chat answers only to who opened it, Louis's pick "amend ADR 0138")
+**Amended:** 2026-12-02 (FX305, a chat answers only to who opened it, Louis's pick "amend ADR 0138") ·
+**Amended:** 2026-12-23 (CL72, how text reaches a terminal, the line approved by Louis)
 
 ![0138 at a glance: the host's policy decides run, ask or refuse; an answer binds to its call and records without running; a visitor approves nothing; every host answers through the same engine operations; a draft is decided by the version the person read; a chat answers only to who opened it](diagrams/0138-a-call-waits-for-a-person-bound-to-its-answer.svg)
 
@@ -74,6 +75,8 @@ and which are refused, for which identity. Everything else above is core's, and 
 binding to its exact call, that recording never runs, the whole set, the remembered call's bounds, the visitor rule
 and the shared operations. A custom policy that answers "ask" for a visitor's turn still gets a refusal; one that
 answers "run" for a destructive tool is the host's choice, and its own risk.
+
+Text from a model or a tool reaches a terminal only through the guard, and never as markup.
 
 ## Consequences
 

@@ -1,7 +1,7 @@
 {
   "kind": "classes",
   "title": "LouisAgent.Cli: the interface design",
-  "caption": "Its main types: the run your program calls on the host it built, the chat that decides what happens, the screen it tells and the writer that screen prints through, the question about a call that waits, what became of each call, and the line you see of its answer.",
+  "caption": "Its main types: the run your program calls on the host it built, the chat that decides what happens, the two screens it can tell and the one that picks between them, the writer their text goes through, the question about a call that waits, what became of each call, and the line you see of its answer.",
   "classes": {
     "types": [
       {
@@ -72,6 +72,31 @@
         "id": "plain",
         "name": "PlainScreen",
         "kind": "plain text and one grey"
+      },
+      {
+        "id": "screens",
+        "name": "ChatScreens",
+        "kind": "static, picks the screen once",
+        "members": [
+          "+Open(facts) rich where it fits"
+        ]
+      },
+      {
+        "id": "rich",
+        "name": "RichScreen",
+        "kind": "the chat in colour",
+        "members": [
+          "+Dispose() the terminal as it was"
+        ]
+      },
+      {
+        "id": "console",
+        "name": "RichConsole",
+        "kind": "the guard around Spectre",
+        "members": [
+          "+Write(text, style)",
+          "+Draw(drawing)"
+        ]
       },
       {
         "id": "writer",
@@ -191,6 +216,35 @@
         "to": "writer",
         "kind": "holds",
         "word": "prints through"
+      },
+      {
+        "from": "host",
+        "to": "screens",
+        "kind": "uses",
+        "word": "asks for a screen"
+      },
+      {
+        "from": "screens",
+        "to": "screen",
+        "kind": "creates",
+        "word": "one of the two"
+      },
+      {
+        "from": "rich",
+        "to": "screen",
+        "kind": "implements"
+      },
+      {
+        "from": "rich",
+        "to": "console",
+        "kind": "holds",
+        "word": "writes through"
+      },
+      {
+        "from": "console",
+        "to": "writer",
+        "kind": "holds",
+        "word": "text goes through"
       },
       {
         "from": "chat",

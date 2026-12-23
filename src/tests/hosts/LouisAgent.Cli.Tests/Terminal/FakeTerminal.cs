@@ -33,6 +33,9 @@ internal sealed class FakeTerminal(int width) : TextWriter
     /// <summary>What came in and isn't whole yet: a code, a picture's first half or a carriage return.</summary>
     private string _unfinished = "";
 
+    /// <summary>It writes in a colour now, so what a person types would show in it too.</summary>
+    public bool IsColoured { get; private set; }
+
     /// <summary>Raised as each character comes in.</summary>
     public event Action? Writing;
 
@@ -104,8 +107,8 @@ internal sealed class FakeTerminal(int width) : TextWriter
     /// <summary>A known code is done, the start of one waits for the rest, and anything else is unknown.</summary>
     private void ReadCode(string code)
     {
-        if (KnownCodes.Contains(code)) return;
-        if (KnownCodes.Any(known => known.StartsWith(code, StringComparison.Ordinal))) _unfinished = code;
+        if (KnownCodes.Contains(code)) IsColoured = code != KnownCodes[0];
+        else if (KnownCodes.Any(known => known.StartsWith(code, StringComparison.Ordinal))) _unfinished = code;
         else _unknown.Add(Name(code));
     }
 

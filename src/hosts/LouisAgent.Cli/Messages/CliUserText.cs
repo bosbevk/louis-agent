@@ -23,6 +23,8 @@ internal enum CliUserText
 
     [Description("\nAssistant: ")] AssistantPrompt,
 
+    [Description("\nAssistant\n")] AssistantRow,
+
     [Description("\n[stopped]\n")] Stopped,
 
     [Description("\nError: {Reason}\n")]

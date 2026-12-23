@@ -20,6 +20,42 @@ public class GreyTextTests
         });
     }
 
+    /// <summary>Someone who asked for no colour gets the text in the colour their terminal has.</summary>
+    [Test]
+    public void WithColourRefused_NothingIsPainted()
+    {
+        List<ConsoleColor> painted = [];
+        var output = new StringWriter();
+        var grey = new GreyText(() => ConsoleColor.White, painted.Add) { IsColourRefused = true };
+
+        new PlainScreen(output, grey).ShowThinking("Hm");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(painted, Is.Empty);
+            Assert.That(output.ToString(), Is.EqualTo("Hm"));
+        });
+    }
+
+    /// <summary>The console's own grey obeys the setting many programs share.</summary>
+    [TestCase("1", true)]
+    [TestCase(null, false)]
+    [NonParallelizable]
+    public void TheConsolesGrey_ObeysNoColour(string? noColour, bool isRefused)
+    {
+        string? before = Environment.GetEnvironmentVariable("NO_COLOR");
+        try
+        {
+            Environment.SetEnvironmentVariable("NO_COLOR", noColour);
+
+            Assert.That(GreyText.OfConsole().IsColourRefused, Is.EqualTo(isRefused));
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("NO_COLOR", before);
+        }
+    }
+
     /// <summary>A screen that can't be written to, such as a closed pipe.</summary>
     private sealed class BrokenWriter : StringWriter
     {

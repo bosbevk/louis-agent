@@ -50,12 +50,27 @@ internal sealed class ConsoleChat(AgentEngine engine, IChatScreen screen, TextRe
     /// <summary>What stops the reply in progress; none between replies.</summary>
     private CancellationTokenSource? _reply;
 
+    /// <summary>The person left with Ctrl+C, so a line that still comes in is no message.</summary>
+    private volatile bool _isLeft;
+
     /// <summary>Stops the reply in progress, as Ctrl+C does, if there is one.</summary>
     internal bool TryStopReply()
     {
         if (Volatile.Read(ref _reply) is not { } active) return false;
         active.Cancel();
         return true;
+    }
+
+    /// <summary>
+    /// Stops the reply in progress and lets the program go on. With none in progress the program ends, and nothing
+    /// after the chat runs any more, so the screen gives the terminal back here.
+    /// </summary>
+    internal bool OnCtrlC()
+    {
+        if (TryStopReply()) return true;
+        _isLeft = true;
+        screen.Dispose();
+        return false;
     }
 
     /// <summary>
@@ -76,7 +91,7 @@ internal sealed class ConsoleChat(AgentEngine engine, IChatScreen screen, TextRe
         // Ctrl+C stops the reply in progress; with no reply running it exits as usual.
         Console.CancelKeyPress += (_, e) =>
         {
-            if (TryStopReply()) e.Cancel = true;
+            if (OnCtrlC()) e.Cancel = true;
         };
 
         screen.ShowWelcome(Opening);
@@ -85,6 +100,7 @@ internal sealed class ConsoleChat(AgentEngine engine, IChatScreen screen, TextRe
         {
             screen.AskForMessage();
             string? userInput = _input.ReadLine();
+            if (_isLeft) break;
 
             // null = stdin closed (EOF); blank lines are ignored rather than ending the session.
             if (userInput is null || userInput.Trim().Equals(ExitWord, StringComparison.OrdinalIgnoreCase))

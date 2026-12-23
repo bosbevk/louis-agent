@@ -5,13 +5,14 @@ namespace LouisAgent.Cli.Screens;
 
 /// <summary>
 /// What the chat tells a screen happened, for the screen to show as it sees fit. A piece of the model's text may hold
-/// anything, so a screen shows it as text alone.
+/// anything, so a screen shows it as text alone. Closing it gives the terminal back as it was, and doing so twice is
+/// safe.
 /// </summary>
 /// <remarks>
 /// Strategy: the chat decides what happens and a screen how it looks, so a test can hold the chat with no terminal and
 /// a second look needs no second chat.
 /// </remarks>
-internal interface IChatScreen
+internal interface IChatScreen : IDisposable
 {
     /// <summary>Opens a chat: what it is, how to use it, and what the program has to say.</summary>
     void ShowWelcome(string? opening);

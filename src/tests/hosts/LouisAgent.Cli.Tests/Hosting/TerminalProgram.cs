@@ -36,7 +36,7 @@ internal sealed class TerminalProgram(params string[] typed)
     private readonly HostSteps _steps = new();
 
     /// <summary>The model, with every request it was sent.</summary>
-    public FakeChatClient Model { get; } = new([.. Enumerable.Repeat(SayAnswer, 5)]);
+    public FakeChatClient Model { get; init; } = new([.. Enumerable.Repeat(SayAnswer, 5)]);
 
     /// <summary>All that was written, stdout and stderr together, in the order it came.</summary>
     public string Screen => _screen.ToString();

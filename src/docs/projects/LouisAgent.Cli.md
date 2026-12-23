@@ -93,19 +93,30 @@ one inside a value, so a program puts such a value on one line itself.
 Inside, the chat is split in two: one part decides what happens, and another draws it. `ConsoleChat` runs the loop,
 watches for a stop and keeps your answers, and `TurnPrinter` walks each reply as it comes in. Neither writes to the
 terminal. They tell a *screen* what happened, through `IChatScreen`: here is some thinking, this tool was called, ask
-about this call. The screen that does the drawing is `PlainScreen`, the only part that writes to the console or
-changes its colour. That split is what lets a test hold the chat with no terminal, and it keeps the chat's decisions
-apart from how they look.
+about this call. Only the screens write to the console or change its colour. That split is what lets a test hold the
+chat with no terminal, and it keeps the chat's decisions apart from how they look.
 
-Beside it, in `Screens/Rich/`, stands a guarded way to draw with Spectre.Console. The chat doesn't use it yet, so what
-you see is all `PlainScreen`'s. A drawing library is one more road for a model's text to your terminal, and Spectre
-has several: it passes on a raw character that drives the terminal, it can turn `[red]` in a text into a colour or an
-address into a link, and its prompts read keys past your program's own reader. So one class, `RichConsole`, holds
-Spectre's console and hands it to nobody. It offers two things only, to write a piece of text and to draw a drawing.
-Text goes through the same `PlainTextWriter` as the plain screen's. A drawing goes through `GuardedDrawing`, which
-steps in where Spectre is about to write: it writes a character that would drive the terminal as its code, leaves a
-link's address out, and lets nothing else through but a colour. The colours are the few in `ScreenColours`, named for
-what they mean.
+There are two screens. The rich one, `RichScreen`, shows the chat in colour, and it's for a person sitting at a
+terminal. The plain one, `PlainScreen`, is text with one grey, and it's for everything else. You don't pick one:
+`RunCliAsync` looks at the terminal once, before the chat opens, and `ChatScreens` takes the rich screen only when all
+of this is so. A chat is opening and not a single prompt, your input comes from a keyboard, the output goes to a
+terminal and not to a file, that terminal shows colour, and you didn't ask for none. So a script or a pipe always gets
+plain text. You ask for no colour with `NO_COLOR`, a setting many programs obey: give it any value and you get the
+plain chat, without its grey too.
+
+Whether the terminal shows colour is a question for Spectre.Console, the drawing library. In an older Windows console
+colours have to be switched on first, and asking does that, so the console's mode is put back right after the
+question. The rich screen then switches them on itself, and that's why such a console gets the rich chat as well.
+
+The rich screen writes through a guard, which stands in `Screens/Rich/`. A drawing library is one more road for a
+model's text to your terminal, and Spectre has several: it passes on a raw character that drives the terminal, it can
+turn `[red]` in a text into a colour or an address into a link, and its prompts read keys past your program's own
+reader. So one class, `RichConsole`, holds Spectre's console and hands it to nobody. It offers two things to show
+something with: to write a piece of text and to draw a drawing. Text goes through the same `PlainTextWriter` as the
+plain screen's. A drawing goes through `GuardedDrawing`, which steps in where Spectre is about to write: it writes a
+character that would drive the terminal as its code, leaves a link's address out, and lets nothing else through but a
+colour. The chat writes only text so far, and draws nothing. The colours are the few in `ScreenColours`, named for what
+they mean.
 
 One thing the guard can't mend. Spectre measures a text before the guard sees it, and it measures a raw control
 character wrong. Such a text can't harm the terminal, but a box can come out too narrow and leave a word out. So text
@@ -114,8 +125,13 @@ from outside goes into a drawing with its codes written already.
 Only one thread writes at a time. `RichConsole` holds a lock for every write, a whole drawing included, so two can't
 end up through each other.
 
-The turn itself is core's `AgentEngine.StreamPromptAsync`, the same one every other host uses. A chat looks like
-this:
+Your program may want to see each line before the chat does, to refuse a `y` for instance. Put a reader of your own in
+front with `Console.SetIn` before you call `RunCliAsync`. The chat takes that reader once, before a screen opens, and
+every line you type comes through it, at `You:` and at a question about a call. That's a promise the rich screen keeps
+too. So the chat never sets the input's encoding, because .NET would then throw your reader away without a word.
+
+The turn itself is core's `AgentEngine.StreamPromptAsync`, the same one every other host uses. On the plain screen a
+chat looks like this:
 
 ```text
 You: What branch am I on?
@@ -134,6 +150,13 @@ closed, your terminal still gets its colour back. Each tool call gets one grey s
 result another: a word for how it ended, and usually the first line of what the tool said, such as `done: main`. Neither
 shares its line with what the model wrote. A status line longer than 160 characters is cut, with `...` at the end. Blank
 lines you type are ignored.
+
+The rich screen says the same in the same words, with two differences you'll notice. `Assistant` stands on a row of its
+own, so an answer starts at the left edge. And a few words have a colour: `You:` and `Assistant` in cyan, `[stopped]` in
+yellow, an error in red, and in a result only the chat's own word for how it ended. That word is red when the call
+failed, and yellow when it was refused, not run or may have run. `done` is cyan and never green, since a tool that
+failed politely is done too. What the tool said stays grey, so it can't borrow the look of a good end. The question
+about a call has no colour at all, and neither has what you type.
 
 That word is the chat's own, never the tool's. `failed` means the call ended in an exception. `done` means only that an
 answer came: a tool that fails politely, with an error written in its answer, reads `done` too, so read what follows.
@@ -188,7 +211,7 @@ isn't plain letters, digits, dots, dashes and underscores is put in quotes.
 
 What comes before the question can't hide it either. A terminal takes some characters as commands: one sequence clears
 the screen, another makes everything after it invisible. A file the agent reads could hold them, and so could the
-model's own words. So everything the chat prints on stdout goes through one writer, `PlainTextWriter`, which writes
+model's own words. So all the text the chat prints on stdout goes through one writer, `PlainTextWriter`, which writes
 such a character as its code instead: every control character but a line break and a tab, and the ones that turn
 the reading order around. That covers the thinking, the answer, the tool lines, an error's reason and a command's
 reply. A carriage return is written as `\r` unless a line feed follows it, since alone it would let a line be written
@@ -210,6 +233,10 @@ approved the same way whichever host you use.
 **Ctrl+C** stops the reply that's running, and the chat shows `[stopped]`. If no reply is running, it exits. Typing
 `exit`, or reaching the end of the input, quits too. A reply that fails shows its error, and the chat carries on. A
 single prompt that fails prints its error and exits with code 1, so a script can tell.
+
+The rich screen gives your terminal back as it was: its colour, and on Windows the console's mode. Usually that happens
+when the chat ends. But Ctrl+C at `You:` ends the program before anything after the chat can run, so there the Ctrl+C
+handler closes the screen itself. Closing it twice does no harm, and neither does closing it on a terminal that's gone.
 
 A stop also counts while the chat is asking you about a call. Whatever you answered before it counts for nothing: no
 call that reply was waiting on runs, then or with your next message. When you type that message, the engine tells the
@@ -245,8 +272,9 @@ cost, split by purpose.
 
 ### 5. What each answer cost
 
-After each answer, including stopped and failed ones, a grey line goes to **stderr**, like this:
-`turn: 3 requests · 28k tokens (26k cached) · $0.006 · session $0.04`.
+After each answer, including stopped and failed ones, you get a grey line like this:
+`turn: 3 requests · 28k tokens (26k cached) · $0.006 · session $0.04`. The plain screen writes it to **stderr**. The
+rich one writes it on the screen with the rest, since nothing reads that but you.
 
 With a single prompt (`-- "…"`), that line leaves out the session total, since one prompt is the whole session. And
 because it's on stderr, a script that reads stdout gets no usage text. What it does get is the whole reply, not the
@@ -291,15 +319,20 @@ These are the types involved:
 | `Replies/CallStates.cs` | What became of each call, matched by its id and kept for the whole chat |
 | `Replies/EndedCall.cs` | A call that ended: its outcome, and which call it was when several were open |
 | `Screens/IChatScreen.cs` | What a screen can be told |
+| `Screens/ChatScreens.cs` | The one place that picks a screen |
+| `Screens/TerminalFacts.cs` | What the choice rests on: a chat or a prompt, the input, the output, colour, `NO_COLOR` |
 | `Screens/ToolOutcome.cs` | What can become of a call: done, failed, refused, not run, may have run |
 | `Screens/ChatNotice.cs` | The kinds of thing the chat says itself: a command's reply, stopped, failed |
 | `Screens/Plain/PlainScreen.cs` | The screen as plain text: stdout, the grey, and the usage line on stderr |
 | `Screens/Plain/PlainOpening.cs` | Your program's opening, with what is hidden written as codes |
-| `Screens/Plain/GreyText.cs` | Writing in grey, and the colour put back after it |
-| `Screens/Rich/RichConsole.cs` | The one holder of Spectre's console and of the lock every write takes; the chat doesn't use it yet |
+| `Screens/Plain/GreyText.cs` | Writing in grey, and the colour put back after it; no grey when you asked for no colour |
+| `Screens/Rich/RichScreen.cs` | The screen in colour: each moment, and which word gets which colour |
+| `Screens/Rich/ConsoleMode.cs` | The Windows console's mode: remembered, set so colours work, and put back |
+| `Screens/Rich/RichConsole.cs` | The one holder of Spectre's console and of the lock every write takes; it also asks Spectre whether a terminal shows colour |
 | `Screens/Rich/GuardedDrawing.cs` | A drawing whose text can't drive the terminal, with no link and no control code |
 | `Screens/Rich/ScreenColours.cs` | The colours of a rich screen, by what they mean |
 | `Text/PlainTextWriter.cs` | The writer all of stdout goes through: a code for each character that would drive the terminal, and the rest as it is |
+| `Text/StatusLine.cs` | A tool's status on one line, cut at 160 characters, for both screens |
 | `Text/WholeCallText.cs` | A call as the question shows it: its names, and every value whole, as JSON |
 | `Text/ShownAnswer.cs` | The one line of a tool's answer a result shows, with text from outside after its label |
 | `Text/VisibleText.cs` | A text with a code for each character that doesn't show: in quotes for the question, line by line for the opening |
@@ -339,8 +372,18 @@ blank line, a word it doesn't know or a closed input.
 
 `TranscriptTests`, in the tests' `Replies/` folder, plays a scripted chat and a single prompt and compares everything
 they write to the letter, leaving out core's log lines. `ConsoleUseTests`, in `Rules/`, holds that no file outside
-`Screens/` writes to the console: elsewhere the chat may only read its input and take Ctrl+C. `GreyTextTests`, in
-`Screens/`, holds that the grey is put back when a write fails.
+`Screens/` writes to the console: elsewhere the chat may only read its input and take Ctrl+C. It also lists every file
+that touches the console with what it touches there. `RichScreen` isn't on that list, so it can't write around its
+guard, and no file at all reads keys past your program's reader. `GreyTextTests`, in `Screens/`, holds that the grey is
+put back when a write fails, and that there is none when you asked for no colour.
+
+`ScreenChoiceTests`, beside it, is the table of when you get which screen. Three more, in `Screens/Rich/`, are the rich
+chat's. `RichReplyTests` hands a hostile text to a screen in every way there is, and compares that list with
+`IChatScreen` itself, so a new way fails the test until it's attacked too. It also holds the colours, that what you type
+has none, and that a program's own reader gets every line. `RichAttackTests` plays the plain chat's attacks again on the
+rich one. `ScreenClosingTests` holds that the terminal is put back: at `exit`, at the end of the input, when the chat
+never opens, at Ctrl+C, twice over, and after a write that failed. The console's real mode only a Windows console has,
+so there the test holds the sum alone, and a person looks at the rest.
 
 `ResultWordsTests`, beside the transcript, holds the word each result gets. It says no to a call, stops at a question,
 stops a tool while it runs and breaks a reply off, and reads what the chat then says. Most of its cases look the other
@@ -352,18 +395,18 @@ failure in the form core gives them, and then hostile ones: a text that copies t
 tag, characters that drive the terminal, nothing but blank lines. Each stays on one line, after the label. It also
 holds that a call you refused, or one that never ran, shows none of it.
 
-A test can't press Ctrl+C, so `ConsoleChat` has one method that stops the reply, `TryStopReply`, which the Ctrl+C
-handler calls and a test calls too. `UnfinishedAnswersTests` uses it to stop a reply at its second question, and holds
-that nothing is paid then or on the next message. `QuestionTextTests` holds what the question shows: a long value
-whole, a code for each kind of character that doesn't show, and, for every character there is, a text that reads back
-as exactly the value.
+A test can't press Ctrl+C, so what the key does is a method of `ConsoleChat`, `OnCtrlC`, which the handler calls and a
+test calls too. It stops the reply with another, `TryStopReply`, and `UnfinishedAnswersTests` uses that one to stop a
+reply at its second question, and holds that nothing is paid then or on the next message. `QuestionTextTests` holds what
+the question shows: a long value whole, a code for each kind of character that doesn't show, and, for every character
+there is, a text that reads back as exactly the value.
 
 `ReplyTextTests`, in the tests' `Text/` folder, holds what comes before the question. A model thinks, answers and reads
 a note that all try to hide a question about paying or draw a false one, and the real one still stands on its own line
 after the last status. For every character there is, a reply leaves none on the screen that drives it, while ordinary
 replies in several languages come out exactly as they were written.
 
-The guarded way to draw is attacked before anything is drawn with it. `DrawingTests`, in `Screens/Rich/`, draws texts,
+The guard under the rich screen has tests of its own. `DrawingTests`, in `Screens/Rich/`, draws texts,
 a box, a table, a link and a bare control code that all try to reach the terminal, on a `FakeTerminal` that knows six
 codes and names every other one it is sent. It also holds that each colour is one of those six, that a drawing keeps
 to its width beside letters two cells wide, and that every single character is written under the lock.
@@ -429,7 +472,12 @@ an error or a command's reply. So a draft skill that `/skills <Name>` shows you 
 The log goes to stderr, usually on the same screen, and doesn't pass through the chat's writer. By default it holds a
 hash in place of what a tool was given and gave back. With `Agent:LogContent` set to `full` it holds the start of a
 tool's result as it came, and that can drive the terminal just before a question. Keep it `hashed` in a chat where you
-approve calls, or send stderr to a file.
+approve calls, or send stderr to a file. On the rich screen a log line can also land in the middle of a reply, and take
+the grey of the line before it.
+
+If your program sends the console's output somewhere else with `Console.SetOut`, the chat still looks at the real
+terminal when it picks a screen. Your writer then gets the rich screen's colour codes. Set `NO_COLOR` when you want it to
+get plain text.
 
 The screen's words are the chat's own, and your program can't change them. The banner says `Louis Agent CLI` in every
 program, and it lists the commands for the skills an agent makes even in a chat whose toolsets leave skills out. What

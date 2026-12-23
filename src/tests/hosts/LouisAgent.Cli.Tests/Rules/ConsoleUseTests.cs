@@ -9,6 +9,25 @@ public class ConsoleUseTests
     /// <summary>What any file of the chat may name: where the person's lines come from, and Ctrl+C.</summary>
     private static readonly string[] Allowed = ["In", "CancelKeyPress"];
 
+    /// <summary>
+    /// Every file that touches the console, and all it touches there. The rich screen isn't among them: it writes
+    /// through the console it is handed, which guards and locks each write.
+    /// </summary>
+    private static readonly Dictionary<string, string[]> Touches = new()
+    {
+        ["CliHost.cs"] = ["In"],
+        ["ConsoleChat.cs"] = ["CancelKeyPress", "In"],
+        ["Screens/ChatScreens.cs"] = ["Out"],
+        ["Screens/TerminalFacts.cs"] = ["IsInputRedirected", "IsOutputRedirected", "Out"],
+        ["Screens/Plain/GreyText.cs"] = ["ForegroundColor"],
+        ["Screens/Plain/PlainScreen.cs"] = ["Error", "Out"]
+    };
+
+    /// <summary>
+    /// What would read the keyboard around the reader a program put in front, or make .NET throw that reader away.
+    /// </summary>
+    private static readonly string[] PastTheReader = ["InputEncoding", "OpenStandardInput", "ReadKey", "KeyAvailable"];
+
     /// <summary>Outside <c>Screens/</c>, no file names another member of the console, or imports its members.</summary>
     [Test]
     public void OnlyTheScreens_TouchTheConsole()
@@ -30,6 +49,47 @@ public class ConsoleUseTests
         });
     }
 
+    /// <summary>
+    /// Each file touches only the part of the console it is there for, so nothing reaches the terminal around the class
+    /// that guards it.
+    /// </summary>
+    [Test]
+    public void EachFile_TouchesOnlyItsPartOfTheConsole()
+    {
+        var touches = ReadCode()
+            .Select(file => (file.Name, Members: file.Lines.SelectMany(MembersNamed).Distinct().Order().ToArray()))
+            .Where(file => file.Members.Length > 0)
+            .ToDictionary(file => file.Name, file => file.Members);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(touches.Keys, Is.EquivalentTo(Touches.Keys));
+            foreach (var (file, members) in touches)
+                Assert.That(members, Is.EqualTo(Touches.GetValueOrDefault(file, [])), file);
+        });
+    }
+
+    /// <summary>Every line a person types comes through the program's own reader, since no file reads past it.</summary>
+    [Test]
+    public void NothingReadsTheConsole_PastTheProgramsReader()
+    {
+        var reading = ReadCode().Where(file => file.Lines.Any(line => PastTheReader.Any(line.Contains)))
+            .Select(file => file.Name);
+
+        Assert.That(reading, Is.Empty);
+    }
+
+    /// <summary>Every file of the chat with its lines of code, comments left out.</summary>
+    private static IEnumerable<(string Name, string[] Lines)> ReadCode()
+    {
+        string chat = Path.Combine(TestPaths.RepoRoot, "src", "hosts", "LouisAgent.Cli");
+        return Directory.EnumerateFiles(chat, "*.cs", SearchOption.AllDirectories)
+            .Select(file => (Name: Path.GetRelativePath(chat, file).Replace('\\', '/'), Path: file))
+            .Where(file => !IsBuilt(file.Name))
+            .Select(file => (file.Name, File.ReadAllLines(file.Path).Select(line => line.Trim())
+                .Where(line => !line.StartsWith("//", StringComparison.Ordinal)).ToArray()));
+    }
+
     /// <summary>A file the build made, not one of ours.</summary>
     private static bool IsBuilt(string file) =>
         file.StartsWith("bin/", StringComparison.Ordinal) || file.StartsWith("obj/", StringComparison.Ordinal);
@@ -41,13 +101,17 @@ public class ConsoleUseTests
         .Any(line => line.StartsWith("using static System.Console", StringComparison.Ordinal)
                      || MembersNamed(line).Except(Allowed).Any());
 
-    /// <summary>Each member named after <c>Console.</c> on the line; a type whose name only ends so isn't it.</summary>
+    /// <summary>
+    /// Each member named after <c>Console.</c> on the line; a type whose name only ends so isn't it, nor is Spectre's
+    /// namespace.
+    /// </summary>
     private static IEnumerable<string> MembersNamed(string line)
     {
         string[] parts = line.Split("Console.");
         for (int i = 1; i < parts.Length; i++)
         {
             if (parts[i - 1].Length > 0 && char.IsLetterOrDigit(parts[i - 1][^1])) continue;
+            if (parts[i - 1].EndsWith("Spectre.", StringComparison.Ordinal)) continue;
             yield return string.Concat(parts[i].TakeWhile(char.IsLetterOrDigit));
         }
     }

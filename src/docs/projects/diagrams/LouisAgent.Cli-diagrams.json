@@ -33,21 +33,21 @@
         "id": "screen",
         "icon": "terminal",
         "tone": "green",
-        "label": "PlainScreen"
+        "label": "The screen: RichScreen\nor PlainScreen"
       },
       {
         "id": "out",
         "shape": "data",
         "icon": "terminal",
         "tone": "amber",
-        "label": "stdout: the answer, thinking\nand tool lines"
+        "label": "stdout: the answer, thinking,\ntool lines, and in colour\nthe usage line too"
       },
       {
         "id": "err",
         "shape": "data",
         "icon": "file",
         "tone": "amber",
-        "label": "stderr: the usage line, and\na single prompt's opening"
+        "label": "stderr: the plain screen's\nusage line, and a single\nprompt's opening"
       }
     ],
     "edges": [
