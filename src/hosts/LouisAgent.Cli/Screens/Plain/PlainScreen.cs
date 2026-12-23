@@ -1,6 +1,7 @@
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Cli.Messages;
 using LouisAgent.Cli.Messages.Holes;
+using LouisAgent.Cli.Messages.Holes.Screen;
 using LouisAgent.Cli.Text;
 
 namespace LouisAgent.Cli.Screens.Plain;
@@ -59,8 +60,12 @@ internal sealed class PlainScreen(TextWriter? output = null, GreyText? grey = nu
         ShowStatus(MessageText.Format(CliUserText.ToolCallStatus, call));
 
     /// <inheritdoc/>
-    public void ShowResult(ToolResultStatusHoles result) =>
+    public void ShowResult(ToolOutcome outcome, ToolResultStatusHoles result) =>
         ShowStatus(MessageText.Format(CliUserText.ToolResultStatus, result));
+
+    /// <inheritdoc/>
+    public void ShowResult(ToolOutcome outcome, NamedToolResultStatusHoles result) =>
+        ShowStatus(MessageText.Format(CliUserText.NamedToolResultStatus, result));
 
     /// <inheritdoc/>
     public void ShowQuestion(AskToRunHoles call) => _output.Write(MessageText.Format(CliUserText.AskToRun, call));

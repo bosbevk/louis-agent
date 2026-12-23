@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Cli.Messages.Holes;
+using LouisAgent.Cli.Messages.Holes.Screen;
 
 namespace LouisAgent.Cli.Messages;
 
@@ -40,9 +41,27 @@ internal enum CliUserText
     [Holes(typeof(ToolResultStatusHoles))]
     ToolResultStatus,
 
+    [Description("    {Outcome}, {Call}: {Result}")]
+    [Holes(typeof(NamedToolResultStatusHoles))]
+    NamedToolResultStatus,
+
     [Description("done")] ToolDone,
 
     [Description("failed")] ToolFailed,
+
+    [Description("refused")] ToolRefused,
+
+    [Description("you said no")] PersonSaidNo,
+
+    [Description("not run")] ToolNotRun,
+
+    [Description("you didn't answer every question")]
+    QuestionLeftUnanswered,
+
+    [Description("may have run")] ToolMayHaveRun,
+
+    [Description("it stopped before its answer came. Check before you repeat it")]
+    StoppedBeforeItsAnswer,
 
     [Description("  ? Run {Name} {Arguments}? [y] yes, [a] yes for this chat, [n] no: ")]
     [Holes(typeof(AskToRunHoles))]

@@ -1,4 +1,5 @@
 using LouisAgent.Cli.Messages.Holes;
+using LouisAgent.Cli.Messages.Holes.Screen;
 
 namespace LouisAgent.Cli.Screens;
 
@@ -39,8 +40,11 @@ internal interface IChatScreen
     /// <summary>The model called a tool.</summary>
     void ShowCall(ToolCallStatusHoles call);
 
-    /// <summary>A tool call ended.</summary>
-    void ShowResult(ToolResultStatusHoles result);
+    /// <summary>The one tool call that was open ended.</summary>
+    void ShowResult(ToolOutcome outcome, ToolResultStatusHoles result);
+
+    /// <summary>One of several tool calls open together ended, so it says which.</summary>
+    void ShowResult(ToolOutcome outcome, NamedToolResultStatusHoles result);
 
     /// <summary>Puts a call that waits to the person; their answer is the next line they type.</summary>
     void ShowQuestion(AskToRunHoles call);

@@ -44,6 +44,9 @@ internal sealed class ConsoleChat(AgentEngine engine, IChatScreen screen, TextRe
     /// <summary>Puts a call waiting on the person to them, on the same screen as the chat.</summary>
     private ConsoleAsk Asker => field ??= new ConsoleAsk(_input, screen);
 
+    /// <summary>What became of each call, kept across replies, since a stop carries some into the next one.</summary>
+    private readonly CallStates _calls = new();
+
     /// <summary>What stops the reply in progress; none between replies.</summary>
     private CancellationTokenSource? _reply;
 
@@ -167,18 +170,21 @@ internal sealed class ConsoleChat(AgentEngine engine, IChatScreen screen, TextRe
     private async Task StreamToConsoleAsync(Conversation conversation, string userInput,
         CancellationToken cancellationToken = default)
     {
-        var printer = new TurnPrinter(screen);
+        var printer = new TurnPrinter(screen, _calls);
         var turn = engine.StreamPromptAsync(conversation, userInput, cancellationToken);
         while (true)
         {
             var asked = await printer.PrintAsync(turn);
             if (asked.Count == 0) return;
+            // None of them runs until each has its answer, so a stop or a closed input from here leaves them so marked.
+            _calls.MarkNotRun(asked);
             // With an answer missing nothing is kept, so the engine drops the whole set at the person's next message.
             if (Asker.AskEach(asked, cancellationToken) is not { } answers) return;
 
             foreach (var (request, answer) in asked.Zip(answers))
                 engine.AnswerApproval(conversation, request.RequestId, answer);
             if (!conversation.ApprovalsAnswered) return;
+            _calls.MarkAnswered(asked, answers);
             turn = engine.StreamAnswersAsync(conversation, cancellationToken);
         }
     }

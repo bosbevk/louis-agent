@@ -115,13 +115,31 @@ yours.
 1. **To change how something looks, open `Screens/Plain/PlainScreen.cs`.** It has a method for each thing the chat can
    show, such as `ShowThinking`, `ShowCall` or `ShowUsage`. The grey is written by `GreyText`, beside it.
 2. **To change what is shown, or where a line breaks, open `Replies/TurnPrinter.cs`.** Its `switch` takes each
-   streamed update's contents in turn: a call that waits for the person, thinking, text, a tool call, a tool result.
+   streamed update's contents in turn: the calls the engine dropped, a call that waits for the person, thinking, text,
+   a tool call, a tool result.
 3. **For a new kind of content, change both.** Add a case to `TurnPrinter`, a method to `Screens/IChatScreen`, and draw
    it in `PlainScreen`. Only `Screens/` writes to the console, and `ConsoleUseTests` fails when another file does.
 4. **Put every word you print in `Messages/CliUserText`**, with its template in `[Description]`, never as a string in
    the code ([ADR 0009](../adr/0009-message-text-as-enum-templates.md)).
 5. **Keep extras off stdout.** A script reads a single prompt's answer there, so the usage line and its opening go to
    stderr. The thinking and the tool status lines do go to stdout, in the same stream as the answer.
+
+## Change the word a result gets
+
+A result's line, such as `done: main`, opens with a word the chat picks itself. It never reads the word out of the
+tool's answer. Three places decide it, so start at the one that matches your change.
+
+1. **To change when a call gets an outcome, open `Replies/CallStates.cs`.** It matches each call by its id and keeps
+   what it knows for the whole chat. An outcome is a `ToolOutcome`: done, failed, refused, not run or may have run.
+2. **To change which word or reason an outcome shows, open `TurnPrinter.WordFor` and `TurnPrinter.ReasonFor`.** An
+   outcome with no reason of its own shows the first line of the tool's answer.
+3. **To reword it, change its `CliUserText` member.** The two line layouts are `ToolResultStatus` and
+   `NamedToolResultStatus`, which names the call when several were open together.
+
+Where the chat can't be sure, keep `may have run`: a person repeats a call that reads as never run. `done` promises
+only that an answer came, so a tool that reports an error in its answer reads `done` too.
+
+`ResultWordsTests`, in `Replies/` of the CLI's tests, holds these words. Run it after any of the three changes.
 
 ## Change the question about a call
 
@@ -157,7 +175,7 @@ did. A new command needs no code in the CLI.
 ## Test it
 
 The CLI's own tests are in `src/tests/hosts/LouisAgent.Cli.Tests`. They cover the question, what is
-printed before it, a stop, the toolsets a program names and its opening. They hand the chat its lines and read what it
+printed before it, a stop, the word each result gets, the toolsets a program names and its opening. They hand the chat its lines and read what it
 wrote, with a model that follows a script. The engine's loop and the commands are tested in core's tests.
 
 `TranscriptTests` compares everything a scripted chat and a single prompt write, to the letter, leaving out core's log

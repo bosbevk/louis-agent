@@ -113,15 +113,31 @@ You: exit
 The model's thinking is printed in grey, and the answer appears as it's written, after a blank line that separates
 it from the thinking. The grey never outlasts its own text: if a write fails, as it can when the output is a pipe that
 closed, your terminal still gets its colour back. Each tool call gets one grey status line, `> Name args`, and its
-result another, `done:` or `failed:` with the first line of what the tool said. A status line longer than 160
-characters is cut, with `...` at the end. Blank lines you type are ignored.
+result another: a word for how it ended, and usually the first line of what the tool said, such as `done: main`. Neither
+shares its line with what the model wrote. A status line longer than 160 characters is cut, with `...` at the end. Blank
+lines you type are ignored.
+
+That word is the chat's own, never the tool's. `failed` means the call ended in an exception. `done` means only that an
+answer came: a tool that fails politely, with an error written in its answer, reads `done` too, so read what follows.
+Three more words, each with a reason of the chat's own after it, are for a call that didn't end by itself:
+
+```text
+    refused: you said no
+    not run: you didn't answer every question
+    may have run: it stopped before its answer came. Check before you repeat it
+```
+
+The first two are for a call that waited for your yes, which the rest of this part and part 3 explain. The last is for
+a call that was still open when the reply ended, because you stopped it or because it failed. Nobody can say how
+far such a call got, so look before you ask for it again. When several calls were open together, each result says which
+call it belongs to: `done, Pay amount=5: paid 5`.
 
 Some calls wait for you. When the host's approval policy asks about a call before it runs, a destructive one by
 default, the reply stops there, and the chat asks you on a line of its own: `? Run Pay amount=5? [y] yes, [a] yes for
 this chat, [n] no:`. Type `y` and it runs this once. Type `a` and it runs, and so does the same tool with exactly the
-same arguments for the rest of the chat, without asking again. Type `n` and it doesn't run, and the model is told
-you said no. Anything else, a blank line among them, counts as no, so nothing runs on an answer the chat didn't
-understand.
+same arguments for the rest of the chat, without asking again. Type `n` and it doesn't run, its result reads `refused`,
+and the model is told you said no. Anything else, a blank line among them, counts as no, so nothing runs on an answer
+the chat didn't understand.
 
 What you read in that question is what would run. The grey status line is cut short, but the question shows every
 value whole, however long it is. The values are written as JSON, the form the model sends them in, so a number is
@@ -138,10 +154,10 @@ What comes before the question can't hide it either. A terminal takes some chara
 the screen, another makes everything after it invisible. A file the agent reads could hold them, and so could the
 model's own words. So everything the chat prints on stdout goes through one writer, `PlainTextWriter`, which writes
 such a character as its code instead: every control character but a line break and a tab, and the ones that turn
-the reading order around. That covers the thinking, the answer, the tool lines, an error's reason and a command's reply. A carriage
-return is written as `\r` unless a line feed follows it, since alone it would let a line be written over. The question
-also never shares its line with what the model wrote, before the call or after it, and a tool's status stays on one
-line whatever its name holds.
+the reading order around. That covers the thinking, the answer, the tool lines, an error's reason and a command's
+reply. A carriage return is written as `\r` unless a line feed follows it, since alone it would let a line be written
+over. The question also never shares its line with what the model wrote, before the call or after it, and a tool's
+status stays on one line whatever its name holds.
 
 The rule for a reply is looser than the one for the question, because a reply is there to be read. Joined emoji,
 spaces that don't break, and the marks that Arabic, Persian or Hindi need stay as they are, though some of them don't
@@ -161,7 +177,22 @@ single prompt that fails prints its error and exits with code 1, so a script can
 
 A stop also counts while the chat is asking you about a call. Whatever you answered before it counts for nothing: no
 call that reply was waiting on runs, then or with your next message. When you type that message, the engine tells the
-model that those calls were left unanswered, and goes on from your words.
+model that those calls were left unanswered, and goes on from your words. You see them too: before the model's reply,
+each call comes back with its line and reads `not run`.
+
+How does the chat know which calls those are? Every call has an id, and the chat remembers the id of each one it asked
+you about, in `CallStates`. The engine sends the dropped calls back before the model says anything, so the first call
+to come back with such an id takes the word, and the word is then used up. What the chat still remembers when the
+first result or the model's first word comes is forgotten. So a call the model makes after that, even with an id it
+used before, is an ordinary call and reads `done` when it is.
+
+One kind of call has no id the chat knows: one you allowed earlier with `a`, since you weren't asked about it again.
+The engine does say how many calls it dropped. When the calls that come back beside those the chat knows are exactly
+as many as that number leaves over, they read `not run` as well. When the numbers don't match, they read `may have
+run`. The chat leans that way on purpose: a call that wrongly reads `not run` could make you repeat a payment.
+
+A stop can also come before the dropped calls are back. Then the chat keeps what it remembers, and they come back with
+the message after.
 
 The host can be asked to stop too, by SIGTERM, as `docker stop` sends it. Then the chat is told through a
 cancellation token: a reply in progress stops and shows `[stopped]`, and the loop ends before its next prompt. A
@@ -221,7 +252,10 @@ These are the types involved:
 | `ConsoleAsk.cs` | The calls put to you one after the other, and the lines you type read as answers, all of them or none |
 | `ConsoleAnswer.cs` | The three letters you can answer with, `y`, `a` and `n` (ADR 0024) |
 | `Replies/TurnPrinter.cs` | One reply walked piece by piece: what to show, where a line breaks, and which calls it ended waiting on |
+| `Replies/CallStates.cs` | What became of each call, matched by its id and kept for the whole chat |
+| `Replies/EndedCall.cs` | A call that ended: its outcome, and which call it was when several were open |
 | `Screens/IChatScreen.cs` | What a screen can be told |
+| `Screens/ToolOutcome.cs` | What can become of a call: done, failed, refused, not run, may have run |
 | `Screens/ChatNotice.cs` | The kinds of thing the chat says itself: a command's reply, stopped, failed |
 | `Screens/Plain/PlainScreen.cs` | The screen as plain text: stdout, the grey, and the usage line on stderr |
 | `Screens/Plain/PlainOpening.cs` | Your program's opening, with what is hidden written as codes |
@@ -251,7 +285,8 @@ It uses core's settings ([Setup](../SETUP.md)), and has none of its own.
 
 The steps are in [Change the CLI](../guides/change-the-cli.md). In short: what the chat does lives in `ConsoleChat`
 and `Replies/`, how it looks on the terminal in `Screens/`, and which characters may reach it in `Text/`. The commands
-are core's `UserCommands`, shared with Rider and the API. And the program stays a bootstrap that does nothing but start it.
+are core's `UserCommands`, shared with Rider and the API. And the program stays a bootstrap that does nothing but
+start it.
 
 ## Tests
 
@@ -266,6 +301,11 @@ blank line, a word it doesn't know or a closed input.
 they write to the letter, leaving out core's log lines. `ConsoleUseTests`, in `Rules/`, holds that no file outside
 `Screens/` writes to the console: elsewhere the chat may only read its input and take Ctrl+C. `GreyTextTests`, in
 `Screens/`, holds that the grey is put back when a write fails.
+
+`ResultWordsTests`, beside the transcript, holds the word each result gets. It says no to a call, stops at a question,
+stops a tool while it runs and breaks a reply off, and reads what the chat then says. Most of its cases look the other
+way: a call that ran after a refused or dropped one, even with the same id, never reads as if it didn't run. It also
+holds that a result starts on a line of its own.
 
 A test can't press Ctrl+C, so `ConsoleChat` has one method that stops the reply, `TryStopReply`, which the Ctrl+C
 handler calls and a test calls too. `UnfinishedAnswersTests` uses it to stop a reply at its second question, and holds
@@ -296,6 +336,20 @@ The history is lost when you exit, and a session can't be picked back up.
 
 A chat waiting for you to type can't be interrupted, so a host asked to stop while it waits ends only after core's
 grace period (part 3).
+
+A result's word rests on the call's id, so a model that uses one id twice makes things harder. Say a note was read, and
+the model then asks to pay under the note's id. The engine takes that id for a call that already has its result. So the
+payment never runs, even if you say yes, and no line tells you so. The chat remembers every id whose call has ended, and
+never keeps `refused` or `not run` for one. A call that runs after your no therefore still reads `done`. After a stop at
+the question the chat can't be sure, so a call the model makes before it says anything can read `may have run` although
+it did run.
+
+If you're asked about two calls with the same id in one chat, the engine can't tell which one your second answer is
+for. It drops that answer without a word, and every message after it fails with an error that says why. Start the chat
+again then.
+
+With `Agent:StreamPace` on, the engine runs ahead of the text it hands out. A call can then run before the chat has
+been told of it, and if you stop the reply just then, that call gets no line at all.
 
 A script can't ask for the answer alone. Stdout holds the thinking and the tool lines as well (part 5), so a script
 gets only the answer when the model neither thinks nor calls a tool.

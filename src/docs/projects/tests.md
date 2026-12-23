@@ -442,6 +442,12 @@ the chat without changing a character of what you read. `ConsoleUseTests`, in `R
 fails when a file outside `Screens/` names the console for anything but the input or Ctrl+C. `GreyTextTests`, in
 `Screens/`, holds that the plain screen's grey is put back even when a write fails.
 
+`ResultWordsTests`, in `Replies/` too, holds that the word a result gets is true. A call you refused reads `refused`, a
+set you didn't finish reads `not run`, and a call cut off while it was open reads `may have run`. A wrong word the other
+way would make a person repeat a payment, so it also holds that a call which ran later never reads as if it didn't, even
+with the id of a refused or dropped one, and that the chat says `may have run` when it can't be sure. And it holds that
+a result never shares its line with what the model wrote after the call.
+
 ### 12. The evals' tests
 
 `LouisAgent.Evals.Tests` holds the evals' unit tests, over transcripts written by hand and a fake judge's model.

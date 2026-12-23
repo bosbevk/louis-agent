@@ -1,7 +1,7 @@
 {
   "kind": "classes",
   "title": "LouisAgent.Cli: the interface design",
-  "caption": "Its main types: the run your program calls on the host it built, the chat that decides what happens, the screen it tells and the writer that screen prints through, and the question about a call that waits.",
+  "caption": "Its main types: the run your program calls on the host it built, the chat that decides what happens, the screen it tells and the writer that screen prints through, the question about a call that waits, and what became of each call.",
   "classes": {
     "types": [
       {
@@ -38,6 +38,16 @@
         "kind": "one reply, piece by piece",
         "members": [
           "+PrintAsync(turn) the calls that wait"
+        ]
+      },
+      {
+        "id": "states",
+        "name": "CallStates",
+        "kind": "what became of each call",
+        "members": [
+          "+MarkNotRun(asked)",
+          "+MarkAnswered(asked, answers)",
+          "+End(result) how the call ended"
         ]
       },
       {
@@ -139,6 +149,18 @@
         "to": "screen",
         "kind": "holds",
         "word": "tells"
+      },
+      {
+        "from": "chat",
+        "to": "states",
+        "kind": "holds",
+        "word": "marks the answers"
+      },
+      {
+        "from": "printer",
+        "to": "states",
+        "kind": "holds",
+        "word": "asks how it ended"
       },
       {
         "from": "printer",

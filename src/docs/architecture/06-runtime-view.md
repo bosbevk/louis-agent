@@ -153,7 +153,7 @@ the model checks before it does the same thing again.
 |---|---|---|---|
 | Rider (ACP) | `agent_thought_chunk` | `agent_message_chunk` | `tool_call` → `tool_call_update` (completed / failed) |
 | HTTP API / web app | `thinking_delta` block | `text_delta` block | `tool_use` block, then `tool_result` block |
-| CLI | grey text | text | `  > Name args` then `    done:` / `failed:` |
+| CLI | grey text | text | `  > Name args` then `    done:` / `failed:` / `refused:` / `not run:` / `may have run:` |
 
 ## Example
 
