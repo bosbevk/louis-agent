@@ -8,8 +8,8 @@ namespace LouisAgent.Web.Components.Chat.Shell;
 /// </summary>
 /// <remarks>
 /// The screen and the chat are on different pages and never exist together, so one can't call the other. This small
-/// object outlives both for the moment between them. The words stay in memory rather than in the address, as a prompt
-/// can be long and shouldn't end up in the browser's history.
+/// object, one for each view, outlives both for the moment between them. The words stay in memory rather than in the
+/// address, as a prompt can be long and shouldn't end up in the browser's history.
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0086-a-packs-screens-are-described.md">ADR 0086: a pack's screens are described</seealso>
 public sealed class ChatHandoff(string chatAddress)

@@ -1,14 +1,14 @@
 namespace LouisAgent.Web.Controls.Widget.Bar;
 
 /// <summary>
-/// Whether the site's guide is talking right now (F134.4). The guide's bar says so as an answer starts and ends, and
-/// whatever plays on the page beside it, such as a showroom's recorded demo, waits while it talks, so the visitor
-/// follows one voice at a time.
+/// Whether the site's guide is talking right now. The guide's bar says so as an answer starts and ends, and whatever
+/// plays on the page beside it, such as a showroom's recorded demo, waits while it talks, so the visitor follows one
+/// voice at a time.
 /// </summary>
 /// <remarks>
-/// Observer, as <see cref="Door.AgentWindows"/> and <see cref="Door.GuideDoor"/> are: one small shared object the
-/// showroom registers once; the bar tells it, and a demo listens. The bar sits in the layout and a demo in the page,
-/// so a parameter can't reach from one to the other, and neither has to know the other is there.
+/// Observer, as <see cref="Door.AgentWindows"/> and <see cref="Door.GuideDoor"/> are: one small object each view has,
+/// shared by its parts; the bar tells it, and a demo listens. The bar sits in the layout and a demo in the page, so a
+/// parameter can't reach from one to the other, and neither has to know the other is there.
 /// </remarks>
 public sealed class GuideActivity
 {

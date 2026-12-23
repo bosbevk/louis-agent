@@ -8,8 +8,8 @@ namespace LouisAgent.Web.Testing.Sites;
 
 /// <summary>
 /// Builds a site's services from the areas it names, as a website has them and as a web view has them, the part of an
-/// app that shows web pages. .NET's own checks are on, so a service kept for the whole program that takes one kept per
-/// view is refused and named; the caller disposes what it gets.
+/// app that shows web pages, and refuses a service kept for the whole program that takes one kept per view. The
+/// caller disposes what it gets.
 /// </summary>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0120-nothing-is-hand-wired-from-the-framework.md">ADR 0120: nothing is hand-wired from the framework</seealso>
 public static class SiteServices
@@ -48,6 +48,30 @@ public static class SiteServices
             ValidateScopes = true,
             ValidateOnBuild = true
         };
-        return services.BuildServiceProvider(checks);
+        var site = services.BuildServiceProvider(checks);
+        try
+        {
+            AskForEach(services, site);
+            return site;
+        }
+        catch
+        {
+            // Refused, so nobody gets it to dispose.
+            site.Dispose();
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// Asks for every service once in a view of its own, since .NET can't check what a factory takes until it runs.
+    /// </summary>
+    private static void AskForEach(IServiceCollection services, IServiceProvider site)
+    {
+        using var view = site.CreateScope();
+
+        // An open generic, such as a logger of anything, can't be asked for until its type is named.
+        foreach (var service in services.Select(service => service.ServiceType).Distinct())
+            if (!service.IsGenericTypeDefinition)
+                _ = view.ServiceProvider.GetServices(service).ToList();
     }
 }

@@ -1201,7 +1201,6 @@ src/web/LouisAgent.Web/Components/Areas/Overview/OverviewCounts.cs
 src/web/LouisAgent.Web/Components/Areas/Overview/OverviewCountsBuilder.cs
 src/web/LouisAgent.Web/Components/Areas/SiteArea.cs
 src/web/LouisAgent.Web/Components/Areas/SiteAreas.cs
-src/web/LouisAgent.Web/Components/Areas/SiteAreasServices.cs
 src/web/LouisAgent.Web/Components/Areas/Themes/SiteStyle.cs
 src/web/LouisAgent.Web/Components/Areas/Themes/SiteTheme.cs
 src/web/LouisAgent.Web/Components/Chat/Header/ChatHeader.razor.cs
@@ -1341,7 +1340,6 @@ src/web/LouisAgent.Web/Controls/Widget/Bar/Caption/AnswerWork.cs
 src/web/LouisAgent.Web/Controls/Widget/Bar/Caption/Captioned.cs
 src/web/LouisAgent.Web/Controls/Widget/Bar/Caption/Motion/CaptionHandOver.cs
 src/web/LouisAgent.Web/Controls/Widget/Bar/Chips/BarChips.razor.cs
-src/web/LouisAgent.Web/Controls/Widget/Bar/GuideActivity.cs
 src/web/LouisAgent.Web/Controls/Widget/Bar/Opening/BarFacts.cs
 src/web/LouisAgent.Web/Controls/Widget/Bar/Opening/BarOpening.cs
 src/web/LouisAgent.Web/Controls/Widget/Bar/Opening/BarOpens.cs
@@ -1352,7 +1350,6 @@ src/web/LouisAgent.Web/Controls/Widget/ChatWindowSize.cs
 src/web/LouisAgent.Web/Controls/Widget/ChatWindowSizes.cs
 src/web/LouisAgent.Web/Controls/Widget/Door/Answering/PlaceWatch.cs
 src/web/LouisAgent.Web/Controls/Widget/Door/GuideButton.razor.cs
-src/web/LouisAgent.Web/Controls/Widget/Door/GuideDoor.cs
 src/web/LouisAgent.Web/Controls/Widget/Door/GuideKeeper.cs
 src/web/LouisAgent.Web/Controls/Widget/Door/OpenAgentButton.razor.cs
 src/web/LouisAgent.Web/Controls/Widget/GuidePlaces.cs

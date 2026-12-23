@@ -80,6 +80,20 @@ public class SiteServicesTests
         });
     }
 
+    /// <summary>
+    /// A service made by a factory hides what it takes until it is asked for, so a view asks for every one, and what
+    /// it hid is refused as well.
+    /// </summary>
+    [Test]
+    public void AProgramWideServiceAFactoryMakes_IsRefusedAsAWebView()
+    {
+        var areas = OwnArea(services =>
+            services.AddSingleton(provider => new ScriptKeeper(provider.GetRequiredService<IJSRuntime>())));
+
+        Assert.That(() => SiteServices.BuildForWebView(areas),
+            Throws.InvalidOperationException.With.Message.Contains($"scoped service '{typeof(IJSRuntime)}' from root"));
+    }
+
     /// <summary>A service kept per view may take all a host gives, and a view gets it whole on a website.</summary>
     [Test]
     public void AServicePerViewThatTakesAllAHostGives_IsBuiltAsAWebsite()

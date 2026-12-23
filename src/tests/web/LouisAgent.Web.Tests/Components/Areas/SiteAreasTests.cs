@@ -75,24 +75,18 @@ public class SiteAreasTests
     }
 
     /// <summary>
-    /// Every site keeps its guide, the showroom named or not, and keeps one per visitor: two visitors' scopes, as the
-    /// API host's prerender opens, never share a talk.
+    /// What remembers something of a visitor is there on every site, the showroom named or not, and is registered to
+    /// be one for each view.
     /// </summary>
-    [Test]
-    public void WithNoArea_TheGuideIsKept_OnePerVisitor()
+    [TestCase(typeof(ChatSettings))]
+    [TestCase(typeof(ChatStore))]
+    [TestCase(typeof(GuideDoor))]
+    [TestCase(typeof(GuideKeeper))]
+    public void WithNoArea_WhatRemembersAVisitor_IsKeptPerView(Type remembers)
     {
-        using var provider = Named(_ => { }).BuildServiceProvider();
+        var registered = Named(_ => { }).Where(service => service.ServiceType == remembers);
 
-        using var one = provider.CreateScope();
-        using var another = provider.CreateScope();
-        var keeper = one.ServiceProvider.GetService<GuideKeeper>();
-
-        Assert.Multiple(() =>
-        {
-            Assert.That(keeper, Is.Not.Null, "a site without the showroom keeps its guide");
-            Assert.That(one.ServiceProvider.GetService<GuideKeeper>(), Is.SameAs(keeper), "one for a visitor");
-            Assert.That(another.ServiceProvider.GetService<GuideKeeper>(), Is.Not.SameAs(keeper), "never shared");
-        });
+        Assert.That(registered.Select(service => service.Lifetime), Is.EqualTo(new[] { ServiceLifetime.Scoped }));
     }
 
     /// <summary>Each area the framework's web names registers its services, its frame and its pages.</summary>

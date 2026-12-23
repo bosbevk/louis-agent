@@ -53,8 +53,26 @@ store of chats (`ChatStore`), the client that calls the API (`AgentApi`), the cu
 English `ChatText`. Each is registered only where the site set none of its own. The door comes with them
 (`GuideDoor`). It is how a button anywhere on a page reaches the site's chat: the button asks through the door, and
 the chat, listening, opens and sends the question. A button may also only open the chat, as a header's "Ask Orbi"
-does with `OpenAgentButton`, and then nothing is sent until the visitor types. The buttons are the framework's, and any site may draw them, so
-every site gets a door, and a press always has a chat to reach when the site has one.
+does with `OpenAgentButton`, and then nothing is sent until the visitor types. The buttons are the framework's, and
+any site may draw them, so every site gets a door, and a press always has a chat to reach when the site has one.
+
+**What remembers something of a person is kept per view.** A view is one showing of the site's pages. In a browser the
+page is the whole program, so there is one view, and a reload starts it all again. An app that shows the pages in a
+web view is different: the program carries on, and each time its page loads it opens a new view. A page the API's host
+draws first, before the browser has the app, is a view of its own too. So the chats and the keys, the API client, the
+currency, the door and the guide kept across layouts are made once for each view. So is the chat portal's handoff
+(`ChatHandoff`), which holds a draft until the chat takes it, and so are the showroom's two, which windows show which
+agent (`AgentWindows`) and whether the guide is talking (`GuideActivity`). .NET calls that *scoped*.
+
+It is so for two reasons. A key typed in one view, a chat opened there or a draft nobody took must never reach another
+through the program's memory, since that view may be another person's. What the browser itself saved is read again by
+each view of that browser, so a reload still finds its chats. And the store of chats reads the browser's storage
+through the script runner, the part that runs the page's JavaScript, and in a web view each view has a script runner
+of its own. A store kept for the whole program couldn't take one, and .NET refuses to build it.
+
+What is the same for everyone, such as the words, the demos and the list of areas, is still made once for the whole
+program (*singleton*). A site that registers a part of its own follows the same line: nothing it makes once for the
+whole program may take one of these, and settings or a store of its own are registered per view.
 
 **Then it registers each area the site named.**
 
@@ -524,7 +542,7 @@ bar is centred by its margins rather than moved by a transform, because a transf
 inside it to the bar's own box, and the drawer could not reach the screen's edge. Folding a talk that opened by
 itself, for a form, puts that answer away, or it would open again at once.
 
-The page also learns when the agent is talking. `GuideActivity` is one small shared object, kept as an Observer
+The page also learns when the agent is talking. `GuideActivity` is one small object each view has, kept as an Observer
 the way `GuideDoor` and `AgentWindows` are: the bar tells it whether an answer is streaming, and anything on the
 page can listen. The runner says it has moved on from its stream and from its redraw timer, so the bar tells the
 activity on its own dispatcher and reads the runner as it is then. That way a late timer call can't leave the
@@ -1663,9 +1681,16 @@ it. A web view, the part of an app that shows web pages, has a script runner and
 `SiteServices` takes the areas a site names and builds either one, `BuildForWebsite` or `BuildForWebView`. In both, the
 connection to the API is one per view, as every site registers it, and is answered by the fixture. .NET's own checks
 are on, so a service kept for the whole program that takes one kept per view is refused, and the refusal names both.
-Those checks can't look inside a service that is registered with a factory, and the helper sees only what the areas
-register, not what a site's `Program.cs` adds beside them. `SiteServicesTests`, in `Testing/`, holds the difference: a
-program-wide service that takes the script runner is fine on a website and refused in a web view.
+Those checks can't look inside a service that is registered with a factory, so the helper then opens a view and asks for
+every service once, which runs each factory. It still sees only what the areas register, not what a site's
+`Program.cs` adds beside them, nor what a component asks for by itself. `SiteServicesTests`, in `Testing/`, holds the
+difference: a program-wide service that takes the script runner is fine on a website and refused in a web view.
+
+`BothHostsBuildTests`, in `Components/Areas/`, names every area this project has and builds both ways. It holds that two
+views share none of what remembers something, that a key, a chat's secret or a chat of one view is in no other, open
+beside it or opened after it ended, and that what is kept for the whole program is a named list, so whoever adds to it
+stops to ask whether two people may share it. Each of the four websites has a `SiteBuildsInBothHostsTests` in its own
+test project, which builds the areas that site really names.
 
 *Decided in:* CL57.
 

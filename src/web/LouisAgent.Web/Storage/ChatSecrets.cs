@@ -6,7 +6,7 @@ namespace LouisAgent.Web.Storage;
 /// </summary>
 /// <remarks>
 /// A Registry (Fowler, PoEAA) the API's Gateway asks by the request's address, as it asks <see cref="ChatSettings"/>
-/// for the key, so no call to a chat has to be handed the secret. It lives as long as the browser's app does.
+/// for the key, so no call to a chat has to be handed the secret. Each view has its own, as its settings are.
 /// </remarks>
 /// <seealso href="https://martinfowler.com/eaaCatalog/registry.html">Fowler: Registry</seealso>
 public sealed class ChatSecrets
