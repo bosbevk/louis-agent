@@ -2,6 +2,7 @@ using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Prompts;
 using LouisAgent.Choices;
 using LouisAgent.Core.Config.Models;
+using LouisAgent.Core.Prompting.Headers.Yaml;
 using LouisAgent.Core.Prompting.Messages;
 using LouisAgent.Core.Prompting.Messages.Holes.Fields;
 using LouisAgent.Core.Prompting.Messages.Holes.Pairs;
@@ -29,9 +30,9 @@ namespace LouisAgent.Core.Prompting.Headers;
 /// </summary>
 /// <remarks>
 /// A strict reader (ADR 0049, no lenient reader): the YAML is read as YamlDotNet's node model, every key checked
-/// against the few it takes, so a misspelled <c>toolset</c> refuses the file instead of quietly loading nothing. Guard
-/// clauses (ADR 0051), each refusal naming the file. The metadata values are text, as the spec's map of strings is;
-/// the toolsets a comma list.
+/// against the few it takes, so a misspelled <c>toolset</c> refuses the file instead of quietly loading nothing, and
+/// an anchor or an alias refuses it too. Each refusal names the file.
+/// The metadata values are text, as the spec's map of strings is; the toolsets a comma list.
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0049-nothing-is-compatible-before-a-sale.md">ADR 0049: nothing is backward compatible until something is sold</seealso>
 public static class PromptHeaders
@@ -66,24 +67,24 @@ public static class PromptHeaders
     private static PromptHeader Read(string path, string yaml)
     {
         var root = RootOf(path, yaml);
-        Known(path, root, Keys);
+        CheckKeys(path, root, Keys);
         string expected = NameFor(path);
-        string? name = Text(path, root, "name");
+        string? name = ReadText(path, root, "name");
         if (name != expected)
         {
             var misnamed = new NameNotTheFilesHoles(path, name ?? "", expected);
             throw Refuse(PromptHeaderMessage.NameNotTheFiles, misnamed);
         }
 
-        if (Text(path, root, "description") is not { Length: > 0 and <= MaxDescription } description)
+        if (ReadText(path, root, "description") is not { Length: > 0 and <= MaxDescription } description)
         {
             var undescribed = new DescriptionMissingHoles(path, MaxDescription);
             throw Refuse(PromptHeaderMessage.DescriptionMissing, undescribed);
         }
 
-        var metadata = Child(root, "metadata") as YamlMappingNode;
-        if (metadata is not null) Known(path, metadata, MetadataKeys);
-        string? script = metadata is null ? null : Text(path, metadata, "script");
+        var metadata = FindChild(root, "metadata") as YamlMappingNode;
+        if (metadata is not null) CheckKeys(path, metadata, MetadataKeys);
+        string? script = metadata is null ? null : ReadText(path, metadata, "script");
         var level = LevelOf(path, metadata);
         return new PromptHeader(name, description, level, ToolsetsOf(path, metadata), LoadOf(path, metadata), script)
         {
@@ -98,8 +99,8 @@ public static class PromptHeaders
     /// </summary>
     private static ModelPair? PairOf(string path, YamlMappingNode? metadata, RoleLevel? level)
     {
-        string? model = metadata is null ? null : Text(path, metadata, "model");
-        string? effort = metadata is null ? null : Text(path, metadata, "effort");
+        string? model = metadata is null ? null : ReadText(path, metadata, "model");
+        string? effort = metadata is null ? null : ReadText(path, metadata, "effort");
         bool modelNamed = !string.IsNullOrWhiteSpace(model), effortNamed = !string.IsNullOrWhiteSpace(effort);
         if (!modelNamed && !effortNamed) return null;
         if (level == RoleLevel.Lookup)
@@ -135,12 +136,19 @@ public static class PromptHeaders
     /// <summary>The YAML's top mapping; an empty header is an empty one.</summary>
     private static YamlMappingNode RootOf(string path, string yaml)
     {
+        // The refusal is made before the read, so a fault in making it is never taken for the header's.
+        var marked = new AnchorOrAliasUsedHoles(path);
+        var refusal = Refuse(PromptHeaderMessage.AnchorOrAliasUsed, marked);
+        var parser = new AnchorlessParser(new Parser(new StringReader(yaml)), refusal);
+
         var stream = new YamlStream();
         try
         {
-            stream.Load(new StringReader(yaml));
+            stream.Load(parser);
         }
-        catch (YamlException ex)
+        // Two of the YAML reader's errors aren't YamlExceptions: lists or mappings nested too deep, and a tag or a
+        // character that can't exist. Each is the header's fault too, so each refuses the file.
+        catch (Exception ex) when (ex is YamlException or InvalidOperationException or ArgumentException)
         {
             var unread = new NotYamlHoles(path, ex.Message);
             throw Refuse(PromptHeaderMessage.NotYaml, unread);
@@ -149,9 +157,15 @@ public static class PromptHeaders
         return stream.Documents.FirstOrDefault()?.RootNode as YamlMappingNode ?? new YamlMappingNode();
     }
 
-    /// <summary>Refuses a key the mapping may not have.</summary>
-    private static void Known(string path, YamlMappingNode mapping, string[] keys)
+    /// <summary>Refuses a key that isn't plain text, or one the mapping may not have.</summary>
+    private static void CheckKeys(string path, YamlMappingNode mapping, string[] keys)
     {
+        if (mapping.Children.Keys.Any(k => k is not YamlScalarNode))
+        {
+            var notText = new KeyNotTextHoles(path);
+            throw Refuse(PromptHeaderMessage.KeyNotText, notText);
+        }
+
         var key = mapping.Children.Keys.OfType<YamlScalarNode>().FirstOrDefault(k => !keys.Contains(k.Value));
         if (key is null) return;
 
@@ -162,7 +176,7 @@ public static class PromptHeaders
     /// <summary>The level a role or mode runs at, by its wire name; none for a guide.</summary>
     private static RoleLevel? LevelOf(string path, YamlMappingNode? metadata)
     {
-        if (metadata is null || Text(path, metadata, "level") is not { } level) return null;
+        if (metadata is null || ReadText(path, metadata, "level") is not { } level) return null;
         if (SettingChoice.TryParse(level, out RoleLevel? parsed)) return parsed;
 
         var unknown = new LevelUnknownHoles(path, level, string.Join(", ", SettingChoice.Names<RoleLevel>()));
@@ -172,7 +186,7 @@ public static class PromptHeaders
     /// <summary>How a skill loads, by its wire name; none for a prompt that isn't a skill.</summary>
     private static SkillLoad? LoadOf(string path, YamlMappingNode? metadata)
     {
-        if (metadata is null || Text(path, metadata, "load") is not { } load) return null;
+        if (metadata is null || ReadText(path, metadata, "load") is not { } load) return null;
         if (SettingChoice.TryParse(load, out SkillLoad? parsed)) return parsed;
 
         var unknown = new LoadUnknownHoles(path, load, string.Join(", ", SettingChoice.Names<SkillLoad>()));
@@ -185,14 +199,14 @@ public static class PromptHeaders
 
     /// <summary>A metadata key's comma list, each name trimmed; none when the key isn't there.</summary>
     private static IReadOnlyList<string> ListOf(string path, YamlMappingNode? metadata, string key) =>
-        metadata is not null && Text(path, metadata, key) is { } list
+        metadata is not null && ReadText(path, metadata, key) is { } list
             ? list.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             : [];
 
     /// <summary>A key's text, or none when the mapping lacks it; a list or a mapping there refuses.</summary>
-    private static string? Text(string path, YamlMappingNode mapping, string key)
+    private static string? ReadText(string path, YamlMappingNode mapping, string key)
     {
-        var node = Child(mapping, key);
+        var node = FindChild(mapping, key);
         if (node is null) return null;
         if (node is YamlScalarNode scalar) return scalar.Value;
 
@@ -201,7 +215,7 @@ public static class PromptHeaders
     }
 
     /// <summary>A key's node, or none.</summary>
-    private static YamlNode? Child(YamlMappingNode mapping, string key) =>
+    private static YamlNode? FindChild(YamlMappingNode mapping, string key) =>
         mapping.Children.TryGetValue(new YamlScalarNode(key), out var node) ? node : null;
 
     /// <summary>The refusal the person reads.</summary>

@@ -137,6 +137,30 @@ public class SkillDraftingTests
     }
 
     /// <summary>
+    /// A draft whose header names a value with an anchor, or points at one with an alias, is refused as its file's
+    /// problem, before its script runs or a person is asked.
+    /// </summary>
+    [TestCase("description: Counts words.", "description: &d Counts words.")]
+    [TestCase("description: Counts words.", "description: *words*")]
+    [TestCase("metadata:", "? &a [*a]\n: v\nmetadata:")]
+    public void AnAnchorOrAnAliasInTheHeader_IsTheFilesProblem_AndNothingRunsOrIsKept(string plain, string marked)
+    {
+        string skillFile = SkillFile.Replace(plain, marked);
+
+        var answer = Drafting(Counting()).Draft(DraftOf("word-count", skillFile, "print(2)", Example));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(answer.Succeeded, Is.False);
+            Assert.That(ProblemLines(answer.Text), Is.EqualTo(new[] { "skillFile" }), answer.Text);
+            Assert.That(answer.Text, Does.Contain("Write the value out"));
+            Assert.That(_runs, Is.Zero);
+            Assert.That(Directory.Exists(Path.Combine(_skills, "drafts", "word-count")), Is.False);
+            Assert.That(StagingIsEmpty(), Is.True);
+        });
+    }
+
+    /// <summary>
     /// A draft wrong in its name, its files and its example hears only of its name: the stages run in order, and a
     /// later one only once the one before found nothing.
     /// </summary>

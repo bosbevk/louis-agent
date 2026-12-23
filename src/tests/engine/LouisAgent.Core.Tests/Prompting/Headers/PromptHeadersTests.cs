@@ -134,6 +134,81 @@ public class PromptHeadersTests
     }
 
     /// <summary>
+    /// A header that names a value with an anchor, or points at one with an alias, refuses the file and says to write
+    /// the value out: every value stands where it is read. A text that opens with a star is an alias to YAML.
+    /// </summary>
+    [TestCase("name: &n acme-cook\ndescription: A cook.\n")]
+    [TestCase("name: acme-cook\ndescription: &d A cook.\n")]
+    [TestCase("name: &n acme-cook\ndescription: *n\n")]
+    [TestCase("name: acme-cook\ndescription: A cook.\nmetadata:\n  level: &l subagent\n")]
+    [TestCase("name: acme-cook\ndescription: A cook.\nmetadata: &m\n  level: subagent\n")]
+    [TestCase("name: acme-cook\ndescription: A cook.\nmetadata:\n  model: &m low\n  effort: *m\n")]
+    [TestCase("name: acme-cook\ndescription: *star*\n")]
+    [TestCase("name: acme-cook\ndescription: A cook.\nmetadata:\n  toolsets: *web\n")]
+    [TestCase("name: acme-cook\ndescription: A cook.\n? &a [*a]\n: v\n")]
+    public void AnAnchorOrAnAlias_RefusesTheFile(string header)
+    {
+        var refused = Assert.Throws<PromptHeaderException>(() =>
+            PromptHeaders.Split(Path, $"---\n{header}---\n# Cook\n"));
+
+        Assert.That(refused!.Message, Does.StartWith(Path).And.Contain("Write the value out"));
+    }
+
+    /// <summary>An ampersand or a star inside a text, or at the start of a quoted one, is only text.</summary>
+    [TestCase("Fish & chips, 2 * 3 plates.", "Fish & chips, 2 * 3 plates.")]
+    [TestCase("\"*Fresh* & local.\"", "*Fresh* & local.")]
+    [TestCase("'&c., as they say.'", "&c., as they say.")]
+    public void AnAmpersandOrAStarInAText_IsRead(string written, string read)
+    {
+        var file = PromptHeaders.Split(Path, $"---\nname: {Name}\ndescription: {written}\n---\n# Cook\n");
+
+        Assert.That(file.Header!.Description, Is.EqualTo(read));
+    }
+
+    /// <summary>A key that is a list or a mapping refuses the file.</summary>
+    [TestCase("? {toolsets: load}\n: v\n")]
+    [TestCase("? [toolsets, load]\n: v\n")]
+    [TestCase("metadata:\n  ? [toolsets, load]\n  : v\n")]
+    public void AKeyThatIsNotText_RefusesTheFile(string key)
+    {
+        string text = $"---\nname: {Name}\ndescription: A cook.\n{key}---\n# Cook\n";
+
+        var refused = Assert.Throws<PromptHeaderException>(() => PromptHeaders.Split(Path, text));
+
+        Assert.That(refused!.Message, Does.StartWith(Path).And.Contain("a key that is a list or a mapping"));
+    }
+
+    /// <summary>
+    /// Lists or mappings nested by the thousand refuse the file, since reading them all the way down would run out of
+    /// stack.
+    /// </summary>
+    [TestCase("[", "]")]
+    [TestCase("{a: ", "}")]
+    public void AHeaderNestedTooDeep_RefusesTheFile(string open, string close)
+    {
+        const int levels = 5000;
+        string nested = string.Concat(Enumerable.Repeat(open, levels)) + string.Concat(Enumerable.Repeat(close, levels));
+
+        var refused = Assert.Throws<PromptHeaderException>(() =>
+            PromptHeaders.Split(Path, Paired($"  level: {nested}\n")));
+
+        Assert.That(refused!.Message, Does.StartWith(Path).And.Contain("maximum depth"));
+    }
+
+    /// <summary>
+    /// A header the YAML reader stops on with an error of another kind, a tag or a character that can't exist, refuses
+    /// the file in the same words as any other that isn't YAML.
+    /// </summary>
+    [TestCase("  level: !!] agent\n", "Global tags must be valid URIs")]
+    [TestCase("  level: \"\\UFFFFFFFF\"\n", "A valid UTF32 value")]
+    public void AHeaderTheYamlReaderStopsOn_RefusesTheFile(string metadata, string reason)
+    {
+        var refused = Assert.Throws<PromptHeaderException>(() => PromptHeaders.Split(Path, Paired(metadata)));
+
+        Assert.That(refused!.Message, Does.StartWith(Path).And.Contain("isn't YAML").And.Contain(reason));
+    }
+
+    /// <summary>
     /// A skill's header says how it loads: always beside its voice, or on demand when the agent reads it; a prompt
     /// that isn't a skill says neither.
     /// </summary>

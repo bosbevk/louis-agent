@@ -18,7 +18,7 @@
     <ProjectReference Include="..\..\..\src\engine\LouisAgent.Abstractions\LouisAgent.Abstractions.csproj" />
     <PackageReference Include="Microsoft.Extensions.FileProviders.Embedded" Version="11.0.0" />
     <!-- The departments file (F106.3.1), read as the eval files are. -->
-    <PackageReference Include="YamlDotNet" Version="18.1.0" />
+    <PackageReference Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
 
   <ItemGroup>
