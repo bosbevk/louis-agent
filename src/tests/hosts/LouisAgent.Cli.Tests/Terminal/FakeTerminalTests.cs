@@ -47,6 +47,22 @@ public class FakeTerminalTests
         });
     }
 
+    /// <summary>
+    /// The opening's own colours are known only to a terminal that shows them, and no other colour of 24 bits is.
+    /// </summary>
+    [TestCase(true, "\u001B[48;2;107;77;255m", true, TestName = "Terminal: violet, where it shows")]
+    [TestCase(false, "\u001B[48;2;107;77;255m", false, TestName = "Terminal: violet, where it doesn't")]
+    [TestCase(true, "\u001B[48;2;107;77;254m", false, TestName = "Terminal: a colour next to violet")]
+    public void A24BitColour_IsKnownWhereItShows(bool showsTrueColour, string code, bool isKnown)
+    {
+        var terminal = new FakeTerminal(80, showsTrueColour);
+
+        terminal.Write($"{code}x");
+
+        Assert.That(terminal.UnknownCodes.Count == 0, Is.EqualTo(isKnown));
+        if (isKnown) Assert.That(terminal.ReadLetters()[0], Is.EqualTo(new[] { ("x", code) }));
+    }
+
     /// <summary>A code cut in two between writes is still read as one, a known one and an unknown one.</summary>
     [Test]
     public void ACodeCutInTwo_IsReadAsOne()

@@ -465,8 +465,11 @@ encoding too, and at Ctrl+C as well. `ReplyHeadingTests` holds that a reply that
 the right words, however its text is cut into pieces, and that a reply that doesn't has neither. `WelcomeTests` holds what
 a chat opens with on both screens, under a program's own name or the chat's, in any window from one cell wide.
 `CellRowsTests`, in `Boxes/`, holds that a text cut into rows is the same text when you put the rows after each other.
-`QuestionBoxTests`, beside it, holds the same for a call that waits for a yes, read back out of its box. Those that swap
-the test run's own console run alone.
+`QuestionBoxTests`, beside it, holds the same for a call that waits for a yes, read back out of its box. `WelcomeCardTests`,
+there too, holds the card a chat opens with: each thing a program can leave out, what goes first in a narrow window, and
+that no other word is lost at any width. `MarkTests`, in `Brand/`, holds the mark beside the card cell by cell, with the
+colour of each, and `FrameworkVersionTests`, in `Looks/`, the version the card names. Those that swap the test run's own
+console run alone.
 
 `EarlyKeysTests`, in `Screens/Rich/Live/`, holds that a question is answered only by what is typed after it stood on the
 screen. It types on `FakeKeyboard`, in `Terminal/`, whose early keys and lines come from one place, as a real keyboard's
@@ -496,10 +499,11 @@ label.
 The chat in colour writes through a guard around a drawing library, Spectre.Console. Two fixtures hold that guard.
 `DrawingTests`, in `Screens/Rich/`, puts hostile text, a link and a bare control code into drawings and reads what a
 terminal would be sent. It reads it on `FakeTerminal`, in `Terminal/`, which wraps at a width, counts letters two cells
-wide, puts a code cut in two together again, and knows six codes, written out in the test. A test can't read the fake's
-screen once it was sent any other code, and it can ask whether a colour is still on. A plain writer wouldn't do, since a
-hostile code is only more text to it. `FakeTerminalTests` gives each of those rules a bad input, so the fake itself can be
-trusted.
+wide, puts a code cut in two together again, and knows seven codes, written out in the test. When it plays a terminal with
+24-bit colour it knows six more, the ones the opening's violet and white need. A test can't read the fake's screen once it
+was sent any other code. It can ask whether a colour is still on, and which one each letter has. A plain writer wouldn't
+do, since a hostile code is only more text to it. `FakeTerminalTests` gives each of those rules a bad input,
+so the fake itself can be trusted.
 
 `SpectreMembersTests`, in `Rules/`, guards the way in. It reads the compiled `LouisAgent.Cli.dll`, lists every member and
 type of Spectre's it refers to, and compares that with two lists written out in the test. So a prompt that would read
@@ -510,9 +514,10 @@ A few things only a person at a terminal can check, such as a real Ctrl+C. For t
 `LouisAgent.Cli.TestHost`, a small program that starts the chat through `RunCliAsync`, as a program of your own does.
 Its model needs no key and no network, and answers by the last word you type: `pay` for one call that asks, `two` for
 two of them, `long` for one longer than a row, `think` for a reply that thinks before its call and after it, `log` for one
-that logs while it answers and while its question waits, and a plain reply for anything else. Nothing is really paid. Run it with `dotnet run` from its own folder,
-since it reads its settings from there. `KeywordModelTests`, in the CLI's tests, plays the program's model and tool on
-the chat. It doesn't start the program: core reads its prompts once per process, so a second program with a pack of its
+that logs while it answers and while its question waits, and a plain reply for anything else. It hands over a name, a
+version, a purpose and an address too, so the whole card shows. Nothing is really paid. Run it with `dotnet run` from its
+own folder, since it reads its settings from there. `KeywordModelTests`, in the CLI's tests, plays the program's
+model and tool on the chat. It doesn't start the program: core reads its prompts once per process, so a second program with a pack of its
 own can't start inside the tests'.
 
 ### 12. The evals' tests

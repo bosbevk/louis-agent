@@ -54,9 +54,8 @@ public class TranscriptTests
 
         // A line the chat ends as the machine does is {Nl}; a \n is one it writes itself.
         string expected = string.Concat(
-            $"=== Louis Agent CLI ==={Nl}",
-            $"Type 'exit' to quit; Ctrl+C stops a reply; /usage shows this session's tokens and cost;{Nl}",
-            $"/skills [<Name>], /approve <Name> <Hash>, /reject <Name> manage the skills the agent makes\n{Nl}",
+            $"=== louis-agent ==={Nl}",
+            $"Type 'exit' to quit; Ctrl+C stops a reply; /help lists the commands{Nl}{Nl}",
             $"Opening\\u001B!{Nl}{Nl}",
             $"You: \nAssistant: Let me think\n\nHi.{Nl}",
             $"  > ReadNote {Nl}  > Jam {Nl}",

@@ -16,6 +16,7 @@ internal static class Terminals
         IsOutputTerminal = true,
         IsErrorTerminal = true,
         ShowsColour = true,
+        ShowsTrueColour = true,
         IsColourRefused = false,
         TakesEncoding = true
     };

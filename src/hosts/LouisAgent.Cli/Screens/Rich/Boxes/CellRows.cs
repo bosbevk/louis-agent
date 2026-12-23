@@ -76,5 +76,5 @@ internal sealed class CellRows(string text, Style style) : IRenderable
     /// <summary>
     /// How many cells it takes, as Spectre counts them, so a box drawn around the rows and the rows agree.
     /// </summary>
-    private static int CountCells(string piece) => new Segment(piece).CellCount();
+    public static int CountCells(string piece) => new Segment(piece).CellCount();
 }

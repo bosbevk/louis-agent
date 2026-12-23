@@ -22,6 +22,9 @@ internal sealed class RichConsole : IDisposable
     /// <summary>What draws.</summary>
     private readonly IAnsiConsole _console;
 
+    /// <summary>What draws louis-agent's own violet and white, on the same terminal.</summary>
+    private readonly IAnsiConsole _brand;
+
     /// <summary>Where text goes that is shown as it comes in, on the same terminal.</summary>
     private readonly PlainTextWriter _text;
 
@@ -43,25 +46,20 @@ internal sealed class RichConsole : IDisposable
     /// <summary>Opens it on a terminal that is known to show colour.</summary>
     /// <param name="output">Where it writes.</param>
     /// <param name="width">How many cells wide it draws; when none is given, as wide as the console's window.</param>
-    public RichConsole(TextWriter output, int? width = null)
+    /// <param name="showsTrueColour">The terminal shows any colour, and not only the sixteen.</param>
+    public RichConsole(TextWriter output, int? width = null, bool showsTrueColour = false)
     {
-        // Spectre guesses nothing here: whoever opens this has asked whether the terminal shows colour, and a guess
-        // about a build server would let a test draw there what no terminal draws.
-        var settings = new AnsiConsoleSettings
-        {
-            Ansi = AnsiSupport.Yes,
-            ColorSystem = ColorSystemSupport.Standard,
-            Enrichment = new ProfileEnrichment { UseDefaultEnrichers = false },
-            Out = new AnsiConsoleOutput(output)
-        };
-        _console = AnsiConsole.Create(settings);
-        if (width is { } cells) _console.Profile.Width = cells;
-
+        ShowsTrueColour = showsTrueColour;
+        _console = Open(output, width, ColorSystemSupport.Standard);
+        _brand = Open(output, width, showsTrueColour ? ColorSystemSupport.TrueColor : ColorSystemSupport.Standard);
         _text = new PlainTextWriter(output);
     }
 
     /// <summary>How many cells fit on a row now; a person can change it by resizing the window.</summary>
     public int Width => _console.Profile.Width;
+
+    /// <summary>The terminal shows any colour in 24 bits, so louis-agent's violet can be drawn as it is.</summary>
+    public bool ShowsTrueColour { get; }
 
     /// <summary>How many line breaks the screen ends on: none in the middle of a row, two under a blank one.</summary>
     public int Breaks
@@ -83,6 +81,16 @@ internal sealed class RichConsole : IDisposable
     {
         var found = AnsiCapabilities.Create(output);
         return found.Ansi && found.ColorSystem != ColorSystem.NoColors;
+    }
+
+    /// <summary>
+    /// Whether the terminal behind this writer shows any colour in 24 bits. Keep the console's mode around this
+    /// question too.
+    /// </summary>
+    public static bool FindsTrueColour(TextWriter output)
+    {
+        var found = AnsiCapabilities.Create(output);
+        return found.Ansi && found.ColorSystem == ColorSystem.TrueColor;
     }
 
     /// <summary>
@@ -108,19 +116,13 @@ internal sealed class RichConsole : IDisposable
     /// Draws a box, a table or any other drawing that ends its last row. Put text from outside in it with its hidden
     /// characters written as codes already: a raw one is measured wrong, and the drawing can then leave a word out.
     /// </summary>
-    public void Draw(IRenderable drawing)
-    {
-        lock (_lock)
-        {
-            if (_isClosed) return;
-            // Let go of a carriage return that still waits for its line feed, or it would come after the drawing.
-            _text.Flush();
-            ChangeStyle(ScreenColours.Plain);
-            _console.Write(new GuardedDrawing(drawing));
-            _breaks = 1;
-            WriteHeldLog();
-        }
-    }
+    public void Draw(IRenderable drawing) => DrawOn(_console, drawing);
+
+    /// <summary>
+    /// Draws the opening, which holds louis-agent's own violet and white. Nothing else in the chat has a colour outside
+    /// the sixteen, and on a terminal without them this has none either.
+    /// </summary>
+    public void DrawBrand(IRenderable drawing) => DrawOn(_brand, drawing);
 
     /// <summary>
     /// Shows a log message now, or once there is a place for it. It never waits for that place, and says no when the
@@ -180,6 +182,39 @@ internal sealed class RichConsole : IDisposable
             {
                 // There is no terminal left to put right.
             }
+        }
+    }
+
+    /// <summary>
+    /// What draws on this terminal in these colours. Spectre guesses nothing: whoever opens it has asked what the
+    /// terminal shows, and a guess about a build server would let a test draw there what no terminal draws.
+    /// </summary>
+    private static IAnsiConsole Open(TextWriter output, int? width, ColorSystemSupport colours)
+    {
+        var settings = new AnsiConsoleSettings
+        {
+            Ansi = AnsiSupport.Yes,
+            ColorSystem = colours,
+            Enrichment = new ProfileEnrichment { UseDefaultEnrichers = false },
+            Out = new AnsiConsoleOutput(output)
+        };
+        var console = AnsiConsole.Create(settings);
+        if (width is { } cells) console.Profile.Width = cells;
+        return console;
+    }
+
+    /// <summary>Draws on this console, after all of the text before it and in none of its colours.</summary>
+    private void DrawOn(IAnsiConsole console, IRenderable drawing)
+    {
+        lock (_lock)
+        {
+            if (_isClosed) return;
+            // Let go of a carriage return that still waits for its line feed, or it would come after the drawing.
+            _text.Flush();
+            ChangeStyle(ScreenColours.Plain);
+            console.Write(new GuardedDrawing(drawing));
+            _breaks = 1;
+            WriteHeldLog();
         }
     }
 

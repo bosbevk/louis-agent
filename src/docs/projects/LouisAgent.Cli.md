@@ -83,7 +83,7 @@ log says so, and the chat opens on the rest. A name nobody knows is refused even
 pass for a toolset that happens to be off.
 
 After the toolsets comes an opening: what your program wants to say before the first question. The chat prints it
-after the start's log, the banner and the table below, just before the first `You:`, so it's the last thing on your
+after the start's log, the card and the table below, just before the first `You:`, so it's the last thing on your
 screen when you start typing. It's said once. With a single prompt it goes to stderr instead, so a script that reads the reply from
 stdout doesn't find it there. Leave it out, or blank, and nothing is added.
 
@@ -92,33 +92,54 @@ breaks stay, but any other character that doesn't show is written as a code, the
 it (part 2): nothing in it can clear your screen or write over a line. The chat can't tell your line breaks from
 one inside a value, so a program puts such a value on one line itself.
 
-The last argument is a look. Without one, every program's chat opens as `Louis Agent CLI`, and you'd have to put what is
-working into words. With one, the chat opens under your program's name, with a small table beneath it:
+The last argument is a look. Without one, every program's chat opens as `louis-agent`, and you'd have to put what is
+working into words. With one, the chat opens as your program's own, with a card that says who it is and a small table
+beneath it:
 
 ```csharp
 var look = new CliLook
 {
     Name = "Nagwag",
+    Version = "0.1.0",
+    Purpose = "A night watcher being built.",
+    Address = "nagwag.louis-agent.dev",
     Status = [new CliStatus("Camera", "ok", CliStatusLevel.Good) { Note = "real" }]
 };
 await builder.Build().RunCliAsync(args, ["eye"], opening, look);
 ```
 
 ```text
-╭──────────╮
-│ Nagwag   │
-╰──────────╯
-Type 'exit' to quit; Ctrl+C stops a reply; /usage shows …
-/skills [<Name>], /approve <Name> <Hash>, /reject <Name> …
+ ▄▄████▄▄      ╭───────────────────────────────────────────────────────╮
+▄███ ████▄     │ Nagwag 0.1.0                   nagwag.louis-agent.dev │
+████ █████     │ A night watcher being built.                          │
+▀███ ████▀     │ Runs on louis-agent 0.3.2   framework.louis-agent.dev │
+ ▀▀████▀▀      ╰───────────────────────────────────────────────────────╯
+
+
+Type 'exit' to quit; Ctrl+C stops a reply; /help lists the commands
   Camera   ok   real
 ```
 
-You hand over words and values, never drawing code. A row says what it's about, how that is doing in a word, and, if you
-like, a note. The word is required and the level is not: `Good`, `Warning` and `Bad` only give the word a colour, green,
-yellow or red, so somebody who can't see the colour still reads how it is. The plain screen says the same words with
-`=== Nagwag ===` for a first line and no box. Leave the name blank and you get the chat's own. Leave the rows out and
-there's no table. A single prompt shows none of it, since a script reads that. The name and each text of a row stand on
-one line, with a code for every character that doesn't show, and `[red]` in one of them is five letters and no colour.
+The card's first two rows are yours: your program's name and version, its web address, and what it's for in one short
+line. You can leave out any of them. Without a purpose the middle row is empty, and without a name the box says
+`louis-agent` and nothing about what it runs on, since then the chat is louis-agent's own. A version without a name isn't
+shown either, or it would read as louis-agent's. The third row is the framework's, the same in every program. The number
+in it is the version of `LouisAgent.Core` your program really runs on, so nobody has to type it. Core's build writes it
+into the assembly with the commit behind a `+`, and `FrameworkVersion` leaves that part out.
+
+You hand over words and values, never drawing code. A row of the table says what it's about, how that is doing in a word,
+and, if you like, a note. The word is required and the level is not: `Good`, `Warning` and `Bad` only give the word a
+colour, green, yellow or red, so somebody who can't see the colour still reads how it is. Leave the rows out and there's
+no table. The plain screen says the same words one under another, with `=== Nagwag 0.1.0 ===` for a first line and no
+drawing. A single prompt shows none of it, since a script reads that. Every text stands on one line, with a code for each
+character that doesn't show, and `[red]` in one of them is five letters and no colour. An address is text too, and never
+a link.
+
+Beside the card stands louis-agent's mark, a violet disc with a white l in it. It's five rows high and ten cells wide,
+drawn from half and whole blocks, which every terminal's font has. When the window is too narrow for both, the mark goes
+first and the card stands alone. Narrower still, an address goes when fewer than three cells are left between it and the
+text beside it. No other word is ever dropped: a text that doesn't fit goes on in the next row, cut wherever the row is
+full, in the middle of a word too.
 
 Inside, the chat is split in two: one part decides what happens, and another draws it. `ConsoleChat` runs the loop,
 watches for a stop and keeps your answers, and `TurnPrinter` walks each reply as it comes in. Neither writes to the
@@ -151,9 +172,22 @@ reader. So one class, `RichConsole`, holds Spectre's console and hands it to nob
 something with: to write a piece of text and to draw a drawing. Text goes through the same `PlainTextWriter` as the
 plain screen's. A drawing goes through `GuardedDrawing`, which steps in where Spectre is about to write: it writes a
 character that would drive the terminal as its code, leaves a link's address out, and lets nothing else through but a
-colour. The chat draws three things: the box around the name and the table under it, both in `WelcomeCard`, and the box
-around a call that waits for your yes, in `QuestionBox`. All the rest is text. The colours are the few in
+colour. The chat draws three things: the card with the mark, in `WelcomeCard`, the table under it, in `StatusTable`, and
+the box around a call that waits for your yes, in `QuestionBox`. All the rest is text. The colours are the few in
 `ScreenColours`, named for what they mean.
+
+Those colours are among the sixteen your terminal has a shade of its own for, so your theme decides how they look. The
+mark's violet and white are the only exception. They have to look the same everywhere, so they're sent as exact colours,
+in 24 bits. To keep them from spreading, `RichConsole` holds a second console of Spectre's for the opening alone. It
+writes to the same terminal under the same lock, so nothing can come in between, and a log line waits for it as for any
+other drawing. The console that draws everything else has only the sixteen, and turns anything more into the nearest of
+them. `ScreenColours` knows nothing of the violet, which stands in `BrandColours`.
+
+Not every terminal shows 24-bit colour. Spectre is asked for that too, and it goes by two things. On Windows it reads the
+version: every Windows console since the Creators Update of Windows 10, build 15063, shows it, so Windows Terminal and
+the old console window both get the violet. On Linux and macOS it reads `COLORTERM`, the setting a terminal says it with:
+`truecolor` or `24bit` means yes, and anything else no. Where the answer is no, the mark is drawn in your terminal's own
+text colour with the l left empty, and the framework's row in the card is the terminal's two colours turned round.
 
 One thing the guard can't mend. Spectre measures a text before the guard sees it, and it measures a raw control
 character wrong. Such a text can't harm the terminal, but a box can come out too narrow and leave a word out. So text
@@ -426,7 +460,9 @@ token, so the host gives it core's grace period and then ends without it.
 
 `/help`, `/skills`, `/skills <Name>`, `/approve <Name> <Hash>`, `/reject <Name>` and `/usage` are answered by the
 engine, and never sent to the model. They're core's `UserCommands`, the same ones Rider and the API answer. `/help`
-lists them all, a line each. `/usage` gives you the session's tokens and cost, split by purpose.
+lists them all, a line each, and that's why the opening names only `/help`. Below them stand two lines of the terminal's
+own, which the chat hands to core with the command: `exit` ends the chat, and Ctrl+C stops a reply, or ends the chat when
+none is running. `/usage` gives you the session's tokens and cost, split by purpose.
 
 A mistyped command stops here too. Type `/usgae` and you read `I don't know /usgae, did you mean /usage?`, and the
 command it names isn't run. A word that is near no command, such as `/foo`, gets
@@ -475,7 +511,9 @@ These are the types involved:
 | File | What's in it |
 |---|---|
 | `CliHost.cs` | The call a program makes, `RunCliAsync` on the host the builder made: on every toolset, or on the ones it names, with an opening and a look; then one-shot or interactive |
-| `Looks/CliLook.cs`, `CliStatus.cs`, `CliStatusLevel.cs` | What your program hands over: its name, and a row for each part with its word, its level and a note |
+| `Looks/CliLook.cs`, `CliStatus.cs`, `CliStatusLevel.cs` | What your program hands over: its name, version, purpose and web address, and a row for each part with its word, its level and a note |
+| `Looks/WelcomeWords.cs` | The words a chat opens with, worked out once for both screens, with a code for each character that doesn't show |
+| `Looks/FrameworkVersion.cs` | The version of louis-agent the program runs on, read from core's assembly without the commit behind it |
 | `ConsoleChat.cs` | The chat's decisions: the loop, the stops, a single prompt, when the usage line is due, and the calls waiting on you asked about before the reply goes on |
 | `ConsoleAsk.cs` | The calls put to you one after the other, and the lines you type read as answers, all of them or none |
 | `ConsoleAnswer.cs` | The three letters you can answer with, `y`, `a` and `n` (ADR 0024) |
@@ -485,7 +523,7 @@ These are the types involved:
 | `Replies/EndedCall.cs` | A call that ended: its outcome, and which call it was when several were open |
 | `Screens/IChatScreen.cs` | What a screen can be told |
 | `Screens/ChatScreens.cs` | The one place that picks a screen, and gives the rich one the log when stderr is the terminal |
-| `Screens/TerminalFacts.cs` | What the choice rests on: a chat or a prompt, the input, the output, colour, `NO_COLOR`; whether stderr is the terminal; and whether the terminal follows a switch of encoding |
+| `Screens/TerminalFacts.cs` | What the choice rests on: a chat or a prompt, the input, the output, colour, `NO_COLOR`; whether the terminal shows 24-bit colour; whether stderr is the terminal; and whether the terminal follows a switch of encoding |
 | `Screens/ToolOutcome.cs` | What can become of a call: done, failed, refused, not run, may have run |
 | `Screens/ChatNotice.cs` | The kinds of thing the chat says itself: a command's reply, stopped, failed |
 | `Screens/Plain/PlainScreen.cs` | The screen as plain text: stdout, the grey, and the usage line on stderr |
@@ -493,7 +531,11 @@ These are the types involved:
 | `Screens/Plain/PlainTable.cs` | The table of what is working, as rows of text |
 | `Screens/Plain/GreyText.cs` | Writing in grey, and the colour put back after it; no grey when you asked for no colour |
 | `Screens/Rich/RichScreen.cs` | The screen in colour: each moment, which word gets which colour, where `Thinking` and `Answer` stand, and when a row is yours, so the log waits |
-| `Screens/Rich/Boxes/WelcomeCard.cs` | The name in its box and the table of what is working |
+| `Screens/Rich/Boxes/WelcomeCard.cs` | The card a chat opens with and the mark beside it, and what goes first in a narrow window |
+| `Screens/Rich/Boxes/CardRow.cs` | One row of the card: a text, and an address at its other end when there is room |
+| `Screens/Rich/Boxes/StatusTable.cs` | The table of what is working |
+| `Screens/Rich/Brand/Mark.cs` | louis-agent's mark in blocks, in violet and white or in one ink |
+| `Screens/Rich/Brand/BrandColours.cs` | The violet and the white, for the mark and the framework's row of the card alone |
 | `Screens/Rich/Boxes/QuestionBox.cs` | A call that waits for your yes, whole in its box, and the line you answer on |
 | `Screens/Rich/Boxes/RowsBox.cs` | Texts in a box with round corners, or without one in a window too narrow for it |
 | `Screens/Rich/Boxes/CellRows.cs` | A text cut into rows by the cells its letters take, with nothing lost; for a status and a log message, each row after the first six spaces in |
@@ -502,7 +544,7 @@ These are the types involved:
 | `Screens/Rich/Live/HeldLog.cs` | The log messages that wait for a place, at most 100,000 characters, with a count of what found no room |
 | `Screens/Rich/TerminalSettings.cs` | What is set on the terminal while the rich screen is open, colour codes and UTF-8, and put back |
 | `Screens/Rich/ConsoleMode.cs` | The Windows console's mode: remembered, set so colours work, and put back |
-| `Screens/Rich/RichConsole.cs` | The one holder of Spectre's console and of the lock every write takes; it knows whether a row is open, so it decides when a log message shows, and it asks Spectre whether a terminal shows colour |
+| `Screens/Rich/RichConsole.cs` | The one holder of Spectre's two consoles, the chat's and the opening's, and of the lock every write takes; it knows whether a row is open, so it decides when a log message shows, and it asks Spectre whether a terminal shows colour, and 24-bit colour |
 | `Screens/Rich/GuardedDrawing.cs` | A drawing whose text can't drive the terminal, with no link and no control code |
 | `Screens/Rich/ScreenColours.cs` | The colours of a rich screen, by what they mean |
 | `Text/PlainTextWriter.cs` | The writer all of stdout goes through: a code for each character that would drive the terminal, and the rest as it is |
@@ -510,8 +552,8 @@ These are the types involved:
 | `Text/WholeCallText.cs` | A call as the question shows it: its names, and every value whole, as JSON |
 | `Text/ShownAnswer.cs` | The one line of a tool's answer a result shows, with text from outside after its label |
 | `Text/VisibleText.cs` | A text with a code for each character that doesn't show: in quotes for the question, line by line for the opening |
-| `Messages/CliUserText.cs` | The screen's words: the banner, the prompts, the names above the thinking and the answer, the status lines, the question about a call, and how many log messages were left out (ADR 0009) |
-| `Messages/Holes/` | The records that fill those words' holes: an error's reason, a tool call and how it ended, a line of outside text, a call asked about, the tool your answer is about, a program's name, the count of log messages left out (ADR 0119) |
+| `Messages/CliUserText.cs` | The screen's words: the opening's, the terminal's own two lines in `/help`, the prompts, the names above the thinking and the answer, the status lines, the question about a call, and how many log messages were left out (ADR 0009) |
+| `Messages/Holes/` | The records that fill those words' holes: an error's reason, a tool call and how it ended, a line of outside text, a call asked about, the tool your answer is about, a program's name, that name with its version, what the program runs on, the count of log messages left out (ADR 0119) |
 | `LouisAgent.Cli.csproj` | References core, .NET's host and Spectre.Console, keeps the last one from a program's own code, and says the project is a package ([ADR 0130](../adr/0130-the-framework-is-published-as-packages-one-tag-each.md)) |
 
 The package shows four types: `CliHost`, and the three in `Looks/` a program describes itself with. The rest, the
@@ -583,11 +625,14 @@ when it goes to a file or the chat is plain.
 in several orders, cuts them into small and blank pieces, stops one half way through a thought, and holds that a name the
 model writes itself never gets the chat's colour.
 
-`WelcomeTests`, there too, holds what a chat opens with on both screens: the box and the table to the letter, today's
-words for a program that gives no look, `[red]x[/]` shown as it was typed, and a long, a Japanese and an emoji name in a
+`WelcomeTests`, there too, holds what a chat opens with on both screens: the card and the table to the letter, louis-agent's
+own card for a program that gives no look, `[red]x[/]` shown as it was typed, and a long, a Japanese and an emoji name in a
 window of 20 cells. It also opens the chat in every window from 1 to 20 cells wide, because Spectre's own box never ends
-drawing itself when there is no cell left inside it. `CellRowsTests`, in `Boxes/`, cuts 300 spaces and a last word,
-Japanese, emoji and every character there is, and holds that the rows are the text again.
+drawing itself when there is no cell left inside it. `WelcomeCardTests`, in `Boxes/`, holds the card itself: each thing a
+program can leave out, and the width at which the mark goes and the one at which an address does. `MarkTests`, in `Brand/`,
+holds every cell of the mark with its colour, and the one-ink mark beside it. `FrameworkVersionTests`, in the tests'
+`Looks/`, holds that the version shown is core's without its commit. `CellRowsTests`, in `Boxes/`, cuts 300 spaces and
+a last word, Japanese, emoji and every character there is, and holds that the rows are the text again.
 
 `ResultWordsTests`, beside the transcript, holds the word each result gets. It says no to a call, stops at a question,
 stops a tool while it runs and breaks a reply off, and reads what the chat then says. Most of its cases look the other
@@ -613,9 +658,11 @@ after the last status. For every character there is, a reply leaves none on the 
 replies in several languages come out exactly as they were written.
 
 The guard under the rich screen has tests of its own. `DrawingTests`, in `Screens/Rich/`, draws texts,
-a box, a table, a link and a bare control code that all try to reach the terminal, on a `FakeTerminal` that knows six
-codes and names every other one it is sent. It also holds that each colour is one of those six, that a drawing keeps
-to its width beside letters two cells wide, and that every single character is written under the lock.
+a box, a table, a link and a bare control code that all try to reach the terminal, on a `FakeTerminal` that knows seven
+codes and names every other one it is sent. A fake that plays a terminal with 24-bit colour knows six more, the ones the
+opening sends. The test also holds that each of the chat's colours is one of the sixteen, that the violet reaches no
+drawing but the opening's, that a drawing keeps to its width beside letters two cells wide, and that every single
+character is written under the lock.
 `SpectreMembersTests`, in `Rules/`, reads the compiled chat and compares every part of Spectre it uses with a list
 written out in the test. No prompt, no key reading and no reader of `[red]` is on it, so using one fails the test. It
 can't see the value behind an enum or a constant, nor a type named only in an attribute or a string.
@@ -632,9 +679,10 @@ program whose model answers by the last word you type: `pay` makes one call that
 `long` asks about a call longer than a row, with 300 spaces and then the words that matter. `think` thinks, asks about a
 call, thinks again and answers. `log` logs a line in the middle of a row and a message of three rows, asks about a call,
 and logs a line every second until you answer. Any other word gets a plain reply that names those five. It opens as
-`Bench`, with a row in green, in yellow and in red. The tool it calls only says it paid. Start it with `dotnet run` from its own folder, where its log and its audit record land in a `logs` folder
-that git ignores. `KeywordModelTests` plays that model and that tool on the chat, so what you see there by hand is the
-chat's doing. The program itself is only started by hand.
+`Bench 0.1.0`, with a purpose and the made-up address `bench.example`, so the whole card shows, and with a row in green,
+in yellow and in red. The tool it calls only says it paid. Start it with `dotnet run` from its own folder, where its log
+and its audit record land in a `logs` folder that git ignores. `KeywordModelTests` plays that model and
+that tool on the chat, so what you see there by hand is the chat's doing. The program itself is only started by hand.
 
 The package is proved from outside. `ConsumerChatsInATerminalTests`, in `LouisAgent.Packages.IntegrationTests`, writes
 a console program in a temporary folder that knows only the packed framework and nuget.org. It takes `LouisAgent.Cli`
@@ -716,9 +764,16 @@ If your program sends the console's output somewhere else with `Console.SetOut`,
 terminal when it picks a screen. Your writer then gets the rich screen's colour codes. Set `NO_COLOR` when you want it to
 get plain text.
 
-The screen's words are the chat's own, and your program can't change them. The banner lists the commands for the skills an
-agent makes even in a chat whose toolsets leave skills out. What your program can add is its name, its table and its
-opening.
+A Linux or macOS terminal that shows 24-bit colour but doesn't say so in `COLORTERM` gets the mark in one ink. Set
+`COLORTERM=truecolor` there and it's violet. The chat takes the terminal's word for it, and can't see what it really
+shows.
+
+The card is drawn once, for the window as it was then. Make the window narrower afterwards, and the terminal may break
+its rows.
+
+The screen's words are the chat's own, and your program can't change them. It can't take away the mark or louis-agent's
+row either. `/help` lists the commands for the skills an agent makes even in a chat whose toolsets leave skills out. What
+your program can add is its look, which is its card's own rows and its table, and its opening.
 
 ## Related docs
 

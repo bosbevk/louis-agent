@@ -51,18 +51,43 @@ public class ScreenChoiceTests
     [TestCase("", false)]
     [TestCase("1", true)]
     [TestCase("0", true)]
-    public void NoColour_IsAskedForByAnyValue(string? value, bool isRefused)
+    public void NoColour_IsAskedForByAnyValue(string? value, bool isRefused) =>
+        InATerminal([("NO_COLOR", value)], () =>
+            Assert.That(TerminalFacts.Read(isChat: true).IsColourRefused, Is.EqualTo(isRefused)));
+
+    /// <summary>
+    /// A Windows console shows 24-bit colour whenever it shows any. Anywhere else a terminal says so itself, in a
+    /// setting of its own, and one that doesn't has sixteen.
+    /// </summary>
+    [TestCase("truecolor", true)]
+    [TestCase("24bit", true)]
+    [TestCase("256color", false)]
+    [TestCase(null, false)]
+    public void TrueColour_IsWhatTheTerminalSaysOfItself(string? said, bool isTrue) =>
+        InATerminal([("NO_COLOR", null), ("TERM", "xterm-256color"), ("COLORTERM", said)], () =>
+            Assert.That(RichConsole.FindsTrueColour(new StringWriter()),
+                Is.EqualTo(isTrue || OperatingSystem.IsWindows())));
+
+    /// <summary>A terminal that shows no colour at all shows none of 24 bits either.</summary>
+    [Test]
+    public void WhereNoColourShows_NoTrueColourDoes() =>
+        InATerminal([("NO_COLOR", "1"), ("TERM", "xterm-256color"), ("COLORTERM", "truecolor")], () =>
+            Assert.That(RichConsole.FindsTrueColour(new StringWriter()), Is.False));
+
+    /// <summary>Does this where the terminal's settings are these, and puts back the ones there were.</summary>
+    private static void InATerminal((string Name, string? Value)[] settings, Action check)
     {
-        string? before = Environment.GetEnvironmentVariable("NO_COLOR");
+        var before = settings.Select(setting => (setting.Name, Environment.GetEnvironmentVariable(setting.Name)))
+            .ToArray();
         try
         {
-            Environment.SetEnvironmentVariable("NO_COLOR", value);
+            foreach (var (name, value) in settings) Environment.SetEnvironmentVariable(name, value);
 
-            Assert.That(TerminalFacts.Read(isChat: true).IsColourRefused, Is.EqualTo(isRefused));
+            check();
         }
         finally
         {
-            Environment.SetEnvironmentVariable("NO_COLOR", before);
+            foreach (var (name, value) in before) Environment.SetEnvironmentVariable(name, value);
         }
     }
 }

@@ -19,6 +19,10 @@ next part says.
 
 There is a one-ink version for paper and for anything that can only print one colour: a black disc with a white l.
 
+In a terminal the mark is drawn in blocks, ten cells wide and five rows high: the violet disc with the white l. Where
+the terminal shows no 24-bit colour it is in one ink, the terminal's own text colour with the l left empty and without
+its foot. So on a dark terminal it is a light disc with a dark l. Beside it, it keeps five cells clear.
+
 ## The name, with the mark as its o
 
 The name is `louis-agent`, always lowercase and always with its hyphen. Where there is room, it is written in

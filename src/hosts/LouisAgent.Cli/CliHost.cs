@@ -50,8 +50,8 @@ public static class CliHost
     /// any other character that doesn't show is written as its code.
     /// </param>
     /// <param name="look">
-    /// What a chat opens with: your program's name, and a table of what is working. A single prompt shows none of it,
-    /// and without one the chat opens under its own name.
+    /// What a chat opens with: a card that says who your program is, and a table of what is working. A single prompt
+    /// shows none of it, and without one the chat opens as louis-agent.
     /// </param>
     /// <remarks>
     /// Every line you type is read through <see cref="Console.In"/> as it is when you call this. So a reader of your

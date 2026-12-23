@@ -12,7 +12,8 @@ namespace LouisAgent.Cli.Tests.Terminal;
 /// codes are written out here and never asked of the chat, or a wrong one in the chat would allow itself.
 /// </remarks>
 /// <param name="width">How many cells fit on one row.</param>
-internal sealed class FakeTerminal(int width) : TextWriter
+/// <param name="showsTrueColour">It knows the opening's own colours too, and not only the sixteen.</param>
+internal sealed class FakeTerminal(int width, bool showsTrueColour = false) : TextWriter
 {
     /// <summary>Starts every code.</summary>
     private const char Escape = '\u001B';
@@ -20,12 +21,31 @@ internal sealed class FakeTerminal(int width) : TextWriter
     /// <summary>How far apart a terminal's tab stops stand.</summary>
     private const int TabStop = 8;
 
-    /// <summary>Every code it knows: back to normal, red, green, yellow, cyan and grey.</summary>
-    private static readonly string[] KnownCodes =
-        ["\u001B[0m", "\u001B[31m", "\u001B[32m", "\u001B[33m", "\u001B[36m", "\u001B[90m"];
+    /// <summary>Back to normal.</summary>
+    private const string Normal = "\u001B[0m";
 
-    /// <summary>The rows, the last one still being written.</summary>
-    private readonly List<StringBuilder> _rows = [new()];
+    /// <summary>What every terminal knows: back to normal, reversed, red, green, yellow, cyan and grey.</summary>
+    private static readonly string[] Sixteen =
+        [Normal, "\u001B[7m", "\u001B[31m", "\u001B[32m", "\u001B[33m", "\u001B[36m", "\u001B[90m"];
+
+    /// <summary>
+    /// What one with more colours knows beside those: a violet letter, a violet ground, a white ground, white on
+    /// violet, violet on white, and the terminal's own cyan by its number.
+    /// </summary>
+    private static readonly string[] TrueColours =
+    [
+        "\u001B[38;2;107;77;255m", "\u001B[48;2;107;77;255m", "\u001B[48;2;255;255;255m",
+        "\u001B[38;2;255;255;255;48;2;107;77;255m", "\u001B[38;2;107;77;255;48;2;255;255;255m", "\u001B[38;5;6m"
+    ];
+
+    /// <summary>Every code it knows.</summary>
+    private readonly string[] _known = showsTrueColour ? [.. Sixteen, .. TrueColours] : Sixteen;
+
+    /// <summary>The rows, the last one still being written: each letter, and the colour it was written in.</summary>
+    private readonly List<List<(string Letter, string Colour)>> _rows = [[]];
+
+    /// <summary>The code of the colour it writes in now; none when it is back to normal.</summary>
+    private string _colour = "";
 
     /// <summary>What it was sent and doesn't know, written so it shows.</summary>
     private readonly List<string> _unknown = [];
@@ -37,7 +57,7 @@ internal sealed class FakeTerminal(int width) : TextWriter
     private string _unfinished = "";
 
     /// <summary>It writes in a colour now, so what a person types would show in it too.</summary>
-    public bool IsColoured { get; private set; }
+    public bool IsColoured => _colour.Length > 0;
 
     /// <summary>Raised as each character comes in.</summary>
     public event Action? Writing;
@@ -49,9 +69,12 @@ internal sealed class FakeTerminal(int width) : TextWriter
     public IReadOnlyList<string> UnknownCodes => _unfinished.Length > 0 ? [.. _unknown, Name(_unfinished)] : _unknown;
 
     /// <summary>The rows on the screen, which nobody can read once it was sent a code it doesn't know.</summary>
-    public IReadOnlyList<string> ReadRows() => UnknownCodes.Count > 0
+    public IReadOnlyList<string> ReadRows() => [.. ReadLetters().Select(TextOf)];
+
+    /// <summary>The same rows letter by letter, each with its colour's code, or none in the terminal's own.</summary>
+    public IReadOnlyList<IReadOnlyList<(string Letter, string Colour)>> ReadLetters() => UnknownCodes.Count > 0
         ? throw new InvalidOperationException($"The terminal was sent {string.Join(", ", UnknownCodes)}")
-        : [.. _rows.Select(row => row.ToString())];
+        : [.. _rows.Select(row => row.ToArray())];
 
     /// <summary>Everything noted, in order, each with what stood on the screen by then.</summary>
     public IReadOnlyList<Moment> Moments => _moments;
@@ -77,7 +100,7 @@ internal sealed class FakeTerminal(int width) : TextWriter
                 Read(value);
                 break;
             case "\r" when value is '\n':
-                _rows.Add(new StringBuilder());
+                _rows.Add([]);
                 break;
             case [Escape, ..]:
                 ReadCode($"{held}{value}");
@@ -102,7 +125,7 @@ internal sealed class FakeTerminal(int width) : TextWriter
                 _unfinished = value.ToString();
                 break;
             case '\n':
-                _rows.Add(new StringBuilder());
+                _rows.Add([]);
                 break;
             case '\t':
                 Tab();
@@ -119,24 +142,28 @@ internal sealed class FakeTerminal(int width) : TextWriter
     /// <summary>A known code is done, the start of one waits for the rest, and anything else is unknown.</summary>
     private void ReadCode(string code)
     {
-        if (KnownCodes.Contains(code)) IsColoured = code != KnownCodes[0];
-        else if (KnownCodes.Any(known => known.StartsWith(code, StringComparison.Ordinal))) _unfinished = code;
+        if (_known.Contains(code)) _colour = code == Normal ? "" : code;
+        else if (_known.Any(known => known.StartsWith(code, StringComparison.Ordinal))) _unfinished = code;
         else _unknown.Add(Name(code));
     }
 
     /// <summary>Puts a letter on the row, or on the next one when it doesn't fit.</summary>
     private void Put(Rune letter)
     {
-        if (CountCells(_rows[^1].ToString()) + CountCells(letter) > width) _rows.Add(new StringBuilder());
-        _rows[^1].Append(letter.ToString());
+        if (CountCells(TextOf(_rows[^1])) + CountCells(letter) > width) _rows.Add([]);
+        _rows[^1].Add((letter.ToString(), _colour));
     }
 
     /// <summary>Moves to the next tab stop, or to the row's end.</summary>
     private void Tab()
     {
-        int column = CountCells(_rows[^1].ToString());
-        _rows[^1].Append(' ', Math.Min(TabStop - column % TabStop, width - column));
+        int column = CountCells(TextOf(_rows[^1]));
+        _rows[^1].AddRange(Enumerable.Repeat((" ", _colour), Math.Min(TabStop - column % TabStop, width - column)));
     }
+
+    /// <summary>What a row says, whatever its colours.</summary>
+    private static string TextOf(IEnumerable<(string Letter, string Colour)> row) =>
+        string.Concat(row.Select(letter => letter.Letter));
 
     /// <summary>
     /// A control character, a line or paragraph separator, or one that turns the reading order around. A real terminal

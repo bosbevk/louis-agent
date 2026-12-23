@@ -52,11 +52,9 @@ internal sealed class RichScreen(
     /// <inheritdoc/>
     public void ShowWelcome(CliLook look, string? opening)
     {
-        console.Draw(WelcomeCard.DrawName(look.Name));
+        console.DrawBrand(new WelcomeCard(WelcomeWords.Of(look), console.ShowsTrueColour));
         WriteLine(MessageText.Format(CliUserText.BannerHelp), ScreenColours.Plain);
-        // The commands bring the blank line after them, and the table goes above it.
-        WriteLine(MessageText.Format(CliUserText.BannerCommands).TrimEnd('\n'), ScreenColours.Plain);
-        if (look.Status.Count > 0) console.Draw(WelcomeCard.DrawStatus(look.Status));
+        if (look.Status.Count > 0) console.Draw(StatusTable.Draw(look.Status));
         BreakLine();
         ShowPromptOpening(opening);
     }

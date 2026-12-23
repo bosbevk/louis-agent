@@ -114,8 +114,8 @@ yours.
 
 ### Open under your program's name
 
-After the opening comes a look: your program's name, and a small table of what is working. To pass one to the program
-above, add this line with its other `using` lines:
+After the opening comes a look. It says who your program is, with a small table of what is working. To pass one to the
+program above, add this line with its other `using` lines:
 
 ```csharp
 using LouisAgent.Cli.Looks;
@@ -127,6 +127,9 @@ Make the look before the `try`:
 var look = new CliLook
 {
     Name = "Sums",
+    Version = "1.0.0",
+    Purpose = "Works out your sums.",
+    Address = "sums.example",
     Status = [new CliStatus("Calculator", "ok", CliStatusLevel.Good) { Note = "for your sums" }]
 };
 ```
@@ -137,16 +140,21 @@ Then hand it over in the `RunCliAsync` line:
 await builder.Build().RunCliAsync(args, ["calculator"], "Ask me a sum.", look);
 ```
 
-The chat opens under `Sums`, with the table below its help lines and your opening after that. A terminal with colour puts
-the name in a box. The plain chat writes it as `=== Sums ===`, with the same words in its table. To pass a look and no
+A terminal with colour shows louis-agent's mark with a card beside it: your name and version, your address, what your
+program is for, and the version of louis-agent it runs on. Under them come the chat's help line, your table and then
+your opening. The plain chat writes the same words one under another, under `=== Sums 1.0.0 ===`. To pass a look and no
 opening, name it: `look: look`.
+
+Any of those words can be left out, and a version without a name isn't shown. Keep the purpose short. In a window 80
+cells wide (most letters take one cell), a purpose of up to 59 cells leaves room for the mark, when your name and
+address are no wider. A longer one costs you the mark, and past 76 cells it goes on in a second row.
 
 Each row is a part of your program, a word for how it is doing, and a note if you like. The level is `Neutral` unless you
 say `Good`, `Warning` or `Bad`, and in colour it colours only the word. So pick a word that says it without the colour.
 
-Leave the name blank and the chat opens under its own, and with no rows there is no table. Your texts show as you wrote
-them: a character that doesn't show is written as its code, a line break too, and `[red]` stays five letters. A single
-prompt shows none of it. The chat draws the look once, as it opens. A look goes with a list of toolsets, so
+Leave the name blank and the chat opens as `louis-agent`, and with no rows there is no table. Your texts show as you
+wrote them: a character that doesn't show is written as its code, a line break too, and `[red]` stays five letters. A
+single prompt shows none of it. The chat draws the look once, as it opens. A look goes with a list of toolsets, so
 `RunCliAsync(args)` takes none.
 
 ### Read each line first
@@ -273,7 +281,6 @@ code. A new command needs no code in the CLI either.
 2. Add a member to the `UserCommand` enum, with the name it is typed by (`[WireName]`) and its line in `/help`
    (`[Description]`). Then add its arm to the `switch` in `UserCommands`, with its reply in core's `UserText`. The
    test's expected `/help` text gains the line too.
-3. Add it to the banner's list, `CliUserText.BannerCommands`, so people find it.
 
 ## Test it
 

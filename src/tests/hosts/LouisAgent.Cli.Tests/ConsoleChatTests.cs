@@ -1,6 +1,10 @@
 using System.Runtime.CompilerServices;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Cli.Messages;
+using LouisAgent.Cli.Screens;
+using LouisAgent.Cli.Screens.Plain;
+using LouisAgent.Cli.Screens.Rich;
+using LouisAgent.Cli.Tests.Terminal;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Prompting.Providers;
@@ -103,6 +107,27 @@ public class ConsoleChatTests
             Assert.That(model.Requests, Is.Empty, "the model was asked");
             Assert.That(ledger.Records, Is.Empty);
         });
+    }
+
+    /// <summary>
+    /// The list ends with how to leave this chat and how to stop a reply, on both screens, and then the person is asked
+    /// for their next line with no word about cost between.
+    /// </summary>
+    [TestCase(true, TestName = "Help ends with how to leave: in colour")]
+    [TestCase(false, TestName = "Help ends with how to leave: in plain text")]
+    public async Task Help_EndsWithHowToLeave(bool isRich)
+    {
+        var terminal = new FakeTerminal(80);
+        IChatScreen screen = isRich ? new RichScreen(new RichConsole(terminal, 80)) : new PlainScreen(terminal);
+
+        await new ConsoleChat(Engine(), screen, new StringReader("/help\nexit\n")).RunAsync();
+
+        // The person's own Enter doesn't show here, so the answer starts on the row they were asked on.
+        var help = terminal.ReadRows().SkipWhile(row => !row.StartsWith("- /help:"));
+        Assert.That(help.SkipWhile(row => row.StartsWith("- /")), Is.EqualTo(new[]
+        {
+            "- exit: ends the chat", "- Ctrl+C: stops a reply; with none running, ends the chat", "", "You: "
+        }));
     }
 
     /// <summary>

@@ -10,20 +10,31 @@ namespace LouisAgent.Cli.Messages;
 /// </summary>
 internal enum CliUserText
 {
-    [Description("=== Louis Agent CLI ===")]
-    Banner,
-
     [Description("=== {Name} ===")]
     [Holes(typeof(ProgramBannerHoles))]
     ProgramBanner,
 
-    [Description("Louis Agent CLI")] ChatName,
+    [Description("louis-agent")] FrameworkName,
 
-    [Description("Type 'exit' to quit; Ctrl+C stops a reply; /usage shows this session's tokens and cost;")]
+    [Description("framework.louis-agent.dev")]
+    FrameworkAddress,
+
+    [Description("{Name} {Version}")]
+    [Holes(typeof(NameAndVersionHoles))]
+    NameAndVersion,
+
+    [Description("Runs on {Framework}")]
+    [Holes(typeof(RunsOnHoles))]
+    RunsOn,
+
+    [Description("Type 'exit' to quit; Ctrl+C stops a reply; /help lists the commands")]
     BannerHelp,
 
-    [Description("/skills [<Name>], /approve <Name> <Hash>, /reject <Name> manage the skills the agent makes\n")]
-    BannerCommands,
+    [Description("""
+                 - exit: ends the chat
+                 - Ctrl+C: stops a reply; with none running, ends the chat
+                 """)]
+    WaysToLeave,
 
     [Description("You: ")] YouPrompt,
 

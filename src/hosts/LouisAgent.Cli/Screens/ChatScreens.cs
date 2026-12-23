@@ -22,7 +22,7 @@ internal static class ChatScreens
         // back into the terminal as it was, and the way to the screen after them.
         var errors = facts.IsErrorTerminal ? Console.Error : null;
         var terminal = TerminalSettings.Open(facts.TakesEncoding);
-        var console = new RichConsole(Console.Out);
+        var console = new RichConsole(Console.Out, showsTrueColour: facts.ShowsTrueColour);
         var log = errors is null ? null : ScreenLog.Open(console, errors);
         return new RichScreen(console, terminal, keys: null, log);
     }

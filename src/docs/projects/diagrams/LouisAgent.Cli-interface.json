@@ -18,7 +18,8 @@
         "name": "CliLook",
         "kind": "record, what a chat opens with",
         "members": [
-          "+Name",
+          "+Name, Version",
+          "+Purpose, Address",
           "+Status a CliStatus for each part"
         ]
       },
@@ -107,16 +108,24 @@
         "members": [
           "+Write(text, style)",
           "+Draw(drawing)",
+          "+DrawBrand(drawing) in 24-bit colour",
           "+TryWriteLog(message) now, or once it fits"
         ]
       },
       {
         "id": "card",
         "name": "WelcomeCard",
-        "kind": "static, the box and the table",
+        "kind": "the mark and the card beside it",
         "members": [
-          "+DrawName(name)",
-          "+DrawStatus(status)"
+          "+Render(options, width) what fits"
+        ]
+      },
+      {
+        "id": "table",
+        "name": "StatusTable",
+        "kind": "static, what is working",
+        "members": [
+          "+Draw(parts)"
         ]
       },
       {
@@ -311,8 +320,19 @@
       {
         "from": "rich",
         "to": "card",
+        "kind": "creates",
+        "word": "opens with"
+      },
+      {
+        "from": "rich",
+        "to": "table",
         "kind": "uses",
-        "word": "asks for the drawings"
+        "word": "asks for the table"
+      },
+      {
+        "from": "table",
+        "to": "rows",
+        "kind": "creates"
       },
       {
         "from": "rich",

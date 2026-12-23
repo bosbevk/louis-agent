@@ -101,8 +101,8 @@ public class ScreenLogTests
         terminal.Writing += () =>
         {
             if (isLogging || isAsked || terminal.UnknownCodes.Count > 0) return;
-            // The first box is the name's, the next is the first question's.
-            if (terminal.ReadRows().Count(row => row.StartsWith('╭')) < 3) return;
+            // Only a question's box starts at the edge, since the card stands beside the mark.
+            if (terminal.ReadRows().Count(row => row.StartsWith('╭')) < 2) return;
             isLogging = true;
             // From the writing thread itself, which its own lock doesn't hold up.
             Console.Error.Write("[INFO] while it is drawn\n");

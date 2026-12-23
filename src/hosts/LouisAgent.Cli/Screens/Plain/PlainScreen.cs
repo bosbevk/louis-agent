@@ -26,12 +26,13 @@ internal sealed class PlainScreen(TextWriter? output = null, GreyText? grey = nu
     /// <inheritdoc/>
     public void ShowWelcome(CliLook look, string? opening)
     {
-        _output.WriteLine(BannerOf(look.Name));
+        var words = WelcomeWords.Of(look);
+        var program = new ProgramBannerHoles(words.Title);
+        _output.WriteLine(MessageText.Format(CliUserText.ProgramBanner, program));
+        foreach (string row in words.ListUnderTitle()) _output.WriteLine(row);
         _output.WriteLine(MessageText.Format(CliUserText.BannerHelp));
-        // The commands bring the blank line after them, and the table goes above it.
-        _output.Write(MessageText.Format(CliUserText.BannerCommands).TrimEnd('\n'));
-        foreach (string row in PlainTable.RowsOf(look.Status)) _output.Write($"\n{row}");
-        _output.WriteLine("\n");
+        foreach (string row in PlainTable.RowsOf(look.Status)) _output.WriteLine(row);
+        _output.WriteLine();
         PlainOpening.Write(_output, opening);
     }
 
@@ -86,14 +87,6 @@ internal sealed class PlainScreen(TextWriter? output = null, GreyText? grey = nu
     /// <summary>The plain screen changes nothing that outlasts a line, so it has nothing to put back.</summary>
     public void Dispose()
     {
-    }
-
-    /// <summary>The first line: the program's name, or the chat's own when the program gave none.</summary>
-    private static string BannerOf(string? name)
-    {
-        if (string.IsNullOrWhiteSpace(name)) return MessageText.Format(CliUserText.Banner);
-        var program = new ProgramBannerHoles(VisibleText.Escape(name));
-        return MessageText.Format(CliUserText.ProgramBanner, program);
     }
 
     /// <summary>A tool's status in grey.</summary>

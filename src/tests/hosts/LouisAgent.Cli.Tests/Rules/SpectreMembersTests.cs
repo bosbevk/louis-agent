@@ -67,7 +67,8 @@ public class SpectreMembersTests
         "Panel.set_Padding(Padding?)",
         "Rows..ctor(IRenderable[])",
 
-        // The colours, each by its name and never read from a text.
+        // The colours, each by its name or its three parts and never read from a text.
+        "Color..ctor(Byte, Byte, Byte)",
         "Color.get_Green()",
         "Color.get_Grey()",
         "Color.get_Maroon()",

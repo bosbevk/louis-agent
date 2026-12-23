@@ -136,7 +136,7 @@ internal sealed class ConsoleChat(AgentEngine engine, IChatScreen screen, TextRe
             // The engine's typed commands come from the user only; they never reach the model.
             var usedSoFar = engine.RecordsUsage ? sessionUsage.Records : null;
             if (await engine.HandleUserCommandAsync(userInput, usedSoFar, conversation,
-                    cancellationToken: stopping) is { } commandReply)
+                    MessageText.Format(CliUserText.WaysToLeave), stopping) is { } commandReply)
             {
                 screen.ShowNotice(ChatNotice.CommandReply, commandReply);
                 continue;

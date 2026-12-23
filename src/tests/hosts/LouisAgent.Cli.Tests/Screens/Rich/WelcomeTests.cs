@@ -11,8 +11,8 @@ using LouisAgent.Cli.Tests.Terminal;
 namespace LouisAgent.Cli.Tests.Screens.Rich;
 
 /// <summary>
-/// A chat opens with the program's name and its table of what is working. In colour the name stands in a box; in plain
-/// text the same words stand without one, and a program that gives no look has the screen it always had.
+/// A chat opens with who it is, how to use it and the program's table of what is working. In colour the first stands in
+/// a card beside louis-agent's mark; in plain text the same words stand under each other.
 /// </summary>
 [NonParallelizable]
 public class WelcomeTests
@@ -20,10 +20,19 @@ public class WelcomeTests
     /// <summary>What the program says before the first question.</summary>
     private const string Opening = "Pretend on this Eye: camera.";
 
-    /// <summary>A program's name and three rows, one with nothing more to say.</summary>
+    /// <summary>How to use the chat, the one line above the table.</summary>
+    private const string Help = "Type 'exit' to quit; Ctrl+C stops a reply; /help lists the commands";
+
+    /// <summary>The row that is the framework's own, with the version the chat runs on.</summary>
+    private static readonly string RunsOn = $"Runs on louis-agent {FrameworkVersion.Read()}";
+
+    /// <summary>All a program can give, with three rows, one with nothing more to say.</summary>
     private static readonly CliLook Look = new()
     {
         Name = "Nagwag",
+        Version = "0.1.0",
+        Purpose = "A night watcher being built.",
+        Address = "nagwag.louis-agent.dev",
         Status =
         [
             new CliStatus("Camera", "ok", CliStatusLevel.Good) { Note = "real" },
@@ -32,41 +41,42 @@ public class WelcomeTests
         ]
     };
 
-    /// <summary>How to use the chat, the two lines under its name.</summary>
-    private static readonly string[] Help =
-    [
-        MessageText.Format(CliUserText.BannerHelp), MessageText.Format(CliUserText.BannerCommands).TrimEnd('\n')
-    ];
-
     /// <summary>The table's rows, its columns three spaces apart.</summary>
     private static readonly string[] Table =
     [
         "  Camera       ok     real", "  Gate motor   slow   check the rail", "  Horn         off"
     ];
 
-    /// <summary>The name in a box, how to use the chat, the table, and what the program says.</summary>
+    /// <summary>The card, one line on how to use the chat, the table, and what the program says.</summary>
     [Test]
-    public void InColour_TheNameStandsInABox_AndTheTableUnderTheHelp() =>
-        Assert.That(ShowRich(Look, Opening), Is.EqualTo(new[]
-        {
-            "╭──────────╮",
-            "│ Nagwag   │",
-            "╰──────────╯",
-            Help[0], Help[1],
-            Table[0], Table[1], Table[2],
-            "",
-            Opening,
-            "",
-            ""
-        }));
+    public void InColour_TheHelpAndTheTableStandUnderTheCard()
+    {
+        string[] shown = ShowRich(Look, Opening);
 
-    /// <summary>The plain screen says the same words, and draws nothing.</summary>
+        Assert.Multiple(() =>
+        {
+            Assert.That(shown[3], Does.StartWith("▄███ ████▄     │ Nagwag 0.1.0 "));
+            Assert.That(shown[3], Does.EndWith(" nagwag.louis-agent.dev │"));
+            Assert.That(shown[4], Does.Contain("│ A night watcher being built. "));
+            Assert.That(shown[5], Does.Contain($"│ {RunsOn} ").And.EndsWith(" framework.louis-agent.dev │"));
+            Assert.That(shown[7..], Is.EqualTo(new[]
+            {
+                "", "", Help, Table[0], Table[1], Table[2], "", Opening, "", ""
+            }));
+        });
+    }
+
+    /// <summary>The plain screen says the same words one under another, and draws nothing.</summary>
     [Test]
-    public void InPlainText_TheSameWordsStandWithoutABox() =>
+    public void InPlainText_TheSameWordsStandUnderEachOther() =>
         Assert.That(ShowPlain(Look, Opening), Is.EqualTo(new[]
         {
-            "=== Nagwag ===",
-            Help[0], Help[1],
+            "=== Nagwag 0.1.0 ===",
+            "nagwag.louis-agent.dev",
+            "A night watcher being built.",
+            RunsOn,
+            "framework.louis-agent.dev",
+            Help,
             Table[0], Table[1], Table[2],
             "",
             Opening,
@@ -74,21 +84,29 @@ public class WelcomeTests
             ""
         }));
 
-    /// <summary>A program that gives no name gets the chat's own, and one that gives no rows gets no table.</summary>
+    /// <summary>In plain text too, what a program leaves out has no row.</summary>
+    [Test]
+    public void InPlainText_ANameAlone_StandsWithWhatItRunsOn() =>
+        Assert.That(ShowPlain(new CliLook { Name = "Nagwag" }), Is.EqualTo(new[]
+        {
+            "=== Nagwag ===", RunsOn, "framework.louis-agent.dev", Help, "", ""
+        }));
+
+    /// <summary>A program that gives no name gets louis-agent's, and one that gives no rows gets no table.</summary>
     [TestCase(null)]
     [TestCase("")]
     [TestCase("  \n")]
-    public void WithNoNameAndNoRows_TheChatOpensUnderItsOwnName(string? name)
+    public void WithNoNameAndNoRows_TheChatOpensAsLouisAgent(string? name)
     {
         var look = new CliLook { Name = name };
 
         Assert.Multiple(() =>
         {
-            Assert.That(ShowRich(look), Is.EqualTo(new[]
-            {
-                "╭───────────────────╮", "│ Louis Agent CLI   │", "╰───────────────────╯", Help[0], Help[1], "", ""
-            }));
-            Assert.That(ShowPlain(look), Is.EqualTo(new[] { "=== Louis Agent CLI ===", Help[0], Help[1], "", "" }));
+            string[] rich = ShowRich(look);
+            Assert.That(rich[4], Is.EqualTo("████ █████     │ louis-agent   │"));
+            Assert.That(string.Concat(rich), Does.Not.Contain("Runs on"));
+            Assert.That(rich[7..], Is.EqualTo(new[] { "", "", Help, "", "" }));
+            Assert.That(ShowPlain(look), Is.EqualTo(new[] { "=== louis-agent ===", Help, "", "" }));
         });
     }
 
@@ -98,48 +116,15 @@ public class WelcomeTests
     /// </summary>
     [TestCase("[red]x[/]")]
     [TestCase("[oops")]
-    public void MarkupInAnyText_ShowsAsTyped(string text)
-    {
-        var look = new CliLook
-        {
-            Name = text,
-            Status = [new CliStatus(text, text, CliStatusLevel.Good) { Note = text }]
-        };
-        string row = $"  {text}   {text}   {text}";
-
-        Assert.Multiple(() =>
-        {
-            string[] rich = ShowRich(look, text), plain = ShowPlain(look, text);
-            Assert.That(rich[1], Is.EqualTo($"│ {text}   │"));
-            Assert.That(plain[0], Is.EqualTo($"=== {text} ==="));
-            Assert.That(rich[5..8], Is.EqualTo(new[] { row, "", text }));
-            Assert.That(plain[3..6], Is.EqualTo(new[] { row, "", text }));
-        });
-    }
+    public void MarkupInAnyText_ShowsAsTyped(string text) => ShowsInEveryPlace(text, text);
 
     /// <summary>
     /// A character that doesn't show is its code in every text of the look, on both screens, so a value the program
     /// read from elsewhere can't clear the screen or start a row of its own.
     /// </summary>
     [Test]
-    public void AHiddenCharacterInAnyText_IsItsCode()
-    {
-        const string text = "a\u001B[2J\nb\t\u202Ec", shown = @"a\u001B[2J\nb\t\u202Ec";
-        var look = new CliLook
-        {
-            Name = text,
-            Status = [new CliStatus(text, text) { Note = text }]
-        };
-
-        Assert.Multiple(() =>
-        {
-            string[] rich = ShowRich(look), plain = ShowPlain(look);
-            Assert.That(rich[1], Is.EqualTo($"│ {shown}   │"));
-            Assert.That(plain[0], Is.EqualTo($"=== {shown} ==="));
-            Assert.That(rich[5], Is.EqualTo($"  {shown}   {shown}   {shown}"));
-            Assert.That(plain[3], Is.EqualTo(rich[5]));
-        });
-    }
+    public void AHiddenCharacterInAnyText_IsItsCode() =>
+        ShowsInEveryPlace("a\u001B[2J\nb\t\u202Ec", @"a\u001B[2J\nb\t\u202Ec");
 
     /// <summary>
     /// A name too long for the window goes on inside its box, whose edges stay straight beside letters two cells wide.
@@ -151,11 +136,14 @@ public class WelcomeTests
     {
         string[] box = [.. ShowRich(new CliLook { Name = name }, width: 20).TakeWhile(row => !row.StartsWith("Type"))];
 
+        // The name goes on up to the empty row where the purpose would be.
+        var named = box.Skip(1).TakeWhile(row => row.Trim('│', ' ').Length > 0).ToArray();
         Assert.Multiple(() =>
         {
-            Assert.That(box, Has.Length.GreaterThan(3));
-            Assert.That(box.Select(FakeTerminal.CountCells), Is.All.EqualTo(20).Or.All.EqualTo(19));
-            Assert.That(string.Concat(box[1..^1].Select(row => row[2..^4])).TrimEnd(), Is.EqualTo(name));
+            Assert.That(named, Has.Length.GreaterThan(1));
+            Assert.That(box.Select(FakeTerminal.CountCells), Is.All.EqualTo(20));
+            // A letter two cells wide that didn't fit leaves one more space, and no name here has two in a row.
+            Assert.That(string.Concat(named.Select(row => row[2..^2])).Replace("  ", " ").TrimEnd(), Is.EqualTo(name));
         });
     }
 
@@ -196,22 +184,35 @@ public class WelcomeTests
         Assert.That(output.ToString(), Does.Contain($"  Camera   {word}   real"));
     }
 
-    /// <summary>The look a program gives is what its chat opens with, on whichever screen its terminal gets.</summary>
-    [TestCase(true, "│ Nagwag   │", TestName = "A program's look: in colour")]
-    [TestCase(false, "=== Nagwag ===", TestName = "A program's look: in plain text")]
-    public async Task AProgramsLook_OpensItsChat(bool isRich, string name)
+    /// <summary>
+    /// The look a program gives is what its chat opens with, on whichever screen its terminal gets, and the mark is in
+    /// violet only where the terminal shows it.
+    /// </summary>
+    [TestCase(true, true, "│ Nagwag 0.1.0 ", TestName = "A program's look: in 24-bit colour")]
+    [TestCase(true, false, "│ Nagwag 0.1.0 ", TestName = "A program's look: in sixteen colours")]
+    [TestCase(false, false, "=== Nagwag 0.1.0 ===", TestName = "A program's look: in plain text")]
+    public async Task AProgramsLook_OpensItsChat(bool isRich, bool inTrueColour, string name)
     {
         var program = new TerminalProgram("exit");
-        var facts = Terminals.Rich with { ShowsColour = isRich };
+        var facts = Terminals.Rich with
+        {
+            ShowsColour = isRich,
+            ShowsTrueColour = inTrueColour
+        };
 
         await program.RunAsync(host =>
             CliHost.RunCliAsync(host, [], [TestToolset.Web.Wire()], Opening, Look, facts));
 
-        string shown = program.Output.Replace("\u001B[36m", "").Replace("\u001B[0m", "");
-        Assert.That(shown, Does.Contain(name).And.Contain("  Camera ").And.Contain(Opening));
+        string shown = program.Output;
+        foreach (string code in new[] { "\u001B[38;5;6m", "\u001B[36m", "\u001B[0m" }) shown = shown.Replace(code, "");
+        Assert.Multiple(() =>
+        {
+            Assert.That(shown, Does.Contain(name).And.Contain("  Camera ").And.Contain(Opening));
+            Assert.That(shown.Contains("\u001B[48;2;107;77;255m"), Is.EqualTo(inTrueColour));
+        });
     }
 
-    /// <summary>A script reads a single question's reply, so neither the name nor the table is shown.</summary>
+    /// <summary>A script reads a single question's reply, so nothing of the look is shown.</summary>
     [Test]
     public async Task ASinglePrompt_ShowsNoneOfTheLook()
     {
@@ -223,6 +224,32 @@ public class WelcomeTests
         {
             Assert.That(program.Output.Trim(), Is.EqualTo(TerminalProgram.Answer));
             Assert.That(program.Errors, Does.Contain(Opening).And.Not.Contain("Nagwag").And.Not.Contain("Camera"));
+        });
+    }
+
+    /// <summary>
+    /// Checks that a text given in every place of the look is there in each, on both screens, written as this.
+    /// </summary>
+    private static void ShowsInEveryPlace(string text, string shown)
+    {
+        var look = new CliLook
+        {
+            Name = text,
+            Version = text,
+            Purpose = text,
+            Address = text,
+            Status = [new CliStatus(text, text, CliStatusLevel.Good) { Note = text }]
+        };
+        string row = $"  {shown}   {shown}   {shown}";
+
+        Assert.Multiple(() =>
+        {
+            string[] rich = ShowRich(look), plain = ShowPlain(look);
+            Assert.That(rich[3], Does.Contain($"│ {shown} {shown} ").And.EndsWith($" {shown} │"));
+            Assert.That(rich[4], Does.Contain($"│ {shown} ").And.EndsWith("  │"));
+            Assert.That(rich[10], Is.EqualTo(row));
+            Assert.That(plain[..3], Is.EqualTo(new[] { $"=== {shown} {shown} ===", shown, shown }));
+            Assert.That(plain[6], Is.EqualTo(row));
         });
     }
 

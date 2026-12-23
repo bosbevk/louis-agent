@@ -20,6 +20,9 @@ internal sealed record TerminalFacts
     /// <summary>The terminal shows colour.</summary>
     public required bool ShowsColour { get; init; }
 
+    /// <summary>The terminal shows any colour in 24 bits, not only the sixteen it has shades of its own for.</summary>
+    public required bool ShowsTrueColour { get; init; }
+
     /// <summary>The person asked every program for no colour.</summary>
     public required bool IsColourRefused { get; init; }
 
@@ -45,6 +48,7 @@ internal sealed record TerminalFacts
             IsOutputTerminal = !Console.IsOutputRedirected,
             IsErrorTerminal = !Console.IsErrorRedirected,
             ShowsColour = RichConsole.FindsColour(Console.Out),
+            ShowsTrueColour = RichConsole.FindsTrueColour(Console.Out),
             IsColourRefused = AsksForNoColour(),
             TakesEncoding = OperatingSystem.IsWindows()
         };
