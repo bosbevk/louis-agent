@@ -51,13 +51,11 @@ public static class AgentHost
     public static AgentEngine BuildToolHost(AgentCatalog catalog, CoreSettings settings, HostServices? services = null)
     {
         var agent = settings.Agent;
-        var telemetry = (services ?? HostServices.None).TelemetryOrNone;
-        AgentLogging.Configure(agent.LogDirectory, agent.LogContent, telemetry.AddSinks);
-        telemetry.Start(settings.Limits.Host);
+        var host = services ?? HostServices.None;
+        StartLogging(settings, host);
         SkillFileSource.Use(catalog.Prompts);
         agent.DefaultVoice ??= catalog.DefaultVoice;
         RoleFiles.Check(agent, agent.DefaultVoice);
-        var host = services ?? HostServices.None;
         var defaults =
             new AgentEngineParts(settings.Limits)
             {
@@ -89,11 +87,21 @@ public static class AgentHost
     public static AgentHostContext Build(Func<ToolModels, AgentCatalog> catalogFor, HostServices services,
         CoreSettings settings, ILlmClientFactory? clientFactory = null)
     {
+        StartLogging(settings, services);
+        return Build(settings, clientFactory ?? services.ClientFactory(), catalogFor, services);
+    }
+
+    /// <summary>
+    /// Sets the logging up from the host's finished settings, what the console shows among them, then starts what the
+    /// host does with telemetry.
+    /// </summary>
+    private static void StartLogging(CoreSettings settings, HostServices services)
+    {
         var agent = settings.Agent;
         var telemetry = services.TelemetryOrNone;
+        AgentLogging.ShowOnConsole(agent.ConsoleLog);
         AgentLogging.Configure(agent.LogDirectory, agent.LogContent, telemetry.AddSinks);
         telemetry.Start(settings.Limits.Host);
-        return Build(settings, clientFactory ?? services.ClientFactory(), catalogFor, services);
     }
 
     /// <summary>

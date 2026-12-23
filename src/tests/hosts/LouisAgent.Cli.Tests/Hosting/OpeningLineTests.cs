@@ -12,7 +12,7 @@ namespace LouisAgent.Cli.Tests.Hosting;
 public class OpeningLineTests
 {
     /// <summary>What the program says.</summary>
-    private const string Opening = "Pretend on this Eye: camera.";
+    private const string Opening = "Made up on this computer: the numbers.";
 
     /// <summary>The toolset these programs name.</summary>
     private static readonly string Web = TestToolset.Web.Wire();
@@ -35,7 +35,7 @@ public class OpeningLineTests
         Assert.Multiple(() =>
         {
             Assert.That(beforeTheFirstPrompt, Does.Contain("Toolsets web:"), "the start's log is on the screen");
-            Assert.That(beforeTheFirstPrompt, Does.Contain(MessageText.Format(CliUserText.BannerCommands)));
+            Assert.That(beforeTheFirstPrompt, Does.Contain(MessageText.Format(CliUserText.BannerHelp)));
             Assert.That(beforeTheFirstPrompt.TrimEnd(), Does.EndWith(Opening));
             Assert.That(program.Screen.Split(Opening), Has.Length.EqualTo(2), "said once");
         });
@@ -61,7 +61,7 @@ public class OpeningLineTests
         });
     }
 
-    /// <summary>With no opening, or a blank one, the banner is followed by the prompt as it always was.</summary>
+    /// <summary>With no opening, or a blank one, the banner is followed by the prompt.</summary>
     [TestCase(null)]
     [TestCase("")]
     [TestCase(" \n")]
@@ -74,9 +74,9 @@ public class OpeningLineTests
         Assert.That(program.Output, Is.EqualTo(BannerAnd(Prompt)));
     }
 
-    /// <summary>A program that names nothing has the same screen as ever.</summary>
+    /// <summary>A program that names nothing opens as louis-agent, with how to use the chat.</summary>
     [Test]
-    public async Task WithNothingNamed_TheScreenIsAsItWas()
+    public async Task WithNothingNamed_TheChatOpensAsLouisAgent()
     {
         var program = new TerminalProgram("exit");
 
@@ -118,10 +118,10 @@ public class OpeningLineTests
         Assert.That(program.Output, Is.EqualTo(BannerAnd($"{string.Join(Environment.NewLine, shown)}{Prompt}")));
     }
 
-    /// <summary>The banner, and what comes after it.</summary>
-    private static string BannerAnd(string rest)
-    {
-        CliUserText[] banner = [CliUserText.Banner, CliUserText.BannerHelp, CliUserText.BannerCommands];
-        return $"{string.Concat(banner.Select(line => $"{MessageText.Format(line)}{Environment.NewLine}"))}{rest}";
-    }
+    /// <summary>The banner with a blank line under it, and what comes after that.</summary>
+    private static string BannerAnd(string rest) => string.Join(Environment.NewLine,
+        "=== louis-agent ===",
+        "Type 'exit' to quit; Ctrl+C stops a reply; /help lists the commands",
+        "",
+        rest);
 }

@@ -3,6 +3,7 @@ using LouisAgent.Abstractions.Settings;
 using LouisAgent.Abstractions.Tools.Scripts;
 using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Config.ToolSearch;
+using LouisAgent.Core.Logging;
 using LouisAgent.Core.Web.Abstractions.Choices;
 
 namespace LouisAgent.Core.Config;
@@ -78,6 +79,11 @@ public sealed class AgentOptions
 
     /// <summary>hashed (the default) or full: what the log lines show of the values they were given.</summary>
     public LogContentMode LogContent { get; set; }
+
+    /// <summary>
+    /// all (the default) or warnings: which log lines are on the console. The run's log file has them all.
+    /// </summary>
+    public ConsoleLogMode ConsoleLog { get; set; }
 
     /// <summary>Where the saved web pages live, private and never served; none keeps no recordings.</summary>
     public string? ReplayDirectory

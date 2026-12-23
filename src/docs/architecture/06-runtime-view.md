@@ -153,7 +153,7 @@ the model checks before it does the same thing again.
 |---|---|---|---|
 | Rider (ACP) | `agent_thought_chunk` | `agent_message_chunk` | `tool_call` → `tool_call_update` (completed / failed) |
 | HTTP API / web app | `thinking_delta` block | `text_delta` block | `tool_use` block, then `tool_result` block |
-| CLI | grey text | text | `  > Name args` then `    done:` / `failed:` |
+| CLI | text, grey unless you ask for no colour | text | `  > Name args` then `    done:` / `failed:` / `refused:` / `not run:` / `may have run:` |
 
 ## Example
 
@@ -178,8 +178,8 @@ continue in smaller pieces (up to 3 times when streaming).
 
 ## Debugging
 
-Every call is logged to stderr and, when `Agent:LogDirectory` is set (it is in Docker), to a file per run,
-`agent-{host}-{time}-{process}.log`:
+Every call is logged to stderr, unless `Agent:ConsoleLog` is `warnings`, and, when `Agent:LogDirectory` is set (it is
+in Docker), to a file per run, `agent-{host}-{time}-{process}.log`:
 
 ```
 [TOOL] -> GetLog({"count":1})

@@ -85,11 +85,11 @@ internal static class TurnStream
             // The drafts already waiting, so the turn's end tells the chat only of a skill this turn made.
             var waitingBefore = session.Conversation.DraftsAwaitingDecision.ToHashSet(StringComparer.Ordinal);
 
-            // /tools, /approve, /reject and /usage are answered directly, never by the model (so they have no usage).
+            // The engine's typed commands are answered directly, never by the model (so they have no usage).
             // They are the operator's: a site visitor's chat sends them to the model as words.
             if (input.Prompt is { } prompt && !session.FromAVisitor &&
                 await engine.HandleUserCommandAsync(prompt, engine.RecordsUsage ? session.Usage.Records : null,
-                    session.Conversation, turn.Token) is { } commandReply)
+                    session.Conversation, cancellationToken: turn.Token) is { } commandReply)
             {
                 foreach (var item in stream.Text(commandReply)) yield return item;
                 foreach (var item in stream.Stop("end_turn", null)) yield return item;

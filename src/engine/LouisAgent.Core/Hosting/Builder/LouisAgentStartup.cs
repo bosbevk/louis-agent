@@ -1,3 +1,4 @@
+using LouisAgent.Choices;
 using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Settings;
@@ -40,6 +41,9 @@ public static class LouisAgentStartup
     internal static IHostApplicationBuilder AddLouisAgent(this IHostApplicationBuilder builder,
         Action<LouisAgentBuilder> build, Func<AgentCatalog, HostServices, CoreSettings, AgentHostContext> buildContext)
     {
+        // Before anything is composed, since a part may log as it is.
+        AgentLogging.ShowOnConsole(ReadConsoleLog(builder.Configuration));
+
         // Core's settings from the host's configuration, checked when the host starts.
         CoreSettingsBinding.Add(builder.Services);
 
@@ -63,5 +67,16 @@ public static class LouisAgentStartup
         builder.Logging.ClearProviders();
         builder.Logging.AddProvider(AgentLogging.CreateHostProvider());
         return builder;
+    }
+
+    /// <summary>
+    /// What the console shows until the settings are bound: every line when the setting is missing or isn't a word it
+    /// knows, which the settings' own check stops the start for.
+    /// </summary>
+    private static ConsoleLogMode ReadConsoleLog(IConfiguration configuration)
+    {
+        const string key = $"{CoreSettingsBinding.AgentSection}:{nameof(AgentOptions.ConsoleLog)}";
+        SettingChoice.TryParse(configuration[key], out ConsoleLogMode? chosen);
+        return chosen ?? ConsoleLogMode.All;
     }
 }

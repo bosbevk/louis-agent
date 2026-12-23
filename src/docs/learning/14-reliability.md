@@ -1,8 +1,8 @@
-# 14 · Reliability: what F8, F172 and F188 taught
+# 14 · Reliability: what F8, F172, F188 and CL72 taught
 
 > **Skill:** #14 in the [goal](../GOAL.md)'s map, with #5 (structured outputs) and #18 (testing and shipping) for
 > F172 · **Stages:** F8 *Reliability* (2026-11-27), F172 *What we are building, and what just landed* (2026-11-30),
-> F188 *A loader a page shows while it waits* (2026-12-01) ·
+> F188 *A loader a page shows while it waits* (2026-12-01), CL72 *A fancy terminal chat* (2026-12-23) ·
 > **Written by** Claude, for Louis to read · **Next:** F180, a second model that takes over when the first keeps
 > failing
 
@@ -11,8 +11,9 @@
 What this answers: how the agent rides out a provider's busy moment without ever saying an answer twice, why an
 account limit is treated as the opposite of a busy moment, and what a free probe saved us from building. Then, from
 F172, how a page that reads a slow outside source with a small limit stays up when that source says no, and why
-counting the calls changed the design. Last, from F188, what a page shows while it waits, and how that wait is told
-to someone who can't see it.
+counting the calls changed the design. From F188, what a page shows while it waits, and how that wait is told to
+someone who can't see it. Last, from CL72, how a reply, your keyboard, a stop, the log and a sign that turns while you
+wait share one terminal, and none of them breaks another.
 
 ## F8: a busy moment retried, an account limit said plainly (2026-11-27)
 
@@ -180,6 +181,119 @@ locally.
 Concept: *14 Reliability*, from the visitor's side: a slow answer is part of how a page behaves, so the wait gets a
 designed state of its own, told to every visitor the way they can take it in, and it never moves for longer than
 someone can bear.
+
+## CL72: one terminal, and everyone who wants it (2026-12-23)
+
+The chat in the terminal got a new look, and
+[16 · Human in the loop](16-human-in-the-loop.md#cl72-a-chat-that-shows-what-you-are-answering-2026-12-23) tells what you
+see and why. This part is about what goes on behind it. There is one terminal, and several things want it at the same
+moment. The reply writes to it. You type on it. Ctrl+C comes in whenever you press it, on a thread of its own. The
+agent's log can write a line from any thread at any time. And while you wait, a small sign turns on it.
+
+**What you borrow, you give back on every way out.** The rich chat changes your terminal while it's open: its colour,
+and in a Windows console also its mode and the encoding of its output. Putting that back at the end of the chat is easy.
+The trap is the one exit that skips the end. Ctrl+C at `You:` ends the program before the usual clean-up runs, so the
+Ctrl+C handler closes the screen itself. That means the screen can be closed twice, and closing it twice does no harm.
+
+**Two events, and one of them came first.** What if you press Ctrl+C just as a reply ends? The handler took hold of the
+thing that stops the reply, the reply ended and let that thing go, and then the handler used it. .NET answers that with
+[an exception](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtokensource.cancel), and an exception
+inside a Ctrl+C handler ended the whole program. You'd see it once in a long while and never when you looked for it.
+
+The cure isn't to catch the exception. It's to decide which of the two came first. A small object now stands for the
+running reply, and a stop and the end each take its lock for a moment. If the stop came first, you read `[stopped]`, even
+when the last word is already there. If the end came first, the stop says it stopped nothing, and the chat acts on that.
+The same page of .NET's docs says that whatever listens for a stop runs inside the call that asks for it. So the stop is
+handed to another thread, and the handler never waits for the chat. The chat lets the reply go only once every listener
+was told.
+
+The handler had a second fault: the chat never took it off. .NET keeps one list of them for the whole program, so a
+second chat in the same program would have shared the key with the first. Now each chat takes its own off as it ends.
+
+**A log that waits, and nobody who waits for it.** A log line used to land wherever the cursor was: in the middle of a
+word, inside a question's box, or on the row you were typing on. Now it waits for a row of its own. In an answer that is
+the end of the row, at a question it's under your answer, and at `You:` it's under your message.
+
+There were two easier ways, and each breaks something worse. You could make whoever logs wait. But a question can stand
+open all night, and then every thread that logs stands still with it. Or you could show the log at once and draw the
+question again under it. Then the same payment stands on the screen twice and reads like two. So a log call puts its
+message in a queue and goes on. At most it waits for a write that is going on at that moment, never for you.
+
+A queue that only grows is a slow leak, so this one holds 100,000 characters, about a thousand lines. Past that the
+oldest messages go, each one whole, and the first line you then see says how many are missing. .NET has the same choice
+for its own queues, [`DropOldest`](https://learn.microsoft.com/dotnet/api/system.threading.channels.boundedchannelfullmode).
+The newest lines are the ones that say how things stand now.
+
+It has a cost you should know. You can answer a question without knowing that an error came in while you read it. If the
+program is killed while lines wait, the screen never gets them. With `Agent:LogDirectory` set, the run's log file has
+every line, and that is the place to look.
+
+**A sign that it's busy, and nothing of it left behind.** A model can take a while before its first word, and a tool can
+run for minutes. Without a sign you can't tell a chat that is busy from one that hangs. So in the rich chat a small sign
+turns on the row where the next words will come:
+
+```text
+  > RunTests
+⠹ Running RunTests
+```
+
+It says `Thinking` while the model works, and names the tool that runs, or counts them: `Running 2 tools`. A call you
+said no to is never said to run. The sign comes only after 300 milliseconds, so a quick reply never flickers, and then
+it changes about ten times a second. It turns only on a free row. When the model stops halfway through a line, that row
+has words on it, and nothing turns.
+
+Drawing the sign is the easy half. The hard half is its end. A timer draws each picture, on a thread of its own. If it
+goes off just as the reply's next words arrive, its picture could land on top of them. So each wait is a small object
+that lives exactly as long as the wait, and C#'s `await using` lets it go on every way out: the next piece of the reply,
+a stop or an error. Letting go stops the timer, waits for a picture that is already on its way, and only then blanks the
+row. .NET's timer has a call for that, which
+[completes once all its work has ceased](https://learn.microsoft.com/dotnet/api/system.threading.timer.disposeasync).
+By the time you are asked a question, the wait before it has ended, so no timer runs beside it.
+
+The sign and the log share one lock, so neither can write through the other. A log message blanks the sign's row, stands
+there whole, and the sign goes on under it. The drawing library has a spinner of its own, but its docs say it
+[isn't thread safe](https://spectreconsole.net/console/live/status), and here the log writes from any thread. So the
+chat takes only the pictures from the library and does the turning itself.
+
+**What didn't work at first.** Asking a question can change the thing you ask about. The drawing library finds out
+whether a Windows console shows colour by switching colour codes on, and that switched on something else too: a new line
+went down but not back to the left edge. The text ran down the screen like a staircase. So the chat remembers the
+console's mode, sets what it needs itself, and puts the old mode back.
+
+The second surprise was about order. A writer in .NET keeps the encoding it was made with. If the chat took the log's
+writer after the switch to UTF-8, `café` came out as rubbish once the terminal was back in its old encoding. So the chat
+takes that writer before the switch, and the one it draws with after it.
+
+The sign had three surprises of its own. The first was in the tests. .NET's fake clock, the one a test moves by hand,
+doesn't wait for a timer that is just going off. On that clock a picture drawn too late could never show, so the test
+would have passed whatever the code did. The tests now have a clock of their own that does wait. A test tool that is
+kinder than the real thing hides the very fault you look for.
+
+The second was about the order of two small steps. The chat first forgot that a sign stood there and then blanked its
+row. When that write failed, nobody knew there was a row to blank, and you read `⠋ ThinkingAll done.` Now it forgets the
+sign last, so the next write tries again. The third was a window only two cells wide. The sign filled its row to the last
+cell, and a full row starts the next one, while only one row is ever blanked. So the last cell stays free, and with no
+room for a word nothing is drawn.
+
+**What was measured, and what wasn't.** The tests never sleep and hope. They make the two things meet: one starts a log
+call from inside a write, and another logs two thousand messages while a question stands open. Whoever logs goes on at
+once, and the question stays the last thing on the screen. A stop and the end of a reply are played in both orders.
+
+One test leans on numbers instead. The sign's timer, the log, a reply and a closing screen all work at the same moment,
+300 rounds long. No round locked up, mixed two rows or left a timer behind. The sign was also looked at on Linux, and in
+a window made narrower while it turned, in a stand-in terminal, and it left nothing behind. Windows Terminal itself
+wasn't resized.
+
+Ctrl+C was tried at a question too, and it ran none of the calls. A test that played the key while the read still waited
+passed, but on Windows a real key ended the read first, and the program ended. Only trying it by hand showed that. So the
+chat now waits up to a second for the stop, and on Windows you read `[stopped]` at once and the chat goes on. On Linux,
+and with an event a program sends instead of a key, the read keeps waiting, so `[stopped]` comes only after one more
+Enter. At `You:` such an event ended the program, and the console had its old encoding back. No eval measures any of
+this.
+
+Concept: *14 Reliability*, for a program where several things happen at once. Decide which of two events came first
+instead of hoping they never meet. Give back what you borrowed on every way out. And let nothing in the background wait
+for a person.
 
 ---
 [Docs index](../README.md) · [Learning](README.md) · [Goal](../GOAL.md)

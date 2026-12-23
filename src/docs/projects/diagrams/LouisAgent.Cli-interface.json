@@ -1,7 +1,7 @@
 {
   "kind": "classes",
   "title": "LouisAgent.Cli: the interface design",
-  "caption": "Its main types: the run your program calls on the host it built, the chat that reads a line and streams the engine's answer, the writer all of that is printed through, and the question it puts to you about a call that waits.",
+  "caption": "Its main types: the run your program calls on the host it built, the look it may hand over, the chat that decides what happens, the two screens it can tell and the one that picks between them, the writer their text goes through, the question about a call that waits with its box and the keys typed before it, the sign that turns while you wait, the log that finds its own place on the screen, what became of each call, and the line you see of its answer.",
   "classes": {
     "types": [
       {
@@ -10,7 +10,17 @@
         "kind": "static, what your program calls",
         "members": [
           "+RunCliAsync(this IHost, args)",
-          "+RunCliAsync(this IHost, args, toolsets, opening?)"
+          "+RunCliAsync(this IHost, args, toolsets, opening?, look?)"
+        ]
+      },
+      {
+        "id": "look",
+        "name": "CliLook",
+        "kind": "record, what a chat opens with",
+        "members": [
+          "+Name, Version",
+          "+Purpose, Address",
+          "+Status a CliStatus for each part"
         ]
       },
       {
@@ -19,6 +29,7 @@
         "kind": "one per run",
         "members": [
           "+Opening",
+          "+Look",
           "+RunAsync()",
           "+RunSinglePromptAsync(input)"
         ]
@@ -28,8 +39,140 @@
         "name": "ConsoleAsk",
         "kind": "the calls put to you",
         "members": [
-          "+AskEach(requests) answers, all or none",
+          "+AskEachAsync(requests) answers, all or none",
           "+Ask(request) one answer, or none"
+        ]
+      },
+      {
+        "id": "printer",
+        "name": "TurnPrinter",
+        "kind": "one reply, piece by piece",
+        "members": [
+          "+PrintAsync(turn) the calls that wait"
+        ]
+      },
+      {
+        "id": "states",
+        "name": "CallStates",
+        "kind": "what became of each call",
+        "members": [
+          "+MarkNotRun(asked)",
+          "+Running the tools at work now",
+          "+MarkAnswered(asked, answers)",
+          "+End(result) how the call ended"
+        ]
+      },
+      {
+        "id": "shown",
+        "name": "ShownAnswer",
+        "kind": "static, the line you see of an answer",
+        "members": [
+          "+ReadLineOf(answer) outside text after its label"
+        ]
+      },
+      {
+        "id": "screen",
+        "name": "IChatScreen",
+        "kind": "interface, what a screen is told",
+        "members": [
+          "+ShowWelcome(look, opening)",
+          "+ShowAnswer(text)",
+          "+ShowQuestion(call)",
+          "+ShowWaiting(running) until let go",
+          "and the other moments"
+        ]
+      },
+      {
+        "id": "plain",
+        "name": "PlainScreen",
+        "kind": "plain text and one grey"
+      },
+      {
+        "id": "screens",
+        "name": "ChatScreens",
+        "kind": "static, picks the screen once",
+        "members": [
+          "+Open(facts) rich where it fits"
+        ]
+      },
+      {
+        "id": "rich",
+        "name": "RichScreen",
+        "kind": "the chat in colour",
+        "members": [
+          "+Dispose() the terminal as it was"
+        ]
+      },
+      {
+        "id": "console",
+        "name": "RichConsole",
+        "kind": "the guard around Spectre",
+        "members": [
+          "+Write(text, style)",
+          "+Draw(drawing)",
+          "+DrawBrand(drawing) in 24-bit colour",
+          "+TryWriteLog(message) now, or once it fits",
+          "+TryShowWaiting(picture, words)"
+        ]
+      },
+      {
+        "id": "waiting",
+        "name": "WaitingLine",
+        "kind": "the sign that turns, for one wait",
+        "members": [
+          "+Start(console, running, clock)",
+          "+DisposeAsync() its row blank again"
+        ]
+      },
+      {
+        "id": "card",
+        "name": "WelcomeCard",
+        "kind": "the mark and the card beside it",
+        "members": [
+          "+Render(options, width) what fits"
+        ]
+      },
+      {
+        "id": "table",
+        "name": "StatusTable",
+        "kind": "static, what is working",
+        "members": [
+          "+Draw(parts)"
+        ]
+      },
+      {
+        "id": "question",
+        "name": "QuestionBox",
+        "kind": "static, a call that waits",
+        "members": [
+          "+DrawCall(call) whole, in its box",
+          "+OfferAnswers(tool, cells) the line under it"
+        ]
+      },
+      {
+        "id": "early",
+        "name": "EarlyKeys",
+        "kind": "typed before the question",
+        "members": [
+          "+ThrowAway()"
+        ]
+      },
+      {
+        "id": "rows",
+        "name": "CellRows",
+        "kind": "a text in rows, nothing lost",
+        "members": [
+          "+Cut(text, cells)",
+          "+CutFurtherIn(text, cells) for outside text"
+        ]
+      },
+      {
+        "id": "log",
+        "name": "ScreenLog",
+        "kind": "in the place of stderr",
+        "members": [
+          "+Write(text) a piece of a message",
+          "+GiveBack() stderr as it was"
         ]
       },
       {
@@ -107,9 +250,153 @@
       },
       {
         "from": "chat",
+        "to": "printer",
+        "kind": "creates",
+        "word": "a reply"
+      },
+      {
+        "from": "chat",
+        "to": "screen",
+        "kind": "holds",
+        "word": "tells"
+      },
+      {
+        "from": "chat",
+        "to": "states",
+        "kind": "holds",
+        "word": "marks the answers"
+      },
+      {
+        "from": "printer",
+        "to": "states",
+        "kind": "holds",
+        "word": "asks how it ended"
+      },
+      {
+        "from": "printer",
+        "to": "shown",
+        "kind": "uses",
+        "word": "asks for the line"
+      },
+      {
+        "from": "printer",
+        "to": "screen",
+        "kind": "uses"
+      },
+      {
+        "from": "plain",
+        "to": "screen",
+        "kind": "implements"
+      },
+      {
+        "from": "plain",
         "to": "writer",
         "kind": "holds",
         "word": "prints through"
+      },
+      {
+        "from": "host",
+        "to": "screens",
+        "kind": "uses",
+        "word": "asks for a screen"
+      },
+      {
+        "from": "screens",
+        "to": "screen",
+        "kind": "creates",
+        "word": "one of the two"
+      },
+      {
+        "from": "rich",
+        "to": "screen",
+        "kind": "implements"
+      },
+      {
+        "from": "rich",
+        "to": "console",
+        "kind": "holds",
+        "word": "writes through"
+      },
+      {
+        "from": "screens",
+        "to": "log",
+        "kind": "creates",
+        "word": "when stderr is the terminal"
+      },
+      {
+        "from": "chat",
+        "to": "look",
+        "kind": "holds",
+        "word": "opens with"
+      },
+      {
+        "from": "rich",
+        "to": "card",
+        "kind": "creates",
+        "word": "opens with"
+      },
+      {
+        "from": "rich",
+        "to": "table",
+        "kind": "uses",
+        "word": "asks for the table"
+      },
+      {
+        "from": "table",
+        "to": "rows",
+        "kind": "creates"
+      },
+      {
+        "from": "rich",
+        "to": "rows",
+        "kind": "uses",
+        "word": "cuts a long status"
+      },
+      {
+        "from": "card",
+        "to": "rows",
+        "kind": "creates"
+      },
+      {
+        "from": "rich",
+        "to": "question",
+        "kind": "uses",
+        "word": "asks for the box"
+      },
+      {
+        "from": "rich",
+        "to": "early",
+        "kind": "holds",
+        "word": "empties at a question"
+      },
+      {
+        "from": "rich",
+        "to": "waiting",
+        "kind": "creates",
+        "word": "one for each wait"
+      },
+      {
+        "from": "waiting",
+        "to": "console",
+        "kind": "holds",
+        "word": "draws on"
+      },
+      {
+        "from": "question",
+        "to": "rows",
+        "kind": "creates"
+      },
+      {
+        "from": "console",
+        "to": "writer",
+        "kind": "holds",
+        "word": "text goes through"
+      },
+      {
+        "from": "log",
+        "to": "console",
+        "kind": "holds",
+        "word": "hands on each message"
       },
       {
         "from": "chat",

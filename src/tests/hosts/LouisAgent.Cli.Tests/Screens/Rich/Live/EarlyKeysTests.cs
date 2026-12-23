@@ -1,0 +1,273 @@
+using LouisAgent.Cli.Screens.Rich;
+using LouisAgent.Cli.Screens.Rich.Live;
+using LouisAgent.Cli.Tests.Paying;
+using LouisAgent.Cli.Tests.Terminal;
+using LouisAgent.Core.Agent;
+using LouisAgent.Core.Agent.Approvals;
+using LouisAgent.Core.Config.Limits;
+using LouisAgent.Core.Prompting.Providers;
+using Microsoft.Extensions.AI;
+using Microsoft.Extensions.Time.Testing;
+
+namespace LouisAgent.Cli.Tests.Screens.Rich.Live;
+
+/// <summary>
+/// On the rich screen only what is typed after a question stands there answers it. What was typed before is gone, and
+/// where no question comes it is the next message, as ever.
+/// </summary>
+public class EarlyKeysTests
+{
+    /// <summary>What the model says once it is done.</summary>
+    private const string Done = "All done.";
+
+    /// <summary>
+    /// Whatever was typed before the question, a yes, a pasted text or half a line, the call waits for what is typed
+    /// after it.
+    /// </summary>
+    [TestCase("y\n", "n\n", TestName = "Early: a yes, and then a no")]
+    [TestCase("a\n", "n\n", TestName = "Early: a yes for the chat, and then a no")]
+    [TestCase("y", "\n", TestName = "Early: a y with no Enter, and then Enter alone")]
+    [TestCase("look at this\ny\ny\n", "n\n", TestName = "Early: a pasted text with a yes in it")]
+    [TestCase("\n", "n\n", TestName = "Early: Enter alone, and then a no")]
+    public async Task AYTypedBeforeTheQuestion_AnswersNothing(string early, string answer)
+    {
+        var tools = new PayTools();
+        var terminal = new FakeTerminal(80);
+        var keyboard = new FakeKeyboard(terminal, "pay\n", answer, "exit\n");
+
+        await ChatAsync(terminal, keyboard, keyboard, tools, WhileTyping(keyboard, early, Pay(5)), Says(Done));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(tools.Paid, Is.Empty);
+            Assert.That(terminal.Moments.Count(IsKeyThrownAway), Is.EqualTo(early.Length));
+            Assert.That(terminal.ReadRows(), Does.Contain("    refused: you said no"));
+        });
+    }
+
+    /// <summary>
+    /// A yes typed while the question is still being drawn is as early: nobody has read the call yet.
+    /// </summary>
+    [Test]
+    public async Task AYTypedWhileTheQuestionIsDrawn_AnswersNothing()
+    {
+        var tools = new PayTools();
+        var terminal = new FakeTerminal(80);
+        var keyboard = new FakeKeyboard(terminal, "pay\n", "n\n", "exit\n");
+        bool asks = false;
+        terminal.Writing += () =>
+        {
+            // The first letter written after the model's call is the question's.
+            if (!asks) return;
+            asks = false;
+            keyboard.Press("y\n");
+        };
+
+        await ChatAsync(terminal, keyboard, keyboard, tools, _ =>
+        {
+            asks = true;
+            return Reply(Pay(5));
+        }, Says(Done));
+
+        Assert.That(tools.Paid, Is.Empty);
+    }
+
+    /// <summary>An early no is thrown away too, so the yes typed after the question is what counts.</summary>
+    [Test]
+    public async Task ANTypedBeforeTheQuestion_DoesntAnswerItEither()
+    {
+        var tools = new PayTools();
+        var terminal = new FakeTerminal(80);
+        var keyboard = new FakeKeyboard(terminal, "pay\n", "y\n", "exit\n");
+
+        await ChatAsync(terminal, keyboard, keyboard, tools, WhileTyping(keyboard, "n\n", Pay(5)), Says(Done));
+
+        Assert.That(tools.Paid, Is.EqualTo(new[] { 5 }));
+    }
+
+    /// <summary>
+    /// Two lines typed or pasted at the first of two questions answer that one alone: the second line came before the
+    /// second question.
+    /// </summary>
+    [Test]
+    public async Task ASecondLineAtTheFirstQuestion_DoesntAnswerTheSecond()
+    {
+        var tools = new PayTools();
+        var terminal = new FakeTerminal(80);
+        var keyboard = new FakeKeyboard(terminal, "pay both\n", "y\ny\n", "n\n", "exit\n");
+
+        await ChatAsync(terminal, keyboard, keyboard, tools, _ => Reply(Pay(5), Pay(7)), Says(Done));
+
+        Assert.That(tools.Paid, Is.EqualTo(new[] { 5 }));
+    }
+
+    /// <summary>What is typed during a reply that asks nothing is the next message, and not a key is lost.</summary>
+    [Test]
+    public async Task WhatIsTyped_WhenNoQuestionComes_StillGoesToYou()
+    {
+        var terminal = new FakeTerminal(80);
+        var keyboard = new FakeKeyboard(terminal, "hello\n", "exit\n");
+        string? next = null;
+
+        await ChatAsync(terminal, keyboard, keyboard, new PayTools(),
+            WhileTyping(keyboard, "and then?\n", new TextContent("Hello.")),
+            messages =>
+            {
+                next = messages[^1].Text;
+                return Reply(new TextContent(Done));
+            });
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(next, Is.EqualTo("and then?"));
+            Assert.That(terminal.Moments.Any(IsKeyThrownAway), Is.False);
+        });
+    }
+
+    /// <summary>
+    /// The question stands there whole, then the early keys go, and then the program's reader is asked for one line.
+    /// Nothing else looks at the keys.
+    /// </summary>
+    [Test]
+    public async Task TheProgramsReader_IsAskedOnce_AfterEarlyKeysAreGone()
+    {
+        var tools = new PayTools();
+        var terminal = new FakeTerminal(80);
+        var keyboard = new FakeKeyboard(terminal, "pay\n", "y\n", "exit\n");
+        var own = new ProgramsReader(terminal, keyboard);
+
+        await ChatAsync(terminal, keyboard, own, tools, WhileTyping(keyboard, "y\n", Pay(5)), Says(Done));
+
+        string[] question =
+        [
+            "╭───────────────────╮",
+            "│ waiting for a yes │",
+            "│ Run Pay amount=5? │",
+            "╰───────────────────╯",
+            "  Pay? [y] yes, [a] yes for this chat, [n] no: "
+        ];
+        var asked = terminal.Moments.Skip(2).Take(4).ToArray();
+        Assert.Multiple(() =>
+        {
+            Assert.That(terminal.Moments.Select(moment => moment.What), Is.EqualTo(new[]
+            {
+                ProgramsReader.Asked, FakeKeyboard.LineAsked,
+                FakeKeyboard.KeyThrownAway, FakeKeyboard.KeyThrownAway, ProgramsReader.Asked, FakeKeyboard.LineAsked,
+                ProgramsReader.Asked, FakeKeyboard.LineAsked
+            }));
+            foreach (var moment in asked)
+                Assert.That(moment.Rows.TakeLast(question.Length), Is.EqualTo(question), moment.What);
+            Assert.That(tools.Paid, Is.EqualTo(new[] { 5 }));
+        });
+    }
+
+    /// <summary>
+    /// A console with no keyboard, one that is gone or one that may not be read has no early keys, and the chat goes on
+    /// and reads the answer.
+    /// </summary>
+    [Test]
+    public async Task AKeyboardThatCantBeAsked_LeavesTheChatWorking([Values] bool isAsked,
+        [Values(0, 1, 2)] int failure)
+    {
+        Exception[] failures =
+            [new InvalidOperationException("no console"), new IOException("gone"), new UnauthorizedAccessException()];
+        var broken = new EarlyKeys(() => isAsked ? throw failures[failure] : true, () => throw failures[failure]);
+        var tools = new PayTools();
+        var terminal = new FakeTerminal(80);
+
+        await ChatAsync(terminal, broken, new StringReader("pay\ny\nexit\n"), tools, _ => Reply(Pay(5)), Says(Done));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(tools.Paid, Is.EqualTo(new[] { 5 }));
+            Assert.That(terminal.ReadRows(), Has.Some.EqualTo(Done));
+        });
+    }
+
+    /// <summary>
+    /// A terminal that hung up says for ever that a key waits. That ends too, and a person can't type or paste as much.
+    /// </summary>
+    [Test]
+    public void ATerminalThatIsGone_DoesntHoldTheChatForEver()
+    {
+        int taken = 0;
+        var gone = new EarlyKeys(() => true, () =>
+        {
+            if (++taken > 10_000_000) Assert.Fail("it never ends");
+        });
+
+        gone.ThrowAway();
+
+        Assert.That(taken, Is.GreaterThanOrEqualTo(1_000_000));
+    }
+
+    /// <summary>The note says a key was thrown away.</summary>
+    private static bool IsKeyThrownAway(Moment moment) => moment.What == FakeKeyboard.KeyThrownAway;
+
+    /// <summary>A reply the person types these keys during, before any of it shows.</summary>
+    private static Func<IList<ChatMessage>, ChatResponse> WhileTyping(FakeKeyboard keyboard, string keys,
+        AIContent content) => _ =>
+    {
+        keyboard.Press(keys);
+        return Reply(content);
+    };
+
+    /// <summary>A reply in words.</summary>
+    private static Func<IList<ChatMessage>, ChatResponse> Says(string text) => _ => Reply(new TextContent(text));
+
+    /// <summary>One reply of the model's.</summary>
+    private static ChatResponse Reply(params AIContent[] contents) =>
+        new(new ChatMessage(ChatRole.Assistant, contents));
+
+    /// <summary>A call to pay the amount, which the person is asked about.</summary>
+    private static FunctionCallContent Pay(int amount) => new($"{Guid.NewGuid():N}", nameof(PayTools.Pay),
+        new Dictionary<string, object?> { ["amount"] = amount });
+
+    /// <summary>Plays a chat on the rich screen, its lines and its early keys from the same keyboard.</summary>
+    private static Task ChatAsync(FakeTerminal terminal, FakeKeyboard keyboard, TextReader input, PayTools tools,
+        params Func<IList<ChatMessage>, ChatResponse>[] replies) =>
+        ChatAsync(terminal, keyboard.OpenEarlyKeys(), input, tools, replies);
+
+    /// <summary>The same with any early keys.</summary>
+    private static Task ChatAsync(FakeTerminal terminal, EarlyKeys keys, TextReader input, PayTools tools,
+        params Func<IList<ChatMessage>, ChatResponse>[] replies)
+    {
+        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(replies),
+                TestPaths.Agent(), new EngineLimits())
+            .WithToolsets([tools]).WithApprovals(AskBeforeDestructive.Instance).WithAudit(InMemoryAuditSink.Shared)
+            .Build();
+        var screen = new RichScreen(new RichConsole(terminal, 80), new FakeTimeProvider(), terminal: null, keys);
+        return new ConsoleChat(engine, screen, input).RunAsync();
+    }
+
+    /// <summary>A reader a program put in front of the keyboard, which notes everything it is asked.</summary>
+    private sealed class ProgramsReader(FakeTerminal terminal, TextReader keyboard) : TextReader
+    {
+        /// <summary>Noted when it is asked for a line.</summary>
+        public const string Asked = "the program's reader is asked for a line";
+
+        /// <summary>Noted when it is asked for anything else.</summary>
+        private const string LookedAt = "the program's reader is looked at";
+
+        /// <inheritdoc/>
+        public override string? ReadLine()
+        {
+            terminal.Note(Asked);
+            return keyboard.ReadLine();
+        }
+
+        /// <inheritdoc/>
+        public override int Peek()
+        {
+            terminal.Note(LookedAt);
+            return keyboard.Peek();
+        }
+
+        /// <inheritdoc/>
+        public override int Read()
+        {
+            terminal.Note(LookedAt);
+            return keyboard.Read();
+        }
+    }
+}

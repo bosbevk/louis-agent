@@ -692,6 +692,15 @@ Last, it owns the host's logging. .NET's console logger writes to stdout, the AC
 `AddLouisAgent` removes every provider added before it and puts core's own in their place, which writes to stderr. A
 provider a program adds after the call stays, so that is where a program adds its own.
 
+What of that log a person sees on the console is `Agent:ConsoleLog`. `all`, the default, shows every line. `warnings`
+shows only warnings and errors, for a program whose screen is a chat: a start can log nearly twenty ordinary lines
+above it, and each tool call logs two more. There is no third choice, so no setting can hide a warning or an error, and the words
+of a tool list nobody approved are warnings, so they stay with the hash to copy. It is a level for the console alone.
+The run's log file and a collector get every line whichever is set. `AddLouisAgent` reads it before the lambda runs, so
+it holds for what is logged while the host is composed and started, and `AgentHost.Build` sets it again from the bound
+settings. A word it doesn't know shows every line until the settings are checked, and then the start stops and names
+the key.
+
 A console host owns the host it was given. `RunCliAsync` and `RunAcpAsync` run through `AgentHostRun.RunAgentAsync`,
 which starts the host, runs the chat or the protocol on its context, then stops the host and disposes it, even when
 the run fails, so a hosted service a part registers gets its start and its stop. When the host is asked to stop, the
@@ -1088,7 +1097,9 @@ This part is for looking things up: every folder and file of core, and what's in
 | `Agent/EngineTools/Skills/SkillReadTools.cs` | `ReadSkill`: one of the identity's on-demand skills by its name (F129), only that identity's |
 | `Agent/EngineTools/OwnTools.cs` | The tools an engine registers itself: the clock in every session, the toolsets' objects, and the self-extension tools as the `skills` toolset, the door to the skills the agent keeps among them (F97.1) |
 | `Agent/EngineTools/Skills/SkillDoorTools.cs`, `SkillMakingTools.cs`, `SkillReloadTools.cs`, `AgentSkillTools.cs`, `ListedSkillsFunction.cs` | `UseSkill`, the one door to every skill, `CreateSkill`, which takes the skill as one `SkillDraft` (its name, its `SKILL.md`, its parameters, its script and its example, each field with the description the model reads), drafts it proved by its example and notes it as the chat's own, and `ReloadSkills`, which reads the skills folder again so a skill dropped in by hand is reachable at once and listed in the next chat, in a chat whose agent has the `skills` toolset (F97.1), registered together as `AgentSkillTools`: each acts for the chat whose turn is running, which the turn's `TurnTools` scope names; `ListedSkillsFunction`, a Decorator on its function, puts the approved skills after its description, frozen with the chat's tools |
-| `Agent/Commands/UserCommands.cs` | `/skills`, `/skills <name>`, `/approve <name> <hash>`, `/reject <name>`, `/usage`: answered without the model, from the skills the agent made (`/skills` lists the drafts with their short hashes and examples and the approved skills, `/skills <name>` shows a draft's `SKILL.md`, parameters and script under its short hash, `/approve` takes the whole hash or its first 8 characters or more and gives its usage for less, and `/approve` and `/reject` leave a note for the model of the chat they were typed in), the skill files and the session's usage |
+| `Agent/Commands/UserCommand.cs` | The commands a person types, an enum: each member carries the name it is typed by and its line in `/help`, so a command is listed because it exists |
+| `Agent/Commands/MistypedCommand.cs` | A first word of `/` and then only letters, a to z, that is no command. One slip from a command (a letter too many, one missing, one wrong, or two swapped) is answered with that command's name, whatever follows it, and the command is never run; any other such word, or `/` alone, points at `/help` when it stands alone. A path, a sentence such as `/etc is full, why?` and a word with any other character in it are messages for the model |
+| `Agent/Commands/UserCommands.cs` | `/help`, `/skills`, `/skills <name>`, `/approve <name> <hash>`, `/reject <name>`, `/usage`: read from a message's first word, only one that starts with `/`, and answered without the model. `/help` lists every command, then the lines the host hands in, and needs no skills, so it answers when their owner can't be reached; the others answer from the skills the agent made (`/skills` lists the drafts with their short hashes and examples and the approved skills, `/skills <name>` shows a draft's `SKILL.md`, parameters and script under its short hash, `/approve` takes the whole hash or its first 8 characters or more and gives its usage for less, and `/approve` and `/reject` leave a note for the model of the chat they were typed in), the skill files and the session's usage |
 | `Agent/Commands/SkillDecisions.cs` | The decision about a skill the agent made, approved for every chat, kept for this chat only, or rejected: one decision the chat's buttons (`AgentEngine.DecideSkill`) and the typed `/approve` and `/reject` both reach |
 | `Agent/Approvals/` | What the host's policy says of each tool (ADR 0138): `IApprovalPolicy` and its answer `ToolApproval` (run, ask, refuse), the default `AskBeforeDestructive`, `ToolGate` (each turn's tools wrapped as the policy says, an ask refused in a visitor's turn), `RefusedTool` (a call answered with a refusal, never run) |
 | `Agent/Approvals/Answers/` | What happens to an answer: `ApprovalAnswers` (a chat's answers kept apart from its history until the set is whole, or rejected whole by a new message), `PendingApprovals` (which requests the history asked and which still wait), `ToolLoopHistory` and `FunctionCallCopy` (the tool loop's own copies, so the history stays as sent), `CallKey` (what makes two calls the same) and `RememberedCalls` (a call approved for this chat answered by the engine, within the tool-round limit) |
@@ -1117,7 +1128,8 @@ This part is for looking things up: every folder and file of core, and what's in
 | `Hosting/Engines/EngineCache.cs`, `ProfileKey.cs` | The factory's cache (a class: built once on first use, outside the lock; past the host's `Host:Engines`, 16 unless it says otherwise, the least recently used is dropped) and the key it holds engines by (a record: toolsets, role, level, LLM profile, tool; its `Text` is what `Profiles` shows) |
 | `Hosting/Discovery/IToolDiscovery.cs`, `NoToolDiscovery.cs` | The seam for tools found outside the engine (CL57): a host hands its discovery in through `HostServices.Discovery` and `AgentHost` starts it once the engine is built; none looks nowhere. Rider's is the ACP server's ([LouisAgent.Acp](LouisAgent.Acp.md)) |
 | `Logging/ForwardingSink.cs`, `LevelTagEnricher.cs` | The root logger's one sink, which passes each line to the current configuration, so a logger made before the host configured logging still writes there; and the tag the console prints in brackets |
-| `Logging/AgentLogging.cs` | Serilog behind `ILogger`, configured once per process: the console on stderr (`[INFO]`, or a tag such as `[TOOL]`), and with `Agent:LogDirectory` a run file per process and the JSON-lines records; with `OTEL_EXPORTER_OTLP_ENDPOINT` every line also to that OpenTelemetry collector, named by `ServiceName` unless `OTEL_SERVICE_NAME` says otherwise (F52); its `Configure(logDirectory, content)` also sets what the lines show of values (F18) |
+| `Logging/AgentLogging.cs` | Serilog behind `ILogger`, configured once per process: the console on stderr (`[INFO]`, or a tag such as `[TOOL]`), and with `Agent:LogDirectory` a run file per process and the JSON-lines records; with `OTEL_EXPORTER_OTLP_ENDPOINT` every line also to that OpenTelemetry collector, named by `ServiceName` unless `OTEL_SERVICE_NAME` says otherwise (F52); its `Configure(logDirectory, content)` also sets what the lines show of values (F18), and its `ShowOnConsole(mode)` which lines the console shows, kept through every later `Configure` |
+| `Logging/ConsoleLogMode.cs` | Which log lines are on the console, `Agent:ConsoleLog`: `all` (the default) or `warnings`, warnings and errors only |
 | `Telemetry/IHostTelemetry.cs`, `NoTelemetry.cs` | The seam for what a host does with telemetry (CL33): add the log sinks, start the tracer once the .env files loaded, flush; `NoTelemetry` does nothing but install the crash handler. The tracer and the collector's sink are [LouisAgent.Core.Telemetry](LouisAgent.Core.Telemetry.md)'s, handed in through `Hosting/HostServices` |
 | `Telemetry/TurnSpans.cs`, `SpanTag.cs` | A turn's span (F52), `invoke_agent {agent}` (the GenAI conventions' name), opened by `TurnRunner` around both forms of a turn; tagged with the agent (`AgentEngine.Name`: the profile's role, or the default mode, set by the factory) and, from the usage scope, the session, host, turn, run and task (`SpanTag`, wire names the conventions' or `louis_agent.*`; a missing id left off). Under it Microsoft.Extensions.AI opens no `orchestrate_tools`: the model requests and tool calls are its children. `Fail` sets the error status with no description and records the exception (type, message, stack) as an event. A sub-session's turn nests under the parent's tool call across the HTTP hop with nothing of ours: `HttpClient` writes the W3C `traceparent` and ASP.NET Core reads it (held by `PeerTraceTests` in core and the API) |
 | `Hosting/HostServices.cs` | What a host's program hands `AgentHost.Build` besides its catalogue (CL33): how to build the web access (`WebAccess.Create`) and the telemetry (`OtlpTelemetry.Instance`); what is left out is the Null Object |
@@ -1197,7 +1209,7 @@ These are the types a host meets most:
 |---|---|
 | `AgentHost` | Static bootstrap, the flow: `Build`, `BuildToolHost`; the pieces are `SkillLoader.Load`, `RoleFiles.Check`, `PriceTableLoader.Load`, `ExchangeRatesLoader.Load`, `UsageLedger.Open` |
 | `UsageScope` | Open one per turn in a host (`Begin(host:, session:, turn:, tags:)`); every request inside it is attributed to it |
-| `AgentEngine` | `StreamPromptAsync` (its text paced when `Agent:StreamPace` is on), `ProcessPromptAsync`, `StartConversation`, `ResumeConversation` (a saved chat's prompt, today's tools), `HandleUserCommand` (`/skills`, `/approve`, `/reject`, `/usage` from the session records the host passes, with the chat an approval or rejection is noted for), `RecordsUsage`, `Tools` and `ToolsChanged`. Its `toolsets:` are the tool objects it registers: a session's toolsets from `AgentEngineFactory`, or another agent's own tools, such as the orchestrator's |
+| `AgentEngine` | `StreamPromptAsync` (its text paced when `Agent:StreamPace` is on), `ProcessPromptAsync`, `StartConversation`, `ResumeConversation` (a saved chat's prompt, today's tools), `HandleUserCommandAsync` (`/help`, with the host's own lines at its end when it passes any, `/skills`, `/approve`, `/reject`, `/usage` from the session records the host passes, with the chat an approval or rejection is noted for), `RecordsUsage`, `Tools` and `ToolsChanged`. Its `toolsets:` are the tool objects it registers: a session's toolsets from `AgentEngineFactory`, or another agent's own tools, such as the orchestrator's |
 | `ISkillProvider` | `Documentation`, the system prompt's text |
 | `ILlmClientFactory` | Builds the `IChatClient`; tests inject a fake |
 | `WorkspaceBoundary` / `SensitiveFiles` | In `LouisAgent.Abstractions`, used by the file, script and dotnet tools and the API's file and git endpoints, so the same rules apply |
@@ -1218,7 +1230,7 @@ themselves. A program's `appsettings.json` names every setting at its default, a
 | The model | `Llm:Profile`, and each profile's `Provider`, `Model`, `Alias`, `Endpoint`, `ApiKey`, `WorkspaceId`, `SupportsTools`, `Thinking`, `Cache`, `CacheTtl`, `MaxRetries` and `Timeout` under `Llm:Profiles:{name}`; `Agent:LookupLlms` |
 | The agent | `Agent:WorkspaceRoot`, `SkillsDirectory`, `RolesEnabled`, `StreamPace`, `HostTimeZone`, `ToolSearch`, and the script interpreters under `Agent:Scripts` |
 | Asking other agents | `Agent:AgentPeers`, `PeerKeys`, `DefaultPeerApiKey`; `Limits:Delegation:MaxDepth` and `SubSessionPromptBudget` |
-| Logs, usage and the audit | `Agent:LogDirectory` (its `audit/` folder holds the audit record unless `Agent:AuditDirectory` names another, and a host with no folder and no sink of its own doesn't start), `AuditDirectory`, `LogContent`, `UsageLedger`, `UsageInChat`; `Limits:Host:AuditLockTimeout` |
+| Logs, usage and the audit | `Agent:LogDirectory` (its `audit/` folder holds the audit record unless `Agent:AuditDirectory` names another, and a host with no folder and no sink of its own doesn't start), `AuditDirectory`, `LogContent`, `ConsoleLog`, `UsageLedger`, `UsageInChat`; `Limits:Host:AuditLockTimeout` |
 | Prices and currency | `Agent:PricesFile`, `PricesUrl`, `RatesUrl`, `RatesFormat`, `RatesFile`, `HostCulture`, `DisplayCurrency` |
 | The web | `Agent:WebSearchProvider`, `GoogleSearchApiKey`, `GoogleSearchEngineId`, `TavilyApiKey`, `SearxngUrl`, `BrowserUrl`, `BrowserUserAgent`, `PageRenderer`, `WebReplay` (the default for eval sessions: off, record or replay) and `ReplayDirectory` (where the saved pages are kept: private, never served; none keeps none) |
 | The limits | `Limits:Turns`, `Limits:Delegation`, `Limits:Host` and `Limits:Web`, each value in its range |
@@ -1267,6 +1279,25 @@ what it asserted at open, never what the disk did, so every verdict says a line'
 that, and the folder's file system today is never taken as evidence of it. Nothing yet keeps the record under the
 ceiling recovery's reading puts on it; that is F194's retention, whose checkpoint will also tell recovery where to
 start reading.
+
+With `Agent:ConsoleLog` at `warnings` and no `Agent:LogDirectory`, the lines the console leaves out are kept nowhere,
+unless they go to a collector. With a folder, the run file still lacks what is logged before the host's context is
+built, since the file opens only then. What an MCP server's start says is among that: its warnings are on the console
+alone, and its ordinary lines nowhere. A few ordinary lines are news a person may want, and they go unseen too: that a
+server which was silent answers again, that a toolset named with a `?` was left out, and the mails and the leads a host
+writes to the log in place of sending them.
+
+A command that stands alone, typed right or wrong, goes to the model when it's sent with a file. In Rider and the API
+the file's text is put under the word after a blank line, and the engine cuts the first word only at a space, so what
+it reads there is no command. So `/usage` with a file attached is answered by the model, and costs what an answer costs.
+The page a message to the API can carry is added the same way. The file merely open in Rider's editor isn't put in the
+prompt, so it changes nothing.
+
+A single prompt from the terminal, such as `-- "/help"`, goes straight to the model too, since only a chat looks for
+commands.
+
+A command typed with two slips, such as `/skil`, is answered with where the commands are listed and no suggestion. With
+words after it, such as `/aprov line-count 4c0e81fb`, it goes to the model as a message.
 
 Totals convert at the one rate a host loaded when it started. That's fine for a single session, but a report over
 months (F7) will have to convert each record at the rate of its own date.

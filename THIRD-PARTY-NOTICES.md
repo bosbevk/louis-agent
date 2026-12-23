@@ -30,6 +30,7 @@ that references it; the full licence texts are at the links.
 | PdfPig | [Apache-2.0](https://licenses.nuget.org/Apache-2.0) | UglyToad |
 | PuppeteerSharp | [MIT](https://licenses.nuget.org/MIT) | Darío Kondratiuk |
 | Serilog.Extensions.Logging, Serilog.Sinks.Console, .File, .OpenTelemetry | [Apache-2.0](https://licenses.nuget.org/Apache-2.0) | Serilog Contributors |
+| Spectre.Console, Spectre.Console.Ansi (the terminal's chat) | [MIT](https://licenses.nuget.org/MIT) | Patrik Svensson, Phil Scott, Nils Andresen, Cédric Luthi |
 | YamlDotNet | [MIT](https://licenses.nuget.org/MIT) | Antoine Aubry |
 
 The .NET runtime and base class library that ship with each app are Microsoft's, under the

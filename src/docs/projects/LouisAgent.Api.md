@@ -276,7 +276,7 @@ history) and what it came to (approved, approved for this chat, rejected, or wri
 under the session's turn lock, so a turn never shows halfway, and answers 409 while one runs. Done is the decision's,
 not the tool's: whether a call went well is its result's to say. When a message writes an incomplete set over, its
 stream says so first, with an `approvals_written_over` event naming each request, and a typed command, answered here
-without the engine, writes nothing over.
+without the model, writes nothing over.
 
 A skill the agent makes in a turn waits for the person's decision, and the turn's stream ends with a `skill_drafted`
 event for it, its name, what it does and the hash of its version, before the turn's own end. The person decides
@@ -320,7 +320,7 @@ under the turn's number, with anything the chat added just before them, before a
 the rest of the turn under the next number (`TurnSave.KeepAnswersFirstAsync`). So a host that stops mid-call
 still has the answers, and the engine closes a call whose result it never kept before the chat's next turn, rather
 than run it again. Its turn count
-goes on from the number of its newest kept turn, not from how many are kept: a command such as `/tools` takes a
+goes on from the number of its newest kept turn, not from how many are kept: a command such as `/usage` takes a
 number and keeps nothing, and a turn is written once under its number, so counting the kept turns would reuse one.
 Saving a turn happens just before the turn lets the session go, and a save that fails is logged and lets it go all the
 same, so a store that refuses never leaves a chat busy. What is saved is what the turn added to the chat, so a turn that
@@ -517,7 +517,8 @@ today's spending limit."), a chat's of the chat. A warning on everyone's or all 
 admin's, so it goes to the log alone. A warning given just before a request that stops the turn is still said,
 before the error.
 
-`/skills`, `/approve`, `/reject` and `/usage` are answered without the model, for whoever runs the agent. A site
+`/help`, `/skills`, `/approve`, `/reject` and `/usage` are answered without the model, for whoever runs the agent;
+`/help` lists them all, and a mistyped one, such as `/usgae`, is answered with the command it looks like. A site
 visitor's chat is the exception: the open door tags it as the door's for the ledger, and a session so tagged
 (`AgentSession.FromAVisitor`) sends those words to the model like any other message, so a visitor never sees the
 operator's commands or what they report. An operator's run through the door, an eval's, goes untagged and keeps them.

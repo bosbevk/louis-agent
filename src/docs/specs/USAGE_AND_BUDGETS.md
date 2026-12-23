@@ -37,8 +37,8 @@ Out of scope: billing users, and anything that changes *how much* a request cost
 (§4.2), and tagged with its task and run (§4.3). The M1 baseline is in
 [BENCHMARKS.md at `pre-cl10`](https://github.com/bosbevk/louis-agent/blob/pre-cl10/docs/BENCHMARKS.md).
 
-**Shown (F3).** A usage line after every answer (CLI on stderr, the web app with the chat's total, Rider with
-`Agent:UsageInChat` on), `/usage` in every host, `usage` on the API's `message_delta` (Claude's four token fields,
+**Shown (F3).** A usage line after every answer (the CLI on the screen in its colour chat and on stderr otherwise, the
+web app with the chat's total, Rider with `Agent:UsageInChat` on), `/usage` in every host, `usage` on the API's `message_delta` (Claude's four token fields,
 summed over the turn, plus `requests`, `cost`, `currency`, `unpriced`) and on `error` when a request had returned, and
 cost per reply, per error and per run in the orchestrator's comms log, which equals the ledger's total for the run. A
 usage tab and API over the whole ledger are F11.
@@ -285,7 +285,7 @@ another $0.50?" and buttons, instead of an error.
 ### 7.3 CLI and Rider
 
 CLI: one line after each answer (`turn: 3 requests · 31k tokens (26k cached) · $0.006 · chat total $0.04`), and
-`/usage` and `/budget` commands that answer locally, like `/tools`. Rider (ACP): the same one-line summary as a final
+`/usage` and `/budget` commands that answer locally. Rider (ACP): the same one-line summary as a final
 `agent_message_chunk` when enabled (`Agent:UsageInChat` on), since Rider has no dedicated usage UI.
 
 ### 7.4 Orchestrator and demo

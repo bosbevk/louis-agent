@@ -1,16 +1,21 @@
+using System.Runtime.CompilerServices;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Cli.Messages;
+using LouisAgent.Cli.Screens;
+using LouisAgent.Cli.Screens.Plain;
+using LouisAgent.Cli.Screens.Rich;
+using LouisAgent.Cli.Tests.Terminal;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Prompting.Providers;
 using Microsoft.Extensions.AI;
+using Microsoft.Extensions.Time.Testing;
 
 namespace LouisAgent.Cli.Tests;
 
 /// <summary>
-/// The CLI's chat honours the host's stop. It ends before its next prompt once the host is stopping, never reads
-/// another line, and a single prompt the stop cancels ends cleanly, said as stopped, so the host still stops and is
-/// disposed rather than the process ending on an error.
+/// The CLI's chat honours the host's stop: it ends before its next prompt, and a single prompt the stop cancels ends
+/// cleanly, so the host still stops and is disposed. A typed command is answered without the model.
 /// </summary>
 public class ConsoleChatTests
 {
@@ -81,6 +86,98 @@ public class ConsoleChatTests
         Assert.That(output.ToString(), Does.Contain(MessageText.Format(CliUserText.Stopped)));
     }
 
+    /// <summary>
+    /// A command is answered in the chat, a mistyped one too, and the model is never asked, so it costs nothing.
+    /// </summary>
+    [TestCase("/help", "- /help: lists what you can type")]
+    [TestCase("/usgae", "I don't know /usgae, did you mean /usage?")]
+    public async Task ACommand_IsAnswered_WithoutTheModel(string command, string answer)
+    {
+        var model = new FakeChatClient();
+        var ledger = new ListUsageSink();
+        var engine = AgentEngine
+            .CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent(), new EngineLimits())
+            .WithUsage(ledger).WithAudit(InMemoryAuditSink.Shared).Build();
+        var output = new StringWriter();
+
+        await new ConsoleChat(engine, new StringReader($"{command}\nexit\n"), output).RunAsync();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(output.ToString(), Does.Contain(answer));
+            Assert.That(model.Requests, Is.Empty, "the model was asked");
+            Assert.That(ledger.Records, Is.Empty);
+        });
+    }
+
+    /// <summary>
+    /// The list ends with how to leave this chat and how to stop a reply, on both screens, and then the person is asked
+    /// for their next line with no word about cost between.
+    /// </summary>
+    [TestCase(true, TestName = "Help ends with how to leave: in colour")]
+    [TestCase(false, TestName = "Help ends with how to leave: in plain text")]
+    public async Task Help_EndsWithHowToLeave(bool isRich)
+    {
+        var terminal = new FakeTerminal(80);
+        IChatScreen screen = isRich
+            ? new RichScreen(new RichConsole(terminal, 80), new FakeTimeProvider())
+            : new PlainScreen(terminal);
+
+        await new ConsoleChat(Engine(), screen, new StringReader("/help\nexit\n")).RunAsync();
+
+        // The person's own Enter doesn't show here, so the answer starts on the row they were asked on.
+        var help = terminal.ReadRows().SkipWhile(row => !row.StartsWith("- /help:"));
+        Assert.That(help.SkipWhile(row => row.StartsWith("- /")), Is.EqualTo(new[]
+        {
+            "- exit: ends the chat", "- Ctrl+C: stops a reply; with none running, ends the chat", "", "You: "
+        }));
+    }
+
+    /// <summary>
+    /// However a chat ends, it takes its handler off Ctrl+C, so the next chat of the program has the key to itself.
+    /// </summary>
+    [TestCase("hello\nexit\n", false, TestName = "Ctrl+C is let go: the person leaves")]
+    [TestCase("hello\n", false, TestName = "Ctrl+C is let go: the input ends")]
+    [TestCase("", true, TestName = "Ctrl+C is let go: the host is stopping")]
+    [TestCase(null, false, TestName = "Ctrl+C is let go: the chat fails")]
+    public void HoweverAChatEnds_ItLetsGoOfCtrlC(string? typed, bool hostStops)
+    {
+        var chat = RunToItsEnd(typed is null ? new BrokenReader() : new StringReader(typed), hostStops);
+
+        // A stop is carried out on a thread of its own, which can hold the chat a moment longer on a busy machine.
+        Assert.That(() => IsStillHeld(chat), Is.False.After(5).Seconds.PollEvery(20).MilliSeconds,
+            "the console still holds the chat that ended");
+    }
+
+    /// <summary>Whether anything still holds this, once all that nobody holds is gone.</summary>
+    private static bool IsStillHeld(WeakReference held)
+    {
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+        GC.Collect();
+        return held.IsAlive;
+    }
+
+    /// <summary>
+    /// Runs a chat to its end and hands back only a weak hold on it, so what still keeps it is what it left behind. It
+    /// has a frame of its own, or this test's would keep the chat too.
+    /// </summary>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static WeakReference RunToItsEnd(TextReader input, bool hostStops)
+    {
+        var chat = new ConsoleChat(Engine(), input, new StringWriter());
+        try
+        {
+            chat.RunAsync(new CancellationToken(hostStops)).GetAwaiter().GetResult();
+        }
+        catch (IOException)
+        {
+            // The chat whose input broke ends on that error.
+        }
+
+        return new WeakReference(chat);
+    }
+
     /// <summary>An engine on a model that honours its cancellation, as a real one's client does.</summary>
     private static AgentEngine Engine() =>
         AgentEngine.CreateBuilder(new CompositeSkillProvider(), new CancellableModel(), TestPaths.Agent(),
@@ -117,6 +214,13 @@ public class ConsoleChatTests
         public void Dispose()
         {
         }
+    }
+
+    /// <summary>An input that can't be read.</summary>
+    private sealed class BrokenReader : TextReader
+    {
+        /// <inheritdoc/>
+        public override string? ReadLine() => throw new IOException("gone");
     }
 
     /// <summary>Hands out lines, and cancels the stop once the first one has been read.</summary>

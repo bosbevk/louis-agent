@@ -1,8 +1,8 @@
 {
   "kind": "flow",
   "type": "component",
-  "caption": "The host is one small call on top of core: all the agent's work is in the engine, and ConsoleChat only draws it.",
-  "title": "The terminal host: from your program through ConsoleChat to the engine and the output",
+  "caption": "The host is one small call on top of core: all the agent's work is in the engine, ConsoleChat decides what happens, and the screen draws it.",
+  "title": "The terminal host: from your program through ConsoleChat to the engine and the screen",
   "flow": {
     "nodes": [
       {
@@ -30,25 +30,31 @@
         "label": "ConsoleChat"
       },
       {
+        "id": "screen",
+        "icon": "terminal",
+        "tone": "green",
+        "label": "The screen: RichScreen\nor PlainScreen"
+      },
+      {
         "id": "out",
         "shape": "data",
         "icon": "terminal",
         "tone": "amber",
-        "label": "stdout: the answer, thinking\nand tool lines"
+        "label": "stdout: the answer, thinking,\ntool lines, and in colour the\nusage line and the log too"
       },
       {
         "id": "err",
         "shape": "data",
         "icon": "file",
         "tone": "amber",
-        "label": "stderr: the usage line, and\na single prompt's opening"
+        "label": "stderr: the plain screen's\nusage line, and a single\nprompt's opening"
       }
     ],
     "edges": [
       {
         "from": "program",
         "to": "host",
-        "word": "the host, args, and maybe\ntoolsets and an opening"
+        "word": "the host, args, and maybe\ntoolsets, an opening and a look"
       },
       {
         "from": "host",
@@ -66,10 +72,15 @@
       },
       {
         "from": "chat",
+        "to": "screen",
+        "word": "what happened"
+      },
+      {
+        "from": "screen",
         "to": "out"
       },
       {
-        "from": "chat",
+        "from": "screen",
         "to": "err"
       }
     ],

@@ -39,7 +39,7 @@ provider is reached the same way ([ADR 0002](../adr/0002-messages-api-tier-with-
 | Pacing | Evens out a fast stream of text so it reads smoothly, on a clock a test can hold | `Agent/Turns/Pacing/` |
 | One builder for an engine | An engine is made only through `AgentEngine.CreateBuilder`, its parts one `AgentEngineParts` record ([ADR 0137](../adr/0137-a-host-composes-through-one-builder.md)) | `Agent/AgentEngineBuilder.cs`, `Agent/AgentEngineParts.cs` |
 | An engine per toolset list | A host keeps one engine per list of toolsets, so sessions with the same tools share one, up to `Engines` (16) | `Hosting/AgentEngineFactory.cs`, `Hosting/Engines/` |
-| Commands in the chat | `/skills`, `/skills <name>`, `/approve <name> <hash>`, `/reject <name>` and `/usage`, answered by the engine without the model | `Agent/Commands/UserCommands.cs` |
+| Commands in the chat | `/help`, which lists what you can type, `/skills`, `/skills <name>`, `/approve <name> <hash>`, `/reject <name>` and `/usage`, answered by the engine without the model, and so is a command typed wrong, with the one it looks like | `Agent/Commands/UserCommand.cs`, `Agent/Commands/UserCommands.cs`, `Agent/Commands/MistypedCommand.cs` |
 
 ## Tools
 

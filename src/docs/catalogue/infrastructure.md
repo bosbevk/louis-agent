@@ -35,6 +35,7 @@ want to know what an agent did.
 | Feature | What it does | Where it lives |
 | --- | --- | --- |
 | Logs through `ILogger` | Every log goes through `ILogger` and Serilog to stderr and a file, since stdout is a protocol for the ACP and MCP servers | `src/engine/LouisAgent.Core/Logging/` |
+| A quiet console | `Agent:ConsoleLog` set to `warnings` leaves only warnings and errors on the console, for a program whose screen is a chat; the run file and a collector aren't touched by it | `src/engine/LouisAgent.Core/Logging/ConsoleLogMode.cs` |
 | Messages as templates | Every log line, error, tool result and user text is a message enum member with a template and named holes, never text inline ([ADR 0009](../adr/0009-message-text-as-enum-templates.md)) | each project's `Messages/` |
 | Content kept out | By default a log records a keyed hash and the length of each value, never the value; a tool call's line names only the arguments its tool declares, folds the rest into one count and hash, stops at 2,000 characters, and no value the model sends can make it throw; `full` is for a developer's own machine | `src/engine/LouisAgent.Abstractions/Logging/Content/LogContentMode.cs` |
 | Traces to a collector | With `OTEL_EXPORTER_OTLP_ENDPOINT` set, every model request and tool call, every request served and sent, and each turn's own span go to an OpenTelemetry collector; with none set, nothing listens | `src/engine/LouisAgent.Core.Telemetry/OtlpTelemetry.cs`, `src/engine/LouisAgent.Core/Telemetry/TurnSpans.cs` |

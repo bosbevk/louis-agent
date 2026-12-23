@@ -133,7 +133,7 @@ internal sealed class PromptHandler(
         // Rider runs beside the server on this machine: the turn and every answer on its cards are the person's here.
         using var principal = TurnPrincipal.Use(TurnPrincipal.ForThisMachine());
         if (await agent.HandleUserCommandAsync(prompt, agent.RecordsUsage ? session.Usage.Records : null,
-                session.Conversation, turn) is { } commandReply)
+                session.Conversation, cancellationToken: turn) is { } commandReply)
         {
             await relay.MessageChunkAsync(sessionId, NewMessageId(), commandReply, server);
             return;

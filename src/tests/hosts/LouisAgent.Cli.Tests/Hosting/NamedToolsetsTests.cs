@@ -23,8 +23,8 @@ public class NamedToolsetsTests
     private static readonly object[] Unusable =
     [
         new object[] { Agents, $"Toolset '{Agents}' needs Agent:AgentPeers to be set" },
-        new object[] { "eye", "Unknown toolset(s): eye." },
-        new object[] { "eye?", "Unknown toolset(s): eye?." }
+        new object[] { "sums", "Unknown toolset(s): sums." },
+        new object[] { "sums?", "Unknown toolset(s): sums?." }
     ];
 
     /// <summary>All a chat on that one toolset may offer.</summary>

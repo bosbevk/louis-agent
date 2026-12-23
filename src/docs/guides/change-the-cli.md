@@ -4,12 +4,16 @@
 > turn is shown, the question about a call, a chat command, its texts, and trying it. **Elsewhere:** how it works in
 > [LouisAgent.Cli](../projects/LouisAgent.Cli.md); the engine it runs in [Change the engine](change-the-engine.md).
 
-![The CLI: CliHost runs a chat or one prompt on the toolsets a program names, ConsoleChat writes the turn, ConsoleAsk asks about a call, and its texts are CliUserText](diagrams/change-the-cli.svg)
+![The CLI: CliHost runs a chat or one prompt on the toolsets a program names, ConsoleChat decides what happens, a plain or a colour screen draws it, ConsoleAsk asks about a call, and its texts are CliUserText](diagrams/change-the-cli.svg)
 
 The CLI is the thinnest host. A demo's `Program.cs` makes .NET's host builder with no arguments, since the command
 line's words are the prompt. It names its providers, its parts and its catalogue in one `AddLouisAgent` call (the
 coding demo hands it `CodingCliComposition.Compose`). Then it runs the host it made with `RunCliAsync(args)`, which
-builds the agent, and `ConsoleChat` writes the engine's stream to the terminal.
+builds the agent. From there `ConsoleChat` decides what happens, and a screen draws it on the terminal.
+
+There are two screens. `RichScreen` draws a chat in colour, for someone at a terminal that shows colour and hasn't set
+`NO_COLOR`. `PlainScreen` draws everything else: a file, a pipe or a single prompt. `ChatScreens` picks one when the run
+starts.
 
 That makes the CLI the quickest place to try a change to core, and the wrong place for behaviour: anything the agent
 should do in every host belongs in core.
@@ -101,62 +105,224 @@ toolset and why. A name nobody knows is refused even with a `?`.
 
 ### Say something first
 
-The last argument is an opening, such as which parts of a device are only pretend. The chat prints it once, just before
+After the list comes an opening, such as which parts of a device are only pretend. The chat prints it once, just before
 the first `You:`. With a single prompt it goes to stderr. Leave it out, or blank, and nothing is added.
 
 Your line breaks stay. Any other character that doesn't show is written as a code, such as `\u001B`. If the opening
 holds a value you read from somewhere else, put that value on one line first: the chat can't tell its line breaks from
 yours.
 
+### Leave the screen to the chat
+
+Core logs to the same screen. To keep its ordinary lines off it, add `ConsoleLog` to the `Agent` section of your
+program's `appsettings.json`:
+
+```json
+"Agent": { "WorkspaceRoot": "workspace", "LogDirectory": "logs", "ConsoleLog": "warnings" }
+```
+
+The start's ordinary lines and the two `[TOOL]` lines of each call are gone. A warning or an error still shows, the
+reason a start stopped too. The run's log file in `LogDirectory` still gets the lines
+([Debug and logs](debug-and-logs.md#logs)).
+
+### Open under your program's name
+
+After the opening comes a look. It says who your program is, with a small table of what is working. To pass one to the
+program above, add this line with its other `using` lines:
+
+```csharp
+using LouisAgent.Cli.Looks;
+```
+
+Make the look before the `try`:
+
+```csharp
+var look = new CliLook
+{
+    Name = "Sums",
+    Version = "1.0.0",
+    Purpose = "Works out your sums.",
+    Address = "sums.example",
+    Status = [new CliStatus("Calculator", "ok") { Level = CliStatusLevel.Good, Note = "for your sums" }]
+};
+```
+
+Then hand it over in the `RunCliAsync` line:
+
+```csharp
+await builder.Build().RunCliAsync(args, ["calculator"], "Ask me a sum.", look);
+```
+
+A terminal with colour shows louis-agent's mark with a card beside it: your name and version, your address, what your
+program is for, and the version of louis-agent it runs on. Under them come the chat's help line, your table and then
+your opening. The plain chat writes the same words one under another, under `=== Sums 1.0.0 ===`. To pass a look and no
+opening, name it: `look: look`.
+
+Any of those words can be left out, and a version without a name isn't shown. Keep the purpose short. In a window 80
+cells wide (most letters take one cell), a purpose of up to 59 cells leaves room for the mark, when your name and
+address are no wider. A longer one costs you the mark, and past 76 cells it goes on in a second row.
+
+Each row is a part of your program, a word for how it is doing, and a note if you like. The level is `Neutral` unless you
+say `Good`, `Warning` or `Bad`, and in colour it colours only the word. So pick a word that says it without the colour.
+
+Leave the name blank and the chat opens as `louis-agent`, and with no rows there is no table. Your texts show as you
+wrote them: a character that doesn't show is written as its code, a line break too, and `[red]` stays five letters. A
+single prompt shows none of it. The chat draws the look once, as it opens. A look goes with a list of toolsets, so
+`RunCliAsync(args)` takes none.
+
+### Read each line first
+
+Your program may want to see each line before the chat does, to keep a note of what was typed for one. Put a reader of
+your own in front with `Console.SetIn` before you call `RunCliAsync`. Every line comes through it, at `You:` and at a
+question about a call, in the plain chat and in the colour one.
+
+In the colour chat, keys typed before a question stood on the screen are thrown away before your reader is asked, so
+they never reach it. That goes for the keyboard's own keys: a reader of yours that holds lines back looks after those
+itself.
+
+In a program like the one above, add this line before `RunCliAsync`:
+
+```csharp
+Console.SetIn(new NotingReader(Console.In));
+```
+
+Then add the class at the end of the file, after the last statement:
+
+```csharp
+internal sealed class NotingReader(TextReader keyboard) : TextReader
+{
+    public override string? ReadLine()
+    {
+        string? typed = keyboard.ReadLine();
+        if (typed is not null) File.AppendAllText("typed.log", typed + Environment.NewLine);
+        return typed;
+    }
+}
+```
+
+The chat reads only with `ReadLine`, so that is the one method to override. What your reader returns is what the chat
+gets, and `null` ends the input.
+
 ## Change how a turn is shown
 
-![Changing how a turn is shown: find the case in WriteTurnAsync, change it, put its words in CliUserText, keep extras off stdout](diagrams/change-the-cli-flow.svg)
+![Changing how a turn is shown: change what is shown in TurnPrinter or how it looks in the two screens, put its words in CliUserText, and keep a single prompt's extras on stderr](diagrams/change-the-cli-flow.svg)
 
-1. **Open `ConsoleChat.WriteTurnAsync`.** Its `switch` takes each streamed update's contents in turn: a call that waits
-   for the person, thinking, text, a tool call, a tool result.
-2. **Change the case you need**, or add one for a new kind of content. Keep it to writing, with no decision about the
-   turn.
-3. **Put every word you print in `Messages/CliUserText`**, with its template in `[Description]`, never as a string in
+1. **To change how something looks, open the screen.** `Screens/Plain/PlainScreen.cs` is plain text, and its grey is
+   written by `GreyText`, beside it. `Screens/Rich/RichScreen.cs` is the colour chat, and its colours are in
+   `Screens/Rich/ScreenColours.cs`, named for what they mean. Both have a method for each thing the chat can show, such
+   as `ShowThinking`, `ShowCall` or `ShowUsage`. The sign that turns while you wait is
+   `Screens/Rich/Live/WaitingLine.cs`, and its words are `WaitingForModel`, `RunningTool` and `RunningTools` in
+   `CliUserText`. The plain screen has no such sign.
+2. **To change what is shown, or where a line breaks, open `Replies/TurnPrinter.cs`.** Its `switch` takes each
+   streamed update's contents in turn: the calls the engine dropped, a call that waits for the person, thinking, text,
+   a tool call, a tool result.
+3. **For something new a screen shows, add it in every layer.** Add a case to `TurnPrinter` or `ConsoleChat`, a method
+   to `Screens/IChatScreen`, and draw it in both screens. A method that takes text also goes in `RichReplyTests`'
+   `Places` list, which fails until it is there.
+4. **In the colour screen, write only through `RichConsole`.** Its `Write` takes text and a style, and its `Draw` takes
+   a Spectre drawing. It is the one holder of Spectre's console, so never call that console yourself. Before you put
+   text from outside in a drawing, write its hidden characters as codes, or Spectre measures it wrong. A new part of
+   Spectre goes on the list in `SpectreMembersTests`.
+5. **Only `Screens/` writes to the console.** `ConsoleUseTests` fails when another file does.
+6. **Put every word you print in `Messages/CliUserText`**, with its template in `[Description]`, never as a string in
    the code ([ADR 0009](../adr/0009-message-text-as-enum-templates.md)).
-4. **Keep extras off stdout.** A script reads a single prompt's answer there, so the usage line and the opening go to
-   stderr. The thinking and the tool status lines do go to stdout, in the same stream as the answer.
+7. **Keep a single prompt's extras off stdout.** A script reads the answer there, so the usage line and the opening go to
+   stderr. The thinking and the tool status lines do go to stdout, in the same stream as the answer. A single prompt
+   always gets the plain screen.
+
+## Change the word a result gets
+
+A result's line, such as `done: main`, opens with a word the chat picks itself. It never reads the word out of the
+tool's answer. Three places decide it, so start at the one that matches your change.
+
+1. **To change when a call gets an outcome, open `Replies/CallStates.cs`.** It matches each call by its id and keeps
+   what it knows for the whole chat. An outcome is a `ToolOutcome`: done, failed, refused, not run or may have run.
+2. **To change which word or reason an outcome shows, open `TurnPrinter.WordFor` and `TurnPrinter.ReasonFor`.** An
+   outcome with no reason of its own shows one line of the tool's answer, which `Text/ShownAnswer` picks. That is
+   usually the first line. Text from outside, such as another server's, shows after the label `outside text:`, so it
+   can't pass for the chat's words. The label is `CliUserText.OutsideAnswer`.
+3. **To reword it, change its `CliUserText` member.** The two line layouts are `ToolResultStatus` and
+   `NamedToolResultStatus`, which names the call when several were open together.
+
+Where the chat can't be sure, keep `may have run`: a person repeats a call that reads as never run. `done` promises
+only that an answer came, so a tool that reports an error in its answer reads `done` too.
+
+`ResultWordsTests`, in `Replies/` of the CLI's tests, holds these words. Run it after any of the three changes.
+`OutsideAnswerTests`, beside it, holds the line you see of an answer from outside. Run it when you change
+`ShownAnswer` or its label.
 
 ## Change the question about a call
 
-The question a person answers with `y`, `a` or `n` is not a status line, and three things about it must stay true.
+The question a person answers with `y`, `a` or `n` is not a status line, and four things about it must stay true.
+
+The plain screen writes it as one line, `CliUserText.AskToRun`. The colour screen draws it with
+`Screens/Rich/Boxes/QuestionBox`: the call in a box with yellow edges, and under it a line that repeats the tool's name,
+cut when it is long. Its words are `WaitingForYes`, `CallToRun` and `AnswerKeys`, so a change of wording usually touches
+both screens.
 
 **It shows the whole call.** A yes counts for what the person saw, so `Text/WholeCallText` never cuts a value, and
-`Text/VisibleText` writes every character that doesn't show as a code. Only the grey status line is cut. If you change
-either class, `QuestionTextTests` tells you when a value could hide something.
+`Text/VisibleText` writes every character that doesn't show as a code. Only the status line is cut. If you change
+either class, `QuestionTextTests` tells you when a value could hide something. In colour, the box holds the call whole
+too, cut into rows by `CellRows` with no letter lost, and `QuestionBoxTests` holds that.
 
-**Nothing the chat prints can hide it.** In `ConsoleChat`, print through `_output`, never `Console.Out`. A model or a
-tool can write characters a terminal obeys, such as the ones that clear the screen, and they could wipe out the question
-or draw over it. `_output` is a `Text/PlainTextWriter`, which writes each of those as a code and leaves ordinary text in
-any language as it is. `ConsoleAsk` is handed the same writer. Keep the question on a line of its own too, as the end of
-`WriteTurnAsync` does. `ReplyTextTests` holds both.
+**Nothing the chat prints can hide it.** A model or a tool can write characters a terminal obeys, such as the ones that
+clear the screen. They could wipe out the question or draw over it. So in `PlainScreen`, print to stdout through
+`_output`, never `Console.Out`, and in `RichScreen` through `console`. Both send text through a `Text/PlainTextWriter`,
+which writes each of those characters as a code and leaves ordinary text in any language as it is. The colour screen
+gives the call and the answer line no colour; only the box's edges are yellow. `ConsoleAsk` shows its question on the
+same screen. Keep the question on a line of its own too, as the end of `TurnPrinter.PrintAsync` does. `ReplyTextTests`
+holds both for the plain chat, and `RichAttackTests` for the colour one.
 
-**All the answers count, or none.** `ConsoleAsk.AskEach` asks every question first. Only when each has its answer does
-`ConsoleChat.StreamToConsoleAsync` hand them to the engine. So never record an answer as it is typed: after a stop, or
-when the input ends, no call of that set may run, then or with the next message. `UnfinishedAnswersTests` holds this,
-and the rule that a set is settled whole is
+**In colour, only what is typed after it answers it.** `RichScreen.ShowQuestion` draws the box and the answer line, and
+then `Screens/Rich/Live/EarlyKeys` throws away every key that waits, Enter too. Only after that is your program's reader
+asked for a line. Keep that order, and keep `EarlyKeys` the only file that reads keys. `EarlyKeysTests` holds the order,
+and `ConsoleUseTests` the one file. The plain screen throws nothing away, so an early `y` can still answer there.
+
+**All the answers count, or none.** `ConsoleAsk.AskEachAsync` asks every question first. Only when each has its answer
+does `ConsoleChat.StreamToConsoleAsync` hand them to the engine. So never record an answer as it is typed: after a stop
+or when the input ends, no call of that set may run, then or with the next message. When a question's read gives no line,
+the chat waits at most a second for a Ctrl+C before it takes the input as ended, since Windows ends the read before it
+tells the program of the key. `UnfinishedAnswersTests` holds that no call runs, and `StopAtAQuestionTests` holds the
+wait. The rule that a set is settled whole is
 [ADR 0138](../adr/0138-a-call-waits-for-a-person-bound-to-its-answer.md)'s.
 
 ## Add a chat command
 
-Commands such as `/skills`, `/approve`, `/reject` and `/usage` belong to core, in `Agent/Commands/UserCommands.cs`, so
-Rider and the API get them too. The CLI passes every line to `AgentEngine.HandleUserCommandAsync` before the model, with
-its chat. The model never sees the command, but it can still be told on the next message what one such as `/approve`
-did. A new command needs no code in the CLI.
+The commands `/help`, `/skills`, `/approve`, `/reject` and `/usage` belong to core, in `Agent/Commands/`, so Rider and
+the API get them too. `/help` lists them all. The CLI passes every line to `AgentEngine.HandleUserCommandAsync` before
+the model, with its chat. The model never sees the command, but it can still be told on the next message what one such
+as `/approve` did. A mistyped one is answered with the command it looks like, which a new command gets without any
+code. A new command needs no code in the CLI either.
 
 1. Write the test first, in `src/tests/engine/LouisAgent.Core.Tests/Agent/Commands/UserCommandsTests.cs`.
-2. Add the command to `UserCommands`' `switch`, with its reply in core's `UserText`.
-3. Add it to the banner's list, `CliUserText.BannerCommands`, so people find it.
+2. Add a member to the `UserCommand` enum, with the name it is typed by (`[WireName]`) and its line in `/help`
+   (`[Description]`). Then add its arm to the `switch` in `UserCommands`, with its reply in core's `UserText`. The
+   test's expected `/help` text gains the line too.
 
 ## Test it
 
-The CLI's own tests are in `src/tests/hosts/LouisAgent.Cli.Tests`. They cover the question, what is
-printed before it, a stop, the toolsets a program names and its opening. They hand the chat its lines and read what it
-wrote, with a model that follows a script. The engine's loop and the commands are tested in core's tests.
+The CLI's own tests are in `src/tests/hosts/LouisAgent.Cli.Tests`. They cover the question, what is printed before it,
+a stop, the word each result gets and what shows of an answer from outside. They also cover what a program gives the
+chat: its toolsets, its opening and its look. Where they run a chat, they hand it its lines and read what it wrote, with
+a model that follows a script. The engine's loop and the commands are tested in core's tests.
+
+`TranscriptTests` compares everything a scripted chat and a single prompt write, to the letter, leaving out core's log
+lines. So when you change what is shown on purpose, change its expected text too.
+
+The colour screen has tests in `Screens/Rich/`. `RichReplyTests` holds what reads where and in which colour,
+`RichAttackTests` what can't reach the terminal, and `DrawingTests` the guard itself. `ScreenClosingTests` holds that
+the terminal is put back, its encoding too. `ScreenChoiceTests`, in `Screens/`, holds which screen you get.
+
+`WelcomeTests`, in `Screens/Rich/`, holds what a chat opens with on both screens, so run it when you change the look.
+`CellRowsTests`, in `Screens/Rich/Boxes/`, holds that a text cut into rows loses no letter, and `QuestionBoxTests`,
+beside it, that a call reads back whole from its box. `EarlyKeysTests`, in `Screens/Rich/Live/`, holds that only what is
+typed after a question answers it. Three more there hold the log: `ScreenLogTests` when a line may show, `LogRowsTests`
+what it looks like, and `HeldLogTests` how much may wait. `OneWayInTests` holds what the package shows a program, so a
+new public type or argument changes it too.
+
+The sign that turns while you wait has three tests in `Screens/Rich/Live/Waiting/`. `WaitingLineTests` holds when it
+shows and on which row, `WaitingEndTests` that nothing of it stays, and `WaitingLogTests` the log beside it. They run on
+a clock they move themselves, so none of them sleeps.
 
 ```bash
 dotnet build louis-agent-solution.sln
@@ -165,16 +331,36 @@ dotnet test src/tests/engine/LouisAgent.Core.Tests
 ```
 
 Then run it by hand, once as a chat and once with a prompt. Check a tool call, a stop with Ctrl+C, and the usage line.
-No test presses a real Ctrl+C: they call `ConsoleChat.TryStopReply`, the method its handler calls. So if you touched
-the question, stop at one by hand too.
+You can do that for free, with no key and no network, on a small test program that never ships. Start it from its own
+folder:
+
+```bash
+cd src/tests/hosts/LouisAgent.Cli.TestHost
+dotnet run
+```
+
+It opens as `Bench`, with a row in green, one in yellow and one in red, so you can check a look by eye. Its pretend
+model answers by the last word you type. `pay` makes one call that asks you first, and `two` makes two. `long` asks
+about a call longer than a row, and `think` thinks, asks about a call, thinks again and answers. `log` logs a line in
+the middle of a row and a message of three rows, asks about a call, and logs a line every second until you answer.
+`slow` takes three seconds before each thing it says, runs a tool that writes to stderr as it works, and then asks to
+pay, so you can watch the sign turn. Any other word gets a plain reply that names those six. The tool that pays only says
+it paid, and nothing here comes from outside, so you won't see the `outside text:` label.
+
+No test presses a real Ctrl+C: they call what the key calls, `ConsoleChat.OnCtrlC`, or `TryStopReply`, which it calls
+to stop a reply. So if you touched the question, stop at one by hand too. If you touched the colour screen, press Ctrl+C
+at `You:` as well, and check your terminal comes back in its own colour.
 
 ## Before you ask for a review
 
 - [ ] The demo's `Program.cs` still only names what it composes and starts the host; behaviour went to core.
 - [ ] Every printed word is a `CliUserText` member.
 - [ ] A one-shot prompt still writes its usage line and its opening to stderr, never to stdout.
-- [ ] Everything on stdout is printed through `_output`, never `Console.Out`.
+- [ ] Only `Screens/` writes to the console: `PlainScreen` writes stdout through `_output`, and `RichScreen` through
+      `RichConsole`.
+- [ ] Something new that a screen shows is drawn by both screens.
 - [ ] The question still shows every value whole, and a stop at it still runs nothing.
+- [ ] In colour, a key typed before the question still answers nothing.
 
 ---
 [Guides](README.md) · [Docs index](../README.md)
