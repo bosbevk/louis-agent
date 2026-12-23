@@ -379,7 +379,7 @@
         "from": "waiting",
         "to": "console",
         "kind": "holds",
-        "word": "draws each picture"
+        "word": "draws on"
       },
       {
         "from": "question",

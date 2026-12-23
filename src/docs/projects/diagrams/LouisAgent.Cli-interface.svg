@@ -315,8 +315,8 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <text class="pic-pill-word cls-word" x="579" y="1004" text-anchor="middle">empties at a question</text>
       <rect class="pic-pill cls-chip creates" x="515.5" y="1347" width="127" height="18" rx="9" />
       <text class="pic-pill-word cls-word" x="579" y="1359" text-anchor="middle">one for each wait</text>
-      <rect class="pic-pill cls-chip holds" x="1064" y="1347" width="134" height="18" rx="9" />
-      <text class="pic-pill-word cls-word" x="1131" y="1359" text-anchor="middle">draws each picture</text>
+      <rect class="pic-pill cls-chip holds" x="1099" y="1347" width="64" height="18" rx="9" />
+      <text class="pic-pill-word cls-word" x="1131" y="1359" text-anchor="middle">draws on</text>
       <rect class="pic-pill cls-chip holds" x="2606" y="1893" width="127" height="18" rx="9" />
       <text class="pic-pill-word cls-word" x="2669.5" y="1905" text-anchor="middle">text goes through</text>
       <rect class="pic-pill cls-chip holds" x="1893.5" y="1711" width="155" height="18" rx="9" />
