@@ -81,9 +81,12 @@ public class ConsoleChatTests
         Assert.That(output.ToString(), Does.Contain(MessageText.Format(CliUserText.Stopped)));
     }
 
-    /// <summary>/help is answered in the chat, and the model is never asked, so it costs nothing.</summary>
-    [Test]
-    public async Task Help_IsAnswered_WithoutTheModel()
+    /// <summary>
+    /// A command is answered in the chat, a mistyped one too, and the model is never asked, so it costs nothing.
+    /// </summary>
+    [TestCase("/help", "- /help: lists what you can type")]
+    [TestCase("/usgae", "I don't know /usgae, did you mean /usage?")]
+    public async Task ACommand_IsAnswered_WithoutTheModel(string command, string answer)
     {
         var model = new FakeChatClient();
         var ledger = new ListUsageSink();
@@ -92,11 +95,11 @@ public class ConsoleChatTests
             .WithUsage(ledger).WithAudit(InMemoryAuditSink.Shared).Build();
         var output = new StringWriter();
 
-        await new ConsoleChat(engine, new StringReader("/help\nexit\n"), output).RunAsync();
+        await new ConsoleChat(engine, new StringReader($"{command}\nexit\n"), output).RunAsync();
 
         Assert.Multiple(() =>
         {
-            Assert.That(output.ToString(), Does.Contain("- /help: lists what you can type"));
+            Assert.That(output.ToString(), Does.Contain(answer));
             Assert.That(model.Requests, Is.Empty, "the model was asked");
             Assert.That(ledger.Records, Is.Empty);
         });

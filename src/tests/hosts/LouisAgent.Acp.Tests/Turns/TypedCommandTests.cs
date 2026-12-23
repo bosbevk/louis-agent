@@ -12,9 +12,10 @@ namespace LouisAgent.Acp.Tests.Turns;
 /// </summary>
 public class TypedCommandTests
 {
-    /// <summary>/help lists the commands in Rider's chat, with no request to the model.</summary>
-    [Test]
-    public async Task Help_IsAnswered_WithoutTheModel()
+    /// <summary>A command is answered in Rider's chat with no request to the model, a mistyped one too.</summary>
+    [TestCase("/help", "- /help: lists what you can type")]
+    [TestCase("/usgae", "I don't know /usgae, did you mean /usage?")]
+    public async Task ACommand_IsAnswered_WithoutTheModel(string command, string answer)
     {
         var model = new FakeChatClient();
         var ledger = new ListUsageSink();
@@ -22,11 +23,11 @@ public class TypedCommandTests
             .CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent(), new EngineLimits())
             .WithUsage(ledger).WithAudit(InMemoryAuditSink.Shared).Build();
 
-        var lines = await SendAsync(engine, "/help");
+        var lines = await SendAsync(engine, command);
 
         Assert.Multiple(() =>
         {
-            Assert.That(lines.Select(Words), Has.Some.Contains("- /help: lists what you can type"));
+            Assert.That(lines.Select(Words), Has.Some.Contains(answer));
             Assert.That(model.Requests, Is.Empty, "the model was asked");
             Assert.That(ledger.Records, Is.Empty);
         });

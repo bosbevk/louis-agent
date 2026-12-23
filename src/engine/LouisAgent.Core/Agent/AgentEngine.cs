@@ -397,8 +397,8 @@ public sealed class AgentEngine
         _skills.Reload.ReloadSkills(cancellationToken);
 
     /// <summary>
-    /// Answers a command the user typed, one of <see cref="UserCommand"/>'s, without the model ever seeing it. A null
-    /// reply says the input is no command, but a message for the model.
+    /// Answers a command the user typed, one of <see cref="UserCommand"/>'s or one typed wrong, without the model ever
+    /// seeing it. A null reply says the input is no command, but a message for the model.
     /// </summary>
     /// <param name="input">What the user typed.</param>
     /// <param name="sessionUsage">

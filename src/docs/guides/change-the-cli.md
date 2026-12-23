@@ -264,9 +264,10 @@ and the rule that a set is settled whole is
 ## Add a chat command
 
 The commands `/help`, `/skills`, `/approve`, `/reject` and `/usage` belong to core, in `Agent/Commands/`, so Rider and
-the API get them too. `/help` lists them all. The CLI passes every line to `AgentEngine.HandleUserCommandAsync` before the model, with
-its chat. The model never sees the command, but it can still be told on the next message what one such as `/approve`
-did. A new command needs no code in the CLI.
+the API get them too. `/help` lists them all. The CLI passes every line to `AgentEngine.HandleUserCommandAsync` before
+the model, with its chat. The model never sees the command, but it can still be told on the next message what one such
+as `/approve` did. A mistyped one is answered with the command it looks like, which a new command gets without any
+code. A new command needs no code in the CLI either.
 
 1. Write the test first, in `src/tests/engine/LouisAgent.Core.Tests/Agent/Commands/UserCommandsTests.cs`.
 2. Add a member to the `UserCommand` enum, with the name it is typed by (`[WireName]`) and its line in `/help`

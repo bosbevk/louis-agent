@@ -428,6 +428,11 @@ token, so the host gives it core's grace period and then ends without it.
 engine, and never sent to the model. They're core's `UserCommands`, the same ones Rider and the API answer. `/help`
 lists them all, a line each. `/usage` gives you the session's tokens and cost, split by purpose.
 
+A mistyped command stops here too. Type `/usgae` and you read `I don't know /usgae, did you mean /usage?`, and the
+command it names isn't run. A word that is near no command, such as `/foo`, gets
+`I don't know /foo. /help lists what you can type.` A path or a sentence that opens with a slash, such as
+`/etc is full, why?`, is a message, and goes to the model.
+
 ### 5. What each answer cost
 
 After each answer, including stopped and failed ones, you get a grey line like this:

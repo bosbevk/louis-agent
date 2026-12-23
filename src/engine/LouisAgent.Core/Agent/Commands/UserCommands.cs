@@ -27,7 +27,7 @@ internal sealed class UserCommands(
     SkillDecisions decisions,
     Func<DisplayCurrency?> display)
 {
-    /// <summary>The reply, or null when the input is not one of the commands.</summary>
+    /// <summary>The reply to a command, typed right or wrong; null when it is a message for the model.</summary>
     /// <param name="input">What the user typed.</param>
     /// <param name="sessionUsage">
     /// The session's usage records so far, for /usage. The host keeps them: the engine serves every session of a host
@@ -50,7 +50,8 @@ internal sealed class UserCommands(
 
         // The parser also takes a command's name without its slash, and "help me with this" is a message.
         if (!parts[0].StartsWith('/')) return null;
-        if (!SettingChoice.TryParse(parts[0], out UserCommand? typed) || typed is not { } command) return null;
+        if (!SettingChoice.TryParse(parts[0], out UserCommand? typed) || typed is not { } command)
+            return MistypedCommand.AnswerFor(parts[0], standsAlone: parts.Length == 1);
 
         string argument = parts.Length > 1 ? parts[1] : "";
         // A skills' owner that can't be reached refuses; the person reads why, and the chat goes on.

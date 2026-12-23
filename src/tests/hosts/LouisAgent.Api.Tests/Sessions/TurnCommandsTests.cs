@@ -6,6 +6,7 @@ using LouisAgent.Api.Sessions;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Prompting.Providers;
 using LouisAgent.Core.Usage.Records;
+using LouisAgent.SessionStream.Wire.Requests;
 using Microsoft.Extensions.AI;
 
 namespace LouisAgent.Api.Tests.Sessions;
@@ -45,6 +46,7 @@ public class TurnCommandsTests
     /// <summary>A visitor's command is a message like any other: the model answers it, not the engine.</summary>
     [TestCase("/approve", "Usage: /approve")]
     [TestCase("/help", "/help: lists what you can type")]
+    [TestCase("/usgae", "did you mean /usage?")]
     public async Task AVisitorsCommand_GoesToTheModel(string command, string enginesAnswer)
     {
         var (asked, streamed) = await SendAsync(command, Visitors);
@@ -60,6 +62,7 @@ public class TurnCommandsTests
     /// <summary>The operator's command is answered by the engine at once, and the model isn't asked.</summary>
     [TestCase("/approve", "Usage: /approve")]
     [TestCase("/help", "/help: lists what you can type")]
+    [TestCase("/usgae", "did you mean /usage?")]
     public async Task TheOperatorsCommand_IsAnsweredByTheEngine(string command, string enginesAnswer)
     {
         var (asked, streamed) = await SendAsync(command, UsageTags.None);
@@ -68,6 +71,23 @@ public class TurnCommandsTests
         {
             Assert.That(asked, Is.False);
             Assert.That(streamed, Does.Contain(enginesAnswer));
+        });
+    }
+
+    /// <summary>A command's word sent with a file is a message about that file, typed right or wrong.</summary>
+    [TestCase("/usage")]
+    [TestCase("/usgae")]
+    public async Task ACommandSentWithAFile_GoesToTheModel(string command)
+    {
+        var note = new AttachmentRequest("notes.md", "Melktert on Sunday.");
+        var message = new SendMessageRequest(command, [note]);
+
+        var (asked, streamed) = await SendAsync(TurnStream.BuildPrompt(message, new ApiLimits()), UsageTags.None);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(asked, Is.True);
+            Assert.That(streamed, Does.Contain("The model's answer."));
         });
     }
 }

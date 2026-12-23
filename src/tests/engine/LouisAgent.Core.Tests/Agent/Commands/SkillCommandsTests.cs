@@ -109,6 +109,24 @@ public class SkillCommandsTests
         });
     }
 
+    /// <summary>
+    /// A mistyped /approve names the command it looks like and never runs it: with the right hash too, the draft waits.
+    /// </summary>
+    [Test]
+    public async Task AMistypedApprove_LeavesTheDraftWaiting()
+    {
+        var engine = Engine();
+
+        string? reply = await engine.HandleUserCommandAsync($"/aprove line-count {await ShortAsync(engine)}");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(reply, Is.EqualTo("I don't know /aprove, did you mean /approve?"));
+            Assert.That(Directory.Exists(Path.Combine(_skills, "drafts", "line-count")), Is.True);
+            Assert.That(Directory.Exists(Path.Combine(_skills, "line-count")), Is.False);
+        });
+    }
+
     /// <summary>The short hash of the draft waiting, as the card and /skills show it.</summary>
     private static async Task<string> ShortAsync(AgentEngine engine) =>
         ShortHash.Of((await engine.DraftHashAsync("line-count"))!);

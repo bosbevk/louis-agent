@@ -1,3 +1,4 @@
+using LouisAgent.Core.Messages.Holes.Commands;
 using LouisAgent.Core.Messages.Holes.Drafts;
 using LouisAgent.Core.Messages.Holes.Drafts.Decisions;
 using LouisAgent.Core.Messages.Holes.UsageFigures;
@@ -8,7 +9,7 @@ using LouisAgent.Abstractions.Messages;
 namespace LouisAgent.Core.Messages;
 
 /// <summary>
-/// Text people read: /usage, the usage line, the replies to /approve and /reject, CLI help, comms log headings. Each
+/// Text people read: /usage, the usage line, the replies to a typed command, CLI help, comms log headings. Each
 /// member is named for what happened, and its [Description] is the text, with named holes filled by
 /// MessageText.Format from the record its [Holes] names (src/docs/CLAUDE.md, *Messages and logging*).
 /// </summary>
@@ -66,6 +67,14 @@ public enum UserText
     [Description("{Count} requests")]
     [Holes(typeof(UsageRequestsHoles))]
     UsageRequests,
+
+    [Description("I don't know {Typed}, did you mean {Nearest}?")]
+    [Holes(typeof(MistypedCommandHoles))]
+    MistypedCommand,
+
+    [Description("I don't know {Typed}. /help lists what you can type.")]
+    [Holes(typeof(UnknownCommandHoles))]
+    UnknownCommand,
 
     [Description("Usage: /approve <Name> <Hash>, the hash /skills shows.")]
     ApproveUsage,

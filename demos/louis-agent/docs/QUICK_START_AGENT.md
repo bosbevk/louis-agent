@@ -113,9 +113,9 @@ The hash is the short code `/skills` shows for the version waiting, so you appro
 changed since, the approval is refused. The web app also shows a card for a new draft, with buttons to approve it for
 every chat, keep it for that chat only, or reject it.
 
-Type `/help` to list everything you can type. These commands work in the CLI, Rider and the web app, and are never sent
-to the model. The API owns the skills, so in the CLI and Rider the skill commands need it running. More in
-[Add a skill](../../../src/docs/guides/add-a-skill.md).
+Type `/help` to list everything you can type, and if you mistype a command you're told which one it looks like. These
+commands work in the CLI, Rider and the web app, and are never sent to the model. The API owns the skills, so in the CLI
+and Rider the skill commands need it running. More in [Add a skill](../../../src/docs/guides/add-a-skill.md).
 
 ## What it costs
 

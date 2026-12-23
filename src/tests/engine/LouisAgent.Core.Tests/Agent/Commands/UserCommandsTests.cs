@@ -9,7 +9,8 @@ namespace LouisAgent.Core.Tests.Agent.Commands;
 
 /// <summary>
 /// What the user types that the model never sees: /help, /skills, /approve, /reject and /usage are answered here;
-/// anything else is a prompt. The drafts approved and rejected are SkillCommandsTests' and SkillDecisionsTests'.
+/// anything else is a prompt. The drafts approved and rejected are SkillCommandsTests' and SkillDecisionsTests', and
+/// a command typed wrong is MistypedCommandTests'.
 /// </summary>
 public class UserCommandsTests
 {
@@ -102,10 +103,11 @@ public class UserCommandsTests
         Assert.That(await Commands().HandleAsync("/skills", sessionUsage: null),
             Is.EqualTo("No drafts are waiting.\nNo skills are approved yet."));
 
-    /// <summary>/tools is gone with the agent-built tools, so it is a prompt like any other text.</summary>
+    /// <summary>/tools is gone with the agent-built tools, so it is a word like any other no command is near.</summary>
     [Test]
     public async Task Tools_IsNoLongerACommand() =>
-        Assert.That(await Commands().HandleAsync("  /TOOLS  ", sessionUsage: null), Is.Null);
+        Assert.That(await Commands().HandleAsync("  /TOOLS  ", sessionUsage: null),
+            Is.EqualTo("I don't know /TOOLS. /help lists what you can type."));
 
     /// <summary>/approve or /reject of a name no draft has says so, and where the drafts are listed.</summary>
     [TestCase("/approve line-count 4c0e81fb")]

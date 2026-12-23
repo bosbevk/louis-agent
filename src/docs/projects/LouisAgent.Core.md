@@ -1089,6 +1089,7 @@ This part is for looking things up: every folder and file of core, and what's in
 | `Agent/EngineTools/OwnTools.cs` | The tools an engine registers itself: the clock in every session, the toolsets' objects, and the self-extension tools as the `skills` toolset, the door to the skills the agent keeps among them (F97.1) |
 | `Agent/EngineTools/Skills/SkillDoorTools.cs`, `SkillMakingTools.cs`, `SkillReloadTools.cs`, `AgentSkillTools.cs`, `ListedSkillsFunction.cs` | `UseSkill`, the one door to every skill, `CreateSkill`, which takes the skill as one `SkillDraft` (its name, its `SKILL.md`, its parameters, its script and its example, each field with the description the model reads), drafts it proved by its example and notes it as the chat's own, and `ReloadSkills`, which reads the skills folder again so a skill dropped in by hand is reachable at once and listed in the next chat, in a chat whose agent has the `skills` toolset (F97.1), registered together as `AgentSkillTools`: each acts for the chat whose turn is running, which the turn's `TurnTools` scope names; `ListedSkillsFunction`, a Decorator on its function, puts the approved skills after its description, frozen with the chat's tools |
 | `Agent/Commands/UserCommand.cs` | The commands a person types, an enum: each member carries the name it is typed by and its line in `/help`, so a command is listed because it exists |
+| `Agent/Commands/MistypedCommand.cs` | A first word of `/` and then only letters, a to z, that is no command. One slip from a command (a letter too many, one missing, one wrong, or two swapped) is answered with that command's name, whatever follows it, and the command is never run; any other such word, or `/` alone, points at `/help` when it stands alone. A path, a sentence such as `/etc is full, why?` and a word with any other character in it are messages for the model |
 | `Agent/Commands/UserCommands.cs` | `/help`, `/skills`, `/skills <name>`, `/approve <name> <hash>`, `/reject <name>`, `/usage`: read from a message's first word, only one that starts with `/`, and answered without the model. `/help` lists every command, then the lines the host hands in, and needs no skills, so it answers when their owner can't be reached; the others answer from the skills the agent made (`/skills` lists the drafts with their short hashes and examples and the approved skills, `/skills <name>` shows a draft's `SKILL.md`, parameters and script under its short hash, `/approve` takes the whole hash or its first 8 characters or more and gives its usage for less, and `/approve` and `/reject` leave a note for the model of the chat they were typed in), the skill files and the session's usage |
 | `Agent/Commands/SkillDecisions.cs` | The decision about a skill the agent made, approved for every chat, kept for this chat only, or rejected: one decision the chat's buttons (`AgentEngine.DecideSkill`) and the typed `/approve` and `/reject` both reach |
 | `Agent/Approvals/` | What the host's policy says of each tool (ADR 0138): `IApprovalPolicy` and its answer `ToolApproval` (run, ask, refuse), the default `AskBeforeDestructive`, `ToolGate` (each turn's tools wrapped as the policy says, an ask refused in a visitor's turn), `RefusedTool` (a call answered with a refusal, never run) |
@@ -1268,6 +1269,18 @@ what it asserted at open, never what the disk did, so every verdict says a line'
 that, and the folder's file system today is never taken as evidence of it. Nothing yet keeps the record under the
 ceiling recovery's reading puts on it; that is F194's retention, whose checkpoint will also tell recovery where to
 start reading.
+
+A command that stands alone, typed right or wrong, goes to the model when it's sent with a file. In Rider and the API
+the file's text is put under the word after a blank line, and the engine cuts the first word only at a space, so what
+it reads there is no command. So `/usage` with a file attached is answered by the model, and costs what an answer costs.
+The page a message to the API can carry is added the same way. The file merely open in Rider's editor isn't put in the
+prompt, so it changes nothing.
+
+A single prompt from the terminal, such as `-- "/help"`, goes straight to the model too, since only a chat looks for
+commands.
+
+A command typed with two slips, such as `/skil`, is answered with where the commands are listed and no suggestion. With
+words after it, such as `/aprov line-count 4c0e81fb`, it goes to the model as a message.
 
 Totals convert at the one rate a host loaded when it started. That's fine for a single session, but a report over
 months (F7) will have to convert each record at the rate of its own date.
