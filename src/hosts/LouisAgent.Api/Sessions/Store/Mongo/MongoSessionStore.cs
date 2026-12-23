@@ -1,16 +1,18 @@
 using LouisAgent.Api.Sessions.Store.Records;
+using LouisAgent.Api.Sessions.Store.Setup;
 using MongoDB.Driver;
 
 namespace LouisAgent.Api.Sessions.Store.Mongo;
 
 /// <summary>
-/// Keeps chats in MongoDB, so a restart doesn't end them (F43.1): how each opened in <c>sessions</c>, each finished
-/// turn in <c>turns</c>. Every turn moves its chat's last activity on, in both collections, and a TTL index on it in
-/// each deletes a chat and its turns together once it has been idle for the retention.
+/// Keeps chats in MongoDB, so a restart doesn't end them: how each opened in <c>sessions</c>, each finished turn in
+/// <c>turns</c>. Every turn moves its chat's last activity on, in both collections, and a TTL index on it in each
+/// deletes a chat and its turns together once it has been idle for the retention.
 /// </summary>
 /// <remarks>
 /// One of the strategies behind <see cref="ISessionStore" />, on typed collections (ADR 0048). The indexes are made
-/// once, on the first call; a retention changed since the last run replaces the TTL index it had.
+/// once, on the first call that reaches the database; a retention changed since the last run replaces the TTL index
+/// it had.
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0048-mongo-through-records.md">ADR 0048: MongoDB goes through records</seealso>
 internal sealed class MongoSessionStore : ISessionStore
@@ -27,7 +29,7 @@ internal sealed class MongoSessionStore : ISessionStore
     private readonly IMongoCollection<SessionDocument> _sessions;
     private readonly IMongoCollection<TurnDocument> _turns;
     private readonly TimeSpan _retention;
-    private readonly Lazy<Task> _indexes;
+    private readonly StoreSetup _indexes;
 
     /// <summary>A store on this database, keeping an idle chat for <paramref name="retention" />.</summary>
     public MongoSessionStore(IMongoDatabase database, TimeSpan retention)
@@ -35,13 +37,13 @@ internal sealed class MongoSessionStore : ISessionStore
         _sessions = database.GetCollection<SessionDocument>("sessions");
         _turns = database.GetCollection<TurnDocument>("turns");
         _retention = retention;
-        _indexes = new Lazy<Task>(MakeIndexesAsync);
+        _indexes = new StoreSetup(MakeIndexesAsync);
     }
 
     /// <inheritdoc/>
     public async Task SaveOpeningAsync(StoredSession session, CancellationToken cancellationToken = default)
     {
-        await _indexes.Value;
+        await _indexes.EnsureDoneAsync(cancellationToken);
         var document = SessionDocument.Of(session);
         await _sessions.ReplaceOneAsync(stored => stored.Id == document.Id, document,
             new ReplaceOptions { IsUpsert = true }, cancellationToken);
@@ -50,7 +52,7 @@ internal sealed class MongoSessionStore : ISessionStore
     /// <inheritdoc/>
     public async Task AppendTurnAsync(string sessionId, StoredTurn turn, CancellationToken cancellationToken = default)
     {
-        await _indexes.Value;
+        await _indexes.EnsureDoneAsync(cancellationToken);
         var at = turn.At.UtcDateTime;
         await _turns.InsertOneAsync(TurnDocument.Of(sessionId, turn), cancellationToken: cancellationToken);
 
@@ -65,7 +67,7 @@ internal sealed class MongoSessionStore : ISessionStore
     /// <inheritdoc/>
     public async Task<SavedSession?> LoadAsync(string sessionId, CancellationToken cancellationToken = default)
     {
-        await _indexes.Value;
+        await _indexes.EnsureDoneAsync(cancellationToken);
         var session = await _sessions.Find(stored => stored.Id == sessionId).FirstOrDefaultAsync(cancellationToken);
         if (session is null) return null;
 
@@ -77,7 +79,7 @@ internal sealed class MongoSessionStore : ISessionStore
     /// <inheritdoc/>
     public async Task DeleteAsync(string sessionId, CancellationToken cancellationToken = default)
     {
-        await _indexes.Value;
+        await _indexes.EnsureDoneAsync(cancellationToken);
         await _sessions.DeleteOneAsync(stored => stored.Id == sessionId, cancellationToken);
         await _turns.DeleteManyAsync(stored => stored.SessionId == sessionId, cancellationToken);
     }
