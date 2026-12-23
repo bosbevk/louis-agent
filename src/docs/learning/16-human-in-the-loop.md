@@ -372,9 +372,10 @@ show. Both are the price of a question that never guesses.
 Four tricks are left. A letter that looks like another, such as a Cyrillic `а` for a Latin `a`, does show, so it is
 left as it is. The model can write a question of its own in plain words, though the real one is always the last. A
 character that only draws nothing, such as a zero-width space, passes unseen in a reply and in a command's reply, so a
-draft skill that `/skills <Name>` shows you can hold one. And core's log goes to stderr, usually on the same screen, and
-doesn't pass through the chat's writer. By default it shows a hash of a tool's result, but with `Agent:LogContent` set
-to `full` it shows the result raw.
+draft skill that `/skills <Name>` shows you can hold one. And in the plain chat, core's log goes to stderr, usually on
+the same screen, and doesn't pass through the chat's writer. By default it shows a hash of a tool's result, but with
+`Agent:LogContent` set to `full` it shows the result raw. In the colour chat a log line passes the same guard and waits
+while a row is open. So you can answer a question before you've seen an error that is still held.
 
 **What didn't work at first.** JSON from a model can hold half of a character, the first of a pair with no second.
 An early version of the question threw an exception on it instead of asking. A test found that, and such a value is now

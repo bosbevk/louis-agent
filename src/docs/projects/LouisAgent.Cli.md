@@ -83,8 +83,8 @@ log says so, and the chat opens on the rest. A name nobody knows is refused even
 pass for a toolset that happens to be off.
 
 After the toolsets comes an opening: what your program wants to say before the first question. The chat prints it
-after the start's log, the banner and the table below, just before the first `You:`, so it's the last thing on your screen when you
-start typing. It's said once. With a single prompt it goes to stderr instead, so a script that reads the reply from
+after the start's log, the banner and the table below, just before the first `You:`, so it's the last thing on your
+screen when you start typing. It's said once. With a single prompt it goes to stderr instead, so a script that reads the reply from
 stdout doesn't find it there. Leave it out, or blank, and nothing is added.
 
 An opening can hold words your program read from somewhere else, such as the names of a device's parts. So its line
@@ -165,7 +165,8 @@ in `CellRows`. It counts the cells a letter takes on the screen, two for a Japan
 with as many as fit. Put after each other, the rows are the text again, to the last space.
 
 Only one thread writes at a time. `RichConsole` holds a lock for every write, a whole drawing included, so two can't
-end up through each other.
+end up through each other. The agent's own log goes the same way while the rich screen is open, and part 2 tells where
+its lines land.
 
 Your program may want to see each line before the chat does, to refuse a `y` for instance. Put a reader of your own in
 front with `Console.SetIn` before you call `RunCliAsync`. The chat takes that reader once, before a screen opens, and
@@ -320,6 +321,34 @@ Text you paste at a question is several lines at once. The first one is your ans
 of the answers above. If another question follows, the lines that have arrived by then are thrown away. If none does,
 each of them is your next message.
 
+The agent's log comes to the same terminal, because core writes it to stderr. A log line can come from any thread at any
+moment: while an answer is half written, or while you read a question. On the rich screen it waits for a place of its
+own. In the middle of an answer that is the end of the row. At a question it's under your answer, and at `You:` it's
+under your message, so nothing ever lands on the row you type on:
+
+```text
+  Pay? [y] yes, [a] yes for this chat, [n] no: y
+[INFO] The question still waits
+  > Pay amount=5
+```
+
+Core doesn't know about any of this. While the rich screen is open, `ScreenLog` stands in for stderr. It puts the pieces
+it's given together into whole messages and hands each to `RichConsole`, which knows whether a row is open. That one
+shows the message now, or keeps it in `HeldLog`. Whoever logs goes on at once: a log call never waits for you, only for
+a write that is going on at that moment, and a terminal that's gone gives it no error.
+
+What waits has an end to it, or a question left open overnight could fill the memory. `HeldLog` keeps 100,000
+characters, about a thousand lines, and past that the oldest messages go, each one whole. The first line you then see
+counts them: `Older log messages left out: 1204.` It adds that an error may be among them, and that the run's log file
+has them when `Agent:LogDirectory` is set.
+
+A log message can hold text from outside too, so it gets the same care as a result. Each character that would drive the
+terminal is written as its code. Only the message's first row starts at the left edge, and each further one starts six
+spaces in. So a message with a line break in it can't put `done: paid 5` where the chat would.
+
+All that is for a log that goes to the terminal. Send stderr to a file or to another program and it's left alone: each
+line goes there at once, just as it was written. The plain screen leaves stderr alone too.
+
 What comes before the question can't hide it either. A terminal takes some characters as commands: one sequence clears
 the screen, another makes everything after it invisible. A file the agent reads could hold them, and so could the
 model's own words. So all the text the chat prints on stdout goes through one writer, `PlainTextWriter`, which writes
@@ -361,6 +390,12 @@ output. The chat does that as it ends, before its handler comes off and before t
 is still stopping finds the terminal in order. Ctrl+C at `You:` ends the program before the chat gets that far, so there
 the handler closes the screen itself. `RunCliAsync` closes it once more at the very end, which covers a chat that never
 opened. Closing it twice does no harm, and neither does closing it on a terminal that's gone.
+
+Log lines that still wait come out as the screen closes, on rows of their own, while the terminal still reads what the
+chat writes. Then the program gets its own stderr back, and only after that go the encoding and the mode. So what is
+logged later, while the host stops, goes to stderr as if there had been no screen. The chat takes that stderr before it
+changes the encoding, since a console writer in .NET keeps the encoding it was made with. A stop or an error in the middle
+of a reply also lets the log out, but after `[stopped]` or the error, so you read first what became of your reply.
 
 A stop also counts while the chat is asking you about a call. Whatever you answered before it counts for nothing: no
 call that reply was waiting on runs, then or with your next message. When you type that message, the engine tells the
@@ -445,23 +480,25 @@ These are the types involved:
 | `Replies/CallStates.cs` | What became of each call, matched by its id and kept for the whole chat |
 | `Replies/EndedCall.cs` | A call that ended: its outcome, and which call it was when several were open |
 | `Screens/IChatScreen.cs` | What a screen can be told |
-| `Screens/ChatScreens.cs` | The one place that picks a screen |
-| `Screens/TerminalFacts.cs` | What the choice rests on: a chat or a prompt, the input, the output, colour, `NO_COLOR`; and whether the terminal follows a switch of encoding |
+| `Screens/ChatScreens.cs` | The one place that picks a screen, and gives the rich one the log when stderr is the terminal |
+| `Screens/TerminalFacts.cs` | What the choice rests on: a chat or a prompt, the input, the output, colour, `NO_COLOR`; whether stderr is the terminal; and whether the terminal follows a switch of encoding |
 | `Screens/ToolOutcome.cs` | What can become of a call: done, failed, refused, not run, may have run |
 | `Screens/ChatNotice.cs` | The kinds of thing the chat says itself: a command's reply, stopped, failed |
 | `Screens/Plain/PlainScreen.cs` | The screen as plain text: stdout, the grey, and the usage line on stderr |
 | `Screens/Plain/PlainOpening.cs` | Your program's opening, with what is hidden written as codes |
 | `Screens/Plain/PlainTable.cs` | The table of what is working, as rows of text |
 | `Screens/Plain/GreyText.cs` | Writing in grey, and the colour put back after it; no grey when you asked for no colour |
-| `Screens/Rich/RichScreen.cs` | The screen in colour: each moment, which word gets which colour, where `Thinking` and `Answer` stand, and where a long status goes on |
+| `Screens/Rich/RichScreen.cs` | The screen in colour: each moment, which word gets which colour, where `Thinking` and `Answer` stand, and when a row is yours, so the log waits |
 | `Screens/Rich/Boxes/WelcomeCard.cs` | The name in its box and the table of what is working |
 | `Screens/Rich/Boxes/QuestionBox.cs` | A call that waits for your yes, whole in its box, and the line you answer on |
 | `Screens/Rich/Boxes/RowsBox.cs` | Texts in a box with round corners, or without one in a window too narrow for it |
-| `Screens/Rich/Boxes/CellRows.cs` | A text cut into rows by the cells its letters take, with nothing lost |
+| `Screens/Rich/Boxes/CellRows.cs` | A text cut into rows by the cells its letters take, with nothing lost; for a status and a log message, each row after the first six spaces in |
 | `Screens/Rich/Live/EarlyKeys.cs` | The keys typed before a question stood there, thrown away; the only file that reads keys |
+| `Screens/Rich/Live/ScreenLog.cs` | Stands in for stderr while the rich screen is open: whole messages to the screen, and stderr given back at the end |
+| `Screens/Rich/Live/HeldLog.cs` | The log messages that wait for a place, at most 100,000 characters, with a count of what found no room |
 | `Screens/Rich/TerminalSettings.cs` | What is set on the terminal while the rich screen is open, colour codes and UTF-8, and put back |
 | `Screens/Rich/ConsoleMode.cs` | The Windows console's mode: remembered, set so colours work, and put back |
-| `Screens/Rich/RichConsole.cs` | The one holder of Spectre's console and of the lock every write takes; it also asks Spectre whether a terminal shows colour |
+| `Screens/Rich/RichConsole.cs` | The one holder of Spectre's console and of the lock every write takes; it knows whether a row is open, so it decides when a log message shows, and it asks Spectre whether a terminal shows colour |
 | `Screens/Rich/GuardedDrawing.cs` | A drawing whose text can't drive the terminal, with no link and no control code |
 | `Screens/Rich/ScreenColours.cs` | The colours of a rich screen, by what they mean |
 | `Text/PlainTextWriter.cs` | The writer all of stdout goes through: a code for each character that would drive the terminal, and the rest as it is |
@@ -469,8 +506,8 @@ These are the types involved:
 | `Text/WholeCallText.cs` | A call as the question shows it: its names, and every value whole, as JSON |
 | `Text/ShownAnswer.cs` | The one line of a tool's answer a result shows, with text from outside after its label |
 | `Text/VisibleText.cs` | A text with a code for each character that doesn't show: in quotes for the question, line by line for the opening |
-| `Messages/CliUserText.cs` | The screen's words: the banner, the prompts, the names above the thinking and the answer, the status lines, the question about a call (ADR 0009) |
-| `Messages/Holes/` | The records that fill those words' holes: an error's reason, a tool call and how it ended, a line of outside text, a call asked about, the tool your answer is about, a program's name (ADR 0119) |
+| `Messages/CliUserText.cs` | The screen's words: the banner, the prompts, the names above the thinking and the answer, the status lines, the question about a call, and how many log messages were left out (ADR 0009) |
+| `Messages/Holes/` | The records that fill those words' holes: an error's reason, a tool call and how it ended, a line of outside text, a call asked about, the tool your answer is about, a program's name, the count of log messages left out (ADR 0119) |
 | `LouisAgent.Cli.csproj` | References core, .NET's host and Spectre.Console, keeps the last one from a program's own code, and says the project is a package ([ADR 0130](../adr/0130-the-framework-is-published-as-packages-one-tag-each.md)) |
 
 The package shows four types: `CliHost`, and the three in `Looks/` a program describes itself with. The rest, the
@@ -507,8 +544,9 @@ blank line, a word it doesn't know or a closed input.
 they write to the letter, leaving out core's log lines. `ConsoleUseTests`, in `Rules/`, holds that no file outside
 `Screens/` writes to the console: elsewhere the chat may only read its input and take Ctrl+C. It also lists every file
 that touches the console with what it touches there. `RichScreen` isn't on that list, so it can't write around its
-guard. `EarlyKeys` alone may read keys, and the test finds any other file that goes past your program's reader. `GreyTextTests`, in `Screens/`, holds that the grey is
-put back when a write fails, and that there is none when you asked for no colour.
+guard. `EarlyKeys` alone may read keys, and the test finds any other file that goes past your program's reader.
+`GreyTextTests`, in `Screens/`, holds that the grey is put back when a write fails, and that there is none when you asked
+for no colour.
 
 `ScreenChoiceTests`, beside it, is the table of when you get which screen. Three more, in `Screens/Rich/`, are the rich
 chat's. `RichReplyTests` hands a hostile text to a screen in every way there is, and compares that list with
@@ -526,6 +564,16 @@ It also asks in windows from one to nine cells wide. `EarlyKeysTests`, in `Live/
 question, while its box is being drawn, after a first answer, and when no question comes. The fake terminal notes what
 stood on the screen at each key and each read, so the test holds the order too: the box, the keys thrown away, and one
 line asked of the program's reader.
+
+Three in `Live/` hold the log, on a screen that `LoggedScreen` opens with stderr swapped. `ScreenLogTests` logs from
+another thread at every awkward moment: at a question, two thousand lines at once, while the next box is being drawn, at
+`You:`, in the middle of a row, before a stop and before an error. It holds that whoever logs goes on at once, that the
+screen doesn't change until there's a place, and what stands above what. One test starts the log call from inside a write
+and waits until that thread is seen waiting, so the two really meet. `LogRowsTests` holds that a message of several lines,
+or one padded with every number of spaces there is room for, never starts a row like the chat's. It also holds that a
+terminal that's gone breaks no log call. `HeldLogTests` holds the 100,000 characters and the count. `ScreenClosingTests`
+holds that what waits comes out once as the screen closes, before stderr is given back, and that stderr is never touched
+when it goes to a file or the chat is plain.
 
 `ReplyHeadingTests`, beside them, holds where `Thinking` and `Answer` stand. It plays replies that think, call and answer
 in several orders, cuts them into small and blank pieces, stops one half way through a thought, and holds that a name the
@@ -578,8 +626,9 @@ and without named toolsets, is all the library offers a program, and that it sho
 You can try the chat by hand for free, with no key and no network. `src/tests/hosts/LouisAgent.Cli.TestHost` is a small
 program whose model answers by the last word you type: `pay` makes one call that asks you first, and `two` makes two.
 `long` asks about a call longer than a row, with 300 spaces and then the words that matter. `think` thinks, asks about a
-call, thinks again and answers. Any other word gets a plain reply that names those four. It opens as `Bench`, with a row in green, in yellow and in red. The tool it calls only
-says it paid. Start it with `dotnet run` from its own folder, where its log and its audit record land in a `logs` folder
+call, thinks again and answers. `log` logs a line in the middle of a row and a message of three rows, asks about a call,
+and logs a line every second until you answer. Any other word gets a plain reply that names those five. It opens as
+`Bench`, with a row in green, in yellow and in red. The tool it calls only says it paid. Start it with `dotnet run` from its own folder, where its log and its audit record land in a `logs` folder
 that git ignores. `KeywordModelTests` plays that model and that tool on the chat, so what you see there by hand is the
 chat's doing. The program itself is only started by hand.
 
@@ -642,11 +691,22 @@ one with yellow edges. With no real question waiting, a `y` is only your next me
 A character that draws nothing, such as a zero-width space, is written as a code in the question but not in a reply,
 an error or a command's reply. So a draft skill that `/skills <Name>` shows you can hold one you don't see.
 
-The log goes to stderr, usually on the same screen, and doesn't pass through the chat's writer. By default it holds a
-hash in place of what a tool was given and gave back. With `Agent:LogContent` set to `full` it holds the start of a
-tool's result as it came, and that can drive the terminal just before a question. Keep it `hashed` in a chat where you
-approve calls, or send stderr to a file. On the rich screen a log line can also land in the middle of a reply, and take
-the grey of the line before it.
+On the plain screen the log doesn't pass through the chat's writer, and it's usually on the same terminal. A log line can
+land in the middle of a reply there, or on the row you type on. By default the log holds a hash in place of what a tool was
+given and gave back. With `Agent:LogContent` set to `full` it holds the start of a tool's result as it came, and on the
+plain screen that can drive the terminal just before a question. Keep it `hashed` in a plain chat where you approve calls,
+or send stderr to a file.
+
+On the rich screen a log line that waits can be one you needed. You can answer a question without knowing that an error
+came in while you read it, and at `You:` you see that error only after your next Enter. If the program is killed while
+lines wait, the screen never gets them. With `Agent:LogDirectory` set, the run's log file has every line as it was logged.
+A line can also come between `Answer` and its first word, since those are two writes.
+
+If your program put its own writer in with `Console.SetError`, it gets nothing while the rich chat is open, and what it
+hides or changes in a line isn't done on the screen. Set `Agent:LogDirectory` to keep the log, or `NO_COLOR` for the
+plain chat, which leaves your writer in place. A `Console.Out` writer of your own must not write to `Console.Error`
+itself, or the two can wait for each other. And code that kept hold of stderr's writer from before the chat still writes
+straight to the terminal, wherever the cursor is.
 
 If your program sends the console's output somewhere else with `Console.SetOut`, the chat still looks at the real
 terminal when it picks a screen. Your writer then gets the rich screen's colour codes. Set `NO_COLOR` when you want it to

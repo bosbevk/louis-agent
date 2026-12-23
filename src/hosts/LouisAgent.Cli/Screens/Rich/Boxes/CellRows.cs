@@ -1,4 +1,5 @@
 using System.Globalization;
+using LouisAgent.Cli.Text;
 using Spectre.Console;
 using Spectre.Console.Rendering;
 
@@ -12,6 +13,12 @@ namespace LouisAgent.Cli.Screens.Rich.Boxes;
 /// <param name="style">What it is written in.</param>
 internal sealed class CellRows(string text, Style style) : IRenderable
 {
+    /// <summary>
+    /// What a row that a text goes on in starts with. No line of the chat's own begins this far in, which is how a
+    /// person tells the two apart.
+    /// </summary>
+    private const string FurtherIn = "      ";
+
     /// <summary>
     /// The text's rows, which put after each other are the text again. A letter that is wider than the space gets a row
     /// of its own all the same, and a text of nothing is one empty row.
@@ -39,6 +46,24 @@ internal sealed class CellRows(string text, Style style) : IRenderable
 
         rows.Add(text[start..]);
         return rows;
+    }
+
+    /// <summary>
+    /// The rows of a text from outside, of which only the first starts at the edge, whether the text breaks its lines
+    /// itself or is too long for one. So nothing in it can pass for a line of the chat's; a hidden character is its
+    /// code.
+    /// </summary>
+    /// <param name="text">The text, of one line or more.</param>
+    /// <param name="cells">How many cells a row may be.</param>
+    public static IReadOnlyList<string> CutFurtherIn(string text, int cells)
+    {
+        string[] lines = [.. VisibleText.EscapeLines(text)];
+        string first = Cut(lines[0], cells)[0];
+
+        IEnumerable<string> further = lines.Skip(1);
+        if (first.Length < lines[0].Length) further = further.Prepend(lines[0][first.Length..]);
+        return further.SelectMany(line => Cut(line, cells - FurtherIn.Length)).Select(row => $"{FurtherIn}{row}")
+            .Prepend(first).ToList();
     }
 
     /// <inheritdoc/>

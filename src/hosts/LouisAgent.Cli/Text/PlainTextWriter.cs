@@ -21,6 +21,9 @@ internal sealed class PlainTextWriter(TextWriter screen) : TextWriter
     /// <inheritdoc/>
     public override Encoding Encoding => screen.Encoding;
 
+    /// <summary>A carriage return is held back, so what is written next decides how the row before it ends.</summary>
+    public bool HoldsReturn => _returned;
+
     /// <summary>The text on one line, a line break in it written as its code too.</summary>
     public static string EscapeToOneLine(string text) =>
         string.Concat(text.Select(letter => letter is '\n' || DrivesTheTerminal(letter)

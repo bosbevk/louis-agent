@@ -1,7 +1,7 @@
 {
   "kind": "classes",
   "title": "LouisAgent.Cli: the interface design",
-  "caption": "Its main types: the run your program calls on the host it built, the look it may hand over, the chat that decides what happens, the two screens it can tell and the one that picks between them, the writer their text goes through, the question about a call that waits with its box and the keys typed before it, what became of each call, and the line you see of its answer.",
+  "caption": "Its main types: the run your program calls on the host it built, the look it may hand over, the chat that decides what happens, the two screens it can tell and the one that picks between them, the writer their text goes through, the question about a call that waits with its box and the keys typed before it, the log that finds its own place on the screen, what became of each call, and the line you see of its answer.",
   "classes": {
     "types": [
       {
@@ -106,7 +106,8 @@
         "kind": "the guard around Spectre",
         "members": [
           "+Write(text, style)",
-          "+Draw(drawing)"
+          "+Draw(drawing)",
+          "+TryWriteLog(message) now, or once it fits"
         ]
       },
       {
@@ -140,7 +141,17 @@
         "name": "CellRows",
         "kind": "a text in rows, nothing lost",
         "members": [
-          "+Cut(text, cells)"
+          "+Cut(text, cells)",
+          "+CutFurtherIn(text, cells) for outside text"
+        ]
+      },
+      {
+        "id": "log",
+        "name": "ScreenLog",
+        "kind": "in the place of stderr",
+        "members": [
+          "+Write(text) a piece of a message",
+          "+GiveBack() stderr as it was"
         ]
       },
       {
@@ -286,6 +297,12 @@
         "word": "writes through"
       },
       {
+        "from": "screens",
+        "to": "log",
+        "kind": "creates",
+        "word": "when stderr is the terminal"
+      },
+      {
         "from": "chat",
         "to": "look",
         "kind": "holds",
@@ -330,6 +347,12 @@
         "to": "writer",
         "kind": "holds",
         "word": "text goes through"
+      },
+      {
+        "from": "log",
+        "to": "console",
+        "kind": "holds",
+        "word": "hands on each message"
       },
       {
         "from": "chat",

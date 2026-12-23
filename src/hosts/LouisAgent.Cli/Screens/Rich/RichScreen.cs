@@ -18,15 +18,13 @@ namespace LouisAgent.Cli.Screens.Rich;
 /// <param name="console">The one way out to the terminal.</param>
 /// <param name="terminal">Puts back what was set on the terminal for this screen; a test may have nothing set.</param>
 /// <param name="keys">What was typed before a question: at the keyboard, unless a test hands its own.</param>
-internal sealed class RichScreen(RichConsole console, IDisposable? terminal = null, EarlyKeys? keys = null)
-    : IChatScreen
+/// <param name="log">Has stderr while this screen is open; none where stderr goes to a file or a program.</param>
+internal sealed class RichScreen(
+    RichConsole console,
+    IDisposable? terminal = null,
+    EarlyKeys? keys = null,
+    ScreenLog? log = null) : IChatScreen
 {
-    /// <summary>
-    /// What a row that a status goes on in starts with. No line of the chat's own begins this far in, which is how a
-    /// person tells the two apart.
-    /// </summary>
-    private const string FurtherIn = "      ";
-
     /// <summary>
     /// Held while the screen closes, so when the end of the chat and Ctrl+C come together, neither lets the program end
     /// before the terminal is put back.
@@ -45,8 +43,11 @@ internal sealed class RichScreen(RichConsole console, IDisposable? terminal = nu
     /// <summary>The model has thought in this reply, so its answer needs a name too.</summary>
     private bool _hasThought;
 
-    /// <summary>How many line breaks the screen ends on: none in the middle of a row, two under a blank one.</summary>
-    private int _breaks = 1;
+    /// <summary>
+    /// The person was asked for a line. It has come when the chat shows something next, except where that says
+    /// otherwise.
+    /// </summary>
+    private bool _isAsking;
 
     /// <inheritdoc/>
     public void ShowWelcome(CliLook look, string? opening)
@@ -71,9 +72,11 @@ internal sealed class RichScreen(RichConsole console, IDisposable? terminal = nu
     /// <inheritdoc/>
     public void AskForMessage()
     {
+        HoldLog();
         Write(MessageText.Format(CliUserText.YouPrompt), ScreenColours.Accent);
         // What the person types is echoed in whatever colour is on, so none is.
         Write("", ScreenColours.Plain);
+        _isAsking = true;
     }
 
     /// <inheritdoc/>
@@ -86,7 +89,7 @@ internal sealed class RichScreen(RichConsole console, IDisposable? terminal = nu
     }
 
     /// <inheritdoc/>
-    public void EndReply() => WriteLine("\n", ScreenColours.Plain);
+    public void EndReply() => WriteBeforeLog("\n", ScreenColours.Plain);
 
     /// <inheritdoc/>
     public void ShowThinking(string text) => ShowUnder(CliUserText.ThinkingRow, text, ScreenColours.Quiet);
@@ -96,7 +99,7 @@ internal sealed class RichScreen(RichConsole console, IDisposable? terminal = nu
     {
         // With no thinking there is nothing to tell the answer from, so it needs no name.
         if (_hasThought) ShowUnder(CliUserText.AnswerRow, text, ScreenColours.Plain);
-        else Write(text, ScreenColours.Plain);
+        else WritePiece(text, ScreenColours.Plain);
     }
 
     /// <inheritdoc/>
@@ -118,18 +121,22 @@ internal sealed class RichScreen(RichConsole console, IDisposable? terminal = nu
     public void ShowQuestion(AskToRunHoles call)
     {
         _name = null;
+        // Before the box, or a log line could come between it and the line they answer on.
+        HoldLog();
         console.Draw(QuestionBox.DrawCall(call));
         Write(QuestionBox.OfferAnswers(call.Name, console.Width), ScreenColours.Plain);
-        // The person's own Enter ends the row.
-        _breaks = 1;
+        _isAsking = true;
         // Only now is there anything to answer, and the next thing that happens is the reading of their line.
         _keys.ThrowAway();
     }
 
     /// <inheritdoc/>
-    public void ShowNotice(ChatNotice kind, string text) =>
+    public void ShowNotice(ChatNotice kind, string text)
+    {
         // A command's reply stands apart, between blank lines; the chat's other words bring their own.
-        WriteLine(kind is ChatNotice.CommandReply ? $"\n{text}\n" : text, ColourOf(kind));
+        if (kind is ChatNotice.CommandReply) WriteLine($"\n{text}\n", ColourOf(kind));
+        else WriteBeforeLog(text, ColourOf(kind));
+    }
 
     /// <inheritdoc/>
     public void ShowUsage(string line) => WriteLine($"{line}{Environment.NewLine}", ScreenColours.Quiet);
@@ -144,10 +151,12 @@ internal sealed class RichScreen(RichConsole console, IDisposable? terminal = nu
 
             try
             {
+                log?.Flush();
                 console.Dispose();
             }
             finally
             {
+                log?.GiveBack();
                 terminal?.Dispose();
             }
         }
@@ -161,21 +170,22 @@ internal sealed class RichScreen(RichConsole console, IDisposable? terminal = nu
     {
         if (_name == name)
         {
-            Write(text, style);
+            WritePiece(text, style);
             return;
         }
 
+        LetLogGo();
         // The blank lines before the first word go above the name, as one. What the first line starts with stays.
         int blank = text.Length - text.TrimStart(' ', '\t', '\r', '\n').Length;
         int start = text[..blank].LastIndexOf('\n') + 1;
-        while (start > 0 && _breaks < 2) BreakLine();
+        while (start > 0 && console.Breaks < 2) BreakLine();
         if (blank == text.Length) return;
 
-        if (_breaks == 0) BreakLine();
+        if (console.Breaks == 0) BreakLine();
         Write(MessageText.Format(name), ScreenColours.Accent);
         _name = name;
         _hasThought |= name is CliUserText.ThinkingRow;
-        Write(text[start..], style);
+        WritePiece(text[start..], style);
     }
 
     /// <summary>
@@ -187,28 +197,61 @@ internal sealed class RichScreen(RichConsole console, IDisposable? terminal = nu
         _name = null;
         // Cut here and not by the terminal, and measured with nothing hidden, so every row starts where we say.
         string line = VisibleText.Escape(StatusLine.Of(status));
-        string first = CellRows.Cut(line, console.Width)[0];
-        int end = Math.Min(line.IndexOf(word, StringComparison.Ordinal) + word.Length, first.Length);
+        var rows = CellRows.CutFurtherIn(line, console.Width);
+        int end = Math.Min(line.IndexOf(word, StringComparison.Ordinal) + word.Length, rows[0].Length);
 
-        Write(first[..end], style);
-        Write(first[end..], ScreenColours.Quiet);
-        if (first.Length < line.Length)
-            foreach (string row in CellRows.Cut(line[first.Length..], console.Width - FurtherIn.Length))
-                Write($"{Environment.NewLine}{FurtherIn}{row}", ScreenColours.Quiet);
+        Write(rows[0][..end], style);
+        Write(rows[0][end..], ScreenColours.Quiet);
+        // Each row is left open until the next begins, so no log line comes in between.
+        foreach (string row in rows.Skip(1)) Write($"{Environment.NewLine}{row}", ScreenColours.Quiet);
         BreakLine();
     }
 
     /// <summary>Writes the text and ends its line.</summary>
     private void WriteLine(string text, Style style) => Write($"{text}{Environment.NewLine}", style);
 
-    /// <summary>Writes the text, and keeps count of the line breaks it leaves the screen on.</summary>
+    /// <summary>
+    /// Writes a piece of the model's text. A log line that waits comes after the last line break in it, so the row the
+    /// piece leaves open doesn't keep it waiting any longer.
+    /// </summary>
+    private void WritePiece(string text, Style style)
+    {
+        int start = text.LastIndexOf('\n') + 1;
+        Write(text[..start], style);
+        Write(text[start..], style);
+    }
+
+    /// <summary>Writes the text, after the log that waited for the person's line.</summary>
     private void Write(string text, Style style)
     {
+        LetLogGo();
         console.Write(text, style);
+    }
 
-        int end = text.TrimEnd('\r', '\n').Length;
-        int breaks = text.AsSpan(end).Count('\n');
-        _breaks = end == 0 ? _breaks + breaks : breaks;
+    /// <summary>
+    /// Writes a line that ends a reply, and only then lets the log out. The person may have left their row open, by a
+    /// stop or by the end of the input, and this line is what ends it.
+    /// </summary>
+    private void WriteBeforeLog(string text, Style style)
+    {
+        console.Write($"{text}{Environment.NewLine}", style);
+        _isAsking = false;
+        console.LetLogGo();
+    }
+
+    /// <summary>Keeps the log away from the row that is the person's next.</summary>
+    private void HoldLog()
+    {
+        LetLogGo();
+        console.HoldLog();
+    }
+
+    /// <summary>Lets the log out under the person's line, when one was asked for and has come.</summary>
+    private void LetLogGo()
+    {
+        if (!_isAsking) return;
+        _isAsking = false;
+        console.LetLogGo();
     }
 
     /// <summary>The colour of an outcome's word. A tool that failed politely is done too, so it isn't green.</summary>

@@ -14,6 +14,7 @@ internal static class Terminals
         IsChat = true,
         IsInputTerminal = true,
         IsOutputTerminal = true,
+        IsErrorTerminal = true,
         ShowsColour = true,
         IsColourRefused = false,
         TakesEncoding = true

@@ -14,6 +14,9 @@ internal sealed record TerminalFacts
     /// <summary>What is written shows on a terminal, and doesn't go to a file or another program.</summary>
     public required bool IsOutputTerminal { get; init; }
 
+    /// <summary>The log shows on a terminal too, and doesn't go to a file or another program.</summary>
+    public required bool IsErrorTerminal { get; init; }
+
     /// <summary>The terminal shows colour.</summary>
     public required bool ShowsColour { get; init; }
 
@@ -40,6 +43,7 @@ internal sealed record TerminalFacts
             IsChat = isChat,
             IsInputTerminal = !Console.IsInputRedirected,
             IsOutputTerminal = !Console.IsOutputRedirected,
+            IsErrorTerminal = !Console.IsErrorRedirected,
             ShowsColour = RichConsole.FindsColour(Console.Out),
             IsColourRefused = AsksForNoColour(),
             TakesEncoding = OperatingSystem.IsWindows()

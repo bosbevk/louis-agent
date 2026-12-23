@@ -10,18 +10,19 @@ public class ConsoleUseTests
     private static readonly string[] Allowed = ["In", "CancelKeyPress"];
 
     /// <summary>
-    /// Every file that touches the console, and all it touches there. The rich screen isn't among them: it writes
-    /// through the console it is handed, which guards and locks each write.
+    /// Every file that touches the console, and all it touches there. The rich screen and the class that holds its lock
+    /// aren't among them: they write through what they are handed, and a log line under that lock could hold up both.
     /// </summary>
     private static readonly Dictionary<string, string[]> Touches = new()
     {
         ["CliHost.cs"] = ["In"],
         ["ConsoleChat.cs"] = ["CancelKeyPress", "In"],
-        ["Screens/ChatScreens.cs"] = ["Out"],
-        ["Screens/TerminalFacts.cs"] = ["IsInputRedirected", "IsOutputRedirected", "Out"],
+        ["Screens/ChatScreens.cs"] = ["Error", "Out"],
+        ["Screens/TerminalFacts.cs"] = ["IsErrorRedirected", "IsInputRedirected", "IsOutputRedirected", "Out"],
         ["Screens/Plain/GreyText.cs"] = ["ForegroundColor"],
         ["Screens/Plain/PlainScreen.cs"] = ["Error", "Out"],
         ["Screens/Rich/TerminalSettings.cs"] = ["OutputEncoding"],
+        ["Screens/Rich/Live/ScreenLog.cs"] = ["SetError"],
         [EarlyKeys] = ["KeyAvailable", "ReadKey"]
     };
 

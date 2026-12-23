@@ -1,3 +1,5 @@
+using LouisAgent.Cli.Screens.Rich.Boxes;
+using LouisAgent.Cli.Screens.Rich.Live;
 using LouisAgent.Cli.Text;
 using Spectre.Console;
 using Spectre.Console.Rendering;
@@ -6,7 +8,7 @@ namespace LouisAgent.Cli.Screens.Rich;
 
 /// <summary>
 /// The one way out to a terminal that shows colour. Whatever text it is given arrives as text alone, in a colour the
-/// chat picks, and one write is finished before the next begins.
+/// chat picks, one write is finished before the next begins, and a log message waits until it has a row of its own.
 /// </summary>
 /// <remarks>
 /// Protection Proxy over Spectre's console. That console would also write a code, follow a link, read a key or take a
@@ -22,6 +24,15 @@ internal sealed class RichConsole : IDisposable
 
     /// <summary>Where text goes that is shown as it comes in, on the same terminal.</summary>
     private readonly PlainTextWriter _text;
+
+    /// <summary>The log messages that wait for a place on the screen.</summary>
+    private readonly HeldLog _held = new();
+
+    /// <summary>The log waits, wherever the last row ends.</summary>
+    private bool _isHolding;
+
+    /// <summary>How many line breaks the screen ends on.</summary>
+    private int _breaks = 1;
 
     /// <summary>The style the terminal writes in now.</summary>
     private Style _style = ScreenColours.Plain;
@@ -52,6 +63,15 @@ internal sealed class RichConsole : IDisposable
     /// <summary>How many cells fit on a row now; a person can change it by resizing the window.</summary>
     public int Width => _console.Profile.Width;
 
+    /// <summary>How many line breaks the screen ends on: none in the middle of a row, two under a blank one.</summary>
+    public int Breaks
+    {
+        get
+        {
+            lock (_lock) return _breaks;
+        }
+    }
+
     /// <summary>The thread that asks is the one writing now.</summary>
     internal bool IsWriting => _lock.IsHeldByCurrentThread;
 
@@ -76,12 +96,17 @@ internal sealed class RichConsole : IDisposable
             if (_isClosed) return;
             ChangeStyle(style);
             _text.Write(text);
+
+            int end = text.TrimEnd('\r', '\n').Length;
+            int breaks = text.AsSpan(end).Count('\n');
+            _breaks = end == 0 ? _breaks + breaks : breaks;
+            WriteHeldLog();
         }
     }
 
     /// <summary>
-    /// Draws a box, a table or any other drawing. Put text from outside in it with its hidden characters written as
-    /// codes already: a raw one is measured wrong, and the drawing can then leave a word out.
+    /// Draws a box, a table or any other drawing that ends its last row. Put text from outside in it with its hidden
+    /// characters written as codes already: a raw one is measured wrong, and the drawing can then leave a word out.
     /// </summary>
     public void Draw(IRenderable drawing)
     {
@@ -92,12 +117,50 @@ internal sealed class RichConsole : IDisposable
             _text.Flush();
             ChangeStyle(ScreenColours.Plain);
             _console.Write(new GuardedDrawing(drawing));
+            _breaks = 1;
+            WriteHeldLog();
         }
     }
 
     /// <summary>
-    /// Gives the terminal its own colour back, after which nothing more is written. A terminal that is gone can't be
-    /// told, and that is no failure.
+    /// Shows a log message now, or once there is a place for it. It never waits for that place, and says no when the
+    /// terminal has been given back.
+    /// </summary>
+    public bool TryWriteLog(string message)
+    {
+        lock (_lock)
+        {
+            if (_isClosed) return false;
+            _held.Add(message);
+            WriteHeldLog();
+            return true;
+        }
+    }
+
+    /// <summary>Keeps the log off the screen, whatever is written, until it is let go.</summary>
+    public void HoldLog()
+    {
+        lock (_lock) _isHolding = true;
+    }
+
+    /// <summary>
+    /// Lets the log on the screen again. Say it when the row has ended, by the chat or by the person's own Enter, which
+    /// this can't see.
+    /// </summary>
+    public void LetLogGo()
+    {
+        lock (_lock)
+        {
+            if (_isClosed) return;
+            _isHolding = false;
+            _breaks = Math.Max(_breaks, 1);
+            WriteHeldLog();
+        }
+    }
+
+    /// <summary>
+    /// Lets out the log that waits and gives the terminal its own colour back, after which nothing more is written. A
+    /// terminal that is gone can't be told, and that is no failure.
     /// </summary>
     public void Dispose()
     {
@@ -109,6 +172,7 @@ internal sealed class RichConsole : IDisposable
             try
             {
                 _text.Flush();
+                WriteLastOfLog();
                 // Said whatever colour we think is on, since a write that failed half way may have left another.
                 _console.WriteAnsi(codes => codes.ResetStyle());
             }
@@ -117,6 +181,33 @@ internal sealed class RichConsole : IDisposable
                 // There is no terminal left to put right.
             }
         }
+    }
+
+    /// <summary>Writes the log that waits, unless it is held or would land in a row.</summary>
+    private void WriteHeldLog()
+    {
+        if (_held.IsEmpty || _isHolding || _breaks == 0 || _text.HoldsReturn) return;
+
+        ChangeStyle(ScreenColours.Plain);
+        // The rows are cut now and not as a message comes in, since the window can change while it waits.
+        int width = Width;
+        foreach (string message in _held.TakeAll())
+            foreach (string row in CellRows.CutFurtherIn(message.TrimEnd('\r', '\n'), width))
+                _text.Write($"{row}{Environment.NewLine}");
+        _breaks = 1;
+    }
+
+    /// <summary>
+    /// Writes the log that waits as the terminal is given back, on rows of its own, whoever has the row there is.
+    /// </summary>
+    private void WriteLastOfLog()
+    {
+        if (_held.IsEmpty) return;
+
+        ChangeStyle(ScreenColours.Plain);
+        if (_breaks == 0) _text.Write(Environment.NewLine);
+        (_breaks, _isHolding) = (1, false);
+        WriteHeldLog();
     }
 
     /// <summary>

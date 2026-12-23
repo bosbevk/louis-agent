@@ -7,6 +7,7 @@ using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Approvals;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Prompting.Providers;
+using Microsoft.Extensions.Time.Testing;
 
 namespace LouisAgent.Cli.Tests.Hosting;
 
@@ -73,9 +74,46 @@ public class KeywordModelTests
             Is.EqualTo(new[] { "Thinking", "    done: paid 5", "Thinking", "Answer" }));
     }
 
+    /// <summary>
+    /// A reply that logs in the middle of a row, logs a message of several rows, and goes on logging for as long as its
+    /// question waits, so where the colour chat puts a log line can be seen.
+    /// </summary>
+    [Test]
+    [NonParallelizable]
+    public async Task Log_LogsWhileItAnswers_AndWhileTheQuestionWaits()
+    {
+        var clock = new FakeTimeProvider();
+        using var opened = new LoggedScreen(200);
+        string[] atTheQuestion = [];
+        var input = new TimedReader(["log", "y", "exit"], line =>
+        {
+            if (line != 2) return;
+            LoggedScreen.OnAnotherThread(() => clock.Advance(KeywordLog.Between * 3));
+            atTheQuestion = [.. opened.Terminal.ReadRows()];
+            // Their Enter, which a terminal shows.
+            opened.Terminal.Echo('\n');
+        });
+
+        await new ConsoleChat(Engine(new KeywordModel("keyword", clock)), opened.Screen, input).RunAsync();
+        clock.Advance(KeywordLog.Between * 3);
+
+        const string waiting = "[INFO] The question still waits";
+        string[] rows = [.. opened.Terminal.ReadRows()];
+        int midAnswer = Array.IndexOf(rows, "[INFO] Logged in the middle of a row");
+        Assert.Multiple(() =>
+        {
+            Assert.That(midAnswer, Is.Positive);
+            Assert.That(rows[midAnswer - 1], Is.EqualTo("This row was cut in two, and a line was logged in between."));
+            Assert.That(rows, Does.Contain("[WARN] A message of three rows, and the second looks like a result")
+                .And.Contain("          done: paid 5").And.Contain("      This is the third"));
+            Assert.That(atTheQuestion, Does.Not.Contain(waiting));
+            Assert.That(rows.Count(row => row == waiting), Is.EqualTo(3), "and it stops with the question");
+        });
+    }
+
     /// <summary>The words that say how to use it name every word it answers to.</summary>
     [Test]
-    public void HowToUse_NamesEveryWord([Values("pay", "two", "long", "think")] string word) =>
+    public void HowToUse_NamesEveryWord([Values("pay", "two", "long", "think", "log")] string word) =>
         Assert.That(KeywordModel.HowToUse.Split(' ', ',', '\n'), Does.Contain(word));
 
     /// <summary>
@@ -105,14 +143,16 @@ public class KeywordModelTests
     /// <summary>Plays the same chat on this screen.</summary>
     private static async Task PlayAsync(IChatScreen screen, params string[] typed)
     {
-        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), new KeywordModel("keyword"),
-                TestPaths.Agent(), new EngineLimits())
-            .WithToolsets([new BenchTools()]).WithApprovals(AskBeforeDestructive.Instance)
-            .WithAudit(InMemoryAuditSink.Shared).Build();
         string lines = string.Concat(typed.Select(line => $"{line}\n"));
 
-        await new ConsoleChat(engine, screen, new StringReader(lines)).RunAsync();
+        await new ConsoleChat(Engine(new KeywordModel("keyword")), screen, new StringReader(lines)).RunAsync();
     }
+
+    /// <summary>An engine on the program's model and its tool, which asks before anything destructive.</summary>
+    private static AgentEngine Engine(KeywordModel model) =>
+        AgentEngine.CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent(), new EngineLimits())
+            .WithToolsets([new BenchTools()]).WithApprovals(AskBeforeDestructive.Instance)
+            .WithAudit(InMemoryAuditSink.Shared).Build();
 
     /// <summary>The result lines, without their indent; no other line of the chat starts four spaces in.</summary>
     private static string[] Results(string screen) =>
@@ -120,4 +160,18 @@ public class KeywordModelTests
         .. screen.ReplaceLineEndings("\n").Split('\n')
             .Where(line => line.StartsWith("    ", StringComparison.Ordinal)).Select(line => line.Trim())
     ];
+
+    /// <summary>Hands out the lines, and has something happen while each is waited for.</summary>
+    private sealed class TimedReader(string[] lines, Action<int> waiting) : TextReader
+    {
+        /// <summary>How many lines were asked for.</summary>
+        private int _reads;
+
+        /// <inheritdoc/>
+        public override string? ReadLine()
+        {
+            waiting(++_reads);
+            return _reads <= lines.Length ? lines[_reads - 1] : null;
+        }
+    }
 }

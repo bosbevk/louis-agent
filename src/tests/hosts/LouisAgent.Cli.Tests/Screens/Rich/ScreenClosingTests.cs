@@ -1,6 +1,7 @@
 using System.Text;
 using LouisAgent.Cli.Screens;
 using LouisAgent.Cli.Screens.Rich;
+using LouisAgent.Cli.Screens.Rich.Live;
 using LouisAgent.Cli.Tests.Hosting;
 using LouisAgent.Cli.Tests.Terminal;
 using LouisAgent.Core.Agent;
@@ -23,18 +24,23 @@ public class ScreenClosingTests
     private const string Normal = "\u001B[0m";
 
     /// <summary>What the console was before the test.</summary>
-    private (TextWriter Output, TextReader Input, Encoding Encoding) _before;
+    private (TextWriter Output, TextWriter Errors, TextReader Input, Encoding Encoding) _before;
 
     /// <summary>What a chat on the console writes.</summary>
     private StringWriter _written = null!;
+
+    /// <summary>What reaches stderr.</summary>
+    private StringWriter _errors = null!;
 
     /// <summary>A console that writes Western letters alone, as an old Windows one does.</summary>
     [SetUp]
     public void OpenConsole()
     {
-        _before = (Console.Out, Console.In, Console.OutputEncoding);
+        _before = (Console.Out, Console.Error, Console.In, Console.OutputEncoding);
         _written = new StringWriter();
+        _errors = new StringWriter();
         Console.SetOut(_written);
+        Console.SetError(_errors);
         Console.OutputEncoding = Encoding.Latin1;
     }
 
@@ -44,8 +50,10 @@ public class ScreenClosingTests
     {
         Console.OutputEncoding = _before.Encoding;
         Console.SetOut(_before.Output);
+        Console.SetError(_before.Errors);
         Console.SetIn(_before.Input);
         _written.Dispose();
+        _errors.Dispose();
     }
 
     /// <summary>
@@ -245,6 +253,117 @@ public class ScreenClosingTests
     }
 
     /// <summary>
+    /// What waited comes out on rows of its own before the colour goes back, and only then has the program its stderr
+    /// again, where all that is logged later goes.
+    /// </summary>
+    [Test]
+    public void ClosingTheScreen_LetsTheLogOut_ThenGivesStderrBack()
+    {
+        var stderr = Console.Error;
+        var screen = ChatScreens.Open(Terminals.Rich);
+        screen.AskForMessage();
+        LoggedScreen.Log("[INFO] one");
+        LoggedScreen.Log("[ERROR] two");
+        string waiting = _written.ToString();
+
+        screen.Dispose();
+        LoggedScreen.Log("[INFO] later");
+        screen.Dispose();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(waiting, Does.EndWith("You: \u001B[0m"));
+            Assert.That(_written.ToString().ReplaceLineEndings("\n"),
+                Is.EqualTo($"{waiting}\n[INFO] one\n[ERROR] two\n{Normal}"));
+            Assert.That(Console.Error, Is.SameAs(stderr));
+            Assert.That(_errors.ToString(), Is.EqualTo("[INFO] later\n"));
+        });
+    }
+
+    /// <summary>
+    /// Ctrl+C at the prompt lets the log out from the handler's own thread, once, though the chat closes its screen
+    /// again when the prompt lets go.
+    /// </summary>
+    [Test]
+    public async Task CtrlCAtYou_LetsTheLogOut_Once()
+    {
+        var stderr = Console.Error;
+        ConsoleChat? chat = null;
+        string closed = "";
+        var input = new PressedAtTheFirstRead(() =>
+        {
+            LoggedScreen.Log("[ERROR] The camera is gone");
+            LoggedScreen.OnAnotherThread(() => chat!.OnCtrlC());
+            closed = _written.ToString();
+            LoggedScreen.Log("[INFO] later");
+        });
+        chat = new ConsoleChat(Engine(new FakeChatClient()), ChatScreens.Open(Terminals.Rich), input);
+
+        await chat.RunAsync();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(closed.ReplaceLineEndings("\n"), Does.EndWith($"\n[ERROR] The camera is gone\n{Normal}"));
+            Assert.That(_written.ToString(), Is.EqualTo(closed));
+            Assert.That(_errors.ToString(), Is.EqualTo("[INFO] later\n"));
+            Assert.That(Console.Error, Is.SameAs(stderr));
+        });
+    }
+
+    /// <summary>
+    /// A log that goes to a file, or that a plain chat writes, isn't the screen's, so the program's stderr is left as
+    /// it is.
+    /// </summary>
+    [TestCase(true, false, TestName = "Stderr left alone: it goes to a file")]
+    [TestCase(false, true, TestName = "Stderr left alone: the chat is plain")]
+    [TestCase(false, false, TestName = "Stderr left alone: both")]
+    public void AnErrorStreamThatIsntTheScreens_IsLeftAlone(bool isRich, bool isErrorTerminal)
+    {
+        var stderr = Console.Error;
+        var facts = Terminals.Rich with
+        {
+            ShowsColour = isRich,
+            IsErrorTerminal = isErrorTerminal
+        };
+
+        using var screen = ChatScreens.Open(facts);
+        screen.AskForMessage();
+        LoggedScreen.Log("[INFO] one\u001B[2J");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(Console.Error, Is.SameAs(stderr));
+            Assert.That(_errors.ToString(), Is.EqualTo("[INFO] one\u001B[2J\n"), "at once, and to the letter");
+        });
+    }
+
+    /// <summary>
+    /// The terminal's own settings go back last, since what waited is still written with them, and a log line that
+    /// comes just then finds the program's stderr.
+    /// </summary>
+    [Test]
+    public void TheTerminalsSettings_GoBackLast()
+    {
+        var stderr = Console.Error;
+        bool wasBack = false;
+        string shown = "";
+        var terminal = new WatchedTerminal(() => (wasBack, shown) =
+            (ReferenceEquals(Console.Error, stderr), _written.ToString()));
+        var console = new RichConsole(_written, 200);
+        var screen = new RichScreen(console, terminal, keys: null, ScreenLog.Open(console, stderr));
+        screen.AskForMessage();
+        LoggedScreen.Log("[INFO] one");
+
+        screen.Dispose();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(shown, Does.Contain("[INFO] one").And.EndsWith(Normal));
+            Assert.That(wasBack, Is.True);
+        });
+    }
+
+    /// <summary>
     /// A Windows console is told to obey the colour codes, and to go on starting a new line at its left edge, which a
     /// model's line breaks need.
     /// </summary>
@@ -271,6 +390,13 @@ public class ScreenClosingTests
 
         /// <inheritdoc/>
         public void Dispose() => TimesPutBack++;
+    }
+
+    /// <summary>What was set on a terminal, with something to look at as it is put back.</summary>
+    private sealed class WatchedTerminal(Action look) : IDisposable
+    {
+        /// <inheritdoc/>
+        public void Dispose() => look();
     }
 
     /// <summary>Someone who presses Ctrl+C at the first prompt, after which a line still comes in.</summary>

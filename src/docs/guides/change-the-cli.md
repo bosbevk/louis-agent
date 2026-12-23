@@ -289,7 +289,8 @@ the terminal is put back, its encoding too. `ScreenChoiceTests`, in `Screens/`, 
 `WelcomeTests`, in `Screens/Rich/`, holds what a chat opens with on both screens, so run it when you change the look.
 `CellRowsTests`, in `Screens/Rich/Boxes/`, holds that a text cut into rows loses no letter, and `QuestionBoxTests`,
 beside it, that a call reads back whole from its box. `EarlyKeysTests`, in `Screens/Rich/Live/`, holds that only what is
-typed after a question answers it. `OneWayInTests` holds what the package shows a program, so a new public type or
+typed after a question answers it. Three more there hold the log: `ScreenLogTests` when a line may show, `LogRowsTests`
+what it looks like, and `HeldLogTests` how much may wait. `OneWayInTests` holds what the package shows a program, so a new public type or
 argument changes it too.
 
 ```bash
@@ -309,9 +310,10 @@ dotnet run
 
 It opens as `Bench`, with a row in green, one in yellow and one in red, so you can check a look by eye. Its pretend
 model answers by the last word you type. `pay` makes one call that asks you first, and `two` makes two. `long` asks
-about a call longer than a row, and `think` thinks, asks about a call, thinks again and answers. Any other word gets a
-plain reply that names those four. The tool only says it paid, and nothing it answers comes from outside, so you won't
-see the `outside text:` label here.
+about a call longer than a row, and `think` thinks, asks about a call, thinks again and answers. `log` logs a line in
+the middle of a row and a message of three rows, asks about a call, and logs a line every second until you answer. Any
+other word gets a plain reply that names those five. The tool only says it paid, and nothing it answers comes from
+outside, so you won't see the `outside text:` label here.
 
 No test presses a real Ctrl+C: they call what the key calls, `ConsoleChat.OnCtrlC`, or `TryStopReply`, which it calls
 to stop a reply. So if you touched the question, stop at one by hand too. If you touched the colour screen, press Ctrl+C

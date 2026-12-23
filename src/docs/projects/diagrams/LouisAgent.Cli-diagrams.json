@@ -40,7 +40,7 @@
         "shape": "data",
         "icon": "terminal",
         "tone": "amber",
-        "label": "stdout: the answer, thinking,\ntool lines, and in colour\nthe usage line too"
+        "label": "stdout: the answer, thinking,\ntool lines, and in colour the\nusage line and the log too"
       },
       {
         "id": "err",

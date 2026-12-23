@@ -92,4 +92,10 @@ internal enum CliUserText
     [Description("  {Name}? [y] yes, [a] yes for this chat, [n] no: ")]
     [Holes(typeof(AnswerKeysHoles))]
     AnswerKeys,
+
+    [Description("""
+                 Older log messages left out: {Count}. An error may be among them. With Agent:LogDirectory set, the run's log file has them.
+                 """)]
+    [Holes(typeof(LogMessagesLeftOutHoles))]
+    LogMessagesLeftOut
 }
