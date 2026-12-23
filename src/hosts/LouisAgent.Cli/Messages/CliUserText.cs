@@ -45,6 +45,10 @@ internal enum CliUserText
     [Holes(typeof(NamedToolResultStatusHoles))]
     NamedToolResultStatus,
 
+    [Description("outside text: {FirstLine}")]
+    [Holes(typeof(OutsideAnswerHoles))]
+    OutsideAnswer,
+
     [Description("done")] ToolDone,
 
     [Description("failed")] ToolFailed,

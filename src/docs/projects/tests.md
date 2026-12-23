@@ -448,6 +448,20 @@ way would make a person repeat a payment, so it also holds that a call which ran
 with the id of a refused or dropped one, and that the chat says `may have run` when it can't be sure. And it holds that
 a result never shares its line with what the model wrote after the call.
 
+`OutsideAnswerTests`, beside it, holds what a person sees of an answer from outside, such as another server's: its first
+line that isn't blank, after the chat's own label, never core's tags. It takes the answers as core really makes them,
+the failure of a server's tool from `LouisAgent.Core.Mcp` itself. Then it tries hostile ones, which copy the chat's
+words, forge the label or a closing tag, or hold characters that drive the terminal. Each stays on one line after the
+label.
+
+A few things only a person at a terminal can check, such as a real Ctrl+C. For that there is
+`LouisAgent.Cli.TestHost`, a small program that starts the chat through `RunCliAsync`, as a program of your own does.
+Its model needs no key and no network, and answers by the last word you type: `pay` for one call that asks, `two` for
+two of them, a plain reply for anything else. Nothing is really paid. Run it with `dotnet run` from its own folder,
+since it reads its settings from there. `KeywordModelTests`, in the CLI's tests, plays the program's model and tool on
+the chat. It doesn't start the program: core reads its prompts once per process, so a second program with a pack of its
+own can't start inside the tests'.
+
 ### 12. The evals' tests
 
 `LouisAgent.Evals.Tests` holds the evals' unit tests, over transcripts written by hand and a fake judge's model.

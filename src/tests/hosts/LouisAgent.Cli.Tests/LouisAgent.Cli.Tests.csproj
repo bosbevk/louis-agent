@@ -20,6 +20,10 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\hosts\LouisAgent.Cli\LouisAgent.Cli.csproj" />
+    <!-- What another server's tool hands back, in core's own words, so a test never makes them up. -->
+    <ProjectReference Include="..\..\..\engine\LouisAgent.Core.Mcp\LouisAgent.Core.Mcp.csproj" />
+    <!-- The program to try the chat with by hand: KeywordModelTests plays its model and its tool on the chat. -->
+    <ProjectReference Include="..\LouisAgent.Cli.TestHost\LouisAgent.Cli.TestHost.csproj" />
     <ProjectReference Include="..\..\shared\LouisAgent.Testing\LouisAgent.Testing.csproj" />
   </ItemGroup>
 

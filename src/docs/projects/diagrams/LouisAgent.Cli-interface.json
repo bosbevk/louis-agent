@@ -1,7 +1,7 @@
 {
   "kind": "classes",
   "title": "LouisAgent.Cli: the interface design",
-  "caption": "Its main types: the run your program calls on the host it built, the chat that decides what happens, the screen it tells and the writer that screen prints through, the question about a call that waits, and what became of each call.",
+  "caption": "Its main types: the run your program calls on the host it built, the chat that decides what happens, the screen it tells and the writer that screen prints through, the question about a call that waits, what became of each call, and the line you see of its answer.",
   "classes": {
     "types": [
       {
@@ -48,6 +48,14 @@
           "+MarkNotRun(asked)",
           "+MarkAnswered(asked, answers)",
           "+End(result) how the call ended"
+        ]
+      },
+      {
+        "id": "shown",
+        "name": "ShownAnswer",
+        "kind": "static, the line you see of an answer",
+        "members": [
+          "+ReadLineOf(answer) outside text after its label"
         ]
       },
       {
@@ -161,6 +169,12 @@
         "to": "states",
         "kind": "holds",
         "word": "asks how it ended"
+      },
+      {
+        "from": "printer",
+        "to": "shown",
+        "kind": "uses",
+        "word": "asks for the line"
       },
       {
         "from": "printer",

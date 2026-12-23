@@ -132,7 +132,9 @@ tool's answer. Three places decide it, so start at the one that matches your cha
 1. **To change when a call gets an outcome, open `Replies/CallStates.cs`.** It matches each call by its id and keeps
    what it knows for the whole chat. An outcome is a `ToolOutcome`: done, failed, refused, not run or may have run.
 2. **To change which word or reason an outcome shows, open `TurnPrinter.WordFor` and `TurnPrinter.ReasonFor`.** An
-   outcome with no reason of its own shows the first line of the tool's answer.
+   outcome with no reason of its own shows one line of the tool's answer, which `Text/ShownAnswer` picks. That is
+   usually the first line. Text from outside, such as another server's, shows after the label `outside text:`, so it
+   can't pass for the chat's words. The label is `CliUserText.OutsideAnswer`.
 3. **To reword it, change its `CliUserText` member.** The two line layouts are `ToolResultStatus` and
    `NamedToolResultStatus`, which names the call when several were open together.
 
@@ -140,6 +142,8 @@ Where the chat can't be sure, keep `may have run`: a person repeats a call that 
 only that an answer came, so a tool that reports an error in its answer reads `done` too.
 
 `ResultWordsTests`, in `Replies/` of the CLI's tests, holds these words. Run it after any of the three changes.
+`OutsideAnswerTests`, beside it, holds the line you see of an answer from outside. Run it when you change
+`ShownAnswer` or its label.
 
 ## Change the question about a call
 
@@ -175,7 +179,8 @@ did. A new command needs no code in the CLI.
 ## Test it
 
 The CLI's own tests are in `src/tests/hosts/LouisAgent.Cli.Tests`. They cover the question, what is
-printed before it, a stop, the word each result gets, the toolsets a program names and its opening. They hand the chat its lines and read what it
+printed before it, a stop, the word each result gets, what shows of an answer from outside, the toolsets a program
+names and its opening. They hand the chat its lines and read what it
 wrote, with a model that follows a script. The engine's loop and the commands are tested in core's tests.
 
 `TranscriptTests` compares everything a scripted chat and a single prompt write, to the letter, leaving out core's log
@@ -188,6 +193,18 @@ dotnet test src/tests/engine/LouisAgent.Core.Tests
 ```
 
 Then run it by hand, once as a chat and once with a prompt. Check a tool call, a stop with Ctrl+C, and the usage line.
+You can do that for free, with no key and no network, on a small test program that never ships. Start it from its own
+folder:
+
+```bash
+cd src/tests/hosts/LouisAgent.Cli.TestHost
+dotnet run
+```
+
+Its pretend model answers by the last word you type. `pay` makes one call that asks you first, `two` makes two, and
+any other word gets a plain reply. The tool only says it paid, and nothing it answers comes from outside, so you won't
+see the `outside text:` label here.
+
 No test presses a real Ctrl+C: they call `ConsoleChat.TryStopReply`, the method its handler calls. So if you touched
 the question, stop at one by hand too.
 

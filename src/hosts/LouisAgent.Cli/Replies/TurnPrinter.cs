@@ -3,6 +3,7 @@ using LouisAgent.Cli.Messages;
 using LouisAgent.Cli.Messages.Holes;
 using LouisAgent.Cli.Messages.Holes.Screen;
 using LouisAgent.Cli.Screens;
+using LouisAgent.Cli.Text;
 using LouisAgent.Core.Agent.Approvals;
 using LouisAgent.Core.Agent.Turns;
 using Microsoft.Extensions.AI;
@@ -90,7 +91,9 @@ internal sealed class TurnPrinter(IChatScreen screen, CallStates calls)
     private void ShowResult(EndedCall ended, string? answer)
     {
         string outcome = MessageText.Format(WordFor(ended.Outcome));
-        string said = ReasonFor(ended.Outcome) is { } reason ? MessageText.Format(reason) : ReadFirstLine(answer);
+        string said = ReasonFor(ended.Outcome) is { } reason
+            ? MessageText.Format(reason)
+            : ShownAnswer.ReadLineOf(answer);
         if (ended.Call is not { } call)
         {
             var result = new ToolResultStatusHoles(outcome, said);
@@ -121,7 +124,4 @@ internal sealed class TurnPrinter(IChatScreen screen, CallStates calls)
         ToolOutcome.MayHaveRun => CliUserText.StoppedBeforeItsAnswer,
         _ => null
     };
-
-    /// <summary>The first line of a tool's answer, trimmed; nothing when it gave none.</summary>
-    private static string ReadFirstLine(string? text) => (text ?? string.Empty).Split('\n', 2)[0].Trim();
 }

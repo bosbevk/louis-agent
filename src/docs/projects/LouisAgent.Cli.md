@@ -132,6 +132,24 @@ a call that was still open when the reply ended, because you stopped it or becau
 far such a call got, so look before you ask for it again. When several calls were open together, each result says which
 call it belongs to: `done, Pay amount=5: paid 5`.
 
+Some answers hold text from outside, such as a web page's or another server's. Core wraps such text in two tags before
+the model reads it, so the model takes it as something to read and never as an order
+([LouisAgent.Abstractions](LouisAgent.Abstractions.md)). Those tags mean nothing to you, so the chat leaves them out.
+You see `outside text:` and then the text's first line that isn't blank. When the engine or a tool wrote a line of its
+own before the text, that line comes first:
+
+```text
+    done: outside text: moved to 20
+    failed: Error: Function failed. Exception: gate_turn says that it failed: outside text: motor is stuck
+```
+
+The label is there because a server can write anything, `refused: you said no` among it. Its words always stand after
+the chat's own word and that label, on the same line, so they can't pass for what the chat says. A character that would
+drive the terminal is written as its code, as everywhere in a reply. A text with nothing in it leaves the label alone.
+`ShownAnswer` picks the line, and it reads the tags with core's own reader. When the tags aren't whole, because an
+answer was cut short, you see the answer's first line as it is. A call that was refused, not run or may have run
+keeps the chat's reason and shows none of the answer.
+
 Some calls wait for you. When the host's approval policy asks about a call before it runs, a destructive one by
 default, the reply stops there, and the chat asks you on a line of its own: `? Run Pay amount=5? [y] yes, [a] yes for
 this chat, [n] no:`. Type `y` and it runs this once. Type `a` and it runs, and so does the same tool with exactly the
@@ -262,9 +280,10 @@ These are the types involved:
 | `Screens/Plain/GreyText.cs` | Writing in grey, and the colour put back after it |
 | `Text/PlainTextWriter.cs` | The writer all of stdout goes through: a code for each character that would drive the terminal, and the rest as it is |
 | `Text/WholeCallText.cs` | A call as the question shows it: its names, and every value whole, as JSON |
+| `Text/ShownAnswer.cs` | The one line of a tool's answer a result shows, with text from outside after its label |
 | `Text/VisibleText.cs` | A text with a code for each character that doesn't show: in quotes for the question, line by line for the opening |
 | `Messages/CliUserText.cs` | The screen's words: the banner, the prompts, the status lines, the question about a call (ADR 0009) |
-| `Messages/Holes/` | The records that fill those words' holes: an error's reason, a tool call and how it ended, a call asked about (ADR 0119) |
+| `Messages/Holes/` | The records that fill those words' holes: an error's reason, a tool call and how it ended, a line of outside text, a call asked about (ADR 0119) |
 | `LouisAgent.Cli.csproj` | References core and .NET's host, and says the project is a package ([ADR 0130](../adr/0130-the-framework-is-published-as-packages-one-tag-each.md)) |
 
 `CliHost` is the only type the package shows. The rest, the screen's words among them, is internal, so the chat can
@@ -307,6 +326,11 @@ stops a tool while it runs and breaks a reply off, and reads what the chat then 
 way: a call that ran after a refused or dropped one, even with the same id, never reads as if it didn't run. It also
 holds that a result starts on a line of its own.
 
+`OutsideAnswerTests`, beside it, holds what you see of an answer from outside. It plays a server's answer and a server's
+failure in the form core gives them, and then hostile ones: a text that copies the chat's words or its label, a closing
+tag, characters that drive the terminal, nothing but blank lines. Each stays on one line, after the label. It also
+holds that a call you refused, or one that never ran, shows none of it.
+
 A test can't press Ctrl+C, so `ConsoleChat` has one method that stops the reply, `TryStopReply`, which the Ctrl+C
 handler calls and a test calls too. `UnfinishedAnswersTests` uses it to stop a reply at its second question, and holds
 that nothing is paid then or on the next message. `QuestionTextTests` holds what the question shows: a long value
@@ -324,6 +348,12 @@ the order the two came in. On it, `NamedToolsetsTests` reads the tools the model
 toolset that can't be used stops and disposes the host with nothing asked of the model. `OpeningLineTests` holds
 where the opening stands, and that a script never finds it on stdout. `OneWayInTests` holds that `RunCliAsync`, with
 and without named toolsets, is all the library offers a program, and that `CliHost` is the one type it shows.
+
+You can try the chat by hand for free, with no key and no network. `src/tests/hosts/LouisAgent.Cli.TestHost` is a small
+program whose model answers by the last word you type: `pay` makes one call that asks you first, `two` makes two, and
+any other word gets a plain reply. The tool it calls only says it paid. Start it with `dotnet run` from its own folder,
+where its log and its audit record land in a `logs` folder that git ignores. `KeywordModelTests` plays that model and
+that tool on the chat, so what you see there by hand is the chat's doing. The program itself is only started by hand.
 
 The package is proved from outside. `ConsumerChatsInATerminalTests`, in `LouisAgent.Packages.IntegrationTests`, writes
 a console program in a temporary folder that knows only the packed framework and nuget.org. It takes `LouisAgent.Cli`
@@ -350,6 +380,11 @@ again then.
 
 With `Agent:StreamPace` on, the engine runs ahead of the text it hands out. A call can then run before the chat has
 been told of it, and if you stop the reply just then, that call gets no line at all.
+
+A result's line holds 160 characters, and in a narrower window it wraps. So text from outside, padded with spaces, can
+put words of its own at the start of a row on your screen, though they still belong to the line that opens with the
+chat's word. And when the answer is too long for the model, core puts a note before it that can fill the 160
+characters alone. You then see that note, cut, and no outside text.
 
 A script can't ask for the answer alone. Stdout holds the thinking and the tool lines as well (part 5), so a script
 gets only the answer when the model neither thinks nor calls a tool.
