@@ -1657,6 +1657,16 @@ the web test projects share. It also holds `ThemeSheet`, which says which names 
 unset, and `IndexLook`, which each site's own tests use to hold its `index.html` to the look its areas give, the
 clock included; `IndexLookTests`, in `Testing/`, holds how it reads a page and the areas.
 
+The same project can build a site's services without a browser, in two ways. On a website the browser's page is the
+whole program, so there is one script runner, the part that runs the page's JavaScript, and one page address for all of
+it. A web view, the part of an app that shows web pages, has a script runner and an address for each view.
+`SiteServices` takes the areas a site names and builds either one, `BuildForWebsite` or `BuildForWebView`. In both, the
+connection to the API is one per view, as every site registers it, and is answered by the fixture. .NET's own checks
+are on, so a service kept for the whole program that takes one kept per view is refused, and the refusal names both.
+Those checks can't look inside a service that is registered with a factory, and the helper sees only what the areas
+register, not what a site's `Program.cs` adds beside them. `SiteServicesTests`, in `Testing/`, holds the difference: a
+program-wide service that takes the script runner is fine on a website and refused in a web view.
+
 *Decided in:* CL57.
 
 ## Limits

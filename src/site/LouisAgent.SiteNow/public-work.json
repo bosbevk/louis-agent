@@ -1,5 +1,13 @@
 [
   {
+    "Id": "F205",
+    "Name": "F205 · The web fits a phone app too",
+    "Status": "In progress",
+    "Kind": "Feature",
+    "Phase": "Now",
+    "Detail": "Our web pages were made for a website. Now they are being made ready to show inside a phone app too, where each open page keeps a chat of its own. The app itself comes later."
+  },
+  {
     "Id": "CL72",
     "Name": "CL72 · A fancier terminal chat",
     "Status": "Done",
