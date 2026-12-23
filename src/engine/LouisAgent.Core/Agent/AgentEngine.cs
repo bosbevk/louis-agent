@@ -182,7 +182,8 @@ public sealed class AgentEngine
         var library = parts.SharedSkills ??
                       SkillLibrary.ReadWhenNeeded(SkillsDirectory,
                           SkillRunner.For(WorkspaceRoot, options.Scripts, Limits.Host));
-        _skills = new EngineSkills(WorkspaceRoot, library, Display, Limits.Host, options.Scripts);
+        var tools = new ToolList(_registry.Live, parts.Approvals, parts.ToolsetNotes);
+        _skills = new EngineSkills(WorkspaceRoot, library, Display, Limits.Host, options.Scripts, tools);
 
         _guards = new ToolCallGuards(_registry,
             ChatPipeline.BuildSummaryClient(chatClient, parts.UsageSink, parts.UsageMapper, parts.Replay),

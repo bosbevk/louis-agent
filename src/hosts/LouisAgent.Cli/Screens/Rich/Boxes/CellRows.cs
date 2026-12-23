@@ -1,5 +1,5 @@
 using System.Globalization;
-using LouisAgent.Cli.Text;
+using LouisAgent.Abstractions.Messages;
 using Spectre.Console;
 using Spectre.Console.Rendering;
 

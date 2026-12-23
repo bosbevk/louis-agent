@@ -503,11 +503,17 @@ token, so the host gives it core's grace period and then ends without it.
 
 ### 4. Commands that never reach the model
 
-`/help`, `/skills`, `/skills <Name>`, `/approve <Name> <Hash>`, `/reject <Name>` and `/usage` are answered by the
-engine, and never sent to the model. They're core's `UserCommands`, the same ones Rider and the API answer. `/help`
+`/help`, `/tools`, `/skills`, `/skills <Name>`, `/approve <Name> <Hash>`, `/reject <Name>` and `/usage` are answered by
+the engine, and never sent to the model. They're core's `UserCommands`, the same ones Rider and the API answer. `/help`
 lists them all, a line each, and that's why the opening names only `/help`. Below them stand two lines of the terminal's
 own, which the chat hands to core with the command: `exit` ends the chat, and Ctrl+C stops a reply, or ends the chat when
 none is running. `/usage` gives you the session's tokens and cost, split by purpose.
+
+`/tools` lists what the agent in front of you can do. Each tool has a row with its name and a few words of its own, and
+it stands under what your program does with a call to it: it waits for your yes, it runs without asking, or it never
+runs since the program refuses it. When a server of tools has stopped answering, a note under the list says so and since
+when. The words in quotes are the tool's, and with a tool of someone else's server they're that server's claim about it.
+The headings are your program's own rule. A row is made for a window of 80 columns, so a narrower one breaks it in two.
 
 A mistyped command stops here too. Type `/usgae` and you read `I don't know /usgae, did you mean /usage?`, and the
 command it names isn't run. A word that is near no command, such as `/foo`, gets
@@ -597,7 +603,6 @@ These are the types involved:
 | `Text/StatusLine.cs` | A tool's status on one line, cut at 160 characters, for both screens |
 | `Text/WholeCallText.cs` | A call as the question shows it: its names, and every value whole, as JSON |
 | `Text/ShownAnswer.cs` | The one line of a tool's answer a result shows, with text from outside after its label |
-| `Text/VisibleText.cs` | A text with a code for each character that doesn't show: in quotes for the question, line by line for the opening |
 | `Messages/CliUserText.cs` | The screen's words: the opening's, the terminal's own two lines in `/help`, the prompts, the names above the thinking and the answer, what you wait for, the status lines, the question about a call, and how many log messages were left out (ADR 0009) |
 | `Messages/Holes/` | The records that fill those words' holes: an error's reason, a tool call and how it ended, a line of outside text, a call asked about, the tool your answer is about, a program's name, that name with its version, what the program runs on, the count of log messages left out, and, in `Waiting/`, the tool that runs or how many do (ADR 0119) |
 | `LouisAgent.Cli.csproj` | References core, .NET's host and Spectre.Console, keeps the last one from a program's own code, and says the project is a package ([ADR 0130](../adr/0130-the-framework-is-published-as-packages-one-tag-each.md)) |
@@ -816,7 +821,8 @@ that call, so read the question your cursor stands behind. On the rich screen a 
 one with yellow edges. With no real question waiting, a `y` is only your next message, and approves nothing.
 
 A character that draws nothing, such as a zero-width space, is written as a code in the question but not in a reply,
-an error or a command's reply. So a draft skill that `/skills <Name>` shows you can hold one you don't see.
+an error or a command's reply, the rows of `/tools` aside. So a draft skill that `/skills <Name>` shows you can hold one
+you don't see.
 
 On the plain screen the log doesn't pass through the chat's writer, and it's usually on the same terminal. A log line can
 land in the middle of a reply there, or on the row you type on. By default the log holds a hash in place of what a tool was

@@ -9,8 +9,8 @@
 What this answers: why grading answers is now one page with three keys instead of a walk through the runs, what the
 build decided on its own and why, and what a person in the loop is for when the judge is already a model. Later parts
 carry the same idea further: a preview that is the check before data is saved (F55), and a visitor's click or form as
-the yes before an agent acts (F127.4.1, F127.4.3). The last two are about a yes in the terminal: what it means (F204),
-and how the chat shows you what you are answering (CL72).
+the yes before an agent acts (F127.4.1, F127.4.3). The last three are about a yes in the terminal: what it means (F204),
+how the chat shows you what you are answering (CL72), and what you can see of the agent's tools before it asks (F207).
 
 ![Human in the loop: grading as a queue, a preview that is the check, a click that is the yes, and a form for what only a person knows](diagrams/16-human-in-the-loop.svg)
 
@@ -501,6 +501,33 @@ typed into a real Windows console and into a Linux container. Both kept only wha
 
 The other half of this work is about time: Ctrl+C as a reply ends, a log that waits, and a sign that turns while you do.
 That is in [14 · Reliability](14-reliability.md#cl72-one-terminal-and-everyone-who-wants-it-2026-12-23).
+
+## F207: what the agent can do, before it asks (2026-12-24)
+
+A yes is easier to give when you already know what the agent has in its hands. So you can now type `/tools`, and the
+engine answers it itself, without the model. It lists the chat's tools under three headings:
+
+```text
+Waits for your yes before it runs:
+- Pay: "Pays an amount."
+Runs without asking you:
+- Add: "Adds two numbers."
+```
+
+A third heading, `Never runs in this chat, since the program refuses it:`, holds what is refused. When a server of tools
+has stopped answering, a note under the list says so.
+
+**Why the heading comes from your program.** A server of tools can describe its own tool any way it likes. Whether a
+call waits for you isn't the server's to say: your program's rule decides it, when the call is made. So the list sends
+the tools through the same gate a turn's tools pass, asking for whoever the chat runs as. The list then can't say one
+thing while a call does another.
+
+**Why a tool's words stand in quotes.** The words may come from someone else's server, so they are its claim and not the
+chat's. The quotes show where the claim starts and ends. A line break or a hidden character can't get out of them, so no
+tool can write a row, or a heading, of its own. You read only the first sentence, or as many words as fit on one row.
+
+One thing the list can't show. A toolset you can do without, such as `eye?`, whose server was away when the chat opened
+isn't in the chat, so it isn't listed. The log names it. No eval measured any of this.
 
 ---
 [Write-ups](README.md) · [Goal](../GOAL.md) · [12 · Evaluation](12-evaluation.md)

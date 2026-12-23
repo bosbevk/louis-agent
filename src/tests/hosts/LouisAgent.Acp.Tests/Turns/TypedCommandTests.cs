@@ -14,6 +14,7 @@ public class TypedCommandTests
 {
     /// <summary>A command is answered in Rider's chat with no request to the model, a mistyped one too.</summary>
     [TestCase("/help", "- /help: lists what you can type")]
+    [TestCase("/tools", "Runs without asking you:\n- CreateSkill: \"")]
     [TestCase("/usgae", "I don't know /usgae, did you mean /usage?")]
     public async Task ACommand_IsAnswered_WithoutTheModel(string command, string answer)
     {

@@ -14,6 +14,10 @@ internal enum UserCommand
     [Description("- /help: lists what you can type")]
     Help,
 
+    [WireName("/tools")]
+    [Description("- /tools: lists the agent's tools, and which of them wait for your yes")]
+    Tools,
+
     [WireName("/skills")]
     [Description("- /skills: lists the skills the agent made; /skills <Name> shows a waiting one")]
     Skills,

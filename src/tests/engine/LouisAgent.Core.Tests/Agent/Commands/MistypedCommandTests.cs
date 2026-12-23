@@ -13,7 +13,8 @@ public class MistypedCommandTests
     private static Task<string?> AnswerToAsync(string input)
     {
         Func<ISkillLibrary> untouched = () => throw new AssertionException("a mistyped command reads no skill");
-        return new UserCommands(untouched, new SkillDecisions(untouched), () => null)
+        var noTools = new ToolList([], approvals: null, toolsetNotes: null);
+        return new UserCommands(untouched, new SkillDecisions(untouched), () => null, noTools)
             .HandleAsync(input, sessionUsage: null);
     }
 
@@ -29,6 +30,7 @@ public class MistypedCommandTests
     [TestCase("/sage", "/sage", "/usage")]
     [TestCase("/usagr", "/usagr", "/usage")]
     [TestCase("/hepl", "/hepl", "/help")]
+    [TestCase("/tolls", "/tolls", "/tools")]
     [TestCase("/skill line-count", "/skill", "/skills")]
     [TestCase("/aprove line-count 4c0e81fb", "/aprove", "/approve")]
     [TestCase("/rejetc line-count", "/rejetc", "/reject")]

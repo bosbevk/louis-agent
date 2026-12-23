@@ -1,4 +1,5 @@
 using System.Text.Json;
+using LouisAgent.Abstractions.Messages;
 using Microsoft.Extensions.AI;
 
 namespace LouisAgent.Cli.Text;
@@ -15,11 +16,7 @@ internal static class WholeCallText
             .Select(argument => $"{DescribeName(argument.Key)}={Describe(argument.Value)}"));
 
     /// <summary>A tool's or an argument's name: bare when it is a plain one, else in quotes.</summary>
-    public static string DescribeName(string name) => IsPlain(name) ? name : VisibleText.Quote(name);
-
-    /// <summary>The name holds only letters, digits and joining marks, so it can't pass for anything else.</summary>
-    private static bool IsPlain(string name) =>
-        name.Length > 0 && name.All(letter => char.IsAsciiLetterOrDigit(letter) || letter is '_' or '-' or '.');
+    public static string DescribeName(string name) => VisibleText.QuoteUnlessPlain(name);
 
     /// <summary>One value, a text in quotes and anything else as the JSON it is.</summary>
     private static string Describe(object? value) => value switch

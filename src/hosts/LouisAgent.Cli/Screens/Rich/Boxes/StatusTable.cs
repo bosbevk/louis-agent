@@ -1,5 +1,5 @@
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Cli.Looks;
-using LouisAgent.Cli.Text;
 using Spectre.Console;
 using Spectre.Console.Rendering;
 

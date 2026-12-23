@@ -88,8 +88,7 @@ internal static class TurnStream
             // The engine's typed commands are answered directly, never by the model (so they have no usage).
             // They are the operator's: a site visitor's chat sends them to the model as words.
             if (input.Prompt is { } prompt && !session.FromAVisitor &&
-                await engine.HandleUserCommandAsync(prompt, engine.RecordsUsage ? session.Usage.Records : null,
-                    session.Conversation, cancellationToken: turn.Token) is { } commandReply)
+                await AnswerCommandAsync(engine, session, prompt, turn.Token) is { } commandReply)
             {
                 foreach (var item in stream.Text(commandReply)) yield return item;
                 foreach (var item in stream.Stop("end_turn", null)) yield return item;
@@ -230,6 +229,18 @@ internal static class TurnStream
                 session.EndTurn(turn);
             }
         }
+    }
+
+    /// <summary>
+    /// The engine's answer to a typed command, given for whom the chat runs as, so /tools says of each tool what a turn
+    /// of this chat would do with it; none when the words are for the model.
+    /// </summary>
+    private static async Task<string?> AnswerCommandAsync(AgentEngine engine, AgentSession session, string prompt,
+        CancellationToken cancellationToken)
+    {
+        using var who = TurnIdentity.Use(session.Who);
+        return await engine.HandleUserCommandAsync(prompt, engine.RecordsUsage ? session.Usage.Records : null,
+            session.Conversation, cancellationToken: cancellationToken);
     }
 
     /// <summary>

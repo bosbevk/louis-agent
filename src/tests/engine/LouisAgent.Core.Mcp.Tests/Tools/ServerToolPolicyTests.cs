@@ -152,6 +152,34 @@ public class ServerToolPolicyTests
     }
 
     /// <summary>
+    /// /tools puts a trusted server's tool under what the host's policy says of it, also when the server's own hints
+    /// say the opposite.
+    /// </summary>
+    [TestCase(true, false, ToolApproval.Ask, "Waits for your yes before it runs:",
+        TestName = "AReadThePolicyAsksAbout_IsListedAsWaiting")]
+    [TestCase(false, true, ToolApproval.Run, "Runs without asking you:",
+        TestName = "ADestroyingToolThePolicyRuns_IsListedAsRunning")]
+    public async Task TheListOfTools_FollowsThePolicy(bool reads, bool destroys, ToolApproval said, string heading)
+    {
+        var hints = new ToolAnnotations
+        {
+            ReadOnlyHint = reads,
+            DestructiveHint = destroys
+        };
+        var agent = new AgentOnAServer(ToolOf("turn", hints, trusted: true)) { Policy = new SaysOfEach(said) };
+
+        string? list = await agent.Build(new FakeChatClient()).HandleUserCommandAsync("/tools");
+
+        string[] rows = (list ?? "").Split('\n');
+        Assert.Multiple(() =>
+        {
+            Assert.That(rows, Has.One.EqualTo("- gate_turn"));
+            Assert.That(rows.TakeWhile(row => row != "- gate_turn").Last(row => !row.StartsWith("- ")),
+                Is.EqualTo(heading));
+        });
+    }
+
+    /// <summary>
     /// A call that leaves out what the tool needs is answered by core's guard, in the server's own words for it, and is
     /// never sent.
     /// </summary>
@@ -210,6 +238,13 @@ public class ServerToolPolicyTests
     /// <summary>What the model read of its one call.</summary>
     private static FunctionResultContent ResultOf(IReadOnlyList<AIContent> turn) =>
         turn.OfType<FunctionResultContent>().Single();
+
+    /// <summary>A host's own rule that says the same of every tool, whatever the tool does.</summary>
+    private sealed class SaysOfEach(ToolApproval said) : IApprovalPolicy
+    {
+        /// <summary>Says it.</summary>
+        public ToolApproval Decide(ToolEffect effect, string tool, TurnIdentity? identity) => said;
+    }
 
     /// <summary>A host's own rule: the watchman may turn the gate's camera, and nothing else runs.</summary>
     private sealed class OnlyTheGatesTurn : IApprovalPolicy

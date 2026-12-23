@@ -1,7 +1,6 @@
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Cli.Messages;
 using LouisAgent.Cli.Messages.Holes.Waiting;
-using LouisAgent.Cli.Text;
 using Spectre.Console;
 
 namespace LouisAgent.Cli.Screens.Rich.Live;

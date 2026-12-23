@@ -89,6 +89,12 @@ internal sealed record AgentEngineParts(EngineLimits Limits)
     public IReadOnlySet<string>? Kept { get; init; }
 
     /// <summary>
+    /// What the engine's toolsets say about themselves at the time, such as a server that stopped answering; none when
+    /// nobody asks them.
+    /// </summary>
+    public Func<IReadOnlyList<string>>? ToolsetNotes { get; init; }
+
+    /// <summary>
     /// The host's rule for which tools run, are asked about first or are refused; none runs every tool, as an engine
     /// built outside a host does.
     /// </summary>

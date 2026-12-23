@@ -517,9 +517,10 @@ today's spending limit."), a chat's of the chat. A warning on everyone's or all 
 admin's, so it goes to the log alone. A warning given just before a request that stops the turn is still said,
 before the error.
 
-`/help`, `/skills`, `/approve`, `/reject` and `/usage` are answered without the model, for whoever runs the agent;
-`/help` lists them all, and a mistyped one, such as `/usgae`, is answered with the command it looks like. A site
-visitor's chat is the exception: the open door tags it as the door's for the ledger, and a session so tagged
+`/help`, `/tools`, `/skills`, `/approve`, `/reject` and `/usage` are answered without the model, for whoever runs the
+agent; `/help` lists them all, and a mistyped one, such as `/usgae`, is answered with the command it looks like. They
+are answered for the identity the chat runs as, so `/tools` says which tools wait as the host's rule has it for that
+one. A site visitor's chat is the exception: the open door tags it as the door's for the ledger, and a session so tagged
 (`AgentSession.FromAVisitor`) sends those words to the model like any other message, so a visitor never sees the
 operator's commands or what they report. An operator's run through the door, an eval's, goes untagged and keeps them.
 

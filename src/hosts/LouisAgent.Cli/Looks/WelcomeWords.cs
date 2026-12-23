@@ -1,7 +1,6 @@
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Cli.Messages;
 using LouisAgent.Cli.Messages.Holes.Screen;
-using LouisAgent.Cli.Text;
 
 namespace LouisAgent.Cli.Looks;
 

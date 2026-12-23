@@ -123,6 +123,40 @@ public class OpenChatsAfterAnOutageTests
         });
     }
 
+    /// <summary>
+    /// A person who types /tools in the open chat still finds the server's tool, and reads that the server is away for
+    /// as long as it is.
+    /// </summary>
+    [Test]
+    public async Task TheListOfTools_SaysAServerIsAway_UntilItIsBack()
+    {
+        var engine = _host.Context.Engines.GetOrCreate(["gate"]);
+        string? before = await engine.HandleUserCommandAsync("/tools");
+
+        await _gate.StopAsync();
+        await LetTheHostAskAsync(ServersHost.Limits.ListAgainEvery, ServersHost.Limits.AskAgainEvery);
+        string? away = await engine.HandleUserCommandAsync("/tools");
+
+        await _gate.StartAgainAsync();
+        await LetTheHostAskAsync(ServersHost.Limits.AskAgainEvery, ServersHost.Limits.ListAgainEvery);
+        string? back = await engine.HandleUserCommandAsync("/tools");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(before, Does.Contain("- gate_look").And.Not.Contain("Note:"));
+            Assert.That(away, Does.Contain("- gate_look"));
+            Assert.That(away, Does.Match("\nNote: The server gate hasn't answered since .*Its tools stay"));
+            Assert.That(back, Is.EqualTo(before));
+        });
+    }
+
+    /// <summary>Has the host ask the server again, and waits until it has its answer or its silence.</summary>
+    private async Task LetTheHostAskAsync(TimeSpan wait, TimeSpan next)
+    {
+        _host.Clock.Advance(wait);
+        await _host.Clock.SeeAWaitOfAsync(next);
+    }
+
     /// <summary>Stops the server, and has a call of the open chat find that out.</summary>
     private async Task LoseItAsync()
     {
