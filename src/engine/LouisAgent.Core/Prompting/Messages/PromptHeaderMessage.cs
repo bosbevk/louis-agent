@@ -22,6 +22,16 @@ public enum PromptHeaderMessage
     NotYaml,
 
     [Description("""
+                 {Path}: the header marks a value with & or points at one with *, which it may not. Write the value out where it belongs, and put a text that starts with & or * in quotes.
+                 """)]
+    [Holes(typeof(AnchorOrAliasUsedHoles))]
+    AnchorOrAliasUsed,
+
+    [Description("{Path}: the header has a key that is a list or a mapping. Every key is plain text, such as name.")]
+    [Holes(typeof(KeyNotTextHoles))]
+    KeyNotText,
+
+    [Description("""
                  {Path}: the header has '{Key}', which nothing reads. It takes name, description and metadata (level, toolsets, load, script, loaded, model, effort).
                  """)]
     [Holes(typeof(KeyUnknownHoles))]

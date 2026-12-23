@@ -1,5 +1,13 @@
 [
   {
+    "Id": "FX442",
+    "Name": "FX442 · A badly written skill can't stop the agent",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-23",
+    "Detail": "A skill an agent wrote for itself could be put together in a way that shut the whole program down, and every chat with it. Now such a skill is turned away with the reason, before anyone is asked to approve it."
+  },
+  {
     "Id": "CL104",
     "Name": "CL104 · The MCP servers' folders run one way, and a test holds it",
     "Status": "Done",

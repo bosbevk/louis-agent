@@ -133,7 +133,8 @@ A few things are worth knowing when you write one.
 Open with the header. Every prompt starts with the same front matter, between two `---` lines. `name` is the file's
 name without `.md` (a skill's `SKILL.md` takes its folder's name). `description` says in a sentence or two what the
 file is and when it's loaded; it can be at most 1024 characters, and mustn't hold a `: `, which YAML would read as a
-new key. Under `metadata` goes the `level` (`agent` for a mode, `subagent` or `lookup`) and, for a subagent, the
+new key. A text that starts with `&` or `*` goes in quotes, since a header may use no anchor or alias, and one that
+does is refused. Under `metadata` goes the `level` (`agent` for a mode, `subagent` or `lookup`) and, for a subagent, the
 `toolsets` it always loads. An agent's or a subagent's header may also name `model` and `effort` under `metadata`, the
 pair an ask runs it on (`haiku` and `low`, as the host names its models); see the subagent's step below. The loader
 reads the header once and strips it, so the model never sees it, and the admin
