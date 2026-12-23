@@ -143,13 +143,13 @@ console's label: `tag: "MCP"` gives `[MCP] …`.
 ### Logging
 
 - **Logging goes through `ILogger`** (Microsoft.Extensions.Logging), with Serilog behind it, configured in code
-  by `Logging/AgentLogging`. `AgentHost` calls `Configure`, and another agent on core calls it itself.
+  by `Logging/AgentLogging`. `AgentHost` does it; another agent on core calls `ShowOnConsole`, then `Configure`.
 - **Get a logger with `AgentLogging.For<T>()`**, and log a message member with its holes (`MessageLogging`).
   Values bind to holes by name, and a missing one throws.
 - **The console is stderr only**, since stdout carries the ACP and MCP protocols. A line reads `[INFO] …`,
   `[WARN] …` or `[ERROR] …`, or carries the call's `tag:`, as `[TOOL]`, `[MCP]` or `[orchestrator]`.
-- **With `Agent:LogDirectory`** there is a run file per process, `agent-{host}-{time}-{pid}.log`, with the console's
-  lines and the time. The records, `oversized-tool-results.jsonl` and `truncated-tool-calls.jsonl`, are written by
+- **With `Agent:LogDirectory`** there is a run file per process, `agent-{host}-{time}-{pid}.log`, with every
+  line and the time. The records, `oversized-tool-results.jsonl` and `truncated-tool-calls.jsonl`, are written by
   `ToolCallRecords` as JSON lines in their own shape. `RecordFormatter` writes `timestamp` and the record's fields
   in camelCase, and nothing of Serilog's, since tools read them.
 - **Screen text is not logging.** The CLI's usage line and the usage probe's errors are written to `Console.Error`

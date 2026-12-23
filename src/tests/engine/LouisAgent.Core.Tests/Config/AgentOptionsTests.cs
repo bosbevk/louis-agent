@@ -5,6 +5,7 @@ using LouisAgent.Core.Agent.Toolsets;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Config.ToolSearch;
+using LouisAgent.Core.Logging;
 using LouisAgent.Core.Web;
 using LouisAgent.Core.Tests.Config.Settings;
 using LouisAgent.Core.Web.Abstractions.Choices;
@@ -232,13 +233,14 @@ public class AgentOptionsTests
     public void TheChoices_AreReadAsTheirEnums()
     {
         var options = With(("WebSearchProvider", "ddg"), ("PageRenderer", "Tavily"), ("WebReplay", "record"),
-            ("LogContent", "full"), ("RatesFormat", "rates-json"), ("AuditStore", "mongo"));
+            ("LogContent", "full"), ("ConsoleLog", "warnings"), ("RatesFormat", "rates-json"),
+            ("AuditStore", "mongo"));
 
         Assert.That((options.WebSearchProvider, options.PageRenderer, options.WebReplay, options.LogContent,
-                options.RatesFormat, options.AuditStore),
+                options.ConsoleLog, options.RatesFormat, options.AuditStore),
             Is.EqualTo(((WebSearchProviderKind?)WebSearchProviderKind.DuckDuckGo,
                 (PageRendererKind?)PageRendererKind.Tavily, WebReplayMode.Record, LogContentMode.Full,
-                RatesFormat.RatesJson, AuditStoreKind.Mongo)));
+                ConsoleLogMode.Warnings, RatesFormat.RatesJson, AuditStoreKind.Mongo)));
     }
 
     /// <summary>
@@ -251,6 +253,8 @@ public class AgentOptionsTests
     [TestCase("WebReplay", "  ")]
     [TestCase("WebReplay", "1")]
     [TestCase("LogContent", "everything")]
+    [TestCase("ConsoleLog", "errors")]
+    [TestCase("ConsoleLog", "none")]
     [TestCase("RatesFormat", "xml")]
     [TestCase("AuditStore", "sqlite")]
     [TestCase("AuditStore", "  ")]

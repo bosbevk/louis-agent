@@ -78,6 +78,7 @@ foreach (string rootsFolder in options.FoldersRootWritesIn(agentOptions))
     StateFolderGuard.CheckNoLinks(rootsFolder);
 }
 
+AgentLogging.ShowOnConsole(agentOptions.ConsoleLog);
 AgentLogging.Configure(agentOptions.LogDirectory, agentOptions.LogContent);
 // It isn't built through AgentHost, so it starts its own traces.
 OtlpTelemetry.Instance.Start(coreSettings.Limits.Host);

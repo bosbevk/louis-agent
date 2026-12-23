@@ -1,4 +1,5 @@
 using LouisAgent.Abstractions.Packs;
+using LouisAgent.Choices;
 using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Settings;
@@ -6,6 +7,7 @@ using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Hosting.Builder;
 using LouisAgent.Core.Hosting.SessionLlms;
 using LouisAgent.Core.Llm;
+using LouisAgent.Core.Logging;
 using LouisAgent.Core.Mcp.Listing;
 using LouisAgent.Core.Mcp.Tests.Servers;
 using LouisAgent.Testing.Audit;
@@ -58,11 +60,18 @@ internal sealed class ServersHost : IAsyncDisposable
     /// A console host with these servers, and whatever else the program names before them, on a model that says
     /// nothing unless the test gives one.
     /// </summary>
+    /// <param name="servers">The servers, by name.</param>
+    /// <param name="before">What the program names before them.</param>
+    /// <param name="model">The model, one that says nothing when none is given.</param>
+    /// <param name="consoleLog">Which log lines its console shows; every one when none is given.</param>
     public static ServersHost Compose(Dictionary<string, McpServerOptions> servers,
-        Action<LouisAgentBuilder>? before = null, IChatClient? model = null)
+        Action<LouisAgentBuilder>? before = null, IChatClient? model = null,
+        ConsoleLogMode consoleLog = ConsoleLogMode.All)
     {
         var bare = new HostApplicationBuilderSettings { DisableDefaults = true };
         HostApplicationBuilder builder = Microsoft.Extensions.Hosting.Host.CreateApplicationBuilder(bare);
+        builder.Configuration[$"{CoreSettingsBinding.AgentSection}:{nameof(AgentOptions.ConsoleLog)}"] =
+            consoleLog.Wire();
         HostsParts parts = AddServers(builder, servers, before, model);
         return new ServersHost(builder.Build(), parts);
     }
@@ -105,8 +114,10 @@ internal sealed class ServersHost : IAsyncDisposable
     private static AgentHostContext BuildContext(IServiceProvider provider, IChatClient model,
         Func<ToolModels, IAgentPack>? packOnModels)
     {
-        var settings = new CoreSettings(TestPaths.Agent(), new LlmSettings(),
-            provider.GetRequiredService<CoreSettings>().Limits);
+        CoreSettings bound = provider.GetRequiredService<CoreSettings>();
+        AgentOptions agent = TestPaths.Agent();
+        agent.ConsoleLog = bound.Agent.ConsoleLog;
+        var settings = new CoreSettings(agent, new LlmSettings(), bound.Limits);
         var catalog = provider.GetRequiredService<AgentCatalog>();
         return AgentHost.Build(
             models => packOnModels is null

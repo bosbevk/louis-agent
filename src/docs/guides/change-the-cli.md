@@ -112,6 +112,19 @@ Your line breaks stay. Any other character that doesn't show is written as a cod
 holds a value you read from somewhere else, put that value on one line first: the chat can't tell its line breaks from
 yours.
 
+### Leave the screen to the chat
+
+Core logs to the same screen. To keep its ordinary lines off it, add `ConsoleLog` to the `Agent` section of your
+program's `appsettings.json`:
+
+```json
+"Agent": { "WorkspaceRoot": "workspace", "LogDirectory": "logs", "ConsoleLog": "warnings" }
+```
+
+The start's ordinary lines and the two `[TOOL]` lines of each call are gone. A warning or an error still shows, the
+reason a start stopped too. The run's log file in `LogDirectory` still gets the lines
+([Debug and logs](debug-and-logs.md#logs)).
+
 ### Open under your program's name
 
 After the opening comes a look. It says who your program is, with a small table of what is working. To pass one to the

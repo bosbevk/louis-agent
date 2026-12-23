@@ -9,9 +9,9 @@
 
 ## Logs
 
-Every tool call is logged to stderr, as `[TOOL] -> Name(args)` when it starts and `[TOOL] <- Name: result` (or
-`failed: …`) when it ends. By default the arguments, the result and a failure's quoted reason show only as hashes and
-lengths (`area=#3f9c0a1b2d4e (10)`). So a log tells you what ran and how it ended, but never what the user typed.
+Every tool call is logged, on stderr unless you turn that down (below), as `[TOOL] -> Name(args)` when it starts and
+`[TOOL] <- Name: result` (or `failed: …`) when it ends. By default the arguments, the result and a failure's quoted
+reason show only as hashes and lengths (`area=#3f9c0a1b2d4e (10)`). So a log tells you what ran and how it ended, but never what the user typed.
 A name the tool doesn't declare is the model's own words, and could be an email address, so those names are never
 written: they show as one count and one hash after the rest, as `undeclared(2)=#9b1e04c7a2f3 (31)`. The arguments'
 part of a line stops at 2,000 characters and ends with `...` where it was cut. `Agent:LogContent` set to `full`
@@ -20,6 +20,10 @@ shows the values, and is for your own machine only.
 In Docker the logs are kept in `logs/`, and `docker logs louis_agent_api` shows the API's. With `Agent:LogDirectory` set,
 each process writes its run file there. The orchestrator's lines are tagged `[orchestrator]`, and louis-agent's
 progress under it `[louis-agent]`.
+
+To keep the ordinary lines off the console, set `Agent:ConsoleLog` to `warnings`. Warnings and errors are always shown.
+The `[TOOL]` lines are then only in the run file, so set `Agent:LogDirectory` too, or, without a collector, they are
+kept nowhere. What an MCP server's start says isn't in the run file.
 
 Set `OTEL_EXPORTER_OTLP_ENDPOINT`, the standard OpenTelemetry setting, and every log line also goes to that collector.
 Each template's holes arrive as fields, and the host is named by `OTEL_SERVICE_NAME`, or else its project's name.
@@ -30,7 +34,8 @@ the default mode) and tagged with its session, host, turn, run and task. Inside 
 and each tool call, and no span carries a prompt or an answer. A crash is one `[FATAL]` line with its stack, and the
 last lines and spans still get out. A failed task that nothing awaited is one `[ERROR]`.
 
-The ACP and MCP servers talk to their client over stdout. That's why every log goes through `ILogger` to stderr.
+The ACP and MCP servers talk to their client over stdout. That's why every log goes through `ILogger`, and what it puts on
+the console goes to stderr.
 
 *Decided in:* F18 step 4f, [ADR 0009](../adr/0009-message-text-as-enum-templates.md),
 [ADR 0064](../adr/0064-observability-through-opentelemetry.md).

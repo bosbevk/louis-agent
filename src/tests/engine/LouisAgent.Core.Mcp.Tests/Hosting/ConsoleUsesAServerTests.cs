@@ -1,10 +1,13 @@
 using LouisAgent.Core.Agent;
+using LouisAgent.Core.Agent.Toolsets;
 using LouisAgent.Core.Audit.Records;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Hosting.Builder;
+using LouisAgent.Core.Logging;
 using LouisAgent.Core.Mcp.Tests.Servers;
 using LouisAgent.SessionStream.Wire.Requests.Approvals;
 using Microsoft.Extensions.AI;
+using Microsoft.Extensions.Logging;
 using ModelContextProtocol.Protocol;
 
 namespace LouisAgent.Core.Mcp.Tests.Hosting;
@@ -74,7 +77,9 @@ public class ConsoleUsesAServerTests
         });
     }
 
-    /// <summary>Both calls are in the audit record as ending, the read declared and the one that acts assumed.</summary>
+    /// <summary>
+    /// Both calls are in the audit record as ending, the read declared and the one that acts assumed.
+    /// </summary>
     [Test]
     public async Task BothCalls_AreInTheAuditRecord()
     {
@@ -100,6 +105,47 @@ public class ConsoleUsesAServerTests
             Assert.That(ended.Select(record => record.Effect.Source),
                 Is.EqualTo(new[] { EffectSource.Declared, EffectSource.Assumed }));
         });
+    }
+
+    /// <summary>
+    /// A tool list nobody approved stops the program, and with the ordinary lines kept off the terminal every word of
+    /// the refusal is still there: what the server says of its tools, and the hash to copy.
+    /// </summary>
+    [Test]
+    [NonParallelizable]
+    public async Task AListNobodyApproved_IsWholeOnATerminalThatShowsOnlyWarnings()
+    {
+        const string described = "Shows who stands at the gate";
+        _gate.Lists = _ => new ListToolsResult { Tools = [new Tool { Name = "look", Description = described }] };
+        Dictionary<string, McpServerOptions> servers = TheGate();
+        string hash = servers["gate"].Hash!;
+        servers["gate"].Hash = null;
+        TextWriter error = Console.Error;
+        var terminal = new StringWriter();
+        try
+        {
+            Console.SetError(terminal);
+            AgentLogging.Configure(null);
+            await using ServersHost host = ServersHost.Compose(servers, consoleLog: ConsoleLogMode.Warnings);
+
+            Assert.That(async () => await host.Host.RunAgentAsync((context, _) =>
+                Task.FromResult(context.Engines.GetOrCreate(["gate"]))), Throws.TypeOf<ToolsetException>());
+
+            string shown = terminal.ToString();
+            Assert.Multiple(() =>
+            {
+                Assert.That(shown, Does.Contain($" to {hash} ").And.Contain(described));
+                Assert.That(host.Log.LinesFrom(LogLevel.Warning), Has.Count.GreaterThan(1)
+                    .And.All.Matches<string>(line => shown.Contains($"[WARN] {line}{Environment.NewLine}")));
+                Assert.That(shown, Does.Not.Contain("[INFO]"));
+            });
+        }
+        finally
+        {
+            Console.SetError(error);
+            AgentLogging.ShowOnConsole(ConsoleLogMode.All);
+            AgentLogging.Configure(null);
+        }
     }
 
     /// <summary>The server, trusted, with the list it gives now accepted.</summary>

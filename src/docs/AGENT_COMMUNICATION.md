@@ -268,7 +268,7 @@ and works there, but reads into the prompt only the files you attached. As in th
 `/skills <Name>`, `/approve <Name> <Hash>`, `/reject <Name>` and `/usage` are answered by the server itself, and so is
 a mistyped one. With `Agent:UsageInChat` on, each answer ends with its usage line (F3).
 
-Because stdout carries the protocol, all logging goes to stderr.
+Because stdout carries the protocol, what the logs put on the console goes to stderr.
 
 ## MCP clients and the MCP server
 

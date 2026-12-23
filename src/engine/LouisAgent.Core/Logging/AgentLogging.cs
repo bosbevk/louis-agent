@@ -7,6 +7,7 @@ using LouisAgent.Core.Logging.Messages;
 using LouisAgent.Core.Logging.Messages.Holes;
 using Microsoft.Extensions.Logging;
 using Serilog;
+using Serilog.Core;
 using Serilog.Events;
 using Serilog.Extensions.Logging;
 using Serilog.Filters;
@@ -46,6 +47,12 @@ public static class AgentLogging
         ["oversized-tool-result"] = "oversized-tool-results.jsonl",
         ["truncated-tool-call"] = "truncated-tool-calls.jsonl",
     };
+
+    /// <summary>
+    /// The least a line must be to reach the console, one for the process, so a logger made again shows as much as the
+    /// one before it.
+    /// </summary>
+    private static readonly LoggingLevelSwitch ConsoleLevel = new(LeastLevelOf(ConsoleLogMode.All));
 
     /// <summary>
     /// The root logger's one sink, forwarding to the current configuration: loggers bind to the root when created, so
@@ -121,7 +128,8 @@ public static class AgentLogging
             .WriteTo.Logger(console => console
                 .Filter.ByExcluding(Matching.WithProperty(RecordProperty))
                 .WriteTo.Console(outputTemplate: ConsoleTemplate, formatProvider: CultureInfo.InvariantCulture,
-                    standardErrorFromLevel: LogEventLevel.Verbose, theme: ConsoleTheme.None));
+                    levelSwitch: ConsoleLevel, standardErrorFromLevel: LogEventLevel.Verbose,
+                    theme: ConsoleTheme.None));
 
         // The host's telemetry adds its own sink here (the collector's, when one is named): core knows none.
         also?.Invoke(configuration);
@@ -170,6 +178,20 @@ public static class AgentLogging
             log.Log(LogLevel.Information, LoggingLogMessage.LoggingTo, loggingTo);
         }
     }
+
+    /// <summary>
+    /// Chooses which lines the console shows from now on, for the whole process, whatever is configured after it. The
+    /// run file and a collector aren't touched.
+    /// </summary>
+    public static void ShowOnConsole(ConsoleLogMode mode) => ConsoleLevel.MinimumLevel = LeastLevelOf(mode);
+
+    /// <summary>The least a line must be to be shown: never more than a warning, so none can go unseen.</summary>
+    private static LogEventLevel LeastLevelOf(ConsoleLogMode mode) => mode switch
+    {
+        ConsoleLogMode.All => LogEventLevel.Verbose,
+        ConsoleLogMode.Warnings => LogEventLevel.Warning,
+        _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, message: null)
+    };
 
     /// <summary>
     /// Sends what the sinks still hold, the collector's batch above all, and goes on logging as before. A configuration

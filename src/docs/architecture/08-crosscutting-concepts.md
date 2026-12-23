@@ -65,10 +65,11 @@ Logging is `ILogger` with Serilog behind it (`Logging/AgentLogging`). Every line
 `{Area}LogMessage` in core, or a host's own in its `Messages/`), and its holes are kept as fields.
 
 The console gets the lines on stderr only, because stdout carries ACP and MCP. Each is tagged `[INFO]`, `[WARN]`,
-`[ERROR]` or with the call's own tag (`[TOOL]`, `[MCP]`, `[orchestrator]`). With `Agent:LogDirectory` set (`/logs` in
-compose, which is `logs/` on the host and ignored by git), each process also writes a run file,
-`agent-{host}-{timestamp}-{pid}.log`, with the same lines and their times. That matters because containers run with
-`--rm`, so their own logs vanish when they exit.
+`[ERROR]` or with the call's own tag (`[TOOL]`, `[MCP]`, `[orchestrator]`). With `Agent:ConsoleLog` set to `warnings`
+the console shows only warnings and errors. With `Agent:LogDirectory` set (`/logs` in compose, which is `logs/` on the
+host and ignored by git), each process also writes a run file, `agent-{host}-{timestamp}-{pid}.log`, with its lines and
+their times, the ones the console leaves out too. That matters because containers run with `--rm`, so their own logs
+vanish when they exit.
 
 The same folder gets two records as JSON lines in their own shape (`timestamp` and camelCase fields,
 `RecordFormatter`): `oversized-tool-results.jsonl` and `truncated-tool-calls.jsonl` (`ToolCallRecords`). They show

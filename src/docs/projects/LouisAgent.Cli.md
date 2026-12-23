@@ -79,7 +79,7 @@ says which toolset and why, before anything is sent to a model. Your program cat
 own words.
 
 A name that ends in `?`, such as `web?`, is one you can do without: when the host can't use it, it's left out, the
-log says so, and the chat opens on the rest. A name nobody knows is refused even then, so a typing mistake doesn't
+log says so in an ordinary line, and the chat opens on the rest. A name nobody knows is refused even then, so a typing mistake doesn't
 pass for a toolset that happens to be off.
 
 After the toolsets comes an opening: what your program wants to say before the first question. The chat prints it
@@ -414,6 +414,11 @@ spaces in. So a message with a line break in it can't put `done: paid 5` where t
 All that is for a log that goes to the terminal. Send stderr to a file or to another program and it's left alone: each
 line goes there at once, just as it was written. The plain screen leaves stderr alone too.
 
+If you'd rather not have the ordinary lines on your screen at all, set `Agent:ConsoleLog` to `warnings`. The start then
+logs only its warnings and errors above the card, and a tool call logs no `[TOOL]` lines, only the chat's own status
+line. A warning or an error is shown whatever you set. It works the same on both screens, because core leaves the lines
+out before they reach stderr. Set `Agent:LogDirectory` with it, so the run's log file has what you don't see.
+
 What comes before the question can't hide it either. A terminal takes some characters as commands: one sequence clears
 the screen, another makes everything after it invisible. A file the agent reads could hold them, and so could the
 model's own words. So all the text the chat prints on stdout goes through one writer, `PlainTextWriter`, which writes
@@ -713,7 +718,8 @@ The start is tested on a whole program. `TerminalProgram`, in the tests' `Hostin
 builder as yours does, gives it a model that follows a script, and keeps what reaches stdout, what reaches stderr, and
 the order the two came in. On it, `NamedToolsetsTests` reads the tools the model was really sent, and holds that a
 toolset that can't be used stops and disposes the host with nothing asked of the model. `OpeningLineTests` holds
-where the opening stands, and that a script never finds it on stdout. `OneWayInTests` holds that `RunCliAsync`, with
+where the opening stands, and that a script never finds it on stdout. `ConsoleLogTests` holds that with
+`Agent:ConsoleLog` at `warnings` neither the start nor a tool call logs an ordinary line. `OneWayInTests` holds that `RunCliAsync`, with
 and without named toolsets, is all the library offers a program, and that it shows `CliHost`, the look and no other type.
 
 You can try the chat by hand for free, with no key and no network. `src/tests/hosts/LouisAgent.Cli.TestHost` is a small

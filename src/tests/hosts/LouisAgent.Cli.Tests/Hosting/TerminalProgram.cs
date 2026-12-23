@@ -38,6 +38,9 @@ internal sealed class TerminalProgram(params string[] typed)
     /// <summary>The model, with every request it was sent.</summary>
     public FakeChatClient Model { get; init; } = new([.. Enumerable.Repeat(SayAnswer, 5)]);
 
+    /// <summary>Its <c>Agent:ConsoleLog</c>; with none it sets nothing.</summary>
+    public string? ConsoleLog { get; init; }
+
     /// <summary>All that was written, stdout and stderr together, in the order it came.</summary>
     public string Screen => _screen.ToString();
 
@@ -67,6 +70,7 @@ internal sealed class TerminalProgram(params string[] typed)
             Console.SetIn(input);
             Console.SetOut(output);
             Console.SetError(errors);
+            AgentLogging.ShowOnConsole(ConsoleLogMode.All);
             AgentLogging.Configure(null);
             Directory.Delete(folder, recursive: true);
         }
@@ -90,6 +94,7 @@ internal sealed class TerminalProgram(params string[] typed)
             [$"Llm:Profiles:{Scripted}:Provider"] = Scripted,
             [$"Llm:Profiles:{Scripted}:Alias"] = Scripted
         };
+        if (ConsoleLog is not null) settings["Agent:ConsoleLog"] = ConsoleLog;
         var builder = Host.CreateApplicationBuilder(bare);
         builder.Configuration.AddInMemoryCollection(settings);
         builder.AddLouisAgent(agent => agent.Provider(new ScriptedProvider(Model)).Console()

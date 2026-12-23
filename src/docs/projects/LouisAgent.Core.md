@@ -692,6 +692,15 @@ Last, it owns the host's logging. .NET's console logger writes to stdout, the AC
 `AddLouisAgent` removes every provider added before it and puts core's own in their place, which writes to stderr. A
 provider a program adds after the call stays, so that is where a program adds its own.
 
+What of that log a person sees on the console is `Agent:ConsoleLog`. `all`, the default, shows every line. `warnings`
+shows only warnings and errors, for a program whose screen is a chat: a start can log nearly twenty ordinary lines
+above it, and each tool call logs two more. There is no third choice, so no setting can hide a warning or an error, and the words
+of a tool list nobody approved are warnings, so they stay with the hash to copy. It is a level for the console alone.
+The run's log file and a collector get every line whichever is set. `AddLouisAgent` reads it before the lambda runs, so
+it holds for what is logged while the host is composed and started, and `AgentHost.Build` sets it again from the bound
+settings. A word it doesn't know shows every line until the settings are checked, and then the start stops and names
+the key.
+
 A console host owns the host it was given. `RunCliAsync` and `RunAcpAsync` run through `AgentHostRun.RunAgentAsync`,
 which starts the host, runs the chat or the protocol on its context, then stops the host and disposes it, even when
 the run fails, so a hosted service a part registers gets its start and its stop. When the host is asked to stop, the
@@ -1119,7 +1128,8 @@ This part is for looking things up: every folder and file of core, and what's in
 | `Hosting/Engines/EngineCache.cs`, `ProfileKey.cs` | The factory's cache (a class: built once on first use, outside the lock; past the host's `Host:Engines`, 16 unless it says otherwise, the least recently used is dropped) and the key it holds engines by (a record: toolsets, role, level, LLM profile, tool; its `Text` is what `Profiles` shows) |
 | `Hosting/Discovery/IToolDiscovery.cs`, `NoToolDiscovery.cs` | The seam for tools found outside the engine (CL57): a host hands its discovery in through `HostServices.Discovery` and `AgentHost` starts it once the engine is built; none looks nowhere. Rider's is the ACP server's ([LouisAgent.Acp](LouisAgent.Acp.md)) |
 | `Logging/ForwardingSink.cs`, `LevelTagEnricher.cs` | The root logger's one sink, which passes each line to the current configuration, so a logger made before the host configured logging still writes there; and the tag the console prints in brackets |
-| `Logging/AgentLogging.cs` | Serilog behind `ILogger`, configured once per process: the console on stderr (`[INFO]`, or a tag such as `[TOOL]`), and with `Agent:LogDirectory` a run file per process and the JSON-lines records; with `OTEL_EXPORTER_OTLP_ENDPOINT` every line also to that OpenTelemetry collector, named by `ServiceName` unless `OTEL_SERVICE_NAME` says otherwise (F52); its `Configure(logDirectory, content)` also sets what the lines show of values (F18) |
+| `Logging/AgentLogging.cs` | Serilog behind `ILogger`, configured once per process: the console on stderr (`[INFO]`, or a tag such as `[TOOL]`), and with `Agent:LogDirectory` a run file per process and the JSON-lines records; with `OTEL_EXPORTER_OTLP_ENDPOINT` every line also to that OpenTelemetry collector, named by `ServiceName` unless `OTEL_SERVICE_NAME` says otherwise (F52); its `Configure(logDirectory, content)` also sets what the lines show of values (F18), and its `ShowOnConsole(mode)` which lines the console shows, kept through every later `Configure` |
+| `Logging/ConsoleLogMode.cs` | Which log lines are on the console, `Agent:ConsoleLog`: `all` (the default) or `warnings`, warnings and errors only |
 | `Telemetry/IHostTelemetry.cs`, `NoTelemetry.cs` | The seam for what a host does with telemetry (CL33): add the log sinks, start the tracer once the .env files loaded, flush; `NoTelemetry` does nothing but install the crash handler. The tracer and the collector's sink are [LouisAgent.Core.Telemetry](LouisAgent.Core.Telemetry.md)'s, handed in through `Hosting/HostServices` |
 | `Telemetry/TurnSpans.cs`, `SpanTag.cs` | A turn's span (F52), `invoke_agent {agent}` (the GenAI conventions' name), opened by `TurnRunner` around both forms of a turn; tagged with the agent (`AgentEngine.Name`: the profile's role, or the default mode, set by the factory) and, from the usage scope, the session, host, turn, run and task (`SpanTag`, wire names the conventions' or `louis_agent.*`; a missing id left off). Under it Microsoft.Extensions.AI opens no `orchestrate_tools`: the model requests and tool calls are its children. `Fail` sets the error status with no description and records the exception (type, message, stack) as an event. A sub-session's turn nests under the parent's tool call across the HTTP hop with nothing of ours: `HttpClient` writes the W3C `traceparent` and ASP.NET Core reads it (held by `PeerTraceTests` in core and the API) |
 | `Hosting/HostServices.cs` | What a host's program hands `AgentHost.Build` besides its catalogue (CL33): how to build the web access (`WebAccess.Create`) and the telemetry (`OtlpTelemetry.Instance`); what is left out is the Null Object |
@@ -1220,7 +1230,7 @@ themselves. A program's `appsettings.json` names every setting at its default, a
 | The model | `Llm:Profile`, and each profile's `Provider`, `Model`, `Alias`, `Endpoint`, `ApiKey`, `WorkspaceId`, `SupportsTools`, `Thinking`, `Cache`, `CacheTtl`, `MaxRetries` and `Timeout` under `Llm:Profiles:{name}`; `Agent:LookupLlms` |
 | The agent | `Agent:WorkspaceRoot`, `SkillsDirectory`, `RolesEnabled`, `StreamPace`, `HostTimeZone`, `ToolSearch`, and the script interpreters under `Agent:Scripts` |
 | Asking other agents | `Agent:AgentPeers`, `PeerKeys`, `DefaultPeerApiKey`; `Limits:Delegation:MaxDepth` and `SubSessionPromptBudget` |
-| Logs, usage and the audit | `Agent:LogDirectory` (its `audit/` folder holds the audit record unless `Agent:AuditDirectory` names another, and a host with no folder and no sink of its own doesn't start), `AuditDirectory`, `LogContent`, `UsageLedger`, `UsageInChat`; `Limits:Host:AuditLockTimeout` |
+| Logs, usage and the audit | `Agent:LogDirectory` (its `audit/` folder holds the audit record unless `Agent:AuditDirectory` names another, and a host with no folder and no sink of its own doesn't start), `AuditDirectory`, `LogContent`, `ConsoleLog`, `UsageLedger`, `UsageInChat`; `Limits:Host:AuditLockTimeout` |
 | Prices and currency | `Agent:PricesFile`, `PricesUrl`, `RatesUrl`, `RatesFormat`, `RatesFile`, `HostCulture`, `DisplayCurrency` |
 | The web | `Agent:WebSearchProvider`, `GoogleSearchApiKey`, `GoogleSearchEngineId`, `TavilyApiKey`, `SearxngUrl`, `BrowserUrl`, `BrowserUserAgent`, `PageRenderer`, `WebReplay` (the default for eval sessions: off, record or replay) and `ReplayDirectory` (where the saved pages are kept: private, never served; none keeps none) |
 | The limits | `Limits:Turns`, `Limits:Delegation`, `Limits:Host` and `Limits:Web`, each value in its range |
@@ -1269,6 +1279,13 @@ what it asserted at open, never what the disk did, so every verdict says a line'
 that, and the folder's file system today is never taken as evidence of it. Nothing yet keeps the record under the
 ceiling recovery's reading puts on it; that is F194's retention, whose checkpoint will also tell recovery where to
 start reading.
+
+With `Agent:ConsoleLog` at `warnings` and no `Agent:LogDirectory`, the lines the console leaves out are kept nowhere,
+unless they go to a collector. With a folder, the run file still lacks what is logged before the host's context is
+built, since the file opens only then. What an MCP server's start says is among that: its warnings are on the console
+alone, and its ordinary lines nowhere. A few ordinary lines are news a person may want, and they go unseen too: that a
+server which was silent answers again, that a toolset named with a `?` was left out, and the mails and the leads a host
+writes to the log in place of sending them.
 
 A command that stands alone, typed right or wrong, goes to the model when it's sent with a file. In Rider and the API
 the file's text is put under the word after a blank line, and the engine cuts the first word only at a space, so what

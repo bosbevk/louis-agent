@@ -178,8 +178,8 @@ continue in smaller pieces (up to 3 times when streaming).
 
 ## Debugging
 
-Every call is logged to stderr and, when `Agent:LogDirectory` is set (it is in Docker), to a file per run,
-`agent-{host}-{time}-{process}.log`:
+Every call is logged to stderr, unless `Agent:ConsoleLog` is `warnings`, and, when `Agent:LogDirectory` is set (it is
+in Docker), to a file per run, `agent-{host}-{time}-{process}.log`:
 
 ```
 [TOOL] -> GetLog({"count":1})

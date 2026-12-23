@@ -112,7 +112,8 @@ words. A server that lies in its list isn't caught at all.
 
 No reason ever holds the server's address or any of its words. .NET's own errors do hold the address, so their text goes
 only to the log, at Debug level. The log gets one warning when a server goes silent and one line when it is back,
-however many lists were missed between.
+however many lists were missed between. That second line is an ordinary one, so with `Agent:ConsoleLog` at `warnings`
+the console shows the silence and never its end.
 
 Two endings of a list are told in their own words, which hold no address and no token. A key that isn't approved puts
 the server in its own off state, whatever the settings had before, unless its last list was refused. The reason, and
