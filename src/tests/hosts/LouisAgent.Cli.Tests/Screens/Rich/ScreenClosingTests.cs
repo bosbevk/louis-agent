@@ -183,7 +183,7 @@ public class ScreenClosingTests
         screen.Dispose();
         screen.ShowAnswer("late");
 
-        Assert.That(written.ToString(), Is.EqualTo($"\u001B[90mHm{Normal}"));
+        Assert.That(written.ToString(), Is.EqualTo($"\u001B[36mThinking\n{Normal}\u001B[90mHm{Normal}"));
     }
 
     /// <summary>Closing it again does nothing, so what the program has set since then stays.</summary>

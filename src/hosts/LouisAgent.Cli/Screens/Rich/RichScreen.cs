@@ -33,6 +33,15 @@ internal sealed class RichScreen(RichConsole console, IDisposable? terminal = nu
     /// <summary>The terminal has been given back.</summary>
     private bool _isClosed;
 
+    /// <summary>The name that stands above what the model says now; none until its next first word.</summary>
+    private CliUserText? _name;
+
+    /// <summary>The model has thought in this reply, so its answer needs a name too.</summary>
+    private bool _hasThought;
+
+    /// <summary>How many line breaks the screen ends on: none in the middle of a row, two under a blank one.</summary>
+    private int _breaks = 1;
+
     /// <inheritdoc/>
     public void ShowWelcome(CliLook look, string? opening)
     {
@@ -50,28 +59,39 @@ internal sealed class RichScreen(RichConsole console, IDisposable? terminal = nu
     {
         using var written = new StringWriter();
         PlainOpening.Write(written, opening);
-        console.Write(written.ToString(), ScreenColours.Plain);
+        Write(written.ToString(), ScreenColours.Plain);
     }
 
     /// <inheritdoc/>
     public void AskForMessage()
     {
-        console.Write(MessageText.Format(CliUserText.YouPrompt), ScreenColours.Accent);
+        Write(MessageText.Format(CliUserText.YouPrompt), ScreenColours.Accent);
         // What the person types is echoed in whatever colour is on, so none is.
-        console.Write("", ScreenColours.Plain);
+        Write("", ScreenColours.Plain);
     }
 
     /// <inheritdoc/>
-    public void StartReply() => console.Write(MessageText.Format(CliUserText.AssistantRow), ScreenColours.Accent);
+    public void StartReply()
+    {
+        // The reply before may have been cut off anywhere.
+        _name = null;
+        _hasThought = false;
+        Write(MessageText.Format(CliUserText.AssistantRow), ScreenColours.Accent);
+    }
 
     /// <inheritdoc/>
     public void EndReply() => WriteLine("\n", ScreenColours.Plain);
 
     /// <inheritdoc/>
-    public void ShowThinking(string text) => console.Write(text, ScreenColours.Quiet);
+    public void ShowThinking(string text) => ShowUnder(CliUserText.ThinkingRow, text, ScreenColours.Quiet);
 
     /// <inheritdoc/>
-    public void ShowAnswer(string text) => console.Write(text, ScreenColours.Plain);
+    public void ShowAnswer(string text)
+    {
+        // With no thinking there is nothing to tell the answer from, so it needs no name.
+        if (_hasThought) ShowUnder(CliUserText.AnswerRow, text, ScreenColours.Plain);
+        else Write(text, ScreenColours.Plain);
+    }
 
     /// <inheritdoc/>
     public void BreakLine() => WriteLine("", ScreenColours.Plain);
@@ -89,8 +109,13 @@ internal sealed class RichScreen(RichConsole console, IDisposable? terminal = nu
         ShowStatus(MessageText.Format(CliUserText.NamedToolResultStatus, result), result.Outcome, ColourOf(outcome));
 
     /// <inheritdoc/>
-    public void ShowQuestion(AskToRunHoles call) =>
-        console.Write(MessageText.Format(CliUserText.AskToRun, call), ScreenColours.Plain);
+    public void ShowQuestion(AskToRunHoles call)
+    {
+        _name = null;
+        Write(MessageText.Format(CliUserText.AskToRun, call), ScreenColours.Plain);
+        // The person's own Enter ends the row.
+        _breaks = 1;
+    }
 
     /// <inheritdoc/>
     public void ShowNotice(ChatNotice kind, string text) =>
@@ -120,26 +145,62 @@ internal sealed class RichScreen(RichConsole console, IDisposable? terminal = nu
     }
 
     /// <summary>
+    /// Shows a piece of the model's text under the name of what it is. The name stands right above the first word, with
+    /// one blank line over it at the most.
+    /// </summary>
+    private void ShowUnder(CliUserText name, string text, Style style)
+    {
+        if (_name == name)
+        {
+            Write(text, style);
+            return;
+        }
+
+        // The blank lines before the first word go above the name, as one. What the first line starts with stays.
+        int blank = text.Length - text.TrimStart(' ', '\t', '\r', '\n').Length;
+        int start = text[..blank].LastIndexOf('\n') + 1;
+        while (start > 0 && _breaks < 2) BreakLine();
+        if (blank == text.Length) return;
+
+        if (_breaks == 0) BreakLine();
+        Write(MessageText.Format(name), ScreenColours.Accent);
+        _name = name;
+        _hasThought |= name is CliUserText.ThinkingRow;
+        Write(text[start..], style);
+    }
+
+    /// <summary>
     /// Shows a tool's status with only the chat's own word in it in colour. What the tool said stays quiet and off the
     /// start of a row, so it can't pass for a line of the chat's or lend itself the look of a good or a bad end.
     /// </summary>
     private void ShowStatus(string status, string word, Style style)
     {
+        _name = null;
         // Cut here and not by the terminal, and measured with nothing hidden, so every row starts where we say.
         string line = VisibleText.Escape(StatusLine.Of(status));
         string first = CellRows.Cut(line, console.Width)[0];
         int end = Math.Min(line.IndexOf(word, StringComparison.Ordinal) + word.Length, first.Length);
 
-        console.Write(first[..end], style);
-        console.Write(first[end..], ScreenColours.Quiet);
+        Write(first[..end], style);
+        Write(first[end..], ScreenColours.Quiet);
         if (first.Length < line.Length)
             foreach (string row in CellRows.Cut(line[first.Length..], console.Width - FurtherIn.Length))
-                console.Write($"{Environment.NewLine}{FurtherIn}{row}", ScreenColours.Quiet);
+                Write($"{Environment.NewLine}{FurtherIn}{row}", ScreenColours.Quiet);
         BreakLine();
     }
 
     /// <summary>Writes the text and ends its line.</summary>
-    private void WriteLine(string text, Style style) => console.Write($"{text}{Environment.NewLine}", style);
+    private void WriteLine(string text, Style style) => Write($"{text}{Environment.NewLine}", style);
+
+    /// <summary>Writes the text, and keeps count of the line breaks it leaves the screen on.</summary>
+    private void Write(string text, Style style)
+    {
+        console.Write(text, style);
+
+        int end = text.TrimEnd('\r', '\n').Length;
+        int breaks = text.AsSpan(end).Count('\n');
+        _breaks = end == 0 ? _breaks + breaks : breaks;
+    }
 
     /// <summary>The colour of an outcome's word. A tool that failed politely is done too, so done isn't green.</summary>
     private static Style ColourOf(ToolOutcome outcome) => outcome switch

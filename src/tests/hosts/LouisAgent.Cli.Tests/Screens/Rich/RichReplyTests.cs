@@ -47,6 +47,11 @@ public class RichReplyTests
         ["ShowPromptOpening(String)"] = (screen, text) => screen.ShowPromptOpening(text),
         ["ShowThinking(String)"] = (screen, text) => screen.ShowThinking(text),
         ["ShowAnswer(String)"] = (screen, text) => screen.ShowAnswer(text),
+        ["ShowAnswer(String): under its name"] = (screen, text) =>
+        {
+            screen.ShowThinking("Hm.");
+            screen.ShowAnswer(text);
+        },
         ["ShowCall(ToolCallStatusHoles)"] = (screen, text) => screen.ShowCall(new ToolCallStatusHoles(text, text)),
         ["ShowResult(ToolOutcome, ToolResultStatusHoles)"] = (screen, text) =>
             screen.ShowResult(ToolOutcome.Done, new ToolResultStatusHoles("done", text)),
@@ -112,11 +117,14 @@ public class RichReplyTests
         {
             "You: ",
             "Assistant",
+            "Thinking",
             "Let me see",
             "",
+            "Answer",
             "Paying.",
             "  ? Run Pay amount=5? [y] yes, [a] yes for this chat, [n] no:   > Pay amount=5",
             "    done: paid 5",
+            "Answer",
             Done,
             "",
             "turn: 2 requests · 0 tokens · price unknown · session price unknown",

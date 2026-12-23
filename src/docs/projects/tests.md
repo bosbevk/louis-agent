@@ -451,7 +451,8 @@ text. In `Screens/Rich/`, `RichReplyTests` attacks every way a text can reach a 
 the screen's own interface, so a new way can't be forgotten. `RichAttackTests` plays the plain chat's hostile texts again
 in colour, and pads a tool's status with every number of spaces there is room for, so no row of it can pass for a line of
 the chat's. `ScreenClosingTests` holds that the terminal is put back when the chat ends, its encoding too, and at Ctrl+C
-as well. `WelcomeTests` holds what a chat opens with on both screens, under a program's own name or the chat's, in any
+as well. `ReplyHeadingTests` holds that a reply that thinks has `Thinking` and `Answer` above the right words, however its
+text is cut into pieces, and that a reply that doesn't has neither. `WelcomeTests` holds what a chat opens with on both screens, under a program's own name or the chat's, in any
 window from one cell wide. `CellRowsTests`, in `Boxes/`, holds that a text cut into rows is the same text when you put the
 rows after each other. Those that swap the test run's own console run alone.
 

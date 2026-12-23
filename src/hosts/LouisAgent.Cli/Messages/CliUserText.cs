@@ -31,6 +31,10 @@ internal enum CliUserText
 
     [Description("\nAssistant\n")] AssistantRow,
 
+    [Description("Thinking\n")] ThinkingRow,
+
+    [Description("Answer\n")] AnswerRow,
+
     [Description("\n[stopped]\n")] Stopped,
 
     [Description("\nError: {Reason}\n")]

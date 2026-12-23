@@ -193,12 +193,33 @@ result another: a word for how it ended, and usually the first line of what the 
 shares its line with what the model wrote. A status line longer than 160 characters is cut, with `...` at the end. Blank
 lines you type are ignored.
 
-The rich screen says the same in the same words, with two differences you'll notice. `Assistant` stands on a row of its
-own, so an answer starts at the left edge. And a few words have a colour: `You:` and `Assistant` in cyan, `[stopped]` in
-yellow, an error in red, and in a result only the chat's own word for how it ended. That word is red when the call
-failed, and yellow when it was refused, not run or may have run. `done` is cyan and never green, since a tool that
-failed politely is done too. What the tool said stays grey, so it can't borrow the look of a good end. The question
-about a call has no colour at all, and neither has what you type.
+The rich screen says the same, with three differences you'll notice. `Assistant` stands on a row of its own, so an answer
+starts at the left edge. When the model thinks, the chat names what you're reading. And a few words have a colour:
+`You:`, `Assistant` and those names in cyan, `[stopped]` in yellow, an error in red, and in a result only the chat's own
+word for how it ended. That word is red when the call failed, and yellow when it was refused, not run or may have run.
+`done` is cyan and never green, since a tool that failed politely is done too. What the tool said stays grey, so it can't
+borrow the look of a good end. The question about a call has no colour at all, and neither has what you type.
+
+The names are there because grey alone doesn't tell you what the grey is, and a thought is easily read as the answer. So
+`Thinking` stands on a row of its own above every stretch of thinking, and `Answer` above the answer:
+
+```text
+Assistant
+Thinking
+I'll ask git for the branch.
+  > GetCurrentBranch
+    done: main
+Thinking
+It says main.
+
+Answer
+You're on main.
+```
+
+A call, its result or a question ends a stretch, and what the model says after it gets its name again. A reply with no
+thinking in it has no names, since there's nothing to tell the answer from. The name waits for the first word: a model
+often starts with a few blank lines, and those become one blank line above the name at most. A model can write `Answer`
+in its thinking too, but then it's grey like the rest, for only the chat writes in cyan.
 
 A status line can be longer than your window is wide. The plain screen leaves it to the terminal to break it, and then
 whatever comes next starts a row at the left edge. A server that knows this could put enough spaces before its words to
@@ -385,7 +406,7 @@ These are the types involved:
 | `Screens/Plain/PlainOpening.cs` | Your program's opening, with what is hidden written as codes |
 | `Screens/Plain/PlainTable.cs` | The table of what is working, as rows of text |
 | `Screens/Plain/GreyText.cs` | Writing in grey, and the colour put back after it; no grey when you asked for no colour |
-| `Screens/Rich/RichScreen.cs` | The screen in colour: each moment, which word gets which colour, and where a long status goes on |
+| `Screens/Rich/RichScreen.cs` | The screen in colour: each moment, which word gets which colour, where `Thinking` and `Answer` stand, and where a long status goes on |
 | `Screens/Rich/Boxes/WelcomeCard.cs` | The name in its box and the table of what is working |
 | `Screens/Rich/Boxes/RowsBox.cs` | A text in a box with round corners, or without one in a window too narrow for it |
 | `Screens/Rich/Boxes/CellRows.cs` | A text cut into rows by the cells its letters take, with nothing lost |
@@ -399,7 +420,7 @@ These are the types involved:
 | `Text/WholeCallText.cs` | A call as the question shows it: its names, and every value whole, as JSON |
 | `Text/ShownAnswer.cs` | The one line of a tool's answer a result shows, with text from outside after its label |
 | `Text/VisibleText.cs` | A text with a code for each character that doesn't show: in quotes for the question, line by line for the opening |
-| `Messages/CliUserText.cs` | The screen's words: the banner, the prompts, the status lines, the question about a call (ADR 0009) |
+| `Messages/CliUserText.cs` | The screen's words: the banner, the prompts, the names above the thinking and the answer, the status lines, the question about a call (ADR 0009) |
 | `Messages/Holes/` | The records that fill those words' holes: an error's reason, a tool call and how it ended, a line of outside text, a call asked about, a program's name (ADR 0119) |
 | `LouisAgent.Cli.csproj` | References core, .NET's host and Spectre.Console, keeps the last one from a program's own code, and says the project is a package ([ADR 0130](../adr/0130-the-framework-is-published-as-packages-one-tag-each.md)) |
 
@@ -450,7 +471,11 @@ starts like the chat's own. `ScreenClosingTests` holds that the terminal is put 
 write that failed. The console's real mode only a Windows console has, so there the test holds the sum alone, and a
 person looks at the rest.
 
-`WelcomeTests`, beside them, holds what a chat opens with on both screens: the box and the table to the letter, today's
+`ReplyHeadingTests`, beside them, holds where `Thinking` and `Answer` stand. It plays replies that think, call and answer
+in several orders, cuts them into small and blank pieces, stops one half way through a thought, and holds that a name the
+model writes itself never gets the chat's colour.
+
+`WelcomeTests`, there too, holds what a chat opens with on both screens: the box and the table to the letter, today's
 words for a program that gives no look, `[red]x[/]` shown as it was typed, and a long, a Japanese and an emoji name in a
 window of 20 cells. It also opens the chat in every window from 1 to 20 cells wide, because Spectre's own box never ends
 drawing itself when there is no cell left inside it. `CellRowsTests`, in `Boxes/`, cuts 300 spaces and a last word,
