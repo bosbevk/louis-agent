@@ -20,7 +20,8 @@ public class ConsoleUseTests
         ["Screens/ChatScreens.cs"] = ["Out"],
         ["Screens/TerminalFacts.cs"] = ["IsInputRedirected", "IsOutputRedirected", "Out"],
         ["Screens/Plain/GreyText.cs"] = ["ForegroundColor"],
-        ["Screens/Plain/PlainScreen.cs"] = ["Error", "Out"]
+        ["Screens/Plain/PlainScreen.cs"] = ["Error", "Out"],
+        ["Screens/Rich/TerminalSettings.cs"] = ["OutputEncoding"]
     };
 
     /// <summary>

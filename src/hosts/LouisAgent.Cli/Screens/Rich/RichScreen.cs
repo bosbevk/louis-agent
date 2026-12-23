@@ -1,8 +1,10 @@
 using LouisAgent.Abstractions.Messages;
+using LouisAgent.Cli.Looks;
 using LouisAgent.Cli.Messages;
 using LouisAgent.Cli.Messages.Holes;
 using LouisAgent.Cli.Messages.Holes.Screen;
 using LouisAgent.Cli.Screens.Plain;
+using LouisAgent.Cli.Screens.Rich.Boxes;
 using LouisAgent.Cli.Text;
 using Spectre.Console;
 
@@ -17,6 +19,12 @@ namespace LouisAgent.Cli.Screens.Rich;
 internal sealed class RichScreen(RichConsole console, IDisposable? terminal = null) : IChatScreen
 {
     /// <summary>
+    /// What a row that a status goes on in starts with. No line of the chat's own begins this far in, which is how a
+    /// person tells the two apart.
+    /// </summary>
+    private const string FurtherIn = "      ";
+
+    /// <summary>
     /// Held while the screen closes, so when the end of the chat and Ctrl+C come together, neither lets the program end
     /// before the terminal is put back.
     /// </summary>
@@ -26,11 +34,14 @@ internal sealed class RichScreen(RichConsole console, IDisposable? terminal = nu
     private bool _isClosed;
 
     /// <inheritdoc/>
-    public void ShowWelcome(string? opening)
+    public void ShowWelcome(CliLook look, string? opening)
     {
-        WriteLine(MessageText.Format(CliUserText.Banner), ScreenColours.Plain);
+        console.Draw(WelcomeCard.DrawName(look.Name));
         WriteLine(MessageText.Format(CliUserText.BannerHelp), ScreenColours.Plain);
-        WriteLine(MessageText.Format(CliUserText.BannerCommands), ScreenColours.Plain);
+        // The commands bring the blank line after them, and the table goes above it.
+        WriteLine(MessageText.Format(CliUserText.BannerCommands).TrimEnd('\n'), ScreenColours.Plain);
+        if (look.Status.Count > 0) console.Draw(WelcomeCard.DrawStatus(look.Status));
+        BreakLine();
         ShowPromptOpening(opening);
     }
 
@@ -67,15 +78,15 @@ internal sealed class RichScreen(RichConsole console, IDisposable? terminal = nu
 
     /// <inheritdoc/>
     public void ShowCall(ToolCallStatusHoles call) =>
-        WriteLine(StatusLine.Of(MessageText.Format(CliUserText.ToolCallStatus, call)), ScreenColours.Quiet);
+        ShowStatus(MessageText.Format(CliUserText.ToolCallStatus, call), "", ScreenColours.Quiet);
 
     /// <inheritdoc/>
     public void ShowResult(ToolOutcome outcome, ToolResultStatusHoles result) =>
-        ShowResult(outcome, result.Outcome, MessageText.Format(CliUserText.ToolResultStatus, result));
+        ShowStatus(MessageText.Format(CliUserText.ToolResultStatus, result), result.Outcome, ColourOf(outcome));
 
     /// <inheritdoc/>
     public void ShowResult(ToolOutcome outcome, NamedToolResultStatusHoles result) =>
-        ShowResult(outcome, result.Outcome, MessageText.Format(CliUserText.NamedToolResultStatus, result));
+        ShowStatus(MessageText.Format(CliUserText.NamedToolResultStatus, result), result.Outcome, ColourOf(outcome));
 
     /// <inheritdoc/>
     public void ShowQuestion(AskToRunHoles call) =>
@@ -109,15 +120,22 @@ internal sealed class RichScreen(RichConsole console, IDisposable? terminal = nu
     }
 
     /// <summary>
-    /// Shows a result with only the chat's own word for it in colour. What the tool said stays quiet, so it can't lend
-    /// itself the look of a good or a bad end.
+    /// Shows a tool's status with only the chat's own word in it in colour. What the tool said stays quiet and off the
+    /// start of a row, so it can't pass for a line of the chat's or lend itself the look of a good or a bad end.
     /// </summary>
-    private void ShowResult(ToolOutcome outcome, string word, string status)
+    private void ShowStatus(string status, string word, Style style)
     {
-        string line = StatusLine.Of(status);
-        int end = line.IndexOf(word, StringComparison.Ordinal) + word.Length;
-        console.Write(line[..end], ColourOf(outcome));
-        WriteLine(line[end..], ScreenColours.Quiet);
+        // Cut here and not by the terminal, and measured with nothing hidden, so every row starts where we say.
+        string line = VisibleText.Escape(StatusLine.Of(status));
+        string first = CellRows.Cut(line, console.Width)[0];
+        int end = Math.Min(line.IndexOf(word, StringComparison.Ordinal) + word.Length, first.Length);
+
+        console.Write(first[..end], style);
+        console.Write(first[end..], ScreenColours.Quiet);
+        if (first.Length < line.Length)
+            foreach (string row in CellRows.Cut(line[first.Length..], console.Width - FurtherIn.Length))
+                console.Write($"{Environment.NewLine}{FurtherIn}{row}", ScreenColours.Quiet);
+        BreakLine();
     }
 
     /// <summary>Writes the text and ends its line.</summary>

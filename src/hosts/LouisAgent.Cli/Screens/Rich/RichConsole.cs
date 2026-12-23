@@ -49,6 +49,9 @@ internal sealed class RichConsole : IDisposable
         _text = new PlainTextWriter(output);
     }
 
+    /// <summary>How many cells fit on a row now; a person can change it by resizing the window.</summary>
+    public int Width => _console.Profile.Width;
+
     /// <summary>The thread that asks is the one writing now.</summary>
     internal bool IsWriting => _lock.IsHeldByCurrentThread;
 

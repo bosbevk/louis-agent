@@ -2,11 +2,14 @@ using System.Text;
 using LouisAgent.Cli.Screens;
 using LouisAgent.Cli.Screens.Rich;
 using LouisAgent.Cli.Tests.Hosting;
+using LouisAgent.Cli.Tests.Terminal;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Toolsets;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Prompting.Providers;
 using Microsoft.Extensions.AI;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 
 namespace LouisAgent.Cli.Tests.Screens.Rich;
 
@@ -19,6 +22,64 @@ public class ScreenClosingTests
     /// <summary>Puts the terminal's colour back to normal.</summary>
     private const string Normal = "\u001B[0m";
 
+    /// <summary>What the console was before the test.</summary>
+    private (TextWriter Output, TextReader Input, Encoding Encoding) _before;
+
+    /// <summary>What a chat on the console writes.</summary>
+    private StringWriter _written = null!;
+
+    /// <summary>A console that writes Western letters alone, as an old Windows one does.</summary>
+    [SetUp]
+    public void OpenConsole()
+    {
+        _before = (Console.Out, Console.In, Console.OutputEncoding);
+        _written = new StringWriter();
+        Console.SetOut(_written);
+        Console.OutputEncoding = Encoding.Latin1;
+    }
+
+    /// <summary>Puts the test run's own console back.</summary>
+    [TearDown]
+    public void PutConsoleBack()
+    {
+        Console.OutputEncoding = _before.Encoding;
+        Console.SetOut(_before.Output);
+        Console.SetIn(_before.Input);
+        _written.Dispose();
+    }
+
+    /// <summary>
+    /// While it is open every letter can be written, and the reader a program put in front stays where it is.
+    /// </summary>
+    [Test]
+    public void WhileItIsOpen_TheOutputIsUtf8_AndTheReaderIsTheSame()
+    {
+        Console.SetIn(new StringReader("typed"));
+        var reader = Console.In;
+
+        using (ChatScreens.Open(Terminals.Rich))
+        {
+            Assert.That(Console.OutputEncoding, Is.InstanceOf<UTF8Encoding>());
+            Assert.That(Console.In, Is.SameAs(reader));
+        }
+
+        Assert.That(Console.OutputEncoding, Is.EqualTo(Encoding.Latin1));
+    }
+
+    /// <summary>
+    /// An encoding that can write every letter is the program's own choice, and stays. So does the one of a terminal
+    /// that wouldn't follow the switch, since it would show the wrong letters.
+    /// </summary>
+    [TestCase("utf-16", true, TestName = "Encoding left alone: it writes every letter")]
+    [TestCase("iso-8859-1", false, TestName = "Encoding left alone: the terminal wouldn't follow")]
+    public void AnEncodingNotToSwitch_IsLeftAlone(string encoding, bool takesEncoding)
+    {
+        Console.OutputEncoding = Encoding.GetEncoding(encoding);
+
+        using (ChatScreens.Open(Terminals.Rich with { TakesEncoding = takesEncoding }))
+            Assert.That(Console.OutputEncoding.WebName, Is.EqualTo(encoding));
+    }
+
     /// <summary>
     /// Ctrl+C at the prompt ends the program before anything after the chat can run, so the terminal is put back while
     /// it is still being handled. Nothing more is asked or answered then, even when something else keeps the program
@@ -28,29 +89,26 @@ public class ScreenClosingTests
     public async Task CtrlCAtYou_ClosesTheScreen()
     {
         ConsoleChat? chat = null;
-        var written = new StringWriter();
-        var terminal = new CountedTerminal();
-        string before = "", after = "";
-        int putBack = 0;
+        string before = "", after = "", open = "", closed = "";
         bool goesOn = true;
         var model = new FakeChatClient(_ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "Never said.")));
         var input = new PressedAtTheFirstRead(() =>
         {
-            before = written.ToString();
+            (before, open) = (_written.ToString(), Console.OutputEncoding.WebName);
             goesOn = chat!.OnCtrlC();
-            after = written.ToString();
-            putBack = terminal.TimesPutBack;
+            (after, closed) = (_written.ToString(), Console.OutputEncoding.WebName);
         });
-        chat = new ConsoleChat(Engine(model), Open(written, terminal), input);
+        chat = new ConsoleChat(Engine(model), ChatScreens.Open(Terminals.Rich), input);
 
         await chat.RunAsync();
 
         Assert.Multiple(() =>
         {
             Assert.That(goesOn, Is.False, "the program is left to end");
-            Assert.That(putBack, Is.EqualTo(1), "put back by then");
+            Assert.That(open, Is.EqualTo(Encoding.UTF8.WebName));
+            Assert.That(closed, Is.EqualTo(Encoding.Latin1.WebName), "put back by then");
             Assert.That(after, Is.EqualTo($"{before}{Normal}"));
-            Assert.That(written.ToString(), Is.EqualTo(after), "nothing is written after it");
+            Assert.That(_written.ToString(), Is.EqualTo(after), "nothing is written after it");
             Assert.That(model.Requests, Is.Empty, "the line typed after it is no message");
         });
     }
@@ -80,32 +138,38 @@ public class ScreenClosingTests
         });
     }
 
-    /// <summary>However a run ends, the last thing the terminal is told is to go back to its own colour.</summary>
+    /// <summary>
+    /// However a run ends, the last thing the terminal is told is to go back to its own colour, and it writes in the
+    /// encoding it had.
+    /// </summary>
     [TestCase("exit", "dotnet", $"You: {Normal}{Normal}", TestName = "Closing: the person leaves")]
     [TestCase("", "dotnet", $"You: {Normal}{Normal}", TestName = "Closing: the input ends")]
     [TestCase("exit", "no-such-toolset", Normal, TestName = "Closing: the chat never opens")]
-    public async Task HoweverARunEnds_TheColourIsPutBack(string typed, string toolset, string end)
+    public async Task HoweverARunEnds_TheTerminalIsPutBack(string typed, string toolset, string end)
     {
         var program = new TerminalProgram(typed);
-        var rich = new TerminalFacts
-        {
-            IsChat = true,
-            IsInputTerminal = true,
-            IsOutputTerminal = true,
-            ShowsColour = true,
-            IsColourRefused = false
-        };
+        string during = "";
 
         try
         {
-            await program.RunAsync(host => CliHost.RunCliAsync(host, [], [toolset], opening: null, rich));
+            await program.RunAsync(host =>
+            {
+                host.Services.GetRequiredService<IHostApplicationLifetime>().ApplicationStarted
+                    .Register(() => during = Console.OutputEncoding.WebName);
+                return CliHost.RunCliAsync(host, [], [toolset], opening: null, look: null, Terminals.Rich);
+            });
         }
         catch (ToolsetException)
         {
             // The chat that never opened says why, which NamedToolsetsTests holds.
         }
 
-        Assert.That(program.Output, Does.EndWith(end));
+        Assert.Multiple(() =>
+        {
+            Assert.That(during, Is.EqualTo(Encoding.UTF8.WebName));
+            Assert.That(program.Output, Does.EndWith(end));
+            Assert.That(Console.OutputEncoding, Is.EqualTo(Encoding.Latin1));
+        });
     }
 
     /// <summary>A colour that is still on is turned off, and nothing is written once the screen is closed.</summary>

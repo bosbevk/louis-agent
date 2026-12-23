@@ -1,6 +1,8 @@
 using System.Reflection;
+using System.Text;
 using LouisAgent.Abstractions.Tools;
 using LouisAgent.Choices;
+using LouisAgent.Cli.Looks;
 using LouisAgent.Cli.Messages.Holes;
 using LouisAgent.Cli.Messages.Holes.Screen;
 using LouisAgent.Cli.Screens;
@@ -28,11 +30,20 @@ public class RichReplyTests
     private const string Done = "All done.";
 
     /// <summary>
-    /// Every way a screen can be handed a text, named as <see cref="Describe"/> names it, so each is attacked below.
+    /// Every way a screen can be handed a text, named as <see cref="Describe"/> names it, so each is attacked below. A
+    /// welcome takes five texts, and each is a place of its own.
     /// </summary>
     private static readonly Dictionary<string, Action<IChatScreen, string>> Places = new()
     {
-        ["ShowWelcome(String)"] = (screen, text) => screen.ShowWelcome(text),
+        ["ShowWelcome(CliLook, String): the name"] = (screen, text) =>
+            ShowWelcome(screen, new CliLook { Name = text }),
+        ["ShowWelcome(CliLook, String): what a row is about"] = (screen, text) =>
+            ShowWelcome(screen, Row(new CliStatus(text, "ok"))),
+        ["ShowWelcome(CliLook, String): a row's word"] = (screen, text) =>
+            ShowWelcome(screen, Row(new CliStatus("Camera", text, CliStatusLevel.Good))),
+        ["ShowWelcome(CliLook, String): a row's note"] = (screen, text) =>
+            ShowWelcome(screen, Row(new CliStatus("Camera", "ok") { Note = text })),
+        ["ShowWelcome(CliLook, String): the opening"] = (screen, text) => ShowWelcome(screen, new CliLook(), text),
         ["ShowPromptOpening(String)"] = (screen, text) => screen.ShowPromptOpening(text),
         ["ShowThinking(String)"] = (screen, text) => screen.ShowThinking(text),
         ["ShowAnswer(String)"] = (screen, text) => screen.ShowAnswer(text),
@@ -65,7 +76,8 @@ public class RichReplyTests
     [TestCase("[red]one[/] [oops", "[red]one[/] [oops", TestName = "Every place: Spectre's own styling")]
     public void EveryPlaceTextReaches_LeavesOnlyKnownCodes(string text, string shown)
     {
-        Assert.That(typeof(IChatScreen).GetMethods().Select(Describe), Is.EquivalentTo(Places.Keys.Concat(OwnWords)));
+        var listed = Places.Keys.Select(place => place.Split(": ")[0]).Distinct().Concat(OwnWords);
+        Assert.That(typeof(IChatScreen).GetMethods().Select(Describe), Is.EquivalentTo(listed));
 
         Assert.Multiple(() =>
         {
@@ -155,8 +167,9 @@ public class RichReplyTests
     }
 
     /// <summary>
-    /// A program that put a reader of its own in front gets every line typed, at the prompt and at a question. This one
-    /// turns a yes into the end of the input, and so the call doesn't run.
+    /// A program that put a reader of its own in front gets every line typed, at the prompt and at a question, also when
+    /// the rich screen switches the output's encoding after it. This one turns a yes into the end of the input, and so
+    /// the call doesn't run.
     /// </summary>
     [TestCase(true)]
     [TestCase(false)]
@@ -167,30 +180,42 @@ public class RichReplyTests
             Model = new FakeChatClient(_ => Reply(new FunctionCallContent("c1", nameof(FakeDotNetTools.DotNetBuild))),
                 _ => Reply(new TextContent(Done)))
         };
-        var terminal = new TerminalFacts
-        {
-            IsChat = true,
-            IsInputTerminal = true,
-            IsOutputTerminal = true,
-            ShowsColour = isRich,
-            IsColourRefused = false
-        };
         NoYesReader? own = null;
+        var before = Console.OutputEncoding;
 
-        await program.RunAsync(host =>
+        try
         {
-            own = new NoYesReader(Console.In);
-            Console.SetIn(own);
-            return CliHost.RunCliAsync(host, [], [TestToolset.DotNet.Wire()], opening: null, terminal);
-        });
+            // An old console, so the rich screen has an encoding to switch from.
+            Console.OutputEncoding = Encoding.Latin1;
+            await program.RunAsync(host =>
+            {
+                own = new NoYesReader(Console.In);
+                Console.SetIn(own);
+                return CliHost.RunCliAsync(host, [], [TestToolset.DotNet.Wire()], opening: null, look: null,
+                    Terminals.Rich with { ShowsColour = isRich });
+            });
+        }
+        finally
+        {
+            Console.OutputEncoding = before;
+        }
 
+        string written = (isRich ? Encoding.UTF8 : Encoding.Latin1).WebName;
         Assert.Multiple(() =>
         {
             Assert.That(own!.Lines, Is.EqualTo(new[] { "build it", "y" }));
+            Assert.That(own.Encodings, Is.All.EqualTo(written), "the switch came after the reader was in front");
             Assert.That(program.Output, Does.Contain("? Run DotNetBuild ?").And.Not.Contain("done"));
             Assert.That(program.Output.Contains('\u001B'), Is.EqualTo(isRich), "colour on the rich screen alone");
         });
     }
+
+    /// <summary>Opens a chat with this look, and with something to say when the test has it.</summary>
+    private static void ShowWelcome(IChatScreen screen, CliLook look, string? opening = null) =>
+        screen.ShowWelcome(look, opening);
+
+    /// <summary>A look with one row in its table.</summary>
+    private static CliLook Row(CliStatus status) => new() { Status = [status] };
 
     /// <summary>The rich screen on this terminal, or on a writer that keeps the codes.</summary>
     private static RichScreen Open(TextWriter terminal) => new(new RichConsole(terminal, 200), terminal: null);
@@ -238,9 +263,13 @@ public class RichReplyTests
         /// <summary>Every line that came through.</summary>
         public List<string> Lines { get; } = [];
 
+        /// <summary>What the console was written in at each read.</summary>
+        public List<string> Encodings { get; } = [];
+
         /// <inheritdoc/>
         public override string? ReadLine()
         {
+            Encodings.Add(Console.OutputEncoding.WebName);
             if (Lines.Contains("y") || keyboard.ReadLine() is not { } typed) return null;
             Lines.Add(typed);
             return typed is "y" ? null : typed;

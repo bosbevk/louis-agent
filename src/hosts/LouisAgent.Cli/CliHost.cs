@@ -1,3 +1,4 @@
+using LouisAgent.Cli.Looks;
 using LouisAgent.Cli.Screens;
 using LouisAgent.Core.Agent.Toolsets;
 using LouisAgent.Core.Hosting;
@@ -48,20 +49,28 @@ public static class CliHost
     /// What your program says before the first question, or on stderr for a single prompt. Its line breaks stay, and
     /// any other character that doesn't show is written as its code.
     /// </param>
+    /// <param name="look">
+    /// What a chat opens with: your program's name, and a table of what is working. A single prompt shows none of it,
+    /// and without one the chat opens under its own name.
+    /// </param>
     /// <remarks>
     /// Every line you type is read through <see cref="Console.In"/> as it is when you call this. So a reader of your
     /// own, put there with <see cref="Console.SetIn"/> first, gets each one, an answer to a question about a call too.
     /// </remarks>
     /// <exception cref="ToolsetException">A toolset is unknown, or can't be used on this host; it says why.</exception>
     public static Task RunCliAsync(this IHost host, string[] args, IReadOnlyList<string> toolsets,
-        string? opening = null) =>
-        RunCliAsync(host, args, toolsets, opening, TerminalFacts.Read(FindPrompt(args) is null));
+        string? opening = null, CliLook? look = null) =>
+        RunCliAsync(host, args, toolsets, opening, look, TerminalFacts.Read(FindPrompt(args) is null));
 
     /// <summary>The same on a terminal of which these are the facts.</summary>
     internal static Task RunCliAsync(IHost host, string[] args, IReadOnlyList<string> toolsets, string? opening,
-        TerminalFacts facts) =>
+        CliLook? look, TerminalFacts facts) =>
         RunOnTerminalAsync(host, args, facts, (context, screen, input) =>
-            new ConsoleChat(context.Engines.GetOrCreate(toolsets), screen, input) { Opening = opening });
+            new ConsoleChat(context.Engines.GetOrCreate(toolsets), screen, input)
+            {
+                Opening = opening,
+                Look = look ?? new CliLook()
+            });
 
     /// <summary>
     /// Checks the program has its settings file, then opens the chat on the started host and runs it. The terminal is

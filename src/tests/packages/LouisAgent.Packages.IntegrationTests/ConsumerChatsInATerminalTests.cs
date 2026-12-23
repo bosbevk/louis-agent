@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using System.Xml.Linq;
 using static LouisAgent.Packages.IntegrationTests.PackedFramework;
 
@@ -24,7 +25,7 @@ public class ConsumerChatsInATerminalTests
     [Test]
     public void AProgramOutside_AnswersAQuestion_OnTheToolsetItNames()
     {
-        string program = WriteProgram();
+        string program = WriteProgram("terminal-consumer");
         RunDotnet(program, "build");
         string output = RunDotnet(program, "run", "--no-build", "--", "hello");
 
@@ -39,12 +40,53 @@ public class ConsumerChatsInATerminalTests
     }
 
     /// <summary>
-    /// Writes the program, its settings beside it: a host composed on the builder with a provider of its own and the
-    /// test toolsets, run as a chat on one of them, which then prints the tools its model was offered.
+    /// What draws the chat is the package's own affair. The program gets it to run with, but can't compile a line
+    /// against it, so the package can draw with something else one day and break no program.
     /// </summary>
-    private static string WriteProgram()
+    [Test]
+    public void AProgramOutside_GetsWhatDrawsTheChat_ButCantCompileAgainstIt()
     {
-        string project = Path.Combine(Root, "terminal-consumer");
+        string program = WriteProgram("terminal-consumer-drawing");
+        string drawing = Path.Combine(program, "Drawing.cs");
+        File.WriteAllText(drawing, """
+            static class Drawing
+            {
+                public static object Draw() => new Spectre.Console.Text("mine");
+            }
+            """);
+
+        bool compiled = TryRunDotnet(program, out string printed, "build");
+        File.Delete(drawing);
+        RunDotnet(program, "build", "-o", "built");
+
+        string[] built = [.. Directory.EnumerateFiles(Path.Combine(program, "built")).Select(Path.GetFileName)!];
+        Assert.Multiple(() =>
+        {
+            Assert.That(compiled, Is.False, "a line that names Spectre");
+            Assert.That(printed, Does.Contain("Drawing.cs").And.Contain("error CS").And.Contain("'Spectre'"));
+            Assert.That(built, Does.Contain("Spectre.Console.dll").And.Contain("Spectre.Console.Ansi.dll"));
+            Assert.That(ReadExcluded("LouisAgent.Cli", "Spectre.Console"), Does.Contain("Compile"));
+        });
+    }
+
+    /// <summary>What a package says a program gets none of, from one of the packages it brings.</summary>
+    private static string ReadExcluded(string package, string brought)
+    {
+        using var packed = ZipFile.OpenRead(Path.Combine(Feed, $"{package}.{PackedVersion}.nupkg"));
+        using var specification = packed.GetEntry($"{package}.nuspec")!.Open();
+        var dependency = XDocument.Load(specification).Descendants()
+            .Single(element => element.Name.LocalName == "dependency" && element.Attribute("id")?.Value == brought);
+        return dependency.Attribute("exclude")?.Value ?? "";
+    }
+
+    /// <summary>
+    /// Writes the program, its settings beside it: a host composed on the builder with a provider of its own and the
+    /// test toolsets, run as a chat on one of them under a look of its own, which then prints the tools its model was
+    /// offered.
+    /// </summary>
+    private static string WriteProgram(string folder)
+    {
+        string project = Path.Combine(Root, folder);
         Directory.CreateDirectory(project);
         WriteSources(project, Feed);
 
@@ -65,6 +107,7 @@ public class ConsumerChatsInATerminalTests
             """);
         File.WriteAllText(Path.Combine(project, "Program.cs"), $$"""
             using LouisAgent.Cli;
+            using LouisAgent.Cli.Looks;
             using LouisAgent.Core.Config;
             using LouisAgent.Core.Hosting.Builder;
             using LouisAgent.Core.Llm.Providers;
@@ -78,7 +121,16 @@ public class ConsumerChatsInATerminalTests
             var builder = Host.CreateApplicationBuilder();
             builder.AddLouisAgent(agent => agent.Provider(new GivenProvider(model)).Console()
                 .Audit(InMemoryAuditSink.Shared).AddCatalog(TestTools.Catalog));
-            await builder.Build().RunCliAsync(args, ["web"], "{{Opening}}");
+            var look = new CliLook
+            {
+                Name = "Outside",
+                Status =
+                [
+                    new CliStatus("Camera", "ok", CliStatusLevel.Good) { Note = "real" },
+                    new CliStatus("Horn", "off")
+                ]
+            };
+            await builder.Build().RunCliAsync(args, ["web"], "{{Opening}}", look);
 
             Console.WriteLine($"offered: [{string.Join(' ', model.ToolNamesSent.Single().Order())}]");
 

@@ -1,6 +1,7 @@
 using LouisAgent.Cli.Screens;
 using LouisAgent.Cli.Screens.Plain;
 using LouisAgent.Cli.Screens.Rich;
+using LouisAgent.Cli.Tests.Terminal;
 
 namespace LouisAgent.Cli.Tests.Screens;
 
@@ -11,25 +12,15 @@ namespace LouisAgent.Cli.Tests.Screens;
 [NonParallelizable]
 public class ScreenChoiceTests
 {
-    /// <summary>A chat in a terminal that shows colour.</summary>
-    private static readonly TerminalFacts Rich = new()
-    {
-        IsChat = true,
-        IsInputTerminal = true,
-        IsOutputTerminal = true,
-        ShowsColour = true,
-        IsColourRefused = false
-    };
-
     /// <summary>The table: a chat that fits, and each way it doesn't.</summary>
-    private static readonly Dictionary<string, TerminalFacts> Terminals = new()
+    private static readonly Dictionary<string, TerminalFacts> Table = new()
     {
-        ["a chat in a terminal with colour"] = Rich,
-        ["a single prompt"] = Rich with { IsChat = false },
-        ["input from a file"] = Rich with { IsInputTerminal = false },
-        ["output to a file"] = Rich with { IsOutputTerminal = false },
-        ["a terminal without colour"] = Rich with { ShowsColour = false },
-        ["NO_COLOR"] = Rich with { IsColourRefused = true }
+        ["a chat in a terminal with colour"] = Terminals.Rich,
+        ["a single prompt"] = Terminals.Rich with { IsChat = false },
+        ["input from a file"] = Terminals.Rich with { IsInputTerminal = false },
+        ["output to a file"] = Terminals.Rich with { IsOutputTerminal = false },
+        ["a terminal without colour"] = Terminals.Rich with { ShowsColour = false },
+        ["NO_COLOR"] = Terminals.Rich with { IsColourRefused = true }
     };
 
     /// <summary>One thing that isn't so is enough for the plain screen.</summary>
@@ -45,7 +36,7 @@ public class ScreenChoiceTests
         Console.SetOut(new StringWriter());
         try
         {
-            using var opened = ChatScreens.Open(Terminals[terminal]);
+            using var opened = ChatScreens.Open(Table[terminal]);
 
             Assert.That(opened, Is.TypeOf(screen));
         }

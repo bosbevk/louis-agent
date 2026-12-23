@@ -1,4 +1,5 @@
 using LouisAgent.Abstractions.Messages;
+using LouisAgent.Cli.Looks;
 using LouisAgent.Cli.Messages;
 using LouisAgent.Cli.Messages.Holes;
 using LouisAgent.Cli.Messages.Holes.Screen;
@@ -23,11 +24,14 @@ internal sealed class PlainScreen(TextWriter? output = null, GreyText? grey = nu
     private readonly GreyText _grey = grey ?? GreyText.OfConsole();
 
     /// <inheritdoc/>
-    public void ShowWelcome(string? opening)
+    public void ShowWelcome(CliLook look, string? opening)
     {
-        _output.WriteLine(MessageText.Format(CliUserText.Banner));
+        _output.WriteLine(BannerOf(look.Name));
         _output.WriteLine(MessageText.Format(CliUserText.BannerHelp));
-        _output.WriteLine(MessageText.Format(CliUserText.BannerCommands));
+        // The commands bring the blank line after them, and the table goes above it.
+        _output.Write(MessageText.Format(CliUserText.BannerCommands).TrimEnd('\n'));
+        foreach (string row in PlainTable.RowsOf(look.Status)) _output.Write($"\n{row}");
+        _output.WriteLine("\n");
         PlainOpening.Write(_output, opening);
     }
 
@@ -82,6 +86,14 @@ internal sealed class PlainScreen(TextWriter? output = null, GreyText? grey = nu
     /// <summary>The plain screen changes nothing that outlasts a line, so it has nothing to put back.</summary>
     public void Dispose()
     {
+    }
+
+    /// <summary>The first line: the program's name, or the chat's own when the program gave none.</summary>
+    private static string BannerOf(string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return MessageText.Format(CliUserText.Banner);
+        var program = new ProgramBannerHoles(VisibleText.Escape(name));
+        return MessageText.Format(CliUserText.ProgramBanner, program);
     }
 
     /// <summary>A tool's status in grey.</summary>

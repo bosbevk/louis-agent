@@ -161,9 +161,9 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <path class="pic-march" d="M152.2 490L152.2 550" />
       <path class="pic-line pic-edge tone-green" d="M152.2 490L152.2 505Q152.2 520 167.2 520L459.6 520Q474.6 520 474.6 535L474.6 550" marker-end="url(#arrow-green)" />
       <path class="pic-march" d="M152.2 490L152.2 505Q152.2 520 167.2 520L459.6 520Q474.6 520 474.6 535L474.6 550" />
-      <rect class="pic-pill pic-edge tone-blue" x="158.2" y="88" width="183" height="30" rx="9" />
-      <text class="pic-pill-word pic-ink tone-blue" x="249.7" y="100" text-anchor="middle">the host, args, and maybe</text>
-      <text class="pic-pill-word pic-ink tone-blue" x="249.7" y="112" text-anchor="middle">toolsets and an opening</text>
+      <rect class="pic-pill pic-edge tone-blue" x="158.2" y="88" width="225" height="30" rx="9" />
+      <text class="pic-pill-word pic-ink tone-blue" x="270.7" y="100" text-anchor="middle">the host, args, and maybe</text>
+      <text class="pic-pill-word pic-ink tone-blue" x="270.7" y="112" text-anchor="middle">toolsets, an opening and a look</text>
       <rect class="pic-pill pic-edge tone-green" x="158.2" y="218" width="218" height="30" rx="9" />
       <text class="pic-pill-word pic-ink tone-green" x="267.2" y="230" text-anchor="middle">the engine with every toolset,</text>
       <text class="pic-pill-word pic-ink tone-green" x="267.2" y="242" text-anchor="middle">or with those named</text>

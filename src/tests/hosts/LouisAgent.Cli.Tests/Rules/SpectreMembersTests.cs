@@ -29,6 +29,7 @@ public class SpectreMembersTests
         "AnsiConsoleSettings.set_Enrichment(ProfileEnrichment)",
         "AnsiConsoleSettings.set_Out(IAnsiConsoleOutput)",
         "IAnsiConsole.get_Profile()",
+        "Profile.get_Width()",
         "Profile.set_Width(Int32)",
         "ProfileEnrichment..ctor()",
         "ProfileEnrichment.set_UseDefaultEnrichers(Boolean)",
@@ -46,6 +47,25 @@ public class SpectreMembersTests
         "Segment.get_Style()",
         "Segment.get_Text()",
 
+        // Cutting a text into rows, which measures it and reads nothing in it.
+        "Measurement..ctor(Int32, Int32)",
+        "Segment..ctor(String)",
+        "Segment.CellCount()",
+        "Segment.get_LineBreak()",
+
+        // A box and a table around such rows. Neither is ever given a text, which Spectre would read as styling.
+        "BoxBorder.get_Rounded()",
+        "Grid..ctor()",
+        "Grid.AddColumn(GridColumn)",
+        "Grid.AddRow(IRenderable[])",
+        "GridColumn..ctor()",
+        "GridColumn.set_Padding(Padding?)",
+        "Padding..ctor(Int32, Int32, Int32, Int32)",
+        "Panel..ctor(IRenderable)",
+        "Panel.set_Border(BoxBorder)",
+        "Panel.set_BorderStyle(Style?)",
+        "Panel.set_Padding(Padding?)",
+
         // The colours, each by its name and never read from a text.
         "Color.get_Green()",
         "Color.get_Grey()",
@@ -62,8 +82,9 @@ public class SpectreMembersTests
     private static readonly string[] Types =
     [
         "AnsiCapabilities", "AnsiConsole", "AnsiConsoleOutput", "AnsiConsoleSettings", "AnsiSupport", "AnsiWriter",
-        "Color", "ColorSystem", "ColorSystemSupport", "Decoration", "IAnsiConsole", "IAnsiConsoleOutput", "IRenderable",
-        "Link", "Measurement", "Profile", "ProfileEnrichment", "RenderOptions", "Segment", "Style"
+        "BoxBorder", "Color", "ColorSystem", "ColorSystemSupport", "Decoration", "Grid", "GridColumn", "IAnsiConsole",
+        "IAnsiConsoleOutput", "IRenderable", "Link", "Measurement", "Padding", "Panel", "Profile", "ProfileEnrichment",
+        "RenderOptions", "Segment", "Style"
     ];
 
     /// <summary>

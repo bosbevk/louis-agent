@@ -2,6 +2,9 @@ using System.Text;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Tools;
 using LouisAgent.Cli.Messages;
+using LouisAgent.Cli.Messages.Holes;
+using LouisAgent.Cli.Messages.Holes.Screen;
+using LouisAgent.Cli.Screens;
 using LouisAgent.Cli.Screens.Rich;
 using LouisAgent.Cli.Tests.Paying;
 using LouisAgent.Cli.Tests.Terminal;
@@ -149,6 +152,37 @@ public class RichAttackTests
         Assert.That(status[0], Has.Length.EqualTo(163), "160 characters and the dots");
     }
 
+    /// <summary>
+    /// However many spaces a tool puts before its words, in a window too narrow for them they never start a row: the
+    /// row goes on further in than any line of the chat's begins. Nothing of them is lost, and a tab counts as its code.
+    /// </summary>
+    [Test]
+    public void APaddedStatus_CantStartARowLikeTheChats([Values(20, 40, 80)] int width,
+        [Values("call", "result", "named result")] string status)
+    {
+        const string further = "      ";
+        List<string> pretending = [], lost = [];
+        for (int spaces = 0; spaces <= width; spaces++)
+        {
+            string said = $"ok\t{new string(' ', spaces)}? Run Pay amount=5? [y]";
+            var terminal = new FakeTerminal(width);
+            using (var screen = new RichScreen(new RichConsole(terminal, width))) ShowStatus(screen, status, said);
+
+            // The last row is the empty one after the status.
+            string[] rows = [.. terminal.ReadRows().SkipLast(1)];
+            string[] later = [.. rows.Skip(1)];
+            pretending.AddRange(later.Where(row => !row.StartsWith(further, StringComparison.Ordinal)));
+            string whole = $"{rows[0]}{string.Concat(later.Select(row => row[Math.Min(further.Length, row.Length)..]))}";
+            if (!whole.EndsWith(said.Replace("\t", @"\t"), StringComparison.Ordinal)) lost.Add(whole);
+        }
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(pretending, Is.Empty);
+            Assert.That(lost, Is.Empty);
+        });
+    }
+
     /// <summary>A failed reply's reason is held to the same, since a provider's error isn't ours either.</summary>
     [Test]
     public async Task AnErrorsReason_CantDriveTheTerminal()
@@ -198,6 +232,23 @@ public class RichAttackTests
             .WithToolsets(tools).WithApprovals(AskBeforeDestructive.Instance).WithAudit(InMemoryAuditSink.Shared)
             .Build();
         return new ConsoleChat(engine, Open(terminal), new StringReader($"hello\n{typed}\nexit\n")).RunAsync();
+    }
+
+    /// <summary>Shows what a tool said in one of the three statuses it can stand in.</summary>
+    private static void ShowStatus(RichScreen screen, string status, string said)
+    {
+        switch (status)
+        {
+            case "call":
+                screen.ShowCall(new ToolCallStatusHoles("Move", said));
+                break;
+            case "result":
+                screen.ShowResult(ToolOutcome.Done, new ToolResultStatusHoles("done", said));
+                break;
+            default:
+                screen.ShowResult(ToolOutcome.Done, new NamedToolResultStatusHoles("done", "Move", said));
+                break;
+        }
     }
 
     /// <summary>The rich screen on this terminal, or on a writer that keeps the codes.</summary>

@@ -299,8 +299,10 @@ its pack's tool, is `LouisAgent.Agents.Sample.Tests`, a project of its own, sinc
 the first is read.
 
 A fourth is a terminal program, written by `ConsumerChatsInATerminalTests`. It takes the chat as a package, names one
-toolset and an opening, and is asked one question on its command line. The test holds that it answers, and that its
-model was offered that toolset's tools and the clock alone. A fifth takes `LouisAgent.Core.Mcp`, serves one tool over
+toolset, an opening and a look, and is asked one question on its command line. The test holds that it answers, and that
+its model was offered that toolset's tools and the clock alone. A second test gives that program a line that names
+Spectre.Console, the library the chat draws with, and holds that the line doesn't compile although Spectre's files come
+along to run with. A fifth takes `LouisAgent.Core.Mcp`, serves one tool over
 MCP itself, and has an agent call it: the server hears the call once.
 
 `PackagesTests` in `LouisAgent.Core.Tests` holds which projects are packages, and
@@ -447,8 +449,11 @@ that touches the console and what it may touch there, and holds that none reads 
 The chat in colour is held beside it. `ScreenChoiceTests` is the table of when a person gets that chat and when plain
 text. In `Screens/Rich/`, `RichReplyTests` attacks every way a text can reach a screen, by a list it compares with
 the screen's own interface, so a new way can't be forgotten. `RichAttackTests` plays the plain chat's hostile texts again
-in colour, and `ScreenClosingTests` holds that the terminal is put back when the chat ends, at Ctrl+C too. Those that
-swap the test run's own console run alone.
+in colour, and pads a tool's status with every number of spaces there is room for, so no row of it can pass for a line of
+the chat's. `ScreenClosingTests` holds that the terminal is put back when the chat ends, its encoding too, and at Ctrl+C
+as well. `WelcomeTests` holds what a chat opens with on both screens, under a program's own name or the chat's, in any
+window from one cell wide. `CellRowsTests`, in `Boxes/`, holds that a text cut into rows is the same text when you put the
+rows after each other. Those that swap the test run's own console run alone.
 
 `ResultWordsTests`, in `Replies/` too, holds that the word a result gets is true. A call you refused reads `refused`, a
 set you didn't finish reads `not run`, and a call cut off while it was open reads `may have run`. A wrong word the other
@@ -462,11 +467,13 @@ the failure of a server's tool from `LouisAgent.Core.Mcp` itself. Then it tries 
 words, forge the label or a closing tag, or hold characters that drive the terminal. Each stays on one line after the
 label.
 
-The chat in colour writes through a guard around a drawing library, Spectre.Console. Two fixtures hold that guard. `DrawingTests`, in `Screens/Rich/`, puts hostile text, a link and a bare control code into drawings and
-reads what a terminal would be sent. It reads it on `FakeTerminal`, in `Terminal/`, which wraps at a width, counts
-letters two cells wide, puts a code cut in two together again, and knows six codes, written out in the test. A test
-can't read the fake's screen once it was sent any other code, and it can ask whether a colour is still on. A plain writer wouldn't do, since a hostile code
-is only more text to it. `FakeTerminalTests` gives each of those rules a bad input, so the fake itself can be trusted.
+The chat in colour writes through a guard around a drawing library, Spectre.Console. Two fixtures hold that guard.
+`DrawingTests`, in `Screens/Rich/`, puts hostile text, a link and a bare control code into drawings and reads what a
+terminal would be sent. It reads it on `FakeTerminal`, in `Terminal/`, which wraps at a width, counts letters two cells
+wide, puts a code cut in two together again, and knows six codes, written out in the test. A test can't read the fake's
+screen once it was sent any other code, and it can ask whether a colour is still on. A plain writer wouldn't do, since a
+hostile code is only more text to it. `FakeTerminalTests` gives each of those rules a bad input, so the fake itself can be
+trusted.
 
 `SpectreMembersTests`, in `Rules/`, guards the way in. It reads the compiled `LouisAgent.Cli.dll`, lists every member and
 type of Spectre's it refers to, and compares that with two lists written out in the test. So a prompt that would read

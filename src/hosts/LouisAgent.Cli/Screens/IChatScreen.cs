@@ -1,3 +1,4 @@
+using LouisAgent.Cli.Looks;
 using LouisAgent.Cli.Messages.Holes;
 using LouisAgent.Cli.Messages.Holes.Screen;
 
@@ -14,8 +15,8 @@ namespace LouisAgent.Cli.Screens;
 /// </remarks>
 internal interface IChatScreen : IDisposable
 {
-    /// <summary>Opens a chat: what it is, how to use it, and what the program has to say.</summary>
-    void ShowWelcome(string? opening);
+    /// <summary>Opens a chat: what it is, how to use it, what is working, and what the program has to say.</summary>
+    void ShowWelcome(CliLook look, string? opening);
 
     /// <summary>The program's opening alone, kept apart from a single prompt's reply.</summary>
     void ShowPromptOpening(string? opening);

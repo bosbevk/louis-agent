@@ -9,13 +9,14 @@ internal static class ChatScreens
     /// <summary>
     /// The rich screen where it fits, and else the plain one. Whoever opens it closes it, which puts the terminal back.
     /// </summary>
-    public static IChatScreen Open(TerminalFacts facts) => facts.FitsRichChat ? OpenRich() : new PlainScreen();
+    public static IChatScreen Open(TerminalFacts facts) =>
+        facts.FitsRichChat ? OpenRich(facts.TakesEncoding) : new PlainScreen();
 
     /// <summary>The rich screen, on a terminal made ready for it.</summary>
-    private static RichScreen OpenRich()
+    private static RichScreen OpenRich(bool takesEncoding)
     {
-        var mode = ConsoleMode.Keep();
-        mode.ObeyCodes();
-        return new RichScreen(new RichConsole(Console.Out), mode);
+        // The settings come first: the console's writer keeps the encoding it was made with.
+        var terminal = TerminalSettings.Open(takesEncoding);
+        return new RichScreen(new RichConsole(Console.Out), terminal);
     }
 }

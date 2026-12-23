@@ -1,5 +1,6 @@
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Sessions;
+using LouisAgent.Cli.Looks;
 using LouisAgent.Cli.Messages;
 using LouisAgent.Cli.Messages.Holes;
 using LouisAgent.Cli.Replies;
@@ -40,6 +41,9 @@ internal sealed class ConsoleChat(AgentEngine engine, IChatScreen screen, TextRe
 
     /// <summary>What the program says before the first question; nothing when it is blank.</summary>
     public string? Opening { get; init; }
+
+    /// <summary>What the chat opens with; a single prompt shows none of it.</summary>
+    public CliLook Look { get; init; } = new();
 
     /// <summary>Puts a call waiting on the person to them, on the same screen as the chat.</summary>
     private ConsoleAsk Asker => field ??= new ConsoleAsk(_input, screen);
@@ -94,7 +98,7 @@ internal sealed class ConsoleChat(AgentEngine engine, IChatScreen screen, TextRe
             if (OnCtrlC()) e.Cancel = true;
         };
 
-        screen.ShowWelcome(Opening);
+        screen.ShowWelcome(Look, Opening);
 
         while (!stopping.IsCancellationRequested)
         {

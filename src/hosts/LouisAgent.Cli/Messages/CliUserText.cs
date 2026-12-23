@@ -13,6 +13,12 @@ internal enum CliUserText
     [Description("=== Louis Agent CLI ===")]
     Banner,
 
+    [Description("=== {Name} ===")]
+    [Holes(typeof(ProgramBannerHoles))]
+    ProgramBanner,
+
+    [Description("Louis Agent CLI")] ChatName,
+
     [Description("Type 'exit' to quit; Ctrl+C stops a reply; /usage shows this session's tokens and cost;")]
     BannerHelp,
 

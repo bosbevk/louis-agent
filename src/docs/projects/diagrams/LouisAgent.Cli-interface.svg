@@ -1,4 +1,4 @@
-<svg viewBox="-24 -24 2212 1772" width="2212" height="1772" role="img" aria-label="LouisAgent.Cli: the interface design" xmlns="http://www.w3.org/2000/svg">
+<svg viewBox="-24 -24 2165 2248" width="2165" height="2248" role="img" aria-label="LouisAgent.Cli: the interface design" xmlns="http://www.w3.org/2000/svg">
   <title>LouisAgent.Cli: the interface design</title>
   <style>svg {
   --ground: #ffffff; --line: #d9dce0; --text: #15171a; --quiet: #5f656d; --chip: #eceef1; --accent: #3b6fc4; --blue-fill: #e3ecfa; --blue-line: #3b78e7; --blue-ink: #1d4ea6; --green-fill: #e2f3e7; --green-line: #2fa354; --green-ink: #17703a; --violet-fill: #e2dfff; --violet-line: #6b4dff; --violet-ink: #3a22c4; --teal-fill: #def2ef; --teal-line: #22a596; --teal-ink: #116f64; --red-fill: #f9e1e6; --red-line: #e2456c; --red-ink: #a51d42; --amber-fill: #fbeedd; --amber-line: #ef9a2d; --amber-ink: #a35d0c;
@@ -204,223 +204,269 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <stop class="mrq-glass-1" offset="1" />
     </linearGradient>
   </defs>
-  <rect class="ground" x="-24" y="-24" width="2212" height="1772" rx="14" />
+  <rect class="ground" x="-24" y="-24" width="2165" height="2248" rx="14" />
   <g class="drawing" transform="translate(0 0)">
-    <path class="mrq-light" d="M-24 74a1106 190 0 1 0 2212 0a1106 190 0 1 0 -2212 0Z" />
+    <path class="mrq-light" d="M-24 74a1082.5 190 0 1 0 2165 0a1082.5 190 0 1 0 -2165 0Z" />
     <text class="mrq-title" x="16" y="14" text-anchor="start">LouisAgent.Cli: the interface design</text>
-    <text class="pic-group" x="2148" y="14" text-anchor="end">Class diagram</text>
-    <rect class="mrq-rule" x="0" y="26" width="2164" height="1" rx="0" />
+    <text class="pic-group" x="2101" y="14" text-anchor="end">Class diagram</text>
+    <rect class="mrq-rule" x="0" y="26" width="2117" height="1" rx="0" />
     <g class="cls-drawing" transform="translate(0 44)">
-      <path class="cls-line uses" d="M378 376L482 376Q506 376 506 352L506 246Q506 222 530 222L700 222" marker-end="url(#open)" />
-      <path class="cls-line uses" d="M378 376L482 376Q506 376 506 400L506 660Q506 684 530 684L700 684" marker-end="url(#open)" />
-      <path class="cls-line uses" d="M1624 222L1800 222" marker-end="url(#open)" />
-      <path class="cls-line uses" d="M1624 222L1636 222Q1648 222 1648 234L1648 760Q1648 784 1672 784L1800 784" marker-end="url(#open)" />
-      <path class="cls-line uses" d="M378 376L482 376Q506 376 506 400L506 506Q506 530 530 530L700 530" marker-end="url(#open)" />
-      <path class="cls-line creates" d="M945 684L1097 684Q1121 684 1121 708L1121 968Q1121 992 1145 992L1309 992" marker-end="url(#arrow-blue)" />
-      <path class="pic-march" d="M945 684L1097 684Q1121 684 1121 708L1121 968Q1121 992 1145 992L1309 992" />
-      <path class="cls-line creates" d="M378 376L700 376" marker-end="url(#arrow-blue)" />
-      <path class="pic-march" d="M378 376L700 376" />
-      <path class="cls-line creates" d="M945 376L1133 376Q1157 376 1157 352L1157 246Q1157 222 1181 222L1309 222" marker-end="url(#arrow-blue)" />
-      <path class="pic-march" d="M945 376L1133 376Q1157 376 1157 352L1157 246Q1157 222 1181 222L1309 222" />
-      <path class="cls-line creates" d="M945 530L1115 530Q1139 530 1139 554L1139 796Q1139 820 1163 820L1309 820L1624 820L1800 820" marker-end="url(#arrow-blue)" />
-      <path class="pic-march" d="M945 530L1115 530Q1139 530 1139 554L1139 796Q1139 820 1163 820L1309 820L1624 820L1800 820" />
-      <path class="cls-line implements" d="M378 838L700 838L945 838L1309 838L1624 838L1800 838" marker-end="url(#triangle-violet)" />
-      <path class="cls-line implements" d="M378 992L500 992Q524 992 524 968L524 880Q524 856 548 856L700 856L945 856L1309 856L1624 856L1800 856" marker-end="url(#triangle-violet)" />
-      <path class="cls-line holds" d="M945 376L1133 376Q1157 376 1157 352L1157 92Q1157 68 1181 68L1309 68" marker-start="url(#diamond-violet)" marker-end="url(#arrow-violet)" />
-      <path class="pic-march" d="M945 376L1133 376Q1157 376 1157 352L1157 92Q1157 68 1181 68L1309 68" />
-      <path class="cls-line holds" d="M945 376L1133 376Q1157 376 1157 400L1157 778Q1157 802 1181 802L1309 802L1624 802L1800 802" marker-start="url(#diamond-violet)" marker-end="url(#arrow-violet)" />
-      <path class="pic-march" d="M945 376L1133 376Q1157 376 1157 400L1157 778Q1157 802 1181 802L1309 802L1624 802L1800 802" />
-      <path class="cls-line holds" d="M945 376L1309 376L1624 376L1800 376" marker-start="url(#diamond-violet)" marker-end="url(#arrow-violet)" />
-      <path class="pic-march" d="M945 376L1309 376L1624 376L1800 376" />
-      <path class="cls-line holds" d="M1624 222L1636 222Q1648 222 1648 234L1648 334Q1648 358 1672 358L1800 358" marker-start="url(#diamond-violet)" marker-end="url(#arrow-violet)" />
-      <path class="pic-march" d="M1624 222L1636 222Q1648 222 1648 234L1648 334Q1648 358 1672 358L1800 358" />
-      <path class="cls-line holds" d="M378 838L482 838Q506 838 506 862L506 1439Q506 1463 530 1463L700 1463L945 1463L1309 1463" marker-start="url(#diamond-violet)" marker-end="url(#arrow-violet)" />
-      <path class="pic-march" d="M378 838L482 838Q506 838 506 862L506 1439Q506 1463 530 1463L700 1463L945 1463L1309 1463" />
-      <path class="cls-line holds" d="M378 992L500 992Q524 992 524 1016L524 1276Q524 1300 548 1300L700 1300" marker-start="url(#diamond-violet)" marker-end="url(#arrow-violet)" />
-      <path class="pic-march" d="M378 992L500 992Q524 992 524 1016L524 1276Q524 1300 548 1300L700 1300" />
-      <path class="cls-line holds" d="M945 1300L1097 1300Q1121 1300 1121 1324L1121 1421Q1121 1445 1145 1445L1309 1445" marker-start="url(#diamond-violet)" marker-end="url(#arrow-violet)" />
-      <path class="pic-march" d="M945 1300L1097 1300Q1121 1300 1121 1324L1121 1421Q1121 1445 1145 1445L1309 1445" />
-      <path class="cls-line holds" d="M945 376L1133 376Q1157 376 1157 400L1157 497Q1157 521 1181 521L1309 521" marker-start="url(#diamond-violet)" marker-end="url(#arrow-violet)" />
-      <path class="pic-march" d="M945 376L1133 376Q1157 376 1157 400L1157 497Q1157 521 1181 521L1309 521" />
-      <rect class="pic-pill cls-chip uses" x="583.5" y="213" width="57" height="18" rx="9" />
-      <text class="pic-pill-word cls-word quiet" x="612" y="225" text-anchor="middle">runs on</text>
-      <rect class="pic-pill cls-chip uses" x="538" y="675" width="148" height="18" rx="9" />
-      <text class="pic-pill-word cls-word quiet" x="612" y="687" text-anchor="middle">asks for the context</text>
-      <rect class="pic-pill cls-chip creates" x="959" y="675" width="148" height="18" rx="9" />
-      <text class="pic-pill-word cls-word" x="1033" y="687" text-anchor="middle">built the first time</text>
-      <rect class="pic-pill cls-chip creates" x="583.5" y="367" width="57" height="18" rx="9" />
-      <text class="pic-pill-word cls-word" x="612" y="379" text-anchor="middle">creates</text>
-      <rect class="pic-pill cls-chip holds" x="1169.5" y="59" width="127" height="18" rx="9" />
-      <text class="pic-pill-word cls-word" x="1233" y="71" text-anchor="middle">a call that waits</text>
-      <rect class="pic-pill cls-chip creates" x="1204.5" y="213" width="57" height="18" rx="9" />
-      <text class="pic-pill-word cls-word" x="1233" y="225" text-anchor="middle">a reply</text>
-      <rect class="pic-pill cls-chip holds" x="1211.5" y="793" width="43" height="18" rx="9" />
-      <text class="pic-pill-word cls-word" x="1233" y="805" text-anchor="middle">tells</text>
-      <rect class="pic-pill cls-chip holds" x="1169.5" y="367" width="127" height="18" rx="9" />
-      <text class="pic-pill-word cls-word" x="1233" y="379" text-anchor="middle">marks the answers</text>
-      <rect class="pic-pill cls-chip holds" x="1660.5" y="349" width="127" height="18" rx="9" />
-      <text class="pic-pill-word cls-word" x="1724" y="361" text-anchor="middle">asks how it ended</text>
-      <rect class="pic-pill cls-chip uses" x="1660.5" y="213" width="127" height="18" rx="9" />
-      <text class="pic-pill-word cls-word quiet" x="1724" y="225" text-anchor="middle">asks for the line</text>
-      <rect class="pic-pill cls-chip uses" x="1706" y="775" width="36" height="18" rx="9" />
-      <text class="pic-pill-word cls-word quiet" x="1724" y="787" text-anchor="middle">uses</text>
-      <rect class="pic-pill cls-chip implements" x="573" y="829" width="78" height="18" rx="9" />
-      <text class="pic-pill-word cls-word" x="612" y="841" text-anchor="middle">implements</text>
-      <rect class="pic-pill cls-chip holds" x="559" y="1454" width="106" height="18" rx="9" />
-      <text class="pic-pill-word cls-word" x="612" y="1466" text-anchor="middle">prints through</text>
-      <rect class="pic-pill cls-chip uses" x="548.5" y="521" width="127" height="18" rx="9" />
-      <text class="pic-pill-word cls-word quiet" x="612" y="533" text-anchor="middle">asks for a screen</text>
-      <rect class="pic-pill cls-chip creates" x="989" y="521" width="106" height="18" rx="9" />
-      <text class="pic-pill-word cls-word" x="1042" y="533" text-anchor="middle">one of the two</text>
-      <rect class="pic-pill cls-chip holds" x="398" y="983" width="106" height="18" rx="9" />
-      <text class="pic-pill-word cls-word" x="451" y="995" text-anchor="middle">writes through</text>
-      <rect class="pic-pill cls-chip holds" x="969.5" y="1291" width="127" height="18" rx="9" />
-      <text class="pic-pill-word cls-word" x="1033" y="1303" text-anchor="middle">text goes through</text>
-      <rect class="pic-pill cls-chip holds" x="1211.5" y="512" width="43" height="18" rx="9" />
-      <text class="pic-pill-word cls-word" x="1233" y="524" text-anchor="middle">holds</text>
-      <rect class="cls-cover" x="0" y="315" width="378" height="122" rx="14" />
-      <rect class="mrq-glass" x="0" y="315" width="378" height="122" rx="14" />
-      <rect class="cls-badge tone-green" x="14" y="339" width="28" height="28" rx="9" />
-      <text class="cls-mark" x="28" y="357.5" text-anchor="middle">S</text>
-      <text class="pic-name" x="52" y="343" text-anchor="start">CliHost</text>
-      <text class="pic-note" x="52" y="359" text-anchor="start">static, what your program</text>
-      <text class="pic-note" x="52" y="371" text-anchor="start">calls</text>
-      <path class="cls-divide" d="M14 391H364" />
-      <text class="cls-member" x="14" y="409" text-anchor="start">RunCliAsync(this IHost, args)</text>
-      <text class="cls-member" x="14" y="423" text-anchor="start">RunCliAsync(this IHost, args, toolsets, opening?)</text>
-      <rect class="cls-cover" x="0" y="806" width="378" height="64" rx="14" />
-      <rect class="mrq-glass" x="0" y="806" width="378" height="64" rx="14" />
-      <rect class="cls-badge tone-green" x="14" y="824" width="28" height="28" rx="9" />
-      <text class="cls-mark" x="28" y="842.5" text-anchor="middle">C</text>
-      <text class="pic-name" x="52" y="834" text-anchor="start">PlainScreen</text>
-      <text class="pic-note" x="52" y="850" text-anchor="start">plain text and one grey</text>
-      <rect class="cls-cover" x="0" y="944" width="378" height="96" rx="14" />
-      <rect class="mrq-glass" x="0" y="944" width="378" height="96" rx="14" />
-      <rect class="cls-badge tone-green" x="14" y="962" width="28" height="28" rx="9" />
-      <text class="cls-mark" x="28" y="980.5" text-anchor="middle">C</text>
-      <text class="pic-name" x="52" y="972" text-anchor="start">RichScreen</text>
-      <text class="pic-note" x="52" y="988" text-anchor="start">the chat in colour</text>
-      <path class="cls-divide" d="M14 1008H364" />
-      <text class="cls-member" x="14" y="1026" text-anchor="start">Dispose() the terminal as it was</text>
-      <rect class="cls-cover" x="700" y="190" width="245" height="64" rx="14" />
-      <rect class="mrq-glass" x="700" y="190" width="245" height="64" rx="14" />
-      <rect class="cls-badge tone-violet" x="714" y="208" width="28" height="28" rx="9" />
-      <text class="cls-mark" x="728" y="226.5" text-anchor="middle">C</text>
-      <text class="pic-name" x="752" y="218" text-anchor="start">IHost</text>
-      <text class="pic-note" x="752" y="234" text-anchor="start">.NET's generic host</text>
-      <rect class="cls-cover" x="700" y="314" width="245" height="124" rx="14" />
-      <rect class="mrq-glass" x="700" y="314" width="245" height="124" rx="14" />
-      <rect class="cls-badge tone-green" x="714" y="332" width="28" height="28" rx="9" />
-      <text class="cls-mark" x="728" y="350.5" text-anchor="middle">C</text>
-      <text class="pic-name" x="752" y="342" text-anchor="start">ConsoleChat</text>
-      <text class="pic-note" x="752" y="358" text-anchor="start">one per run</text>
-      <path class="cls-divide" d="M714 378H931" />
-      <text class="cls-member" x="714" y="396" text-anchor="start">Opening</text>
-      <text class="cls-member" x="714" y="410" text-anchor="start">RunAsync()</text>
-      <text class="cls-member" x="714" y="424" text-anchor="start">RunSinglePromptAsync(input)</text>
-      <rect class="cls-cover" x="700" y="476" width="245" height="108" rx="14" />
-      <rect class="mrq-glass" x="700" y="476" width="245" height="108" rx="14" />
-      <rect class="cls-badge tone-green" x="714" y="500" width="28" height="28" rx="9" />
-      <text class="cls-mark" x="728" y="518.5" text-anchor="middle">S</text>
-      <text class="pic-name" x="752" y="504" text-anchor="start">ChatScreens</text>
-      <text class="pic-note" x="752" y="520" text-anchor="start">static, picks the screen</text>
-      <text class="pic-note" x="752" y="532" text-anchor="start">once</text>
-      <path class="cls-divide" d="M714 552H931" />
-      <text class="cls-member" x="714" y="570" text-anchor="start">Open(facts) rich where it fits</text>
-      <rect class="cls-cover" x="700" y="636" width="245" height="96" rx="14" />
-      <rect class="mrq-glass" x="700" y="636" width="245" height="96" rx="14" />
-      <rect class="cls-badge tone-violet" x="714" y="654" width="28" height="28" rx="9" />
-      <text class="cls-mark" x="728" y="672.5" text-anchor="middle">S</text>
-      <text class="pic-name" x="752" y="664" text-anchor="start">AgentHostRun</text>
-      <text class="pic-note" x="752" y="680" text-anchor="start">static, LouisAgent.Core</text>
-      <path class="cls-divide" d="M714 700H931" />
-      <text class="cls-member" x="714" y="718" text-anchor="start">RunAgentAsync(this IHost, run)</text>
-      <rect class="cls-cover" x="700" y="1245" width="245" height="110" rx="14" />
-      <rect class="mrq-glass" x="700" y="1245" width="245" height="110" rx="14" />
-      <rect class="cls-badge tone-green" x="714" y="1263" width="28" height="28" rx="9" />
-      <text class="cls-mark" x="728" y="1281.5" text-anchor="middle">C</text>
-      <text class="pic-name" x="752" y="1273" text-anchor="start">RichConsole</text>
-      <text class="pic-note" x="752" y="1289" text-anchor="start">the guard around Spectre</text>
-      <path class="cls-divide" d="M714 1309H931" />
-      <text class="cls-member" x="714" y="1327" text-anchor="start">Write(text, style)</text>
-      <text class="cls-member" x="714" y="1341" text-anchor="start">Draw(drawing)</text>
-      <rect class="cls-cover" x="1309" y="13" width="315" height="110" rx="14" />
-      <rect class="mrq-glass" x="1309" y="13" width="315" height="110" rx="14" />
-      <rect class="cls-badge tone-green" x="1323" y="31" width="28" height="28" rx="9" />
-      <text class="cls-mark" x="1337" y="49.5" text-anchor="middle">C</text>
-      <text class="pic-name" x="1361" y="41" text-anchor="start">ConsoleAsk</text>
-      <text class="pic-note" x="1361" y="57" text-anchor="start">the calls put to you</text>
-      <path class="cls-divide" d="M1323 77H1610" />
-      <text class="cls-member" x="1323" y="95" text-anchor="start">AskEach(requests) answers, all or none</text>
-      <text class="cls-member" x="1323" y="109" text-anchor="start">Ask(request) one answer, or none</text>
-      <rect class="cls-cover" x="1309" y="174" width="315" height="96" rx="14" />
-      <rect class="mrq-glass" x="1309" y="174" width="315" height="96" rx="14" />
-      <rect class="cls-badge tone-green" x="1323" y="192" width="28" height="28" rx="9" />
-      <text class="cls-mark" x="1337" y="210.5" text-anchor="middle">C</text>
-      <text class="pic-name" x="1361" y="202" text-anchor="start">TurnPrinter</text>
-      <text class="pic-note" x="1361" y="218" text-anchor="start">one reply, piece by piece</text>
-      <path class="cls-divide" d="M1323 238H1610" />
-      <text class="cls-member" x="1323" y="256" text-anchor="start">PrintAsync(turn) the calls that wait</text>
-      <rect class="cls-cover" x="1309" y="482" width="315" height="96" rx="14" />
-      <rect class="mrq-glass" x="1309" y="482" width="315" height="96" rx="14" />
-      <rect class="cls-badge tone-violet" x="1323" y="500" width="28" height="28" rx="9" />
-      <text class="cls-mark" x="1337" y="518.5" text-anchor="middle">C</text>
-      <text class="pic-name" x="1361" y="510" text-anchor="start">AgentEngine</text>
-      <text class="pic-note" x="1361" y="526" text-anchor="start">LouisAgent.Core</text>
-      <path class="cls-divide" d="M1323 546H1610" />
-      <text class="cls-member" x="1323" y="564" text-anchor="start">StreamPromptAsync(conversation, input)</text>
-      <rect class="cls-cover" x="1309" y="937" width="315" height="110" rx="14" />
-      <rect class="mrq-glass" x="1309" y="937" width="315" height="110" rx="14" />
-      <rect class="cls-badge tone-violet" x="1323" y="955" width="28" height="28" rx="9" />
-      <text class="cls-mark" x="1337" y="973.5" text-anchor="middle">C</text>
-      <text class="pic-name" x="1361" y="965" text-anchor="start">AgentHostContext</text>
-      <text class="pic-note" x="1361" y="981" text-anchor="start">LouisAgent.Core</text>
-      <path class="cls-divide" d="M1323 1001H1610" />
-      <text class="cls-member" x="1323" y="1019" text-anchor="start">Engine every toolset</text>
-      <text class="cls-member" x="1323" y="1033" text-anchor="start">Engines one for the toolsets named</text>
-      <rect class="cls-cover" x="1309" y="1400" width="315" height="108" rx="14" />
-      <rect class="mrq-glass" x="1309" y="1400" width="315" height="108" rx="14" />
-      <rect class="cls-badge tone-green" x="1323" y="1424" width="28" height="28" rx="9" />
-      <text class="cls-mark" x="1337" y="1442.5" text-anchor="middle">C</text>
-      <text class="pic-name" x="1361" y="1428" text-anchor="start">PlainTextWriter</text>
-      <text class="pic-note" x="1361" y="1444" text-anchor="start">what all it prints goes</text>
-      <text class="pic-note" x="1361" y="1456" text-anchor="start">through</text>
-      <path class="cls-divide" d="M1323 1476H1610" />
-      <text class="cls-member" x="1323" y="1494" text-anchor="start">Write(text) no command of the terminal's</text>
-      <rect class="cls-cover" x="1800" y="168" width="364" height="108" rx="14" />
-      <rect class="mrq-glass" x="1800" y="168" width="364" height="108" rx="14" />
-      <rect class="cls-badge tone-green" x="1814" y="192" width="28" height="28" rx="9" />
-      <text class="cls-mark" x="1828" y="210.5" text-anchor="middle">S</text>
-      <text class="pic-name" x="1852" y="196" text-anchor="start">ShownAnswer</text>
-      <text class="pic-note" x="1852" y="212" text-anchor="start">static, the line you see</text>
-      <text class="pic-note" x="1852" y="224" text-anchor="start">of an answer</text>
-      <path class="cls-divide" d="M1814 244H2150" />
-      <text class="cls-member" x="1814" y="262" text-anchor="start">ReadLineOf(answer) outside text after its label</text>
-      <rect class="cls-cover" x="1800" y="314" width="364" height="124" rx="14" />
-      <rect class="mrq-glass" x="1800" y="314" width="364" height="124" rx="14" />
-      <rect class="cls-badge tone-green" x="1814" y="332" width="28" height="28" rx="9" />
-      <text class="cls-mark" x="1828" y="350.5" text-anchor="middle">C</text>
-      <text class="pic-name" x="1852" y="342" text-anchor="start">CallStates</text>
-      <text class="pic-note" x="1852" y="358" text-anchor="start">what became of each call</text>
-      <path class="cls-divide" d="M1814 378H2150" />
-      <text class="cls-member" x="1814" y="396" text-anchor="start">MarkNotRun(asked)</text>
-      <text class="cls-member" x="1814" y="410" text-anchor="start">MarkAnswered(asked, answers)</text>
-      <text class="cls-member" x="1814" y="424" text-anchor="start">End(result) how the call ended</text>
-      <rect class="cls-cover" x="1800" y="770" width="364" height="136" rx="14" />
-      <rect class="mrq-glass" x="1800" y="770" width="364" height="136" rx="14" />
-      <rect class="mrq-edge" x="1824" y="769.5" width="316" height="1.6" rx="0" />
-      <rect class="cls-badge tone-teal" x="1814" y="794" width="28" height="28" rx="9" />
-      <text class="cls-mark" x="1828" y="812.5" text-anchor="middle">I</text>
-      <text class="pic-name" x="1852" y="798" text-anchor="start">IChatScreen</text>
-      <text class="pic-note" x="1852" y="814" text-anchor="start">interface, what a screen</text>
-      <text class="pic-note" x="1852" y="826" text-anchor="start">is told</text>
-      <path class="cls-divide" d="M1814 846H2150" />
-      <text class="cls-member" x="1814" y="864" text-anchor="start">ShowAnswer(text)</text>
-      <text class="cls-member" x="1814" y="878" text-anchor="start">ShowQuestion(call)</text>
-      <text class="cls-member" x="1814" y="892" text-anchor="start">and the other moments</text>
+      <path class="cls-line uses" d="M427 579L439 579Q451 579 451 567L451 267Q451 243 475 243L653 243" marker-end="url(#open)" />
+      <path class="cls-line uses" d="M427 579L439 579Q451 579 451 591L451 723Q451 747 475 747L653 747" marker-end="url(#open)" />
+      <path class="cls-line uses" d="M1577 411L1753 411" marker-end="url(#open)" />
+      <path class="cls-line uses" d="M1577 411L1589 411Q1601 411 1601 423L1601 1005Q1601 1029 1625 1029L1753 1029" marker-end="url(#open)" />
+      <path class="cls-line uses" d="M427 579L653 579" marker-end="url(#open)" />
+      <path class="cls-line uses" d="M427 1419L448 1419Q469 1419 469 1440L469 1563Q469 1587 493 1587L653 1587" marker-end="url(#open)" />
+      <path class="cls-line uses" d="M427 1419L448 1419Q469 1419 469 1440L469 1908Q469 1932 493 1932L653 1932L898 1932L1262 1932" marker-end="url(#open)" />
+      <path class="cls-line creates" d="M898 747L1050 747Q1074 747 1074 771L1074 1227Q1074 1251 1098 1251L1262 1251" marker-end="url(#arrow-blue)" />
+      <path class="pic-march" d="M898 747L1050 747Q1074 747 1074 771L1074 1227Q1074 1251 1098 1251L1262 1251" />
+      <path class="cls-line creates" d="M427 579L439 579Q451 579 451 567L451 435Q451 411 475 411L653 411" marker-end="url(#arrow-blue)" />
+      <path class="pic-march" d="M427 579L439 579Q451 579 451 567L451 435Q451 411 475 411L653 411" />
+      <path class="cls-line creates" d="M898 411L1262 411" marker-end="url(#arrow-blue)" />
+      <path class="pic-march" d="M898 411L1262 411" />
+      <path class="cls-line creates" d="M898 579L1068 579Q1092 579 1092 603L1092 1041Q1092 1065 1116 1065L1262 1065L1577 1065L1753 1065" marker-end="url(#arrow-blue)" />
+      <path class="pic-march" d="M898 579L1068 579Q1092 579 1092 603L1092 1041Q1092 1065 1116 1065L1262 1065L1577 1065L1753 1065" />
+      <path class="cls-line creates" d="M898 1587L1050 1587Q1074 1587 1074 1611L1074 1890Q1074 1914 1098 1914L1262 1914" marker-end="url(#arrow-blue)" />
+      <path class="pic-march" d="M898 1587L1050 1587Q1074 1587 1074 1611L1074 1890Q1074 1914 1098 1914L1262 1914" />
+      <path class="cls-line implements" d="M427 1083L653 1083L898 1083L1262 1083L1577 1083L1753 1083" marker-end="url(#triangle-violet)" />
+      <path class="cls-line implements" d="M427 1419L448 1419Q469 1419 469 1398L469 1125Q469 1101 493 1101L653 1101L898 1101L1262 1101L1577 1101L1753 1101" marker-end="url(#triangle-violet)" />
+      <path class="cls-line holds" d="M898 411L1086 411Q1110 411 1110 387L1110 267Q1110 243 1134 243L1262 243" marker-start="url(#diamond-violet)" marker-end="url(#arrow-violet)" />
+      <path class="pic-march" d="M898 411L1086 411Q1110 411 1110 387L1110 267Q1110 243 1134 243L1262 243" />
+      <path class="cls-line holds" d="M898 411L1086 411Q1110 411 1110 435L1110 1023Q1110 1047 1134 1047L1262 1047L1577 1047L1753 1047" marker-start="url(#diamond-violet)" marker-end="url(#arrow-violet)" />
+      <path class="pic-march" d="M898 411L1086 411Q1110 411 1110 435L1110 1023Q1110 1047 1134 1047L1262 1047L1577 1047L1753 1047" />
+      <path class="cls-line holds" d="M898 411L1086 411Q1110 411 1110 435L1110 564Q1110 588 1134 588L1262 588L1577 588L1753 588" marker-start="url(#diamond-violet)" marker-end="url(#arrow-violet)" />
+      <path class="pic-march" d="M898 411L1086 411Q1110 411 1110 435L1110 564Q1110 588 1134 588L1262 588L1577 588L1753 588" />
+      <path class="cls-line holds" d="M1577 411L1589 411Q1601 411 1601 423L1601 546Q1601 570 1625 570L1753 570" marker-start="url(#diamond-violet)" marker-end="url(#arrow-violet)" />
+      <path class="pic-march" d="M1577 411L1589 411Q1601 411 1601 423L1601 546Q1601 570 1625 570L1753 570" />
+      <path class="cls-line holds" d="M427 1083L439 1083Q451 1083 451 1095L451 1740Q451 1764 475 1764L653 1764L898 1764L1262 1764" marker-start="url(#diamond-violet)" marker-end="url(#arrow-violet)" />
+      <path class="pic-march" d="M427 1083L439 1083Q451 1083 451 1095L451 1740Q451 1764 475 1764L653 1764L898 1764L1262 1764" />
+      <path class="cls-line holds" d="M427 1419L653 1419" marker-start="url(#diamond-violet)" marker-end="url(#arrow-violet)" />
+      <path class="pic-march" d="M427 1419L653 1419" />
+      <path class="cls-line holds" d="M898 411L1086 411Q1110 411 1110 387L1110 99Q1110 75 1134 75L1262 75" marker-start="url(#diamond-violet)" marker-end="url(#arrow-violet)" />
+      <path class="pic-march" d="M898 411L1086 411Q1110 411 1110 387L1110 99Q1110 75 1134 75L1262 75" />
+      <path class="cls-line holds" d="M898 1419L1068 1419Q1092 1419 1092 1443L1092 1722Q1092 1746 1116 1746L1262 1746" marker-start="url(#diamond-violet)" marker-end="url(#arrow-violet)" />
+      <path class="pic-march" d="M898 1419L1068 1419Q1092 1419 1092 1443L1092 1722Q1092 1746 1116 1746L1262 1746" />
+      <path class="cls-line holds" d="M898 411L1086 411Q1110 411 1110 435L1110 891Q1110 915 1134 915L1262 915" marker-start="url(#diamond-violet)" marker-end="url(#arrow-violet)" />
+      <path class="pic-march" d="M898 411L1086 411Q1110 411 1110 435L1110 891Q1110 915 1134 915L1262 915" />
+      <rect class="pic-pill cls-chip uses" x="532.5" y="234" width="57" height="18" rx="9" />
+      <text class="pic-pill-word cls-word quiet" x="561" y="246" text-anchor="middle">runs on</text>
+      <rect class="pic-pill cls-chip uses" x="487" y="738" width="148" height="18" rx="9" />
+      <text class="pic-pill-word cls-word quiet" x="561" y="750" text-anchor="middle">asks for the context</text>
+      <rect class="pic-pill cls-chip creates" x="912" y="738" width="148" height="18" rx="9" />
+      <text class="pic-pill-word cls-word" x="986" y="750" text-anchor="middle">built the first time</text>
+      <rect class="pic-pill cls-chip creates" x="532.5" y="402" width="57" height="18" rx="9" />
+      <text class="pic-pill-word cls-word" x="561" y="414" text-anchor="middle">creates</text>
+      <rect class="pic-pill cls-chip holds" x="1122.5" y="234" width="127" height="18" rx="9" />
+      <text class="pic-pill-word cls-word" x="1186" y="246" text-anchor="middle">a call that waits</text>
+      <rect class="pic-pill cls-chip creates" x="1157.5" y="402" width="57" height="18" rx="9" />
+      <text class="pic-pill-word cls-word" x="1186" y="414" text-anchor="middle">a reply</text>
+      <rect class="pic-pill cls-chip holds" x="1164.5" y="1038" width="43" height="18" rx="9" />
+      <text class="pic-pill-word cls-word" x="1186" y="1050" text-anchor="middle">tells</text>
+      <rect class="pic-pill cls-chip holds" x="1122.5" y="579" width="127" height="18" rx="9" />
+      <text class="pic-pill-word cls-word" x="1186" y="591" text-anchor="middle">marks the answers</text>
+      <rect class="pic-pill cls-chip holds" x="1613.5" y="561" width="127" height="18" rx="9" />
+      <text class="pic-pill-word cls-word" x="1677" y="573" text-anchor="middle">asks how it ended</text>
+      <rect class="pic-pill cls-chip uses" x="1613.5" y="402" width="127" height="18" rx="9" />
+      <text class="pic-pill-word cls-word quiet" x="1677" y="414" text-anchor="middle">asks for the line</text>
+      <rect class="pic-pill cls-chip uses" x="1659" y="1020" width="36" height="18" rx="9" />
+      <text class="pic-pill-word cls-word quiet" x="1677" y="1032" text-anchor="middle">uses</text>
+      <rect class="pic-pill cls-chip implements" x="522" y="1074" width="78" height="18" rx="9" />
+      <text class="pic-pill-word cls-word" x="561" y="1086" text-anchor="middle">implements</text>
+      <rect class="pic-pill cls-chip holds" x="508" y="1755" width="106" height="18" rx="9" />
+      <text class="pic-pill-word cls-word" x="561" y="1767" text-anchor="middle">prints through</text>
+      <rect class="pic-pill cls-chip uses" x="497.5" y="570" width="127" height="18" rx="9" />
+      <text class="pic-pill-word cls-word quiet" x="561" y="582" text-anchor="middle">asks for a screen</text>
+      <rect class="pic-pill cls-chip creates" x="942" y="570" width="106" height="18" rx="9" />
+      <text class="pic-pill-word cls-word" x="995" y="582" text-anchor="middle">one of the two</text>
+      <rect class="pic-pill cls-chip holds" x="508" y="1410" width="106" height="18" rx="9" />
+      <text class="pic-pill-word cls-word" x="561" y="1422" text-anchor="middle">writes through</text>
+      <rect class="pic-pill cls-chip holds" x="1147" y="66" width="78" height="18" rx="9" />
+      <text class="pic-pill-word cls-word" x="1186" y="78" text-anchor="middle">opens with</text>
+      <rect class="pic-pill cls-chip uses" x="483.5" y="1578" width="155" height="18" rx="9" />
+      <text class="pic-pill-word cls-word quiet" x="561" y="1590" text-anchor="middle">asks for the drawings</text>
+      <rect class="pic-pill cls-chip uses" x="494" y="1923" width="134" height="18" rx="9" />
+      <text class="pic-pill-word cls-word quiet" x="561" y="1935" text-anchor="middle">cuts a long status</text>
+      <rect class="pic-pill cls-chip creates" x="957.5" y="1578" width="57" height="18" rx="9" />
+      <text class="pic-pill-word cls-word" x="986" y="1590" text-anchor="middle">creates</text>
+      <rect class="pic-pill cls-chip holds" x="931.5" y="1410" width="127" height="18" rx="9" />
+      <text class="pic-pill-word cls-word" x="995" y="1422" text-anchor="middle">text goes through</text>
+      <rect class="pic-pill cls-chip holds" x="1164.5" y="906" width="43" height="18" rx="9" />
+      <text class="pic-pill-word cls-word" x="1186" y="918" text-anchor="middle">holds</text>
+      <rect class="cls-cover" x="0" y="518" width="427" height="122" rx="14" />
+      <rect class="mrq-glass" x="0" y="518" width="427" height="122" rx="14" />
+      <rect class="cls-badge tone-green" x="14" y="542" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="28" y="560.5" text-anchor="middle">S</text>
+      <text class="pic-name" x="52" y="546" text-anchor="start">CliHost</text>
+      <text class="pic-note" x="52" y="562" text-anchor="start">static, what your program</text>
+      <text class="pic-note" x="52" y="574" text-anchor="start">calls</text>
+      <path class="cls-divide" d="M14 594H413" />
+      <text class="cls-member" x="14" y="612" text-anchor="start">RunCliAsync(this IHost, args)</text>
+      <text class="cls-member" x="14" y="626" text-anchor="start">RunCliAsync(this IHost, args, toolsets, opening?, look?)</text>
+      <rect class="cls-cover" x="0" y="1051" width="427" height="64" rx="14" />
+      <rect class="mrq-glass" x="0" y="1051" width="427" height="64" rx="14" />
+      <rect class="cls-badge tone-green" x="14" y="1069" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="28" y="1087.5" text-anchor="middle">C</text>
+      <text class="pic-name" x="52" y="1079" text-anchor="start">PlainScreen</text>
+      <text class="pic-note" x="52" y="1095" text-anchor="start">plain text and one grey</text>
+      <rect class="cls-cover" x="0" y="1371" width="427" height="96" rx="14" />
+      <rect class="mrq-glass" x="0" y="1371" width="427" height="96" rx="14" />
+      <rect class="cls-badge tone-green" x="14" y="1389" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="28" y="1407.5" text-anchor="middle">C</text>
+      <text class="pic-name" x="52" y="1399" text-anchor="start">RichScreen</text>
+      <text class="pic-note" x="52" y="1415" text-anchor="start">the chat in colour</text>
+      <path class="cls-divide" d="M14 1435H413" />
+      <text class="cls-member" x="14" y="1453" text-anchor="start">Dispose() the terminal as it was</text>
+      <rect class="cls-cover" x="653" y="211" width="245" height="64" rx="14" />
+      <rect class="mrq-glass" x="653" y="211" width="245" height="64" rx="14" />
+      <rect class="cls-badge tone-violet" x="667" y="229" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="681" y="247.5" text-anchor="middle">C</text>
+      <text class="pic-name" x="705" y="239" text-anchor="start">IHost</text>
+      <text class="pic-note" x="705" y="255" text-anchor="start">.NET's generic host</text>
+      <rect class="cls-cover" x="653" y="342" width="245" height="138" rx="14" />
+      <rect class="mrq-glass" x="653" y="342" width="245" height="138" rx="14" />
+      <rect class="cls-badge tone-green" x="667" y="360" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="681" y="378.5" text-anchor="middle">C</text>
+      <text class="pic-name" x="705" y="370" text-anchor="start">ConsoleChat</text>
+      <text class="pic-note" x="705" y="386" text-anchor="start">one per run</text>
+      <path class="cls-divide" d="M667 406H884" />
+      <text class="cls-member" x="667" y="424" text-anchor="start">Opening</text>
+      <text class="cls-member" x="667" y="438" text-anchor="start">Look</text>
+      <text class="cls-member" x="667" y="452" text-anchor="start">RunAsync()</text>
+      <text class="cls-member" x="667" y="466" text-anchor="start">RunSinglePromptAsync(input)</text>
+      <rect class="cls-cover" x="653" y="525" width="245" height="108" rx="14" />
+      <rect class="mrq-glass" x="653" y="525" width="245" height="108" rx="14" />
+      <rect class="cls-badge tone-green" x="667" y="549" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="681" y="567.5" text-anchor="middle">S</text>
+      <text class="pic-name" x="705" y="553" text-anchor="start">ChatScreens</text>
+      <text class="pic-note" x="705" y="569" text-anchor="start">static, picks the screen</text>
+      <text class="pic-note" x="705" y="581" text-anchor="start">once</text>
+      <path class="cls-divide" d="M667 601H884" />
+      <text class="cls-member" x="667" y="619" text-anchor="start">Open(facts) rich where it fits</text>
+      <rect class="cls-cover" x="653" y="699" width="245" height="96" rx="14" />
+      <rect class="mrq-glass" x="653" y="699" width="245" height="96" rx="14" />
+      <rect class="cls-badge tone-violet" x="667" y="717" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="681" y="735.5" text-anchor="middle">S</text>
+      <text class="pic-name" x="705" y="727" text-anchor="start">AgentHostRun</text>
+      <text class="pic-note" x="705" y="743" text-anchor="start">static, LouisAgent.Core</text>
+      <path class="cls-divide" d="M667 763H884" />
+      <text class="cls-member" x="667" y="781" text-anchor="start">RunAgentAsync(this IHost, run)</text>
+      <rect class="cls-cover" x="653" y="1364" width="245" height="110" rx="14" />
+      <rect class="mrq-glass" x="653" y="1364" width="245" height="110" rx="14" />
+      <rect class="cls-badge tone-green" x="667" y="1382" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="681" y="1400.5" text-anchor="middle">C</text>
+      <text class="pic-name" x="705" y="1392" text-anchor="start">RichConsole</text>
+      <text class="pic-note" x="705" y="1408" text-anchor="start">the guard around Spectre</text>
+      <path class="cls-divide" d="M667 1428H884" />
+      <text class="cls-member" x="667" y="1446" text-anchor="start">Write(text, style)</text>
+      <text class="cls-member" x="667" y="1460" text-anchor="start">Draw(drawing)</text>
+      <rect class="cls-cover" x="653" y="1526" width="245" height="122" rx="14" />
+      <rect class="mrq-glass" x="653" y="1526" width="245" height="122" rx="14" />
+      <rect class="cls-badge tone-green" x="667" y="1550" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="681" y="1568.5" text-anchor="middle">S</text>
+      <text class="pic-name" x="705" y="1554" text-anchor="start">WelcomeCard</text>
+      <text class="pic-note" x="705" y="1570" text-anchor="start">static, the box and the</text>
+      <text class="pic-note" x="705" y="1582" text-anchor="start">table</text>
+      <path class="cls-divide" d="M667 1602H884" />
+      <text class="cls-member" x="667" y="1620" text-anchor="start">DrawName(name)</text>
+      <text class="cls-member" x="667" y="1634" text-anchor="start">DrawStatus(status)</text>
+      <rect class="cls-cover" x="1262" y="14" width="315" height="122" rx="14" />
+      <rect class="mrq-glass" x="1262" y="14" width="315" height="122" rx="14" />
+      <rect class="mrq-edge" x="1286" y="13.5" width="267" height="1.6" rx="0" />
+      <rect class="cls-badge tone-teal" x="1276" y="38" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="1290" y="56.5" text-anchor="middle">R</text>
+      <text class="pic-name" x="1314" y="42" text-anchor="start">CliLook</text>
+      <text class="pic-note" x="1314" y="58" text-anchor="start">record, what a chat opens</text>
+      <text class="pic-note" x="1314" y="70" text-anchor="start">with</text>
+      <path class="cls-divide" d="M1276 90H1563" />
+      <text class="cls-member" x="1276" y="108" text-anchor="start">Name</text>
+      <text class="cls-member" x="1276" y="122" text-anchor="start">Status a CliStatus for each part</text>
+      <rect class="cls-cover" x="1262" y="188" width="315" height="110" rx="14" />
+      <rect class="mrq-glass" x="1262" y="188" width="315" height="110" rx="14" />
+      <rect class="cls-badge tone-green" x="1276" y="206" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="1290" y="224.5" text-anchor="middle">C</text>
+      <text class="pic-name" x="1314" y="216" text-anchor="start">ConsoleAsk</text>
+      <text class="pic-note" x="1314" y="232" text-anchor="start">the calls put to you</text>
+      <path class="cls-divide" d="M1276 252H1563" />
+      <text class="cls-member" x="1276" y="270" text-anchor="start">AskEach(requests) answers, all or none</text>
+      <text class="cls-member" x="1276" y="284" text-anchor="start">Ask(request) one answer, or none</text>
+      <rect class="cls-cover" x="1262" y="363" width="315" height="96" rx="14" />
+      <rect class="mrq-glass" x="1262" y="363" width="315" height="96" rx="14" />
+      <rect class="cls-badge tone-green" x="1276" y="381" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="1290" y="399.5" text-anchor="middle">C</text>
+      <text class="pic-name" x="1314" y="391" text-anchor="start">TurnPrinter</text>
+      <text class="pic-note" x="1314" y="407" text-anchor="start">one reply, piece by piece</text>
+      <path class="cls-divide" d="M1276 427H1563" />
+      <text class="cls-member" x="1276" y="445" text-anchor="start">PrintAsync(turn) the calls that wait</text>
+      <rect class="cls-cover" x="1262" y="867" width="315" height="96" rx="14" />
+      <rect class="mrq-glass" x="1262" y="867" width="315" height="96" rx="14" />
+      <rect class="cls-badge tone-violet" x="1276" y="885" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="1290" y="903.5" text-anchor="middle">C</text>
+      <text class="pic-name" x="1314" y="895" text-anchor="start">AgentEngine</text>
+      <text class="pic-note" x="1314" y="911" text-anchor="start">LouisAgent.Core</text>
+      <path class="cls-divide" d="M1276 931H1563" />
+      <text class="cls-member" x="1276" y="949" text-anchor="start">StreamPromptAsync(conversation, input)</text>
+      <rect class="cls-cover" x="1262" y="1196" width="315" height="110" rx="14" />
+      <rect class="mrq-glass" x="1262" y="1196" width="315" height="110" rx="14" />
+      <rect class="cls-badge tone-violet" x="1276" y="1214" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="1290" y="1232.5" text-anchor="middle">C</text>
+      <text class="pic-name" x="1314" y="1224" text-anchor="start">AgentHostContext</text>
+      <text class="pic-note" x="1314" y="1240" text-anchor="start">LouisAgent.Core</text>
+      <path class="cls-divide" d="M1276 1260H1563" />
+      <text class="cls-member" x="1276" y="1278" text-anchor="start">Engine every toolset</text>
+      <text class="cls-member" x="1276" y="1292" text-anchor="start">Engines one for the toolsets named</text>
+      <rect class="cls-cover" x="1262" y="1701" width="315" height="108" rx="14" />
+      <rect class="mrq-glass" x="1262" y="1701" width="315" height="108" rx="14" />
+      <rect class="cls-badge tone-green" x="1276" y="1725" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="1290" y="1743.5" text-anchor="middle">C</text>
+      <text class="pic-name" x="1314" y="1729" text-anchor="start">PlainTextWriter</text>
+      <text class="pic-note" x="1314" y="1745" text-anchor="start">what all it prints goes</text>
+      <text class="pic-note" x="1314" y="1757" text-anchor="start">through</text>
+      <path class="cls-divide" d="M1276 1777H1563" />
+      <text class="cls-member" x="1276" y="1795" text-anchor="start">Write(text) no command of the terminal's</text>
+      <rect class="cls-cover" x="1262" y="1869" width="315" height="108" rx="14" />
+      <rect class="mrq-glass" x="1262" y="1869" width="315" height="108" rx="14" />
+      <rect class="cls-badge tone-green" x="1276" y="1893" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="1290" y="1911.5" text-anchor="middle">C</text>
+      <text class="pic-name" x="1314" y="1897" text-anchor="start">CellRows</text>
+      <text class="pic-note" x="1314" y="1913" text-anchor="start">a text in rows, nothing</text>
+      <text class="pic-note" x="1314" y="1925" text-anchor="start">lost</text>
+      <path class="cls-divide" d="M1276 1945H1563" />
+      <text class="cls-member" x="1276" y="1963" text-anchor="start">Cut(text, cells)</text>
+      <rect class="cls-cover" x="1753" y="357" width="364" height="108" rx="14" />
+      <rect class="mrq-glass" x="1753" y="357" width="364" height="108" rx="14" />
+      <rect class="cls-badge tone-green" x="1767" y="381" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="1781" y="399.5" text-anchor="middle">S</text>
+      <text class="pic-name" x="1805" y="385" text-anchor="start">ShownAnswer</text>
+      <text class="pic-note" x="1805" y="401" text-anchor="start">static, the line you see</text>
+      <text class="pic-note" x="1805" y="413" text-anchor="start">of an answer</text>
+      <path class="cls-divide" d="M1767 433H2103" />
+      <text class="cls-member" x="1767" y="451" text-anchor="start">ReadLineOf(answer) outside text after its label</text>
+      <rect class="cls-cover" x="1753" y="517" width="364" height="124" rx="14" />
+      <rect class="mrq-glass" x="1753" y="517" width="364" height="124" rx="14" />
+      <rect class="cls-badge tone-green" x="1767" y="535" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="1781" y="553.5" text-anchor="middle">C</text>
+      <text class="pic-name" x="1805" y="545" text-anchor="start">CallStates</text>
+      <text class="pic-note" x="1805" y="561" text-anchor="start">what became of each call</text>
+      <path class="cls-divide" d="M1767 581H2103" />
+      <text class="cls-member" x="1767" y="599" text-anchor="start">MarkNotRun(asked)</text>
+      <text class="cls-member" x="1767" y="613" text-anchor="start">MarkAnswered(asked, answers)</text>
+      <text class="cls-member" x="1767" y="627" text-anchor="start">End(result) how the call ended</text>
+      <rect class="cls-cover" x="1753" y="1008" width="364" height="150" rx="14" />
+      <rect class="mrq-glass" x="1753" y="1008" width="364" height="150" rx="14" />
+      <rect class="mrq-edge" x="1777" y="1007.5" width="316" height="1.6" rx="0" />
+      <rect class="cls-badge tone-teal" x="1767" y="1032" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="1781" y="1050.5" text-anchor="middle">I</text>
+      <text class="pic-name" x="1805" y="1036" text-anchor="start">IChatScreen</text>
+      <text class="pic-note" x="1805" y="1052" text-anchor="start">interface, what a screen</text>
+      <text class="pic-note" x="1805" y="1064" text-anchor="start">is told</text>
+      <path class="cls-divide" d="M1767 1084H2103" />
+      <text class="cls-member" x="1767" y="1102" text-anchor="start">ShowWelcome(look, opening)</text>
+      <text class="cls-member" x="1767" y="1116" text-anchor="start">ShowAnswer(text)</text>
+      <text class="cls-member" x="1767" y="1130" text-anchor="start">ShowQuestion(call)</text>
+      <text class="cls-member" x="1767" y="1144" text-anchor="start">and the other moments</text>
     </g>
-    <g class="cls-legend" transform="translate(0 1592)">
-      <rect class="mrq-rule" x="0" y="0" width="2164" height="1" rx="0" />
+    <g class="cls-legend" transform="translate(0 2068)">
+      <rect class="mrq-rule" x="0" y="0" width="2117" height="1" rx="0" />
       <text class="pic-group" x="0" y="22" text-anchor="start">How to read it</text>
       <rect class="cls-badge tone-green" x="0" y="39" width="18" height="18" rx="6" />
       <text class="pic-means" x="28" y="52.5" text-anchor="start">this project</text>
@@ -432,35 +478,38 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <text class="cls-key-letter" x="474.4" y="52" text-anchor="middle">I</text>
       <text class="pic-means" x="494.4" y="52.5" text-anchor="start">an interface</text>
       <rect class="cls-key-mark" x="603.6" y="38" width="20" height="20" rx="6" />
-      <text class="cls-key-letter" x="613.6" y="52" text-anchor="middle">S</text>
-      <text class="pic-means" x="633.6" y="52.5" text-anchor="start">static</text>
-      <rect class="cls-key-mark" x="703.2" y="38" width="20" height="20" rx="6" />
-      <text class="cls-key-letter" x="713.2" y="52" text-anchor="middle">C</text>
-      <text class="pic-means" x="733.2" y="52.5" text-anchor="start">a class</text>
-      <path class="cls-line holds" d="M809.4 48H859.4" marker-start="url(#diamond-violet)" marker-end="url(#arrow-violet)" />
-      <text class="pic-means" x="869.4" y="52.5" text-anchor="start">holds</text>
-      <path class="cls-line implements" d="M932.4 48H982.4" marker-end="url(#triangle-violet)" />
-      <text class="pic-means" x="992.4" y="52.5" text-anchor="start">implements</text>
-      <path class="cls-line creates" d="M1088.4 48H1138.4" marker-end="url(#arrow-blue)" />
-      <text class="pic-means" x="1148.4" y="52.5" text-anchor="start">creates</text>
-      <path class="cls-line uses" d="M1224.6 48H1274.6" marker-end="url(#open)" />
-      <text class="pic-means" x="1284.6" y="52.5" text-anchor="start">uses</text>
+      <text class="cls-key-letter" x="613.6" y="52" text-anchor="middle">R</text>
+      <text class="pic-means" x="633.6" y="52.5" text-anchor="start">a record</text>
+      <rect class="cls-key-mark" x="716.4" y="38" width="20" height="20" rx="6" />
+      <text class="cls-key-letter" x="726.4" y="52" text-anchor="middle">S</text>
+      <text class="pic-means" x="746.4" y="52.5" text-anchor="start">static</text>
+      <rect class="cls-key-mark" x="816" y="38" width="20" height="20" rx="6" />
+      <text class="cls-key-letter" x="826" y="52" text-anchor="middle">C</text>
+      <text class="pic-means" x="846" y="52.5" text-anchor="start">a class</text>
+      <path class="cls-line holds" d="M922.2 48H972.2" marker-start="url(#diamond-violet)" marker-end="url(#arrow-violet)" />
+      <text class="pic-means" x="982.2" y="52.5" text-anchor="start">holds</text>
+      <path class="cls-line implements" d="M1045.2 48H1095.2" marker-end="url(#triangle-violet)" />
+      <text class="pic-means" x="1105.2" y="52.5" text-anchor="start">implements</text>
+      <path class="cls-line creates" d="M1201.2 48H1251.2" marker-end="url(#arrow-blue)" />
+      <text class="pic-means" x="1261.2" y="52.5" text-anchor="start">creates</text>
+      <path class="cls-line uses" d="M1337.4 48H1387.4" marker-end="url(#open)" />
+      <text class="pic-means" x="1397.4" y="52.5" text-anchor="start">uses</text>
     </g>
     <g class="pic-brand" transform="translate(0 0)">
-      <text class="pic-name" x="2148" y="1614" text-anchor="end" aria-label="louis-agent">l<tspan class="pic-mark" dy="1.5">•</tspan><tspan dy="-1.5">uis-agent</tspan></text>
+      <text class="pic-name" x="2101" y="2090" text-anchor="end" aria-label="louis-agent">l<tspan class="pic-mark" dy="1.5">•</tspan><tspan dy="-1.5">uis-agent</tspan></text>
     </g>
   </g>
-  <rect class="notebar" x="0" y="1670" width="2164" height="54" rx="8" />
-  <g class="note-icon" transform="translate(12 1680) scale(0.6667)">
+  <rect class="notebar" x="0" y="2146" width="2117" height="54" rx="8" />
+  <g class="note-icon" transform="translate(12 2156) scale(0.6667)">
     <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" />
     <path d="M12 9h.01" />
     <path d="M11 12h1v4h1" />
   </g>
-  <text class="notes" x="38" y="1692">
+  <text class="notes" x="38" y="2168">
     <tspan class="note-head">Its main types:</tspan>
-    <tspan class="note-rest">the run your program calls on the host it built, the chat that decides what happens, the two screens it can tell and the one that picks between them, the writer their text goes through, the question about a call that waits, what became of each call, and the line you see of its</tspan>
+    <tspan class="note-rest">the run your program calls on the host it built, the look it may hand over, the chat that decides what happens, the two screens it can tell and the one that picks between them, the writer their text goes through, the question about a call that waits, what became of each</tspan>
   </text>
-  <text class="notes" x="38" y="1709">
-    <tspan class="note-rest">answer.</tspan>
+  <text class="notes" x="38" y="2185">
+    <tspan class="note-rest">call, and the line you see of its answer.</tspan>
   </text>
 </svg>

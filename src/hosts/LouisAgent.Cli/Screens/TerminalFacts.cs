@@ -20,6 +20,12 @@ internal sealed record TerminalFacts
     /// <summary>The person asked every program for no colour.</summary>
     public required bool IsColourRefused { get; init; }
 
+    /// <summary>
+    /// The terminal reads what is written in the encoding .NET sets, as a Windows console does. Anywhere else .NET can
+    /// change only what it writes itself, and the terminal would show the wrong letters.
+    /// </summary>
+    public required bool TakesEncoding { get; init; }
+
     /// <summary>The rich chat fits here: someone sits at a terminal with colour, and wants it.</summary>
     public bool FitsRichChat => IsChat && IsInputTerminal && IsOutputTerminal && ShowsColour && !IsColourRefused;
 
@@ -35,7 +41,8 @@ internal sealed record TerminalFacts
             IsInputTerminal = !Console.IsInputRedirected,
             IsOutputTerminal = !Console.IsOutputRedirected,
             ShowsColour = RichConsole.FindsColour(Console.Out),
-            IsColourRefused = AsksForNoColour()
+            IsColourRefused = AsksForNoColour(),
+            TakesEncoding = OperatingSystem.IsWindows()
         };
     }
 

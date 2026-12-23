@@ -105,12 +105,49 @@ toolset and why. A name nobody knows is refused even with a `?`.
 
 ### Say something first
 
-The last argument is an opening, such as which parts of a device are only pretend. The chat prints it once, just before
+After the list comes an opening, such as which parts of a device are only pretend. The chat prints it once, just before
 the first `You:`. With a single prompt it goes to stderr. Leave it out, or blank, and nothing is added.
 
 Your line breaks stay. Any other character that doesn't show is written as a code, such as `\u001B`. If the opening
 holds a value you read from somewhere else, put that value on one line first: the chat can't tell its line breaks from
 yours.
+
+### Open under your program's name
+
+After the opening comes a look: your program's name, and a small table of what is working. To pass one to the program
+above, add this line with its other `using` lines:
+
+```csharp
+using LouisAgent.Cli.Looks;
+```
+
+Make the look before the `try`:
+
+```csharp
+var look = new CliLook
+{
+    Name = "Sums",
+    Status = [new CliStatus("Calculator", "ok", CliStatusLevel.Good) { Note = "for your sums" }]
+};
+```
+
+Then hand it over in the `RunCliAsync` line:
+
+```csharp
+await builder.Build().RunCliAsync(args, ["calculator"], "Ask me a sum.", look);
+```
+
+The chat opens under `Sums`, with the table below its help lines and your opening after that. A terminal with colour puts
+the name in a box. The plain chat writes it as `=== Sums ===`, with the same words in its table. To pass a look and no
+opening, name it: `look: look`.
+
+Each row is a part of your program, a word for how it is doing, and a note if you like. The level is `Neutral` unless you
+say `Good`, `Warning` or `Bad`, and in colour it colours only the word. So pick a word that says it without the colour.
+
+Leave the name blank and the chat opens under its own, and with no rows there is no table. Your texts show as you wrote
+them: a character that doesn't show is written as its code, a line break too, and `[red]` stays five letters. A single
+prompt shows none of it. The chat draws the look once, as it opens. A look goes with a list of toolsets, so
+`RunCliAsync(args)` takes none.
 
 ### Read each line first
 
@@ -222,17 +259,21 @@ did. A new command needs no code in the CLI.
 
 ## Test it
 
-The CLI's own tests are in `src/tests/hosts/LouisAgent.Cli.Tests`. They cover the question, what is
-printed before it, a stop, the word each result gets, what shows of an answer from outside, the toolsets a program
-names and its opening. They hand the chat its lines and read what it
-wrote, with a model that follows a script. The engine's loop and the commands are tested in core's tests.
+The CLI's own tests are in `src/tests/hosts/LouisAgent.Cli.Tests`. They cover the question, what is printed before it,
+a stop, the word each result gets and what shows of an answer from outside. They also cover what a program gives the
+chat: its toolsets, its opening and its look. Where they run a chat, they hand it its lines and read what it wrote, with
+a model that follows a script. The engine's loop and the commands are tested in core's tests.
 
 `TranscriptTests` compares everything a scripted chat and a single prompt write, to the letter, leaving out core's log
 lines. So when you change what is shown on purpose, change its expected text too.
 
 The colour screen has tests in `Screens/Rich/`. `RichReplyTests` holds what reads where and in which colour,
-`RichAttackTests` what can't reach the terminal, `ScreenClosingTests` that the terminal is put back, and `DrawingTests`
-the guard itself. `ScreenChoiceTests`, in `Screens/`, holds which screen you get.
+`RichAttackTests` what can't reach the terminal, and `DrawingTests` the guard itself. `ScreenClosingTests` holds that
+the terminal is put back, its encoding too. `ScreenChoiceTests`, in `Screens/`, holds which screen you get.
+
+`WelcomeTests`, in `Screens/Rich/`, holds what a chat opens with on both screens, so run it when you change the look.
+`CellRowsTests`, in `Screens/Rich/Boxes/`, holds that a text cut into rows loses no letter. `OneWayInTests` holds what
+the package shows a program, so a new public type or argument changes it too.
 
 ```bash
 dotnet build louis-agent-solution.sln
@@ -249,8 +290,9 @@ cd src/tests/hosts/LouisAgent.Cli.TestHost
 dotnet run
 ```
 
-Its pretend model answers by the last word you type. `pay` makes one call that asks you first, `two` makes two, and
-any other word gets a plain reply. The tool only says it paid, and nothing it answers comes from outside, so you won't
+It opens as `Bench`, with a row in green, one in yellow and one in red, so you can check a look by eye. Its pretend
+model answers by the last word you type. `pay` makes one call that asks you first, `two` makes two, and any other word
+gets a plain reply. The tool only says it paid, and nothing it answers comes from outside, so you won't
 see the `outside text:` label here.
 
 No test presses a real Ctrl+C: they call what the key calls, `ConsoleChat.OnCtrlC`, or `TryStopReply`, which it calls

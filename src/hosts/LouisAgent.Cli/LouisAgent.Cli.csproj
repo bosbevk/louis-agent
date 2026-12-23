@@ -23,8 +23,10 @@
            Host.CreateApplicationBuilder. -->
       <PackageReference Include="Microsoft.Extensions.Hosting" Version="11.0.0" />
       <!-- What draws the boxes, the tables and the colours. Only Screens/Rich names it, and SpectreMembersTests lists
-           every part of it the chat may use. -->
-      <PackageReference Include="Spectre.Console" Version="0.57.2" />
+           every part of it the chat may use. A program gets it to run with and can't compile against it, so what draws
+           the chat can change without breaking one: compile stands beside what NuGet keeps private by itself. -->
+      <PackageReference Include="Spectre.Console" Version="0.57.2"
+                        PrivateAssets="compile;contentfiles;analyzers;build" />
     </ItemGroup>
 
     <ItemGroup>

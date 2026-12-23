@@ -1,7 +1,7 @@
 {
   "kind": "classes",
   "title": "LouisAgent.Cli: the interface design",
-  "caption": "Its main types: the run your program calls on the host it built, the chat that decides what happens, the two screens it can tell and the one that picks between them, the writer their text goes through, the question about a call that waits, what became of each call, and the line you see of its answer.",
+  "caption": "Its main types: the run your program calls on the host it built, the look it may hand over, the chat that decides what happens, the two screens it can tell and the one that picks between them, the writer their text goes through, the question about a call that waits, what became of each call, and the line you see of its answer.",
   "classes": {
     "types": [
       {
@@ -10,7 +10,16 @@
         "kind": "static, what your program calls",
         "members": [
           "+RunCliAsync(this IHost, args)",
-          "+RunCliAsync(this IHost, args, toolsets, opening?)"
+          "+RunCliAsync(this IHost, args, toolsets, opening?, look?)"
+        ]
+      },
+      {
+        "id": "look",
+        "name": "CliLook",
+        "kind": "record, what a chat opens with",
+        "members": [
+          "+Name",
+          "+Status a CliStatus for each part"
         ]
       },
       {
@@ -19,6 +28,7 @@
         "kind": "one per run",
         "members": [
           "+Opening",
+          "+Look",
           "+RunAsync()",
           "+RunSinglePromptAsync(input)"
         ]
@@ -63,6 +73,7 @@
         "name": "IChatScreen",
         "kind": "interface, what a screen is told",
         "members": [
+          "+ShowWelcome(look, opening)",
           "+ShowAnswer(text)",
           "+ShowQuestion(call)",
           "and the other moments"
@@ -96,6 +107,23 @@
         "members": [
           "+Write(text, style)",
           "+Draw(drawing)"
+        ]
+      },
+      {
+        "id": "card",
+        "name": "WelcomeCard",
+        "kind": "static, the box and the table",
+        "members": [
+          "+DrawName(name)",
+          "+DrawStatus(status)"
+        ]
+      },
+      {
+        "id": "rows",
+        "name": "CellRows",
+        "kind": "a text in rows, nothing lost",
+        "members": [
+          "+Cut(text, cells)"
         ]
       },
       {
@@ -239,6 +267,29 @@
         "to": "console",
         "kind": "holds",
         "word": "writes through"
+      },
+      {
+        "from": "chat",
+        "to": "look",
+        "kind": "holds",
+        "word": "opens with"
+      },
+      {
+        "from": "rich",
+        "to": "card",
+        "kind": "uses",
+        "word": "asks for the drawings"
+      },
+      {
+        "from": "rich",
+        "to": "rows",
+        "kind": "uses",
+        "word": "cuts a long status"
+      },
+      {
+        "from": "card",
+        "to": "rows",
+        "kind": "creates"
       },
       {
         "from": "console",
