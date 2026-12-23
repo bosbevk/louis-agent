@@ -352,6 +352,13 @@ with an exception that carries the result's own text, never the original's type 
 session's `last_activity` on in both collections, and a TTL index on it in each deletes a session and its turns
 together once it has been idle for `Api:Sessions:Retention`, 30 days by default.
 
+Those indexes, and the one a session's turns are read in order by, are made before the store's first call, once for
+the whole process. Calls that arrive together wait for the same attempt. If it fails, because the database is away,
+each of them gets that failure, and the next call starts one new attempt. So a host that started before its database
+works as soon as the database is back, with no restart. However many calls come in while the database is down, only one
+attempt runs at a time. A caller who gives up stops waiting, and the attempt goes on for the others. That rule is a
+small class of its own, `StoreSetup`, which knows nothing of MongoDB.
+
 When `POST /v1/sessions` comes in, its handler reads the body into one record of what is asked for
 (`SessionRequest`): the toolsets, the usage tags with the parent, the depth, the role or identity, the user's place,
 the model and effort it runs on, a lookup agent's one tool, the stream's format, a replay and who opened it. Anything
@@ -751,6 +758,7 @@ written in the sessions API's snake case.
 | `Sessions/AgentSession.cs`, `AgentSessions.cs` | One conversation (id, engine, toolsets, depth, role, place, attachments, files, history, turn lock, cancellation), and the sessions in memory, read back from the store when one isn't there (part 8) |
 | `Sessions/Store/` | Where a session is kept beyond the process (part 8): `ISessionStore`, the seam; `InMemorySessionStore`; `TurnSave`, a turn's append |
 | `Sessions/Store/Records/` | What is kept: `StoredSession` (how a chat opened), `StoredTurn` (a finished turn), `SavedSession` (a chat read back whole), and `UnreadableStored` with its `StoredField`, the part of a stored chat whose words don't read back |
+| `Sessions/Store/Setup/` | `StoreSetup`: what a store needs made before its first call, made once and tried again after a failure |
 | `Sessions/Store/Mongo/` | `MongoSessionStore`, its two collections and TTL indexes, and their records, `SessionDocument` (the chat's owner among its fields, `owner_user` and `owner_secret_hash`, so a chat read back answers to the same caller) and `TurnDocument` |
 | `Config/SessionStoreOptions.cs`, `SessionStoreKind.cs` | `Api:Sessions`: `Store`, `Url` and `Retention`; a setting that can't be read stops the host |
 | `Sessions/Files/SessionFileStore.cs` | F171.1: a chat's photos and PDFs, kept by name in memory for a tool to read; checks a message's files before it keeps any (a kind a model reads, the host's file size each and its total a chat, 10 MB and 20 MB by default), refusing with its reason; also keeps a file a tool hands over (`TryKeep`), under the same checks, refusing it as too large or the chat full; what core's `SessionFiles` hands a tool for the turn |
@@ -812,6 +820,12 @@ changed. And anything that changes how the agent behaves belongs in core, not he
 The tests are in `src/tests/hosts/LouisAgent.Api.Tests`. They cover the sessions' toolsets, the default, unknown
 names, the depth and the lookup agent's toolsets, shared engines with separate histories, roles, a role opening only at its own
 level, and a sub-session with no role getting none. The model client in these tests is never called.
+
+For the session store, `StoreSetupTests` hold that a crowd of callers shares one attempt, that a failure reaches each
+of them and is tried again once, and that a caller who gives up doesn't end it for the rest.
+`MongoSessionStoreIndexesTests` hold the same on the store itself, with a database that is away and comes back. That
+database is `MongoStandIn`, so they need no MongoDB. What the store keeps is tested on a real one, in
+`LouisAgent.Api.IntegrationTests`.
 
 For the routes, `ApiRoutesSnapshot.json` pins every route, its method and who may call it, and `ApiRouteRuleTests`
 checks ADR 0039's rule on that table. The in-memory host, `ApiTestHost`, runs the key gate (`AgentKeyGateTests`), a

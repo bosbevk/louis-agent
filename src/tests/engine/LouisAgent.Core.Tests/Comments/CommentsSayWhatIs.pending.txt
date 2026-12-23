@@ -284,7 +284,6 @@ src/hosts/LouisAgent.Api/Sessions/Opening/LookupChecks.cs
 src/hosts/LouisAgent.Api/Sessions/SessionOpener.cs
 src/hosts/LouisAgent.Api/Sessions/Store/ISessionStore.cs
 src/hosts/LouisAgent.Api/Sessions/Store/InMemorySessionStore.cs
-src/hosts/LouisAgent.Api/Sessions/Store/Mongo/MongoSessionStore.cs
 src/hosts/LouisAgent.Api/Sessions/Store/Mongo/TurnDocument.cs
 src/hosts/LouisAgent.Api/Sessions/Store/Records/SavedSession.cs
 src/hosts/LouisAgent.Api/Sessions/Store/Records/StoredTurn.cs
