@@ -15,14 +15,13 @@ using LouisAgent.SessionStream.Wire.Requests.Skills;
 namespace LouisAgent.Core.Agent.Commands;
 
 /// <summary>
-/// What the user types that the model never sees: /skills, /skills &lt;Name&gt;, /approve &lt;Name&gt; &lt;Hash&gt;,
-/// /reject &lt;Name&gt; and /usage, answered from the skills the agent made and the session's usage. /approve and
-/// /reject are the chat's buttons' decision, taken through the same <see cref="SkillDecisions"/>; /approve names the
-/// version it approves by the hash /skills shows, so the person approves what they read.
+/// Answers what the user types that the model never sees, each <see cref="UserCommand"/>. /approve names the version it
+/// approves by the hash /skills shows, so the person approves what they read.
 /// </summary>
 /// <param name="library">The skills the agent made, drafts and approved, read when first needed.</param>
 /// <param name="decisions">The one operation that decides about a draft, for the buttons and these commands.</param>
 /// <param name="display">The currency /usage shows costs in, as the engine has it at the time.</param>
+/// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0024-choices-are-enums.md">ADR 0024: choices are enums</seealso>
 internal sealed class UserCommands(
     Func<ISkillLibrary> library,
     SkillDecisions decisions,
@@ -38,20 +37,26 @@ internal sealed class UserCommands(
     /// The chat the command was typed in, whose model is told on its next turn what /approve or /reject did; none when
     /// the host doesn't say.
     /// </param>
+    /// <param name="hostHelp">
+    /// The host's own lines for the end of /help, such as how to leave it; none when it has nothing to add.
+    /// </param>
     /// <param name="cancellationToken">Ends the wait for the skills' owner.</param>
     public async Task<string?> HandleAsync(string input, IReadOnlyList<UsageRecord>? sessionUsage,
-        Conversation? chat = null, CancellationToken cancellationToken = default)
+        Conversation? chat = null, string? hostHelp = null, CancellationToken cancellationToken = default)
     {
         string[] parts = (input ?? "").Trim()
             .Split(' ', 2, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         if (parts.Length == 0) return null;
 
-        string command = parts[0].ToLowerInvariant();
+        // The parser also takes a command's name without its slash, and "help me with this" is a message.
+        if (!parts[0].StartsWith('/')) return null;
+        if (!SettingChoice.TryParse(parts[0], out UserCommand? typed) || typed is not { } command) return null;
+
         string argument = parts.Length > 1 ? parts[1] : "";
         // A skills' owner that can't be reached refuses; the person reads why, and the chat goes on.
         try
         {
-            return await AnswerAsync(command, argument, sessionUsage, chat, cancellationToken);
+            return await AnswerAsync(command, argument, sessionUsage, chat, hostHelp, cancellationToken);
         }
         catch (SkillRefusedException refused)
         {
@@ -59,23 +64,32 @@ internal sealed class UserCommands(
         }
     }
 
-    /// <summary>The command's reply, or null when it is not one of the commands.</summary>
-    private async Task<string?> AnswerAsync(string command, string argument, IReadOnlyList<UsageRecord>? sessionUsage,
-        Conversation? chat, CancellationToken cancellationToken)
+    /// <summary>The command's reply.</summary>
+    private async Task<string> AnswerAsync(UserCommand command, string argument,
+        IReadOnlyList<UsageRecord>? sessionUsage, Conversation? chat, string? hostHelp,
+        CancellationToken cancellationToken)
     {
         return command switch
         {
-            "/skills" when argument.Length == 0 => await SkillsAsync(cancellationToken),
-            "/skills" => await ShownAsync(argument, cancellationToken),
-            "/approve" => await ApproveAsync(chat, argument, cancellationToken),
-            "/reject" when argument.Length == 0 => MessageText.Format(UserText.RejectUsage),
-            "/reject" => (await decisions.DecideAsync(chat, argument, SkillDecision.Rejected, hash: null,
+            UserCommand.Help => ListCommands(hostHelp),
+            UserCommand.Skills when argument.Length == 0 => await ListSkillsAsync(cancellationToken),
+            UserCommand.Skills => await ShowDraftAsync(argument, cancellationToken),
+            UserCommand.Approve => await ApproveAsync(chat, argument, cancellationToken),
+            UserCommand.Reject when argument.Length == 0 => MessageText.Format(UserText.RejectUsage),
+            UserCommand.Reject => (await decisions.DecideAsync(chat, argument, SkillDecision.Rejected, hash: null,
                 cancellationToken)).Reply,
-            "/usage" => sessionUsage is null
+            UserCommand.Usage => sessionUsage is null
                 ? MessageText.Format(UserText.UsageNotTracked)
                 : UsageText.Summary(sessionUsage, display()),
-            _ => null,
+            _ => throw new ArgumentOutOfRangeException(nameof(command), command, null),
         };
+    }
+
+    /// <summary>Every command's line, then the host's own.</summary>
+    private static string ListCommands(string? hostHelp)
+    {
+        var lines = Enum.GetValues<UserCommand>().Select(command => MessageText.Format(command));
+        return string.Join('\n', hostHelp is null ? lines : lines.Append(hostHelp));
     }
 
     /// <summary>
@@ -96,7 +110,7 @@ internal sealed class UserCommands(
     /// A draft whole, its SKILL.md, its parameters and its script under its short hash, so the person reads what
     /// /approve would approve; when no draft has the name, says so.
     /// </summary>
-    private async Task<string> ShownAsync(string name, CancellationToken cancellationToken)
+    private async Task<string> ShowDraftAsync(string name, CancellationToken cancellationToken)
     {
         // The files are read with the hash, in one step, so the hash shown is the version the person reads.
         var shown = await library().ReadDraftAsync(name, (draft, hash) => new DraftShownHoles(name, hash.Short,
@@ -114,18 +128,18 @@ internal sealed class UserCommands(
     /// The drafts waiting for /approve or /reject, each with its short hash and the call it was proved with, then
     /// the approved skills.
     /// </summary>
-    private async Task<string> SkillsAsync(CancellationToken cancellationToken)
+    private async Task<string> ListSkillsAsync(CancellationToken cancellationToken)
     {
         var drafts = await library().DraftsAsync(cancellationToken);
         var heading = drafts.Count == 0 ? UserText.NoDraftsWaiting : UserText.DraftsHeading;
         var lines = new List<string> { MessageText.Format(heading) };
         foreach (var draft in drafts)
-            lines.Add(Listed(draft, await library().HashOfAsync(draft.Name, cancellationToken)));
-        return string.Join('\n', lines.Append(ApprovedLine(library().Approved)));
+            lines.Add(DescribeDraft(draft, await library().HashOfAsync(draft.Name, cancellationToken)));
+        return string.Join('\n', lines.Append(ListApproved(library().Approved)));
     }
 
     /// <summary>The approved skills' names on one line, or a line saying there are none.</summary>
-    private static string ApprovedLine(IReadOnlyList<Skill> approved)
+    private static string ListApproved(IReadOnlyList<Skill> approved)
     {
         if (approved.Count == 0) return MessageText.Format(UserText.NoApprovedSkills);
 
@@ -134,7 +148,7 @@ internal sealed class UserCommands(
     }
 
     /// <summary>A draft's line: its name, its short hash, what it does, and its example.</summary>
-    private static string Listed(Skill draft, SkillDraftHash? hash)
+    private static string DescribeDraft(Skill draft, SkillDraftHash? hash)
     {
         var listed = new DraftListedHoles(draft.Name, hash?.Short ?? "", draft.Description,
             SkillExample.TextOf(draft) ?? "");

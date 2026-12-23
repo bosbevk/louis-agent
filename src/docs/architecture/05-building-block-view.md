@@ -41,8 +41,9 @@ Each project also has its own design doc in [projects/](../projects/README.md).
 ### CLI
 
 The CLI streams the answer as it's written. Thinking shows in grey unless you set `NO_COLOR`, and each tool call gets one status line. Ctrl+C
-stops the current reply. You manage the skills the agent made for itself with `/skills`, `/skills <Name>`,
-`/approve <Name> <Hash>` and `/reject <Name>`, and those commands are never sent to the model.
+stops the current reply. Type `/help` to list what you can type. You manage the skills the agent made for itself with
+`/skills`, `/skills <Name>`, `/approve <Name> <Hash>` and `/reject <Name>`, and `/usage` shows the session's tokens and
+cost. None of these commands is sent to the model.
 
 ### ACP server (Rider)
 
@@ -221,7 +222,7 @@ the history and the chain of chat clients, and it's the one face the hosts talk 
 `ToolRegistry` (in `Agent/Tools/`) keeps the tools in name order, `ToolCallGuards` (in `Agent/Turns/Guards/`) guards
 each call, the skills toolset's tools are in `Agent/EngineTools/Skills/` (`SkillDoorTools` holds `UseSkill`,
 `SkillMakingTools` `CreateSkill`, `SkillReloadTools` `ReloadSkills`), and `UserCommands` (in `Agent/Commands/`)
-answers `/skills`, `/approve` and `/reject`. Core's pure safety checks are in `Guardrails/`: the
+answers `/help`, `/skills`, `/approve`, `/reject` and `/usage`. Core's pure safety checks are in `Guardrails/`: the
 hosts' key rule (`Auth/`) and the address rule (`Network/SsrfGuard`). The console chat belongs to the CLI
 (`ConsoleChat`). Everything the engine sends uses LF line endings, whatever the checkout.
 

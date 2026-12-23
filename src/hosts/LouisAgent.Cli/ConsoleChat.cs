@@ -95,7 +95,9 @@ internal sealed class ConsoleChat(AgentEngine engine, IChatScreen screen, TextRe
         }
     }
 
-    /// <summary>Ctrl+C was pressed: the program goes on when there was a reply to stop, and else it ends as usual.</summary>
+    /// <summary>
+    /// Ctrl+C was pressed: the program goes on when there was a reply to stop, and else it ends as usual.
+    /// </summary>
     private void OnCancelKeyPress(object? sender, ConsoleCancelEventArgs e)
     {
         if (OnCtrlC()) e.Cancel = true;
@@ -131,9 +133,10 @@ internal sealed class ConsoleChat(AgentEngine engine, IChatScreen screen, TextRe
                 continue;
             }
 
-            // Approval commands and /usage come from the user only; they never reach the model.
+            // The engine's typed commands come from the user only; they never reach the model.
             var usedSoFar = engine.RecordsUsage ? sessionUsage.Records : null;
-            if (await engine.HandleUserCommandAsync(userInput, usedSoFar, conversation, stopping) is { } commandReply)
+            if (await engine.HandleUserCommandAsync(userInput, usedSoFar, conversation,
+                    cancellationToken: stopping) is { } commandReply)
             {
                 screen.ShowNotice(ChatNotice.CommandReply, commandReply);
                 continue;

@@ -285,7 +285,7 @@ another $0.50?" and buttons, instead of an error.
 ### 7.3 CLI and Rider
 
 CLI: one line after each answer (`turn: 3 requests · 31k tokens (26k cached) · $0.006 · chat total $0.04`), and
-`/usage` and `/budget` commands that answer locally, like `/tools`. Rider (ACP): the same one-line summary as a final
+`/usage` and `/budget` commands that answer locally. Rider (ACP): the same one-line summary as a final
 `agent_message_chunk` when enabled (`Agent:UsageInChat` on), since Rider has no dedicated usage UI.
 
 ### 7.4 Orchestrator and demo

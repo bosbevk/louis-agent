@@ -97,17 +97,25 @@ and in the logs:
 Container logs are kept in `demos/louis-agent/logs/` (`agent-{host}-{time}-{process}.log`), plus `oversized-tool-results.jsonl` and
 `truncated-tool-calls.jsonl` when a tool returned too much or a reply ran out of room.
 
-## Agent-built tools
+## Skills the agent makes
 
-The agent can write its own small tools. New ones wait for you:
+The agent can write its own small skills: a script with a description and an example call. It keeps one only when that
+example runs cleanly. A new skill is a draft, and no chat can use it until you answer. These are the commands for that:
 
 ```
-/tools              list approved and pending tools
-/approve <Name>     keep a pending tool
-/reject <Name>      throw it away
+/skills                  list the waiting drafts and the approved skills
+/skills <Name>           read a waiting draft whole
+/approve <Name> <Hash>   give it to every chat
+/reject <Name>           delete it
 ```
 
-These commands work in the CLI, Rider and the web app, and are never sent to the model.
+The hash is the short code `/skills` shows for the version waiting, so you approve only what you read. If the draft
+changed since, the approval is refused. The web app also shows a card for a new draft, with buttons to approve it for
+every chat, keep it for that chat only, or reject it.
+
+Type `/help` to list everything you can type. These commands work in the CLI, Rider and the web app, and are never sent
+to the model. The API owns the skills, so in the CLI and Rider the skill commands need it running. More in
+[Add a skill](../../../src/docs/guides/add-a-skill.md).
 
 ## What it costs
 

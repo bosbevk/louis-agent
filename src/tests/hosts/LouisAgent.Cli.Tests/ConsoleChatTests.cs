@@ -9,9 +9,8 @@ using Microsoft.Extensions.AI;
 namespace LouisAgent.Cli.Tests;
 
 /// <summary>
-/// The CLI's chat honours the host's stop. It ends before its next prompt once the host is stopping, never reads
-/// another line, and a single prompt the stop cancels ends cleanly, said as stopped, so the host still stops and is
-/// disposed rather than the process ending on an error.
+/// The CLI's chat honours the host's stop: it ends before its next prompt, and a single prompt the stop cancels ends
+/// cleanly, so the host still stops and is disposed. A typed command is answered without the model.
 /// </summary>
 public class ConsoleChatTests
 {
@@ -80,6 +79,27 @@ public class ConsoleChatTests
             .RunSinglePromptAsync("hello", new CancellationToken(canceled: true));
 
         Assert.That(output.ToString(), Does.Contain(MessageText.Format(CliUserText.Stopped)));
+    }
+
+    /// <summary>/help is answered in the chat, and the model is never asked, so it costs nothing.</summary>
+    [Test]
+    public async Task Help_IsAnswered_WithoutTheModel()
+    {
+        var model = new FakeChatClient();
+        var ledger = new ListUsageSink();
+        var engine = AgentEngine
+            .CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent(), new EngineLimits())
+            .WithUsage(ledger).WithAudit(InMemoryAuditSink.Shared).Build();
+        var output = new StringWriter();
+
+        await new ConsoleChat(engine, new StringReader("/help\nexit\n"), output).RunAsync();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(output.ToString(), Does.Contain("- /help: lists what you can type"));
+            Assert.That(model.Requests, Is.Empty, "the model was asked");
+            Assert.That(ledger.Records, Is.Empty);
+        });
     }
 
     /// <summary>

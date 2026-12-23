@@ -11,8 +11,8 @@ using Microsoft.Extensions.AI;
 namespace LouisAgent.Api.Tests.Sessions;
 
 /// <summary>
-/// The engine's commands, <c>/skills</c>, <c>/approve</c>, <c>/reject</c> and <c>/usage</c>, are the operator's: a site
-/// visitor's chat, which the open door admitted and tagged, sends them to the model as words.
+/// The engine's typed commands, <c>/help</c> and <c>/approve</c> among them, are the operator's: a site visitor's chat,
+/// which the open door admitted and tagged, sends them to the model as words.
 /// </summary>
 public class TurnCommandsTests
 {
@@ -42,30 +42,32 @@ public class TurnCommandsTests
         return (asked, string.Concat(streamed));
     }
 
-    /// <summary>A visitor's /approve is a message like any other: the model answers it, not the engine.</summary>
-    [Test]
-    public async Task AVisitorsCommand_GoesToTheModel()
+    /// <summary>A visitor's command is a message like any other: the model answers it, not the engine.</summary>
+    [TestCase("/approve", "Usage: /approve")]
+    [TestCase("/help", "/help: lists what you can type")]
+    public async Task AVisitorsCommand_GoesToTheModel(string command, string enginesAnswer)
     {
-        var (asked, streamed) = await SendAsync("/approve", Visitors);
+        var (asked, streamed) = await SendAsync(command, Visitors);
 
         Assert.Multiple(() =>
         {
             Assert.That(asked, Is.True);
             Assert.That(streamed, Does.Contain("The model's answer."));
-            Assert.That(streamed, Does.Not.Contain("Usage: /approve"));
+            Assert.That(streamed, Does.Not.Contain(enginesAnswer));
         });
     }
 
-    /// <summary>The operator's /approve is still answered by the engine at once, and the model isn't asked.</summary>
-    [Test]
-    public async Task TheOperatorsCommand_IsAnsweredByTheEngine()
+    /// <summary>The operator's command is answered by the engine at once, and the model isn't asked.</summary>
+    [TestCase("/approve", "Usage: /approve")]
+    [TestCase("/help", "/help: lists what you can type")]
+    public async Task TheOperatorsCommand_IsAnsweredByTheEngine(string command, string enginesAnswer)
     {
-        var (asked, streamed) = await SendAsync("/approve", UsageTags.None);
+        var (asked, streamed) = await SendAsync(command, UsageTags.None);
 
         Assert.Multiple(() =>
         {
             Assert.That(asked, Is.False);
-            Assert.That(streamed, Does.Contain("Usage: /approve"));
+            Assert.That(streamed, Does.Contain(enginesAnswer));
         });
     }
 }

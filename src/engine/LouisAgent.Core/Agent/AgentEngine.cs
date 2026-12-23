@@ -397,9 +397,8 @@ public sealed class AgentEngine
         _skills.Reload.ReloadSkills(cancellationToken);
 
     /// <summary>
-    /// Handles commands typed by the user (never exposed to the model): /skills, /skills &lt;Name&gt;,
-    /// /approve &lt;Name&gt; &lt;Hash&gt;, /reject &lt;Name&gt;, /usage (<see cref="UserCommands"/>). Returns the
-    /// reply, or null when the input is not one of these commands.
+    /// Answers a command the user typed, one of <see cref="UserCommand"/>'s, without the model ever seeing it. A null
+    /// reply says the input is no command, but a message for the model.
     /// </summary>
     /// <param name="input">What the user typed.</param>
     /// <param name="sessionUsage">
@@ -408,10 +407,11 @@ public sealed class AgentEngine
     /// <param name="chat">
     /// The chat the command was typed in, which tells its model what /approve or /reject did.
     /// </param>
+    /// <param name="hostHelp">The host's own lines for the end of /help; null when it has nothing to add.</param>
     /// <param name="cancellationToken">Ends the wait for the skills' owner.</param>
     public Task<string?> HandleUserCommandAsync(string input, IReadOnlyList<UsageRecord>? sessionUsage = null,
-        Conversation? chat = null, CancellationToken cancellationToken = default) =>
-        _skills.Commands.HandleAsync(input, sessionUsage, chat, cancellationToken);
+        Conversation? chat = null, string? hostHelp = null, CancellationToken cancellationToken = default) =>
+        _skills.Commands.HandleAsync(input, sessionUsage, chat, hostHelp, cancellationToken);
 
     /// <summary>
     /// What the model is sent must be the same bytes on every machine. Text read from the skill files, and a

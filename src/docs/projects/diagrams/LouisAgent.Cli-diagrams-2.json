@@ -45,7 +45,7 @@
       {
         "step": "block",
         "block": "alt",
-        "label": "it\u0027s a command: /skills, /approve, /reject, /usage",
+        "label": "it\u0027s a command: /help, /skills, /approve, /reject, /usage",
         "steps": [
           {
             "step": "reply",

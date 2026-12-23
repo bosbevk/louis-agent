@@ -209,8 +209,8 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <rect class="seq-life" x="592.7" y="84" width="1.5" height="613" rx="0" />
       <rect class="seq-kind" x="45.7" y="216" width="37" height="20" rx="10" />
       <text class="mrq-code" x="64.2" y="230" text-anchor="middle">alt</text>
-      <text class="seq-tab" x="92.7" y="230.5" text-anchor="start">it's a command: /skills, /approve,</text>
-      <text class="seq-tab" x="92.7" y="245.5" text-anchor="start">/reject, /usage</text>
+      <text class="seq-tab" x="92.7" y="230.5" text-anchor="start">it's a command: /help, /skills,</text>
+      <text class="seq-tab" x="92.7" y="245.5" text-anchor="start">/approve, /reject, /usage</text>
       <path class="seq-divide" d="M31.7 361H637.4" />
       <rect class="seq-else" x="45.7" y="371" width="44" height="20" rx="10" />
       <text class="seq-else-word" x="67.7" y="385" text-anchor="middle">else</text>
