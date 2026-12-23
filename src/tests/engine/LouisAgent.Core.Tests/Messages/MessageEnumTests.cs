@@ -13,14 +13,14 @@ using LouisAgent.Abstractions.Testing.Messages;
 using LouisAgent.Core.Prompting.Messages;
 using LouisAgent.Core.Web.Abstractions.Messages;
 using LouisAgent.Core.Web.Messages;
+using DescriptionAttribute = System.ComponentModel.DescriptionAttribute;
 
 namespace LouisAgent.Core.Tests.Messages;
 
 /// <summary>
 /// Every message is an enum member whose [Description] is its template, with named holes (core's guide, *Messages and
-/// logging*). This checks every message enum in core, so a member added without text, or with a broken hole, fails
-/// here. The message enums are the enums of a <c>Messages</c> folder at any depth: an area's enum sits in its own
-/// area's <c>Messages</c> namespace, and the shared ones in core's.
+/// logging*). A member added without text, or with a broken hole, fails here, in a <c>Messages</c> folder at any depth
+/// and in any other enum that carries texts.
 /// </summary>
 public class MessageEnumTests
 {
@@ -38,6 +38,22 @@ public class MessageEnumTests
     /// <summary>Every enum of a <c>Messages</c> namespace in core.</summary>
     private static readonly Type[] MessageEnums =
         EngineTypes.Where(t => t.IsEnum && t.Namespace?.Split('.').Last() == "Messages").ToArray();
+
+    /// <summary>Every other enum with a text on a member, such as the commands, each with its line in /help.</summary>
+    private static readonly Type[] OtherEnumsWithTexts =
+        EngineTypes.Where(t => t.IsEnum && !MessageEnums.Contains(t))
+            .Where(t => t.GetFields().Any(field => field.IsDefined(typeof(DescriptionAttribute), inherit: false)))
+            .ToArray();
+
+    /// <summary>All of them, whose texts are held to the same rules.</summary>
+    private static readonly Type[] EnumsWithTexts = [.. MessageEnums, .. OtherEnumsWithTexts];
+
+    /// <summary>
+    /// Texts outside a <c>Messages</c> folder are only the ones we know of: a new one is added here on purpose.
+    /// </summary>
+    [Test]
+    public void TheOtherEnumsWithTexts_AreKnown() =>
+        Assert.That(OtherEnumsWithTexts.Select(t => t.Name), Is.EqualTo(new[] { "UserCommand" }));
 
     /// <summary>The message enums are the ones we know of: a new one is added here on purpose.</summary>
     [Test]
@@ -80,7 +96,7 @@ public class MessageEnumTests
     [Test]
     public void EveryMember_HasATemplate()
     {
-        var absent = MessageTemplates.FindAbsent(MessageEnums);
+        var absent = MessageTemplates.FindAbsent(EnumsWithTexts);
 
         string listed = string.Join("\n  ", absent);
         Assert.That(absent, Is.Empty, $"Give each a [Description]:\n  {listed}");
@@ -91,7 +107,7 @@ public class MessageEnumTests
     public void EveryTemplate_HasOnlyWellFormedNamedHoles()
     {
         // Every '{' or '}' must belong to a named hole ({Value}); no positional {0}, no stray or unclosed braces.
-        var malformed = MessageTemplates.FindMalformed(MessageEnums);
+        var malformed = MessageTemplates.FindMalformed(EnumsWithTexts);
 
         string listed = string.Join("\n  ", malformed);
         Assert.That(malformed, Is.Empty, $"Every brace belongs to a named hole:\n  {listed}");
@@ -108,7 +124,7 @@ public class MessageEnumTests
     /// </summary>
     [Test]
     public void EveryHolesRecord_MatchesItsTemplate() =>
-        Assert.That(MessageHoles.FindProblems(MessageEnums), Is.Empty);
+        Assert.That(MessageHoles.FindProblems(EnumsWithTexts), Is.Empty);
 
     /// <summary>
     /// The enums whose every member with holes names its record (ADR 0119); an enum joins when it is touched, and

@@ -239,7 +239,7 @@ turns on the row where the next words will come:
 
 It says `Thinking` while the model works, and names the tool that runs, or counts them: `Running 2 tools`. A call you
 said no to is never said to run. The sign comes only after 300 milliseconds, so a quick reply never flickers, and then it
-changes every 80. It turns only on a free row. When the model stops halfway through a line, that row has words on it, and
+changes about ten times a second. It turns only on a free row. When the model stops halfway through a line, that row has words on it, and
 nothing turns.
 
 Drawing the sign is the easy half. The hard half is its end. A timer draws each picture, on a thread of its own. If it

@@ -144,11 +144,18 @@ public class ConsoleChatTests
     {
         var chat = RunToItsEnd(typed is null ? new BrokenReader() : new StringReader(typed), hostStops);
 
+        // A stop is carried out on a thread of its own, which can hold the chat a moment longer on a busy machine.
+        Assert.That(() => IsStillHeld(chat), Is.False.After(5).Seconds.PollEvery(20).MilliSeconds,
+            "the console still holds the chat that ended");
+    }
+
+    /// <summary>Whether anything still holds this, once all that nobody holds is gone.</summary>
+    private static bool IsStillHeld(WeakReference held)
+    {
         GC.Collect();
         GC.WaitForPendingFinalizers();
         GC.Collect();
-
-        Assert.That(chat.IsAlive, Is.False, "the console still holds the chat that ended");
+        return held.IsAlive;
     }
 
     /// <summary>

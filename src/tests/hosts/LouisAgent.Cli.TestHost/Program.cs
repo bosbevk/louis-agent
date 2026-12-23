@@ -22,9 +22,17 @@ var look = new CliLook
     Address = "bench.example",
     Status =
     [
-        new CliStatus("Paying tool", "ok", CliStatusLevel.Good) { Note = "pays nothing for real" },
-        new CliStatus("Model", "scripted", CliStatusLevel.Warning) { Note = "answers by your last word" },
-        new CliStatus("Network", "off", CliStatusLevel.Bad)
+        new CliStatus("Paying tool", "ok")
+        {
+            Level = CliStatusLevel.Good,
+            Note = "pays nothing for real"
+        },
+        new CliStatus("Model", "scripted")
+        {
+            Level = CliStatusLevel.Warning,
+            Note = "answers by your last word"
+        },
+        new CliStatus("Network", "off") { Level = CliStatusLevel.Bad }
     ]
 };
 await builder.Build().RunCliAsync(args, [bench], KeywordModel.HowToUse, look);

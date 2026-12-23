@@ -26,6 +26,7 @@ internal sealed class ScreenLog : TextWriter
     /// <summary>Stderr as it was, for what comes once the way to the terminal is closed.</summary>
     private readonly TextWriter _before;
 
+    /// <summary>Sends the log to this screen, and to stderr as it was once the screen is closed.</summary>
     private ScreenLog(RichConsole console, TextWriter before)
     {
         _console = console;

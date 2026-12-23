@@ -16,6 +16,9 @@ namespace LouisAgent.Cli.Screens.Rich;
 /// </remarks>
 internal sealed class RichConsole : IDisposable
 {
+    /// <summary>How many line breaks the screen ends on right under a blank row.</summary>
+    public const int BreaksUnderBlankRow = 2;
+
     /// <summary>What a terminal calls a row from its first cell to its last, when it is told to blank one.</summary>
     private const int WholeRow = 2;
 
@@ -71,7 +74,7 @@ internal sealed class RichConsole : IDisposable
     /// <summary>The terminal shows any colour in 24 bits, so louis-agent's violet can be drawn as it is.</summary>
     public bool ShowsTrueColour { get; }
 
-    /// <summary>How many line breaks the screen ends on: none in the middle of a row, two under a blank one.</summary>
+    /// <summary>How many line breaks the screen ends on: none in the middle of a row.</summary>
     public int Breaks
     {
         get

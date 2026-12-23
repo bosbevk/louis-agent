@@ -38,6 +38,7 @@ internal sealed class WaitingLine : IAsyncDisposable
     /// <summary>How many pictures were drawn.</summary>
     private int _drawn;
 
+    /// <summary>Begins a wait that says these words, once it has gone on long enough to need them.</summary>
     private WaitingLine(RichConsole console, string words, TimeProvider clock)
     {
         _console = console;

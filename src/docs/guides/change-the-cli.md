@@ -143,7 +143,7 @@ var look = new CliLook
     Version = "1.0.0",
     Purpose = "Works out your sums.",
     Address = "sums.example",
-    Status = [new CliStatus("Calculator", "ok", CliStatusLevel.Good) { Note = "for your sums" }]
+    Status = [new CliStatus("Calculator", "ok") { Level = CliStatusLevel.Good, Note = "for your sums" }]
 };
 ```
 

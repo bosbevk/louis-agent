@@ -20,7 +20,8 @@ public class ScreenChoiceTests
         ["input from a file"] = Terminals.Rich with { IsInputTerminal = false },
         ["output to a file"] = Terminals.Rich with { IsOutputTerminal = false },
         ["a terminal without colour"] = Terminals.Rich with { ShowsColour = false },
-        ["NO_COLOR"] = Terminals.Rich with { IsColourRefused = true }
+        ["NO_COLOR"] = Terminals.Rich with { IsColourRefused = true },
+        ["nothing known"] = new TerminalFacts()
     };
 
     /// <summary>One thing that isn't so is enough for the plain screen.</summary>
@@ -30,6 +31,7 @@ public class ScreenChoiceTests
     [TestCase("output to a file", typeof(PlainScreen))]
     [TestCase("a terminal without colour", typeof(PlainScreen))]
     [TestCase("NO_COLOR", typeof(PlainScreen))]
+    [TestCase("nothing known", typeof(PlainScreen))]
     public void TheScreen_IsRich_OnlyWhereEverythingFits(string terminal, Type screen)
     {
         var output = Console.Out;

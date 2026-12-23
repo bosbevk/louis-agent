@@ -103,7 +103,7 @@ var look = new CliLook
     Version = "1.0.0",
     Purpose = "Works out your sums.",
     Address = "sums.example",
-    Status = [new CliStatus("Calculator", "ok", CliStatusLevel.Good) { Note = "for your sums" }]
+    Status = [new CliStatus("Calculator", "ok") { Level = CliStatusLevel.Good, Note = "for your sums" }]
 };
 await builder.Build().RunCliAsync(args, ["calculator"], opening, look);
 ```
@@ -271,9 +271,10 @@ you're waiting for:
 
 `Thinking` means the model is at work, and `Running RunTests` that this tool is. With more tools open at once it counts
 them, as in `Running 3 tools`. A call you said no to isn't counted, since it never runs. The sign comes only after a wait
-of 300 milliseconds, so a quick reply never shows one, and then it turns every 80. It never stands on a row that has
-something on it: when the model stops half way through a line, nothing turns until that line has ended. A name that's too
-long for the row is cut, and a character in it that doesn't show is written as its code.
+of 300 milliseconds, so a quick reply never shows one, and then it turns about ten times a second: each picture stands
+for at least 80 milliseconds. It never stands on a row that has something on it: when the model stops half way through a
+line, nothing turns until that line has ended. A name that's too long for the row is cut, and a character in it that
+doesn't show is written as its code.
 
 Nothing of it stays behind. The wait is over the moment the next piece of the reply arrives, whatever that is. The sign
 stops, its row is made blank, and what comes next starts on that same row. That holds before the first word, a tool's

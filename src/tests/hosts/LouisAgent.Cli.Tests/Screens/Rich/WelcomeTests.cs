@@ -36,9 +36,17 @@ public class WelcomeTests
         Address = "sums.example",
         Status =
         [
-            new CliStatus("Calculator", "ok", CliStatusLevel.Good) { Note = "for your sums" },
-            new CliStatus("Printer", "slow", CliStatusLevel.Warning) { Note = "check the paper" },
-            new CliStatus("Scanner", "off", CliStatusLevel.Bad)
+            new CliStatus("Calculator", "ok")
+            {
+                Level = CliStatusLevel.Good,
+                Note = "for your sums"
+            },
+            new CliStatus("Printer", "slow")
+            {
+                Level = CliStatusLevel.Warning,
+                Note = "check the paper"
+            },
+            new CliStatus("Scanner", "off") { Level = CliStatusLevel.Bad }
         ]
     };
 
@@ -87,11 +95,15 @@ public class WelcomeTests
 
     /// <summary>In plain text too, what a program leaves out has no row.</summary>
     [Test]
-    public void InPlainText_ANameAlone_StandsWithWhatItRunsOn() =>
-        Assert.That(ShowPlain(new CliLook { Name = "Sums" }), Is.EqualTo(new[]
+    public void InPlainText_ANameAlone_StandsWithWhatItRunsOn()
+    {
+        var look = new CliLook { Name = "Sums" };
+
+        Assert.That(ShowPlain(look), Is.EqualTo(new[]
         {
             "=== Sums ===", RunsOn, "framework.louis-agent.dev", Help, "", ""
         }));
+    }
 
     /// <summary>A program that gives no name gets louis-agent's, and one that gives no rows gets no table.</summary>
     [TestCase(null)]
@@ -135,7 +147,9 @@ public class WelcomeTests
     [TestCase("👍👍👍👍👍👍👍👍👍👍 ok", TestName = "In 20 cells: a name of emoji")]
     public void ALongName_GoesOnInsideItsBox(string name)
     {
-        string[] box = [.. ShowRich(new CliLook { Name = name }, width: 20).TakeWhile(row => !row.StartsWith("Type"))];
+        var look = new CliLook { Name = name };
+
+        string[] box = [.. ShowRich(look, width: 20).TakeWhile(row => !row.StartsWith("Type"))];
 
         // The name goes on up to the empty row where the purpose would be.
         var named = box.Skip(1).TakeWhile(row => row.Trim('│', ' ').Length > 0).ToArray();
@@ -157,7 +171,12 @@ public class WelcomeTests
     {
         // None of these letters is one of the help's, so each that shows is the table's.
         const string name = "カメラ前", word = "ßæøðþĸ", note = "👍本物です";
-        var look = new CliLook { Status = [new CliStatus(name, word, CliStatusLevel.Good) { Note = note }] };
+        var part = new CliStatus(name, word)
+        {
+            Level = CliStatusLevel.Good,
+            Note = note
+        };
+        var look = new CliLook { Status = [part] };
 
         string shown = string.Concat(ShowRich(look, width: width));
 
@@ -178,7 +197,12 @@ public class WelcomeTests
     public void ALevel_ColoursItsWordAlone(CliStatusLevel level, string word)
     {
         var output = new StringWriter();
-        var look = new CliLook { Status = [new CliStatus("Camera", "ok", level) { Note = "real" }] };
+        var part = new CliStatus("Camera", "ok")
+        {
+            Level = level,
+            Note = "real"
+        };
+        var look = new CliLook { Status = [part] };
 
         new RichScreen(new RichConsole(output, 200), new FakeTimeProvider()).ShowWelcome(look, opening: null);
 
@@ -233,13 +257,18 @@ public class WelcomeTests
     /// </summary>
     private static void ShowsInEveryPlace(string text, string shown)
     {
+        var part = new CliStatus(text, text)
+        {
+            Level = CliStatusLevel.Good,
+            Note = text
+        };
         var look = new CliLook
         {
             Name = text,
             Version = text,
             Purpose = text,
             Address = text,
-            Status = [new CliStatus(text, text, CliStatusLevel.Good) { Note = text }]
+            Status = [part]
         };
         string row = $"  {shown}   {shown}   {shown}";
 

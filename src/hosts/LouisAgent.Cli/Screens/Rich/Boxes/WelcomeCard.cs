@@ -75,9 +75,9 @@ internal sealed class WelcomeCard : IRenderable
     /// <summary>The card in the middle of the mark's height, with blank rows above and below the two.</summary>
     private Rows DrawBesideMark()
     {
-        var beside = new Grid();
-        beside.AddColumn(new GridColumn { Padding = new Padding(0, 0, Between, 0) });
-        beside.AddColumn(new GridColumn { Padding = new Padding(0, 0, 0, 0) });
+        var forMark = new GridColumn { Padding = new Padding(0, 0, Between, 0) };
+        var forCard = new GridColumn { Padding = new Padding(0, 0, 0, 0) };
+        var beside = new Grid().AddColumn(forMark).AddColumn(forCard);
         int above = (Mark.Rows - _rows.Count - Edges) / 2;
         beside.AddRow(_mark, new Rows([.. DrawBlank(above), DrawCard()]));
 

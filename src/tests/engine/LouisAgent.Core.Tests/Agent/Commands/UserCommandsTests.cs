@@ -26,8 +26,8 @@ public class UserCommandsTests
     {
         var owner = new StubHandler(_ => throw new HttpRequestException("Connection refused"));
         string copies = Path.Combine(Path.GetTempPath(), "no-copies-here");
-        var library = new RemoteSkillLibrary(new HttpClient(owner) { BaseAddress = new Uri("http://owner.test/") },
-            copies);
+        var http = new HttpClient(owner) { BaseAddress = new Uri("http://owner.test/") };
+        var library = new RemoteSkillLibrary(http, copies);
         return new UserCommands(() => library, new SkillDecisions(() => library), () => null);
     }
 

@@ -9,9 +9,9 @@ using LouisAgent.Abstractions.Messages;
 namespace LouisAgent.Core.Messages;
 
 /// <summary>
-/// Text people read: /usage, the usage line, the replies to a typed command, CLI help, comms log headings. Each
-/// member is named for what happened, and its [Description] is the text, with named holes filled by
-/// MessageText.Format from the record its [Holes] names (src/docs/CLAUDE.md, *Messages and logging*).
+/// Text people read: the replies to a typed command, what became of a draft, and the usage line under an answer.
+/// Each member is named for what happened, and its [Description] is the text, with named holes filled by
+/// MessageText.Format from the record its [Holes] names (core's guide, *Messages and logging*).
 /// </summary>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0009-message-text-as-enum-templates.md">ADR 0009: message text as enum templates</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0119-declare-name-then-pass.md">ADR 0119: named types, declared, then passed</seealso>

@@ -193,7 +193,7 @@ internal sealed class RichScreen(
         // The blank lines before the first word go above the name, as one. What the first line starts with stays.
         int blank = text.Length - text.TrimStart(' ', '\t', '\r', '\n').Length;
         int start = text[..blank].LastIndexOf('\n') + 1;
-        while (start > 0 && console.Breaks < 2) BreakLine();
+        while (start > 0 && console.Breaks < RichConsole.BreaksUnderBlankRow) BreakLine();
         if (blank == text.Length) return;
 
         if (console.Breaks == 0) BreakLine();

@@ -6,9 +6,11 @@ namespace LouisAgent.Cli.Looks;
 /// </summary>
 /// <param name="Name">The part, such as <c>Camera</c>.</param>
 /// <param name="Word">How it is doing, such as <c>ok</c>.</param>
-/// <param name="Level">Whether that is good or bad.</param>
-public sealed record CliStatus(string Name, string Word, CliStatusLevel Level = CliStatusLevel.Neutral)
+public sealed record CliStatus(string Name, string Word)
 {
+    /// <summary>Whether that is good or bad. Left out, the word has no colour.</summary>
+    public CliStatusLevel Level { get; init; } = CliStatusLevel.Neutral;
+
     /// <summary>What more there is to say about it, after the word.</summary>
     public string? Note { get; init; }
 }

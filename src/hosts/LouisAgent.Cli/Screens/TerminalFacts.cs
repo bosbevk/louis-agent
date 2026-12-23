@@ -2,35 +2,38 @@ using LouisAgent.Cli.Screens.Rich;
 
 namespace LouisAgent.Cli.Screens;
 
-/// <summary>What there is to know about the terminal before a screen is picked for it.</summary>
+/// <summary>
+/// What there is to know about the terminal before a screen is picked for it. A fact nobody gives is a no, and with
+/// none given the chat is plain.
+/// </summary>
 internal sealed record TerminalFacts
 {
     /// <summary>A chat is about to open, and not a single prompt, whose reply a script may read.</summary>
-    public required bool IsChat { get; init; }
+    public bool IsChat { get; init; }
 
     /// <summary>The person's lines come from a keyboard, and not from a file or another program.</summary>
-    public required bool IsInputTerminal { get; init; }
+    public bool IsInputTerminal { get; init; }
 
     /// <summary>What is written shows on a terminal, and doesn't go to a file or another program.</summary>
-    public required bool IsOutputTerminal { get; init; }
+    public bool IsOutputTerminal { get; init; }
 
     /// <summary>The log shows on a terminal too, and doesn't go to a file or another program.</summary>
-    public required bool IsErrorTerminal { get; init; }
+    public bool IsErrorTerminal { get; init; }
 
     /// <summary>The terminal shows colour.</summary>
-    public required bool ShowsColour { get; init; }
+    public bool ShowsColour { get; init; }
 
     /// <summary>The terminal shows any colour in 24 bits, not only the sixteen it has shades of its own for.</summary>
-    public required bool ShowsTrueColour { get; init; }
+    public bool ShowsTrueColour { get; init; }
 
     /// <summary>The person asked every program for no colour.</summary>
-    public required bool IsColourRefused { get; init; }
+    public bool IsColourRefused { get; init; }
 
     /// <summary>
     /// The terminal reads what is written in the encoding .NET sets, as a Windows console does. Anywhere else .NET can
     /// change only what it writes itself, and the terminal would show the wrong letters.
     /// </summary>
-    public required bool TakesEncoding { get; init; }
+    public bool TakesEncoding { get; init; }
 
     /// <summary>The rich chat fits here: someone sits at a terminal with colour, and wants it.</summary>
     public bool FitsRichChat => IsChat && IsInputTerminal && IsOutputTerminal && ShowsColour && !IsColourRefused;

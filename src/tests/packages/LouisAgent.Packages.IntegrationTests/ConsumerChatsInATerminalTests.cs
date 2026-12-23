@@ -126,7 +126,11 @@ public class ConsumerChatsInATerminalTests
                 Name = "Outside",
                 Status =
                 [
-                    new CliStatus("Camera", "ok", CliStatusLevel.Good) { Note = "real" },
+                    new CliStatus("Camera", "ok")
+                    {
+                        Level = CliStatusLevel.Good,
+                        Note = "real"
+                    },
                     new CliStatus("Horn", "off")
                 ]
             };

@@ -41,13 +41,22 @@ public class RichReplyTests
     private static readonly Dictionary<string, Action<IChatScreen, string>> Places = new()
     {
         ["ShowWelcome(CliLook, String): the name"] = (screen, text) =>
-            ShowWelcome(screen, new CliLook { Name = text }),
+        {
+            var named = new CliLook { Name = text };
+            ShowWelcome(screen, named);
+        },
         ["ShowWelcome(CliLook, String): what a row is about"] = (screen, text) =>
             ShowWelcome(screen, Row(new CliStatus(text, "ok"))),
         ["ShowWelcome(CliLook, String): a row's word"] = (screen, text) =>
-            ShowWelcome(screen, Row(new CliStatus("Camera", text, CliStatusLevel.Good))),
+        {
+            var coloured = new CliStatus("Camera", text) { Level = CliStatusLevel.Good };
+            ShowWelcome(screen, Row(coloured));
+        },
         ["ShowWelcome(CliLook, String): a row's note"] = (screen, text) =>
-            ShowWelcome(screen, Row(new CliStatus("Camera", "ok") { Note = text })),
+        {
+            var noted = new CliStatus("Camera", "ok") { Note = text };
+            ShowWelcome(screen, Row(noted));
+        },
         ["ShowWelcome(CliLook, String): the opening"] = (screen, text) => ShowWelcome(screen, new CliLook(), text),
         ["ShowPromptOpening(String)"] = (screen, text) => screen.ShowPromptOpening(text),
         [$"{Waiting}: the tool's name"] = (screen, text) => screen.ShowWaiting([text]),

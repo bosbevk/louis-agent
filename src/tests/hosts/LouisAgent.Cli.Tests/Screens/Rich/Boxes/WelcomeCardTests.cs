@@ -62,8 +62,15 @@ public class WelcomeCardTests
     [TestCase(null, null)]
     [TestCase("", "")]
     [TestCase("  \n", "0.1.0")]
-    public void WithNoName_TheCardIsLouisAgentsOwn(string? name, string? version) =>
-        Assert.That(string.Join('\n', Show(new CliLook { Name = name, Version = version }, 80)), Is.EqualTo("""
+    public void WithNoName_TheCardIsLouisAgentsOwn(string? name, string? version)
+    {
+        var look = new CliLook
+        {
+            Name = name,
+            Version = version
+        };
+
+        Assert.That(string.Join('\n', Show(look, 80)), Is.EqualTo("""
 
 
              ▄▄████▄▄
@@ -75,6 +82,7 @@ public class WelcomeCardTests
 
 
             """));
+    }
 
     /// <summary>
     /// The edges and the program's address are in the chat's colour, the program's words in the terminal's own, and
@@ -225,9 +233,19 @@ public class WelcomeCardTests
             $"Sums 1.0.0{new string(' ', 49)}", purpose, wide);
         yield return Case(Sums with { Version = null, Address = null }, "the name alone on its row",
             $"Sums{new string(' ', 55)}", purpose, wide);
-        yield return Case(new CliLook { Name = "Sums" }, "the name alone",
+
+        var nameAlone = new CliLook { Name = "Sums" };
+        yield return Case(nameAlone, "the name alone",
             $"Sums{new string(' ', 49)}", new string(' ', 53), narrow);
-        yield return Case(new CliLook { Name = "Sums", Version = " ", Purpose = "\n", Address = "" }, "only spaces",
+
+        var onlySpaces = new CliLook
+        {
+            Name = "Sums",
+            Version = " ",
+            Purpose = "\n",
+            Address = ""
+        };
+        yield return Case(onlySpaces, "only spaces",
             $"Sums{new string(' ', 49)}", new string(' ', 53), narrow);
     }
 

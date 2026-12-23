@@ -24,6 +24,7 @@ internal sealed class ConsoleMode : IDisposable
     /// <summary>The mode it was in; none when there is no console to ask.</summary>
     private readonly uint? _before;
 
+    /// <summary>Asks for the mode, where there is a console to ask.</summary>
     private ConsoleMode()
     {
         if (!OperatingSystem.IsWindows()) return;

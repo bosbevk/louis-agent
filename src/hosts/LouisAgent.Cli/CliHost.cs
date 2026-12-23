@@ -23,27 +23,30 @@ public static class CliHost
 {
     /// <summary>
     /// Answers the prompt you gave and stops, or opens a chat if you gave none, with every toolset the host can load.
-    /// It starts the host the builder made, then stops and disposes it, even when the chat fails.
+    /// Every line you type, an answer to a question about a call too, is read through <see cref="Console.In"/> as it is
+    /// when you call this, so a reader of your own, put there with <see cref="Console.SetIn"/> first, gets each one.
     /// </summary>
-    /// <param name="host">The host the builder made.</param>
+    /// <param name="host">
+    /// The host the builder made. This starts it, then stops and disposes it, even when the chat fails.
+    /// </param>
     /// <param name="args">The program's arguments; the first is the prompt to answer, when there is one.</param>
-    /// <remarks>
-    /// Every line you type is read through <see cref="Console.In"/> as it is when you call this. So a reader of your
-    /// own, put there with <see cref="Console.SetIn"/> first, gets each one, an answer to a question about a call too.
-    /// </remarks>
     public static Task RunCliAsync(this IHost host, string[] args) =>
         RunOnTerminalAsync(host, args, TerminalFacts.Read(FindPrompt(args) is null),
             (context, screen, input) => new ConsoleChat(context.Engine, screen, input));
 
     /// <summary>
-    /// The same chat with only the toolsets you name: an empty list is no toolset, never every one. A toolset this host
-    /// doesn't know or can't use throws before anything reaches the model.
+    /// The same chat with only the toolsets you name. Every line you type, an answer to a question about a call too, is
+    /// read through <see cref="Console.In"/> as it is when you call this, so a reader of your own, put there with
+    /// <see cref="Console.SetIn"/> first, gets each one.
     /// </summary>
-    /// <param name="host">The host the builder made.</param>
+    /// <param name="host">
+    /// The host the builder made. This starts it, then stops and disposes it, even when the chat fails.
+    /// </param>
     /// <param name="args">The program's arguments; the first is the prompt to answer, when there is one.</param>
     /// <param name="toolsets">
-    /// The toolsets by name; one marked with a <c>?</c> is left out when this host can't use it. Beside them the model
-    /// has only the clock, and the tool that reads its identity's own skills when it has any to read on demand.
+    /// The toolsets by name: an empty list is no toolset, never every one, and one marked with a <c>?</c> is left out
+    /// when this host can't use it. Beside them the model has only the clock, and the tool that reads its identity's
+    /// own skills when it has any to read on demand.
     /// </param>
     /// <param name="opening">
     /// What your program says before the first question, or on stderr for a single prompt. Its line breaks stay, and
@@ -53,11 +56,9 @@ public static class CliHost
     /// What a chat opens with: a card that says who your program is, and a table of what is working. A single prompt
     /// shows none of it, and without one the chat opens as louis-agent.
     /// </param>
-    /// <remarks>
-    /// Every line you type is read through <see cref="Console.In"/> as it is when you call this. So a reader of your
-    /// own, put there with <see cref="Console.SetIn"/> first, gets each one, an answer to a question about a call too.
-    /// </remarks>
-    /// <exception cref="ToolsetException">A toolset is unknown, or can't be used on this host; it says why.</exception>
+    /// <exception cref="ToolsetException">
+    /// A toolset is unknown, or can't be used on this host; it says why, before anything reaches the model.
+    /// </exception>
     public static Task RunCliAsync(this IHost host, string[] args, IReadOnlyList<string> toolsets,
         string? opening = null, CliLook? look = null) =>
         RunCliAsync(host, args, toolsets, opening, look, TerminalFacts.Read(FindPrompt(args) is null));

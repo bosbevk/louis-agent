@@ -19,10 +19,10 @@ internal static class StatusTable
     /// <summary>A row for each part of the program, with only its word in a colour.</summary>
     public static IRenderable Draw(IReadOnlyList<CliStatus> parts)
     {
-        var table = new Grid();
-        table.AddColumn(new GridColumn { Padding = AroundFirst });
-        table.AddColumn(new GridColumn { Padding = AfterSecond });
-        table.AddColumn(new GridColumn());
+        var names = new GridColumn { Padding = AroundFirst };
+        var words = new GridColumn { Padding = AfterSecond };
+        var notes = new GridColumn();
+        var table = new Grid().AddColumn(names).AddColumn(words).AddColumn(notes);
 
         foreach (var part in parts)
         {
