@@ -77,7 +77,8 @@ public partial class ShowroomFacesTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(faces, Has.Count.EqualTo(9), "seven families, two with their italics");
+            Assert.That(faces.Where(face => face.Contains("/fonts/showroom/")), Has.Exactly(9).Items,
+                "seven families, two with their italics");
             Assert.That(files.Where(file => !File.Exists(file)), Is.Empty);
             Assert.That(files.Where(file => !File.Exists(Path.Combine(Path.GetDirectoryName(file)!, "OFL.txt"))),
                 Is.Empty, "each beside its licence");

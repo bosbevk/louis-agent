@@ -40,23 +40,29 @@ build and test, and are never handed out: an app ships the CSS the build made, n
 
 ## Loaded by the web pages
 
-The pages fetch these from a CDN at run time, so no copy is in the repo.
+The pages fetch these from Google Fonts at run time, so no copy is in the repo.
 
 | What | Licence | Where |
 |---|---|---|
-| Fonts: Montserrat, JetBrains Mono, IBM Plex Mono, VT323, Geist, Geist Mono | [SIL OFL 1.1](https://openfontlicense.org) | Google Fonts, linked from the pages' CSS |
+| Fonts: IBM Plex Mono, VT323 (the code-review app alone) | [SIL OFL 1.1](https://openfontlicense.org) | Google Fonts, linked from the app's `index.html` |
+| Fonts: Geist, Geist Mono (the card pages of `src/tools/LouisAgent.FilmExport`, drawn on our own machine) | [SIL OFL 1.1](https://openfontlicense.org) | Google Fonts, linked from those pages |
 
 ## Copied into the code
 
-A few pieces of someone else's work are kept in the repo. The scripts and styles in `LouisAgent.Web` are served by
-the apps that use them and go into its package.
+A few pieces of someone else's work are kept in the repo. The scripts, styles and fonts in `LouisAgent.Web` are served
+by the apps that use them and go into its package. Geist, Geist Mono and Google Sans were taken from Google Fonts on
+2026-12-24, only the parts with the Latin letters, the extended Latin ones and the signs file trees are drawn with. Each
+font's folder holds its licence.
 
 | What | Licence | Where |
 |---|---|---|
 | Bootstrap 5.3.3, its styles and its script bundle (every web app) | [MIT](https://github.com/twbs/bootstrap/blob/v5.3.3/LICENSE) · The Bootstrap Authors, 2011-2024 | `src/web/LouisAgent.Web/wwwroot/lib/bootstrap/` |
 | Popper 2.11.8, inside Bootstrap's script bundle | [MIT](https://github.com/floating-ui/floating-ui/blob/v2.11.8/LICENSE.md) · Federico Zivolo, 2019 | `src/web/LouisAgent.Web/wwwroot/lib/bootstrap/` |
 | highlight.js 11.11.2 (the review web app, the starter and louis-agent.dev) | [BSD-3-Clause](https://github.com/highlightjs/highlight.js/blob/11.11.2/LICENSE) · Ivan Sagalaev, 2006 | `src/web/LouisAgent.Web/wwwroot/lib/highlight/` |
-| Tabler Icons: the path data of the icons the docs' diagrams draw on their cards (CL60.1) and a page draws as its line icons (F134.1) | [MIT](src/web/LouisAgent.Diagrams.Engine/Icons/LICENSE-tabler-icons.txt) · Paweł Kuna | `src/web/LouisAgent.Diagrams/Icons/IconPaths.cs` |
+| Geist and Geist Mono, the fonts every site's words and code are set in | [SIL OFL 1.1](src/web/LouisAgent.Web/wwwroot/fonts/geist/OFL.txt) · Copyright 2024 The Geist Project Authors ([geist-font](https://github.com/vercel/geist-font)) | `src/web/LouisAgent.Web/wwwroot/fonts/geist/`, `.../fonts/geist-mono/` |
+| Google Sans, the sign-in button's font | [SIL OFL 1.1](src/web/LouisAgent.Web/wwwroot/fonts/google-sans/OFL.txt) · Copyright 2025 The Google Sans Project Authors ([googlesans](https://github.com/googlefonts/googlesans)) | `src/web/LouisAgent.Web/wwwroot/fonts/google-sans/` |
+| Bodoni Moda, Cormorant Garamond, Gloock, Hanken Grotesk, Josefin Sans, Jost and Lora, the showroom's faces | SIL OFL 1.1 · each family's authors, named in its `OFL.txt` | `src/web/LouisAgent.Web/wwwroot/fonts/showroom/` |
+| Tabler Icons: the path data of the icons the docs' diagrams draw on their cards and a page draws as its line icons | [MIT](src/web/LouisAgent.Diagrams.Engine/Icons/LICENSE-tabler-icons.txt) · Paweł Kuna | `src/web/LouisAgent.Diagrams.Engine/Icons/IconPaths.cs` |
 
 ## Container images
 

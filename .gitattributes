@@ -22,3 +22,6 @@ src/tests/engine/LouisAgent.Core.Tests/Audit/Records/format-4.fixture/** -text
 # The scripts and styles carried from other projects are held by their fingerprints, so git never changes their line
 # endings, on any system.
 src/web/LouisAgent.Web/wwwroot/lib/** -text
+
+# A web font is compressed bytes: git never reads it as text.
+*.woff2 binary
