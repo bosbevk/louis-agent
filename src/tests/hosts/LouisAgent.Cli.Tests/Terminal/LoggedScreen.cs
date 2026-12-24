@@ -1,5 +1,7 @@
 using LouisAgent.Cli.Screens.Rich;
 using LouisAgent.Cli.Screens.Rich.Live;
+using LouisAgent.Cli.Screens.Rich.Typing;
+using LouisAgent.Cli.Tests.Terminal.Keys;
 using Microsoft.Extensions.Time.Testing;
 
 namespace LouisAgent.Cli.Tests.Terminal;
@@ -24,14 +26,18 @@ internal sealed class LoggedScreen : IDisposable
     /// <param name="clock">Times what turns while the person waits; with none, time stands still.</param>
     /// <param name="isTypedOn">The person types on it, so its last rows are drawn again and again.</param>
     /// <param name="height">How many rows the window has.</param>
-    public LoggedScreen(int width = 80, TimeProvider? clock = null, bool isTypedOn = false, int height = 24)
+    /// <param name="keys">What they press, for a chat that reads the keys itself; none where it doesn't.</param>
+    public LoggedScreen(int width = 80, TimeProvider? clock = null, bool isTypedOn = false, int height = 24,
+        FakeKeys? keys = null)
     {
-        Terminal = new FakeTerminal(width, erasesRows: clock is not null, movesCursor: isTypedOn);
+        Terminal = new FakeTerminal(width, erasesRows: clock is not null, movesCursor: isTypedOn || keys is not null);
         Console.SetError(_stderr);
         Stream = Console.Error;
+        var time = clock ?? new FakeTimeProvider();
         Way = new RichConsole(Terminal, width, height: height);
-        Screen = new RichScreen(Way, clock ?? new FakeTimeProvider(), terminal: null, keys: null,
-            ScreenLog.Open(Way, Stream));
+        if (keys is not null) Lines = new KeyboardLines(TextReader.Null, keys.OpenKeyboard());
+        Screen = new RichScreen(Way, time, terminal: null, keys: null, ScreenLog.Open(Way, Stream),
+            Lines?.Open(Way, time));
     }
 
     /// <summary>What the person looks at.</summary>
@@ -42,6 +48,9 @@ internal sealed class LoggedScreen : IDisposable
 
     /// <summary>What the chat is shown on.</summary>
     public RichScreen Screen { get; }
+
+    /// <summary>Where the lines they type come from; none in a chat that doesn't read the keys itself.</summary>
+    public KeyboardLines? Lines { get; }
 
     /// <summary>The stderr the screen found when it opened.</summary>
     public TextWriter Stream { get; }

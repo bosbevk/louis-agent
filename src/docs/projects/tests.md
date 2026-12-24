@@ -453,8 +453,8 @@ What the chat writes is pinned to the letter. `TranscriptTests`, in `Replies/`, 
 single prompt and compares everything on stdout and stderr, leaving out core's own log lines, so code can move inside
 the chat without changing a character of what you read. `ConsoleUseTests`, in `Rules/`, reads the chat's source and
 fails when a file outside `Screens/` names the console for anything but the input or Ctrl+C. It lists, too, each file
-that touches the console and what it may touch there, and holds that `EarlyKeys` alone reads keys and that nothing else
-goes past the program's own reader.
+that touches the console and what it may touch there, and holds that `Keyboard` alone reads keys, that `KeyboardLines`
+alone puts a reader in, and that nothing else goes past the program's own reader.
 `GreyTextTests`, in `Screens/`, holds that the plain screen's grey is put back even when a write fails, and that
 `NO_COLOR` takes the grey away.
 
@@ -473,14 +473,24 @@ that no other word is lost at any width. `MarkTests`, in `Brand/`, holds the mar
 colour of each, and `FrameworkVersionTests`, in `Looks/`, the version the card names. Those that swap the test run's own
 console run alone.
 
-`EarlyKeysTests`, in `Screens/Rich/Live/`, holds that a question is answered only by what is typed after it stood on the
+`EarlyKeysTests`, in `Screens/Rich/Typing/`, holds that a question is answered only by what is typed after it stood on the
 screen. It types on `FakeKeyboard`, in `Terminal/`, whose early keys and lines come from one place, as a real keyboard's
 do. The keyboard and `FakeTerminal` share one list of moments, each with the rows that stood on the screen then. So a test
 can hold not only what happened but in which order, and a key thrown away before the box was whole fails it.
 
-Beside it stand the three that hold the log while the chat in colour is open. `ScreenLogTests` logs from another thread
+A program with `ChatLines()` has the chat read the keys itself, and those tests press them on `FakeKeys`, in
+`Terminal/Keys/`. It gives a key to whoever waits for one, and a test can wait until all of them were taken and the next is
+asked for, so none sleeps. `KeyboardLinesTests` holds that a line comes whole at Enter, first to the program's own reader,
+and that a read can be ended without losing a key. `ReaderMembersTests`, beside it, holds that every other way to read a
+reader still works. `EarlyKeysTests` has these keys too, one of them taken before the question and handed over after it.
+`ChatLinesPartTests`, in `Hosting/`, holds that the part puts the chat's reader in while the program is composed, once, and
+never in front of a reader the program put there. In that wrong order it holds that the log warns, once, and that `Console.In`
+as a program finds it is still seen to be .NET's own.
+
+In `Screens/Rich/Live/` stand the three that hold the log while the chat in colour is open. `ScreenLogTests` logs from another thread
 while a person reads a question, types a message or watches an answer come in, and holds that the line waits for a row of
-its own and that whoever logs never waits for the person. It leaves the meeting of two threads to no luck: a log call is
+its own and that whoever logs never waits for the person. Where the chat reads the keys itself, it holds that the line
+comes above a half-typed message at once. It leaves the meeting of two threads to no luck: a log call is
 started from inside a write, and the write ends only once that thread is seen waiting. `LogRowsTests` holds that no log
 message can start a row like the chat's or drive the terminal, and that a terminal that's gone breaks no log call.
 `HeldLogTests` holds how much may wait, and that what found no room is counted. The first two work on `LoggedScreen`, in
@@ -494,8 +504,8 @@ nothing of it is left before a question, or after a stop, an error or the end, a
 never ends the chat. `WaitingLogTests` holds that a log message and a tool's own report stand whole beside it, and has
 a timer, a log, a reply and a closing screen come from four threads at once, three hundred times.
 
-Two in `Screens/Rich/LastRow/` hold the line a person types, as it is drawn under everything else on the screen. The chat
-doesn't show one yet, so they draw it themselves. `TypedRowsTests` holds that a line written above it leaves it whole,
+Two in `Screens/Rich/LastRow/` hold the line a person types, as it is drawn under everything else on the screen. They
+draw it themselves, with no keys. `TypedRowsTests` holds that a line written above it leaves it whole,
 with the cursor where it was, in windows from 3 to 20 cells wide. `PacedRowsTests` holds that a long paste isn't drawn
 for each letter, and that whatever comes next still finds the newest text there. Its clock stands still until it's moved.
 

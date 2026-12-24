@@ -6,6 +6,7 @@ using LouisAgent.Cli.Messages.Holes.Screen;
 using LouisAgent.Cli.Screens.Plain;
 using LouisAgent.Cli.Screens.Rich.Boxes;
 using LouisAgent.Cli.Screens.Rich.Live;
+using LouisAgent.Cli.Screens.Rich.Typing;
 using LouisAgent.Cli.Text;
 using Spectre.Console;
 
@@ -20,12 +21,16 @@ namespace LouisAgent.Cli.Screens.Rich;
 /// <param name="terminal">Puts back what was set on the terminal for this screen; a test may have nothing set.</param>
 /// <param name="keys">What was typed before a question: at the keyboard, unless a test hands its own.</param>
 /// <param name="log">Has stderr while this screen is open; none where stderr goes to a file or a program.</param>
+/// <param name="typing">
+/// What the person types, key by key; none in a program that didn't ask for that, where the terminal shows it.
+/// </param>
 internal sealed class RichScreen(
     RichConsole console,
     TimeProvider clock,
     IDisposable? terminal = null,
     EarlyKeys? keys = null,
-    ScreenLog? log = null) : IChatScreen
+    ScreenLog? log = null,
+    ChatTyping? typing = null) : IChatScreen
 {
     /// <summary>
     /// Held while the screen closes, so when the end of the chat and Ctrl+C come together, neither lets the program end
@@ -34,7 +39,7 @@ internal sealed class RichScreen(
     private readonly Lock _closing = new();
 
     /// <summary>What a person typed before they could read a question.</summary>
-    private readonly EarlyKeys _keys = keys ?? EarlyKeys.OfKeyboard();
+    private readonly EarlyKeys _keys = keys ?? Keyboard.FindEarlyKeys();
 
     /// <summary>The terminal has been given back.</summary>
     private bool _isClosed;
@@ -75,11 +80,13 @@ internal sealed class RichScreen(
     /// <inheritdoc/>
     public void AskForMessage()
     {
+        string prompt = MessageText.Format(CliUserText.YouPrompt);
         HoldLog();
-        Write(MessageText.Format(CliUserText.YouPrompt), ScreenColours.Accent);
+        Write(prompt, ScreenColours.Accent);
         // What the person types is echoed in whatever colour is on, so none is.
         Write("", ScreenColours.Plain);
         _isAsking = true;
+        typing?.ExpectMessage(prompt, ScreenColours.Accent);
     }
 
     /// <inheritdoc/>
@@ -138,11 +145,16 @@ internal sealed class RichScreen(
         // Before the box, or a log line could come between it and the line they answer on.
         HoldLog();
         console.Draw(QuestionBox.DrawCall(call));
-        Write(QuestionBox.OfferAnswers(call.Name, console.Width), ScreenColours.Plain);
+        string answers = QuestionBox.OfferAnswers(call.Name, console.Width);
+        Write(answers, ScreenColours.Plain);
         _isAsking = true;
         // Only now is there anything to answer, and the next thing that happens is the reading of their line.
-        _keys.ThrowAway();
+        if (typing is null) _keys.ThrowAway();
+        else typing.ExpectAnswer(answers, ScreenColours.Plain);
     }
+
+    /// <inheritdoc/>
+    public void EndRead() => typing?.EndRead();
 
     /// <inheritdoc/>
     public void ShowNotice(ChatNotice kind, string text)
@@ -163,6 +175,7 @@ internal sealed class RichScreen(
             if (_isClosed) return;
             _isClosed = true;
             _waiting?.Stop();
+            typing?.Dispose();
 
             try
             {

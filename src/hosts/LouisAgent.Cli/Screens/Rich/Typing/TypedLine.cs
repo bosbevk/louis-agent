@@ -11,6 +11,14 @@ internal sealed class TypedLine
     /// <summary>The signs a word ends at, the same as when Windows itself reads a line.</summary>
     private const string Signs = @"\+!:=/.<>;|&";
 
+    /// <summary>The character of Ctrl+D, which ends the input on an empty line.</summary>
+    private const char CtrlD = '\u0004';
+
+    /// <summary>
+    /// The character of Ctrl+Z. It only gets here on Windows, since anywhere else the shell takes the key.
+    /// </summary>
+    private const char CtrlZ = '\u001A';
+
     /// <summary>The first half of an emoji whose second half is still to come.</summary>
     private char? _firstHalf;
 
@@ -19,6 +27,9 @@ internal sealed class TypedLine
 
     /// <summary>What they had typed when they first pressed Up.</summary>
     private string _draft = string.Empty;
+
+    /// <summary>Ctrl+Z was just pressed on an empty line, so an Enter right after it ends the input.</summary>
+    private bool _endsAtEnter;
 
     /// <summary>
     /// The messages Up and Down bring back, where this line is kept too once it is finished. The answer to a question
@@ -35,9 +46,16 @@ internal sealed class TypedLine
     /// <summary>Enter was pressed, so the text is what they say.</summary>
     public bool IsFinished { get; private set; }
 
+    /// <summary>
+    /// They said that no line comes any more, with Ctrl+D on an empty line or with Ctrl+Z and Enter on one.
+    /// </summary>
+    public bool IsEndOfInput { get; private set; }
+
     /// <summary>Does what the key asks. One that means nothing here changes nothing.</summary>
     public void Press(ConsoleKeyInfo key)
     {
+        bool endsAtEnter = _endsAtEnter;
+        _endsAtEnter = false;
         // The character says what was typed, since a pasted one comes with whatever key the terminal made up for it.
         if (key.KeyChar is '\t' || !char.IsControl(key.KeyChar))
         {
@@ -47,6 +65,7 @@ internal sealed class TypedLine
 
         _firstHalf = null;
         Edit(key);
+        IsEndOfInput |= IsFinished && endsAtEnter;
     }
 
     /// <summary>
@@ -73,6 +92,12 @@ internal sealed class TypedLine
             // A pasted line break or escape can come as another key with that character.
             case { Key: ConsoleKey.Enter } or { KeyChar: '\r' or '\n' }:
                 Finish();
+                break;
+            case { KeyChar: CtrlD } when Text.Length is 0:
+                IsEndOfInput = IsFinished = true;
+                break;
+            case { KeyChar: CtrlZ }:
+                _endsAtEnter = Text.Length is 0;
                 break;
             case { Key: ConsoleKey.Escape } or { KeyChar: '\e' }:
                 Replace(string.Empty);

@@ -368,6 +368,33 @@ public class TypedLineTests
         });
     }
 
+    /// <summary>
+    /// Ctrl+D on an empty line says that no line comes any more, and so does Ctrl+Z with Enter right after it. Anywhere
+    /// else neither does anything.
+    /// </summary>
+    [TestCase("\u0004", true, true, TestName = "End: Ctrl+D")]
+    [TestCase("a\b\u0004", true, true, TestName = "End: Ctrl+D on a line that is empty again")]
+    [TestCase("a\u0004", false, false, TestName = "End: not Ctrl+D after a letter")]
+    [TestCase("\u001A\r", true, true, TestName = "End: Ctrl+Z and Enter")]
+    [TestCase("\u001A", false, false, TestName = "End: not Ctrl+Z alone")]
+    [TestCase("a\u001A\r", true, false, TestName = "End: not Ctrl+Z after a letter")]
+    [TestCase("\u001Aa\b\r", true, false, TestName = "End: not Ctrl+Z with keys before the Enter")]
+    [TestCase("\r", true, false, TestName = "End: not Enter alone")]
+    public void TheInputEnds_OnlyFromAnEmptyLine(string typed, bool isFinished, bool isEnd)
+    {
+        var line = new TypedLine();
+
+        foreach (char character in typed)
+            line.Press(new ConsoleKeyInfo(character, character is '\b' ? ConsoleKey.Backspace : default, shift: false,
+                alt: false, control: character is '\u0004' or '\u001A'));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(line.IsFinished, Is.EqualTo(isFinished));
+            Assert.That(line.IsEndOfInput, Is.EqualTo(isEnd));
+        });
+    }
+
     /// <summary>Types the message and sends it.</summary>
     private static void Send(LineHistory history, string message)
     {

@@ -1,4 +1,6 @@
 using System.Text;
+using LouisAgent.Cli.Screens.Rich.Typing;
+using LouisAgent.Cli.Tests.Terminal.Keys;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Hosting.Builder;
 using LouisAgent.Core.Llm.Providers;
@@ -41,6 +43,20 @@ internal sealed class TerminalProgram(params string[] typed)
     /// <summary>Its <c>Agent:ConsoleLog</c>; with none it sets nothing.</summary>
     public string? ConsoleLog { get; init; }
 
+    /// <summary>
+    /// Has the chat read the keys itself, from a keyboard of the test's; none in a program that doesn't ask for that.
+    /// It stands in for the one the part puts in, which reads the real keyboard.
+    /// </summary>
+    public FakeKeys? Keys { get; init; }
+
+    /// <summary>The reader the program puts in front of the input once its host is composed.</summary>
+    public Func<TextReader, TextReader> OwnReader { get; init; } = input => input;
+
+    /// <summary>
+    /// The program names the real part, and only after its own reader is in, which is the wrong way round.
+    /// </summary>
+    public bool NamesThePartTooLate { get; init; }
+
     /// <summary>All that was written, stdout and stderr together, in the order it came.</summary>
     public string Screen => _screen.ToString();
 
@@ -63,7 +79,10 @@ internal sealed class TerminalProgram(params string[] typed)
             Console.SetIn(new StringReader(string.Concat(typed.Select(line => $"{line}\n"))));
             Console.SetOut(new CopyingWriter(_output, _screen));
             Console.SetError(new CopyingWriter(_errors, _screen));
-            await run(Compose(folder));
+            if (NamesThePartTooLate) Console.SetIn(OwnReader(Console.In));
+            var host = Compose(folder);
+            if (!NamesThePartTooLate) Console.SetIn(OwnReader(Console.In));
+            await run(host);
         }
         finally
         {
@@ -97,10 +116,22 @@ internal sealed class TerminalProgram(params string[] typed)
         if (ConsoleLog is not null) settings["Agent:ConsoleLog"] = ConsoleLog;
         var builder = Host.CreateApplicationBuilder(bare);
         builder.Configuration.AddInMemoryCollection(settings);
-        builder.AddLouisAgent(agent => agent.Provider(new ScriptedProvider(Model)).Console()
-            .Audit(InMemoryAuditSink.Shared).AddCatalog(TestTools.Catalog));
+        builder.AddLouisAgent(agent =>
+        {
+            agent.Provider(new ScriptedProvider(Model)).Console()
+                .Audit(InMemoryAuditSink.Shared).AddCatalog(TestTools.Catalog);
+            if (NamesThePartTooLate) agent.ChatLines();
+        });
         builder.Services.AddHostedService(_ => _steps);
+        if (Keys is not null) PutIn(new KeyboardLines(Console.In, Keys.OpenKeyboard()), builder.Services);
         return builder.Build();
+    }
+
+    /// <summary>Does what the part does as a program is composed, with this reader.</summary>
+    private static void PutIn(KeyboardLines lines, IServiceCollection services)
+    {
+        Console.SetIn(lines);
+        services.AddSingleton(lines);
     }
 
     /// <summary>The model's one answer.</summary>

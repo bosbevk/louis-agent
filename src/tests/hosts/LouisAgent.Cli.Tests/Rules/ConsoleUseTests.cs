@@ -23,18 +23,22 @@ public class ConsoleUseTests
         ["Screens/Plain/PlainScreen.cs"] = ["Error", "Out"],
         ["Screens/Rich/TerminalSettings.cs"] = ["OutputEncoding"],
         ["Screens/Rich/Live/ScreenLog.cs"] = ["SetError"],
-        [EarlyKeys] = ["KeyAvailable", "ReadKey"]
+        ["Screens/Rich/Typing/KeyboardLines.cs"] = ["In", "SetIn"],
+        [Keyboard] = ["KeyAvailable", "ReadKey"]
     };
 
-    /// <summary>The one file that takes keys from the keyboard, and only to throw them away.</summary>
-    private const string EarlyKeys = "Screens/Rich/Live/EarlyKeys.cs";
+    /// <summary>
+    /// The one file that takes keys from the keyboard: to throw early ones away, and to hand each other one to the line
+    /// that a program's reader is given.
+    /// </summary>
+    private const string Keyboard = "Screens/Rich/Typing/Keyboard.cs";
 
     /// <summary>
     /// What would read the keyboard around the reader a program put in front, or make .NET throw that reader away.
     /// </summary>
     private static readonly string[] PastTheReader = ["InputEncoding", "OpenStandardInput"];
 
-    /// <summary>What takes a key around that reader, which only the keys typed too early may be.</summary>
+    /// <summary>What takes a key from the keyboard, which one file alone may do.</summary>
     private static readonly string[] TakesAKey = ["ReadKey", "KeyAvailable"];
 
     /// <summary>Outside <c>Screens/</c>, no file names another member of the console, or imports its members.</summary>
@@ -80,38 +84,65 @@ public class ConsoleUseTests
 
     /// <summary>
     /// Every line a person types comes through the program's own reader, since no file reads past it. One takes keys
-    /// from the keyboard, those typed before a question stood there.
+    /// from the keyboard, so there is one place to look for what became of a key.
     /// </summary>
     [Test]
     public void NothingReadsTheConsole_PastTheProgramsReader() => Assert.Multiple(() =>
     {
         Assert.That(FilesNaming(PastTheReader), Is.Empty);
-        Assert.That(FilesNaming(TakesAKey), Is.EqualTo(new[] { EarlyKeys }));
+        Assert.That(FilesNaming(TakesAKey), Is.EqualTo(new[] { Keyboard }));
     });
+
+    /// <summary>
+    /// A message may name the console to a person, as a comment may. The code after either is still read.
+    /// </summary>
+    [Test]
+    public void OnlyComments_AndTheWordsOfAMessage_AreNoCode()
+    {
+        string[] lines =
+        [
+            "    // Console.One",
+            "    [Description(\"\"\"",
+            "    Call Console.Two.",
+            "    \"\"\")]",
+            "    Console.Three();"
+        ];
+
+        Assert.That(CodeOf(lines).SelectMany(MembersNamed), Is.EqualTo(new[] { "Three" }));
+    }
 
     /// <summary>The files with one of these words in their code.</summary>
     private static IEnumerable<string> FilesNaming(string[] words) =>
         ReadCode().Where(file => file.Lines.Any(line => words.Any(line.Contains))).Select(file => file.Name);
 
-    /// <summary>Every file of the chat with its lines of code, comments left out.</summary>
+    /// <summary>The lines of code, without the comments and the words of a message.</summary>
+    private static IEnumerable<string> CodeOf(IEnumerable<string> lines)
+    {
+        bool isMessage = false;
+        foreach (string line in lines.Select(line => line.Trim()))
+        {
+            bool isEnd = line.StartsWith("\"\"\")]", StringComparison.Ordinal);
+            isMessage = line.StartsWith("[Description(\"\"\"", StringComparison.Ordinal) || (isMessage && !isEnd);
+            if (!isMessage && !line.StartsWith("//", StringComparison.Ordinal)) yield return line;
+        }
+    }
+
+    /// <summary>Every file of the chat with its lines of code.</summary>
     private static IEnumerable<(string Name, string[] Lines)> ReadCode()
     {
         string chat = Path.Combine(TestPaths.RepoRoot, "src", "hosts", "LouisAgent.Cli");
         return Directory.EnumerateFiles(chat, "*.cs", SearchOption.AllDirectories)
             .Select(file => (Name: Path.GetRelativePath(chat, file).Replace('\\', '/'), Path: file))
             .Where(file => !IsBuilt(file.Name))
-            .Select(file => (file.Name, File.ReadAllLines(file.Path).Select(line => line.Trim())
-                .Where(line => !line.StartsWith("//", StringComparison.Ordinal)).ToArray()));
+            .Select(file => (file.Name, CodeOf(File.ReadAllLines(file.Path)).ToArray()));
     }
 
     /// <summary>A file the build made, not one of ours.</summary>
     private static bool IsBuilt(string file) =>
         file.StartsWith("bin/", StringComparison.Ordinal) || file.StartsWith("obj/", StringComparison.Ordinal);
 
-    /// <summary>A line of code, comments aside, imports the console or names a member that isn't allowed.</summary>
-    private static bool TouchesTheConsole(IEnumerable<string> lines) => lines
-        .Select(line => line.Trim())
-        .Where(line => !line.StartsWith("//", StringComparison.Ordinal))
+    /// <summary>A line of code imports the console or names a member that isn't allowed.</summary>
+    private static bool TouchesTheConsole(IEnumerable<string> lines) => CodeOf(lines)
         .Any(line => line.StartsWith("using static System.Console", StringComparison.Ordinal)
                      || MembersNamed(line).Except(Allowed).Any());
 

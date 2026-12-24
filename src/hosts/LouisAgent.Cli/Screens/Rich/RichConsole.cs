@@ -184,6 +184,23 @@ internal sealed class RichConsole : IDisposable
     }
 
     /// <summary>
+    /// Has the person type right after the words the chat has just asked with, so what comes from now on goes above
+    /// them. It says no when those words don't stand on a row that is still open.
+    /// </summary>
+    /// <param name="asked">Those words, with nothing typed yet.</param>
+    public bool TryTypeAfter(TypedRows asked)
+    {
+        lock (_lock)
+        {
+            if (_isClosed || _breaks > 0) return false;
+            _last.TakeOver(asked);
+            // The row they stand on is the last one's now, and the one above it had ended.
+            _breaks = 1;
+            return true;
+        }
+    }
+
+    /// <summary>
     /// Keeps the line a person is typing for whatever draws it next, which can be a log message or the line's own end.
     /// It says no where no such line stands yet.
     /// </summary>

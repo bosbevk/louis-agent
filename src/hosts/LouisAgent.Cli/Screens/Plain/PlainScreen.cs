@@ -75,6 +75,11 @@ internal sealed class PlainScreen(TextWriter? output = null, GreyText? grey = nu
     /// <inheritdoc/>
     public void ShowQuestion(AskToRunHoles call) => _output.Write(MessageText.Format(CliUserText.AskToRun, call));
 
+    /// <summary>.NET reads the lines of a plain chat, and nothing but a key ends that.</summary>
+    public void EndRead()
+    {
+    }
+
     /// <inheritdoc/>
     public void ShowNotice(ChatNotice kind, string text) =>
         // A command's reply stands apart, between blank lines; the chat's other words bring their own.

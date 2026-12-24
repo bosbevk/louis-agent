@@ -26,13 +26,15 @@ public class OneWayInTests
     }
 
     /// <summary>
-    /// The package shows a program the host and the look a program gives it, and no other type, so what the chat is made
-    /// of, its words too, can change without breaking a program built on it.
+    /// The package shows a program the host, the part it can name on the builder and the look it gives, and no other
+    /// type, so what the chat is made of, its words too, can change without breaking a program built on it.
     /// </summary>
     [Test]
-    public void ThePackage_ShowsAProgramTheHostAndItsLookAlone() =>
-        Assert.That(typeof(CliHost).Assembly.GetExportedTypes(),
-            Is.EquivalentTo(new[] { typeof(CliHost), typeof(CliLook), typeof(CliStatus), typeof(CliStatusLevel) }));
+    public void ThePackage_ShowsAProgramTheHostItsPartAndItsLookAlone() =>
+        Assert.That(typeof(CliHost).Assembly.GetExportedTypes(), Is.EquivalentTo(new[]
+        {
+            typeof(CliHost), typeof(ChatLinesPart), typeof(CliLook), typeof(CliStatus), typeof(CliStatusLevel)
+        }));
 
     /// <summary>A method's name and its parameters, a question mark after one a caller may leave out.</summary>
     private static string Describe(MethodInfo method)

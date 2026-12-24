@@ -1,9 +1,10 @@
 using LouisAgent.Cli.Screens;
 using LouisAgent.Cli.Screens.Plain;
 using LouisAgent.Cli.Screens.Rich;
-using LouisAgent.Cli.Screens.Rich.Live;
+using LouisAgent.Cli.Screens.Rich.Typing;
 using LouisAgent.Cli.Tests.Paying;
 using LouisAgent.Cli.Tests.Terminal;
+using LouisAgent.Cli.Tests.Terminal.Keys;
 using LouisAgent.Cli.Tests.Terminal.Time;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Time.Testing;
@@ -15,6 +16,7 @@ namespace LouisAgent.Cli.Tests.Replies;
 /// On Windows a Ctrl+C at a question ends the read first, and the chat hears of the key just after. So no line may be
 /// a stop that is still on its way, or the real end of the input.
 /// </summary>
+[NonParallelizable]
 public class StopAtAQuestionTests
 {
     /// <summary>What the model says whenever it calls nothing.</summary>
@@ -56,6 +58,56 @@ public class StopAtAQuestionTests
             Assert.That(rows.Count(row => row.StartsWith("not run, Pay amount=")), Is.EqualTo(2));
             Assert.That(rows, Does.Contain(Done), "hello has its own reply, on a screen still open");
             Assert.That(person.LinesRead, Is.EqualTo(lines.Length), "the chat went on to exit");
+        });
+    }
+
+    /// <summary>
+    /// Where the chat reads the keys itself, no key of the terminal's ends the read, so the stop does. Nothing is paid,
+    /// also not for a y that was typed by then or for a stop that came while the question was drawn.
+    /// </summary>
+    [TestCase(false, TestName = "The stop ends the read: with a y typed")]
+    [TestCase(true, TestName = "The stop ends the read: as the question is drawn")]
+    public async Task WhereTheChatReadsTheKeys_AStop_EndsTheRead(bool isAsItIsDrawn)
+    {
+        using var keys = new FakeKeys();
+        using var opened = new LoggedScreen(keys: keys);
+        ConsoleChat? chat = null;
+        var tools = new PayTools();
+        var goesOn = new List<bool>();
+        void Press() => LoggedScreen.OnAnotherThread(() => goesOn.Add(chat!.OnCtrlC()));
+        opened.Terminal.Writing += () =>
+        {
+            // The call is in its box by now, and the line they answer on isn't there yet.
+            if (isAsItIsDrawn && goesOn.Count == 0 && opened.Terminal.UnknownCodes.Count == 0
+                && opened.Terminal.ReadRows().Any(row => row.Contains("Run Pay"))) Press();
+        };
+        var person = new NoticedReader(opened.Lines!);
+        chat = new ConsoleChat(Engine(tools, Pays(5), Says(Done)), opened.Screen, person);
+
+        var running = Task.Run(() => chat.RunAsync()).WaitAsync(Patience);
+        await person.WaitForReadAsync();
+        keys.Press("pay\r");
+        await person.WaitForReadAsync();
+        if (!isAsItIsDrawn)
+        {
+            keys.Press("y");
+            keys.WaitUntilAsked();
+            Press();
+        }
+
+        // The stop reaches the question on a thread of its own, so what is typed waits for the read at You.
+        await person.WaitForReadAsync();
+        keys.Press("hello\rexit\r");
+        await running;
+
+        string[] rows = [.. opened.Terminal.ReadRows().Select(row => row.Trim())];
+        Assert.Multiple(() =>
+        {
+            Assert.That(goesOn, Is.EqualTo(new[] { true }), "the program goes on");
+            Assert.That(rows.Count(row => row == "[stopped]"), Is.EqualTo(1));
+            Assert.That(tools.Paid, Is.Empty);
+            Assert.That(rows, Does.Contain("You: hello"), "not a key of the next message is lost");
+            Assert.That(rows, Does.Contain(Done));
         });
     }
 
@@ -182,6 +234,23 @@ public class StopAtAQuestionTests
 
         /// <inheritdoc/>
         public void Dispose() => IsPutBack = true;
+    }
+
+    /// <summary>A program's reader that tells the test as each read begins, by which time the chat has asked.</summary>
+    private sealed class NoticedReader(TextReader input) : TextReader
+    {
+        /// <summary>The reads that began and that the test hasn't waited for yet.</summary>
+        private readonly SemaphoreSlim _begun = new(0);
+
+        /// <summary>Waits for the next read, and fails the test when none comes.</summary>
+        public async Task WaitForReadAsync() => Assert.That(await _begun.WaitAsync(Patience), Is.True, "nobody reads");
+
+        /// <inheritdoc/>
+        public override string? ReadLine()
+        {
+            _begun.Release();
+            return input.ReadLine();
+        }
     }
 
     /// <summary>Someone who gives these lines, a null for a read without one, and none after the last.</summary>

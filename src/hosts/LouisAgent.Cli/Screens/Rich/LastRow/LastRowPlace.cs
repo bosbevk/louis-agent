@@ -38,6 +38,18 @@ internal sealed class LastRowPlace(TerminalOutput terminal)
     }
 
     /// <summary>
+    /// Takes over what the chat has just written itself, as if it had been drawn here, so it can be taken away and
+    /// drawn again.
+    /// </summary>
+    /// <param name="row">How it would be drawn, with the same words.</param>
+    public void TakeOver(ILastRow row)
+    {
+        // A drawing leaves the last cell of a row free, and the terminal, which broke these words, uses it.
+        _rowsAbove = row.Draw(terminal.Width + 1, terminal.Height)?.RowsAbove ?? 0;
+        Row = row;
+    }
+
+    /// <summary>
     /// Keeps this for the next drawing, whoever asks for that. What stands here on the screen stays as it is till then.
     /// </summary>
     public void Keep(ILastRow row) => Row = row;

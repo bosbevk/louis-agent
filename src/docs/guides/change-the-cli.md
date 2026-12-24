@@ -220,9 +220,9 @@ gets, and `null` ends the input.
    to `Screens/IChatScreen`, and draw it in both screens. A method that takes text also goes in `RichReplyTests`'
    `Places` list, which fails until it is there.
 4. **In the colour screen, write only through `RichConsole`.** Its `Write` takes text and a style, and its `Draw` takes
-   a Spectre drawing. It is the one holder of Spectre's console, so never call that console yourself. Before you put
-   text from outside in a drawing, write its hidden characters as codes, or Spectre measures it wrong. A new part of
-   Spectre goes on the list in `SpectreMembersTests`.
+   a Spectre drawing. `TerminalOutput`, behind it, is the one holder of Spectre's console, so never call that console
+   yourself. Before you put text from outside in a drawing, write its hidden characters as codes, or Spectre measures it
+   wrong. A new part of Spectre goes on the list in `SpectreMembersTests`.
 5. **Only `Screens/` writes to the console.** `ConsoleUseTests` fails when another file does.
 6. **Put every word you print in `Messages/CliUserText`**, with its template in `[Description]`, never as a string in
    the code ([ADR 0009](../adr/0009-message-text-as-enum-templates.md)).
@@ -274,9 +274,10 @@ same screen. Keep the question on a line of its own too, as the end of `TurnPrin
 holds both for the plain chat, and `RichAttackTests` for the colour one.
 
 **In colour, only what is typed after it answers it.** `RichScreen.ShowQuestion` draws the box and the answer line, and
-then `Screens/Rich/Live/EarlyKeys` throws away every key that waits, Enter too. Only after that is your program's reader
-asked for a line. Keep that order, and keep `EarlyKeys` the only file that reads keys. `EarlyKeysTests` holds the order,
-and `ConsoleUseTests` the one file. The plain screen throws nothing away, so an early `y` can still answer there.
+then `Screens/Rich/Typing/EarlyKeys` throws away every key that waits, Enter too. Only after that is your program's
+reader asked for a line. Keep that order, and keep `Screens/Rich/Typing/Keyboard.cs` the only file that reads keys.
+`EarlyKeysTests` holds the order, and `ConsoleUseTests` the one file. The plain screen throws nothing away, so an early
+`y` can still answer there.
 
 **All the answers count, or none.** `ConsoleAsk.AskEachAsync` asks every question first. Only when each has its answer
 does `ConsoleChat.StreamToConsoleAsync` hand them to the engine. So never record an answer as it is typed: after a stop
@@ -321,9 +322,9 @@ the terminal is put back, its encoding too. `ScreenChoiceTests`, in `Screens/`, 
 
 `WelcomeTests`, in `Screens/Rich/`, holds what a chat opens with on both screens, so run it when you change the look.
 `CellRowsTests`, in `Screens/Rich/Boxes/`, holds that a text cut into rows loses no letter, and `QuestionBoxTests`,
-beside it, that a call reads back whole from its box. `EarlyKeysTests`, in `Screens/Rich/Live/`, holds that only what is
-typed after a question answers it. Three more there hold the log: `ScreenLogTests` when a line may show, `LogRowsTests`
-what it looks like, and `HeldLogTests` how much may wait. `OneWayInTests` holds what the package shows a program, so a
+beside it, that a call reads back whole from its box. `EarlyKeysTests`, in `Screens/Rich/Typing/`, holds that only what
+is typed after a question answers it. Three in `Screens/Rich/Live/` hold the log: `ScreenLogTests` when a line may
+show, `LogRowsTests` what it looks like, and `HeldLogTests` how much may wait. `OneWayInTests` holds what the package shows a program, so a
 new public type or argument changes it too.
 
 The sign that turns while you wait has three tests in `Screens/Rich/Live/Waiting/`. `WaitingLineTests` holds when it
