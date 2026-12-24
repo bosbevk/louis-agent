@@ -1,0 +1,8 @@
+/* A blue CV on white paper, independent of the colour of the site around it. */
+.paper-sheet:has(> #top .profile) {
+    --web-cv-paper: #fff;
+    --web-cv-ink: #13233b;
+    --web-cv-blue: #2049d9;
+    --web-cv-wash: #eff3ff;
+    --web-cv-line: #c7d3f5;
+}

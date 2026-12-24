@@ -1,0 +1,121 @@
+/* Only the CV has a profile in the opening band of its paper sheet. The editor keeps the site's form colours. */
+.paper-sheet:has(> #top .profile) {
+    counter-reset: cv-section;
+
+    .band:not(#top) {
+        counter-increment: cv-section;
+
+        .topic::before {
+            content: counter(cv-section, decimal-leading-zero) "  /  ";
+            white-space: pre;
+        }
+    }
+
+    .topic, .panel-topic {
+        text-transform: uppercase;
+        letter-spacing: .055em;
+        line-height: 1.4;
+        color: var(--web-cv-blue);
+    }
+
+    #top .topic {
+        padding-bottom: 1em;
+        border-bottom: 1px solid var(--web-cv-blue);
+    }
+
+    #experience .place {
+        order: -1;
+        font-weight: 700;
+        font-size: 1.25em;
+        color: var(--web-cv-ink);
+    }
+
+    #experience h3, .profile-note, .fact b { color: var(--web-cv-blue); }
+
+    #now .panel {
+        background: var(--web-cv-wash);
+        border: 0;
+        border-top: .22em solid var(--web-cv-blue);
+        border-radius: 0;
+    }
+
+    @media screen {
+        --bs-body-bg: var(--web-cv-paper);
+        --bs-body-color: var(--web-cv-ink);
+        --bs-emphasis-color: var(--web-cv-ink);
+        --bs-secondary-color: var(--web-cv-ink);
+        --bs-tertiary-color: var(--web-cv-ink);
+        --bs-border-color: var(--web-cv-line);
+        --bs-link-color: var(--web-cv-blue);
+        --web-pane-ink: var(--web-cv-ink);
+        --web-pane-text: var(--web-cv-ink);
+        --web-pane-quiet-text: var(--web-cv-ink);
+        --web-pane-faint-text: var(--web-cv-blue);
+        --web-pane-link: var(--web-cv-blue);
+        --web-pane-line: var(--web-cv-line);
+        --web-ok: var(--web-cv-blue);
+        overflow-wrap: anywhere;
+        color: var(--bs-body-color);
+        background: var(--bs-body-bg);
+
+        .band {
+            max-width: 68rem;
+            padding-block: clamp(1.5rem, 4vw, 3.25rem) 1rem;
+            gap: 1.1rem;
+        }
+
+        .band h2 {
+            max-width: none;
+            font-size: clamp(1.65rem, 4vw, 2.6rem);
+            letter-spacing: -.025em;
+            line-height: 1.14;
+        }
+
+        .profile-words h1 { font-size: clamp(2.75rem, 7vw, 5rem); }
+        .profile-words { gap: .85rem; }
+        .profile-note { font-family: inherit; font-size: 1rem; }
+        .summary { max-width: 75ch; font-size: 1.1rem; line-height: 1.5; }
+        .profile-actions { margin-top: 0; }
+        .profile-photo { border-radius: 0; }
+        .panel, .facts {
+            background: var(--web-cv-wash);
+            border-radius: 0;
+            border-color: var(--web-cv-line);
+            box-shadow: none;
+            backdrop-filter: none;
+        }
+
+        .fact { padding: clamp(.7rem, 2vw, 1.25rem); }
+        .fact b { font-size: clamp(1.25rem, 3vw, 1.7rem); }
+        .panel h3 { font-size: 1.32rem; }
+        .panel p, .timeline-words ul { font-size: 1rem; }
+        .screen-link, .panel a { color: var(--web-cv-blue); }
+        #experience h3 { font-size: 1rem; }
+        .when { color: var(--web-cv-ink); }
+        .band-note { border-top: 1px solid var(--web-cv-blue); padding-top: 1rem; }
+    }
+
+    @media print {
+        #experience, #skills {
+            break-before: page;
+            margin-top: 0;
+            padding-top: 0;
+            border-top: 0;
+        }
+
+        .band { gap: 2mm; margin-top: 3mm; padding-top: 2mm; }
+        #top { margin-top: 0; padding-top: 0; }
+        .profile { row-gap: 3mm; }
+        .profile-words { gap: 2mm; }
+        .profile-paper, .panel, .fact { padding: 2mm; }
+        #also .tiles { grid-template-columns: 2fr 1fr; }
+        #also .panel:first-child { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2mm; }
+        #also h3 { grid-column: 1 / -1; }
+        .panel p, .summary, .timeline-words { line-height: 1.35; }
+        .timeline-entry { gap: 3mm; padding-block: 2mm; }
+        #education .timeline-entry { padding-block: 1mm; }
+        .tag-list { gap: .7mm; }
+        .tag { padding: .25mm 1mm; }
+        .tiles { gap: 2mm; }
+    }
+}

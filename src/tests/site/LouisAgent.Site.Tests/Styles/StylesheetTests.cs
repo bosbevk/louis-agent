@@ -2,7 +2,7 @@ namespace LouisAgent.Site.Tests.Styles;
 
 /// <summary>
 /// The framework's site's stylesheet is Sass: <c>app.scss</c> lists the framework's rules and the three themes, so it
-/// keeps no copy, and of the site's own only the landing's street. What's checked is what the build
+/// keeps no copy. The site adds its landing street and CV. What's checked is what the build
 /// really made.
 /// </summary>
 public class StylesheetTests
@@ -11,11 +11,11 @@ public class StylesheetTests
     private static readonly SassStylesheet Css = SassStylesheet.Of("LouisAgent.Site");
 
     /// <summary>
-    /// The site decides no look of its own but its street, and every other look is the theme's: it lists one
-    /// partial of its own, the street behind the landing's hero, and no component of it has a sheet beside it.
+    /// The site adds only the street behind the landing's hero and the CV's colours and layout. No component has
+    /// a sheet beside it.
     /// </summary>
     [Test]
-    public void TheSite_HasNoStylesOfItsOwn_ButTheStreet()
+    public void TheSite_HasOnlyTheStreetAndTheCvOfItsOwn()
     {
         string site = Path.Combine(TestPaths.RepoRoot, "src/site/LouisAgent.Site");
         var sheets = Directory.EnumerateFiles(site, "*.scss", SearchOption.AllDirectories)
@@ -26,9 +26,30 @@ public class StylesheetTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(Css.Forwards(), Is.EqualTo(new[] { "landing/street" }));
-            Assert.That(sheets.Order(), Is.EqualTo(new[] { "Styles/app.scss", "Styles/landing/_street.scss" }));
+            Assert.That(Css.Forwards(), Is.EqualTo(new[] { "landing/street", "settings/tokens", "layout/cv" }));
+            Assert.That(sheets.Order(), Is.EqualTo(new[]
+            {
+                "Styles/app.scss", "Styles/landing/_street.scss",
+                "Styles/layout/_cv.scss", "Styles/settings/_tokens.scss"
+            }));
         });
+    }
+
+    /// <summary>The CV defines its colours on its own sheet, leaving other pages to their theme.</summary>
+    [TestCase("paper")]
+    [TestCase("ink")]
+    [TestCase("blue")]
+    [TestCase("wash")]
+    [TestCase("line")]
+    public void TheCvColour_IsDefinedOnlyOnTheSheetWithTheProfile(string colour)
+    {
+        string[] rules = Css.Read().Split('}')
+            .Where(rule => rule.Contains($"--web-cv-{colour}:", StringComparison.Ordinal))
+            .ToArray();
+
+        Assert.That(rules, Has.Length.EqualTo(1));
+        string selector = rules[0].Split('{')[0].Split("*/", StringSplitOptions.None)[^1].Trim();
+        Assert.That(selector, Is.EqualTo(".paper-sheet:has(> #top .profile)"));
     }
 
     /// <summary>
