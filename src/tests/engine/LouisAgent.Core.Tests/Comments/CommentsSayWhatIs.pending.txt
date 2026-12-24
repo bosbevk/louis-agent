@@ -770,7 +770,6 @@ src/tests/web/LouisAgent.Web.Testing/Styles/StaticWebAssetsManifest.cs
 src/tests/web/LouisAgent.Web.Testing/Styles/StylesheetUrl.cs
 src/tests/web/LouisAgent.Web.Testing/Styles/ThemeSheet.cs
 src/tests/web/LouisAgent.Web.Tests/Api/AgentApiHeaderTests.cs
-src/tests/web/LouisAgent.Web.Tests/Api/AgentApiStreamPacedTests.cs
 src/tests/web/LouisAgent.Web.Tests/Api/SessionBodiesJsonTests.cs
 src/tests/web/LouisAgent.Web.Tests/Chats/Asks/BudgetAskWatchTests.cs
 src/tests/web/LouisAgent.Web.Tests/Chats/Asks/ChatRunnerAskTests.cs

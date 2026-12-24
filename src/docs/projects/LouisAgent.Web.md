@@ -3,7 +3,7 @@
 > **Kind:** Razor library (`net11.0`, runs in the browser) · **Path:** `src/web/LouisAgent.Web/` ·
 > **References:** LouisAgent.Abstractions, LouisAgent.Choices, LouisAgent.SessionStream, LouisAgent.Api.Contracts,
 > LouisAgent.Diagrams and LouisAgent.Diagrams.Engine; Markdig, Net.Codecrete.QrCodeGenerator,
-> Microsoft.AspNetCore.Components.Web and .WebAssembly · **Used by:** every site: LouisAgent.Site,
+> Microsoft.AspNetCore.Components.Web · **Used by:** every site: LouisAgent.Site,
 > LouisAgent.SiteFramework, LouisAgent.CodeReview and LouisAgent.Starter, and Puls on its packages; the web libraries
 > beside it (accounts, evals, places, docs, framework, themes); and the packs' own views under `packs/web/`
 > **Also shows:** `component`, `sequence`

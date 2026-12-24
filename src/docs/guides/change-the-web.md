@@ -80,8 +80,8 @@ of ours. A script holds no words for the person. It names the problem, and `Chat
 ## Add an API call
 
 `Api/AgentApi.cs` is the only code that calls the API. A call every site makes is a method there, built on
-`GetAsync<T>`, `PostAsync` or `StreamLinesAsync` rather than a new `HttpClient` call. A call only one part makes is an
-extension method beside what uses it, as the git pack's views have `AgentApiGit`.
+`GetAsync<T>`, `PostAsync` or, for a turn's events, `StreamPostAsync`, rather than a new `HttpClient` call. A call only
+one part makes is an extension method beside what uses it, as the git pack's views have `AgentApiGit`.
 
 A reply that isn't JSON comes back as the same error as a failed call, so a page shows it. A failed call throws
 `AgentApiException`, and `ChatRunner` turns that into the site's words.
