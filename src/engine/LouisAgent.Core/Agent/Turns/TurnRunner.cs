@@ -1,5 +1,6 @@
 using LouisAgent.Core.Agent.Approvals;
 using LouisAgent.Core.Agent.Approvals.Answers;
+using LouisAgent.Core.Agent.Approvals.Questions;
 using LouisAgent.Core.Agent.Audit.Authority;
 using LouisAgent.Core.Agent.Audit.Decisions;
 using LouisAgent.Core.Delegation;
@@ -36,7 +37,7 @@ namespace LouisAgent.Core.Agent.Turns;
 /// The provider's way with a chat resumed on moved tools: what its saved turns send, and each of its requests.
 /// </param>
 /// <param name="approvals">
-/// The host's rule for which tools run, are asked about first or are refused; none runs every tool.
+/// The host's rule for which tools run, are asked about first or every time, or are refused; none runs every tool.
 /// </param>
 /// <param name="turns">
 /// The turn's limits: the answer's length, room for a sizeable file in one tool call, larger ones written in chunks;
@@ -121,6 +122,8 @@ internal sealed class TurnRunner(
         try
         {
             ChatOptions chatOptions = Begin(conversation, opening);
+            // The list the turn opens with, which decides the questions that go without the mark.
+            AITool[] gated = [.. chatOptions.Tools ?? []];
             // The loop's final request puts back these tools, the conversation's, never the engine's live list.
             using var tools = TurnTools.Begin(conversation.Tools ?? [], conversation,
                 TurnAuthority.Of(agentName, approvals, conversation.Answers.Given.Fresh));
@@ -131,12 +134,12 @@ internal sealed class TurnRunner(
 
             // Each request for approval is on the record before the chat keeps it, so one the record can't take
             // stops the turn with the request never kept or shown.
-            await _decisions.AskedAsync(response.Messages.SelectMany(message => message.Contents), cancellationToken);
+            List<AIContent> contents = [.. response.Messages.SelectMany(message => message.Contents)];
+            await RecordAskedAsync(contents, gated, cancellationToken);
 
             // Includes assistant tool-call and tool-result messages so follow-up turns keep their context.
             conversation.AddRange(response.Messages);
-            if (ShownReport.In([.. response.Messages.SelectMany(message => message.Contents)]) is not { } report)
-                return response.Text;
+            if (ShownReport.In(contents) is not { } report) return response.Text;
 
             conversation.Add(new ChatMessage(ChatRole.Assistant, report));
             return response.Text + report;
@@ -176,6 +179,8 @@ internal sealed class TurnRunner(
     {
         using var span = TurnSpans.Start(agentName);
         ChatOptions turnOptions = Begin(conversation, opening());
+        // The list the turn opens with, which decides the questions that go without the mark.
+        AITool[] gated = [.. turnOptions.Tools ?? []];
         ChatOptions chatOptions = turnOptions;
         using var tools = TurnTools.Begin(conversation.Tools ?? [], conversation,
             TurnAuthority.Of(agentName, approvals, conversation.Answers.Given.Fresh));
@@ -189,7 +194,7 @@ internal sealed class TurnRunner(
             await using var stream = chatClient
                 .GetStreamingResponseAsync(ToolLoopHistory.From(conversation.Messages), chatOptions, cancellationToken)
                 .GetAsyncEnumerator(cancellationToken);
-            while (await NextAsync(stream, span, tools, cancellationToken))
+            while (await NextAsync(stream, span, tools, gated, cancellationToken))
             {
                 reply.Add(stream.Current);
                 yield return stream.Current;
@@ -233,15 +238,20 @@ internal sealed class TurnRunner(
     /// Moves the stream on with the turn's span and tools current, each request for approval in the next update on
     /// the record before the update is handed on, and records a failure on the span before it reaches the host.
     /// </summary>
+    /// <param name="stream">The reply, read one update at a time.</param>
+    /// <param name="span">The turn's span; none when nothing traces it.</param>
+    /// <param name="tools">The turn's scope, over the tools as the chat keeps them.</param>
+    /// <param name="gated">The same tools as the host's policy left them when the turn opened.</param>
+    /// <param name="cancellationToken">Stops the wait for the next update.</param>
     private async ValueTask<bool> NextAsync(IAsyncEnumerator<ChatResponseUpdate> stream, Activity? span,
-        TurnTools tools, CancellationToken cancellationToken)
+        TurnTools tools, AITool[] gated, CancellationToken cancellationToken)
     {
         Resume(span);
         tools.Resume();
         try
         {
             if (!await stream.MoveNextAsync()) return false;
-            await _decisions.AskedAsync(stream.Current.Contents, cancellationToken);
+            await RecordAskedAsync(stream.Current.Contents, gated, cancellationToken);
             return true;
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
@@ -249,6 +259,16 @@ internal sealed class TurnRunner(
             TurnSpans.Fail(span, ex);
             throw;
         }
+    }
+
+    /// <summary>
+    /// Puts each request for approval among these contents on the record, marked first when a yes to it counts once, so
+    /// nobody is ever shown one without its mark.
+    /// </summary>
+    private Task RecordAskedAsync(IList<AIContent> contents, AITool[] gated, CancellationToken cancellationToken)
+    {
+        AskedEachTime.Mark(contents, gated);
+        return _decisions.AskedAsync(contents, cancellationToken);
     }
 
     /// <summary>

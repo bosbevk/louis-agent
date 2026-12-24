@@ -43,4 +43,9 @@ public class InMemorySessionStoreTests
     [Test]
     public Task ACallApprovedForThisChat_IsRememberedFromTheStore() =>
         ApprovalStoreContract.ACallApprovedForThisChat_IsRememberedFromTheStore(new InMemorySessionStore());
+
+    /// <summary>A question asked every time still says so in the chat loaded back from the store.</summary>
+    [Test]
+    public Task AQuestionAskedEachTime_KeepsItsMarkInTheStore() =>
+        ApprovalStoreContract.AQuestionAskedEachTime_KeepsItsMarkInTheStore(new InMemorySessionStore());
 }

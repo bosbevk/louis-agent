@@ -1,5 +1,6 @@
 using LouisAgent.Abstractions.Sessions;
 using LouisAgent.Core.Agent.Approvals;
+using LouisAgent.Core.Agent.Approvals.Questions;
 using LouisAgent.Core.Agent.Audit;
 using LouisAgent.Core.Agent.Tools;
 using LouisAgent.Core.Audit.Hashing;
@@ -53,17 +54,22 @@ public class ToolGateTests
         Assert.That(gated.Single(), Is.SameAs(tool));
     }
 
-    /// <summary>A tool the policy asks about is marked for approval, with its name and its effect kept.</summary>
-    [Test]
-    public void AnAskedTool_IsMarkedForApproval()
+    /// <summary>
+    /// A tool the policy asks about is marked for approval, with its name and its effect kept, and says whether it is
+    /// asked about every time.
+    /// </summary>
+    [TestCase(ToolApproval.Ask, false)]
+    [TestCase(ToolApproval.AskEachTime, true)]
+    public void AnAskedTool_IsMarkedForApproval(ToolApproval decided, bool eachTime)
     {
         var tool = Counting();
 
-        var gated = ToolGate.Gate([tool], new Always(ToolApproval.Ask), identity: null).Single();
+        var gated = ToolGate.Gate([tool], new Always(decided), identity: null).Single();
 
         Assert.Multiple(() =>
         {
-            Assert.That(gated.GetService(typeof(ApprovalRequiredAIFunction)), Is.Not.Null);
+            Assert.That(gated.GetService(typeof(ApprovalRequiredAIFunction)), Is.Not.Null, "the call wouldn't wait");
+            Assert.That(gated.GetService(typeof(EachTimeTool)) is not null, Is.EqualTo(eachTime));
             Assert.That(gated.Name, Is.EqualTo("Act"));
             Assert.That(ToolEffect.Of(gated), Is.EqualTo(ToolEffect.Of(tool)));
         });

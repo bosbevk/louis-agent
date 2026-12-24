@@ -164,8 +164,8 @@ approve nothing.
 `EveryEngineToolDeclaresItsEffectTests` holds every one of them declared.
 
 A host's approval policy reads those effects. Each turn, `ToolGate` asks the policy about every tool, for the turn's
-identity, and the policy answers run, ask or refuse. A tool to ask about stops the turn before it runs, and waits for
-a person's answer. One rule sits above every policy: a visitor may approve nothing. The host marks a visitor's turn
+identity, and the policy answers run, ask, ask every time or refuse. A tool to ask about stops the turn before it runs,
+and waits for a person's answer. One rule sits above every policy: a visitor may approve nothing. The host marks a visitor's turn
 on its `TurnIdentity` (`IsVisitor`), from how the session was opened and never from a name or the screen, and in
 such a turn a tool the policy would ask about is refused instead. The call never runs, the model reads the refusal as
 its result, and no question is left waiting for someone who may not answer it. No host's policy can loosen this, so a
@@ -734,7 +734,7 @@ for a host that wants its parts by hand.
 
 Some calls a person should agree to first. A push sends the agent's commits to another machine, and a shell command
 can delete files. So before each turn the engine asks the host's policy about every tool, and the policy answers run,
-ask or refuse. Everything after that answer is the engine's, the same whichever host the person uses.
+ask, ask every time or refuse. Everything after that answer is the engine's, the same whichever host the person uses.
 
 The policy is the host's, one small class behind `IApprovalPolicy`, named on the builder with `Approvals(…)`. It is
 asked with the tool's declared effect, its name, and the turn's identity. A host that names none gets
@@ -749,9 +749,25 @@ every call with a refusal the model reads, `RefusedTool`, so the model learns it
 finding it gone. A decision the gate doesn't know, such as a number a host's own policy cast by mistake, is refused
 too: authorization fails closed, never into a run.
 
+For some calls one yes shouldn't stand for the next one. A policy says so with `ToolApproval.AskEachTime`. The gate
+then puts a second wrapper, `EachTimeTool`, around the one that makes the tool wait, so the tool loop stops as it does
+for any ask. When the question comes, `TurnRunner` looks up the question's own tool among the tools the gate gave the
+turn, and marks the question if the tool has that wrapper. It does so before the question goes on the audit record and
+before anyone sees it, in a reply that streams and in one read whole. When the model makes several calls at once and one
+of them waits, Microsoft's loop turns all of them into questions, and each is marked by its own tool, so a neighbour the
+policy only asks about gets no mark.
+
+When in doubt, a yes counts once. A question goes without the mark only when its tool is on the list the turn opened
+with and isn't asked about every time. Any other question gets it, such as one for a name the model made up. A tool that
+`FindTool` finds was on that list all along, so its questions follow the policy as any other tool's do.
+
+A screen reads the mark with `AskedEachTime.On(request)`, and only the engine puts it. It sits on the question in the
+chat's history, so a chat that is saved and brought back still has it. The model never gets it, since the tool loop's
+own copy of a question holds only its id and its call.
+
 One rule sits above every policy: a visitor may approve nothing. The host marks a visitor's turn on its
-`TurnIdentity`, with `IsVisitor`, once, from how the session was opened. In such a turn the gate turns any ask into a
-refusal, whatever the policy said, so no question is ever put to someone who may not answer it.
+`TurnIdentity`, with `IsVisitor`, once, from how the session was opened. In such a turn the gate turns any ask, every
+time or not, into a refusal, whatever the policy said, so no question is ever put to someone who may not answer it.
 
 The answer comes in two operations, never one. `AgentEngine.AnswerApproval` keeps the person's answer to one request,
 by its id, and runs nothing. The answers wait on the chat, in `ApprovalAnswers`, apart from its history, until every
@@ -1104,7 +1120,8 @@ This part is for looking things up: every folder and file of core, and what's in
 | `Agent/Commands/ToolList.cs` | What `/tools` answers: the tools the chat was sent, or the engine's before its first message, the ones that wait to be found among them. They pass the same `ToolGate` a turn's tools pass, asked for the same identity, so each stands under what the program's rule says of it: it needs your yes, it doesn't, or the program refuses it. A tool's name and words may come from another's server, so each stands between backticks, which a host that draws Markdown shows as they are written: a code for each character that doesn't show and for a backtick, and a backslash doubled. The words are its first sentence, or as many whole words as fit in a row of 79 cells, so no tool can write a row, a heading or a link of its own. Last come the notes of the chat's toolsets (`WithToolsetNotes` on the builder; `ProfileEngineBuilder` hands over each toolset's `Reason`): `Off now:` when the reason says the toolset is off, `Note:` for any other, such as a server that hasn't answered since a time. A blank line stands between two headings and before each note, since Markdown would otherwise draw what follows a row as part of it. An optional toolset (`eye?`) that was already away when the chat opened isn't in the chat, so the list can't name it; the log does |
 | `Agent/Commands/UserCommands.cs` | `/help`, `/tools`, `/skills`, `/skills <name>`, `/approve <name> <hash>`, `/reject <name>`, `/usage`: read from a message's first word, only one that starts with `/`, and answered without the model. `/help` lists every command, then the lines the host hands in; it and `/tools` need no skills, so they answer when the skills' owner can't be reached. The others answer from the skills the agent made (`/skills` lists the drafts with their short hashes and examples and the approved skills, `/skills <name>` shows a draft's `SKILL.md`, parameters and script under its short hash, `/approve` takes the whole hash or its first 8 characters or more and gives its usage for less, and `/approve` and `/reject` leave a note for the model of the chat they were typed in), the skill files and the session's usage |
 | `Agent/Commands/SkillDecisions.cs` | The decision about a skill the agent made, approved for every chat, kept for this chat only, or rejected: one decision the chat's buttons (`AgentEngine.DecideSkill`) and the typed `/approve` and `/reject` both reach |
-| `Agent/Approvals/` | What the host's policy says of each tool (ADR 0138): `IApprovalPolicy` and its answer `ToolApproval` (run, ask, refuse), the default `AskBeforeDestructive`, `ToolGate` (each turn's tools wrapped as the policy says, an ask refused in a visitor's turn), `RefusedTool` (a call answered with a refusal, never run) |
+| `Agent/Approvals/` | What the host's policy says of each tool (ADR 0138): `IApprovalPolicy` and its answer `ToolApproval` (run, ask, ask every time, refuse), the default `AskBeforeDestructive`, `ToolGate` (each turn's tools wrapped as the policy says, an ask refused in a visitor's turn), `RefusedTool` (a call answered with a refusal, never run) |
+| `Agent/Approvals/Questions/` | A question that is asked every time: `AskedEachTime` (the mark on it, which any screen can read and only the engine puts) and `EachTimeTool` (the wrapper that tells the turn which tool's questions to mark) |
 | `Agent/Approvals/Answers/` | What happens to an answer: `ApprovalAnswers` (a chat's answers kept apart from its history until the set is whole, or rejected whole by a new message), `PendingApprovals` (which requests the history asked and which still wait), `ToolLoopHistory` and `FunctionCallCopy` (the tool loop's own copies, so the history stays as sent), `CallKey` (what makes two calls the same) and `RememberedCalls` (a call approved for this chat answered by the engine, within the tool-round limit) |
 | `Agent/Tools/ToolRegistry.cs` | The tools in name order (one name each), public methods as tools, discovered tools |
 | `Agent/Tools/ToolFunctionOptions.cs` | How a tool method is described to the model, for the catalogue's tools and the engine's own: its name, its description and every description in its parameters' schema with LF line endings, whatever the checkout, and its effect in the function's `AdditionalProperties` |

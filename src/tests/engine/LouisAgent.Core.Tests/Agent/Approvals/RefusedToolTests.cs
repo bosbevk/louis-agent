@@ -3,6 +3,7 @@ using LouisAgent.Abstractions.Tools;
 using LouisAgent.Abstractions.Tools.Audit;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Approvals;
+using LouisAgent.Core.Agent.Approvals.Questions;
 using LouisAgent.Core.Agent.Audit;
 using LouisAgent.Core.Agent.Tools;
 using LouisAgent.Core.Audit.Hashing;
@@ -45,7 +46,7 @@ public class RefusedToolTests
 
     /// <summary>
     /// The audit around a tool is found through each wrapper a turn puts around it: the chat's frozen copy, a
-    /// refusal, and Microsoft's mark for approval.
+    /// refusal, Microsoft's mark for approval, and ours for a tool that is asked about every time.
     /// </summary>
     [TestCaseSource(nameof(Wrappers))]
     public void TheAudit_IsFoundThroughEachWrapperAroundIt(Func<AIFunction, AIFunction> wrap)
@@ -109,6 +110,20 @@ public class RefusedToolTests
     }
 
     /// <summary>
+    /// A call the policy would ask about every time is a visitor's refusal on the record too, not the policy's own.
+    /// </summary>
+    [Test]
+    public async Task AVisitorsAskEachTime_IsRecordedAsRefusedToAVisitor()
+    {
+        AgentEngine engine = Engine(new Always(ToolApproval.AskEachTime));
+
+        using (TurnIdentity.Use(new TurnIdentity("guesthouse", IsDemonstration: true) { IsVisitor = true }))
+            await engine.ProcessPromptAsync(engine.StartConversation(), "send hello");
+
+        Assert.That(_sink.Decisions.Select(line => line.Decided), Is.EqualTo(new[] { DecisionKind.RefusedToVisitor }));
+    }
+
+    /// <summary>
     /// A refusal the record can't take is said to the model as the audit being unavailable, and the tool still
     /// doesn't run.
     /// </summary>
@@ -138,6 +153,8 @@ public class RefusedToolTests
             new RefusedTool(frozen, DecisionKind.Refused))).SetArgDisplayNames("refused");
         yield return new TestCaseData((Func<AIFunction, AIFunction>)(frozen =>
             new ApprovalRequiredAIFunction(frozen))).SetArgDisplayNames("asked");
+        yield return new TestCaseData((Func<AIFunction, AIFunction>)(frozen =>
+            new EachTimeTool(new ApprovalRequiredAIFunction(frozen)))).SetArgDisplayNames("asked every time");
     }
 
     /// <summary>What the model was handed for its one call, in the chat's history.</summary>

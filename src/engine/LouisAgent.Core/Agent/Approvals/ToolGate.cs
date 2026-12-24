@@ -1,4 +1,5 @@
 using LouisAgent.Abstractions.Sessions;
+using LouisAgent.Core.Agent.Approvals.Questions;
 using LouisAgent.Core.Agent.Tools;
 using LouisAgent.Core.Audit.Records.Decisions;
 using Microsoft.Extensions.AI;
@@ -6,9 +7,9 @@ using Microsoft.Extensions.AI;
 namespace LouisAgent.Core.Agent.Approvals;
 
 /// <summary>
-/// A turn's tools, each as the host's policy wants it for this chat: left as it is to run, marked for approval so the
-/// tool loop stops before it runs, or answering every call with a refusal. A visitor may approve nothing, so in a
-/// visitor's turn a tool the policy would ask about is refused instead, whatever the policy; no host can loosen that.
+/// A turn's tools, each as the host's policy wants it for this chat: left as it is to run, marked for approval, every
+/// time or not, so the tool loop stops before it runs, or answering every call with a refusal. A visitor may approve
+/// nothing, so in a visitor's turn a tool the policy would ask about is refused instead, and no host can loosen that.
 /// </summary>
 internal static class ToolGate
 {
@@ -22,7 +23,6 @@ internal static class ToolGate
     /// <summary>
     /// One tool as the policy decides it; a tool the engine doesn't run itself, only declares, is left as it is.
     /// </summary>
-    /// <remarks>A switch on the decision and who the turn is (ADR 0051), one arm a way the tool can go.</remarks>
     private static AITool Gated(AITool tool, IApprovalPolicy policy, TurnIdentity? identity)
     {
         if (tool is not AIFunction function) return tool;
@@ -31,8 +31,10 @@ internal static class ToolGate
         return (decided, visitor) switch
         {
             // Nobody in a visitor's turn may answer the question, so it is never put.
-            (ToolApproval.Ask, true) => new RefusedTool(function, DecisionKind.RefusedToVisitor),
+            (ToolApproval.Ask or ToolApproval.AskEachTime, true) =>
+                new RefusedTool(function, DecisionKind.RefusedToVisitor),
             (ToolApproval.Ask, false) => new ApprovalRequiredAIFunction(function),
+            (ToolApproval.AskEachTime, false) => new EachTimeTool(new ApprovalRequiredAIFunction(function)),
             (ToolApproval.Run, _) => function,
             // A decision the gate doesn't know refuses: authorization fails closed, never into a run.
             _ => new RefusedTool(function, DecisionKind.Refused),
