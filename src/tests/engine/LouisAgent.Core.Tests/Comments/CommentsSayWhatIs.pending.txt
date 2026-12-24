@@ -915,7 +915,6 @@ src/tests/web/LouisAgent.Web.Tests/Pages/Admin/OverviewTests.cs
 src/tests/web/LouisAgent.Web.Tests/Pages/Admin/PacksTests.cs
 src/tests/web/LouisAgent.Web.Tests/Paper/PaperAddressTests.cs
 src/tests/web/LouisAgent.Web.Tests/Paper/QrDrawingTests.cs
-src/tests/web/LouisAgent.Web.Tests/Rules/FrameworkModulesTests.cs
 src/tests/web/LouisAgent.Web.Tests/Rules/FrameworkNamesNoSiteTests.cs
 src/tests/web/LouisAgent.Web.Tests/Rules/PageWordsHoldNoColonTests.cs
 src/tests/web/LouisAgent.Web.Tests/Rules/Sites/SiteRouterTests.cs

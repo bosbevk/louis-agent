@@ -4,19 +4,19 @@ using LouisAgent.Web.Scripts;
 namespace LouisAgent.Web.Tests.Rules;
 
 /// <summary>
-/// The framework's scripts are modules beside their components (CL31): every path a framework class imports is a file
-/// on disk, every function it invokes on a module is exported there, no class in the framework's web or a pack's calls
-/// a global, no framework script but first-paint.js writes to the window, and a site's page lists nothing of ours but
-/// first-paint.js. The rule it replaces only looked for two globals, and missed the download that one site defined
-/// for everyone and the file viewer that kept calling a function the modules had dropped.
+/// The framework's scripts are modules: what a class names is served and exports what it calls, nothing reaches for the
+/// window, and a site's page lists nothing of ours but first-paint.js. Each rule also checks that it found something to
+/// read, so none passes by reading nothing.
 /// </summary>
 public partial class FrameworkModulesTests
 {
     private static readonly string Web = Path.Combine(TestPaths.RepoRoot, "src/web");
 
+    /// <summary>The library that holds the framework's own scripts.</summary>
+    private const string FrameworkLibrary = "LouisAgent.Web";
+
     /// <summary>The libraries whose classes import the framework's modules.</summary>
-    private static readonly string[] Libraries =
-        ["LouisAgent.Web", "LouisAgent.Web.Accounts"];
+    private static readonly string[] Libraries = [FrameworkLibrary, $"{FrameworkLibrary}.Accounts"];
 
     /// <summary>Every class that may call the browser: the libraries' and the packs' web views (ADR 0086).</summary>
     private static IEnumerable<string> Callers() =>
@@ -24,10 +24,32 @@ public partial class FrameworkModulesTests
             .Concat(Directory.EnumerateDirectories(Path.Combine(TestPaths.RepoRoot, "packs/web")))
             .SelectMany(Sources);
 
-    /// <summary>A module's path as a class names it: <c>./_content/LouisAgent.Web/js/dialogs.js</c>.</summary>
-    [GeneratedRegex("\"\\./_content/(louis-agent\\.web(?:\\.\\w+)?)/([A-Za-z0-9_./-]+\\.js)\"",
-        RegexOptions.NonBacktracking)]
-    private static partial Regex ModulePath();
+    /// <summary>The address a library's files are served under.</summary>
+    private static string ContentAddress(string library) => $"./_content/{library}/";
+
+    /// <summary>The modules a source writes out in full, each by its library and its file there.</summary>
+    private static IEnumerable<(string Library, string File)> ReadWrittenPaths(string source) =>
+        Libraries.SelectMany(library => source.Split($"\"{ContentAddress(library)}").Skip(1)
+            .Select(rest => (Library: library, File: rest.Split('"')[0]))
+            .Where(path => path.File.EndsWith(".js", StringComparison.Ordinal)));
+
+    /// <summary>The scripts a source's public constants name, each by the constant, its library and its file.</summary>
+    private static IEnumerable<(string Name, string Library, string File)> ReadConstantPaths(string source, string own)
+    {
+        foreach (string declared in source.Split("public const string ").Skip(1))
+        {
+            // The declaration ends at its semicolon, and its value is the quoted text in it.
+            string[] parts = declared.Split(';')[0].Split('"');
+            if (parts.Length < 2 || !parts[1].EndsWith(".js", StringComparison.Ordinal)) continue;
+
+            // A value built on the file's Content prefix names no library: it is the file's own.
+            string name = parts[0].Split('=')[0].Trim();
+            string value = parts[1].Replace("{Content}", "", StringComparison.Ordinal);
+            string? named = Libraries.FirstOrDefault(library =>
+                value.StartsWith(ContentAddress(library), StringComparison.Ordinal));
+            yield return named is null ? (name, own, value) : (name, named, value[ContentAddress(named).Length..]);
+        }
+    }
 
     /// <summary>
     /// A function being invoked on a module: matches <c>InvokeVoidAsync("focus"</c> and gives <c>focus</c>.
@@ -35,9 +57,7 @@ public partial class FrameworkModulesTests
     [GeneratedRegex("Invoke(?:Void)?Async(?:<[^>]+>)?\\(\"([A-Za-z]+)\"", RegexOptions.NonBacktracking)]
     private static partial Regex Invoked();
 
-    /// <summary>
-    /// A global being invoked, as the old scripts were: matches <c>InvokeVoidAsync("louisChat.renderCode"</c>.
-    /// </summary>
+    /// <summary>A global being invoked: matches <c>InvokeVoidAsync("louisChat.renderCode"</c>.</summary>
     [GeneratedRegex("Invoke(?:Void)?Async(?:<[^>]+>)?\\(\"([A-Za-z]+\\.[A-Za-z]+)\"", RegexOptions.NonBacktracking)]
     private static partial Regex InvokedGlobal();
 
@@ -58,18 +78,39 @@ public partial class FrameworkModulesTests
         Directory.EnumerateFiles(project, "*.cs", SearchOption.AllDirectories)
             .Where(file => !file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"));
 
-    /// <summary>Every module a class names is a file on disk.</summary>
+    /// <summary>Every module a class names, by constant or written out, is a file on disk.</summary>
     [Test]
     public void EveryModuleAClassNames_IsOnDisk()
     {
-        var missing = Callers()
-            .SelectMany(file =>
-                ModulePath().Matches(File.ReadAllText(file)).Select(m => (m.Groups[1].Value, m.Groups[2].Value)))
+        var paths = PathsByName();
+        var named = Callers()
+            .SelectMany(file => NamedDirectly(File.ReadAllText(file), paths))
             .Distinct()
-            .Where(path => !File.Exists(OnDisk(path.Item1, path.Item2)))
             .ToList();
 
-        Assert.That(missing, Is.Empty);
+        Assert.Multiple(() =>
+        {
+            Assert.That(named, Is.Not.Empty, "no class was found to name a module");
+            Assert.That(named.Where(path => !File.Exists(path)), Is.Empty);
+        });
+    }
+
+    /// <summary>
+    /// The two path readers read a path under the content address the library really has, which no class writes out
+    /// for the other rules to try them on.
+    /// </summary>
+    [Test]
+    public void ThePathReaders_ReadAPathAsTheLibraryWritesIt()
+    {
+        var written = ReadWrittenPaths($"\"{FrameworkScripts.Dialogs}\"");
+        var constant = ReadConstantPaths($"public const string Dialogs = \"{FrameworkScripts.Dialogs}\";", "none");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(written, Is.EqualTo(new[] { (FrameworkLibrary, "js/dialogs.js") }), "a path written out");
+            Assert.That(constant, Is.EqualTo(new[] { ("Dialogs", FrameworkLibrary, "js/dialogs.js") }),
+                "a path constant");
+        });
     }
 
     /// <summary>
@@ -83,26 +124,27 @@ public partial class FrameworkModulesTests
             .Count(field => field is { IsLiteral: true } && field.FieldType == typeof(string)
                                                           && ((string)field.GetRawConstantValue()!).EndsWith(".js",
                                                               StringComparison.Ordinal));
-        var read = PathsByName().Where(path => path.Key.StartsWith("FrameworkScripts.", StringComparison.Ordinal))
+        var read = PathsByName()
+            .Where(path => path.Key.StartsWith($"{nameof(FrameworkScripts)}.", StringComparison.Ordinal))
             .ToList();
 
         Assert.Multiple(() =>
         {
+            Assert.That(constants, Is.Positive, "no path constant was found");
             Assert.That(read, Has.Count.EqualTo(constants), "each path constant is read by the rules");
             Assert.That(read.Where(path => !File.Exists(path.Value)).Select(path => path.Key), Is.Empty);
         });
     }
 
     /// <summary>
-    /// F154: every module a class names is one the library serves: a script under its <c>wwwroot/js</c>, or one named
-    /// for the component it sits beside (<c>X.razor.js</c>). A script beside a component under any other name is on
-    /// disk but never served, and the page fails to load it.
+    /// Every module a class names is one the library serves: a script under its <c>wwwroot/js</c>, or one named for the
+    /// component it sits beside (<c>X.razor.js</c>). Under any other name it is on disk but the page fails to load it.
     /// </summary>
     [Test]
     public void EveryModuleAClassNames_IsOneTheLibraryServes()
     {
         // The paths written out in a class, and those FrameworkScripts builds from its content path.
-        const string content = "./_content/LouisAgent.Web/";
+        string content = ContentAddress(FrameworkLibrary);
         var named = typeof(FrameworkScripts).GetFields()
             .Where(field => field is { IsLiteral: true } && field.FieldType == typeof(string))
             .Select(field => (string)field.GetRawConstantValue()!)
@@ -110,14 +152,19 @@ public partial class FrameworkModulesTests
             .Where(path => path.EndsWith(".js", StringComparison.Ordinal))
             .Select(path => path[content.Length..]);
         var written = Callers()
-            .SelectMany(file => ModulePath().Matches(File.ReadAllText(file)).Select(m => m.Groups[2].Value));
+            .SelectMany(file => ReadWrittenPaths(File.ReadAllText(file)).Select(path => path.File));
+        var all = named.Concat(written).Distinct().ToList();
 
-        var unserved = named.Concat(written).Distinct()
+        var unserved = all
             .Where(path => !path.StartsWith("js/", StringComparison.Ordinal)
                            && !path.EndsWith(".razor.js", StringComparison.Ordinal))
             .ToList();
 
-        Assert.That(unserved, Is.Empty);
+        Assert.Multiple(() =>
+        {
+            Assert.That(all, Is.Not.Empty, "no module path was found");
+            Assert.That(unserved, Is.Empty);
+        });
     }
 
     /// <summary>
@@ -130,6 +177,7 @@ public partial class FrameworkModulesTests
     {
         var paths = PathsByName();
         var problems = new List<string>();
+        int checkedCalls = 0;
         foreach (string file in Callers())
         {
             string source = File.ReadAllText(file);
@@ -138,66 +186,94 @@ public partial class FrameworkModulesTests
             var exported = modules
                 .SelectMany(module => Exported().Matches(File.ReadAllText(module)).Select(m => m.Groups[1].Value))
                 .ToHashSet();
+            var invoked = Invoked().Matches(source).Select(m => m.Groups[1].Value).Distinct().ToList();
+            checkedCalls += invoked.Count;
             string where = Path.GetRelativePath(Web, file);
             string named = string.Join(", ", modules.Select(m => Path.GetFileName(m)));
-            problems.AddRange(Invoked().Matches(source).Select(m => m.Groups[1].Value).Distinct()
-                .Where(name => !exported.Contains(name))
+            problems.AddRange(invoked.Where(name => !exported.Contains(name))
                 .Select(name => $"{where}: {name} is not exported by {named}"));
         }
 
-        Assert.That(problems, Is.Empty);
+        Assert.Multiple(() =>
+        {
+            Assert.That(checkedCalls, Is.Positive, "no call on a module was found");
+            Assert.That(problems, Is.Empty);
+        });
     }
 
     /// <summary>
-    /// No class calls a global of ours on the window, as the old scripts were called: a module beside it, or the
-    /// framework's. The browser's own storage is the browser's, not a script, and a class may call it as it is.
+    /// No class calls a global of ours on the window: a module beside it, or the framework's. The browser's own storage
+    /// is the browser's, not a script, and a class may call it as it is.
     /// </summary>
     [Test]
     public void NoClassInTheWebOrAPack_CallsAGlobal()
     {
-        var callers = Callers()
+        var sources = Callers().ToList();
+        var callers = sources
             .SelectMany(file => InvokedGlobal().Matches(File.ReadAllText(file))
                 .Select(m => m.Groups[1].Value)
                 .Where(name => !name.StartsWith("localStorage.", StringComparison.Ordinal))
                 .Select(name => $"{Path.GetRelativePath(TestPaths.RepoRoot, file)}: {name}"))
             .ToList();
 
-        Assert.That(callers, Is.Empty);
+        Assert.Multiple(() =>
+        {
+            Assert.That(sources, Is.Not.Empty, "no class was found to read");
+            Assert.That(callers, Is.Empty);
+        });
     }
 
     /// <summary>Only first-paint.js, which runs before anything draws, writes to the window.</summary>
     [Test]
     public void NoFrameworkModule_WritesToTheWindow_ButFirstPaint()
     {
-        var writers = Libraries
+        var scripts = Libraries
             .SelectMany(library =>
                 Directory.EnumerateFiles(Path.Combine(Web, library), "*.js", SearchOption.AllDirectories))
             .Where(file => !file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}") &&
                            !file.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"))
+            .ToList();
+        var writers = scripts
             .Where(file => Path.GetFileName(file) != "first-paint.js" && WritesWindow().IsMatch(File.ReadAllText(file)))
             .Select(file => Path.GetRelativePath(Web, file))
             .ToList();
 
-        Assert.That(writers, Is.Empty);
+        Assert.Multiple(() =>
+        {
+            Assert.That(scripts, Is.Not.Empty, "no script was found to read");
+            Assert.That(writers, Is.Empty);
+        });
     }
 
     /// <summary>A site's page lists nothing of ours but first-paint.js; the modules load themselves.</summary>
     [Test]
     public void ASitesPage_ListsOnlyFirstPaint_OfOurs()
     {
-        var listed = FrameworkWebSites.Folders()
-            .Select(folder => Path.Combine(folder, "wwwroot", "index.html"))
-            .Where(File.Exists)
-            .SelectMany(page => File.ReadLines(page).Where(line =>
-                    line.Contains("_content/louis-agent.", StringComparison.Ordinal) &&
-                    line.Contains("<script", StringComparison.Ordinal))
-                .Select(line =>
-                    $"{Path.GetFileName(Path.GetDirectoryName(Path.GetDirectoryName(page)))}: {line.Trim()}"))
-            .Where(line => !line.Contains("js/first-paint.js", StringComparison.Ordinal))
+        const string firstPaint = "js/first-paint.js";
+        var pages = FrameworkWebSites.Folders()
+            .Where(folder => File.Exists(Path.Combine(folder, "wwwroot", "index.html")))
+            .Select(folder => (Site: Path.GetFileName(folder), Scripts: ListOurScripts(folder)))
             .ToList();
+        var others = pages.SelectMany(page => page.Scripts
+            .Where(line => !line.Contains(firstPaint, StringComparison.Ordinal))
+            .Select(line => $"{page.Site}: {line}"));
 
-        Assert.That(listed, Is.Empty);
+        Assert.Multiple(() =>
+        {
+            Assert.That(pages, Is.Not.Empty, "no site's page was found");
+            Assert.That(pages.Where(page => !page.Scripts.Any(line => line.Contains(firstPaint))).Select(p => p.Site),
+                Is.Empty, "each page's first-paint line is read");
+            Assert.That(others, Is.Empty);
+        });
     }
+
+    /// <summary>The lines of a site's page that list a script of one of the framework's projects.</summary>
+    private static List<string> ListOurScripts(string site) =>
+        File.ReadLines(Path.Combine(site, "wwwroot", "index.html"))
+            .Where(line => line.Contains($"_content/{ProjectNames.Prefix}", StringComparison.Ordinal) &&
+                           line.Contains("<script", StringComparison.Ordinal))
+            .Select(line => line.Trim())
+            .ToList();
 
     /// <summary>
     /// What the browser keeps goes by a neutral name, the same for the first paint and for the settings.
@@ -206,7 +282,7 @@ public partial class FrameworkModulesTests
     [TestCase("wwwroot/js/first-paint.js")]
     [TestCase("Components/Chat/Shell/ChatShell.razor.js")]
     public void WhatTheBrowserKeeps_GoesByANeutralName(string file) =>
-        Assert.That(File.ReadAllText(Path.Combine(Web, "LouisAgent.Web", file)),
+        Assert.That(File.ReadAllText(Path.Combine(Web, FrameworkLibrary, file)),
             Does.Contain("\"chat.").And.Not.Contain("\"puls."));
 
     /// <summary>
@@ -215,7 +291,7 @@ public partial class FrameworkModulesTests
     [Test]
     public void ThePreferences_NameAProblem_RatherThanSayingIt()
     {
-        string script = File.ReadAllText(Path.Combine(Web, "LouisAgent.Web", "wwwroot/js/preferences.js"));
+        string script = File.ReadAllText(Path.Combine(Web, FrameworkLibrary, "wwwroot/js/preferences.js"));
 
         Assert.That(script, Does.Contain("\"denied\"").And.Contain("error: \"no-browser\""));
         Assert.That(script, Does.Not.Contain("accept-language=af"), "the place's language is the site's");
@@ -230,24 +306,14 @@ public partial class FrameworkModulesTests
         foreach (string file in Libraries.Select(library => Path.Combine(Web, library)).SelectMany(Sources)
                      .Where(file => Path.GetFileName(file).EndsWith("Scripts.cs", StringComparison.Ordinal)))
         {
-            // A constant built on the library's Content prefix names no library: it is the file's own.
             string own = Path.GetRelativePath(Web, file).Split(Path.DirectorySeparatorChar)[0];
-            foreach (Match m in ConstantPath().Matches(File.ReadAllText(file)))
-                paths[$"{Path.GetFileNameWithoutExtension(file)}.{m.Groups[1].Value}"] =
-                    OnDisk(m.Groups[2].Success ? m.Groups[2].Value : own, m.Groups[3].Value);
+            foreach (var constant in ReadConstantPaths(File.ReadAllText(file), own))
+                paths[$"{Path.GetFileNameWithoutExtension(file)}.{constant.Name}"] =
+                    OnDisk(constant.Library, constant.File);
         }
 
         return paths;
     }
-
-    /// <summary>
-    /// A path constant: matches <c>public const string Dialogs = $"{Content}js/dialogs.js";</c> and a path written out
-    /// whole; doesn't match <c>private const string Content = "./_content/LouisAgent.Web/";</c>, which names no script.
-    /// </summary>
-    [GeneratedRegex(
-        "public const string (\\w+) = (?:\\$\"\\{Content\\}|\")(?:\\./_content/(louis-agent\\.web(?:\\.\\w+)?)/)?([A-Za-z0-9_./-]+\\.js)\";",
-        RegexOptions.NonBacktracking)]
-    private static partial Regex ConstantPath();
 
     /// <summary>
     /// The modules a source names, by constant (<c>FrameworkScripts.Dialogs</c>) or by path; a class that holds
@@ -264,7 +330,7 @@ public partial class FrameworkModulesTests
     /// </summary>
     private static IEnumerable<string> NamedDirectly(string source, Dictionary<string, string> paths) =>
         paths.Where(p => source.Contains(p.Key, StringComparison.Ordinal)).Select(p => p.Value)
-            .Concat(ModulePath().Matches(source).Select(m => OnDisk(m.Groups[1].Value, m.Groups[2].Value)));
+            .Concat(ReadWrittenPaths(source).Select(path => OnDisk(path.Library, path.File)));
 
     /// <summary>The classes that hold modules for another, by name (<c>ChatModules</c>), with their source.</summary>
     private static Dictionary<string, string> Holders() =>
