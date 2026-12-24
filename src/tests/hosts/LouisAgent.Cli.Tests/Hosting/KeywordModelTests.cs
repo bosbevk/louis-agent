@@ -186,8 +186,8 @@ public class KeywordModelTests
         Assert.Multiple(() =>
         {
             Assert.That(whileTheyType.Skip(whileTheyType.Length - 3),
-                Is.EqualTo(new[] { "The gate opened", "The gate opened", "You: tha" }));
-            Assert.That(opened.Terminal.ReadRows().Count(row => row == "The gate opened"), Is.EqualTo(2),
+                Is.EqualTo(new[] { "* The gate opened", "* The gate opened", "You: tha" }));
+            Assert.That(opened.Terminal.ReadRows().Count(row => row == "* The gate opened"), Is.EqualTo(2),
                 "and it stops with their next message");
         });
     }
@@ -219,9 +219,9 @@ public class KeywordModelTests
         Assert.Multiple(() =>
         {
             Assert.That(rows, Does.Contain("    done: paid 5"));
-            Assert.That(atTheQuestion, Has.None.StartsWith("The gate"));
-            Assert.That(rows.Where(row => row.StartsWith("The gate")),
-                Is.EqualTo(new[] { "The gate opened 3 times" }));
+            Assert.That(atTheQuestion, Has.None.StartsWith("* The gate"));
+            Assert.That(rows.Where(row => row.StartsWith("* The gate")),
+                Is.EqualTo(new[] { "* The gate opened 3 times" }));
         });
     }
 

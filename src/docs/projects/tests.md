@@ -497,12 +497,13 @@ message can start a row like the chat's or drive the terminal, and that a termin
 Both work on `LoggedScreen`, in `Terminal/`, which opens a screen on a `FakeTerminal` in the place of stderr and puts
 everything back.
 
-In `Lines/` stand the five that hold the lines a program shows in the chat itself. `HeldMessagesTests` holds how much may
+In `Lines/` stand the six that hold the lines a program shows in the chat itself. `HeldMessagesTests` holds how much may
 wait, of the log and of those lines apart, and that what found no room is counted. `ChatLinesTests` holds where a line
 shows in the chat in colour and until when it can be replaced, and `PlainLinesTests` the same for the plain chat.
 `ProgramLinesTests` runs a whole program that takes them from its host's services. `LineRaceTests` has one thread replace
 a line while another writes it, both let go at one gate and two thousand times over, and holds that the program is told
-the truth about what the person sees.
+the truth about what the person sees. `LineMarkTests` holds the mark the chat puts before such a line, on both screens,
+so one that copies a row of the chat's never looks like it.
 
 Three more, in `Live/Waiting/`, hold the sign that turns while a person waits, and no test there sleeps. They run on
 `WatchedClock`, in `Terminal/Time/`, a clock that stands still until it's moved and counts the timers made on it. In

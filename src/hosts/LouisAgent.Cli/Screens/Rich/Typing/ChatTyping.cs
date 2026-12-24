@@ -19,7 +19,7 @@ namespace LouisAgent.Cli.Screens.Rich.Typing;
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0138-a-call-waits-for-a-person-bound-to-its-answer.md">ADR 0138: a call waits for a person, bound to its answer</seealso>
 internal sealed class ChatTyping : IDisposable
 {
-    /// <summary>Held while the read that comes next is set, taken up or ended.</summary>
+    /// <summary>Held while a read is set, taken up or ended, and while its line is drawn.</summary>
     private readonly Lock _lock = new();
 
     /// <summary>The way to the terminal.</summary>
@@ -36,6 +36,12 @@ internal sealed class ChatTyping : IDisposable
 
     /// <summary>What the chat asks for now; nothing once it has its line.</summary>
     private AskedLine? _asked;
+
+    /// <summary>
+    /// What the read under way asks for; none when nobody reads. A program's reader may read ahead, so it can have
+    /// begun before the chat asked anything.
+    /// </summary>
+    private AskedLine? _reading;
 
     /// <summary>What is left of a line whose characters are taken one by one, its line break too.</summary>
     private string _rest = string.Empty;
@@ -76,6 +82,17 @@ internal sealed class ChatTyping : IDisposable
     {
         _keyboard.LetThrough();
         Expect(new AskedLine(prompt, style) { History = _messages });
+    }
+
+    /// <summary>
+    /// A question comes, so a line that is half typed is thrown away and leaves the screen. Say it before the question
+    /// is drawn: until <see cref="ExpectAnswer"/> nothing typed is shown, and no line of it is handed over.
+    /// </summary>
+    public void MakeWayForQuestion()
+    {
+        Expect(new AskedLine(string.Empty, ScreenColours.Plain) { IsThrownAway = true });
+        // Not under the lock: nobody draws a line any more, and the terminal can be slow.
+        _console.EraseTyped();
     }
 
     /// <summary>
@@ -150,6 +167,7 @@ internal sealed class ChatTyping : IDisposable
         {
             _isClosed = true;
             _asked?.Ended.Cancel();
+            _reading?.Ended.Cancel();
         }
 
         _rows.Dispose();
@@ -163,37 +181,30 @@ internal sealed class ChatTyping : IDisposable
         bool isPassedBy;
         lock (_lock)
         {
-            // Nobody has to come for a line whose read was ended.
-            isPassedBy = !_isRead && _asked is { Ended.IsCancellationRequested: false };
+            // Nobody has to come for a line whose read was ended, or in the moment a question is drawn.
+            isPassedBy = !_isRead && _asked is { IsThrownAway: false, Ended.IsCancellationRequested: false };
             _isRead |= isPassedBy;
             _asked = asked;
+
+            // A message goes on with what is half typed already. A question never does: that read starts over on it.
+            if (asked.History is null) _reading?.ThrowAway();
         }
 
         if (isPassedBy) AgentLogging.For<ChatTyping>().Log(LogLevel.Warning, CliLogMessage.ChatLinesPassedBy);
     }
 
-    /// <summary>Has the person type a line, and shows it as they do.</summary>
+    /// <summary>
+    /// Has the person type a line, and starts over with an empty one when a question throws away what stands there.
+    /// </summary>
     private string? TypeLine()
     {
-        if (Begin() is not { } asked) return null;
-
-        ShowEmpty(asked);
-        var line = new TypedLine { History = asked.History };
-        while (!line.IsFinished)
+        while (Begin() is { } asked)
         {
-            if (_keyboard.Take(asked.Ended.Token) is not { } key) return null;
-            if (IsRestOfBreak(key)) continue;
-
-            line.Press(key);
-            if (line.IsFinished) break;
-            _rows.TryShow(new TypedRows(asked.Prompt, asked.Style, line.Text, line.Cursor));
+            var line = TakeLine(asked);
+            if (TryFinish(asked, line)) return line is { IsEndOfInput: false } ? line.Text : null;
         }
 
-        Finish(asked);
-        if (line.IsEndOfInput) return null;
-
-        _console.Write(Environment.NewLine, ScreenColours.Plain);
-        return line.Text;
+        return null;
     }
 
     /// <summary>What to ask for now; nothing when that was ended already or the chat has closed.</summary>
@@ -204,16 +215,47 @@ internal sealed class ChatTyping : IDisposable
             _isRead = true;
             if (_isClosed) return null;
             _asked ??= new AskedLine(string.Empty, ScreenColours.Plain);
-            return _asked.Ended.IsCancellationRequested ? null : _asked;
+            return _reading = _asked.Ended.IsCancellationRequested ? null : _asked;
         }
     }
 
-    /// <summary>The line has come, so there is nothing left of this read to end.</summary>
-    private void Finish(AskedLine asked)
+    /// <summary>
+    /// Takes the keys of one line and shows it as it grows; none when its read was ended or no key comes any more.
+    /// </summary>
+    private TypedLine? TakeLine(AskedLine asked)
+    {
+        ShowEmpty(asked);
+        var line = new TypedLine { History = asked.History };
+        while (!line.IsFinished)
+        {
+            if (_keyboard.Take(asked.Ended.Token) is not { } key) return null;
+            if (IsRestOfBreak(key)) continue;
+
+            line.Press(key);
+            if (!line.IsFinished) Show(asked, line);
+        }
+
+        return line;
+    }
+
+    /// <summary>
+    /// The read is over, with this line or with none. It says no when a question threw the line away, and then the
+    /// same read goes on.
+    /// </summary>
+    private bool TryFinish(AskedLine asked, TypedLine? line)
     {
         lock (_lock)
         {
+            // With no line and nobody who ended the read, the terminal is gone, and starting over brings no key back.
+            bool isGone = line is null && !asked.Ended.IsCancellationRequested;
+            if (asked.IsThrownAway && !isGone) return false;
+
+            _reading = null;
+            if (line is null) return true;
+
             if (_asked == asked) _asked = null;
+            if (!line.IsEndOfInput) _console.Write(Environment.NewLine, ScreenColours.Plain);
+            return true;
         }
     }
 
@@ -223,15 +265,31 @@ internal sealed class ChatTyping : IDisposable
     /// </summary>
     private void ShowEmpty(AskedLine asked)
     {
-        var empty = new TypedRows(asked.Prompt, asked.Style, string.Empty, cursor: 0);
-        if (asked.Prompt.Length == 0 || !_console.TryTypeAfter(empty))
+        lock (_lock)
         {
-            // Something else asks, such as a tool, and its words may stand where the chat can't see them.
-            _console.Write(Environment.NewLine, ScreenColours.Plain);
-            _rows.TryShow(empty);
-        }
+            if (asked.IsThrownAway) return;
 
-        if (asked.History is not null) _console.LetLogGo();
+            var empty = new TypedRows(asked.Prompt, asked.Style, string.Empty, cursor: 0);
+            if (asked.Prompt.Length == 0 || !_console.TryTypeAfter(empty))
+            {
+                // Something else asks, such as a tool, and its words may stand where the chat can't see them.
+                _console.Write(Environment.NewLine, ScreenColours.Plain);
+                _rows.TryShow(empty);
+            }
+
+            if (asked.History is not null) _console.LetLogGo();
+        }
+    }
+
+    /// <summary>Shows the line as it is now, unless a question has thrown it away.</summary>
+    private void Show(AskedLine asked, TypedLine line)
+    {
+        // Looked at and drawn in one step, or a letter could still land beside a question that has just come.
+        lock (_lock)
+        {
+            if (asked.IsThrownAway) return;
+            _rows.TryShow(new TypedRows(asked.Prompt, asked.Style, line.Text, line.Cursor));
+        }
     }
 
     /// <summary>
@@ -260,5 +318,15 @@ internal sealed class ChatTyping : IDisposable
 
         /// <summary>Ends the wait for it, also before it began.</summary>
         public CancellationTokenSource Ended { get; } = new();
+
+        /// <summary>A question came, so nothing typed for it is shown or handed over.</summary>
+        public bool IsThrownAway { get; set; }
+
+        /// <summary>Throws away what is typed for it, and has its read look for what is asked now.</summary>
+        public void ThrowAway()
+        {
+            IsThrownAway = true;
+            Ended.Cancel();
+        }
     }
 }

@@ -73,6 +73,9 @@ internal sealed class FakeTerminal(
     /// <summary>The rows: each letter, and the colour it was written in.</summary>
     private readonly List<List<(string Letter, string Colour)>> _rows = [[]];
 
+    /// <summary>The rows it broke itself, because they were full, and which go on in the next.</summary>
+    private readonly HashSet<List<(string Letter, string Colour)>> _broken = [];
+
     /// <summary>The row it writes on, and how many of that row's letters stand before the cursor.</summary>
     private (int Row, int Letters) _cursor;
 
@@ -128,6 +131,46 @@ internal sealed class FakeTerminal(
 
     /// <summary>Shows a key a person typed, where the chat stopped writing. Their Enter ends the row.</summary>
     public void Echo(char key) => Read(key);
+
+    /// <summary>
+    /// A person makes the window this wide. The rows it broke itself are put together and broken anew, with the cursor
+    /// behind the same letter, as terminals do that keep a line whole.
+    /// </summary>
+    public void Resize(int cells)
+    {
+        List<List<(string Letter, string Colour)>> lines = [[]];
+        (int Line, int Letters) cursor = (0, 0);
+        for (int at = 0; at < _rows.Count; at++)
+        {
+            if (at == _cursor.Row) cursor = (lines.Count - 1, lines[^1].Count + _cursor.Letters);
+            lines[^1].AddRange(_rows[at]);
+            if (!_broken.Contains(_rows[at]) && at < _rows.Count - 1) lines.Add([]);
+        }
+
+        width = cells;
+        _rows.Clear();
+        _broken.Clear();
+        for (int line = 0; line < lines.Count; line++) Break(lines[line], line == cursor.Line ? cursor.Letters : null);
+    }
+
+    /// <summary>Puts a line in rows of its own, and the cursor in it when it stands before this letter.</summary>
+    private void Break(List<(string Letter, string Colour)> line, int? cursor)
+    {
+        _rows.Add([]);
+        for (int at = 0; at < line.Count; at++)
+        {
+            if (CountCells(TextOf(_rows[^1])) + CountCells(line[at].Letter) > width)
+            {
+                _broken.Add(_rows[^1]);
+                _rows.Add([]);
+            }
+
+            if (at == cursor) _cursor = (_rows.Count - 1, _rows[^1].Count);
+            _rows[^1].Add(line[at]);
+        }
+
+        if (line.Count == cursor) _cursor = (_rows.Count - 1, _rows[^1].Count);
+    }
 
     /// <summary>How many cells wide a text is.</summary>
     public static int CountCells(string text) => text.EnumerateRunes().Sum(CountCells);
@@ -206,6 +249,7 @@ internal sealed class FakeTerminal(
                 break;
             case EraseBelow:
                 Current.RemoveRange(_cursor.Letters, Current.Count - _cursor.Letters);
+                _broken.Remove(Current);
                 _rows.RemoveRange(_cursor.Row + 1, _rows.Count - _cursor.Row - 1);
                 break;
             case [.., 'A']:
@@ -238,7 +282,12 @@ internal sealed class FakeTerminal(
     /// <summary>Puts a letter on the row, or on the next one when it doesn't fit.</summary>
     private void Put(Rune letter)
     {
-        if (CountCells(TextOf(Current.Take(_cursor.Letters))) + CountCells(letter) > width) StartRow();
+        if (CountCells(TextOf(Current.Take(_cursor.Letters))) + CountCells(letter) > width)
+        {
+            _broken.Add(Current);
+            StartRow();
+        }
+
         Place(letter.ToString());
     }
 

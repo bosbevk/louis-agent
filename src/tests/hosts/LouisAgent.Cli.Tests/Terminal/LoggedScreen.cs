@@ -82,6 +82,13 @@ internal sealed class LoggedScreen : IDisposable
     /// </summary>
     public void OpenChat() => OwnLines.Open(Way);
 
+    /// <summary>The person makes the window this wide.</summary>
+    public void Resize(int width)
+    {
+        Terminal.Resize(width);
+        Way.Width = width;
+    }
+
     /// <inheritdoc/>
     public void Dispose()
     {

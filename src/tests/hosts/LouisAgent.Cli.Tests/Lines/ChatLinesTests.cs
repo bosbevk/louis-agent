@@ -20,6 +20,12 @@ public class ChatLinesTests
     /// <summary>What they put in its place.</summary>
     private const string Closed = "The gate is closed";
 
+    /// <summary>The first as a person reads it.</summary>
+    private const string OpenRow = $"* {Open}";
+
+    /// <summary>The other as a person reads it.</summary>
+    private const string ClosedRow = $"* {Closed}";
+
     /// <summary>The line a call to pay 5 is answered on.</summary>
     private const string Answers = "  Pay? [y] yes, [a] yes for this chat, [n] no: ";
 
@@ -27,7 +33,7 @@ public class ChatLinesTests
     private const string Hiding = "one\u001B[8mtwo";
 
     /// <summary>The same as a person may read it.</summary>
-    private const string Shown = @"one\u001B[8mtwo";
+    private const string Shown = @"* one\u001B[8mtwo";
 
     /// <summary>
     /// A line stands above a half-typed message at once, and leaves the text and its cursor as they were. It waits no
@@ -54,11 +60,11 @@ public class ChatLinesTests
         Assert.Multiple(() =>
         {
             Assert.That(isTaken, Is.True);
-            Assert.That(shown, Is.EqualTo(new[] { Open, "You: hel|o" }));
+            Assert.That(shown, Is.EqualTo(new[] { OpenRow, "You: hel|o" }));
             Assert.That(isReplaced, Is.False);
             Assert.That(after, Is.EqualTo(shown));
             Assert.That(typed, Is.EqualTo("hello"));
-            Assert.That(opened.Terminal.ReadRows(), Is.EqualTo(new[] { Open, "You: hello", "" }));
+            Assert.That(opened.Terminal.ReadRows(), Is.EqualTo(new[] { OpenRow, "You: hello", "" }));
         });
     }
 
@@ -89,7 +95,7 @@ public class ChatLinesTests
             Assert.That(replaced, Is.All.True);
             Assert.That(waiting, Is.EqualTo(before), "nothing comes between the call and the yes");
             Assert.That(opened.Terminal.ReadRows().SkipWhile(row => !row.StartsWith(Answers, StringComparison.Ordinal)),
-                Is.EqualTo(new[] { $"{Answers}y", "Opened 10 times", "  > Pay amount=5", "" }));
+                Is.EqualTo(new[] { $"{Answers}y", "* Opened 10 times", "  > Pay amount=5", "" }));
         });
     }
 
@@ -107,7 +113,7 @@ public class ChatLinesTests
         Assert.Multiple(() =>
         {
             Assert.That(isReplaced, Is.True);
-            Assert.That(opened.Terminal.ReadRows(), Is.EqualTo(new[] { "Half a row", Closed, "and more" }));
+            Assert.That(opened.Terminal.ReadRows(), Is.EqualTo(new[] { "Half a row", ClosedRow, "and more" }));
         });
     }
 
@@ -131,7 +137,7 @@ public class ChatLinesTests
         {
             Assert.That(isReplaced, Is.True);
             Assert.That(waiting, Is.EqualTo(new[] { "You: " }));
-            Assert.That(opened.Terminal.ReadRows(), Is.EqualTo(new[] { "You: hi", Closed, "", "Assistant", "" }));
+            Assert.That(opened.Terminal.ReadRows(), Is.EqualTo(new[] { "You: hi", ClosedRow, "", "Assistant", "" }));
         });
     }
 
@@ -152,7 +158,7 @@ public class ChatLinesTests
         opened.Screen.StartReply();
 
         Assert.That(opened.Terminal.ReadRows().Skip(1).Take(3),
-            Is.EqualTo(new[] { "The alarm is on", "[INFO] in between", Closed }));
+            Is.EqualTo(new[] { "* The alarm is on", "[INFO] in between", ClosedRow }));
     }
 
     /// <summary>With no chat open yet, or none any more, a line is refused and never written.</summary>
@@ -174,7 +180,7 @@ public class ChatLinesTests
             Assert.That(isTakenAfter, Is.False);
             Assert.That(late, Is.Null);
             Assert.That(opened.OwnLines.TryShow("too late"), Is.False);
-            Assert.That(opened.Terminal.ReadRows(), Is.EqualTo(new[] { Open, "" }));
+            Assert.That(opened.Terminal.ReadRows(), Is.EqualTo(new[] { OpenRow, "" }));
             Assert.That(opened.Errors, Is.Empty);
         });
     }
@@ -194,7 +200,7 @@ public class ChatLinesTests
         Assert.Multiple(() =>
         {
             Assert.That(isReplaced, Is.False);
-            Assert.That(opened.Terminal.ReadRows(), Is.EqualTo(new[] { "You: ", Open, "[INFO] one", "" }));
+            Assert.That(opened.Terminal.ReadRows(), Is.EqualTo(new[] { "You: ", OpenRow, "[INFO] one", "" }));
         });
     }
 
@@ -215,10 +221,10 @@ public class ChatLinesTests
 
     /// <summary>
     /// A line with breaks in it is one line, so only its first row starts at the edge, and a break at its end adds no
-    /// row. One with nothing in it is a blank row.
+    /// row. One with nothing in it is its mark alone.
     /// </summary>
     [Test]
-    public void ALineWithBreaks_IsOneLine_AndAnEmptyOneIsABlankRow()
+    public void ALineWithBreaks_IsOneLine_AndAnEmptyOneIsItsMark()
     {
         using var opened = OpenChat();
 
@@ -227,7 +233,7 @@ public class ChatLinesTests
         opened.OwnLines.TryShow(Open);
 
         Assert.That(opened.Terminal.ReadRows(),
-            Is.EqualTo(new[] { "The gate:", "          done: paid 5", "", Open, "" }));
+            Is.EqualTo(new[] { "* The gate:", "          done: paid 5", "* ", OpenRow, "" }));
     }
 
     /// <summary>
@@ -251,7 +257,7 @@ public class ChatLinesTests
             Assert.That(() => line!.TryReplace(null!), Throws.ArgumentNullException);
         });
         opened.Screen.Dispose();
-        Assert.That(opened.Terminal.ReadRows(), Is.EqualTo(new[] { "You: ", Open, "" }));
+        Assert.That(opened.Terminal.ReadRows(), Is.EqualTo(new[] { "You: ", OpenRow, "" }));
     }
 
     /// <summary>Whatever is wrong with the terminal, whoever has something to say goes on.</summary>

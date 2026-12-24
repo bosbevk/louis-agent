@@ -132,6 +132,21 @@ public class ChatLinesPartTests
         Assert.That(Console.In, Is.SameAs(own));
     }
 
+    /// <summary>
+    /// A program can shut its input off with .NET's own empty reader, so that nothing is ever read. That stays so, and
+    /// no key is taken in its place.
+    /// </summary>
+    [Test]
+    public void AnInputThatIsShutOff_StaysShutOff()
+    {
+        Console.SetIn(StreamReader.Null);
+        var shut = Console.In;
+
+        Host.CreateApplicationBuilder().AddLouisAgent(agent => agent.ChatLines());
+
+        Assert.That(Console.In, Is.SameAs(shut));
+    }
+
     /// <summary>A program that doesn't name the part keeps the input it had.</summary>
     [Test]
     public void WithoutThePart_TheInputIsLeftAlone()
@@ -152,7 +167,7 @@ public class ChatLinesPartTests
     /// </summary>
     [Test]
     public void TheInputAsItIsFound_IsNetsOwn() => Assert.That(KeyboardLines.IsNetsOwn(_before), Is.True,
-        ".NET's console has changed: look at KeyboardLines.IsNetsOwn, and at what Console.In is made of now");
+        "This run has no input at all, or .NET's console has changed: see KeyboardLines.IsNetsOwn and Console.In");
 
     /// <summary>
     /// A program that puts its own reader in first keeps every line of the chat, and the log says once why nothing

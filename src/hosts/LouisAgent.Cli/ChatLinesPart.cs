@@ -5,9 +5,9 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 namespace LouisAgent.Cli;
 
 /// <summary>
-/// Room for a line above what a person is typing, as a part of the host: a line of your program's, which it shows with
-/// <see cref="Lines.ChatLines"/>, or a log message. The chat in colour reads the keys itself for it, so neither waits
-/// for their Enter.
+/// Room above a message a person is typing, as a part of the host: for a line of your program's, which it shows with
+/// <see cref="Lines.ChatLines"/>, and for a log message, neither of which then waits for their Enter in the chat in
+/// colour. At a question both wait for the person's answer.
 /// </summary>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0137-a-host-composes-through-one-builder.md">ADR 0137: a host composes through one builder</seealso>
 public static class ChatLinesPart

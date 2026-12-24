@@ -89,23 +89,23 @@ internal sealed class KeyboardLines(TextReader before, Keyboard keyboard) : Text
         : _before.Read(buffer, index, count);
 
     /// <summary>
-    /// Whether this is the reader .NET made for the console, and not one that a program put there.
+    /// Whether this is the reader .NET made for the console, and not one that a program put there. Where that isn't
+    /// certain the answer is no, so no program's check is ever gone around.
     /// </summary>
-    /// <remarks>
-    /// .NET has no way to ask, and wraps both alike, so this looks inside the wrapping. Where a later .NET has another
-    /// one, the answer is no: the chat then reads as it did, and no program's check is ever gone around.
-    /// </remarks>
     internal static bool IsNetsOwn(TextReader reader)
     {
+        // .NET has no way to ask, and wraps both alike, so this looks inside the wrapping. A later .NET may have
+        // another one.
         // Only inside .NET's own wrapping: a program's reader may keep another one under the same name.
         if (!IsOfTheConsole(reader)) return false;
 
         var field = reader.GetType().GetField(InsideName, BindingFlags.Instance | BindingFlags.NonPublic);
         return field?.GetValue(reader) switch
         {
-            // A program's own kind of stream reader is its own, whatever it reads.
+            // A program's own kind of stream reader is its own, whatever it reads. One on no input at all can be .NET's
+            // or a program's that shuts the input off, and with it .NET has no keyboard to take keys from.
             StreamReader file when file.GetType().Assembly == typeof(StreamReader).Assembly =>
-                file.BaseStream == Stream.Null || IsOfTheConsole(file.BaseStream),
+                IsOfTheConsole(file.BaseStream),
             { } inside => IsOfTheConsole(inside),
             _ => false
         };

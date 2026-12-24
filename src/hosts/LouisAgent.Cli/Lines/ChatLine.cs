@@ -10,13 +10,9 @@ public sealed class ChatLine
     internal ChatLine(ILinePlace place) => _place = place;
 
     /// <summary>
-    /// Puts this text in the place of one that still waits, so only the new one is shown. It says no when the line
-    /// waits no longer, and then nothing is changed.
+    /// Has the line say this, after all that waits already, for as long as it still waits itself. It says no when the
+    /// line waits no longer, and then nothing is changed.
     /// </summary>
-    /// <remarks>
-    /// The line then comes after all that waits already, since it tells of something newer. When two threads replace
-    /// it at once the later text is the one that is shown.
-    /// </remarks>
     /// <param name="text">What the line says now.</param>
     public bool TryReplace(string text)
     {

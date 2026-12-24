@@ -321,6 +321,103 @@ public class EarlyKeysTests
         Assert.That(await ReadLine(opened), Is.EqualTo("hello"));
     }
 
+    /// <summary>
+    /// A program's reader may read ahead, so a line can be half typed already when a question comes. It is thrown away
+    /// and leaves the screen, and the same read goes on with the question and nothing typed.
+    /// </summary>
+    [TestCase("n", TestName = "Under way: a y, and then a no")]
+    [TestCase("\r", TestName = "Under way: a y, and then Enter alone")]
+    public async Task AReadUnderWay_StartsOver_AtTheQuestion(string first)
+    {
+        using var keys = new FakeKeys();
+        using var opened = new LoggedScreen(keys: keys);
+        var reading = ReadAhead(opened, keys, "y");
+
+        ShowQuestion(opened);
+        // The chat has waited for this one since before the question, so it is lost.
+        keys.Press(first);
+        keys.WaitUntilAsked();
+        string[] rows = [.. opened.Terminal.ReadRows()];
+        keys.Press("\r");
+        string? answer = await reading;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(answer, Is.Empty);
+            Assert.That(rows, Has.None.EqualTo("y"));
+            Assert.That(rows[^1], Is.EqualTo("  Pay? [y] yes, [a] yes for this chat, [n] no: "));
+        });
+    }
+
+    /// <summary>
+    /// The Enter that would have finished that line comes while the question is drawn. The line is no answer all the
+    /// same, and the read goes on.
+    /// </summary>
+    [Test]
+    public async Task AnEnterWhileTheQuestionIsDrawn_FinishesNothing()
+    {
+        using var keys = new FakeKeys();
+        using var opened = new LoggedScreen(keys: keys);
+        var reading = ReadAhead(opened, keys, "y");
+        bool isPressed = false;
+        opened.Terminal.Writing += () =>
+        {
+            if (isPressed) return;
+            isPressed = true;
+            keys.Press("\r");
+            keys.WaitUntilAsked();
+        };
+
+        ShowQuestion(opened);
+        keys.Press("n");
+        keys.WaitUntilAsked();
+        keys.Press("\r");
+
+        Assert.That(await reading, Is.Empty);
+    }
+
+    /// <summary>A stop at the question ends the read that was under way before it too.</summary>
+    [Test]
+    public async Task AReadUnderWay_IsEndedByAStopAtTheQuestion()
+    {
+        using var keys = new FakeKeys();
+        using var opened = new LoggedScreen(keys: keys);
+        var reading = ReadAhead(opened, keys, "y");
+
+        ShowQuestion(opened);
+        opened.Screen.EndRead();
+
+        Assert.That(await reading, Is.Null);
+    }
+
+    /// <summary>
+    /// Where no question comes, a half-typed line stays what it was: when a log line comes above it, and when the chat
+    /// only then asks for the message.
+    /// </summary>
+    [Test]
+    public async Task AReadUnderWay_AtYou_KeepsWhatIsTyped([Values] bool isAhead)
+    {
+        using var keys = new FakeKeys();
+        using var opened = new LoggedScreen(keys: keys);
+        if (!isAhead) opened.Screen.AskForMessage();
+        var reading = ReadAhead(opened, keys, "hel");
+
+        if (isAhead) opened.Screen.AskForMessage();
+        else LoggedScreen.Log("[INFO] one");
+        keys.Press("lo\r");
+
+        Assert.That(await reading, Is.EqualTo("hello"));
+    }
+
+    /// <summary>Has a read begin and these keys typed in it, and gives the read, which still waits.</summary>
+    private static Task<string?> ReadAhead(LoggedScreen opened, FakeKeys keys, string typed)
+    {
+        var reading = ReadLine(opened);
+        keys.Press(typed);
+        keys.WaitUntilAsked();
+        return reading;
+    }
+
     /// <summary>Asks for a message and ends the read, which leaves the chat waiting for a key.</summary>
     private static async Task EndReadAtYou(LoggedScreen opened, FakeKeys keys)
     {

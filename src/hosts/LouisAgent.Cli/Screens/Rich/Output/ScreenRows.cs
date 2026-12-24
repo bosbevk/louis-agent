@@ -136,15 +136,23 @@ internal sealed class ScreenRows(TerminalOutput terminal)
         if (_last.Row is TypedRows typed) _last.Draw(typed);
     }
 
+    /// <summary>Takes the line a person is typing off the screen, if one stands there.</summary>
+    public void EraseTyped()
+    {
+        if (_last.Row is TypedRows) _last.Erase();
+    }
+
     /// <summary>
     /// The terminal is given back, so what turns goes and all that waits comes out, on rows of its own, whoever has the
     /// row there is.
     /// </summary>
     public void End()
     {
+        // No Enter of theirs has ended this row, and whoever writes next, such as a shell, would go on behind it.
+        bool isTyping = _last.Row is TypedRows;
         LeaveLastRow();
         terminal.Flush();
-        if (_held.IsEmpty) return;
+        if (_held.IsEmpty && !isTyping) return;
 
         _isHolding = false;
         EndOpenRow();
@@ -161,11 +169,21 @@ internal sealed class ScreenRows(TerminalOutput terminal)
         _last.Erase();
         // The rows are cut now and not as a message comes in, since the window can change while it waits.
         int width = terminal.Width;
-        foreach (string message in _held.TakeAll())
-            foreach (string row in CellRows.CutFurtherIn(message.TrimEnd('\r', '\n'), width))
-                terminal.Write($"{row}{Environment.NewLine}", ScreenColours.Plain);
+        foreach (var message in _held.TakeAll()) WriteMessage(message, width);
         Breaks = 1;
         if (last is not null) _last.Draw(last);
+    }
+
+    /// <summary>Writes one that waited on rows of its own, with only the mark of a program's line in colour.</summary>
+    private void WriteMessage(HeldMessage message, int width)
+    {
+        var rows = CellRows.CutFurtherIn($"{message.Mark}{message.Text.TrimEnd('\r', '\n')}", width);
+        // In a window of one cell the first row holds no more than the mark's star.
+        int marked = Math.Min(message.Mark.Length, rows[0].Length);
+        if (marked > 0) terminal.Write(rows[0][..marked], ScreenColours.Accent);
+
+        terminal.Write($"{rows[0][marked..]}{Environment.NewLine}", ScreenColours.Plain);
+        foreach (string row in rows.Skip(1)) terminal.Write($"{row}{Environment.NewLine}", ScreenColours.Plain);
     }
 
     /// <summary>

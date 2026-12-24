@@ -8,7 +8,7 @@ namespace LouisAgent.Cli.Lines;
 /// The log messages and the program's lines that wait for a place on the screen, in the order they came. Each kind has
 /// room of its own, so a flood of one never pushes out the other.
 /// </summary>
-/// <remarks>It has no lock of its own: whoever holds it has one.</remarks>
+// It has no lock of its own: whoever holds it has one.
 internal sealed class HeldMessages
 {
     /// <summary>
@@ -48,9 +48,8 @@ internal sealed class HeldMessages
     /// Hands over everything that waits, a message each. Where some of a kind were left out, one that says how many
     /// stands before the first of that kind.
     /// </summary>
-    public IReadOnlyList<string> TakeAll() =>
-        _log.TakeAll().Concat(_lines.TakeAll()).OrderBy(message => message.Order).Select(message => message.Text)
-            .ToList();
+    public IReadOnlyList<HeldMessage> TakeAll() =>
+        _log.TakeAll().Concat(_lines.TakeAll()).OrderBy(message => message.Order).ToList();
 
     /// <summary>Says how many messages of the log found no room.</summary>
     private static string SayLogLeftOut(long count)

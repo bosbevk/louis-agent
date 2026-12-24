@@ -38,11 +38,11 @@ internal sealed class PlainLines : ILinePlace
     /// <summary>Hands over the rows of all that waits, each ended; an empty text when nothing does.</summary>
     public string TakeRows()
     {
-        IReadOnlyList<string> lines;
-        lock (_lock) lines = _held.TakeAll();
+        IReadOnlyList<HeldMessage> messages;
+        lock (_lock) messages = _held.TakeAll();
 
-        return string.Concat(lines.Select(line =>
-            $"{FurtherRow.SetIn(line.TrimEnd('\r', '\n'))}{Environment.NewLine}"));
+        return string.Concat(messages.Select(message =>
+            $"{message.Mark}{FurtherRow.SetIn(message.Text.TrimEnd('\r', '\n'))}{Environment.NewLine}"));
     }
 
     /// <summary>Takes no line any more, and hands over the rows of those that still waited.</summary>

@@ -582,6 +582,12 @@ and taken the lines the program's check was there to see. Now the chat's reader 
 It only goes in where .NET's own reader is. Otherwise it stays out, the chat waits for Enter as before, and a warning
 says what order to use. A wrong order now costs you the feature and never the check.
 
+**What the review found.** A line you had started before a question came up could carry a `y` into the answer, when a
+program's own reader read ahead. Now that read starts again with an empty line.
+
+It also found that a program's line could look like one of the chat's own, such as a call's result. So the chat now puts
+a mark, `* `, in front of every one of your program's lines.
+
 **One line for ten events.** If the gate opens ten times while you're looking at a question, you want one line saying so.
 So the program doesn't only get a yes back when it shows a line. It gets a *handle*, a small object that stands for that
 line, and can give it a new text while it waits. A yes alone would be out of date the moment the line reached the screen.

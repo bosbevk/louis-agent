@@ -44,8 +44,14 @@ internal sealed class RichConsole : ILinePlace, IDisposable
         _rows = new ScreenRows(_terminal);
     }
 
-    /// <summary>How many cells fit on a row now; a person can change it by resizing the window.</summary>
-    public int Width => _terminal.Width;
+    /// <summary>
+    /// How many cells fit on a row now; a person can change it by resizing the window, and a test by setting it.
+    /// </summary>
+    public int Width
+    {
+        get => _terminal.Width;
+        set => _terminal.Width = value;
+    }
 
     /// <summary>The terminal shows any colour in 24 bits, so louis-agent's violet can be drawn as it is.</summary>
     public bool ShowsTrueColour { get; }
@@ -215,6 +221,15 @@ internal sealed class RichConsole : ILinePlace, IDisposable
         lock (_lock)
         {
             if (!_isClosed) _rows.RedrawTyped();
+        }
+    }
+
+    /// <summary>Takes the line a person is typing off the screen, if one stands there.</summary>
+    public void EraseTyped()
+    {
+        lock (_lock)
+        {
+            if (!_isClosed) _rows.EraseTyped();
         }
     }
 

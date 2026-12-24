@@ -1,6 +1,7 @@
 using LouisAgent.Cli.Lines;
 using LouisAgent.Cli.Screens.Plain;
 using LouisAgent.Cli.Screens.Rich;
+using LouisAgent.Cli.Tests.Terminal;
 using LouisAgent.Cli.Tests.Terminal.Keys;
 
 namespace LouisAgent.Cli.Tests.Lines;
@@ -81,8 +82,8 @@ public class LineRaceTests
     /// <summary>An open chat in which every line waits until the test has them written.</summary>
     private sealed class Place
     {
-        /// <summary>What was written.</summary>
-        private readonly StringWriter _written = new();
+        /// <summary>What was written, on a terminal that takes the codes apart from the text.</summary>
+        private readonly FakeTerminal _written = new(80);
 
         /// <summary>The program's way to it.</summary>
         private readonly ChatLines _lines = new();
@@ -107,8 +108,8 @@ public class LineRaceTests
         /// <summary>Writes all that waits, as the chat's own thread does.</summary>
         public Action WriteAll { get; }
 
-        /// <summary>All that was written, with no line break at its end.</summary>
-        public string Written => _written.ToString().TrimEnd('\r', '\n');
+        /// <summary>All that was written, without the mark and the line break of the first line.</summary>
+        public string Written => string.Join('\n', _written.ReadRows()).TrimEnd('\n')["* ".Length..];
 
         /// <summary>Has a line wait here.</summary>
         public ChatLine Show(string text)

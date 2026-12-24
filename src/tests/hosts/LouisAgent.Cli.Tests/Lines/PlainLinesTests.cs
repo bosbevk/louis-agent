@@ -64,7 +64,7 @@ public class PlainLinesTests
         {
             Assert.That(isReplaced, Is.True);
             Assert.That(waiting, Is.EqualTo("You: "));
-            Assert.That(Written, Is.EqualTo("You: \nThe gate is closed\n\nAssistant: "));
+            Assert.That(Written, Is.EqualTo("You: \n* The gate is closed\n\nAssistant: "));
             Assert.That(line.TryReplace("The gate is gone"), Is.False, "it was shown");
         });
     }
@@ -86,7 +86,7 @@ public class PlainLinesTests
         Assert.Multiple(() =>
         {
             Assert.That(replied, Does.Not.Contain("gate"));
-            Assert.That(Written, Is.EqualTo($"{replied}The gate is open\nYou: "));
+            Assert.That(Written, Is.EqualTo($"{replied}* The gate is open\nYou: "));
         });
     }
 
@@ -100,12 +100,12 @@ public class PlainLinesTests
 
         _screen.AskForMessage();
 
-        Assert.That(Written, Is.EqualTo("You: \nSome help\n\nThe gate is open\nYou: "));
+        Assert.That(Written, Is.EqualTo("You: \nSome help\n\n* The gate is open\nYou: "));
     }
 
     /// <summary>
-    /// It looks as it does in the chat in colour: only its first row starts at the edge, one with nothing in it is a
-    /// blank row, and a character that would drive the terminal is its code.
+    /// It looks as it does in the chat in colour: only its first row starts at the edge, one with nothing in it is
+    /// its mark alone, and a character that would drive the terminal is its code.
     /// </summary>
     [Test]
     public void ItIsTextAlone_WithItsFurtherRowsSetIn()
@@ -117,7 +117,7 @@ public class PlainLinesTests
 
         _screen.AskForMessage();
 
-        Assert.That(Written, Is.EqualTo("The gate:\n          done: paid 5\n\none\\u001B[8mtwo\nYou: "));
+        Assert.That(Written, Is.EqualTo("* The gate:\n          done: paid 5\n* \n* one\\u001B[8mtwo\nYou: "));
     }
 
     /// <summary>
@@ -138,7 +138,7 @@ public class PlainLinesTests
             Assert.That(line!.TryReplace("The gate is closed"), Is.False);
             Assert.That(_lines.TryShow("too late", out var late), Is.False);
             Assert.That(late, Is.Null);
-            Assert.That(Written, Is.EqualTo("You: \nThe gate is open\n"));
+            Assert.That(Written, Is.EqualTo("You: \n* The gate is open\n"));
         });
     }
 }

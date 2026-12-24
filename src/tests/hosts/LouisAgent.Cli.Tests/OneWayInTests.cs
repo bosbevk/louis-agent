@@ -46,10 +46,32 @@ public class OneWayInTests
     public void Lines_AreHandedOut_AndNeverMade([Values(typeof(ChatLines), typeof(ChatLine))] Type lines) =>
         Assert.That(lines.GetConstructors(), Is.Empty);
 
-    /// <summary>A method's name and its parameters, a question mark after one a caller may leave out.</summary>
+    /// <summary>
+    /// With its lines a program can do three things, and the part that gives them has one name on the builder. What
+    /// opens a chat to them stays the chat's own.
+    /// </summary>
+    [TestCase(typeof(ChatLinesPart), "ChatLines(agent)")]
+    [TestCase(typeof(ChatLines), "TryShow(text)", "TryShow(text, out line)")]
+    [TestCase(typeof(ChatLine), "TryReplace(text)")]
+    public void Lines_OfferOnlyThese(Type type, params string[] expected)
+    {
+        const BindingFlags own = BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance |
+                                 BindingFlags.DeclaredOnly;
+
+        // Its fields, properties and events too, though it has none.
+        var shown = type.GetMembers(own).Select(member => member is MethodInfo method ? Describe(method) : member.Name);
+
+        Assert.That(shown, Is.EquivalentTo(expected));
+    }
+
+    /// <summary>
+    /// A method's name and its parameters, with a question mark after one a caller may leave out, and a word before
+    /// one that is handed back.
+    /// </summary>
     private static string Describe(MethodInfo method)
     {
-        var parameters = method.GetParameters().Select(given => $"{given.Name}{(given.IsOptional ? "?" : "")}");
+        var parameters = method.GetParameters()
+            .Select(given => $"{(given.IsOut ? "out " : "")}{given.Name}{(given.IsOptional ? "?" : "")}");
         return $"{method.Name}({string.Join(", ", parameters)})";
     }
 }

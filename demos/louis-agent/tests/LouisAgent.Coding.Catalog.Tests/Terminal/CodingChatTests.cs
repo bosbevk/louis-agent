@@ -1,10 +1,7 @@
-using LouisAgent.Cli.Lines;
-using LouisAgent.CodingCli;
-using LouisAgent.Core.Hosting.Builder;
-
 namespace LouisAgent.Coding.Tests.Terminal;
 
 /// <summary>What the coding agent's chat in the terminal asks of the framework's.</summary>
+// The program is read as text, since it can't be run without its chat opening.
 public class CodingChatTests
 {
     /// <summary>
@@ -13,10 +10,9 @@ public class CodingChatTests
     [Test]
     public void TheChat_ShowsLinesWhileAPersonTypes()
     {
-        var builder = Microsoft.Extensions.Hosting.Host.CreateApplicationBuilder();
+        string program = File.ReadAllText(Path.Combine(TestPaths.RepoRoot,
+            "demos/louis-agent/hosts/LouisAgent.CodingCli/Program.cs"));
 
-        builder.AddLouisAgent(CodingCliComposition.Compose);
-
-        Assert.That(builder.Services.Select(service => service.ServiceType), Does.Contain(typeof(ChatLines)));
+        Assert.That(program, Does.Contain("CodingCliComposition.Compose(agent);").And.Contain("agent.ChatLines();"));
     }
 }

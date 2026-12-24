@@ -149,6 +149,8 @@ internal sealed class RichScreen(
     public void ShowQuestion(AskToRunHoles call)
     {
         _name = null;
+        // First of all, or what they were typing could stay beside the question or be taken for its answer.
+        typing?.MakeWayForQuestion();
         // Before the box, or a log line could come between it and the line they answer on.
         HoldLog();
         console.Draw(QuestionBox.DrawCall(call));

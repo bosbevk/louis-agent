@@ -2,12 +2,10 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace LouisAgent.Cli.Lines;
 
-/// <summary>Shows lines of your program's in the open chat, above what a person is typing.</summary>
-/// <remarks>
-/// Get it from the host's services, once <c>ChatLines()</c> is named on the builder. Any thread may use it. A line with
-/// line breaks in it stays one line of yours, each further row set in, and an empty one is a blank row. A character
-/// that would drive the terminal is written as its code.
-/// </remarks>
+/// <summary>
+/// Shows lines of your program's in the open chat, above what a person is typing and each behind the chat's own mark.
+/// Get it from the host's services once <c>ChatLines()</c> is named on the builder, and use it from any thread.
+/// </summary>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0137-a-host-composes-through-one-builder.md">ADR 0137: a host composes through one builder</seealso>
 public sealed class ChatLines
 {
@@ -23,7 +21,10 @@ public sealed class ChatLines
     /// Shows a line now, or once there is a place for it, and never waits for a person. It says no, and writes nothing,
     /// when no chat is open.
     /// </summary>
-    /// <param name="text">The line.</param>
+    /// <param name="text">
+    /// The line. With line breaks in it, it stays one line of yours, and a character that would drive the terminal is
+    /// written as its code.
+    /// </param>
     public bool TryShow(string text) => TryShow(text, out _);
 
     /// <summary>The same, and gives you the line, so you can replace it while it still waits.</summary>

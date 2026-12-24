@@ -243,6 +243,25 @@ public class TypedRowsTests
     }
 
     /// <summary>
+    /// When the input ends, or the chat closes under what they type, no Enter has ended that row. The chat ends it, or
+    /// a shell's prompt would come right behind it, and with a line that waited it is ended only once.
+    /// </summary>
+    [Test]
+    public void AScreenThatCloses_EndsTheRowTheyTypeOn([Values("", "hi")] string typed, [Values] bool isLineWaiting)
+    {
+        using var opened = Open();
+        opened.OpenChat();
+        opened.Way.HoldLog();
+        opened.Way.TryShowTyped(Rows(typed, typed.Length));
+        if (isLineWaiting) opened.OwnLines.TryShow("The gate is open");
+
+        opened.Screen.Dispose();
+
+        string[] expected = isLineWaiting ? [$"{You}{typed}", "* The gate is open", ""] : [$"{You}{typed}", ""];
+        Assert.That(opened.Terminal.ReadRows(), Is.EqualTo(expected));
+    }
+
+    /// <summary>
     /// A drawing that breaks off, wherever it does, never takes a row of the chat's with it when the next one is drawn.
     /// </summary>
     [Test]

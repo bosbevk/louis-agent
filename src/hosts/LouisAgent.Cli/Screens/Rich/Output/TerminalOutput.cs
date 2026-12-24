@@ -48,8 +48,14 @@ internal sealed class TerminalOutput
         _text = new PlainTextWriter(output);
     }
 
-    /// <summary>How many cells fit on a row now; a person can change it by resizing the window.</summary>
-    public int Width => _console.Profile.Width;
+    /// <summary>
+    /// How many cells fit on a row now; a person can change it by resizing the window, and a test by setting it.
+    /// </summary>
+    public int Width
+    {
+        get => _console.Profile.Width;
+        set => _console.Profile.Width = _brand.Profile.Width = value;
+    }
 
     /// <summary>How many rows the window has now.</summary>
     public int Height => _console.Profile.Height;

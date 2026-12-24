@@ -26,14 +26,14 @@ public class HeldMessagesTests
         var held = new HeldMessages();
 
         foreach (string message in messages) held.AddLog(message);
-        var all = held.TakeAll();
+        string[] all = TakeAll(held);
         held.AddLog("the next one");
 
         Assert.Multiple(() =>
         {
             Assert.That(all[0], Is.EqualTo(leftOut));
             Assert.That(all.Skip(1), Is.EqualTo(messages.Skip(1204)), "the newest, in order");
-            Assert.That(held.TakeAll(), Is.EqualTo(new[] { "the next one" }), "handed over and counted once");
+            Assert.That(TakeAll(held), Is.EqualTo(new[] { "the next one" }), "handed over and counted once");
         });
     }
 
@@ -46,7 +46,7 @@ public class HeldMessagesTests
 
         foreach (string message in messages) held.AddLog(message);
 
-        Assert.That(held.TakeAll(), Is.EqualTo(messages));
+        Assert.That(TakeAll(held), Is.EqualTo(messages));
     }
 
     /// <summary>
@@ -60,9 +60,9 @@ public class HeldMessagesTests
         var held = new HeldMessages();
 
         held.AddLog(message);
-        var all = held.TakeAll();
+        string[] all = TakeAll(held);
 
-        Assert.That(all, Has.Count.EqualTo(1));
+        Assert.That(all, Has.Length.EqualTo(1));
         Assert.Multiple(() =>
         {
             Assert.That(all[0], Has.Length.EqualTo(HeldMessages.MostLogCharacters));
@@ -89,7 +89,7 @@ public class HeldMessagesTests
         [
             "[ERROR] before", "Older lines from this program left out: 5.", .. lines[5..], "[ERROR] after"
         ];
-        Assert.That(held.TakeAll(), Is.EqualTo(expected));
+        Assert.That(TakeAll(held), Is.EqualTo(expected));
     }
 
     /// <summary>A flood of the log leaves a line of the program's where it was, and it can still be replaced.</summary>
@@ -102,7 +102,7 @@ public class HeldMessagesTests
         held.AddLine(line, "The gate is open");
         foreach (string message in Flood(HeldMessages.MostLogCharacters / Size + 5)) held.AddLog(message);
         bool isReplaced = held.TryReplace(line, "The gate is closed");
-        var all = held.TakeAll();
+        string[] all = TakeAll(held);
 
         Assert.Multiple(() =>
         {
@@ -125,7 +125,7 @@ public class HeldMessagesTests
         held.AddLog("[INFO] in between");
         held.TryReplace(line, "The gate is closed");
 
-        Assert.That(held.TakeAll(), Is.EqualTo(new[] { "[INFO] in between", "The gate is closed" }));
+        Assert.That(TakeAll(held), Is.EqualTo(new[] { "[INFO] in between", "The gate is closed" }));
     }
 
     /// <summary>One line is replaced and the other stays, whichever of the two came last.</summary>
@@ -139,7 +139,7 @@ public class HeldMessagesTests
         held.AddLine(alarm, "alarm");
         held.TryReplace(isTheNewest ? alarm : gate, "new");
 
-        Assert.That(held.TakeAll(), Is.EqualTo(new[] { isTheNewest ? "gate" : "alarm", "new" }));
+        Assert.That(TakeAll(held), Is.EqualTo(new[] { isTheNewest ? "gate" : "alarm", "new" }));
     }
 
     /// <summary>
@@ -158,7 +158,7 @@ public class HeldMessagesTests
         Assert.Multiple(() =>
         {
             Assert.That(isReplaced, Is.False);
-            Assert.That(held.TakeAll(), Has.None.EqualTo("The gate is closed"));
+            Assert.That(TakeAll(held), Has.None.EqualTo("The gate is closed"));
         });
     }
 
@@ -173,7 +173,7 @@ public class HeldMessagesTests
         held.AddLine(line, "first");
         foreach (string text in Flood(100)) held.TryReplace(line, text);
 
-        Assert.That(held.TakeAll(), Is.EqualTo(new[] { "alarm", Flood(100)[^1] }));
+        Assert.That(TakeAll(held), Is.EqualTo(new[] { "alarm", Flood(100)[^1] }));
     }
 
     /// <summary>Lines with nothing in them take room too, or there would be no end to them.</summary>
@@ -184,8 +184,11 @@ public class HeldMessagesTests
 
         for (int at = 0; at < HeldMessages.MostLineCharacters + 1; at++) held.AddLine(NewLine(), string.Empty);
 
-        Assert.That(held.TakeAll()[0], Is.EqualTo("Older lines from this program left out: 1."));
+        Assert.That(TakeAll(held)[0], Is.EqualTo("Older lines from this program left out: 1."));
     }
+
+    /// <summary>Hands over everything that waits, and gives what each says.</summary>
+    private static string[] TakeAll(HeldMessages held) => [.. held.TakeAll().Select(message => message.Text)];
 
     /// <summary>This many messages, each with its number and all as long.</summary>
     private static string[] Flood(int count) =>

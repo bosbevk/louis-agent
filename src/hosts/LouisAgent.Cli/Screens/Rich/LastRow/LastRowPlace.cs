@@ -13,6 +13,11 @@ internal sealed class LastRowPlace(TerminalOutput terminal)
     /// <summary>How many rows of what stands here are above the cursor's.</summary>
     private int _rowsAbove;
 
+    /// <summary>
+    /// What stands here in words the chat wrote itself, whose rows the terminal broke; none once it was drawn here.
+    /// </summary>
+    private ILastRow? _takenOver;
+
     /// <summary>What stands here; none when the place is blank.</summary>
     public ILastRow? Row { get; private set; }
 
@@ -44,9 +49,8 @@ internal sealed class LastRowPlace(TerminalOutput terminal)
     /// <param name="row">How it would be drawn, with the same words.</param>
     public void TakeOver(ILastRow row)
     {
-        // A drawing leaves the last cell of a row free, and the terminal, which broke these words, uses it.
-        _rowsAbove = row.Draw(terminal.Width + 1, terminal.Height)?.RowsAbove ?? 0;
-        Row = row;
+        _rowsAbove = CountRowsAbove(row);
+        _takenOver = Row = row;
     }
 
     /// <summary>
@@ -59,8 +63,10 @@ internal sealed class LastRowPlace(TerminalOutput terminal)
     {
         if (Row is null) return;
 
-        terminal.GoUp(_rowsAbove);
-        _rowsAbove = 0;
+        // In a window made wider since, the terminal may have joined the rows it broke. Higher up stand the chat's.
+        int above = _takenOver is { } words ? Math.Min(_rowsAbove, CountRowsAbove(words)) : _rowsAbove;
+        terminal.GoUp(above);
+        (_rowsAbove, _takenOver) = (0, null);
         terminal.EraseBelow();
         // Forgotten last, so when this fails once the next write blanks it.
         Row = null;
@@ -76,6 +82,11 @@ internal sealed class LastRowPlace(TerminalOutput terminal)
         Write(stays);
         return stays.Count > 0;
     }
+
+    /// <summary>How many rows above the cursor's these words take, where the terminal breaks them itself.</summary>
+    private int CountRowsAbove(ILastRow words) =>
+        // A drawing leaves the last cell of a row free, and the terminal uses it.
+        words.Draw(terminal.Width + 1, terminal.Height)?.RowsAbove ?? 0;
 
     /// <summary>Writes these pieces.</summary>
     private void Write(IReadOnlyList<(string Text, Style Style)> pieces)

@@ -44,9 +44,8 @@ internal sealed class CellRows(string text, Style style) : IRenderable
     }
 
     /// <summary>
-    /// The rows of a text from outside, of which only the first starts at the edge, whether the text breaks its lines
-    /// itself or is too long for one. So nothing in it can pass for a line of the chat's; a hidden character is its
-    /// code.
+    /// The rows of a text from outside, its hidden characters written as codes. Only the first starts at the edge, so
+    /// no further one can pass for a line of the chat's; what tells the first apart is up to whoever writes it.
     /// </summary>
     /// <param name="text">The text, of one line or more.</param>
     /// <param name="cells">How many cells a row may be.</param>

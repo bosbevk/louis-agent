@@ -230,6 +230,8 @@ first. `ChatLines()` puts the chat's own reader in `Console.In` as soon as it is
 `AddLouisAgent`, and have it read from the one that was there, as `NotingReader` does. Your reader then still gets every
 finished line, a message and an answer alike.
 
+Name `ChatLines()` and call `Console.SetIn` on the thread that builds the host, one after the other.
+
 If you set the encoding, add `using System.Text;` at the top of the file. A new project's implicit usings don't bring
 it.
 
@@ -260,6 +262,10 @@ yes means the chat has taken the line. It doesn't promise that anyone has seen i
 your program piles up more than about 10,000 characters of them, and a line longer than that keeps only its start. A
 line stays one line: its further rows are set in, and a character that would drive the terminal is written as its code.
 A `null` is a mistake in your program, and throws.
+
+On both screens your line stands behind a mark, `* ` and then your text, so nobody takes it for a line of the chat's
+own, such as a call's result. The chat puts the mark there, and where there's colour only the mark has it. So the gate's
+lines below read `* The gate opened` and `* The gate opened 2 times` on the screen.
 
 #### One line that counts for many events
 

@@ -12,7 +12,8 @@ This is the simplest way to use the agent: a chat in your terminal, or a single 
 protocol of its own, which also makes it the quickest host for trying out a change to core.
 
 It's a package too, so a program of your own, in a repository of its own, can have the same chat without writing a
-loop. All it sees is one call, `RunCliAsync`, and a small record it can hand over with its name and what is working.
+loop. The one call it needs is `RunCliAsync`. It can hand over a small record with its name and what is working, and with
+`ChatLines()` on its host it can show lines of its own in the open chat.
 
 The rest of this doc follows one run: how your program gets the chat and starts it, what you see as a reply comes in,
 how you stop it, the commands that never reach the model, the cost line after each answer, and how it finds its
@@ -40,8 +41,8 @@ instead, as the coding demo does.
 Your program makes .NET's host builder with `Host.CreateApplicationBuilder()`, with no arguments: the command
 line's words are the prompt, never the host's settings. It names its providers, its parts and its catalogue in one
 `builder.AddLouisAgent(…)` call, and runs the host it made with `builder.Build().RunCliAsync(args)`. The coding demo
-keeps what it names in a method of its own, `CodingCliComposition.Compose`, which its `Program.cs` hands to the
-builder, so the whole program is three lines after its usings:
+keeps what it names in a method of its own, `CodingCliComposition.Compose`. Its `Program.cs` hands that to the builder
+and adds `ChatLines()`, which comes further on in this part. That is the whole program:
 
 ```csharp
 using LouisAgent.Cli;
@@ -50,7 +51,11 @@ using LouisAgent.Core.Hosting.Builder;
 using Microsoft.Extensions.Hosting;
 
 var builder = Host.CreateApplicationBuilder();
-builder.AddLouisAgent(CodingCliComposition.Compose);
+builder.AddLouisAgent(agent =>
+{
+    CodingCliComposition.Compose(agent);
+    agent.ChatLines();
+});
 await builder.Build().RunCliAsync(args);
 ```
 
@@ -229,7 +234,9 @@ What if your reader was there first? In front of it, the chat's would take the l
 you mean to refuse. So then `KeyboardLines` isn't put in at all, and the chat waits for Enter as it did. A wrong order
 costs you the feature and never your check. .NET has no way to say whose reader is in `Console.In`, so `KeyboardLines`
 looks inside the wrapping .NET puts around it. If a later .NET wraps it another way, the answer is no, and that's the safe
-one.
+one. The answer is no for an empty input too, `StreamReader.Null`. .NET puts that in itself when a Windows program starts
+with no input at all, and then there's no keyboard. But a program can also put it there to shut its input off, and that
+has to stay so.
 
 If your program sets `Console.InputEncoding`, do that before you call `ChatLines()`. .NET throws away whatever reader is
 in `Console.In` when the encoding changes, this one too.
@@ -428,6 +435,13 @@ it, so it's thrown away, with all that was typed behind it. Each question theref
 before it starts to wait. A key with an older number never answers. The price is that you may have to press a key twice at
 such a question. That can cost you a yes, and never give one.
 
+Your program's own reader may also read ahead, so that a read is under way before the chat asks for anything. Say you've
+typed a `y` in it when a question comes. That `y` was typed before you could read the call. So `ChatTyping` throws the
+half line away and takes it off the screen before the box is drawn. The same read then starts over with nothing typed,
+now for the question, and a stop ends it like any other. An Enter pressed while the box is being drawn finishes nothing
+either. Only a question does this. At `You:` a half-typed line stays, whatever comes above it. A line your reader already
+had whole before the question is its own to look after, as above.
+
 The agent's log comes to the same terminal, because core writes it to stderr. A log line can come from any thread at any
 moment: while an answer is half written, or while you read a question. On the rich screen it waits for a place of its
 own. In the middle of an answer that is the end of the row. At a question it's under your answer, and at `You:` it's
@@ -478,6 +492,18 @@ is free, and at a question under your answer. Any thread may show one, and none 
 chat has taken the line, and not that you've seen it. Before the chat's welcome, after its end and with a single prompt
 there is no chat to show it in, so the answer is no and nothing is written.
 
+On the screen the line starts with a mark, a star and a space:
+
+```text
+* The gate is open
+You: what does it see on the le
+```
+
+The chat puts that mark there on both screens, for a line that was replaced too, and never takes it from your text. So a
+line that says `[stopped]` reads as `* [stopped]`, and nobody takes it for the chat's own word. The same goes for one that
+copies a call's row, your `You:` or the line you answer on. One that starts with a star itself gets a second one. On the rich screen only the mark has the chat's colour.
+A log message has none, and neither has the chat's own row about lines it left out.
+
 By the time you've answered a question, a line may be old news. That's what `ChatLine` is for. While the line still
 waits, your program can give it another text:
 
@@ -490,9 +516,9 @@ of something newer. The no matters just as much: the old line is on your screen 
 has changed. Whether a line still waits and the change itself are one step under the lock. In between, no other
 thread can show the old text and leave your program thinking you never saw it.
 
-A line with line breaks in it is still one line, so its further rows start six spaces in, as a log message's do. An empty
-one is a blank row. A character that would drive the terminal is written as its code. No text at all, a `null`, is a
-mistake in the program, and is thrown back at it at once.
+A line with line breaks in it is still one line, so it has one mark and its further rows start six spaces in, as a log
+message's do. An empty one is the mark alone. A character that would drive the terminal is written as its code. No text
+at all, a `null`, is a mistake in the program, and is thrown back at it at once.
 
 The plain screen can't put anything above what you type, since the terminal shows that itself. So `PlainLines` keeps the
 lines, and the chat writes them just before its next `You:` or `Assistant:`, and when it closes. After a `You:` they
@@ -582,7 +608,8 @@ Linux as well. A `y` you had typed by then answers nothing. The plain chat still
 
 The same goes for the end of the input. The terminal no longer sees to it, so `TypedLine` does. Ctrl+D on an empty line
 ends the input, and so does Ctrl+Z followed by Enter on Windows. In the middle of a line both do nothing. When the
-terminal itself is gone, the input has ended too, and no more keys are asked for.
+terminal itself is gone, the input has ended too, and no more keys are asked for. No Enter of yours has then ended the row
+with `You:` on it, so the chat ends it as it closes, or your shell's prompt would come right behind it.
 
 .NET has one list of Ctrl+C handlers for the whole program, so the chat takes its own off when it ends, also when it
 ends on an error. A second chat in the same program then has the key to itself.
@@ -707,7 +734,7 @@ And these are behind what you type, and behind the lines your program shows abov
 | `ChatLinesPart.cs` | `ChatLines()`, the part of the host that has the rich screen read the keys itself and gives your program its `ChatLines` |
 | `Lines/ChatLines.cs`, `ChatLine.cs` | What your program shows lines of its own with, and one such line, which it can replace while it waits |
 | `Lines/ILinePlace.cs` | Where those lines go while a chat is open: `RichConsole` or `PlainLines` |
-| `Lines/HeldMessages.cs`, `HeldShare.cs`, `HeldMessage.cs` | The log messages and the program's lines that wait for a place, in the order they came; at most 100,000 characters of the one and 10,000 of the other, each with a count of what found no room |
+| `Lines/HeldMessages.cs`, `HeldShare.cs`, `HeldMessage.cs` | The log messages and the program's lines that wait for a place, in the order they came; at most 100,000 characters of the one and 10,000 of the other, the mark not counted, each with a count of what found no room |
 | `Looks/CliLook.cs`, `CliStatus.cs`, `CliStatusLevel.cs` | What your program hands over: its name, version, purpose and web address, and a row for each part with its word, its level and a note |
 | `Looks/WelcomeWords.cs` | The words a chat opens with, worked out once for both screens, with a code for each character that doesn't show |
 | `Looks/FrameworkVersion.cs` | The version of louis-agent the program runs on, read from core's assembly without the commit behind it |
@@ -760,6 +787,7 @@ And these are behind what you type, and behind the lines your program shows abov
 | `Screens/Rich/ScreenColours.cs` | The colours of a rich screen, by what they mean |
 | `Text/PlainTextWriter.cs` | The writer all of stdout goes through: a code for each character that would drive the terminal, and the rest as it is |
 | `Text/FurtherRow.cs` | A row that a text goes on in, six spaces in, on both screens |
+| `Text/LineMark.cs` | The star and the space the chat puts before a program's line, on both screens |
 | `Text/StatusLine.cs` | A tool's status on one line, cut at 160 characters, for both screens |
 | `Text/WholeCallText.cs` | A call as the question shows it: its names, and every value whole, as JSON |
 | `Text/ShownAnswer.cs` | The one line of a tool's answer a result shows, with text from outside after its label |
@@ -834,12 +862,14 @@ or one padded with every number of spaces there is room for, never starts a row 
 terminal that's gone breaks no log call. `ScreenClosingTests` holds that what waits comes out once as the screen closes,
 before stderr is given back, and that stderr is never touched when it goes to a file or the chat is plain.
 
-Five in the tests' `Lines/` hold your program's lines and the queue they share with the log. `HeldMessagesTests` holds
+Six in the tests' `Lines/` hold your program's lines and the queue they share with the log. `HeldMessagesTests` holds
 that a flood of the one never pushes out the other, that each gap is counted, and that a line that was dropped can't be
 replaced. `ChatLinesTests` shows and replaces lines at a half-typed message, a question, an open row and a chat that
 closes. `PlainLinesTests` does it on the plain screen, and `ProgramLinesTests` in a whole program, on either screen and
 with a single prompt. `LineRaceTests` lets one thread replace a line at the very moment another writes it, two thousand
-times. Told yes, only the new text may be on the screen, and told no, only the old one.
+times. Told yes, only the new text may be on the screen, and told no, only the old one. `LineMarkTests` holds the mark. It
+shows and replaces lines that copy the chat's own rows on both screens, and holds that only the mark is coloured, that a
+log message has none, and that no row gets too wide by it.
 
 Three more, in `Live/Waiting/`, hold the sign that turns, on a clock that stands still until it's moved. `WatchedClock`,
 in the tests' `Terminal/Time/`, also counts the timers that were made and let go. In `SlowChat` the model and the tool
@@ -875,17 +905,22 @@ time, and tells the test when that thread has had them all and waits for more, s
 `Typing/`, plays a chat on it: a program's reader that refuses a yes, a line changed in the middle, a text pasted from
 Windows, a read that is ended before, during and after its line, and a terminal that goes away. `ReaderMembersTests`, beside
 it, reads the same input in every other way a reader can be read. `EarlyKeysTests` also holds a key that was already taken
-when the question came up. `ScreenLogTests` logs above a half-typed message and at a half-typed answer, and
+when the question came up, and a line half typed in a read that was already under way: at a question it starts over, on
+the screen too, and at `You:` it stays. `ScreenLogTests` logs above a half-typed message and at a half-typed answer, and
 `StopAtAQuestionTests` stops one. `ChatLinesPartTests`, in `Hosting/`, holds when the reader is put in and when it isn't, and
 runs a whole program with its own reader in front, in the right order and in the wrong one. It also holds that `Console.In`
-as a program finds it is seen to be .NET's own, so a .NET that changes its console fails a test first. The part itself takes keys from a real terminal, which no test has.
+as a program finds it is seen to be .NET's own, so a .NET that changes its console fails a test first. An input that is
+shut off stays shut off. The part itself takes keys from a real terminal, which no test has.
 
-Two more, in `Screens/Rich/LastRow/`, draw such a line on the fake terminal, which can show where the cursor stands.
+Three more, in `Screens/Rich/LastRow/`, draw such a line on the fake terminal, which can show where the cursor stands.
 `TypedRowsTests` logs a line above a half-typed one and finishes it as if nothing had happened. It does so with Japanese,
 emoji and accents too, in every window from 3 to 20 cells wide and with the cursor before each letter. It also types a
 text taller than the window, breaks a drawing off at one character after another, and holds that no row of the chat's
 above it is lost. `PacedRowsTests` moves a clock by hand and holds that keys in quick succession are drawn together, that
 a line above or Enter finds the newest text at once, and that a paste of 5,000 letters isn't drawn for each of them.
+`ResizedWindowTests` makes the window wider or narrower while a question waits, on a terminal that joins the rows it broke
+itself, and holds that the box with the call stays whole. `TypedRowsTests` also holds that a screen that closes under a
+typed line ends its row, once.
 
 `ResultWordsTests`, beside the transcript, holds the word each result gets. It says no to a call, stops at a question,
 stops a tool while it runs and breaks a reply off, and reads what the chat then says. Most of its cases look the other
@@ -937,7 +972,9 @@ the order the two came in. On it, `NamedToolsetsTests` reads the tools the model
 toolset that can't be used stops and disposes the host with nothing asked of the model. `OpeningLineTests` holds
 where the opening stands, and that a script never finds it on stdout. `ConsoleLogTests` holds that with
 `Agent:ConsoleLog` at `warnings` neither the start nor a tool call logs an ordinary line. `OneWayInTests` holds that `RunCliAsync`, with
-and without named toolsets, is all the library offers a program, and that it shows `CliHost`, the look and no other type.
+and without named toolsets, is all `CliHost` offers a program, and that the library shows the seven types *Structure* names
+and no other. It also lists what `ChatLinesPart`, `ChatLines` and `ChatLine` let a program do, so a method of the chat's
+own can't become public by accident.
 
 You can try the chat by hand for free, with no key and no network. `src/tests/hosts/LouisAgent.Cli.TestHost` is a small
 program whose model answers by the last word you type: `pay` makes one call that asks you first, and `two` makes two.
@@ -957,7 +994,8 @@ those tools on the chat, so what you see there by hand is the chat's doing. The 
 The package is proved from outside. `ConsumerChatsInATerminalTests`, in `LouisAgent.Packages.IntegrationTests`, writes
 a console program in a temporary folder that knows only the packed framework and nuget.org. It takes `LouisAgent.Cli`
 as a package, names the web toolset, passes a look, and answers one question on a scripted model, which was offered that
-toolset's tools and the clock and no others. The same program finds Spectre's files beside it to run with, and stops
+toolset's tools and the clock and no others. It names `ChatLines()` too, and tries to show a line, which is refused since a
+question on the command line opens no chat. The same program finds Spectre's files beside it to run with, and stops
 compiling the moment a line of its own names Spectre.
 
 ## Limits and plans
@@ -1010,6 +1048,11 @@ is written as its parts and the code between them, as in a log message.
 
 A chat with `ChatLines()` that closes at `You:` may leave its thread waiting for a key. If your program goes on after the
 chat and reads the keyboard itself, the first key pressed goes to that thread and is lost.
+
+The line you type is drawn for the window as it was at your last key. Make the window narrower or wider while it stands
+there, and a piece of the old line can stay behind above the new one. No letter you typed is lost, and nothing the chat
+wrote above it goes away. And as with a box, a terminal that draws an emoji wider or narrower than the chat counts can
+break the typed line at another place than the chat thinks.
 
 The sign that turns takes one row, for the window as it was when it was drawn. Make the window narrower while it turns, and
 the terminal may break that row in two. Only the last of them is made blank, so a piece can stay behind. A stop ends the
