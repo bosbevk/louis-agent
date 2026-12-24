@@ -86,8 +86,9 @@ internal static class TurnStream
             var waitingBefore = session.Conversation.DraftsAwaitingDecision.ToHashSet(StringComparer.Ordinal);
 
             // The engine's typed commands are answered directly, never by the model (so they have no usage).
-            // They are the operator's: a site visitor's chat sends them to the model as words.
-            if (input.Prompt is { } prompt && !session.FromAVisitor &&
+            // Only the operator's line in their own chat is one: a visitor's chat, and one an agent asked for, send it
+            // on as words.
+            if (input.Prompt is { } prompt && session.TakesCommands &&
                 await AnswerCommandAsync(engine, session, prompt, turn.Token) is { } commandReply)
             {
                 foreach (var item in stream.Text(commandReply)) yield return item;

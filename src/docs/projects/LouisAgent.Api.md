@@ -527,9 +527,19 @@ before the error.
 `/help`, `/tools`, `/skills`, `/approve`, `/reject` and `/usage` are answered without the model, for whoever runs the
 agent; `/help` lists them all, and a mistyped one, such as `/usgae`, is answered with the command it looks like. They
 are answered for the identity the chat runs as, so `/tools` says which tools wait as the host's rule has it for that
-one. A site visitor's chat is the exception: the open door tags it as the door's for the ledger, and a session so tagged
-(`AgentSession.FromAVisitor`) sends those words to the model like any other message, so a visitor never sees the
-operator's commands or what they report. An operator's run through the door, an eval's, goes untagged and keeps them.
+one. A command is the operator's line in the operator's own chat, so before each turn `TurnStream` asks the session
+whether it takes any (`AgentSession.TakesCommands`). Two kinds of chat don't, and send those words to the model like
+any other message.
+
+The first is a site visitor's chat. The open door tags it as the door's for the ledger, and a session so tagged
+(`AgentSession.FromAVisitor`) takes no commands, so a visitor never sees the operator's or what they report. An
+operator's run through the door, an eval's, goes untagged and keeps them.
+
+The second is a chat an agent asked for: another agent's, a lookup agent's or a step of a sequence. What arrives there
+was written by the agent that asks, so it is words to the asked agent's model, and what waits for a person's yes goes
+on waiting. The session knows by two things core writes when it opens such a chat, never the model: how deep it sits
+(`Depth`, 0 for a chat a client opens) and the turn it was asked from (its `parent` tag). Either one is enough. It
+holds for the whole chat, so an operator who carries on in an asked agent's chat gives their commands in their own.
 
 When the host turns the engine's `Agent:StreamPace` on, the engine hands out the turn's text at a steady pace in whole
 words, and the API says so: it answers the turn with the header `Stream-Paced: on` (`ApiHeaders.StreamPaced`), before
@@ -655,6 +665,10 @@ eval's does, still gets the open identity exactly as a visitor does, its own too
 so the agent an eval measures is the one visitors get. But it keeps its run tag, its task and its replay request, is
 not counted against the day's cap, and isn't tagged `open-door` on the ledger. A keyed request that names no run, as
 the guide's own calls to the showroom's businesses, is narrowed as a visitor's is.
+
+A chat an agent asks for in an operator's run keeps two things more: how deep it sits and the turn it was asked from.
+So it is an asked chat like any other. It is refused past `Limits:Delegation:MaxDepth` or when its agent is already in
+the chain of asks, it takes no commands, and its prompt keeps to the sub-session's budget.
 
 Which model a chat runs on is a right of its own, since another model can cost more. A chat names its model as a
 pair, `model` and `effort`, and only the operator's own chat may name one other than the host's default. Two checks

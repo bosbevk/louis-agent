@@ -19,8 +19,8 @@ using Microsoft.Extensions.AI;
 namespace LouisAgent.Api.Tests.Sessions;
 
 /// <summary>
-/// The engine's typed commands, <c>/help</c> and <c>/approve</c> among them, are the operator's: a site visitor's chat,
-/// which the open door admitted and tagged, sends them to the model as words.
+/// The engine's typed commands, <c>/help</c> and <c>/approve</c> among them, are the operator's own: a site visitor's
+/// chat, which the open door admitted and tagged, and a chat an agent asked for send them to the model as words.
 /// </summary>
 public class TurnCommandsTests
 {
@@ -28,14 +28,15 @@ public class TurnCommandsTests
     private static readonly UsageTags Visitors = new(null, null, OpenDoor.LedgerService);
 
     /// <summary>
-    /// What came back, and whether the model was asked at all, for one message in a session so tagged.
+    /// What came back, and whether the model was asked at all, for one message in a session so tagged and this deep.
     /// </summary>
     /// <param name="message">What was typed.</param>
     /// <param name="tags">Whose chat it is.</param>
     /// <param name="policy">The host's rule for its tools; none runs every one.</param>
     /// <param name="who">The identity the chat runs as, if any.</param>
+    /// <param name="depth">How deep the chat sits: 0 for the operator's own, more for one an agent asked for.</param>
     private static async Task<(bool Asked, string Streamed)> SendAsync(string message, UsageTags tags,
-        IApprovalPolicy? policy = null, TurnIdentity? who = null)
+        IApprovalPolicy? policy = null, TurnIdentity? who = null, int depth = 0)
     {
         bool asked = false;
         var model = new FakeChatClient(_ =>
@@ -47,15 +48,15 @@ public class TurnCommandsTests
             .CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent(), new EngineLimits())
             .WithToolsets([]).WithUsage(new ListUsageSink()).WithAudit(InMemoryAuditSink.Shared)
             .WithApprovals(policy).Build();
-        var streamed = await StreamAsync(engine, message, tags, who);
+        var streamed = await StreamAsync(engine, message, tags, who, depth);
         return (asked, string.Concat(streamed));
     }
 
-    /// <summary>Every event's data for one message in a new session of this engine.</summary>
+    /// <summary>Every event's data for one message in a new session of this engine, this deep.</summary>
     private static async Task<IReadOnlyList<string>> StreamAsync(AgentEngine engine, string message, UsageTags tags,
-        TurnIdentity? who = null)
+        TurnIdentity? who = null, int depth = 0)
     {
-        var session = new AgentSession("sess_commands", engine, [], 0, tags,
+        var session = new AgentSession("sess_commands", engine, [], depth, tags,
             new SubSessionRegistry(new DelegationLimits()), new ApiLimits(), who: who);
         Assert.That(session.TryStartTurn(CancellationToken.None, out var turn), Is.True);
 
@@ -72,6 +73,30 @@ public class TurnCommandsTests
     public async Task AVisitorsCommand_GoesToTheModel(string command, string enginesAnswer)
     {
         var (asked, streamed) = await SendAsync(command, Visitors);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(asked, Is.True);
+            Assert.That(streamed, Does.Contain("The model's answer."));
+            Assert.That(streamed, Does.Not.Contain(enginesAnswer));
+        });
+    }
+
+    /// <summary>
+    /// A command's words in a chat an agent asked for, told by its depth or by the turn it was asked from, are a
+    /// message like any other: the model answers them, not the engine.
+    /// </summary>
+    [TestCase(1, "sess_asker#1", "/help", "/help: lists what you can type")]
+    [TestCase(2, null, "/help", "/help: lists what you can type")]
+    [TestCase(0, "sess_asker#1", "/help", "/help: lists what you can type")]
+    [TestCase(1, "sess_asker#1", "/tools", "GetToday")]
+    [TestCase(1, "sess_asker#1", "/reject x", "is waiting; /skills lists the drafts.")]
+    public async Task ACommandInAnAskedChat_GoesToTheModel(int depth, string? parent, string command,
+        string enginesAnswer)
+    {
+        var tags = new UsageTags(null, null, null, parent);
+
+        var (asked, streamed) = await SendAsync(command, tags, depth: depth);
 
         Assert.Multiple(() =>
         {

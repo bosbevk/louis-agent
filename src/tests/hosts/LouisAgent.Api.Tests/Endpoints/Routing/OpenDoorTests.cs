@@ -10,6 +10,7 @@ using LouisAgent.Api.Testing;
 using LouisAgent.Core.Agent.Toolsets;
 using LouisAgent.SessionStream.Wire.Replies;
 using LouisAgent.SessionStream.Wire.Requests;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -17,13 +18,16 @@ namespace LouisAgent.Api.Tests.Endpoints.Routing;
 
 /// <summary>
 /// The guide's door: a visitor with no key and no sign-in may open a session as one of the identities the host names
-/// open, with only that identity's own
-/// toolsets, a few times a day from one address across them all; the calls on such a session pass; everything else
-/// stays behind the key, and a shut door changes nothing.
+/// open, with only that identity's own toolsets, a few times a day from one address across them all; the calls on such
+/// a session pass. Everything else stays behind the key, and a shut door changes nothing.
 /// </summary>
 public class OpenDoorTests
 {
+    /// <summary>The API's key.</summary>
     private const string Key = "test-key";
+
+    /// <summary>The run an operator names.</summary>
+    private const string Run = "20261123-061952-guide";
 
     /// <summary>An open identity: a second one beside the test agent, on one of its voices, with no packs.</summary>
     private static readonly FakeIdentity Guide = new("guide", voice: TestAgent.OtherVoice);
@@ -43,7 +47,7 @@ public class OpenDoorTests
     };
 
     /// <summary>A host with the test agent, the guide and the shop, behind the key, its door as given.</summary>
-    private static Microsoft.AspNetCore.Builder.WebApplication Host(OpenDoorOptions door) =>
+    private static WebApplication Host(OpenDoorOptions door) =>
         ApiTestHost.Build(Key, moreIdentities: [Guide, Shop], openDoor: door);
 
     /// <summary>Asks the API to open a session with this body, with no key.</summary>
@@ -130,9 +134,9 @@ public class OpenDoorTests
     /// session in the ledger. Without the key, or without a run, it is a visitor's, as the guide's own calls to the
     /// showroom are.
     /// </summary>
-    [TestCase(true, "20261123-061952-guide", "20261123-061952-guide", null)]
+    [TestCase(true, Run, Run, null)]
     [TestCase(true, null, null, "open-door")]
-    [TestCase(false, "20261123-061952-guide", null, "open-door")]
+    [TestCase(false, Run, null, "open-door")]
     public async Task AKeyedOpeningThatNamesARun_KeepsItsRun_AndGetsTheIdentityAsAVisitorDoes(bool keyed,
         string? run, string? keptRun, string? service)
     {
@@ -151,6 +155,91 @@ public class OpenDoorTests
         Assert.That(body.RootElement.GetProperty("service").GetString(), Is.EqualTo(service));
         Assert.That(body.RootElement.GetProperty("toolsets").EnumerateArray(), Is.Empty, "the identity's own: none");
     }
+
+    /// <summary>
+    /// A chat an agent asks for in an operator's run keeps how deep it sits and the turn it was asked from, as it does
+    /// where no door is open.
+    /// </summary>
+    [Test]
+    public async Task AChatAskedForInAnOperatorsRun_KeepsItsDepthAndItsParent()
+    {
+        await using var app = Host(Door);
+        await app.StartAsync();
+        var client = app.GetTestClient();
+        client.DefaultRequestHeaders.Add("x-api-key", Key);
+        var asker = new CreateSessionRequest(null, Run, null, Identity: "guide");
+        using var guide = await OpenAsync(client, asker);
+        string parent = $"{IdOf(await guide.Content.ReadAsStringAsync())}#1";
+
+        using var opened = await OpenAsync(client, AskedFor(Run, depth: 1, parent));
+        var shop = SessionOf(app, await opened.Content.ReadAsStringAsync());
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(shop.Depth, Is.EqualTo(1));
+            Assert.That(shop.Tags.Parent, Is.EqualTo(parent));
+            Assert.That(shop.Chain, Is.EqualTo(new[] { "guide", "shop" }));
+        });
+    }
+
+    /// <summary>
+    /// An operator's run asks no deeper than the host allows, and an agent already in its chain of asks isn't asked
+    /// again.
+    /// </summary>
+    [TestCase(5, "shop", "between 0 and 4")]
+    [TestCase(1, "guide", "already in this chain of asks")]
+    public async Task AnOperatorsRun_IsHeldToTheDepthAndTheChain(int depth, string identity, string reason)
+    {
+        await using var app = Host(Door);
+        await app.StartAsync();
+        var client = app.GetTestClient();
+        client.DefaultRequestHeaders.Add("x-api-key", Key);
+        var asker = new CreateSessionRequest(null, Run, null, Identity: "guide");
+        using var guide = await OpenAsync(client, asker);
+        string parent = $"{IdOf(await guide.Content.ReadAsStringAsync())}#1";
+
+        using var refused = await OpenAsync(client, AskedFor(Run, depth, parent, identity));
+        string text = await refused.Content.ReadAsStringAsync();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(refused.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
+            Assert.That(text, Does.Contain(reason));
+        });
+    }
+
+    /// <summary>
+    /// A depth and a parent in a visitor's body are dropped with the rest it may not choose: with no key, whatever run
+    /// it names, or with the key and no run.
+    /// </summary>
+    [TestCase(false, null)]
+    [TestCase(false, Run)]
+    [TestCase(true, null)]
+    public async Task AVisitorsDepthAndParent_AreDropped(bool keyed, string? run)
+    {
+        await using var app = Host(Door);
+        await app.StartAsync();
+        var client = app.GetTestClient();
+        if (keyed) client.DefaultRequestHeaders.Add("x-api-key", Key);
+
+        using var opened = await OpenAsync(client, AskedFor(run, depth: 1, "sess_elsewhere#3"));
+        var shop = SessionOf(app, await opened.Content.ReadAsStringAsync());
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(shop.Depth, Is.Zero);
+            Assert.That(shop.Tags.Parent, Is.Null);
+            Assert.That(shop.FromAVisitor, Is.True);
+        });
+    }
+
+    /// <summary>A chat with an open identity asked for from this turn, this deep, in this run or in none.</summary>
+    private static CreateSessionRequest AskedFor(string? run, int depth, string parent, string identity = "shop") =>
+        new(null, run, null, Depth: depth, Parent: parent, Identity: identity);
+
+    /// <summary>The session a created reply names, as the host holds it.</summary>
+    private static AgentSession SessionOf(WebApplication app, string reply) =>
+        app.Services.GetRequiredService<AgentSessions>().Get(IdOf(reply))!;
 
     /// <summary>
     /// A visitor's session is tagged with their day's keyed hash, from the address the door counted, never the
@@ -198,8 +287,8 @@ public class OpenDoorTests
     }
 
     /// <summary>
-    /// The day's cap is one across every open identity (Louis: "the guide's door only"): past it the door says so with
-    /// a 429, whichever identity is asked for, and a session of someone else's is still not reachable.
+    /// The day's cap is one across every open identity: past it the door says so with a 429, whichever identity is
+    /// asked for, and a session of someone else's is still not reachable.
     /// </summary>
     [Test]
     public async Task TheCap_CountsAcrossTheOpenIdentities()

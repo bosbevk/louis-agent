@@ -8,6 +8,7 @@ using LouisAgent.Api.Config;
 using LouisAgent.Api.Sessions;
 using LouisAgent.Api.Sessions.Opening;
 using LouisAgent.Api.Sessions.Store;
+using LouisAgent.Api.Sessions.Store.Mongo;
 using LouisAgent.Api.Sessions.Store.Records;
 using LouisAgent.Core.Agent;
 using LouisAgent.Choices;
@@ -57,11 +58,14 @@ public class SessionResumedTests
         return (app, app.GetTestClient());
     }
 
-    /// <summary>Opens a chat, with the key or through the door as a visitor, and gives back its id.</summary>
-    private static async Task<string> OpenAsync(HttpClient client, bool keyed)
+    /// <summary>
+    /// Opens a chat, with the key or through the door as a visitor, and gives back its id. One an agent asked for is
+    /// opened with the key, and names how deep it sits, the turn it was asked from, or both.
+    /// </summary>
+    private static async Task<string> OpenAsync(HttpClient client, bool keyed, int depth = 0, string? parent = null)
     {
         var opening = keyed
-            ? new CreateSessionRequest(null, null, null, [TestToolset.Files.Wire()])
+            ? new CreateSessionRequest(null, null, null, [TestToolset.Files.Wire()], depth, parent)
             : new CreateSessionRequest(null, null, null, Identity: "guide");
         using var request = new HttpRequestMessage(HttpMethod.Post, "/v1/sessions");
         request.Content = JsonContent.Create(opening, options: SessionJson.SnakeCase);
@@ -145,6 +149,36 @@ public class SessionResumedTests
             Assert.That(first, Is.EqualTo(HttpStatusCode.OK));
             Assert.That(second, Is.EqualTo(HttpStatusCode.OK));
             Assert.That(kept, Is.EqualTo(new[] { 2, 3, 4 }));
+        });
+    }
+
+    /// <summary>
+    /// A chat an agent asked for, told by its depth or by the turn it was asked from, still takes no commands after a
+    /// restart: read back as the database's document holds it, its model reads the words.
+    /// </summary>
+    [TestCase(1, null)]
+    [TestCase(0, "sess_asker#1")]
+    public async Task AnAskedChat_StillTakesNoCommands_AfterARestart(int depth, string? parent)
+    {
+        var store = new InMemorySessionStore();
+        var (before, beforeClient) = await RunAsync(store, Answers("Monday, Tuesday and Wednesday."));
+        string id = await OpenAsync(beforeClient, keyed: true, depth, parent);
+        await before.DisposeAsync();
+
+        // The memory store keeps the opening itself, so it goes through the document MongoDB would hold.
+        var opened = (await store.LoadAsync(id))!.Session;
+        await store.SaveOpeningAsync(SessionDocument.Of(opened).ToStored());
+
+        var after = Answers("Fish on Monday.");
+        var (restarted, client) = await RunAsync(store, after);
+        await using var _ = restarted;
+        var status = await SendAsync(client, id, "/help", keyed: true);
+
+        var read = after.Requests.SelectMany(request => request.Messages).Select(message => message.Text);
+        Assert.Multiple(() =>
+        {
+            Assert.That(status, Is.EqualTo(HttpStatusCode.OK));
+            Assert.That(read, Does.Contain("/help"), "the model read the words");
         });
     }
 

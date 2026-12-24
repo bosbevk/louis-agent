@@ -128,7 +128,8 @@ get. Each ask may take ten minutes before its answer starts.
 An agent the open door lets visitors reach, as the site's guide, is reached the same way. The door tells an
 operator's run, a request with the instance's key that names a run, from a visitor's: it gets the identity exactly
 as a visitor does, its own toolsets and nothing the body asks for, but keeps its run tag and its recording, isn't
-counted against the day's cap, and isn't tagged as a visitor's in the ledger
+counted against the day's cap, and isn't tagged as a visitor's in the ledger. A chat the agent asks for in the run
+also keeps how deep it sits and the turn it was asked from, so it is held to an asked chat's limits
 ([LouisAgent.Api](LouisAgent.Api.md)). In the audit record a run's turns name the instance's key it presented, as a
 shared key named by its setting, `Api:ApiKey`, never a visitor and never a person.
 

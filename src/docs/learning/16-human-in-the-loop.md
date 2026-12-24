@@ -266,8 +266,9 @@ refusal, whatever the host's policy. The second thing was that the guide asks th
 then marked destructive, so the live demo would have been refused. Asking another agent changes nothing itself,
 though. The asked agent runs in its own session, with its own tools and its own host's policy, and as a visitor's
 session too, since it carries its parent's tag. So `AskAgent` is now not destructive, and delegating can't win the
-asked agent anything the visitor couldn't approve. The split ADR 0138 writes down is the useful idea here: the policy
-is the host's to configure, and the guarantees around it, binding, the whole set and the visitor rule, are not.
+asked agent anything the visitor couldn't approve. What one agent asks another is words to its model, not a command or
+an approval. The split ADR 0138 writes down is the useful idea here: the policy is the host's to configure,
+and the guarantees around it, binding, the whole set and the visitor rule, are not.
 
 **What was measured.** The skill door's new description changed what the model reads, so two eval recordings were
 made again live, for about $0.05. The coding agent passed 8 of 8, and triage 5 of 6, its one miss a judge's criterion
@@ -476,7 +477,7 @@ when the guess changes something, and here `/aprove` must never approve. The har
 `/etc is full, why?` is a real message. So the engine steps in only when the first word is a slash and plain letters, and
 then only if it stands alone or is one slip from a command. A slip is one letter too many, one missing, one wrong, or two
 swapped. A command with two slips and more words after it still goes to the model, which can't approve anything. A
-visitor on a site has no commands, so there every word is a message.
+visitor on a site has no commands, nor does a chat an agent asked for, so there every word is a message.
 
 **What didn't work at first.** Grey was meant to say "this is a thought". In real use the thinking read as if it were the
 answer, and no test could have said so. The two names fixed it. Counting results to match them to calls didn't hold
