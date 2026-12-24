@@ -2,10 +2,10 @@
   {
     "Id": "F205",
     "Name": "F205 · The web fits a phone app too",
-    "Status": "In progress",
+    "Status": "Done",
     "Kind": "Feature",
-    "Phase": "Now",
-    "Detail": "Our web pages were made for a website, and are being made ready to show inside a phone app too. Done so far: each open page keeps a chat of its own, the shared parts no longer need a browser, the three looks can be used by other sites, and the page layout, code colouring and fonts come from our own address. Still to do: the guides and a last check. The app itself comes later."
+    "Completed": "2026-12-24",
+    "Detail": "The parts our web pages are built from are now fit for a phone app as well as a website, and another builder can use our three looks. Each open page keeps a chat of its own, and the page layout, code colouring and fonts come from our own address, apart from the code review app's two terminal fonts."
   },
   {
     "Id": "FX444",
