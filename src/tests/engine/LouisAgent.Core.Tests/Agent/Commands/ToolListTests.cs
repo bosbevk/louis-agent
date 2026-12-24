@@ -17,13 +17,16 @@ public class ToolListTests
     /// <summary>The widest row a terminal of 80 cells shows without going on at the start of the next.</summary>
     private const int RowInATerminal = 80;
 
-    /// <summary>The program's rule here: asks about Pay, refuses Wipe and runs the rest.</summary>
+    /// <summary>
+    /// The program's rule here: asks about Pay, asks every time about Film, refuses Wipe and runs the rest.
+    /// </summary>
     private sealed class ByName : IApprovalPolicy
     {
         /// <inheritdoc/>
         public ToolApproval Decide(ToolEffect effect, string tool, TurnIdentity? identity) => tool switch
         {
             "Pay" => ToolApproval.Ask,
+            "Film" => ToolApproval.AskEachTime,
             "Wipe" => ToolApproval.Refuse,
             _ => ToolApproval.Run
         };
@@ -66,6 +69,16 @@ public class ToolListTests
 
                        Never runs in this chat, since the program refuses it:
                        - `Wipe`: `Wipes the disk.`
+                       """));
+
+    /// <summary>A tool that is asked about every time stands with the others that wait for a yes.</summary>
+    [Test]
+    public void AToolAskedAboutEveryTime_StandsWithTheOnesThatWait() =>
+        Assert.That(ListOf(new ByName(), Tool("Film", "Films the room."), Tool("Pay", "Pays an amount.")),
+            Is.EqualTo("""
+                       Needs your yes before it runs:
+                       - `Film`: `Films the room.`
+                       - `Pay`: `Pays an amount.`
                        """));
 
     /// <summary>With no rule nothing waits, whatever a tool says it does to the world.</summary>

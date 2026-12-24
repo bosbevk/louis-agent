@@ -1,12 +1,16 @@
-using System.Text.Json;
+using LouisAgent.Abstractions.Logging;
 using LouisAgent.Abstractions.Messages;
+using LouisAgent.Choices;
 using LouisAgent.Core.Agent.Approvals.Answers.Remembered;
+using LouisAgent.Core.Agent.Approvals.Questions;
 using LouisAgent.Core.Agent.Audit.Decisions;
 using LouisAgent.Core.Agent.Messages;
 using LouisAgent.Core.Agent.Messages.Holes.Approvals;
+using LouisAgent.Core.Logging;
 using LouisAgent.SessionStream.Wire.Replies.Approvals;
 using LouisAgent.SessionStream.Wire.Requests.Approvals;
 using Microsoft.Extensions.AI;
+using Microsoft.Extensions.Logging;
 
 namespace LouisAgent.Core.Agent.Approvals.Answers;
 
@@ -34,13 +38,16 @@ internal sealed class ApprovalAnswers
     /// The mark an answer that approves its call for this chat carries in the history, so a chat brought back from
     /// its saved history remembers it.
     /// </summary>
-    public const string ForThisChatMark = "approved_for_this_chat";
+    public static readonly HistoryMark ForThisChatMark = new("approved_for_this_chat");
 
     /// <summary>
     /// The mark a rejection carries in the history when the person's new message wrote its set over, so it reads
     /// back as written over rather than a no.
     /// </summary>
-    public const string WrittenOverMark = "written_over";
+    private static readonly HistoryMark WrittenOverMark = new("written_over");
+
+    /// <summary>The warning for an answer the request doesn't take.</summary>
+    private static readonly ILogger Log = AgentLogging.For<ApprovalAnswers>();
 
     /// <summary>The calls approved for the rest of this chat, each its tool and its exact arguments.</summary>
     private readonly ApprovedForThisChat _approvedForThisChat = new();
@@ -57,10 +64,24 @@ internal sealed class ApprovalAnswers
 
     /// <summary>
     /// Keeps the person's answer to a request that waits, with whom the host names now and when by that clock, and
-    /// says how many still wait; any other answer is refused and the first answer stands. An approval for this chat
-    /// remembers the call only once its set goes on, so a set the person's new words cancel leaves nothing standing.
+    /// says how many still wait; any other answer is refused, one the request doesn't take with a line in the log.
     /// </summary>
     public ApprovalAnswerReceipt Record(IReadOnlyList<ChatMessage> history, string requestId, ApprovalChoice choice,
+        TimeProvider clock)
+    {
+        var receipt = Keep(history, requestId, choice, clock);
+        if (receipt.Status != ApprovalAnswerStatus.NotOffered) return receipt;
+
+        var refused = new ApprovalAnswerRefusedHoles(requestId, receipt.Status.Wire());
+        Log.Log(LogLevel.Warning, AgentLogMessage.ApprovalAnswerRefused, refused);
+        return receipt;
+    }
+
+    /// <summary>
+    /// Keeps the answer, or says why not, and then the first answer stands. An approval for this chat remembers the
+    /// call only once its set goes on, so a set the person's new words cancel leaves nothing standing.
+    /// </summary>
+    private ApprovalAnswerReceipt Keep(IReadOnlyList<ChatMessage> history, string requestId, ApprovalChoice choice,
         TimeProvider clock)
     {
         lock (_gate)
@@ -73,6 +94,10 @@ internal sealed class ApprovalAnswers
                 return new ApprovalAnswerReceipt(ApprovalAnswerStatus.AlreadyAnswered, CountOutstanding(pending));
 
             var request = pending.Waiting.Single(waiting => waiting.RequestId == requestId);
+            // Asked about every time, the call takes a yes for this once or a no, whatever a screen offered.
+            if (choice == ApprovalChoice.ApprovedForThisChat && AskedEachTime.On(request))
+                return new ApprovalAnswerReceipt(ApprovalAnswerStatus.NotOffered, CountOutstanding(pending));
+
             var answer = choice == ApprovalChoice.Rejected
                 ? AnswerTo(request, approved: false, AgentToolMessage.ApprovalRejected)
                 : AnswerTo(request, approved: true, reason: null);
@@ -156,7 +181,7 @@ internal sealed class ApprovalAnswers
             Given.Drop();
             // Each rejection is the person's words over it, from whom the host names now.
             var rejections = pending.Waiting.Select(request => Given.Keep(
-                Marked(AnswerTo(request, approved: false, AgentToolMessage.ApprovalNotAnswered), WrittenOverMark),
+                WrittenOverMark.PutOn(AnswerTo(request, approved: false, AgentToolMessage.ApprovalNotAnswered)),
                 GivenAnswer.WrittenOver(request)));
             return [new ChatMessage(ChatRole.User, [.. rejections])];
         }
@@ -225,23 +250,8 @@ internal sealed class ApprovalAnswers
     private ToolApprovalResponseContent Commit(ToolApprovalRequestContent request)
     {
         var answer = _kept[request.RequestId];
-        return _forThisChat.Contains(request.RequestId) ? Marked(answer, ForThisChatMark) : answer;
+        return _forThisChat.Contains(request.RequestId) ? ForThisChatMark.PutOn(answer) : answer;
     }
-
-    /// <summary>The answer, carrying the mark in the history.</summary>
-    private static ToolApprovalResponseContent Marked(ToolApprovalResponseContent answer, string mark)
-    {
-        answer.AdditionalProperties ??= [];
-        answer.AdditionalProperties[mark] = true;
-        return answer;
-    }
-
-    /// <summary>
-    /// The answer carries the mark: as written, or as read back from JSON, where the value comes back a JSON true.
-    /// </summary>
-    internal static bool IsMarked(ToolApprovalResponseContent answer, string mark) =>
-        answer.AdditionalProperties?.TryGetValue(mark, out var value) == true &&
-        value is true or JsonElement { ValueKind: JsonValueKind.True };
 
     /// <summary>
     /// Every request the history asked, in the order asked, with where it stands: settled in the history, an answer
@@ -267,7 +277,7 @@ internal sealed class ApprovalAnswers
     {
         if (settled.TryGetValue(requestId, out var done))
             return new ApprovalRequestState(requestId, ApprovalStage.Done,
-                OutcomeOf(done, IsMarked(done, ForThisChatMark)));
+                OutcomeOf(done, ForThisChatMark.IsOn(done)));
         if (_kept.TryGetValue(requestId, out var kept))
             return new ApprovalRequestState(requestId, ApprovalStage.Answered,
                 OutcomeOf(kept, _forThisChat.Contains(requestId)));
@@ -277,7 +287,7 @@ internal sealed class ApprovalAnswers
     /// <summary>What an answer came to.</summary>
     /// <remarks>A switch on the answer's shape (ADR 0051), one arm an outcome.</remarks>
     private static ApprovalOutcome OutcomeOf(ToolApprovalResponseContent answer, bool forThisChat) =>
-        (answer.Approved, forThisChat, IsMarked(answer, WrittenOverMark)) switch
+        (answer.Approved, forThisChat, WrittenOverMark.IsOn(answer)) switch
         {
             (true, true, _) => ApprovalOutcome.ApprovedForThisChat,
             (true, false, _) => ApprovalOutcome.Approved,

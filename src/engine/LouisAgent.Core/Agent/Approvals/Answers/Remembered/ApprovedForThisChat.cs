@@ -1,4 +1,5 @@
 using LouisAgent.Abstractions.Sessions;
+using LouisAgent.Core.Agent.Approvals.Questions;
 using LouisAgent.Core.Agent.Audit.Decisions;
 using Microsoft.Extensions.AI;
 
@@ -15,8 +16,11 @@ internal sealed class ApprovedForThisChat
     /// <summary>The calls approved for the rest of this chat, each with the first approval of it.</summary>
     private readonly Dictionary<CallKey, FirstApproval> _calls = [];
 
-    /// <summary>The request is for a call the person approved for the rest of this chat.</summary>
+    /// <summary>
+    /// The request is for a call the person approved for the rest of this chat, and isn't one asked about every time.
+    /// </summary>
     public bool Remembers(ToolApprovalRequestContent request) =>
+        !AskedEachTime.On(request) && // An approval from before the policy asked every time no longer counts.
         request.ToolCall is FunctionCallContent call && _calls.ContainsKey(CallKey.Of(call));
 
     /// <summary>
@@ -36,7 +40,7 @@ internal sealed class ApprovedForThisChat
     public void RememberFrom(IReadOnlyList<ChatMessage> history, GivenAnswers given)
     {
         var marked = history.SelectMany(message => message.Contents).OfType<ToolApprovalResponseContent>()
-            .Where(answer => answer.Approved && ApprovalAnswers.IsMarked(answer, ApprovalAnswers.ForThisChatMark));
+            .Where(answer => answer.Approved && ApprovalAnswers.ForThisChatMark.IsOn(answer));
         foreach (var answer in marked)
         {
             if (answer.ToolCall is not FunctionCallContent call) continue;

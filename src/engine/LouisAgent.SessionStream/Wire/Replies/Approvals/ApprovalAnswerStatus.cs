@@ -1,3 +1,5 @@
+using LouisAgent.Choices;
+
 namespace LouisAgent.SessionStream.Wire.Replies.Approvals;
 
 /// <summary>
@@ -16,5 +18,10 @@ public enum ApprovalAnswerStatus
     AlreadyAnswered,
 
     /// <summary>The history can't say which call the id is for, so nothing is trusted.</summary>
-    UnreadableHistory
+    UnreadableHistory,
+
+    /// <summary>
+    /// The request's call is asked about every time, so it takes a yes for this once, or a no; the request still waits.
+    /// </summary>
+    [WireName("not_offered")] NotOffered
 }
