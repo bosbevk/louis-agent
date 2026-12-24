@@ -94,7 +94,8 @@ public class ConsoleUseTests
     });
 
     /// <summary>
-    /// A message may name the console to a person, as a comment may. The code after either is still read.
+    /// A message may name the console to a person, as a comment may. The code after either is still read, also after a
+    /// message on one line.
     /// </summary>
     [Test]
     public void OnlyComments_AndTheWordsOfAMessage_AreNoCode()
@@ -105,10 +106,12 @@ public class ConsoleUseTests
             "    [Description(\"\"\"",
             "    Call Console.Two.",
             "    \"\"\")]",
-            "    Console.Three();"
+            "    Console.Three();",
+            "    [Description(\"\"\"Call Console.Four.\"\"\")] Console.Five();",
+            "    Console.Six();"
         ];
 
-        Assert.That(CodeOf(lines).SelectMany(MembersNamed), Is.EqualTo(new[] { "Three" }));
+        Assert.That(CodeOf(lines).SelectMany(MembersNamed), Is.EqualTo(new[] { "Three", "Five", "Six" }));
     }
 
     /// <summary>The files with one of these words in their code.</summary>
@@ -118,12 +121,17 @@ public class ConsoleUseTests
     /// <summary>The lines of code, without the comments and the words of a message.</summary>
     private static IEnumerable<string> CodeOf(IEnumerable<string> lines)
     {
+        const string start = "[Description(\"\"\"", end = "\"\"\")]";
         bool isMessage = false;
         foreach (string line in lines.Select(line => line.Trim()))
         {
-            bool isEnd = line.StartsWith("\"\"\")]", StringComparison.Ordinal);
-            isMessage = line.StartsWith("[Description(\"\"\"", StringComparison.Ordinal) || (isMessage && !isEnd);
-            if (!isMessage && !line.StartsWith("//", StringComparison.Ordinal)) yield return line;
+            isMessage |= line.StartsWith(start, StringComparison.Ordinal);
+            int ends = isMessage ? line.IndexOf(end, StringComparison.Ordinal) : -1;
+            if (isMessage && ends < 0) continue;
+
+            string code = isMessage ? line[(ends + end.Length)..] : line;
+            isMessage = false;
+            if (!code.StartsWith("//", StringComparison.Ordinal)) yield return code;
         }
     }
 

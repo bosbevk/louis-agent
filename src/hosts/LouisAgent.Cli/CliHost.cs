@@ -1,3 +1,4 @@
+using LouisAgent.Cli.Lines;
 using LouisAgent.Cli.Looks;
 using LouisAgent.Cli.Screens;
 using LouisAgent.Cli.Screens.Rich.Typing;
@@ -85,7 +86,8 @@ public static class CliHost
 
         // The program's own reader is taken before a screen sets anything on the console, and it is the only one.
         var input = Console.In;
-        using var screen = ChatScreens.Open(facts, host.Services.GetService<KeyboardLines>());
+        using var screen = ChatScreens.Open(facts, host.Services.GetService<KeyboardLines>(),
+            host.Services.GetService<ChatLines>());
         await host.RunAgentAsync((context, stopping) =>
             ChatAsync(FindPrompt(args), open(context, screen, input), stopping));
     }

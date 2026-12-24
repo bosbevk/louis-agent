@@ -1,13 +1,15 @@
 using System.ComponentModel;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Cli.Messages.Holes;
+using LouisAgent.Cli.Messages.Holes.Held;
 using LouisAgent.Cli.Messages.Holes.Screen;
 using LouisAgent.Cli.Messages.Holes.Waiting;
 
 namespace LouisAgent.Cli.Messages;
 
 /// <summary>
-/// The CLI's screen text: the banner, the prompts, a reply's status lines, and a call put to the person.
+/// The CLI's screen text: the banner, the prompts, a reply's status lines, a call put to the person, and what found no
+/// room to wait.
 /// </summary>
 internal enum CliUserText
 {
@@ -119,5 +121,9 @@ internal enum CliUserText
                  Older log messages left out: {Count}. An error may be among them. With Agent:LogDirectory set, the run's log file has them.
                  """)]
     [Holes(typeof(LogMessagesLeftOutHoles))]
-    LogMessagesLeftOut
+    LogMessagesLeftOut,
+
+    [Description("Older lines from this program left out: {Count}.")]
+    [Holes(typeof(ProgramLinesLeftOutHoles))]
+    ProgramLinesLeftOut
 }

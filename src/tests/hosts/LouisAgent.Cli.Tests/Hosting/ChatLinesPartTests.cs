@@ -1,3 +1,4 @@
+using LouisAgent.Cli.Lines;
 using LouisAgent.Cli.Screens;
 using LouisAgent.Cli.Screens.Rich.Typing;
 using LouisAgent.Cli.Tests.Terminal;
@@ -79,6 +80,28 @@ public class ChatLinesPartTests
             Assert.That(Console.In, Is.SameAs(input));
             Assert.That(CountReaders(first), Is.EqualTo(1));
             Assert.That(CountReaders(second), Is.EqualTo(1));
+        });
+    }
+
+    /// <summary>
+    /// Every host has lines of its own, once, however often the part is named, so what one program shows can't come up
+    /// in the chat of another. Without the part there are none to ask for.
+    /// </summary>
+    [Test]
+    public void EachHost_HasLinesOfItsOwn()
+    {
+        var first = Host.CreateApplicationBuilder();
+        first.AddLouisAgent(agent => agent.ChatLines().ChatLines());
+        var second = Host.CreateApplicationBuilder();
+        second.AddLouisAgent(agent => agent.ChatLines());
+        var without = Host.CreateApplicationBuilder();
+        without.AddLouisAgent(agent => agent.Console());
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(LinesOf(first), Has.Length.EqualTo(1));
+            Assert.That(LinesOf(second), Has.Length.EqualTo(1).And.Not.EqualTo(LinesOf(first)));
+            Assert.That(LinesOf(without), Is.Empty);
         });
     }
 
@@ -213,6 +236,13 @@ public class ChatLinesPartTests
     /// <summary>How many of the chat's readers a program has registered.</summary>
     private static int CountReaders(IHostApplicationBuilder builder) =>
         builder.Services.Count(service => service.ServiceType == typeof(KeyboardLines));
+
+    /// <summary>What a program can ask its host for to show lines of its own.</summary>
+    private static ChatLines[] LinesOf(IHostApplicationBuilder builder) =>
+    [
+        .. builder.Services.Where(service => service.ServiceType == typeof(ChatLines))
+            .Select(service => (ChatLines)service.ImplementationInstance!)
+    ];
 
     /// <summary>A program's reader that keeps every line it hands on.</summary>
     private sealed class KeepingReader(TextReader input) : TextReader

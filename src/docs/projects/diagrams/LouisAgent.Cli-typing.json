@@ -1,0 +1,239 @@
+{
+  "kind": "classes",
+  "title": "LouisAgent.Cli: what you type, and what comes above it",
+  "caption": "What is typed, and what comes above it: the part of the host puts a reader in Console.In and gives your program its lines. In the chat in colour the typing takes your keys and shows them under everything else on the screen. A line of your program's goes to the place the open screen has for it, which is the one way out of the chat in colour or the plain chat's own. What has no row yet waits in one queue, a log message and a program's line each with room of its own.",
+  "classes": {
+    "types": [
+      {
+        "id": "part",
+        "name": "ChatLinesPart",
+        "kind": "static, a part of the host",
+        "members": [
+          "+ChatLines(this LouisAgentBuilder)"
+        ]
+      },
+      {
+        "id": "lines",
+        "name": "ChatLines",
+        "kind": "your program's lines in the chat",
+        "members": [
+          "+TryShow(text)",
+          "+TryShow(text, out line?) to replace it later"
+        ]
+      },
+      {
+        "id": "line",
+        "name": "ChatLine",
+        "kind": "one line, which may still wait",
+        "members": [
+          "+TryReplace(text) while it waits"
+        ]
+      },
+      {
+        "id": "place",
+        "name": "ILinePlace",
+        "kind": "interface, where they go in an open chat",
+        "members": [
+          "+TryShow(line, text)",
+          "+TryReplace(line, text)"
+        ]
+      },
+      {
+        "id": "plain",
+        "name": "PlainLines",
+        "kind": "the plain chat's, with a lock of its own",
+        "members": [
+          "+TakeRows() at the next prompt or reply",
+          "+Close() what still waited"
+        ]
+      },
+      {
+        "id": "console",
+        "name": "RichConsole",
+        "kind": "the one way out, under one lock",
+        "members": [
+          "+TryWriteLog(message) now, or once it fits",
+          "+TryTypeAfter(asked) on the open row",
+          "+TryShowTyped(typed) a line being typed",
+          "+HoldLog(), LetLogGo()"
+        ]
+      },
+      {
+        "id": "rows",
+        "name": "ScreenRows",
+        "kind": "how the rows stand, under that lock",
+        "members": [
+          "+ShowLog(message)",
+          "+ShowLine(line, text)",
+          "+TryReplaceLine(line, text)",
+          "+ShowTyped(typed)"
+        ]
+      },
+      {
+        "id": "last",
+        "name": "LastRowPlace",
+        "kind": "what stands under everything else",
+        "members": [
+          "+Draw(row) in the place of the one before",
+          "+Erase()",
+          "+TryLeave() what of it stays"
+        ]
+      },
+      {
+        "id": "held",
+        "name": "HeldMessages",
+        "kind": "what waits, in the order it came",
+        "members": [
+          "+AddLog(message)",
+          "+AddLine(line, text)",
+          "+TryReplace(line, text)",
+          "+TakeAll()"
+        ]
+      },
+      {
+        "id": "share",
+        "name": "HeldShare",
+        "kind": "one kind, with an end to it",
+        "members": [
+          "+Add(message) the oldest make room",
+          "+TakeAll() how many found none"
+        ]
+      },
+      {
+        "id": "log",
+        "name": "ScreenLog",
+        "kind": "in the place of stderr",
+        "members": [
+          "+Write(text) a piece of a message"
+        ]
+      },
+      {
+        "id": "reader",
+        "name": "KeyboardLines",
+        "kind": "a reader in Console.In",
+        "members": [
+          "+PutIn() once per process",
+          "+Open(console, clock) a chat's typing",
+          "+ReadLine() and the other reads"
+        ]
+      },
+      {
+        "id": "typing",
+        "name": "ChatTyping",
+        "kind": "what is typed in one open chat",
+        "members": [
+          "+ExpectMessage(prompt, style)",
+          "+ExpectAnswer(prompt, style)",
+          "+ReadLine() at their Enter",
+          "+EndRead() no line comes"
+        ]
+      },
+      {
+        "id": "keyboard",
+        "name": "Keyboard",
+        "kind": "the keys, on a thread of its own",
+        "members": [
+          "+Take(ended) one key, or none",
+          "+ThrowAway() a question stands there",
+          "+LetThrough() a message is awaited"
+        ]
+      }
+    ],
+    "relations": [
+      {
+        "from": "part",
+        "to": "reader",
+        "kind": "creates",
+        "word": "puts in"
+      },
+      {
+        "from": "part",
+        "to": "lines",
+        "kind": "creates",
+        "word": "one for each host"
+      },
+      {
+        "from": "lines",
+        "to": "line",
+        "kind": "creates",
+        "word": "hands you"
+      },
+      {
+        "from": "lines",
+        "to": "place",
+        "kind": "holds",
+        "word": "the open chat's"
+      },
+      {
+        "from": "line",
+        "to": "place",
+        "kind": "holds",
+        "word": "where it waits"
+      },
+      {
+        "from": "plain",
+        "to": "place",
+        "kind": "implements"
+      },
+      {
+        "from": "console",
+        "to": "place",
+        "kind": "implements"
+      },
+      {
+        "from": "plain",
+        "to": "held",
+        "kind": "holds",
+        "word": "keeps them in"
+      },
+      {
+        "from": "console",
+        "to": "rows",
+        "kind": "holds",
+        "word": "under its lock"
+      },
+      {
+        "from": "rows",
+        "to": "held",
+        "kind": "holds",
+        "word": "what has no row yet"
+      },
+      {
+        "from": "rows",
+        "to": "last",
+        "kind": "holds",
+        "word": "what is typed"
+      },
+      {
+        "from": "held",
+        "to": "share",
+        "kind": "holds",
+        "word": "one for each kind"
+      },
+      {
+        "from": "log",
+        "to": "console",
+        "kind": "holds",
+        "word": "hands on each message"
+      },
+      {
+        "from": "reader",
+        "to": "typing",
+        "kind": "creates",
+        "word": "one for each chat"
+      },
+      {
+        "from": "typing",
+        "to": "keyboard",
+        "kind": "holds",
+        "word": "takes keys from"
+      },
+      {
+        "from": "typing",
+        "to": "console",
+        "kind": "holds",
+        "word": "shows the line on"
+      }
+    ]
+  }
+}

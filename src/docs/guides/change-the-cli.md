@@ -323,9 +323,11 @@ the terminal is put back, its encoding too. `ScreenChoiceTests`, in `Screens/`, 
 `WelcomeTests`, in `Screens/Rich/`, holds what a chat opens with on both screens, so run it when you change the look.
 `CellRowsTests`, in `Screens/Rich/Boxes/`, holds that a text cut into rows loses no letter, and `QuestionBoxTests`,
 beside it, that a call reads back whole from its box. `EarlyKeysTests`, in `Screens/Rich/Typing/`, holds that only what
-is typed after a question answers it. Three in `Screens/Rich/Live/` hold the log: `ScreenLogTests` when a line may
-show, `LogRowsTests` what it looks like, and `HeldLogTests` how much may wait. `OneWayInTests` holds what the package shows a program, so a
-new public type or argument changes it too.
+is typed after a question answers it. Two in `Screens/Rich/Live/` hold the log: `ScreenLogTests` when a line may show,
+and `LogRowsTests` what it looks like. Five in `Lines/` hold what waits and your program's lines: `HeldMessagesTests`
+how much may wait, `ChatLinesTests` showing and replacing a line in the colour chat, `PlainLinesTests` the same in the
+plain one, `ProgramLinesTests` a whole program's lines, and `LineRaceTests` a replace at the moment of writing.
+`OneWayInTests` holds what the package shows a program, so a new public type or argument changes it too.
 
 The sign that turns while you wait has three tests in `Screens/Rich/Live/Waiting/`. `WaitingLineTests` holds when it
 shows and on which row, `WaitingEndTests` that nothing of it stays, and `WaitingLogTests` the log beside it. They run on

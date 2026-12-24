@@ -1,4 +1,5 @@
 using System.Text;
+using LouisAgent.Cli.Lines;
 using LouisAgent.Cli.Screens.Rich.Typing;
 using LouisAgent.Cli.Tests.Terminal.Keys;
 using LouisAgent.Core.Config;
@@ -128,10 +129,11 @@ internal sealed class TerminalProgram(params string[] typed)
     }
 
     /// <summary>Does what the part does as a program is composed, with this reader.</summary>
-    private static void PutIn(KeyboardLines lines, IServiceCollection services)
+    private static void PutIn(KeyboardLines keyboard, IServiceCollection services)
     {
-        Console.SetIn(lines);
-        services.AddSingleton(lines);
+        Console.SetIn(keyboard);
+        services.AddSingleton(keyboard);
+        services.AddSingleton(new ChatLines());
     }
 
     /// <summary>The model's one answer.</summary>

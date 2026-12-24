@@ -25,4 +25,22 @@ internal static class ScreenColours
 
     /// <summary>It doesn't work.</summary>
     public static Style Bad { get; } = new(Color.Maroon);
+
+    /// <summary>The colour of an outcome's word. A tool that failed politely is done too, so it isn't green.</summary>
+    public static Style For(ToolOutcome outcome) => outcome switch
+    {
+        ToolOutcome.Done => Accent,
+        ToolOutcome.Failed => Bad,
+        ToolOutcome.Refused or ToolOutcome.NotRun or ToolOutcome.MayHaveRun => Warning,
+        _ => throw new ArgumentOutOfRangeException(nameof(outcome), outcome, null)
+    };
+
+    /// <summary>The colour of what the chat itself has to say.</summary>
+    public static Style For(ChatNotice kind) => kind switch
+    {
+        ChatNotice.CommandReply => Plain,
+        ChatNotice.Stopped => Warning,
+        ChatNotice.Failed => Bad,
+        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null)
+    };
 }

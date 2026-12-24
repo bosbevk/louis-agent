@@ -484,17 +484,25 @@ asked for, so none sleeps. `KeyboardLinesTests` holds that a line comes whole at
 and that a read can be ended without losing a key. `ReaderMembersTests`, beside it, holds that every other way to read a
 reader still works. `EarlyKeysTests` has these keys too, one of them taken before the question and handed over after it.
 `ChatLinesPartTests`, in `Hosting/`, holds that the part puts the chat's reader in while the program is composed, once, and
-never in front of a reader the program put there. In that wrong order it holds that the log warns, once, and that `Console.In`
-as a program finds it is still seen to be .NET's own.
+never in front of a reader the program put there. In that wrong order it holds that the log warns, once, and that
+`Console.In` as a program finds it is still seen to be .NET's own. It also holds that what a program shows its lines with
+is there once for each host.
 
-In `Screens/Rich/Live/` stand the three that hold the log while the chat in colour is open. `ScreenLogTests` logs from another thread
-while a person reads a question, types a message or watches an answer come in, and holds that the line waits for a row of
-its own and that whoever logs never waits for the person. Where the chat reads the keys itself, it holds that the line
-comes above a half-typed message at once. It leaves the meeting of two threads to no luck: a log call is
-started from inside a write, and the write ends only once that thread is seen waiting. `LogRowsTests` holds that no log
+In `Screens/Rich/Live/` stand the two that hold the log while the chat in colour is open. `ScreenLogTests` logs from
+another thread while a person reads a question, types a message or watches an answer come in, and holds that the line
+waits for a row of its own and that whoever logs never waits for the person. Where the chat reads the keys itself, it
+holds that the line comes above a half-typed message at once. It leaves the meeting of two threads to no luck: a log
+call is started from inside a write, and the write ends only once that thread is seen waiting. `LogRowsTests` holds that no log
 message can start a row like the chat's or drive the terminal, and that a terminal that's gone breaks no log call.
-`HeldLogTests` holds how much may wait, and that what found no room is counted. The first two work on `LoggedScreen`, in
-`Terminal/`, which opens a screen on a `FakeTerminal` in the place of stderr and puts everything back.
+Both work on `LoggedScreen`, in `Terminal/`, which opens a screen on a `FakeTerminal` in the place of stderr and puts
+everything back.
+
+In `Lines/` stand the five that hold the lines a program shows in the chat itself. `HeldMessagesTests` holds how much may
+wait, of the log and of those lines apart, and that what found no room is counted. `ChatLinesTests` holds where a line
+shows in the chat in colour and until when it can be replaced, and `PlainLinesTests` the same for the plain chat.
+`ProgramLinesTests` runs a whole program that takes them from its host's services. `LineRaceTests` has one thread replace
+a line while another writes it, both let go at one gate and two thousand times over, and holds that the program is told
+the truth about what the person sees.
 
 Three more, in `Live/Waiting/`, hold the sign that turns while a person waits, and no test there sleeps. They run on
 `WatchedClock`, in `Terminal/Time/`, a clock that stands still until it's moved and counts the timers made on it. In

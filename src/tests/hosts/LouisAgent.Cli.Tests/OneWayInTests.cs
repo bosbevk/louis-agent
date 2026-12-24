@@ -1,4 +1,5 @@
 using System.Reflection;
+using LouisAgent.Cli.Lines;
 using LouisAgent.Cli.Looks;
 
 namespace LouisAgent.Cli.Tests;
@@ -26,15 +27,24 @@ public class OneWayInTests
     }
 
     /// <summary>
-    /// The package shows a program the host, the part it can name on the builder and the look it gives, and no other
-    /// type, so what the chat is made of, its words too, can change without breaking a program built on it.
+    /// The package shows a program the host, the part it can name on the builder, the lines it can show with it and the
+    /// look it gives, and no other type. So what the chat is made of, its words too, can change without breaking a
+    /// program built on it.
     /// </summary>
     [Test]
-    public void ThePackage_ShowsAProgramTheHostItsPartAndItsLookAlone() =>
+    public void ThePackage_ShowsAProgramTheHostItsPartItsLinesAndItsLookAlone() =>
         Assert.That(typeof(CliHost).Assembly.GetExportedTypes(), Is.EquivalentTo(new[]
         {
-            typeof(CliHost), typeof(ChatLinesPart), typeof(CliLook), typeof(CliStatus), typeof(CliStatusLevel)
+            typeof(CliHost), typeof(ChatLinesPart), typeof(ChatLines), typeof(ChatLine), typeof(CliLook),
+            typeof(CliStatus), typeof(CliStatusLevel)
         }));
+
+    /// <summary>
+    /// A program is handed its lines and makes none itself, since one that it made would belong to no chat.
+    /// </summary>
+    [Test]
+    public void Lines_AreHandedOut_AndNeverMade([Values(typeof(ChatLines), typeof(ChatLine))] Type lines) =>
+        Assert.That(lines.GetConstructors(), Is.Empty);
 
     /// <summary>A method's name and its parameters, a question mark after one a caller may leave out.</summary>
     private static string Describe(MethodInfo method)

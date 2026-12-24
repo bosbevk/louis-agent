@@ -1,3 +1,4 @@
+using LouisAgent.Cli.Lines;
 using LouisAgent.Cli.Screens.Rich;
 using LouisAgent.Cli.Screens.Rich.Live;
 using LouisAgent.Cli.Screens.Rich.Typing;
@@ -52,6 +53,9 @@ internal sealed class LoggedScreen : IDisposable
     /// <summary>Where the lines they type come from; none in a chat that doesn't read the keys itself.</summary>
     public KeyboardLines? Lines { get; }
 
+    /// <summary>What a program shows lines of its own with, once <see cref="OpenChat"/> has opened the chat.</summary>
+    public ChatLines OwnLines { get; } = new();
+
     /// <summary>The stderr the screen found when it opened.</summary>
     public TextWriter Stream { get; }
 
@@ -71,6 +75,12 @@ internal sealed class LoggedScreen : IDisposable
         thread.Start();
         Assert.That(thread.Join(Patience), Is.True, "it waits for something that doesn't come");
     }
+
+    /// <summary>
+    /// Opens the chat to the program's own lines as a welcome does, without the card, so a test starts on an empty
+    /// screen.
+    /// </summary>
+    public void OpenChat() => OwnLines.Open(Way);
 
     /// <inheritdoc/>
     public void Dispose()
