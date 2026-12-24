@@ -608,6 +608,8 @@ These are the types involved:
 | `Screens/Rich/Live/EarlyKeys.cs` | The keys typed before a question stood there, thrown away; the only file that reads keys |
 | `Screens/Rich/Live/ScreenLog.cs` | Stands in for stderr while the rich screen is open: whole messages to the screen, and stderr given back at the end |
 | `Screens/Rich/Live/HeldLog.cs` | The log messages that wait for a place, at most 100,000 characters, with a count of what found no room |
+| `Screens/Rich/Typing/TypedLine.cs` | A line being typed, changed key by key: a letter with its marks or an emoji is stepped over and taken away whole, and with Ctrl a word at a time. The chat still reads whole lines from the program's reader, so nothing hands it a key yet |
+| `Screens/Rich/Typing/LineHistory.cs` | The messages of this chat that Up and Down bring back in a typed line, in memory alone, and never an answer to a question |
 | `Screens/Rich/TerminalSettings.cs` | What is set on the terminal while the rich screen is open, colour codes and UTF-8, and put back |
 | `Screens/Rich/ConsoleMode.cs` | The Windows console's mode: remembered, set so colours work, and put back |
 | `Screens/Rich/RichConsole.cs` | The one holder of Spectre's two consoles, the chat's and the opening's, and of the lock every write takes; it knows whether a row is open, so it decides when a log message shows and where the sign may turn, and it asks Spectre whether a terminal shows colour, and 24-bit colour |
@@ -707,6 +709,13 @@ program can leave out, and the width at which the mark goes and the one at which
 holds every cell of the mark with its colour, and the one-ink mark beside it. `FrameworkVersionTests`, in the tests'
 `Looks/`, holds that the version shown is core's without its commit. `CellRowsTests`, in `Boxes/`, cuts 300 spaces and
 a last word, Japanese, emoji and every character there is, and holds that the rows are the text again.
+
+Two in `Screens/Rich/Typing/` hold a line being typed, with no terminal: they press keys and read the text. `TypedLineTests`
+steps over, takes away and types beside an emoji, an accent, a family and a flag, and holds that none is ever cut in two.
+With Ctrl held it goes and takes away by word, where a sign such as `/` ends a word as it does when Windows reads a line.
+It also presses keys that come as something else than they are, such as a pasted line break that says it is Ctrl+J, and
+walks the messages up and down to the half-typed text again. `LineHistoryTests` holds what is kept: no blank message, and
+one sent twice in a row only once.
 
 `ResultWordsTests`, beside the transcript, holds the word each result gets. It says no to a call, stops at a question,
 stops a tool while it runs and breaks a reply off, and reads what the chat then says. Most of its cases look the other
