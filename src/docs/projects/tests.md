@@ -551,9 +551,10 @@ A few things only a person at a terminal can check, such as a real Ctrl+C. For t
 Its model needs no key and no network, and answers by the last word you type: `pay` for one call that asks, `two` for
 two of them, `long` for one longer than a row, `think` for a reply that thinks before its call and after it, `log` for one
 that logs while it answers and while its question waits, `slow` for one that takes its time, runs a tool that writes to
-stderr and then asks, and a plain reply for anything else. It hands over a name, a version, a purpose and an address too,
-so the whole card shows. Nothing is really paid. Run it with `dotnet run` from its own folder, since it reads its
-settings from there. `KeywordModelTests`, in the CLI's tests, plays the program's model and tools on the chat. It doesn't
+stderr and then asks, `news` for lines of the program's own above what you type next, `gate` for a question during which
+the program counts on in one line, and a plain reply for anything else. It hands over a name, a version, a purpose and an
+address too, so the whole card shows. Nothing is really paid. Run it with `dotnet run` from its own folder, since it reads
+its settings from there. `KeywordModelTests`, in the CLI's tests, plays the program's model and tools on the chat. It doesn't
 start the program: core reads its prompts once per process, so a second program with a pack of its own can't start inside
 the tests'.
 

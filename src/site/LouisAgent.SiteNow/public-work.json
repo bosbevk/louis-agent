@@ -6,15 +6,15 @@
     "Kind": "Feature",
     "Phase": "Now",
     "Children": 2,
-    "Detail": "The chat in the terminal is getting two things. First, a program can show you a line while you are still typing. After that, the same chat is meant to work with an agent that runs in another program."
+    "Detail": "The chat in the terminal is getting two things. The line while you type is in: a program can tell you something without breaking into your sentence. What is left is F208.2, the same chat with an agent that runs in another program."
   },
   {
     "Id": "F208.1",
     "Name": "F208.1 · A line while you type",
-    "Status": "In progress",
+    "Status": "Done",
     "Kind": "Feature",
-    "Phase": "Now",
-    "Detail": "Until now the chat in the terminal couldn't tell you anything while you were typing. Soon a program can put a line above your half-typed sentence, which stays there for you to finish. While a question waits for your yes or no, such a line waits too, so nothing comes between the question and your answer."
+    "Completed": "2026-12-24",
+    "Detail": "A program can put a line above your half-typed sentence in the terminal chat, and the sentence stays there for you to finish. Several pieces of news can be one line that counts, so your screen doesn't fill up. While a question waits for your yes or no, such a line waits too, so nothing comes between the question and your answer."
   },
   {
     "Id": "F205",

@@ -1,8 +1,11 @@
 using LouisAgent.Cli;
+using LouisAgent.Cli.Lines;
 using LouisAgent.Cli.Looks;
 using LouisAgent.Cli.TestHost;
+using LouisAgent.Cli.TestHost.News;
 using LouisAgent.Core.Hosting.Builder;
 using LouisAgent.Testing;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
 // The terminal's chat to try by hand, composed and started as a program outside this repository does it. Start it from
@@ -10,8 +13,10 @@ using Microsoft.Extensions.Hosting;
 const string bench = "bench";
 var toolset = FakePack.Toolset(bench, typeof(BenchTools), _ => [new BenchTools()]);
 
+using var news = new GateNews();
 var builder = Host.CreateApplicationBuilder();
-builder.AddLouisAgent(agent => agent.Provider(new KeywordProvider()).Console().AddPack(new FakePack(bench, [toolset])));
+builder.AddLouisAgent(agent =>
+    agent.Provider(new KeywordProvider(news)).Console().ChatLines().AddPack(new FakePack(bench, [toolset])));
 
 // All a program can give, and a row for each level that means something, so every part and colour of the opening shows.
 var look = new CliLook
@@ -35,4 +40,6 @@ var look = new CliLook
         new CliStatus("Network", "off") { Level = CliStatusLevel.Bad }
     ]
 };
-await builder.Build().RunCliAsync(args, [bench], KeywordModel.HowToUse, look);
+var host = builder.Build();
+news.Lines = host.Services.GetRequiredService<ChatLines>();
+await host.RunCliAsync(args, [bench], KeywordModel.HowToUse, look);

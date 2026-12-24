@@ -173,8 +173,9 @@ single prompt shows none of it. The chat draws the look once, as it opens. A loo
 ### Read each line first
 
 Your program may want to see each line before the chat does, to keep a note of what was typed for one. Put a reader of
-your own in front with `Console.SetIn` before you call `RunCliAsync`. Every line comes through it, at `You:` and at a
-question about a call, in the plain chat and in the colour one.
+your own in front with `Console.SetIn` before you call `RunCliAsync`, and with `ChatLines()` also after
+`AddLouisAgent` ([why](#in-the-wrong-order)). Every line comes through it, at `You:` and at a question about a call, in
+the plain chat and in the colour one.
 
 In the colour chat, keys typed before a question stood on the screen are thrown away before your reader is asked, so
 they never reach it. That goes for the keyboard's own keys: a reader of yours that holds lines back looks after those
@@ -202,6 +203,120 @@ internal sealed class NotingReader(TextReader keyboard) : TextReader
 
 The chat reads only with `ReadLine`, so that is the one method to override. What your reader returns is what the chat
 gets, and `null` ends the input.
+
+### Show a line while somebody types
+
+Your program may have news while the chat is open, such as that a gate has opened. Written straight to the console, it
+would land in the middle of what the person is typing. `ChatLines` puts it on a row of its own instead.
+
+You want it when something outside the chat can happen at any moment, and the person should read of it without pressing
+Enter first. In colour, the same part also lets core's log lines show above a half-typed line. If your program has
+nothing to say and its log can wait for Enter, leave it out, because it costs you some of Windows' line editing (see
+below).
+
+#### Ask for it, in this order
+
+Add `.ChatLines()` to the builder. In the program above, the order is this:
+
+```csharp
+Console.InputEncoding = Encoding.UTF8;                  // only if your program sets it, and first
+var builder = Host.CreateApplicationBuilder();
+builder.AddLouisAgent(agent => agent.Anthropic().Console().ChatLines().AddSampleAgent());
+Console.SetIn(new NotingReader(Console.In));            // your own reader, if any, last
+```
+
+The order matters. .NET throws away the reader in `Console.In` when the input's encoding changes, so set the encoding
+first. `ChatLines()` puts the chat's own reader in `Console.In` as soon as it is called. So put your reader in after
+`AddLouisAgent`, and have it read from the one that was there, as `NotingReader` does. Your reader then still gets every
+finished line, a message and an answer alike.
+
+If you set the encoding, add `using System.Text;` at the top of the file. A new project's implicit usings don't bring
+it.
+
+#### Show a line
+
+Take `ChatLines` from the host's services, and give it what you have to say. The two `using` lines go at the top of the
+file, with the others, since C# doesn't allow them after a statement. The rest goes before the program runs the host,
+and `host.RunCliAsync` takes the place of `builder.Build().RunCliAsync`, inside the same `try`:
+
+```csharp
+using LouisAgent.Cli.Lines;
+using Microsoft.Extensions.DependencyInjection;
+
+var host = builder.Build();
+var lines = host.Services.GetRequiredService<ChatLines>();
+var gate = new GateNews(lines);
+// Hand gate.OnOpened to whatever tells your program that the gate opened.
+await host.RunCliAsync(args, ["calculator"], "Ask me a sum.");
+```
+
+Any thread may call `TryShow`, and none of them waits for the person. At `You:` the line stands above what is half
+typed. In the middle of a reply it takes the next free row, and at a question about a call it waits until the question
+is answered. The plain chat can't draw above what you type, so there your lines come out just before the next `You:` or
+`Assistant:`, and when the chat closes.
+
+`TryShow` answers no, and writes nothing, before the chat has opened, after it has closed and with a single prompt. A
+yes means the chat has taken the line. It doesn't promise that anyone has seen it. A line that waits can be left out if
+your program piles up more than about 10,000 characters of them, and a line longer than that keeps only its start. A
+line stays one line: its further rows are set in, and a character that would drive the terminal is written as its code.
+A `null` is a mistake in your program, and throws.
+
+#### One line that counts for many events
+
+A gate that opens ten times while a question waits shouldn't give you ten lines. `TryShow` can hand you the line, and
+`TryReplace` puts a new text in its place for as long as it waits:
+
+```csharp
+internal sealed class GateNews(ChatLines lines)
+{
+    private readonly Lock _lock = new();
+    private ChatLine? _line;
+    private int _times;
+
+    public void OnOpened()
+    {
+        lock (_lock)
+        {
+            _times++;
+            if (_line is not null && _line.TryReplace($"The gate opened {_times} times")) return;
+
+            // The last line is on the screen already, or there is none, so start counting again.
+            _times = 1;
+            lines.TryShow("The gate opened", out _line);
+        }
+    }
+}
+```
+
+`TryReplace` answers no when the line waits no longer: it is on the screen, or it was left out. Nothing is changed then,
+and you show a new one. The new text comes after everything else that waits, because it tells of something newer.
+
+The lock is yours to hold when more than one thread can call `OnOpened`. `ChatLines` is safe on its own, but your count
+and your line belong together. Without the lock two threads could each find no line and show two, or one could count
+over the other.
+
+#### In the wrong order
+
+If your reader was in `Console.In` before `ChatLines()` was called, the chat leaves its own out, since in front of yours
+it would take the lines yours is there to see. Nothing breaks. The chat waits for Enter as before, so at `You:` your
+lines and the log's wait for it too. The same happens when the encoding is changed after `ChatLines()`. Once the chat
+sees that a line went past it, it logs one warning:
+
+> A line of this chat didn't come through the reader that ChatLines() puts in Console.In, so a log message waits for
+> Enter. Call ChatLines() before Console.SetIn and after setting Console.InputEncoding, and let your own reader read
+> from the one that was there. If you do that already, this LouisAgent.Cli may not know the console of the .NET it runs
+> on.
+
+#### What you give up on Windows
+
+Without `ChatLines()`, Windows reads your line, with its
+[editing keys](https://learn.microsoft.com/windows-server/administration/windows-commands/doskey). With it, the colour
+chat reads the keys itself. You keep the arrows, also with Ctrl to move a word, Home and End, Escape to clear the line,
+and Up and Down for your earlier messages. These are gone:
+
+- F7's list of earlier lines, and F8 and F9 to find one by its start or its number.
+- F1 to F4, which copy from and cut at the last line.
+- Insert, to write over what is there.
 
 ## Change how a turn is shown
 
@@ -283,8 +398,9 @@ reader asked for a line. Keep that order, and keep `Screens/Rich/Typing/Keyboard
 does `ConsoleChat.StreamToConsoleAsync` hand them to the engine. So never record an answer as it is typed: after a stop
 or when the input ends, no call of that set may run, then or with the next message. When a question's read gives no line,
 the chat waits at most a second for a Ctrl+C before it takes the input as ended, since Windows ends the read before it
-tells the program of the key. `UnfinishedAnswersTests` holds that no call runs, and `StopAtAQuestionTests` holds the
-wait. The rule that a set is settled whole is
+tells the program of the key. In the colour chat with `ChatLines()` the key ends no read, so `ConsoleAsk` has the
+screen end it as soon as the reply is stopped. `UnfinishedAnswersTests` holds that no call runs, and
+`StopAtAQuestionTests` holds the wait. The rule that a set is settled whole is
 [ADR 0138](../adr/0138-a-call-waits-for-a-person-bound-to-its-answer.md)'s.
 
 ## Add a chat command

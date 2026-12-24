@@ -575,9 +575,10 @@ with no call run. A script's input that has ended then ends the chat too, while 
 read only, and you're back at `You:`. Without that second the reply would be over before the stop arrived, and Ctrl+C at
 a question would end the whole program. At `You:` there's no reply to lose, so nothing waits there.
 
-With `ChatLines()` the key ends no read, because the chat waits for keys and not for a line. So the stop does it:
-`ConsoleAsk` has the screen end the read as soon as the reply is stopped, and you see `[stopped]` at once, on Linux as
-well. A `y` you had typed by then answers nothing.
+With `ChatLines()` the key ends no read in the rich chat, because that one waits for keys and not for a line. So the stop
+does it: `ConsoleAsk` has the screen end the read as soon as the reply is stopped, and you see `[stopped]` at once, on
+Linux as well. A `y` you had typed by then answers nothing. The plain chat still has .NET read its lines, with
+`ChatLines()` too. There the screen ends no read, and it goes on as above: on Windows the key itself ends it.
 
 The same goes for the end of the input. The terminal no longer sees to it, so `TypedLine` does. Ctrl+D on an empty line
 ends the input, and so does Ctrl+Z followed by Enter on Windows. In the middle of a line both do nothing. When the
@@ -944,7 +945,10 @@ program whose model answers by the last word you type: `pay` makes one call that
 call, thinks again and answers. `log` logs a line in the middle of a row and a message of three rows, asks about a call,
 and logs a line every second until you answer. `slow` takes three seconds before each thing it says, so you see the sign
 turn. First it calls a tool that writes a line to `Console.Error` every second and then a report, and after that it asks
-to pay. Any other word gets a plain reply that names those six. It opens as
+to pay. The program names `ChatLines()` too, and two words try it. After `news` it shows a line of its own every three
+seconds, so you can have half a sentence typed when one comes above it, and it stops once you send yours. `gate` asks
+about a call, and while the question waits the program counts on in one line, which comes after your answer. Any other
+word gets a plain reply that names those eight. It opens as
 `Bench 0.1.0`, with a purpose and the made-up address `bench.example`, so the whole card shows, and with a row in green,
 in yellow and in red. The tool that pays only says it paid. Start it with `dotnet run` from its own folder, where its log
 and its audit record land in a `logs` folder that git ignores. `KeywordModelTests` plays that model and
