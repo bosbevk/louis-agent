@@ -44,7 +44,9 @@ The CLI streams the answer as it's written. In a terminal that shows colour, the
 program it is. Thinking and the answer each stand under their name, and a call that needs your yes stands in a box. While
 you wait, a small sign turns and says whether the model is thinking or which tool runs. In a file, a pipe or a single
 prompt, and with `NO_COLOR` set, the same chat is plain text. Either way a tool call gets a status line, and its result
-says in a word whether it is done, failed, was refused, never ran or may have run.
+says in a word whether it is done, failed, was refused, never ran or may have run. A program of your own can add
+`ChatLines()` to show its own lines while a person types. In colour they stand above a half-typed message, and the plain
+chat shows them before its next `You:` or `Assistant:`.
 
 Ctrl+C stops the current reply. Type `/help` to list what you can type, and `/tools` to see the agent's tools and which
 wait for your yes. You manage the skills the agent made for itself with

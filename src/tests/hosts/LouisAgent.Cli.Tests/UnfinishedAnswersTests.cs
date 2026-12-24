@@ -1,7 +1,7 @@
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Cli.Messages;
 using LouisAgent.Cli.Screens.Rich;
-using LouisAgent.Cli.Screens.Rich.Live;
+using LouisAgent.Cli.Screens.Rich.Typing;
 using LouisAgent.Cli.Tests.Paying;
 using LouisAgent.Cli.Tests.Terminal;
 using LouisAgent.Cli.Tests.Terminal.Time;

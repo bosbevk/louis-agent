@@ -9,8 +9,9 @@
 What this answers: why grading answers is now one page with three keys instead of a walk through the runs, what the
 build decided on its own and why, and what a person in the loop is for when the judge is already a model. Later parts
 carry the same idea further: a preview that is the check before data is saved (F55), and a visitor's click or form as
-the yes before an agent acts (F127.4.1, F127.4.3). The last three are about a yes in the terminal: what it means (F204),
-how the chat shows you what you are answering (CL72), and what you can see of the agent's tools before it asks (F207).
+the yes before an agent acts (F127.4.1, F127.4.3). The last four are about a yes in the terminal: what it means (F204),
+how the chat shows you what you are answering (CL72), what you can see of the agent's tools before it asks (F207), and
+how a line can arrive while you type without your keys ever answering a question they weren't meant for (F208.1).
 
 ![Human in the loop: grading as a queue, a preview that is the check, a click that is the yes, and a form for what only a person knows](diagrams/16-human-in-the-loop.svg)
 
@@ -544,6 +545,62 @@ One limit: in a terminal narrower than 80 columns a long row goes on at the star
 
 One thing the list can't show. A toolset you can do without, such as `eye?`, whose server was away when the chat opened
 isn't in the chat, so it isn't listed. The log names it. No eval measured any of this.
+
+## F208.1: a line that arrives while you type (2026-12-24)
+
+A program that runs the chat may have news while you're halfway through a line: a gate has opened, a job is done. It can
+now show it on a row of its own, above what you're typing, if it adds `ChatLines()` to its host. That is the colour chat.
+The plain one can't move what the terminal itself shows, so there the line waits until the chat next writes.
+
+**Why it couldn't before.** Normally you don't type into the program at all. You type into Windows, which shows the
+letters and holds them until you press Enter. Only then does the program get the line. Until that moment it doesn't know
+there is half a line on the screen, so it can't move it out of the way. Anything it writes lands in the middle of it.
+
+**So the chat reads the keys itself.** It takes one key at a time, keeps the line, and draws it. Now it knows what is on
+the screen, and can take it away, write the news and put it back. The price is that everything Windows did for a line is
+now the chat's job, and what the chat doesn't do is gone.
+
+**A read you can't call back.** Asking .NET for a key waits until there is one, and nothing can end that wait. A chat
+that is told to stop mustn't hang there. So one *thread*, a second line of work inside the program, does nothing but wait
+for keys. Whoever wanted a key asks that thread, and can stop asking. The key it brings later is for whoever asks next.
+
+**Why each question has a number.** A `y` typed before you could read the question must never say yes to it. The thread
+may already be waiting for a key when the question comes up, and nobody can tell whether that key was pressed before or
+after. So each question gets a number, and the thread notes the number before it starts to wait. At a question, a key
+with an older number is thrown away. At `You:` there's nothing to say yes to, so it's kept. The price is that you may
+sometimes have to press a key twice. That can cost you a yes, and never give one.
+
+**One place at the bottom, and one lock.** The line you're typing stands in one place, under everything else on the
+screen, the same place the turning sign uses. To write above it, the chat blanks it, writes, and draws it again. A
+*lock* is what lets only one thread do something at a time. All drawing goes through one, so a message can't land between
+the blanking and the redrawing.
+
+**A check that must never be passed by.** A program may put a reader of its own in front of the input, to look at each
+line before the chat does, and to refuse a `y`, say. `ChatLines()` puts a reader of the chat's own in the same spot. The
+plan said that naming the two in the wrong order was harmless. It wasn't: the chat's reader would have stood in front,
+and taken the lines the program's check was there to see. Now the chat's reader looks first at whose place it would take.
+It only goes in where .NET's own reader is. Otherwise it stays out, the chat waits for Enter as before, and a warning
+says what order to use. A wrong order now costs you the feature and never the check.
+
+**What the review found.** A line you had started before a question came up could carry a `y` into the answer, when a
+program's own reader read ahead. Now that read starts again with an empty line.
+
+It also found that a program's line could look like one of the chat's own, such as a call's result. So the chat now puts
+a mark, `* `, in front of every one of your program's lines.
+
+**One line for ten events.** If the gate opens ten times while you're looking at a question, you want one line saying so.
+So the program doesn't only get a yes back when it shows a line. It gets a *handle*, a small object that stands for that
+line, and can give it a new text while it waits. A yes alone would be out of date the moment the line reached the screen.
+With the handle the program asks and changes in one step, and hears no when it's too late. Then it shows a new line.
+
+**What was measured.** A paste of 5,000 letters took 3,233 ms when the line was drawn again for every key, and 20 ms
+with at most one drawing in 30 milliseconds. That was a window of 80 by 24 cells, a Debug build, writing to a counter and
+not to a real console, so a real terminal will take other times. No eval measured anything here, and nobody has counted
+how often a line arrives while somebody types.
+
+**What isn't proved, and what is lost.** It hasn't been tried in a real terminal on Linux. Nor with an *input method*,
+the tool that puts together a letter from several keys, as for Japanese. And on Windows some keys that used to work on a
+line don't in this chat: F7's list of earlier lines, F1 to F4, F8 and F9, and writing over text with Insert.
 
 ---
 [Write-ups](README.md) · [Goal](../GOAL.md) · [12 · Evaluation](12-evaluation.md)

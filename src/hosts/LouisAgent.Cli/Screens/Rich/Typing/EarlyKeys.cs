@@ -1,4 +1,4 @@
-namespace LouisAgent.Cli.Screens.Rich.Live;
+namespace LouisAgent.Cli.Screens.Rich.Typing;
 
 /// <summary>
 /// Keys pressed before a question stood on the screen. They are thrown away once it does, so only what a person types
@@ -11,10 +11,6 @@ internal sealed class EarlyKeys(Func<bool> isWaiting, Action takeOne)
 {
     /// <summary>More keys than a person types or pastes ahead of a question.</summary>
     private const int MostKeys = 1_000_000;
-
-    /// <summary>The keys of the real keyboard, whatever reader a program put in front of it.</summary>
-    public static EarlyKeys OfKeyboard() =>
-        new(() => Console.KeyAvailable, () => _ = Console.ReadKey(intercept: true));
 
     /// <summary>Throws away every key that waits now, Enter too. Where there is no keyboard, it does nothing.</summary>
     public void ThrowAway()

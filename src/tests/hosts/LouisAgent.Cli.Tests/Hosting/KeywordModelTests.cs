@@ -2,7 +2,9 @@ using LouisAgent.Cli.Screens;
 using LouisAgent.Cli.Screens.Plain;
 using LouisAgent.Cli.Screens.Rich;
 using LouisAgent.Cli.TestHost;
+using LouisAgent.Cli.TestHost.News;
 using LouisAgent.Cli.Tests.Terminal;
+using LouisAgent.Cli.Tests.Terminal.Keys;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Approvals;
 using LouisAgent.Core.Config.Limits;
@@ -85,7 +87,7 @@ public class KeywordModelTests
         var clock = new FakeTimeProvider();
         using var opened = new LoggedScreen(200);
         string[] atTheQuestion = [];
-        var input = new TimedReader(["log", "y", "exit"], line =>
+        var input = new TimedReader(new StringReader("log\ny\nexit\n"), line =>
         {
             if (line != 2) return;
             LoggedScreen.OnAnotherThread(() => clock.Advance(KeywordLog.Between * 3));
@@ -123,7 +125,7 @@ public class KeywordModelTests
         var start = clock.GetUtcNow();
         using var opened = new LoggedScreen(200, clock);
         var asked = TimeSpan.Zero;
-        var input = new TimedReader(["slow", "y", "exit"], line =>
+        var input = new TimedReader(new StringReader("slow\ny\nexit\n"), line =>
         {
             if (line == 2) asked = clock.GetUtcNow() - start;
         });
@@ -158,9 +160,75 @@ public class KeywordModelTests
         });
     }
 
+    /// <summary>
+    /// After its reply the program shows a line every few seconds, above what they have typed by then, and stops once
+    /// they send it.
+    /// </summary>
+    [Test]
+    [NonParallelizable]
+    public async Task News_ShowsALineEachTime_WhileTheyType()
+    {
+        var clock = new FakeTimeProvider();
+        using var keys = new FakeKeys();
+        using var opened = new LoggedScreen(200, keys: keys);
+        opened.OpenChat();
+        var chat = new ConsoleChat(Engine(NewsModel(opened, clock)), opened.Screen, opened.Lines!);
+
+        var playing = Task.Run(() => chat.RunAsync());
+        keys.Press("news\rtha");
+        keys.WaitUntilAsked();
+        LoggedScreen.OnAnotherThread(() => clock.Advance(GateNews.Between * 2));
+        string[] whileTheyType = [.. opened.Terminal.ReadRows()];
+        keys.Press("nks\rexit\r");
+        await playing.WaitAsync(FakeKeys.Patience);
+        clock.Advance(GateNews.Between * 2);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(whileTheyType.Skip(whileTheyType.Length - 3),
+                Is.EqualTo(new[] { "* The gate opened", "* The gate opened", "You: tha" }));
+            Assert.That(opened.Terminal.ReadRows().Count(row => row == "* The gate opened"), Is.EqualTo(2),
+                "and it stops with their next message");
+        });
+    }
+
+    /// <summary>
+    /// While its question waits the gate opens three times, and once they answer one line says so.
+    /// </summary>
+    [Test]
+    [NonParallelizable]
+    public async Task Gate_CountsWhileTheQuestionWaits_InOneLine()
+    {
+        var clock = new FakeTimeProvider();
+        using var opened = new LoggedScreen(200);
+        opened.OpenChat();
+        string[] atTheQuestion = [];
+        var input = new TimedReader(new StringReader("gate\ny\nexit\n"), line =>
+        {
+            if (line != 2) return;
+            LoggedScreen.OnAnotherThread(() => clock.Advance(GateNews.Between * 3));
+            atTheQuestion = [.. opened.Terminal.ReadRows()];
+            // Their Enter, which a terminal shows.
+            opened.Terminal.Echo('\n');
+        });
+
+        await new ConsoleChat(Engine(NewsModel(opened, clock)), opened.Screen, input).RunAsync();
+        clock.Advance(GateNews.Between * 2);
+
+        string[] rows = [.. opened.Terminal.ReadRows()];
+        Assert.Multiple(() =>
+        {
+            Assert.That(rows, Does.Contain("    done: paid 5"));
+            Assert.That(atTheQuestion, Has.None.StartsWith("* The gate"));
+            Assert.That(rows.Where(row => row.StartsWith("* The gate")),
+                Is.EqualTo(new[] { "* The gate opened 3 times" }));
+        });
+    }
+
     /// <summary>The words that say how to use it name every word it answers to.</summary>
     [Test]
-    public void HowToUse_NamesEveryWord([Values("pay", "two", "long", "think", "log", "slow")] string word) =>
+    public void HowToUse_NamesEveryWord(
+        [Values("pay", "two", "long", "think", "log", "slow", "news", "gate")] string word) =>
         Assert.That(KeywordModel.HowToUse.Split(' ', ',', '\n'), Does.Contain(word));
 
     /// <summary>
@@ -208,8 +276,15 @@ public class KeywordModelTests
             .Where(line => line.StartsWith("    ", StringComparison.Ordinal)).Select(line => line.Trim())
     ];
 
-    /// <summary>Hands out the lines, and has something happen while each is waited for.</summary>
-    private sealed class TimedReader(string[] lines, Action<int> waiting) : TextReader
+    /// <summary>The program's model, whose gate shows its lines in this chat.</summary>
+    private static KeywordModel NewsModel(LoggedScreen opened, TimeProvider clock)
+    {
+        var news = new GateNews(clock) { Lines = opened.OwnLines };
+        return new KeywordModel("keyword", clock) { News = news };
+    }
+
+    /// <summary>Hands on the lines, and has something happen while each is waited for.</summary>
+    private sealed class TimedReader(TextReader lines, Action<int> waiting) : TextReader
     {
         /// <summary>How many lines were asked for.</summary>
         private int _reads;
@@ -218,7 +293,7 @@ public class KeywordModelTests
         public override string? ReadLine()
         {
             waiting(++_reads);
-            return _reads <= lines.Length ? lines[_reads - 1] : null;
+            return lines.ReadLine();
         }
     }
 }

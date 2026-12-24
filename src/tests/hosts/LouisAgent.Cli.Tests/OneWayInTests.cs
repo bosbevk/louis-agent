@@ -1,4 +1,5 @@
 using System.Reflection;
+using LouisAgent.Cli.Lines;
 using LouisAgent.Cli.Looks;
 
 namespace LouisAgent.Cli.Tests;
@@ -26,18 +27,51 @@ public class OneWayInTests
     }
 
     /// <summary>
-    /// The package shows a program the host and the look a program gives it, and no other type, so what the chat is made
-    /// of, its words too, can change without breaking a program built on it.
+    /// The package shows a program the host, the part it can name on the builder, the lines it can show with it and the
+    /// look it gives, and no other type. So what the chat is made of, its words too, can change without breaking a
+    /// program built on it.
     /// </summary>
     [Test]
-    public void ThePackage_ShowsAProgramTheHostAndItsLookAlone() =>
-        Assert.That(typeof(CliHost).Assembly.GetExportedTypes(),
-            Is.EquivalentTo(new[] { typeof(CliHost), typeof(CliLook), typeof(CliStatus), typeof(CliStatusLevel) }));
+    public void ThePackage_ShowsAProgramTheHostItsPartItsLinesAndItsLookAlone() =>
+        Assert.That(typeof(CliHost).Assembly.GetExportedTypes(), Is.EquivalentTo(new[]
+        {
+            typeof(CliHost), typeof(ChatLinesPart), typeof(ChatLines), typeof(ChatLine), typeof(CliLook),
+            typeof(CliStatus), typeof(CliStatusLevel)
+        }));
 
-    /// <summary>A method's name and its parameters, a question mark after one a caller may leave out.</summary>
+    /// <summary>
+    /// A program is handed its lines and makes none itself, since one that it made would belong to no chat.
+    /// </summary>
+    [Test]
+    public void Lines_AreHandedOut_AndNeverMade([Values(typeof(ChatLines), typeof(ChatLine))] Type lines) =>
+        Assert.That(lines.GetConstructors(), Is.Empty);
+
+    /// <summary>
+    /// With its lines a program can do three things, and the part that gives them has one name on the builder. What
+    /// opens a chat to them stays the chat's own.
+    /// </summary>
+    [TestCase(typeof(ChatLinesPart), "ChatLines(agent)")]
+    [TestCase(typeof(ChatLines), "TryShow(text)", "TryShow(text, out line)")]
+    [TestCase(typeof(ChatLine), "TryReplace(text)")]
+    public void Lines_OfferOnlyThese(Type type, params string[] expected)
+    {
+        const BindingFlags own = BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance |
+                                 BindingFlags.DeclaredOnly;
+
+        // Its fields, properties and events too, though it has none.
+        var shown = type.GetMembers(own).Select(member => member is MethodInfo method ? Describe(method) : member.Name);
+
+        Assert.That(shown, Is.EquivalentTo(expected));
+    }
+
+    /// <summary>
+    /// A method's name and its parameters, with a question mark after one a caller may leave out, and a word before
+    /// one that is handed back.
+    /// </summary>
     private static string Describe(MethodInfo method)
     {
-        var parameters = method.GetParameters().Select(given => $"{given.Name}{(given.IsOptional ? "?" : "")}");
+        var parameters = method.GetParameters()
+            .Select(given => $"{(given.IsOut ? "out " : "")}{given.Name}{(given.IsOptional ? "?" : "")}");
         return $"{method.Name}({string.Join(", ", parameters)})";
     }
 }

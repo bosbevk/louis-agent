@@ -1,5 +1,5 @@
 using System.Text;
-using LouisAgent.Cli.Screens.Rich.Live;
+using LouisAgent.Cli.Screens.Rich.Typing;
 
 namespace LouisAgent.Cli.Tests.Terminal;
 

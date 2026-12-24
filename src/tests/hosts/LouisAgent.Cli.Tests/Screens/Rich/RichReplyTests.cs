@@ -84,7 +84,8 @@ public class RichReplyTests
     };
 
     /// <summary>The moments a screen shows in the chat's own words alone.</summary>
-    private static readonly string[] OwnWords = ["AskForMessage()", "StartReply()", "EndReply()", "BreakLine()"];
+    private static readonly string[] OwnWords =
+        ["AskForMessage()", "EndRead()", "StartReply()", "EndReply()", "BreakLine()"];
 
     /// <summary>
     /// Whatever text comes in, by whichever way, the terminal gets it as text. A new way fails this until it is listed

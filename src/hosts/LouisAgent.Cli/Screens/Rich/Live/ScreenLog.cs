@@ -1,4 +1,5 @@
 using System.Text;
+using LouisAgent.Cli.Lines;
 
 namespace LouisAgent.Cli.Screens.Rich.Live;
 
@@ -62,7 +63,7 @@ internal sealed class ScreenLog : TextWriter
         {
             _message.Append(value);
             // One that never ends may not grow for ever.
-            if (!value.EndsWith('\n') && _message.Length <= HeldLog.MostCharacters) return;
+            if (!value.EndsWith('\n') && _message.Length <= HeldMessages.MostLogCharacters) return;
             message = TakeMessage();
         }
 

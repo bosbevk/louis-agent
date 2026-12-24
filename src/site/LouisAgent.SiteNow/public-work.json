@@ -1,5 +1,22 @@
 [
   {
+    "Id": "F208",
+    "Name": "F208 · The terminal chat keeps up with you",
+    "Status": "In progress",
+    "Kind": "Feature",
+    "Phase": "Now",
+    "Children": 2,
+    "Detail": "The chat in the terminal is getting two things. The line while you type is in: a program can tell you something without breaking into your sentence. What is left is F208.2, the same chat with an agent that runs in another program."
+  },
+  {
+    "Id": "F208.1",
+    "Name": "F208.1 · A line while you type",
+    "Status": "Done",
+    "Kind": "Feature",
+    "Completed": "2026-12-24",
+    "Detail": "A program can put a line above your half-typed sentence in the terminal chat, and the sentence stays there for you to finish. Several pieces of news can be one line that counts, so your screen doesn't fill up. While a question waits for your yes or no, such a line waits too, so nothing comes between the question and your answer."
+  },
+  {
     "Id": "F205",
     "Name": "F205 · The web fits a phone app too",
     "Status": "Done",
@@ -249,7 +266,7 @@
     "Phase": "Now",
     "Number": 1,
     "Expected": "End of January 2027",
-    "References": "F41.3, FX305, F36, F42, F39, F106.3.3, F106.3.5, F106.2, F106.4, F74"
+    "References": "F208, F41.3, FX305, F36, F42, F39, F106.3.3, F106.3.5, F106.2, F106.4, F74"
   },
   {
     "Id": "M2",

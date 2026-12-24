@@ -1,7 +1,7 @@
 {
   "kind": "classes",
   "title": "LouisAgent.Cli: the interface design",
-  "caption": "Its main types: the run your program calls on the host it built, the look it may hand over, the chat that decides what happens, the two screens it can tell and the one that picks between them, the writer their text goes through, the question about a call that waits with its box and the keys typed before it, the sign that turns while you wait, the log that finds its own place on the screen, what became of each call, and the line you see of its answer.",
+  "caption": "Its main types: the run your program calls on the host it built, the look it may hand over, the chat that decides what happens, the two screens it can tell and the one that picks between them, the writer their text goes through, the question about a call that waits with its box and the keys typed before it, the part of the host that gives your program lines of its own in the chat, the sign that turns while you wait, the one holder of the drawing library, the log that finds its own place on the screen, what became of each call, and the line you see of its answer.",
   "classes": {
     "types": [
       {
@@ -11,6 +11,22 @@
         "members": [
           "+RunCliAsync(this IHost, args)",
           "+RunCliAsync(this IHost, args, toolsets, opening?, look?)"
+        ]
+      },
+      {
+        "id": "part",
+        "name": "ChatLinesPart",
+        "kind": "static, a part of the host",
+        "members": [
+          "+ChatLines(this LouisAgentBuilder)"
+        ]
+      },
+      {
+        "id": "lines",
+        "name": "ChatLines",
+        "kind": "your program's lines in the chat",
+        "members": [
+          "+TryShow(text, out line?) while a chat is open"
         ]
       },
       {
@@ -78,6 +94,7 @@
           "+ShowWelcome(look, opening)",
           "+ShowAnswer(text)",
           "+ShowQuestion(call)",
+          "+EndRead() no line comes",
           "+ShowWaiting(running) until let go",
           "and the other moments"
         ]
@@ -85,14 +102,17 @@
       {
         "id": "plain",
         "name": "PlainScreen",
-        "kind": "plain text and one grey"
+        "kind": "plain text and one grey",
+        "members": [
+          "its text goes through a PlainTextWriter"
+        ]
       },
       {
         "id": "screens",
         "name": "ChatScreens",
         "kind": "static, picks the screen once",
         "members": [
-          "+Open(facts) rich where it fits"
+          "+Open(facts, keyboard?, lines?) rich where it fits"
         ]
       },
       {
@@ -106,13 +126,24 @@
       {
         "id": "console",
         "name": "RichConsole",
-        "kind": "the guard around Spectre",
+        "kind": "the one way out, under one lock",
         "members": [
           "+Write(text, style)",
           "+Draw(drawing)",
           "+DrawBrand(drawing) in 24-bit colour",
           "+TryWriteLog(message) now, or once it fits",
           "+TryShowWaiting(picture, words)"
+        ]
+      },
+      {
+        "id": "output",
+        "name": "TerminalOutput",
+        "kind": "guards Spectre",
+        "members": [
+          "+Write(text, style)",
+          "+Draw(drawing)",
+          "+GoUp(rows)",
+          "+EraseBelow()"
         ]
       },
       {
@@ -154,7 +185,7 @@
         "name": "EarlyKeys",
         "kind": "typed before the question",
         "members": [
-          "+ThrowAway()"
+          "+ThrowAway() all that wait now"
         ]
       },
       {
@@ -289,12 +320,6 @@
         "kind": "implements"
       },
       {
-        "from": "plain",
-        "to": "writer",
-        "kind": "holds",
-        "word": "prints through"
-      },
-      {
         "from": "host",
         "to": "screens",
         "kind": "uses",
@@ -370,6 +395,18 @@
         "word": "empties at a question"
       },
       {
+        "from": "part",
+        "to": "lines",
+        "kind": "creates",
+        "word": "one for each host"
+      },
+      {
+        "from": "screens",
+        "to": "lines",
+        "kind": "uses",
+        "word": "hands to the screen"
+      },
+      {
         "from": "rich",
         "to": "waiting",
         "kind": "creates",
@@ -388,6 +425,12 @@
       },
       {
         "from": "console",
+        "to": "output",
+        "kind": "holds",
+        "word": "writes under its lock"
+      },
+      {
+        "from": "output",
         "to": "writer",
         "kind": "holds",
         "word": "text goes through"

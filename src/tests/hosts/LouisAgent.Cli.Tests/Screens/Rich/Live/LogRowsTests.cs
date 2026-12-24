@@ -1,4 +1,5 @@
 using System.Text;
+using LouisAgent.Cli.Lines;
 using LouisAgent.Cli.Screens;
 using LouisAgent.Cli.Screens.Rich;
 using LouisAgent.Cli.Screens.Rich.Live;
@@ -123,7 +124,7 @@ public class LogRowsTests
         Console.Error.Write("Warming up");
         Console.Error.Flush();
         var flushed = opened.Terminal.ReadRows();
-        Console.Error.Write($"a long one {new string('.', HeldLog.MostCharacters)}");
+        Console.Error.Write($"a long one {new string('.', HeldMessages.MostLogCharacters)}");
         var grown = opened.Terminal.ReadRows();
         Console.Error.Write("the last one");
         opened.Screen.Dispose();

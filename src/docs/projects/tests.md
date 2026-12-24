@@ -453,8 +453,8 @@ What the chat writes is pinned to the letter. `TranscriptTests`, in `Replies/`, 
 single prompt and compares everything on stdout and stderr, leaving out core's own log lines, so code can move inside
 the chat without changing a character of what you read. `ConsoleUseTests`, in `Rules/`, reads the chat's source and
 fails when a file outside `Screens/` names the console for anything but the input or Ctrl+C. It lists, too, each file
-that touches the console and what it may touch there, and holds that `EarlyKeys` alone reads keys and that nothing else
-goes past the program's own reader.
+that touches the console and what it may touch there, and holds that `Keyboard` alone reads keys, that `KeyboardLines`
+alone puts a reader in, and that nothing else goes past the program's own reader.
 `GreyTextTests`, in `Screens/`, holds that the plain screen's grey is put back even when a write fails, and that
 `NO_COLOR` takes the grey away.
 
@@ -473,18 +473,37 @@ that no other word is lost at any width. `MarkTests`, in `Brand/`, holds the mar
 colour of each, and `FrameworkVersionTests`, in `Looks/`, the version the card names. Those that swap the test run's own
 console run alone.
 
-`EarlyKeysTests`, in `Screens/Rich/Live/`, holds that a question is answered only by what is typed after it stood on the
+`EarlyKeysTests`, in `Screens/Rich/Typing/`, holds that a question is answered only by what is typed after it stood on the
 screen. It types on `FakeKeyboard`, in `Terminal/`, whose early keys and lines come from one place, as a real keyboard's
 do. The keyboard and `FakeTerminal` share one list of moments, each with the rows that stood on the screen then. So a test
 can hold not only what happened but in which order, and a key thrown away before the box was whole fails it.
 
-Beside it stand the three that hold the log while the chat in colour is open. `ScreenLogTests` logs from another thread
-while a person reads a question, types a message or watches an answer come in, and holds that the line waits for a row of
-its own and that whoever logs never waits for the person. It leaves the meeting of two threads to no luck: a log call is
-started from inside a write, and the write ends only once that thread is seen waiting. `LogRowsTests` holds that no log
+A program with `ChatLines()` has the chat read the keys itself, and those tests press them on `FakeKeys`, in
+`Terminal/Keys/`. It gives a key to whoever waits for one, and a test can wait until all of them were taken and the next is
+asked for, so none sleeps. `KeyboardLinesTests` holds that a line comes whole at Enter, first to the program's own reader,
+and that a read can be ended without losing a key. `ReaderMembersTests`, beside it, holds that every other way to read a
+reader still works. `EarlyKeysTests` has these keys too, one of them taken before the question and handed over after it.
+`ChatLinesPartTests`, in `Hosting/`, holds that the part puts the chat's reader in while the program is composed, once, and
+never in front of a reader the program put there. In that wrong order it holds that the log warns, once, and that
+`Console.In` as a program finds it is still seen to be .NET's own. It also holds that what a program shows its lines with
+is there once for each host.
+
+In `Screens/Rich/Live/` stand the two that hold the log while the chat in colour is open. `ScreenLogTests` logs from
+another thread while a person reads a question, types a message or watches an answer come in, and holds that the line
+waits for a row of its own and that whoever logs never waits for the person. Where the chat reads the keys itself, it
+holds that the line comes above a half-typed message at once. It leaves the meeting of two threads to no luck: a log
+call is started from inside a write, and the write ends only once that thread is seen waiting. `LogRowsTests` holds that no log
 message can start a row like the chat's or drive the terminal, and that a terminal that's gone breaks no log call.
-`HeldLogTests` holds how much may wait, and that what found no room is counted. The first two work on `LoggedScreen`, in
-`Terminal/`, which opens a screen on a `FakeTerminal` in the place of stderr and puts everything back.
+Both work on `LoggedScreen`, in `Terminal/`, which opens a screen on a `FakeTerminal` in the place of stderr and puts
+everything back.
+
+In `Lines/` stand the six that hold the lines a program shows in the chat itself. `HeldMessagesTests` holds how much may
+wait, of the log and of those lines apart, and that what found no room is counted. `ChatLinesTests` holds where a line
+shows in the chat in colour and until when it can be replaced, and `PlainLinesTests` the same for the plain chat.
+`ProgramLinesTests` runs a whole program that takes them from its host's services. `LineRaceTests` has one thread replace
+a line while another writes it, both let go at one gate and two thousand times over, and holds that the program is told
+the truth about what the person sees. `LineMarkTests` holds the mark the chat puts before such a line, on both screens,
+so one that copies a row of the chat's never looks like it.
 
 Three more, in `Live/Waiting/`, hold the sign that turns while a person waits, and no test there sleeps. They run on
 `WatchedClock`, in `Terminal/Time/`, a clock that stands still until it's moved and counts the timers made on it. In
@@ -493,6 +512,11 @@ the middle of that wait. `WaitingLineTests` holds when the sign comes and what i
 nothing of it is left before a question, or after a stop, an error or the end, and that a terminal that fails under it
 never ends the chat. `WaitingLogTests` holds that a log message and a tool's own report stand whole beside it, and has
 a timer, a log, a reply and a closing screen come from four threads at once, three hundred times.
+
+Two in `Screens/Rich/LastRow/` hold the line a person types, as it is drawn under everything else on the screen. They
+draw it themselves, with no keys. `TypedRowsTests` holds that a line written above it leaves it whole,
+with the cursor where it was, in windows from 3 to 20 cells wide. `PacedRowsTests` holds that a long paste isn't drawn
+for each letter, and that whatever comes next still finds the newest text there. Its clock stands still until it's moved.
 
 `ResultWordsTests`, in `Replies/` too, holds that the word a result gets is true. A call you refused reads `refused`, a
 set you didn't finish reads `not run`, and a call cut off while it was open reads `may have run`. A wrong word the other
@@ -511,23 +535,27 @@ The chat in colour writes through a guard around a drawing library, Spectre.Cons
 terminal would be sent. It reads it on `FakeTerminal`, in `Terminal/`, which wraps at a width, counts letters two cells
 wide, puts a code cut in two together again, and knows seven codes, written out in the test. When it plays a terminal with
 24-bit colour it knows six more, the ones the opening's violet and white need. A test can also tell it to blank rows, and
-then it knows the one code that does so. A test can't read the fake's screen once it was sent any other code. It can ask
-whether a colour is still on, and which one each letter has. A plain writer wouldn't do, since a hostile code is only
-more text to it. `FakeTerminalTests` gives each of those rules a bad input, so the fake itself can be trusted.
+then it knows the one code that does so. Or it can say that a person types on it. Then it goes to the left edge, up a
+number of rows, and blanks all from there on, and it shows where the cursor stands. A test can't read the fake's screen
+once it was sent any other code. It can ask whether a colour is still on, and which one each letter has. A plain writer
+wouldn't do, since a hostile code is only more text to it. `FakeTerminalTests` gives each of those rules a bad input, so
+the fake itself can be trusted.
 
 `SpectreMembersTests`, in `Rules/`, guards the way in. It reads the compiled `LouisAgent.Cli.dll`, lists every member and
 type of Spectre's it refers to, and compares that with two lists written out in the test. So a prompt that would read
-keys, or a call that takes a text for styling, fails the test the day it is added. When you need another part of Spectre,
-read in its source what it does with a text, and only then add it to the list.
+keys, or a call that takes a text for styling, fails the test the day it is added. It also reads the source, and holds
+that one file names Spectre's console, `TerminalOutput.cs`, and one makes what that file holds, `RichConsole.cs`. When
+you need another part of Spectre, read in its source what it does with a text, and only then add it to the list.
 
 A few things only a person at a terminal can check, such as a real Ctrl+C. For that there is
 `LouisAgent.Cli.TestHost`, a small program that starts the chat through `RunCliAsync`, as a program of your own does.
 Its model needs no key and no network, and answers by the last word you type: `pay` for one call that asks, `two` for
 two of them, `long` for one longer than a row, `think` for a reply that thinks before its call and after it, `log` for one
 that logs while it answers and while its question waits, `slow` for one that takes its time, runs a tool that writes to
-stderr and then asks, and a plain reply for anything else. It hands over a name, a version, a purpose and an address too,
-so the whole card shows. Nothing is really paid. Run it with `dotnet run` from its own folder, since it reads its
-settings from there. `KeywordModelTests`, in the CLI's tests, plays the program's model and tools on the chat. It doesn't
+stderr and then asks, `news` for lines of the program's own above what you type next, `gate` for a question during which
+the program counts on in one line, and a plain reply for anything else. It hands over a name, a version, a purpose and an
+address too, so the whole card shows. Nothing is really paid. Run it with `dotnet run` from its own folder, since it reads
+its settings from there. `KeywordModelTests`, in the CLI's tests, plays the program's model and tools on the chat. It doesn't
 start the program: core reads its prompts once per process, so a second program with a pack of its own can't start inside
 the tests'.
 

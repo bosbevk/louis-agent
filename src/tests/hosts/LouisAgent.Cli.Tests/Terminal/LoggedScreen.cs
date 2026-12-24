@@ -1,5 +1,8 @@
+using LouisAgent.Cli.Lines;
 using LouisAgent.Cli.Screens.Rich;
 using LouisAgent.Cli.Screens.Rich.Live;
+using LouisAgent.Cli.Screens.Rich.Typing;
+using LouisAgent.Cli.Tests.Terminal.Keys;
 using Microsoft.Extensions.Time.Testing;
 
 namespace LouisAgent.Cli.Tests.Terminal;
@@ -22,14 +25,20 @@ internal sealed class LoggedScreen : IDisposable
     /// <summary>Opens the screen on a terminal this wide.</summary>
     /// <param name="width">How many cells fit on a row.</param>
     /// <param name="clock">Times what turns while the person waits; with none, time stands still.</param>
-    public LoggedScreen(int width = 80, TimeProvider? clock = null)
+    /// <param name="isTypedOn">The person types on it, so its last rows are drawn again and again.</param>
+    /// <param name="height">How many rows the window has.</param>
+    /// <param name="keys">What they press, for a chat that reads the keys itself; none where it doesn't.</param>
+    public LoggedScreen(int width = 80, TimeProvider? clock = null, bool isTypedOn = false, int height = 24,
+        FakeKeys? keys = null)
     {
-        Terminal = new FakeTerminal(width, erasesRows: clock is not null);
+        Terminal = new FakeTerminal(width, erasesRows: clock is not null, movesCursor: isTypedOn || keys is not null);
         Console.SetError(_stderr);
         Stream = Console.Error;
-        Way = new RichConsole(Terminal, width);
-        Screen = new RichScreen(Way, clock ?? new FakeTimeProvider(), terminal: null, keys: null,
-            ScreenLog.Open(Way, Stream));
+        var time = clock ?? new FakeTimeProvider();
+        Way = new RichConsole(Terminal, width, height: height);
+        if (keys is not null) Lines = new KeyboardLines(TextReader.Null, keys.OpenKeyboard());
+        Screen = new RichScreen(Way, time, terminal: null, keys: null, ScreenLog.Open(Way, Stream),
+            Lines?.Open(Way, time));
     }
 
     /// <summary>What the person looks at.</summary>
@@ -40,6 +49,12 @@ internal sealed class LoggedScreen : IDisposable
 
     /// <summary>What the chat is shown on.</summary>
     public RichScreen Screen { get; }
+
+    /// <summary>Where the lines they type come from; none in a chat that doesn't read the keys itself.</summary>
+    public KeyboardLines? Lines { get; }
+
+    /// <summary>What a program shows lines of its own with, once <see cref="OpenChat"/> has opened the chat.</summary>
+    public ChatLines OwnLines { get; } = new();
 
     /// <summary>The stderr the screen found when it opened.</summary>
     public TextWriter Stream { get; }
@@ -59,6 +74,19 @@ internal sealed class LoggedScreen : IDisposable
         var thread = new Thread(work.Invoke) { IsBackground = true };
         thread.Start();
         Assert.That(thread.Join(Patience), Is.True, "it waits for something that doesn't come");
+    }
+
+    /// <summary>
+    /// Opens the chat to the program's own lines as a welcome does, without the card, so a test starts on an empty
+    /// screen.
+    /// </summary>
+    public void OpenChat() => OwnLines.Open(Way);
+
+    /// <summary>The person makes the window this wide.</summary>
+    public void Resize(int width)
+    {
+        Terminal.Resize(width);
+        Way.Width = width;
     }
 
     /// <inheritdoc/>

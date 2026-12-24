@@ -3,6 +3,7 @@ using LouisAgent.Cli.Screens;
 using LouisAgent.Cli.Screens.Rich;
 using LouisAgent.Cli.Tests.Paying;
 using LouisAgent.Cli.Tests.Terminal;
+using LouisAgent.Cli.Tests.Terminal.Keys;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Approvals;
 using LouisAgent.Core.Config.Limits;
@@ -199,6 +200,72 @@ public class ScreenLogTests
             Assert.That(rows.Take(7),
                 Is.EqualTo(new[] { "You: hello", "[INFO] at 1", "", "Assistant", Done, "", "You: " }));
             Assert.That(rows.Skip(7).Take(4), Is.EqualTo(new[] { "[INFO] at 2", "You: /skills", "[INFO] at 3", "" }));
+        });
+    }
+
+    /// <summary>
+    /// Where the chat reads the keys itself the log doesn't wait for Enter: it comes above the message that is being
+    /// typed, one logged before the first key too, and the text and its cursor stay.
+    /// </summary>
+    [Test]
+    public async Task ALogLineAtYou_ComesAboveTheText_WhereTheChatReadsTheKeys()
+    {
+        using var keys = new FakeKeys();
+        using var opened = new LoggedScreen(keys: keys);
+        opened.Screen.AskForMessage();
+        LoggedScreen.Log("[INFO] before the read");
+
+        var reading = Task.Run(opened.Lines!.ReadLine).WaitAsync(FakeKeys.Patience);
+        keys.WaitUntilAsked();
+        keys.Press("helo");
+        keys.Press(ConsoleKey.LeftArrow);
+        keys.WaitUntilAsked();
+        LoggedScreen.Log("[ERROR] The camera is gone");
+        var typing = opened.Terminal.ReadRowsWithCursor();
+        keys.Press("l\r");
+        string? line = await reading;
+        LoggedScreen.Log("[INFO] after the Enter");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(typing,
+                Is.EqualTo(new[] { "[INFO] before the read", "[ERROR] The camera is gone", "You: hel|o" }));
+            Assert.That(line, Is.EqualTo("hello"));
+            Assert.That(opened.Terminal.ReadRows().Skip(2),
+                Is.EqualTo(new[] { "You: hello", "[INFO] after the Enter", "" }));
+        });
+    }
+
+    /// <summary>
+    /// At a question it waits for the answer there too, also while that is half typed, so nothing comes between the
+    /// call and the yes.
+    /// </summary>
+    [Test]
+    public async Task ALogLineAtAQuestion_WaitsForTheAnswer_WhereTheChatReadsTheKeys()
+    {
+        using var keys = new FakeKeys();
+        using var opened = new LoggedScreen(keys: keys);
+        opened.Screen.ShowQuestion(new AskToRunHoles("Pay", "amount=5"));
+
+        var reading = Task.Run(opened.Lines!.ReadLine).WaitAsync(FakeKeys.Patience);
+        keys.WaitUntilAsked();
+        keys.Press("y");
+        keys.WaitUntilAsked();
+        LoggedScreen.Log("[ERROR] The camera is gone");
+        var typing = RowsFrom(opened, Answers).ToArray();
+        keys.Press("\r");
+        await reading;
+        var answered = RowsFrom(opened, Answers).ToArray();
+        opened.Screen.ShowCall(new ToolCallStatusHoles("Pay", "amount=5"));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(typing, Is.EqualTo(new[] { $"{Answers}y" }));
+            Assert.That(answered, Is.EqualTo(new[] { $"{Answers}y", "" }), "the reply says first what became of it");
+            Assert.That(RowsFrom(opened, Answers).Take(3), Is.EqualTo(new[]
+            {
+                $"{Answers}y", "[ERROR] The camera is gone", "  > Pay amount=5"
+            }));
         });
     }
 

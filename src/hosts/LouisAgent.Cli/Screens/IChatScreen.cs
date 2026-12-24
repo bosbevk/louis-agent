@@ -58,6 +58,12 @@ internal interface IChatScreen : IDisposable
     /// <summary>Puts a call that waits to the person; their answer is the next line they type.</summary>
     void ShowQuestion(AskToRunHoles call);
 
+    /// <summary>
+    /// Ends the read for the line the person was asked for, begun or not, so no line comes. Only a screen they type on
+    /// key by key can do that, and once their line has come there is nothing to end.
+    /// </summary>
+    void EndRead();
+
     /// <summary>Something the chat itself has to say.</summary>
     void ShowNotice(ChatNotice kind, string text);
 

@@ -1,4 +1,5 @@
 using LouisAgent.Abstractions.Messages;
+using LouisAgent.Cli.Lines;
 using LouisAgent.Cli.Looks;
 using LouisAgent.Cli.Messages;
 using LouisAgent.Cli.Messages.Holes;
@@ -6,6 +7,7 @@ using LouisAgent.Cli.Messages.Holes.Screen;
 using LouisAgent.Cli.Screens.Plain;
 using LouisAgent.Cli.Screens.Rich.Boxes;
 using LouisAgent.Cli.Screens.Rich.Live;
+using LouisAgent.Cli.Screens.Rich.Typing;
 using LouisAgent.Cli.Text;
 using Spectre.Console;
 
@@ -20,12 +22,18 @@ namespace LouisAgent.Cli.Screens.Rich;
 /// <param name="terminal">Puts back what was set on the terminal for this screen; a test may have nothing set.</param>
 /// <param name="keys">What was typed before a question: at the keyboard, unless a test hands its own.</param>
 /// <param name="log">Has stderr while this screen is open; none where stderr goes to a file or a program.</param>
+/// <param name="typing">
+/// What the person types, key by key; none in a program that didn't ask for that, where the terminal shows it.
+/// </param>
+/// <param name="lines">Has the program's lines to show once the chat is open; none in a program without them.</param>
 internal sealed class RichScreen(
     RichConsole console,
     TimeProvider clock,
     IDisposable? terminal = null,
     EarlyKeys? keys = null,
-    ScreenLog? log = null) : IChatScreen
+    ScreenLog? log = null,
+    ChatTyping? typing = null,
+    ChatLines? lines = null) : IChatScreen
 {
     /// <summary>
     /// Held while the screen closes, so when the end of the chat and Ctrl+C come together, neither lets the program end
@@ -34,7 +42,7 @@ internal sealed class RichScreen(
     private readonly Lock _closing = new();
 
     /// <summary>What a person typed before they could read a question.</summary>
-    private readonly EarlyKeys _keys = keys ?? EarlyKeys.OfKeyboard();
+    private readonly EarlyKeys _keys = keys ?? Keyboard.FindEarlyKeys();
 
     /// <summary>The terminal has been given back.</summary>
     private bool _isClosed;
@@ -62,6 +70,8 @@ internal sealed class RichScreen(
         if (look.Status.Count > 0) console.Draw(StatusTable.Draw(look.Status));
         BreakLine();
         ShowPromptOpening(opening);
+        // Only a chat has a welcome, so from here on there is one to show a line in.
+        lines?.Open(console);
     }
 
     /// <inheritdoc/>
@@ -75,11 +85,13 @@ internal sealed class RichScreen(
     /// <inheritdoc/>
     public void AskForMessage()
     {
+        string prompt = MessageText.Format(CliUserText.YouPrompt);
         HoldLog();
-        Write(MessageText.Format(CliUserText.YouPrompt), ScreenColours.Accent);
+        Write(prompt, ScreenColours.Accent);
         // What the person types is echoed in whatever colour is on, so none is.
         Write("", ScreenColours.Plain);
         _isAsking = true;
+        typing?.ExpectMessage(prompt, ScreenColours.Accent);
     }
 
     /// <inheritdoc/>
@@ -125,31 +137,40 @@ internal sealed class RichScreen(
 
     /// <inheritdoc/>
     public void ShowResult(ToolOutcome outcome, ToolResultStatusHoles result) =>
-        ShowStatus(MessageText.Format(CliUserText.ToolResultStatus, result), result.Outcome, ColourOf(outcome));
+        ShowStatus(MessageText.Format(CliUserText.ToolResultStatus, result), result.Outcome,
+            ScreenColours.For(outcome));
 
     /// <inheritdoc/>
     public void ShowResult(ToolOutcome outcome, NamedToolResultStatusHoles result) =>
-        ShowStatus(MessageText.Format(CliUserText.NamedToolResultStatus, result), result.Outcome, ColourOf(outcome));
+        ShowStatus(MessageText.Format(CliUserText.NamedToolResultStatus, result), result.Outcome,
+            ScreenColours.For(outcome));
 
     /// <inheritdoc/>
     public void ShowQuestion(AskToRunHoles call)
     {
         _name = null;
+        // First of all, or what they were typing could stay beside the question or be taken for its answer.
+        typing?.MakeWayForQuestion();
         // Before the box, or a log line could come between it and the line they answer on.
         HoldLog();
         console.Draw(QuestionBox.DrawCall(call));
-        Write(QuestionBox.OfferAnswers(call.Name, console.Width), ScreenColours.Plain);
+        string answers = QuestionBox.OfferAnswers(call.Name, console.Width);
+        Write(answers, ScreenColours.Plain);
         _isAsking = true;
         // Only now is there anything to answer, and the next thing that happens is the reading of their line.
-        _keys.ThrowAway();
+        if (typing is null) _keys.ThrowAway();
+        else typing.ExpectAnswer(answers, ScreenColours.Plain);
     }
+
+    /// <inheritdoc/>
+    public void EndRead() => typing?.EndRead();
 
     /// <inheritdoc/>
     public void ShowNotice(ChatNotice kind, string text)
     {
         // A command's reply stands apart, between blank lines; the chat's other words bring their own.
-        if (kind is ChatNotice.CommandReply) WriteLine($"\n{text}\n", ColourOf(kind));
-        else WriteBeforeLog(text, ColourOf(kind));
+        if (kind is ChatNotice.CommandReply) WriteLine($"\n{text}\n", ScreenColours.For(kind));
+        else WriteBeforeLog(text, ScreenColours.For(kind));
     }
 
     /// <inheritdoc/>
@@ -163,6 +184,7 @@ internal sealed class RichScreen(
             if (_isClosed) return;
             _isClosed = true;
             _waiting?.Stop();
+            typing?.Dispose();
 
             try
             {
@@ -268,22 +290,4 @@ internal sealed class RichScreen(
         _isAsking = false;
         console.LetLogGo();
     }
-
-    /// <summary>The colour of an outcome's word. A tool that failed politely is done too, so it isn't green.</summary>
-    private static Style ColourOf(ToolOutcome outcome) => outcome switch
-    {
-        ToolOutcome.Done => ScreenColours.Accent,
-        ToolOutcome.Failed => ScreenColours.Bad,
-        ToolOutcome.Refused or ToolOutcome.NotRun or ToolOutcome.MayHaveRun => ScreenColours.Warning,
-        _ => throw new ArgumentOutOfRangeException(nameof(outcome), outcome, null)
-    };
-
-    /// <summary>The colour of what the chat itself has to say.</summary>
-    private static Style ColourOf(ChatNotice kind) => kind switch
-    {
-        ChatNotice.CommandReply => ScreenColours.Plain,
-        ChatNotice.Stopped => ScreenColours.Warning,
-        ChatNotice.Failed => ScreenColours.Bad,
-        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null)
-    };
 }

@@ -17,7 +17,15 @@ namespace LouisAgent.Cli.Tests.Terminal;
 /// It knows the one code that blanks the row it writes on, for a test in which the person waits. Without it nothing on
 /// the screen can go away again.
 /// </param>
-internal sealed class FakeTerminal(int width, bool showsTrueColour = false, bool erasesRows = false) : TextWriter
+/// <param name="movesCursor">
+/// It knows how to go to the left edge, up over its rows and blank all from there on, for a test in which the person
+/// types. What is written then goes over what stands there.
+/// </param>
+internal sealed class FakeTerminal(
+    int width,
+    bool showsTrueColour = false,
+    bool erasesRows = false,
+    bool movesCursor = false) : TextWriter
 {
     /// <summary>Starts every code.</summary>
     private const char Escape = '\u001B';
@@ -28,11 +36,14 @@ internal sealed class FakeTerminal(int width, bool showsTrueColour = false, bool
     /// <summary>Back to normal.</summary>
     private const string Normal = "\u001B[0m";
 
+    /// <summary>All from the cursor on blank, the rows under it too.</summary>
+    private const string EraseBelow = "\u001B[0J";
+
     /// <summary>
-    /// Back to the left edge and the whole row blank. The two come as one: a carriage return alone would write over
-    /// what stands there, and a blank row with the cursor in the middle would leave a gap.
+    /// Back to the left edge and the whole row blank, which is the last one. The two come as one: a carriage return
+    /// alone would write over what stands there, and a blank row with the cursor in the middle would leave a gap.
     /// </summary>
-    private const string EraseRow = "\r\u001B[2K";
+    private const string EraseRow = $"\r{EraseBelow}";
 
     /// <summary>What every terminal knows: back to normal, reversed, red, green, yellow, cyan and grey.</summary>
     private static readonly string[] Sixteen =
@@ -48,12 +59,25 @@ internal sealed class FakeTerminal(int width, bool showsTrueColour = false, bool
         "\u001B[38;2;255;255;255;48;2;107;77;255m", "\u001B[38;2;107;77;255;48;2;255;255;255m", "\u001B[38;5;6m"
     ];
 
+    /// <summary>One row up, two rows up and so on, each in its place.</summary>
+    private static readonly string[] RowsUp =
+        [.. Enumerable.Range(1, 99).Select(rows => string.Create(CultureInfo.InvariantCulture, $"\u001B[{rows}A"))];
+
     /// <summary>Every code it knows.</summary>
     private readonly string[] _known =
-        [.. Sixteen, .. showsTrueColour ? TrueColours : [], .. erasesRows ? [EraseRow] : Array.Empty<string>()];
+    [
+        .. Sixteen, .. showsTrueColour ? TrueColours : [], .. erasesRows ? [EraseRow] : Array.Empty<string>(),
+        .. movesCursor ? [EraseBelow, .. RowsUp] : Array.Empty<string>()
+    ];
 
-    /// <summary>The rows, the last one still being written: each letter, and the colour it was written in.</summary>
+    /// <summary>The rows: each letter, and the colour it was written in.</summary>
     private readonly List<List<(string Letter, string Colour)>> _rows = [[]];
+
+    /// <summary>The rows it broke itself, because they were full, and which go on in the next.</summary>
+    private readonly HashSet<List<(string Letter, string Colour)>> _broken = [];
+
+    /// <summary>The row it writes on, and how many of that row's letters stand before the cursor.</summary>
+    private (int Row, int Letters) _cursor;
 
     /// <summary>The code of the colour it writes in now; none when it is back to normal.</summary>
     private string _colour = "";
@@ -82,6 +106,15 @@ internal sealed class FakeTerminal(int width, bool showsTrueColour = false, bool
     /// <summary>The rows on the screen, which nobody can read once it was sent a code it doesn't know.</summary>
     public IReadOnlyList<string> ReadRows() => [.. ReadLetters().Select(TextOf)];
 
+    /// <summary>The same rows, with a bar where the cursor stands.</summary>
+    public IReadOnlyList<string> ReadRowsWithCursor()
+    {
+        string[] rows = [.. ReadRows()];
+        int before = TextOf(Current.Take(_cursor.Letters)).Length;
+        rows[_cursor.Row] = rows[_cursor.Row].Insert(before, "|");
+        return rows;
+    }
+
     /// <summary>The same rows letter by letter, each with its colour's code, or none in the terminal's own.</summary>
     public IReadOnlyList<IReadOnlyList<(string Letter, string Colour)>> ReadLetters() => UnknownCodes.Count > 0
         ? throw new InvalidOperationException($"The terminal was sent {string.Join(", ", UnknownCodes)}")
@@ -90,11 +123,54 @@ internal sealed class FakeTerminal(int width, bool showsTrueColour = false, bool
     /// <summary>Everything noted, in order, each with what stood on the screen by then.</summary>
     public IReadOnlyList<Moment> Moments => _moments;
 
+    /// <summary>The row it writes on.</summary>
+    private List<(string Letter, string Colour)> Current => _rows[_cursor.Row];
+
     /// <summary>Notes that something else happens now, such as a line being read.</summary>
     public void Note(string what) => _moments.Add(new Moment(what, ReadRows()));
 
     /// <summary>Shows a key a person typed, where the chat stopped writing. Their Enter ends the row.</summary>
     public void Echo(char key) => Read(key);
+
+    /// <summary>
+    /// A person makes the window this wide. The rows it broke itself are put together and broken anew, with the cursor
+    /// behind the same letter, as terminals do that keep a line whole.
+    /// </summary>
+    public void Resize(int cells)
+    {
+        List<List<(string Letter, string Colour)>> lines = [[]];
+        (int Line, int Letters) cursor = (0, 0);
+        for (int at = 0; at < _rows.Count; at++)
+        {
+            if (at == _cursor.Row) cursor = (lines.Count - 1, lines[^1].Count + _cursor.Letters);
+            lines[^1].AddRange(_rows[at]);
+            if (!_broken.Contains(_rows[at]) && at < _rows.Count - 1) lines.Add([]);
+        }
+
+        width = cells;
+        _rows.Clear();
+        _broken.Clear();
+        for (int line = 0; line < lines.Count; line++) Break(lines[line], line == cursor.Line ? cursor.Letters : null);
+    }
+
+    /// <summary>Puts a line in rows of its own, and the cursor in it when it stands before this letter.</summary>
+    private void Break(List<(string Letter, string Colour)> line, int? cursor)
+    {
+        _rows.Add([]);
+        for (int at = 0; at < line.Count; at++)
+        {
+            if (CountCells(TextOf(_rows[^1])) + CountCells(line[at].Letter) > width)
+            {
+                _broken.Add(_rows[^1]);
+                _rows.Add([]);
+            }
+
+            if (at == cursor) _cursor = (_rows.Count - 1, _rows[^1].Count);
+            _rows[^1].Add(line[at]);
+        }
+
+        if (line.Count == cursor) _cursor = (_rows.Count - 1, _rows[^1].Count);
+    }
 
     /// <summary>How many cells wide a text is.</summary>
     public static int CountCells(string text) => text.EnumerateRunes().Sum(CountCells);
@@ -111,7 +187,7 @@ internal sealed class FakeTerminal(int width, bool showsTrueColour = false, bool
                 Read(value);
                 break;
             case "\r" when value is '\n':
-                _rows.Add([]);
+                StartRow();
                 break;
             case "\r" when value is Escape && erasesRows:
             case [Escape, ..] or ['\r', Escape, ..]:
@@ -133,11 +209,14 @@ internal sealed class FakeTerminal(int width, bool showsTrueColour = false, bool
     {
         switch (value)
         {
+            case '\r' when movesCursor:
+                _cursor.Letters = 0;
+                break;
             case Escape or '\r' or (>= '\uD800' and <= '\uDBFF'):
                 _unfinished = value.ToString();
                 break;
             case '\n':
-                _rows.Add([]);
+                StartRow();
                 break;
             case '\t':
                 Tab();
@@ -154,24 +233,81 @@ internal sealed class FakeTerminal(int width, bool showsTrueColour = false, bool
     /// <summary>A known code is done, the start of one waits for the rest, and anything else is unknown.</summary>
     private void ReadCode(string code)
     {
-        if (erasesRows && code == EraseRow) _rows[^1].Clear();
-        else if (_known.Contains(code)) _colour = code == Normal ? "" : code;
+        if (_known.Contains(code)) Obey(code);
         else if (_known.Any(known => known.StartsWith(code, StringComparison.Ordinal))) _unfinished = code;
         else _unknown.Add(Name(code));
+    }
+
+    /// <summary>Does what a code it knows asks.</summary>
+    private void Obey(string code)
+    {
+        switch (code)
+        {
+            case EraseRow:
+                Current.Clear();
+                _cursor.Letters = 0;
+                break;
+            case EraseBelow:
+                Current.RemoveRange(_cursor.Letters, Current.Count - _cursor.Letters);
+                _broken.Remove(Current);
+                _rows.RemoveRange(_cursor.Row + 1, _rows.Count - _cursor.Row - 1);
+                break;
+            case [.., 'A']:
+                GoUp(code);
+                break;
+            default:
+                _colour = code == Normal ? "" : code;
+                break;
+        }
+    }
+
+    /// <summary>
+    /// Goes this many rows up, from the left edge alone and never past the first row. A real terminal would do it, and
+    /// end up where the chat didn't mean to be.
+    /// </summary>
+    private void GoUp(string code)
+    {
+        int rows = Array.IndexOf(RowsUp, code) + 1;
+        if (_cursor.Letters > 0 || rows > _cursor.Row) _unknown.Add(Name(code));
+        else _cursor.Row -= rows;
+    }
+
+    /// <summary>Goes to the start of the next row, which is a new one under the last.</summary>
+    private void StartRow()
+    {
+        _cursor = (_cursor.Row + 1, 0);
+        if (_cursor.Row == _rows.Count) _rows.Add([]);
     }
 
     /// <summary>Puts a letter on the row, or on the next one when it doesn't fit.</summary>
     private void Put(Rune letter)
     {
-        if (CountCells(TextOf(_rows[^1])) + CountCells(letter) > width) _rows.Add([]);
-        _rows[^1].Add((letter.ToString(), _colour));
+        if (CountCells(TextOf(Current.Take(_cursor.Letters))) + CountCells(letter) > width)
+        {
+            _broken.Add(Current);
+            StartRow();
+        }
+
+        Place(letter.ToString());
+    }
+
+    /// <summary>
+    /// Writes the letter at the cursor. One over a letter of another width is unknown, since what a terminal makes of
+    /// half a letter isn't the same everywhere.
+    /// </summary>
+    private void Place(string letter)
+    {
+        int at = _cursor.Letters++;
+        if (at == Current.Count) Current.Add((letter, _colour));
+        else if (CountCells(Current[at].Letter) == CountCells(letter)) Current[at] = (letter, _colour);
+        else _unknown.Add($"{Name(letter)} over {Name(Current[at].Letter)}");
     }
 
     /// <summary>Moves to the next tab stop, or to the row's end.</summary>
     private void Tab()
     {
-        int column = CountCells(TextOf(_rows[^1]));
-        _rows[^1].AddRange(Enumerable.Repeat((" ", _colour), Math.Min(TabStop - column % TabStop, width - column)));
+        int column = CountCells(TextOf(Current.Take(_cursor.Letters)));
+        for (int left = Math.Min(TabStop - column % TabStop, width - column); left > 0; left--) Place(" ");
     }
 
     /// <summary>What a row says, whatever its colours.</summary>

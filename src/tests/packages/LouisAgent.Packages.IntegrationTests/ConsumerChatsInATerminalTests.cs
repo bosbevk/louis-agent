@@ -20,7 +20,7 @@ public class ConsumerChatsInATerminalTests
     /// <summary>
     /// The program is asked one question on its command line: it says its opening, prints the answer, and its model
     /// was offered the web toolset's tools and the clock, though its catalogue holds more. The chat comes from the
-    /// folder as a package, at this run's version.
+    /// folder as a package, at this run's version, and so does what shows a line, which says no with no chat open.
     /// </summary>
     [Test]
     public void AProgramOutside_AnswersAQuestion_OnTheToolsetItNames()
@@ -35,6 +35,7 @@ public class ConsumerChatsInATerminalTests
             Assert.That(output, Does.Contain(Answer));
             Assert.That(output, Does.Contain(Opening));
             Assert.That(output, Does.Contain("offered: [FetchUrl GetToday ReadRenderedPage]"));
+            Assert.That(output, Does.Contain("shown: False").And.Not.Contain("The gate is open"));
             Assert.That(restored, Does.Contain($"LouisAgent.Cli/{PackedVersion}"));
         });
     }
@@ -107,6 +108,7 @@ public class ConsumerChatsInATerminalTests
             """);
         File.WriteAllText(Path.Combine(project, "Program.cs"), $$"""
             using LouisAgent.Cli;
+            using LouisAgent.Cli.Lines;
             using LouisAgent.Cli.Looks;
             using LouisAgent.Core.Config;
             using LouisAgent.Core.Hosting.Builder;
@@ -114,12 +116,13 @@ public class ConsumerChatsInATerminalTests
             using LouisAgent.Testing;
             using LouisAgent.Testing.Audit;
             using Microsoft.Extensions.AI;
+            using Microsoft.Extensions.DependencyInjection;
             using Microsoft.Extensions.Hosting;
 
             var model = new FakeChatClient(_ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "{{Answer}}")));
 
             var builder = Host.CreateApplicationBuilder();
-            builder.AddLouisAgent(agent => agent.Provider(new GivenProvider(model)).Console()
+            builder.AddLouisAgent(agent => agent.Provider(new GivenProvider(model)).Console().ChatLines()
                 .Audit(InMemoryAuditSink.Shared).AddCatalog(TestTools.Catalog));
             var look = new CliLook
             {
@@ -134,8 +137,12 @@ public class ConsumerChatsInATerminalTests
                     new CliStatus("Horn", "off")
                 ]
             };
-            await builder.Build().RunCliAsync(args, ["web"], "{{Opening}}", look);
+            var host = builder.Build();
+            // A question on the command line opens no chat, so there is none to show a line in.
+            bool isShown = host.Services.GetRequiredService<ChatLines>().TryShow("The gate is open");
+            await host.RunCliAsync(args, ["web"], "{{Opening}}", look);
 
+            Console.WriteLine($"shown: {isShown}");
             Console.WriteLine($"offered: [{string.Join(' ', model.ToolNamesSent.Single().Order())}]");
 
             sealed class GivenProvider(IChatClient model) : ILlmProvider

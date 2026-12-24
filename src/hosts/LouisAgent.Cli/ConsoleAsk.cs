@@ -41,7 +41,7 @@ internal sealed class ConsoleAsk(TextReader input, IChatScreen screen, TimeProvi
         var answers = new List<ApprovalChoice>();
         foreach (var request in requests)
         {
-            var answer = Ask(request);
+            var answer = Ask(request, cancellationToken);
             // A stop at a question may still leave a line to read, so it is looked for before the line counts.
             cancellationToken.ThrowIfCancellationRequested();
             if (answer is { } choice)
@@ -58,14 +58,19 @@ internal sealed class ConsoleAsk(TextReader input, IChatScreen screen, TimeProvi
         return answers;
     }
 
-    /// <summary>Asks about the call and reads the answer from the next line; none when the input has ended.</summary>
-    public ApprovalChoice? Ask(ToolApprovalRequestContent request)
+    /// <summary>
+    /// Asks about the call and reads the answer from the next line; none when the input has ended, or when a stop ended
+    /// the read.
+    /// </summary>
+    public ApprovalChoice? Ask(ToolApprovalRequestContent request, CancellationToken cancellationToken = default)
     {
         if (request.ToolCall is not FunctionCallContent call) return ApprovalChoice.Rejected;
         var asked = new AskToRunHoles(WholeCallText.DescribeName(call.Name),
             WholeCallText.DescribeArguments(call.Arguments));
         screen.ShowQuestion(asked);
 
+        // Set once the question stands there, so a stop that came while it was drawn ends its read too.
+        using var stop = cancellationToken.Register(screen.EndRead);
         if (input.ReadLine() is not { } typed) return null;
         if (!SettingChoice.TryParse(typed.Trim(), out ConsoleAnswer? answer)) return ApprovalChoice.Rejected;
         return answer switch

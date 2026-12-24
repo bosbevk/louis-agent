@@ -67,9 +67,9 @@ public class FakeTerminalTests
     /// The row it writes on goes blank for one code alone, and only on a terminal opened for it. Half of that code, or
     /// one that blanks more or less, is unknown.
     /// </summary>
-    [TestCase(true, "one\ntwo\r\u001B[2Kx", new[] { "one", "x" }, TestName = "Terminal: a row blanked")]
-    [TestCase(false, "one\r\u001B[2Kx", null, TestName = "Terminal: a row blanked, where nobody waits")]
-    [TestCase(true, "one\u001B[2Kx", null, TestName = "Terminal: a row blanked from the middle")]
+    [TestCase(true, "one\ntwo\r\u001B[0Jx", new[] { "one", "x" }, TestName = "Terminal: a row blanked")]
+    [TestCase(false, "one\r\u001B[0Jx", null, TestName = "Terminal: a row blanked, where nobody waits")]
+    [TestCase(true, "one\u001B[0Jx", null, TestName = "Terminal: a row blanked from the middle")]
     [TestCase(true, "one\r\u001B[Kx", null, TestName = "Terminal: the rest of a row blanked")]
     [TestCase(true, "one\r\u001B[2Jx", null, TestName = "Terminal: the screen blanked from the edge")]
     [TestCase(true, "one\rx", null, TestName = "Terminal: a carriage return alone, where rows go blank")]
@@ -83,6 +83,34 @@ public class FakeTerminalTests
 
         Assert.That(terminal.UnknownCodes.Count == 0, Is.EqualTo(rows is not null));
         if (rows is not null) Assert.That(terminal.ReadRows(), Is.EqualTo(rows));
+    }
+
+    /// <summary>
+    /// On a terminal a person types on the cursor goes back over what stands there, and what is blanked is blank to the
+    /// end. The bar shows where the cursor is.
+    /// </summary>
+    [TestCase("one\rx", new[] { "x|ne" }, TestName = "Cursor: to the left edge")]
+    [TestCase("one\ntwo\r\u001B[1Ax", new[] { "x|ne", "two" }, TestName = "Cursor: a row up")]
+    [TestCase("one\ntwo\nsix\r\u001B[2Ax", new[] { "x|ne", "two", "six" }, TestName = "Cursor: two rows up")]
+    [TestCase("one\ntwo\r\u001B[1A\u001B[0Jx", new[] { "x|" }, TestName = "Cursor: blank from there on")]
+    [TestCase("one\rx\u001B[0J", new[] { "x|" }, TestName = "Cursor: blank from the middle of a row")]
+    [TestCase("one\ntwo\r\u001B[1Aabc\nx", new[] { "abc", "x|wo" }, TestName = "Cursor: on to a row that is there")]
+    [TestCase("one\r\ntwo", new[] { "one", "two|" }, TestName = "Cursor: a Windows line break")]
+    [TestCase("日\r日", new[] { "日|" }, TestName = "Cursor: a wide letter over itself")]
+    [TestCase("one\ntwo\u001B[1Ax", null, TestName = "Cursor: a row up from the middle of one")]
+    [TestCase("one\r\u001B[1Ax", null, TestName = "Cursor: a row up from the first")]
+    [TestCase("one\ntwo\r\u001B[0Ax", null, TestName = "Cursor: no rows up, which a terminal reads as one")]
+    [TestCase("日\rx", null, TestName = "Cursor: half of a wide letter written over")]
+    [TestCase("one\u001B[1Bx", null, TestName = "Cursor: a row down")]
+    [TestCase("one\u001B[2Jx", null, TestName = "Cursor: the whole screen blanked")]
+    public void TheCursor_GoesBackWhereAPersonTypes(string written, string[]? rows)
+    {
+        var terminal = new FakeTerminal(80, movesCursor: true);
+
+        terminal.Write(written);
+
+        Assert.That(terminal.UnknownCodes.Count == 0, Is.EqualTo(rows is not null));
+        if (rows is not null) Assert.That(terminal.ReadRowsWithCursor(), Is.EqualTo(rows));
     }
 
     /// <summary>A code cut in two between writes is still read as one, a known one and an unknown one.</summary>
