@@ -5,8 +5,8 @@ namespace LouisAgent.Web.Tests.Rules;
 
 /// <summary>
 /// The framework's scripts are modules: what a class names is served and exports what it calls, nothing reaches for the
-/// window, and a site's page lists nothing of ours but first-paint.js. Each rule also checks that it found something to
-/// read, so none passes by reading nothing.
+/// window, and a site's page lists nothing of ours but first-paint.js and the carried files under <c>lib/</c> that it
+/// may. Each rule also checks that it found something to read, so none passes by reading nothing.
 /// </summary>
 public partial class FrameworkModulesTests
 {
@@ -14,6 +14,15 @@ public partial class FrameworkModulesTests
 
     /// <summary>The library that holds the framework's own scripts.</summary>
     private const string FrameworkLibrary = "LouisAgent.Web";
+
+    /// <summary>Other makers' scripts the library carries, which a site's page may list. None is a module.</summary>
+    private static readonly string[] CarriedScripts =
+    [
+        "lib/bootstrap/bootstrap.bundle.min.js",
+        "lib/highlight/highlight.min.js",
+        "lib/highlight/languages/powershell.min.js",
+        "lib/highlight/languages/dockerfile.min.js"
+    ];
 
     /// <summary>The libraries whose classes import the framework's modules.</summary>
     private static readonly string[] Libraries = [FrameworkLibrary, $"{FrameworkLibrary}.Accounts"];
@@ -232,6 +241,7 @@ public partial class FrameworkModulesTests
                 Directory.EnumerateFiles(Path.Combine(Web, library), "*.js", SearchOption.AllDirectories))
             .Where(file => !file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}") &&
                            !file.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"))
+            .Where(file => !file.Contains($"{Path.DirectorySeparatorChar}lib{Path.DirectorySeparatorChar}"))
             .ToList();
         var writers = scripts
             .Where(file => Path.GetFileName(file) != "first-paint.js" && WritesWindow().IsMatch(File.ReadAllText(file)))
@@ -245,7 +255,9 @@ public partial class FrameworkModulesTests
         });
     }
 
-    /// <summary>A site's page lists nothing of ours but first-paint.js; the modules load themselves.</summary>
+    /// <summary>
+    /// A site's page lists nothing of ours but first-paint.js and the carried scripts; the modules load themselves.
+    /// </summary>
     [Test]
     public void ASitesPage_ListsOnlyFirstPaint_OfOurs()
     {
@@ -256,6 +268,7 @@ public partial class FrameworkModulesTests
             .ToList();
         var others = pages.SelectMany(page => page.Scripts
             .Where(line => !line.Contains(firstPaint, StringComparison.Ordinal))
+            .Where(line => !CarriedScripts.Any(script => line.Contains($"/{script}\"", StringComparison.Ordinal)))
             .Select(line => $"{page.Site}: {line}"));
 
         Assert.Multiple(() =>

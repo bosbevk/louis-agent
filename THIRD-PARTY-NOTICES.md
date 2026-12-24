@@ -40,20 +40,22 @@ build and test, and are never handed out: an app ships the CSS the build made, n
 
 ## Loaded by the web pages
 
-The pages fetch these from a CDN at run time, so no copy is in the repo; their notice is inside each file served.
+The pages fetch these from a CDN at run time, so no copy is in the repo.
 
 | What | Licence | Where |
 |---|---|---|
-| Bootstrap 5.3 (every web app) | [MIT](https://github.com/twbs/bootstrap/blob/main/LICENSE) | each app's `wwwroot/index.html` |
-| highlight.js 11.11 (the review web app, the starter and louis-agent.dev) | [BSD-3-Clause](https://github.com/highlightjs/highlight.js/blob/main/LICENSE) | those apps' `wwwroot/index.html` |
 | Fonts: Montserrat, JetBrains Mono, IBM Plex Mono, VT323, Geist, Geist Mono | [SIL OFL 1.1](https://openfontlicense.org) | Google Fonts, linked from the pages' CSS |
 
 ## Copied into the code
 
-A few pieces of someone else's work are kept in the repo as data, with their notice beside them.
+A few pieces of someone else's work are kept in the repo. The scripts and styles in `LouisAgent.Web` are served by
+the apps that use them and go into its package.
 
 | What | Licence | Where |
 |---|---|---|
+| Bootstrap 5.3.3, its styles and its script bundle (every web app) | [MIT](https://github.com/twbs/bootstrap/blob/v5.3.3/LICENSE) · The Bootstrap Authors, 2011-2024 | `src/web/LouisAgent.Web/wwwroot/lib/bootstrap/` |
+| Popper 2.11.8, inside Bootstrap's script bundle | [MIT](https://github.com/floating-ui/floating-ui/blob/v2.11.8/LICENSE.md) · Federico Zivolo, 2019 | `src/web/LouisAgent.Web/wwwroot/lib/bootstrap/` |
+| highlight.js 11.11.2 (the review web app, the starter and louis-agent.dev) | [BSD-3-Clause](https://github.com/highlightjs/highlight.js/blob/11.11.2/LICENSE) · Ivan Sagalaev, 2006 | `src/web/LouisAgent.Web/wwwroot/lib/highlight/` |
 | Tabler Icons: the path data of the icons the docs' diagrams draw on their cards (CL60.1) and a page draws as its line icons (F134.1) | [MIT](src/web/LouisAgent.Diagrams.Engine/Icons/LICENSE-tabler-icons.txt) · Paweł Kuna | `src/web/LouisAgent.Diagrams/Icons/IconPaths.cs` |
 
 ## Container images

@@ -117,16 +117,6 @@ guide's own answers waits for Louis's Chrome.
 
 A container reaches only the hosts its network allows, and that changes what a page shows.
 
-- **Bootstrap may not arrive.** A site's `index.html` asks `cdn.jsdelivr.net` for it. When that host is refused,
-  the page draws with no grid and no menu sheet. That is the container's, not a broken layout. Fetch the version
-  `index.html` names once, as `npm pack bootstrap@5.3.3`, unpack it in the scratchpad, and hand it to the page:
-
-  ```js
-  await page.route('**/cdn.jsdelivr.net/**', r => r.fulfill(r.request().url().endsWith('.css')
-    ? { path: dist + 'css/bootstrap.min.css', contentType: 'text/css' }
-    : { path: dist + 'js/bootstrap.bundle.min.js', contentType: 'application/javascript' }));
-  ```
-
 - **Light or dark is the browser's memory.** Set it before the page loads, as
   `context.addInitScript(() => localStorage.setItem('site.style', 'dark'))`.
 - **Wait for the loading screen to leave**, as `page.waitForSelector('.loading', { state: 'detached' })`, before
