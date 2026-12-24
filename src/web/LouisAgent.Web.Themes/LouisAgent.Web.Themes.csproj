@@ -1,13 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
 
-  <!-- F151.2: the themes a site can opt into, glass and flat, each a package of values (ADR 0124). A folder per
-       theme, each with one class that adds an area carrying the theme, and its sheets of values for its dark and its
-       light style; nothing here names a component. A site's own build compiles the sheets, as it does the
-       framework's. F151.4: a Razor class library, though it holds no component, so its wwwroot is served at
-       _content/LouisAgent.Web.Themes/: the glass theme's drawings, one for each part and state (Louis's pick A of
-       three, a drawing is a value). -->
+  <!-- The themes a site can opt into, glass, flat and After hours, each a set of values (ADR 0124). A folder per theme,
+       each with one class that adds an area carrying the theme, and its sheets of values for its dark and its light
+       style; nothing here names a component. A site's own build compiles the sheets, as it does the framework's. A
+       Razor class library, though it holds no component, so its wwwroot, the themes' drawings, is served at
+       _content/LouisAgent.Web.Themes/. The package carries the sheets and the drawings. -->
   <PropertyGroup>
     <RootNamespace>LouisAgent.Web.Themes</RootNamespace>
+    <IsPackable>true</IsPackable>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <!-- A library has no page to watch, as the accounts library says (CL58). -->

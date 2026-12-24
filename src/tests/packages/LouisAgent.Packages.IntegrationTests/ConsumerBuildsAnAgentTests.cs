@@ -13,7 +13,7 @@ namespace LouisAgent.Packages.IntegrationTests;
 public class ConsumerBuildsAnAgentTests
 {
     /// <summary>How many packages the framework ships (PackagesTests holds which).</summary>
-    private const int PackageCount = 35;
+    private const int PackageCount = 36;
 
     /// <summary>
     /// What the Consume packages workflow's program prints: its agent's answer, through the fake chat client.
@@ -131,14 +131,66 @@ public class ConsumerBuildsAnAgentTests
     [Test]
     public void ASiteOutside_CompilesTheFrameworksSass_FromThePackage()
     {
-        string site = Path.Combine(Root, "site");
+        string site = WriteStyledSite("site", "LouisAgent.Web", "@forward \"web/settings/colours\";\n");
+
+        RunDotnet(site, "build");
+
+        Assert.That(File.Exists(Path.Combine(site, "wwwroot", "css", "app.css")), Is.True,
+            "the site's styles compiled");
+    }
+
+    /// <summary>
+    /// A site outside takes the themes' package, compiles all three themes, light and dark, and the package holds a
+    /// file for every drawing the compiled sheets name.
+    /// </summary>
+    [Test]
+    public void ASiteOutside_WearsTheThemes_DrawingsIncluded_FromThePackage()
+    {
+        string[] sheets =
+        [
+            "theme-glass/dark", "theme-glass/light", "theme-flat/dark", "theme-flat/light",
+            "theme-after-hours/dark", "theme-after-hours/light"
+        ];
+        var forwards = sheets.Prepend("web/settings/surfaces").Prepend("web/settings/colours")
+            .Select(sheet => $"@forward \"{sheet}\";\n");
+        string site = WriteStyledSite("themed-site", "LouisAgent.Web.Themes", string.Concat(forwards));
+
+        RunDotnet(site, "build");
+
+        var drawings = ListNamedDrawings(File.ReadAllText(Path.Combine(site, "wwwroot", "css", "app.css")));
+        using var archive = ZipFile.OpenRead(Path.Combine(Feed, $"LouisAgent.Web.Themes.{PackedVersion}.nupkg"));
+        var missing = drawings.Where(drawing => archive.GetEntry($"staticwebassets/{drawing}") is null);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(drawings, Does.Contain("glass/dark/pane-rest.svg").And.Contain("after-hours/light/sky.svg"),
+                "the sheets name their drawings");
+            Assert.That(missing, Is.Empty, "the package holds every drawing its sheets name");
+        });
+    }
+
+    /// <summary>The themes' files a compiled sheet asks a page to fetch, each by its path in the themes.</summary>
+    private static List<string> ListNamedDrawings(string css) =>
+    [
+        .. css.Split("/_content/LouisAgent.Web.Themes/").Skip(1)
+            .Select(rest => rest[..rest.IndexOfAny(['?', '"', ')'])])
+            .Distinct()
+    ];
+
+    /// <summary>
+    /// A site outside the repository that takes one of the framework's styled packages and compiles the sheet it is
+    /// given, with the framework's Sass where the package unpacks it.
+    /// </summary>
+    private static string WriteStyledSite(string name, string package, string sheet)
+    {
+        string site = Path.Combine(Root, name);
         Directory.CreateDirectory(Path.Combine(site, "Styles"));
         WriteSources(site, Feed);
 
         var references = new XElement("ItemGroup",
             new XElement("PackageReference", new XAttribute("Include", "AspNetCore.SassCompiler"),
                 new XAttribute("Version", SassCompilerVersion), new XAttribute("PrivateAssets", "all")),
-            new XElement("PackageReference", new XAttribute("Include", "LouisAgent.Web"),
+            new XElement("PackageReference", new XAttribute("Include", package),
                 new XAttribute("Version", PackedVersion)));
         var properties = new XElement("PropertyGroup", new XElement("TargetFramework", TargetFramework));
         new XElement("Project", new XAttribute("Sdk", "Microsoft.NET.Sdk"), properties, references)
@@ -147,12 +199,8 @@ public class ConsumerBuildsAnAgentTests
             { "Source": "Styles", "Target": "wwwroot/css", "GenerateScopedCss": false,
               "IncludePaths": [ "obj/framework-sass" ] }
             """);
-        File.WriteAllText(Path.Combine(site, "Styles", "app.scss"), "@forward \"web/settings/colours\";\n");
-
-        RunDotnet(site, "build");
-
-        Assert.That(File.Exists(Path.Combine(site, "wwwroot", "css", "app.css")), Is.True,
-            "the site's styles compiled");
+        File.WriteAllText(Path.Combine(site, "Styles", "app.scss"), sheet);
+        return site;
     }
 
     /// <summary>The version a package's nuspec names for one of its dependencies.</summary>

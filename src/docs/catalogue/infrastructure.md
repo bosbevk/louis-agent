@@ -87,6 +87,7 @@ Here are the 35 packages one by one, so you can find the one a product needs. A 
 | `LouisAgent.Accounts.Hosting` | The accounts as a part of a web host, with their routes under `/account` | `src/hosts/` |
 | `LouisAgent.Web` | The framework's web: the chat, the controls and the frames | `src/web/` |
 | `LouisAgent.Web.Accounts` | The account pages | `src/web/` |
+| `LouisAgent.Web.Themes` | The themes, Glass, Flat and After hours, each light and dark, as values a site names | `src/web/` |
 | `LouisAgent.Diagrams` | What a diagram drawn from data is: its kinds, records and reader | `src/web/` |
 | `LouisAgent.Diagrams.Engine` | What draws one: the layouts and drawings | `src/web/` |
 | `LouisAgent.Packs.Files` | The Files pack | `packs/tools/` |

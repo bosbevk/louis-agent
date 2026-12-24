@@ -44,6 +44,14 @@ A site can add a theme of its own by the same door. The code-review app's retro 
 ([its design doc](../../../demos/louis-agent/docs/projects/LouisAgent.CodeReview.md)). Nothing in this project
 or in the framework knows of it.
 
+A site outside this repository takes the themes as a package, `LouisAgent.Web.Themes`, which brings
+`LouisAgent.Web` with it. The package carries the sheets, which the site's build unpacks into
+`obj/framework-sass/`, and the drawings, which are served at the same `_content/LouisAgent.Web.Themes/` address
+as here. So the site names `obj/framework-sass` in the include paths of its `sasscompiler.json`, forwards the sheets
+it wants from its own `app.scss`, and names the theme among its areas. A test in
+`LouisAgent.Packages.IntegrationTests` builds such a site with all six sheets, and fails if the package lacks a
+drawing they name.
+
 ### 2. What a theme is
 
 Each theme holds a `SiteTheme`: its id, which goes into the page's `data-theme` and into the selector of its
@@ -344,7 +352,8 @@ framework really sets.
 
 ## Configuration
 
-There's nothing to set. A site references the project and names the themes it offers among its areas.
+There's nothing to set. A site references the project, or the package from outside this repository, and names the
+themes it offers among its areas.
 
 ## Extending it
 
