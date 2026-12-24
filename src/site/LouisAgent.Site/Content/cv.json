@@ -5,7 +5,7 @@
     "email": "louis.marais@live.com",
     "phone": "066 391 2470",
     "url": "https://louis-agent.dev",
-    "summary": "I'm a senior full-stack developer with 20 years in business software. I work with .NET and Angular. I built louis-agent, a C# framework for AI agents. In Nagwag, my security prototype, I used it to run a camera, motion sensor and radar together on a Raspberry Pi.",
+    "summary": "Senior full-stack developer working in C#, .NET and Angular. I bring 20 years of experience in business software to applied AI engineering.",
     "location": { "city": "Malmesbury", "region": "Western Cape", "countryCode": "ZA" },
     "profiles": [
       { "network": "LinkedIn", "username": "louismarais86", "url": "https://www.linkedin.com/in/louismarais86" },
@@ -22,20 +22,20 @@
   "now": {
     "name": "louis-agent",
     "url": "https://louis-agent.dev",
-    "headline": "How I lead a team of specialist AI agents",
+    "headline": "How I work with specialist AI agents",
     "description": "I set the architecture and acceptance tests. I assign implementation and review to different AI agents, check their work and decide what ships. When a test or a bench trial exposes a mistake, I add a regression test or update the agents’ instructions.",
     "parts": [
       {
         "name": "The engine",
-        "keywords": [ "Agent loop", "Tools", "Multi-agent" ],
-        "summary": "I built a streaming tool loop on Microsoft.Extensions.AI for Anthropic, OpenAI and Ollama. I decide which tools need human approval. The operator sees the exact call before it runs.",
+        "keywords": [ "louis-agent", "Framework" ],
+        "summary": "I built louis-agent, a C# framework for Anthropic, OpenAI and Ollama. It shows the operator exactly what a tool will do before asking for approval.",
         "url": "https://framework.louis-agent.dev/how-it-works",
         "link": "How it works"
       },
       {
         "name": "Evals in C#",
-        "keywords": [ "Evaluation" ],
-        "summary": "I tested Nagwag with a live model and simulated motors. All 220 runs across 20 conversations passed the automated checks, including which movements the agent requested and when it asked permission.",
+        "keywords": [ "Nagwag", "Hardware" ],
+        "summary": "I ran Nagwag’s camera, motion sensor and radar together on a Raspberry Pi. With simulated motors, a live model passed 220 runs across 20 conversations testing movement and approval.",
         "url": "https://framework.louis-agent.dev/cost-and-evals/the-evals",
         "link": "Measured, not assumed"
       },
