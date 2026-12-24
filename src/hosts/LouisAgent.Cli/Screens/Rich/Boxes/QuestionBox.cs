@@ -2,7 +2,6 @@ using LouisAgent.Abstractions.Messages;
 using LouisAgent.Cli.Messages;
 using LouisAgent.Cli.Messages.Holes;
 using LouisAgent.Cli.Messages.Holes.Screen;
-using LouisAgent.Cli.Text;
 using Spectre.Console;
 using Spectre.Console.Rendering;
 

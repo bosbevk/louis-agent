@@ -1,3 +1,4 @@
+using LouisAgent.Abstractions.Packs.Toolsets;
 using LouisAgent.Abstractions.Tools;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Config.Limits;
@@ -88,6 +89,20 @@ public class AgentEngineBuilderTests
 
         Assert.That((engine.SupportsTools, engine.Name, engine.Thinking, engine.SkillsDirectory),
             Is.EqualTo((false, "reviewer", (ReasoningEffort?)ReasoningEffort.Medium, "skills-here")));
+    }
+
+    /// <summary>What the toolsets say about themselves ends the list a person who types /tools reads.</summary>
+    [Test]
+    public async Task AnEngineGivenToolsetNotes_ShowsThemLast()
+    {
+        var away = new ToolsetReason("The gate is dark", IsOff: true);
+        var engine = AgentEngine
+            .CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(), Options, new EngineLimits())
+            .WithToolsetNotes(() => [away]).Build();
+
+        string? reply = await engine.HandleUserCommandAsync("/tools");
+
+        Assert.That(reply, Does.EndWith("\n\nOff now: The gate is dark."));
     }
 
     /// <summary>A builder keeps nothing of what it built: building twice makes two engines of the same parts.</summary>

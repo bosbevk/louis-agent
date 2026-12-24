@@ -37,8 +37,9 @@ internal sealed class EngineSkills
     /// <param name="display">The currency the user commands show a cost in; none shows it as charged.</param>
     /// <param name="limits">The host's limits, of which a skill's script reads how long it may run.</param>
     /// <param name="scripts">The interpreters a skill's script runs with, the same a shell tool's does.</param>
+    /// <param name="tools">The engine's tools, as the user commands list them.</param>
     public EngineSkills(string workspaceRoot, Lazy<ISkillLibrary> library, DisplayCurrency? display, HostLimits limits,
-        ScriptInterpreters scripts)
+        ScriptInterpreters scripts, ToolList tools)
     {
         _library = library;
         var runner = SkillRunner.For(workspaceRoot, scripts, limits);
@@ -47,7 +48,7 @@ internal sealed class EngineSkills
         _making = new SkillMakingTools(() => _library.Value);
         Reload = new SkillReloadTools(cancellationToken => _library.Value.ReloadAsync(cancellationToken));
         Decisions = new SkillDecisions(() => _library.Value);
-        Commands = new UserCommands(() => _library.Value, Decisions, () => display);
+        Commands = new UserCommands(() => _library.Value, Decisions, () => display, tools);
     }
 
     /// <summary>The skills' library, reached on this first call.</summary>

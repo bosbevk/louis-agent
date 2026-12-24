@@ -261,9 +261,9 @@ cut when it is long. Its words are `WaitingForYes`, `CallToRun` and `AnswerKeys`
 both screens.
 
 **It shows the whole call.** A yes counts for what the person saw, so `Text/WholeCallText` never cuts a value, and
-`Text/VisibleText` writes every character that doesn't show as a code. Only the status line is cut. If you change
-either class, `QuestionTextTests` tells you when a value could hide something. In colour, the box holds the call whole
-too, cut into rows by `CellRows` with no letter lost, and `QuestionBoxTests` holds that.
+`VisibleText` (in `LouisAgent.Abstractions`) writes every character that doesn't show as a code. Only the status line is
+cut. If you change either class, `QuestionTextTests` tells you when a value could hide something. In colour, the box
+holds the call whole too, cut into rows by `CellRows` with no letter lost, and `QuestionBoxTests` holds that.
 
 **Nothing the chat prints can hide it.** A model or a tool can write characters a terminal obeys, such as the ones that
 clear the screen. They could wipe out the question or draw over it. So in `PlainScreen`, print to stdout through
@@ -288,11 +288,17 @@ wait. The rule that a set is settled whole is
 
 ## Add a chat command
 
-The commands `/help`, `/skills`, `/approve`, `/reject` and `/usage` belong to core, in `Agent/Commands/`, so Rider and
-the API get them too. `/help` lists them all. The CLI passes every line to `AgentEngine.HandleUserCommandAsync` before
-the model, with its chat. The model never sees the command, but it can still be told on the next message what one such
-as `/approve` did. A mistyped one is answered with the command it looks like, which a new command gets without any
-code. A new command needs no code in the CLI either.
+The commands `/help`, `/tools`, `/skills`, `/approve`, `/reject` and `/usage` belong to core, in `Agent/Commands/`, so
+Rider and the API get them too. `/help` lists them all. The CLI passes every line to
+`AgentEngine.HandleUserCommandAsync` before the model, with its chat. The model never sees the command, but it can still
+be told on the next message what one such as `/approve` did. A mistyped one is answered with the command it looks like,
+which a new command gets without any code. A new command needs no code in the CLI either.
+
+`/tools` groups the chat's tools by what your program's approval rule does with them: needs your yes, doesn't need it,
+or is refused. Each row is a name and a few of the tool's own words, each between backticks. A line under the list
+starts with `Off now:` for a server whose tools can't run now (not answered yet, tools refused, or certificate not
+approved), and with `Note:` for one that has gone silent since it last answered, whose tools stay. An optional toolset
+(`eye?`) whose server was away when the chat opened isn't in the list, and the log names it.
 
 1. Write the test first, in `src/tests/engine/LouisAgent.Core.Tests/Agent/Commands/UserCommandsTests.cs`.
 2. Add a member to the `UserCommand` enum, with the name it is typed by (`[WireName]`) and its line in `/help`
@@ -338,6 +344,9 @@ folder:
 cd src/tests/hosts/LouisAgent.Cli.TestHost
 dotnet run
 ```
+
+With `NO_COLOR` set in your shell the chat shows its plain screen. To see the colours in Git Bash or on Linux, run
+`env -u NO_COLOR dotnet run`; in PowerShell, set `$env:NO_COLOR = $null` first.
 
 It opens as `Bench`, with a row in green, one in yellow and one in red, so you can check a look by eye. Its pretend
 model answers by the last word you type. `pay` makes one call that asks you first, and `two` makes two. `long` asks

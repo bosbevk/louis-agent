@@ -1,6 +1,7 @@
 using LouisAgent.Core.Messages.Holes.Commands;
 using LouisAgent.Core.Messages.Holes.Drafts;
 using LouisAgent.Core.Messages.Holes.Drafts.Decisions;
+using LouisAgent.Core.Messages.Holes.Tools;
 using LouisAgent.Core.Messages.Holes.UsageFigures;
 using LouisAgent.Core.Messages.Holes.UsageLines;
 using System.ComponentModel;
@@ -140,4 +141,32 @@ public enum UserText
 
     [Description("No skills are approved yet.")]
     NoApprovedSkills,
+
+    [Description("Needs your yes before it runs:")]
+    ToolsThatWaitHeading,
+
+    [Description("Doesn't need your yes:")]
+    ToolsThatRunHeading,
+
+    [Description("Never runs in this chat, since the program refuses it:")]
+    ToolsRefusedHeading,
+
+    [Description("- {Name}")]
+    [Holes(typeof(ToolNamedHoles))]
+    ToolNamed,
+
+    [Description("- {Name}: {Description}")]
+    [Holes(typeof(ToolListedHoles))]
+    ToolListed,
+
+    [Description("This chat has no tools.")]
+    NoTools,
+
+    [Description("Note: {Note}.")]
+    [Holes(typeof(ToolsetNoteHoles))]
+    ToolsetNote,
+
+    [Description("Off now: {Note}.")]
+    [Holes(typeof(ToolsetOffHoles))]
+    ToolsetOff,
 }

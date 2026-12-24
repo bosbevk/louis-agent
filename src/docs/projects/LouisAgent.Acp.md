@@ -103,8 +103,9 @@ while Rider is still asking stops the wait: the call is rejected, and the prompt
 
 ### 7. Commands, and usage
 
-`/help`, `/skills`, `/approve`, `/reject` and `/usage` are answered by the engine without the model. `/help` lists them
-all, a line each, and a mistyped one, such as `/usgae`, is answered with the command it looks like.
+`/help`, `/tools`, `/skills`, `/approve`, `/reject` and `/usage` are answered by the engine without the model. `/help`
+lists them all, a line each, `/tools` lists the agent's tools and which of them wait for your yes, and a mistyped one,
+such as `/usgae`, is answered with the command it looks like.
 
 Every turn's usage line goes to stderr, as `[ACP] Usage: …`, which lands in Rider's `idea.log`. With
 `Agent:UsageInChat` set to `true`, it's also added to the chat after the answer, in italics, as its own message chunk. That's off

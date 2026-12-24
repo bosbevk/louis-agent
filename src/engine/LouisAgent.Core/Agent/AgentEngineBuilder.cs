@@ -1,3 +1,4 @@
+using LouisAgent.Abstractions.Packs.Toolsets;
 using LouisAgent.Core.Llm.ToolChoice;
 using LouisAgent.Core.Agent.Approvals;
 using LouisAgent.Core.Audit.Sinks;
@@ -142,6 +143,15 @@ public sealed class AgentEngineBuilder
             ToolSearch = toolSearch,
             Kept = kept
         };
+        return this;
+    }
+
+    /// <summary>
+    /// What the toolsets say about themselves, asked each time a person types /tools; null adds no note to the list.
+    /// </summary>
+    public AgentEngineBuilder WithToolsetNotes(Func<IReadOnlyList<ToolsetReason>>? toolsetNotes)
+    {
+        _parts = _parts with { ToolsetNotes = toolsetNotes };
         return this;
     }
 

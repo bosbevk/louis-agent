@@ -1,13 +1,13 @@
 using System.Globalization;
 using System.Text;
 
-namespace LouisAgent.Cli.Text;
+namespace LouisAgent.Abstractions.Messages;
 
 /// <summary>
 /// Text written so that nothing in it is hidden: a line break, and any character that doesn't show, becomes a code
 /// such as <c>\n</c> or <c>\u202E</c>.
 /// </summary>
-internal static class VisibleText
+public static class VisibleText
 {
     /// <summary>
     /// The text in quotes, as JSON writes it. A quote or a backslash of its own is marked, so the text can't end early
@@ -15,6 +15,9 @@ internal static class VisibleText
     /// </summary>
     public static string Quote(string text) =>
         $"\"{Escape(text.Replace(@"\", @"\\").Replace("\"", "\\\""))}\"";
+
+    /// <summary>A tool's or an argument's name: bare when it is a plain one, else in quotes.</summary>
+    public static string QuoteUnlessPlain(string name) => IsPlain(name) ? name : Quote(name);
 
     /// <summary>
     /// The text's lines, each with a code for every character in it that doesn't show. A line ends at a line feed; a
@@ -46,6 +49,10 @@ internal static class VisibleText
         '\t' => @"\t",
         _ => string.Create(CultureInfo.InvariantCulture, $"\\u{(int)unit:X4}")
     };
+
+    /// <summary>The name holds only letters, digits and joining marks, so it can't pass for anything else.</summary>
+    private static bool IsPlain(string name) =>
+        name.Length > 0 && name.All(letter => char.IsAsciiLetterOrDigit(letter) || letter is '_' or '-' or '.');
 
     /// <summary>One character: as it is when it shows, else its code, two codes when it takes a pair.</summary>
     private static string EscapeIfHidden(Rune rune, ReadOnlySpan<char> text) =>

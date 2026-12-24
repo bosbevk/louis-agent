@@ -1,4 +1,5 @@
 using System.Text;
+using LouisAgent.Abstractions.Messages;
 
 namespace LouisAgent.Cli.Text;
 

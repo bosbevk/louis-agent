@@ -67,6 +67,24 @@ public class AgentEngineToolSearchTests
         });
     }
 
+    /// <summary>A person who types /tools reads of every tool, the ones that wait to be found among them.</summary>
+    [Test]
+    public async Task TheToolsAPersonReadsOf_HoldTheOnesThatWait()
+    {
+        var search = new SearchingProvider();
+        var engine = Build(ToolSearchMode.On, search);
+
+        string? reply = await engine.HandleUserCommandAsync("/tools", chat: engine.StartConversation());
+
+        // A row opens with the name between backticks.
+        var listed = (reply ?? "").Split('\n').Where(row => row.StartsWith("- `")).Select(row => row.Split('`')[1]);
+        Assert.Multiple(() =>
+        {
+            Assert.That(search.Deferred(), Is.Not.Empty);
+            Assert.That(listed, Is.EqualTo(engine.Tools.Select(tool => tool.Name)));
+        });
+    }
+
     /// <summary>Off, or a provider with no search, leaves the tools as they were, with no FindTool.</summary>
     [Test]
     public void SearchOff_OrNoSearch_LeavesTheToolsAlone()

@@ -182,7 +182,8 @@ public sealed class AgentEngine
         var library = parts.SharedSkills ??
                       SkillLibrary.ReadWhenNeeded(SkillsDirectory,
                           SkillRunner.For(WorkspaceRoot, options.Scripts, Limits.Host));
-        _skills = new EngineSkills(WorkspaceRoot, library, Display, Limits.Host, options.Scripts);
+        var tools = new ToolList(_registry.Live, parts.Approvals, parts.ToolsetNotes);
+        _skills = new EngineSkills(WorkspaceRoot, library, Display, Limits.Host, options.Scripts, tools);
 
         _guards = new ToolCallGuards(_registry,
             ChatPipeline.BuildSummaryClient(chatClient, parts.UsageSink, parts.UsageMapper, parts.Replay),
@@ -405,7 +406,8 @@ public sealed class AgentEngine
     /// The session's usage records so far, for /usage; null when the host doesn't track usage.
     /// </param>
     /// <param name="chat">
-    /// The chat the command was typed in, which tells its model what /approve or /reject did.
+    /// The chat the command was typed in, whose tools /tools lists and whose model is told what /approve or /reject
+    /// did; null lists the engine's tools and tells no model.
     /// </param>
     /// <param name="hostHelp">The host's own lines for the end of /help; null when it has nothing to add.</param>
     /// <param name="cancellationToken">Ends the wait for the skills' owner.</param>

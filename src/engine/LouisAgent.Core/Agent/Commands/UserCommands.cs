@@ -21,11 +21,13 @@ namespace LouisAgent.Core.Agent.Commands;
 /// <param name="library">The skills the agent made, drafts and approved, read when first needed.</param>
 /// <param name="decisions">The one operation that decides about a draft, for the buttons and these commands.</param>
 /// <param name="display">The currency /usage shows costs in, as the engine has it at the time.</param>
+/// <param name="tools">The chat's tools as /tools lists them.</param>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0024-choices-are-enums.md">ADR 0024: choices are enums</seealso>
 internal sealed class UserCommands(
     Func<ISkillLibrary> library,
     SkillDecisions decisions,
-    Func<DisplayCurrency?> display)
+    Func<DisplayCurrency?> display,
+    ToolList tools)
 {
     /// <summary>The reply to a command, typed right or wrong; null when it is a message for the model.</summary>
     /// <param name="input">What the user typed.</param>
@@ -34,8 +36,8 @@ internal sealed class UserCommands(
     /// and doesn't know which one is asking. Null when the host doesn't track usage.
     /// </param>
     /// <param name="chat">
-    /// The chat the command was typed in, whose model is told on its next turn what /approve or /reject did; none when
-    /// the host doesn't say.
+    /// The chat the command was typed in, whose tools /tools lists and whose model is told on its next turn what
+    /// /approve or /reject did; none when the host doesn't say.
     /// </param>
     /// <param name="hostHelp">
     /// The host's own lines for the end of /help, such as how to leave it; none when it has nothing to add.
@@ -73,6 +75,7 @@ internal sealed class UserCommands(
         return command switch
         {
             UserCommand.Help => ListCommands(hostHelp),
+            UserCommand.Tools => tools.DescribeFor(chat),
             UserCommand.Skills when argument.Length == 0 => await ListSkillsAsync(cancellationToken),
             UserCommand.Skills => await ShowDraftAsync(argument, cancellationToken),
             UserCommand.Approve => await ApproveAsync(chat, argument, cancellationToken),

@@ -1,4 +1,4 @@
-using LouisAgent.Cli.Text;
+using LouisAgent.Abstractions.Messages;
 
 namespace LouisAgent.Cli.Screens.Plain;
 

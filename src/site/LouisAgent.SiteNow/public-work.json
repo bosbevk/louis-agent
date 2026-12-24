@@ -8,6 +8,14 @@
     "Detail": "Our web pages were made for a website. Now they are being made ready to show inside a phone app too, where each open page keeps a chat of its own. The app itself comes later."
   },
   {
+    "Id": "F207",
+    "Name": "F207 · See an agent's tools with /tools",
+    "Status": "Done",
+    "Kind": "Feature",
+    "Completed": "2026-12-24",
+    "Detail": "Type /tools in a chat with your own agent and it lists what the agent can do: each tool with a few words, and whether it waits for your yes first. A tool from someone else's server can't write itself a line it shouldn't have, and a server that has stopped answering is named. It costs nothing, since no model is asked, and a visitor of a public website never gets the list."
+  },
+  {
     "Id": "CL72",
     "Name": "CL72 · A fancier terminal chat",
     "Status": "Done",
