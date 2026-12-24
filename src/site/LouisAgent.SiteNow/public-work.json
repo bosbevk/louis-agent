@@ -1,5 +1,13 @@
 [
   {
+    "Id": "F205",
+    "Name": "F205 · The web fits a phone app too",
+    "Status": "Done",
+    "Kind": "Feature",
+    "Completed": "2026-12-24",
+    "Detail": "The parts our web pages are built from are now fit for a phone app as well as a website, and another builder can use our three looks. Each open page keeps a chat of its own, and the page layout, code colouring and fonts come from our own address, apart from the code review app's two terminal fonts."
+  },
+  {
     "Id": "FX444",
     "Name": "FX444 · Commands are for your own chat",
     "Status": "Done",

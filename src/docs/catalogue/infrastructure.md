@@ -56,11 +56,11 @@ want to know what an agent did.
 
 | Feature | What it does | Where it lives |
 | --- | --- | --- |
-| 35 packages | A project is a package only by saying `IsPackable`: the engine and its libraries (another server's tools over MCP among them), the contracts, the terminal chat, the API and accounts, the evals with their contracts and the routes that run them, the web and accounts' web, the diagrams, six general packs, the session stream, the sample agent and the four test helpers | `Directory.Build.props`, `Directory.Build.targets` |
+| 36 packages | A project is a package only by saying `IsPackable`: the engine and its libraries (another server's tools over MCP among them), the contracts, the terminal chat, the API and accounts, the evals with their contracts and the routes that run them, the web, accounts' web and the themes, the diagrams, six general packs, the session stream, the sample agent and the four test helpers | `Directory.Build.props`, `Directory.Build.targets` |
 | One version per package | MinVer reads each package's own tags | `Directory.Build.targets` |
 | A package carries what it needs | A web package brings its Sass and run-time files, so a product outside this repository builds | `Directory.Build.targets` |
 
-Here are the 35 packages one by one, so you can find the one a product needs. A product starts with
+Here are the 36 packages one by one, so you can find the one a product needs. A product starts with
 `LouisAgent.Core` and adds a provider; everything else is added as the product needs it.
 
 | Package | What it holds | Where it lives |
@@ -87,6 +87,7 @@ Here are the 35 packages one by one, so you can find the one a product needs. A 
 | `LouisAgent.Accounts.Hosting` | The accounts as a part of a web host, with their routes under `/account` | `src/hosts/` |
 | `LouisAgent.Web` | The framework's web: the chat, the controls and the frames | `src/web/` |
 | `LouisAgent.Web.Accounts` | The account pages | `src/web/` |
+| `LouisAgent.Web.Themes` | The themes, Glass, Flat and After hours, each light and dark, as values a site names | `src/web/` |
 | `LouisAgent.Diagrams` | What a diagram drawn from data is: its kinds, records and reader | `src/web/` |
 | `LouisAgent.Diagrams.Engine` | What draws one: the layouts and drawings | `src/web/` |
 | `LouisAgent.Packs.Files` | The Files pack | `packs/tools/` |

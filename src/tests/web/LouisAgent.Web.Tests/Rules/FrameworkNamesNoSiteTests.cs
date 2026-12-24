@@ -10,8 +10,8 @@ public class FrameworkNamesNoSiteTests
     private static readonly string[] Kinds = [".cs", ".razor", ".scss", ".css", ".js", ".html", ".csproj"];
 
     /// <summary>
-    /// Every file in the framework's web, and in the account library on it (CL30), is read, and no line may hold a
-    /// site's name. The framework's own site (F124) is left out: its name is the framework's, which the web may say.
+    /// Every file of ours in the framework's web, and in the account library on it, is read, and no line may hold a
+    /// site's name. The framework's own site is left out: its name is the framework's, which the web may say.
     /// </summary>
     [TestCase("LouisAgent.Web")]
     [TestCase("LouisAgent.Web.Accounts")]
@@ -25,7 +25,7 @@ public class FrameworkNamesNoSiteTests
         string root = Path.Combine(TestPaths.RepoRoot, "src/web", library);
 
         var found = Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories)
-            .Where(file => Kinds.Contains(Path.GetExtension(file)) && !IsBuildOutput(file))
+            .Where(file => Kinds.Contains(Path.GetExtension(file)) && !IsBuildOutput(file) && !IsCarried(file))
             .SelectMany(file => File.ReadLines(file).Select((line, index) => (file, line, index)))
             .Where(hit => names.Any(name => Names(hit.line, name)))
             .Select(hit => $"{Path.GetRelativePath(root, hit.file).Replace('\\', '/')}:{hit.index + 1}")
@@ -66,6 +66,9 @@ public class FrameworkNamesNoSiteTests
 
         return false;
     }
+
+    /// <summary>Another maker's file, carried unchanged, has its maker's words.</summary>
+    private static bool IsCarried(string file) => file.Replace('\\', '/').Contains("/wwwroot/lib/");
 
     /// <summary>What the compiler writes isn't ours to check.</summary>
     private static bool IsBuildOutput(string file)

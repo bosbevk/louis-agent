@@ -27,12 +27,14 @@ public class ChatPageTests
         ctx.JSInterop.Mode = JSRuntimeMode.Loose;
         var settings = new ChatSettings();
         var api = FixtureApi.Client(settings);
-        ctx.Services.AddSingleton(settings);
-        ctx.Services.AddSingleton(new ChatStore(ctx.JSInterop.JSRuntime, settings));
-        ctx.Services.AddSingleton(api);
-        ctx.Services.AddSingleton(new CurrencyState(api, ctx.JSInterop.JSRuntime));
+        var store = new ChatStore(ctx.JSInterop.JSRuntime, settings);
+        var currency = new CurrencyState(api, ctx.JSInterop.JSRuntime);
+        ctx.Services.AddScoped(_ => settings);
+        ctx.Services.AddScoped(_ => store);
+        ctx.Services.AddScoped(_ => api);
+        ctx.Services.AddScoped(_ => currency);
         ctx.Services.AddSingleton(new ChatText());
-        ctx.Services.AddSingleton(new ChatHandoff("chat"));
+        ctx.Services.AddScoped(_ => new ChatHandoff("chat"));
         // The app's areas, which say which themes the frame's switch offers.
         ctx.Services.AddSiteAreas(CodeReviewAreas.Name);
         return ctx;
@@ -47,8 +49,7 @@ public class ChatPageTests
     }
 
     /// <summary>
-    /// Since the framework's site left this app (F124), the chat is the app: it answers at the root as well as /chat,
-    /// and stays where it is, since the app is no longer public.
+    /// The chat is the app: it answers at the root as well as /chat, and sends no one anywhere else.
     /// </summary>
     [Test]
     public void TheChat_IsTheAppsRoot_AndStays()
@@ -110,7 +111,7 @@ public class ChatPageTests
             }));
     }
 
-    /// <summary>The frame's own switch sits with the settings, and offers the app's three themes (F151.5).</summary>
+    /// <summary>The frame's own switch sits with the settings, and offers the app's three themes.</summary>
     [Test]
     public void TheLookSwitch_SitsWithTheSettings_WithTheAppsThemes()
     {

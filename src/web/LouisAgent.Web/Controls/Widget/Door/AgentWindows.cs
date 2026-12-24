@@ -10,10 +10,9 @@ namespace LouisAgent.Web.Controls.Widget.Door;
 /// carries on there.
 /// </summary>
 /// <remarks>
-/// Observer, as <see cref="GuideDoor"/> is: one small shared object the site registers once; windows say what they
-/// show and listen, the widget hands over. Of three (a script event between the two, a second channel beside
-/// Blazor's; the showroom page passing parameters, which can't reach the widget in the layout's corner), the one the
-/// framework already uses.
+/// Observer, as <see cref="GuideDoor"/> is: one small object each view has, shared by its parts; windows say what they
+/// show and listen, the widget hands over. The widget sits in the layout's corner and a window in the page, so a
+/// parameter can't reach from one to the other.
 /// </remarks>
 public sealed class AgentWindows
 {

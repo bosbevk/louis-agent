@@ -27,7 +27,8 @@ shared rule writes a colour as a value.
 **A site compiles the framework's Sass:** it lists the partials under `web/` in its `app.scss`, found through `IncludePaths`, and its own
 colours come after the framework's and win.
 
-**Sass covers our own styles.** Bootstrap stays on its CDN and reads the same variables, so we don't own its source or its upgrades.
+**Sass covers our own styles.** Bootstrap is carried in `LouisAgent.Web`, unchanged, and reads the same variables, so its
+source stays its makers' and raising its version is ours. (Amended 2026-12-23, F205, accepted by Louis: "yes to all".)
 
 **Layout is Bootstrap's, in the whole solution** (amended 2026-11-17, F164.1, Louis: "bootstrap is a universal rule for this
 project", "solution", after a docs layout's grid hand-written in Sass took round after round to get its widths right). The grid,

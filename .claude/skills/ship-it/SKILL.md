@@ -23,9 +23,10 @@ first.
 6. **One pull request at a time.** Louis, 2026-11-08: "maybe wait for PR's to complete and deploy before
    continuing". Let one pass its checks, merge and deploy before the next branch starts. Fix branches are not
    stacked on each other.
-7. **After the push, the review starts by itself, once.** Louis, 2026-12-02: "no you must do it always after a
-   push auto", and "only 1 review then merge". Don't ask him and don't hand it over: start `/review-the-code` on
-   the pull request's push, and `/review-a-boundary` beside it on the same push when the change touches a boundary
+7. **After the push, the review starts by itself, once**; a security fix is reviewed before its push instead (*The
+   merge, and after*). Louis, 2026-12-02: "no you must do it always after a push auto", and "only 1 review then
+   merge". Don't ask him and don't hand it over: start `/review-the-code` on the pull request's push, and
+   `/review-a-boundary` beside it on the same push when the change touches a boundary
    (a tool's effect or arguments, a process, an image, a compose file or a mount, a host's settings or keys, an
    approval, a fetch); their fixes are pushed and merged unreviewed (*The merge, and after*).
 
@@ -79,6 +80,11 @@ Run `git fetch origin main` and look at `origin/main`. The local `main` can be h
 2. **Build the whole solution.** `dotnet build louis-agent-solution.sln`.
 3. **Run the full suite of unit tests**, and it passes:
    `dotnet test louis-agent-solution.sln --filter "Category!=Integration"`.
+   On a PC short of memory it may run in parts: build once with `dotnet build louis-agent-solution.sln -m:1
+   -nodeReuse:false`, then run each test project with `--no-build` and the same filter, two at a time while more than
+   about 1 GB is free and else one. Leave none out, and add up the counts at the end.
+   Claude Code stops a background run when the PC runs short of memory while the session is idle. So keep each
+   project's result in a file, and run what's left one at a time in the foreground.
 4. **When the branch changed a public type or signature of a package**, run the packages' tests too, which no unit
    test stands in for: they pack the framework and build programs outside the repository on it, and CI runs them
    after the unit tests. `dotnet test src/tests/packages/LouisAgent.Packages.IntegrationTests`.
@@ -116,6 +122,10 @@ failure its command shows locally.
   reports. A finding is resolved when the thread that built the work fixed it, or when he said to leave it. A
   change that touches a boundary also gets `/review-a-boundary` on that push, and its Critical and High findings
   are resolved the same way before the merge.
+- **A security fix is reviewed before it is pushed** (Louis, 2026-12-24). Our code is public, so a fix that waits there
+  for its review shows the weakness before sites can update. The same reviewers read the local commit, in one round.
+  Then the push, the pull request and, on green checks, the merge follow one another, each on his word as always, and
+  the push gets no second review. Until the release is out, no public text tells the weakness.
 - **Code is reviewed by a thread that didn't write it** (Louis, 2026-11-29: "add that line to ship-it"). So the
   thread that built a branch with code starts the review as the `code-reviewer` agent, and a boundary review as the
   `boundary-reviewer` agent, each pinned to that pair, in its own worktree, told the pull request, its last push by
@@ -168,7 +178,7 @@ nothing for it. What it does is watch. How the run chooses, what stops it and ho
 - The author is Louis, and the last line of each message Claude wrote is exactly the co-author line.
 - Only the step's files are in the commit.
 - Before a pull request, `main` is merged in and the build and the full suite passed.
-- Before a merge, the review of the pull request's push ran, and every finding is fixed or has his word.
+- Before a merge, the review ran (of the push, or of a security fix's commit), each finding fixed or with his word.
 - After a merge, the publish run on the merge commit was watched to its end, and Louis has its link and what it
   released, or the line that it released nothing. No tag was pushed without his word.
 

@@ -1,6 +1,5 @@
 using System.Net;
 using System.Net.Http.Json;
-using System.Net.ServerSentEvents;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using LouisAgent.Api.Contracts;
@@ -11,7 +10,6 @@ using LouisAgent.SessionStream.Wire.Requests;
 using LouisAgent.Web.Chats;
 using LouisAgent.Web.Storage;
 using LouisAgent.Web.Usage;
-using Microsoft.AspNetCore.Components.WebAssembly.Http;
 
 namespace LouisAgent.Web.Api;
 
@@ -20,9 +18,9 @@ namespace LouisAgent.Web.Api;
 /// streams a turn, and reads and posts the apps' own routes, always with the right key.
 /// </summary>
 /// <remarks>
-/// Gateway (Fowler, PoEAA): every call to the API goes through this one class, so the key, the error shape and the
-/// streaming switch are handled in one place. What it sends and reads is a named record: the opening the session
-/// wire's (<see cref="CreateSessionRequest"/>), the message its own (<see cref="MessageBody"/>), the replies the
+/// Gateway (Fowler, PoEAA): every call to the API goes through this one class, so the key and the error shape are
+/// handled in one place. What it sends and reads is a named record: the opening the session wire's
+/// (<see cref="CreateSessionRequest"/>), the message its own (<see cref="MessageBody"/>), the replies the
 /// contract's (ADR 0045).
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0045-typed-answers-and-a-shared-contract.md">ADR 0045: typed answers and a shared contract</seealso>
@@ -136,12 +134,10 @@ public sealed class AgentApi(HttpClient http, ChatSettings settings)
     public async IAsyncEnumerable<SessionEvent> StreamPostAsync(string url, object? body, Action? onServerPaced,
         [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
-        // The browser buffers a reply unless told to stream it, which would hold the whole turn back until its end.
         var request = new HttpRequestMessage(HttpMethod.Post, url)
         {
             Content = body is null ? null : JsonContent.Create(body, body.GetType()),
         };
-        request.SetBrowserResponseStreamingEnabled(true);
 
         using var response = await SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
         // The server says before the first word whether it already paced them, so the page paces them once.
@@ -216,21 +212,6 @@ public sealed class AgentApi(HttpClient http, ChatSettings settings)
         {
             throw new AgentApiException(response.StatusCode, "The API's reply couldn't be read. Is the API running?");
         }
-    }
-
-    /// <summary>
-    /// Follows a stream of server-sent events whose data is plain text, such as the admin portal's run lines:
-    /// each event's type and data.
-    /// </summary>
-    public async IAsyncEnumerable<(string Type, string Data)> StreamLinesAsync(string url,
-        [EnumeratorCancellation] CancellationToken cancellationToken = default)
-    {
-        var request = new HttpRequestMessage(HttpMethod.Get, url);
-        request.SetBrowserResponseStreamingEnabled(true);
-        using var response = await SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
-        await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
-        await foreach (var item in SseParser.Create(stream).EnumerateAsync(cancellationToken))
-            yield return (item.EventType, item.Data);
     }
 
     /// <summary>

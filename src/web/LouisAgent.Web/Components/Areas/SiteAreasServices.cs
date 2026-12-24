@@ -9,32 +9,28 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 namespace LouisAgent.Web.Components.Areas;
 
 /// <summary>
-/// Where a site names its areas (F127.6), in its Program.cs: one call, each area registering what it needs, so a new
-/// site is a few lines and can't forget a part.
+/// Where a site names its areas, in its Program.cs: one call, each area registering what it needs, so a new site is a
+/// few lines and can't forget a part. The chat's plumbing comes with it, whatever the site names, except the parts
+/// the site registered itself, one per view where they remember something of a person.
 /// </summary>
-/// <remarks>
-/// The chat's plumbing comes with every site, whatever it names: a guide in a corner runs on it with no chat portal
-/// (louis-agent.dev's). It is added only where the site hasn't registered its own, so a site's own words stay. The
-/// door a button asks the chat through comes with it (F164.2, Louis: "move the door so everyone can share it"), since
-/// the buttons are the framework's and any site may draw them; it was the showroom's until then. The guide kept
-/// across layouts comes with it too (F185.2, Louis's pick "B", "this should be a framework behaviour"), so two
-/// widgets of one identity always share one talk and one answers, showroom or not. It is kept per visitor, scoped:
-/// in the browser that is one for the app, and where the API host draws a page first, one for each visitor's
-/// request, never one shared between visitors.
-/// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0084-every-site-is-built-on-the-frameworks-web.md">ADR 0084: every site is built on the framework's web</seealso>
 public static class SiteAreasServices
 {
     /// <summary>Registers the chat's plumbing and the areas the site names in <paramref name="build"/>.</summary>
     public static IServiceCollection AddSiteAreas(this IServiceCollection services, Action<SiteAreasBuilder> build)
     {
-        services.TryAddSingleton<ChatSettings>();
-        services.TryAddSingleton<ChatStore>();
-        services.TryAddScoped<AgentApi>();
-        services.TryAddScoped<CurrencyState>();
+        // What remembers something of the person is one per view, so what the program holds in its memory for one view
+        // is in no other. A saved key lies in the browser's storage, and every view on that storage reads it.
+        // A website's page is one view, an app can open several, and a page the host draws first is a view of its own.
+        services.TryAddPerView<ChatSettings>();
+        services.TryAddPerView<ChatStore>();
+        services.TryAddPerView<AgentApi>();
+        services.TryAddPerView<CurrencyState>();
+        services.TryAddPerView<GuideDoor>();
+        services.TryAddPerView<GuideKeeper>();
+
+        // The words are the same for everyone, so the whole program shares them.
         services.TryAddSingleton(new ChatText());
-        services.TryAddSingleton<GuideDoor>();
-        services.TryAddScoped<GuideKeeper>();
 
         var areas = new SiteAreasBuilder();
         build(areas);

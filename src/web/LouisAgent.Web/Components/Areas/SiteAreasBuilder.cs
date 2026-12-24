@@ -40,7 +40,7 @@ public sealed class SiteAreasBuilder
 
     /// <summary>The chat portal: the address a screen hands a draft to, its chat page's.</summary>
     public SiteAreasBuilder Chat(string handoff = "chat") =>
-        Add(new SiteArea("chat", services => services.TryAddSingleton(new ChatHandoff(handoff)), []));
+        Add(new SiteArea("chat", services => services.TryAddPerView(_ => new ChatHandoff(handoff)), []));
 
     /// <summary>
     /// The admin's frame: the admin pages drawn inside <paramref name="layout"/>, which the admin's areas (the
@@ -51,7 +51,7 @@ public sealed class SiteAreasBuilder
         if (Named("admin")) return this;
         _adminLayout = layout;
         // The home's one ask for a refused key, which every area's card reports to.
-        return Add(new SiteArea("admin", services => services.TryAddScoped<AdminAccess>(), FrameworkPages.Assemblies));
+        return Add(new SiteArea("admin", services => services.TryAddPerView<AdminAccess>(), FrameworkPages.Assemblies));
     }
 
     /// <summary>
@@ -81,15 +81,17 @@ public sealed class SiteAreasBuilder
     }
 
     /// <summary>
-    /// The showroom (ADR 0115): the site's demos and the demos' windows; the guide's way in, its door, and the guide
-    /// kept across the site's layouts are every site's.
+    /// The showroom: the site's demos and the demos' windows; the guide's way in, its door, and the guide kept across
+    /// the site's layouts are every site's.
     /// </summary>
+    /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0115-a-sites-showroom-is-an-area-of-the-framework.md">ADR 0115: a site's showroom is an area of the framework</seealso>
     public SiteAreasBuilder Showroom(ShowroomDemos demos) =>
         Add(new SiteArea("showroom", services =>
         {
             services.TryAddSingleton(demos);
-            services.TryAddSingleton<AgentWindows>();
-            services.TryAddSingleton<GuideActivity>();
+            // Each view knows only its own windows, and whether its own guide is talking.
+            services.TryAddPerView<AgentWindows>();
+            services.TryAddPerView<GuideActivity>();
         }, []));
 
     /// <summary>

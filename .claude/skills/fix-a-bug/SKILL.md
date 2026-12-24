@@ -82,6 +82,9 @@ In the commit that fixes it, or the one right after:
 
 `/ship-it`. `main` is merged in and the full suite of unit tests passes before the pull request.
 
+**A security fix is reviewed before it is pushed**, on the local commit (Louis, 2026-12-24), and until its release is
+out no public text tells the weakness, its commit message and its `/now` row among them (`/ship-it`).
+
 ## An example
 
 FX204. The symptom, as Louis saw it, was an unhandled `NullReferenceException` in the browser's console during

@@ -3,7 +3,7 @@
 > **Kind:** Razor library (`net11.0`, runs in the browser) · **Path:** `src/web/LouisAgent.Web/` ·
 > **References:** LouisAgent.Abstractions, LouisAgent.Choices, LouisAgent.SessionStream, LouisAgent.Api.Contracts,
 > LouisAgent.Diagrams and LouisAgent.Diagrams.Engine; Markdig, Net.Codecrete.QrCodeGenerator,
-> Microsoft.AspNetCore.Components.Web and .WebAssembly · **Used by:** every site: LouisAgent.Site,
+> Microsoft.AspNetCore.Components.Web · **Used by:** every site: LouisAgent.Site,
 > LouisAgent.SiteFramework, LouisAgent.CodeReview and LouisAgent.Starter, and Puls on its packages; the web libraries
 > beside it (accounts, evals, places, docs, framework, themes); and the packs' own views under `packs/web/`
 > **Also shows:** `component`, `sequence`
@@ -53,8 +53,40 @@ store of chats (`ChatStore`), the client that calls the API (`AgentApi`), the cu
 English `ChatText`. Each is registered only where the site set none of its own. The door comes with them
 (`GuideDoor`). It is how a button anywhere on a page reaches the site's chat: the button asks through the door, and
 the chat, listening, opens and sends the question. A button may also only open the chat, as a header's "Ask Orbi"
-does with `OpenAgentButton`, and then nothing is sent until the visitor types. The buttons are the framework's, and any site may draw them, so
-every site gets a door, and a press always has a chat to reach when the site has one.
+does with `OpenAgentButton`, and then nothing is sent until the visitor types. The buttons are the framework's, and
+any site may draw them, so every site gets a door, and a press always has a chat to reach when the site has one.
+
+**What remembers something of a person is kept per view.** A view is one showing of the site's pages. In a browser the
+page is the whole program, so there is one view, and a reload starts it all again. An app that shows the pages in a
+web view is different: the program carries on, and each time its page loads it opens a new view. A page the API's host
+draws first, before the browser has the app, is a view of its own too. So the chats and the keys, the API client, the
+currency, the door and the guide kept across layouts are made once for each view. So is the chat portal's handoff
+(`ChatHandoff`), which holds a draft until the chat takes it, and so is the admin home's one ask for a refused key
+(`AdminAccess`). The showroom's two are as well, which windows show which agent (`AgentWindows`) and whether the guide
+is talking (`GuideActivity`). .NET calls that *scoped*.
+
+It is so for two reasons. The first is that per view keeps things apart in the program's memory, so a draft nobody
+took, or a key that was only held there, is gone with its view. It keeps nothing apart that was saved. A saved key
+lies in the browser's storage, and every view that shares that storage reads it, so all of an app's views do. That is
+also how a reload still finds its chats. The second reason is that the store of chats reads that storage through the
+script runner, the part that runs the page's JavaScript, and in a web view each view has a script runner of its own. A
+store kept for the whole program couldn't take one, and .NET refuses to build it.
+
+What is the same for everyone, such as the words, the demos and the list of areas, is still made once for the whole
+program (*singleton*). A site that registers a part of its own follows the same line: nothing it makes once for the
+whole program may take one of these.
+
+A site may bring one of these parts itself, such as settings that draw a card's answer as a bubble too. It registers
+it with `AddScoped`, before `AddSiteAreas`, which then keeps the site's own. `AddSiteAreas` reads what the site
+registered before it, and a part that is there for the whole program, or made anew each time it is asked for, stops
+the site at start-up. The message names the part and how it was registered, and says to use `AddScoped`. A part under
+a key is left alone, since the framework never asks for one by a key.
+
+A web view is also why the library asks for no browser-only package. `Microsoft.AspNetCore.Components.WebAssembly` is
+the package a program running in a browser is built on, so neither this library, nor the web libraries beside it, nor
+the packs' views name it or get it through another. A website names it in its own project. Nothing has to be switched
+on for a turn's events to arrive one at a time, since a browser
+[streams a reply by default since .NET 10](https://learn.microsoft.com/en-us/dotnet/core/compatibility/networking/10.0/default-http-streaming).
 
 **Then it registers each area the site named.**
 
@@ -524,7 +556,7 @@ bar is centred by its margins rather than moved by a transform, because a transf
 inside it to the bar's own box, and the drawer could not reach the screen's edge. Folding a talk that opened by
 itself, for a form, puts that answer away, or it would open again at once.
 
-The page also learns when the agent is talking. `GuideActivity` is one small shared object, kept as an Observer
+The page also learns when the agent is talking. `GuideActivity` is one small object each view has, kept as an Observer
 the way `GuideDoor` and `AgentWindows` are: the bar tells it whether an answer is streaming, and anything on the
 page can listen. The runner says it has moved on from its stream and from its redraw timer, so the bar tells the
 activity on its own dispatcher and reads the runner as it is then. That way a late timer call can't leave the
@@ -1171,6 +1203,22 @@ it and bundles it into the site's `{site}.styles.css`, which the site links once
 `Styles/web/`: what every page shares, what a site's own pages draw too, and what a theme overrides. A site lists
 them in its own `app.scss`, so it gets one CSS file in the order it chose.
 
+**Bootstrap, the code colouring and the fonts travel with the library.** Every page is laid out with Bootstrap, and
+some colour the code they show with highlight.js. Both sit under `wwwroot/lib/`, just as their makers ship them, each
+with its licence beside it: Bootstrap 5.3.3, its styles and its script bundle with Popper inside, and highlight.js
+11.11.2 with its PowerShell and Dockerfile grammars. A site's `index.html` links them at `_content/LouisAgent.Web/lib/`.
+
+The words are set in Geist, code in Geist Mono and the sign-in button in Google Sans, carried under `wwwroot/fonts/`,
+each family beside its licence. A site takes them with one line of its `app.scss`, for the sheet
+`web/settings/_fonts.scss`. Each family comes in parts: the Latin letters, the extended Latin ones and, for code, the
+signs file trees are drawn with. A browser fetches only the parts a page's letters need, and shows a fallback until
+they arrive. Other alphabets have no part of their own, so they fall back to a system font.
+
+So a page keeps its layout and its faces with no other company's server in reach, and that company never sees the
+visitor. The code-review app is the exception for its two terminal fonts, which it still fetches from Google. The price
+is that a newer version is ours to fetch. A test holds each file to its fingerprint, so raising a version means changing
+the file and the fingerprint together, and git is told never to change the line endings under `lib/`.
+
 **Colours go by name.** They use Bootstrap's names, or a `--web-` name where Bootstrap has none, and no rule holds
 a fixed colour. `web/settings/_colours.scss` is what a site with no colours of its own gets: the Console theme,
 black and white with metallic greys, plus a muted red and an amber. A site's colours come after it and win.
@@ -1545,7 +1593,7 @@ This section is for looking a file up, not for reading through. Each row is a fo
 | `Chats/` | The records (`Chat`, `Turn`, `Block`, `BlockKind`, `Attachment`), the stream's folding (`TurnStream`, `Delegation`, `WorkStatus`, `RolePhases`, `SubagentAnswer`) and `ChatRunner`. `Chats/Playing/`: `TurnPlayer`, a stream of events played into a turn, the same for every way a turn starts. `Chats/Approvals/`: `PendingApproval` with its `ApprovalState`, `ApprovalAnswer`, `DecisionSent` and `ChatApprovals`, a turn's requests for approval and the answers sent to them, and in `Skills/` `DraftedSkill` and `SkillAnswer`, the skills made and the decisions sent; the calls are `Api/Approvals/ApprovalApi`, the cards `Controls/Turns/Approvals/ApprovalCard` and `SkillCard`, its words `Text/Approvals/ApprovalText` on `ChatText`. `Chats/Asks/`: `ChatAsks` and `BudgetAskWatch`, a stopped chat's ask checked and going on. `Chats/Words/`: `ChatWords`, a new chat's title and an error in the app's words |
 | `Chats/Calls/` | `CardCall`, `OfferCall`, `Offered`, `OfferChoice`, `CardsLast`, `CallWords` (the answer an offer or a form carries): the tool calls the chat draws (F127.4.1); `Windows/`: `WatchedAsk`, an ask shown in its agent's window, and `WindowAsk`, the ask handed to that window with its chat's secret |
 | `Components/` | `CurrencySwitcher`, its C# in its `.razor.cs`. The turn's views, `TurnView`, `BlocksView` and `DelegationCard`, are controls in `Controls/Turns/`, `DrawnCard` is in `Controls/Graphs/` and `OfferCards` in `Controls/Questions/` |
-| `Components/Areas/` | `SiteAreasServices` (`AddSiteAreas`), `SiteAreasBuilder`, `SiteArea` and `SiteAreas`: how a site names its areas (F127.6) |
+| `Components/Areas/` | `SiteAreasServices` (`AddSiteAreas`), `SiteAreasBuilder`, `SiteArea` and `SiteAreas`: how a site names its areas (F127.6); `PerViewServices`, which registers a part one per view and refuses a site's own that isn't |
 | `Components/Areas/Themes/` | `SiteTheme`, a theme's id and name; `SiteStyle`, light or dark; `SiteLook`, the attributes, the remembered keys, the default style and the clock's attribute and hours both sides share; `StyleByClock`, what a site registers when its style follows the visitor's clock |
 | `Controls/Site/Looks/` | `LookSwitch`, the switch a visitor picks the look with, and its module `LookSwitch.razor.js`; `PageLook`, the look the module reads off the page (F151.3) |
 | `Controls/History/` | `Timeline` and `TimelineEntry`, entries newest first with their dates in a column of their own, ruled or close rows, an entry's title optional (FX191) |
@@ -1580,6 +1628,8 @@ This section is for looking a file up, not for reading through. Each row is a fo
 | `Controls/Paper/`, `Paper/` | What a page needs when it is printed (FX154): `PaperLink`, a link as it is printed, its QR code with its words and its address written short, drawn on paper only, in the ink of the page that prints it, and still a link in a PDF read on a screen; `PrintableLink`, the link on a screen and its code on paper; `PaperSheet`, a page that prints as itself, set by `Styles/web/paper/_sheet.scss`; `QrImage`, a code as a picture; `QrDrawing`, a code as data (the one place that names Net.Codecrete.QrCodeGenerator), and `PaperAddress`, an address written short |
 | `Scripts/` | `JsModule`, the proxy that imports a module once and lets it go; `FrameworkScripts`, the modules' paths named once; `ChatModules`, the frame's three modules on one runtime (CL31) |
 | `wwwroot/js/` | `first-paint.js` (the one script a site lists), `preferences.js`, `dialogs.js`, `download.js`, `shortcut.js` (shared modules); a module beside its component sits with it (`Components/Chat/Shell/ChatShell.razor.js`, `Components/Chat/MessageList.razor.js`, `Controls/Turns/TurnView.razor.js`) |
+| `wwwroot/lib/` | `bootstrap/` and `highlight/`: the files carried from their makers, unchanged, each with its licence (part 7) |
+| `wwwroot/fonts/` | `geist/`, `geist-mono/`, `google-sans/` and the showroom's faces under `showroom/`, each family beside its `OFL.txt`; other alphabets fall back to a system font (part 7) |
 | `Text/` | `ChatText` (the components' words, English by default), `TalkText` (the whole talk's words and the visitor's day, held as `ChatText.Talk`), `StepMarks` (a work step's mark), `ToolArgs` (a tool call's input on one line), `Markdown` |
 | `Usage/` | `TurnUsage`, `UsageFormat`, `CurrencyState`, `CurrencyChoice`, `RatesTable`, `RatesDisplay` |
 | `Storage/` | `ChatStore`, `ChatSettings`, `ChatSecrets` (each visitor's chat's secret, by its session) |
@@ -1656,6 +1706,37 @@ its markup, and `LookSwitchScriptTests`, which holds its module to `SiteLook` th
 the web test projects share. It also holds `ThemeSheet`, which says which names a theme's block for one style leaves
 unset, and `IndexLook`, which each site's own tests use to hold its `index.html` to the look its areas give, the
 clock included; `IndexLookTests`, in `Testing/`, holds how it reads a page and the areas.
+
+The same project can build a site's services without a browser, in two ways. On a website the browser's page is the
+whole program, so there is one script runner, the part that runs the page's JavaScript, and one page address for all of
+it. A web view, the part of an app that shows web pages, has a script runner and an address for each view.
+`SiteServices` takes the areas a site names and builds either one, `BuildForWebsite` or `BuildForWebView`. In both, the
+connection to the API is one per view, as every site registers it, and is answered by the fixture. .NET's own checks
+are on, so a service kept for the whole program that takes one kept per view is refused, and the refusal names both.
+Those checks can't look inside a service that is registered with a factory, so the helper then opens a view and asks for
+every service once, which runs each factory. It still sees only what the areas register, not what a site's
+`Program.cs` adds beside them, nor what a component asks for by itself. `SiteServicesTests`, in `Testing/`, holds the
+difference: a program-wide service that takes the script runner is fine on a website and refused in a web view.
+
+`BothHostsBuildTests`, in `Components/Areas/`, names every area this project has and builds both ways. It holds that two
+views share none of what remembers something, and that a key, a chat's secret or a chat one view holds in memory is in
+no other, open beside it or opened after it ended. It also holds that a key one view saved is read by another on the
+same storage. `SiteAreasTests`, beside it, registers each part that is one per view for the whole program first and
+holds that the site is refused by that part's name, and that a site's own settings, one per view, are kept. Each of
+the four websites has a `SiteBuildsInBothHostsTests` in its own test project, which builds the areas that site really
+names.
+
+What is kept for the whole program is a named list, so whoever adds to it stops to ask whether two people may share
+it. `WhatTheWholeProgramSharesTests`, in `Rules/`, holds it. It reads the C# of the web libraries, the packs' views
+and every site, and each line that registers a singleton must be on its list, by its file and its words. What a
+package registers inside its own call isn't in our source, so the test doesn't see it.
+
+A few tests keep the library fit to travel. `NoBrowserOnlyPackageTests`, in `Rules/`, reads every project of the shared
+web and the packs' views, and what each one restored, so the browser-only package can't come back by name or through
+another. `AgentApiStreamTests`, in `Api/`, holds that a turn's first event reaches the caller while the reply is still
+open. `SitesCarryTheirLayoutTests`, in `Rules/Sites/`, holds that no site's page or Sass fetches from another server but
+the code-review app's two terminal fonts, that each address of ours a page names is a file here, that every site takes
+the fonts' sheet, and that each carried file has its fingerprint and its licence.
 
 *Decided in:* CL57.
 

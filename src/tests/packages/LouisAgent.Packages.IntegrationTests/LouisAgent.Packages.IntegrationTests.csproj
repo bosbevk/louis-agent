@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- The framework as packages, proved by leaving the repository: the 35 are packed into a folder and a project
+  <!-- The framework as packages, proved by leaving the repository: the 36 are packed into a folder and a project
        outside builds an agent from that folder alone. It starts dotnet, so it is an integration test. -->
   <PropertyGroup>
     <RootNamespace>LouisAgent.Packages.IntegrationTests</RootNamespace>

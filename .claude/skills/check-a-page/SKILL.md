@@ -28,8 +28,8 @@ A test can pass on a page that looks wrong, so a change a visitor sees is looked
 | Code review | `dotnet run --project demos/louis-agent/hosts/LouisAgent.CodingApi --launch-profile api` | `http://127.0.0.1:5081` |
 | The starter | `dotnet run --project demos/starter/hosts/LouisAgent.Starter.Api --launch-profile starter` | `http://127.0.0.1:5101` |
 
-Start it in the background, with the two settings of stop 4 before the command, and wait for its `Now listening`
-line.
+Start it in the background, with stop 4's two settings before the command, and wait for its `Now listening` line.
+With Docker paused, or to see words arrive one by one, [release-build.md](release-build.md) says how.
 
 ## What to look for
 
@@ -116,16 +116,6 @@ Packs__Leads__ApiKey=not-a-real-key Api__Admin__Key=local-look-only`. The guide 
 guide's own answers waits for Louis's Chrome.
 
 A container reaches only the hosts its network allows, and that changes what a page shows.
-
-- **Bootstrap may not arrive.** A site's `index.html` asks `cdn.jsdelivr.net` for it. When that host is refused,
-  the page draws with no grid and no menu sheet. That is the container's, not a broken layout. Fetch the version
-  `index.html` names once, as `npm pack bootstrap@5.3.3`, unpack it in the scratchpad, and hand it to the page:
-
-  ```js
-  await page.route('**/cdn.jsdelivr.net/**', r => r.fulfill(r.request().url().endsWith('.css')
-    ? { path: dist + 'css/bootstrap.min.css', contentType: 'text/css' }
-    : { path: dist + 'js/bootstrap.bundle.min.js', contentType: 'application/javascript' }));
-  ```
 
 - **Light or dark is the browser's memory.** Set it before the page loads, as
   `context.addInitScript(() => localStorage.setItem('site.style', 'dark'))`.

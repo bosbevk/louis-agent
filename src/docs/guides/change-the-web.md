@@ -2,8 +2,8 @@
 
 > **How-to.** Change `src/web/LouisAgent.Web`, the Razor class library every site is built on: decide what belongs
 > here, change the chat's frame or the account pages, add a style or a script, add an API call, follow a new event in
-> the stream, add a component, and test it. **Elsewhere:** how it works in
-> [LouisAgent.Web](../projects/LouisAgent.Web.md);
+> the stream, add a component, keep the web fit for a website and an app, raise a carried library, and test it.
+> **Elsewhere:** how it works in [LouisAgent.Web](../projects/LouisAgent.Web.md);
 > the apps in [Change the code-review web app](../../../demos/louis-agent/docs/guides/change-the-web-app.md) and
 > [Change the Puls web app](https://github.com/bosbevk/puls/blob/main/docs/guides/change-the-puls-app.md), in Puls's own repository.
 
@@ -70,8 +70,9 @@ component holds a `JsModule` on that path, calls its functions, and lets it go i
 method with `@onclick`, never a global inline. A test plans the module with bUnit's `SetupModule` and sees the calls.
 
 `FrameworkModulesTests` holds all of that: every module a class names is on disk, every function it invokes is
-exported there, nothing but `first-paint.js` writes to `window`, and a site's `index.html` lists only `first-paint.js`
-of ours. A script holds no words for the person. It names the problem, and `ChatText` says it.
+exported there, nothing but `first-paint.js` writes to `window`, and of ours a site's `index.html` lists only
+`first-paint.js` and the scripts carried from other projects under `wwwroot/lib/`. A script holds no words for the
+person. It names the problem, and `ChatText` says it.
 
 *Decided in:* [ADR 0093](../adr/0093-a-script-is-a-module-beside-its-component.md),
 [ADR 0094](../adr/0094-a-components-styles-sit-beside-it.md),
@@ -80,8 +81,8 @@ of ours. A script holds no words for the person. It names the problem, and `Chat
 ## Add an API call
 
 `Api/AgentApi.cs` is the only code that calls the API. A call every site makes is a method there, built on
-`GetAsync<T>`, `PostAsync` or `StreamLinesAsync` rather than a new `HttpClient` call. A call only one part makes is an
-extension method beside what uses it, as the git pack's views have `AgentApiGit`.
+`GetAsync<T>`, `PostAsync` or, for a turn's events, `StreamPostAsync`, rather than a new `HttpClient` call. A call only
+one part makes is an extension method beside what uses it, as the git pack's views have `AgentApiGit`.
 
 A reply that isn't JSON comes back as the same error as a failed call, so a page shows it. A failed call throws
 `AgentApiException`, and `ChatRunner` turns that into the site's words.
@@ -160,6 +161,82 @@ The picture and the address are absolute, on HTTPS, because a relative path show
 picture of about 1200 × 630, and a small one a square icon. A site's picture is its own file under its `wwwroot`, a
 copy, never a link into the framework's docs ([ADR 0074](../adr/0074-the-folders-say-what-ships.md)).
 `SiteLinkCardTests` holds every site to it, and the starter's page has the tags with placeholders to fill.
+
+## Keep it fit for a website and an app
+
+The same web has to run as a website and inside a *web view*, the part of an app that shows web pages. A website's
+page is the whole program. An app can open one view after another while the program keeps running.
+
+**What remembers something of a person is one per view.** `AddSiteAreas` and the areas register the chats, the keys,
+`AgentApi`, the currency, the guide's door, windows and bar, the draft an admin screen hands to the chat, and the
+admin's access as *scoped*. That means one for each view, so what the program holds in memory for one view is never in
+another. What the browser keeps is different. A saved key lies in the browser's storage, and every view that shares
+that storage reads it, so all the views of one app do. A view is one person's only where it has storage of its own.
+
+**`AddSiteAreas` checks a site's own parts.** If a site registers one of those per-view parts itself and it isn't
+scoped, the program stops at start and names the part. `AddSiteAreas` sees only what was registered before it, so
+register your own before it, with `AddScoped`. One registered after it isn't seen.
+
+**What the whole program shares is a named list.** When you add a service, ask whether two people may share it, and
+register it scoped if it holds anything of one person. `WhatTheWholeProgramSharesTests` reads the source of all of
+`src/web/`, `packs/web/` and our four sites. A new program-wide registration in any of them fails it until somebody has
+asked that question and added it to the list. It doesn't see what a package registers inside its own call.
+
+**Both hosts are built in tests.** `SiteServices`, in `LouisAgent.Web.Testing`, builds a site's services as a website
+has them and as a web view has them, with .NET's own checks on, and asks a view for every service once.
+`BothHostsBuildTests` does it for the areas of `LouisAgent.Web`, and each website has a `SiteBuildsInBothHostsTests`
+for the areas it names. What a component asks for by itself, and what a site registers outside its areas, isn't
+covered.
+
+**No browser-only package in the shared web.** Nothing under `src/web/` or `packs/web/` takes
+`Microsoft.AspNetCore.Components.WebAssembly`, by name or through another package. A website names it in its own
+project. `NoBrowserOnlyPackageTests` holds that, and reads what each project restored, so restore the solution first.
+
+## Raise Bootstrap's or highlight.js's version
+
+`LouisAgent.Web` carries both, unchanged, in `wwwroot/lib/`, so no page asks another server for them. Their addresses
+hold no version, so a site keeps its layout when it raises the package. Raising a version is yours to do:
+
+1. **Replace the files** with the maker's own, byte for byte: `bootstrap.min.css` and `bootstrap.bundle.min.js` in
+   `lib/bootstrap/`, and `highlight.min.js` and its `languages/` in `lib/highlight/`. Git never changes their line
+   endings (`.gitattributes`). A new file also goes in `FrameworkModulesTests.CarriedScripts` if a page lists it.
+2. **Bring the licences along** beside the files. Bootstrap's script bundle holds Popper without naming it, so
+   `LICENSE-popper.txt` is there too.
+3. **Check each file against the maker's fingerprint, then set it** in `SitesCarryTheirLayoutTests`. Bootstrap
+   publishes its own in the [Quick start](https://getbootstrap.com/docs/5.3/getting-started/introduction/) of its
+   current version, and cdnjs lists highlight.js's, such as
+   [11.11.2's](https://api.cdnjs.com/libraries/highlight.js/11.11.2?fields=sri). Check what you downloaded against
+   it before you commit: a hash you worked out from the download proves only that the file hasn't changed since. The
+   test holds each carried file to its hash, and each licence to its holder's name.
+4. **Change the versions in `THIRD-PARTY-NOTICES.md`**, Popper's too.
+
+The fonts are raised much the same way. They were taken from Google Fonts. You replace the `.woff2` files in
+`wwwroot/fonts/` and each family's `OFL.txt`, change the letter ranges in `Styles/web/settings/_fonts.scss` if the new
+parts cover other letters, and change the date in `THIRD-PARTY-NOTICES.md`. In the test, a new file joins
+`CarriedFonts` and every changed one gets its new hash. Those hashes are our own, worked out from the files we took,
+so they show only that a file hasn't changed since.
+
+Then look at the sites, as a changed layout is looked at.
+
+*Decided in:* [ADR 0085](../adr/0085-styles-are-written-in-sass.md).
+
+## What a site outside this repository changes
+
+A site built on the packages changes this much:
+
+- **Its own project names `Microsoft.AspNetCore.Components.WebAssembly`** if it runs in a browser, since the shared web
+  no longer brings it. A site made from the starter already does.
+- **A per-view part it registers itself is scoped, and registered before `AddSiteAreas`**, with `AddScoped`: the
+  settings with the keys, the chats, `AgentApi`, the currency, the guide's parts, the handed-over draft and the admin's
+  access. `AddSiteAreas` stops the program at start on one that isn't, and names it, but it can't see one registered
+  after it. Nothing made once for the whole program takes one of them. Our test of what the whole program shares reads
+  only our own source, so yours is yours to check.
+- **`AgentApi.StreamLinesAsync` is gone.** `StreamPostAsync` streams a turn's events.
+- **The carried files are its own choice.** Links it already has to Bootstrap and the fonts keep working. To use the
+  framework's, link `_content/LouisAgent.Web/lib/…` in `index.html`, and for the fonts add
+  `@forward "web/settings/fonts";` to `Styles/app.scss`. That sheet expects your CSS at `wwwroot/css/app.css`, since
+  its paths to the font files are written from there. A site that takes a theme from `LouisAgent.Web.Themes` adds the
+  line too: every theme names Geist and Geist Mono, and the sheet is what declares them.
 
 ## Test it
 

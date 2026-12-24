@@ -1,36 +1,39 @@
-using System.Text.RegularExpressions;
 using LouisAgent.Choices;
 using LouisAgent.Web.Components.Site.Showroom.Mock;
 
 namespace LouisAgent.Site.Tests.Showroom;
 
 /// <summary>
-/// F127.2 step 9 (Louis: "world class and fancy", his pick: self-host the fonts): the faces the showroom's brands wear,
-/// as the site's build has them. Each brand's class gives its three faces (a display face for its wordmark and
-/// headings, a text face, a face for small capitals), and each face is the framework's own file, beside its open
-/// licence, so no third party sees a visitor.
+/// The faces the showroom's brands wear, as the site's build has them. Each brand's class gives its three faces, and
+/// each face is the framework's own file beside its open licence, so no third party sees a visitor.
 /// </summary>
-public partial class ShowroomFacesTests
+public class ShowroomFacesTests
 {
+    /// <summary>What a face's address holds before the path of a file of the framework's web.</summary>
+    private const string FrameworkAddress = "url(\"../_content/LouisAgent.Web/";
+
     private static readonly SassStylesheet Css = SassStylesheet.Of("LouisAgent.Site");
 
     private static readonly string FrameworkFiles =
         Path.Combine(TestPaths.RepoRoot, "src/web/LouisAgent.Web/wwwroot");
 
-    /// <summary>
-    /// The framework's file a face points at: it matches
-    /// <c>url("../_content/LouisAgent.Web/fonts/showroom/jost/jost.woff2")</c> and takes
-    /// <c>fonts/showroom/jost/jost.woff2</c>, and doesn't match <c>url("https://fonts.gstatic.com/s/jost.woff2")</c>.
-    /// </summary>
-    [GeneratedRegex("""url\("\.\./_content/LouisAgent\.Web/(?<file>[^"]+\.woff2)"\)""")]
-    private static partial Regex FrameworkFile();
+    /// <summary>The path of the framework's file a face points at, or nothing when it points elsewhere.</summary>
+    private static string ReadFrameworkFile(string face)
+    {
+        var parts = face.Split(FrameworkAddress);
+        return parts.Length > 1 ? parts[1].Split('"')[0] : "";
+    }
 
-    /// <summary>One face as the build declares it, from its <c>@font-face</c> to its closing brace.</summary>
-    [GeneratedRegex(@"@font-face\s*\{[^}]*\}")]
-    private static partial Regex FontFace();
+    /// <summary>Each face the build declares, from its opening brace to its closing one.</summary>
+    private static List<string> ReadFontFaces() =>
+    [
+        .. Css.Read().Split("@font-face").Skip(1)
+            .Where(rest => rest.TrimStart().StartsWith('{'))
+            .Select(rest => rest[..(rest.IndexOf('}') + 1)])
+    ];
 
     /// <summary>The rule a selector opens in the build, up to its closing brace.</summary>
-    private static string Rule(string selector)
+    private static string ReadRule(string selector)
     {
         var css = Css.Read();
         var start = css.IndexOf(selector + " {", StringComparison.Ordinal);
@@ -47,7 +50,7 @@ public partial class ShowroomFacesTests
     [TestCase(MockFont.Bodoni, "Bodoni Moda", "Hanken Grotesk", "Hanken Grotesk")]
     public void ABrandsFaces_HaveTheirThreeRoles(MockFont font, string display, string text, string caps)
     {
-        var rule = Rule($".font-{font.Wire()}");
+        var rule = ReadRule($".font-{font.Wire()}");
 
         // Each family keeps its quotes: a name such as "Bodoni 72" is no family without them.
         Assert.Multiple(() =>
@@ -71,13 +74,14 @@ public partial class ShowroomFacesTests
     [Test]
     public void EveryFace_IsTheFrameworksOwn_WithItsLicence()
     {
-        var faces = FontFace().Matches(Css.Read()).Select(face => face.Value).ToList();
-        var files = faces.Select(face => FrameworkFile().Match(face).Groups["file"].Value)
+        var faces = ReadFontFaces();
+        var files = faces.Select(ReadFrameworkFile)
             .Select(file => Path.Combine(FrameworkFiles, file)).ToList();
 
         Assert.Multiple(() =>
         {
-            Assert.That(faces, Has.Count.EqualTo(9), "seven families, two with their italics");
+            Assert.That(faces.Where(face => face.Contains("/fonts/showroom/")), Has.Exactly(9).Items,
+                "seven families, two with their italics");
             Assert.That(files.Where(file => !File.Exists(file)), Is.Empty);
             Assert.That(files.Where(file => !File.Exists(Path.Combine(Path.GetDirectoryName(file)!, "OFL.txt"))),
                 Is.Empty, "each beside its licence");
@@ -95,6 +99,5 @@ public partial class ShowroomFacesTests
     [TestCase("Bodoni Moda")]
     [TestCase("Hanken Grotesk")]
     public void ABrandsFamily_IsDeclared(string family) =>
-        Assert.That(FontFace().Matches(Css.Read()).Select(face => face.Value),
-            Has.Some.Contain($"font-family: \"{family}\""));
+        Assert.That(ReadFontFaces(), Has.Some.Contain($"font-family: \"{family}\""));
 }

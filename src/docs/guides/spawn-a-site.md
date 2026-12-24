@@ -43,6 +43,10 @@ The site it makes offers two themes, glass and flat, and opens in glass, light. 
 switch in the chat's settings or at the foot of the admin's sidebar. The browser remembers it, so the next page and the
 next visit open the same way before the page is first drawn.
 
+Its fonts come from your own address too. The line `@forward "web/settings/fonts";` in `Styles/app.scss` declares
+Geist, Geist Mono and Google Sans, which `LouisAgent.Web` carries. Bootstrap and the code colouring come from there as
+well.
+
 ## Make it yours
 
 The chat page it makes is the framework's chat shell, with your site's name in its logo slot. The other slots are
@@ -53,7 +57,7 @@ yours to fill:
 | You want | Do this |
 |---|---|
 | Your own colours | Add a partial that sets Bootstrap's colour names, after `web/settings/colours`, `web/settings/surfaces` and the themes' sheets in `Styles/app.scss`. `web/settings/_colours.scss` lists them. A name you leave out keeps the framework's |
-| Your themes | The site offers glass, then flat, each light and dark: `.Glass().Flat()` in your `WebsiteAreas.Name`, the `LouisAgent.Web.Themes` reference, its `Styles` in `sasscompiler.json`, and the four `theme-…` lines in `Styles/app.scss`. The first theme named is the default, and `wwwroot/index.html` writes it as `data-theme` (`IndexLookTests` holds it for louis-agent.dev). To offer one, drop the other's call and its two lines. To offer none, drop all of it and the `data-theme` |
+| Your themes | The site offers glass, then flat, each light and dark: `.Glass().Flat()` in your `WebsiteAreas.Name`, the `LouisAgent.Web.Themes` reference, its `Styles` in `sasscompiler.json`, and the four `theme-…` lines in `Styles/app.scss`. A site that takes a theme also forwards `web/settings/fonts` there, since every theme names Geist and Geist Mono; the sheet expects the CSS at `wwwroot/css/app.css`. The first theme named is the default, and `wwwroot/index.html` writes it as `data-theme` (`IndexLookTests` holds it for louis-agent.dev). To offer one, drop the other's call and its two lines. To offer none, drop all of it and the `data-theme` |
 | Your own rules | For one of your components, an `X.razor.scss` beside its `X.razor`: the build scopes and bundles it. For a rule every page shares, a partial listed after the framework's in `Styles/app.scss`. Look for a variable or a partial to reuse first |
 | Your own landing page | Replace `Pages/LandingPage.razor` |
 | A part of the chat turned on or off | Change `Features` in `Pages/ChatPage.razor.cs`. Language needs your identity's voices, and credits and the place need a site that uses them |

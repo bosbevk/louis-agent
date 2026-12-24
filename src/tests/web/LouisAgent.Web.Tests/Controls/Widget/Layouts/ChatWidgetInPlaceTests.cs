@@ -17,9 +17,8 @@ using Microsoft.JSInterop;
 namespace LouisAgent.Web.Tests.Controls.Widget.Layouts;
 
 /// <summary>
-/// The in-place layout (F185.2 step 2, Louis's pick "A fourth layout, InPlace"): the widget as the open panel in the
-/// box its page gave it, always there, with no round button, no minimise or maximise and no close, since there is
-/// nothing to fold it to.
+/// The in-place layout: the widget as the open panel in the box its page gave it, always there, with no round button,
+/// no minimise or maximise and no close, since there is nothing to fold it to.
 /// </summary>
 public class ChatWidgetInPlaceTests
 {
@@ -86,14 +85,15 @@ public class ChatWidgetInPlaceTests
             : FixtureApi.Answer(request));
         handler = stub;
         var api = new AgentApi(new HttpClient(stub) { BaseAddress = new Uri("http://localhost/") }, settings);
-        ctx.Services.AddSingleton(settings);
-        ctx.Services.AddSingleton(api);
-        ctx.Services.AddSingleton(new CurrencyState(api, ctx.JSInterop.JSRuntime));
+        var currency = new CurrencyState(api, ctx.JSInterop.JSRuntime);
+        ctx.Services.AddScoped(_ => settings);
+        ctx.Services.AddScoped(_ => api);
+        ctx.Services.AddScoped(_ => currency);
+        ctx.Services.AddScoped(_ => door);
         ctx.Services.AddSingleton(new ChatText());
         ctx.Services.AddSingleton(new SiteAddresses("home", ["/", "/identities"]));
-        ctx.Services.AddSingleton(door);
         // A site with no area named, the showroom left out: the guide is kept by every site, so its two widgets share
-        // one talk all the same (Louis's pick "B").
+        // one talk all the same.
         ctx.Services.AddSiteAreas(_ => { });
 
         module = ctx.JSInterop.SetupModule(FrameworkScripts.Widget);
@@ -118,8 +118,8 @@ public class ChatWidgetInPlaceTests
             TimeSpan.FromSeconds(10));
 
     /// <summary>
-    /// F185.2: the site's widget and one in place share one talk, and a button's question at the door goes once,
-    /// answered by the widget built first, as a lone widget always has.
+    /// The site's widget and one in place share one talk, and a button's question at the door goes once, answered by
+    /// the widget built first, as a lone widget's is.
     /// </summary>
     [TestCase(WidgetLayout.Corner)]
     [TestCase(WidgetLayout.Bar)]
@@ -137,8 +137,8 @@ public class ChatWidgetInPlaceTests
     }
 
     /// <summary>
-    /// F185.2: a ShowPage call in the shared talk moves the page once, by the widget that answers, whichever widget
-    /// the visitor typed in.
+    /// A ShowPage call in the shared talk moves the page once, by the widget that answers, whichever widget the
+    /// visitor typed in.
     /// </summary>
     [Test]
     public void TwoWidgetsOfOneGuide_TheGuidesPageMove_IsMadeOnce()
@@ -162,8 +162,8 @@ public class ChatWidgetInPlaceTests
         widget.InvokeAsync(() => widget.Instance.DisposeAsync().AsTask()).Wait();
 
     /// <summary>
-    /// F185.2: the answering widget goes, and the other one answers a door's question, once; the one gone neither
-    /// sends it nor moves the page.
+    /// The answering widget goes, and the other one answers a door's question, once; the one gone neither sends it
+    /// nor moves the page.
     /// </summary>
     [Test]
     public void TheAnsweringWidgetGoes_TheOtherAnswers_TheDoorAndTheMove_Once()
@@ -186,8 +186,8 @@ public class ChatWidgetInPlaceTests
     }
 
     /// <summary>
-    /// F185.2, a page change beside the guide in place: the site's widget of the next layout is built before the old
-    /// one goes. The old one going leaves the newer one answering and listening, so a door's question goes once.
+    /// On a page change beside the guide in place, the site's widget of the next layout is built before the old one
+    /// goes. The old one going leaves the newer one answering and listening, so a door's question goes once.
     /// </summary>
     [Test]
     public void ASitesWidgetReplaced_TheNewerAnswers_ADoorsQuestionGoesOnce()
@@ -215,8 +215,8 @@ public class ChatWidgetInPlaceTests
         module.Invocations.Where(call => call.Identifier == "watchPlace").ToList();
 
     /// <summary>
-    /// F185.2 step 4: only the widget in place has a place to watch, so only it asks its module to watch; the corner,
-    /// the bar and docked never do.
+    /// Only the widget in place has a place to watch, so only it asks its module to watch; the corner, the bar and
+    /// docked never do.
     /// </summary>
     [TestCase(WidgetLayout.InPlace, 1)]
     [TestCase(WidgetLayout.Corner, 0)]
@@ -247,8 +247,8 @@ public class ChatWidgetInPlaceTests
     }
 
     /// <summary>
-    /// F185.2 step 4: the place comes into view, and the widget in place answers; a button's question goes once. It
-    /// scrolls away, and the site's widget answers again; the next question goes once too.
+    /// The place comes into view, and the widget in place answers; a button's question goes once. It scrolls away, and
+    /// the site's widget answers again; the next question goes once too.
     /// </summary>
     [Test]
     public void ThePlaceInViewThenAway_ADoorsQuestionGoesOnceEachTime()
@@ -281,8 +281,8 @@ public class ChatWidgetInPlaceTests
         "src/web/LouisAgent.Web/Controls/Widget/ChatWidget.razor.js")).ReplaceLineEndings("\n");
 
     /// <summary>
-    /// F185.2 step 4: the module watches the place with the browser's own IntersectionObserver, tells the widget by
-    /// the name it listens on, and lets the observer go when the widget stops watching.
+    /// The module watches the place with the browser's own IntersectionObserver, tells the widget by the name it
+    /// listens on, and lets the observer go when the widget stops watching.
     /// </summary>
     [Test]
     public void TheModule_WatchesThePlaceWithAnIntersectionObserver_AndLetsItGo()

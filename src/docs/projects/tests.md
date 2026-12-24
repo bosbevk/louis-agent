@@ -359,8 +359,10 @@ reads each packable project's file for what it packs from elsewhere and compares
 
 `src/tests/web/LouisAgent.Web.Testing` holds what they share: the fixture replay, the stub API (`FixtureApi`: fixed
 JSON for what the apps read at start-up, one session, the recorded turn streamed, and the workspace and git reads
-empty), `RecordingJSRuntime`, which lists every JS call, the snapshot helper and `SassStylesheet`. The account pages, the docs, the framework's pages, the places, the themes and the diagrams each have a test project of
-their own in `src/tests/web/`. The framework's sites have theirs in `src/tests/site/`.
+empty), `RecordingJSRuntime`, which lists every JS call, the snapshot helper, `SassStylesheet` and `SiteServices`,
+which builds a site's services as a website or as an app's web view has them. The account pages, the docs, the
+framework's pages, the places, the themes and the diagrams each have a test project of their own in `src/tests/web/`.
+The framework's sites have theirs in `src/tests/site/`.
 
 One of those is `LouisAgent.SiteNow.Tests`, for the report both sites' `/now` pages show. It reaches no network.
 `FakeGitHub` plays GitHub's API: it answers the commits a page at a time, and can be told to fail every call.
