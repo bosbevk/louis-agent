@@ -79,6 +79,9 @@ Run `git fetch origin main` and look at `origin/main`. The local `main` can be h
 2. **Build the whole solution.** `dotnet build louis-agent-solution.sln`.
 3. **Run the full suite of unit tests**, and it passes:
    `dotnet test louis-agent-solution.sln --filter "Category!=Integration"`.
+   On a PC short of memory it may run in parts: build once with `dotnet build louis-agent-solution.sln -m:1
+   -nodeReuse:false`, then run each test project with `--no-build` and the same filter, two at a time while more than
+   about 1 GB is free and else one. Leave none out, and add up the counts at the end.
 4. **When the branch changed a public type or signature of a package**, run the packages' tests too, which no unit
    test stands in for: they pack the framework and build programs outside the repository on it, and CI runs them
    after the unit tests. `dotnet test src/tests/packages/LouisAgent.Packages.IntegrationTests`.

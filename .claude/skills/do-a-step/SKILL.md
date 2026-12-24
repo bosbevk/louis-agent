@@ -30,6 +30,7 @@ A step is one commit with its test, small enough for Louis to review in about te
   by more than its `.razor` file: the component's `.razor.js`, the Sass partials and the tests' selectors. Search
   the whole repo for the old name, with Rider's `search_text`, before the change, and change every reader in the
   same step. A script that reads one gets a test that reads the script, as `SiteMock.razor.js` has.
+  A test is read too: `src/docs/catalogue/safety.md` names tests by class and method, so search it for the old name.
 - **The tests that will run against it.** *Which tests to run while you build*, below, says how to find them.
 - **The room the step needs.** Before a new type or a new member goes in, count the file's code lines against
   `FileSizeTests`' 200 (blank and comment lines don't count) and the folder's source files against
