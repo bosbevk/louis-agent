@@ -1,5 +1,13 @@
 [
   {
+    "Id": "FX444",
+    "Name": "FX444 · Commands are for your own chat",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-24",
+    "Detail": "A command such as /help or /skills is answered when you type it in your own chat with your agent. Anywhere else the words go to the agent like any other message."
+  },
+  {
     "Id": "F207",
     "Name": "F207 · See an agent's tools with /tools",
     "Status": "Done",

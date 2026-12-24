@@ -105,8 +105,8 @@ Closing the connection also cancels the reply. The API answers a command itself,
 `/help` (lists what you can type), `/tools` (the chat's tools, and which wait for your yes), `/skills`,
 `/skills <Name>`, `/approve <Name> <Hash>`, `/reject <Name>` or `/usage` (the session's tokens and cost, by purpose). A
 mistyped one, such as `/usgae`, is answered too, with the command it looks like, and that command isn't run. A lone word
-that is near no command, such as `/foo`, is answered with where they are listed. A visitor's chat has no commands, so
-there the same words go to the model as an ordinary message.
+that is near no command, such as `/foo`, is answered with where they are listed. Only the operator's own chat has commands, so
+in a visitor's chat, and in one an agent asked for, the same words go to the model as an ordinary message.
 
 ### The event stream
 

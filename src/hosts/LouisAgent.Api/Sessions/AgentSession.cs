@@ -73,7 +73,6 @@ internal sealed class AgentSession(
     /// The session's turn identity, a visitor's by the door's tag and held to the default when a visitor's or opened
     /// so, with an identity or none.
     /// </summary>
-    /// <remarks>Guard clauses (ADR 0051): an identity, a held session without one, then none.</remarks>
     private static TurnIdentity? WhoOf(TurnIdentity? who, UsageTags tags, bool heldToTheDefault)
     {
         bool visitor = tags.Service == OpenDoor.LedgerService;
@@ -118,9 +117,15 @@ internal sealed class AgentSession(
 
     /// <summary>
     /// Whether a site visitor opened it: the open door admitted it and tagged it as the door's. An operator's run
-    /// through the door goes untagged, so it isn't one. A visitor never gets the operator's commands.
+    /// through the door goes untagged, so it isn't one.
     /// </summary>
     public bool FromAVisitor => Tags.Service == OpenDoor.LedgerService;
+
+    /// <summary>
+    /// Whether this is the operator's own chat, the only one whose lines may be commands: never a visitor's, nor one an
+    /// agent asked for, which sits below another or names the turn it was asked from.
+    /// </summary>
+    public bool TakesCommands => !FromAVisitor && Depth == 0 && Tags.Parent is null;
 
     /// <summary>
     /// The format this session's events are written in, chosen when it opened and kept for its lifetime.
