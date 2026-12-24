@@ -75,12 +75,12 @@ Never without Louis's word, each time. His yes for one is not a yes for the next
 - **A push or a merge.** He merges, unless he says "merge" (rule 7). Every pull request merges only
   on green checks, one that changes only docs too, after its Docs tests pass locally; the admin's bypass is used
   only when he names it for that merge (his pick, 2026-12-21).
-- **A merge without its code review.** Louis, 2026-11-29: "this code review skill must run before each merge,
-  and the findings must be resolved, then merged". Once a pull request is pushed, a docs-only one too,
-  `/review-the-code` starts on that push by itself, once (Louis, 2026-12-02: "always after a push auto"); its
-  fixes get no second review. Each finding is fixed or has his word to leave it. The reviewer only reports,
-  and the thread that built the work fixes (Louis, 2026-11-29). A change that touches a boundary is reviewed by
-  `/review-a-boundary` too, on the same push, and its findings are resolved the same way (F42.1, 2026-12-03).
+- **A merge without its code review.** Louis, 2026-11-29: "this code review skill must run before each merge, and
+  the findings must be resolved, then merged". Once a pull request is pushed, a docs-only one too, `/review-the-code`
+  starts on that push by itself, once (Louis, 2026-12-02: "always after a push auto"); a security fix is reviewed
+  before its push instead (`/ship-it`). Fixes get no second review. Each finding is fixed or has his word to leave it.
+  The reviewer only reports; the thread that built the work fixes (Louis, 2026-11-29). `/review-a-boundary` runs
+  beside it when a change touches a boundary, its findings resolved the same way (F42.1, 2026-12-03).
 - **A run that spends real money.** A test call of the guide or an agent is the exception: Louis, 2026-11-09, "I have
   250$ of credit do not worry about spending". Run it, and report what it cost after. Still ask before anything much
   larger, such as a long eval series.

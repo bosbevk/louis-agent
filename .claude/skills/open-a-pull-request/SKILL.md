@@ -43,7 +43,7 @@ a heading. Leave out a section that has nothing to say, never write "n/a".
 4. **What was wrong.** A fix only: what was seen, and its proven cause.
 5. **Boundary.** Only when the change touches one: a tool's effect or arguments, a process, an image, a compose
    file or a mount, a host's settings or keys, an approval, a fetch. It says which, and that `/review-a-boundary`
-   runs on the same push as the code review (`/ship-it`).
+   runs on the same push as the code review; a security fix's reviews ran before the push (`/ship-it`).
 6. **What to look at closely.** The one or two places a review should slow down: a rule bent, a choice made on
    the way, a risk.
 7. **Tests.** Which were seen failing first and for what reason, then passing. The full suite after merging

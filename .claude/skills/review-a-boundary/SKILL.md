@@ -37,7 +37,7 @@ holes in the compose file around tools that were right. Seven stops come first.
    `git show <commit>` or `git diff origin/main...HEAD`, never from a summary. A commit already merged is reviewed
    as it was, its files read with `git show <commit>:<path>`: each finding is reported at that commit, then said to
    be still open on `origin/main`, after `git fetch origin main`, or closed, by the later commit or fix that closed it.
-   The local `main` can be far behind.
+   The local `main` can be far behind. A security fix is reviewed as a local commit, before its push (`/ship-it`).
 2. **Read the guards**: `src/docs/catalogue/safety.md` as it is at the commit reviewed, each guard and the test
    that holds it, and the ADRs they name (0004, 0138, 0140, 0141 most often). A page that gives each guard an id
    (`PR4`) is cited by id; one that gives none is cited by the guard's row name, never an id from another branch.

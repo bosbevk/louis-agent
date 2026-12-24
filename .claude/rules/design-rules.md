@@ -49,7 +49,7 @@ The design decisions every change keeps, one line each: the *why* is its ADR in 
   before its text. [ADR 0038](../../src/docs/adr/0038-the-browser-says-what-it-is.md), [0068](../../src/docs/adr/0068-every-fetch-obeys-robots-txt.md), [0067](../../src/docs/adr/0067-a-pages-own-data-before-its-text.md).
 - **A call waits for a person, bound to its answer** — the host's policy says run, ask or refuse, and core enforces it;
   an approval reaches only its exact call, recording runs nothing, a set goes on whole; a visitor approves nothing;
-  every host answers through the same engine operations. [ADR 0138](../../src/docs/adr/0138-a-call-waits-for-a-person-bound-to-its-answer.md).
+  every host answers through the same engine operations; a typed command counts only in the operator's own chat. [ADR 0138](../../src/docs/adr/0138-a-call-waits-for-a-person-bound-to-its-answer.md).
 - **A server is trusted by its pin and given a product's token** — a pin a person wrote (SHA-256 of the server's public
   key, one or more) is the only trust where set; the framework runs no OAuth, a product hands each marked server's token
   through `IServerTokens` on every request, https only, never kept; a 401 or 403 ends the call as not run, never sent

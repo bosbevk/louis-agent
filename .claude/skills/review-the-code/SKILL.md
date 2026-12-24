@@ -9,8 +9,8 @@ A code review reads a change as it is written, against the plan it answers to an
 says what is wrong, what is missing and what is good. Seven stops come first.
 
 1. **Don't ask whether: it runs.** Louis, 2026-12-02: "no you must do it always after a push auto". `/ship-it`
-   starts it on a pull request's push, once only ("only 1 review then merge"). On Opus 5.5 high, or Fable 5.2 medium
-   if he names it, the session's own review after `/model fable` (2026-11-29: "Opus 5.5 high or Fable 5.2 medium").
+   starts it on a pull request's push, once only ("only 1 review then merge"), and a security fix's on its local
+   commit, before the push. Opus 5.5 high, or Fable 5.2 medium if he names it, after `/model fable` (2026-11-29).
 2. **Check the pair, and say it.** Before a file is read, say the model and the effort this session is on, and bring
    them to the pair (*The model and the effort*). On any other pair there is no review, not even a first look. The
    review's first line names the model and the effort it ran on.
@@ -163,7 +163,7 @@ Louis, 2026-11-29: "this code review skill must run before each merge, and the f
 merged", and 2026-12-02, that it runs after every push without asking him. The rule is a hard stop in
 `src/docs/CLAUDE.md`, and `/ship-it` holds the push's review and the merge. Here is what resolved means.
 
-- The review is of the pull request's push, once. Its fixes are not reviewed again (stop 1): the thread that fixes
+- The review is of the push, or a security fix's commit, once. Its fixes aren't reviewed again (stop 1): who fixes
   them checks that a fix which changes a fact, such as a run re-recorded or a rule moved, takes the docs and the
   write-up saying it along.
 - A finding that blocks the merge is fixed by its builder and its test passes. A choice has its pick, taken
