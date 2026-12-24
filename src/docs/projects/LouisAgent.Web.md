@@ -61,18 +61,26 @@ page is the whole program, so there is one view, and a reload starts it all agai
 web view is different: the program carries on, and each time its page loads it opens a new view. A page the API's host
 draws first, before the browser has the app, is a view of its own too. So the chats and the keys, the API client, the
 currency, the door and the guide kept across layouts are made once for each view. So is the chat portal's handoff
-(`ChatHandoff`), which holds a draft until the chat takes it, and so are the showroom's two, which windows show which
-agent (`AgentWindows`) and whether the guide is talking (`GuideActivity`). .NET calls that *scoped*.
+(`ChatHandoff`), which holds a draft until the chat takes it, and so is the admin home's one ask for a refused key
+(`AdminAccess`). The showroom's two are as well, which windows show which agent (`AgentWindows`) and whether the guide
+is talking (`GuideActivity`). .NET calls that *scoped*.
 
-It is so for two reasons. A key typed in one view, a chat opened there or a draft nobody took must never reach another
-through the program's memory, since that view may be another person's. What the browser itself saved is read again by
-each view of that browser, so a reload still finds its chats. And the store of chats reads the browser's storage
-through the script runner, the part that runs the page's JavaScript, and in a web view each view has a script runner
-of its own. A store kept for the whole program couldn't take one, and .NET refuses to build it.
+It is so for two reasons. The first is that per view keeps things apart in the program's memory, so a draft nobody
+took, or a key that was only held there, is gone with its view. It keeps nothing apart that was saved. A saved key
+lies in the browser's storage, and every view that shares that storage reads it, so all of an app's views do. That is
+also how a reload still finds its chats. The second reason is that the store of chats reads that storage through the
+script runner, the part that runs the page's JavaScript, and in a web view each view has a script runner of its own. A
+store kept for the whole program couldn't take one, and .NET refuses to build it.
 
 What is the same for everyone, such as the words, the demos and the list of areas, is still made once for the whole
 program (*singleton*). A site that registers a part of its own follows the same line: nothing it makes once for the
-whole program may take one of these, and settings or a store of its own are registered per view.
+whole program may take one of these.
+
+A site may bring one of these parts itself, such as settings that draw a card's answer as a bubble too. It registers
+it with `AddScoped`, before `AddSiteAreas`, which then keeps the site's own. `AddSiteAreas` reads what the site
+registered before it, and a part that is there for the whole program, or made anew each time it is asked for, stops
+the site at start-up. The message names the part and how it was registered, and says to use `AddScoped`. A part under
+a key is left alone, since the framework never asks for one by a key.
 
 A web view is also why the library asks for no browser-only package. `Microsoft.AspNetCore.Components.WebAssembly` is
 the package a program running in a browser is built on, so neither this library, nor the web libraries beside it, nor
@@ -1585,7 +1593,7 @@ This section is for looking a file up, not for reading through. Each row is a fo
 | `Chats/` | The records (`Chat`, `Turn`, `Block`, `BlockKind`, `Attachment`), the stream's folding (`TurnStream`, `Delegation`, `WorkStatus`, `RolePhases`, `SubagentAnswer`) and `ChatRunner`. `Chats/Playing/`: `TurnPlayer`, a stream of events played into a turn, the same for every way a turn starts. `Chats/Approvals/`: `PendingApproval` with its `ApprovalState`, `ApprovalAnswer`, `DecisionSent` and `ChatApprovals`, a turn's requests for approval and the answers sent to them, and in `Skills/` `DraftedSkill` and `SkillAnswer`, the skills made and the decisions sent; the calls are `Api/Approvals/ApprovalApi`, the cards `Controls/Turns/Approvals/ApprovalCard` and `SkillCard`, its words `Text/Approvals/ApprovalText` on `ChatText`. `Chats/Asks/`: `ChatAsks` and `BudgetAskWatch`, a stopped chat's ask checked and going on. `Chats/Words/`: `ChatWords`, a new chat's title and an error in the app's words |
 | `Chats/Calls/` | `CardCall`, `OfferCall`, `Offered`, `OfferChoice`, `CardsLast`, `CallWords` (the answer an offer or a form carries): the tool calls the chat draws (F127.4.1); `Windows/`: `WatchedAsk`, an ask shown in its agent's window, and `WindowAsk`, the ask handed to that window with its chat's secret |
 | `Components/` | `CurrencySwitcher`, its C# in its `.razor.cs`. The turn's views, `TurnView`, `BlocksView` and `DelegationCard`, are controls in `Controls/Turns/`, `DrawnCard` is in `Controls/Graphs/` and `OfferCards` in `Controls/Questions/` |
-| `Components/Areas/` | `SiteAreasServices` (`AddSiteAreas`), `SiteAreasBuilder`, `SiteArea` and `SiteAreas`: how a site names its areas (F127.6) |
+| `Components/Areas/` | `SiteAreasServices` (`AddSiteAreas`), `SiteAreasBuilder`, `SiteArea` and `SiteAreas`: how a site names its areas (F127.6); `PerViewServices`, which registers a part one per view and refuses a site's own that isn't |
 | `Components/Areas/Themes/` | `SiteTheme`, a theme's id and name; `SiteStyle`, light or dark; `SiteLook`, the attributes, the remembered keys, the default style and the clock's attribute and hours both sides share; `StyleByClock`, what a site registers when its style follows the visitor's clock |
 | `Controls/Site/Looks/` | `LookSwitch`, the switch a visitor picks the look with, and its module `LookSwitch.razor.js`; `PageLook`, the look the module reads off the page (F151.3) |
 | `Controls/History/` | `Timeline` and `TimelineEntry`, entries newest first with their dates in a column of their own, ruled or close rows, an entry's title optional (FX191) |
@@ -1711,10 +1719,17 @@ every service once, which runs each factory. It still sees only what the areas r
 difference: a program-wide service that takes the script runner is fine on a website and refused in a web view.
 
 `BothHostsBuildTests`, in `Components/Areas/`, names every area this project has and builds both ways. It holds that two
-views share none of what remembers something, that a key, a chat's secret or a chat of one view is in no other, open
-beside it or opened after it ended, and that what is kept for the whole program is a named list, so whoever adds to it
-stops to ask whether two people may share it. Each of the four websites has a `SiteBuildsInBothHostsTests` in its own
-test project, which builds the areas that site really names.
+views share none of what remembers something, and that a key, a chat's secret or a chat one view holds in memory is in
+no other, open beside it or opened after it ended. It also holds that a key one view saved is read by another on the
+same storage. `SiteAreasTests`, beside it, registers each part that is one per view for the whole program first and
+holds that the site is refused by that part's name, and that a site's own settings, one per view, are kept. Each of
+the four websites has a `SiteBuildsInBothHostsTests` in its own test project, which builds the areas that site really
+names.
+
+What is kept for the whole program is a named list, so whoever adds to it stops to ask whether two people may share
+it. `WhatTheWholeProgramSharesTests`, in `Rules/`, holds it. It reads the C# of the web libraries, the packs' views
+and every site, and each line that registers a singleton must be on its list, by its file and its words. What a
+package registers inside its own call isn't in our source, so the test doesn't see it.
 
 A few tests keep the library fit to travel. `NoBrowserOnlyPackageTests`, in `Rules/`, reads every project of the shared
 web and the packs' views, and what each one restored, so the browser-only package can't come back by name or through

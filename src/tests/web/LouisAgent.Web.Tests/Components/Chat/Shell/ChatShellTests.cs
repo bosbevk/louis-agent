@@ -284,7 +284,7 @@ public class ChatShellTests
         Assert.That(cut.FindAll(".sidebar-settings .my-setting"), Has.Count.EqualTo(1));
     }
 
-    /// <summary>F151.3: a site that offers themes gets the switch in the settings, before its own.</summary>
+    /// <summary>A site that offers themes gets the switch in the settings, before its own.</summary>
     [Test]
     public void WithThemes_TheSwitch_StandsInTheSettings_BeforeTheSitesOwn()
     {
@@ -300,7 +300,7 @@ public class ChatShellTests
         Assert.That(inside.IndexOf("look-switch"), Is.GreaterThan(0).And.LessThan(inside.IndexOf("my-setting")));
     }
 
-    /// <summary>F151.3: a site that offers no theme gets no switch in its settings.</summary>
+    /// <summary>A site that offers no theme gets no switch in its settings.</summary>
     [Test]
     public void WithNoTheme_NoSwitchStandsInTheSettings()
     {
@@ -331,10 +331,14 @@ public class ChatShellTests
         ctx.JSInterop.Mode = JSRuntimeMode.Loose;
         var settings = new ChatSettings();
         api = FixtureApi.Client(settings, out asked, approvalsBusy: approvalsBusy);
-        ctx.Services.AddSingleton(settings);
-        ctx.Services.AddSingleton(new ChatStore(ctx.JSInterop.JSRuntime, settings));
-        ctx.Services.AddSingleton(api);
-        ctx.Services.AddSingleton(new CurrencyState(api, ctx.JSInterop.JSRuntime));
+        // Each part is one per view, as a site has it, and the context is one view, so it is the one made here.
+        var store = new ChatStore(ctx.JSInterop.JSRuntime, settings);
+        var client = api;
+        var currency = new CurrencyState(client, ctx.JSInterop.JSRuntime);
+        ctx.Services.AddScoped(_ => settings);
+        ctx.Services.AddScoped(_ => store);
+        ctx.Services.AddScoped(_ => client);
+        ctx.Services.AddScoped(_ => currency);
         ctx.Services.AddSingleton(new ChatText());
         return ctx;
     }

@@ -11,21 +11,24 @@ using Microsoft.Extensions.DependencyInjection;
 namespace LouisAgent.Web.Tests.Components.Areas.Focuses;
 
 /// <summary>
-/// F127.7: the guide's widget sends the page's focus with the page, the part of the site the visitor is in as the site
-/// names it, so the guide reads that part's rules; a site that names no focuses sends none.
+/// The guide's widget sends the page's focus with the page, the part of the site the visitor is in as the site names
+/// it, so the guide reads that part's rules; a site that names no focuses sends none.
 /// </summary>
 public class WidgetSendsTheFocusTests
 {
-    /// <summary>The bodies the widget sent, a message on a framework page, with or without the site's focuses.</summary>
+    /// <summary>
+    /// The bodies the widget sent, a message on a framework page, with or without the site's focuses.
+    /// </summary>
     private static List<string> SentOnAFrameworkPage(bool withFocuses)
     {
         using var ctx = new BunitContext();
         ctx.JSInterop.Mode = JSRuntimeMode.Loose;
         var settings = new ChatSettings();
         var api = FixtureApi.Client(settings, out var handler);
-        ctx.Services.AddSingleton(settings);
-        ctx.Services.AddSingleton(api);
-        ctx.Services.AddSingleton(new CurrencyState(api, ctx.JSInterop.JSRuntime));
+        var currency = new CurrencyState(api, ctx.JSInterop.JSRuntime);
+        ctx.Services.AddScoped(_ => settings);
+        ctx.Services.AddScoped(_ => api);
+        ctx.Services.AddScoped(_ => currency);
         ctx.Services.AddSingleton(new ChatText());
         if (withFocuses)
             ctx.Services.AddSiteAreas(areas => areas.Focuses(focuses => focuses.Default("selling")
@@ -49,7 +52,7 @@ public class WidgetSendsTheFocusTests
     public void OnAFrameworkPage_TheFocusGoes() =>
         Assert.That(SentOnAFrameworkPage(withFocuses: true).Single(), Does.Contain("\"focus\":\"framework\""));
 
-    /// <summary>A site that names no focuses sends none, so its wire is as it was.</summary>
+    /// <summary>A site that names no focuses sends none.</summary>
     [Test]
     public void WithoutFocuses_NoneGoes() =>
         Assert.That(SentOnAFrameworkPage(withFocuses: false).Single(), Does.Not.Contain("\"focus\""));

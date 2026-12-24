@@ -29,7 +29,7 @@ A test can pass on a page that looks wrong, so a change a visitor sees is looked
 | The starter | `dotnet run --project demos/starter/hosts/LouisAgent.Starter.Api --launch-profile starter` | `http://127.0.0.1:5101` |
 
 Start it in the background, with stop 4's two settings before the command, and wait for its `Now listening` line.
-With Docker paused, or to see words arrive one by one, [tests.md](tests.md#a-release-build-without-docker) says how.
+With Docker paused, or to see words arrive one by one, [release-build.md](release-build.md) says how.
 
 ## What to look for
 

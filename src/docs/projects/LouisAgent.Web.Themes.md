@@ -48,7 +48,9 @@ A site outside this repository takes the themes as a package, `LouisAgent.Web.Th
 `LouisAgent.Web` with it. The package carries the sheets, which the site's build unpacks into
 `obj/framework-sass/`, and the drawings, which are served at the same `_content/LouisAgent.Web.Themes/` address
 as here. So the site names `obj/framework-sass` in the include paths of its `sasscompiler.json`, forwards the sheets
-it wants from its own `app.scss`, and names the theme among its areas. A test in
+it wants from its own `app.scss`, and names the theme among its areas. A site that takes a theme also adds
+`@forward "web/settings/fonts";` to its `Styles/app.scss`: every theme names Geist and Geist Mono, and that sheet is
+what declares them. It expects the CSS at `wwwroot/css/app.css`. A test in
 `LouisAgent.Packages.IntegrationTests` builds such a site with all six sheets, and fails if the package lacks a
 drawing they name.
 

@@ -17,15 +17,12 @@ public class SitesCarryTheirLayoutTests
     /// <summary>The folder those addresses are served from.</summary>
     private static readonly string Served = Path.Combine(TestPaths.RepoRoot, "src/web/LouisAgent.Web/wwwroot");
 
-    /// <summary>The Sass of the framework's web and of the themes.</summary>
-    private static readonly string[] FrameworkStyles =
-    [
-        Path.Combine(TestPaths.RepoRoot, "src/web/LouisAgent.Web"),
-        Path.Combine(TestPaths.RepoRoot, "src/web/LouisAgent.Web.Themes")
-    ];
+    /// <summary>The sheet that declares the carried fonts.</summary>
+    private static readonly string FontSheet =
+        Path.Combine(TestPaths.RepoRoot, "src/web/LouisAgent.Web/Styles/web/settings/_fonts.scss");
 
-    /// <summary>The attributes by which a page links or lists a file, each up to its value.</summary>
-    private static readonly string[] Linking = ["href=\"", "src=\""];
+    /// <summary>Folders that hold what a build or another maker wrote.</summary>
+    private static readonly string[] NotOurs = ["/obj/", "/bin/", "/node_modules/", "/wwwroot/lib/"];
 
     /// <summary>
     /// The one thing a page may still fetch from another server: the code-review app's two terminal fonts.
@@ -94,9 +91,8 @@ public class SitesCarryTheirLayoutTests
     public void EverySite_TakesTheSheet_ThatNamesEveryCarriedFont()
     {
         var sites = FrameworkWebSites.Folders();
-        string path = Path.Combine(FrameworkStyles[0], "Styles/web/settings/_fonts.scss");
-        Assert.That(File.Exists(path), Is.True, "the sheet is there");
-        string sheet = File.ReadAllText(path);
+        Assert.That(File.Exists(FontSheet), Is.True, "the sheet is there");
+        string sheet = File.ReadAllText(FontSheet);
         var named = sheet.Split("@include -face(").Skip(1).Select(rest => $"fonts/{rest.Split('"')[3]}.woff2");
         var lying = CarriedFonts.Select(file => file[..file.LastIndexOf('/')]).Distinct()
             .SelectMany(folder => Directory.EnumerateFiles(Path.Combine(Served, folder), "*.woff2"))
@@ -116,29 +112,43 @@ public class SitesCarryTheirLayoutTests
         });
     }
 
-    /// <summary>No Sass of the framework's web, the themes or a site fetches from another server.</summary>
-    [Test]
-    public void NoStyles_FetchFromElsewhere()
+    /// <summary>
+    /// No component, script or Sass of a site, a web library or a pack's web view fetches from another server.
+    /// </summary>
+    [TestCase("*.razor")]
+    [TestCase("*.js")]
+    [TestCase("*.scss")]
+    public void NoSourceOfOurs_FetchesFromElsewhere(string kind)
     {
-        var folders = FrameworkStyles.Concat(FrameworkWebSites.Folders()).ToList();
-        var sheets = folders
-            .Select(folder => (Folder: folder, Files: ReadSheets(folder).ToList()))
-            .ToList();
-        var elsewhere = sheets
-            .SelectMany(of => of.Files)
-            .SelectMany(file => ReadStyleAddresses(File.ReadAllText(file))
-                .Where(IsElsewhere)
-                .Select(address => $"{Path.GetFileName(file)}: {address}"));
+        var files = ReadProjects().SelectMany(project => ReadSources(project, kind)).ToList();
+        var elsewhere = files.SelectMany(file => ReadFetched(file)
+            .Where(IsElsewhere)
+            .Select(address => $"{Path.GetRelativePath(TestPaths.RepoRoot, file).Replace('\\', '/')}: {address}"));
 
         Assert.Multiple(() =>
         {
-            Assert.That(sheets.Where(of => of.Files.Count == 0).Select(of => of.Folder), Is.Empty,
-                "each folder's Sass was read");
+            Assert.That(files, Is.Not.Empty, $"no {kind} file was read");
             Assert.That(elsewhere, Is.Empty);
         });
     }
 
+    /// <summary>A carried file has a case that holds it, so none is added unchecked.</summary>
+    [Test]
+    public void EveryCarriedFile_IsHeldByACase()
+    {
+        var carried = new[] { "lib", "fonts" }
+            .SelectMany(folder => Directory.EnumerateFiles(Path.Combine(Served, folder), "*",
+                SearchOption.AllDirectories))
+            .Select(file => Path.GetRelativePath(Served, file).Replace('\\', '/'))
+            .Where(file => !file.StartsWith("fonts/showroom/", StringComparison.Ordinal));
+        var held = ReadCases(nameof(ACarriedFile_HasItsFingerprint))
+            .Concat(ReadCases(nameof(ACarriedLicence_IsThere)));
+
+        Assert.That(carried, Is.EquivalentTo(held));
+    }
+
     /// <summary>A carried file is its maker's, byte for byte.</summary>
+    // From Bootstrap's hugo.yml (v5.3.3) and cdnjs's SRI (highlight.js); the fonts' are ours, as Google served them.
     [TestCase("lib/bootstrap/bootstrap.min.css",
         "sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH")]
     [TestCase("lib/bootstrap/bootstrap.bundle.min.js",
@@ -196,20 +206,63 @@ public class SitesCarryTheirLayoutTests
                 .Select(address => (Path.GetFileName(site.Folder), address)))
     ];
 
-    /// <summary>Every address a page links or lists.</summary>
+    /// <summary>Every address a page links, lists or names in a style.</summary>
     private static IEnumerable<string> ReadLinked(string page) =>
-        Linking.SelectMany(attribute => page.Split(attribute).Skip(1).Select(rest => rest.Split('"')[0]));
+        ReadQuoted(page, "href=", "src=").Concat(ReadStyleAddresses(page));
 
-    /// <summary>A project's Sass, what a build wrote left out.</summary>
-    private static IEnumerable<string> ReadSheets(string project) =>
-        Directory.EnumerateFiles(project, "*.scss", SearchOption.AllDirectories)
-            .Where(file => !file.Replace('\\', '/').Contains("/obj/") && !file.Replace('\\', '/').Contains("/bin/"));
+    /// <summary>The sites, the web libraries and the packs' web views.</summary>
+    private static IEnumerable<string> ReadProjects() =>
+        new[] { "src/web", "packs/web" }
+            .SelectMany(folder => Directory.EnumerateDirectories(Path.Combine(TestPaths.RepoRoot, folder)))
+            .Concat(FrameworkWebSites.Folders());
+
+    /// <summary>A project's own files of one kind, what a build wrote and what is carried left out.</summary>
+    private static IEnumerable<string> ReadSources(string project, string kind) =>
+        Directory.EnumerateFiles(project, kind, SearchOption.AllDirectories)
+            .Where(file => !NotOurs.Any(folder => file.Replace('\\', '/').Contains(folder, StringComparison.Ordinal)));
+
+    /// <summary>Every address a source file fetches by itself, read as its kind writes one.</summary>
+    private static IEnumerable<string> ReadFetched(string file)
+    {
+        string text = File.ReadAllText(file);
+        return Path.GetExtension(file) switch
+        {
+            ".razor" => ReadMarkupAddresses(text),
+            ".js" => ReadQuoted(text, "from", "import", "import(", "fetch("),
+            _ => ReadStyleAddresses(text)
+        };
+    }
+
+    /// <summary>
+    /// What markup loads by itself: a <c>src</c>, a <c>link</c>'s <c>href</c> and a style's address. An ordinary link
+    /// waits for a click, so it is no fetch.
+    /// </summary>
+    private static IEnumerable<string> ReadMarkupAddresses(string markup) =>
+        ReadQuoted(markup, "src=", "Src=")
+            .Concat(markup.Split("<link").Skip(1)
+                .Where(rest => rest.Length > 0 && char.IsWhiteSpace(rest[0]))
+                .SelectMany(rest => ReadQuoted(rest.Split('>')[0], "href=")))
+            .Concat(ReadStyleAddresses(markup));
+
+    /// <summary>The quoted text that follows any of the markers, in whichever quote it is written.</summary>
+    private static IEnumerable<string> ReadQuoted(string text, params string[] markers) =>
+        markers.SelectMany(marker => text.Split(marker).Skip(1))
+            .Select(rest => rest.TrimStart())
+            .Where(rest => rest.Length > 0 && rest[0] is '"' or '\'' or '`')
+            .Select(rest => rest[1..].Split(rest[0])[0]);
 
     /// <summary>Every address a stylesheet fetches, by <c>url(</c> or by <c>@import</c>.</summary>
     private static IEnumerable<string> ReadStyleAddresses(string sheet) =>
         sheet.Split("url(").Skip(1).Select(rest => rest.Split(')')[0])
             .Concat(sheet.Split("@import ").Skip(1).Select(rest => rest.Split(';')[0]))
             .Select(address => address.Trim().Trim('"', '\''));
+
+    /// <summary>The files a test's cases name.</summary>
+    private static IEnumerable<string> ReadCases(string test) =>
+        typeof(SitesCarryTheirLayoutTests).GetMethod(test)!
+            .GetCustomAttributes(typeof(TestCaseAttribute), false)
+            .Cast<TestCaseAttribute>()
+            .Select(testCase => (string)testCase.Arguments[0]!);
 
     /// <summary>An address with a server of its own is another's.</summary>
     private static bool IsElsewhere(string address) =>

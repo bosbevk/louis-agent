@@ -40,7 +40,7 @@ public sealed class SiteAreasBuilder
 
     /// <summary>The chat portal: the address a screen hands a draft to, its chat page's.</summary>
     public SiteAreasBuilder Chat(string handoff = "chat") =>
-        Add(new SiteArea("chat", services => services.TryAddScoped(_ => new ChatHandoff(handoff)), []));
+        Add(new SiteArea("chat", services => services.TryAddPerView(_ => new ChatHandoff(handoff)), []));
 
     /// <summary>
     /// The admin's frame: the admin pages drawn inside <paramref name="layout"/>, which the admin's areas (the
@@ -51,7 +51,7 @@ public sealed class SiteAreasBuilder
         if (Named("admin")) return this;
         _adminLayout = layout;
         // The home's one ask for a refused key, which every area's card reports to.
-        return Add(new SiteArea("admin", services => services.TryAddScoped<AdminAccess>(), FrameworkPages.Assemblies));
+        return Add(new SiteArea("admin", services => services.TryAddPerView<AdminAccess>(), FrameworkPages.Assemblies));
     }
 
     /// <summary>
@@ -90,8 +90,8 @@ public sealed class SiteAreasBuilder
         {
             services.TryAddSingleton(demos);
             // Each view knows only its own windows, and whether its own guide is talking.
-            services.TryAddScoped<AgentWindows>();
-            services.TryAddScoped<GuideActivity>();
+            services.TryAddPerView<AgentWindows>();
+            services.TryAddPerView<GuideActivity>();
         }, []));
 
     /// <summary>

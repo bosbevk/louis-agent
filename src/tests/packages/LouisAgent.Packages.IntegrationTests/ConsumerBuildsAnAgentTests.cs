@@ -36,6 +36,9 @@ public class ConsumerBuildsAnAgentTests
     /// </summary>
     private const string McpAspNetCoreVersion = "2.4.1";
 
+    /// <summary>The folder the framework's web serves its own files from.</summary>
+    private static readonly string Served = Path.Combine(TestPaths.RepoRoot, "src/web/LouisAgent.Web/wwwroot");
+
     /// <summary>
     /// The 36 pack; a package's framework dependency names the version of the project it referenced, as "this one or
     /// higher"; and a project outside restores the packages from the folder and runs an agent that answers.
@@ -125,18 +128,68 @@ public class ConsumerBuildsAnAgentTests
     }
 
     /// <summary>
-    /// A site outside compiles the framework's own Sass from the package, as a product's styles do: the package unpacks
-    /// it into the site's <c>obj/framework-sass/</c>, which the site names as its include path.
+    /// A site outside compiles the framework's own Sass from the package, as a product's styles do, and the sheet of
+    /// the fonts names every font the framework carries for all sites.
     /// </summary>
     [Test]
     public void ASiteOutside_CompilesTheFrameworksSass_FromThePackage()
     {
-        string site = WriteStyledSite("site", "LouisAgent.Web", "@forward \"web/settings/colours\";\n");
+        string site = WriteStyledSite("site", "LouisAgent.Web",
+            "@forward \"web/settings/colours\";\n@forward \"web/settings/fonts\";\n");
 
         RunDotnet(site, "build");
 
-        Assert.That(File.Exists(Path.Combine(site, "wwwroot", "css", "app.css")), Is.True,
-            "the site's styles compiled");
+        // The showroom's faces come with a sheet of their own.
+        var fonts = ListCarriedFiles("fonts")
+            .Where(file => file.EndsWith(".woff2", StringComparison.Ordinal) && !file.Contains("/showroom/"))
+            .ToList();
+        string css = File.ReadAllText(Path.Combine(site, "wwwroot", "css", "app.css"));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(fonts, Is.Not.Empty, "the carried fonts were found");
+            Assert.That(fonts.Where(font => !css.Contains($"_content/LouisAgent.Web/{font}")), Is.Empty,
+                "the compiled sheet names each");
+        });
+    }
+
+    /// <summary>
+    /// The framework web's package holds every script, style and font it carries from others, their licences too, byte
+    /// for byte as they are here.
+    /// </summary>
+    [Test]
+    public void TheWebsPackage_HoldsEveryCarriedFile_ByteForByte()
+    {
+        var libraries = ListCarriedFiles("lib");
+        var fonts = ListCarriedFiles("fonts");
+        using var archive = ZipFile.OpenRead(Path.Combine(Feed, $"LouisAgent.Web.{PackedVersion}.nupkg"));
+        var missing = libraries.Concat(fonts).Where(file => !IsPackedAsItIs(archive, file));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(libraries, Is.Not.Empty, "the carried libraries were found");
+            Assert.That(fonts, Is.Not.Empty, "the carried fonts were found");
+            Assert.That(missing, Is.Empty, "the package holds each as it is here");
+        });
+    }
+
+    /// <summary>The files under one folder the framework's web serves, each by its path there.</summary>
+    private static List<string> ListCarriedFiles(string folder) =>
+    [
+        .. Directory.EnumerateFiles(Path.Combine(Served, folder), "*", SearchOption.AllDirectories)
+            .Select(file => Path.GetRelativePath(Served, file).Replace('\\', '/'))
+    ];
+
+    /// <summary>Whether the package holds a served file with the same bytes as the source's.</summary>
+    private static bool IsPackedAsItIs(ZipArchive archive, string file)
+    {
+        var entry = archive.GetEntry($"staticwebassets/{file}");
+        if (entry is null) return false;
+
+        using var packed = entry.Open();
+        using var bytes = new MemoryStream();
+        packed.CopyTo(bytes);
+        return bytes.ToArray().AsSpan().SequenceEqual(File.ReadAllBytes(Path.Combine(Served, file)));
     }
 
     /// <summary>

@@ -10,7 +10,7 @@
     <IsPackable>true</IsPackable>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <!-- A library has no page to watch, as the accounts library says (CL58). -->
+    <!-- A library has no page to watch. -->
     <SassCompilerEnableWatcher>false</SassCompilerEnableWatcher>
   </PropertyGroup>
 
@@ -19,9 +19,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Louis's pick A of three: the build compiles Styles/app.scss, the framework's names and every theme's
-         sheets, to obj/css/app.css, so the tests hold each theme to the names. No site loads that file, and it is
-         not served, being outside wwwroot. -->
+    <!-- The build compiles Styles/app.scss, the framework's names and every theme's sheets, to obj/css/app.css, so
+         the tests hold each theme to the names. No site loads that file, and it is not served, being outside
+         wwwroot. -->
     <PackageReference Include="AspNetCore.SassCompiler" Version="1.107.1" PrivateAssets="all" ExcludeAssets="runtime;compile" />
   </ItemGroup>
 
@@ -30,7 +30,7 @@
     <ProjectReference Include="..\LouisAgent.Web\LouisAgent.Web.csproj" />
 
     <!-- The Sass compiler's settings are read at build time only; published, the libraries' copies would land on one
-         path and dotnet publish refuses (FX62). -->
+         path and dotnet publish refuses. -->
     <Content Update="sasscompiler.json" CopyToOutputDirectory="Never" CopyToPublishDirectory="Never" Pack="false" />
 
     <!-- This project's design doc, shown under docs/ in the IDE's solution explorer; nothing is built or copied. -->

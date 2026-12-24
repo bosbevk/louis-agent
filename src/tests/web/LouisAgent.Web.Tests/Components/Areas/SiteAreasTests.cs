@@ -1,5 +1,6 @@
 using LouisAgent.Api.Contracts.Site;
 using LouisAgent.Web.Api;
+using LouisAgent.Web.Components.Admin;
 using LouisAgent.Web.Components.Areas;
 using LouisAgent.Web.Components.Areas.Themes;
 using LouisAgent.Web.Components.Chat.Shell;
@@ -87,6 +88,68 @@ public class SiteAreasTests
         var registered = Named(_ => { }).Where(service => service.ServiceType == remembers);
 
         Assert.That(registered.Select(service => service.Lifetime), Is.EqualTo(new[] { ServiceLifetime.Scoped }));
+    }
+
+    /// <summary>The areas that keep something of a person: the chat portal, the admin and the showroom.</summary>
+    private static void NameAreasThatRemember(SiteAreasBuilder areas) =>
+        areas.Chat().Admin(typeof(AdminLayout)).Showroom(new ShowroomDemos([]));
+
+    /// <summary>
+    /// A site that registers a part that keeps something of a person as one for the whole program, or as a new one
+    /// for each ask, is refused at start-up, told which part, how it registered it and what to write instead.
+    /// </summary>
+    [TestCase(typeof(ChatSettings), ServiceLifetime.Singleton)]
+    [TestCase(typeof(ChatStore), ServiceLifetime.Singleton)]
+    [TestCase(typeof(AgentApi), ServiceLifetime.Singleton)]
+    [TestCase(typeof(CurrencyState), ServiceLifetime.Singleton)]
+    [TestCase(typeof(GuideDoor), ServiceLifetime.Singleton)]
+    [TestCase(typeof(GuideKeeper), ServiceLifetime.Singleton)]
+    [TestCase(typeof(ChatHandoff), ServiceLifetime.Singleton)]
+    [TestCase(typeof(AdminAccess), ServiceLifetime.Singleton)]
+    [TestCase(typeof(AgentWindows), ServiceLifetime.Singleton)]
+    [TestCase(typeof(GuideActivity), ServiceLifetime.Singleton)]
+    [TestCase(typeof(ChatSettings), ServiceLifetime.Transient)]
+    public void APartNotKeptPerView_IsRefused_ByItsName(Type part, ServiceLifetime lifetime)
+    {
+        IServiceCollection services = new ServiceCollection();
+        services.Add(ServiceDescriptor.Describe(part, part, lifetime));
+
+        Assert.That(() => services.AddSiteAreas(NameAreasThatRemember), Throws.InvalidOperationException
+            .With.Message.Contains($"registers {part.Name} as {lifetime},")
+            .And.Message.Contains("Register it with AddScoped, before AddSiteAreas."));
+    }
+
+    /// <summary>A site's own settings, registered one per view, are kept, and two views get two.</summary>
+    [Test]
+    public void ASitesOwnSettings_OnePerView_AreKept()
+    {
+        var services = new ServiceCollection();
+        services.AddScoped(_ => new ChatSettings { ShowCardAnswers = true });
+        services.AddSiteAreas(_ => { });
+        using var site = services.BuildServiceProvider();
+        using var view = site.CreateScope();
+        using var another = site.CreateScope();
+
+        var mine = view.ServiceProvider.GetRequiredService<ChatSettings>();
+        var theirs = another.ServiceProvider.GetRequiredService<ChatSettings>();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(mine.ShowCardAnswers && theirs.ShowCardAnswers, Is.True, "the site's own");
+            Assert.That(theirs, Is.Not.SameAs(mine), "one for each view");
+        });
+    }
+
+    /// <summary>
+    /// A part registered under a key is the site's own business, since nothing of the framework's asks for it.
+    /// </summary>
+    [Test]
+    public void APartUnderAKey_IsNotRefused()
+    {
+        var services = new ServiceCollection();
+        services.AddKeyedSingleton<ChatSettings>("mine");
+
+        Assert.That(() => services.AddSiteAreas(_ => { }), Throws.Nothing);
     }
 
     /// <summary>Each area the framework's web names registers its services, its frame and its pages.</summary>

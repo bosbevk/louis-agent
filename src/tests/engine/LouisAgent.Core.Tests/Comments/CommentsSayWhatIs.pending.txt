@@ -10,7 +10,6 @@ demos/louis-agent/hosts/LouisAgent.Orchestrator/Triage/DecisionRecord.cs
 demos/louis-agent/hosts/LouisAgent.Orchestrator/Triage/OrchestratorSkills.cs
 demos/louis-agent/hosts/LouisAgent.Orchestrator/Triage/Stopping.cs
 demos/louis-agent/identity/LouisAgent.Identities.Triage/TriageIdentity.cs
-demos/louis-agent/tests/LouisAgent.CodeReview.Tests/Pages/ChatPageTests.cs
 demos/louis-agent/tests/LouisAgent.CodeReview.Tests/Pages/IndexLookTests.cs
 demos/louis-agent/tests/LouisAgent.CodeReview.Tests/Pages/SiteRoutesTests.cs
 demos/louis-agent/tests/LouisAgent.CodeReview.Tests/Styles/SettingsStyleTests.cs
@@ -33,7 +32,6 @@ demos/louis-agent/web/LouisAgent.CodeReview/Program.cs
 demos/louis-agent/web/LouisAgent.CodeReview/RetroTheme.cs
 demos/starter/tests/LouisAgent.Starter.Tests/IndexLookTests.cs
 demos/starter/tests/LouisAgent.Starter.Tests/StarterLandingTests.cs
-demos/starter/tests/LouisAgent.Starter.Tests/StarterSiteTests.cs
 demos/starter/web/LouisAgent.Starter/Program.cs
 demos/starter/web/LouisAgent.Starter/WebsiteAreas.cs
 packs/tests/LouisAgent.Packs.Files.Tests/Documents/DocumentFiles.cs
@@ -618,7 +616,6 @@ src/tests/site/LouisAgent.Site.Tests/Resumes/ResumePrivacyTests.cs
 src/tests/site/LouisAgent.Site.Tests/Resumes/ResumeReaderTests.cs
 src/tests/site/LouisAgent.Site.Tests/Resumes/ResumeSourceTests.cs
 src/tests/site/LouisAgent.Site.Tests/Showroom/ShowroomAreaTests.cs
-src/tests/site/LouisAgent.Site.Tests/Showroom/ShowroomFacesTests.cs
 src/tests/site/LouisAgent.Site.Tests/Showroom/ShowroomPagesTests.cs
 src/tests/site/LouisAgent.Site.Tests/Showroom/ShowroomRecordingsTests.cs
 src/tests/site/LouisAgent.Site.Tests/Styles/StylesheetTests.cs
@@ -785,7 +782,6 @@ src/tests/web/LouisAgent.Web.Tests/Components/Admin/Overview/OverviewCardTests.c
 src/tests/web/LouisAgent.Web.Tests/Components/Admin/Reset/SessionResetTests.cs
 src/tests/web/LouisAgent.Web.Tests/Components/Areas/AdminAreasTests.cs
 src/tests/web/LouisAgent.Web.Tests/Components/Areas/Focuses/SiteFocusesBuilderTests.cs
-src/tests/web/LouisAgent.Web.Tests/Components/Areas/Focuses/WidgetSendsTheFocusTests.cs
 src/tests/web/LouisAgent.Web.Tests/Components/Areas/Overview/OverviewCountsTests.cs
 src/tests/web/LouisAgent.Web.Tests/Components/Areas/PacksAreaTests.cs
 src/tests/web/LouisAgent.Web.Tests/Components/Areas/Themes/SiteStyleTests.cs
@@ -793,7 +789,6 @@ src/tests/web/LouisAgent.Web.Tests/Components/Areas/Themes/SiteThemeTests.cs
 src/tests/web/LouisAgent.Web.Tests/Components/Chat/CardAnswerBubbleTests.cs
 src/tests/web/LouisAgent.Web.Tests/Components/Chat/Header/ProfileMenuTests.cs
 src/tests/web/LouisAgent.Web.Tests/Components/Chat/MessageListTests.cs
-src/tests/web/LouisAgent.Web.Tests/Components/Chat/Shell/ChatShellTests.cs
 src/tests/web/LouisAgent.Web.Tests/Components/Editing/Inline/PartChangesTests.cs
 src/tests/web/LouisAgent.Web.Tests/Components/Editing/ListEditsTests.cs
 src/tests/web/LouisAgent.Web.Tests/Components/Imports/ImportFormTests.cs
@@ -901,7 +896,6 @@ src/tests/web/LouisAgent.Web.Tests/Controls/Widget/Door/OpenAgentButtonTests.cs
 src/tests/web/LouisAgent.Web.Tests/Controls/Widget/GuideButtonTests.cs
 src/tests/web/LouisAgent.Web.Tests/Controls/Widget/GuidePlacesTests.cs
 src/tests/web/LouisAgent.Web.Tests/Controls/Widget/Layouts/ChatWidgetDockedTests.cs
-src/tests/web/LouisAgent.Web.Tests/Controls/Widget/Layouts/ChatWidgetInPlaceTests.cs
 src/tests/web/LouisAgent.Web.Tests/Controls/Widget/Layouts/WidgetLookTests.cs
 src/tests/web/LouisAgent.Web.Tests/Controls/Widget/Orb/OrbTests.cs
 src/tests/web/LouisAgent.Web.Tests/Controls/Widget/Orb/States/MarkStatesTests.cs
@@ -1358,7 +1352,6 @@ src/web/LouisAgent.Web/Controls/Widget/Orb/States/MarkSteps.cs
 src/web/LouisAgent.Web/Controls/Widget/Pieces/PieceTags.cs
 src/web/LouisAgent.Web/Controls/Widget/WidgetLayout.cs
 src/web/LouisAgent.Web/Controls/Widget/WindowButtons.razor.cs
-src/web/LouisAgent.Web/Messages/WebErrorMessage.cs
 src/web/LouisAgent.Web/Pages/Admin/AdminHome.razor.cs
 src/web/LouisAgent.Web/Pages/Admin/Overview.razor.cs
 src/web/LouisAgent.Web/Pages/Admin/Packs.razor.cs

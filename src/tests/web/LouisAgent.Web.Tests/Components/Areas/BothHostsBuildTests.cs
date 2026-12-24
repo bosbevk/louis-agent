@@ -1,25 +1,20 @@
-using LouisAgent.Abstractions.Sites;
-using LouisAgent.Api.Contracts.Site;
 using LouisAgent.Web.Components.Areas;
-using LouisAgent.Web.Components.Areas.Overview;
-using LouisAgent.Web.Components.Areas.Themes;
 using LouisAgent.Web.Components.Chat.Shell;
-using LouisAgent.Web.Components.Frames;
-using LouisAgent.Web.Components.Packs;
 using LouisAgent.Web.Controls.Site.Showroom;
 using LouisAgent.Web.Controls.Widget.Bar;
 using LouisAgent.Web.Controls.Widget.Bar.Opening;
 using LouisAgent.Web.Controls.Widget.Door;
 using LouisAgent.Web.Storage;
 using LouisAgent.Web.Testing.Sites;
-using LouisAgent.Web.Text;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.JSInterop;
 
 namespace LouisAgent.Web.Tests.Components.Areas;
 
 /// <summary>
 /// A site that names every area of the framework's own runs as a website and in an app's web view, and in both each
-/// view remembers for itself: its chats, its keys, its guide and its windows are never another view's.
+/// view holds its own chats, keys, guide and windows in the program's memory. What was saved in the browser's storage
+/// is read by every view that shares it.
 /// </summary>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0084-every-site-is-built-on-the-frameworks-web.md">ADR 0084: every site is built on the framework's web</seealso>
 public class BothHostsBuildTests
@@ -78,8 +73,8 @@ public class BothHostsBuildTests
     }
 
     /// <summary>
-    /// The keys, a visitor's secret and the chat of one view are in no other, whether that one is open beside it or
-    /// opened after it ended.
+    /// The keys, a visitor's secret and the chat one view holds in memory are in no other, whether that one is open
+    /// beside it or opened after it ended.
     /// </summary>
     [Test]
     public void WhatOneViewKeeps_IsInNoOther([Values] Host host)
@@ -105,23 +100,44 @@ public class BothHostsBuildTests
         });
     }
 
-    /// <summary>
-    /// What the areas keep for the whole program is this list and nothing more, so whoever adds to it asks first
-    /// whether two people may share it.
-    /// </summary>
+    /// <summary>A key one view saves is another's once it reads the storage they share.</summary>
     [Test]
-    public void WhatIsKeptForTheWholeProgram_IsThisList()
+    public async Task ASavedKey_IsReadByEveryView_ThatSharesTheStorage()
     {
         var services = new ServiceCollection().AddSiteAreas(NameAll);
+        services.AddSingleton<IJSRuntime>(new SharedStorage());
+        using var site = services.BuildServiceProvider();
+        using var first = site.CreateScope();
+        using var second = site.CreateScope();
 
-        Assert.That(services.Where(service => service.Lifetime == ServiceLifetime.Singleton)
-                .Select(service => service.ServiceType),
-            Is.EquivalentTo(new[]
-            {
-                typeof(ChatText), typeof(PackViews), typeof(OverviewCounts), typeof(ShowroomDemos),
-                typeof(AgentSuggestions), typeof(BarOpening), typeof(StyleByClock), typeof(SiteFocuses),
-                typeof(SiteFrames), typeof(SiteAreas), typeof(SitePageAssemblies)
-            }));
+        await first.ServiceProvider.GetRequiredService<ChatStore>().SaveApiKeyAsync("my-key");
+        await second.ServiceProvider.GetRequiredService<ChatStore>().LoadAsync();
+
+        Assert.That(second.ServiceProvider.GetRequiredService<ChatSettings>().ApiKey, Is.EqualTo("my-key"));
+    }
+
+    /// <summary>One browser's storage, which every view reads and writes.</summary>
+    private sealed class SharedStorage : IJSRuntime
+    {
+        private readonly Dictionary<string, string> _saved = [];
+
+        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args) =>
+            Answer<TValue>(_saved, identifier, args);
+
+        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, CancellationToken cancellationToken,
+            object?[]? args) => Answer<TValue>(_saved, identifier, args);
+    }
+
+    /// <summary>
+    /// Keeps what is set and hands back what was kept, or nothing. It is the test's, not the browser's, so a call to
+    /// it is no call into the browser.
+    /// </summary>
+    private static ValueTask<TValue> Answer<TValue>(Dictionary<string, string> saved, string identifier,
+        object?[]? args)
+    {
+        if (identifier == "localStorage.setItem") saved[(string)args![0]!] = (string)args[1]!;
+        object? read = identifier == "localStorage.getItem" ? saved.GetValueOrDefault((string)args![0]!) : null;
+        return ValueTask.FromResult((TValue)read!);
     }
 
     /// <summary>What a view holds of the person who uses it.</summary>

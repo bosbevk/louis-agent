@@ -29,10 +29,12 @@ public class StarterSiteTests
         ctx.JSInterop.Mode = JSRuntimeMode.Loose;
         var settings = new ChatSettings();
         var api = FixtureApi.Client(settings);
-        ctx.Services.AddSingleton(settings);
-        ctx.Services.AddSingleton(new ChatStore(ctx.JSInterop.JSRuntime, settings));
-        ctx.Services.AddSingleton(api);
-        ctx.Services.AddSingleton(new CurrencyState(api, ctx.JSInterop.JSRuntime));
+        var store = new ChatStore(ctx.JSInterop.JSRuntime, settings);
+        var currency = new CurrencyState(api, ctx.JSInterop.JSRuntime);
+        ctx.Services.AddScoped(_ => settings);
+        ctx.Services.AddScoped(_ => store);
+        ctx.Services.AddScoped(_ => api);
+        ctx.Services.AddScoped(_ => currency);
         ctx.Services.AddSiteAreas(WebsiteAreas.Name);
         return ctx;
     }
@@ -57,7 +59,7 @@ public class StarterSiteTests
 
     /// <summary>
     /// A screen's address opens the framework's page, in this site's admin frame, through its router: the areas the
-    /// program names (F127.6), and no eval studio in the admin's sidebar since its old evals were deleted (F126.1).
+    /// program names, and no evals in the admin's sidebar, since it names no evals area.
     /// </summary>
     [Test]
     public void AScreensAddress_OpensInTheAdminFrame()
@@ -80,8 +82,8 @@ public class StarterSiteTests
     }
 
     /// <summary>
-    /// F144: the admin's home draws a card for each of the starter's admin areas, the overview and the packs, in the
-    /// order it names them, so a site made from it starts with the home.
+    /// The admin's home draws a card for each of the starter's admin areas, the overview and the packs, in the order
+    /// it names them, so a site made from it starts with the home.
     /// </summary>
     [Test]
     public void TheAdminsHome_DrawsACardPerArea_InOrder()
@@ -118,7 +120,7 @@ public class StarterSiteTests
         });
     }
 
-    /// <summary>F151.2: the starter offers both themes, glass first, so glass is what a first visit gets.</summary>
+    /// <summary>The starter offers both themes, glass first, so glass is what a first visit gets.</summary>
     [Test]
     public void TheSite_OffersGlassThenFlat()
     {
