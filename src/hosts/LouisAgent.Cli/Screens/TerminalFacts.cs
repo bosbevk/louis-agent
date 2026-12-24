@@ -1,4 +1,5 @@
 using LouisAgent.Cli.Screens.Rich;
+using LouisAgent.Cli.Screens.Rich.Output;
 
 namespace LouisAgent.Cli.Screens;
 
@@ -50,8 +51,8 @@ internal sealed record TerminalFacts
             IsInputTerminal = !Console.IsInputRedirected,
             IsOutputTerminal = !Console.IsOutputRedirected,
             IsErrorTerminal = !Console.IsErrorRedirected,
-            ShowsColour = RichConsole.FindsColour(Console.Out),
-            ShowsTrueColour = RichConsole.FindsTrueColour(Console.Out),
+            ShowsColour = TerminalOutput.FindsColour(Console.Out),
+            ShowsTrueColour = TerminalOutput.FindsTrueColour(Console.Out),
             IsColourRefused = AsksForNoColour(),
             TakesEncoding = OperatingSystem.IsWindows()
         };

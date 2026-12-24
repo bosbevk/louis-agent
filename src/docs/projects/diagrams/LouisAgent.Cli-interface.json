@@ -1,7 +1,7 @@
 {
   "kind": "classes",
   "title": "LouisAgent.Cli: the interface design",
-  "caption": "Its main types: the run your program calls on the host it built, the look it may hand over, the chat that decides what happens, the two screens it can tell and the one that picks between them, the writer their text goes through, the question about a call that waits with its box and the keys typed before it, the sign that turns while you wait, the log that finds its own place on the screen, what became of each call, and the line you see of its answer.",
+  "caption": "Its main types: the run your program calls on the host it built, the look it may hand over, the chat that decides what happens, the two screens it can tell and the one that picks between them, the writer their text goes through, the question about a call that waits with its box and the keys typed before it, the sign that turns while you wait and the place it stands in, the one holder of the drawing library, the log that finds its own place on the screen, what became of each call, and the line you see of its answer.",
   "classes": {
     "types": [
       {
@@ -106,13 +106,35 @@
       {
         "id": "console",
         "name": "RichConsole",
-        "kind": "the guard around Spectre",
+        "kind": "the one way out, under one lock",
         "members": [
           "+Write(text, style)",
           "+Draw(drawing)",
           "+DrawBrand(drawing) in 24-bit colour",
           "+TryWriteLog(message) now, or once it fits",
-          "+TryShowWaiting(picture, words)"
+          "+TryShowWaiting(picture, words)",
+          "+TryShowTyped(typed) a line being typed"
+        ]
+      },
+      {
+        "id": "last",
+        "name": "LastRowPlace",
+        "kind": "what stands under everything else",
+        "members": [
+          "+Draw(row) in the place of the one before",
+          "+Erase()",
+          "+TryLeave() what of it stays"
+        ]
+      },
+      {
+        "id": "output",
+        "name": "TerminalOutput",
+        "kind": "the guard around Spectre",
+        "members": [
+          "+Write(text, style)",
+          "+Draw(drawing)",
+          "+GoUp(rows)",
+          "+EraseBelow()"
         ]
       },
       {
@@ -388,6 +410,24 @@
       },
       {
         "from": "console",
+        "to": "last",
+        "kind": "holds",
+        "word": "keeps the sign in"
+      },
+      {
+        "from": "console",
+        "to": "output",
+        "kind": "holds",
+        "word": "writes under its lock"
+      },
+      {
+        "from": "last",
+        "to": "output",
+        "kind": "holds",
+        "word": "draws on"
+      },
+      {
+        "from": "output",
         "to": "writer",
         "kind": "holds",
         "word": "text goes through"

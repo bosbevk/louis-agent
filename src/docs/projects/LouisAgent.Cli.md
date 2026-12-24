@@ -168,18 +168,19 @@ doesn't say what it reads gets UTF-8 from .NET anyway.
 The rich screen writes through a guard, which stands in `Screens/Rich/`. A drawing library is one more road for a
 model's text to your terminal, and Spectre has several: it passes on a raw character that drives the terminal, it can
 turn `[red]` in a text into a colour or an address into a link, and its prompts read keys past your program's own
-reader. So one class, `RichConsole`, holds Spectre's console and hands it to nobody. It offers two things to show
-something with that stays: to write a piece of text and to draw a drawing. A third, the row that turns while you wait,
-goes away again, and part 2 tells about it. Text goes through the same `PlainTextWriter` as the
-plain screen's. A drawing goes through `GuardedDrawing`, which steps in where Spectre is about to write: it writes a
-character that would drive the terminal as its code, leaves a link's address out, and lets nothing else through but a
-colour. The chat draws three things: the card with the mark, in `WelcomeCard`, the table under it, in `StatusTable`, and
-the box around a call that waits for your yes, in `QuestionBox`. All the rest is text. The colours are the few in
-`ScreenColours`, named for what they mean.
+reader. So one class, `TerminalOutput`, holds Spectre's console and hands it to nobody. Only `RichConsole` makes one, and
+the screen writes through that. It offers two things to show something with that stays: to write a piece of text and to
+draw a drawing. What stands under everything else for a while, such as the row that turns while you wait, goes away
+again, and part 2 tells about it. Text goes through the same `PlainTextWriter` as the plain screen's. A drawing goes
+through `GuardedDrawing`, which steps in where Spectre is about to write: it writes a character that would drive the
+terminal as its code, leaves a link's address out, and lets nothing else through but a colour. The chat draws three
+things: the card with the mark, in `WelcomeCard`, the table under it, in `StatusTable`, and the box around a call that
+waits for your yes, in `QuestionBox`. All the rest is text. The colours are the few in `ScreenColours`, named for what
+they mean.
 
 Those colours are among the sixteen your terminal has a shade of its own for, so your theme decides how they look. The
 mark's violet and white are the only exception. They have to look the same everywhere, so they're sent as exact colours,
-in 24 bits. To keep them from spreading, `RichConsole` holds a second console of Spectre's for the opening alone. It
+in 24 bits. To keep them from spreading, `TerminalOutput` holds a second console of Spectre's for the opening alone. It
 writes to the same terminal under the same lock, so nothing can come in between, and a log line waits for it as for any
 other drawing. The console that draws everything else has only the sixteen, and turns anything more into the nearest of
 them. `ScreenColours` knows nothing of the violet, which stands in `BrandColours`.
@@ -200,8 +201,8 @@ in `CellRows`. It counts the cells a letter takes on the screen, two for a Japan
 with as many as fit. Put after each other, the rows are the text again, to the last space.
 
 Only one thread writes at a time. `RichConsole` holds a lock for every write, a whole drawing included, so two can't
-end up through each other. The agent's own log goes the same way while the rich screen is open, and part 2 tells where
-its lines land.
+end up through each other. `TerminalOutput` has no lock of its own, which is why nobody else may make one. The agent's
+own log goes the same way while the rich screen is open, and part 2 tells where its lines land.
 
 Your program may want to see each line before the chat does, to refuse a `y` for instance. Put a reader of your own in
 front with `Console.SetIn` before you call `RunCliAsync`. The chat takes that reader once, before a screen opens, and
@@ -402,6 +403,22 @@ A line that comes while the sign turns doesn't wait at all. The sign's row is ma
 and the sign goes on in the row under it. So it is with a tool that writes to `Console.Error` while it runs, a line now
 and then and a report of several lines at the end. Each piece stands above the sign as it was written, with a report's
 further rows six spaces in.
+
+The sign can do that because it has a place of its own, under everything else on the screen. `LastRowPlace` keeps what
+stands there and how many rows up it began. To write a line above it, `RichConsole` goes back to where it began, blanks
+the screen from there on, writes the line and draws it again. All of that happens under the one lock, so no other text
+comes in between.
+
+That place can also hold a line a person is typing. Nothing hands it one yet, so today you only ever see the sign there.
+Such a line, `TypedRows`, differs from the sign in three ways. It may take several rows. When the window is too low for
+all of them, it shows the ones around the cursor, one row fewer than the window has, since a row that has scrolled away
+can't be blanked any more. And when the chat goes on, the sign disappears but the line stays, whole. The sign never
+takes the place of a line that is being typed.
+
+Drawing that line anew for each key is fine while you type, but not for a long paste: 5,000 letters would write it 5,000
+times. `PacedRows` stands in between. A key after a pause is drawn at once, and of the keys that come within 30
+milliseconds of the last drawing only the newest state is drawn, when that time is over. Whatever is written above the
+line, or ends it, finds the newest text there without waiting for that.
 
 What waits has an end to it, or a question left open overnight could fill the memory. `HeldLog` keeps 100,000
 characters, about a thousand lines, and past that the oldest messages go, each one whole. The first line you then see
@@ -612,7 +629,14 @@ These are the types involved:
 | `Screens/Rich/Typing/LineHistory.cs` | The messages of this chat that Up and Down bring back in a typed line, in memory alone, and never an answer to a question |
 | `Screens/Rich/TerminalSettings.cs` | What is set on the terminal while the rich screen is open, colour codes and UTF-8, and put back |
 | `Screens/Rich/ConsoleMode.cs` | The Windows console's mode: remembered, set so colours work, and put back |
-| `Screens/Rich/RichConsole.cs` | The one holder of Spectre's two consoles, the chat's and the opening's, and of the lock every write takes; it knows whether a row is open, so it decides when a log message shows and where the sign may turn, and it asks Spectre whether a terminal shows colour, and 24-bit colour |
+| `Screens/Rich/LastRow/ILastRow.cs` | What can stand under everything else for a while: how it looks in a window of a given size, and what of it stays when the chat goes on |
+| `Screens/Rich/LastRow/TurningRow.cs` | The sign's row: one row however long its words, and nothing of it stays |
+| `Screens/Rich/LastRow/TypedRows.cs` | The line a person is typing, over as many rows as it needs and at most one fewer than the window has; all of it stays. Nothing shows one yet |
+| `Screens/Rich/LastRow/DrawnRows.cs` | Such a row or rows as drawn: the pieces of text with their styles, and where the cursor ends up |
+| `Screens/Rich/LastRow/LastRowPlace.cs` | The place under everything else: what stands there, drawn, blanked, or left behind when the chat goes on |
+| `Screens/Rich/LastRow/PacedRows.cs` | Draws a typed line at most once in 30 milliseconds, with the last key always drawn, so a long paste isn't drawn letter by letter |
+| `Screens/Rich/Output/TerminalOutput.cs` | The one holder of Spectre's two consoles, the chat's and the opening's; text, drawings, and the codes that move the cursor up and blank what is below; it asks Spectre whether a terminal shows colour, and 24-bit colour |
+| `Screens/Rich/RichConsole.cs` | The one way to the terminal for the rich screen, and the lock every write takes; it knows whether a row is open, so it decides when a log message shows and where the sign may turn |
 | `Screens/Rich/GuardedDrawing.cs` | A drawing whose text can't drive the terminal, with no link and no control code |
 | `Screens/Rich/ScreenColours.cs` | The colours of a rich screen, by what they mean |
 | `Text/PlainTextWriter.cs` | The writer all of stdout goes through: a code for each character that would drive the terminal, and the rest as it is |
@@ -717,6 +741,13 @@ It also presses keys that come as something else than they are, such as a pasted
 walks the messages up and down to the half-typed text again. `LineHistoryTests` holds what is kept: no blank message, and
 one sent twice in a row only once.
 
+Two more, in `Screens/Rich/LastRow/`, draw such a line on the fake terminal, which can show where the cursor stands.
+`TypedRowsTests` logs a line above a half-typed one and finishes it as if nothing had happened. It does so with Japanese,
+emoji and accents too, in every window from 3 to 20 cells wide and with the cursor before each letter. It also types a
+text taller than the window, breaks a drawing off at one character after another, and holds that no row of the chat's
+above it is lost. `PacedRowsTests` moves a clock by hand and holds that keys in quick succession are drawn together, that
+a line above or Enter finds the newest text at once, and that a paste of 5,000 letters isn't drawn for each of them.
+
 `ResultWordsTests`, beside the transcript, holds the word each result gets. It says no to a call, stops at a question,
 stops a tool while it runs and breaks a reply off, and reads what the chat then says. Most of its cases look the other
 way: a call that ran after a refused or dropped one, even with the same id, never reads as if it didn't run. It also
@@ -751,12 +782,15 @@ replies in several languages come out exactly as they were written.
 The guard under the rich screen has tests of its own. `DrawingTests`, in `Screens/Rich/`, draws texts,
 a box, a table, a link and a bare control code that all try to reach the terminal, on a `FakeTerminal` that knows seven
 codes and names every other one it is sent. A fake that plays a terminal with 24-bit colour knows six more, the ones the
-opening sends, and one that is told to blank rows knows the code that clears the sign's. The test also holds that each of
+opening sends. One that is told to blank rows knows the code that clears the sign's, and one that is typed on knows how
+to go to the left edge, up a number of rows, and blank all from there on. The test also holds that each of
 the chat's colours is one of the sixteen, that the violet reaches no drawing but the opening's, that a drawing keeps to
 its width beside letters two cells wide, and that every single character is written under the lock.
 `SpectreMembersTests`, in `Rules/`, reads the compiled chat and compares every part of Spectre it uses with a list
 written out in the test. No prompt, no key reading and no reader of `[red]` is on it, so using one fails the test. It
-can't see the value behind an enum or a constant, nor a type named only in an attribute or a string.
+can't see the value behind an enum or a constant, nor a type named only in an attribute or a string. The same test reads
+the source too: only `TerminalOutput.cs` may name Spectre's console, and only `RichConsole.cs` may make a
+`TerminalOutput`.
 
 The start is tested on a whole program. `TerminalProgram`, in the tests' `Hosting/` folder, composes a host with the
 builder as yours does, gives it a model that follows a script, and keeps what reaches stdout, what reaches stderr, and

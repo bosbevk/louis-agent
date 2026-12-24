@@ -22,12 +22,14 @@ internal sealed class LoggedScreen : IDisposable
     /// <summary>Opens the screen on a terminal this wide.</summary>
     /// <param name="width">How many cells fit on a row.</param>
     /// <param name="clock">Times what turns while the person waits; with none, time stands still.</param>
-    public LoggedScreen(int width = 80, TimeProvider? clock = null)
+    /// <param name="isTypedOn">The person types on it, so its last rows are drawn again and again.</param>
+    /// <param name="height">How many rows the window has.</param>
+    public LoggedScreen(int width = 80, TimeProvider? clock = null, bool isTypedOn = false, int height = 24)
     {
-        Terminal = new FakeTerminal(width, erasesRows: clock is not null);
+        Terminal = new FakeTerminal(width, erasesRows: clock is not null, movesCursor: isTypedOn);
         Console.SetError(_stderr);
         Stream = Console.Error;
-        Way = new RichConsole(Terminal, width);
+        Way = new RichConsole(Terminal, width, height: height);
         Screen = new RichScreen(Way, clock ?? new FakeTimeProvider(), terminal: null, keys: null,
             ScreenLog.Open(Way, Stream));
     }

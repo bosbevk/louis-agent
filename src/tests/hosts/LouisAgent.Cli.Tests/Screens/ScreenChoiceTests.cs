@@ -1,6 +1,7 @@
 using LouisAgent.Cli.Screens;
 using LouisAgent.Cli.Screens.Plain;
 using LouisAgent.Cli.Screens.Rich;
+using LouisAgent.Cli.Screens.Rich.Output;
 using LouisAgent.Cli.Tests.Terminal;
 
 namespace LouisAgent.Cli.Tests.Screens;
@@ -67,14 +68,14 @@ public class ScreenChoiceTests
     [TestCase(null, false)]
     public void TrueColour_IsWhatTheTerminalSaysOfItself(string? said, bool isTrue) =>
         InATerminal([("NO_COLOR", null), ("TERM", "xterm-256color"), ("COLORTERM", said)], () =>
-            Assert.That(RichConsole.FindsTrueColour(new StringWriter()),
+            Assert.That(TerminalOutput.FindsTrueColour(new StringWriter()),
                 Is.EqualTo(isTrue || OperatingSystem.IsWindows())));
 
     /// <summary>A terminal that shows no colour at all shows none of 24 bits either.</summary>
     [Test]
     public void WhereNoColourShows_NoTrueColourDoes() =>
         InATerminal([("NO_COLOR", "1"), ("TERM", "xterm-256color"), ("COLORTERM", "truecolor")], () =>
-            Assert.That(RichConsole.FindsTrueColour(new StringWriter()), Is.False));
+            Assert.That(TerminalOutput.FindsTrueColour(new StringWriter()), Is.False));
 
     /// <summary>Does this where the terminal's settings are these, and puts back the ones there were.</summary>
     private static void InATerminal((string Name, string? Value)[] settings, Action check)

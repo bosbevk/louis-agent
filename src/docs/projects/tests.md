@@ -494,6 +494,11 @@ nothing of it is left before a question, or after a stop, an error or the end, a
 never ends the chat. `WaitingLogTests` holds that a log message and a tool's own report stand whole beside it, and has
 a timer, a log, a reply and a closing screen come from four threads at once, three hundred times.
 
+Two in `Screens/Rich/LastRow/` hold the line a person types, as it is drawn under everything else on the screen. The chat
+doesn't show one yet, so they draw it themselves. `TypedRowsTests` holds that a line written above it leaves it whole,
+with the cursor where it was, in windows from 3 to 20 cells wide. `PacedRowsTests` holds that a long paste isn't drawn
+for each letter, and that whatever comes next still finds the newest text there. Its clock stands still until it's moved.
+
 `ResultWordsTests`, in `Replies/` too, holds that the word a result gets is true. A call you refused reads `refused`, a
 set you didn't finish reads `not run`, and a call cut off while it was open reads `may have run`. A wrong word the other
 way would make a person repeat a payment, so it also holds that a call which ran later never reads as if it didn't, even
@@ -511,14 +516,17 @@ The chat in colour writes through a guard around a drawing library, Spectre.Cons
 terminal would be sent. It reads it on `FakeTerminal`, in `Terminal/`, which wraps at a width, counts letters two cells
 wide, puts a code cut in two together again, and knows seven codes, written out in the test. When it plays a terminal with
 24-bit colour it knows six more, the ones the opening's violet and white need. A test can also tell it to blank rows, and
-then it knows the one code that does so. A test can't read the fake's screen once it was sent any other code. It can ask
-whether a colour is still on, and which one each letter has. A plain writer wouldn't do, since a hostile code is only
-more text to it. `FakeTerminalTests` gives each of those rules a bad input, so the fake itself can be trusted.
+then it knows the one code that does so. Or it can say that a person types on it. Then it goes to the left edge, up a
+number of rows, and blanks all from there on, and it shows where the cursor stands. A test can't read the fake's screen
+once it was sent any other code. It can ask whether a colour is still on, and which one each letter has. A plain writer
+wouldn't do, since a hostile code is only more text to it. `FakeTerminalTests` gives each of those rules a bad input, so
+the fake itself can be trusted.
 
 `SpectreMembersTests`, in `Rules/`, guards the way in. It reads the compiled `LouisAgent.Cli.dll`, lists every member and
 type of Spectre's it refers to, and compares that with two lists written out in the test. So a prompt that would read
-keys, or a call that takes a text for styling, fails the test the day it is added. When you need another part of Spectre,
-read in its source what it does with a text, and only then add it to the list.
+keys, or a call that takes a text for styling, fails the test the day it is added. It also reads the source, and holds
+that one file names Spectre's console, `TerminalOutput.cs`, and one makes what that file holds, `RichConsole.cs`. When
+you need another part of Spectre, read in its source what it does with a text, and only then add it to the list.
 
 A few things only a person at a terminal can check, such as a real Ctrl+C. For that there is
 `LouisAgent.Cli.TestHost`, a small program that starts the chat through `RunCliAsync`, as a program of your own does.

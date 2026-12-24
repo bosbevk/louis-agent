@@ -29,7 +29,9 @@ public class SpectreMembersTests
         "AnsiConsoleSettings.set_Enrichment(ProfileEnrichment)",
         "AnsiConsoleSettings.set_Out(IAnsiConsoleOutput)",
         "IAnsiConsole.get_Profile()",
+        "Profile.get_Height()",
         "Profile.get_Width()",
+        "Profile.set_Height(Int32)",
         "Profile.set_Width(Int32)",
         "ProfileEnrichment..ctor()",
         "ProfileEnrichment.set_UseDefaultEnrichers(Boolean)",
@@ -40,8 +42,9 @@ public class SpectreMembersTests
         "IAnsiConsole.Write(IRenderable)",
         "IAnsiConsole.WriteAnsi(Action<AnsiWriter>)",
 
-        // Blanking the one row that turns while the person waits, and the pictures that turn there.
-        "AnsiWriter.EraseInLine(Int32)",
+        // Blanking what turns or is typed on the last rows, and the pictures that turn there.
+        "AnsiWriter.CursorUp(Int32)",
+        "AnsiWriter.EraseInDisplay(Int32)",
         "Known.get_Dots()",
         "Spinner.get_Frames()",
         "Spinner.get_Interval()",
@@ -118,17 +121,21 @@ public class SpectreMembersTests
         Assert.That(ListMembers().Concat(ListTypes())
             .Where(name => Banned.Any(word => name.Contains(word, StringComparison.Ordinal))), Is.Empty);
 
-    /// <summary>One file names Spectre's console or its writer of codes, so no other can be handed either.</summary>
-    [Test]
-    public void OnlyRichConsole_NamesSpectresConsole()
+    /// <summary>
+    /// One file names Spectre's console or its writer of codes, and one other makes what that file holds, so nothing
+    /// else can be handed a way around the lock.
+    /// </summary>
+    [TestCase("Ansi", "TerminalOutput.cs", TestName = "One file names: Spectre's console")]
+    [TestCase("new TerminalOutput(", "RichConsole.cs", TestName = "One file names: what holds that console")]
+    public void OneFile_NamesTheWayToTheTerminal(string named, string only)
     {
         string chat = Path.Combine(TestPaths.RepoRoot, "src", "hosts", "LouisAgent.Cli");
 
         var naming = Directory.EnumerateFiles(chat, "*.cs", SearchOption.AllDirectories)
-            .Where(file => File.ReadAllText(file).Contains("Ansi", StringComparison.Ordinal))
+            .Where(file => File.ReadAllText(file).Contains(named, StringComparison.Ordinal))
             .Select(Path.GetFileName);
 
-        Assert.That(naming, Is.EqualTo(new[] { "RichConsole.cs" }));
+        Assert.That(naming, Is.EqualTo(new[] { only }));
     }
 
     /// <summary>Every member of Spectre's the compiled chat refers to, with the types it is given.</summary>
