@@ -2,8 +2,8 @@
 
 > **How-to.** Change `src/web/LouisAgent.Web`, the Razor class library every site is built on: decide what belongs
 > here, change the chat's frame or the account pages, add a style or a script, add an API call, follow a new event in
-> the stream, add a component, and test it. **Elsewhere:** how it works in
-> [LouisAgent.Web](../projects/LouisAgent.Web.md);
+> the stream, add a component, keep the web fit for a website and an app, raise a carried library, and test it.
+> **Elsewhere:** how it works in [LouisAgent.Web](../projects/LouisAgent.Web.md);
 > the apps in [Change the code-review web app](../../../demos/louis-agent/docs/guides/change-the-web-app.md) and
 > [Change the Puls web app](https://github.com/bosbevk/puls/blob/main/docs/guides/change-the-puls-app.md), in Puls's own repository.
 
@@ -70,8 +70,9 @@ component holds a `JsModule` on that path, calls its functions, and lets it go i
 method with `@onclick`, never a global inline. A test plans the module with bUnit's `SetupModule` and sees the calls.
 
 `FrameworkModulesTests` holds all of that: every module a class names is on disk, every function it invokes is
-exported there, nothing but `first-paint.js` writes to `window`, and a site's `index.html` lists only `first-paint.js`
-of ours. A script holds no words for the person. It names the problem, and `ChatText` says it.
+exported there, nothing but `first-paint.js` writes to `window`, and of ours a site's `index.html` lists only
+`first-paint.js` and the scripts carried from other projects under `wwwroot/lib/`. A script holds no words for the
+person. It names the problem, and `ChatText` says it.
 
 *Decided in:* [ADR 0093](../adr/0093-a-script-is-a-module-beside-its-component.md),
 [ADR 0094](../adr/0094-a-components-styles-sit-beside-it.md),
@@ -160,6 +161,58 @@ The picture and the address are absolute, on HTTPS, because a relative path show
 picture of about 1200 × 630, and a small one a square icon. A site's picture is its own file under its `wwwroot`, a
 copy, never a link into the framework's docs ([ADR 0074](../adr/0074-the-folders-say-what-ships.md)).
 `SiteLinkCardTests` holds every site to it, and the starter's page has the tags with placeholders to fill.
+
+## Keep it fit for a website and an app
+
+The same web has to run as a website and inside a *web view*, the part of an app that shows web pages. A website's
+page is the whole program. An app can open one view after another while the program keeps running.
+
+**What remembers something of a person is one per view.** `AddSiteAreas` and the areas register the chats, the keys,
+`AgentApi`, the currency, the guide's door, windows and bar, and the draft an admin screen hands to the chat as
+*scoped*. That means one for each view. So a key typed in one view is never in another. When you add a service, ask
+whether two people may share it. Register it scoped if it holds anything of one person. What the whole program may
+share is a named list in `BothHostsBuildTests`, so a new program-wide service fails that test until you add it there.
+
+**Both hosts are built in tests.** `SiteServices`, in `LouisAgent.Web.Testing`, builds a site's services as a website
+has them and as a web view has them, with .NET's own checks on, and asks a view for every service once.
+`BothHostsBuildTests` does it for the areas of `LouisAgent.Web`, and each website has a `SiteBuildsInBothHostsTests`
+for the areas it names. What a component asks for by itself, and what a site registers outside its areas, isn't
+covered.
+
+**No browser-only package in the shared web.** Nothing under `src/web/` or `packs/web/` takes
+`Microsoft.AspNetCore.Components.WebAssembly`, by name or through another package. A website names it in its own
+project. `NoBrowserOnlyPackageTests` holds that, and reads what each project restored, so restore the solution first.
+
+## Raise Bootstrap's or highlight.js's version
+
+`LouisAgent.Web` carries both, unchanged, in `wwwroot/lib/`, so no page asks another server for them. Their addresses
+hold no version, so a site keeps its layout when it raises the package. Raising a version is yours to do:
+
+1. **Replace the files** with the maker's own, byte for byte: `bootstrap.min.css` and `bootstrap.bundle.min.js` in
+   `lib/bootstrap/`, and `highlight.min.js` and its `languages/` in `lib/highlight/`. Git never changes their line
+   endings (`.gitattributes`). A new file also goes in `FrameworkModulesTests.CarriedScripts` if a page lists it.
+2. **Bring the licences along** beside the files. Bootstrap's script bundle holds Popper without naming it, so
+   `LICENSE-popper.txt` is there too.
+3. **Set the new fingerprints** in `SitesCarryTheirLayoutTests`. It holds each carried file to a hash, and each licence
+   to its holder's name.
+4. **Change the versions in `THIRD-PARTY-NOTICES.md`**, Popper's too.
+
+Then look at the sites, as a changed layout is looked at.
+
+*Decided in:* [ADR 0085](../adr/0085-styles-are-written-in-sass.md).
+
+## What a site outside this repository changes
+
+A site built on the packages changes this much:
+
+- **Its own project names `Microsoft.AspNetCore.Components.WebAssembly`** if it runs in a browser, since the shared web
+  no longer brings it. A site made from the starter already does.
+- **Nothing it makes once for the whole program takes a per-view service**, and a `ChatSettings` or `ChatStore` of
+  its own is registered per view.
+- **`AgentApi.StreamLinesAsync` is gone.** `StreamPostAsync` streams a turn's events.
+- **The carried files are its own choice.** Links it already has to Bootstrap and the fonts keep working. To use the
+  framework's, link `_content/LouisAgent.Web/lib/…` in `index.html`, and for the fonts add
+  `@forward "web/settings/fonts";` to `Styles/app.scss`.
 
 ## Test it
 

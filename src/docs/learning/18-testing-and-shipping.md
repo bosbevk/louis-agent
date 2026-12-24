@@ -2491,6 +2491,37 @@ new version of every package built on it, even one with no commit of its own, an
 changed dependency is not in the list stops the run, naming it. The same review made the feed guard ask each version's own commit, kept a refused
 tag from blocking its package, and made the publish step push exactly the list `find` made.
 
+## The web fits a phone app too (F205, 2026-12-24)
+
+A phone app can show web pages inside itself, in a part called a web view. Our pages took a real website for granted in
+a few places, and this put them right before the app exists. No app was built.
+
+**How long a thing lives.** In a browser, a service made once for the whole program is one page's, so nothing shows the
+difference. An app opens a new view each time its page loads, while the program goes on. So a key or a chat kept for the
+whole program would have been in the next view. What remembers something of a person is now made once per view. A helper
+builds a site's services both ways, with .NET's own checks on, and asks a view for every service once, since .NET can't
+check what a factory takes until it runs. What the whole program may share is a named list in a test.
+
+**Ask only for what you need.** The shared web took a browser-only package for two switches that turned on streaming.
+Since .NET 10 a browser streams by default, so the switches went, and the package with them. The proof was on the
+Release build in a real browser: the answer's first words were on the page 1.3 seconds before its request ended, and
+with the reply held back on purpose they waited.
+
+**A package is proved from outside.** Inside this repository every path exists, so a missing drawing doesn't show. A
+test builds a site outside it on the themes' package, compiles all six sheets and fails on a drawing the package lacks.
+
+**A rule that matches nothing stays green.** Three rules on our scripts looked for the projects' names from before a
+rename. From then on they matched nothing and passed. Now each rule also checks that it found something to read, and
+each was seen failing on a fault put in on purpose.
+
+**Carry it or fetch it.** A file you fetch from another server is one less thing to look after, until the network is
+gone, and its server sees who visits. So the framework now carries Bootstrap, highlight.js and the fonts, byte for byte,
+and a test holds each to its hash and each to its licence. The price is that raising a version is our job. The
+code-review app still asks Google for its two terminal fonts.
+
+**What wasn't measured.** No eval measured any of this, and nobody has run it in a real app: the trial on a phone does
+that. How fast the pages load now wasn't measured either.
+
 ---
 [Learning write-ups](README.md) · [Goal](../GOAL.md) · [Plans](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/plans/CL15-engine-identities-packs.md), [CL19](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/plans/CL19-config-by-place.md) · [Deploying to Azure](../guides/deploy-the-sites.md) ·
 [Write and run tests](../guides/write-tests.md) · [ADR 0027](../adr/0027-engine-identities-and-packs.md) · [ADR 0066](../../../demos/louis-agent/docs/adr/0066-the-site-is-static-razor.md) · [The site, now the app's](../../../demos/louis-agent/docs/projects/LouisAgent.CodeReview.md)

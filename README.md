@@ -48,7 +48,7 @@ own agents.
 | Accounts as a library a site opts into: sign-in, social logins, passkeys, a tenant from the host name | |
 | A new site from a template (`dotnet new louis-site`): a chat and an admin on the framework's web | |
 | Both sites running in Azure Container Apps, deployed from GitHub on every merge with no stored password, on one Bicep file a person deploys | |
-| **The framework as packages:** 35 projects that ship as packages on GitHub Packages, one tag each, and Puls built on them in its own repository | Moving to nuget.org at the first stable 1.0 |
+| **The framework as packages:** 36 projects that ship as packages on GitHub Packages, one tag each, and Puls built on them in its own repository | Moving to nuget.org at the first stable 1.0 |
 
 Where it's all going is in the [roadmap](ROADMAP.md). What is being built this week, and what just landed, is on the
 [/now page](https://framework.louis-agent.dev/now), which is the work log.

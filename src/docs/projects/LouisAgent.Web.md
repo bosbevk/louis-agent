@@ -74,6 +74,12 @@ What is the same for everyone, such as the words, the demos and the list of area
 program (*singleton*). A site that registers a part of its own follows the same line: nothing it makes once for the
 whole program may take one of these, and settings or a store of its own are registered per view.
 
+A web view is also why the library asks for no browser-only package. `Microsoft.AspNetCore.Components.WebAssembly` is
+the package a program running in a browser is built on, so neither this library, nor the web libraries beside it, nor
+the packs' views name it or get it through another. A website names it in its own project. Nothing has to be switched
+on for a turn's events to arrive one at a time, since a browser
+[streams a reply by default since .NET 10](https://learn.microsoft.com/en-us/dotnet/core/compatibility/networking/10.0/default-http-streaming).
+
 **Then it registers each area the site named.**
 
 `Chat()` adds the chat portal's handoff. That is how a Review or Ask button on an admin screen reaches the chat:
@@ -1189,6 +1195,22 @@ it and bundles it into the site's `{site}.styles.css`, which the site links once
 `Styles/web/`: what every page shares, what a site's own pages draw too, and what a theme overrides. A site lists
 them in its own `app.scss`, so it gets one CSS file in the order it chose.
 
+**Bootstrap, the code colouring and the fonts travel with the library.** Every page is laid out with Bootstrap, and
+some colour the code they show with highlight.js. Both sit under `wwwroot/lib/`, just as their makers ship them, each
+with its licence beside it: Bootstrap 5.3.3, its styles and its script bundle with Popper inside, and highlight.js
+11.11.2 with its PowerShell and Dockerfile grammars. A site's `index.html` links them at `_content/LouisAgent.Web/lib/`.
+
+The words are set in Geist, code in Geist Mono and the sign-in button in Google Sans, carried under `wwwroot/fonts/`,
+each family beside its licence. A site takes them with one line of its `app.scss`, for the sheet
+`web/settings/_fonts.scss`. Each family comes in parts: the Latin letters, the extended Latin ones and, for code, the
+signs file trees are drawn with. A browser fetches only the parts a page's letters need, and shows a fallback until
+they arrive. Other alphabets have no part of their own, so they fall back to a system font.
+
+So a page keeps its layout and its faces with no other company's server in reach, and that company never sees the
+visitor. The code-review app is the exception for its two terminal fonts, which it still fetches from Google. The price
+is that a newer version is ours to fetch. A test holds each file to its fingerprint, so raising a version means changing
+the file and the fingerprint together, and git is told never to change the line endings under `lib/`.
+
 **Colours go by name.** They use Bootstrap's names, or a `--web-` name where Bootstrap has none, and no rule holds
 a fixed colour. `web/settings/_colours.scss` is what a site with no colours of its own gets: the Console theme,
 black and white with metallic greys, plus a muted red and an amber. A site's colours come after it and win.
@@ -1598,6 +1620,8 @@ This section is for looking a file up, not for reading through. Each row is a fo
 | `Controls/Paper/`, `Paper/` | What a page needs when it is printed (FX154): `PaperLink`, a link as it is printed, its QR code with its words and its address written short, drawn on paper only, in the ink of the page that prints it, and still a link in a PDF read on a screen; `PrintableLink`, the link on a screen and its code on paper; `PaperSheet`, a page that prints as itself, set by `Styles/web/paper/_sheet.scss`; `QrImage`, a code as a picture; `QrDrawing`, a code as data (the one place that names Net.Codecrete.QrCodeGenerator), and `PaperAddress`, an address written short |
 | `Scripts/` | `JsModule`, the proxy that imports a module once and lets it go; `FrameworkScripts`, the modules' paths named once; `ChatModules`, the frame's three modules on one runtime (CL31) |
 | `wwwroot/js/` | `first-paint.js` (the one script a site lists), `preferences.js`, `dialogs.js`, `download.js`, `shortcut.js` (shared modules); a module beside its component sits with it (`Components/Chat/Shell/ChatShell.razor.js`, `Components/Chat/MessageList.razor.js`, `Controls/Turns/TurnView.razor.js`) |
+| `wwwroot/lib/` | `bootstrap/` and `highlight/`: the files carried from their makers, unchanged, each with its licence (part 7) |
+| `wwwroot/fonts/` | `geist/`, `geist-mono/`, `google-sans/` and the showroom's faces under `showroom/`, each family beside its `OFL.txt`; other alphabets fall back to a system font (part 7) |
 | `Text/` | `ChatText` (the components' words, English by default), `TalkText` (the whole talk's words and the visitor's day, held as `ChatText.Talk`), `StepMarks` (a work step's mark), `ToolArgs` (a tool call's input on one line), `Markdown` |
 | `Usage/` | `TurnUsage`, `UsageFormat`, `CurrencyState`, `CurrencyChoice`, `RatesTable`, `RatesDisplay` |
 | `Storage/` | `ChatStore`, `ChatSettings`, `ChatSecrets` (each visitor's chat's secret, by its session) |
@@ -1691,6 +1715,13 @@ views share none of what remembers something, that a key, a chat's secret or a c
 beside it or opened after it ended, and that what is kept for the whole program is a named list, so whoever adds to it
 stops to ask whether two people may share it. Each of the four websites has a `SiteBuildsInBothHostsTests` in its own
 test project, which builds the areas that site really names.
+
+A few tests keep the library fit to travel. `NoBrowserOnlyPackageTests`, in `Rules/`, reads every project of the shared
+web and the packs' views, and what each one restored, so the browser-only package can't come back by name or through
+another. `AgentApiStreamTests`, in `Api/`, holds that a turn's first event reaches the caller while the reply is still
+open. `SitesCarryTheirLayoutTests`, in `Rules/Sites/`, holds that no site's page or Sass fetches from another server but
+the code-review app's two terminal fonts, that each address of ours a page names is a file here, that every site takes
+the fonts' sheet, and that each carried file has its fingerprint and its licence.
 
 *Decided in:* CL57.
 

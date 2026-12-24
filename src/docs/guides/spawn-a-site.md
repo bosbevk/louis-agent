@@ -43,6 +43,10 @@ The site it makes offers two themes, glass and flat, and opens in glass, light. 
 switch in the chat's settings or at the foot of the admin's sidebar. The browser remembers it, so the next page and the
 next visit open the same way before the page is first drawn.
 
+Its fonts come from your own address too. The line `@forward "web/settings/fonts";` in `Styles/app.scss` declares
+Geist, Geist Mono and Google Sans, which `LouisAgent.Web` carries. Bootstrap and the code colouring come from there as
+well.
+
 ## Make it yours
 
 The chat page it makes is the framework's chat shell, with your site's name in its logo slot. The other slots are

@@ -37,7 +37,7 @@ public class ConsumerBuildsAnAgentTests
     private const string McpAspNetCoreVersion = "2.4.1";
 
     /// <summary>
-    /// The 35 pack; a package's framework dependency names the version of the project it referenced, as "this one or
+    /// The 36 pack; a package's framework dependency names the version of the project it referenced, as "this one or
     /// higher"; and a project outside restores the packages from the folder and runs an agent that answers.
     /// </summary>
     [Test]

@@ -5,7 +5,7 @@
     "Status": "In progress",
     "Kind": "Feature",
     "Phase": "Now",
-    "Detail": "Our web pages were made for a website. Now they are being made ready to show inside a phone app too, where each open page keeps a chat of its own. The app itself comes later."
+    "Detail": "Our web pages were made for a website, and are being made ready to show inside a phone app too. Done so far: each open page keeps a chat of its own, the shared parts no longer need a browser, the three looks can be used by other sites, and the page layout, code colouring and fonts come from our own address. Still to do: the guides and a last check. The app itself comes later."
   },
   {
     "Id": "FX444",

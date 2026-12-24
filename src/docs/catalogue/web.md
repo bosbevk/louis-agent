@@ -66,8 +66,16 @@ the look follow, and last the areas a site opts into. A path is under `src/web/`
 | --- | --- | --- |
 | A theme is values | A theme sets every name the framework lists, for light and dark, and holds no rule for a component; a component reads names and never names a theme ([ADR 0124](../adr/0124-a-sites-look-is-a-theme-and-a-style.md)) | `LouisAgent.Web/Styles/`, `LouisAgent.Web.Themes` |
 | Three themes | Glass and flat, each light and dark, and After hours, its dark style night and its light style dusk | `LouisAgent.Web.Themes/Glass/`, `Flat/`, `AfterHours/` |
+| The themes as a package | A site outside this repository takes `LouisAgent.Web.Themes`, forwards the sheets it wants and gets their drawings | `LouisAgent.Web.Themes` |
 | The visitor picks | The visitor picks a theme and light or dark, and the browser remembers | `LouisAgent.Web/Controls/Site/Looks/`, `Components/Areas/Themes/` |
 | Styles beside their component | A component's styles sit in its `.razor.scss`, scoped and bundled; the globals are Sass | `LouisAgent.Web/Styles/` |
+
+## Websites and apps
+
+| Feature | What it does | Where it lives |
+| --- | --- | --- |
+| Fit for an app's web view | The shared web runs as a website and in the part of an app that shows web pages: each view keeps its own chats and keys, and nothing shared needs a browser-only package. The app itself isn't built | `LouisAgent.Web/Components/Areas/`, `SiteServices` in `src/tests/web/LouisAgent.Web.Testing` |
+| Layout files carried | Bootstrap 5.3.3, highlight.js 11.11.2 and the fonts Geist, Geist Mono and Google Sans come from the framework's own address, each beside its licence. Only the code-review app still asks Google, for its two terminal fonts | `LouisAgent.Web/wwwroot/lib/`, `wwwroot/fonts/` |
 
 ## The areas a site opts into
 

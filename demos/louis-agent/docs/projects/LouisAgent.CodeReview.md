@@ -1,8 +1,8 @@
 # LouisAgent.CodeReview — design
 
 > **Kind:** web app (Blazor WebAssembly) · **Path:** `demos/louis-agent/web/LouisAgent.CodeReview/` · **Served by:**
-> `LouisAgent.CodingApi` (same origin), on 127.0.0.1:5082 · **References:** LouisAgent.Web (with Markdig),
-> highlight.js (from a CDN)
+> `LouisAgent.CodingApi` (same origin), on 127.0.0.1:5082 · **References:** LouisAgent.Web (with Markdig, and the
+> Bootstrap and highlight.js it carries)
 > **Also shows:** `component`, `sequence`
 
 ![The code review app: chat, the workspace and branches](diagrams/LouisAgent.CodeReview.svg)
@@ -11,10 +11,9 @@
 
 The browser front end for the coding agent: chat with it, browse the workspace, review and commit changes, and review
 and merge branches, on top of the coding agent's API. It's a small site on
-[the framework's web](../../../../src/docs/projects/LouisAgent.Web.md), the second real user of its frames. From
-F109.1 to F124 it also carried the framework's website; that is now the framework's own,
-[LouisAgent.Site](../../../../src/docs/projects/LouisAgent.Site.md) in `src/site/`, and this app is the chat and the
-admin, on this PC.
+[the framework's web](../../../../src/docs/projects/LouisAgent.Web.md), the second real user of its frames. This app
+is only the chat and the admin, on this PC. The framework's public website is a site of its own,
+[LouisAgent.Site](../../../../src/docs/projects/LouisAgent.Site.md) in `src/site/`.
 
 ## How it works
 
