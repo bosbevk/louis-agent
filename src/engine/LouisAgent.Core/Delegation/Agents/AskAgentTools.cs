@@ -118,8 +118,8 @@ public sealed class AskAgentTools(
 
     /// <summary>
     /// Asks the agent at an address and gives back its answer. Asking changes nothing itself, so it isn't destructive:
-    /// the asked agent runs in a session of its own, under its own host's policy, and a visitor's ask stays a
-    /// visitor's there, so it can't win the asked agent anything the visitor couldn't approve.
+    /// the asked agent runs in a session of its own, under its own host's policy, where what it is asked is words to
+    /// its model, never a command or an approval, and a visitor's ask stays a visitor's.
     /// </summary>
     [Description("""
                  Asks another agent by its address and waits for its answer: an agent in its own voice ("acme") or one of its subagents ("acme.cook"), on another server after its name ("partner:acme"), only one the agents guide lists. It sees your message and the files you name, never this conversation; asked again in this chat, it carries on the conversation you have with it. An agent runs on the model and effort its own file names; name model and effort only to run it on another pair than that, the effort one of {Efforts}, and this server refuses a pair it doesn't run. At most {AsksPerTurn} asks per turn, {PeerWait} each. A lookup agent's address ("acme.lookup") also takes one of your own tools, and answers once: at most {LookupsPerTurn} a user turn, {LookupWait} each.
@@ -208,9 +208,6 @@ public sealed class AskAgentTools(
     /// An ask of an address in one of the asker's sequences: the first step runs the whole sequence, for one of the
     /// turn's asks, and a later step is refused. Nothing for an address in no sequence, which is asked as one agent.
     /// </summary>
-    /// <remarks>
-    /// Guard clauses (Fowler): an asker, the sequence's rules, the files, the turn's ask.
-    /// </remarks>
     private async Task<string?> SequenceAsync(AgentAddress parsed, string message, ModelPair? pair,
         string[]? attachments, bool extras, CancellationToken cancellationToken)
     {
@@ -227,15 +224,12 @@ public sealed class AskAgentTools(
     /// The agent an address reaches for this asker, a lookup agent when the address names one here, or the
     /// reason the model reads instead.
     /// </summary>
-    /// <remarks>
-    /// Guard clauses (Fowler), one per check, in the order the model can fix them. A tool says the ask is for a
-    /// lookup agent, so a tool with a server is refused before the server is named in <c>Calls</c>: a lookup agent
-    /// runs here.
-    /// </remarks>
     private AddressedAgent? Reach(AgentAddress parsed, string address, string? tool, out string? refusal)
     {
         refusal = null;
         bool withTool = !string.IsNullOrWhiteSpace(tool);
+        // A tool says the ask is for a lookup agent, which runs here, so a tool with a server is refused before the
+        // server is looked for in the asker's Calls.
         if (withTool && parsed.Peer is not null)
             return Refuse(SubSessionToolMessage.LookupOnAnotherServer, address, out refusal);
         if (Asker() is not { } asker)

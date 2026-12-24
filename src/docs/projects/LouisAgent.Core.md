@@ -158,8 +158,10 @@ leaves the same state. `UseSkill` runs a skill's script when it is given argumen
 skill's example, so both start a process and count as destructive and open-world, as the shell's tools do. `AskAgent`
 hands work to another agent, on this server or another, so it is open-world and not idempotent. But asking changes
 nothing itself, so it isn't destructive. Whatever the asked agent then does runs in a session of its own, where its
-own tools meet its own host's policy, and a visitor's ask stays a visitor's there, so delegating can't win the asked
-agent anything the visitor couldn't approve. `EveryEngineToolDeclaresItsEffectTests` holds every one of them declared.
+own tools meet its own host's policy. What it is asked is words to its model there, never a command or an approval,
+since only the operator's line in the operator's own chat is one, and a visitor's ask stays a visitor's, who may
+approve nothing.
+`EveryEngineToolDeclaresItsEffectTests` holds every one of them declared.
 
 A host's approval policy reads those effects. Each turn, `ToolGate` asks the policy about every tool, for the turn's
 identity, and the policy answers run, ask or refuse. A tool to ask about stops the turn before it runs, and waits for

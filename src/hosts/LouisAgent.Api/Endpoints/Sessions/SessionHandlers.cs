@@ -269,10 +269,9 @@ internal sealed partial class SessionHandlers(AgentHostContext host, ApiLimits l
     private static JsonHttpResult<ApiError> RefuseBadRequest(string message) => ApiErrors.BadRequest(message);
 
     /// <summary>
-    /// What a visitor's session is allowed to be: the open identity the door admitted, the toolsets of its own packs
-    /// and, when it may ask other agents, the <c>agents</c> toolset where this instance can reach them,
-    /// nothing more, tagged for the ledger; the place they shared stays, since it only tells the agent where they are.
-    /// An operator's run gets the same agent, and keeps its run, its task and its recording, untagged as a visitor's.
+    /// What a visitor's session is allowed to be: the open identity with its own toolsets, tagged for the ledger, and
+    /// of the body only the place they shared. An operator's run gets the same agent, untagged as a visitor's, and
+    /// keeps what its body says of the run and of where it was asked from.
     /// </summary>
     private static CreateSessionRequest NarrowToTheOpenIdentity(CreateSessionRequest? request, string identity,
         AgentEngineFactory engines, bool operatorsRun)
@@ -281,12 +280,14 @@ internal sealed partial class SessionHandlers(AgentHostContext host, ApiLimits l
         List<string> toolsets = who is null ? [] : [.. engines.Catalog.ToolsetsOf(who)];
         // Optional: an instance with no Agent:AgentPeers leaves it out, and the visitor still gets the identity.
         if (who is { Calls.Count: > 0 }) toolsets.Add($"{AgentSessions.AgentsToolset}{ToolsetCatalog.OptionalMark}");
-        // An operator's run (an eval) keeps its run, its task and its recording, and is no visitor's session; a run
-        // asked for held stays held, since the mark only narrows.
+        // An operator's run (an eval) keeps its run, its task and its recording, and is no visitor's session. A chat an
+        // agent asks for in it keeps how deep it sits and the turn it was asked from, so it is held to the depth limit,
+        // the chain of asks and an asked chat's rules; one asked for held stays held, since the mark only narrows.
         if (operatorsRun)
-            return new CreateSessionRequest(request?.Task, request?.Run, null, toolsets, Location: request?.Location,
-                TimeZone: request?.TimeZone, Model: request?.Model, Effort: request?.Effort, Replay: request?.Replay,
-                Identity: identity, DefaultPairOnly: request?.DefaultPairOnly ?? false);
+            return new CreateSessionRequest(request?.Task, request?.Run, null, toolsets, Depth: request?.Depth ?? 0,
+                Parent: request?.Parent, Location: request?.Location, TimeZone: request?.TimeZone,
+                Model: request?.Model, Effort: request?.Effort, Replay: request?.Replay, Identity: identity,
+                DefaultPairOnly: request?.DefaultPairOnly ?? false);
 
         return new CreateSessionRequest(null, null, OpenDoor.LedgerService, toolsets, Location: request?.Location,
             TimeZone: request?.TimeZone, Identity: identity);
