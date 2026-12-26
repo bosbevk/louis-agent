@@ -23,7 +23,7 @@
             "icon": "checks",
             "title": "Approvals",
             "code": "IApprovalPolicy",
-            "text": "Run, ask a person, or refuse; bound to the exact call."
+            "text": "Run, ask, ask every time or refuse; bound to the exact call."
           },
           {
             "id": "workspace",

@@ -72,10 +72,12 @@ public class RichReplyTests
             screen.ShowResult(ToolOutcome.Done, new ToolResultStatusHoles("done", text)),
         ["ShowResult(ToolOutcome, NamedToolResultStatusHoles)"] = (screen, text) =>
             screen.ShowResult(ToolOutcome.Failed, new NamedToolResultStatusHoles("failed", text, text)),
-        ["ShowQuestion(AskToRunHoles): the call in its box"] = (screen, text) =>
-            screen.ShowQuestion(new AskToRunHoles("Pay", text)),
-        ["ShowQuestion(AskToRunHoles): the tool's name, in the box and on the answer line"] = (screen, text) =>
-            screen.ShowQuestion(new AskToRunHoles(text, "")),
+        ["ShowQuestion(AskToRunHoles, Boolean): the call in its box"] = (screen, text) =>
+            screen.ShowQuestion(new AskToRunHoles("Pay", text), isAskedEachTime: false),
+        ["ShowQuestion(AskToRunHoles, Boolean): the tool's name, in the box and on the answer line"] = (screen, text) =>
+            screen.ShowQuestion(new AskToRunHoles(text, ""), isAskedEachTime: false),
+        ["ShowQuestion(AskToRunHoles, Boolean): the tool's name, asked about every time"] = (screen, text) =>
+            screen.ShowQuestion(new AskToRunHoles(text, ""), isAskedEachTime: true),
         ["ShowNotice(ChatNotice, String)"] = (screen, text) =>
         {
             foreach (var kind in Enum.GetValues<ChatNotice>()) screen.ShowNotice(kind, text);

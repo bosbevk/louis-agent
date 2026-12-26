@@ -93,7 +93,7 @@
         "members": [
           "+ShowWelcome(look, opening)",
           "+ShowAnswer(text)",
-          "+ShowQuestion(call)",
+          "+ShowQuestion(call, isAskedEachTime)",
           "+EndRead() no line comes",
           "+ShowWaiting(running) until let go",
           "and the other moments"
@@ -177,7 +177,7 @@
         "kind": "static, a call that waits",
         "members": [
           "+DrawCall(call) whole, in its box",
-          "+OfferAnswers(tool, cells) the line under it"
+          "+OfferAnswers(tool, cells, isAskedEachTime) the line under it"
         ]
       },
       {

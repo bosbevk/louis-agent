@@ -146,7 +146,7 @@ internal sealed class RichScreen(
             ScreenColours.For(outcome));
 
     /// <inheritdoc/>
-    public void ShowQuestion(AskToRunHoles call)
+    public void ShowQuestion(AskToRunHoles call, bool isAskedEachTime)
     {
         _name = null;
         // First of all, or what they were typing could stay beside the question or be taken for its answer.
@@ -154,7 +154,7 @@ internal sealed class RichScreen(
         // Before the box, or a log line could come between it and the line they answer on.
         HoldLog();
         console.Draw(QuestionBox.DrawCall(call));
-        string answers = QuestionBox.OfferAnswers(call.Name, console.Width);
+        string answers = QuestionBox.OfferAnswers(call.Name, console.Width, isAskedEachTime);
         Write(answers, ScreenColours.Plain);
         _isAsking = true;
         // Only now is there anything to answer, and the next thing that happens is the reading of their line.

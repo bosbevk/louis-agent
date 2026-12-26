@@ -107,6 +107,10 @@ internal enum CliUserText
     [Holes(typeof(AskToRunHoles))]
     AskToRun,
 
+    [Description("  ? Run {Name} {Arguments}? [y] yes, [n] no: ")]
+    [Holes(typeof(AskToRunHoles))]
+    AskToRunEachTime,
+
     [Description("waiting for a yes")] WaitingForYes,
 
     [Description("Run {Name} {Arguments}?")]
@@ -116,6 +120,10 @@ internal enum CliUserText
     [Description("  {Name}? [y] yes, [a] yes for this chat, [n] no: ")]
     [Holes(typeof(AnswerKeysHoles))]
     AnswerKeys,
+
+    [Description("  {Name}? [y] yes, [n] no: ")]
+    [Holes(typeof(AnswerKeysHoles))]
+    AnswerKeysEachTime,
 
     [Description("""
                  Older log messages left out: {Count}. An error may be among them. With Agent:LogDirectory set, the run's log file has them.

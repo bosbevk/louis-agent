@@ -71,14 +71,15 @@ internal sealed record BudgetWarningEvent(string Message)
 
 /// <summary>
 /// The agent wants to make a call the host asks about first: the request's id the person answers by, the call's id,
-/// the tool's name and what it would be called with. Not one of Claude's events: its clients skip a type they don't
-/// know, and ours show a card.
+/// the tool's name, what it would be called with and whether it is asked about every time. Not one of Claude's events:
+/// its clients skip a type they don't know, and ours show a card.
 /// </summary>
 internal sealed record ApprovalRequestEvent(
     string RequestId,
     string ToolUseId,
     string Name,
-    IDictionary<string, object?> Input)
+    IDictionary<string, object?> Input,
+    bool EachTime)
 {
     /// <summary>The event's name inside its data.</summary>
     [JsonPropertyOrder(-1)]

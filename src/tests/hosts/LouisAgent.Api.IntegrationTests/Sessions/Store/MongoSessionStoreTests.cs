@@ -54,7 +54,8 @@ public class MongoSessionStoreTests
 
     /// <summary>A failed result, a string result and a JSON result load back as they were sent.</summary>
     [Test]
-    public Task ToolResults_ComeBackAsTheyWereSent() => SessionStoreContract.ToolResults_ComeBackAsTheyWereSent(Store());
+    public Task ToolResults_ComeBackAsTheyWereSent() =>
+        SessionStoreContract.ToolResults_ComeBackAsTheyWereSent(Store());
 
     /// <summary>A chat the store never saw loads as none.</summary>
     [Test]
@@ -72,6 +73,11 @@ public class MongoSessionStoreTests
     [Test]
     public Task ACallApprovedForThisChat_IsRememberedFromTheStore() =>
         ApprovalStoreContract.ACallApprovedForThisChat_IsRememberedFromTheStore(Store());
+
+    /// <summary>A question asked every time still says so in the chat loaded back from MongoDB.</summary>
+    [Test]
+    public Task AQuestionAskedEachTime_KeepsItsMarkInTheStore() =>
+        ApprovalStoreContract.AQuestionAskedEachTime_KeepsItsMarkInTheStore(Store());
 
     /// <summary>
     /// Both collections carry a TTL index on the last activity, with the retention given, so MongoDB deletes a chat

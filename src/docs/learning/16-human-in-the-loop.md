@@ -9,9 +9,10 @@
 What this answers: why grading answers is now one page with three keys instead of a walk through the runs, what the
 build decided on its own and why, and what a person in the loop is for when the judge is already a model. Later parts
 carry the same idea further: a preview that is the check before data is saved (F55), and a visitor's click or form as
-the yes before an agent acts (F127.4.1, F127.4.3). The last four are about a yes in the terminal: what it means (F204),
+the yes before an agent acts (F127.4.1, F127.4.3). Four are about a yes in the terminal: what it means (F204),
 how the chat shows you what you are answering (CL72), what you can see of the agent's tools before it asks (F207), and
-how a line can arrive while you type without your keys ever answering a question they weren't meant for (F208.1).
+how a line can arrive while you type without your keys ever answering a question they weren't meant for (F208.1). The
+last part is about how far a yes reaches, and lets a program ask every time (F206.1).
 
 ![Human in the loop: grading as a queue, a preview that is the check, a click that is the yes, and a form for what only a person knows](diagrams/16-human-in-the-loop.svg)
 
@@ -232,10 +233,11 @@ since removed still shows on the list, with no spending beside it, until it is a
 
 Until F41.2 the agent ran every call the model made. A person could only stop a skill the agent had written, by
 typing `/approve` or `/reject`. Now a tool can wait for a person. The host's policy reads each tool's declared effect,
-the four MCP hints F41.1 put on every tool, and says run, ask or refuse. A call to ask about ends the turn unrun, and
-the person answers it: once, for the rest of this chat, or no. The web chat draws a card with three buttons, the CLI
-asks a one-letter question in the console, and Rider shows its own permission dialog. A skill the agent makes asks
-at once too, on a card of its own. ADR 0138 holds the rules, so later work keeps them.
+the four MCP hints F41.1 put on every tool, and says run, ask, ask every time or refuse. A call to ask about ends the
+turn unrun, and the person answers it: once, for the rest of this chat, or no. A call asked every time takes no answer
+for the chat ([F206.1](#f2061-ask-every-time-2026-12-26)). The web chat draws a card with a button for each answer,
+the CLI asks a one-letter question in the console, and Rider shows its own permission dialog. A skill the agent makes
+asks at once too, on a card of its own. ADR 0138 holds the rules, so later work keeps them.
 
 **The proof came first.** Microsoft.Extensions.AI has the pieces, `ApprovalRequiredAIFunction` and the request and
 response contents, but its docs say plainly that enforcing the approval is the caller's job. So the plan's first six
@@ -601,6 +603,53 @@ how often a line arrives while somebody types.
 **What isn't proved, and what is lost.** It hasn't been tried in a real terminal on Linux. Nor with an *input method*,
 the tool that puts together a letter from several keys, as for Japanese. And on Windows some keys that used to work on a
 line don't in this chat: F7's list of earlier lines, F1 to F4, F8 and F9, and writing over text with Insert.
+
+## F206.1: ask every time (2026-12-26)
+
+When the agent asked you about a call, you could say yes for this chat. The same tool with the same arguments then ran
+again without a question. For a camera or a speaker that is one yes too many.
+
+So a program's policy now has a fourth answer, `ToolApproval.AskEachTime`. The engine puts a *mark* on such a question,
+a small note saved with it in the chat's history. The mark goes on before the question is recorded or shown, and it is
+still there after a restart. Any program can read it with `AskedEachTime.On(request)`. A visitor is still refused and
+never asked.
+
+**How far a yes reaches.** A yes can cover one call, or every later call that is exactly the same. The narrower it is,
+the more often you're asked. Neither is right for every tool, so your program chooses tool by tool. A yes you gave for
+the chat before the policy started asking every time no longer counts either.
+
+It is also chosen question by question. When the model asks for several calls at once and one needs a yes, Microsoft's
+library turns all of them into questions. So each is marked by its own tool, and an unmarked neighbour still takes a
+yes for the chat. A question for a tool the engine can't find on the turn's list is marked too. When in doubt, a yes
+counts once.
+
+**Enforce a rule where every caller passes.** Every answer goes through the engine, whichever screen or program sends
+it. So the engine is what refuses "for this chat" on a marked question. It says `NotOffered`, runs nothing, leaves the
+question waiting and writes one warning to the log. Over the API that is a 409. A hidden button is a kindness to the
+person. The server's no is the rule, since a client of your own can send any answer it likes. This is skill 15, safety,
+as much as 16.
+
+**One rule, many screens.** Each host reads the same mark, so none keeps its own list of careful tools. That is skill
+20, extensibility, in the [goal](../GOAL.md)'s map. The terminal offers `y` and `n`, and Rider gets allow once and
+reject. The web card draws Approve and Reject. The API says `each_time` on the `approval_request` event, so your own
+client can do the same. The API's list of approvals doesn't repeat it. So the web chat saves the mark with the chat,
+and still shows two buttons after a reload.
+
+A screen can still get an answer it didn't offer, such as an `a` you type in the terminal anyway. The terminal and
+Rider's host turn that into a no. Passing it on would have the engine refuse it, and the chat would end the reply with
+the question still open.
+
+**What the rule doesn't reach.** Rider may
+[allow or reject a request by its user's own settings](https://agentclientprotocol.com/protocol/tool-calls), without
+anyone seeing it. That reply looks the same as a click, so our side can't tell the two apart. If a person has to see
+such a call, check what Rider is set to do. Tools served to another program through `LouisAgent.Mcp` are outside the
+rule too, since that host asks nothing and leaves approving to its client.
+
+**What a program on the packages has to change.** Nothing, if its policy never gives the new answer. Code of its own
+that switches over `ToolApproval` or `ApprovalAnswerStatus` has one new value to handle.
+
+**What was measured.** Nothing, and no eval ran for it. The model is never sent the mark, so no recorded reply had to
+be made again. The tests play Rider's side of the protocol with a script, not Rider itself.
 
 ---
 [Write-ups](README.md) · [Goal](../GOAL.md) · [12 · Evaluation](12-evaluation.md)

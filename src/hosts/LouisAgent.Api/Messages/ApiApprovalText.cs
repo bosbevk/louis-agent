@@ -23,6 +23,10 @@ public enum ApiApprovalText
     [Holes(typeof(ApprovalAlreadyAnsweredHoles))]
     ApprovalAlreadyAnswered,
 
+    [Description("The approval '{RequestId}' still waits: asked every time, it takes only 'approved' or 'rejected'.")]
+    [Holes(typeof(ApprovalAnswerNotOfferedHoles))]
+    ApprovalAnswerNotOffered,
+
     [Description("This chat's history can't say which call an approval is for, so no answer is taken.")]
     ApprovalHistoryUnreadable,
 

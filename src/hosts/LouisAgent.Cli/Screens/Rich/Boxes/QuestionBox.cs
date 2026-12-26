@@ -40,20 +40,22 @@ internal static class QuestionBox
     /// </summary>
     /// <param name="tool">The tool's name.</param>
     /// <param name="cells">How many cells fit on a row.</param>
-    public static string OfferAnswers(string tool, int cells)
+    /// <param name="isAskedEachTime">The call is asked about every time, so no yes for this chat is offered.</param>
+    public static string OfferAnswers(string tool, int cells, bool isAskedEachTime)
     {
+        var line = isAskedEachTime ? CliUserText.AnswerKeysEachTime : CliUserText.AnswerKeys;
         // One cell is left for the letter they type.
-        int room = Math.Max(cells - NameTool("").Length - 1, ShortestName);
+        int room = Math.Max(cells - NameTool(line, "").Length - 1, ShortestName);
         string name = VisibleText.Escape(tool);
-        return NameTool(CellRows.Cut(name, room).Count == 1
+        return NameTool(line, CellRows.Cut(name, room).Count == 1
             ? name
             : $"{CellRows.Cut(name, room - Cut.Length)[0]}{Cut}");
     }
 
     /// <summary>The answer line with this name in it.</summary>
-    private static string NameTool(string name)
+    private static string NameTool(CliUserText line, string name)
     {
         var tool = new AnswerKeysHoles(name);
-        return MessageText.Format(CliUserText.AnswerKeys, tool);
+        return MessageText.Format(line, tool);
     }
 }

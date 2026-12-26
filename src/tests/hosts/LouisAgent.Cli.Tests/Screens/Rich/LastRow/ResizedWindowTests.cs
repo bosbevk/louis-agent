@@ -25,7 +25,7 @@ public class ResizedWindowTests
     {
         using var keys = new FakeKeys();
         using var opened = new LoggedScreen(before, keys: keys);
-        opened.Screen.ShowQuestion(new AskToRunHoles("Pay", "amount=5"));
+        opened.Screen.ShowQuestion(new AskToRunHoles("Pay", "amount=5"), isAskedEachTime: false);
         string[] box = [.. opened.Terminal.ReadRows().TakeWhile(row => !row.StartsWith(Answers))];
         var reading = Task.Run(opened.Lines!.ReadLine).WaitAsync(FakeKeys.Patience);
         keys.WaitUntilAsked();

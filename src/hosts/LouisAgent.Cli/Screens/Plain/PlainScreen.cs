@@ -94,7 +94,11 @@ internal sealed class PlainScreen(TextWriter? output = null, GreyText? grey = nu
         ShowStatus(MessageText.Format(CliUserText.NamedToolResultStatus, result));
 
     /// <inheritdoc/>
-    public void ShowQuestion(AskToRunHoles call) => _output.Write(MessageText.Format(CliUserText.AskToRun, call));
+    public void ShowQuestion(AskToRunHoles call, bool isAskedEachTime)
+    {
+        var question = isAskedEachTime ? CliUserText.AskToRunEachTime : CliUserText.AskToRun;
+        _output.Write(MessageText.Format(question, call));
+    }
 
     /// <summary>.NET reads the lines of a plain chat, and nothing but a key ends that.</summary>
     public void EndRead()

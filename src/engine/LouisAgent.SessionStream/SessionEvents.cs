@@ -130,6 +130,9 @@ public sealed record ApprovalRequested(JsonElement Data) : SessionEvent("approva
     /// <summary>What the tool would be called with; undefined when the event carries none.</summary>
     public JsonElement Input => Data.TryGetProperty("input", out var input) ? input : default;
 
+    /// <summary>The call is asked about every time, so it takes a yes for this once, or a no.</summary>
+    public bool EachTime => Data.TryGetProperty("each_time", out var each) && each.ValueKind == JsonValueKind.True;
+
     /// <summary>The event's text under this name; none when it carries no text there.</summary>
     private string? Text(string name) =>
         Data.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;

@@ -90,12 +90,24 @@ Anything else is other.
 
 A call the host's approval policy asks about first doesn't run when the model makes it. The turn ends waiting on it,
 and `TurnRelay` puts each such call to Rider through the protocol's own `session/request_permission`, which is the one
-request the server sends Rider rather than answers. Rider shows the call with three choices: allow once, allow this
-call in this chat, or reject. The second is the engine's approval for this chat: the same tool with exactly the same
-arguments runs unasked for the rest of the chat. Each answer is kept on the chat as the API's answer route keeps it,
-and once every call has one, the turn they send is relayed like any other, the allowed calls run and the rejected
-ones told to the model. `PermissionAsk` reads Rider's reply carefully: a cancelled request, an error, or a choice it
-never offered is a rejection, as the protocol asks, so nothing runs on an answer the server doesn't understand.
+request the server sends Rider rather than answers. Rider shows the call with the choices the server sends it. For
+most questions there are three: allow once, allow this call in this chat, or reject. The second is the engine's
+approval for this chat: the same tool with exactly the same arguments runs unasked for the rest of the chat.
+
+Your host can also have a call asked about every time, for a tool where one yes must never cover the next call. The
+engine marks such a question, and Rider is then given two choices, allow once or reject. Should a reply name the allow
+for this chat all the same, it is a rejection like any other choice that wasn't offered.
+
+Each answer is kept on the chat as the API's answer route keeps it, and once every call has one, the turn they send is
+relayed like any other: the allowed calls run and the rejected ones are told to the model. `PermissionAsk` reads
+Rider's reply carefully. A cancelled request, an error, or a choice it never offered is a rejection, so nothing runs
+on an answer the server doesn't understand.
+
+One thing the server can't see. The protocol lets a client
+[allow or reject a request by its user's own settings](https://agentclientprotocol.com/protocol/tool-calls), so Rider
+may answer a permission request by itself, a call asked every time among them, and then no person sees the question.
+The reply looks the same as a click, so neither this server nor the engine can tell the two apart. If a person has to
+see such a call, check what Rider is set to do.
 
 The server's own requests carry string ids, `agent_` and a fresh guid, so `ClientRequests` can tell Rider's reply to
 one apart from Rider's own requests, which have a method, and hand it to the request that waits. A `session/cancel`
@@ -148,7 +160,7 @@ These are the types involved:
 | `Protocol/Updates/` | What a `session/update` carries: `SessionUpdateNotification`, and `SessionUpdate`, a union whose kind travels in `sessionUpdate` (`AgentThoughtChunk`, `AgentMessageChunk`, and in `ToolCalls/` the card's `ToolCall` and `ToolCallUpdate` with its `ToolCallStatus` and `ToolCardContent`), with `TextBlock` for text |
 | `Prompting/PromptBuilder.cs` | The model's prompt from the content blocks: text, embedded resources, attached files read and capped, the file open in the IDE left out |
 | `Paths/` | `ContainerPaths` (a Windows path from the IDE as the file in the container: `Acp:MountMappings`, the mount roots, the drive letter), `GitRoots` (the repository the active file is in) |
-| `Turns/` | `PromptHandler` (one prompt's turn: the git root, a command or the model, the usage scope, the stop reason), `TurnRelay` (thinking, text and tool cards as `session/update`, and the calls waiting on the person put to Rider), `PermissionAsk` (one call put to Rider with three choices, and the answer read), `ToolCards` (a card's kind and output preview), `AcpSession` |
+| `Turns/` | `PromptHandler` (one prompt's turn: the git root, a command or the model, the usage scope, the stop reason), `TurnRelay` (thinking, text and tool cards as `session/update`, and the calls waiting on the person put to Rider), `PermissionAsk` (one call put to Rider with three choices, or two where it is asked every time, and the answer read), `ToolCards` (a card's kind and output preview), `AcpSession` |
 | `Rider/` | `RiderToolsPart` (`RiderTools()` on the builder, F140.1), `RiderToolDiscovery` (Rider's tools found and logged), `RiderMcpClient` (the MCP call to Rider), `RiderOptions` (the `RIDER_MCP_*` settings), `DiscoveredTool` |
 | `Messages/` | The log lines, the words the model reads about an attachment, and the words the person sees (ADR 0009); in `Holes/` the records that fill them, by the enum they belong to, the log lines' in `Log/`, one record per line named for it, by what the line is about: the repository, the turn, a failure (ADR 0119) |
 
@@ -163,7 +175,9 @@ and holds that the server's run ends normally and only after the prompt's cancel
 `RequestsJoinedOnEveryWayOutTests` breaks stdin mid-prompt and holds that the prompt still answers first, and
 `InvalidRequestTests` holds the -32600 answer. `PermissionAskTests` plays a model that calls a destructive tool under
 a policy that asks, answers Rider's permission request five ways, and holds that the call runs only on one of the two
-allows, never on a reject, a cancel or a choice the server never offered, and that the prompt ends either way. `AcpStopTests`, in `src/tests/hosts/LouisAgent.Acp.IntegrationTests`,
+allows, never on a reject, a cancel or a choice the server never offered, and that the prompt ends either way. Under a
+policy that asks every time it holds that Rider gets two choices, and that an allow for this chat runs nothing.
+`AcpStopTests`, in `src/tests/hosts/LouisAgent.Acp.IntegrationTests`,
 starts the server as a process on piped stdin and stops it with the operating system's signal mid-prompt
 ([tests](tests.md#11-the-acp-servers-tests)).
 

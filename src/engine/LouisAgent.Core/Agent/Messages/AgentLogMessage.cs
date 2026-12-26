@@ -1,6 +1,7 @@
 using LouisAgent.Core.Agent.Messages.Holes;
 using System.ComponentModel;
 using LouisAgent.Abstractions.Messages;
+using LouisAgent.Core.Agent.Messages.Holes.Approvals;
 using LouisAgent.Core.Agent.Messages.Holes.Audit;
 using LouisAgent.Core.Agent.Messages.Holes.Calls;
 using LouisAgent.Core.Agent.Messages.Holes.Discovery;
@@ -83,6 +84,10 @@ public enum AgentLogMessage
         """)]
     [Holes(typeof(LateAnswerNotRecordedHoles))]
     LateAnswerNotRecorded,
+
+    [Description("The answer to request {Request} was refused ({Refusal}); nothing ran, and the request still waits")]
+    [Holes(typeof(ApprovalAnswerRefusedHoles))]
+    ApprovalAnswerRefused,
 
     [Description("The audit record took no line for {Tool} ({Reason}); the model was told the audit is unavailable")]
     [Holes(typeof(CallNotRecordedHoles))]

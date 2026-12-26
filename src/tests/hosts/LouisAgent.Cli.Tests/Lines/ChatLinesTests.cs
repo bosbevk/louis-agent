@@ -77,7 +77,7 @@ public class ChatLinesTests
     {
         using var keys = new FakeKeys();
         using var opened = OpenChat(keys);
-        opened.Screen.ShowQuestion(new AskToRunHoles("Pay", "amount=5"));
+        opened.Screen.ShowQuestion(new AskToRunHoles("Pay", "amount=5"), isAskedEachTime: false);
         var reading = Read(opened);
         keys.Press("y");
         keys.WaitUntilAsked();

@@ -392,6 +392,13 @@ and the model is told you said no. Capitals and spaces around it don't matter, `
 the code's own name for `a`, `ForThisChat`. Anything else, a blank line among them, counts as no, so nothing runs on an
 answer the chat didn't understand.
 
+Your host can also have a call asked about every time, for a tool where one yes must never cover the next call. Such a
+question offers two answers, on both screens: `? Run Pay amount=5? [y] yes, [n] no:` on the plain one, and
+`Pay? [y] yes, [n] no:` under the box on the rich one. The engine marks the question, and `ConsoleAsk` reads the mark.
+If you type `a` there anyway, or `ForThisChat`, it counts as a no: nothing runs, and you read what you would after an
+`n`. The chat makes it a no itself, because the engine refuses a yes for this chat on a marked question and would leave
+it waiting.
+
 What you read in that question is what would run. The grey status line is cut short, but the question shows every
 value whole, however long it is. The values are written as JSON, the form the model sends them in, so a number is
 bare and a text stands in quotes: `? Run Send to="Bob", amount=5?`. The quotes show you where a text starts and ends,
@@ -405,7 +412,7 @@ isn't plain letters, digits, dots, dashes and underscores is put in quotes.
 
 The box holds to all of that. A call longer than a row goes on in the next one, cut by `CellRows`, so no space and no
 word is missing however wide the window is. A long call makes a tall box, and its top can scroll off the screen. That's
-why the line under it says the tool's name again. Only there a long name is cut, with `...`, so the three answers fit
+why the line under it says the tool's name again. Only there a long name is cut, with `...`, so the answers fit
 beside it, and the box above still has the name whole. In a window under six cells wide there's no room for edges, and
 you get the call without them. The box is ordinary output: it stays in your scrollback, and nothing is drawn over it.
 
@@ -674,7 +681,8 @@ Doesn't need your yes:
 A third heading holds the tools that never run here, since the program refuses them. The headings are your program's
 own rule. What stands between backticks is the tool's, and with a tool of someone else's server it's that server's claim
 about it. When the agent asks for several calls at once and one needs your yes, you are asked about all of them. A call
-you allowed for this chat isn't asked about again when it comes with the same arguments.
+you allowed for this chat isn't asked about again when it comes with the same arguments, unless your program's rule
+asks about it every time.
 
 A server of tools can have something to say too, and it stands under the list, a blank line above it. `Note:` opens what
 you may want to know, such as a server that has stopped answering, with the time since when. `Off now:` says that a
@@ -825,7 +833,8 @@ chat does with the host's stop has tests of its own, in `src/tests/hosts/LouisAg
 and writes through a reader and a writer, the console's unless a test hands its own, so `ConsoleChatTests` can play a
 chat whose host is stopping and read what it wrote. `ConsoleAskTests` plays a model that calls a destructive tool
 under a policy that asks, types each kind of answer, and holds that the call runs only on `y` or `a`, never on `n`, a
-blank line, a word it doesn't know or a closed input.
+blank line, a word it doesn't know or a closed input. It also asks under a policy that asks every time, and holds that
+the question offers `y` or `n` alone and that an `a` typed anyway is a no.
 
 `TranscriptTests`, in the tests' `Replies/` folder, plays a scripted chat and a single prompt and compares everything
 they write to the letter, leaving out core's log lines. `ConsoleUseTests`, in `Rules/`, holds that no file outside
@@ -848,7 +857,8 @@ there the test holds the sum alone, and a person looks at the rest.
 
 Two hold the rich question. `QuestionBoxTests`, in `Boxes/`, asks about 300 spaces and a last word, Japanese, emoji and
 one word with no end, at three widths, and holds that the rows in the box are the call again and its edges stand straight.
-It also asks in windows from one to nine cells wide. `EarlyKeysTests`, in `Typing/`, types on a `FakeKeyboard`: before a
+It also asks in windows from one to nine cells wide, and holds that a call asked about every time is offered no yes for
+this chat. `EarlyKeysTests`, in `Typing/`, types on a `FakeKeyboard`: before a
 question, while its box is being drawn, after a first answer, and when no question comes. The fake terminal notes what
 stood on the screen at each key and each read, so the test holds the order too: the box, the keys thrown away, and one
 line asked of the program's reader.

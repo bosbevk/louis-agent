@@ -24,7 +24,8 @@ public class VisitorApprovalTests
     private static readonly TurnIdentity Owner = new("guesthouse", IsDemonstration: true);
 
     /// <summary>
-    /// A call the policy asks about is refused in a visitor's turn, by the default policy and by one of the host's own.
+    /// A call the policy asks about, every time or not, is refused in a visitor's turn, by the default policy and by
+    /// one of the host's own.
     /// </summary>
     [TestCaseSource(nameof(PoliciesThatAsk))]
     public async Task AnAskInAVisitorsTurn_IsRefused_AndLeavesNothingWaiting(IApprovalPolicy policy)
@@ -35,13 +36,14 @@ public class VisitorApprovalTests
 
         var contents = await TurnAsync(engine, conversation, Visitor);
 
-        var result = contents.OfType<FunctionResultContent>().Single();
+        var results = contents.OfType<FunctionResultContent>().Select(result => result.Result?.ToString()).ToList();
         Assert.Multiple(() =>
         {
             Assert.That(tools.Paid, Is.Empty, "a visitor's turn ran an owner's call");
             Assert.That(contents.OfType<ToolApprovalRequestContent>(), Is.Empty, "a visitor was asked");
             Assert.That(conversation.ApprovalsOutstanding, Is.Zero);
-            Assert.That(result.Result?.ToString(), Does.Contain("'Pay' was NOT run: this chat may not use it"));
+            Assert.That(results, Has.Count.EqualTo(1));
+            Assert.That(results, Has.One.Contains("'Pay' was NOT run: this chat may not use it"));
             Assert.That(contents.OfType<TextContent>().Select(text => text.Text), Does.Contain("done"));
         });
     }
@@ -110,9 +112,15 @@ public class VisitorApprovalTests
         });
     }
 
-    /// <summary>The default, and a host's own policy that asks about everything.</summary>
-    private static IEnumerable<IApprovalPolicy> PoliciesThatAsk() =>
-        [AskBeforeDestructive.Instance, new Always(ToolApproval.Ask)];
+    /// <summary>
+    /// The default, a host's own policy that asks about everything, and one that asks about everything every time.
+    /// </summary>
+    private static IEnumerable<TestCaseData> PoliciesThatAsk()
+    {
+        yield return new TestCaseData(AskBeforeDestructive.Instance).SetArgDisplayNames("default");
+        yield return new TestCaseData(new Always(ToolApproval.Ask)).SetArgDisplayNames("asks");
+        yield return new TestCaseData(new Always(ToolApproval.AskEachTime)).SetArgDisplayNames("asks every time");
+    }
 
     /// <summary>An engine with the paying tool, under the policy, on a model that pays 5 and then says done.</summary>
     private static AgentEngine Engine(PayTools tools, IApprovalPolicy policy)

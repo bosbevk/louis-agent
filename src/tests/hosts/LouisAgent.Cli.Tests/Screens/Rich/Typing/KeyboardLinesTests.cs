@@ -107,7 +107,7 @@ public class KeyboardLinesTests
     {
         using var keys = new FakeKeys();
         using var opened = new LoggedScreen(20, _clock, keys: keys);
-        opened.Screen.ShowQuestion(new AskToRunHoles("Pay", "amount=5"));
+        opened.Screen.ShowQuestion(new AskToRunHoles("Pay", "amount=5"), isAskedEachTime: false);
         string asked = Join(opened);
 
         var reading = Task.Run(opened.Lines!.ReadLine).WaitAsync(FakeKeys.Patience);
@@ -170,7 +170,7 @@ public class KeyboardLinesTests
         _keys.Press("pay him\r");
         await AskAndRead();
 
-        _opened.Screen.ShowQuestion(new AskToRunHoles("Pay", "amount=5"));
+        _opened.Screen.ShowQuestion(new AskToRunHoles("Pay", "amount=5"), isAskedEachTime: false);
         string? answer = await PressUpAndRead("y\r");
         string? unsaid = await PressUpAndRead("n\r");
         _opened.Screen.AskForMessage();
@@ -235,7 +235,7 @@ public class KeyboardLinesTests
     [Test]
     public async Task ARead_IsEndedBeforeItBegins_AndNeverInPlaceOfTheNext()
     {
-        _opened.Screen.ShowQuestion(new AskToRunHoles("Pay", "amount=5"));
+        _opened.Screen.ShowQuestion(new AskToRunHoles("Pay", "amount=5"), isAskedEachTime: false);
         _opened.Screen.EndRead();
         string? before = await ReadLine();
 
@@ -305,7 +305,7 @@ public class KeyboardLinesTests
         _keys.Press("hel\u0004lo\r\u0004");
         string? line = await AskAndRead();
         string? atYou = await AskAndRead();
-        _opened.Screen.ShowQuestion(new AskToRunHoles("Pay", "amount=5"));
+        _opened.Screen.ShowQuestion(new AskToRunHoles("Pay", "amount=5"), isAskedEachTime: false);
         var answering = ReadLine();
         _keys.WaitUntilAsked();
         _keys.Press("\u0004");
@@ -351,7 +351,7 @@ public class KeyboardLinesTests
     [Test]
     public async Task AfterAStoppedQuestion_NothingIsSaidAboutAPassedByLine()
     {
-        _opened.Screen.ShowQuestion(new AskToRunHoles("Pay", "amount=5"));
+        _opened.Screen.ShowQuestion(new AskToRunHoles("Pay", "amount=5"), isAskedEachTime: false);
         _opened.Screen.EndRead();
         _keys.Press("hello\ragain\r");
         await AskAndRead();

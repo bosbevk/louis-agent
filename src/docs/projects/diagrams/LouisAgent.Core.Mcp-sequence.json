@@ -13,7 +13,7 @@
       { "id": "S", "icon": "server", "tone": "blue", "label": "The server" }
     ],
     "steps": [
-      { "step": "message", "from": "E", "to": "P", "text": "gate_turn: run, ask or refuse?" },
+      { "step": "message", "from": "E", "to": "P", "text": "gate_turn: run, ask, ask every time or refuse?" },
       { "step": "reply", "from": "P", "to": "E", "text": "run, or a person said yes" },
       { "step": "message", "from": "E", "to": "T", "text": "the arguments the model wrote" },
       { "step": "message", "from": "T", "to": "C", "text": "turn, within the call limit" },

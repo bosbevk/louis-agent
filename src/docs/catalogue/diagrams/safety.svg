@@ -258,8 +258,8 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <text class="crd-name" x="64" y="263" text-anchor="start">Approvals</text>
       <rect class="mrq-pill" x="18" y="280" width="122" height="22" rx="11" />
       <text class="mrq-code" x="28" y="295" text-anchor="start">IApprovalPolicy</text>
-      <text class="pic-text" x="18" y="326" text-anchor="start">Run, ask a person, or refuse; bound to</text>
-      <text class="pic-text" x="18" y="344" text-anchor="start">the exact call.</text>
+      <text class="pic-text" x="18" y="326" text-anchor="start">Run, ask, ask every time or refuse;</text>
+      <text class="pic-text" x="18" y="344" text-anchor="start">bound to the exact call.</text>
       <rect class="mrq-glass" x="306" y="222" width="284" height="142" rx="14" />
       <rect class="mrq-edge" x="334" y="221.5" width="228" height="1.6" rx="0" />
       <rect class="crd-tint" x="324" y="240" width="34" height="34" rx="10" />

@@ -70,7 +70,8 @@ internal sealed class ApprovalHandlers(AgentHostContext host)
     /// <summary>
     /// Records the person's answer to one request: 404 for an unknown session or a request the chat never made, 503
     /// for a session that can't open now, 403 for a visitor's chat, 400 for a body that says neither yes nor no, 409
-    /// while a turn runs or for a request that has its answer already.
+    /// while a turn runs, for a request that has its answer already, or for a yes for the chat on a call asked about
+    /// every time.
     /// </summary>
     public async Task<AnswerAnswer> Answer(string id, string requestId, ApprovalAnswerRequest request,
         AgentSessions sessions, HttpContext http)
@@ -92,6 +93,7 @@ internal sealed class ApprovalHandlers(AgentHostContext host)
             ApprovalAnswerStatus.Recorded => TypedResults.Json(receipt, SessionJson.SnakeCase),
             ApprovalAnswerStatus.UnknownRequest => RefuseUnknownRequest(requestId),
             ApprovalAnswerStatus.AlreadyAnswered => RefuseAnsweredAlready(requestId),
+            ApprovalAnswerStatus.NotOffered => RefuseNotOffered(requestId),
             _ => ApiErrors.Conflict(MessageText.Format(ApiApprovalText.ApprovalHistoryUnreadable))
         };
     }
@@ -190,6 +192,13 @@ internal sealed class ApprovalHandlers(AgentHostContext host)
     {
         var answered = new ApprovalAlreadyAnsweredHoles(requestId);
         return ApiErrors.Conflict(MessageText.Format(ApiApprovalText.ApprovalAlreadyAnswered, answered));
+    }
+
+    /// <summary>The 409 for an answer the request's call doesn't take, naming the ones it does.</summary>
+    private static JsonHttpResult<ApiError> RefuseNotOffered(string requestId)
+    {
+        var notOffered = new ApprovalAnswerNotOfferedHoles(requestId);
+        return ApiErrors.Conflict(MessageText.Format(ApiApprovalText.ApprovalAnswerNotOffered, notOffered));
     }
 
     /// <summary>The 409 for a chat asked to go on while a request waits, or with none to answer.</summary>

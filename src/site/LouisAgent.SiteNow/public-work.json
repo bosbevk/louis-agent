@@ -1,5 +1,22 @@
 [
   {
+    "Id": "F206",
+    "Name": "F206 · A question before an agent acts, on your terms",
+    "Status": "In progress",
+    "Kind": "Feature",
+    "Phase": "Now",
+    "Children": 2,
+    "Detail": "Before an agent does something that can't be undone, it stops and asks you. That question is getting two things. Asking every time is in: a program can choose actions where one yes never covers the next. What is left is F206.2, where a question runs out, so a late yes does nothing."
+  },
+  {
+    "Id": "F206.1",
+    "Name": "F206.1 · Ask me every time",
+    "Status": "Done",
+    "Kind": "Feature",
+    "Completed": "2026-12-26",
+    "Detail": "A program can choose which of an agent's actions are asked about every single time, such as turning a camera or speaking out loud. For those you can say yes this once, or no, but not yes for the whole chat. The terminal, the web chat and Rider each offer just those two answers."
+  },
+  {
     "Id": "F208",
     "Name": "F208 · The terminal chat keeps up with you",
     "Status": "In progress",
@@ -266,7 +283,7 @@
     "Phase": "Now",
     "Number": 1,
     "Expected": "End of January 2027",
-    "References": "F208, F41.3, FX305, F36, F42, F39, F106.3.3, F106.3.5, F106.2, F106.4, F74"
+    "References": "F206, F208, F41.3, FX305, F36, F42, F39, F106.3.3, F106.3.5, F106.2, F106.4, F74"
   },
   {
     "Id": "M2",

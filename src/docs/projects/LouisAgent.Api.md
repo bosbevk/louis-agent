@@ -270,6 +270,12 @@ own and streams it as a message's turn: the approved calls run, the rejected one
 while a request waits, so recording an answer never runs a call. The two are `ApprovalHandlers`, and the turn is the
 same `TurnStream` a message's is, opened by `TurnInput.Answers` instead of the person's words.
 
+Some calls take a yes for this once only, because the host's policy asks about them every time (the core's doc tells
+[that story](LouisAgent.Core.md)). The API says so up front, with `each_time` on the `approval_request` event, so a
+client can leave the middle answer out. A client that sends `approved_for_this_chat` for such a call anyway gets a 409
+that names the two answers the call does take. Nothing runs, and the question still waits for one of them.
+`GET /approvals`, below, doesn't repeat the mark.
+
 The API owns where each request stands, and a client shows it. `GET /v1/sessions/{id}/approvals` gives every request
 the chat ever asked, in order, with its stage (waiting, answered while its set waits, or done once settled in the
 history) and what it came to (approved, approved for this chat, rejected, or written over by a message). It is read
@@ -496,8 +502,9 @@ The engine's updates become `message_start` (which names the session's id, tools
 runs on, each `null` when the session names none), then `content_block_start`, `delta` and `stop` (for thinking, text,
 tool_use and tool_result), then `message_delta` (the stop reason and the turn's `usage`), and `message_stop`. A call
 the host's policy asks about first doesn't run: it comes as an `approval_request` event of its own, with the
-request's id the person answers by, the call's id, the tool's name and its arguments, after any open block is
-closed. It isn't one of Claude's events, so a client made for Claude skips it.
+request's id the person answers by, the call's id, the tool's name, its arguments and `each_time`, which is `true`
+when the call takes no yes for the chat, after any open block is closed. It isn't one of Claude's events, so a client
+made for Claude skips it.
 
 A failure becomes an `error` event in Claude's shape, with the turn's `usage` if a request had come back. The error's
 `type` says what kind of failure it was (`StreamErrorKind`, in `LouisAgent.SessionStream`). It's `api_error` for any
