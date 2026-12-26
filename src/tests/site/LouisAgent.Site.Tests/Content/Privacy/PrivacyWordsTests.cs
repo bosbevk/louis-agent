@@ -1,12 +1,13 @@
 using LouisAgent.Site.Content.Privacy;
 using LouisAgent.Site.Content.Privacy.Parts;
 using LouisAgent.Site.Content.Trust;
+using LouisAgent.Site.Content.Trust.Parts;
 using LouisAgent.Web.Words;
 
 namespace LouisAgent.Site.Tests.Content.Privacy;
 
 /// <summary>
-/// The privacy page says what is kept as the code keeps it (F43.1): a chat is kept in Microsoft Azure for 30 days after
+/// The privacy page says what is kept as the code keeps it: a chat is kept in Microsoft Azure for 30 days after
 /// its last message, a photo or a PDF never; its words come from a dictionary factory (ADR 0132). Nothing on the site
 /// still says a chat lives only in memory.
 /// </summary>
@@ -44,6 +45,12 @@ public class PrivacyWordsTests
     public void NoTrustFact_SaysChatsArentKept() =>
         Assert.That(TrustFacts.All.Select(fact => fact.Text),
             Has.None.Contains("in memory").And.None.Contains("aren't stored").And.None.Contains("Chats aren't kept"));
+
+    /// <summary>The checklist's retention rule says when a chat is deleted.</summary>
+    [Test]
+    public void TheRetentionRule_SaysAChatIsDeleted30DaysAfterItsLastMessage() =>
+        Assert.That(TrustFacts.BeforePayingCustomers[ChecklistFact.RetentionAndDeletion].Text,
+            Does.Contain("30 days after its last message"));
 
     /// <summary>Azure, in the table of who handles data, is where the chats are kept.</summary>
     [Test]

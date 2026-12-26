@@ -5,15 +5,13 @@ using LouisAgent.Web.Words;
 namespace LouisAgent.Site.Content.Trust;
 
 /// <summary>
-/// What the trust page says (F165), band by band: where the site runs, what it keeps, what its agent may do, what
+/// What the trust page says, band by band: where the site runs, what it keeps, what its agent may do, what
 /// happens if something breaks, and where a reviewer's checklist for paying customers stands. Each fact says whether
 /// it is in place, and each one in place names the file that shows it, so the page can only say what the code does.
 /// </summary>
 /// <remarks>
-/// The page's facts as data, so the page only configures the framework's tiles (ADR 0125), as the framework's
-/// comparison page holds its rows. Each band is a dictionary factory keyed by an enum of its facts (ADR 0132), as
-/// Build your own's steps are (Louis's pick B of three, F126.1: the lists themselves are the factories, over keeping
-/// plain lists the factory filled, or both side by side).
+/// The page's facts as data, so the page only configures the framework's tiles (ADR 0125). Each band is a
+/// dictionary factory keyed by an enum of its facts (ADR 0132), so a missing fact fails at once.
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0125-a-site-is-configured-framework-components.md">ADR 0125: a site is configured framework components</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0132-words-come-from-a-dictionary-factory.md">ADR 0132: words come from a dictionary factory</seealso>
@@ -27,7 +25,7 @@ public static class TrustFacts
 
     /// <summary>
     /// The how-to of the sites in Azure, which names what runs there: the storage, the vault, the registry. A fact
-    /// rests on a file the framework keeps, never a demo's (FX215).
+    /// rests on a file the framework keeps, never a demo's.
     /// </summary>
     private const string AzureHowTo = "src/docs/guides/deploy-the-sites.md";
 
@@ -157,8 +155,9 @@ public static class TrustFacts
             ChecklistFact.BackupsAndRecovery => new(TileStatus.Open, "Documented backups and recovery",
                 "Not set up yet. If something breaks, above, says why."),
             ChecklistFact.RetentionAndDeletion => new(TileStatus.Open, "Retention and deletion rules",
-                "A chat is deleted 30 days after its last message. The logs and the record of costs have no written " +
-                "period yet."),
+                """
+                A chat is deleted 30 days after its last message. The logs and the record of costs have no written period yet.
+                """),
             ChecklistFact.OthersNamed => new(TileStatus.Done, "The model's maker and others named",
                 "Anthropic's model writes the answers. Every company that handles data is named under your data, " +
                 "above.", SiteApp),
