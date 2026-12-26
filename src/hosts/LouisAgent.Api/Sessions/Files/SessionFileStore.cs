@@ -26,11 +26,18 @@ internal sealed class SessionFileStore(ApiLimits limits) : ISessionFiles
     private readonly Dictionary<string, SessionFile> _files = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
-    /// Checks the files among a message's attachments and keeps them all, or keeps none and says why. A text
-    /// attachment is not a file, and is left alone.
+    /// Checks a message's attachments and keeps the files among them all, or keeps none and says why. A text attachment
+    /// is not a file: it needs a name, as every attachment does, and is otherwise left alone.
     /// </summary>
     public bool TryKeep(IReadOnlyList<AttachmentRequest> attachments, out string refusal)
     {
+        // Whatever is attached is kept by its name, so one that came without any is refused.
+        if (attachments.Any(attachment => attachment.Name is null))
+        {
+            refusal = MessageText.Format(ApiUserText.AttachmentUnnamed);
+            return false;
+        }
+
         var incoming = new List<SessionFile>();
         foreach (var attachment in attachments.Where(attachment => attachment.Bytes is not null))
         {

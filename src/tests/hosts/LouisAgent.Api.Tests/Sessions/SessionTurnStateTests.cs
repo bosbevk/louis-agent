@@ -51,6 +51,22 @@ public class SessionTurnStateTests
         });
     }
 
+    /// <summary>A turn that ended is over once: ending it again leaves the turn that runs since alone.</summary>
+    [Test]
+    public void EndingATurnAgain_LeavesTheNextOneRunning()
+    {
+        var session = Session(TimeProvider.System);
+        Assert.That(session.TryStartTurn(CancellationToken.None, out var first), Is.True);
+        session.EndTurn(first);
+        Assert.That(session.TryStartTurn(CancellationToken.None, out var second), Is.True);
+
+        session.EndTurn(first);
+        bool stillRuns = session.IsBusy;
+        session.EndTurn(second);
+
+        Assert.That((stillRuns, session.IsBusy), Is.EqualTo((true, false)));
+    }
+
     /// <summary>The refusal logs the session, how long its turn has run, and whether it was cancelled.</summary>
     [Test]
     public void TheRefusal_LogsHowLongTheTurnHasRun_AndWhetherItWasCancelled()

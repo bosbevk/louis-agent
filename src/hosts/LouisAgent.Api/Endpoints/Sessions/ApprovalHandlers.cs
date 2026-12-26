@@ -120,6 +120,8 @@ internal sealed class ApprovalHandlers(AgentHostContext host)
         if (found.Session is not { } session) return SessionErrors.For(found, id);
         if (session.FromAVisitor) return RefuseVisitor();
         if (!session.TryStartTurn(http.RequestAborted, out var turn)) return SessionHandlers.RefuseBusy(session);
+        // The stream ends the turn; one that breaks before it streams ends with the request.
+        http.Response.RegisterForDispose(new HeldTurn(session, turn));
         // Asked while the turn's lock is held, so two requests to go on can't both find the answers whole.
         if (!session.Conversation.ApprovalsAnswered)
         {
