@@ -44,4 +44,30 @@ public class ApprovalRequestedTests
             Assert.That(read.Input.ValueKind, Is.EqualTo(JsonValueKind.Undefined));
         });
     }
+
+    /// <summary>A request the stream says is asked every time reads so, and a chat can leave a button out.</summary>
+    [Test]
+    public void ARequestAskedEachTime_ReadsSo()
+    {
+        var data = JsonDocument.Parse("""{"type":"approval_request","request_id":"r1","each_time":true}""").RootElement;
+
+        var read = (ApprovalRequested)SessionEvent.From("approval_request", data.Clone());
+
+        Assert.That(read.EachTime, Is.True);
+    }
+
+    /// <summary>Only a JSON true marks a request; anything else, or nothing, reads as not marked.</summary>
+    [TestCase("""{"type":"approval_request","request_id":"r1"}""", TestName = "NoField_ReadsAsNotMarked")]
+    [TestCase("""{"request_id":"r1","each_time":false}""", TestName = "False_ReadsAsNotMarked")]
+    [TestCase("""{"request_id":"r1","each_time":"true"}""", TestName = "TheTextTrue_ReadsAsNotMarked")]
+    [TestCase("""{"request_id":"r1","each_time":1}""", TestName = "ANumber_ReadsAsNotMarked")]
+    [TestCase("""{"request_id":"r1","each_time":null}""", TestName = "Null_ReadsAsNotMarked")]
+    public void ARequestWithoutAJsonTrue_ReadsAsNotMarked(string json)
+    {
+        var data = JsonDocument.Parse(json).RootElement;
+
+        var read = (ApprovalRequested)SessionEvent.From("approval_request", data.Clone());
+
+        Assert.That(read.EachTime, Is.False);
+    }
 }

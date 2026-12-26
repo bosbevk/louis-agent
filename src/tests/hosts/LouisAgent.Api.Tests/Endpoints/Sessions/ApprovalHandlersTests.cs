@@ -1,11 +1,15 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using LouisAgent.Abstractions.Sessions;
+using LouisAgent.Api.Contracts;
 using LouisAgent.Api.Sessions;
 using LouisAgent.Api.Sessions.Store;
 using LouisAgent.Api.Sessions.Store.Records;
 using LouisAgent.Api.Testing;
 using LouisAgent.Choices;
+using LouisAgent.Core.Agent.Approvals;
+using LouisAgent.Core.Agent.Tools;
 using LouisAgent.Core.Audit.Records.Decisions;
 using LouisAgent.SessionStream;
 using LouisAgent.SessionStream.Wire.Replies;
@@ -63,6 +67,13 @@ public class ApprovalHandlersTests
             return Client.PostAsJsonAsync($"{Session}/approvals/{requestId}/answer", answer);
         }
 
+        /// <summary>The person says yes to this call for the rest of the chat.</summary>
+        public Task<HttpResponseMessage> AnswerForThisChatAsync(string requestId)
+        {
+            var answer = new ApprovalAnswerRequest(ApprovalChoice.ApprovedForThisChat.Wire());
+            return Client.PostAsJsonAsync($"{Session}/approvals/{requestId}/answer", answer);
+        }
+
         /// <summary>The person asks the turn to go on.</summary>
         public Task<HttpResponseMessage> ContinueAsync() => Client.PostAsync($"{Session}/approvals/continue", null);
 
@@ -74,10 +85,18 @@ public class ApprovalHandlersTests
         }
     }
 
+    /// <summary>A host's own policy that asks about every tool that destroys, every time.</summary>
+    private sealed class AsksEachTime : IApprovalPolicy
+    {
+        /// <summary>Ask every time of what destroys, and run the rest.</summary>
+        public ToolApproval Decide(ToolEffect effect, string tool, TurnIdentity? identity) =>
+            effect.Destructive ? ToolApproval.AskEachTime : ToolApproval.Run;
+    }
+
     /// <summary>
     /// A chat asked to write two files: the turn ends with a request for each, which are returned in order.
     /// </summary>
-    private static async Task<(Chat Chat, List<ApprovalRequested> Asked)> AskedAsync()
+    private static async Task<(Chat Chat, List<ApprovalRequested> Asked)> AskedAsync(IApprovalPolicy? policy = null)
     {
         string workspace = Directory.CreateTempSubdirectory("approvals-").FullName;
         var model = new FakeChatClient(_ => new ChatResponse(new ChatMessage(ChatRole.Assistant,
@@ -85,7 +104,7 @@ public class ApprovalHandlersTests
             Write("c1", "approved.txt"),
             Write("c2", "rejected.txt")
         ])), _ => Done(), _ => Done());
-        var app = ApiTestHost.Build(model: model, workspaceRoot: workspace);
+        var app = ApiTestHost.Build(model: model, workspaceRoot: workspace, approvals: policy);
         await app.StartAsync();
         var client = app.GetTestClient();
 
@@ -115,6 +134,49 @@ public class ApprovalHandlersTests
             Assert.That(answered.StatusCode, Is.EqualTo(HttpStatusCode.OK));
             Assert.That(receipt, Is.EqualTo(new ApprovalAnswerReceipt(ApprovalAnswerStatus.Recorded, 1)));
             Assert.That(chat.Wrote("approved.txt"), Is.False, "recording an approval ran the call");
+        });
+    }
+
+    /// <summary>
+    /// A yes for the chat on a call asked about every time is refused with the answers it takes, and the question still
+    /// waits for one of them.
+    /// </summary>
+    [Test]
+    public async Task AYesForTheChat_OnACallAskedEachTime_IsRefused_AndAPlainYesIsThenTaken()
+    {
+        var (chat, asked) = await AskedAsync(new AsksEachTime());
+        await using var _ = chat;
+        string request = asked[0].RequestId!;
+
+        using var refused = await chat.AnswerForThisChatAsync(request);
+        var error = await refused.Content.ReadFromJsonAsync<ApiError>(SessionJson.SnakeCase);
+        using var yes = await chat.AnswerAsync(request, approved: true);
+        var receipt = await yes.Content.ReadFromJsonAsync<ApprovalAnswerReceipt>(SessionJson.SnakeCase);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(asked.Select(question => question.EachTime), Is.EqualTo(new[] { true, true }));
+            Assert.That(refused.StatusCode, Is.EqualTo(HttpStatusCode.Conflict));
+            Assert.That(error?.Error.Message, Does.Contain(request).And.Contain(
+                $"takes only '{ApprovalChoice.Approved.Wire()}' or '{ApprovalChoice.Rejected.Wire()}'"));
+            Assert.That(receipt, Is.EqualTo(new ApprovalAnswerReceipt(ApprovalAnswerStatus.Recorded, 1)),
+                "the refused answer didn't leave the question waiting");
+        });
+    }
+
+    /// <summary>A call the host only asks about still takes a yes for the chat.</summary>
+    [Test]
+    public async Task AYesForTheChat_OnAnUnmarkedCall_IsRecorded()
+    {
+        var (chat, asked) = await AskedAsync();
+        await using var _ = chat;
+
+        using var answered = await chat.AnswerForThisChatAsync(asked[0].RequestId!);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(asked.Select(question => question.EachTime), Is.EqualTo(new[] { false, false }));
+            Assert.That(answered.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         });
     }
 

@@ -1,5 +1,6 @@
 using System.Text.Json;
 using LouisAgent.Api.Sessions.Streaming.Claude;
+using LouisAgent.Core.Agent.Approvals.Questions;
 using LouisAgent.SessionStream;
 using Microsoft.Extensions.AI;
 
@@ -31,6 +32,35 @@ public class ApprovalRequestEventTests
             Assert.That(asked.Name, Is.EqualTo("Pay"));
             Assert.That(asked.Input.GetProperty("amount").GetInt32(), Is.EqualTo(5));
         });
+    }
+
+    /// <summary>A question the engine marked says so in its event, so a client offers no yes for the chat.</summary>
+    [Test]
+    public void AMarkedQuestion_SaysItIsAskedEachTime()
+    {
+        var request = new ToolApprovalRequestContent("r1", new FunctionCallContent("c1", "Pay"));
+        // With no tool on the list, the engine marks every question.
+        AskedEachTime.Mark([request], []);
+
+        Assert.That(WrittenAndReadBack(request).EachTime, Is.True);
+    }
+
+    /// <summary>A question with no mark says it takes a yes for the chat.</summary>
+    [Test]
+    public void AnUnmarkedQuestion_SaysItIsNot()
+    {
+        var request = new ToolApprovalRequestContent("r1", new FunctionCallContent("c1", "Pay"));
+
+        Assert.That(WrittenAndReadBack(request).EachTime, Is.False);
+    }
+
+    /// <summary>The request written into a session's stream, and read back as a chat reads it.</summary>
+    private static ApprovalRequested WrittenAndReadBack(ToolApprovalRequestContent request)
+    {
+        var written = new ClaudeStreamFormat("session-1").Content(request).Single();
+        var data = JsonDocument.Parse(written.Data).RootElement.Clone();
+
+        return (ApprovalRequested)SessionEvent.From(written.EventType ?? "", data);
     }
 
     /// <summary>Text the model was writing is closed as a block before the request, so the blocks stay whole.</summary>

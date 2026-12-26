@@ -3,6 +3,7 @@ using System.Text.Json;
 using LouisAgent.Api.Contracts;
 using LouisAgent.Choices;
 using LouisAgent.Core.Agent.Approvals;
+using LouisAgent.Core.Agent.Approvals.Questions;
 using LouisAgent.Core.Config.Models;
 using LouisAgent.Core.Pricing.Rates;
 using LouisAgent.Core.Sessions.SubSessions;
@@ -87,7 +88,7 @@ internal sealed class ClaudeStreamFormat(
     /// </summary>
     public IEnumerable<SseItem<string>> Content(AIContent content) => content switch
     {
-        ToolApprovalRequestContent { ToolCall: FunctionCallContent call } request => Asked(request.RequestId, call),
+        ToolApprovalRequestContent { ToolCall: FunctionCallContent call } request => Asked(request, call),
         ApprovalsWrittenOverContent writtenOver => WrittenOver(writtenOver.RequestIds),
         TextReasoningContent { Text.Length: > 0 } thinking => Delta("thinking", new ThinkingDelta(thinking.Text)),
         TextContent { Text.Length: > 0 } text => Text(text.Text),
@@ -203,11 +204,11 @@ internal sealed class ClaudeStreamFormat(
     /// <summary>
     /// A call that waits for the person's approval, after any open block is closed, so the blocks around it stay whole.
     /// </summary>
-    private IEnumerable<SseItem<string>> Asked(string requestId, FunctionCallContent call)
+    private IEnumerable<SseItem<string>> Asked(ToolApprovalRequestContent request, FunctionCallContent call)
     {
         foreach (var item in CloseBlock()) yield return item;
-        var asked = new ApprovalRequestEvent(requestId, call.CallId, call.Name,
-            call.Arguments ?? new Dictionary<string, object?>());
+        var asked = new ApprovalRequestEvent(request.RequestId, call.CallId, call.Name,
+            call.Arguments ?? new Dictionary<string, object?>(), AskedEachTime.On(request));
         yield return Event("approval_request", asked);
     }
 
