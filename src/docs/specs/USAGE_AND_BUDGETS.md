@@ -84,7 +84,8 @@ is off, with a warning.
   "tokens": { "input": 1840, "cache_write": 26110, "cache_read": 0, "output": 412, "reasoning": 210 },
   "cost": { "currency": "USD", "amount": 0.0365, "price_table": "2026-10-01" },  // 1,840×$1 + 26,110×$1.25 + 412×$5 per M
   "duration_ms": 3120,
-  "stop": "tool_use",
+  "stop": "tool_use",                 // the finish reason; "cancelled" (stopped or timed out) or "failed" (broke off)
+  "most": { "input": 61200, "cache_write": null, "cache_read": null, "output": 8000, "reasoning": null, "cache_write_1h": null },  // only on a request that ended early (below); absent otherwise
   "prompt_hash": "3f9c0a1b…",         // the system prompt and tools, F18 step 4c; 64 lowercase hex characters
   "cache_hit": true,                  // only on a replayed answer, F18 step 4e; absent otherwise
   "visitor": "9d2e41c7…"              // only on a visitor's request, F7.1; absent otherwise
@@ -98,6 +99,13 @@ The four kinds don't overlap: the Anthropic adapter's `InputTokenCount` is the w
 reports*). Reasoning (thinking) tokens are part of the output count and billed as output; they are recorded separately
 only to show how much of the output was thinking. The Anthropic adapter doesn't report them, so `reasoning` is `null`
 there. Providers that report nothing (some Ollama models) record counts as `null`, never as 0.
+
+A request that ended early: one that was stopped or timed out is recorded as `cancelled`, and an answer that broke off
+after its first words as `failed`. A provider that refuses before any words leaves no line. Unless the usage had
+already come, such a line has `null` tokens and cost, and `most`, the most tokens the request can have used: a bound,
+never a count. The reply counts at the longest it was allowed. The prompt counts as the provider counted it, where it
+had (Claude does as its stream opens), else as the bytes that were sent, since a token is one byte or more. A turn
+stopped before its request went out has no bound, because it used nothing.
 
 The prompt's hash (F18 step 4c): `prompt_hash` is a SHA-256 over the leading system messages,
 `ChatOptions.Instructions` and the tools in the order sent (each one's name, description and JSON schema), written as
@@ -135,7 +143,8 @@ requests. The row stays so a session's full cost, delegation included, can be re
 reconciliation). Two limits: the child's `unpriced` count isn't carried, since a row has one cost or none, so a
 specialist with some unpriced requests looks priced in the parent (its own rows still say which); and a reply that
 times out before its usage event rolls up nothing, though the specialist was charged for what it had done (again, its
-own rows have it).
+own rows have it). Where the specialist ran on this instance, its requests still count toward the limits of the chats
+above it (§6.2).
 
 ### 4.2 Prices
 
@@ -221,7 +230,7 @@ one that covers the request is read, and the first at its limit, by id, stops it
 
 What was built differs from the first draft of this section. Budgets aren't a `config/budgets.json` file, and a limit
 is in money only: there's no token limit and no narrowing by host, model or service. A budget is checked against
-what has been spent so far, not against the next request's estimated cost, and a request's cost is counted only when
+what counts toward it so far (§6.2), not against the next request's estimated cost, and a request is counted only when
 it ends. So a budget is a best-effort limit, as a provider's own spend limits are: every request in flight together,
 several chats under a shared budget or a turn's parallel tool calls, passes the check, and the overshoot can be what
 they all cost. A hard limit, reserving each request's estimated cost before it is sent and settling after, is planned
@@ -241,10 +250,17 @@ A request that's already been sent is never cut off mid-answer.
 | Orchestrator, before each fix (and each build) | run, task estimate, day, month | Planned: doesn't start the task; records the error as **deferred: budget** (with F6's estimates) |
 | Orchestrator, on an account-limit refusal from the provider (credit / usage limit) | — | Stops the whole run at the first such error instead of failing each remaining one; tells the person which limit, and that `-Resume` continues |
 
-What was spent comes from a running total kept beside the ledger, read once from the month's file at start-up: by
-chat, run, task, visitor's day, the visitors' day and month, the day and the month. A request nobody could price
-adds nothing to it. A subagent's own request counts toward its own chat alone, its parent's roll-up row carrying it
-to the rest, so a delegation is counted once.
+A budget reads a running total kept beside the ledger, read once from the month's file at start-up: by chat, run,
+task, visitor's day, the visitors' day and month, the day and the month. The total gives two readings. `Spent` is what
+is known to be spent, and it is every amount a person reads. `TowardLimit` is what the check holds its stops, warnings
+and asks by: the known costs, and each answer that ended early at its highest price, worked out from the line's `most`,
+live and after a restart alike. So a budget can stop a chat whose known spending is still under its limit. A request on
+a model with no price adds nothing to either.
+
+A subagent's request is counted once. In `Spent` it counts toward its own chat alone, its parent's roll-up row carrying
+it to the rest. In `TowardLimit` it counts toward its own chat and each one above it as it is made, so a subagent that
+is stopped counts too, and its roll-up adds only what wasn't counted yet. A subagent on another instance counts here
+only by its roll-up.
 
 ### 6.3 Relationship to the provider's own limits
 

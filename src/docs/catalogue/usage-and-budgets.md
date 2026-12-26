@@ -23,7 +23,7 @@ path is under `src/engine/LouisAgent.Core/` unless it names another project.
 | Why it was asked | Every record names its purpose: `turn`, `continue`, `summary`, `compaction`, `triage`, `grading` (an eval's judge), `tool` (a pack's tool asking its model) or `sub_session` (a child's roll-up) | `Usage/Records/UsagePurpose.cs` |
 | Children rolled up | A subagent's requests are kept on its own session and also added to its parent's turn as one roll-up row, so a total counts them once | `Usage/Records/UsageRecord.cs`, `Usage/Sessions/` |
 | Visitors tagged | On a site, each request carries a visitor's day tag, a hash of their address made with a secret salt, never the address itself | `LouisAgent.Api/Config/OpenDoorOptions.cs` |
-| Unknown stays unknown | A cancelled request, or one with no price, is recorded with what is known; an unknown cost is `null`, never 0 | `Usage/Records/UsageCost.cs` |
+| Unknown stays unknown | A cancelled or failed request, or one with no price, is recorded with what is known; an unknown cost is `null`, never 0. One that ended early also says `most`, the most tokens it can have used, a bound and never a count | `Usage/Records/UsageCost.cs`, `Llm/UsageMapping/MostTokens.cs` |
 
 ## How it is priced
 
@@ -41,7 +41,7 @@ path is under `src/engine/LouisAgent.Core/` unless it names another project.
 | Feature | What it does | Where it lives |
 | --- | --- | --- |
 | The usage ledger | One JSON line per record, appended to `usage-YYYY-MM.jsonl` in the host's ledger folder; a failed write logs a warning and never stops the model call | `Usage/Sinks/JsonlUsageSink.cs` |
-| Running totals | Totals kept in memory as records arrive: per session, run, task, visitor's day, service's day and month, and everything in a day and a month | `Usage/Sinks/SpendTally.cs`, `SpendKeyKind.cs` |
+| Running totals | Totals kept in memory as records arrive: per session, run, task, visitor's day, service's day and month, and everything in a day and a month. Each gives two readings: `Spent`, what is known to be spent, which a person is shown, and `TowardLimit`, what counts toward a limit | `Usage/Sinks/SpendTally.cs`, `SpendKeyKind.cs`, `Usage/Sinks/Totals/` |
 | Reports | A session's, a turn's and a lifetime's totals, written the same way in every host: `/usage` in any chat, the web's usage line, and in Rider a usage line after each answer when `Agent:UsageInChat` is on | `Usage/Reports/` |
 | Cache gaps | From the ledger, the gaps between requests that share a cached prefix, and what each cache lifetime would have cost on them | `Usage/Reports/CacheGaps.cs`, `src/tools/LouisAgent.UsageProbe` |
 | The admin's overview | Spend today and this month, split by part and by identity, and the latest talks, read from the ledger and the turn log | `GET /v1/admin/overview`, `LouisAgent.Api` |
@@ -56,7 +56,7 @@ A budget is a limit in dollars on one kind of total. The engine asks `IBudgetChe
 | Checked before each request | Every request of a turn goes through `BudgetCheckingChatClient`, which asks the budgets first | `Usage/Budgets/BudgetCheckingChatClient.cs` |
 | What a budget covers | A session, a task, a run, a day or a month | `LouisAgent.Api.Contracts/Budgets/BudgetScope.cs` |
 | Who it covers | Everyone, visitors together, or each visitor on their own (a session or a day only) | `LouisAgent.Api.Contracts/Budgets/BudgetFor.cs` |
-| What it does at the limit | `warn` lets the request go with a warning, `stop` refuses it, `ask` stops and waits for the person who pays to say go on | `LouisAgent.Api.Contracts/Budgets/BudgetAction.cs`, `LouisAgent.Api.Budgets/Check/BudgetCheck.cs` |
+| What it does at the limit | `warn` lets the request go with a warning, `stop` refuses it, `ask` stops and waits for the person who pays to say go on. A stopped or failed answer counts toward the limit at the most it can have cost, while every amount shown is the known cost | `LouisAgent.Api.Contracts/Budgets/BudgetAction.cs`, `LouisAgent.Api.Budgets/Check/BudgetCheck.cs`, `Pricing/Highest/HighestPrice.cs` |
 | Warnings on the way | A budget warns at its threshold, once for each total, so the chat isn't told "80%" at every request | `LouisAgent.Api.Budgets/Check/WarningsGiven.cs` |
 | The chat sees it | A warning arrives in the stream as `budget_warning`; a stop as `budget_error`, an ask as `budget_ask_error` | `LouisAgent.SessionStream` |
 | A visitor's ask, answered | The chat reads its ask, the owner approves or refuses it in the admin, and the chat goes on from where it stopped | `LouisAgent.Api.Budgets/Asks/` |
