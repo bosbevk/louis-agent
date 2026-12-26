@@ -878,7 +878,6 @@ src/tests/web/LouisAgent.Web.Tests/Controls/Widget/Door/Answering/AnswererTests.
 src/tests/web/LouisAgent.Web.Tests/Controls/Widget/Door/Answering/PlaceWatchTests.cs
 src/tests/web/LouisAgent.Web.Tests/Controls/Widget/Door/GuideKeeperTests.cs
 src/tests/web/LouisAgent.Web.Tests/Controls/Widget/Door/GuideResumeTests.cs
-src/tests/web/LouisAgent.Web.Tests/Controls/Widget/Door/KeptGuideTests.cs
 src/tests/web/LouisAgent.Web.Tests/Controls/Widget/Door/OpenAgentButtonTests.cs
 src/tests/web/LouisAgent.Web.Tests/Controls/Widget/GuideButtonTests.cs
 src/tests/web/LouisAgent.Web.Tests/Controls/Widget/GuidePlacesTests.cs

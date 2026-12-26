@@ -29,7 +29,7 @@
     {
         <AgentTalk Chat="Runner.Chat" Streaming="Runner.Streaming" Currency="Currency" ShowWork="ShowWork"
                    ShowCardAnswers="ShowCardAnswers" Chosen="OnChoose" GoOn="Runner.CarryOnAsync"
-                   OnClose="ToggleTalk">
+                   StartNew="StartNew" OnClose="ToggleTalk">
             <Foot>
                 <TalkDay Runner="Runner" Currency="Currency"/>
             </Foot>
@@ -44,6 +44,8 @@
             <button type="button" aria-label="@Text.ClosePiece" @onclick="OnClearPiece">×</button>
         </div>
     }
+    @* What went wrong outside an answer, such as a chat that couldn't be opened, as the corner's panel says it. *@
+    <Notice Text="@Runner.Notice" OnClose="() => Runner.Notice = null"/>
     @* The dock (FX172) holds the row, draws it in to the orb in the middle when closed, and carries what the site
        stands on each side (FX168), attached to its edges, so the sides sit beside the orb and ride out with the box. *@
     <div class="agent-dock" @onmouseleave="OnPointerLeftAsync">

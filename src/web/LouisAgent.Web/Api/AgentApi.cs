@@ -236,30 +236,31 @@ public sealed class AgentApi(HttpClient http, ChatSettings settings)
         // An error's reply is let go of however the read of its body ends, a cancellation included.
         using (response)
         {
-            string message = await ReadErrorMessageAsync(response, cancellationToken);
-            throw new AgentApiException(response.StatusCode, message);
+            // A reply that isn't the API's error, such as a proxy's page, has only its status text to show.
+            string? apisWords = await ReadErrorMessageAsync(response, cancellationToken);
+            string message = apisWords ?? response.ReasonPhrase ?? response.StatusCode.ToString();
+            throw new AgentApiException(response.StatusCode, message) { IsTheApisOwn = apisWords is not null };
         }
     }
 
     /// <summary>
-    /// The words the API sent with its error, or the status text when the reply isn't the API's error.
+    /// The words the API sent with its error; none when the reply isn't the API's error.
     /// </summary>
-    private static async Task<string> ReadErrorMessageAsync(HttpResponseMessage response,
+    private static async Task<string?> ReadErrorMessageAsync(HttpResponseMessage response,
         CancellationToken cancellationToken)
     {
-        string fallback = response.ReasonPhrase ?? response.StatusCode.ToString();
-        // A proxy's page or an empty body isn't the API's error shape, and a body that breaks off can't be read; the
-        // status text will do then. A cancellation is the caller's, and always comes through.
+        // A proxy's page or an empty body isn't the API's error shape, and a body that breaks off can't be read. A
+        // cancellation is the caller's, and always comes through.
         try
         {
             var error = await response.Content.ReadFromJsonAsync<ApiError>(JsonSerializerOptions.Web,
                 cancellationToken);
-            return error?.Error?.Message ?? fallback;
+            return error?.Error?.Message;
         }
         catch (Exception unreadable) when (unreadable is JsonException or NotSupportedException or IOException
                                                or HttpRequestException)
         {
-            return fallback;
+            return null;
         }
     }
 }

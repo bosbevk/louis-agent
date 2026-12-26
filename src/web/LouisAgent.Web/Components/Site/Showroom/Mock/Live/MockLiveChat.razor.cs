@@ -32,7 +32,14 @@ public partial class MockLiveChat : IDisposable
     /// <summary>Where a try's chats are kept, apart from the guide's and the chat page's.</summary>
     private const string ChatsKey = "louis-agent.showroom-chats";
 
+    /// <summary>The page the last question was sent with, whatever became of it.</summary>
     private string? _pageSentFor;
+
+    /// <summary>
+    /// The page the business's agent has read: none before the chat has a session, and none after a message the API
+    /// refused, whose page never arrived.
+    /// </summary>
+    private string? PageRead => Runner.Chat is { Refused: null } ? _pageSentFor : null;
 
     [Inject] private AgentApi Api { get; set; } = null!;
     [Inject] private IJSRuntime JS { get; set; } = null!;
@@ -98,13 +105,14 @@ public partial class MockLiveChat : IDisposable
 
     /// <summary>
     /// Takes the ask's chat once it has begun, so the window's runner carries on in that session, and hands the
-    /// business's new tool calls to the demo, as the window's own are.
+    /// business's new tool calls to the demo, as the window's own are. A chat the visitor left, once it was full,
+    /// stays left.
     /// </summary>
     private void Follow()
     {
         if (_watched is null) return;
         foreach (var call in _watched.Look()) _ = ToolCalled.InvokeAsync(call);
-        if (_watched.Chat is not { } chat || ReferenceEquals(Runner.Chat, chat)) return;
+        if (_watched.Chat is not { LeftForANewOne: false } chat || ReferenceEquals(Runner.Chat, chat)) return;
         // The business's chat answers to the secret of the chat it was asked from, so the window's calls carry it.
         Settings.Secrets.Keep(chat.SessionId, chat.Secret);
         Runner.Chat = chat;
@@ -141,8 +149,8 @@ public partial class MockLiveChat : IDisposable
         if (!Runner.CanSend || Watching) return;
 
         var page = await Mock.ReadPageAsync();
-        // On the same page the runner keeps what it holds: nothing, or the page a failed first send gave back.
-        if (page?.Url != _pageSentFor) Runner.Page = page;
+        // A page the agent has read already doesn't go again, so the runner holds none.
+        if (page?.Url != PageRead) Runner.Page = page;
         _pageSentFor = page?.Url;
         await Runner.SendAsync();
     }
