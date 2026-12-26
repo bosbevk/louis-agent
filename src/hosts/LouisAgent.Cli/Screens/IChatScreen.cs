@@ -59,7 +59,7 @@ internal interface IChatScreen : IDisposable
     /// Puts a call that waits to the person; their answer is the next line they type. A call asked about every time is
     /// offered no yes for this chat.
     /// </summary>
-    void ShowQuestion(AskToRunHoles call, bool isAskedEachTime = false);
+    void ShowQuestion(AskToRunHoles call, bool isAskedEachTime);
 
     /// <summary>
     /// Ends the read for the line the person was asked for, begun or not, so no line comes. Only a screen they type on

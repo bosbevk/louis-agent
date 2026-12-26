@@ -176,7 +176,7 @@ public class ScreenLogTests
     public void AnInputThatEndsAtAQuestion_LeavesItsRowAlone()
     {
         using var opened = new LoggedScreen();
-        opened.Screen.ShowQuestion(new AskToRunHoles("Pay", "amount=5"));
+        opened.Screen.ShowQuestion(new AskToRunHoles("Pay", "amount=5"), isAskedEachTime: false);
         LoggedScreen.Log("[INFO] one");
 
         opened.Screen.EndReply();
@@ -245,7 +245,7 @@ public class ScreenLogTests
     {
         using var keys = new FakeKeys();
         using var opened = new LoggedScreen(keys: keys);
-        opened.Screen.ShowQuestion(new AskToRunHoles("Pay", "amount=5"));
+        opened.Screen.ShowQuestion(new AskToRunHoles("Pay", "amount=5"), isAskedEachTime: false);
 
         var reading = Task.Run(opened.Lines!.ReadLine).WaitAsync(FakeKeys.Patience);
         keys.WaitUntilAsked();

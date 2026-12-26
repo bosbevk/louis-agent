@@ -761,9 +761,10 @@ When in doubt, a yes counts once. A question goes without the mark only when its
 with and isn't asked about every time. Any other question gets it, such as one for a name the model made up. A tool that
 `FindTool` finds was on that list all along, so its questions follow the policy as any other tool's do.
 
-A screen reads the mark with `AskedEachTime.On(request)`, and only the engine puts it. It sits on the question in the
-chat's history, so a chat that is saved and brought back still has it. The model never gets it, since the tool loop's
-own copy of a question holds only its id and its call.
+A screen reads the mark with `AskedEachTime.On(request)`, and no public method puts it. It is plain data on the
+question, though, in its public `AdditionalProperties`, so it is as safe as the chat's history: whoever can change that
+can change the mark. It sits there with the question, so a chat that is saved and brought back still has it. The model
+never gets it, since the tool loop's own copy of a question holds only its id and its call.
 
 One rule sits above every policy: a visitor may approve nothing. The host marks a visitor's turn on its
 `TurnIdentity`, with `IsVisitor`, once, from how the session was opened. In such a turn the gate turns any ask, every
@@ -1124,7 +1125,7 @@ This part is for looking things up: every folder and file of core, and what's in
 | `Agent/Commands/UserCommands.cs` | `/help`, `/tools`, `/skills`, `/skills <name>`, `/approve <name> <hash>`, `/reject <name>`, `/usage`: read from a message's first word, only one that starts with `/`, and answered without the model. `/help` lists every command, then the lines the host hands in; it and `/tools` need no skills, so they answer when the skills' owner can't be reached. The others answer from the skills the agent made (`/skills` lists the drafts with their short hashes and examples and the approved skills, `/skills <name>` shows a draft's `SKILL.md`, parameters and script under its short hash, `/approve` takes the whole hash or its first 8 characters or more and gives its usage for less, and `/approve` and `/reject` leave a note for the model of the chat they were typed in), the skill files and the session's usage |
 | `Agent/Commands/SkillDecisions.cs` | The decision about a skill the agent made, approved for every chat, kept for this chat only, or rejected: one decision the chat's buttons (`AgentEngine.DecideSkill`) and the typed `/approve` and `/reject` both reach |
 | `Agent/Approvals/` | What the host's policy says of each tool (ADR 0138): `IApprovalPolicy` and its answer `ToolApproval` (run, ask, ask every time, refuse), the default `AskBeforeDestructive`, `ToolGate` (each turn's tools wrapped as the policy says, an ask refused in a visitor's turn), `RefusedTool` (a call answered with a refusal, never run) |
-| `Agent/Approvals/Questions/` | A question that is asked every time: `AskedEachTime` (the mark on it, which any screen can read and only the engine puts), `EachTimeTool` (the wrapper that tells the turn which tool's questions to mark) and `HistoryMark` (how a mark is put on a question or an answer and read back, also from a saved chat) |
+| `Agent/Approvals/Questions/` | A question that is asked every time: `AskedEachTime` (the mark on it, which any screen can read and no public method puts, as safe as the chat's history that holds it), `EachTimeTool` (the wrapper that tells the turn which tool's questions to mark) and `HistoryMark` (how a mark is put on a question or an answer and read back, also from a saved chat) |
 | `Agent/Approvals/Answers/` | What happens to an answer: `ApprovalAnswers` (a chat's answers kept apart from its history until the set is whole, or rejected whole by a new message), `PendingApprovals` (which requests the history asked and which still wait), `ToolLoopHistory` and `FunctionCallCopy` (the tool loop's own copies, so the history stays as sent), `CallKey` (what makes two calls the same) and `RememberedCalls` (a call approved for this chat answered by the engine, within the tool-round limit) |
 | `Agent/Tools/ToolRegistry.cs` | The tools in name order (one name each), public methods as tools, discovered tools |
 | `Agent/Tools/ToolFunctionOptions.cs` | How a tool method is described to the model, for the catalogue's tools and the engine's own: its name, its description and every description in its parameters' schema with LF line endings, whatever the checkout, and its effect in the function's `AdditionalProperties` |

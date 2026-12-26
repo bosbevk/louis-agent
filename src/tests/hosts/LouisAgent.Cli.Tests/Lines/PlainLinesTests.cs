@@ -77,7 +77,7 @@ public class PlainLinesTests
         _screen.ShowAnswer("One row\nand half");
         _lines.TryShow("The gate is open");
         _screen.ShowAnswer(" a row\n");
-        _screen.ShowQuestion(new AskToRunHoles("Pay", "amount=5"));
+        _screen.ShowQuestion(new AskToRunHoles("Pay", "amount=5"), isAskedEachTime: false);
         _screen.EndReply();
         string replied = Written;
 

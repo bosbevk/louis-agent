@@ -94,7 +94,7 @@ internal sealed class PlainScreen(TextWriter? output = null, GreyText? grey = nu
         ShowStatus(MessageText.Format(CliUserText.NamedToolResultStatus, result));
 
     /// <inheritdoc/>
-    public void ShowQuestion(AskToRunHoles call, bool isAskedEachTime = false)
+    public void ShowQuestion(AskToRunHoles call, bool isAskedEachTime)
     {
         var question = isAskedEachTime ? CliUserText.AskToRunEachTime : CliUserText.AskToRun;
         _output.Write(MessageText.Format(question, call));

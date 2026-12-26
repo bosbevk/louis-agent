@@ -60,6 +60,22 @@ public class UnlistedToolTests
     }
 
     /// <summary>
+    /// A tool that isn't a function can't be what a call runs, so one with the same name earlier on the list doesn't
+    /// take the mark away.
+    /// </summary>
+    [Test]
+    public void AToolThatIsNoFunction_IsNotTakenForTheCallsOwn()
+    {
+        var pay = AIFunctionFactory.Create(new DeskTools().Pay, nameof(DeskTools.Pay));
+        var gated = ToolGate.Gate([new HostedPay(), pay], new DeskPolicy(), identity: null);
+        var question = new ToolApprovalRequestContent("r1", Call("c1", nameof(DeskTools.Pay)));
+
+        AskedEachTime.Mark([question], gated);
+
+        Assert.That(AskedEachTime.On(question), Is.True, "the question followed a tool the loop never runs");
+    }
+
+    /// <summary>
     /// A chat on a desk whose tools wait to be found, under a policy that asks each time before it pays, its model
     /// following this script.
     /// </summary>
@@ -111,6 +127,13 @@ public class UnlistedToolTests
 
         /// <inheritdoc />
         public IChatClient Around(IChatClient inner, Func<IReadOnlySet<string>> deferred) => inner;
+    }
+
+    /// <summary>A tool the provider runs itself, with the paying tool's name.</summary>
+    private sealed class HostedPay : AITool
+    {
+        /// <inheritdoc />
+        public override string Name => nameof(DeskTools.Pay);
     }
 
     /// <summary>A desk that pays and tips.</summary>

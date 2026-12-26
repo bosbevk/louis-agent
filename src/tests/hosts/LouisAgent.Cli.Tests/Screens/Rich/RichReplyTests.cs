@@ -73,9 +73,9 @@ public class RichReplyTests
         ["ShowResult(ToolOutcome, NamedToolResultStatusHoles)"] = (screen, text) =>
             screen.ShowResult(ToolOutcome.Failed, new NamedToolResultStatusHoles("failed", text, text)),
         ["ShowQuestion(AskToRunHoles, Boolean): the call in its box"] = (screen, text) =>
-            screen.ShowQuestion(new AskToRunHoles("Pay", text)),
+            screen.ShowQuestion(new AskToRunHoles("Pay", text), isAskedEachTime: false),
         ["ShowQuestion(AskToRunHoles, Boolean): the tool's name, in the box and on the answer line"] = (screen, text) =>
-            screen.ShowQuestion(new AskToRunHoles(text, "")),
+            screen.ShowQuestion(new AskToRunHoles(text, ""), isAskedEachTime: false),
         ["ShowQuestion(AskToRunHoles, Boolean): the tool's name, asked about every time"] = (screen, text) =>
             screen.ShowQuestion(new AskToRunHoles(text, ""), isAskedEachTime: true),
         ["ShowNotice(ChatNotice, String)"] = (screen, text) =>

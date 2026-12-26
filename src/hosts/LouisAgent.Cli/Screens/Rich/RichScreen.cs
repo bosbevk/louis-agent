@@ -146,7 +146,7 @@ internal sealed class RichScreen(
             ScreenColours.For(outcome));
 
     /// <inheritdoc/>
-    public void ShowQuestion(AskToRunHoles call, bool isAskedEachTime = false)
+    public void ShowQuestion(AskToRunHoles call, bool isAskedEachTime)
     {
         _name = null;
         // First of all, or what they were typing could stay beside the question or be taken for its answer.

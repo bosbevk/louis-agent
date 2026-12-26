@@ -124,7 +124,7 @@ public class ReaderMembersTests
         keys.Press("xy\r");
         await Read(() => lines.Read());
 
-        opened.Screen.ShowQuestion(new AskToRunHoles("Pay", "amount=5"));
+        opened.Screen.ShowQuestion(new AskToRunHoles("Pay", "amount=5"), isAskedEachTime: false);
         var answering = Read(lines.ReadLine);
         keys.WaitUntilAsked();
         keys.Press("n\r");

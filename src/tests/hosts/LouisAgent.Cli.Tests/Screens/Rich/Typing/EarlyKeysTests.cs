@@ -430,7 +430,7 @@ public class EarlyKeysTests
 
     /// <summary>Puts a call to the person.</summary>
     private static void ShowQuestion(LoggedScreen opened) =>
-        opened.Screen.ShowQuestion(new AskToRunHoles("Pay", "amount=5"));
+        opened.Screen.ShowQuestion(new AskToRunHoles("Pay", "amount=5"), isAskedEachTime: false);
 
     /// <summary>Reads a line on a thread of its own, and fails the test when none comes.</summary>
     private static Task<string?> ReadLine(LoggedScreen opened) =>
