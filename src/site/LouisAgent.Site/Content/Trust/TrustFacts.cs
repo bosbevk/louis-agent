@@ -157,7 +157,8 @@ public static class TrustFacts
             ChecklistFact.BackupsAndRecovery => new(TileStatus.Open, "Documented backups and recovery",
                 "Not set up yet. If something breaks, above, says why."),
             ChecklistFact.RetentionAndDeletion => new(TileStatus.Open, "Retention and deletion rules",
-                "Chats aren't kept. The logs and the record of costs have no written period yet."),
+                "A chat is deleted 30 days after its last message. The logs and the record of costs have no written " +
+                "period yet."),
             ChecklistFact.OthersNamed => new(TileStatus.Done, "The model's maker and others named",
                 "Anthropic's model writes the answers. Every company that handles data is named under your data, " +
                 "above.", SiteApp),

@@ -39,11 +39,11 @@ public class PrivacyWordsTests
             .And.Not.Contain("memory"));
     }
 
-    /// <summary>No fact on the trust page still says a chat is held only in memory, or isn't stored.</summary>
+    /// <summary>No fact on the trust page still says a chat is held only in memory, or isn't stored or kept.</summary>
     [Test]
     public void NoTrustFact_SaysChatsArentKept() =>
         Assert.That(TrustFacts.All.Select(fact => fact.Text),
-            Has.None.Contains("in memory").And.None.Contains("aren't stored"));
+            Has.None.Contains("in memory").And.None.Contains("aren't stored").And.None.Contains("Chats aren't kept"));
 
     /// <summary>Azure, in the table of who handles data, is where the chats are kept.</summary>
     [Test]
