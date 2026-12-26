@@ -76,9 +76,9 @@ Never without Louis's word, each time. His yes for one is not a yes for the next
   on green checks, one that changes only docs too, after its Docs tests pass locally; the admin's bypass is used
   only when he names it for that merge (his pick, 2026-12-21).
 - **A merge without its code review.** Louis, 2026-11-29: "this code review skill must run before each merge, and the
-  findings must be resolved, then merged". `/review-the-code` starts on a pull request's push by itself, once, docs too
-  (Louis: "always after a push auto"), a security fix's before it, and fixes get no second one. The reviewer only
-  reports; the builder fixes each finding unless he says leave it. `/review-a-boundary` runs beside it on a boundary.
+  findings must be resolved, then merged". One review starts on the push by itself, once, docs too (Louis: "always after
+  a push auto"; 2026-12-26: "one review, not two"), a security fix's before it: `/review-a-boundary` on a boundary, else
+  `/review-the-code`. It only reports; the builder fixes each finding unless he says leave it, with no second review.
   Only a small fix goes without (Louis, 2026-12-26): a few files read in one go, its diff read by the coordinating
   session, never money and limits, sign-in, keys, a boundary or anything that publishes a package (`/ship-it`).
 - **A run that spends real money.** A test call of the guide or an agent is the exception: Louis, 2026-11-09, "I have
@@ -126,8 +126,8 @@ Five more ways of working, in his words:
   for substantive work. Agents return to it without delegating, and each craft builds its own files: you never
   write the work ([ADR 0145](adr/0145-each-craft-builds-its-own-files.md)). Each step goes to its craft's builder
   in `.claude/agents/`, always passing model and effort: the plan's *Which model does which work*; with none, [by how
-  hard it is](../../.claude/skills/route-specialist-work/SKILL.md#which-model-and-effort-each-start-gives): Sonnet
-  medium, Opus medium or Opus high, and Fable only on his yes. You brief it, check its diff, rerun the tests, show it.
+  hard it is](../../.claude/skills/route-specialist-work/SKILL.md#which-model-and-effort-each-start-gives): Haiku
+  high, Sonnet medium or high, Opus medium or high, Fable only on his yes. You brief it, check its diff, rerun, show.
 - **Name the skills used, live, and why.** Louis, 2026-11-18: "always output the skills you used and why", "I need
   to be able to see live when you use a custom skill". The line that says what you are busy with names the skill
   as it starts ("Following write-the-copy for the hero's words"), and every reply about work ends with one line
@@ -157,7 +157,7 @@ A skill is a procedure that loads for its job. Use the one that fits. They are g
 | Build | Something broke, and a fix starts | `/fix-a-bug` |
 | Build | The last step of a feature or a cleanup | `/finish-a-feature` |
 | Ship | Code, a commit, a branch or a pull request is reviewed, and before a merge but a small fix's | `/review-the-code` |
-| Ship | A change touches a boundary (a tool, a process, an image, a mount, a host, a key, an approval, a fetch), beside the code review | `/review-a-boundary` |
+| Ship | A change touches a boundary (a tool, a process, an image, a mount, a host, a key, sign-in, money, an approval, a fetch, a visitor's reach), instead of the code review | `/review-a-boundary` |
 | Ship | A commit, a push or a merge | `/ship-it` |
 | Ship | A pull request is opened, or its body written | `/open-a-pull-request` |
 | Write | A doc, a guide, a README, an ADR or a write-up is written or rewritten (the technical writer) | `/write-the-docs` |

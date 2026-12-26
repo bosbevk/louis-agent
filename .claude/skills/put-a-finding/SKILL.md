@@ -88,14 +88,16 @@ with medium for a finding marked simple). The pairs follow
 
 | The finding | Model and effort |
 |---|---|
+| Only finding and listing: where a name is used, a count, whether links and names hold, what a test run says | Haiku 5.5, high |
 | A name, a layout, a doc's wording or where a section of the docs goes, that touches no code path, even where a docs rule governs it | Sonnet 5.5, medium |
-| A claim about what code does, the engine, a design choice, money and limits, concurrency, storage, sign-in, a boundary, a choice an ADR or a design rule would have to change, a review's finding, a package, or a choice that changes a plan he approved | Opus 5.5, high |
+| A plain bug or a test set, with nothing from the next row | Sonnet 5.5, high |
+| A claim about what code does, the engine, a design choice, money and limits, concurrency, storage, keys, sign-in, a boundary, a hard test, a choice an ADR or a design rule would have to change, a review's finding, a package, or a choice that changes a plan he approved | Opus 5.5, high |
 | Any finding, only on Louis's yes to the guard's ask | Fable 5.2 |
 
-A finding with some judgement in it and nothing from the second row takes Opus at medium. One you can't place takes
-Opus at high: how hard a finding is often shows only once it is investigated, and three of four in CL81 that looked
-small rested on a false claim. An answer that comes back wrong, or rests on a claim it couldn't check, is run again
-at Opus high before it reaches a card.
+A finding with more judgement than a plain bug and nothing from the Opus high row takes Opus at medium. One you can't
+place takes Opus at high: how hard a finding is often shows only once it is investigated, and three of four in CL81
+that looked small rested on a false claim. An answer a lighter pair got wrong, or one resting on a claim it couldn't
+check, goes to the next pair up before it reaches a card, never back to the same one.
 
 ## What Louis has already said he prefers
 

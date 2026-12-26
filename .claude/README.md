@@ -100,7 +100,7 @@ own: its test jobs in `tests.md`, or detail it reads only when needed, as `answe
 | Build | `fix-a-bug` | Something broke, and a fix starts |
 | Build | `finish-a-feature` | The last step of a feature or a cleanup |
 | Ship | `review-the-code` | Code, a commit, a branch or a pull request is reviewed, and before a merge but a small fix's |
-| Ship | `review-a-boundary` | A change touches a boundary (a tool, a process, an image, a mount, a host, a key, an approval, a fetch), beside the code review |
+| Ship | `review-a-boundary` | A change touches a boundary (a tool, a process, an image, a mount, a host, a key, sign-in, money, an approval, a fetch, a visitor's reach), instead of the code review |
 | Ship | `ship-it` | A commit, a push or a merge |
 | Ship | `open-a-pull-request` | A pull request is opened, or its body written |
 | Write | `write-the-docs` | A doc, a guide, a README, an ADR or a write-up is written or rewritten (the technical writer) |

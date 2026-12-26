@@ -1,6 +1,6 @@
 ---
 name: review-the-code
-description: Reviews code that is written, a commit, a branch or a pull request, against every ADR and standard of the repo, and reports findings that each name their file, line, rule and fix, for its builder to fix. Use when Louis asks to review code, a step, a commit, a branch or a pull request, says "review fix merge", or says merge, and after a push that isn't a small fix, when ship-it starts it without asking. Runs only on Opus 5.5 at high effort, or Fable 5.2 at medium when Louis names it. Holds the check of the model, what is read first, the two passes, what is run, how a finding is ranked, and the review file handed over. A plan is review-a-plan's, and how a site looks is review-a-design's.
+description: Reviews code that is written, a commit, a branch or a pull request, against every ADR and standard of the repo, and reports findings that each name their file, line, rule and fix, for its builder to fix. Use when Louis asks to review code, a step, a commit, a branch or a pull request, says "review fix merge", or says merge, and after a push that isn't a small fix and touches no boundary, when ship-it starts it without asking. Runs only on Opus 5.5 at high effort, or Fable 5.2 at medium when Louis names it. Holds the check of the model, what is read first, the two passes, what is run, how a finding is ranked, and the review file handed over. A boundary change is review-a-boundary's, a plan review-a-plan's, and how a site looks is review-a-design's.
 ---
 
 # Review the code
@@ -9,8 +9,9 @@ A code review reads a change as it is written, against the plan it answers to an
 says what is wrong, what is missing and what is good. Seven stops come first.
 
 1. **Don't ask whether: it runs**, a small fix aside. Louis, 2026-12-02: "no you must do it always after a push auto".
-   `/ship-it` says which fix is small, and starts the review on a pull request's push, once only ("only 1 review then
-   merge"), a security fix's before the push. Opus 5.5 high, or Fable 5.2 medium if he names it (2026-11-29).
+   `/ship-it` says which fix is small, and starts it on a pull request's push, once only ("only 1 review then merge"),
+   a security fix's before the push. A boundary change gets `/review-a-boundary` in its place, never both (Louis,
+   2026-12-26: "one review, not two"). Opus 5.5 high, or Fable 5.2 medium if he names it (2026-11-29).
 2. **Check the pair, and say it.** Before a file is read, say the model and the effort this session is on, and bring
    them to the pair (*The model and the effort*). On any other pair there is no review, not even a first look. The
    review's first line names the model and the effort it ran on.
@@ -163,9 +164,8 @@ Louis, 2026-11-29: "this code review skill must run before each merge, and the f
 merged", and 2026-12-02, that it runs after every push without asking him. The rule is a hard stop in
 `src/docs/CLAUDE.md`, and `/ship-it` holds the merge and the small fix that needs no review. Resolved means this.
 
-- The review is of the push, or a security fix's commit, once. Its fixes aren't reviewed again (stop 1): who fixes
-  them checks that a fix which changes a fact, such as a run re-recorded or a rule moved, takes the docs and the
-  write-up saying it along.
+- The review is of the push, or a security fix's commit, once. Its fixes aren't reviewed again (stop 1), so who fixes
+  them brings along the docs and write-up of any fact a fix changes, such as a run re-recorded or a rule moved.
 - A finding that blocks the merge is fixed by its builder and its test passes. A choice has its pick, taken
   under `/put-a-finding`, and the pick is built or opened as a GitHub issue by his word. A nit is fixed, or he said to leave it.
 - The review file ends with *Resolved*: a row per finding, with fixed and its commit, or left and his words. A

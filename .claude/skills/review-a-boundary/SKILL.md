@@ -1,13 +1,16 @@
 ---
 name: review-a-boundary
-description: Reviews a change that touches a boundary, the way a framework specialist guards the framework, by following it across every layer (untrusted input, agent, tool, process, container and its mounts, host) and what a crash or a restart leaves behind, and reports each finding with its evidence, the guard it weakens and the test that would hold the fix. Use when a commit, a branch or a pull request changes a tool's effect or arguments, a process the agent starts, an image, a compose file or a mount, a host's settings or keys, an approval, or a fetch, when ship-it starts it beside review-the-code for such a change, and when a plan whose design touches one is reviewed before Louis approves it. Holds the stops on gathering evidence, the layers in order, the framework-design lens, the safety page as the list of invariants, the severity scale and the report. An ordinary code change is review-the-code's alone, and one finding handed over to investigate is investigate-a-finding's.
+description: Reviews a change that touches a boundary, the way a framework specialist guards the framework, by following it across every layer (untrusted input, agent, tool, process, container and its mounts, host) and what a crash or a restart leaves behind, and reports each finding with its evidence, the guard it weakens and the test that would hold the fix. Use when a commit, a branch or a pull request changes a tool's effect or arguments, a process the agent starts, an image, a compose file or a mount, a host's settings or keys, an approval, a fetch, sign-in, money limits or a visitor's reach, when ship-it starts it as that change's one review, and when a plan whose design touches one is reviewed before Louis approves it. Holds the stops on evidence, the layers in order, the framework-design lens, the safety page's invariants, the severity scale and the report. An ordinary code change is review-the-code's alone, and one finding handed over to investigate is investigate-a-finding's.
 ---
 
 # Review a boundary
 
 A boundary review follows one change through every layer it crosses and asks what an attacker, a crash or an older
 clone could do with it. Each tool can hold its own boundary and the whole can still leak: FX332 and FX337 were
-holes in the compose file around tools that were right. Seven stops come first.
+holes in the compose file around tools that were right. It is the change's one review (Louis, 2026-12-26: "one review,
+not two"), so its brief now carries the code questions too: `/review-the-code`'s *What pass one asks*, *What pass two
+checks* and *What is run*, their findings ranked by its *How a finding is ranked*. Every finding, of either kind, is
+resolved as its *Before a merge* says. Seven stops come first.
 
 1. **It reports, and never fixes.** The review reads, runs and reports. The thread that built the work fixes, as
    `/review-the-code` holds (Louis, 2026-11-29). From the main session, it starts the `boundary-reviewer` agent,
@@ -40,9 +43,8 @@ holes in the compose file around tools that were right. Seven stops come first.
    The local `main` can be far behind. A security fix is reviewed as a local commit, before its push (`/ship-it`).
 2. **Read the guards**: `src/docs/catalogue/safety.md` as it is at the commit reviewed, each guard and the test
    that holds it, and the ADRs they name (0004, 0138, 0140, 0141 most often). A page that gives each guard an id
-   (`PR4`) is cited by id; one that gives none is cited by the guard's row name, never an id from another branch.
-   A commit from before the page existed cites the ADR, and the row that holds it now on `origin/main`.
-   A guard the change touches is read in its code too.
+   (`PR4`) is cited by id; one that gives none is cited by the guard's row name, never an id from another branch. A
+   commit from before the page existed cites the ADR, and its row on `origin/main`. A touched guard's code is read.
 3. **Follow the change across the layers**, in order (*The layers*). At each, ask the four questions of threat
    modelling: what are we working on, what can go wrong, what are we going to do about it, did we do a good job.
 4. **Look at what it leaves behind** (*The lifecycle*).
@@ -63,7 +65,7 @@ holes in the compose file around tools that were right. Seven stops come first.
 | The tool | Does it declare its effect, take its arguments as data (ADR 0004), and stay inside the workspace? |
 | The process | Who does it run as (`Agent:Scripts:RunAs`), what is in its environment, its time limit, its output cap (ADR 0141)? |
 | The container and its mounts | What the image's user can read and write; every volume and bind mount, and what is under each in an older clone (`config/`, `secrets/`); what a volume laid over a folder hides from `git` |
-| The host | Which keys it asks for and fails shut without (`HostAuth`), which routes are open, what a visitor can reach |
+| The host | Which keys it asks for and fails shut without (`HostAuth`), sign-in, its money limits, which routes are open, what a visitor can reach |
 
 Name every mount by its path. A folder two users write, a volume the root process and the runner both reach, is asked
 who owns it and whether the more trusted one writes or follows a link there: an owner with fewer rights can lay a link
@@ -92,9 +94,8 @@ clean machine and fails on a used one is a finding.
 
 ## The second lens
 
-The framework is a product other people build on. Ask whether the change widens its public API, adds an extension
-point a pack could misuse, or crosses a package boundary (ADR 0130, ADR 0137): a part that reaches another's
-insides, or a default that opens access instead of failing shut (ADR 0024).
+The framework is a product others build on. Ask if the change widens its public API, adds an extension point a pack
+could misuse, or crosses a package boundary (ADR 0130, 0137: no part reaches into another), or fails open (ADR 0024).
 
 ## A plan, before it is approved
 
@@ -138,7 +139,7 @@ the change closes is a finding too, its Test naming each shape the change's test
 
 In a project thread the report goes in the project's files, `/mnt/project-files/reviews/{id}-boundary-review.md`;
 in Rider and in a subagent it is the reply. Its first paragraph says what was reviewed and at which commit, then
-*Checked*, a line per layer and per guard touched, *Findings* by severity, *Known limits*, and *Could not check*.
+*Checked* (each layer, guard touched and code question), *Findings* by severity, *Known limits*, *Could not check*.
 
 A test the change rests on that skips here, such as one that runs only on Linux or only with Docker, is evidence
 only where it ran. So *Could not check* names it with the CI job that runs it, and reads that job's own state for
@@ -166,9 +167,8 @@ the tests that can be shown to have run. Pending and not run stay unverified, an
 
 ## Handing it over
 
-Post the report with a few plain lines: how many findings block the merge, and the one that matters most,
-explained as a friend would. A choice goes on its own through `/put-a-finding`. The fixes go to the
-thread that built the work.
+Post the report with a few plain lines: how many findings block the merge, and the one that matters most, as a friend
+would. A choice goes on its own through `/put-a-finding`. The fixes go to the thread that built the work.
 
 ## An example
 
