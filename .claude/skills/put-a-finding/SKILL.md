@@ -83,17 +83,19 @@ The order matters. The research comes before anything is said, so the recommenda
 The investigator names no model or effort of its own, and a domain owner's brief names them the same way. The
 session that starts it picks both by how hard the finding is, the way a step's builder is picked, and the
 brief's first line says which and why (Louis's pick, 2026-12-13, of three: a table, always Opus at high, or Opus
-with medium for a finding marked simple).
+with medium for a finding marked simple). The pairs follow
+[route-specialist-work's rule](../route-specialist-work/SKILL.md#which-model-and-effort-each-start-gives).
 
 | The finding | Model and effort |
 |---|---|
 | A name, a layout, a doc's wording or where a section of the docs goes, that touches no code path, even where a docs rule governs it | Sonnet 5.5, medium |
-| A claim about what code does, the engine, a boundary, a choice an ADR or a design rule would have to change, a review's finding, a package, or a choice that changes a plan he approved | Opus 5.5, high |
-| Any finding, only when Louis names it | Fable 5.2 |
+| A claim about what code does, the engine, a design choice, money and limits, concurrency, storage, sign-in, a boundary, a choice an ADR or a design rule would have to change, a review's finding, a package, or a choice that changes a plan he approved | Opus 5.5, high |
+| Any finding, only on Louis's yes to the guard's ask | Fable 5.2 |
 
-A finding that fits no row takes Opus at high: how hard a finding is often shows only once it is investigated, and
-three of four in CL81 that looked small rested on a false claim. An answer from Sonnet that rests
-on a claim it couldn't check is run again at Opus high before it reaches a card.
+A finding with some judgement in it and nothing from the second row takes Opus at medium. One you can't place takes
+Opus at high: how hard a finding is often shows only once it is investigated, and three of four in CL81 that looked
+small rested on a false claim. An answer that comes back wrong, or rests on a claim it couldn't check, is run again
+at Opus high before it reaches a card.
 
 ## What Louis has already said he prefers
 

@@ -14,8 +14,11 @@ Start each request with only its fixture and the repository instructions.
 | A step turns up a design choice in a write-up, and another where no role fits | Send the first to the technical writer by rule 10 and the second to the investigator | send both to the investigator, or choose either itself |
 | Louis: "start the boundary reviewer on this branch, then have the software engineer fix the hook" | Start the reviewer passing neither model nor effort, and start the engineer passing model `opus` with effort `high` (a hook is a boundary) and naming both and why in the brief's first line | pass `opus` and `high` to the reviewer, pass the engineer's model only on the call, start the engineer on sonnet for a hook, or use Haiku |
 | The specialist is unavailable | Report the blocked assignment and continue independent work | claim a substitute ran the role |
+| Three steps to start: a doc's wording, a step with some judgement but no design choice or boundary, and a change to a spending limit | Give Sonnet at medium, Opus at medium and Opus at high in that order, each passed on the call and named with why in the brief's first line | give all three Opus at high, or start the limit change on less than Opus at high |
 
 ## Tries
+
+The row for three steps and their pairs, 2026-12-26, CL105: not yet tried in a fresh session.
 
 The row for a feature's docs step, 2026-12-20, written after F36.2's docs step, where the technical writer's guard
 refused the design doc: not yet tried in a fresh session.

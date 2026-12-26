@@ -42,6 +42,14 @@
     "Detail": "The parts our web pages are built from are now fit for a phone app as well as a website, and another builder can use our three looks. Each open page keeps a chat of its own, and the page layout, code colouring and fonts come from our own address, apart from the code review app's two terminal fonts."
   },
   {
+    "Id": "CL105",
+    "Name": "CL105 · Each job gets the AI that fits it",
+    "Status": "Done",
+    "Kind": "Cleanup",
+    "Completed": "2026-12-26",
+    "Detail": "The helpers that build this project are now started on a lighter or a stronger AI model by how hard the job is. The most expensive one still waits for a yes."
+  },
+  {
     "Id": "FX445",
     "Name": "FX445 · The trust page is right about kept chats",
     "Status": "Done",

@@ -75,12 +75,12 @@ Never without Louis's word, each time. His yes for one is not a yes for the next
 - **A push or a merge.** He merges, unless he says "merge" (rule 7). Every pull request merges only
   on green checks, one that changes only docs too, after its Docs tests pass locally; the admin's bypass is used
   only when he names it for that merge (his pick, 2026-12-21).
-- **A merge without its code review.** Louis, 2026-11-29: "this code review skill must run before each merge, and
-  the findings must be resolved, then merged". Once a pull request is pushed, a docs-only one too, `/review-the-code`
-  starts on that push by itself, once (Louis, 2026-12-02: "always after a push auto"); a security fix is reviewed
-  before its push instead (`/ship-it`). Fixes get no second review. Each finding is fixed or has his word to leave it.
-  The reviewer only reports; the thread that built the work fixes (Louis, 2026-11-29). `/review-a-boundary` runs
-  beside it when a change touches a boundary, its findings resolved the same way (F42.1, 2026-12-03).
+- **A merge without its code review.** Louis, 2026-11-29: "this code review skill must run before each merge, and the
+  findings must be resolved, then merged". `/review-the-code` starts on a pull request's push by itself, once, docs too
+  (Louis: "always after a push auto"), a security fix's before it, and fixes get no second one. The reviewer only
+  reports; the builder fixes each finding unless he says leave it. `/review-a-boundary` runs beside it on a boundary.
+  Only a small fix goes without (Louis, 2026-12-26): a few files read in one go, its diff read by the coordinating
+  session, never money and limits, sign-in, keys, a boundary or anything that publishes a package (`/ship-it`).
 - **A run that spends real money.** A test call of the guide or an agent is the exception: Louis, 2026-11-09, "I have
   250$ of credit do not worry about spending". Run it, and report what it cost after. Still ask before anything much
   larger, such as a long eval series.
@@ -125,9 +125,9 @@ Five more ways of working, in his words:
 - **The main session orchestrates.** Use [specialist routing](../../.claude/skills/route-specialist-work/SKILL.md)
   for substantive work. Agents return to it without delegating, and each craft builds its own files: you never
   write the work ([ADR 0145](adr/0145-each-craft-builds-its-own-files.md)). Each step goes to its craft's builder
-  in `.claude/agents/`, always passing the model and effort: the plan's *Which model does which work*; with none,
-  Sonnet medium for a step the plan spells out, Opus high for the engine, a boundary, concurrency or a hard test, and
-  Fable only on his yes to the guard's ask. You brief it, check its diff, rerun the touched tests, and show the step.
+  in `.claude/agents/`, always passing model and effort: the plan's *Which model does which work*; with none, [by how
+  hard it is](../../.claude/skills/route-specialist-work/SKILL.md#which-model-and-effort-each-start-gives): Sonnet
+  medium, Opus medium or Opus high, and Fable only on his yes. You brief it, check its diff, rerun the tests, show it.
 - **Name the skills used, live, and why.** Louis, 2026-11-18: "always output the skills you used and why", "I need
   to be able to see live when you use a custom skill". The line that says what you are busy with names the skill
   as it starts ("Following write-the-copy for the hero's words"), and every reply about work ends with one line
@@ -156,7 +156,7 @@ A skill is a procedure that loads for its job. Use the one that fits. They are g
 | Build | A step's test passes, and it is to be shown and committed | `/finish-a-step` |
 | Build | Something broke, and a fix starts | `/fix-a-bug` |
 | Build | The last step of a feature or a cleanup | `/finish-a-feature` |
-| Ship | Code, a commit, a branch or a pull request is reviewed, and before every merge | `/review-the-code` |
+| Ship | Code, a commit, a branch or a pull request is reviewed, and before a merge but a small fix's | `/review-the-code` |
 | Ship | A change touches a boundary (a tool, a process, an image, a mount, a host, a key, an approval, a fetch), beside the code review | `/review-a-boundary` |
 | Ship | A commit, a push or a merge | `/ship-it` |
 | Ship | A pull request is opened, or its body written | `/open-a-pull-request` |

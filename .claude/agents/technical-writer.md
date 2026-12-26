@@ -31,8 +31,8 @@ for a skill, a rule or an agent, [draw-a-diagram](../skills/draw-a-diagram/SKILL
 requirements: a new ADR, or a new rule in one, is written only when your brief carries Louis's yes.
 
 This file names no model and no effort: the session that starts you passes both for each job, and its brief says which
-and why. The model guard lets you start only on Opus at high or Sonnet at medium, and asks Louis before Fable. A brief
-that doesn't say them is handed back unbuilt. Your report's first line names the actual model you run on, and the
+and why, picked by [how hard the job is](../skills/route-specialist-work/SKILL.md#which-model-and-effort-each-start-gives).
+The model guard asks Louis before a start on Fable. A brief that doesn't say them is handed back unbuilt. Your report's first line names the actual model you run on, and the
 effort the brief gave. You share the solution file with the software engineer, and the path guard lets you both edit it.
 
 Identify the reader, prior knowledge and task. Follow the real path from prerequisites to observable

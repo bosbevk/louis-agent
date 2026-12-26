@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
 # The cases of model-guard.sh: each start of an agent through the Agent tool, and whether the guard must let it run
-# (0), refuse it (2) or ask Louis (ask). A refusal must also give the guard's own words, the agent it names, the rule
-# that agent starts under and the reason it names, so a start refused for another reason, such as the guard failing,
-# doesn't pass as one; a start let through must print nothing, and an ask must print exactly the ask. Run it from Git
-# Bash, from anywhere:
+# (0), refuse it (2) or ask Louis (ask). A refusal must also give the guard's own words, the agent it names and the
+# reason, so a start refused for another reason, such as the guard failing, doesn't pass as one; a start let through
+# must print nothing, and an ask must print exactly the ask. Run it from Git Bash, from anywhere:
 # bash .claude/hooks/test-model-guard.sh
 # It prints every case that answers wrongly and ends with code 1 if there is one.
 
@@ -13,35 +12,34 @@ total=0
 errors="$(mktemp)"
 trap 'rm -f "$errors"' EXIT
 
-judged_rule='starts on one of two pairs only (.claude/hooks/model-guard.sh)'
-judged_advice='Give it model "opus" with effort "high", or model "sonnet" with effort "medium"; model "fable" asks Louis first.'
-pinned_rule='starts only with no model and no effort passed (.claude/hooks/model-guard.sh)'
-pinned_advice='Its own file pins Opus 5.5 at high, so give it neither, Fable included.'
+rule='starts only as this guard allows (.claude/hooks/model-guard.sh)'
+unread="this check can't read the start"
 
-# The agents the guard judges by the two pairs, and the ones whose own file pins Opus 5.5 at high.
+# The agents whose own file names no model, and the reviewers, whose own file pins Opus 5.5 at high.
 judged_agents="investigator software-engineer technical-writer frontend-engineer ai-engineer product-manager
 systems-architect software-architect test-engineer web-designer"
 pinned_agents="code-reviewer boundary-reviewer plan-reviewer"
 
-# A start as Claude Code hands it over from the session: the session's own effort at the top, then the Agent tool's
-# input, and no agent_type, since the session isn't a subagent. A field given as - is left out.
+# A start as Claude Code hands it over from the session: the session's own effort and model at the top, then the Agent
+# tool's input, and no agent_type, since the session isn't a subagent. A field given as - is left out, and the session
+# runs on Opus unless a fourth word names its model.
 start() {
-    local sub="$1" model="$2" effort="$3" fields=""
+    local sub="$1" model="$2" effort="$3" session="${4:-claude-opus-5-6}" fields=""
     [ "$sub" = - ] || fields+="\"subagent_type\":\"$sub\","
     [ "$model" = - ] || fields+="\"model\":\"$model\","
     [ "$effort" = - ] || fields+="\"effort\":\"$effort\","
-    printf '{"session_id":"t","cwd":"C:/x","permission_mode":"default","hook_event_name":"PreToolUse","effort":{"level":"high"},"tool_name":"Agent","tool_input":{%s"description":"a case","prompt":"Build the step."},"tool_use_id":"toolu_1"}' "$fields"
+    printf '{"session_id":"t","cwd":"C:/x","permission_mode":"default","hook_event_name":"PreToolUse","effort":{"level":"high"},"model":"%s","tool_name":"Agent","tool_input":{%s"description":"a case","prompt":"Build the step."},"tool_use_id":"toolu_1"}' "$session" "$fields"
 }
 
-# The ask the guard prints for a Fable start of one agent, the effort given as its words.
+# The ask the guard prints for a Fable start of one agent, the model and the effort each given as its words.
 ask_of() {
-    printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"ask","permissionDecisionReason":"Start the %s on model \\"fable\\" with %s? Fable runs only on Louis'"'"'s word (.claude/hooks/model-guard.sh)."}}' "$1" "$2"
+    printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"ask","permissionDecisionReason":"Start the %s on %s with %s? Fable runs only on Louis'"'"'s word (.claude/hooks/model-guard.sh)."}}' "$1" "$2" "$3"
 }
 
-# Judges one input. want is 0, 2 or ask; for a refusal, who, rule, advice and reason are the words it must give, and
-# for an ask, reason is the exact ask.
+# Judges one input. want is 0, 2 or ask; for a refusal, who and reason are the words it must give, and for an ask,
+# reason is the exact ask.
 judge() {
-    local want="$1" reason="$2" input="$3" shown="$4" who="$5" rule="$6" advice="$7" got out err
+    local want="$1" reason="$2" input="$3" shown="$4" who="$5" got out err
     total=$((total + 1))
     out=$(printf '%s' "$input" | bash "$hook" 2>"$errors")
     got=$?
@@ -50,7 +48,7 @@ judge() {
     case "$want" in
         0) [ "$got" = 0 ] && [ -z "$out" ] || right=0 ;;
         ask) [ "$got" = 0 ] && [ "$out" = "$reason" ] || right=0 ;;
-        2) [ "$got" = 2 ] && [[ "$err" == *"Refused: the $who $rule, and $reason. $advice"* ]] || right=0 ;;
+        2) [ "$got" = 2 ] && [ -z "$out" ] && [ "$err" = "Refused: the $who $rule, and $reason." ] || right=0 ;;
     esac
     if [ "$right" = 0 ]; then
         echo "WRONG: wanted $want, got $got: $shown (out: $out) (err: $err)"
@@ -58,159 +56,147 @@ judge() {
     fi
 }
 
-# A judged agent's start, named in small letters by the refusal whatever case the start wrote it in; an ask's reason
-# is the effort's words.
-expect() {
-    local want="$1" reason="${5:-}"
-    [ "$want" = ask ] && reason="$(ask_of "${2,,}" "$reason")"
-    judge "$want" "$reason" "$(start "$2" "$3" "$4")" "subagent $2, model $3, effort $4" "${2,,}" "$judged_rule" \
-        "$judged_advice"
-}
-expect_raw() { judge "$1" "${4:-}" "$3" "$3" "$2" "$judged_rule" "$judged_advice"; }
-
-# A pinned agent's start, the same way.
-pinned() {
-    judge "$1" "${5:-}" "$(start "$2" "$3" "$4")" "subagent $2, model $3, effort $4" "${2,,}" "$pinned_rule" \
-        "$pinned_advice"
+# A listed agent's start, named in small letters by the answer whatever case the start wrote it in.
+starts() { judge 0 "" "$(start "$@")" "$*"; }
+asks() {
+    judge ask "$(ask_of "${3,,}" "$1" "$2")" "$(start "${@:3}")" "${*:3}"
 }
 
-# A start the guard must leave alone, printing nothing.
+# The same for a start written out as JSON: an ask, a refusal, and a start the guard must leave alone.
+asks_raw() { judge ask "$(ask_of "$1" "$2" "$3")" "$4" "$4"; }
+refuses_raw() { judge 2 "$2" "$3" "$3" "$1"; }
 passes() { judge 0 "" "$1" "$1"; }
 
-# Every judged agent starts on Opus at high or Sonnet at medium, is refused with neither, since it would run on the
-# session's own model, is refused on Haiku, and asks Louis on Fable, naming the effort.
+# Every listed agent, a reviewer too, starts on the model and effort the session picks, or on neither, and asks Louis
+# on Fable, by its alias or a full name.
+for name in $judged_agents $pinned_agents; do
+    starts "$name" opus medium
+    starts "$name" sonnet high
+    starts "$name" haiku -
+    starts "$name" - -
+    asks 'model \"fable\"' 'effort \"high\"' "$name" fable high
+    asks 'model \"claude-fable-5-1\"' 'no effort' "$name" claude-fable-5-1 -
+done
+
+# No other model or effort is judged: a model alone, an effort alone, any effort, a full name, another case, inherit.
+# Fable is found wherever a model names it, in any case, with any effort or none; a name the ask can't show plainly is
+# left out of its words.
+for name in software-engineer code-reviewer; do
+    starts "$name" opus high
+    starts "$name" sonnet medium
+    starts "$name" opus -
+    starts "$name" - medium
+    starts "$name" opus xhigh
+    starts "$name" haiku low
+    starts "$name" Opus High
+    starts "$name" 'opus[1m]' high
+    starts "$name" claude-opus-5-5 max
+    starts "$name" inherit high
+    starts "$name" '' -
+    asks 'model \"fable\"' 'no effort' "$name" fable -
+    asks 'model \"fable\"' 'effort \"max\"' "$name" fable max
+    asks 'model \"fable\"' 'effort \"Medium\"' "$name" fable Medium
+    asks 'model \"Fable\"' 'effort \"high\"' "$name" Fable high
+    asks 'model \"FABLE\"' 'no effort' "$name" FABLE -
+    asks 'model \"fable[1m]\"' 'no effort' "$name" 'fable[1m]' -
+    asks 'model \"Claude-Fable-5-2[1m]\"' 'effort \"low\"' "$name" 'Claude-Fable-5-2[1m]' low
+    asks 'model \"us.anthropic.claude-fable-5-1-v1:0\"' 'no effort' "$name" us.anthropic.claude-fable-5-1-v1:0 -
+    asks 'a Fable model' 'no effort' "$name" ' fable ' -
+done
+
+# An agent whose file names no model runs on the session's when the start passes none, so in a session on Fable that
+# start asks too. A passed model beats the session's, and a reviewer passed none runs on its own file's Opus.
 for name in $judged_agents; do
-    expect 0 "$name" opus high
-    expect 0 "$name" sonnet medium
-    expect 2 "$name" - - 'this start gives no model and no effort'
-    expect 2 "$name" haiku medium 'this start gives model "haiku" and effort "medium"'
-    expect ask "$name" fable high 'effort \"high\"'
+    asks 'this session'"'"'s model, \"claude-fable-5-2\",' 'no effort' "$name" - - claude-fable-5-2
 done
-
-# What a judged agent must refuse: a model without its effort, an effort without a model, the pairs crossed, Haiku in
-# every form, a full model name, another case of a model or effort, and inherit. Fable asks at any effort or none.
-for name in investigator software-engineer; do
-    expect 2 "$name" opus - 'this start gives model "opus" and no effort'
-    expect 2 "$name" sonnet - 'this start gives model "sonnet" and no effort'
-    expect 2 "$name" - high 'this start gives no model and effort "high"'
-    expect 2 "$name" - medium 'this start gives no model and effort "medium"'
-    expect 2 "$name" opus medium 'this start gives model "opus" and effort "medium"'
-    expect 2 "$name" sonnet high 'this start gives model "sonnet" and effort "high"'
-    expect 2 "$name" opus xhigh 'this start gives model "opus" and effort "xhigh"'
-    expect 2 "$name" sonnet low 'this start gives model "sonnet" and effort "low"'
-    expect 2 "$name" haiku - 'this start gives model "haiku" and no effort'
-    expect 2 "$name" haiku low 'this start gives model "haiku" and effort "low"'
-    expect 2 "$name" Opus high 'this start gives model "Opus" and effort "high"'
-    expect 2 "$name" opus High 'this start gives model "opus" and effort "High"'
-    expect 2 "$name" claude-opus-5-5 high 'this start gives model "claude-opus-5-5" and effort "high"'
-    expect 2 "$name" claude-sonnet-4-6 medium 'this start gives model "claude-sonnet-4-6" and effort "medium"'
-    expect 2 "$name" inherit high 'this start gives model "inherit" and effort "high"'
-    expect 2 "$name" '' - 'this start gives model "" and no effort'
-    expect 2 "$name" Fable high 'this start gives model "Fable" and effort "high"'
-    expect 2 "$name" fable Medium 'this start gives model "fable" and effort "Medium"'
-    expect ask "$name" fable - 'no effort'
-    expect ask "$name" fable low 'effort \"low\"'
-    expect ask "$name" fable max 'effort \"max\"'
-done
-
-# A reviewer starts only with neither model nor effort passed, so its own file's Opus 5.5 at high holds: any model or
-# effort passed is refused, Fable and the judged agents' pairs included.
-for name in $pinned_agents; do
-    pinned 0 "$name" - -
-    pinned 2 "$name" opus high 'this start gives model "opus" and effort "high"'
-    pinned 2 "$name" sonnet medium 'this start gives model "sonnet" and effort "medium"'
-    pinned 2 "$name" fable - 'this start gives model "fable" and no effort'
-    pinned 2 "$name" fable high 'this start gives model "fable" and effort "high"'
-    pinned 2 "$name" haiku low 'this start gives model "haiku" and effort "low"'
-    pinned 2 "$name" - high 'this start gives no model and effort "high"'
-    pinned 2 "$name" opus - 'this start gives model "opus" and no effort'
-done
+asks 'this session'"'"'s model, \"claude-fable-5-2[1m]\",' 'effort \"high\"' software-engineer - high 'claude-fable-5-2[1m]'
+asks 'this session'"'"'s model, \"claude-fable-5-2\",' 'no effort' software-engineer '' - claude-fable-5-2
+asks 'this session'"'"'s model, \"claude-fable-5-2\",' 'no effort' code-reviewer inherit - claude-fable-5-2
+starts software-engineer opus high claude-fable-5-2
+starts software-engineer sonnet - claude-fable-5-2
+for name in $pinned_agents; do starts "$name" - - claude-fable-5-2; done
+refuses_raw software-engineer "$unread" '{"model":{"id":"x"},"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer"}}'
+refuses_raw software-engineer "$unread" '{"model":"opus","tool_name":"Agent","tool_input":{"subagent_type":"software-engineer"},"model":"claude-fable-5-2"}'
+refuses_raw software-engineer "$unread" '{"model":"claude-f\u0061ble-5-2","tool_name":"Agent","tool_input":{"subagent_type":"software-engineer"}}'
+passes '{"model":{"id":"x"},"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","model":"opus"}}'
 
 # Claude Code finds an agent by its name in any case, so an agent named in another case is judged the same.
-expect 0 Software-Engineer opus high
-expect 0 INVESTIGATOR sonnet medium
-expect 2 TEST-ENGINEER - - 'this start gives no model and no effort'
-expect ask Web-Designer fable high 'effort \"high\"'
-pinned 0 Code-Reviewer - -
+starts Software-Engineer opus medium
+starts TEST-ENGINEER - -
+asks 'model \"fable\"' 'effort \"high\"' Web-Designer fable high
+asks 'model \"fable\"' 'effort \"high\"' Code-Reviewer fable high
 
 # The session's own start carries no agent_type, and is judged; a start from inside an agent is judged the same.
-expect_raw 2 software-engineer '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","prompt":"x"}}' \
-    'this start gives no model and no effort'
-expect_raw 2 software-engineer '{"agent_type":"technical-writer","tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","model":"haiku","effort":"low"}}' \
-    'this start gives model "haiku" and effort "low"'
-passes '{"agent_type":"technical-writer","tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","model":"opus","effort":"high"}}'
+passes '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","prompt":"x"}}'
+passes '{"agent_type":"technical-writer","tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","model":"haiku","effort":"low"}}'
+asks_raw software-engineer 'model \"fable\"' 'effort \"low\"' \
+    '{"agent_type":"technical-writer","tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","model":"fable","effort":"low"}}'
 
-# A model or effort that isn't a plain name, given twice, or spelt in an escape, is refused; so is a Fable start whose
-# effort the ask can't show plainly.
-expect_raw 2 software-engineer '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","model":null}}' \
-    'this start gives a model that isn'"'"'t a name and no effort'
-expect_raw 2 software-engineer '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","model":"sonnet","effort":{"level":"medium"}}}' \
-    'this start gives model "sonnet" and an effort that isn'"'"'t a name'
-expect_raw 2 software-engineer '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","model":"sonnet","effort":"medium","model":"opus"}}' \
-    'this start gives the model twice and effort "medium"'
-expect_raw 2 software-engineer '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","model":"sonn\u0065t","effort":"medium"}}' \
-    'this start gives model "sonn\u0065t" and effort "medium"'
-expect_raw 2 software-engineer '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","mod\u0065l":"opus"}}' \
-    "this check can't read the start"
-expect_raw 2 software-engineer '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","model":"son\\net\"x","effort":"medium"}}' \
-    'this start gives model "son\\net\"x" and effort "medium"'
-expect_raw 2 software-engineer '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","model":"fable","effort":"hi\"gh"}}' \
-    'this start gives model "fable" and effort "hi\"gh"'
-expect_raw 2 software-engineer '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","model":"fable","effort":3}}' \
-    'this start gives model "fable" and an effort that isn'"'"'t a name'
+# A model that isn't a string, given twice, or spelt in an escape could be Fable, so it is refused, as is a field's
+# name spelt in one. An effort is only shown, so none is refused: the ask says it can't show one it can't.
+refuses_raw software-engineer "$unread" '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","model":null}}'
+refuses_raw code-reviewer "$unread" '{"tool_name":"Agent","tool_input":{"subagent_type":"code-reviewer","model":["fable"]}}'
+refuses_raw software-engineer "$unread" '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","model":"fable","model":"opus"}}'
+refuses_raw software-engineer "$unread" '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","model":"f\u0061ble","effort":"medium"}}'
+refuses_raw software-engineer "$unread" '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","mod\u0065l":"fable"}}'
+refuses_raw software-engineer "$unread" '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","model":"fab\\le"}}'
+refuses_raw software-engineer "$unread" '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","model":"fab\"le"}}'
+passes '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","model":"sonnet","effort":{"level":"medium"}}}'
+passes '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","model":"sonnet","effort":"low","effort":"high"}}'
+unshown="an effort this check can't show"
+asks_raw software-engineer 'model \"fable\"' "$unshown" \
+    '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","model":"fable","effort":"hi\"gh"}}'
+asks_raw software-engineer 'model \"fable\"' "$unshown" \
+    '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","model":"fable","effort":3}}'
+asks_raw software-engineer 'model \"fable\"' "$unshown" \
+    '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","model":"fable","effort":"low","effort":"high"}}'
 
 # A string that ends in an escaped backslash still ends at its quote, so the field after it is read.
-expect_raw 2 software-engineer '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","prompt":"C:\\x\\","model":"opus"}}' \
-    'this start gives model "opus" and no effort'
-passes '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","prompt":"\\\"\\\\\"","model":"sonnet","effort":"medium"}}'
+asks_raw software-engineer 'model \"fable\"' 'no effort' \
+    '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","prompt":"C:\\x\\","model":"fable"}}'
+asks_raw software-engineer 'model \"fable\"' 'effort \"medium\"' \
+    '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","prompt":"\\\"\\\\\"","model":"fable","effort":"medium"}}'
 
-# Only the Agent tool's own fields count: the session's effort at the top, and a prompt that quotes a pair, are
-# neither the agent's model nor its effort.
-expect_raw 2 software-engineer '{"effort":{"level":"high"},"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","prompt":"Not \"model\":\"opus\",\"effort\":\"high\" here, nor a \\ alone."}}' \
-    'this start gives no model and no effort'
-passes '{"effort":{"level":"low"},"tool_name":"Agent","tool_input":{"prompt":"x","effort":"medium","subagent_type":"software-engineer","model":"sonnet"}}'
-expect_raw 2 software-engineer '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","model":"opus","prompt":"Start me with \"model\":\"sonnet\",\"effort\":\"medium\"."}}' \
-    'this start gives model "opus" and no effort'
-passes $'{\n  "tool_name": "Agent",\n  "tool_input": {\n    "subagent_type": "software-engineer",\n    "model": "sonnet",\n    "effort": "medium",\n    "run_in_background": false\n  }\n}'
-expect_raw 2 software-engineer $'{\n  "tool_name": "Agent",\n  "tool_input": {\n    "subagent_type": "software-engineer",\n    "model": "haiku"\n  }\n}' \
-    'this start gives model "haiku" and no effort'
-judge 2 'this start gives model "opus" and effort "high"' \
-    '{"effort":{"level":"medium"},"tool_name":"Agent","tool_input":{"subagent_type":"code-reviewer","model":"opus","effort":"high","prompt":"Review it."}}' \
-    'a reviewer given a pair' code-reviewer "$pinned_rule" "$pinned_advice"
-passes '{"effort":{"level":"medium"},"tool_name":"Agent","tool_input":{"subagent_type":"code-reviewer","prompt":"Review \"model\":\"opus\" here."}}'
+# Only the Agent tool's own fields count: the session's effort at the top, and a prompt or an object that names Fable,
+# are neither the agent's model nor its effort.
+passes '{"effort":{"level":"high"},"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","prompt":"Not \"model\":\"fable\",\"effort\":\"high\" here, nor a \\ alone."}}'
+passes '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","model":"opus","prompt":"Start me with \"model\":\"fable\"."}}'
+passes '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","x":{"model":"fable"}},"y":{"model":"fable"}}'
+passes '{"tool_name":"Agent","tool_input":{"subagent_type":"code-reviewer","prompt":"Review \"model\":\"fable\" here."}}'
+asks_raw software-engineer 'model \"fable\"' 'no effort' \
+    '{"effort":{"level":"low"},"tool_name":"Agent","tool_input":{"prompt":"Start me with \"model\":\"opus\".","subagent_type":"software-engineer","model":"fable"}}'
+asks_raw software-engineer 'model \"fable\"' 'effort \"medium\"' \
+    $'{\n  "tool_name": "Agent",\n  "tool_input": {\n    "subagent_type": "software-engineer",\n    "model": "fable",\n    "effort": "medium",\n    "run_in_background": false\n  }\n}'
 
 # A listed agent starts only where the guards run, with no isolation or in a worktree: a cloud session runs no hook, so
 # any other isolation, remote among them, is refused, a reviewer's too and a Fable start's before any ask.
 remote='this start gives isolation "remote", and a start runs only where the guards run, with no isolation or in a worktree'
-expect_raw 2 software-engineer '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","model":"opus","effort":"high","isolation":"remote"}}' \
-    "$remote"
-expect_raw 2 investigator '{"tool_name":"Agent","tool_input":{"isolation":"remote","subagent_type":"investigator","model":"sonnet","effort":"medium"}}' \
-    "$remote"
-expect_raw 2 software-engineer '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","model":"fable","isolation":"remote"}}' \
-    "$remote"
-judge 2 "$remote" '{"tool_name":"Agent","tool_input":{"subagent_type":"code-reviewer","prompt":"Review it.","isolation":"remote"}}' \
-    'a reviewer started remote' code-reviewer "$pinned_rule" "$pinned_advice"
-expect_raw 2 software-engineer '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","model":"opus","effort":"high","isolation":"Worktree"}}' \
-    'this start gives isolation "Worktree", and a start runs only where the guards run, with no isolation or in a worktree'
-expect_raw 2 software-engineer '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","model":"opus","effort":"high","isolation":true}}' \
-    "this start gives an isolation that isn't a name, and a start runs only where the guards run, with no isolation or in a worktree"
-expect_raw 2 software-engineer '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","model":"opus","effort":"high","isolation":"worktree","isolation":"remote"}}' \
-    'this start gives the isolation twice, and a start runs only where the guards run, with no isolation or in a worktree'
+for name in $judged_agents $pinned_agents; do
+    refuses_raw "$name" "$remote" '{"tool_name":"Agent","tool_input":{"subagent_type":"'"$name"'","prompt":"x","isolation":"remote"}}'
+done
+refuses_raw software-engineer "$remote" '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","model":"opus","effort":"high","isolation":"remote"}}'
+refuses_raw investigator "$remote" '{"tool_name":"Agent","tool_input":{"isolation":"remote","subagent_type":"investigator","model":"sonnet","effort":"medium"}}'
+refuses_raw software-engineer "$remote" '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","model":"fable","isolation":"remote"}}'
+refuses_raw code-reviewer "$remote" '{"tool_name":"Agent","tool_input":{"subagent_type":"code-reviewer","model":"fable","isolation":"remote"}}'
+refuses_raw software-engineer 'this start gives isolation "Worktree", and a start runs only where the guards run, with no isolation or in a worktree' \
+    '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","model":"opus","effort":"high","isolation":"Worktree"}}'
+refuses_raw software-engineer "this start gives an isolation that isn't a name, and a start runs only where the guards run, with no isolation or in a worktree" \
+    '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","model":"opus","effort":"high","isolation":true}}'
+refuses_raw software-engineer 'this start gives the isolation twice, and a start runs only where the guards run, with no isolation or in a worktree' \
+    '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","model":"opus","effort":"high","isolation":"worktree","isolation":"remote"}}'
+refuses_raw software-engineer "$unread" '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","isol\u0061tion":"remote"}}'
 passes '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","model":"opus","effort":"high","isolation":"worktree"}}'
-passes '{"tool_name":"Agent","tool_input":{"subagent_type":"code-reviewer","prompt":"Review \"isolation\":\"remote\" here.","isolation":"worktree"}}'
+passes '{"tool_name":"Agent","tool_input":{"subagent_type":"code-reviewer","model":"sonnet","prompt":"Review \"isolation\":\"remote\" here.","isolation":"worktree"}}'
+asks_raw code-reviewer 'model \"fable\"' 'no effort' \
+    '{"tool_name":"Agent","tool_input":{"subagent_type":"code-reviewer","model":"fable","isolation":"worktree"}}'
 passes '{"tool_name":"Agent","tool_input":{"subagent_type":"Explore","model":"haiku","isolation":"remote"}}'
 
 # A start of a listed agent this guard can't read is refused.
-expect_raw 2 software-engineer '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","model":"opus"' \
-    "this check can't read the start"
-expect_raw 2 software-engineer '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","prompt":"open}}' \
-    "this check can't read the start"
-expect_raw 2 software-engineer '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer"}} x' \
-    "this check can't read the start"
-expect_raw 2 software-engineer '{"tool_name":"Agent","tool_input":"subagent_type","x":{"subagent_type":"software-engineer"}}' \
-    "this check can't read the start"
-expect_raw 2 software-engineer $'{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","prompt":"a\x01b"}}' \
-    "this check can't read the start"
+refuses_raw software-engineer "$unread" '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","model":"opus"'
+refuses_raw software-engineer "$unread" '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","prompt":"open}}'
+refuses_raw software-engineer "$unread" '{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer"}} x'
+refuses_raw software-engineer "$unread" '{"tool_name":"Agent","tool_input":"subagent_type","x":{"subagent_type":"software-engineer"}}'
+refuses_raw software-engineer "$unread" $'{"tool_name":"Agent","tool_input":{"subagent_type":"software-engineer","prompt":"a\x01b"}}'
 
 # Every agent the guard doesn't list starts untouched, at its first line: another agent on any model, Fable too, the
 # default agent with no subagent_type, a name that only looks like a listed one, a plugin's agent, a start whose

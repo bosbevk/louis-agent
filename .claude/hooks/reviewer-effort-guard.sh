@@ -3,10 +3,10 @@
 # made inside the code, boundary or plan reviewer. Such a call names its agent in agent_type at the top of its input;
 # the main session's calls carry no agent_type, and every other agent's names another, so they pass at the first check.
 #
-# A reviewer's own file pins Opus 5.5 at effort high, and the model guard refuses a start that passes another pair,
-# but the CLAUDE_CODE_EFFORT_LEVEL setting outranks both and is seen only inside the run. On a model with effort,
-# Claude Code hands each call the level it runs at, as an object at the top of the input, effort.level. So a reviewer's
-# call is refused unless that level is "high", and a call that gives no level, or one this guard can't read, is refused.
+# A reviewer's own file pins Opus 5.5 at effort high, but a start can pass another effort, and the
+# CLAUDE_CODE_EFFORT_LEVEL setting outranks both and is seen only inside the run. On a model with effort, Claude Code
+# hands each call the level it runs at, as an object at the top of the input, effort.level. So a reviewer's call is
+# refused unless that level is "high", and a call that gives no level, or one this guard can't read, is refused.
 #
 # Its matcher reaches every call the session makes, and bash stops on a line it can't parse only when it gets there,
 # with code 2, which blocks the call. So the first check comes before anything else, with bash's own built-ins alone,

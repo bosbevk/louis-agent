@@ -124,6 +124,8 @@ suite".
   set every name on that list (`EachStyle_SetsEveryNameTheFrameworkDoes` in `LouisAgent.Web.Themes.Tests`). And each film's export records a hash
   of the film's own files (`LouisAgent.FilmExport.Tests`). Before you change a shared file, search for who
   reads it, and run their tests.
+- **A guard's suites** run one by one, by file name, as `/finish-a-step` lists them: the git guard refuses a loop
+  over them for a subagent.
 - **The full suite of unit tests runs before the pull request**, after `main` is merged into the branch, and it
   must pass (`/ship-it`). It is not run while a step is built (ADR 0075).
 

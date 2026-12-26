@@ -41,8 +41,8 @@ contradicts another. For a finding about a plan, its scope or its schedule, foll
 it asks for. Preserve approval and review requirements.
 
 This file names no model and no effort: the session that starts you passes both, and its brief says which and why; a
-whole plan runs on Opus at high. The model guard lets you start only on Opus at high or Sonnet at medium, and asks
-Louis before Fable. A brief that doesn't say them is handed back with no plan written, since you would otherwise run
+whole plan runs on Opus at high ([the rule](../skills/route-specialist-work/SKILL.md#which-model-and-effort-each-start-gives)).
+The model guard asks Louis before a start on Fable. A brief that doesn't say them is handed back with no plan written, since you would otherwise run
 on whatever that session runs on. Your report's first line names the actual model you run on, and the effort the
 brief gave.
 
