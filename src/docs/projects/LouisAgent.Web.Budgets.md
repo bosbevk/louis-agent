@@ -22,8 +22,10 @@ spending; then the words and the lookup tables.
 The page holds no HTML of its own (ADR 0125): its top is `PageTop` with an add and a reload, and below it three parts
 of its own, each made of the framework's controls. `BudgetSpent` is a `Panel` of `Figures`: today and this month, by
 everyone and by the visitors, the busiest visitor's day, and how many requests had no price. When some had none, a
-`Well` under the figures says the budgets leave those out, so a budget can read low: the running total a budget
-reads adds nothing for a request it can't price. `BudgetForm` is a
+`Well` under the figures says the amounts leave those out, and what each kind does to a budget. An answer that was
+stopped or failed counts toward the limit at the most it can have cost, so a budget can stop a chat while its known
+spending is under the limit. A request on a model with no price counts for nothing, so a budget can miss what it cost.
+The page has one count for both kinds, so the line explains both. `BudgetForm` is a
 `Panel` of fields: for a new budget two `ChoiceField`s for who it is for and what it covers, a `NumberField` for its
 limit in US dollars, a `TextField` for the percents it warns at, a `ChoiceField` for what it does at the limit, and
 `ActionButton` and `ActionLink` to save or cancel. A kept budget's form has no fields for who and what. It says them

@@ -1,14 +1,12 @@
 // The data annotations' Range, the one the options validator reads.
-
 using SettingRange = System.ComponentModel.DataAnnotations.RangeAttribute;
 
 namespace LouisAgent.Api.Config;
 
 /// <summary>
-/// The guide's door, <c>Api:Door</c>: the identities a visitor with no key and no sign-in may open a session as, and
-/// how many times a day from one address across them all. None named, or a cap of 0, keeps the door shut, which is
-/// the default; a cap that isn't a whole number of 0 or more stops the host as it starts, so the door never opens on
-/// a typo.
+/// The guide's door, <c>Api:Door</c>: the identities a visitor with no key and no sign-in may open a session as, how
+/// many a day from one address, and how many messages each chat takes and how long. It is shut by default, and a
+/// number out of its range stops the host as it starts, naming its key, so the door never opens on a typo.
 /// </summary>
 /// <remarks>
 /// An allow-list: an identity it doesn't name is behind the key, as every identity is without the door.
@@ -24,6 +22,19 @@ public sealed class OpenDoorOptions
     /// <summary>The sessions one address may open a day, across them all; 0 shuts the door.</summary>
     [SettingRange(0, int.MaxValue)]
     public int SessionsPerDay { get; set; }
+
+    /// <summary>
+    /// The messages a visitor may send in one chat: 50. Below 1 the host doesn't start, so it is never no limit.
+    /// </summary>
+    [SettingRange(1, int.MaxValue)]
+    public int MessagesPerChat { get; set; } = 50;
+
+    /// <summary>
+    /// The longest one message of a visitor's may be, in characters, the page it carries and what is attached counted
+    /// with its words: 24,000. Below 1 the host doesn't start, so it is never no limit.
+    /// </summary>
+    [SettingRange(1, int.MaxValue)]
+    public int MessageCharacters { get; set; } = 24_000;
 
     /// <summary>
     /// The secret key a visitor's day tag on the ledger is hashed with; none, and no visitor is tagged, so a host never

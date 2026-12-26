@@ -28,6 +28,9 @@ public class StandardUsageMapper : IUsageMapper
 
     public virtual UsageTokens Map(UsageDetails? usage, IReadOnlyList<object> raw) => Map(usage);
 
+    /// <summary>Nothing: the contract reports a request's usage only once it is finished.</summary>
+    public virtual UsageTokens? MapPrompt(IReadOnlyList<object> raw) => null;
+
     /// <summary>Tokens written to the cache by this request, or null when the provider doesn't report them.</summary>
     protected virtual long? CacheWriteTokens(UsageDetails usage) => null;
 }

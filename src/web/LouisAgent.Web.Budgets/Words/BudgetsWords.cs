@@ -34,7 +34,11 @@ public static class BudgetsWords
         BudgetsPart.NoWarnings => "none",
         BudgetsPart.Since => "since",
         BudgetsPart.UnpricedLeftOut =>
-            "The budgets leave these out, since their model has no price, so a budget can read low.",
+            """
+            The amounts above leave these out. An answer that was stopped or failed still counts toward a budget, at
+            the most it can have cost. So a budget can stop a chat while its known spending is under the limit.
+            A model with no price counts for nothing, so a budget can also miss what it cost.
+            """,
         BudgetsPart.Warned => "warned",
         BudgetsPart.Stopped => "stopped",
         BudgetsPart.Quiet => "quiet",

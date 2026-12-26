@@ -5,6 +5,7 @@ using LouisAgent.Web.Api.Budgets;
 using LouisAgent.Web.Chats.Approvals;
 using LouisAgent.Web.Chats.Approvals.Skills;
 using LouisAgent.Web.Chats.Asks;
+using LouisAgent.Web.Chats.Files;
 using LouisAgent.Web.Chats.Playing;
 using LouisAgent.Web.Chats.Words;
 using LouisAgent.Web.Storage;
@@ -108,15 +109,15 @@ public sealed class ChatRunner(
     /// <summary>
     /// Takes up the newest talk this browser saved, when the runner holds none: after a reload the visitor carries
     /// on where they were, and a talk that stopped at a budget that asks checks its ask again. A talk the server has
-    /// let go is left, so they start afresh.
+    /// let go, or one they left for a new one, stays behind, so they start afresh.
     /// </summary>
     public async Task ResumeAsync()
     {
         if (Chat is not null) return;
         if (!store.Loaded) await store.LoadAsync();
 
-        // Only the newest talk counts: when that one has ended, an older one behind it is not brought back.
-        if (store.Chats.MaxBy(chat => chat.UpdatedAt) is not { Ended: false } newest) return;
+        // Only the newest talk counts: when that one has ended or was left, an older one is not brought back.
+        if (store.Chats.MaxBy(chat => chat.UpdatedAt) is not { Ended: false, LeftForANewOne: false } newest) return;
         // Something may have started a talk while the store was being read; that one stays.
         if (Chat is not null) return;
 
@@ -162,32 +163,52 @@ public sealed class ChatRunner(
             }
             catch (Exception ex)
             {
-                // The draft goes back and the page is told to redraw, or the notice never shows.
-                Draft = message;
-                Attachments.AddRange(attachments);
                 Page ??= page;
                 Notice = _words.Describe(ex);
-                Changed?.Invoke();
+                GiveBack(message, attachments);
                 return;
             }
         }
 
         var chat = Chat;
-        var turn = new Turn
-        {
-            UserText = message,
-            AttachmentNames = attachments.Select(a => a.Name).ToList()
-        };
-        chat.Turns.Add(turn);
-        chat.UpdatedAt = _clock.GetUtcNow();
+        var turn = Turn.Of(message, attachments);
+        chat.Add(turn, _clock.GetUtcNow());
 
         // A turn the server paced is marked so, for its caption to leave the page's own pacer off.
         var events = api.StreamMessageAsync(chat.SessionId, message, attachments, page, Windows,
             onServerPaced: () => turn.ServerPaced = true, carryOn: carryOn);
         await Player.PlayAsync(chat, turn, events);
 
+        if (turn.Refusal is not null) GiveBack(message, attachments);
         // A stop at a budget that asks to go on: the chat checks where its ask stands.
         if (turn.AsksToGoOn) Asks.Watch(chat.SessionId, turn);
+    }
+
+    /// <summary>
+    /// Puts a message that was never taken back in the box, before what was written and attached since, and tells the
+    /// page to draw it.
+    /// </summary>
+    private void GiveBack(string message, List<Attachment> attachments)
+    {
+        Draft = string.Join('\n', new[] { message, Draft }.Where(words => !string.IsNullOrWhiteSpace(words)));
+        Attachments.InsertRange(0, attachments);
+        Changed?.Invoke();
+    }
+
+    /// <summary>
+    /// Leaves a full chat for a new one, whose session opens on its first message, and sends nothing. The refused
+    /// words wait in the box, unless the visitor is writing something else there.
+    /// </summary>
+    public async Task StartNewChatAsync()
+    {
+        if (Chat is not { } left || Streaming) return;
+        Asks.Stop();
+        Notice = null;
+        if (string.IsNullOrWhiteSpace(Draft)) Draft = left.Refused?.UserText ?? "";
+        left.LeftForANewOne = true;
+        Chat = null;
+        await store.SaveAsync();
+        Changed?.Invoke();
     }
 
     /// <summary>
@@ -225,8 +246,7 @@ public sealed class ChatRunner(
         if (!sent.GoesOn) return;
 
         var turn = new Turn();
-        chat.Turns.Add(turn);
-        chat.UpdatedAt = _clock.GetUtcNow();
+        chat.Add(turn, _clock.GetUtcNow());
         await Player.PlayAsync(chat, turn, Approvals.GoOn(chat.SessionId, () => turn.ServerPaced = true));
         // A turn that couldn't go on leaves the set as the API holds it, perhaps waiting again.
         if (turn.Error is not null) await ShowApprovalsAsTheApiHoldsThemAsync();
@@ -277,18 +297,8 @@ public sealed class ChatRunner(
     /// </summary>
     public async Task AddFilesAsync(InputFileChangeEventArgs e)
     {
-        foreach (var file in e.GetMultipleFiles(maximumFileCount: 10))
-        {
-            if (file.Size > MaxAttachmentBytes)
-            {
-                Notice = string.Format(text.AttachmentTooLarge, file.Name);
-                continue;
-            }
-
-            using var reader = new StreamReader(file.OpenReadStream(MaxAttachmentBytes));
-            Attachments.Add(new Attachment(file.Name, await reader.ReadToEndAsync()));
-        }
-
+        string? refusal = await new AttachmentReader(text, MaxAttachmentBytes).AddAsync(e, Attachments);
+        Notice = refusal ?? Notice;
         Changed?.Invoke();
     }
 

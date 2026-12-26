@@ -42,6 +42,12 @@ public partial class TurnView : IAsyncDisposable
     /// <summary>The visitor tapped Go on: the page is told which turn stopped.</summary>
     private Task GoOnAsync() => GoOn.InvokeAsync(Turn);
 
+    /// <summary>
+    /// What a tap on Start a new chat does, under a message a full chat no longer took: the chat's owner leaves it.
+    /// </summary>
+    [Parameter]
+    public EventCallback StartNew { get; set; }
+
     /// <summary>Told of the person's answer to a call the turn waits on.</summary>
     [Parameter]
     public EventCallback<ApprovalAnswer> Answered { get; set; }

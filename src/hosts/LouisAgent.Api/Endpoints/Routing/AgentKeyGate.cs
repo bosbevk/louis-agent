@@ -1,4 +1,5 @@
 using LouisAgent.Abstractions.Messages;
+using LouisAgent.Api.Contracts;
 using LouisAgent.Api.Messages;
 using LouisAgent.Core.Guardrails.Auth;
 

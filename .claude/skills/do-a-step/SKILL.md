@@ -79,6 +79,9 @@ error is what every refusal gives, so a check that refuses for another reason tu
 broken: FX350's volume tests asserted an exit code alone until they asserted "is inside", and a case that must
 pass beside each one proves the comparison was made.
 
+A guard test that passes from the start is still seen failing: put the fault in, see it caught, then restore the file
+from a copy made before and compare the two.
+
 A fake fails the way the real thing does, at the point the test is about, so read the real one's source before you
 write it. A fake stdin's read blocks and ignores its token, as .NET's `Console.In` does, and a fake model takes its
 time when slowness is what is tested. Otherwise the test passes on broken code. FX281's first tests used readers a

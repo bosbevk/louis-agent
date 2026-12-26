@@ -1,7 +1,7 @@
 using System.Net;
 using System.Text;
 using LouisAgent.Api.Config;
-using LouisAgent.Api.Endpoints;
+using LouisAgent.Api.Contracts;
 using LouisAgent.Choices;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;

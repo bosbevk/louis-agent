@@ -1,0 +1,11 @@
+@* A chat that has had its messages, under the message it no longer took: the API's words as a quiet line, since
+   nothing went wrong, and the button that starts a new chat. Laid out as the budget's ask is. *@
+@inject ChatText Text
+
+<div class="mt-2">
+    <div class="small text-body-secondary mb-2">@Words</div>
+    @if (OnStartNew.HasDelegate)
+    {
+        <ActionButton Part="start-new-chat" Text="@Text.StartANewChat" OnClick="OnStartNew"/>
+    }
+</div>

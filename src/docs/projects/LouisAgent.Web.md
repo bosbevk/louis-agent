@@ -264,6 +264,26 @@ person's own that carries the answer on (`carryOn` in the message's body). The s
 on. Refused, the chat's notice says it can't go on yet. The chat's three calls to the budgets, the visitor's day
 among them, are `BudgetApi`, a client of that one area over `AgentApi`.
 
+**A full chat offers a new one.** A visitor's chat takes a set number of messages, each of a set length, and the API
+refuses one past either. The turn then keeps why (`Turn.Refusal`), which `MessageRefusals` reads from the reply, and
+the runner puts the words and the files back in the box, before anything the visitor wrote since, so nothing typed is
+lost. A 429 on a message, of the API's own kind (`ApiErrorKind.RateLimit`), means the chat has had its messages. The day's cap is a 429 too, but
+it only ever answers the opening of a chat, where there is no turn to keep it, so it shows as a notice and never gets
+the button. The guide's bar shows that notice over its box, as the corner's panel does, and stays open until the
+visitor puts it away or sends again. A 429 from a proxy or a gateway in front of the API doesn't name that
+kind, so it stays an error like any other.
+
+For a full chat, `TurnView` shows the API's words with a Start a new chat button. The control is `FullChatNotice`. It
+draws the button only where the chat's owner says what it does (`StartNew`), so a recording shows the words alone. On a
+chat page the button also goes to a new chat's address, since the old address still names the full chat. The button
+leaves the chat (`ChatRunner.StartNewChatAsync`) and sends nothing by itself: the refused words wait in the box, and the
+visitor's next send opens the new chat. The refusal is saved with the turn, so a reload of a full chat still offers the
+button. A chat left that way is marked (`Chat.LeftForANewOne`), so `ResumeAsync` doesn't bring it back, nor an older one
+behind it.
+
+After a message that was too long the chat goes on. The next message takes the refused one's place, and carries the
+page's text again, since the refused one never delivered it (`KeptGuide.PageSentFor`).
+
 #### An answer can hold more than words
 
 **A card, or a set of choices.** The site pack has two tools for this, `ShowCard` and `Offer`. They draw nothing
@@ -332,7 +352,7 @@ widgets that name none (`Widget/Door/GuideKeeper`): its runner with the chat and
 is open, and the page its last message came from. A move to a page in another layout throws the widget away and
 builds another, and the new one takes that guide over, so the talk carries on, even in the middle of an answer. A
 reload of the page throws the whole app away, so there the widget reads the browser instead: when it starts, its
-runner takes up the newest talk saved under the widget's key, unless that talk has ended
+runner takes up the newest talk saved under the widget's key, unless that talk has ended or was left for a new one
 (`ChatRunner.ResumeAsync`). The talk shows again, and the next question goes to the same session. The API keeps a
 session only while it runs, and lets one go after four idle hours, so that session may be gone. Then the message
 comes back as not found, the widget drops the old talk and asks the same question again in a new session, with the
@@ -1594,7 +1614,7 @@ This section is for looking a file up, not for reading through. Each row is a fo
 |---|---|
 | `Api/` | `AgentApi`, `AgentApiException` (an error with its status). The events are the session-stream reader's `SessionEvent`s (`LouisAgent.SessionStream`). `Api/Budgets/`: `BudgetApi`, a chat's calls to the site's budgets (its visitor's day, its ask, going on) |
 | `Api/AskedToolset.cs`, `Api/ScriptLanguage.cs` | The browser side's own copies of the names it uses (it cannot reference core); a test in `api.tests` checks them against core's, so they cannot drift (ADR 0043) |
-| `Chats/` | The records (`Chat`, `Turn`, `Block`, `BlockKind`, `Attachment`), the stream's folding (`TurnStream`, `Delegation`, `WorkStatus`, `RolePhases`, `SubagentAnswer`) and `ChatRunner`. `Chats/Playing/`: `TurnPlayer`, a stream of events played into a turn, the same for every way a turn starts. `Chats/Approvals/`: `PendingApproval` with its `ApprovalState`, `ApprovalAnswer`, `DecisionSent` and `ChatApprovals`, a turn's requests for approval and the answers sent to them, and in `Skills/` `DraftedSkill` and `SkillAnswer`, the skills made and the decisions sent; the calls are `Api/Approvals/ApprovalApi`, the cards `Controls/Turns/Approvals/ApprovalCard` and `SkillCard`, its words `Text/Approvals/ApprovalText` on `ChatText`. `Chats/Asks/`: `ChatAsks` and `BudgetAskWatch`, a stopped chat's ask checked and going on. `Chats/Words/`: `ChatWords`, a new chat's title and an error in the app's words |
+| `Chats/` | The records (`Chat`, `Turn`, `Block`, `BlockKind`, `Attachment`), the stream's folding (`TurnStream`, `Delegation`, `WorkStatus`, `RolePhases`, `SubagentAnswer`) and `ChatRunner`. `Chats/Playing/`: `TurnPlayer`, a stream of events played into a turn, the same for every way a turn starts, and `MessageRefusal` with `MessageRefusals`, why the API refused a message. `Chats/Files/`: `AttachmentReader`, the files a person picked, read into the next message. `Chats/Approvals/`: `PendingApproval` with its `ApprovalState`, `ApprovalAnswer`, `DecisionSent` and `ChatApprovals`, a turn's requests for approval and the answers sent to them, and in `Skills/` `DraftedSkill` and `SkillAnswer`, the skills made and the decisions sent; the calls are `Api/Approvals/ApprovalApi`, the cards `Controls/Turns/Approvals/ApprovalCard` and `SkillCard`, its words `Text/Approvals/ApprovalText` on `ChatText`. `Chats/Asks/`: `ChatAsks` and `BudgetAskWatch`, a stopped chat's ask checked and going on. `Chats/Words/`: `ChatWords`, a new chat's title and an error in the app's words |
 | `Chats/Calls/` | `CardCall`, `OfferCall`, `Offered`, `OfferChoice`, `CardsLast`, `CallWords` (the answer an offer or a form carries): the tool calls the chat draws (F127.4.1); `Windows/`: `WatchedAsk`, an ask shown in its agent's window, and `WindowAsk`, the ask handed to that window with its chat's secret |
 | `Components/` | `CurrencySwitcher`, its C# in its `.razor.cs`. The turn's views, `TurnView`, `BlocksView` and `DelegationCard`, are controls in `Controls/Turns/`, `DrawnCard` is in `Controls/Graphs/` and `OfferCards` in `Controls/Questions/` |
 | `Components/Areas/` | `SiteAreasServices` (`AddSiteAreas`), `SiteAreasBuilder`, `SiteArea` and `SiteAreas`: how a site names its areas (F127.6); `PerViewServices`, which registers a part one per view and refuses a site's own that isn't |
@@ -1658,7 +1678,10 @@ The tests are in `src/tests/web/LouisAgent.Web.Tests`, on NUnit, with bUnit for 
 mirror the library's.
 
 The chat's logic has `ChatRunnerTests`, `TurnStreamTests`, `DelegationTests`, `WorkStatusTests` and
-`SubagentAnswerTests`. Its views have `TurnViewTests`, `BlocksViewTests`, `DelegationCardTests` and
+`SubagentAnswerTests`. `Chats/Playing/` holds a refused message: `MessageRefusalsTests` why it was refused,
+`RefusedMessageTests` what goes back in the box, and `StartNewChatTests` leaving a full chat and reloading.
+`FullChatTests` in `Controls/Widget/Door/Full/` holds the same in the guide's widget: the button, the day's cap, a
+proxy's 429 and a reload. Its views have `TurnViewTests`, `BlocksViewTests`, `DelegationCardTests` and
 `CurrencySwitcherTests`, and `DrawnCardTests` in `Controls/Graphs/` and `OfferCardsTests` in `Controls/Questions/`. The frames have
 `AdminShellTests`, `ChatShellTests`, a test for each part of the chat's frame, and `Pages/Admin/`. Then there are
 `MarkdownTests`, `ToolArgsTests` and `UsageFormatTests`, and `RazorHasNoCodeTests`, which fails on a `@code` block in

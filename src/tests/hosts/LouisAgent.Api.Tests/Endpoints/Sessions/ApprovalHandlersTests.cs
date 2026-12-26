@@ -7,6 +7,7 @@ using LouisAgent.Api.Sessions;
 using LouisAgent.Api.Sessions.Store;
 using LouisAgent.Api.Sessions.Store.Records;
 using LouisAgent.Api.Testing;
+using LouisAgent.Api.Tests.Endpoints.Sessions.Turns;
 using LouisAgent.Choices;
 using LouisAgent.Core.Agent.Approvals;
 using LouisAgent.Core.Agent.Tools;
@@ -94,9 +95,11 @@ public class ApprovalHandlersTests
     }
 
     /// <summary>
-    /// A chat asked to write two files: the turn ends with a request for each, which are returned in order.
+    /// A chat asked to write two files: the turn ends with a request for each, which are returned in order. The turn
+    /// of this number breaks before it streams, when one is named.
     /// </summary>
-    private static async Task<(Chat Chat, List<ApprovalRequested> Asked)> AskedAsync(IApprovalPolicy? policy = null)
+    private static async Task<(Chat Chat, List<ApprovalRequested> Asked)> AskedAsync(IApprovalPolicy? policy = null,
+        int? broken = null)
     {
         string workspace = Directory.CreateTempSubdirectory("approvals-").FullName;
         var model = new FakeChatClient(_ => new ChatResponse(new ChatMessage(ChatRole.Assistant,
@@ -104,7 +107,11 @@ public class ApprovalHandlersTests
             Write("c1", "approved.txt"),
             Write("c2", "rejected.txt")
         ])), _ => Done(), _ => Done());
-        var app = ApiTestHost.Build(model: model, workspaceRoot: workspace, approvals: policy);
+        var app = ApiTestHost.Build(model: model, workspaceRoot: workspace, approvals: policy,
+            beforeTheGate: ServerErrors.AnswerAThrow, services: (builder, _) =>
+            {
+                if (broken is { } turn) ServerErrors.BreakTurn(builder.Services, turn);
+            });
         await app.StartAsync();
         var client = app.GetTestClient();
 
@@ -419,6 +426,28 @@ public class ApprovalHandlersTests
         Assert.That(both.Select(response => response.StatusCode),
             Is.EquivalentTo(new[] { HttpStatusCode.OK, HttpStatusCode.Conflict }));
         foreach (var response in both) response.Dispose();
+    }
+
+    /// <summary>
+    /// A turn that breaks as it goes on, before it streams, is over, so asking again sends the answers.
+    /// </summary>
+    [Test]
+    public async Task GoingOnThatBreaks_LeavesTheChatFree_ToGoOnAgain()
+    {
+        var (chat, asked) = await AskedAsync(broken: 2);
+        await using var _ = chat;
+        foreach (var request in asked) (await chat.AnswerAsync(request.RequestId!, approved: true)).Dispose();
+
+        using var broke = await chat.ContinueAsync();
+        using var again = await chat.ContinueAsync();
+        await again.Content.ReadAsStringAsync();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That((broke.StatusCode, again.StatusCode),
+                Is.EqualTo((HttpStatusCode.InternalServerError, HttpStatusCode.OK)));
+            Assert.That(chat.Wrote("approved.txt"), Is.True);
+        });
     }
 
     /// <summary>

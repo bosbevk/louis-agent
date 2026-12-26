@@ -4,6 +4,7 @@ using LouisAgent.Api.Testing;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Llm;
+using LouisAgent.Core.Pricing.Prices;
 using LouisAgent.Core.Usage.Budgets;
 using LouisAgent.Core.Usage.Records;
 using LouisAgent.Core.Usage.Sinks;
@@ -61,7 +62,7 @@ public class JudgeClientTests
     public void AtABudget_TheJudgesRequestIsNeverSent()
     {
         var model = new FakeChatClient(_ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "met")));
-        var judge = JudgeOver(model, new SpendTally(new ListUsageSink(), TimeProvider.System));
+        var judge = JudgeOver(model, new SpendTally(new ListUsageSink(), TimeProvider.System, PriceTable.Empty));
         using var grading = UsageScope.Begin(UsagePurpose.Grading, check: new RunBudgetReached());
 
         Assert.ThrowsAsync<BudgetReachedException>(() => judge.GetResponseAsync(Mark));
@@ -74,7 +75,7 @@ public class JudgeClientTests
     {
         var model = new FakeChatClient(_ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "met")));
         var ledger = new ListUsageSink();
-        var judge = JudgeOver(model, new SpendTally(ledger, TimeProvider.System));
+        var judge = JudgeOver(model, new SpendTally(ledger, TimeProvider.System, PriceTable.Empty));
         using var grading = UsageScope.Begin(UsagePurpose.Grading, tags: new UsageTags("task", "run-1", null));
 
         await judge.GetResponseAsync(Mark);
@@ -91,7 +92,7 @@ public class JudgeClientTests
     public async Task TheJudge_ThinksAsItsOwnSettingSays(ThinkingEffort? thinking, ReasoningEffort sent)
     {
         var model = new FakeChatClient(_ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "met")));
-        var judge = JudgeOver(model, new SpendTally(new ListUsageSink(), TimeProvider.System), thinking);
+        var judge = JudgeOver(model, new SpendTally(new ListUsageSink(), TimeProvider.System, PriceTable.Empty), thinking);
         using var grading = UsageScope.Begin(UsagePurpose.Grading);
 
         await judge.GetResponseAsync(Mark);

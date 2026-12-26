@@ -11,17 +11,14 @@ using Microsoft.Extensions.Logging;
 namespace LouisAgent.Core.Llm.Failures;
 
 /// <summary>
-/// Asks the model again after a busy moment, but only before it has said anything (F8). A request that fails in a way
-/// its provider calls worth asking again is tried again after a short wait, up to <paramref name="maxRetries"/> more
-/// times; once any content has gone out it never is, so nothing is said twice. An account limit is never tried again:
-/// it becomes an <see cref="AccountLimitException"/> with the provider's reason. Anything else is passed on as it was.
+/// Asks the model again after a busy moment, up to <paramref name="maxRetries"/> more times, but only before it has
+/// said anything, so nothing is said twice. An account limit is never tried again: it becomes an
+/// <see cref="AccountLimitException"/> with the provider's reason.
 /// </summary>
 /// <remarks>
 /// Decorator (Gang of Four), on Microsoft.Extensions.AI's own <see cref="DelegatingChatClient"/>, the shape its docs
-/// give for a client that adds behaviour around another. Louis's pick (F8): our own client, over upgrading to MEAI 11's
-/// experimental <c>FailoverChatClient</c> and over leaving it to the SDK, which retries what fails before a stream but
-/// not inside one. A stream's opening event carries no content, so updates without any are held back until the first
-/// one with content: a retry drops them, and the caller sees the opening once.
+/// give for a client that adds behaviour around another. The SDK retries what fails before a stream but not inside
+/// one, which is what this adds.
 /// </remarks>
 /// <param name="inner">The provider's client.</param>
 /// <param name="failures">How the provider names its failures.</param>
@@ -91,9 +88,18 @@ public sealed class RetryingChatClient(
                     {
                         more = await updates.MoveNextAsync();
                     }
-                    catch (Exception failure) when (failure is not OperationCanceledException)
+                    catch (Exception failure)
                     {
                         failed = failure;
+                    }
+
+                    if (failed is OperationCanceledException)
+                    {
+                        // Stopped, and never asked again. The opening goes out first: it says what the prompt came to.
+                        if (!spoken)
+                            foreach (var waiting in held)
+                                yield return waiting;
+                        ExceptionDispatchInfo.Capture(failed).Throw();
                     }
 
                     if (failed is not null)

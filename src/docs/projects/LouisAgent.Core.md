@@ -232,7 +232,32 @@ run or service tags. The token counts come from the provider's `IUsageMapper`, s
 bit differently.
 
 A line holds counts and ids only. The prompt's text is never written. And if a request is cancelled before it
-finishes, it's still written down, with its tokens as unknown rather than 0, because 0 would be a lie.
+finishes, it's still written down, with its tokens as unknown rather than 0, because 0 would be a lie. A request that
+times out ends the same way, as `cancelled`. An answer that breaks off after its first words is written down too, as
+`failed`. But when the provider refuses before a single word, because it is busy or the request is wrong, nothing was
+made, so no line is written.
+
+A line like that also says the most the request can have used, in a field of its own, `most`. It is a bound and never a
+count: the tokens and the cost beside it stay unknown, and no total adds it up as either. `MostTokens` works it out.
+The reply counts at the longest it was allowed. The prompt counts exactly when the provider had already counted it,
+which Claude does as its stream opens; `IUsageMapper.MapPrompt` reads that. Otherwise the prompt counts as the bytes
+that were sent, since a token is one byte or more, and that can be several times too high.
+
+Some of a prompt is more tokens than its bytes say, so three numbers are added to them. They are Claude's, the highest
+of any of its models. A [picture](https://platform.claude.com/docs/en/build-with-claude/vision) is read by its size when
+drawn, so a small file can hold a large one. Each picture adds 4,784 tokens, the most Claude makes of one. A request
+with tools adds 804, the most Claude puts in of
+[its own words about using them](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview). And for some
+pieces the bytes say nothing useful: a PDF, whose every page is read as text and as a picture, or a file sent only by
+its address or its id. A prompt that holds one, also inside a tool's result, counts as 1,000,000 tokens, the largest
+prompt [any Claude model takes](https://platform.claude.com/docs/en/build-with-claude/context-windows), however many
+such pieces it has. If the bytes come to more than that, they count.
+
+A tool may hand back something that can't be written as JSON, such as a text holding half a character pair. Then only that value counts by
+its own text, and all the rest still counts as it was sent, so working out the bound never throws and the stop or the
+failure reaches the caller as it was. The model on such a line is the one that was asked when no reply came to name
+it. A turn that was stopped before its next request went out leaves a line with no bound, because that request used
+nothing.
 
 *Decided in:* F1, FX9.
 
@@ -252,28 +277,52 @@ decimals. Thinking is already counted inside `output`, so it isn't added on top.
 A record's `cost` names the table's `as_of` date. That way a later price change never rewrites an old record. And
 when there's no price for a model, the cost is `null`, never 0.
 
+A request that ended early has no known cost, and its line keeps `null`. What it can have cost at the most is another
+question, and `HighestPrice` answers that one, from the line's `most`. Tokens the provider counted are priced at their
+own kind. A prompt it didn't count is priced as the dearest kind there is, and a cache write with no lifetime at
+the dearer of the two. The long prompt's prices apply when the bound is over its line. The answer is never written on
+the record. A model with no price has no highest price either.
+
 Over the pricing sits a running total, `SpendTally`, so a budget can ask how much has been spent without reading the
 file. `UsageLedger.Open` hands it back as the host's ledger: each record goes to the pricing and the file first, and
 the total then adds what was stored, price and all. It keeps one sum per session, run and task, per visitor's day,
 per service's day and month, and for the day and the month, each named by a `SpendKey`. When the host starts it reads
 this month's file once, so a restart forgets nothing; a line of it that isn't a record, as a crash in the middle of
 a write leaves, is logged with its number and left out rather than stopping the host. When the day turns the day's
-sums start again, and when the month turns everything does, as a fresh read of the new month would.
+sums start again, and when the month turns every sum does, as a fresh read of the new month would.
 
-Two kinds of record are counted with care. A request nobody could price adds nothing, and its model is logged once,
-so the sums never hold a guess. And a request a subagent made counts only toward the subagent's own session: its
-parent writes a roll-up row for it, and that row is what reaches the parent's session, the run, the visitor, the day
-and the month, so a delegation is counted once, whether the subagent ran here or on another instance. A record
-answers that itself, `UsageRecord.IsRolledUpByItsParent`, so every reader of the ledger that adds up beyond one
-session asks it the same way. The host hands the total on as `AgentHostContext.Spending`.
+The total answers two questions, and they are kept apart. `Spent` is what is known to be spent, and it is the one a
+person is shown. `TowardLimit` is what counts toward a limit: the known costs, and each answer that ended early at its
+`HighestPrice`. That price is worked out from the line's `most` when the line is counted, live and at start-up alike,
+so a stopped or failed answer counts the same after a restart, and the ledger never holds the amount. A request on a
+model with no price adds nothing to either, and its model is logged once.
+
+A subagent's request is counted once in both, in two ways. In `Spent` it counts only toward the subagent's own
+session: its parent writes a roll-up row for it, and that row is what reaches the parent's session, the run, the
+visitor, the day and the month, whether the subagent ran here or on another instance. A record answers that itself,
+`UsageRecord.IsRolledUpByItsParent`, so every reader of the ledger that adds up beyond one session asks it the same
+way. But a subagent that is stopped never gets a roll-up. So `TowardLimit` counts its requests as they are made, for
+its own session and for every chat above it, which `AskingChats` finds from each line's parent. When a roll-up does
+come, only what wasn't counted yet is added: nothing for a subagent that ran here, all of it for one on another
+instance. A subagent whose asking chat isn't on this instance counts its known costs for itself alone, since that
+chat's own roll-up carries them, and its stopped answers toward every total its line names. The one place this can
+count less than was spent is a chat that asks a subagent here which is stopped, and later one on another instance: the
+second roll-up is lowered by what the first had already counted. It never counts less than `Spent`. The host hands the
+total on as `AgentHostContext.Spending`.
+
+Of each chat, `AskingChats` keeps only a `CountedChat`: who asked for it and the names its totals go by, never its
+ledger lines. When the month turns, what each chat was counted for starts again with the sums, but who asked whom is
+kept, because a chat can be open across midnight and its subagent stopped just after. A chat with no line in the month
+that ended is let go then, so there are never more than two months of chats in memory.
 
 Before each request goes out, the turn's budgets are asked whether it may. `BudgetCheckingChatClient` sits inside
 the tool loop, just before the usage recorder, and on the summaries' and the tools' clients too, so every round and
 every summary is asked. It finds the question on the turn's `UsageScope`: a host that has budgets puts an
 `IBudgetCheck` there when it opens the turn, and a scope opened inside it, a summary's or a subagent's, keeps it. The
 check's answer is a `BudgetVerdict`. When it names a budget at its limit, nothing is sent and the turn ends with a
-`BudgetReachedException` carrying that budget, what was spent, when it opens again and whether the budget asks to
-go on rather than only stopping (`BudgetReached.Asks`); a refused request never
+`BudgetReachedException` carrying that budget, what is known to be spent, when it opens again and whether the budget
+asks to go on rather than only stopping (`BudgetReached.Asks`). The amount can be under the limit, so its words say
+the two apart and say how a stopped answer counts. A refused request never
 reached the model, so the ledger has no line for it. When it carries warnings, the request goes and the warnings
 wait on the scope, passed up to the turn's, until the host takes them to send. A turn with no check, as in the CLI or
 Rider, is never stopped. The engine never knows whose budgets they are: that is the host's.
@@ -647,9 +696,10 @@ transient, and nothing has been said yet, it waits (half a second, doubling, at 
 the profile's `MaxRetries` more times, two by default, logging each try. Once any content has gone out it never asks again, so
 an answer is never said twice. A stream's opening carries no content, so updates without any are held back until the
 first one with content: a stream that opens and then fails still counts as "before any words", and a retry never shows
-the opening twice. An account limit is never asked again: it becomes an `AccountLimitException`, the provider's own
-failure kept inside it, so every caller can tell it from any other. The API streams it as `account_limit_error`, and an
-eval run stops on it.
+the opening twice. A stop before any words still hands the held opening on: it may say how long the prompt was, which
+the ledger's line then keeps. An account limit is never asked again: it becomes an `AccountLimitException`, the
+provider's own failure kept inside it, so every caller can tell it from any other. The API streams it as
+`account_limit_error`, and an eval run stops on it.
 
 *Decided in:* F8, [ADR 0003](../adr/0003-provider-strategies.md).
 
@@ -1174,7 +1224,8 @@ This part is for looking things up: every folder and file of core, and what's in
 | `Llm/ToolChoice/IOwedToolChoice.cs`, `ForcedToolChoice.cs`, `AutoToolChoice.cs` | How a model is asked for a tool its answer owes: a provider's strategy (`ILlmProvider.CreateOwedToolChoice`, ADR 0003), the default making the model call it, the other leaving it the turn's own tools to choose from, for a model that refuses to be made to call one; a session's own model brings its own |
 | `Llm/ToolSearch/IToolSearch.cs`, `NoToolSearch.cs` | F97.3: how a provider lets a chat's tools wait to be found, a strategy beside the cache's (ADR 0003): it wraps the engine's client below the replay; the Null Object default can't search, so every tool is sent |
 | `Llm/UsageMapping/IUsageMapper.cs`, `StandardUsageMapper.cs` | Provider usage → input / cache write / cache read / output / reasoning, by the Microsoft.Extensions.AI contract |
-| `Llm/UsageMapping/UsageRecordingChatClient.cs`, `PromptHash.cs` | Middleware that records one `UsageRecord` per model request, streaming or not, with the prompt's hash (`PromptHash.Of`: SHA-256 of the leading system messages, the instructions and the tools as sent, F18); a cancelled request (a stopped stream, or a timed-out non-streaming call, FX9) is recorded as `cancelled`, a provider error isn't |
+| `Llm/UsageMapping/UsageRecordingChatClient.cs`, `PromptHash.cs` | Middleware that records one `UsageRecord` per model request, streaming or not, with the prompt's hash (`PromptHash.Of`: SHA-256 of the leading system messages, the instructions and the tools as sent, F18); a cancelled request (a stopped stream, or a timed-out non-streaming call, FX9) is recorded as `cancelled`, an answer that broke off after its first words as `failed`, and a refusal before them isn't recorded |
+| `Llm/UsageMapping/MostTokens.cs` | The most tokens a request that ended early can have used, for its line's `most`: the prompt as the provider counted it, else its bytes with what they don't show (a picture, a file, the provider's words about tools), and the longest reply it was allowed |
 | `Llm/UsageMapping/UsagePurposeChatClient.cs` | F171.1: a Decorator that opens a `UsageScope` of one purpose around each request, streamed or not, so the ledger tells a tool's call apart while it keeps the turn's host, session and turn |
 | `Llm/Replay/` | The model's answers recorded and replayed. `ModelReplayChatClient` (MEAI's `CachingChatClient` with streaming coalesced, over the replay store: web `Record` calls the model and saves the answer and never reads; web `Replay` with `Model` answers only from the recording and throws on a miss; anything else passes through; the mode is read from the flow on each request; a hit is tagged `replay_hit` on the response and has no `Usage`), `ModelAsk` (a request as a recording keys it: model, system hash, each tool's name and hash, settings hash, each message's role and hash, never a message's `CreatedAt` or `MessageId`; the recording format) and `ReplayMiss` (a miss names the first part that changed, against the recording that matches longest). Innermost in the pipeline |
 | `Agent/Replay/` | FX235: each tool's answers recorded and replayed. `RecordedTool` (a Decorator on Microsoft.Extensions.AI's `DelegatingAIFunction`, which hands the tool's name, schema and method through) wraps every function `ToolRegistry.Add` takes when the engine keeps recordings: a recording trial runs the tool and saves its answer, or its failure's message, under `ReplayKind.Tool` and a `ToolKey` of the tool's name, the model's id for the call (read from the tool loop's `FunctionInvokingChatClient.CurrentContext`) and its arguments as compact JSON, so a key made on Linux answers on Windows; a replay that replays the model too hands back the recorded model answers whole, ids included, so each call answers from its own recording, two calls with the same arguments each with theirs (FX258), and never runs the tool, a call it never saw a `ToolReplayMissException`; anything else, a replay with a live model included, runs the tool. While it records, it observes the call's sub-session events beside the host (`SubSessionFeed.ObserveAlongside`) and keeps each `message_start` tagged with the call's id in the index line's optional `sub_session_starts`, left out for a call that opened none; a played-back answer (`ReplayAnswer<T>.Answered.SubSessionStarts`) reports them to the feed again before it answers. `ToolRegistry.Remove` takes a tool out by the tool it was given, through `RecordedTool.Wraps`; `PlayingBack()` names the trial a call now would be played back from, which the audit asks too |
@@ -1213,12 +1264,14 @@ This part is for looking things up: every folder and file of core, and what's in
 | `Usage/Records/UsageScope.cs`, `UsageTags.cs` | The turn's context in an `AsyncLocal`: host, session, turn, purpose, tags (task, run, service, and a visitor's day tag, F7.1); `Activate()` for hosts that stream from an async iterator; `Add` / `Records` / `Total()` collect the turn's stored (priced) records, passing them to the outer scope (F3) |
 | `Usage/Records/UsageRecord.cs`, `UsageTokens.cs`, `UsageCost.cs`, `UsagePurpose.cs` | The record, its token counts and cost, and why it was made (`turn`, `continue`, `summary`, `compaction`, `triage`, `sub_session`, `grading` for a model grader's judge, F18, and `tool` for a pack's tool calling the model it was given, F171.1); a `sub_session` roll-up carries `Requests`, the model requests it stands for (F5); every model request carries `prompt_hash` (null on a roll-up, and on a row written before the ledger recorded it) |
 | `Usage/Sinks/IUsageSink.cs`, `JsonlUsageSink.cs` | Where records go: the monthly JSONL file (shared append, UTC month) |
-| `Usage/Sinks/SpendTally.cs`, `SpendKey.cs`, `SpendKeyKind.cs` | The running total over the priced ledger: a sum per session, run, task, visitor's day, service's day and month, day and month, seeded from the month's file |
+| `Usage/Sinks/SpendTally.cs`, `SpendKey.cs`, `SpendKeyKind.cs` | The running total over the priced ledger, what is known to be spent and what counts toward a limit: a sum of each per session, run, task, visitor's day, service's day and month, day and month, seeded from the month's file |
+| `Usage/Sinks/Totals/` | What the running total is made of: `RunningTotals` (the sums, by their keys), `AskingChats` (which chat asked which, and how much of a subagent's cost each was counted for before its roll-up) and `CountedChat` (the names one chat's totals go by) |
 | `Usage/Reports/UsageReport.cs`, `UsageTotal.cs` | Reads a ledger back (`ReadMonth`: a day's month from the host's log folder, by the sink's own file name, empty without a folder or file), prices records written before F2, totals by any key (`WorkOf`: a fix, a triage, a session); requests weighted by a roll-up's `Requests`, so a turn that delegated says how many were really made |
 | `Usage/Reports/UsageText.cs`, `Usage/Sessions/UsageSession.cs` | The usage text every host shows (F3): the line after an answer and the `/usage` summary (k/M tokens, two significant digits below $1, "price unknown" never $0); a host session's finished turns |
 | `Usage/Periods/UsagePeriod.cs` | A stretch of whole UTC days, one day or a month, that says whether a record falls in it, so "today" and "this month" mean the same wherever a ledger is added up (Fowler's Range, F7.1) |
 | `Usage/Reports/CacheGaps.cs`, `CacheGapGroup.cs`, `LifetimeCost.cs` | The prefix's cache lifetime from a ledger: gaps per host and model, both lifetimes replayed and priced (F4); requests that carry no marker (summaries, compaction, a tool's) and roll-ups left out |
 | `Pricing/Prices/PriceTable.cs`, `ModelPrice.cs`, `TokenPrices.cs`, `LongPromptPrices.cs`, `CostCalculator.cs` | `config/prices.json` (longest-prefix match, a `long_prompt` tier) and a record's cost; no price → `null`, never 0 |
+| `Pricing/Highest/HighestPrice.cs` | The most a request that ended early can have cost, from its line's `most`; never written on the record |
 | `Pricing/Prices/PricingUsageSink.cs`, `PriceTableLoader.cs` | Wraps the ledger in `UsageLedger.Open`: prices each record before it's written; the table from `Agent:PricesUrl` or `Agent:PricesFile` |
 | `Pricing/Rates/ExchangeRates.cs`, `Mappers/IRatesMapper.cs` and its mappers | Exchange rates in our `rates.json` format, the only one read; a mapper per provider turns its reply into it (`FrankfurterRatesMapper`, `RatesJsonMapper`), chosen by `Agent:RatesFormat` |
 | `Pricing/Rates/DisplayCurrency.cs` | The currency costs are shown in, with its symbol, rate and date: `Agent:DisplayCurrency` → `Agent:HostCulture`'s region → the process's culture → as charged (F14) |

@@ -2,6 +2,7 @@ using LouisAgent.Abstractions.Messages;
 using LouisAgent.Api.Budgets.Check;
 using LouisAgent.Api.Budgets.Messages;
 using LouisAgent.Api.Budgets.Store;
+using LouisAgent.Core.Pricing.Prices;
 using LouisAgent.Core.Usage.Sinks;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -32,7 +33,7 @@ public class BudgetsStartupLogTests
     public void AHostWithNoLedger_WarnsOnce_AndOneThatCounts_SaysNothing()
     {
         var blind = LoggedWith(null);
-        var counting = LoggedWith(new SpendTally(new ListUsageSink(), TimeProvider.System));
+        var counting = LoggedWith(new SpendTally(new ListUsageSink(), TimeProvider.System, PriceTable.Empty));
 
         Assert.Multiple(() =>
         {

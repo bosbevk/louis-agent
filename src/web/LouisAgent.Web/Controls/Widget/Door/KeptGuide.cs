@@ -97,8 +97,21 @@ public sealed class KeptGuide
         }
     }
 
-    /// <summary>The page its last message carried, so a new page's words go once.</summary>
-    public string? PageSentFor { get; set; }
+    /// <summary>The page the last message was sent with, whatever became of it.</summary>
+    private string? _pageSentFor;
+
+    /// <summary>
+    /// The page its talk has read, so a page's words go once: none before the talk has a session, and none after a
+    /// message the API refused, whose page never arrived.
+    /// </summary>
+    public string? PageSentFor
+    {
+        get => Runner?.Chat is { Refused: null } ? _pageSentFor : null;
+        set => _pageSentFor = value;
+    }
+
+    /// <summary>Leaves a full talk for a new one, which the visitor's next message opens.</summary>
+    public Task StartNewChatAsync() => Runner?.StartNewChatAsync() ?? Task.CompletedTask;
 
     /// <summary>
     /// The visitor's last question, when the server has let the talk's session go, after hours idle or a restart;
@@ -111,7 +124,6 @@ public sealed class KeptGuide
         if (Runner?.Chat is not { Ended: true, Turns: [_, .., { UserText: var question }] }) return null;
 
         Runner.Chat = null;
-        PageSentFor = null;
         return question;
     }
 }

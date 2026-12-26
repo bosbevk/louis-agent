@@ -7,6 +7,7 @@ using LouisAgent.Api.Contracts.Budgets;
 using LouisAgent.Api.Contracts.Budgets.Asks;
 using LouisAgent.Api.Endpoints.Routing;
 using LouisAgent.Api.Sessions.Facts;
+using LouisAgent.Core.Pricing.Prices;
 using LouisAgent.Core.Usage.Records;
 using LouisAgent.Core.Usage.Sinks;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -41,7 +42,7 @@ public class BudgetAskAdminHandlersTests
         await budgets.SaveAsync(AskCap);
         // The test's own day, so the visitor's spend is in the window whatever day the test runs.
         var clock = new FakeTimeProvider(Now);
-        var tally = new SpendTally(new ListUsageSink(), clock);
+        var tally = new SpendTally(new ListUsageSink(), clock, PriceTable.Empty);
         tally.Seed([
             new UsageRecord(Now, 1, UsagePurpose.Turn, "api", "s1", 1, null, null, OpenDoor.LedgerService,
                 "claude-haiku-5-5", new UsageTokens(10, null, null, 5, null), 1, "stop",

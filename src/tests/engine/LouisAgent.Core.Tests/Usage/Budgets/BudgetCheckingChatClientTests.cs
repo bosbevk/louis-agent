@@ -56,6 +56,20 @@ public class BudgetCheckingChatClientTests
         });
     }
 
+    /// <summary>
+    /// The stop says the limit and what is known to be spent apart, since a budget can be at its limit with less than
+    /// that spent.
+    /// </summary>
+    [Test]
+    public void TheStop_SaysTheLimit_AndTheKnownCostApart()
+    {
+        var stopped = new BudgetReachedException(new BudgetReached("chat-cap", 0.02m, 0.10m, null));
+
+        Assert.That(stopped.Message, Is.EqualTo("""
+            Budget chat-cap has reached its limit of $0.10, so no request was sent. $0.02 is known to be spent, and an answer that was stopped or failed counts at the most it could cost
+            """));
+    }
+
     /// <summary>A warning lets the request go, and waits on the turn's scope to be sent.</summary>
     [TestCase(false)]
     [TestCase(true)]

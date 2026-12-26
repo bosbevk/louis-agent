@@ -90,7 +90,6 @@ src/engine/LouisAgent.Abstractions/Tools/Listing/DirectoryTree.cs
 src/engine/LouisAgent.Abstractions/Tools/Listing/FileSizeText.cs
 src/engine/LouisAgent.Core.Anthropic/AnthropicPart.cs
 src/engine/LouisAgent.Core.Anthropic/AnthropicPromptCaching.cs
-src/engine/LouisAgent.Core.Anthropic/AnthropicUsageMapper.cs
 src/engine/LouisAgent.Core.Anthropic/Failures/AnthropicFailures.cs
 src/engine/LouisAgent.Core.Anthropic/ToolSearch/AnthropicToolSearch.cs
 src/engine/LouisAgent.Core.Anthropic/ToolSearch/DeferredFunction.cs
@@ -146,7 +145,6 @@ src/engine/LouisAgent.Core/Llm/Failures/IModelFailures.cs
 src/engine/LouisAgent.Core/Llm/Failures/ModelFailure.cs
 src/engine/LouisAgent.Core/Llm/Failures/ModelFailureKind.cs
 src/engine/LouisAgent.Core/Llm/Failures/NoModelFailures.cs
-src/engine/LouisAgent.Core/Llm/Failures/RetryingChatClient.cs
 src/engine/LouisAgent.Core/Llm/ILlmClientFactory.cs
 src/engine/LouisAgent.Core/Llm/Messages/Holes/Failures/ModelAskedAgainHoles.cs
 src/engine/LouisAgent.Core/Llm/Replay/ModelAsk.cs
@@ -156,10 +154,8 @@ src/engine/LouisAgent.Core/Llm/ToolSearch/IToolSearch.cs
 src/engine/LouisAgent.Core/Llm/ToolSearch/NoToolSearch.cs
 src/engine/LouisAgent.Core/Llm/UsageMapping/PromptHash.cs
 src/engine/LouisAgent.Core/Llm/UsageMapping/UsagePurposeChatClient.cs
-src/engine/LouisAgent.Core/Llm/UsageMapping/UsageRecordingChatClient.cs
 src/engine/LouisAgent.Core/Logging/AgentLogging.cs
 src/engine/LouisAgent.Core/Logging/RecordFormatter.cs
-src/engine/LouisAgent.Core/Pricing/Prices/CostCalculator.cs
 src/engine/LouisAgent.Core/Pricing/Rates/ExchangeRates.cs
 src/engine/LouisAgent.Core/Prompting/Headers/Agent/Drafting/SkillExample.cs
 src/engine/LouisAgent.Core/Prompting/Headers/Agent/Library/BuiltInSkills.cs
@@ -184,9 +180,7 @@ src/engine/LouisAgent.Core/Sessions/WindowPages.cs
 src/engine/LouisAgent.Core/Telemetry/LastChance.cs
 src/engine/LouisAgent.Core/Telemetry/Messages/TelemetryLogMessage.cs
 src/engine/LouisAgent.Core/Usage/Budgets/BudgetCheckingChatClient.cs
-src/engine/LouisAgent.Core/Usage/Budgets/BudgetReached.cs
 src/engine/LouisAgent.Core/Usage/Records/UsagePurpose.cs
-src/engine/LouisAgent.Core/Usage/Records/UsageRecord.cs
 src/engine/LouisAgent.Core/Usage/Records/UsageScope.cs
 src/engine/LouisAgent.Core/Usage/Records/UsageTags.cs
 src/engine/LouisAgent.Core/Usage/Records/UsageTokens.cs
@@ -195,7 +189,6 @@ src/engine/LouisAgent.Core/Usage/Reports/UsageReport.cs
 src/engine/LouisAgent.Core/Usage/Reports/UsageText.cs
 src/engine/LouisAgent.Core/Usage/Sessions/UsageSession.cs
 src/engine/LouisAgent.Core/Usage/Sinks/JsonlUsageSink.cs
-src/engine/LouisAgent.Core/Usage/Sinks/SpendTally.cs
 src/engine/LouisAgent.Core/Web/IWebAccess.cs
 src/engine/LouisAgent.Core/Web/WebSetup.cs
 src/engine/LouisAgent.SessionStream/Pacing/WordPace.cs
@@ -236,7 +229,6 @@ src/hosts/LouisAgent.Api.Budgets/Asks/InMemoryBudgetAskStore.cs
 src/hosts/LouisAgent.Api.Budgets/Asks/Mongo/BudgetAskDocument.cs
 src/hosts/LouisAgent.Api.Budgets/Asks/Mongo/MongoBudgetAskStore.cs
 src/hosts/LouisAgent.Api.Budgets/BudgetUse.cs
-src/hosts/LouisAgent.Api.Budgets/Check/BudgetCheck.cs
 src/hosts/LouisAgent.Api.Budgets/Check/BudgetsToday.cs
 src/hosts/LouisAgent.Api.Contracts/Admin/Imports/ImportRows.cs
 src/hosts/LouisAgent.Api.Contracts/Admin/Overview/OverviewBar.cs
@@ -265,7 +257,6 @@ src/hosts/LouisAgent.Api/Endpoints/Admin/Imports/ImportEndpoints.cs
 src/hosts/LouisAgent.Api/Endpoints/Admin/Overview/OverviewHandlers.cs
 src/hosts/LouisAgent.Api/Endpoints/Admin/Overview/OverviewReader.cs
 src/hosts/LouisAgent.Api/Endpoints/Admin/Prompts/PromptsHandlers.cs
-src/hosts/LouisAgent.Api/Endpoints/ApiErrorKind.cs
 src/hosts/LouisAgent.Api/Endpoints/Info/IdentitiesReplyFactory.cs
 src/hosts/LouisAgent.Api/Endpoints/Routing/RouteAccessExtensions.cs
 src/hosts/LouisAgent.Api/Endpoints/Routing/SessionHolding.cs
@@ -433,7 +424,6 @@ src/tests/engine/LouisAgent.Core.Tests/Layout/EngineAsksItsTypesTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Layout/PagesHoldNoHtmlTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Llm/Caching/PromptCachingChatClientTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Llm/Failures/ModelFailuresTests.cs
-src/tests/engine/LouisAgent.Core.Tests/Llm/Failures/RetryingChatClientTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Llm/LlmClientFactoryTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Llm/Replay/ModelAskTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Llm/Replay/ModelReplayChatClientTests.cs
@@ -441,7 +431,6 @@ src/tests/engine/LouisAgent.Core.Tests/Llm/Replay/ReplayMissTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Llm/Replay/ToolModelReplayTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Llm/UsageMapping/PromptHashTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Llm/UsageMapping/UsageRecordingChatClientCacheHitTests.cs
-src/tests/engine/LouisAgent.Core.Tests/Llm/UsageMapping/UsageRecordingChatClientTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Logging/AgentLoggingTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Pricing/Prices/CostCalculatorTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Pricing/Prices/PriceTableTests.cs
@@ -889,7 +878,6 @@ src/tests/web/LouisAgent.Web.Tests/Controls/Widget/Door/Answering/AnswererTests.
 src/tests/web/LouisAgent.Web.Tests/Controls/Widget/Door/Answering/PlaceWatchTests.cs
 src/tests/web/LouisAgent.Web.Tests/Controls/Widget/Door/GuideKeeperTests.cs
 src/tests/web/LouisAgent.Web.Tests/Controls/Widget/Door/GuideResumeTests.cs
-src/tests/web/LouisAgent.Web.Tests/Controls/Widget/Door/KeptGuideTests.cs
 src/tests/web/LouisAgent.Web.Tests/Controls/Widget/Door/OpenAgentButtonTests.cs
 src/tests/web/LouisAgent.Web.Tests/Controls/Widget/GuideButtonTests.cs
 src/tests/web/LouisAgent.Web.Tests/Controls/Widget/GuidePlacesTests.cs

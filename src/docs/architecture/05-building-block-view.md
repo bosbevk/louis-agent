@@ -113,7 +113,9 @@ kept and they run one at a time, in the order you clicked, and only the branch b
 
 Every `/v1` route needs `Api:ApiKey`, unless the code marks it open, as it does for the prices, the rates, the
 feeds and a site's search of its places. A host may also open a few identities to the public within a daily cap
-(`Api:Door:Identities`, `Api:Door:SessionsPerDay`), as louis-agent.dev opens its guide. The
+(`Api:Door:Identities`, `Api:Door:SessionsPerDay`), as louis-agent.dev opens its guide. A
+visitor's chat takes a set number of messages, each of a set length
+(`Api:Door:MessagesPerChat`, `Api:Door:MessageCharacters`). The
 admin routes take the admin key, and `/health` and the app's own files stay public. Without a key the API refuses to
 start, unless `Api:Auth` set to `off` says you meant it. That's one pure rule in core, `Guardrails/Auth/HostAuth`, which the
 MCP server shares.

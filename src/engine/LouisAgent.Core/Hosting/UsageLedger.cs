@@ -49,11 +49,11 @@ public static class UsageLedger
 
         var ledgerAt = new LedgerAtHoles(Path.Combine(agent.LogDirectory, "usage-YYYY-MM.jsonl"));
         Log.Log(LogLevel.Information, HostingLogMessage.LedgerAt, ledgerAt);
-        var priced = new PricingUsageSink(new JsonlUsageSink(agent.LogDirectory),
-            prices ?? PriceTableLoader.Load(agent, limits));
+        var table = prices ?? PriceTableLoader.Load(agent, limits);
+        var priced = new PricingUsageSink(new JsonlUsageSink(agent.LogDirectory), table);
 
         // The month already written is counted now, so a restart forgets nothing a budget has seen.
-        var tally = new SpendTally(priced, TimeProvider.System);
+        var tally = new SpendTally(priced, TimeProvider.System, table);
         var today = DateOnly.FromDateTime(TimeProvider.System.GetUtcNow().UtcDateTime);
         tally.Seed(UsageReport.ReadMonth(agent.LogDirectory, today, SaySkipped));
         return tally;

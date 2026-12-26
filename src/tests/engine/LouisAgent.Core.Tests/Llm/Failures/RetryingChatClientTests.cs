@@ -4,7 +4,7 @@ using Microsoft.Extensions.AI;
 namespace LouisAgent.Core.Tests.Llm.Failures;
 
 /// <summary>
-/// The retrying client (F8): a request that fails before any words, in a way its provider calls worth it, is asked
+/// The retrying client: a request that fails before any words, in a way its provider calls worth it, is asked
 /// again, up to the limit; once content has gone out it never is, so nothing is said twice; an account limit is
 /// never asked again and becomes its own exception; any other failure is passed on as it was.
 /// </summary>
@@ -176,6 +176,26 @@ public class RetryingChatClientTests
         {
             Assert.That(failure, Is.TypeOf<InvalidOperationException>());
             Assert.That(model.Requests, Is.EqualTo(1));
+        });
+    }
+
+    /// <summary>
+    /// A stop before any words still gives the stream's opening, which says what the prompt came to, and only the
+    /// last try's; then it is passed on, and never asked again.
+    /// </summary>
+    [Test]
+    public async Task AStopBeforeAnyWords_StillGivesTheOpening_Once()
+    {
+        var stopped = new OperationCanceledException();
+        var model = new ScriptedModel([Opening(), new Busy()], [Opening(), stopped], [Words("never")]);
+
+        var (updates, failure) = await StreamAsync(Retrying(model));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(failure, Is.SameAs(stopped));
+            Assert.That(model.Requests, Is.EqualTo(2));
+            Assert.That(updates.Select(update => update.ResponseId), Is.EqualTo(new[] { "msg_1" }));
         });
     }
 

@@ -101,6 +101,9 @@ public sealed record ChatText
     /// <summary>A chat's title when its first message is empty and no attachment names it (W2: ChatRunner).</summary>
     public string NewChat { get; init; } = "New chat";
 
+    /// <summary>The button under a full chat's last message, which leaves it for a new one.</summary>
+    public string StartANewChat { get; init; } = "Start a new chat";
+
     public string AddFavourite { get; init; } = "Add to favourites";
     public string RemoveFavourite { get; init; } = "Remove from favourites";
     public string Share { get; init; } = "Share";

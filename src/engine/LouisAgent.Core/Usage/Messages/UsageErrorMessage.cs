@@ -11,7 +11,9 @@ public enum UsageErrorMessage
     [Holes(typeof(NotAUsageRecordHoles))]
     NotAUsageRecord,
 
-    [Description("Budget {BudgetId} has reached its limit: ${Spent} of ${Limit} spent, so no request was sent")]
+    [Description("""
+                 Budget {BudgetId} has reached its limit of ${Limit}, so no request was sent. ${Spent} is known to be spent, and an answer that was stopped or failed counts at the most it could cost
+                 """)]
     [Holes(typeof(BudgetReachedHoles))]
     BudgetReached,
 }

@@ -3,6 +3,7 @@ using LouisAgent.Api.Contracts.Budgets.Asks;
 using LouisAgent.Web.Chats.Approvals;
 using LouisAgent.Web.Chats.Approvals.Skills;
 using LouisAgent.Web.Chats.Calls;
+using LouisAgent.Web.Chats.Playing;
 using LouisAgent.Web.Usage;
 
 namespace LouisAgent.Web.Chats;
@@ -10,11 +11,24 @@ namespace LouisAgent.Web.Chats;
 /// <summary>One user message and the agent's streamed answer to it.</summary>
 public sealed class Turn
 {
+    /// <summary>The turn a message starts, with the names of the files that went with it and no answer yet.</summary>
+    public static Turn Of(string message, IEnumerable<Attachment> attachments) => new()
+    {
+        UserText = message,
+        AttachmentNames = [.. attachments.Select(attachment => attachment.Name)]
+    };
+
     public string UserText { get; init; } = "";
     public List<string> AttachmentNames { get; init; } = [];
     public List<Block> Blocks { get; init; } = [];
     public string? StopReason { get; set; }
     public string? Error { get; set; }
+
+    /// <summary>
+    /// Why the API refused this message, beside its words in <see cref="Error"/>; none for a message it took. Saved
+    /// with the chat, so a reload still offers the way on.
+    /// </summary>
+    public MessageRefusal? Refusal { get; set; }
 
     /// <summary>The toolsets the session loaded, from <c>message_start</c>; null from an older API.</summary>
     public List<string>? Toolsets { get; set; }

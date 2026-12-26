@@ -16,7 +16,8 @@
         <AgentBar Runner="Runner" Title="@Title" Placeholder="@Placeholder" Currency="Currency.Current"
                   ShowWork="ShowWork"
                   ShowCardAnswers="Settings.ShowCardAnswers" OnSend="SendAsync" OnChoose="ChooseAsync"
-                  Piece="@(Piece is null ? null : PieceLabel)" OnClearPiece="ClearPieceAsync"/>
+                  Piece="@(Piece is null ? null : PieceLabel)" OnClearPiece="ClearPieceAsync"
+                  StartNew="_kept.StartNewChatAsync"/>
     }
     else
     {
@@ -43,7 +44,7 @@
                 </header>
                 <MessageList Chat="Runner.Chat" Streaming="Runner.Streaming" Currency="Currency.Current"
                              Class="widget-list" ShowWork="ShowWork" Chosen="ChooseAsync" GoOn="Runner.CarryOnAsync"
-                             ShowCardAnswers="Settings.ShowCardAnswers">
+                             StartNew="_kept.StartNewChatAsync" ShowCardAnswers="Settings.ShowCardAnswers">
                     <Empty><p class="widget-greeting">@Greeting</p></Empty>
                 </MessageList>
                 <Notice Text="@Runner.Notice" OnClose="() => Runner.Notice = null"/>

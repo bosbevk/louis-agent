@@ -71,6 +71,7 @@ public sealed class TurnPlayer(
         catch (Exception ex)
         {
             turn.Error = words.Describe(ex);
+            turn.Refusal = MessageRefusals.Of(ex);
         }
         finally
         {

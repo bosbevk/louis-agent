@@ -145,7 +145,9 @@ settings, so the program builds its instance from its own and adds it first; the
 once. Nothing else, so a visitor reaches no shell, no file or git tool, and no lead. The identity is the catalogue's first, so it is the default. The door
 for visitors without a key, `Api:Door:Identities` naming `louis-agent-framework`, opens to it alone. It lets one
 address open at most `Api:Door:SessionsPerDay` sessions a day, 20 in every environment's file, the same cap as
-louis-agent.dev in Azure.
+louis-agent.dev in Azure. Each of those chats takes 50 messages of up to 24,000 characters, the page a message carries
+and what is attached counted with its words, the API's defaults for `Api:Door:MessagesPerChat` and
+`Api:Door:MessageCharacters`.
 
 The host also answers the question the Now page and the Overview's band ask: what we are building. One line,
 `SiteNow(...)`, puts `GET /v1/site/now` on the API's group, open to any visitor, and the report behind it is read
