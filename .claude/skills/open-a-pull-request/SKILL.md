@@ -53,6 +53,10 @@ a heading. Leave out a section that has nothing to say, never write "n/a".
 9. **Skill.** The GOAL.md skill it moves, by number and name, such as *Skill 18, testing and shipping*.
 10. **Done when.** On a feature's last pull request only: the plan's done-when, each line with what met it.
 
+**A small fix says so.** When the fix merges without a code review (`/ship-it`, *The merge, and after*), the body has
+the line "small, no review" after *Tests*. A fix that touches money and limits, sign-in, keys, a boundary or anything
+that publishes a package is never small.
+
 The template GitHub shows, `.github/pull_request_template.md`, has the same sections.
 
 ## In a cloud thread
@@ -85,6 +89,7 @@ if he wants to. The commits carry no such line.
 - The title has its type and its scope in lowercase, and is under about 80 letters.
 - The sections are in order, each opened in bold, and none says "n/a".
 - *Boundary* is there when the change touches one.
+- A small fix says "small, no review".
 - No line names Claude, read back from GitHub once it is open.
 
 ## An example

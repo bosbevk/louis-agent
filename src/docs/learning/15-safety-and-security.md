@@ -863,7 +863,7 @@ it, however it reads its instructions.
 
 That last part is the point. A rule written in a prompt is a wish: the agent may not read it, or may read it wrong.
 Before this, nothing but an agent's own instructions kept it from staging a commit, writing outside its job or
-starting on the wrong model. So each rule is now also held in code, by a guard that doesn't care what the agent
+starting where no guard runs. So each rule is now also held in code, by a guard that doesn't care what the agent
 understood.
 
 The first fence is the agent's own file. Claude Code's `tools` field is the list of what a subagent may use, and
@@ -879,12 +879,12 @@ timeout, lets the call run, unless the hook sets `onFailure` to `"block"`. A gua
 fails exactly when something is wrong. So all five guards in `settings.json` set it, and each script also traps its
 own errors into exit code 2.
 
-The five each hold one thing. The **model guard** judges how an agent starts. The builders, the read-only owners and
-the investigator start on Opus at high effort or Sonnet at medium, nothing else. A start that names neither would run
-on whatever the session runs on, so it is refused too, and Haiku is refused, as is an `isolation` other than `worktree`. A start on Fable asks Louis, and in auto
-mode that ask goes to his own prompt, so it stops an unattended run there. The three reviewers are the other way
-round: their file pins Opus at high, and a model or effort passed at the start would beat the pin, so they start with
-neither. The **reviewer effort guard** holds the same pin while they run. Claude Code lets the
+The five each hold one thing. The **model guard** judges how an agent starts. It refuses an `isolation` other than
+`worktree`, since a cloud session runs no hook, and a start it can't read. A start on Fable asks Louis, and in auto
+mode that ask goes to his own prompt, so it stops an unattended run there. It doesn't judge any other pick of model
+or effort: the session picks those by how hard the work is. The three reviewers' files pin Opus at high, and a model
+or effort passed at the start would beat the pin, so the session starts them with neither. The **reviewer effort
+guard** holds the effort half of that pin while they run. Claude Code lets the
 `CLAUDE_CODE_EFFORT_LEVEL` setting beat both the file and the start, and that is seen only inside the run, so the
 guard reads the effort on each reviewer call and refuses it unless it is high. The **read-only guard** covers the
 investigator, the reviewers and the four read-only owners. Their shell commands pass only when every part reads: reading

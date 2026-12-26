@@ -51,27 +51,35 @@ its existing procedure and report any missing domain owner. Never ask a subagent
 
 ## Which model and effort each start gives
 
-`.claude/hooks/model-guard.sh` judges every start through the Agent tool. It refuses what it doesn't allow, so a
-start is built from this table.
+The model and effort are picked by how hard the work is (Louis, 2026-12-26: "I see veryone runs opus high, we must
+make it use medium when needed"). This table is the one place the rule is written.
+
+| The work | Model and effort |
+|---|---|
+| A step whose files and tests are spelled out, docs, wording, lists, folding in settled findings | Sonnet at medium |
+| Between the two: a step with some judgement in it, but none of the kinds in the next row | Opus at medium |
+| A design choice, money and limits, concurrency, storage, a boundary (a hook, a guard, a settings file, an image), sign-in, a hard test, and every review | Opus at high |
+| Any work, only on Louis's yes to the guard's ask | Fable |
+
+Work that comes back wrong is redone on Opus at high. A plan names the pair for each kind of its work in *Which model
+does which work*.
+
+What the Agent call passes, and what the brief's first line says:
 
 | Agent | What the Agent call passes | What the brief's first line says |
 |---|---|---|
-| investigator, software-engineer, technical-writer, frontend-engineer, ai-engineer, product-manager, systems-architect, software-architect, test-engineer, web-designer | Both fields, as exactly one pair: model `opus` with effort `high`, or model `sonnet` with effort `medium` | The model, the effort and why |
-| The same agents, on Fable | Model `fable`, with no effort or one plain lowercase effort word such as `high` or `medium`: the guard asks Louis first | The same |
-| code-reviewer, boundary-reviewer, plan-reviewer | Neither model nor effort. Their own files pin `claude-opus-5-5` at `high`, and a passed value beats the file, so any value is refused, Fable included | May say "Model and effort: pinned by your own file" |
+| investigator, software-engineer, technical-writer, frontend-engineer, ai-engineer, product-manager, systems-architect, software-architect, test-engineer, web-designer | Both fields, `model` and `effort`, from the table above | The model, the effort and why |
+| code-reviewer, boundary-reviewer, plan-reviewer | Neither model nor effort. Their own files pin `claude-opus-5-5` at `high`, and a passed value beats the file | May say "Model and effort: pinned by your own file" |
 
-The guard refuses Haiku, every other alias, a model without its effort, an effort without its model and any other
-pair. Every listed agent starts with no isolation or in a worktree, and never remote, because a cloud session runs
-none of the hooks.
+`.claude/hooks/model-guard.sh` doesn't judge the pick. It refuses a listed agent started anywhere but with no
+isolation or in a worktree, because a cloud session runs none of the hooks, and a start it can't read. It asks Louis
+before any start on Fable, a reviewer's too, and before a start that names no model for an agent whose file names
+none, when the session itself runs on Fable. A reviewer's effort is held apart: `reviewer-effort-guard.sh` refuses
+each of its calls unless it runs at high.
 
 The investigator, software engineer, technical writer, frontend engineer, AI engineer and product manager hand a
 brief back unbuilt when its first line doesn't name the model and effort (their agent files say so). The product
 manager hands back with no plan written. Name them for all of them. Passing them on the call alone is not enough.
-
-Which pair to pick is the plan's *Which model does which work*. With none, give Sonnet at medium to a step the plan
-spells out, and Opus at high to the engine, a boundary, concurrency or a hard test. A hook, a guard, a settings file
-or an image is a boundary, so it takes Opus at high. Fable waits for Louis's yes to
-the guard's ask (`src/docs/CLAUDE.md`, *The main session orchestrates*).
 
 ## Checks
 

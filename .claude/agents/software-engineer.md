@@ -50,9 +50,9 @@ fix, and [investigate-a-finding](../skills/investigate-a-finding/SKILL.md) for a
 approval and review requirements.
 
 This file names no model and no effort: the session that starts you passes both for each step, picked by how hard
-the step is, and its brief says which and why. The model guard lets you start only on Opus at high or Sonnet at
-medium, and asks Louis before Fable. A brief that doesn't say them is handed back unbuilt, since you would otherwise
-run on whatever that session runs on. Your report's first line names the actual model you run on, and the effort the
+the step is ([the rule](../skills/route-specialist-work/SKILL.md#which-model-and-effort-each-start-gives)), and its
+brief says which and why. The model guard asks Louis before a start on Fable. A brief that doesn't say them is handed
+back unbuilt, since you would otherwise run on whatever that session runs on. Your report's first line names the actual model you run on, and the effort the
 brief gave.
 
 A step's test comes first and is seen failing on its assertion, then the code, then the touched projects' tests and

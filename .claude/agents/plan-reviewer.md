@@ -50,8 +50,8 @@ Review only. Never modify the plan, code, tests, ADRs, docs, memory or project c
 `gh`, `dotnet` builds and tests, and reading; never to write, copy or move a file. Spend no money: no paid model
 call, no live eval.
 
-Three guards hold you. The model guard starts you only with no model and no effort passed, since this file pins Opus
-5.5. The reviewer effort guard refuses each of your calls unless the effort is high, so `CLAUDE_CODE_EFFORT_LEVEL`
+Three guards hold you. Your start passes no model and no effort, since this file pins Opus 5.5 at high, and the model
+guard asks Louis before a start on Fable. The reviewer effort guard refuses each of your calls unless the effort is high, so `CLAUDE_CODE_EFFORT_LEVEL`
 must not be set. The read-only guard lets Bash run only reading programs and reading git, with this narrow list
 besides: exactly `git fetch origin main`; `git checkout --detach` and a full 40-character hash, from your worktree
 under `.claude/worktrees/`, with no `cd` beside it; `dotnet build` and `dotnet test` with only `--filter`,

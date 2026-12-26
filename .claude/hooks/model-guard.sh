@@ -5,22 +5,24 @@
 # Claude Code resolves the agent's name without regard to case, so the guard does too.
 # Copied from Nagwag's .claude/hooks/investigator-model-by-difficulty.sh at commit caadab6, with louis-agent's lists.
 #
-# A judged agent (the investigator, the builders, the read-only owners) starts on exactly one of two pairs: model
-# "opus" with effort "high", or model "sonnet" with effort "medium". A start that passes neither would run on whatever
-# the session runs on, so it is refused, as is every other model, alias or full name, every other effort, a model
-# without its effort and an effort without a model. Haiku is refused. A start on model "fable" asks Louis, naming the
-# agent and the effort, and in auto mode that ask goes to his prompt, not the classifier.
+# The session picks a listed agent's model and effort, or passes neither, and this guard doesn't judge the pick. It
+# holds two things:
 #
-# A pinned agent (the code, boundary and plan reviewers) has Opus 5.5 at high in its own file, and a passed model or
-# effort beats the file's. So it starts only with neither passed; any model or effort, Fable included, is refused.
-# Every listed agent starts with no isolation or in a worktree, never elsewhere, such as remote: a cloud session runs
-# none of settings.json's hooks. The guard only refuses or asks; it never rewrites the start.
+# 1. A listed agent starts with no isolation or in a worktree, never elsewhere, such as remote: a cloud session runs
+#    none of settings.json's hooks. Any other isolation is refused.
+# 2. A start on Fable asks Louis, naming the agent, the model and the effort, and in auto mode that ask goes to his
+#    prompt, not the classifier. A model that holds "fable" in any case is Fable, so the alias, a full name and a
+#    provider's own name all ask. A start that passes no model runs on its agent's own file's: a pinned agent's names
+#    Opus, and a judged one's names none, so it runs on the session's model, and asks when that is Fable. A model given
+#    twice, as anything but a string, or in an escape could hide Fable, so it is refused as unreadable.
 #
-# Only the Agent tool's own fields count. Claude Code also hands over the session's effort, at the top of its input as
-# an object, and a prompt can quote any pair, so the input is walked as JSON and a field is read only one level inside
-# tool_input. A listed agent's name is first matched as JSON writes it, so a prompt's own text, whose quotes arrive
-# escaped, can't pose as it. A name spelt in an escape this doesn't read passes as another agent's, since Claude Code
-# doesn't write one.
+# Left alone: a session's input that names no model, which Claude Code before 2.1.345 hands over, and what a person
+# sets the CLAUDE_CODE_SUBAGENT_MODEL settings to. The guard only refuses or asks; it never rewrites the start.
+#
+# Only the Agent tool's own fields count, and the session's model at the top of the input. A prompt can quote any
+# field, so the input is walked as JSON and a start's field is read only one level inside tool_input. A listed agent's
+# name is first matched as JSON writes it, so a prompt's own text, whose quotes arrive escaped, can't pose as it. A
+# name spelt in an escape this doesn't read passes as another agent's, since Claude Code doesn't write one.
 #
 # Claude Code hands the call over as JSON on standard input, and blocks it only when the guard ends with code 2, or
 # with any other failure under onFailure "block". So every path out of this script that isn't a clear pass or the ask
@@ -30,7 +32,8 @@ trap 'refuse "this check failed to run"' ERR
 set -o pipefail
 LC_ALL=C
 
-# The agents this guard judges, one list each, in small letters.
+# The agents this guard judges, in small letters: the ones whose own file names no model, and the reviewers, whose own
+# file pins Opus.
 judged_agents="investigator software-engineer technical-writer frontend-engineer ai-engineer product-manager systems-architect software-architect test-engineer web-designer"
 pinned_agents="code-reviewer boundary-reviewer plan-reviewer"
 
@@ -40,19 +43,9 @@ agent=""
 # Says whether the agent being judged is a pinned one.
 pinned() { [[ " $pinned_agents " == *" $agent "* ]]; }
 
-# Refuses the start, naming the agent, the guard's file and the rule that agent starts under.
+# Refuses the start, naming the agent, the guard's file and the reason.
 refuse() {
-    local rule advice
-    if [ -z "$agent" ]; then
-        rule="starts only as this guard allows (.claude/hooks/model-guard.sh)"
-    elif pinned; then
-        rule="starts only with no model and no effort passed (.claude/hooks/model-guard.sh)"
-        advice=" Its own file pins Opus 5.5 at high, so give it neither, Fable included."
-    else
-        rule="starts on one of two pairs only (.claude/hooks/model-guard.sh)"
-        advice=" Give it model \"opus\" with effort \"high\", or model \"sonnet\" with effort \"medium\"; model \"fable\" asks Louis first."
-    fi
-    echo "Refused: the ${agent:-agent} $rule, and $1.$advice" >&2
+    echo "Refused: the ${agent:-agent} starts only as this guard allows (.claude/hooks/model-guard.sh), and $1." >&2
     exit 2
 }
 
@@ -75,8 +68,8 @@ done
 [[ "$raw" =~ \"subagent_type\"[[:space:]]*:[[:space:]]*\"($listed)\" ]] || exit 0
 agent="${BASH_REMATCH[1],,}"
 
-# What the walk finds: how many times the Agent tool's input gives each field, and the last value it gave, as JSON
-# writes it. A value that isn't a string is of kind other.
+# What the walk finds: how many times the Agent tool's input gives each field, and the top of the input the session's
+# model, each with the last value it gave, as JSON writes it. A value that isn't a string is of kind other.
 stack=""
 expect=value
 key=""
@@ -86,12 +79,19 @@ sub_count=0 sub_kind="" sub=""
 model_count=0 model_kind="" model=""
 effort_count=0 effort_kind="" effort=""
 isolation_count=0 isolation_kind="" isolation=""
+session_count=0 session_kind="" session_model=""
 
-# Records a value where the walk stands. Only a field one level inside tool_input counts, and tool_input must be an
-# object.
+# Records a value where the walk stands: the session's model at the top, and a field one level inside tool_input, which
+# must be an object.
 take() {
     local kind="$1" value="$2"
-    if [ "$stack" = '{' ] && [ "$key" = tool_input ]; then unreadable; fi
+    if [ "$stack" = '{' ]; then
+        case "$key" in
+            tool_input) unreadable ;;
+            model) session_count=$((session_count + 1)); session_kind="$kind"; session_model="$value" ;;
+        esac
+        return 0
+    fi
     [ "$stack" = '{{' ] && [ "$top_key" = tool_input ] || return 0
     case "$key" in
         subagent_type) sub_count=$((sub_count + 1)); sub_kind="$kind"; sub="$value" ;;
@@ -174,39 +174,47 @@ done
 [ "$sub_count" -eq 1 ] && [ "$sub_kind" = name ] && [[ "$sub" =~ ^($listed)$ ]] || unreadable
 agent="${sub,,}"
 
-# Says whether the start gives exactly this model and this effort, each once and as a name.
-gives() {
-    [ "$model_count" -eq 1 ] && [ "$model_kind" = name ] && [ "$model" = "$1" ] &&
-        [ "$effort_count" -eq 1 ] && [ "$effort_kind" = name ] && [ "$effort" = "$2" ]
-}
-
-# Says what the start gave for one field: none, twice, something that isn't a name, or the name.
-given() {
-    local field="$1" count="$2" kind="$3" value="$4" article="$5"
-    if [ "$count" -eq 0 ]; then echo "no $field"; return 0; fi
-    if [ "$count" -gt 1 ]; then echo "the $field twice"; return 0; fi
-    if [ "$kind" != name ]; then echo "$article $field that isn't a name"; return 0; fi
-    value="${value//$bs/\\\\}"
-    echo "$field \"${value//$q/\\\"}\""
+# Says what the start gave for its isolation: twice, something that isn't a name, or the name.
+given_isolation() {
+    if [ "$isolation_count" -gt 1 ]; then echo "the isolation twice"; return 0; fi
+    if [ "$isolation_kind" != name ]; then echo "an isolation that isn't a name"; return 0; fi
+    local value="${isolation//$bs/\\\\}"
+    echo "isolation \"${value//$q/\\\"}\""
 }
 
 # Every listed agent starts only where the guards run, with no isolation or in a worktree, since a cloud session runs
 # no hook; that comes before any pass or ask.
 if [ "$isolation_count" -gt 0 ] &&
     ! { [ "$isolation_count" -eq 1 ] && [ "$isolation_kind" = name ] && [ "$isolation" = worktree ]; }; then
-    refuse "this start gives $(given isolation "$isolation_count" "$isolation_kind" "$isolation" an), and a start runs only where the guards run, with no isolation or in a worktree"
+    refuse "this start gives $(given_isolation), and a start runs only where the guards run, with no isolation or in a worktree"
 fi
 
-# A pinned agent passes with neither field; a judged one on either pair.
-if pinned && [ "$model_count" -eq 0 ] && [ "$effort_count" -eq 0 ]; then exit 0; fi
-if ! pinned && { gives opus high || gives sonnet medium; }; then exit 0; fi
+# Says whether a field came once, as a string with no escape in it, so its text is what Claude Code reads.
+plain() {
+    [ "$1" -eq 1 ] && [ "$2" = name ] && [[ "$3" != *'\'* && "$3" != *"$bs"* && "$3" != *"$q"* ]]
+}
 
-# A judged agent on Fable asks Louis, with no effort or one in plain small letters, which the ask can show as it is.
-if ! pinned && [ "$model_count" -eq 1 ] && [ "$model_kind" = name ] && [ "$model" = fable ] &&
-    { [ "$effort_count" -eq 0 ] || { [ "$effort_count" -eq 1 ] && [ "$effort_kind" = name ] && [[ "$effort" =~ ^[a-z]+$ ]]; }; }; then
-    if [ "$effort_count" -eq 0 ]; then shown="no effort"; else shown="effort \\\"$effort\\\""; fi
-    printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"ask","permissionDecisionReason":"Start the %s on model \\"fable\\" with %s? Fable runs only on Louis'"'"'s word (.claude/hooks/model-guard.sh)."}}' "$agent" "$shown"
-    exit 0
+# The model the start runs on: the one it passes, or the session's when it passes none and the agent's file names none.
+[ "$model_count" -eq 0 ] || plain "$model_count" "$model_kind" "$model" || unreadable
+if pinned && [ "$model_count" -eq 0 ]; then exit 0; fi
+case "${model,,}" in
+    '' | inherit)
+        [ "$session_count" -eq 0 ] || plain "$session_count" "$session_kind" "$session_model" || unreadable
+        runs_on="$session_model"
+        on="this session's model, \\\"$runs_on\\\"," ;;
+    *)
+        runs_on="$model"
+        on="model \\\"$runs_on\\\"" ;;
+esac
+[[ "${runs_on,,}" == *fable* ]] || exit 0
+
+# A start on Fable asks Louis. The ask is JSON, so it shows only a name of plain characters, and says so of any other.
+model_name='^[][A-Za-z0-9._:/@-]+$'
+[[ "$runs_on" =~ $model_name ]] || on="a Fable model"
+with="an effort this check can't show"
+if [ "$effort_count" -eq 0 ]; then
+    with="no effort"
+elif plain "$effort_count" "$effort_kind" "$effort" && [[ "$effort" =~ ^[A-Za-z0-9_-]+$ ]]; then
+    with="effort \\\"$effort\\\""
 fi
-
-refuse "this start gives $(given model "$model_count" "$model_kind" "$model" a) and $(given effort "$effort_count" "$effort_kind" "$effort" an)"
+printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"ask","permissionDecisionReason":"Start the %s on %s with %s? Fable runs only on Louis'"'"'s word (.claude/hooks/model-guard.sh)."}}' "$agent" "$on" "$with"
