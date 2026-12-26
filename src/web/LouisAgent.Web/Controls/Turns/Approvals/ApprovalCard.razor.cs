@@ -5,8 +5,8 @@ using Microsoft.AspNetCore.Components;
 namespace LouisAgent.Web.Controls.Turns.Approvals;
 
 /// <summary>
-/// The card that asks the person about one call the agent wants to make: approve it, approve it and the same call
-/// for the rest of the chat, or reject it, then the answer; the answer itself goes to whoever runs the chat.
+/// Asks the person to approve or reject one call the agent wants to make, and for a call not asked every time, to
+/// approve it for the rest of the chat. It then shows the answer, which goes to whoever runs the chat.
 /// </summary>
 public partial class ApprovalCard
 {

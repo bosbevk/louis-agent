@@ -283,6 +283,43 @@ public class ChatRunnerApprovalTests
         });
     }
 
+    /// <summary>A request shows on its turn whether the API says it is asked every time.</summary>
+    [TestCase(true)]
+    [TestCase(false)]
+    public void ARequestInTheStream_CarriesWhetherItIsAskedEveryTime(bool eachTime)
+    {
+        var turn = new Turn();
+
+        TurnStream.Apply(turn, Requested("r1", "c1", "notes.md", eachTime));
+
+        Assert.That(turn.Approvals.Single().EachTime, Is.EqualTo(eachTime));
+    }
+
+    /// <summary>
+    /// A card asked every time is saved marked, and comes back marked after a reload, also once it shows its request as
+    /// the API holds it, which says nothing of the mark.
+    /// </summary>
+    [Test]
+    public async Task ACardAskedEveryTime_StaysMarked_AfterAReload()
+    {
+        var h = new Harness([])
+        {
+            States = """{"approvals":[{"request_id":"r3","stage":"answered","outcome":"approved"}]}"""
+        };
+        TurnStream.Apply(h.Asked, Requested("r3", "c3", "camera.md", eachTime: true));
+        var web = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+        h.Runner.Chat = JsonSerializer.Deserialize<ChatModel>(JsonSerializer.Serialize(h.Chat, web), web)!;
+
+        await h.Runner.ShowApprovalsAsTheApiHoldsThemAsync();
+
+        var cards = h.Runner.Chat.Turns.Single().Approvals;
+        Assert.Multiple(() =>
+        {
+            Assert.That(cards.Select(card => card.EachTime), Is.EqualTo(new[] { false, false, true }));
+            Assert.That(cards[^1].State, Is.EqualTo(ApprovalState.Approved));
+        });
+    }
+
     /// <summary>An answer the API refuses says why, and the request still waits for one it takes.</summary>
     [Test]
     public async Task ARefusedAnswer_SaysWhy_AndTheRequestStillWaits()
@@ -300,7 +337,7 @@ public class ChatRunnerApprovalTests
     }
 
     /// <summary>A request for approval to write this file, as the API streams it.</summary>
-    private static SessionEvent Requested(string requestId, string callId, string file)
+    private static SessionEvent Requested(string requestId, string callId, string file, bool eachTime = false)
     {
         var input = new Dictionary<string, string> { ["relativePath"] = file, ["content"] = "written" };
         var data = new Dictionary<string, object>
@@ -309,7 +346,8 @@ public class ChatRunnerApprovalTests
             ["request_id"] = requestId,
             ["tool_use_id"] = callId,
             ["name"] = "WriteWorkspaceFile",
-            ["input"] = input
+            ["input"] = input,
+            ["each_time"] = eachTime
         };
         return SessionEvent.From("approval_request", JsonSerializer.SerializeToElement(data));
     }

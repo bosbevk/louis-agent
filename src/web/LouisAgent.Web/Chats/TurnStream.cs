@@ -57,7 +57,8 @@ public static class TurnStream
                 // A call that waits for the person's yes or no, which the card asks for.
                 var waiting = new PendingApproval(requestId, asked.Name ?? "")
                 {
-                    Input = asked.Input.ValueKind == JsonValueKind.Object ? FormatInput(asked.Input) : null
+                    Input = asked.Input.ValueKind == JsonValueKind.Object ? FormatInput(asked.Input) : null,
+                    EachTime = asked.EachTime
                 };
                 turn.Approvals.Add(waiting);
                 break;

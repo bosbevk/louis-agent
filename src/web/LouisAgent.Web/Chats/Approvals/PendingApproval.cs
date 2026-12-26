@@ -19,6 +19,9 @@ public sealed class PendingApproval(string requestId, string toolName)
     /// <summary>What the tool would be called with, as the card shows it; none when the call gives nothing.</summary>
     public string? Input { get; init; }
 
+    /// <summary>The call is asked about every time, so no yes for the chat is offered.</summary>
+    public bool EachTime { get; init; }
+
     /// <summary>Where the call stands: waiting, answered, or written over by the person's new message.</summary>
     public ApprovalState State { get; set; }
 

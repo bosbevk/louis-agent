@@ -8,7 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace LouisAgent.Web.Tests.Controls.Turns.Approvals;
 
 /// <summary>
-/// The card a finished turn draws for a call waiting on the person: the tool and two buttons while it waits, the
+/// The card a finished turn draws for a call waiting on the person: the tool and its buttons while it waits, the
 /// answer handed on when one is pressed, and the answer shown in their place once given, the finished turn drawing
 /// again for it.
 /// </summary>
@@ -42,6 +42,35 @@ public class ApprovalCardTests
             Assert.That(cut.Find(".approval-card").TextContent, Does.Contain("WriteWorkspaceFile"));
             Assert.That(buttons, Has.Count.EqualTo(3));
             Assert.That(given?.Request, Is.SameAs(turn.Approvals[0]));
+            Assert.That(given?.Choice, Is.EqualTo(choice));
+        });
+    }
+
+    /// <summary>
+    /// A call asked every time draws two buttons, Approve and Reject, each handing on its own answer: no yes for the
+    /// chat.
+    /// </summary>
+    [TestCase(0, ApprovalChoice.Approved)]
+    [TestCase(1, ApprovalChoice.Rejected)]
+    public void ACallAskedEveryTime_DrawsApproveAndReject_AndNoYesForTheChat(int button, ApprovalChoice choice)
+    {
+        using var ctx = Context();
+        var turn = new Turn
+        {
+            Approvals = [new PendingApproval("r1", "WriteWorkspaceFile") { EachTime = true }]
+        };
+        ApprovalAnswer? given = null;
+        var cut = ctx.Render<TurnView>(p => p.Add(x => x.Turn, turn).Add(x => x.Streaming, false)
+            .Add(x => x.Answered, answer => given = answer));
+
+        var buttons = cut.FindAll(".approval-card button");
+        string[] named = [.. buttons.Select(drawn => drawn.TextContent.Trim())];
+        buttons[button].Click();
+
+        var words = new ChatText().Approvals;
+        Assert.Multiple(() =>
+        {
+            Assert.That(named, Is.EqualTo(new[] { words.Approve, words.Reject }));
             Assert.That(given?.Choice, Is.EqualTo(choice));
         });
     }
