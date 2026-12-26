@@ -74,4 +74,102 @@ public class MostTokensTests
             Assert.That((most.CacheRead, most.CacheWrite), Is.EqualTo(((long?)null, (long?)null)));
         });
     }
+
+    /// <summary>Half a character pair, which a JSON text can hold and the serializer refuses to write.</summary>
+    private static readonly JsonElement HalfAPair =
+        JsonDocument.Parse($"\"{new string('a', 500)}\\ud83d\"").RootElement;
+
+    /// <summary>What a tool can hand back that can't be written as JSON, each with 500 characters of its own.</summary>
+    private static readonly TestCaseData[] CantBeWritten =
+    [
+        new TestCaseData(HalfAPair).SetArgDisplayNames("half a character pair"),
+        new TestCaseData(new Unwritable(new string('b', 500))).SetArgDisplayNames("an object that refuses"),
+    ];
+
+    /// <summary>
+    /// A piece that can't be written as JSON is counted by its own text, and all the rest as it was sent, so the bound
+    /// still covers the whole prompt.
+    /// </summary>
+    [TestCaseSource(nameof(CantBeWritten))]
+    public void AResultThatCantBeWritten_IsCountedByItsText_BesideAllTheRest(object result)
+    {
+        string words = new('w', 2_000);
+        ChatMessage[] messages =
+        [
+            new(ChatRole.User, words), new(ChatRole.Tool, [new FunctionResultContent("c1", result)]),
+        ];
+
+        Assert.That(InputOf(messages), Is.InRange(2_500, 3_500));
+    }
+
+    /// <summary>
+    /// A call whose argument can't be written is counted the same way, its name and its other values too.
+    /// </summary>
+    [TestCaseSource(nameof(CantBeWritten))]
+    public void AnArgumentThatCantBeWritten_IsCountedByItsText_BesideTheOthers(object argument)
+    {
+        var arguments = new Dictionary<string, object?>
+        {
+            ["odd"] = argument,
+            ["path"] = new string('p', 2_000),
+        };
+        ChatMessage[] messages = [new(ChatRole.Assistant, [new FunctionCallContent("c1", "ReadPage", arguments)])];
+
+        Assert.That(InputOf(messages), Is.InRange(2_508, 3_500));
+    }
+
+    /// <summary>An object that can't even say its own text still leaves the rest of the prompt counted.</summary>
+    [Test]
+    public void AnObjectWithNoTextEither_LeavesTheRestCounted()
+    {
+        ChatMessage[] messages =
+        [
+            new(ChatRole.User, new string('w', 2_000)),
+            new(ChatRole.Tool, [new FunctionResultContent("c1", new Unwritable(text: null))]),
+        ];
+
+        Assert.That(InputOf(messages), Is.InRange(2_000, 3_000));
+    }
+
+    /// <summary>Pieces that are no call and no result, each about 2,000 bytes.</summary>
+    private static readonly TestCaseData[] OtherPieces =
+    [
+        new TestCaseData(new TextContent(new string('t', 2_000))).SetArgDisplayNames("words"),
+        new TestCaseData(new TextReasoningContent("so") { ProtectedData = new string('s', 2_000) })
+            .SetArgDisplayNames("saved thinking"),
+        new TestCaseData(new DataContent(new byte[1_500], "image/png")).SetArgDisplayNames("a picture"),
+    ];
+
+    /// <summary>A piece carrying something beside it that can't be written still counts its own bytes.</summary>
+    [TestCaseSource(nameof(OtherPieces))]
+    public void APieceWithSomethingUnwritableBesideIt_StillCountsItsOwn(AIContent piece)
+    {
+        piece.AdditionalProperties = new AdditionalPropertiesDictionary { ["odd"] = new Unwritable("odd") };
+
+        Assert.That(InputOf([new ChatMessage(ChatRole.User, [piece])]), Is.InRange(2_000, 2_500));
+    }
+
+    /// <summary>The prompt's bound, or 0 with the failure written down when working it out threw.</summary>
+    private static long InputOf(ChatMessage[] messages)
+    {
+        try
+        {
+            return MostTokens.Of(messages, options: null, prompt: null).Input ?? 0;
+        }
+        catch (Exception ex)
+        {
+            TestContext.Out.WriteLine($"The bound threw {ex.GetType().Name}: {ex.Message}");
+            return 0;
+        }
+    }
+
+    /// <summary>An object whose property throws when it is read, so no serializer can write it.</summary>
+    private sealed class Unwritable(string? text)
+    {
+        /// <summary>Always refuses.</summary>
+        public string Value => throw new InvalidOperationException("no value");
+
+        /// <summary>Its text, or a refusal when it has none.</summary>
+        public override string ToString() => text ?? throw new InvalidOperationException("no text");
+    }
 }

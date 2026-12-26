@@ -241,9 +241,12 @@ A line like that also says the most the request can have used, in a field of its
 count: the tokens and the cost beside it stay unknown, and no total adds it up as either. `MostTokens` works it out.
 The reply counts at the longest it was allowed. The prompt counts exactly when the provider had already counted it,
 which Claude does as its stream opens; `IUsageMapper.MapPrompt` reads that. Otherwise the prompt counts as the bytes
-that were sent, since a token is one byte or more, and that can be several times too high. The model on such a line is
-the one that was asked when no reply came to name it. A turn that was stopped before its next request went out leaves
-a line with no bound, because that request used nothing.
+that were sent, since a token is one byte or more, and that can be several times too high. A tool may hand back
+something that can't be written as JSON, such as a text holding half a character pair. Then only that value counts by
+its own text, and all the rest still counts as it was sent, so working out the bound never throws and the stop or the
+failure reaches the caller as it was. The model on such a line is the one that was asked when no reply came to name
+it. A turn that was stopped before its next request went out leaves a line with no bound, because that request used
+nothing.
 
 *Decided in:* F1, FX9.
 
@@ -277,20 +280,33 @@ this month's file once, so a restart forgets nothing; a line of it that isn't a 
 a write leaves, is logged with its number and left out rather than stopping the host. When the day turns the day's
 sums start again, and when the month turns everything does, as a fresh read of the new month would.
 
-Two kinds of record are counted with care. A request nobody could price adds nothing, and its model is logged once,
-so the sums never hold a guess. And a request a subagent made counts only toward the subagent's own session: its
-parent writes a roll-up row for it, and that row is what reaches the parent's session, the run, the visitor, the day
-and the month, so a delegation is counted once, whether the subagent ran here or on another instance. A record
-answers that itself, `UsageRecord.IsRolledUpByItsParent`, so every reader of the ledger that adds up beyond one
-session asks it the same way. The host hands the total on as `AgentHostContext.Spending`.
+The total answers two questions, and they are kept apart. `Spent` is what is known to be spent, and it is the one a
+person is shown. `TowardLimit` is what counts toward a limit: the known costs, and each answer that ended early at its
+`HighestPrice`. That price is worked out from the line's `most` when the line is counted, live and at start-up alike,
+so a stopped or failed answer counts the same after a restart, and the ledger never holds the amount. A request on a
+model with no price adds nothing to either, and its model is logged once.
+
+A subagent's request is counted once in both, in two ways. In `Spent` it counts only toward the subagent's own
+session: its parent writes a roll-up row for it, and that row is what reaches the parent's session, the run, the
+visitor, the day and the month, whether the subagent ran here or on another instance. A record answers that itself,
+`UsageRecord.IsRolledUpByItsParent`, so every reader of the ledger that adds up beyond one session asks it the same
+way. But a subagent that is stopped never gets a roll-up. So `TowardLimit` counts its requests as they are made, for
+its own session and for every chat above it, which `AskingChats` finds from each line's parent. When a roll-up does
+come, only what wasn't counted yet is added: nothing for a subagent that ran here, all of it for one on another
+instance. A subagent whose asking chat isn't on this instance counts its known costs for itself alone, since that
+chat's own roll-up carries them, and its stopped answers toward every total its line names. The one place this can
+count less than was spent is a chat that asks a subagent here which is stopped, and later one on another instance: the
+second roll-up is lowered by what the first had already counted. It never counts less than `Spent`. The host hands the
+total on as `AgentHostContext.Spending`.
 
 Before each request goes out, the turn's budgets are asked whether it may. `BudgetCheckingChatClient` sits inside
 the tool loop, just before the usage recorder, and on the summaries' and the tools' clients too, so every round and
 every summary is asked. It finds the question on the turn's `UsageScope`: a host that has budgets puts an
 `IBudgetCheck` there when it opens the turn, and a scope opened inside it, a summary's or a subagent's, keeps it. The
 check's answer is a `BudgetVerdict`. When it names a budget at its limit, nothing is sent and the turn ends with a
-`BudgetReachedException` carrying that budget, what was spent, when it opens again and whether the budget asks to
-go on rather than only stopping (`BudgetReached.Asks`); a refused request never
+`BudgetReachedException` carrying that budget, what is known to be spent, when it opens again and whether the budget
+asks to go on rather than only stopping (`BudgetReached.Asks`). The amount can be under the limit, so its words say
+the two apart and say how a stopped answer counts. A refused request never
 reached the model, so the ledger has no line for it. When it carries warnings, the request goes and the warnings
 wait on the scope, passed up to the turn's, until the host takes them to send. A turn with no check, as in the CLI or
 Rider, is never stopped. The engine never knows whose budgets they are: that is the host's.
@@ -1232,7 +1248,8 @@ This part is for looking things up: every folder and file of core, and what's in
 | `Usage/Records/UsageScope.cs`, `UsageTags.cs` | The turn's context in an `AsyncLocal`: host, session, turn, purpose, tags (task, run, service, and a visitor's day tag, F7.1); `Activate()` for hosts that stream from an async iterator; `Add` / `Records` / `Total()` collect the turn's stored (priced) records, passing them to the outer scope (F3) |
 | `Usage/Records/UsageRecord.cs`, `UsageTokens.cs`, `UsageCost.cs`, `UsagePurpose.cs` | The record, its token counts and cost, and why it was made (`turn`, `continue`, `summary`, `compaction`, `triage`, `sub_session`, `grading` for a model grader's judge, F18, and `tool` for a pack's tool calling the model it was given, F171.1); a `sub_session` roll-up carries `Requests`, the model requests it stands for (F5); every model request carries `prompt_hash` (null on a roll-up, and on a row written before the ledger recorded it) |
 | `Usage/Sinks/IUsageSink.cs`, `JsonlUsageSink.cs` | Where records go: the monthly JSONL file (shared append, UTC month) |
-| `Usage/Sinks/SpendTally.cs`, `SpendKey.cs`, `SpendKeyKind.cs` | The running total over the priced ledger: a sum per session, run, task, visitor's day, service's day and month, day and month, seeded from the month's file |
+| `Usage/Sinks/SpendTally.cs`, `SpendKey.cs`, `SpendKeyKind.cs` | The running total over the priced ledger, what is known to be spent and what counts toward a limit: a sum of each per session, run, task, visitor's day, service's day and month, day and month, seeded from the month's file |
+| `Usage/Sinks/Totals/` | What the running total is made of: `RunningTotals` (the sums, by their keys) and `AskingChats` (which chat asked which, and how much of a subagent's cost each was counted for before its roll-up) |
 | `Usage/Reports/UsageReport.cs`, `UsageTotal.cs` | Reads a ledger back (`ReadMonth`: a day's month from the host's log folder, by the sink's own file name, empty without a folder or file), prices records written before F2, totals by any key (`WorkOf`: a fix, a triage, a session); requests weighted by a roll-up's `Requests`, so a turn that delegated says how many were really made |
 | `Usage/Reports/UsageText.cs`, `Usage/Sessions/UsageSession.cs` | The usage text every host shows (F3): the line after an answer and the `/usage` summary (k/M tokens, two significant digits below $1, "price unknown" never $0); a host session's finished turns |
 | `Usage/Periods/UsagePeriod.cs` | A stretch of whole UTC days, one day or a month, that says whether a record falls in it, so "today" and "this month" mean the same wherever a ledger is added up (Fowler's Range, F7.1) |

@@ -87,8 +87,8 @@ nothing was spent, and it reads 0, the busiest visitor of a day no visitor came 
 
 A subagent's own requests are counted once. They're in the ledger, and so is the roll-up row their parent wrote for
 them, so `BudgetUse` leaves out a record that `UsageRecord.IsRolledUpByItsParent` says its parent's roll-up already
-counts. It's the same rule core's running total follows, asked of the record in both places, so the page and the
-check never disagree about what a delegation cost.
+counts. It's the same rule core's running total follows for what is known to be spent, asked of the record in both
+places, so the page and a stop's words never disagree about what a delegation cost.
 
 `BudgetUse` reads no file. It's handed the records and hands back the reply, so a test gives it a ledger of its own;
 the routes read the month's ledger and call it.
@@ -151,14 +151,21 @@ chat's, a task's or a run's budget reads that chat's, task's or run's own total,
 other. A day's or a month's reads everything, the visitors' together, or the one visitor's day, by its *for*.
 
 It reads that total from the host's running total (`AgentHostContext.Spending`), a lookup rather than a read of the
-ledger. Each warning the total has passed is given once (`WarningsGiven`): it remembers the budget, the total and the
+ledger. What counts there is more than what was spent. An answer that was stopped or broke off has no known cost, so it
+counts toward the limit at the most it can have cost, a subagent's too, and it counts the same after a restart. The
+check holds the limit and the warnings by that reading, `SpendTally.TowardLimit`. Every amount it hands on is the
+other one, `SpendTally.Spent`, the known cost: in a stop, in a warning and in the owner's list of asks. So a budget can
+stop a chat whose known spending is still under its limit, and the stop's words and the log's line say why. The figures
+on the budgets page and a visitor's own day don't change either, since `BudgetUse` reads known costs from the ledger.
+A request on a model with no price still counts nothing.
+
+Each warning the total has passed is given once (`WarningsGiven`): it remembers the budget, the total and the
 threshold, so a chat isn't told "80%" at every request after it, and a day's total names its day, so tomorrow's
 warning is a new one. A warning says whether it's the visitor's own to see (`Budget.IsTheVisitorsOwn`): a chat's
 budget, or each visitor's day, is theirs, while everyone's or all the visitors' day or month is the admin's.
 
-At the limit, a stop budget stops the request, and so does an ask budget until asking to go on is built: nothing is
-spent past a limit an admin set. The first budget at its limit names the stop, with what its total has spent, its
-limit, and, for a day or a month, when it opens again, at the next UTC midnight or on the first of the next month. A
+At the limit, a stop budget stops the request, and so does an ask budget until the person who pays says to go on. The
+first budget at its limit names the stop, with what is known to be spent toward it, its limit, and, for a day or a month, when it opens again, at the next UTC midnight or on the first of the next month. A
 warn budget at its limit doesn't stop: it warns a last time at the whole limit and lets the request go. A host that
 keeps no ledger has no running total, and then nothing is stopped. The check says which it is (`Counted`), so the
 budgets' list carries it (`BudgetsReply.Counted`) and the budgets page shows a line over the budgets saying they stop
@@ -314,6 +321,9 @@ admin's chat alone; each visitor's warning is theirs and the month's isn't; a ru
 the run; a budget saved later applies once the check reads the store again; a host with no ledger stops nothing; and
 each budget's warnings and stops are counted for the day and gone the next. `BudgetUseTests` also holds that a
 subagent's own request is counted once, through its parent's roll-up.
+`StoppedAnswerBudgetTests` puts a finished and a stopped answer in the ledger: whichever total a budget reads, the
+stopped one brings it to its warning, its limit or its ask, while the stop, the warning, the owner's list, the page's
+figures, the visitor's own day and a turn's closing usage all still say the known cost.
 
 ## Limits and plans
 

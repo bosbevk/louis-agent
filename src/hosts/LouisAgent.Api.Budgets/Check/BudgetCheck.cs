@@ -10,22 +10,13 @@ using LouisAgent.Core.Usage.Sinks;
 namespace LouisAgent.Api.Budgets.Check;
 
 /// <summary>
-/// What the admin's budgets say before each model request of a turn. For every budget that covers the turn, it reads
-/// that budget's total so far, warns once at each threshold passed, and at the limit stops a stop or an ask budget's
-/// request, or warns a last time for a warn budget and lets it go. The budgets are read from their store once and
-/// kept, and read again whenever the admin saves or removes one.
+/// What the admin's budgets say before each model request of a turn: a warning once at each threshold passed, and at
+/// the limit a stop, or a last warning for a budget that only warns. Whoever reads an amount from it reads the known
+/// cost, though a stopped answer counts toward the limit at the most it can have cost.
 /// </summary>
 /// <remarks>
-/// <para>
-/// The engine's <see cref="IBudgetCheck"/>, answered here so the engine never knows whose budgets they are (ADR 0027).
-/// It reads the running total, Louis's pick (F7.2) over reading the ledger at every request, so a check is a lookup;
-/// and it keeps the budgets in memory, exact in the one process each site runs on Azure.
-/// </para>
-/// <para>
-/// An ask budget stops at its limit as a stop budget does, and the chat waits there until the person who pays says to
-/// go on (F7.3). That was Louis's pick over going on with a warning and over refusing to keep one: nothing is spent
-/// past a limit an admin set without their yes.
-/// </para>
+/// The engine's <see cref="IBudgetCheck"/>, answered here so the engine never knows whose budgets they are. It reads
+/// the running total and keeps the budgets in memory, so a check is a lookup, exact in the one process a site runs.
 /// </remarks>
 /// <param name="store">Where the admin's budgets are kept.</param>
 /// <param name="spending">
@@ -47,7 +38,7 @@ internal sealed class BudgetCheck(
 
     /// <summary>
     /// Whether it counts what is spent: a host that keeps a usage ledger has a running total, and one that keeps none
-    /// has nothing to add up, so its budgets stop nothing (FX275).
+    /// has nothing to add up, so its budgets stop nothing.
     /// </summary>
     public bool Counted => spending is not null;
 
@@ -67,12 +58,14 @@ internal sealed class BudgetCheck(
         {
             if (BudgetTotal.For(budget, scope, today) is not { } total) continue;
 
-            var spent = spending.Spent(total);
-            warnings.AddRange(WarningsOf(budget, total, spent, today));
+            // The limit is held by what counts toward it; what a person is told was spent is the known cost.
+            decimal counted = spending.TowardLimit(total);
+            decimal spent = spending.Spent(total);
+            warnings.AddRange(WarningsOf(budget, total, counted, spent, today));
             if (stop is not null) continue;
 
             var limit = await LimitForAsync(budget, scope.Session, cancellationToken);
-            if (!Stops(budget, spent, limit)) continue;
+            if (!Stops(budget, counted, limit)) continue;
 
             bool asks = budget.Action == BudgetAction.Ask;
             stop = new BudgetReached(budget.Id, spent, limit, BudgetTotal.OpensAgain(budget.Scope, today), asks);
@@ -98,7 +91,7 @@ internal sealed class BudgetCheck(
 
     /// <summary>
     /// The ask budget that stops this chat now, by its id and the tags it was opened with: the first by id at its
-    /// limit for the chat, as a turn's stop is picked (F7.3); none when no ask budget does.
+    /// limit for the chat, as a turn's stop is picked; none when no ask budget does.
     /// </summary>
     public async Task<Budget?> StoppingAskAsync(string session, UsageTags tags, CancellationToken cancellationToken)
     {
@@ -108,15 +101,15 @@ internal sealed class BudgetCheck(
         foreach (var budget in await AskBudgetsAsync())
         {
             if (BudgetTotal.For(budget, session, tags, today) is not { } total) continue;
-            if (spending.Spent(total) >= await LimitForAsync(budget, session, cancellationToken)) return budget;
+            if (spending.TowardLimit(total) >= await LimitForAsync(budget, session, cancellationToken)) return budget;
         }
 
         return null;
     }
 
     /// <summary>
-    /// What a chat has spent at a budget, by its id and the tags it was opened with, for the admin's list of asks;
-    /// none when the budget is gone, doesn't cover the chat, or the host keeps no ledger.
+    /// What a chat is known to have spent at a budget, by its id and the tags it was opened with, for the admin's list
+    /// of asks; none when the budget is gone, doesn't cover the chat, or the host keeps no ledger.
     /// </summary>
     public async Task<decimal?> SpentByAsync(string budgetId, string session, UsageTags tags)
     {
@@ -144,12 +137,12 @@ internal sealed class BudgetCheck(
     }
 
     /// <summary>Whether this budget stops the request: a stop or an ask budget whose total is at its limit.</summary>
-    private static bool Stops(Budget budget, decimal spent, decimal limit) =>
-        budget.Action != BudgetAction.Warn && spent >= limit;
+    private static bool Stops(Budget budget, decimal counted, decimal limit) =>
+        budget.Action != BudgetAction.Warn && counted >= limit;
 
     /// <summary>
     /// The budget's limit for this chat: an ask budget's grows by one more of its limit for each grant the chat was
-    /// given (F7.3, Louis's "the limit again"); any other's is the budget's own.
+    /// given; any other's is the budget's own.
     /// </summary>
     private async Task<decimal> LimitForAsync(Budget budget, string? session, CancellationToken cancellationToken)
     {
@@ -176,11 +169,12 @@ internal sealed class BudgetCheck(
     /// The warnings this budget gives now, each threshold passed for the first time; a warn budget at its limit also
     /// warns at the whole limit, since it doesn't stop.
     /// </summary>
-    private IEnumerable<BudgetWarning> WarningsOf(Budget budget, SpendKey total, decimal spent, DateOnly today)
+    private IEnumerable<BudgetWarning> WarningsOf(
+        Budget budget, SpendKey total, decimal counted, decimal spent, DateOnly today)
     {
         var thresholds = budget.Action == BudgetAction.Warn ? budget.WarnAt.Append(1m) : budget.WarnAt;
         return thresholds
-            .Where(fraction => spent >= fraction * budget.LimitUsd)
+            .Where(fraction => counted >= fraction * budget.LimitUsd)
             .Order()
             .Where(fraction => _given.FirstTime(budget.Id, total, fraction, today))
             .Select(fraction => new BudgetWarning(budget.Id, fraction, spent, budget.LimitUsd,

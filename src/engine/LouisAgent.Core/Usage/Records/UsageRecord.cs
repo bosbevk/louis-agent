@@ -84,4 +84,12 @@ public sealed record UsageRecord(
     /// </summary>
     [JsonIgnore]
     public bool IsRolledUpByItsParent => Parent is not null;
+
+    /// <summary>Whether this is no model request but a chat's row for what a subagent it asked used.</summary>
+    [JsonIgnore]
+    public bool IsARollUp => Purpose == UsagePurpose.SubSession;
+
+    /// <summary>The session whose turn asked for this one, from <paramref name="Parent"/>; none when no one did.</summary>
+    [JsonIgnore]
+    public string? AskedBy => Parent?.Split('#')[0];
 }

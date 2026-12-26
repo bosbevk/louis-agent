@@ -180,7 +180,6 @@ src/engine/LouisAgent.Core/Sessions/WindowPages.cs
 src/engine/LouisAgent.Core/Telemetry/LastChance.cs
 src/engine/LouisAgent.Core/Telemetry/Messages/TelemetryLogMessage.cs
 src/engine/LouisAgent.Core/Usage/Budgets/BudgetCheckingChatClient.cs
-src/engine/LouisAgent.Core/Usage/Budgets/BudgetReached.cs
 src/engine/LouisAgent.Core/Usage/Records/UsagePurpose.cs
 src/engine/LouisAgent.Core/Usage/Records/UsageScope.cs
 src/engine/LouisAgent.Core/Usage/Records/UsageTags.cs
@@ -190,7 +189,6 @@ src/engine/LouisAgent.Core/Usage/Reports/UsageReport.cs
 src/engine/LouisAgent.Core/Usage/Reports/UsageText.cs
 src/engine/LouisAgent.Core/Usage/Sessions/UsageSession.cs
 src/engine/LouisAgent.Core/Usage/Sinks/JsonlUsageSink.cs
-src/engine/LouisAgent.Core/Usage/Sinks/SpendTally.cs
 src/engine/LouisAgent.Core/Web/IWebAccess.cs
 src/engine/LouisAgent.Core/Web/WebSetup.cs
 src/engine/LouisAgent.SessionStream/Pacing/WordPace.cs
@@ -231,7 +229,6 @@ src/hosts/LouisAgent.Api.Budgets/Asks/InMemoryBudgetAskStore.cs
 src/hosts/LouisAgent.Api.Budgets/Asks/Mongo/BudgetAskDocument.cs
 src/hosts/LouisAgent.Api.Budgets/Asks/Mongo/MongoBudgetAskStore.cs
 src/hosts/LouisAgent.Api.Budgets/BudgetUse.cs
-src/hosts/LouisAgent.Api.Budgets/Check/BudgetCheck.cs
 src/hosts/LouisAgent.Api.Budgets/Check/BudgetsToday.cs
 src/hosts/LouisAgent.Api.Contracts/Admin/Imports/ImportRows.cs
 src/hosts/LouisAgent.Api.Contracts/Admin/Overview/OverviewBar.cs

@@ -1,44 +1,42 @@
 using LouisAgent.Abstractions.Logging;
 using LouisAgent.Core.Logging;
+using LouisAgent.Core.Pricing.Highest;
+using LouisAgent.Core.Pricing.Prices;
 using LouisAgent.Core.Usage.Messages;
 using LouisAgent.Core.Usage.Messages.Holes;
 using LouisAgent.Core.Usage.Periods;
 using LouisAgent.Core.Usage.Records;
+using LouisAgent.Core.Usage.Sinks.Totals;
 using Microsoft.Extensions.Logging;
 
 namespace LouisAgent.Core.Usage.Sinks;
 
 /// <summary>
-/// Keeps a running total of what has been spent, so a budget can ask "how much so far?" before every request without
-/// reading the ledger. Each request is added as the ledger stores it, to its session, its run, its task, its visitor's
-/// day, its service's day and month, and to the day and the month. At start-up it is handed the month already written,
-/// so a restart forgets nothing. Amounts are in the price table's currency, US dollars.
+/// Keeps running totals of the ledger, so a budget can ask before every request without reading the file: what is known
+/// to be spent, and what counts toward a limit. Amounts are in the price table's currency, US dollars.
 /// </summary>
 /// <remarks>
-/// <para>
 /// Materialized View, kept by a Decorator on the ledger's sink: a read model built as the data is written, from the
-/// one place every priced request passes. Louis's pick (F7.2), over reading the ledger before every check (a few
-/// megabytes, over the file share on Azure, hundreds of times a run) and over a read kept for 30 seconds (a fast tool
-/// loop spending unseen). It is exact in one process, which is what Azure runs per site; another process writing the
-/// same ledger is seen after a restart.
-/// </para>
-/// <para>
-/// A request nobody could price adds nothing and is logged once per model (Louis's pick: never guessed, never 0 on
-/// the page). A request made inside a subagent counts only for its own session: its parent's roll-up row carries
-/// it to every other total, so a delegation is counted once (Louis's pick), on this instance or another.
-/// </para>
+/// one place every priced request passes, so a check before each request is a lookup and never a read of the file. It
+/// is exact in one process; another process writing the same ledger is seen after a restart.
 /// </remarks>
 /// <param name="inner">The sink that prices and stores each record.</param>
 /// <param name="clock">What today is, in UTC.</param>
+/// <param name="prices">
+/// What an answer that ended early is priced by toward a limit; with none, only known costs count.
+/// </param>
 /// <seealso href="https://learn.microsoft.com/en-us/azure/architecture/patterns/materialized-view">Microsoft: the Materialized View pattern</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0007-measure-every-request.md">ADR 0007: measure every request</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0046-dates-are-utc.md">ADR 0046: dates are UTC</seealso>
-public sealed class SpendTally(IUsageSink inner, TimeProvider clock) : IUsageSink
+public sealed class SpendTally(IUsageSink inner, TimeProvider clock, PriceTable? prices = null) : IUsageSink
 {
     private static readonly ILogger Log = AgentLogging.For<SpendTally>();
 
+    private readonly PriceTable _prices = prices ?? PriceTable.Empty;
     private readonly Lock _gate = new();
-    private readonly Dictionary<SpendKey, decimal> _spent = [];
+    private readonly RunningTotals _spent = new();
+    private readonly RunningTotals _towardLimit = new();
+    private readonly AskingChats _asking = new();
     private readonly HashSet<string> _unpricedModels = [];
     private DateOnly _today = TodayOf(clock);
 
@@ -59,44 +57,83 @@ public sealed class SpendTally(IUsageSink inner, TimeProvider clock) : IUsageSin
         foreach (var record in records) Add(record);
     }
 
-    /// <summary>What has been spent toward a total so far; nothing spent is 0.</summary>
-    public decimal Spent(SpendKey key)
+    /// <summary>What is known to be spent toward a total so far; nothing spent is 0.</summary>
+    public decimal Spent(SpendKey key) => Read(_spent, key);
+
+    /// <summary>
+    /// What counts toward a total's limit so far: what is known to be spent, and each answer that ended early at the
+    /// most it can have cost. It is for holding a limit, never for showing as a cost.
+    /// </summary>
+    public decimal TowardLimit(SpendKey key) => Read(_towardLimit, key);
+
+    /// <summary>One of the totals, as it stands today.</summary>
+    private decimal Read(RunningTotals totals, SpendKey key)
     {
         lock (_gate)
         {
             TurnTheDay();
-            return _spent.GetValueOrDefault(key);
+            return totals.Of(key);
         }
     }
 
-    /// <summary>Adds a priced record to each total it belongs to, or says once that its model has no price.</summary>
+    /// <summary>
+    /// Adds a record to the totals it belongs to, by its cost or its highest price; one with neither adds nothing.
+    /// </summary>
     private void Add(UsageRecord record)
     {
-        if (record.Cost is not { } cost)
+        decimal? highest = record.Cost is null ? HighestPrice.For(record, _prices) : null;
+        if (record.Cost is null && highest is null)
         {
-            SayNotPriced(record.Model);
+            SayWhenNotPriced(record);
             return;
         }
 
         lock (_gate)
         {
             TurnTheDay();
-            foreach (var key in KeysOf(record)) _spent[key] = _spent.GetValueOrDefault(key) + cost.Amount;
+            if (!UsagePeriod.MonthOf(_today).Holds(record.At)) return;
+
+            if (record.Cost is { } cost)
+            {
+                // A subagent's request was rolled up into its parent's row, which counts for everything else.
+                _spent.Add(cost.Amount, KeysOf(record, record.At, beyondItsSession: !record.IsRolledUpByItsParent));
+                AddTowardLimit(record, cost.Amount);
+            }
+            else if (highest is { } most)
+                // It is in nobody's roll-up, so every total it or a chat above it names counts it now.
+                _towardLimit.Add(most, KeysOf(_asking.ChainOf(record), record.At, beyondTheirSessions: true));
         }
     }
 
     /// <summary>
-    /// The totals a record counts toward: none outside this month; a subagent's own request its session's alone;
-    /// otherwise its month's, and its day's when it fell today.
+    /// Counts a known cost toward the limits of its own chat and of each one above it as it is spent, so a subagent
+    /// that is stopped before its roll-up is written still counts, and one that finishes counts once.
     /// </summary>
-    private IEnumerable<SpendKey> KeysOf(UsageRecord record)
+    private void AddTowardLimit(UsageRecord record, decimal cost)
     {
-        if (!UsagePeriod.MonthOf(_today).Holds(record.At)) yield break;
-        if (record.Session is { } session) yield return SpendKey.OfSession(session);
-        // A subagent's request was rolled up into its parent's row, which counts for everything else.
-        if (record.IsRolledUpByItsParent) yield break;
+        var chain = _asking.ChainOf(record);
+        decimal counts = record.IsARollUp ? _asking.TakeUncounted(record, cost) : cost;
+        _asking.CountFor(chain.Skip(1), counts);
 
-        var day = DateOnly.FromDateTime(record.At.UtcDateTime);
+        // Asked for by a chat that isn't here: that chat's own roll-up carries the cost to the wider totals.
+        bool wholeChain = !chain[^1].IsRolledUpByItsParent;
+        _towardLimit.Add(counts, KeysOf(chain, record.At, beyondTheirSessions: wholeChain));
+    }
+
+    /// <summary>The totals these chats belong to at that time, each once, however many of them share it.</summary>
+    private IEnumerable<SpendKey> KeysOf(IEnumerable<UsageRecord> chain, DateTimeOffset at, bool beyondTheirSessions) =>
+        chain.SelectMany(chat => KeysOf(chat, at, beyondTheirSessions)).Distinct();
+
+    /// <summary>
+    /// The totals a chat's record belongs to at a time of this month: its session's, and beyond it the month's and
+    /// whatever its tags name, with the day's when the time is today.
+    /// </summary>
+    private IEnumerable<SpendKey> KeysOf(UsageRecord record, DateTimeOffset at, bool beyondItsSession)
+    {
+        if (record.Session is { } session) yield return SpendKey.OfSession(session);
+        if (!beyondItsSession) yield break;
+
+        var day = DateOnly.FromDateTime(at.UtcDateTime);
         yield return SpendKey.OfMonth(day);
         if (record.Run is { } run) yield return SpendKey.OfRun(run);
         if (record.Task is { } task) yield return SpendKey.OfTask(task);
@@ -117,18 +154,28 @@ public sealed class SpendTally(IUsageSink inner, TimeProvider clock) : IUsageSin
         var today = TodayOf(clock);
         if (today == _today) return;
 
-        if (UsagePeriod.MonthOf(today) != UsagePeriod.MonthOf(_today))
-            _spent.Clear();
+        if (UsagePeriod.MonthOf(today) == UsagePeriod.MonthOf(_today))
+        {
+            _spent.ForgetDays();
+            _towardLimit.ForgetDays();
+        }
         else
-            foreach (var pastDay in _spent.Keys.Where(key => key.IsOfADay).ToList())
-                _spent.Remove(pastDay);
+        {
+            _spent.Clear();
+            _towardLimit.Clear();
+            _asking.Clear();
+        }
+
         _today = today;
     }
 
     /// <summary>Logs once per model that its requests have no price, so the log says why a total looks low.</summary>
-    private void SayNotPriced(string? model)
+    private void SayWhenNotPriced(UsageRecord record)
     {
-        string named = model ?? "(no model)";
+        // A roll-up names a subagent and no model, and the subagent's own lines say what had no price.
+        if (record.IsARollUp || _prices.Find(record.Model) is not null) return;
+
+        string named = record.Model ?? "(no model)";
         lock (_gate)
         {
             if (!_unpricedModels.Add(named)) return;

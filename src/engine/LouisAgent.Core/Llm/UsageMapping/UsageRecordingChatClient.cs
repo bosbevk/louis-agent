@@ -43,7 +43,7 @@ public sealed class UsageRecordingChatClient(
             // A timeout or a stopped caller: recorded as the streaming path records a cancelled stream. A cancelled
             // call returns no usage, so its tokens stay unknown (null), never 0. Provider errors stay unrecorded.
             var stopped = CreateRecord(scope, round, usage: null, model: null, Cancelled, stopwatch.Elapsed, promptHash);
-            Store(scope, sent ? EndedEarly(stopped, messages, options, raw: []) : stopped);
+            Store(scope, EndedEarly(stopped, sent, messages, options, raw: []));
             throw;
         }
 
@@ -121,24 +121,23 @@ public sealed class UsageRecordingChatClient(
             {
                 var record = CreateRecord(scope, round, usage, model, endedEarly ?? stop, stopwatch.Elapsed,
                     promptHash, raw, hit);
-                bool cutShort = sent && endedEarly is not null;
-                Store(scope, cutShort ? EndedEarly(record, messages, options, raw) : record);
+                Store(scope, endedEarly is null ? record : EndedEarly(record, sent, messages, options, raw));
             }
         }
     }
 
     /// <summary>
     /// The record of a request that ended early: the model it asked when no reply named one, and the most it can have
-    /// used unless its usage had come.
+    /// used, unless its usage had come or it was never sent.
     /// </summary>
-    private UsageRecord EndedEarly(
-        UsageRecord record, IEnumerable<ChatMessage> messages, ChatOptions? options, IReadOnlyList<object> raw)
+    private UsageRecord EndedEarly(UsageRecord record, bool sent, IEnumerable<ChatMessage> messages,
+        ChatOptions? options, IReadOnlyList<object> raw)
     {
         bool counted = record.Tokens is { Input: not null, Output: not null };
         return record with
         {
             Model = record.Model ?? options?.ModelId ?? InnerClient.GetService<ChatClientMetadata>()?.DefaultModelId,
-            Most = counted ? null : MostTokens.Of(messages, options, _mapper.MapPrompt(raw)),
+            Most = counted || !sent ? null : MostTokens.Of(messages, options, _mapper.MapPrompt(raw)),
         };
     }
 

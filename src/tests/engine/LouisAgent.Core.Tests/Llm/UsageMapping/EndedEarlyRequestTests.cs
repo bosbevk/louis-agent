@@ -130,6 +130,48 @@ public class EndedEarlyRequestTests
         });
     }
 
+    /// <summary>How an answer ends early, streamed and not: the failure that must reach the caller unchanged.</summary>
+    private static readonly TestCaseData[] EarlyEnds =
+    [
+        new TestCaseData(new OperationCanceledException(), true).SetArgDisplayNames("a stopped stream"),
+        new TestCaseData(new HttpRequestException("the connection broke"), true).SetArgDisplayNames("a broken stream"),
+        new TestCaseData(new TaskCanceledException("timed out"), false).SetArgDisplayNames("a call that timed out"),
+    ];
+
+    /// <summary>
+    /// When the prompt holds something that can't be written as JSON, the caller still gets the real stop or failure,
+    /// and the line is kept with its bound.
+    /// </summary>
+    [TestCaseSource(nameof(EarlyEnds))]
+    public async Task APromptThatCantBeWritten_HidesNoFailure_AndLosesNoLine(Exception ended, bool streamed)
+    {
+        var halfAPair = JsonDocument.Parse("\"\\ud83d\"").RootElement;
+        ChatMessage[] messages =
+        [
+            new(ChatRole.User, new string('w', 2_000)),
+            new(ChatRole.Tool, [new FunctionResultContent("c1", halfAPair)]),
+        ];
+        var ledger = new ListUsageSink();
+        using var client = new UsageRecordingChatClient(new FailingStreamClient(ended), ledger);
+
+        Exception? reached = null;
+        try
+        {
+            if (streamed) await client.GetStreamingResponseAsync(messages, Asked).ToListAsync();
+            else await client.GetResponseAsync(messages, Asked);
+        }
+        catch (Exception ex)
+        {
+            reached = ex;
+        }
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(reached, Is.SameAs(ended));
+            Assert.That(ledger.Records.Select(line => line.Most?.Input >= 2_000), Is.EqualTo(new[] { true }));
+        });
+    }
+
     /// <summary>A provider that refuses before any words, its stream open or not, leaves no line.</summary>
     [Test]
     public async Task ARefusalBeforeAnyWords_LeavesNoLine()
@@ -163,6 +205,7 @@ public class EndedEarlyRequestTests
         {
             Assert.That(line.Stop, Is.EqualTo("cancelled"));
             Assert.That(line.Most, Is.Null);
+            Assert.That(line.Model, Is.EqualTo("claude-haiku-5-5"), "the model it would have asked");
         });
     }
 
