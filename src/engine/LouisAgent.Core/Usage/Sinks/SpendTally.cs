@@ -22,17 +22,14 @@ namespace LouisAgent.Core.Usage.Sinks;
 /// </remarks>
 /// <param name="inner">The sink that prices and stores each record.</param>
 /// <param name="clock">What today is, in UTC.</param>
-/// <param name="prices">
-/// What an answer that ended early is priced by toward a limit; with none, only known costs count.
-/// </param>
+/// <param name="prices">What an answer that ended early is priced by toward a limit.</param>
 /// <seealso href="https://learn.microsoft.com/en-us/azure/architecture/patterns/materialized-view">Microsoft: the Materialized View pattern</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0007-measure-every-request.md">ADR 0007: measure every request</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0046-dates-are-utc.md">ADR 0046: dates are UTC</seealso>
-public sealed class SpendTally(IUsageSink inner, TimeProvider clock, PriceTable? prices = null) : IUsageSink
+public sealed class SpendTally(IUsageSink inner, TimeProvider clock, PriceTable prices) : IUsageSink
 {
     private static readonly ILogger Log = AgentLogging.For<SpendTally>();
 
-    private readonly PriceTable _prices = prices ?? PriceTable.Empty;
     private readonly Lock _gate = new();
     private readonly RunningTotals _spent = new();
     private readonly RunningTotals _towardLimit = new();
@@ -81,7 +78,7 @@ public sealed class SpendTally(IUsageSink inner, TimeProvider clock, PriceTable?
     /// </summary>
     private void Add(UsageRecord record)
     {
-        decimal? highest = record.Cost is null ? HighestPrice.For(record, _prices) : null;
+        decimal? highest = record.Cost is null ? HighestPrice.For(record, prices) : null;
         if (record.Cost is null && highest is null)
         {
             SayWhenNotPriced(record);
@@ -96,7 +93,8 @@ public sealed class SpendTally(IUsageSink inner, TimeProvider clock, PriceTable?
             if (record.Cost is { } cost)
             {
                 // A subagent's request was rolled up into its parent's row, which counts for everything else.
-                _spent.Add(cost.Amount, KeysOf(record, record.At, beyondItsSession: !record.IsRolledUpByItsParent));
+                bool countsBeyond = !record.IsRolledUpByItsParent;
+                _spent.Add(cost.Amount, KeysOf(CountedChat.Of(record), record.At, beyondItsSession: countsBeyond));
                 AddTowardLimit(record, cost.Amount);
             }
             else if (highest is { } most)
@@ -116,37 +114,37 @@ public sealed class SpendTally(IUsageSink inner, TimeProvider clock, PriceTable?
         _asking.CountFor(chain.Skip(1), counts);
 
         // Asked for by a chat that isn't here: that chat's own roll-up carries the cost to the wider totals.
-        bool wholeChain = !chain[^1].IsRolledUpByItsParent;
+        bool wholeChain = chain[^1].AskedBy is null;
         _towardLimit.Add(counts, KeysOf(chain, record.At, beyondTheirSessions: wholeChain));
     }
 
     /// <summary>The totals these chats belong to at that time, each once, however many of them share it.</summary>
-    private IEnumerable<SpendKey> KeysOf(IEnumerable<UsageRecord> chain, DateTimeOffset at, bool beyondTheirSessions) =>
+    private IEnumerable<SpendKey> KeysOf(IEnumerable<CountedChat> chain, DateTimeOffset at, bool beyondTheirSessions) =>
         chain.SelectMany(chat => KeysOf(chat, at, beyondTheirSessions)).Distinct();
 
     /// <summary>
-    /// The totals a chat's record belongs to at a time of this month: its session's, and beyond it the month's and
+    /// The totals a chat's spending belongs to at a time of this month: its session's, and beyond it the month's and
     /// whatever its tags name, with the day's when the time is today.
     /// </summary>
-    private IEnumerable<SpendKey> KeysOf(UsageRecord record, DateTimeOffset at, bool beyondItsSession)
+    private IEnumerable<SpendKey> KeysOf(CountedChat chat, DateTimeOffset at, bool beyondItsSession)
     {
-        if (record.Session is { } session) yield return SpendKey.OfSession(session);
+        if (chat.Session is { } session) yield return SpendKey.OfSession(session);
         if (!beyondItsSession) yield break;
 
         var day = DateOnly.FromDateTime(at.UtcDateTime);
         yield return SpendKey.OfMonth(day);
-        if (record.Run is { } run) yield return SpendKey.OfRun(run);
-        if (record.Task is { } task) yield return SpendKey.OfTask(task);
-        if (record.Service is { } monthService) yield return SpendKey.OfServiceMonth(monthService, day);
+        if (chat.Run is { } run) yield return SpendKey.OfRun(run);
+        if (chat.Task is { } task) yield return SpendKey.OfTask(task);
+        if (chat.Service is { } monthService) yield return SpendKey.OfServiceMonth(monthService, day);
         if (day != _today) yield break;
 
         yield return SpendKey.OfDay(day);
-        if (record.Service is { } dayService) yield return SpendKey.OfServiceDay(dayService, day);
-        if (record.Visitor is { } visitor) yield return SpendKey.OfVisitor(visitor, day);
+        if (chat.Service is { } dayService) yield return SpendKey.OfServiceDay(dayService, day);
+        if (chat.Visitor is { } visitor) yield return SpendKey.OfVisitor(visitor, day);
     }
 
     /// <summary>
-    /// When the day has turned since the last look, drops the days before; when the month has, everything, as the
+    /// When the day has turned since the last look, drops the days before; when the month has, every sum, as the
     /// month's ledger read at start-up would hold nothing of the month before.
     /// </summary>
     private void TurnTheDay()
@@ -163,7 +161,7 @@ public sealed class SpendTally(IUsageSink inner, TimeProvider clock, PriceTable?
         {
             _spent.Clear();
             _towardLimit.Clear();
-            _asking.Clear();
+            _asking.StartMonth(today);
         }
 
         _today = today;
@@ -173,7 +171,7 @@ public sealed class SpendTally(IUsageSink inner, TimeProvider clock, PriceTable?
     private void SayWhenNotPriced(UsageRecord record)
     {
         // A roll-up names a subagent and no model, and the subagent's own lines say what had no price.
-        if (record.IsARollUp || _prices.Find(record.Model) is not null) return;
+        if (record.IsARollUp || prices.Find(record.Model) is not null) return;
 
         string named = record.Model ?? "(no model)";
         lock (_gate)
