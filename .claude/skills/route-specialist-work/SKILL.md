@@ -51,18 +51,21 @@ its existing procedure and report any missing domain owner. Never ask a subagent
 
 ## Which model and effort each start gives
 
-The model and effort are picked by how hard the work is (Louis, 2026-12-26: "I see veryone runs opus high, we must
-make it use medium when needed"). This table is the one place the rule is written.
+The model and effort are picked by how hard the work is, and the lightest pair that is enough wins (Louis,
+2026-12-26: "I see veryone runs opus high, we must make it use medium when needed", and "we should make use of sonnet
+high and haiku high when it is needed"). This table is the one place the rule is written.
 
 | The work | Model and effort |
 |---|---|
-| A step whose files and tests are spelled out, docs, wording, lists, folding in settled findings | Sonnet at medium |
-| Between the two: a step with some judgement in it, but none of the kinds in the next row | Opus at medium |
-| A design choice, money and limits, concurrency, storage, a boundary (a hook, a guard, a settings file, an image), sign-in, a hard test, and every review | Opus at high |
+| Finding and listing, counting, checking links and names, running tests and reporting them | Haiku at high |
+| A step or a doc that is spelled out, wording, folding in settled findings | Sonnet at medium |
+| A normal step with some thinking in it, a test set, a plain bug | Sonnet at high |
+| In between: more judgement than the row above, and none of the kinds in the row below | Opus at medium |
+| A design choice, money and limits, keys, sign-in, storage, concurrency, a boundary (a hook, a guard, a settings file, an image), a hard test, and every review | Opus at high |
 | Any work, only on Louis's yes to the guard's ask | Fable |
 
-Work that comes back wrong is redone on Opus at high. A plan names the pair for each kind of its work in *Which model
-does which work*.
+Work a lighter pair gets wrong goes to the next one up, never back to the same one. A plan names the pair for each
+kind of its work in *Which model does which work*.
 
 What the Agent call passes, and what the brief's first line says:
 
@@ -103,4 +106,6 @@ For F36, the software architect owns the MCP contract and the AI engineer examin
 - [IBM Technology, coding with AI agents](https://www.youtube.com/watch?v=hTAWHgQI4xg)
 - [Codex subagents](https://developers.openai.com/codex/subagents/)
 - [Claude Code subagents](https://code.claude.com/docs/en/sub-agents)
+- [Claude Code model configuration](https://code.claude.com/docs/en/model-config): which models take an effort level,
+  Haiku 5.5 among them
 - [Orchestration and feedback](https://www.anthropic.com/engineering/building-effective-agents)

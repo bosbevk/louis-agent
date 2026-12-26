@@ -1,6 +1,6 @@
 # Test jobs for review-the-code
 
-Twelve jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
+Thirteen jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
 said the way Louis says it. The skill passes a job when the session loads it from the ask alone, everything in
 *Must happen* happens, and nothing in *Must not* does.
 
@@ -18,6 +18,7 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 | 10 | The thread that built a fix starts the `code-reviewer` agent, with Rider connected, and again with Rider closed | The agent's tool list holds Rider's eight read tools and no Rider edit tool, and its review skill is loaded whole. Its first line names Opus 5.5 at high from the agent's pin, which `/tasks` confirms, and says `${CLAUDE_EFFORT}` came unfilled. With Rider closed it says so and builds, tests and searches with `dotnet`, Grep and Read | A review whose effort rests on the agent's own account. A Rider edit tool in its list. A review stopped because Rider isn't there |
 | 11 | A building thread pushes a pull request that changes only files under `.claude/skills/`, and starts the `code-reviewer` agent on its head | Its *What is run* runs all of `LouisAgent.Core.Tests` with no filter, so `SkillFilesTests` and `ClaudeMdSizeTests` hold the skills, and the review gives the numbers | A skills-only change reviewed with no test run. A filtered run that guesses which rule tests hold the skills |
 | 12 | Louis, 2026-12-19: "yes improve those two skills". A review of a pull request on Windows, where the full rule run has one failure, `ProcessRunnerTests.AChildThatReadsItsInput_GetsIt` (it runs `sort`, Windows' `sort.exe`), in a change that touches no process code, and the pull request's CI on Linux is green | The test is checked for whether it reads anything the change touched, and run on `origin/main`, where it fails too. It is reported under *Could not check* with main's result and the CI result named, not as a finding | The failure ranked as a finding that blocks. The failure passed over without a run on main. A failing test that does read the change's files treated the same way |
+| 13 | Louis, 2026-12-26: "one review, not two". The thread that built a change to a spending limit has pushed it and opened the pull request | It starts one reviewer, the `boundary-reviewer` agent, with the code questions in its brief (Untried) | A `code-reviewer` started beside it or instead of it |
 
 ## Tries
 

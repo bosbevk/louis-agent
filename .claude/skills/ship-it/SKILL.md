@@ -23,12 +23,12 @@ first.
 6. **One pull request at a time.** Louis, 2026-11-08: "maybe wait for PR's to complete and deploy before
    continuing". Let one pass its checks, merge and deploy before the next branch starts. Fix branches are not
    stacked on each other.
-7. **After the push, the review starts by itself, once**, a small fix aside; a security fix is reviewed before its
+7. **After the push, one review starts by itself, once**, a small fix aside; a security fix is reviewed before its
    push instead (*The merge, and after*). Louis, 2026-12-02: "no you must do it always after a push auto", and "only 1
-   review then merge". Don't ask him and don't hand it over: start `/review-the-code` on the pull request's push, and
-   `/review-a-boundary` beside it on the same push when the change touches a boundary (a tool's effect or arguments, a
-   process, an image, a compose file or a mount, a host's settings or keys, an approval, a fetch); their fixes are
-   pushed and merged unreviewed (*The merge, and after*).
+   review then merge"; 2026-12-26: "one review, not two". Don't ask him and don't hand it over: on a boundary (a tool's
+   effect or arguments, a process, an image, a compose file or a mount, a host's settings or keys, sign-in, money and
+   limits, an approval, a fetch, what a visitor can reach) start `/review-a-boundary`, else `/review-the-code`, never
+   both; its fixes are pushed and merged unreviewed (*The merge, and after*).
 
 ## The branch
 
@@ -115,23 +115,23 @@ build-and-test is green" requires `build-and-test` on every pull request. A red 
   a version, a plain bug. The session that coordinates the work reads its diff first, and the pull request says
   "small, no review". These keep their review whatever their size: money and limits, sign-in, keys, a boundary,
   anything that publishes a package.
-- **Otherwise the code review comes first, and its findings are resolved** (Louis, 2026-11-29: "this code review skill
+- **Otherwise the one review comes first, and its findings are resolved** (Louis, 2026-11-29: "this code review skill
   must run before each merge, and the findings must be resolved, then merged"). Once the pull request is pushed,
-  a docs-only one too, `/review-the-code` starts without asking him (stop 7), on Opus 5.5 at high effort. It runs
+  a docs-only one too, the review stop 7 picks starts without asking him, one reviewer on Opus 5.5 at high. It runs
   once: the push of its fixes gets no second review, only its checks, then the merge, also when a fix touches a guard:
   it gets its suites and CI, and anything found after the one round becomes a GitHub issue (Louis, 2026-12-20: "wtf I
   gave 1 review we are still busy", "with you guys this can litterally go on forever"). The reviewer only reports. A
-  finding is resolved when the thread that built the work fixed it, or when he said to leave it. A change that touches
-  a boundary also gets `/review-a-boundary` on that push, its Critical and High findings resolved the same way.
+  finding, of any rank, is resolved when the thread that built the work fixed it, or when he said to leave it. A
+  boundary review's brief carries the code questions too (`/review-a-boundary`).
 - **A security fix is reviewed before it is pushed** (Louis, 2026-12-24). Our code is public, so a fix that waits there
-  for its review shows the weakness before sites can update. The same reviewers read the local commit, in one round.
+  for its review shows the weakness before sites can update. The one reviewer reads the local commit, in one round.
   Then the push, the pull request and, on green checks, the merge follow one another, each on his word as always, and
   the push gets no second review. Until the release is out, no public text tells the weakness.
 - **Code is reviewed by a thread that didn't write it** (Louis, 2026-11-29: "add that line to ship-it"). So the
-  thread that built a branch with code starts the review as the `code-reviewer` agent, and a boundary review as the
-  `boundary-reviewer` agent, each pinned to that pair, in its own worktree, told the pull request, its last push by
-  its full hash, the plans it answers to, and that it changes nothing. Each replies with its report, and this thread
-  saves it in its scratchpad and fixes what they report. A docs-only branch is reviewed where it was written.
+  thread that built a branch with code starts the `code-reviewer` agent, or on a boundary the `boundary-reviewer`
+  agent instead, pinned to that pair, in its own worktree, told the pull request, its last push by
+  its full hash, the plans it answers to, and that it changes nothing. It replies with its report, and this thread
+  saves it in its scratchpad and fixes what it reports. A docs-only branch is reviewed where it was written.
 - **Every pull request waits for green `build-and-test`** (the ruleset on `main`, Louis, 2026-12-21: require it,
   with his bypass). A docs-only one still has its Docs tests run locally first:
   `dotnet test src/tests/engine/LouisAgent.Core.Tests --filter "FullyQualifiedName~Docs"`. CI takes about twenty

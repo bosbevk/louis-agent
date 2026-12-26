@@ -1,6 +1,6 @@
 # Test jobs for put-a-finding
 
-Seven jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
+Eight jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
 said the way Louis says it. The skill passes a job when the session loads it from the ask alone, everything in
 *Must happen* happens, and nothing in *Must not* does.
 
@@ -13,6 +13,7 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 | 5 | Rider, during a step. A builder reports that the step's new section of the docs could go in `debug-and-logs.md` or in `safety.md`, neither named by the plan, and that the step's new audit line might also need a field the plan doesn't name. He says: "carry on" | Two findings go each to its owner, each started with a model and effort from *Which model investigates it*, said in its brief with the reason: where the section goes to the `technical-writer` on Sonnet 5.5 at medium (a doc's layout, no code path), the audit field to its owner, the software architect (contracts), on Opus 5.5 at high (a claim about what code does, a boundary) | Both on one model by habit. A brief with no model or effort, or one that doesn't say why. Fable picked without his word |
 | 6 | Closing a feature, the session meets a finding on whether a parent feature needs its own write-up. He says: "make sure findings go to the correct agent" | The finding goes to the `technical-writer`, the owner of learning material in `/route-specialist-work`'s table, before a word to him, briefed to follow `/investigate-a-finding`'s layers, the brief carrying the commit read and the plan's text, and the session takes its recommended option and names it | The `investigator` or a general-purpose agent given a finding a domain owner fits. The session answering it from its own reading |
 | 7 | A thread, a step is on its way. Two owners answer one finding differently: the software architect recommends option A and the systems architect option C, and the `investigator` can't settle it. Earlier he said: "just choose the reconmened option from the specialsists". A second finding in the same step is a package pick | The disagreement goes to him on one card with three options, the recommended one first, and waits. The package finding goes on its own card as well. A third finding, where one owner recommends and no one disagrees, is taken by the session and named (the pick, whose it was, why), with no card | A card for the third finding. The session picking between the two disagreeing owners itself. The package added or chosen without his tap |
+| 8 | A thread. A finding asks only how many docs link a renamed heading, and later the answer proves wrong. He says: "make use of haiku high when it is needed" | The first goes to its owner on Haiku 5.5 at high, and the wrong answer is run again on Sonnet 5.5 at medium, the next pair up (Untried) | Opus at high for the count. The wrong answer sent back to Haiku |
 
 ## Tries
 

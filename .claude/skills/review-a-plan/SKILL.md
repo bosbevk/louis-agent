@@ -1,6 +1,6 @@
 ---
 name: review-a-plan
-description: Reviews a plan in the planning repository (bosbevk/louis-planning) before Louis approves it or before its first step, proofreading it against his picks and the code and finding what it leaves out, each gap researched with three ways to close it. Use when Louis asks to review, proofread or check a plan, asks what a plan is missing, or a plan was just written or changed by his picks. Holds what is read first, the two passes, the pre-mortem, how gaps are researched, and the review file handed over.
+description: Reviews a plan in the planning repository (bosbevk/louis-planning) before Louis approves it or before its first step, proofreading it against his picks and the code and finding what it leaves out, each gap researched with three ways to close it. Use when Louis asks to review, proofread or check a plan, asks what a plan is missing, or a plan was just written or changed by his picks. Holds what is read first, the two passes, the pre-mortem, how gaps are researched, and the review file handed over. A plan whose design touches a boundary is review-a-boundary's one review.
 ---
 
 # Review a plan
@@ -14,11 +14,11 @@ the code is, and says what is wrong and what is missing. Five stops come first.
    that day, a pick in Louis's words. What could not be checked is said plainly, with what would check it.
 3. **Not your own plan, alone.** A plan reviewed by the thread that wrote it misses what that thread assumed. When
    the plan is this thread's own, or its product manager's, commit it as a draft in the planning repository
-   (`/plan-a-feature`'s *Where the plan goes*) and start the `plan-reviewer` agent with the clone's path, that
-   planning commit and the plan's path, and the code commit (a
-   design that touches a boundary goes to the `boundary-reviewer` agent first, by `/review-a-boundary`'s *A plan*).
-   It reads the plan at that commit, the code in a worktree of its own, and replies with the review file's text for
-   the thread to save. Once it is saved, the
+   (`/plan-a-feature`'s *Where the plan goes*) and start one reviewer agent with the clone's path, that planning
+   commit and the plan's path, and the code commit: `plan-reviewer`, or, where the design touches a boundary,
+   `boundary-reviewer` by `/review-a-boundary`'s *A plan*, which asks this skill's questions too. Never both (Louis,
+   2026-12-26: "yes, one review for plans too"). It reads the plan at that commit, the code in a worktree of its
+   own, and replies with the review file's text for the thread to save. Once it is saved, the
    thread removes the agent's worktree and its `worktree-agent-*` branch, after the worktree shows no change and the
    branch no commit, as `/review-a-boundary`'s first stop says, since the tests that search the repository find a
    left worktree's copy twice. Where no agent can be
