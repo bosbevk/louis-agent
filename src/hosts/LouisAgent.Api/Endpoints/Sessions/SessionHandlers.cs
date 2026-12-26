@@ -196,14 +196,18 @@ internal sealed partial class SessionHandlers(AgentHostContext host, ApiLimits l
 
     /// <summary>
     /// Answers a message as a stream of events: 400 for an empty one, 409 while the session is still answering, 404 for
-    /// an unknown session, 503 for one that can't open now.
+    /// an unknown session, 503 for one that can't open now; a visitor's past the chat's messages is a 429, and one that
+    /// is too long a 413.
     /// </summary>
     public async Task<TurnAnswer> SendMessage(string id, SendMessageRequest request, AgentSessions sessions,
         OpenDoor door, HttpContext http)
     {
         // A chat this instance no longer holds is read back from the store and opened again.
-        var found = await sessions.GetAsync(id, SessionCaller.Of(http));
+        var caller = SessionCaller.Of(http);
+        var found = await sessions.GetAsync(id, caller);
         if (found.Session is not { } session) return SessionErrors.For(found, id);
+        // A visitor's limits come first, before anything of the message is read, kept or sent to a model.
+        if (VisitorLimits.RefusalFor(session, caller, request, door.Options) is { } overLimit) return overLimit;
         string prompt = TurnStream.BuildPrompt(request, limits);
         if (string.IsNullOrWhiteSpace(prompt)) return RefuseBadRequest(MessageText.Format(ApiUserText.EmptyMessage));
         if (request.CauseRefusal(limits, session.FromAVisitor) is { } badCause) return RefuseBadRequest(badCause);

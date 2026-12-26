@@ -257,7 +257,6 @@ src/hosts/LouisAgent.Api/Endpoints/Admin/Imports/ImportEndpoints.cs
 src/hosts/LouisAgent.Api/Endpoints/Admin/Overview/OverviewHandlers.cs
 src/hosts/LouisAgent.Api/Endpoints/Admin/Overview/OverviewReader.cs
 src/hosts/LouisAgent.Api/Endpoints/Admin/Prompts/PromptsHandlers.cs
-src/hosts/LouisAgent.Api/Endpoints/ApiErrorKind.cs
 src/hosts/LouisAgent.Api/Endpoints/Info/IdentitiesReplyFactory.cs
 src/hosts/LouisAgent.Api/Endpoints/Routing/RouteAccessExtensions.cs
 src/hosts/LouisAgent.Api/Endpoints/Routing/SessionHolding.cs

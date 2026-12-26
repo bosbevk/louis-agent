@@ -111,8 +111,8 @@ internal static class PageBlock
         return MessageText.Format(ApiModelText.PageLinks, leads);
     }
 
-    /// <summary>Each place as one "address words" line.</summary>
-    private static string Lines(IEnumerable<PageAreaRequest> places) =>
+    /// <summary>Each place as one "address words" line, which a visitor's message is measured by too.</summary>
+    internal static string Lines(IEnumerable<PageAreaRequest> places) =>
         string.Join("\n", places.Select(place => $"{place.Id} {place.Heading}".TrimEnd()));
 
     /// <summary>A count of characters as the model reads it: 6,000.</summary>

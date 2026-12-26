@@ -193,6 +193,13 @@ public enum ApiUserText
     [Holes(typeof(OpenDoorCapReachedHoles))]
     OpenDoorCapReached,
 
+    [Description("This chat has reached its {Limit} messages. Start a new chat to carry on.")]
+    [Holes(typeof(VisitorChatFullHoles))]
+    VisitorChatFull,
+
+    [Description("That message is too long for this chat. Send a shorter one.")]
+    VisitorMessageTooLong,
+
     [Description("'{Day}' isn't a day. Use yyyy-MM-dd, e.g. 2026-11-12, or leave it out for today.")]
     [Holes(typeof(UnknownDayHoles))]
     UnknownDay,

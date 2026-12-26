@@ -76,6 +76,22 @@ public class ApiSettingsTests
             Is.EqualTo((new[] { "louis-agent-guide" }, 20, true, (string?)null)));
     }
 
+    /// <summary>
+    /// A visitor's chat takes 50 messages of 24,000 characters where nothing is set, and what the host names otherwise.
+    /// </summary>
+    [Test]
+    public void TheDoor_NamesAVisitorsMessages_AndTheirLength()
+    {
+        var untouched = With().Door;
+        var named = With(("Door:MessagesPerChat", "12"), ("Door:MessageCharacters", "3000")).Door;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That((untouched.MessagesPerChat, untouched.MessageCharacters), Is.EqualTo((50, 24_000)));
+            Assert.That((named.MessagesPerChat, named.MessageCharacters), Is.EqualTo((12, 3_000)));
+        });
+    }
+
     /// <summary>The visitor's salt is read as set.</summary>
     [Test]
     public void TheDoor_ReadsTheVisitorsSalt() =>
@@ -100,11 +116,18 @@ public class ApiSettingsTests
 
     /// <summary>
     /// A value that can't be right stops the start, naming its key: a cap that isn't a whole number of 0 or more, a
-    /// choice given as a number or a word it hasn't, MongoDB with no address, a retention that isn't a positive
-    /// duration, a site address that isn't a whole https one.
+    /// limit on a visitor's messages that isn't one of 1 or more, a choice given as a number or a word it hasn't,
+    /// MongoDB with no address, a retention that isn't a positive duration, a site address that isn't a whole https
+    /// one.
     /// </summary>
     [TestCase("Door:SessionsPerDay", "lots", "SessionsPerDay")]
     [TestCase("Door:SessionsPerDay", "-1", "SessionsPerDay")]
+    [TestCase("Door:MessagesPerChat", "0", "MessagesPerChat")]
+    [TestCase("Door:MessagesPerChat", "-1", "MessagesPerChat")]
+    [TestCase("Door:MessagesPerChat", "lots", "Api:Door:MessagesPerChat")]
+    [TestCase("Door:MessageCharacters", "0", "MessageCharacters")]
+    [TestCase("Door:MessageCharacters", "-1", "MessageCharacters")]
+    [TestCase("Door:MessageCharacters", "lots", "Api:Door:MessageCharacters")]
     [TestCase("Auth", "1", "Api:Auth")]
     [TestCase("Auth", "7", "Api:Auth")]
     [TestCase("Sessions:Store", "1", "Sessions:Store")]

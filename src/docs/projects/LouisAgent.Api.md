@@ -617,7 +617,32 @@ those identities, a few times a day from one address, counted across them all. T
 identity the door let in and its own toolsets, and it's tagged `open-door` on the ledger. The calls on that session
 pass, and past the cap the answer is a 429.
 
-What is counted is an opening the route could read, so only one sent as JSON. A page on another site can make a
+A chat the door let in has two limits of its own, so one chat never goes on without end. It takes
+`Api:Door:MessagesPerChat` messages, 50 by default, and each may be `Api:Door:MessageCharacters` long, 24,000 by
+default. The message route asks both of them before it reads the message into a prompt, keeps a file or starts a turn
+(`VisitorLimits`), so a refused message costs nothing and counts for nothing. One past the count is a 429 of kind
+`rate_limit_error`: *"This chat has reached its 50 messages. Start a new chat to carry on."* One that is too long is a
+413 of kind `request_too_large`: *"That message is too long for this chat. Send a shorter one."* The chat takes a
+shorter one straight after.
+
+The count is the chat's own number of turns, which the store brings back, so a restart or another address doesn't begin
+it again. A message whose answer failed or was stopped is one of them, and so is one that only carries an answer on
+past a budget.
+
+The length is one sum over the whole message (`CountCharacters`): the words, the page the visitor is reading with its
+address, title, text, places and links, the page of each agent's window on their screen, and what is attached. A page's
+script cuts that page's text at 6,000 characters, which leaves most of the 24,000 for the visitor's own words.
+
+Whatever a message can carry many of counts as the prompt writes it, our own lines around it included, and the count
+asks the code that writes the prompt for it (`TurnPrompt.AttachmentsOf`, `PageBlock.Lines`). So an attached text counts
+as its whole block, cut at `Api:Limits:AttachmentCharacters`, a photo or a PDF as the one line that names it, and each of
+a page's places and links as its line. The bytes of a photo or a PDF have sizes of their own (part 11).
+
+Only a visitor is held to these: someone with no key and no sign-in, in a chat the door let in. The operator with the
+key, a signed-in person and an agent that asks with the key are not. Both numbers are whole ones of 1 or more, and
+anything else stops the host as it starts, naming the key, so neither can come to mean no limit.
+
+What is counted for the day is an opening the route could read, so only one sent as JSON. A page on another site can make a
 visitor's browser post plain text or a form here, but not JSON, which the browser asks this API's permission for first
 and doesn't get. So such a page can't use up a visitor's chats. An opening sent as JSON that is then refused, for a time
 zone nobody knows for example, still counts, which keeps a flood of failed ones under the same cap.
@@ -761,6 +786,7 @@ written in the sessions API's snake case.
 | `Endpoints/Sessions/ApprovalHandlers.cs` | `GET /v1/sessions/{id}/approvals` (where each request stands, read under the turn lock), `POST /v1/sessions/{id}/approvals/{requestId}/answer` (records one answer, a JSON receipt, runs nothing), `POST /v1/sessions/{id}/approvals/continue` (the turn the answers send, as SSE, refused while a request waits) and `POST /v1/sessions/{id}/skills/{name}/decide` (a decision about a skill the agent made); each finds the chat for its caller, and a visitor's own chat gets a 403 from each |
 | `Endpoints/Sessions/SessionErrors.cs` | What the sessions' routes answer when they have no session to work on: the 404 for one that isn't there for this caller, the 503 with the reason for one that can't be opened right now, and the 400 for a new one this host can't open, with the warning when a visitor isn't told why |
 | `Sessions/Requests/TurnInput.cs` | What opens a turn: the person's words, or their kept answers, and the engine's stream for it |
+| `Sessions/Requests/VisitorLimits.cs`, `SendMessageRequestReading.cs` | A visitor's chat held to the door's limits before a message goes any further, its 429 and its 413 (part 16), and how long a message is |
 | `Endpoints/ApiErrors.cs` | The one error body every endpoint returns |
 | `Site/` | A site's pages as HTML (F121): `SitePages.MapLouisAgentSite`, the one call; `SiteRoutes`, the page an address names, among the site's pages and those its areas bring through `SitePageAssemblies` (F164.1) (an address under `/admin` names none: a site's own admin page is never rendered for a search engine or listed for the guide, F142; nor does a page with `[Authorize]`, F164.1); `SitePageHandler`, the endpoint with the rendered pages it keeps; `PageShell`, the page put into `index.html`; `Cards/`, a page's own share card found by where its file is (`PageCards`, `PageCard`, F169.6); `Rendering/`, the page rendered with `HtmlRenderer` and a `HeadOutlet` (`PagePrerenderer`, `PrerenderRoot`, `RenderedPage`, and the stand-ins for navigation and scripts); `Files/`, the site's own files a drawn page reads from the web root (`WebRootFiles`, the server's `ISiteFiles`); `Places/` (F127.7, ADR 0121), every section, card and piece of the site's pages, read from those renders (`SitePlaces`, rendered once when first asked; `PlaceReader` and `HtmlTag`, plain string reading; `PlaceSearch`, word matching), which `MapLouisAgentSite` hands the engines' context for the site pack's `FindPlace`, and `SitePlaceSearch`, the open route a visitor's search asks (F164.2); `MarkupText`, the words of some markup both readers ask; `Reading/` (F126.3.3), a page as a message carries it (`PageReader`, `PageLinks`, `VisibleMarkup`, `ReadPages`, and `SitePageRoute`, the open route an eval's run asks) |
 | `Endpoints/Workspace/WorkspaceEndpoints.cs` | `GET /v1/workspace/entries`, `GET /v1/workspace/file` (text within the host's `Api:Limits:WorkspaceFileBytes`, 1 MB by default; secret files listed but not readable) |
@@ -769,7 +795,7 @@ written in the sessions API's snake case.
 | `Endpoints/Git/Branches/GitBranchesEndpoints.cs` | `GET /v1/git/branches`, `GET` and `DELETE /v1/git/branches/{name}`, `POST /v1/git/merge` |
 | `Endpoints/Git/GitRunner.cs`, `Output/` | The git runner, built by each git endpoint with the API's limits: as the engine's `ChildAccount` with the cleaned environment, every read through `ReadAsync` (`GitReads`), no shell, stopped after `Api:Limits:GitTimeout` (30 seconds by default), a diff with secret files' content dropped and cut at `Api:Limits:DiffCharacters` (500,000 by default); git's output parsed (`GitOutputParser` and its records) |
 | `Endpoints/Routing/` | `ApiMap` (the services and every route, the `/v1` group, the JSON 404, and `MapHostGroup`, the same group handed to a host for routes of its own through `MapLouisAgentHostGroup`, F142), `RouteAccess` and `WithAccess` (who may call a route), `AgentKeyGate` (the key check) |
-| `Endpoints/Routing/OpenDoor.cs`, `SessionHolding.cs`, `Visitors/VisitorAddress.cs`, `Config/OpenDoorOptions.cs` | The open door (part 16): who it lets in without a key, counted per address per day, what it learns of a session it didn't let in, and its two settings |
+| `Endpoints/Routing/OpenDoor.cs`, `SessionHolding.cs`, `Visitors/VisitorAddress.cs`, `Config/OpenDoorOptions.cs` | The open door (part 16): who it lets in without a key, counted per address per day, what it learns of a session it didn't let in, and its settings |
 | `Endpoints/Answers/CreatedJson.cs` | A `201` with its `Location` and its JSON body |
 | `Endpoints/*/…Handlers.cs` | Each route's named handler beside its `…Endpoints.cs` (sessions, info, admin) |
 | `Messages/` | The API's own texts as enums (ADR 0009): errors, log lines, what the model reads (`ApiModelText`), what the user reads (`ApiUserText`, with the git tabs' answers in `ApiGitText` and approvals' in `ApiApprovalText`), and their holes |

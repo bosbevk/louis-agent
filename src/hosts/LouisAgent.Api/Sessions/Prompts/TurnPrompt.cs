@@ -15,6 +15,9 @@ namespace LouisAgent.Api.Sessions.Prompts;
 /// </summary>
 public static class TurnPrompt
 {
+    /// <summary>What stands between two parts of the prompt.</summary>
+    internal const string BlankLine = "\n\n";
+
     /// <summary>
     /// The prompt for <paramref name="request"/>: its parts, a blank line between them, each cut at the host's
     /// <paramref name="limits"/>.
@@ -24,10 +27,16 @@ public static class TurnPrompt
         var parts = new List<string>();
         if (request.CarryOn) parts.Add(MessageText.Format(ApiModelText.CarryOn));
         if (!string.IsNullOrWhiteSpace(request.Message)) parts.Add(request.Message);
-        parts.AddRange((request.Attachments ?? []).Select(attachment => AttachmentOf(attachment, limits)));
+        parts.AddRange(AttachmentsOf(request, limits));
         if (request.Page is { } page && PageBlock.Of(page, limits) is { Length: > 0 } block) parts.Add(block);
-        return string.Join("\n\n", parts);
+        return string.Join(BlankLine, parts);
     }
+
+    /// <summary>
+    /// Each of the message's attachments as its part of the prompt, which a visitor's message is measured by too.
+    /// </summary>
+    internal static IEnumerable<string> AttachmentsOf(SendMessageRequest request, ApiLimits limits) =>
+        (request.Attachments ?? []).Select(attachment => AttachmentOf(attachment, limits));
 
     /// <summary>
     /// One attached file as a fenced block, cut at the host's length as the session keeps it, with a note when it was;

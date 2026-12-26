@@ -196,6 +196,9 @@ internal sealed class AgentSession(
     /// <summary>A lookup agent's one tool (at depth 2); null for every other session, which has toolsets.</summary>
     public string? Tool { get; } = tool;
 
+    /// <summary>The API's limits, which this chat keeps to.</summary>
+    public ApiLimits Limits { get; } = limits;
+
     /// <summary>The text attachments kept, by name, whatever the case of its letters.</summary>
     private readonly ConcurrentDictionary<string, string> _attachments = new(StringComparer.OrdinalIgnoreCase);
 
@@ -239,7 +242,7 @@ internal sealed class AgentSession(
     /// replaces it.
     /// </summary>
     public void Remember(string name, string? content) =>
-        _attachments[name] = AttachmentCut.Of(content ?? string.Empty, limits).Kept;
+        _attachments[name] = AttachmentCut.Of(content ?? string.Empty, Limits).Kept;
 
     /// <summary>The chat itself: everything said in it, the system prompt first.</summary>
     public Conversation Conversation { get; private set; } = engine.StartConversation();
