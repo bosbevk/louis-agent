@@ -50,6 +50,14 @@
     "Detail": "The helpers that build this project are now started on a lighter or a stronger AI model by how hard the job is. The most expensive one still waits for a yes."
   },
   {
+    "Id": "FX445",
+    "Name": "FX445 · The trust page is right about kept chats",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-26",
+    "Detail": "One line on the trust page still said that chats aren't kept. It now says what happens: a chat is deleted 30 days after its last message."
+  },
+  {
     "Id": "FX444",
     "Name": "FX444 · Commands are for your own chat",
     "Status": "Done",

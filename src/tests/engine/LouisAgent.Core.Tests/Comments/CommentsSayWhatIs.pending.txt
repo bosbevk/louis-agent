@@ -341,7 +341,6 @@ src/site/LouisAgent.Site/Content/Privacy/PrivacyWords.cs
 src/site/LouisAgent.Site/Content/SiteFacts.cs
 src/site/LouisAgent.Site/Content/Trust/DataHandlers.cs
 src/site/LouisAgent.Site/Content/Trust/TrustFact.cs
-src/site/LouisAgent.Site/Content/Trust/TrustFacts.cs
 src/site/LouisAgent.Site/Content/WorkWithUs/PaymentShare.cs
 src/site/LouisAgent.Site/Content/WorkWithUs/WorkTile.cs
 src/site/LouisAgent.Site/Content/WorkWithUs/WorkWithUsWords.cs
@@ -588,7 +587,6 @@ src/tests/site/LouisAgent.Site.Tests/Components/Guide/GuideKnowsTheSiteTests.cs
 src/tests/site/LouisAgent.Site.Tests/Components/Landing/LandingStoryTests.cs
 src/tests/site/LouisAgent.Site.Tests/Components/Showroom/Windows/WindowWordsTests.cs
 src/tests/site/LouisAgent.Site.Tests/Content/CvContentTests.cs
-src/tests/site/LouisAgent.Site.Tests/Content/Privacy/PrivacyWordsTests.cs
 src/tests/site/LouisAgent.Site.Tests/Deploy/BicepFileTests.cs
 src/tests/site/LouisAgent.Site.Tests/Deploy/DeployWorkflowTests.cs
 src/tests/site/LouisAgent.Site.Tests/Guide/GuideFocusesTests.cs
