@@ -92,11 +92,12 @@ public class BudgetsPageTests
     }
 
     /// <summary>
-    /// Requests nobody priced are said to be left out of the budgets (FX270), so a budget that reads low isn't taken
-    /// for the whole spending; a month with none says nothing.
+    /// Requests without a known cost are said to be left out of the amounts, with what each kind does to a budget: a
+    /// stopped or failed answer can stop a chat early, and a model with no price counts for nothing. A month with none
+    /// says nothing.
     /// </summary>
     [Test]
-    public void UnpricedRequests_AreSaidToBeLeftOutOfTheBudgets()
+    public void UnpricedRequests_AreSaidToBeLeftOut_WithWhatTheyDoToABudget()
     {
         using var unpricedContext = new BunitContext();
         using var pricedContext = new BunitContext();
@@ -105,7 +106,10 @@ public class BudgetsPageTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(withUnpriced.Find(".well").TextContent, Does.Contain("leave these out"));
+            string said = withUnpriced.Find(".well").TextContent;
+            Assert.That(said, Does.Contain("The amounts above leave these out."));
+            Assert.That(said, Does.Contain("a budget can stop a chat while its known spending is under the limit"));
+            Assert.That(said, Does.Contain("A model with no price counts for nothing"));
             Assert.That(allPriced.FindAll(".well"), Is.Empty);
         });
     }
