@@ -4,6 +4,7 @@ using System.Runtime.CompilerServices;
 using System.Text.Json;
 using LouisAgent.Api.Contracts;
 using LouisAgent.Api.Contracts.Info;
+using LouisAgent.Choices;
 using LouisAgent.SessionStream.Wire.Replies;
 using LouisAgent.SessionStream;
 using LouisAgent.SessionStream.Wire.Requests;
@@ -237,16 +238,18 @@ public sealed class AgentApi(HttpClient http, ChatSettings settings)
         using (response)
         {
             // A reply that isn't the API's error, such as a proxy's page, has only its status text to show.
-            string? apisWords = await ReadErrorMessageAsync(response, cancellationToken);
-            string message = apisWords ?? response.ReasonPhrase ?? response.StatusCode.ToString();
-            throw new AgentApiException(response.StatusCode, message) { IsTheApisOwn = apisWords is not null };
+            var error = await ReadErrorAsync(response, cancellationToken);
+            string message = error?.Message ?? response.ReasonPhrase ?? response.StatusCode.ToString();
+            // A type that is none of the API's, as a gateway may send in the same shape, leaves the kind unsaid.
+            SettingChoice.TryParse(error?.Type, out ApiErrorKind? kind);
+            throw new AgentApiException(response.StatusCode, message) { Kind = kind };
         }
     }
 
     /// <summary>
-    /// The words the API sent with its error; none when the reply isn't the API's error.
+    /// The error the reply holds, its type and its words; none when the reply isn't in the API's error shape.
     /// </summary>
-    private static async Task<string?> ReadErrorMessageAsync(HttpResponseMessage response,
+    private static async Task<ApiErrorDetail?> ReadErrorAsync(HttpResponseMessage response,
         CancellationToken cancellationToken)
     {
         // A proxy's page or an empty body isn't the API's error shape, and a body that breaks off can't be read. A
@@ -255,7 +258,7 @@ public sealed class AgentApi(HttpClient http, ChatSettings settings)
         {
             var error = await response.Content.ReadFromJsonAsync<ApiError>(JsonSerializerOptions.Web,
                 cancellationToken);
-            return error?.Error?.Message;
+            return error?.Error;
         }
         catch (Exception unreadable) when (unreadable is JsonException or NotSupportedException or IOException
                                                or HttpRequestException)

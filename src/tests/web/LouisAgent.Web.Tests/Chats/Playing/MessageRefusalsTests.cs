@@ -1,4 +1,5 @@
 using System.Net;
+using LouisAgent.Api.Contracts;
 using LouisAgent.Web.Api;
 using LouisAgent.Web.Chats.Playing;
 using LouisAgent.Web.Storage;
@@ -38,7 +39,7 @@ public class MessageRefusalsTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(refused.IsTheApisOwn, Is.True);
+            Assert.That(refused.Kind, Is.EqualTo(ApiErrorKind.RateLimit));
             Assert.That(MessageRefusals.Of(refused), Is.EqualTo(MessageRefusal.ChatIsFull));
         });
     }
@@ -51,8 +52,22 @@ public class MessageRefusalsTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(refused.IsTheApisOwn, Is.False);
+            Assert.That(refused.Kind, Is.Null);
             Assert.That(MessageRefusals.Of(refused), Is.Null);
+        });
+    }
+
+    /// <summary>A gateway may send errors in the API's shape; without the API's type its 429 is no refusal.</summary>
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task AGateways429_InTheApisShape_IsNoRefusal(bool withItsOwnType)
+    {
+        var refused = await SendAsync(VisitorRefusals.FromAGateway(withItsOwnType));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(MessageRefusals.Of(refused), Is.Null);
+            Assert.That(refused.Message, Is.EqualTo("Slow down."));
         });
     }
 

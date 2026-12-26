@@ -267,11 +267,11 @@ among them, are `BudgetApi`, a client of that one area over `AgentApi`.
 **A full chat offers a new one.** A visitor's chat takes a set number of messages, each of a set length, and the API
 refuses one past either. The turn then keeps why (`Turn.Refusal`), which `MessageRefusals` reads from the reply, and
 the runner puts the words and the files back in the box, before anything the visitor wrote since, so nothing typed is
-lost. A 429 on a message, in the API's own words, means the chat has had its messages. The day's cap is a 429 too, but
+lost. A 429 on a message, of the API's own kind (`ApiErrorKind.RateLimit`), means the chat has had its messages. The day's cap is a 429 too, but
 it only ever answers the opening of a chat, where there is no turn to keep it, so it shows as a notice and never gets
 the button. The guide's bar shows that notice over its box, as the corner's panel does, and stays open until the
-visitor puts it away or sends again. A 429 from a proxy in front of the API isn't in the API's words, so it stays an
-error like any other.
+visitor puts it away or sends again. A 429 from a proxy or a gateway in front of the API doesn't name that
+kind, so it stays an error like any other.
 
 For a full chat, `TurnView` shows the API's words with a Start a new chat button. The control is `FullChatNotice`. It
 draws the button only where the chat's owner says what it does (`StartNew`), so a recording shows the words alone. On a

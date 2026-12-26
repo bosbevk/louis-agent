@@ -1,6 +1,6 @@
 using System.Net;
 using System.Text.Json;
-using LouisAgent.Api.Endpoints;
+using LouisAgent.Api.Contracts;
 using LouisAgent.Choices;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.TestHost;

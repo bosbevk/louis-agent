@@ -14,11 +14,17 @@ namespace LouisAgent.Web.Tests.Chats.Playing;
 /// </summary>
 public class StartNewChatTests
 {
+    /// <summary>Where the store keeps the chats.</summary>
+    private const string ChatsKey = "louis-agent.chats";
+
     /// <summary>A browser's storage that keeps what is written, so a second runner reads it as a reload does.</summary>
     private sealed class KeptStorage : IJSRuntime
     {
         /// <summary>What is kept, by its key: the stored chats, until a runner saves its own.</summary>
-        private readonly Dictionary<string, object?> _kept = new() { ["louis-agent.chats"] = StoredChats };
+        private readonly Dictionary<string, object?> _kept = new() { [ChatsKey] = StoredChats };
+
+        /// <summary>The chats as they are kept now.</summary>
+        public string Chats => (string)_kept[ChatsKey]!;
 
         /// <summary>A write is kept, and a read answers what was.</summary>
         public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args) =>
@@ -120,6 +126,24 @@ public class StartNewChatTests
             Assert.That(refused?.Refusal, Is.EqualTo(MessageRefusal.ChatIsFull));
             Assert.That(refused?.UserText, Is.EqualTo("And breakfast?"));
             Assert.That(refused?.Error, Is.EqualTo(VisitorRefusals.ChatIsFullWords));
+        });
+    }
+
+    /// <summary>
+    /// Why a message was refused is kept by its name and read back the same, so a kept chat never depends on the order
+    /// of the reasons in the code.
+    /// </summary>
+    [Test]
+    public async Task WhyItWasRefused_IsKeptByItsName()
+    {
+        await LoadAndBeRefusedAsync();
+
+        var reloaded = await LoadAsync();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(_browser.Chats, Does.Contain("\"refusal\":\"chat-is-full\""));
+            Assert.That(reloaded.Chat?.Refused?.Refusal, Is.EqualTo(MessageRefusal.ChatIsFull));
         });
     }
 

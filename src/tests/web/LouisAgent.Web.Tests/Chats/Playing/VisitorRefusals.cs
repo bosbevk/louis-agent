@@ -36,6 +36,14 @@ internal static class VisitorRefusals
         Content = new StringContent("<html>slow down</html>", Encoding.UTF8, "text/html")
     };
 
+    /// <summary>
+    /// A 429 from a gateway that sends its errors in the API's shape, with a type of its own, or with none.
+    /// </summary>
+    public static HttpResponseMessage FromAGateway(bool withItsOwnType) => Refusal(HttpStatusCode.TooManyRequests,
+        withItsOwnType
+            ? """{"type":"error","error":{"type":"quota_exceeded","message":"Slow down."}}"""
+            : """{"type":"error","error":{"message":"Slow down."}}""");
+
     /// <summary>The one shape and kind both limits' 429s have, so only their words differ.</summary>
     private static HttpResponseMessage LimitReached(string words) => Refusal(HttpStatusCode.TooManyRequests,
         $$$"""{"type":"error","error":{"type":"rate_limit_error","message":"{{{words}}}"}}""");

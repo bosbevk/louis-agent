@@ -1,4 +1,5 @@
 using System.Net;
+using LouisAgent.Api.Contracts;
 
 namespace LouisAgent.Web.Api;
 
@@ -9,7 +10,8 @@ public sealed class AgentApiException(HttpStatusCode status, string message) : E
     public HttpStatusCode Status { get; } = status;
 
     /// <summary>
-    /// Whether the API itself said no, in its own words, and not something in front of it, such as a proxy.
+    /// The kind of error the API said it is; none when the reply named none of the API's kinds, as one from something
+    /// in front of it, such as a proxy or a gateway.
     /// </summary>
-    public bool IsTheApisOwn { get; init; }
+    public ApiErrorKind? Kind { get; init; }
 }

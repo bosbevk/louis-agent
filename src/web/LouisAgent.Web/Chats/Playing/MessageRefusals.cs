@@ -1,4 +1,5 @@
 using System.Net;
+using LouisAgent.Api.Contracts;
 using LouisAgent.Web.Api;
 
 namespace LouisAgent.Web.Chats.Playing;
@@ -14,7 +15,8 @@ public static class MessageRefusals
     /// </summary>
     public static MessageRefusal? Of(Exception failure) => failure switch
     {
-        AgentApiException { Status: HttpStatusCode.TooManyRequests, IsTheApisOwn: true } => MessageRefusal.ChatIsFull,
+        AgentApiException { Status: HttpStatusCode.TooManyRequests, Kind: ApiErrorKind.RateLimit } =>
+            MessageRefusal.ChatIsFull,
         AgentApiException { Status: HttpStatusCode.RequestEntityTooLarge } => MessageRefusal.TooLong,
         _ => null
     };
