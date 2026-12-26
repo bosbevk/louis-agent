@@ -6,7 +6,7 @@
       { "cards": [
         { "id": "policy", "icon": "code", "title": "The host's policy", "code": "IApprovalPolicy.Decide",
           "look": "highlight",
-          "text": "Run, ask or refuse, for each tool by its effect and the turn's identity. Core enforces the result." }
+          "text": "Run, ask, ask every time or refuse, for each tool by its effect and the turn's identity. Core enforces the result." }
       ] },
       { "cards": [
         { "id": "binding", "icon": "checks", "title": "Bound to its call",

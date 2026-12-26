@@ -90,16 +90,18 @@ Anything else is other.
 
 A call the host's approval policy asks about first doesn't run when the model makes it. The turn ends waiting on it,
 and `TurnRelay` puts each such call to Rider through the protocol's own `session/request_permission`, which is the one
-request the server sends Rider rather than answers. Rider shows the call with three choices: allow once, allow this
-call in this chat, or reject. The second is the engine's approval for this chat: the same tool with exactly the same
-arguments runs unasked for the rest of the chat. Each answer is kept on the chat as the API's answer route keeps it,
-and once every call has one, the turn they send is relayed like any other, the allowed calls run and the rejected
-ones told to the model. `PermissionAsk` reads Rider's reply carefully: a cancelled request, an error, or a choice it
-never offered is a rejection, so nothing runs on an answer the server doesn't understand.
+request the server sends Rider rather than answers. Rider shows the call with the choices the server sends it. For
+most questions there are three: allow once, allow this call in this chat, or reject. The second is the engine's
+approval for this chat: the same tool with exactly the same arguments runs unasked for the rest of the chat.
 
 Your host can also have a call asked about every time, for a tool where one yes must never cover the next call. The
 engine marks such a question, and Rider is then given two choices, allow once or reject. Should a reply name the allow
 for this chat all the same, it is a rejection like any other choice that wasn't offered.
+
+Each answer is kept on the chat as the API's answer route keeps it, and once every call has one, the turn they send is
+relayed like any other: the allowed calls run and the rejected ones are told to the model. `PermissionAsk` reads
+Rider's reply carefully. A cancelled request, an error, or a choice it never offered is a rejection, so nothing runs
+on an answer the server doesn't understand.
 
 One thing the server can't see. The protocol lets a client
 [allow or reject a request by its user's own settings](https://agentclientprotocol.com/protocol/tool-calls), so Rider

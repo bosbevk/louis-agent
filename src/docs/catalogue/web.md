@@ -27,7 +27,7 @@ the look follow, and last the areas a site opts into. A path is under `src/web/`
 | --- | --- | --- |
 | The shared chat | A chat that opens a session, sends messages and draws the answer as it streams: its words, its thinking and each tool call | `LouisAgent.Web/Chats/`, `Api/` |
 | Markdown made safe | One Markdig pipeline: raw HTML shown as text, links only `http(s)` and `mailto`, images only from known hosts or a tool's own image, so a model can't send the chat's data elsewhere | `LouisAgent.Web/Text/` |
-| Approvals in the chat | A call waiting on the person is a card to approve, for this chat or once, or refuse | `LouisAgent.Web/Controls/Turns/Approvals/ApprovalCard.razor`, `Chats/Approvals/` |
+| Approvals in the chat | A call waiting on the person is a card to approve, once or for this chat, or refuse. A call asked about every time has no button for this chat, after a reload too | `LouisAgent.Web/Controls/Turns/Approvals/ApprovalCard.razor`, `Chats/Approvals/` |
 | A skill's draft | The draft the agent made, shown whole, with its approve and reject bound to its hash | `LouisAgent.Web/Controls/Turns/Approvals/SkillCard.razor` |
 | Answers with more than words | The Site pack's `ShowCard` and `Offer` are drawn as a card and as buttons, a choice sent as the visitor's message; the answer an `Offer` or an `AskFor` carries is drawn as the answer's words | `LouisAgent.Web/Chats/` |
 | A subagent's work | What an asked agent did, folded under the call; or shown in a window on the page, where the visitor carries on with that agent | `LouisAgent.Web/Chats/`, `Components/` |

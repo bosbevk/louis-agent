@@ -114,18 +114,26 @@ for.
 ## 6. Decide what may run
 
 With no policy of your own, a trusted read runs and every other tool waits for a person's yes. That is right for a chat
-with someone in it. Work that nobody watches needs a policy that answers run or refuse and never ask, because an ask
-ends the turn and waits.
+with someone in it. Work that nobody watches needs a policy that answers run or refuse and never asks, because a
+question ends the turn and waits.
 
 Write one `IApprovalPolicy` and hand it to the host with `.Approvals(…)`. Make the tool's name with the same function
 the catalogue uses, so the two can't be spelled differently:
 
 ```csharp
-public ToolApproval Decide(ToolEffect effect, string tool, TurnIdentity? identity) =>
-    tool == ServerToolName.Of("gate", "turn") && identity?.Name == "watchman"
-        ? ToolApproval.Run
-        : AskBeforeDestructive.Instance.Decide(effect, tool, identity);
+public ToolApproval Decide(ToolEffect effect, string tool, TurnIdentity? identity)
+{
+    if (tool != ServerToolName.Of("gate", "turn"))
+        return AskBeforeDestructive.Instance.Decide(effect, tool, identity);
+
+    return identity?.Name == "watchman" ? ToolApproval.Run : ToolApproval.AskEachTime;
+}
 ```
+
+Here `gate_turn` runs unasked for the watchman, and everyone else is asked every time. A policy has four answers:
+`Run`, `Ask`, `AskEachTime` and `Refuse`. With `Ask`, a person can say yes for this chat, and the same call with the
+same arguments then runs again unasked. With `AskEachTime` they get only yes this once, or no. Use it for a tool where
+one yes must never cover the next call. A visitor is refused under either kind of ask.
 
 Take care with a policy that runs whatever it doesn't name. It runs a server's tools too.
 
@@ -326,7 +334,7 @@ A read asks the server to change nothing, so its endings are told a little diffe
 
 - [ ] `GET /v1/toolsets` shows the server as available, with no reason beside it.
 - [ ] The tools have the names you expect, and a read runs.
-- [ ] A tool that acts is asked about, run or refused as your policy says.
+- [ ] A tool that acts is run, asked about, asked about every time or refused as your policy says.
 - [ ] With the server switched off, a chat still opens, and the log has one warning and no address.
 - [ ] `McpServers:Limits:CallTimeout` is shorter than your own limit for a turn, or yours ends the call first.
 - [ ] A health check allows for the start: a dark server holds it for up to `ListTimeout`, 10 seconds by default.

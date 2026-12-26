@@ -6,15 +6,15 @@
     "Kind": "Feature",
     "Phase": "Now",
     "Children": 2,
-    "Detail": "Before an agent does something that can't be undone, it stops and asks you. That question is getting two things. First, a program can have it asked every time. After that, a question is meant to run out, so a late yes does nothing."
+    "Detail": "Before an agent does something that can't be undone, it stops and asks you. That question is getting two things. Asking every time is in: a program can choose actions where one yes never covers the next. What is left is F206.2, where a question runs out, so a late yes does nothing."
   },
   {
     "Id": "F206.1",
     "Name": "F206.1 · Ask me every time",
-    "Status": "In progress",
+    "Status": "Done",
     "Kind": "Feature",
-    "Phase": "Now",
-    "Detail": "Today you can answer an agent's question with yes, no, or yes for this whole chat. For something like turning a camera or speaking out loud, that last one is a yes too many. Soon a program can choose which actions are asked about every single time, and then a yes counts once."
+    "Completed": "2026-12-26",
+    "Detail": "A program can choose which of an agent's actions are asked about every single time, such as turning a camera or speaking out loud. For those you can say yes this once, or no, but not yes for the whole chat. The terminal, the web chat and Rider each offer just those two answers."
   },
   {
     "Id": "F208",

@@ -681,7 +681,8 @@ Doesn't need your yes:
 A third heading holds the tools that never run here, since the program refuses them. The headings are your program's
 own rule. What stands between backticks is the tool's, and with a tool of someone else's server it's that server's claim
 about it. When the agent asks for several calls at once and one needs your yes, you are asked about all of them. A call
-you allowed for this chat isn't asked about again when it comes with the same arguments.
+you allowed for this chat isn't asked about again when it comes with the same arguments, unless your program's rule
+asks about it every time.
 
 A server of tools can have something to say too, and it stands under the list, a blank line above it. `Note:` opens what
 you may want to know, such as a server that has stopped answering, with the time since when. `Off now:` says that a

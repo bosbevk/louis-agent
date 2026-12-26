@@ -4,9 +4,10 @@
 rules") · **Amended:** 2026-12-02 (F41.3.2, the draft's decision bound to its content, approved with its plan) ·
 **Amended:** 2026-12-02 (FX305, a chat answers only to who opened it, Louis's pick "amend ADR 0138") ·
 **Amended:** 2026-12-23 (CL72, how text reaches a terminal, the line approved by Louis) ·
+**Amended:** 2026-12-23 (F206.1, a policy may ask every time, the line approved by Louis with its plan) ·
 **Amended:** 2026-12-24 (FX444, a typed command only in the operator's own chat, accepted by Louis, "yes to all")
 
-![0138 at a glance: the host's policy decides run, ask or refuse; an answer binds to its call and records without running; a visitor approves nothing; every host answers through the same engine operations; a draft is decided by the version the person read; a chat answers only to who opened it](diagrams/0138-a-call-waits-for-a-person-bound-to-its-answer.svg)
+![0138 at a glance: the host's policy decides run, ask, ask every time or refuse; an answer binds to its call and records without running; a visitor approves nothing; every host answers through the same engine operations; a draft is decided by the version the person read; a chat answers only to who opened it](diagrams/0138-a-call-waits-for-a-person-bound-to-its-answer.svg)
 
 ## Context
 
@@ -32,7 +33,7 @@ supplies a policy, and core enforces its result.
 
 - **The host's policy decides, and core enforces it.** Each turn, the engine asks the host's `IApprovalPolicy` about
   every tool, by the tool's declared effect (`ToolEffect`), its name and the turn's identity, and the policy answers
-  run, ask or refuse. A host names its policy on the builder, `Approvals(…)`. One that names none gets
+  run, ask, ask every time or refuse. A host names its policy on the builder, `Approvals(…)`. One that names none gets
   `AskBeforeDestructive`: anything that only reads, or changes without destroying, runs, and anything destructive, an
   undeclared tool among them, is asked about. A refused tool stays in the chat's list and answers each call with a
   refusal the model reads.
@@ -53,6 +54,8 @@ supplies a policy, and core enforces its result.
   like any other. It counts only once its set goes on, and the history holds it, marked on the answer, so a set the
   person cancels leaves nothing standing and a chat brought back after a restart still remembers it; a set left half
   answered is asked again.
+- **A policy may ask every time.** Such a call takes only "this once" or "no". The engine refuses "for this chat"
+  from any host, and never answers the call from an earlier yes.
 - **A visitor approves nothing.** The host marks a visitor's turn on its `TurnIdentity` once, from how the session was
   opened, never from a name, a demonstration flag or the screen, and a session another agent opens under it carries
   the mark. In such a turn core turns any ask into a refusal, whatever the policy, so no question waits for someone
