@@ -1,3 +1,4 @@
+using LouisAgent.Cli.Messages.Holes;
 using LouisAgent.Cli.Screens.Rich;
 using LouisAgent.Cli.Screens.Rich.Typing;
 using LouisAgent.Cli.Tests.Terminal;
@@ -17,6 +18,9 @@ public class QuestionBoxTests
 
     /// <summary>What the answer line ends with, after the tool's name.</summary>
     private const string Answers = "? [y] yes, [a] yes for this chat, [n] no: ";
+
+    /// <summary>What it ends with where the call is asked about every time.</summary>
+    private const string YesOrNo = "? [y] yes, [n] no: ";
 
     /// <summary>Values a box could lose a piece of, or be drawn crooked around.</summary>
     private static readonly Dictionary<string, string> Values = new()
@@ -51,6 +55,29 @@ public class QuestionBoxTests
             Assert.That(inside, Is.All.StartsWith("│ ").And.All.EndsWith(" │"));
             Assert.That(ReadBack(inside), Is.EqualTo($"Run Say text=\"{Values[value]}\"?"));
             Assert.That(string.Concat(rows[(bottom + 1)..]), Is.EqualTo($"  Say{Answers}"));
+        });
+    }
+
+    /// <summary>A call asked about every time stands in the same box, over a line that offers a yes or a no.</summary>
+    [Test]
+    public void ACallAskedEachTime_IsOfferedNoYesForTheChat([Values(20, 40, 80)] int width)
+    {
+        string[] rows = AskEachTime("Pay", width);
+
+        int bottom = Array.FindIndex(rows, row => row.StartsWith('╰'));
+        Assert.That(string.Concat(rows[(bottom + 1)..]), Is.EqualTo($"  Pay{YesOrNo}"));
+    }
+
+    /// <summary>Its shorter answer line leaves a long name more room, and still fits the window.</summary>
+    [Test]
+    public void ALongName_AskedEachTime_IsCutToFitItsShorterLine()
+    {
+        string[] rows = AskEachTime($"{new string('a', 100)}_end", 80);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(rows[^1], Is.EqualTo($"  {new string('a', 55)}...{YesOrNo}"));
+            Assert.That(FakeTerminal.CountCells(rows[^1]), Is.EqualTo(79));
         });
     }
 
@@ -167,12 +194,26 @@ public class QuestionBoxTests
         return [.. terminal.ReadRows()];
     }
 
+    /// <summary>The rows of a question about a call asked about every time, in a window this wide.</summary>
+    private static string[] AskEachTime(string tool, int width)
+    {
+        var terminal = new FakeTerminal(width);
+        var asked = new AskToRunHoles(tool, "text=\"x\"");
+        Open(new RichConsole(terminal, width)).ShowQuestion(asked, isAskedEachTime: true);
+        return [.. terminal.ReadRows()];
+    }
+
+    /// <summary>A rich screen at which nothing was typed early.</summary>
+    private static RichScreen Open(RichConsole console)
+    {
+        var noKeys = new EarlyKeys(() => false, () => { });
+        return new RichScreen(console, new FakeTimeProvider(), terminal: null, noKeys);
+    }
+
     /// <summary>Puts the call to a person, whose answer shows nowhere.</summary>
     private static void Ask(string tool, Dictionary<string, object?> arguments, RichConsole console)
     {
-        var noKeys = new EarlyKeys(() => false, () => { });
-        var screen = new RichScreen(console, new FakeTimeProvider(), terminal: null, noKeys);
         var call = new FunctionCallContent("c1", tool, arguments);
-        new ConsoleAsk(new StringReader("n\n"), screen).Ask(new ToolApprovalRequestContent("r1", call));
+        new ConsoleAsk(new StringReader("n\n"), Open(console)).Ask(new ToolApprovalRequestContent("r1", call));
     }
 }

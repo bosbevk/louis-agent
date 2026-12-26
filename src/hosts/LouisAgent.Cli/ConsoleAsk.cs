@@ -3,6 +3,7 @@ using LouisAgent.Cli.Messages.Holes;
 using LouisAgent.Cli.Screens;
 using LouisAgent.Cli.Screens.Plain;
 using LouisAgent.Cli.Text;
+using LouisAgent.Core.Agent.Approvals.Questions;
 using LouisAgent.SessionStream.Wire.Requests.Approvals;
 using Microsoft.Extensions.AI;
 
@@ -10,7 +11,7 @@ namespace LouisAgent.Cli;
 
 /// <summary>
 /// Puts the calls the host's policy asks about to the person in the console: yes, yes for this chat, or no. Only a yes
-/// lets a call run; a blank line or anything else is a no.
+/// that was offered lets a call run; a blank line or anything else is a no.
 /// </summary>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0138-a-call-waits-for-a-person-bound-to-its-answer.md">ADR 0138: a call waits for a person, bound to its answer</seealso>
 /// <param name="input">Where the person's answers come from.</param>
@@ -67,7 +68,8 @@ internal sealed class ConsoleAsk(TextReader input, IChatScreen screen, TimeProvi
         if (request.ToolCall is not FunctionCallContent call) return ApprovalChoice.Rejected;
         var asked = new AskToRunHoles(WholeCallText.DescribeName(call.Name),
             WholeCallText.DescribeArguments(call.Arguments));
-        screen.ShowQuestion(asked);
+        bool isAskedEachTime = AskedEachTime.On(request);
+        screen.ShowQuestion(asked, isAskedEachTime);
 
         // Set once the question stands there, so a stop that came while it was drawn ends its read too.
         using var stop = cancellationToken.Register(screen.EndRead);
@@ -76,7 +78,9 @@ internal sealed class ConsoleAsk(TextReader input, IChatScreen screen, TimeProvi
         return answer switch
         {
             ConsoleAnswer.Yes => ApprovalChoice.Approved,
-            ConsoleAnswer.ForThisChat => ApprovalChoice.ApprovedForThisChat,
+            // Not offered on a call asked about every time, so it is a no there: passed on, the engine would refuse
+            // it and leave the question open.
+            ConsoleAnswer.ForThisChat when !isAskedEachTime => ApprovalChoice.ApprovedForThisChat,
             _ => ApprovalChoice.Rejected
         };
     }

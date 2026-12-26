@@ -1,9 +1,11 @@
 using System.Text.Json;
+using LouisAgent.Abstractions.Sessions;
 using LouisAgent.Abstractions.Tools;
 using LouisAgent.Acp.Config;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Approvals;
+using LouisAgent.Core.Agent.Tools;
 using LouisAgent.Core.Audit.Records.Decisions;
 using LouisAgent.Core.Prompting.Providers;
 using Microsoft.Extensions.AI;
@@ -13,9 +15,10 @@ namespace LouisAgent.Acp.Tests.Turns;
 
 /// <summary>
 /// A call the host's policy asks about is put to Rider through the protocol's own permission request, with three
-/// options: allow once, allow this call for the rest of the chat, or reject. The call runs only on an allow, and a
-/// cancelled request or an outcome the server doesn't know runs nothing; the prompt then ends as a turn does. Each
-/// answer goes on the record through the engine.
+/// options: allow once, allow this call for the rest of the chat, or reject, and only the first and the last where
+/// the call is asked about every time. The call runs only on an allow that was offered, and a cancelled request or an
+/// outcome the server doesn't know runs nothing; the prompt then ends as a turn does. Each answer goes on the record
+/// through the engine.
 /// </summary>
 public class PermissionAskTests
 {
@@ -47,7 +50,32 @@ public class PermissionAskTests
     [TestCase("""{"outcome":"selected","optionId":"reject_once"}""", false, DecisionKind.Rejected)]
     [TestCase("""{"outcome":"cancelled"}""", false, DecisionKind.Rejected)]
     [TestCase("""{"outcome":"selected","optionId":"something_new"}""", false, DecisionKind.Rejected)]
-    public async Task RiderIsAsked_AndTheCallRunsOnlyOnAnAllow(string outcome, bool runs, DecisionKind recorded)
+    public Task RiderIsAsked_AndTheCallRunsOnlyOnAnAllow(string outcome, bool runs, DecisionKind recorded) =>
+        AssertAsksAsync(AskBeforeDestructive.Instance, ["allow_once", "allow_always", "reject_once"], outcome, runs,
+            recorded);
+
+    /// <summary>
+    /// A call asked about every time gives Rider two options, and an allow for the chat it never offered runs nothing.
+    /// </summary>
+    [TestCase("""{"outcome":"selected","optionId":"allow_once"}""", true, DecisionKind.Approved)]
+    [TestCase("""{"outcome":"selected","optionId":"allow_always"}""", false, DecisionKind.Rejected)]
+    [TestCase("""{"outcome":"selected","optionId":"AllowAlways"}""", false, DecisionKind.Rejected)]
+    public Task ACallAskedEachTime_OffersTwo_AndNoAllowForTheChat(string outcome, bool runs, DecisionKind recorded) =>
+        AssertAsksAsync(new AsksEachTime(), ["allow_once", "reject_once"], outcome, runs, recorded);
+
+    /// <summary>A host's own policy that asks about every tool, every time.</summary>
+    private sealed class AsksEachTime : IApprovalPolicy
+    {
+        /// <summary>The one answer, whatever the tool.</summary>
+        public ToolApproval Decide(ToolEffect effect, string tool, TurnIdentity? identity) => ToolApproval.AskEachTime;
+    }
+
+    /// <summary>
+    /// Plays a prompt that pays 5 under the policy, answers Rider's permission request with the outcome, and checks
+    /// what was offered, what ran and what went on the record.
+    /// </summary>
+    private static async Task AssertAsksAsync(IApprovalPolicy policy, string[] offered, string outcome, bool runs,
+        DecisionKind recorded)
     {
         var tools = new PayTools();
         var sink = new InMemoryAuditSink();
@@ -57,7 +85,7 @@ public class PermissionAskTests
             _ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "done")));
         var engine = AgentEngine
             .CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent(), new EngineLimits())
-            .WithToolsets([tools]).WithApprovals(AskBeforeDestructive.Instance).WithAudit(sink).Build();
+            .WithToolsets([tools]).WithApprovals(policy).WithAudit(sink).Build();
         var console = new ScriptedConsole();
         using var stopping = new CancellationTokenSource();
         string folder = Directory.CreateTempSubdirectory("acp-permission-").FullName.Replace('\\', '/');
@@ -87,7 +115,7 @@ public class PermissionAskTests
             string? request = sink.Decisions.FirstOrDefault(line => line.Decided == DecisionKind.Asked)?.Request;
             Assert.Multiple(() =>
             {
-                Assert.That(kinds, Is.EqualTo(new[] { "allow_once", "allow_always", "reject_once" }));
+                Assert.That(kinds, Is.EqualTo(offered));
                 Assert.That(asked.GetProperty("params").GetProperty("toolCall").GetProperty("toolCallId").GetString(),
                     Is.EqualTo("c1"));
                 Assert.That(tools.Paid, runs ? Is.EqualTo(new[] { 5 }) : Is.Empty);

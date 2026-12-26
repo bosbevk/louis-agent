@@ -55,8 +55,11 @@ internal interface IChatScreen : IDisposable
     /// <summary>One of several tool calls open together ended, so it says which.</summary>
     void ShowResult(ToolOutcome outcome, NamedToolResultStatusHoles result);
 
-    /// <summary>Puts a call that waits to the person; their answer is the next line they type.</summary>
-    void ShowQuestion(AskToRunHoles call);
+    /// <summary>
+    /// Puts a call that waits to the person; their answer is the next line they type. A call asked about every time is
+    /// offered no yes for this chat.
+    /// </summary>
+    void ShowQuestion(AskToRunHoles call, bool isAskedEachTime = false);
 
     /// <summary>
     /// Ends the read for the line the person was asked for, begun or not, so no line comes. Only a screen they type on
