@@ -25,7 +25,7 @@ to say it was a try.
   every page's places, its menu), and hands each `ShowPage` call to the demo, as the recording does, so the website
   moves the same way for both. While it's live the cues wait, and the chat shows no usage line: a customer never sees
   tokens on a business's website.
-- **The open door takes a list, under one cap.** `OPEN_IDENTITIES` names the identities a visitor may open with no key
+- **The open door takes a list, under one cap.** `Api:Door:Identities` names the identities a visitor may open with no key
   and no sign-in, the guide and the showroom's businesses. One address opens a few sessions a day across them all, and
   the session is narrowed in code to the identity the door admitted and its own toolsets.
 - **A demonstration says so.** An identity is a demonstration when it says it is (`IAgentIdentity.IsDemonstration`);

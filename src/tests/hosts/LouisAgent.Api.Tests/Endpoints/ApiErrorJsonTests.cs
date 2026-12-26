@@ -63,6 +63,7 @@ public class ApiErrorJsonTests
     [TestCase(nameof(ApiErrors.TooLarge), StatusCodes.Status413PayloadTooLarge, ApiErrorKind.RequestTooLarge)]
     [TestCase(nameof(ApiErrors.UnsupportedMediaType), StatusCodes.Status415UnsupportedMediaType,
         ApiErrorKind.InvalidRequest)]
+    [TestCase(nameof(ApiErrors.LimitReached), StatusCodes.Status429TooManyRequests, ApiErrorKind.RateLimit)]
     [TestCase(nameof(ApiErrors.Unavailable), StatusCodes.Status503ServiceUnavailable, ApiErrorKind.Api)]
     public void EachKind_BringsItsStatus(string method, int status, object kind)
     {
@@ -72,6 +73,12 @@ public class ApiErrorJsonTests
 
         Assert.That((answer.StatusCode, answer.Value!.Error.Type), Is.EqualTo((status, ((ApiErrorKind)kind).Wire())));
     }
+
+    /// <summary>A reached limit goes out under the name the model providers give it.</summary>
+    [Test]
+    public void AReachedLimit_IsWrittenAsTheProvidersNameIt() =>
+        Assert.That(JsonSerializer.Serialize(ApiErrors.LimitReached("Why.").Value, JsonSerializerOptions.Web),
+            Is.EqualTo("""{"type":"error","error":{"type":"rate_limit_error","message":"Why."}}"""));
 
     /// <summary>The key gate and a stream's last line write the error themselves, from its kind.</summary>
     [Test]

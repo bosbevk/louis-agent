@@ -224,8 +224,8 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <text class="pic-pill-word cls-word" x="813.9" y="72" text-anchor="middle">implements</text>
       <rect class="pic-pill cls-chip uses" x="701.4" y="684" width="225" height="18" rx="9" />
       <text class="pic-pill-word cls-word quiet" x="813.9" y="696" text-anchor="middle">read once, again after a change</text>
-      <rect class="pic-pill cls-chip uses" x="760.9" y="528" width="106" height="18" rx="9" />
-      <text class="pic-pill-word cls-word quiet" x="813.9" y="540" text-anchor="middle">what was spent</text>
+      <rect class="pic-pill cls-chip uses" x="715.4" y="528" width="197" height="18" rx="9" />
+      <text class="pic-pill-word cls-word quiet" x="813.9" y="540" text-anchor="middle">what counts, what was spent</text>
       <rect class="pic-pill cls-chip uses" x="795.9" y="216" width="36" height="18" rx="9" />
       <text class="pic-pill-word cls-word quiet" x="813.9" y="228" text-anchor="middle">uses</text>
       <rect class="pic-pill cls-chip holds" x="792.4" y="372" width="43" height="18" rx="9" />
@@ -283,14 +283,15 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <text class="pic-note" x="998" y="377" text-anchor="start">class</text>
       <path class="cls-divide" d="M960 397H1338" />
       <text class="cls-member" x="960" y="415" text-anchor="start">bool FirstTime(budgetId, total, fraction, today)</text>
-      <rect class="cls-cover" x="946" y="489" width="406" height="96" rx="14" />
-      <rect class="mrq-glass" x="946" y="489" width="406" height="96" rx="14" />
-      <rect class="cls-badge tone-green" x="960" y="507" width="28" height="28" rx="9" />
-      <text class="cls-mark" x="974" y="525.5" text-anchor="middle">C</text>
-      <text class="pic-name" x="998" y="517" text-anchor="start">SpendTally</text>
-      <text class="pic-note" x="998" y="533" text-anchor="start">class, LouisAgent.Core</text>
-      <path class="cls-divide" d="M960 553H1338" />
-      <text class="cls-member" x="960" y="571" text-anchor="start">decimal Spent(SpendKey key)</text>
+      <rect class="cls-cover" x="946" y="482" width="406" height="110" rx="14" />
+      <rect class="mrq-glass" x="946" y="482" width="406" height="110" rx="14" />
+      <rect class="cls-badge tone-green" x="960" y="500" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="974" y="518.5" text-anchor="middle">C</text>
+      <text class="pic-name" x="998" y="510" text-anchor="start">SpendTally</text>
+      <text class="pic-note" x="998" y="526" text-anchor="start">class, LouisAgent.Core</text>
+      <path class="cls-divide" d="M960 546H1338" />
+      <text class="cls-member" x="960" y="564" text-anchor="start">decimal TowardLimit(SpendKey key)</text>
+      <text class="cls-member" x="960" y="578" text-anchor="start">decimal Spent(SpendKey key)</text>
       <rect class="cls-cover" x="946" y="645" width="406" height="96" rx="14" />
       <rect class="mrq-glass" x="946" y="645" width="406" height="96" rx="14" />
       <rect class="mrq-edge" x="970" y="644.5" width="358" height="1.6" rx="0" />

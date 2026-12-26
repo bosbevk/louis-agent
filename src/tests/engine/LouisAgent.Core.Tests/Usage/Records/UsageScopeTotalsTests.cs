@@ -185,9 +185,8 @@ public class UsageScopeTotalsTests
     [Test]
     public void Recorder_ProviderError_AddsNothing()
     {
-        using var client =
-            new UsageRecordingChatClient(new FailingStreamClient(new HttpRequestException("529 overloaded")),
-                new ListUsageSink());
+        var refused = new FailingStreamClient(new HttpRequestException("529 overloaded"), speaksFirst: false);
+        using var client = new UsageRecordingChatClient(refused, new ListUsageSink());
 
         using var turn = UsageScope.Begin();
         Assert.ThrowsAsync<HttpRequestException>(async () =>

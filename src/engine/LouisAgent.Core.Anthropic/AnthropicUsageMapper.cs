@@ -7,8 +7,8 @@ using SdkUsage = Anthropic.Models.Messages.Usage;
 namespace LouisAgent.Core.Anthropic;
 
 /// <summary>
-/// The Anthropic adapter reports cache writes in <see cref="UsageDetails.AdditionalCounts"/> (measured in F1 step 1;
-/// see the optimisation spec, "What the Anthropic adapter reports").
+/// Claude's usage, with the cache writes its adapter reports in <see cref="UsageDetails.AdditionalCounts"/>, and what
+/// only the SDK's own usage says.
 /// </summary>
 public sealed class AnthropicUsageMapper : StandardUsageMapper
 {
@@ -18,22 +18,29 @@ public sealed class AnthropicUsageMapper : StandardUsageMapper
         usage.AdditionalCounts?.TryGetValue(CacheCreationKey, out long written) == true ? written : null;
 
     /// <summary>
-    /// The writes split by lifetime (F4) are only on the SDK's own usage: the <see cref="Message"/> of a response, and on
-    /// a stream the <c>message_start</c> event's message (the closing <c>message_delta</c> has the total only; measured
-    /// in F4 step 6).
+    /// The writes split by lifetime are only on the SDK's own usage: the <see cref="Message"/> of a response, and on a
+    /// stream the <c>message_start</c> event's message (the closing <c>message_delta</c> has the total only).
     /// </summary>
     public override bool Keeps(object raw) => SdkUsageOf(raw) is not null;
 
     public override UsageTokens Map(UsageDetails? usage, IReadOnlyList<object> raw)
     {
         UsageTokens tokens = Map(usage);
-        // Not reported is null, never 0 (F1): with no writes reported there is nothing to split.
+        // Not reported is null, never 0: with no writes reported there is nothing to split.
         if (tokens.CacheWrite is null) return tokens;
         return tokens with
         {
             CacheWrite1h = raw.Select(r => SdkUsageOf(r)?.CacheCreation).OfType<CacheCreation>().FirstOrDefault()
                 ?.Ephemeral1hInputTokens
         };
+    }
+
+    /// <summary>A stream's opening event has counted the prompt already, each kind apart.</summary>
+    public override UsageTokens? MapPrompt(IReadOnlyList<object> raw)
+    {
+        if (raw.Select(SdkUsageOf).OfType<SdkUsage>().FirstOrDefault() is not { } usage) return null;
+        return new UsageTokens(usage.InputTokens, usage.CacheCreationInputTokens, usage.CacheReadInputTokens,
+            Output: null, Reasoning: null, usage.CacheCreation?.Ephemeral1hInputTokens);
     }
 
     /// <summary>The SDK's own usage on a response or a stream's first event; nothing on anything else.</summary>

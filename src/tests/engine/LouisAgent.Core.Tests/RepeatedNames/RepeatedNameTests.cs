@@ -30,7 +30,7 @@ public class RepeatedNameTests
         "packs/tools/LouisAgent.Packs.Calculator/CalculatorToolset.cs",
         "src/web/LouisAgent.Web/Api/AskedToolset.cs",
         "src/web/LouisAgent.Web/Api/ScriptLanguage.cs",
-        "src/hosts/LouisAgent.Api/Endpoints/ApiErrorKind.cs",
+        "src/hosts/LouisAgent.Api.Contracts/ApiErrorKind.cs",
         "src/engine/LouisAgent.SessionStream/StreamErrorKind.cs"
     ];
 

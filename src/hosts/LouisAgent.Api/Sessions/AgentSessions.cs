@@ -226,15 +226,15 @@ internal sealed class AgentSessions(AgentEngineFactory engines, ApiLimits limits
 
     /// <summary>
     /// How a turn of this session is saved when it ends: from the history as it stands now, with the message's text
-    /// attachments cut at the host's length as the chat keeps them; none for an eval trial's session, which is never
-    /// stored.
+    /// attachments as the chat keeps them, cut at the host's length, the last of a name kept; none for an eval trial's
+    /// session, which is never stored.
     /// </summary>
     public TurnSave? TurnSaveFor(AgentSession session, SendMessageRequest? request = null)
     {
         if (session.Replay is not null) return null;
-        var text = (request?.Attachments ?? []).Where(attachment => attachment.Bytes is null)
-            .ToDictionary(attachment => attachment.Name,
-                attachment => AttachmentCut.Of(attachment.Content ?? string.Empty, limits).Kept);
+        var text = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var attachment in (request?.Attachments ?? []).Where(attachment => attachment.Bytes is null))
+            text[attachment.Name] = AttachmentCut.Of(attachment.Content ?? string.Empty, limits).Kept;
         return new TurnSave(_store, session.Conversation.Messages.Count, text);
     }
 

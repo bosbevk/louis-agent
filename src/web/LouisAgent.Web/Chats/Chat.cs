@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using LouisAgent.Web.Usage;
 
 namespace LouisAgent.Web.Chats;
@@ -26,9 +27,29 @@ public sealed class Chat
     public bool Archived { get; set; }
 
     /// <summary>
+    /// The visitor left this full chat to start a new one, so a reload doesn't bring it back; it can still be read.
+    /// </summary>
+    public bool LeftForANewOne { get; set; }
+
+    /// <summary>The last message, when the API refused it; none once another one went.</summary>
+    [JsonIgnore]
+    public Turn? Refused => Turns is [.., { Refusal: not null } last] ? last : null;
+
+    /// <summary>
+    /// Adds a turn as the chat's newest, in the place of a message the API refused, so refused ones never pile up.
+    /// </summary>
+    public void Add(Turn turn, DateTimeOffset now)
+    {
+        if (Refused is { } refused) Turns.Remove(refused);
+        Turns.Add(turn);
+        UpdatedAt = now;
+    }
+
+    /// <summary>
     /// The chat's usage: the sum of its turns'. Added up here, not asked of the API, as the browser keeps the
     /// chat after the API's session is gone.
     /// </summary>
     public TurnUsage? Usage() =>
-        Turns.Select(t => t.Usage).OfType<TurnUsage>().Aggregate((TurnUsage?)null, (total, usage) => total is null ? usage : total + usage);
+        Turns.Select(t => t.Usage).OfType<TurnUsage>()
+            .Aggregate((TurnUsage?)null, (total, usage) => total is null ? usage : total + usage);
 }

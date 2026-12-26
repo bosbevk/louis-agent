@@ -53,6 +53,11 @@ tool calls.
 `CreateUsageMapper()` gives back `AnthropicUsageMapper`. Anthropic reports cache writes outside the standard usage
 fields, and splits them by how long they're kept, on the SDK's own usage object. The mapper reads them from there.
 
+Claude counts the prompt before it writes a word: a stream's opening event, `message_start`, already holds the input,
+the cache reads and the cache writes. A stream that is stopped never reaches the event that closes it, where the rest
+of the usage is. So `MapPrompt` reads the opening, and the ledger's line for a stopped answer can say exactly how long
+its prompt was, with only the reply left as a bound.
+
 ### 4. Prompt caching
 
 `CreatePromptCaching(options)` gives back `AnthropicPromptCaching`. The API reads a request as the tools, then the

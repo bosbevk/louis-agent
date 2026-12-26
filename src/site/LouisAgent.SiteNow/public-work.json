@@ -42,6 +42,22 @@
     "Detail": "The parts our web pages are built from are now fit for a phone app as well as a website, and another builder can use our three looks. Each open page keeps a chat of its own, and the page layout, code colouring and fonts come from our own address, apart from the code review app's two terminal fonts."
   },
   {
+    "Id": "FX446",
+    "Name": "FX446 · A chat has an end, and stopped answers count",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-26",
+    "Detail": "An answer that is stopped halfway now counts toward a budget, at the most it can have cost. A visitor's chat takes 50 messages of a set length, and a full one offers a button to start a new chat."
+  },
+  {
+    "Id": "FX447",
+    "Name": "FX447 · A chat no longer gets stuck on its attachments",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-26",
+    "Detail": "The way a chat keeps the texts attached to a message is mended, so it always goes on to the next message."
+  },
+  {
     "Id": "CL105",
     "Name": "CL105 · Each job gets the AI that fits it",
     "Status": "Done",

@@ -59,6 +59,10 @@ public static class ApiErrors
     public static JsonHttpResult<ApiError> UnsupportedMediaType(string message) =>
         Answer(StatusCodes.Status415UnsupportedMediaType, ApiErrorKind.InvalidRequest, message);
 
+    /// <summary>A 429: this caller has had as many as there are.</summary>
+    public static JsonHttpResult<ApiError> LimitReached(string message) =>
+        Answer(StatusCodes.Status429TooManyRequests, ApiErrorKind.RateLimit, message);
+
     /// <summary>A 503: something on our side isn't there or didn't answer.</summary>
     public static JsonHttpResult<ApiError> Unavailable(string message) =>
         Answer(StatusCodes.Status503ServiceUnavailable, ApiErrorKind.Api, message);

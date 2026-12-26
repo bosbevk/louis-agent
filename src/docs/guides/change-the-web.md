@@ -121,6 +121,8 @@ or a layout, and a site's frame has a `Corner` slot, fixed lower right, for it. 
 catalogue runs (`GET /v1/identities`). A site with no identity of its own leaves `Identity` out, and the host's own
 agent answers. A visitor with no key or sign-in reaches it only through the host's open door,
 `Api:Door:Identities` and `Api:Door:SessionsPerDay` ([ADR 0099](../adr/0099-the-guide-answers-without-a-sign-in-within-a-cap.md)).
+Their chat takes a set number of messages, each of a set length (`Api:Door:MessagesPerChat`,
+`Api:Door:MessageCharacters`).
 
 A site wraps the tag once, with its own words, as a component of its own, so a page places that and nothing is
 configured twice. `ChatWidgetTests` pins it folded and open.

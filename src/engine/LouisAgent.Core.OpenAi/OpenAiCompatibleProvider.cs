@@ -27,6 +27,10 @@ public sealed class OpenAiCompatibleProvider : ILlmProvider
 
     public string Name => LlmOptions.OpenAiCompatible;
 
+    /// <summary>
+    /// The profile's model at its endpoint. A request that names no output limit is sent with the engine's own, so a
+    /// reply is never longer than <see cref="LlmLimits.MaxOutputTokens"/> unless its caller asked for more.
+    /// </summary>
     public IChatClient Create(LlmOptions options)
     {
         if (string.IsNullOrWhiteSpace(options.Endpoint))
@@ -36,6 +40,8 @@ public sealed class OpenAiCompatibleProvider : ILlmProvider
         var client = new OpenAIClient(
             new ApiKeyCredential(string.IsNullOrWhiteSpace(options.ApiKey) ? "none" : options.ApiKey),
             new OpenAIClientOptions { Endpoint = new Uri(options.Endpoint) });
-        return client.GetChatClient(options.Model).AsIChatClient();
+        return client.GetChatClient(options.Model).AsIChatClient().AsBuilder()
+            .ConfigureOptions(asked => asked.MaxOutputTokens ??= LlmLimits.MaxOutputTokens)
+            .Build();
     }
 }

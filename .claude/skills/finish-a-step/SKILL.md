@@ -73,6 +73,8 @@ The step's test passes. This takes it to a commit. Four stops come first.
       `dotnet format louis-agent-solution.sln --verify-no-changes --no-restore --include <its .cs files>`. A file a
       formatter wrote after item 5, Rider's above all, fails here as it would in CI.
 
+   A working copy can end up with mixed line endings after an edit, and git stores LF.
+
    Only the files in the commit are formatted, whole; untouched files keep their old layout, never a big reformat of
    its own. CI's *Formatting* step checks the C# files of the commits each push brings (merges left out). A
    build, a test or a format that can't run, because its tool is refused or missing, is said first when the step

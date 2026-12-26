@@ -71,6 +71,10 @@ public partial class AgentBar : IAsyncDisposable
     [Parameter]
     public EventCallback OnClearPiece { get; set; }
 
+    /// <summary>Asks the widget to leave a full chat for a new one.</summary>
+    [Parameter]
+    public EventCallback StartNew { get; set; }
+
     /// <summary>What the site stands on each side of the bar (FX168), when it wraps its widget in them.</summary>
     [CascadingParameter]
     private BarSides? Sides { get; set; }
@@ -184,10 +188,10 @@ public partial class AgentBar : IAsyncDisposable
 
     /// <summary>
     /// What the bar knows for whether its box is open (FX172): it starts closed, and opens while one side needs the
-    /// other.
+    /// other, a notice to read among them.
     /// </summary>
     private BarFacts Opening => new(_held || _pointerOver, Runner.Streaming, !string.IsNullOrWhiteSpace(Runner.Draft),
-        Piece is not null, Caption is not null || TalkShows);
+        Piece is not null, Caption is not null || TalkShows || Runner.Notice is not null);
 
     /// <summary>
     /// Whether the site opens its bar under the pointer, as it named through its areas; a press if it named none.
@@ -212,7 +216,6 @@ public partial class AgentBar : IAsyncDisposable
         await Task.Delay(ClosesAfter);
         if (!_pointerAway) return;
         _pointerOver = false;
-        StateHasChanged();
     }
 
     /// <summary>The hover opened the box and nothing else keeps it, so a press there is the visitor's first.</summary>
@@ -245,11 +248,12 @@ public partial class AgentBar : IAsyncDisposable
     }
 
     /// <summary>
-    /// Closes the box: the visitor's hold lets go, and an answer standing over it, or the whole talk, is put away. A
-    /// guide still answering keeps it open, since the visitor would miss the words.
+    /// Closes the box: the visitor's hold lets go, and an answer standing over it, the whole talk or a notice is put
+    /// away. A guide still answering keeps it open, since the visitor would miss the words.
     /// </summary>
     private async Task CloseAsync()
     {
+        Runner.Notice = null;
         _held = false;
         _pointerOver = false;
         _talkOpen = false;
@@ -273,7 +277,6 @@ public partial class AgentBar : IAsyncDisposable
         await Task.Delay(ClosesAfter);
         if (_inBox) return;
         _held = false;
-        StateHasChanged();
     }
 
     /// <summary>The guide's mark on its orb: the first letter of its name, as the design drew it.</summary>
@@ -314,10 +317,10 @@ public partial class AgentBar : IAsyncDisposable
     }
 
     /// <summary>
-    /// The whole talk shows once the visitor opens it. It opens by itself for an answer a caption can't hold, such as
-    /// a form to fill in, so the visitor never has to look for what the guide asked.
+    /// The whole talk shows once the visitor opens it, while there is one. It opens by itself for an answer a caption
+    /// can't hold, such as a form to fill in, so the visitor never has to look for what the guide asked.
     /// </summary>
-    private bool TalkShows => _talkOpen || (!IsPutAway && Captioned.NeedsTheTalk(Last));
+    private bool TalkShows => Last is not null && (_talkOpen || (!IsPutAway && Captioned.NeedsTheTalk(Last)));
 
     /// <summary>
     /// The chips show while the guide waits with nothing over the bar, listening or not. They give way to a caption,

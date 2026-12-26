@@ -10,6 +10,7 @@ using LouisAgent.Web.Components.Chat.Sidebar;
 using LouisAgent.Web.Components.Chat.Turns;
 using LouisAgent.Web.Storage;
 using LouisAgent.Web.Testing;
+using LouisAgent.Web.Tests.Chats.Playing;
 using LouisAgent.Web.Text;
 using LouisAgent.Web.Usage;
 using Microsoft.AspNetCore.Components;
@@ -341,6 +342,39 @@ public class ChatShellTests
         ctx.Services.AddScoped(_ => currency);
         ctx.Services.AddSingleton(new ChatText());
         return ctx;
+    }
+
+    /// <summary>
+    /// A full chat's button goes to a new chat's address, the refused words still in the message box.
+    /// </summary>
+    [Test]
+    public void AFullChatsButton_GoesToANewChat_WithTheWords()
+    {
+        using var ctx = Context(out _);
+        var settings = new ChatSettings();
+        var handler = new StubHandler(request => request.RequestUri!.AbsolutePath.EndsWith("/messages")
+            ? VisitorRefusals.ChatIsFull()
+            : FixtureApi.Answer(request));
+        ctx.Services.AddScoped(_ =>
+            new AgentApi(new HttpClient(handler) { BaseAddress = new Uri("http://localhost/") }, settings));
+        var cut = Render(ctx);
+        cut.Find("#composer-input").Input("One more thing");
+        cut.Find("button.send").Click();
+        cut.WaitForState(() => cut.FindAll(".turn").Count == 1 && cut.FindAll("button.send").Count == 1,
+            TimeSpan.FromSeconds(10));
+        cut.Render(parameters => parameters.Add(shell => shell.SessionId, FixtureApi.SessionId));
+
+        foreach (var button in cut.FindAll("[data-part=start-new-chat]")) button.Click();
+        string address = ctx.Services.GetRequiredService<NavigationManager>().Uri;
+        // The router then draws the page with no chat in its address.
+        cut.Render(parameters => parameters.Add(shell => shell.SessionId, (string?)null));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(address, Does.EndWith("/chat"));
+            Assert.That(cut.FindAll(".turn"), Is.Empty);
+            Assert.That(cut.Find("#composer-input").GetAttribute("value"), Is.EqualTo("One more thing"));
+        });
     }
 
     /// <summary>The shell with the least a site must say, and whatever a test adds.</summary>

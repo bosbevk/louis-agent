@@ -232,9 +232,14 @@ doesn't listen for the stop finishes first, such as a git command or a package a
 time limit, and the chat stays busy that long. A call stopped half way is recorded as unknown, since it may have changed
 something, and the model is told to check before making it again. A client can leave while a subagent's work is still
 streaming, in the middle of one of the turn's steps. The turn is then cancelled and that step waited for, for as long as
-its tool takes, before the turn is saved and the chat takes its next message. Each refusal is logged with how long the running turn has gone on and whether it was already
-cancelled, which tells a chat that is stuck from one that is only busy. Idle sessions are dropped from memory after 4
-hours, each time a new one opens.
+its tool takes, before the turn is saved and the chat takes its next message. Each refusal is logged with how long the
+running turn has gone on and whether it was already cancelled, which tells a chat that is stuck from one that is only
+busy. Idle sessions are dropped from memory after 4 hours, each time a new one opens.
+
+A turn begins before its answer streams, and the stream ends it. So the two routes that begin one, the message's and
+the go-on, also hand it to the response as a `HeldTurn`, which ASP.NET disposes once the request is over. A turn that
+breaks before its first event is then over with its request, and the chat takes the next message. Ending a turn that
+has ended changes nothing, so a newer turn is never let go by an older one's end.
 
 A chat answers only to whoever opened it ([ADR 0138](../adr/0138-a-call-waits-for-a-person-bound-to-its-answer.md)).
 Each chat keeps its owner as it opens (`ChatOwner`): the key alone, a signed-in person by their id, or, for a chat
@@ -444,7 +449,9 @@ that. Without a `time_zone`, the note and `GetToday` use the host's zone, `Agent
 machine's own.
 
 Files attached to a message are remembered by name. That way `AskAgent` can forward them to the agent it asks, without
-the model having to copy them.
+the model having to copy them. The case of a name's letters makes no difference, and of two texts with one name the last
+is kept, in the chat and in its store alike. An attachment that comes without a name is refused with a 400
+(`AttachmentUnnamed`) before the turn starts, and nothing beside it is kept.
 
 *Decided in:* F22.
 
@@ -617,7 +624,32 @@ those identities, a few times a day from one address, counted across them all. T
 identity the door let in and its own toolsets, and it's tagged `open-door` on the ledger. The calls on that session
 pass, and past the cap the answer is a 429.
 
-What is counted is an opening the route could read, so only one sent as JSON. A page on another site can make a
+A chat the door let in has two limits of its own, so one chat never goes on without end. It takes
+`Api:Door:MessagesPerChat` messages, 50 by default, and each may be `Api:Door:MessageCharacters` long, 24,000 by
+default. The message route asks both of them before it reads the message into a prompt, keeps a file or starts a turn
+(`VisitorLimits`), so a refused message costs nothing and counts for nothing. One past the count is a 429 of kind
+`rate_limit_error`: *"This chat has reached its 50 messages. Start a new chat to carry on."* One that is too long is a
+413 of kind `request_too_large`: *"That message is too long for this chat. Send a shorter one."* The chat takes a
+shorter one straight after.
+
+The count is the chat's own number of turns, which the store brings back, so a restart or another address doesn't begin
+it again. A message whose answer failed or was stopped is one of them, and so is one that only carries an answer on
+past a budget.
+
+The length is one sum over the whole message (`CountCharacters`): the words, the page the visitor is reading with its
+address, title, text, places and links, the page of each agent's window on their screen, and what is attached. A page's
+script cuts that page's text at 6,000 characters, which leaves most of the 24,000 for the visitor's own words.
+
+Whatever a message can carry many of counts as the prompt writes it, our own lines around it included, and the count
+asks the code that writes the prompt for it (`TurnPrompt.AttachmentsOf`, `PageBlock.Lines`). So an attached text counts
+as its whole block, cut at `Api:Limits:AttachmentCharacters`, a photo or a PDF as the one line that names it, and each of
+a page's places and links as its line. The bytes of a photo or a PDF have sizes of their own (part 11).
+
+Only a visitor is held to these: someone with no key and no sign-in, in a chat the door let in. The operator with the
+key, a signed-in person and an agent that asks with the key are not. Both numbers are whole ones of 1 or more, and
+anything else stops the host as it starts, naming the key, so neither can come to mean no limit.
+
+What is counted for the day is an opening the route could read, so only one sent as JSON. A page on another site can make a
 visitor's browser post plain text or a form here, but not JSON, which the browser asks this API's permission for first
 and doesn't get. So such a page can't use up a visitor's chats. An opening sent as JSON that is then refused, for a time
 zone nobody knows for example, still counts, which keeps a flood of failed ones under the same cap.
@@ -759,8 +791,10 @@ written in the sessions API's snake case.
 | `Endpoints/Sessions/SessionEndpoints.cs` | `POST /v1/sessions` (`201` with `Location`; with `"stream"`, the format, refused as a 400 when unknown), `GET` and `DELETE /v1/sessions/{id}`, `GET /v1/sessions/{id}/work` (its steps from its history, without its thinking; `Sessions/Work/SessionWorkReplyFactory`, F127.4.2), `POST /v1/sessions/{id}/cancel` and `/messages` (the turn as SSE, through `TurnStream`) |
 | `Endpoints/Skills/SkillEndpoints.cs`, `SkillHandlers.cs` | The skills routes under `/v1/skills`, through which every other host reaches the skills the API owns: the approved list with its ETag, the drafts, a draft with its hash, drafting, a decision by hash, a snapshot of a version to run, reload and a seed's upgrade by its version (part 17) |
 | `Endpoints/Sessions/ApprovalHandlers.cs` | `GET /v1/sessions/{id}/approvals` (where each request stands, read under the turn lock), `POST /v1/sessions/{id}/approvals/{requestId}/answer` (records one answer, a JSON receipt, runs nothing), `POST /v1/sessions/{id}/approvals/continue` (the turn the answers send, as SSE, refused while a request waits) and `POST /v1/sessions/{id}/skills/{name}/decide` (a decision about a skill the agent made); each finds the chat for its caller, and a visitor's own chat gets a 403 from each |
+| `Endpoints/Sessions/HeldTurn.cs` | A turn a request began, over at the latest when the request is, so one that breaks before it streams doesn't leave the chat busy (part 8) |
 | `Endpoints/Sessions/SessionErrors.cs` | What the sessions' routes answer when they have no session to work on: the 404 for one that isn't there for this caller, the 503 with the reason for one that can't be opened right now, and the 400 for a new one this host can't open, with the warning when a visitor isn't told why |
 | `Sessions/Requests/TurnInput.cs` | What opens a turn: the person's words, or their kept answers, and the engine's stream for it |
+| `Sessions/Requests/VisitorLimits.cs`, `SendMessageRequestReading.cs` | A visitor's chat held to the door's limits before a message goes any further, its 429 and its 413 (part 16), and how long a message is |
 | `Endpoints/ApiErrors.cs` | The one error body every endpoint returns |
 | `Site/` | A site's pages as HTML (F121): `SitePages.MapLouisAgentSite`, the one call; `SiteRoutes`, the page an address names, among the site's pages and those its areas bring through `SitePageAssemblies` (F164.1) (an address under `/admin` names none: a site's own admin page is never rendered for a search engine or listed for the guide, F142; nor does a page with `[Authorize]`, F164.1); `SitePageHandler`, the endpoint with the rendered pages it keeps; `PageShell`, the page put into `index.html`; `Cards/`, a page's own share card found by where its file is (`PageCards`, `PageCard`, F169.6); `Rendering/`, the page rendered with `HtmlRenderer` and a `HeadOutlet` (`PagePrerenderer`, `PrerenderRoot`, `RenderedPage`, and the stand-ins for navigation and scripts); `Files/`, the site's own files a drawn page reads from the web root (`WebRootFiles`, the server's `ISiteFiles`); `Places/` (F127.7, ADR 0121), every section, card and piece of the site's pages, read from those renders (`SitePlaces`, rendered once when first asked; `PlaceReader` and `HtmlTag`, plain string reading; `PlaceSearch`, word matching), which `MapLouisAgentSite` hands the engines' context for the site pack's `FindPlace`, and `SitePlaceSearch`, the open route a visitor's search asks (F164.2); `MarkupText`, the words of some markup both readers ask; `Reading/` (F126.3.3), a page as a message carries it (`PageReader`, `PageLinks`, `VisibleMarkup`, `ReadPages`, and `SitePageRoute`, the open route an eval's run asks) |
 | `Endpoints/Workspace/WorkspaceEndpoints.cs` | `GET /v1/workspace/entries`, `GET /v1/workspace/file` (text within the host's `Api:Limits:WorkspaceFileBytes`, 1 MB by default; secret files listed but not readable) |
@@ -769,7 +803,7 @@ written in the sessions API's snake case.
 | `Endpoints/Git/Branches/GitBranchesEndpoints.cs` | `GET /v1/git/branches`, `GET` and `DELETE /v1/git/branches/{name}`, `POST /v1/git/merge` |
 | `Endpoints/Git/GitRunner.cs`, `Output/` | The git runner, built by each git endpoint with the API's limits: as the engine's `ChildAccount` with the cleaned environment, every read through `ReadAsync` (`GitReads`), no shell, stopped after `Api:Limits:GitTimeout` (30 seconds by default), a diff with secret files' content dropped and cut at `Api:Limits:DiffCharacters` (500,000 by default); git's output parsed (`GitOutputParser` and its records) |
 | `Endpoints/Routing/` | `ApiMap` (the services and every route, the `/v1` group, the JSON 404, and `MapHostGroup`, the same group handed to a host for routes of its own through `MapLouisAgentHostGroup`, F142), `RouteAccess` and `WithAccess` (who may call a route), `AgentKeyGate` (the key check) |
-| `Endpoints/Routing/OpenDoor.cs`, `SessionHolding.cs`, `Visitors/VisitorAddress.cs`, `Config/OpenDoorOptions.cs` | The open door (part 16): who it lets in without a key, counted per address per day, what it learns of a session it didn't let in, and its two settings |
+| `Endpoints/Routing/OpenDoor.cs`, `SessionHolding.cs`, `Visitors/VisitorAddress.cs`, `Config/OpenDoorOptions.cs` | The open door (part 16): who it lets in without a key, counted per address per day, what it learns of a session it didn't let in, and its settings |
 | `Endpoints/Answers/CreatedJson.cs` | A `201` with its `Location` and its JSON body |
 | `Endpoints/*/…Handlers.cs` | Each route's named handler beside its `…Endpoints.cs` (sessions, info, admin) |
 | `Messages/` | The API's own texts as enums (ADR 0009): errors, log lines, what the model reads (`ApiModelText`), what the user reads (`ApiUserText`, with the git tabs' answers in `ApiGitText` and approvals' in `ApiApprovalText`), and their holes |
@@ -782,7 +816,7 @@ written in the sessions API's snake case.
 | `Sessions/Store/Setup/` | `StoreSetup`: what a store needs made before its first call, made once and tried again after a failure |
 | `Sessions/Store/Mongo/` | `MongoSessionStore`, its two collections and TTL indexes, and their records, `SessionDocument` (the chat's owner among its fields, `owner_user` and `owner_secret_hash`, so a chat read back answers to the same caller) and `TurnDocument` |
 | `Config/SessionStoreOptions.cs`, `SessionStoreKind.cs` | `Api:Sessions`: `Store`, `Url` and `Retention`; a setting that can't be read stops the host |
-| `Sessions/Files/SessionFileStore.cs` | F171.1: a chat's photos and PDFs, kept by name in memory for a tool to read; checks a message's files before it keeps any (a kind a model reads, the host's file size each and its total a chat, 10 MB and 20 MB by default), refusing with its reason; also keeps a file a tool hands over (`TryKeep`), under the same checks, refusing it as too large or the chat full; what core's `SessionFiles` hands a tool for the turn |
+| `Sessions/Files/SessionFileStore.cs` | F171.1: a chat's photos and PDFs, kept by name in memory for a tool to read; checks that each of a message's attachments has a name, and its files before it keeps any (a kind a model reads, the host's file size each and its total a chat, 10 MB and 20 MB by default), refusing with its reason; also keeps a file a tool hands over (`TryKeep`), under the same checks, refusing it as too large or the chat full; what core's `SessionFiles` hands a tool for the turn |
 | `Sessions/Opening/` | How a session opens (part 8): `SessionRequest`, what is asked for, as one record; `SessionOpening`, its steps in order, from the identity to the engine; `LookupChecks`, a lookup agent's five checks; `ModelGate`, who may open a chat on a pair other than the default (part 16) |
 | `Sessions/Streaming/` | The stream formats (F18): `ITurnStreamFormat`, the writer's seam; `StreamFormat`, the enum `"stream"` names; `StreamFormats`, which makes a turn's format; `TurnUsage`, a turn's usage computed once from the ledger; `Claude/ClaudeStreamFormat.cs`, the Claude-style events |
 | `Sessions/TurnStream.cs` | A turn as the API streams it: the prompt from the message, its attachments and the page the visitor is reading (F115, ADR 0104, one block cut at `Api:Limits:PageCharacters`, 6,000 characters by default), the engine's updates as Claude-style events, a sub-session's events live among them, the usage at the end, and (F127.8) the turn's line in the turn log |

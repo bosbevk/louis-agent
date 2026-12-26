@@ -48,8 +48,10 @@ studio, and no coding agent with a shell. `SiteAgentsTests` holds both sides of 
 
 The key check has an open door. `Api:Door:Identities` names the guide and the three businesses, so a visitor talks to
 any of them without a key. The door counts sessions per address per day across all four: 50 on a PC and 20 in Azure
-(`Api:Door:SessionsPerDay`). The guide asks a business on the same container, through `Agent:AgentPeers`, which names
-the host itself.
+(`Api:Door:SessionsPerDay`). Each of a visitor's chats takes 50 messages (`Api:Door:MessagesPerChat`), each up to
+24,000 characters, the page it carries and what is attached counted with its words (`Api:Door:MessageCharacters`).
+Both are the API's defaults, in every environment.
+The guide asks a business on the same container, through `Agent:AgentPeers`, which names the host itself.
 
 The host permanently redirects `/doctors-practice-demo` to the guesthouse demo and `/pricing` to the contact
 page. These moves preserve section addresses and query strings. The old comparison page at
@@ -614,6 +616,7 @@ These are the site's own:
 |---|---|
 | `Api:Door:Identities` | Who answers a visitor with no key: the guide and the three businesses |
 | `Api:Door:SessionsPerDay` | How many sessions one address opens a day across them: 50 on the PC, in a local run and compose, 20 in Azure |
+| `Api:Door:MessagesPerChat`, `Api:Door:MessageCharacters` | How many messages a visitor's chat takes, and how long each may be: the API's defaults, 50 and 24,000 |
 | `Agent:AgentPeers:self` | Where the guide asks a business: the host itself, its own address |
 | `Agent:PeerKeys:self` | The key the guide sends `self`, the site's own `Api:ApiKey`; a secret |
 | `Site:DataFolder` | Where the saved CV is kept |

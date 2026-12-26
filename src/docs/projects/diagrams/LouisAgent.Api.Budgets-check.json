@@ -39,7 +39,7 @@
         "id": "tally",
         "name": "SpendTally",
         "kind": "class, LouisAgent.Core",
-        "members": [ "decimal Spent(SpendKey key)" ]
+        "members": [ "decimal TowardLimit(SpendKey key)", "decimal Spent(SpendKey key)" ]
       },
       {
         "id": "store",
@@ -63,7 +63,7 @@
     "relations": [
       { "from": "check", "to": "seam", "kind": "implements" },
       { "from": "check", "to": "store", "kind": "uses", "word": "read once, again after a change" },
-      { "from": "check", "to": "tally", "kind": "uses", "word": "what was spent" },
+      { "from": "check", "to": "tally", "kind": "uses", "word": "what counts, what was spent" },
       { "from": "check", "to": "total", "kind": "uses" },
       { "from": "check", "to": "given", "kind": "holds" },
       { "from": "check", "to": "verdict", "kind": "creates" },

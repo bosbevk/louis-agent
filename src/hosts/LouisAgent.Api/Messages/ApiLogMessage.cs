@@ -63,7 +63,9 @@ public enum ApiLogMessage
     [Holes(typeof(KeptTurnHoles))]
     TurnNotKept,
 
-    [Description("Budget {BudgetId} passed {Percent}% of its ${Limit} limit in session {Session}: ${Spent} spent")]
+    [Description("""
+                 Budget {BudgetId} passed {Percent}% of its ${Limit} limit in session {Session}. ${Spent} is known to be spent, and an answer that was stopped or failed counts at the most it could cost
+                 """)]
     [Holes(typeof(BudgetPassedHoles))]
     BudgetPassed,
 

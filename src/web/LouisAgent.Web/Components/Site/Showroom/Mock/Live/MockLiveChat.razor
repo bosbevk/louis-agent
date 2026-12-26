@@ -9,7 +9,7 @@
            demo"). *@
         <MessageList Chat="Runner.Chat" Streaming="Busy" Currency="Currency.Current" ShowWork="false"
                      ShowUsage="false" Chosen="ChooseAsync" GoOn="Runner.CarryOnAsync"
-                     ShowCardAnswers="Settings.ShowCardAnswers">
+                     StartNew="Runner.StartNewChatAsync" ShowCardAnswers="Settings.ShowCardAnswers">
             <Empty>
                 <PromptButton Lead="@Words.TapToAsk" Text="@Hint" OnClick="AskHintAsync"/>
             </Empty>

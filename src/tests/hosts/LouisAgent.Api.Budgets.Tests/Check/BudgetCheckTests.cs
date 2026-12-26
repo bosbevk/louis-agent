@@ -5,6 +5,7 @@ using LouisAgent.Api.Budgets.Store;
 using LouisAgent.Api.Contracts.Budgets;
 using LouisAgent.Api.Contracts.Budgets.Replies;
 using LouisAgent.Api.Endpoints.Routing;
+using LouisAgent.Core.Pricing.Prices;
 using LouisAgent.Core.Usage.Budgets;
 using LouisAgent.Core.Usage.Records;
 using LouisAgent.Core.Usage.Sinks;
@@ -29,7 +30,7 @@ public class BudgetCheckTests
         var store = new InMemoryBudgetStore();
         foreach (var budget in budgets) await store.SaveAsync(budget);
         var clock = new FixedClock(Now);
-        var tally = new SpendTally(new ListUsageSink(), clock);
+        var tally = new SpendTally(new ListUsageSink(), clock, PriceTable.Empty);
         tally.Seed(spent);
         return new BudgetCheck(store, tally, clock);
     }
@@ -216,7 +217,7 @@ public class BudgetCheckTests
     {
         var store = new InMemoryBudgetStore();
         var clock = new FixedClock(Now);
-        var tally = new SpendTally(new ListUsageSink(), clock);
+        var tally = new SpendTally(new ListUsageSink(), clock, PriceTable.Empty);
         tally.Seed([Spent(0.20m)]);
         var check = new BudgetCheck(store, tally, clock);
         var before = await AskAsync(check);
@@ -241,7 +242,7 @@ public class BudgetCheckTests
         var store = new InMemoryBudgetStore();
         await store.SaveAsync(ChatCap);
         var clock = new FixedClock(Now);
-        var tally = new SpendTally(new ListUsageSink(), clock);
+        var tally = new SpendTally(new ListUsageSink(), clock, PriceTable.Empty);
         tally.Seed([Spent(0.11m)]);
         var check = new BudgetCheck(store, tally, clock);
 
@@ -288,7 +289,7 @@ public class BudgetCheckTests
         var store = new InMemoryBudgetStore();
         await store.SaveAsync(AskCap);
         var clock = new FixedClock(Now);
-        var tally = new SpendTally(new ListUsageSink(), clock);
+        var tally = new SpendTally(new ListUsageSink(), clock, PriceTable.Empty);
         tally.Seed(spent);
         return new BudgetCheck(store, tally, clock, asks);
     }

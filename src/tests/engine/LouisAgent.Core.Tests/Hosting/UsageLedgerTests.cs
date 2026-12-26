@@ -2,6 +2,7 @@ using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Pricing.Prices;
+using LouisAgent.Core.Usage.Records;
 using LouisAgent.Core.Usage.Sinks;
 
 namespace LouisAgent.Core.Tests.Hosting;
@@ -47,5 +48,45 @@ public class UsageLedgerTests
         var ledger = (SpendTally)UsageLedger.Open(Options(), new HostLimits())!;
 
         Assert.That(ledger.Spent(SpendKey.OfSession("s1")), Is.EqualTo(0.75m));
+    }
+
+    /// <summary>
+    /// A stopped answer written to the ledger counts toward a limit at its highest price, the same after a restart as
+    /// before it; its line on the disk has no cost.
+    /// </summary>
+    [Test]
+    public void AStoppedAnswer_CountsTheSameAfterARestart()
+    {
+        var prices = new PriceTable
+        {
+            Models = new Dictionary<string, ModelPrice>
+            {
+                ["claude-haiku-5-5"] = new()
+                {
+                    Input = 1,
+                    Output = 1,
+                    CacheRead = 1,
+                    CacheWrite5m = 1,
+                    CacheWrite1h = 1,
+                },
+            },
+        };
+        var now = DateTimeOffset.UtcNow;
+        var stopped = new UsageRecord(now, 1, UsagePurpose.Turn, "api", "s1", 1, null, null, null, "claude-haiku-5-5",
+            new UsageTokens(null, null, null, null, null), 1, "cancelled",
+            Most: new UsageTokens(400_000, null, null, 100_000, null));
+
+        var before = (SpendTally)UsageLedger.Open(Options(), new HostLimits(), prices)!;
+        before.Record(stopped);
+        var after = (SpendTally)UsageLedger.Open(Options(), new HostLimits(), prices)!;
+
+        string line = File.ReadAllText(Path.Combine(_directory, JsonlUsageSink.FileNameFor(now)));
+        Assert.Multiple(() =>
+        {
+            Assert.That(before.TowardLimit(SpendKey.OfSession("s1")), Is.EqualTo(0.50m));
+            Assert.That(after.TowardLimit(SpendKey.OfSession("s1")), Is.EqualTo(0.50m));
+            Assert.That(after.Spent(SpendKey.OfSession("s1")), Is.EqualTo(0m), "the known cost");
+            Assert.That(line, Does.Contain("\"cost\":null"));
+        });
     }
 }

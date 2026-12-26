@@ -226,8 +226,8 @@ public partial class ChatShell : IAsyncDisposable
         Runner.Draft = text;
         // Focused and grown once the box shows the text (after the draw, possibly on another view's page).
         _focusDraft = true;
-        StateHasChanged();
-        return Task.CompletedTask;
+        // A page calls this through its reference to the frame, outside the frame's own events, so it asks to be drawn.
+        return InvokeAsync(StateHasChanged);
     }
 
     /// <summary>A new chat's session, the site's way, with what only the frame knows.</summary>
@@ -254,12 +254,19 @@ public partial class ChatShell : IAsyncDisposable
         Nav.NavigateTo(ChatPath);
     }
 
-    /// <summary>Sends a suggested question, unless a turn is already running.</summary>
-    private async Task Suggest(string prompt)
+    /// <summary>
+    /// Leaves a full chat for a new one, the refused words still in the box, and goes to a new chat's address, since
+    /// this one still names the full chat.
+    /// </summary>
+    private async Task LeaveForNewChatAsync()
     {
-        if (Runner.Streaming) return;
-        await Runner.StartTurnAsync(prompt, []);
+        await Runner.StartNewChatAsync();
+        NewChat();
     }
+
+    /// <summary>Sends a suggested question, unless a turn is already running.</summary>
+    private Task Suggest(string prompt) =>
+        Runner.Streaming ? Task.CompletedTask : Runner.StartTurnAsync(prompt, []);
 
     /// <summary>Kept in this browser; the next chat opens in it, and the open one keeps its voice.</summary>
     private Task ChooseLanguage(string code) => _languages.ChooseAsync(code);

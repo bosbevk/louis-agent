@@ -1,3 +1,4 @@
+using LouisAgent.Core.Pricing.Prices;
 using LouisAgent.Core.Usage.Records;
 using LouisAgent.Core.Usage.Sinks;
 using Microsoft.Extensions.Time.Testing;
@@ -24,7 +25,7 @@ public class SpendTallyTests
     private static SpendTally TallyAt(DateTimeOffset now, out FakeTimeProvider clock)
     {
         clock = new FakeTimeProvider(now);
-        return new SpendTally(new ListUsageSink(), clock);
+        return new SpendTally(new ListUsageSink(), clock, PriceTable.Empty);
     }
 
     /// <summary>A priced request counts toward every total it belongs to.</summary>
@@ -57,7 +58,7 @@ public class SpendTallyTests
     public void ARequest_IsCountedAsTheInnerSinkStoredIt()
     {
         var pricing = new PricedAt(0.40m);
-        var tally = new SpendTally(pricing, new FakeTimeProvider(Today));
+        var tally = new SpendTally(pricing, new FakeTimeProvider(Today), PriceTable.Empty);
 
         var stored = tally.Record(Request(Today, usd: null));
 

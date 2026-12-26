@@ -1,7 +1,7 @@
 using System.Net;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using LouisAgent.Api.Endpoints;
+using LouisAgent.Api.Contracts;
 using LouisAgent.Api.Endpoints.Routing;
 using LouisAgent.Choices;
 using Microsoft.AspNetCore.Builder;

@@ -285,15 +285,16 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <text class="cls-member" x="654.4" y="466" text-anchor="start">UsesThinkingBudget(model) bool</text>
       <text class="cls-member" x="654.4" y="480" text-anchor="start">Budget(ReasoningEffort) long</text>
       <text class="cls-member" x="654.4" y="494" text-anchor="start">Wrap(client, model) IChatClient</text>
-      <rect class="cls-cover" x="640.4" y="573" width="392" height="110" rx="14" />
-      <rect class="mrq-glass" x="640.4" y="573" width="392" height="110" rx="14" />
-      <rect class="cls-badge tone-green" x="654.4" y="591" width="28" height="28" rx="9" />
-      <text class="cls-mark" x="668.4" y="609.5" text-anchor="middle">C</text>
-      <text class="pic-name" x="692.4" y="601" text-anchor="start">AnthropicUsageMapper</text>
-      <text class="pic-note" x="692.4" y="617" text-anchor="start">a StandardUsageMapper</text>
-      <path class="cls-divide" d="M654.4 637H1018.4" />
-      <text class="cls-member" x="654.4" y="655" text-anchor="start">Keeps(raw) bool</text>
-      <text class="cls-member" x="654.4" y="669" text-anchor="start">Map(usage, raw) UsageTokens</text>
+      <rect class="cls-cover" x="640.4" y="566" width="392" height="124" rx="14" />
+      <rect class="mrq-glass" x="640.4" y="566" width="392" height="124" rx="14" />
+      <rect class="cls-badge tone-green" x="654.4" y="584" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="668.4" y="602.5" text-anchor="middle">C</text>
+      <text class="pic-name" x="692.4" y="594" text-anchor="start">AnthropicUsageMapper</text>
+      <text class="pic-note" x="692.4" y="610" text-anchor="start">a StandardUsageMapper</text>
+      <path class="cls-divide" d="M654.4 630H1018.4" />
+      <text class="cls-member" x="654.4" y="648" text-anchor="start">Keeps(raw) bool</text>
+      <text class="cls-member" x="654.4" y="662" text-anchor="start">Map(usage, raw) UsageTokens</text>
+      <text class="cls-member" x="654.4" y="676" text-anchor="start">MapPrompt(raw) UsageTokens?</text>
       <rect class="cls-cover" x="640.4" y="762" width="392" height="96" rx="14" />
       <rect class="mrq-glass" x="640.4" y="762" width="392" height="96" rx="14" />
       <rect class="cls-badge tone-green" x="654.4" y="780" width="28" height="28" rx="9" />

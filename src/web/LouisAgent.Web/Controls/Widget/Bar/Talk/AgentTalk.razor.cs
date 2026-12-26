@@ -44,6 +44,10 @@ public partial class AgentTalk
     [Parameter]
     public EventCallback<Turn> GoOn { get; set; }
 
+    /// <summary>Leaves a full chat for a new one.</summary>
+    [Parameter]
+    public EventCallback StartNew { get; set; }
+
     /// <summary>Asks to fold the talk away.</summary>
     [Parameter]
     public EventCallback OnClose { get; set; }

@@ -60,7 +60,8 @@
         "kind": "a StandardUsageMapper",
         "members": [
           "+Keeps(raw) bool",
-          "+Map(usage, raw) UsageTokens"
+          "+Map(usage, raw) UsageTokens",
+          "+MapPrompt(raw) UsageTokens?"
         ]
       },
       {

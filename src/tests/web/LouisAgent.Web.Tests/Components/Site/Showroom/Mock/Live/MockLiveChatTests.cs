@@ -8,6 +8,7 @@ using LouisAgent.Web.Components.Site.Showroom.Mock.Live;
 using LouisAgent.Web.Controls.Widget.Door;
 using LouisAgent.Web.Scripts;
 using LouisAgent.Web.Storage;
+using LouisAgent.Web.Tests.Chats.Playing;
 using LouisAgent.Web.Text;
 using LouisAgent.Web.Usage;
 using Microsoft.AspNetCore.Components;
@@ -45,20 +46,24 @@ public class MockLiveChatTests
 
     /// <summary>
     /// A context with what the chat asks for, over the stub API, which remembers what was sent; with a stream, a
-    /// message is answered with it instead of the recorded turn.
+    /// message is answered with it instead of the recorded turn, and with a refusal it is refused while there is one.
     /// </summary>
-    private static BunitContext Context(out StubHandler handler, string? stream = null)
+    private static BunitContext Context(out StubHandler handler, string? stream = null,
+        Func<HttpResponseMessage?>? refusal = null)
     {
         var ctx = new BunitContext();
         ctx.JSInterop.Mode = JSRuntimeMode.Loose;
         var settings = new ChatSettings();
         handler = new StubHandler(request =>
-            stream is not null && request.RequestUri!.AbsolutePath.EndsWith("/messages")
-                ? new HttpResponseMessage(HttpStatusCode.OK)
-                {
-                    Content = new StringContent(stream, Encoding.UTF8, "text/event-stream")
-                }
-                : FixtureApi.Answer(request));
+        {
+            if (!request.RequestUri!.AbsolutePath.EndsWith("/messages")) return FixtureApi.Answer(request);
+            if (refusal?.Invoke() is { } refused) return refused;
+            if (stream is null) return FixtureApi.Answer(request);
+            return new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(stream, Encoding.UTF8, "text/event-stream")
+            };
+        });
         var api = new AgentApi(new HttpClient(handler) { BaseAddress = new Uri("http://localhost/") }, settings);
         ctx.Services.AddSingleton(settings);
         ctx.Services.AddSingleton(api);
@@ -296,6 +301,95 @@ public class MockLiveChatTests
 
         Assert.That(shown.Select(ShowPageCall.PathOf), Is.EqualTo(new[] { "/rooms/garden" }));
     }
+
+    /// <summary>
+    /// A full chat in the business's window says so in the API's words and offers a new one: the button empties the
+    /// window, the words stay in the box, and the next message opens a new session with the website's page.
+    /// </summary>
+    [Test]
+    public void AFullChat_OffersANewOne_ThatOpensASessionOfItsOwn()
+    {
+        bool isFull = false;
+        using var ctx = Context(out var handler, refusal: () => isFull ? VisitorRefusals.ChatIsFull() : null);
+        ctx.JSInterop.SetupModule(FrameworkScripts.Mock).Setup<Page?>("pageOf", _ => true)
+            .SetResult(new Page("/", "Seemeeu", "Four rooms by the beach.", []));
+        var cut = Mock(ctx);
+        Send(cut, "Do you take dogs?");
+
+        isFull = true;
+        Send(cut, "And breakfast?");
+        string said = cut.Markup;
+        isFull = false;
+        foreach (var button in cut.FindAll(StartNewChat)) button.Click();
+        var afterTheButton = (cut.FindAll(".turn").Count, cut.Find("#composer-input").GetAttribute("value"));
+        Send(cut, "And breakfast?");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(said, Does.Contain(VisitorRefusals.ChatIsFullWords).And.Contain("Start a new chat</button>"));
+            Assert.That(afterTheButton, Is.EqualTo((0, "And breakfast?")));
+            Assert.That(handler.Requests.Count(r => r.Url.EndsWith("/v1/sessions")), Is.EqualTo(2));
+            Assert.That(handler.Requests[^1].Body, Does.Contain("Four rooms by the beach."));
+        });
+    }
+
+    /// <summary>
+    /// A full talk the guide began in the window stays left: the guide's stream moving on doesn't bring it back.
+    /// </summary>
+    [Test]
+    public void AFullTalkTheGuideBegan_StaysLeft_WhenTheGuideMovesOn()
+    {
+        using var ctx = Context(out var handler, refusal: VisitorRefusals.ChatIsFull);
+        var windows = new AgentWindows();
+        ctx.Services.AddSingleton(windows);
+        var ask = GuidesAsk();
+        ask.ToolResult = "The garden room takes dogs.";
+        var cut = Mock(ctx, asked: ask, secret: "the-guides-secret");
+        Send(cut, "Book it");
+
+        foreach (var button in cut.FindAll(StartNewChat)) button.Click();
+        cut.InvokeAsync(windows.Move);
+        cut.Render();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(handler.Requests.Select(r => new Uri(r.Url).AbsolutePath),
+                Does.Contain("/v1/sessions/sess_shop/messages"));
+            Assert.That(cut.FindAll(".turn"), Is.Empty);
+            Assert.That(cut.Find("#composer-input").GetAttribute("value"), Is.EqualTo("Book it"));
+        });
+    }
+
+    /// <summary>
+    /// A message that is too long goes back into the box, and the shorter one carries the website's page again.
+    /// </summary>
+    [Test]
+    public void AMessageTooLong_GoesBackIntoTheBox_AndThePageGoesAgain()
+    {
+        bool isTooLong = true;
+        using var ctx = Context(out var handler, refusal: () => isTooLong ? VisitorRefusals.TooLong() : null);
+        ctx.JSInterop.SetupModule(FrameworkScripts.Mock).Setup<Page?>("pageOf", _ => true)
+            .SetResult(new Page("/", "Seemeeu", "Four rooms by the beach.", []));
+        var cut = Mock(ctx);
+
+        Send(cut, "A very long message");
+        string? givenBack = cut.Find("#composer-input").GetAttribute("value");
+        isTooLong = false;
+        cut.Find("#composer-input").Input("Do you take dogs?");
+        cut.Find("button.send").Click();
+        cut.WaitForState(() => handler.Requests.Count(r => r.Url.EndsWith("/messages")) == 2 &&
+                               cut.FindAll("button.send").Count == 1, TimeSpan.FromSeconds(10));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(givenBack, Is.EqualTo("A very long message"));
+            Assert.That(handler.Requests[^1].Body,
+                Does.Contain("Do you take dogs?").And.Contain("Four rooms by the beach."));
+        });
+    }
+
+    /// <summary>The button that leaves a full chat.</summary>
+    private const string StartNewChat = "[data-part=start-new-chat]";
 
     /// <summary>Types a message into the chat's composer, sends it and waits for the turn to show and end.</summary>
     private static void Send(IRenderedComponent<SiteMock> cut, string text)

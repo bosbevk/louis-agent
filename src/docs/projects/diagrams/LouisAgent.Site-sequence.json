@@ -17,7 +17,7 @@
       { "step": "reply", "from": "host", "to": "visitor", "text": "the page, readable before the script" },
       { "step": "message", "from": "visitor", "to": "chat", "text": "a question in the bar" },
       { "step": "message", "from": "chat", "to": "host", "text": "open a session, then the message" },
-      { "step": "note", "over": ["host"], "text": "the open door: sessions a day" },
+      { "step": "note", "over": ["host"], "text": "the open door: sessions a day,\nmessages a chat" },
       { "step": "message", "from": "host", "to": "guide", "text": "the turn, the page in view" },
       { "step": "reply", "from": "guide", "to": "chat", "text": "the answer, streamed" },
       { "step": "block", "block": "opt", "label": "it shows a place",

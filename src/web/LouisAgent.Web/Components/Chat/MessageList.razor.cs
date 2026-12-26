@@ -61,6 +61,13 @@ public partial class MessageList : IAsyncDisposable
     public EventCallback<Turn> GoOn { get; set; }
 
     /// <summary>
+    /// What a tap on Start a new chat does, under a message a full chat no longer took: the chat that owns a runner
+    /// leaves it for a new one; a recording gives none.
+    /// </summary>
+    [Parameter]
+    public EventCallback StartNew { get; set; }
+
+    /// <summary>
     /// What a button on a request for approval does: the chat that owns a runner sends the answer; a recording gives
     /// none.
     /// </summary>
