@@ -8,6 +8,7 @@ using LouisAgent.Api.Contracts.Budgets;
 using LouisAgent.Api.Contracts.Budgets.Asks;
 using LouisAgent.Api.Endpoints.Routing;
 using LouisAgent.Api.Sessions.Facts;
+using LouisAgent.Core.Pricing.Prices;
 using LouisAgent.Core.Usage.Records;
 using LouisAgent.Core.Usage.Sinks;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -39,7 +40,7 @@ public class BudgetAskHandlersTests
         var budgets = new InMemoryBudgetStore();
         await budgets.SaveAsync(AskCap);
         var clock = new FixedClock();
-        var tally = new SpendTally(new ListUsageSink(), clock);
+        var tally = new SpendTally(new ListUsageSink(), clock, PriceTable.Empty);
         tally.Seed([SpentIn(chat, spent)]);
         return new BudgetAskHandlers(new BudgetCheck(budgets, tally, clock, asks), asks, new KnownChats(chat), clock);
     }

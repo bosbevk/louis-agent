@@ -104,8 +104,10 @@ A request that ended early: one that was stopped or timed out is recorded as `ca
 after its first words as `failed`. A provider that refuses before any words leaves no line. Unless the usage had
 already come, such a line has `null` tokens and cost, and `most`, the most tokens the request can have used: a bound,
 never a count. The reply counts at the longest it was allowed. The prompt counts as the provider counted it, where it
-had (Claude does as its stream opens), else as the bytes that were sent, since a token is one byte or more. A turn
-stopped before its request went out has no bound, because it used nothing.
+had (Claude does as its stream opens), else as the bytes that were sent, since a token is one byte or more. A picture
+adds the most tokens a model makes of one, a request with tools adds the provider's own words about them, and a prompt
+with a PDF, or a file sent by its address or id, counts as the largest prompt a model takes. A turn stopped before its
+request went out has no bound, because it used nothing.
 
 The prompt's hash (F18 step 4c): `prompt_hash` is a SHA-256 over the leading system messages,
 `ChatOptions.Instructions` and the tools in the order sent (each one's name, description and JSON schema), written as

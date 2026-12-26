@@ -35,6 +35,10 @@ address there's nothing to talk to, so it refuses, with an error that names the 
 `Llm:Profiles:<profile>:Endpoint`. With one, it builds the OpenAI SDK's client for the model the profile's `Model`
 names.
 
+A turn always says how long a reply may be, but a judge or a pack's tool may ask without saying. The client then sends
+the engine's own limit, `LlmLimits.MaxOutputTokens` (16,000), as `max_completion_tokens`. Claude's client does the same,
+so a reply has a known end, and what a stopped one can have cost has one too. A request that names a limit keeps it.
+
 Only this library knows the OpenAI SDK. Core asks for a client by the provider's name, and the registry,
 `LlmClientFactory`, finds this one and wraps what it builds.
 
@@ -78,7 +82,7 @@ unless the profile's `SupportsTools` set to `false` says otherwise.
 
 The tests are in `src/tests/engine/LouisAgent.Core.OpenAi.Tests`. They check that a missing endpoint is refused,
 naming the setting, that an endpoint with no key still builds, and that the registry gives it the standard usage
-mapper and no cache.
+mapper and no cache. A real request to a local address shows the output limit it's sent with, streamed and not.
 
 ## Related docs
 

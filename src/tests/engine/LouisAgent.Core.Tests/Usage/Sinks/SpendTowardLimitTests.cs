@@ -15,6 +15,11 @@ public class SpendTowardLimitTests
     private static readonly DateTimeOffset Today = new(2026, 11, 30, 9, 0, 0, TimeSpan.Zero);
     private static readonly DateOnly TodaysDate = DateOnly.FromDateTime(Today.UtcDateTime);
 
+    /// <summary>The day after, which is the first of the next month.</summary>
+    private static readonly DateTimeOffset NextMonth = Today.AddDays(1);
+
+    private static readonly DateOnly FirstOfNextMonth = DateOnly.FromDateTime(NextMonth.UtcDateTime);
+
     /// <summary>A dollar for a million tokens of any kind, so a bound reads as its price.</summary>
     private static readonly PriceTable Prices = new()
     {
@@ -259,6 +264,68 @@ public class SpendTowardLimitTests
         clock.SetUtcNow(Today.AddDays(1));
 
         Assert.That((before, tally.TowardLimit(SpendKey.OfSession("chat"))), Is.EqualTo((0.50m, 0m)));
+    }
+
+    /// <summary>
+    /// A chat open as the month turns is still the one that asked, so its stopped subagent reaches each of its totals
+    /// in the new month.
+    /// </summary>
+    [Test]
+    public void AsTheMonthTurns_AStoppedSubagentStillReachesItsChat()
+    {
+        var clock = new FakeTimeProvider(Today);
+        var tally = Tally(clock);
+        tally.Record(Finished(0.10m));
+        clock.SetUtcNow(NextMonth);
+
+        tally.Record(Stopped(0.50m, "child", AskedBy("chat")) with { At = NextMonth });
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(tally.TowardLimit(SpendKey.OfSession("chat")), Is.EqualTo(0.50m));
+            Assert.That(tally.TowardLimit(SpendKey.OfTask("fix:1")), Is.EqualTo(0.50m));
+            Assert.That(tally.TowardLimit(SpendKey.OfMonth(FirstOfNextMonth)), Is.EqualTo(0.50m));
+        });
+    }
+
+    /// <summary>
+    /// What a chat was counted for in the month before is no part of the new one, so a roll-up written after the turn
+    /// counts for all this month hasn't counted yet.
+    /// </summary>
+    [Test]
+    public void AsTheMonthTurns_WhatWasCountedStartsAgain()
+    {
+        var clock = new FakeTimeProvider(Today);
+        var tally = Tally(clock);
+        tally.Seed([Finished(0.10m), Finished(0.20m, "child", AskedBy("chat"))]);
+        clock.SetUtcNow(NextMonth);
+
+        tally.Record(Finished(0.05m, "child", AskedBy("chat")) with { At = NextMonth });
+        decimal during = tally.TowardLimit(SpendKey.OfSession("chat"));
+        tally.Record(RollUp(0.25m) with { At = NextMonth });
+
+        Assert.That((during, tally.TowardLimit(SpendKey.OfSession("chat"))), Is.EqualTo((0.05m, 0.25m)));
+    }
+
+    /// <summary>A chat with no line in the month that ended is let go, so what is kept never grows for ever.</summary>
+    [Test]
+    public void AsTheMonthTurns_AChatSilentForAWholeMonthIsLetGo()
+    {
+        var clock = new FakeTimeProvider(Today.AddMonths(-1));
+        var tally = Tally(clock);
+        tally.Record(Finished(0.10m) with { At = Today.AddMonths(-1) });
+        clock.SetUtcNow(Today);
+        tally.Record(Finished(0.10m, "other"));
+        clock.SetUtcNow(NextMonth);
+
+        tally.Record(Stopped(0.50m, "child", AskedBy("chat")) with { At = NextMonth });
+        tally.Record(Stopped(0.30m, "child-2", AskedBy("other")) with { At = NextMonth });
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(tally.TowardLimit(SpendKey.OfSession("chat")), Is.EqualTo(0m), "silent since October");
+            Assert.That(tally.TowardLimit(SpendKey.OfSession("other")), Is.EqualTo(0.30m), "heard in November");
+        });
     }
 
     /// <summary>

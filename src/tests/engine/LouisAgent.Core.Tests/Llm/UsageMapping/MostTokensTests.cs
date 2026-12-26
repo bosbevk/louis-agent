@@ -70,7 +70,7 @@ public class MostTokensTests
         Assert.Multiple(() =>
         {
             Assert.That(most.Input, Is.GreaterThanOrEqualTo(sent));
-            Assert.That(most.Input, Is.LessThan(sent + 600), "the bytes sent, not a guess far above them");
+            Assert.That(most.Input, Is.LessThan(sent + 804 + 600), "the bytes sent, not a guess far above them");
             Assert.That((most.CacheRead, most.CacheWrite), Is.EqualTo(((long?)null, (long?)null)));
         });
     }
@@ -137,7 +137,7 @@ public class MostTokensTests
         new TestCaseData(new TextContent(new string('t', 2_000))).SetArgDisplayNames("words"),
         new TestCaseData(new TextReasoningContent("so") { ProtectedData = new string('s', 2_000) })
             .SetArgDisplayNames("saved thinking"),
-        new TestCaseData(new DataContent(new byte[1_500], "image/png")).SetArgDisplayNames("a picture"),
+        new TestCaseData(new DataContent(new byte[1_500], "text/plain")).SetArgDisplayNames("a text file"),
     ];
 
     /// <summary>A piece carrying something beside it that can't be written still counts its own bytes.</summary>
@@ -147,6 +147,79 @@ public class MostTokensTests
         piece.AdditionalProperties = new AdditionalPropertiesDictionary { ["odd"] = new Unwritable("odd") };
 
         Assert.That(InputOf([new ChatMessage(ChatRole.User, [piece])]), Is.InRange(2_000, 2_500));
+    }
+
+    /// <summary>A PDF of a few bytes, which may hold any number of pages.</summary>
+    private static DataContent Pdf => new(new byte[300], "application/pdf");
+
+    /// <summary>Pieces a model reads more of than their bytes say, straight in a message or handed back by a tool.</summary>
+    private static readonly TestCaseData[] WithNoBoundOfTheirOwn =
+    [
+        new TestCaseData(Pdf).SetArgDisplayNames("a PDF"),
+        new TestCaseData(new UriContent("https://example.com/a.pdf", "application/pdf"))
+            .SetArgDisplayNames("a file by its address"),
+        new TestCaseData(new HostedFileContent("file_1")).SetArgDisplayNames("a file by its id"),
+        new TestCaseData(new FunctionResultContent("c1", Pdf)).SetArgDisplayNames("a PDF from a tool"),
+        new TestCaseData(new FunctionResultContent("c1", new AIContent[] { new TextContent("here"), Pdf }))
+            .SetArgDisplayNames("a PDF among what a tool gave"),
+    ];
+
+    /// <summary>
+    /// A prompt holding a piece its bytes can't bound counts as the largest a model takes, once however many it holds,
+    /// and never as less than the bytes of the rest.
+    /// </summary>
+    [TestCaseSource(nameof(WithNoBoundOfTheirOwn))]
+    public void APieceItsBytesCantBound_MakesThePromptTheLargestThereIs(AIContent piece)
+    {
+        ChatMessage[] twice = [new(ChatRole.User, "Read these."), new(ChatRole.User, [piece, piece])];
+        ChatMessage[] besideMore = [new(ChatRole.User, new string('w', 1_200_000)), new(ChatRole.User, [piece])];
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(InputOf(twice), Is.EqualTo(1_000_000));
+            Assert.That(InputOf(besideMore), Is.InRange(1_200_000, 1_201_000));
+        });
+    }
+
+    /// <summary>A picture of a few bytes, which may be of any size once it is drawn.</summary>
+    private static DataContent Picture => new(new byte[300], "image/png");
+
+    /// <summary>One picture, however it is sent.</summary>
+    private static readonly TestCaseData[] Pictures =
+    [
+        new TestCaseData(Picture).SetArgDisplayNames("its bytes"),
+        new TestCaseData(new UriContent("https://example.com/a.png", "image/png")).SetArgDisplayNames("its address"),
+        new TestCaseData(new HostedFileContent("file_1") { MediaType = "image/png" }).SetArgDisplayNames("its id"),
+        new TestCaseData(new FunctionResultContent("c1", Picture)).SetArgDisplayNames("a tool's result"),
+    ];
+
+    /// <summary>
+    /// A picture counts at the most a model makes of one, since it is read by its size when drawn and not by its bytes.
+    /// </summary>
+    [TestCaseSource(nameof(Pictures))]
+    public void APicture_CountsAtTheMostAModelMakesOfOne(AIContent picture)
+    {
+        Assert.That(InputOf([new ChatMessage(ChatRole.User, [picture, picture])]), Is.InRange(2 * 4_784, 2 * 5_500));
+    }
+
+    /// <summary>A request with tools has the provider's own words about using them, once, however many it has.</summary>
+    [Test]
+    public void ARequestWithTools_AddsTheProvidersOwnWordsAboutThem_Once()
+    {
+        var schema = JsonDocument.Parse("{}").RootElement;
+        var options = new ChatOptions
+        {
+            Tools =
+            [
+                AIFunctionFactory.CreateDeclaration("A", "", schema),
+                AIFunctionFactory.CreateDeclaration("B", "", schema),
+            ],
+        };
+
+        long? without = MostTokens.Of(Question, options: null, prompt: null).Input;
+        long? with = MostTokens.Of(Question, options, prompt: null).Input;
+
+        Assert.That(with - without, Is.InRange(804, 804 + 20));
     }
 
     /// <summary>The prompt's bound, or 0 with the failure written down when working it out threw.</summary>
