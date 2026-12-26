@@ -1,6 +1,6 @@
 ---
 name: review-the-code
-description: Reviews code that is written, a commit, a branch or a pull request, against every ADR and standard of the repo, and reports findings that each name their file, line, rule and fix, for its builder to fix. Use when Louis asks to review code, a step, a commit, a branch or a pull request, says "review fix merge", or says merge, and after every push, when ship-it starts it without asking. Runs only on Opus 5.5 at high effort, or Fable 5.2 at medium when Louis names it. Holds the check of the model, what is read first, the two passes, what is run, how a finding is ranked, and the review file handed over. A plan is review-a-plan's, and how a site looks is review-a-design's.
+description: Reviews code that is written, a commit, a branch or a pull request, against every ADR and standard of the repo, and reports findings that each name their file, line, rule and fix, for its builder to fix. Use when Louis asks to review code, a step, a commit, a branch or a pull request, says "review fix merge", or says merge, and after a push that isn't a small fix, when ship-it starts it without asking. Runs only on Opus 5.5 at high effort, or Fable 5.2 at medium when Louis names it. Holds the check of the model, what is read first, the two passes, what is run, how a finding is ranked, and the review file handed over. A plan is review-a-plan's, and how a site looks is review-a-design's.
 ---
 
 # Review the code
@@ -8,9 +8,9 @@ description: Reviews code that is written, a commit, a branch or a pull request,
 A code review reads a change as it is written, against the plan it answers to and the rules of this repo, and
 says what is wrong, what is missing and what is good. Seven stops come first.
 
-1. **Don't ask whether: it runs.** Louis, 2026-12-02: "no you must do it always after a push auto". `/ship-it`
-   starts it on a pull request's push, once only ("only 1 review then merge"), and a security fix's on its local
-   commit, before the push. Opus 5.5 high, or Fable 5.2 medium if he names it, after `/model fable` (2026-11-29).
+1. **Don't ask whether: it runs**, a small fix aside. Louis, 2026-12-02: "no you must do it always after a push auto".
+   `/ship-it` says which fix is small, and starts the review on a pull request's push, once only ("only 1 review then
+   merge"), a security fix's before the push. Opus 5.5 high, or Fable 5.2 medium if he names it (2026-11-29).
 2. **Check the pair, and say it.** Before a file is read, say the model and the effort this session is on, and bring
    them to the pair (*The model and the effort*). On any other pair there is no review, not even a first look. The
    review's first line names the model and the effort it ran on.
@@ -54,7 +54,7 @@ this guard itself, and says what it ran on.
 
 | Where | The model is read from | How the pair is set |
 |---|---|---|
-| The `code-reviewer` agent a building thread starts | The agent's own definition, `.claude/agents/code-reviewer.md`, which pins `claude-opus-5-5` and `high`, since in a subagent `${CLAUDE_EFFORT}` may arrive unfilled or filled with the starting session's effort, never the reviewer's own, and an agent's own account of its effort is not reliable | Pinned by the agent: the model guard starts it only with no model and no effort passed, and the reviewer effort guard refuses each of its calls unless the effort is high. The review's first line names both |
+| The `code-reviewer` agent a building thread starts | The agent's own definition, `.claude/agents/code-reviewer.md`, which pins `claude-opus-5-5` and `high`, since in a subagent `${CLAUDE_EFFORT}` may arrive unfilled or filled with the starting session's effort, never the reviewer's own, and an agent's own account of its effort is not reliable | Pinned by the agent: the thread passes no model and no effort, so the pin holds, and the reviewer effort guard refuses each of its calls unless the effort is high. The review's first line names both |
 | A project thread | The session's own record: the model it is set to, and the one that served the last turn | The thread's own tools switch the model and the effort, on his pick. Both hold from the next call to the model, so check the record again before the first file is read |
 | Rider, or a terminal | What Louis reads from `/status` (the model) and `/effort status` (the effort), since Claude Code gives a skill no value for the model and Claude's own word for it is not a check (his pick, 2026-11-30) | Claude cannot switch itself. Give him the two commands and stop: `/model opus` and `/effort high`, or `/model fable` and `/effort medium`. Then ask him to run `/status` and `/effort status` and say what they show. The review's first line says the pair is as he read it |
 
@@ -161,7 +161,7 @@ in Rider. The reviewer commits none of them.
 
 Louis, 2026-11-29: "this code review skill must run before each merge, and the findings must be resolved, then
 merged", and 2026-12-02, that it runs after every push without asking him. The rule is a hard stop in
-`src/docs/CLAUDE.md`, and `/ship-it` holds the push's review and the merge. Here is what resolved means.
+`src/docs/CLAUDE.md`, and `/ship-it` holds the merge and the small fix that needs no review. Resolved means this.
 
 - The review is of the push, or a security fix's commit, once. Its fixes aren't reviewed again (stop 1): who fixes
   them checks that a fix which changes a fact, such as a run re-recorded or a rule moved, takes the docs and the

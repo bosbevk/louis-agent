@@ -23,19 +23,18 @@ first.
 6. **One pull request at a time.** Louis, 2026-11-08: "maybe wait for PR's to complete and deploy before
    continuing". Let one pass its checks, merge and deploy before the next branch starts. Fix branches are not
    stacked on each other.
-7. **After the push, the review starts by itself, once**; a security fix is reviewed before its push instead (*The
-   merge, and after*). Louis, 2026-12-02: "no you must do it always after a push auto", and "only 1 review then
-   merge". Don't ask him and don't hand it over: start `/review-the-code` on the pull request's push, and
-   `/review-a-boundary` beside it on the same push when the change touches a boundary
-   (a tool's effect or arguments, a process, an image, a compose file or a mount, a host's settings or keys, an
-   approval, a fetch); their fixes are pushed and merged unreviewed (*The merge, and after*).
+7. **After the push, the review starts by itself, once**, a small fix aside; a security fix is reviewed before its
+   push instead (*The merge, and after*). Louis, 2026-12-02: "no you must do it always after a push auto", and "only 1
+   review then merge". Don't ask him and don't hand it over: start `/review-the-code` on the pull request's push, and
+   `/review-a-boundary` beside it on the same push when the change touches a boundary (a tool's effect or arguments, a
+   process, an image, a compose file or a mount, a host's settings or keys, an approval, a fetch); their fixes are
+   pushed and merged unreviewed (*The merge, and after*).
 
 ## The branch
 
 **Branches** are off `main` and carry the plan's id: `feature/F22-role-tools`, `fix/FX14-sub-session-prompt-budget`,
-`refactor/CL3-messages-and-logging`, `feature/F49.1-checks-contract`; `docs/{name}` for docs-only work.
-
-A fix's branch, and where it starts, are in `/fix-a-bug`.
+`refactor/CL3-messages-and-logging`, `feature/F49.1-checks-contract`; `docs/{name}` for docs-only work. A fix's
+branch, and where it starts, are in `/fix-a-bug`.
 
 **A cloud thread is given its branch**, `claude/project-thread-…`, and may push to no other. The plan's id is then
 carried by each commit's scope and by the pull request's title, not by the branch's name.
@@ -102,26 +101,28 @@ template, `.github/pull_request_template.md`, holds the same sections.
 
 ## The checks
 
-CI runs on every push to a pull request, on Ubuntu: the build, the formatting of the C# files the commits touched,
-the unit tests, then the integration tests. Last it asks that each item named in the commits' scopes or the title has
-a row in `public-work.json`, which `/now` reads; a missing one is added on the branch. A push to a branch with no pull
-request runs nothing, and a merge to `main` runs no CI, only the deploy and *Publish packages*. `main`'s ruleset
-"main: build-and-test is green" requires the `build-and-test` check on every pull request. A red check is the same
-failure its command shows locally.
+CI runs on every push to a pull request, on Ubuntu: the build, the formatting of the C# files the commits touched, the
+unit tests, then the integration tests. Last it asks that each item named in the commits' scopes or the title has a row
+in `public-work.json`, which `/now` reads; a missing one is added on the branch. A push to a branch with no pull request
+runs nothing, and a merge to `main` runs no CI, only the deploy and *Publish packages*. `main`'s ruleset "main:
+build-and-test is green" requires `build-and-test` on every pull request. A red check is what its command shows locally.
 
 ## The merge, and after
 
 - **Louis merges.** On his "merge", it is a merge commit, so each step stays its own commit on `main`.
-- **The code review comes first, and its findings are resolved** (Louis, 2026-11-29: "this code review skill
+- **A small fix merges on green checks with no code review** (Louis, 2026-12-26: "also when there is a small fix we
+  do not need a review you can just scroll over it"). A small fix is a few files that read in one go: wording, a test,
+  a version, a plain bug. The session that coordinates the work reads its diff first, and the pull request says
+  "small, no review". These keep their review whatever their size: money and limits, sign-in, keys, a boundary,
+  anything that publishes a package.
+- **Otherwise the code review comes first, and its findings are resolved** (Louis, 2026-11-29: "this code review skill
   must run before each merge, and the findings must be resolved, then merged"). Once the pull request is pushed,
-  a docs-only one too, `/review-the-code` starts without asking him (stop 7), on Opus 5.5 at high effort. It
-  runs once: the push of its fixes gets no second review, only its checks, then the merge, also when a fix
-  touches a guard: it gets its suites and CI, and anything found after the one round becomes a GitHub issue
-  (Louis, 2026-12-20: "wtf I gave 1 review we are still busy", "with you guys this can litterally go on
-  forever"). The reviewer only
-  reports. A finding is resolved when the thread that built the work fixed it, or when he said to leave it. A
-  change that touches a boundary also gets `/review-a-boundary` on that push, and its Critical and High findings
-  are resolved the same way before the merge.
+  a docs-only one too, `/review-the-code` starts without asking him (stop 7), on Opus 5.5 at high effort. It runs
+  once: the push of its fixes gets no second review, only its checks, then the merge, also when a fix touches a guard:
+  it gets its suites and CI, and anything found after the one round becomes a GitHub issue (Louis, 2026-12-20: "wtf I
+  gave 1 review we are still busy", "with you guys this can litterally go on forever"). The reviewer only reports. A
+  finding is resolved when the thread that built the work fixed it, or when he said to leave it. A change that touches
+  a boundary also gets `/review-a-boundary` on that push, its Critical and High findings resolved the same way.
 - **A security fix is reviewed before it is pushed** (Louis, 2026-12-24). Our code is public, so a fix that waits there
   for its review shows the weakness before sites can update. The same reviewers read the local commit, in one round.
   Then the push, the pull request and, on green checks, the merge follow one another, each on his word as always, and
@@ -129,17 +130,16 @@ failure its command shows locally.
 - **Code is reviewed by a thread that didn't write it** (Louis, 2026-11-29: "add that line to ship-it"). So the
   thread that built a branch with code starts the review as the `code-reviewer` agent, and a boundary review as the
   `boundary-reviewer` agent, each pinned to that pair, in its own worktree, told the pull request, its last push by
-  its full hash, the plans it answers to, and that it changes nothing. Each replies with its report, and this
-  thread saves it in its scratchpad and fixes what they report. A docs-only branch is reviewed
-  where it was written.
+  its full hash, the plans it answers to, and that it changes nothing. Each replies with its report, and this thread
+  saves it in its scratchpad and fixes what they report. A docs-only branch is reviewed where it was written.
 - **Every pull request waits for green `build-and-test`** (the ruleset on `main`, Louis, 2026-12-21: require it,
   with his bypass). A docs-only one still has its Docs tests run locally first:
   `dotnet test src/tests/engine/LouisAgent.Core.Tests --filter "FullyQualifiedName~Docs"`. CI takes about twenty
   minutes, and the merge waits for it on "finish unattended" too. Only the repository admin's bypass,
   `gh pr merge --admin`, skips the wait, and only when Louis names it for that merge. A plain "merge" while
   `build-and-test` runs means merge when it is green: wait, then merge, without asking again. Docs are the `.md`
-  files and the pictures in a `diagrams/` folder. A file under `prompts/` is not a doc, since the model reads it. `git diff --name-only origin/main...HEAD` shows which kind a branch is. A line in
-  `louis-agent-solution.sln` that only lists docs, such as a skill's files, counts as docs for who reviews it,
+  files and the pictures in a `diagrams/` folder; a file under `prompts/` is not a doc, since the model reads it.
+  `git diff --name-only origin/main...HEAD` shows which kind a branch is. A line in `louis-agent-solution.sln` that only lists docs, such as a skill's files, counts as docs for who reviews it,
   and the merge still waits for green checks, since CI builds that file (Louis's pick, 2026-11-29).
 - **The deploy follows the merge at once.** Wait for it to land. Where the change is one a visitor sees, look at
   the live page with `/check-a-page`.
@@ -151,8 +151,8 @@ failure its command shows locally.
 Louis, 2026-12-21: "we should always release new packages as soon as source was changed". A merge to `main` now does
 it by itself: *Publish packages* starts on the merge commit, works out which packages the merge changed, publishes each
 and everything built on it, tags the merge commit, and checks the release from outside. The session tags and pushes
-nothing for it. What it does is watch. How the run chooses, what stops it and how a red one is put right is in
-[Publish the framework](../../../src/docs/guides/publish-the-framework.md); read it first.
+nothing for it; it watches. How the run chooses, what stops it and how a red one is put right is in [Publish the
+framework](../../../src/docs/guides/publish-the-framework.md); read it first.
 
 1. **Find the run on the merge commit.** `git fetch origin`, then
    `gh run list --workflow "Publish packages" --commit <the merge commit's hash> --json databaseId,status,url`. The run
@@ -178,7 +178,7 @@ nothing for it. What it does is watch. How the run chooses, what stops it and ho
 - The author is Louis, and the last line of each message Claude wrote is exactly the co-author line.
 - Only the step's files are in the commit.
 - Before a pull request, `main` is merged in and the build and the full suite passed.
-- Before a merge, the review ran (of the push, or of a security fix's commit), each finding fixed or with his word.
+- Before a merge, the review ran (push or security commit), each finding settled, or a small fix's diff was read.
 - After a merge, the publish run on the merge commit was watched to its end, and Louis has its link and what it
   released, or the line that it released nothing. No tag was pushed without his word.
 
