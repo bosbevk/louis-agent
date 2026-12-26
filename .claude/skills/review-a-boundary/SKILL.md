@@ -1,6 +1,6 @@
 ---
 name: review-a-boundary
-description: Reviews a change that touches a boundary, the way a framework specialist guards the framework, by following it across every layer (untrusted input, agent, tool, process, container and its mounts, host) and what a crash or a restart leaves behind, and reports each finding with its evidence, the guard it weakens and the test that would hold the fix. Use when a commit, a branch or a pull request changes a tool's effect or arguments, a process the agent starts, an image, a compose file or a mount, a host's settings or keys, an approval, a fetch, sign-in, money limits or a visitor's reach, when ship-it starts it as that change's one review, and when a plan whose design touches one is reviewed before Louis approves it. Holds the stops on evidence, the layers in order, the framework-design lens, the safety page's invariants, the severity scale and the report. An ordinary code change is review-the-code's alone, and one finding handed over to investigate is investigate-a-finding's.
+description: Reviews a change that touches a boundary, the way a framework specialist guards the framework, by following it across every layer (untrusted input, agent, tool, process, container and its mounts, host) and what a crash or a restart leaves behind, and reports each finding with its evidence, the guard it weakens and the test that would hold the fix. Use when a commit, a branch or a pull request changes a tool's effect or arguments, a process the agent starts, an image, a compose file or a mount, a host's settings or keys, an approval, a fetch, sign-in, money limits or a visitor's reach, when ship-it starts it as that change's one review, and as the one review of a plan whose design touches one. Holds the stops on evidence, the layers in order, the framework-design lens, the safety page's invariants, the severity scale and the report. An ordinary code change is review-the-code's, an ordinary plan review-a-plan's, and one finding to investigate is investigate-a-finding's.
 ---
 
 # Review a boundary
@@ -23,8 +23,7 @@ resolved as its *Before a merge* says. Seven stops come first.
    directly, and never start another.
 2. **Gathering evidence changes nothing.** No edit to source, configuration, infrastructure or a live system. No
    stack started, rebuilt or stopped unless Louis asked. No untrusted code run just to look at it.
-3. **No secret's value, ever.** A finding names a secret by its key or its path. A command that would print one
-   is not run.
+3. **No secret's value, ever.** A finding names a secret by its key or path; a command that would print one isn't run.
 4. **Risky behaviour is reproduced only in a throwaway container** from the change's own image, with no network or
    host mount the question doesn't need, then removed. The reviewer names it, and the session runs it.
 5. **Confirmed means evidence.** A finding is confirmed only by something seen: a command and its output, a file
@@ -100,19 +99,20 @@ could misuse, or crosses a package boundary (ADR 0130, 0137: no part reaches int
 ## A plan, before it is approved
 
 A hole is cheapest to close in the design. OWASP: "Threat modeling is ideally performed early in the SDLC, such as
-during the design phase." So a plan whose design touches a boundary is reviewed here before `/review-a-plan`, on
-the commit that holds it (Louis, 2026-12-08: "send it to the boundary and then plan review agent"). What changes:
+during the design phase." A plan whose design touches a boundary gets its one review here, and none by the
+`plan-reviewer` (Louis, 2026-12-26: "yes, one review for plans too"). What changes:
 
-- **What is reviewed** is the plan and its pictures at that commit, and the code it changes as it is on
-  `origin/main` after `git fetch origin main`. Every layer is walked as the plan's design would leave it.
+- **What is reviewed** is the plan and its pictures, and the code it changes on `origin/main` after `git fetch origin
+  main`, both named as `/review-a-plan`'s third stop says. Every layer is walked as the design would leave it.
+- **The brief carries the plan's questions** too: `/review-a-plan`'s *What pass one checks*, its step 3 on names, and
+  *What pass two asks* with the pre-mortem. The report adds *The review file*'s two sections and pre-mortem.
 - **Evidence** is the plan's line and the code's line read today, or a command against today's code. A claim about
   what the built code will do is a hypothesis until a step's test can show it.
 - **Test** names the plan's step whose test should hold the guard, or says that no step does, and what it should
   assert. A guard the design weakens that no step tests is a finding of its own.
-- **Severity** is what the design would allow if built as written. A Critical or High finding blocks the plan's
-  approval, as it blocks a merge.
-- **No choice is settled.** Where the design should change, the finding gives the ways it could, for each to be
-  researched by its domain's owner (the `investigator` when none fits) and taken through `/put-a-finding`.
+- **Severity** is what the design would allow if built as written; Critical or High blocks approval, as for a merge.
+- **No choice is settled.** A gap, or a design that should change, gets the three ways of `/review-a-plan`'s step 5,
+  each taken through `/put-a-finding` by its domain's owner (the `investigator` when none fits).
 
 ## The report
 
