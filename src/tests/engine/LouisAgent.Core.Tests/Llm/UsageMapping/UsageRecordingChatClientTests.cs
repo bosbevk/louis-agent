@@ -6,7 +6,7 @@ using Microsoft.Extensions.AI;
 
 namespace LouisAgent.Core.Tests.Llm.UsageMapping;
 
-// F1-S1: one record per request, streaming or not. F1-S4: no message text in a record.
+/// <summary>One record per request, streaming or not, and no message text in any.</summary>
 public class UsageRecordingChatClientTests
 {
     private static ChatResponse Reply(string text, UsageDetails? usage = null) =>
@@ -44,7 +44,7 @@ public class UsageRecordingChatClientTests
     [Test]
     public async Task ASubSessionsRequests_CarryTheParentTurn_AndTheParentsOwnRecordsAreThatTurn()
     {
-        // F5 step 9: a parent turn with one child writes both records, and both name the parent turn, so they add up.
+        // A parent turn with one child writes both records, and both name the parent turn, so they add up.
         var sink = new ListUsageSink();
         using var client =
             new UsageRecordingChatClient(new FakeChatClient(_ => Reply("parent"), _ => Reply("child")), sink);
@@ -208,13 +208,16 @@ public class UsageRecordingChatClientTests
         Assert.That(sink.Records.Single().Stop, Is.EqualTo(UsageRecordingChatClient.Cancelled));
     }
 
+    /// <summary>
+    /// A provider that refuses before any words is passed on and leaves no record, as a failed call that isn't
+    /// streamed does.
+    /// </summary>
     [Test]
-    public void GetStreamingResponse_ProviderError_NotRecorded()
+    public void GetStreamingResponse_RefusedBeforeAnyWords_NotRecorded()
     {
-        // Same as a failed non-streaming call: the exception propagates and no record is written.
         var sink = new ListUsageSink();
-        using var client =
-            new UsageRecordingChatClient(new FailingStreamClient(new HttpRequestException("529 overloaded")), sink);
+        var refused = new FailingStreamClient(new HttpRequestException("529 overloaded"), speaksFirst: false);
+        using var client = new UsageRecordingChatClient(refused, sink);
 
         Assert.ThrowsAsync<HttpRequestException>(async () =>
             await client.GetStreamingResponseAsync("hi").ToListAsync());
@@ -225,7 +228,7 @@ public class UsageRecordingChatClientTests
     [Test]
     public void GetResponse_Cancelled_RecordsCancelledWithUnknownTokensAndRethrows()
     {
-        // FX9: the orchestrator's triage doesn't stream; a timed-out call (TaskCanceledException from the HttpClient)
+        // The orchestrator's triage doesn't stream; a timed-out call (TaskCanceledException from the HttpClient)
         // must still reach the ledger, as a cancelled stream does. Its tokens are unknown (null), never 0.
         var sink = new ListUsageSink();
         using var client = new UsageRecordingChatClient(
@@ -244,7 +247,7 @@ public class UsageRecordingChatClientTests
     [Test]
     public void GetResponse_ProviderError_NotRecorded()
     {
-        // Unchanged by FX9: a provider error is not a request the ledger can count, streaming or not.
+        // A call that isn't streamed gives nothing before it fails, so there is nothing the ledger can count.
         var sink = new ListUsageSink();
         using var client =
             new UsageRecordingChatClient(new FailingStreamClient(new HttpRequestException("529 overloaded")), sink);
@@ -282,7 +285,7 @@ public class UsageRecordingChatClientTests
             Is.EqualTo(("fix:e8b0b572223d", "run-20261010-160000", "order-service")));
     }
 
-    /// <summary>A visitor's request carries their day's tag from the scope (F7.1).</summary>
+    /// <summary>A visitor's request carries their day's tag from the scope.</summary>
     [Test]
     public async Task GetResponse_RecordCarriesTheScopesVisitor()
     {

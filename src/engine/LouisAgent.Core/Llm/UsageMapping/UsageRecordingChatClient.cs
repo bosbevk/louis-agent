@@ -8,9 +8,8 @@ using Microsoft.Extensions.AI;
 namespace LouisAgent.Core.Llm.UsageMapping;
 
 /// <summary>
-/// Writes one <see cref="UsageRecord"/> per model request. Sits inside <c>UseFunctionInvocation</c> in
-/// <c>AgentEngine</c>, so it sees every round of the tool loop as its own request, and the prompt's hash, taken when
-/// the request starts (F18 step 4c).
+/// Writes one <see cref="UsageRecord"/> per model request, every round of the tool loop its own. One stopped, or
+/// broken off after its answer had begun, is written with its usage unknown and the most it can have used.
 /// </summary>
 /// <param name="innerClient">The provider client (or the next middleware).</param>
 /// <param name="sink">Where records go.</param>
@@ -32,6 +31,8 @@ public sealed class UsageRecordingChatClient(
         int round = NextRound(scope);
         string promptHash = PromptHash.Of(messages, options);
         var stopwatch = Stopwatch.StartNew();
+        // A turn already stopped sends nothing, so there is nothing it can have used.
+        bool sent = !cancellationToken.IsCancellationRequested;
         ChatResponse response;
         try
         {
@@ -39,12 +40,10 @@ public sealed class UsageRecordingChatClient(
         }
         catch (OperationCanceledException)
         {
-            // A timeout or a stopped caller (FX9): recorded as the streaming path records a cancelled stream. A
-            // cancelled call returns no usage, so its tokens stay unknown (null), never 0. Provider errors stay
-            // unrecorded.
-            Store(scope,
-                CreateRecord(scope, round, usage: null, model: null, Cancelled, stopwatch.Elapsed,
-                    promptHash: promptHash));
+            // A timeout or a stopped caller: recorded as the streaming path records a cancelled stream. A cancelled
+            // call returns no usage, so its tokens stay unknown (null), never 0. Provider errors stay unrecorded.
+            var stopped = CreateRecord(scope, round, usage: null, model: null, Cancelled, stopwatch.Elapsed, promptHash);
+            Store(scope, sent ? EndedEarly(stopped, messages, options, raw: []) : stopped);
             throw;
         }
 
@@ -69,10 +68,14 @@ public sealed class UsageRecordingChatClient(
         UsageDetails? usage = null;
         List<object> raw = [];
         string? model = null, stop = null;
-        bool completed = false, failed = false, hit = false;
+        // How it ended before its end: stopped, until it finishes or fails.
+        string? endedEarly = Cancelled;
+        // A turn already stopped sends nothing, so there is nothing it can have used.
+        bool sent = !cancellationToken.IsCancellationRequested;
+        bool begun = false, hit = false;
 
         // Enumerated by hand rather than with await foreach: C# allows no catch around a yield, and the catch is what
-        // tells a provider error (not recorded, like a failed non-streaming call) from a cancellation (recorded).
+        // tells a provider error from a cancellation.
         await using var updates = base.GetStreamingResponseAsync(messages, options, cancellationToken)
             .GetAsyncEnumerator(cancellationToken);
         try
@@ -85,7 +88,7 @@ public sealed class UsageRecordingChatClient(
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
-                    failed = true;
+                    endedEarly = Failed;
                     throw;
                 }
 
@@ -100,6 +103,7 @@ public sealed class UsageRecordingChatClient(
 
                 // Only what the mapper asks for (on Anthropic, one event per request), not the whole stream.
                 if (update.RawRepresentation is { } r && _mapper.Keeps(r)) raw.Add(r);
+                begun |= update.Contents.Count > 0;
                 hit |= update.AdditionalProperties?.ContainsKey(ModelReplayChatClient.HitTag) == true;
                 model ??= update.ModelId;
                 if (update.FinishReason is { } finishReason) stop = finishReason.Value;
@@ -107,16 +111,35 @@ public sealed class UsageRecordingChatClient(
                 yield return update;
             }
 
-            completed = true;
+            endedEarly = null;
         }
         finally
         {
             // Reached on normal completion, an exception, or the caller disposing the stream early (a cancelled turn).
-            if (!failed)
-                Store(scope,
-                    CreateRecord(scope, round, usage, model, completed ? stop : Cancelled, stopwatch.Elapsed,
-                        promptHash, raw, hit));
+            // A failure before the answer had begun is a refusal: nothing was made, so it leaves no line.
+            if (endedEarly != Failed || begun)
+            {
+                var record = CreateRecord(scope, round, usage, model, endedEarly ?? stop, stopwatch.Elapsed,
+                    promptHash, raw, hit);
+                bool cutShort = sent && endedEarly is not null;
+                Store(scope, cutShort ? EndedEarly(record, messages, options, raw) : record);
+            }
         }
+    }
+
+    /// <summary>
+    /// The record of a request that ended early: the model it asked when no reply named one, and the most it can have
+    /// used unless its usage had come.
+    /// </summary>
+    private UsageRecord EndedEarly(
+        UsageRecord record, IEnumerable<ChatMessage> messages, ChatOptions? options, IReadOnlyList<object> raw)
+    {
+        bool counted = record.Tokens is { Input: not null, Output: not null };
+        return record with
+        {
+            Model = record.Model ?? options?.ModelId ?? InnerClient.GetService<ChatClientMetadata>()?.DefaultModelId,
+            Most = counted ? null : MostTokens.Of(messages, options, _mapper.MapPrompt(raw)),
+        };
     }
 
     /// <summary>
@@ -133,6 +156,9 @@ public sealed class UsageRecordingChatClient(
 
     /// <summary>Stop reason for a request that ended before the provider finished it.</summary>
     internal const string Cancelled = "cancelled";
+
+    /// <summary>Stop reason for a request that broke off after its answer had begun.</summary>
+    internal const string Failed = "failed";
 
     /// <summary>
     /// Numbers a request when it starts, so overlapping requests are numbered in the order they were made. Outside any

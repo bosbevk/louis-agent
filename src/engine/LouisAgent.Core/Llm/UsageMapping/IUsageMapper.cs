@@ -9,7 +9,9 @@ namespace LouisAgent.Core.Llm.UsageMapping;
 /// </summary>
 public interface IUsageMapper
 {
-    /// <summary>Maps one request's usage. Null usage, or a count the provider didn't report, maps to null, never 0.</summary>
+    /// <summary>
+    /// Maps one request's usage. Null usage, or a count the provider didn't report, maps to null, never 0.
+    /// </summary>
     UsageTokens Map(UsageDetails? usage);
 
     /// <summary>
@@ -18,6 +20,14 @@ public interface IUsageMapper
     /// </summary>
     bool Keeps(object raw);
 
-    /// <summary>Maps one request's usage with the raw objects <see cref="Keeps"/> chose, in the order they came.</summary>
+    /// <summary>
+    /// Maps one request's usage with the raw objects <see cref="Keeps"/> chose, in the order they came.
+    /// </summary>
     UsageTokens Map(UsageDetails? usage, IReadOnlyList<object> raw);
+
+    /// <summary>
+    /// The prompt's own counts, for a request that ended before its usage came: from the raw objects
+    /// <see cref="Keeps"/> chose, or null when the provider hadn't said.
+    /// </summary>
+    UsageTokens? MapPrompt(IReadOnlyList<object> raw) => null;
 }

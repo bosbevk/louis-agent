@@ -232,7 +232,18 @@ run or service tags. The token counts come from the provider's `IUsageMapper`, s
 bit differently.
 
 A line holds counts and ids only. The prompt's text is never written. And if a request is cancelled before it
-finishes, it's still written down, with its tokens as unknown rather than 0, because 0 would be a lie.
+finishes, it's still written down, with its tokens as unknown rather than 0, because 0 would be a lie. A request that
+times out ends the same way, as `cancelled`. An answer that breaks off after its first words is written down too, as
+`failed`. But when the provider refuses before a single word, because it is busy or the request is wrong, nothing was
+made, so no line is written.
+
+A line like that also says the most the request can have used, in a field of its own, `most`. It is a bound and never a
+count: the tokens and the cost beside it stay unknown, and no total adds it up as either. `MostTokens` works it out.
+The reply counts at the longest it was allowed. The prompt counts exactly when the provider had already counted it,
+which Claude does as its stream opens; `IUsageMapper.MapPrompt` reads that. Otherwise the prompt counts as the bytes
+that were sent, since a token is one byte or more, and that can be several times too high. The model on such a line is
+the one that was asked when no reply came to name it. A turn that was stopped before its next request went out leaves
+a line with no bound, because that request used nothing.
 
 *Decided in:* F1, FX9.
 
@@ -251,6 +262,12 @@ decimals. Thinking is already counted inside `output`, so it isn't added on top.
 
 A record's `cost` names the table's `as_of` date. That way a later price change never rewrites an old record. And
 when there's no price for a model, the cost is `null`, never 0.
+
+A request that ended early has no known cost, and its line keeps `null`. What it can have cost at the most is another
+question, and `HighestPrice` answers that one, from the line's `most`. Tokens the provider counted are priced at their
+own kind. A prompt it didn't count is priced as the dearest kind there is, and a cache write with no lifetime at
+the dearer of the two. The long prompt's prices apply when the bound is over its line. The answer is never written on
+the record. A model with no price has no highest price either.
 
 Over the pricing sits a running total, `SpendTally`, so a budget can ask how much has been spent without reading the
 file. `UsageLedger.Open` hands it back as the host's ledger: each record goes to the pricing and the file first, and
@@ -647,9 +664,10 @@ transient, and nothing has been said yet, it waits (half a second, doubling, at 
 the profile's `MaxRetries` more times, two by default, logging each try. Once any content has gone out it never asks again, so
 an answer is never said twice. A stream's opening carries no content, so updates without any are held back until the
 first one with content: a stream that opens and then fails still counts as "before any words", and a retry never shows
-the opening twice. An account limit is never asked again: it becomes an `AccountLimitException`, the provider's own
-failure kept inside it, so every caller can tell it from any other. The API streams it as `account_limit_error`, and an
-eval run stops on it.
+the opening twice. A stop before any words still hands the held opening on: it may say how long the prompt was, which
+the ledger's line then keeps. An account limit is never asked again: it becomes an `AccountLimitException`, the
+provider's own failure kept inside it, so every caller can tell it from any other. The API streams it as
+`account_limit_error`, and an eval run stops on it.
 
 *Decided in:* F8, [ADR 0003](../adr/0003-provider-strategies.md).
 
@@ -1174,7 +1192,8 @@ This part is for looking things up: every folder and file of core, and what's in
 | `Llm/ToolChoice/IOwedToolChoice.cs`, `ForcedToolChoice.cs`, `AutoToolChoice.cs` | How a model is asked for a tool its answer owes: a provider's strategy (`ILlmProvider.CreateOwedToolChoice`, ADR 0003), the default making the model call it, the other leaving it the turn's own tools to choose from, for a model that refuses to be made to call one; a session's own model brings its own |
 | `Llm/ToolSearch/IToolSearch.cs`, `NoToolSearch.cs` | F97.3: how a provider lets a chat's tools wait to be found, a strategy beside the cache's (ADR 0003): it wraps the engine's client below the replay; the Null Object default can't search, so every tool is sent |
 | `Llm/UsageMapping/IUsageMapper.cs`, `StandardUsageMapper.cs` | Provider usage → input / cache write / cache read / output / reasoning, by the Microsoft.Extensions.AI contract |
-| `Llm/UsageMapping/UsageRecordingChatClient.cs`, `PromptHash.cs` | Middleware that records one `UsageRecord` per model request, streaming or not, with the prompt's hash (`PromptHash.Of`: SHA-256 of the leading system messages, the instructions and the tools as sent, F18); a cancelled request (a stopped stream, or a timed-out non-streaming call, FX9) is recorded as `cancelled`, a provider error isn't |
+| `Llm/UsageMapping/UsageRecordingChatClient.cs`, `PromptHash.cs` | Middleware that records one `UsageRecord` per model request, streaming or not, with the prompt's hash (`PromptHash.Of`: SHA-256 of the leading system messages, the instructions and the tools as sent, F18); a cancelled request (a stopped stream, or a timed-out non-streaming call, FX9) is recorded as `cancelled`, an answer that broke off after its first words as `failed`, and a refusal before them isn't recorded |
+| `Llm/UsageMapping/MostTokens.cs` | The most tokens a request that ended early can have used, for its line's `most`: the prompt as the provider counted it, else its bytes, and the longest reply it was allowed |
 | `Llm/UsageMapping/UsagePurposeChatClient.cs` | F171.1: a Decorator that opens a `UsageScope` of one purpose around each request, streamed or not, so the ledger tells a tool's call apart while it keeps the turn's host, session and turn |
 | `Llm/Replay/` | The model's answers recorded and replayed. `ModelReplayChatClient` (MEAI's `CachingChatClient` with streaming coalesced, over the replay store: web `Record` calls the model and saves the answer and never reads; web `Replay` with `Model` answers only from the recording and throws on a miss; anything else passes through; the mode is read from the flow on each request; a hit is tagged `replay_hit` on the response and has no `Usage`), `ModelAsk` (a request as a recording keys it: model, system hash, each tool's name and hash, settings hash, each message's role and hash, never a message's `CreatedAt` or `MessageId`; the recording format) and `ReplayMiss` (a miss names the first part that changed, against the recording that matches longest). Innermost in the pipeline |
 | `Agent/Replay/` | FX235: each tool's answers recorded and replayed. `RecordedTool` (a Decorator on Microsoft.Extensions.AI's `DelegatingAIFunction`, which hands the tool's name, schema and method through) wraps every function `ToolRegistry.Add` takes when the engine keeps recordings: a recording trial runs the tool and saves its answer, or its failure's message, under `ReplayKind.Tool` and a `ToolKey` of the tool's name, the model's id for the call (read from the tool loop's `FunctionInvokingChatClient.CurrentContext`) and its arguments as compact JSON, so a key made on Linux answers on Windows; a replay that replays the model too hands back the recorded model answers whole, ids included, so each call answers from its own recording, two calls with the same arguments each with theirs (FX258), and never runs the tool, a call it never saw a `ToolReplayMissException`; anything else, a replay with a live model included, runs the tool. While it records, it observes the call's sub-session events beside the host (`SubSessionFeed.ObserveAlongside`) and keeps each `message_start` tagged with the call's id in the index line's optional `sub_session_starts`, left out for a call that opened none; a played-back answer (`ReplayAnswer<T>.Answered.SubSessionStarts`) reports them to the feed again before it answers. `ToolRegistry.Remove` takes a tool out by the tool it was given, through `RecordedTool.Wraps`; `PlayingBack()` names the trial a call now would be played back from, which the audit asks too |
@@ -1219,6 +1238,7 @@ This part is for looking things up: every folder and file of core, and what's in
 | `Usage/Periods/UsagePeriod.cs` | A stretch of whole UTC days, one day or a month, that says whether a record falls in it, so "today" and "this month" mean the same wherever a ledger is added up (Fowler's Range, F7.1) |
 | `Usage/Reports/CacheGaps.cs`, `CacheGapGroup.cs`, `LifetimeCost.cs` | The prefix's cache lifetime from a ledger: gaps per host and model, both lifetimes replayed and priced (F4); requests that carry no marker (summaries, compaction, a tool's) and roll-ups left out |
 | `Pricing/Prices/PriceTable.cs`, `ModelPrice.cs`, `TokenPrices.cs`, `LongPromptPrices.cs`, `CostCalculator.cs` | `config/prices.json` (longest-prefix match, a `long_prompt` tier) and a record's cost; no price → `null`, never 0 |
+| `Pricing/Highest/HighestPrice.cs` | The most a request that ended early can have cost, from its line's `most`; never written on the record |
 | `Pricing/Prices/PricingUsageSink.cs`, `PriceTableLoader.cs` | Wraps the ledger in `UsageLedger.Open`: prices each record before it's written; the table from `Agent:PricesUrl` or `Agent:PricesFile` |
 | `Pricing/Rates/ExchangeRates.cs`, `Mappers/IRatesMapper.cs` and its mappers | Exchange rates in our `rates.json` format, the only one read; a mapper per provider turns its reply into it (`FrankfurterRatesMapper`, `RatesJsonMapper`), chosen by `Agent:RatesFormat` |
 | `Pricing/Rates/DisplayCurrency.cs` | The currency costs are shown in, with its symbol, rate and date: `Agent:DisplayCurrency` → `Agent:HostCulture`'s region → the process's culture → as charged (F14) |
