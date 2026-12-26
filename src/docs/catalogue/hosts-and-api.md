@@ -110,7 +110,7 @@ another louis-agent host, and **admin** is the admin's key.
 | `GET /v1/sessions/{id}` | key | Reads the chat |
 | `DELETE /v1/sessions/{id}` | key | Ends it |
 | `DELETE /v1/sessions/operations/{operation:guid}` | host key | Cancels a peer create by operation ID, even before it has returned a session ID |
-| `POST /v1/sessions/{id}/messages` | key | Sends a message with its attachments and the page the visitor reads, and streams the answer back as Server-Sent Events |
+| `POST /v1/sessions/{id}/messages` | key | Sends a message with its attachments and the page the visitor reads, and streams the answer back as Server-Sent Events. A visitor's chat takes a set number of messages, each of a set length |
 | `POST /v1/sessions/{id}/cancel` | key | Stops the running turn |
 | `GET /v1/sessions/{id}/work` | key | What the chat's subagents did |
 | `GET /v1/sessions/{id}/approvals` | key | The calls waiting for an answer |

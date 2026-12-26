@@ -195,9 +195,9 @@ internal sealed partial class SessionHandlers(AgentHostContext host, ApiLimits l
     }
 
     /// <summary>
-    /// Answers a message as a stream of events: 400 for an empty one, 409 while the session is still answering, 404 for
-    /// an unknown session, 503 for one that can't open now; a visitor's past the chat's messages is a 429, and one that
-    /// is too long a 413.
+    /// Answers a message as a stream of events: 400 for an empty one or an attachment with no name, 409 while the session
+    /// is still answering, 404 for an unknown session, 503 for one that can't open now; a visitor's past the chat's
+    /// messages is a 429, and one that is too long a 413.
     /// </summary>
     public async Task<TurnAnswer> SendMessage(string id, SendMessageRequest request, AgentSessions sessions,
         OpenDoor door, HttpContext http)
@@ -214,6 +214,8 @@ internal sealed partial class SessionHandlers(AgentHostContext host, ApiLimits l
         // A photo or a PDF is checked and kept before the turn starts, so a refused one starts nothing.
         if (!session.Files.TryKeep(request.Attachments ?? [], out string refusal)) return RefuseBadRequest(refusal);
         if (!session.TryStartTurn(http.RequestAborted, out var turn)) return RefuseBusy(session);
+        // The stream ends the turn; one that breaks before it streams ends with the request.
+        http.Response.RegisterForDispose(new HeldTurn(session, turn));
 
         // What the message says about where it came from and why, kept for the turn and the ones that go on from it.
         session.Keep(request);

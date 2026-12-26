@@ -1,7 +1,8 @@
 # 0099. The guide answers without a sign-in, within a cap
 
 **Status:** Accepted · **Date:** 2026-11-08 · **Feature:** F109.3 · **Amended:** 2026-12-17 (FX435, Louis's
-pick: the cap counts the connection's address, no longer the first forwarded one, which the caller writes)
+pick: the cap counts the connection's address, no longer the first forwarded one, which the caller writes);
+2026-12-26 (FX446, Louis's yes: a visitor's chat has an end, a set number of messages, each of a set length)
 
 ## Context
 
@@ -13,7 +14,7 @@ answers without a sign-in, within a cap per address per day; not behind a sign-i
 
 ## Decision
 
-- **A host may name one open identity** (`OPEN_IDENTITY`) and **a cap** (`OPEN_SESSIONS_PER_DAY`); unset, or a cap
+- **A host may name one open identity** (`Api:Door:Identities`) and **a cap** (`Api:Door:SessionsPerDay`); unset, or a cap
   of 0, the door is shut and nothing changes. The default is shut.
 - **The door is a guard beside the key gate, not inside it:** the gate asks the door first; the door admits a
   visitor's `POST /v1/sessions` that names the open identity, under the day's cap for that address (the
@@ -25,6 +26,10 @@ answers without a sign-in, within a cap per address per day; not behind a sign-i
   apart. A route stays closed until the code opens it (ADR 0039, rule 6), and so does a toolset.
 - **Past the cap, a 429** with `rate_limit_error` and a plain sentence; the admin routes and every other identity
   stay behind the key.
+- **A visitor's chat takes a set number of messages, each of a set length; past either, a plain refusal.** Both are
+  settings (`Api:Door:MessagesPerChat`, `Api:Door:MessageCharacters`). The length is the whole message: its words, the
+  page it carries and each attachment as the prompt writes it. It is a 429 past the count and a 413 past the length,
+  before a model is asked or anything is kept. The count is the chat's own, so a restart doesn't begin it again.
 - **Counts and admitted sessions live in memory:** one replica runs, and a restart forgives the day, the cheap side
   to err on. The spend cap on the model key stays the ceiling of what the door can cost.
 

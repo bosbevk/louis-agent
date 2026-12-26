@@ -97,6 +97,9 @@ public enum ApiUserText
     [Description("Send a non-empty 'message' and/or 'attachments'.")]
     EmptyMessage,
 
+    [Description("Every attachment needs a 'name'.")]
+    AttachmentUnnamed,
+
     [Description("This session is still answering a message; wait for it or POST /v1/sessions/{Id}/cancel.")]
     [Holes(typeof(SessionBusyHoles))]
     SessionBusy,

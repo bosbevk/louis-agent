@@ -325,10 +325,13 @@ internal sealed class AgentSession(
         }
     }
 
-    /// <summary>Ends the turn this session began, so the next one may start.</summary>
+    /// <summary>
+    /// Ends the turn this session began, so the next one may start; a turn that ended before is left as it is.
+    /// </summary>
     public void EndTurn(CancellationTokenSource turn)
     {
-        Interlocked.CompareExchange(ref _activeTurn, null, turn);
+        // Only the running turn holds the lock, so ending an old one again must not let go of a newer one's.
+        if (Interlocked.CompareExchange(ref _activeTurn, null, turn) != turn) return;
         TurnStartedAt = null;
         turn.Dispose();
         LastActivity = DateTimeOffset.UtcNow;
