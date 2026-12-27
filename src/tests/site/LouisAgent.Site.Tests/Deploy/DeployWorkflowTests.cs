@@ -4,11 +4,15 @@ namespace LouisAgent.Site.Tests.Deploy;
 /// Holds the GitHub workflow that deploys the framework's two sites: it signs in to Azure with no stored password,
 /// runs only <c>deploy.ps1 release</c>, and starts by itself on a merge that can have changed a site, one at a time.
 /// </summary>
-/// <remarks>
-/// Plain string checks on the file's lines, no regex (ADR 0057), as <see cref="DeployFilesTests"/> does.
-/// </remarks>
+/// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0057-regex-is-the-last-option.md">ADR 0057: a regular expression is the last option</seealso>
 public class DeployWorkflowTests
 {
+    /// <summary>The line that opens the push trigger, at the depth it stands in the workflow.</summary>
+    private const string PushKey = "  push:";
+
+    /// <summary>How far in the push trigger's own lines stand.</summary>
+    private const string PushSettingIndent = "    ";
+
     /// <summary>The key under the push trigger that lists the paths no release starts for.</summary>
     private const string IgnoreKey = "paths-ignore:";
 
@@ -28,9 +32,9 @@ public class DeployWorkflowTests
     private static string[] ReadIgnoredPaths() =>
     [
         .. ReadLines()
-            .SkipWhile(line => line != "  push:")
+            .SkipWhile(line => line != PushKey)
             .Skip(1)
-            .TakeWhile(line => line.StartsWith("    ", StringComparison.Ordinal))
+            .TakeWhile(line => line.StartsWith(PushSettingIndent, StringComparison.Ordinal))
             .Select(line => line.Trim())
             .Where(line => line.StartsWith(IgnoreKey, StringComparison.Ordinal))
             .SelectMany(line => line[IgnoreKey.Length..]

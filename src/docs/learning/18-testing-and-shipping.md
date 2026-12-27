@@ -2522,6 +2522,33 @@ code-review app still asks Google for its two terminal fonts.
 **What wasn't measured.** No eval measured any of this, and nobody has run it in a real app: the trial on a phone does
 that. How fast the pages load now wasn't measured either.
 
+## The merge that releases nothing (CL107, 2026-12-27)
+
+Every merge to `main` released both sites, even one that only touched Claude Code's skills and rules under `.claude`.
+Such a release changed nothing a visitor could see. CL107 tells the workflow to stay asleep for it, with one line on the
+push: `paths-ignore: [ '.claude/**' ]`.
+
+**How the filter decides.** GitHub skips the run only when every changed file matches a pattern. One file outside
+`.claude` among a hundred inside it, and the run starts. For a push, GitHub compares `main` as it was before with `main`
+as it is after, so a merge counts everything it brought in, not only its last commit.
+[GitHub's workflow syntax page](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#git-diff-comparisons)
+says both.
+
+**What makes the skip safe.** A release builds each site's image from the repository, and `.dockerignore` lists what
+never goes into that build. `.claude` is on the list, so a change there can't reach an image. That safety rests on two
+files agreeing, and two files drift apart. So a test ties them: `DeployWorkflowTests` reads the paths the workflow skips
+and fails unless `.dockerignore` keeps each of them out. A second test holds the list to `.claude/**` alone, so skipping
+anything more is a change somebody has to make on purpose.
+
+**Why the docs still release.** A doc looks like the same kind of file as a skill: words, not code. But the guide on
+both sites answers from the copy of the docs inside the image. Skip a merge of docs and the guide goes on telling
+yesterday's story. So the question to ask about a file isn't whether it is code, but whether it reaches the image.
+
+**What a failed release leaves behind.** Say a release fails, and the next merge changes only `.claude`. Nothing starts,
+so the change that failed is on `main` and not on the sites. It stays that way until another merge releases, or until you
+press *Run workflow*, which releases `main` as it is now. Press that button rather than running the old run again. A run
+keeps the commit it started with, so running it after later releases puts older code online, which is a rollback.
+
 ---
 [Learning write-ups](README.md) · [Goal](../GOAL.md) · [Plans](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/plans/CL15-engine-identities-packs.md), [CL19](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/plans/CL19-config-by-place.md) · [Deploying to Azure](../guides/deploy-the-sites.md) ·
 [Write and run tests](../guides/write-tests.md) · [ADR 0027](../adr/0027-engine-identities-and-packs.md) · [ADR 0066](../../../demos/louis-agent/docs/adr/0066-the-site-is-static-razor.md) · [The site, now the app's](../../../demos/louis-agent/docs/projects/LouisAgent.CodeReview.md)

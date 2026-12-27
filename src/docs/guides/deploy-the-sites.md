@@ -7,7 +7,7 @@
 > in [LouisAgent.Site](../projects/LouisAgent.Site.md) and
 > [LouisAgent.SiteFramework](../projects/LouisAgent.SiteFramework.md).
 
-![Deploy the sites: every merge releases both, the same verbs from the PC, an app's secrets, its first release, its domain, rolling back](diagrams/deploy-the-sites.svg)
+![Deploy the sites: a merge releases both unless it changed only .claude, the same verbs from the PC, an app's secrets, its first release, its domain, rolling back](diagrams/deploy-the-sites.svg)
 
 Two websites run in Azure, and both are built on the framework. louis-agent.dev sells websites with agents, and its
 agent is the public Orbi. framework.louis-agent.dev teaches the framework, and its agent is the framework Orbi. Each
@@ -17,9 +17,9 @@ seconds for it to wake.
 One script, `src/site/deploy/azure/deploy.ps1`, beside the two apps' yaml, does every job, and one GitHub
 workflow runs it on a merge. So in practice you merge a pull request and both sites go out, unless it changed only
 files under `.claude`. Beside the script, one Bicep file, `main.bicep`, describes everything the two apps stand on in
-Azure, so that can be made again from code too. This guide first says what is in
-Azure, then how a release works, then the jobs you do by hand: the first time an app goes live, its domain, its
-secrets, rebuilding everything from nothing, and rolling back.
+Azure, so that can be made again from code too. This guide first says what is in Azure, then how a release works, then
+the jobs you do by hand: the first time an app goes live, its domain, its secrets, rebuilding everything from nothing,
+and rolling back.
 
 ## What is in Azure
 
@@ -67,7 +67,7 @@ curl, for its own health check, and it takes that from Azure's mirror of Ubuntu'
 `azure.archive.ubuntu.com`, so a release builds while Ubuntu's own servers are down. And it fills in the app's yaml and creates or updates the app as the next
 revision, `vNNN`, one more than the highest it has ever had (FX123).
 
-![A release: the folders its entry names, the image built in the registry, then the yaml filled in and the app updated as its next revision, until /health answers](diagrams/deploy-the-sites-flow.svg)
+![A release: the folders its entry names, the image built with Docker and pushed to the registry, then the yaml filled in and the app updated as its next revision, until /health answers](diagrams/deploy-the-sites-flow.svg)
 
 What makes an app an app is its entry in the script's table, `$Apps`: its image and Dockerfile, its yaml, its config
 folder and its secrets file, the identity it reads the vault with, its share and the folders on it, its hostname, and
@@ -82,14 +82,13 @@ before you build. An app is up when `/health` answers 200.
 
 A merge to `main` runs `.github/workflows/deploy-sites.yml`, unless it changed only files under `.claude`, Claude Code's
 skills and rules. *Actions → Deploy the apps → Run workflow* runs it any time from `main`. The workflow releases
-louis-agent.dev first, then framework.louis-agent.dev, one job on one queue, so two
-merges never release at once and one never stops another half-way. If louis-agent.dev's release fails, the job stops
-there and the framework's isn't tried. If the framework's fails, louis-agent.dev is already out. The run's summary
-lists each app's running revisions.
+louis-agent.dev first, then framework.louis-agent.dev, one job on one queue, so two merges never release at once and
+one never stops another half-way. If louis-agent.dev's release fails, the job stops there and the framework's isn't
+tried. If the framework's fails, louis-agent.dev is already out. The run's summary lists each app's running revisions.
 
 Nothing under `.claude` reaches an image, since `.dockerignore` keeps it out, so a merge of only those files has nothing
 new to release. A merge that changes docs still releases, since the guide on both sites answers from the image's copy of
-them. After a failed release, a merge of only skills doesn't try it again, so use the button or run the failed run again.
+them. After a failed release, a merge of only skills doesn't try it again, so use the button.
 
 The workflow signs in to Azure by OpenID Connect. GitHub signs a short-lived token for the run, and Azure trusts it
 only for this repo's `main` branch, so GitHub stores no password. The identity it signs in as, `github-puls-deploy`,

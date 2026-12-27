@@ -104,8 +104,8 @@ template, `.github/pull_request_template.md`, holds the same sections.
 CI runs on every push to a pull request, on Ubuntu: the build, the formatting of the C# files the commits touched, the
 unit tests, then the integration tests. Last it asks that each item named in the commits' scopes or the title has a row
 in `public-work.json`, which `/now` reads; a missing one is added on the branch. A push to a branch with no pull request
-runs nothing, and a merge to `main` runs no CI, only *Publish packages* and, unless it is all `.claude`, the deploy.
-`main`'s ruleset "main: build-and-test is green" requires `build-and-test` on every pull request. A red check is what its command shows locally.
+runs nothing, and a merge to `main` runs no CI, only the deploy, if any, and *Publish packages*. `main`'s ruleset "main:
+build-and-test is green" requires `build-and-test` on every pull request. A red check is what its command shows locally.
 
 ## The merge, and after
 

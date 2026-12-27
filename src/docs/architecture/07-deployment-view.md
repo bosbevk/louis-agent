@@ -102,9 +102,10 @@ visits. Puls isn't deployed: `mypuls.co.za` is a "coming soon" page on a free St
 
 A merge to `main` that changed more than files under `.claude` releases both sites through
 `.github/workflows/deploy-sites.yml`, signed in by OpenID Connect with no password. It runs
-`src/site/deploy/azure/deploy.ps1 release` once per app, louis-agent.dev first, so a failure in
-the second leaves the site that sells released. Each release builds the app's image with the runner's Docker,
-pushes it to the registry and updates the app as its next revision. Each name points at its app by DNS-only records in Cloudflare, with a managed certificate.
+`src/site/deploy/azure/deploy.ps1 release` once per app, louis-agent.dev first, so a failure in the second leaves the
+site that sells released. Each release builds the app's image with the runner's Docker, pushes it to the registry and
+updates the app as its next revision. Each name points at its app by DNS-only records in Cloudflare, with a managed
+certificate.
 
 | Where | What runs | Reaches |
 |---|---|---|

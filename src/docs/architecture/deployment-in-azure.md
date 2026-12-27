@@ -41,10 +41,9 @@ what lets the same file build someone else's sites.
 ## A release
 
 A merge to `main` that changed more than files under `.claude` signs in to Azure with no password and runs one job. It
-releases louis-agent.dev first, then the
-framework's site, so a failure in the second never holds back the site that sells. Each release makes the folders
-its app names on the share, which only the framework's does, builds the image with the runner's Docker and pushes
-it to the registry, and updates the app as its next revision.
+releases louis-agent.dev first, then the framework's site, so a failure in the second never holds back the site that
+sells. Each release makes the folders its app names on the share, which only the framework's does, builds the image
+with the runner's Docker and pushes it to the registry, and updates the app as its next revision.
 
 ![A merge signs in by OpenID Connect and releases louis-agent.dev, then the framework's site: its folders, its image, its next revision](diagrams/deployment-in-azure-a-release.svg)
 
