@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.SqlClient;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
@@ -49,6 +50,10 @@ internal sealed class AccountsTestHost : IAsyncDisposable
         builder.WebHost.UseTestServer();
         builder.Logging.AddProvider(log).AddFilter<KeptLog>(null, LogLevel.Trace)
             .AddFilter<KeptLog>("Microsoft.EntityFrameworkCore", LogLevel.Warning);
+        // Accounts belong to a product, so the host names one, at the test server's address.
+        builder.Configuration.AddInMemoryCollection([
+            KeyValuePair.Create<string, string?>("Products:test:Hosts:0", "localhost")
+        ]);
         var accounts = new AccountsOptions
         {
             SqlUrl = address.ConnectionString,

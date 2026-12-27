@@ -1,5 +1,13 @@
 [
   {
+    "Id": "F209.1",
+    "Name": "F209.1 · One service for several products and their customers",
+    "Status": "In progress",
+    "Kind": "Feature",
+    "Phase": "Now",
+    "Detail": "One running copy of the framework's API is learning to serve several products, each reached at its own addresses and later given its own agent and customers. It starts switched off: until a program names a product, it behaves as it does today."
+  },
+  {
     "Id": "F206",
     "Name": "F206 · A question before an agent acts, on your terms",
     "Status": "In progress",

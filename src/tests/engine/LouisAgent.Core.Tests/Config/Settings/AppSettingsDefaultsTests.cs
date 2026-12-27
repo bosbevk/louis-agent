@@ -50,6 +50,29 @@ public class AppSettingsDefaultsTests
     }
 
     /// <summary>
+    /// A section that is itself a map, as the products are, keeps the entries the file holds with their lists, and each
+    /// gains every key it was missing.
+    /// </summary>
+    [Test]
+    public void ASectionThatIsAMap_KeepsItsEntries_AndTheirLists()
+    {
+        BoundSection[] map = [new("Things", typeof(Dictionary<string, ThingOptions>))];
+        var kept = JsonNode.Parse("""{ "Things": { "one": { "Names": [ "a", "b" ] } } }""") as JsonObject;
+
+        var one = JsonNode.Parse(AppSettingsDefaults.Render(map, kept))!["Things"]!["one"];
+
+        Assert.That(one?.ToJsonString(), Is.EqualTo("""{"Names":["a","b"],"Count":1}"""));
+    }
+
+    /// <summary>A settings type a map holds, with a list and a number.</summary>
+    private sealed class ThingOptions
+    {
+        public IReadOnlyList<string> Names { get; set; } = [];
+
+        public int Count { get; set; } = 1;
+    }
+
+    /// <summary>
     /// Two settings types bound to one section stop the file being written, naming the section and both types, so
     /// neither is left out of the file without a word.
     /// </summary>

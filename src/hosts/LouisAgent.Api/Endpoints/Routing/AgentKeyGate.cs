@@ -1,15 +1,16 @@
 using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Tenancy;
 using LouisAgent.Api.Contracts;
 using LouisAgent.Api.Messages;
+using LouisAgent.Api.Messages.Holes.Routes;
 using LouisAgent.Core.Guardrails.Auth;
 
 namespace LouisAgent.Api.Endpoints.Routing;
 
 /// <summary>
 /// The key every API call must present, since the agent can run commands and write files: a route under <c>/v1</c>
-/// is closed until the code opens it (ADR 0039). A person the accounts' cookie signed in counts in place of the key,
-/// on a call the browser app made itself. It marks on the request whom it let in, which is all the record reads of who
-/// called.
+/// is closed until the code opens it (ADR 0039). A signed-in person's call from the browser app counts in place of the
+/// key, at a listed address once a product is named, and whom it let in is marked on the request for the record.
 /// </summary>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0039-api-routes-under-v1.md">ADR 0039: the API routes live under /v1</seealso>
 internal static class AgentKeyGate
@@ -20,7 +21,10 @@ internal static class AgentKeyGate
     /// </summary>
     public static WebApplication UseAgentKey(this WebApplication app, string apiKey, OpenDoor? door = null)
     {
-        app.Use((context, next) => GuardAsync(context, next, apiKey, door));
+        var products = app.Services.GetService<ProductHosts>();
+        app.Use((context, next) => IsAtNoProduct(context, apiKey, products)
+            ? AnswerNothingAsync(context)
+            : GuardAsync(context, next, apiKey, door));
         return app;
     }
 
@@ -96,14 +100,38 @@ internal static class AgentKeyGate
         await next(context);
     }
 
+    /// <summary>
+    /// Whether the call is under <c>/v1</c>, without the key, at an address no product lists. It is asked before the
+    /// door, so such a visitor is never counted.
+    /// </summary>
+    private static bool IsAtNoProduct(HttpContext context, string apiKey, ProductHosts? products) =>
+        products is not null && context.Request.Path.StartsWithSegments(ApiMap.Version) &&
+        products.Refuses(context.Request.Host.Value) && !BringsKey(context, apiKey);
+
+    /// <summary>The answer of a route that isn't there, so the call learns nothing.</summary>
+    private static Task AnswerNothingAsync(HttpContext context)
+    {
+        context.Request.Path.StartsWithSegments(ApiMap.Version, out var rest);
+        var unknown = new UnknownRouteHoles(rest.Value?.TrimStart('/') ?? "");
+        context.Response.StatusCode = StatusCodes.Status404NotFound;
+        return context.Response.WriteAsJsonAsync(ApiErrors.Body(ApiErrorKind.NotFound,
+            MessageText.Format(ApiUserText.UnknownRoute, unknown)));
+    }
+
+    /// <summary>Whether the request brings the API's key, in either header that carries one.</summary>
+    private static bool BringsKey(HttpContext context, string apiKey)
+    {
+        string? presented = context.Request.Headers["x-api-key"].FirstOrDefault();
+        string? bearer = context.Request.Headers.Authorization.FirstOrDefault();
+        return HostAuth.HasKey(presented, bearer, apiKey);
+    }
+
     /// <summary>Lets one call through, or answers it with why not.</summary>
     private static async Task GuardAsync(HttpContext context, RequestDelegate next, string apiKey, OpenDoor? door)
     {
         // The guide's door first: a visitor it admits passes, and one past the day's cap hears so. It is told
         // whether the key came, so an operator's run is no visitor.
-        string? presented = context.Request.Headers["x-api-key"].FirstOrDefault();
-        string? bearer = context.Request.Headers.Authorization.FirstOrDefault();
-        bool keyed = HostAuth.HasKey(presented, bearer, apiKey);
+        bool keyed = BringsKey(context, apiKey);
         if (keyed) MarkKeyed(context);
         // The cookie is weighed on a route a person may call even when the key came, so the record can name them.
         var access = AccessFor(context.Request.Path, context.GetEndpoint());

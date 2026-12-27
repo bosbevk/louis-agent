@@ -1,3 +1,4 @@
+using LouisAgent.Abstractions.Tenancy;
 using LouisAgent.Api.Config.Limits;
 using LouisAgent.Api.Sessions.Store.Mongo;
 using LouisAgent.Core.Config.Settings;
@@ -56,5 +57,10 @@ public static class ApiSettingsBinding
         services.AddSingleton(provider => SessionDatabase.For(provider.GetRequiredService<SessionStoreOptions>()));
 
         SettingsSection.Bind<ApiLimits, ApiLimitsValidator>(services, LimitsSection);
+
+        // The products, whose addresses the key gate reads; wrong ones throw as the gate is put in.
+        SettingsSection.Bind<Dictionary<string, ProductOptions>>(services, ProductOptions.Section);
+        services.TryAddSingleton(provider =>
+            ProductHosts.Of(provider.GetRequiredService<Dictionary<string, ProductOptions>>()));
     }
 }

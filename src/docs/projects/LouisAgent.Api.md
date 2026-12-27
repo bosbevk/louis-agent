@@ -53,6 +53,21 @@ writes no order of its own, and the accounts come before the key whatever order 
 the start-up stops before it listens, unless `Api:Auth` set to `off` says the API is open on purpose, which is logged as a
 warning. With a key, it adds `AgentKeyGate`, which asks the open door first.
 
+One host can serve several products, and the address a request came in on says which one is asked for. A product is
+an entry of the `Products` section: the addresses it is reached at, and later the agent, the tools and the people it is
+for. Once any product is named, the key gate answers a `/v1` call at an address none of them lists with the same 404
+as a route that isn't there. The gate asks this before the door, so such a visitor isn't counted. A call that brings
+the key is let through whatever its address, since our own programs reach the API at inside addresses, such as
+`api:8080`, that no product lists. An API open on purpose has no key gate, and keeps to this machine as above. An address names a product and nothing more: it gives nobody a right to anything. With no product
+named, the gate behaves as though products didn't exist. The settings are read as the gate is put in, and ones that
+can't be right stop the start, naming the key.
+
+The address is the request's `Host` header, tidied by `ProductHosts`: lower case, no port, no leading `www.`. The API
+reads no `X-Forwarded-Host`, and .NET's `ASPNETCORE_FORWARDEDHEADERS_ENABLED` doesn't process that header either
+([Microsoft's page](https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/proxy-load-balancer)), so a proxy
+in front of the API has to pass the visitor's `Host` through. A proxy that sends its own inside name instead is
+refused rather than guessed at.
+
 Open on purpose still means open to this machine only. With no key, every request must be made to `localhost` or a
 loopback address such as `127.0.0.1`, and one that names the page it comes from, in its `Origin`, must name a page this
 machine served; anything else gets a 403. The reason is the browser. A page on any site can point its own name at
@@ -802,7 +817,7 @@ written in the sessions API's snake case.
 | `Endpoints/Git/Commits/GitCommitsEndpoints.cs` | `POST /v1/git/commits` (`201` with `Location`), `GET /v1/git/commits?count=` (the log across branches), `GET /v1/git/commits/{sha}` |
 | `Endpoints/Git/Branches/GitBranchesEndpoints.cs` | `GET /v1/git/branches`, `GET` and `DELETE /v1/git/branches/{name}`, `POST /v1/git/merge` |
 | `Endpoints/Git/GitRunner.cs`, `Output/` | The git runner, built by each git endpoint with the API's limits: as the engine's `ChildAccount` with the cleaned environment, every read through `ReadAsync` (`GitReads`), no shell, stopped after `Api:Limits:GitTimeout` (30 seconds by default), a diff with secret files' content dropped and cut at `Api:Limits:DiffCharacters` (500,000 by default); git's output parsed (`GitOutputParser` and its records) |
-| `Endpoints/Routing/` | `ApiMap` (the services and every route, the `/v1` group, the JSON 404, and `MapHostGroup`, the same group handed to a host for routes of its own through `MapLouisAgentHostGroup`, F142), `RouteAccess` and `WithAccess` (who may call a route), `AgentKeyGate` (the key check) |
+| `Endpoints/Routing/` | `ApiMap` (the services and every route, the `/v1` group, the JSON 404, and `MapHostGroup`, the same group handed to a host for routes of its own through `MapLouisAgentHostGroup`, F142), `RouteAccess` and `WithAccess` (who may call a route), `AgentKeyGate` (the key check, and the 404 at an address no product lists) |
 | `Endpoints/Routing/OpenDoor.cs`, `SessionHolding.cs`, `Visitors/VisitorAddress.cs`, `Config/OpenDoorOptions.cs` | The open door (part 16): who it lets in without a key, counted per address per day, what it learns of a session it didn't let in, and its settings |
 | `Endpoints/Answers/CreatedJson.cs` | A `201` with its `Location` and its JSON body |
 | `Endpoints/*/…Handlers.cs` | Each route's named handler beside its `…Endpoints.cs` (sessions, info, admin) |
@@ -851,6 +866,22 @@ refuses to start, unless `Api:Auth` is `off`. `API_PORT` is the host port in Doc
 as. Outside Docker,
 `ASPNETCORE_URLS` and `ASPNETCORE_ENVIRONMENT` matter too: an unpublished `dotnet run` only serves the web app in
 `Development`.
+
+`Products` names the products the host serves, by id, and is empty unless a program fills it (part 1). Each has:
+
+| Key under `Products:{id}` | Means |
+|---|---|
+| `Hosts` | The host names the product is reached at, without scheme, port or path; an IPv6 address in square brackets |
+| `Identity` | The agent the product's chats are with; unset, none named |
+| `Toolsets` | The toolsets its chats may use |
+| `Audience` | `customers`, the default, or `operator` |
+| `Tenant` | For the operator's product, its one tenant |
+| `OpenTenant` | For a customers' product, the tenant a new account joins, when it has one |
+
+An id and a tenant are lower-case letters, digits and dashes. The start refuses a product with no address, an entry
+that isn't a host name, one address on two products, an operator's product with no `Tenant` or with an `OpenTenant`,
+and a customers' product with a `Tenant`. Today the address is what is acted on: `Identity`, `Toolsets` and the
+tenants are read and checked, and nothing else reads them yet.
 
 The admin routes use `Api:Admin:Key`, or `Api:ApiKey` when that's not set. `Api:Sessions:Store` keeps sessions in
 `memory`, the default, or in `mongo`, the MongoDB `Api:Sessions:Url` names, for `Api:Sessions:Retention` after their last

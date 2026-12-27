@@ -43,6 +43,13 @@ The who-you-are stage runs before the API's key stage, whatever order the progra
 check reads the person the cookie names. Without `Accounts:SqlUrl`, each quietly does nothing: one warning, no
 accounts, no `/account` route. With it, here's what you get.
 
+Accounts belong to products, so a host that turns them on has to name at least one in its `Products` section
+([what a product holds](LouisAgent.Api.md#configuration)), or it stops before it touches the database. Under
+`/account`, an address no product lists gets a bare 404, whoever calls, and that is asked first, so such a request
+reaches no database either. The same part refuses a start with accounts on and the API's door for visitors open
+(`Api:Door:Identities`): a host has one or the other. That check lives in `LouisAgent.Accounts.Hosting`, the one
+place that knows both, so a program that wires the accounts and the API by hand doesn't get it.
+
 ### 1. Identity is the identity server
 
 Identity's routes under `/account` are Microsoft's own: `register`, `login?useCookies=true`, `confirmEmail`,
@@ -67,7 +74,8 @@ sliding. A call without it gets a 401, never a redirect.
 
 ### 4. The tenant
 
-The tenant comes from the site's address. `Tenants/TenantHost` tidies the host: lower case, no port, no `www.`.
+The tenant comes from the site's address. `Tenants/TenantHost` tidies the host, as a product's address is tidied:
+lower case, no port, no `www.`.
 `HostTenantResolver` finds the row that owns that host, or falls back to `Accounts:DefaultTenant`. `UseTenant` fills the
 request's `CurrentTenant`. Then `Store/AccountUserStore` looks a person up within that tenant, and stamps it on any new
 account. The store refuses to work without a tenant.
@@ -240,6 +248,7 @@ Accounts run inside a demo's API program, with its people and tenants in SQL Ser
 | `Accounts:SqlUrl` | the program's user secrets, a secret | The database; unset, no accounts |
 | `Accounts:DefaultTenant` | the program's `appsettings.json` | The tenant for a host no row names (default `site`; Puls sets `puls`) |
 | `Accounts:CookieDomain` | the program's `appsettings.json` | The cookie's domain; unset, the request's host |
+| `Products` | the program's `appsettings.json` | The products and their addresses; at least one when accounts are on |
 | `MSSQL_SA_PASSWORD` | Puls's `.env.sql` | The PC's SQL Server, read only by `puls-sql` |
 | `ACCOUNTS_SQL_TEST_URL` | shell, CI | The integration tests' server |
 | `Accounts:{Google,Microsoft,LinkedIn}:ClientId` and `:ClientSecret` | the program's user secrets; in Azure, the vault | A provider's keys; on only with both ([the guide](../guides/register-a-sign-in-provider.md)) |
@@ -252,8 +261,8 @@ database.
 ## Tests
 
 There are two test projects. `src/tests/hosts/LouisAgent.Accounts.Tests` needs no server. It covers the host rule,
-the options, the cookie's rules, the store's refusal, the mail sender, and the JSON pinned to Identity's request
-types. It also covers which email a sign-in proves: `ProviderRoundTrip` takes a browser through each provider's real
+the options, the cookie's rules, the store's refusal, the mail sender, the 404 at an address no product lists, and
+the JSON pinned to Identity's request types. It also covers which email a sign-in proves: `ProviderRoundTrip` takes a browser through each provider's real
 handler, there and back, with the provider's answers played by the test in the shape the provider documents.
 
 `LouisAgent.Accounts.IntegrationTests` runs against a real server. It covers the migrations and the per-tenant

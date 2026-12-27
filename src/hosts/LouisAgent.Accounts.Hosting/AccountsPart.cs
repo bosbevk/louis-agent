@@ -1,4 +1,7 @@
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Accounts.Config;
+using LouisAgent.Accounts.Messages;
+using LouisAgent.Api.Config;
 using LouisAgent.Api.Hosting;
 using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Hosting.Builder;
@@ -26,8 +29,22 @@ public static class AccountsPart
         // no account service is registered at all.
         SettingsSection.Bind<AccountsOptions, AccountsOptionsChecks>(agent.Services, AccountsOptions.Section);
         agent.Services.AddAccounts(AccountsOptions.From(agent.Configuration));
-        agent.Services.AddSingleton(new HostPart(HostStage.WhoYouAre, stage => stage.App.UseLouisAgentAccounts()));
+        agent.Services.AddSingleton(new HostPart(HostStage.WhoYouAre, UseAccounts));
         agent.Services.AddSingleton(new HostPart(HostStage.Routes, stage => stage.App.MapLouisAgentAccounts()));
         return agent;
+    }
+
+    /// <summary>
+    /// The accounts' middleware, refused first where the API's door for visitors is open beside them. It is asked
+    /// here, the one place that knows both.
+    /// </summary>
+    private static void UseAccounts(HostStageContext stage)
+    {
+        var services = stage.App.Services;
+        bool isOn = services.GetRequiredService<AccountsOptions>().Enabled;
+        if (isOn && services.GetService<OpenDoorOptions>() is { Identities.Count: > 0 })
+            throw new InvalidOperationException(MessageText.Format(AccountErrorMessage.AccountsWithTheDoor));
+
+        stage.App.UseLouisAgentAccounts();
     }
 }

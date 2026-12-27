@@ -30,4 +30,14 @@ public enum AccountErrorMessage
     [Description("Accounts:DefaultTenant '{Tenant}' must be lower-case letters, digits and dashes.")]
     [Holes(typeof(TenantNotPlainHoles))]
     TenantNotPlain,
+
+    [Description("""
+                 Accounts are on, so Products must name at least one product: the addresses it is reached at, and whom it is for.
+                 """)]
+    ProductNeeded,
+
+    [Description("""
+                 Accounts and the visitors' door can't be on together: leave Api:Door:Identities empty, or Accounts:SqlUrl.
+                 """)]
+    AccountsWithTheDoor,
 }

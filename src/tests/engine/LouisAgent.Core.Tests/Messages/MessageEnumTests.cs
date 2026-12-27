@@ -68,7 +68,7 @@ public class MessageEnumTests
                 "ScreenMessage", "GuardrailErrorMessage", "GuardrailToolMessage", "HostingErrorMessage",
                 "HostingLogMessage", "LlmErrorMessage", "LlmLogMessage", "LoggingErrorMessage", "LoggingLogMessage",
                 "ModelPairToolMessage", "PricingErrorMessage", "PricingLogMessage", "ProcessLogMessage",
-                "PromptHeaderMessage", "AnthropicErrorMessage", "OpenAiErrorMessage", "SequenceToolMessage",
+                "ProductErrorMessage", "PromptHeaderMessage", "AnthropicErrorMessage", "OpenAiErrorMessage", "SequenceToolMessage",
                 "SessionErrorMessage", "RunnerToolMessage", "SkillErrorMessage", "SkillLogMessage",
                 "SkillReadToolMessage", "SkillToolMessage", "SubSessionToolMessage", "TelemetryLogMessage",
                 "TextErrorMessage", "ToolMessage", "UserText", "UsageErrorMessage", "UsageLogMessage",

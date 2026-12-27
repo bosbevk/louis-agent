@@ -1,5 +1,6 @@
 using LouisAgent.Abstractions.Logging;
 using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Tenancy;
 using LouisAgent.Accounts.Config;
 using LouisAgent.Accounts.Endpoints;
 using LouisAgent.Accounts.Endpoints.Confirmation;
@@ -59,6 +60,10 @@ public static class AccountsStartup
             db.UseSqlServer(options.SqlUrl, sql => sql.EnableRetryOnFailure()));
         services.AddLogging(logging => logging.AddFilter("Microsoft.EntityFrameworkCore", LogLevel.Warning));
 
+        // The products and their addresses, from the host's settings unless the API registered them first.
+        services.TryAddSingleton(provider => ProductHosts.Of(provider.GetRequiredService<IConfiguration>()
+            .GetSection(ProductOptions.Section).Get<Dictionary<string, ProductOptions>>()));
+
         // The request's tenant, and the rule that finds it.
         services.AddScoped<CurrentTenant>();
         services.AddScoped<ITenantResolver>(sp =>
@@ -93,8 +98,8 @@ public static class AccountsStartup
     }
 
     /// <summary>
-    /// Brings the database up to date, then puts in the middleware: the tenant from the host, then who the cookie
-    /// says, then what they may do. Put it before the API's key check, which reads the person it finds.
+    /// Brings the database up to date, then puts in the middleware, and stops a host that names no product. Put it
+    /// before the API's key check, which reads the person it finds.
     /// </summary>
     public static WebApplication UseLouisAgentAccounts(this WebApplication app)
     {
@@ -105,17 +110,43 @@ public static class AccountsStartup
             return app;
         }
 
+        // Asked before the database is touched: accounts belong to products, so a host that names none doesn't start.
+        var products = app.Services.GetRequiredService<ProductHosts>();
+        if (products.IsEmpty)
+            throw new InvalidOperationException(MessageText.Format(AccountErrorMessage.ProductNeeded));
+
         // The migrations run here, before the app listens, so a request never meets a half-built schema.
         using (var scope = app.Services.CreateScope())
             AccountsMigrator.MigrateAsync(scope.ServiceProvider.GetRequiredService<AccountsDbContext>(),
                 options.DefaultTenant, app.Logger).GetAwaiter().GetResult();
 
-        app.UseTenant();
-        app.UseAuthentication();
-        app.UseAuthorization();
+        app.UseAccountMiddleware(products);
         ((IApplicationBuilder)app).Properties[Used] = true;
         return app;
     }
+
+    /// <summary>
+    /// The accounts' middleware in its order: the product's addresses first, so an unlisted one reaches no database,
+    /// then the tenant, who the cookie says, and what they may do.
+    /// </summary>
+    internal static void UseAccountMiddleware(this WebApplication app, ProductHosts products)
+    {
+        app.UseProductAddresses(products);
+        app.UseTenant();
+        app.UseAuthentication();
+        app.UseAuthorization();
+    }
+
+    /// <summary>A bare 404 under <c>/account</c> at an address no product lists.</summary>
+    internal static IApplicationBuilder UseProductAddresses(this IApplicationBuilder app, ProductHosts products) =>
+        app.Use((context, next) =>
+        {
+            var request = context.Request;
+            if (!request.Path.StartsWithSegments(Prefix) || !products.Refuses(request.Host.Value))
+                return next(context);
+            context.Response.StatusCode = StatusCodes.Status404NotFound;
+            return Task.CompletedTask;
+        });
 
     /// <summary>
     /// Every account route under <c>/account</c>: Identity's own (register, login, confirm, forgot, reset, info) and

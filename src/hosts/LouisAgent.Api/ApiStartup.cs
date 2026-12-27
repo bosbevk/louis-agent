@@ -1,5 +1,6 @@
 using LouisAgent.Abstractions.Logging;
 using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Tenancy;
 using LouisAgent.Api.Config;
 using LouisAgent.Api.Endpoints.Admin;
 using LouisAgent.Api.Endpoints.Routing;
@@ -52,6 +53,8 @@ public static class ApiStartup
         var settings = app.Services.GetRequiredService<ApiSettings>();
         string? apiKey = settings.ApiKey;
         bool lastingHashKey = app.Services.GetRequiredService<AgentOptions>().AuditHashKey is not null;
+        // Read here, so a product that can't be right stops the start with the key check off too.
+        app.Services.GetRequiredService<ProductHosts>();
         switch (HostAuth.AtStartup(settings.Auth, apiKey, lastingHashKey))
         {
             case HostAuthDecision.Refuse:

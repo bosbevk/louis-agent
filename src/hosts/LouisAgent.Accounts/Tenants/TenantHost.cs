@@ -1,3 +1,5 @@
+using LouisAgent.Abstractions.Tenancy;
+
 namespace LouisAgent.Accounts.Tenants;
 
 /// <summary>
@@ -6,18 +8,6 @@ namespace LouisAgent.Accounts.Tenants;
 /// </summary>
 public static class TenantHost
 {
-    /// <summary>The prefix a site's www address carries, which never picks a different tenant.</summary>
-    private const string Www = "www.";
-
-    /// <summary>The host as a tenant's row names it; empty stays empty.</summary>
-    public static string Normalize(string? host)
-    {
-        string name = (host ?? "").Trim().ToLowerInvariant();
-
-        // The port is the same site. A colon inside an IPv6 address's brackets isn't a port; one after them is.
-        int colon = name.LastIndexOf(':');
-        if (colon > name.LastIndexOf(']')) name = name[..colon];
-
-        return name.StartsWith(Www, StringComparison.Ordinal) ? name[Www.Length..] : name;
-    }
+    /// <summary>The host as a tenant's row names it, tidied as a product's address is; empty stays empty.</summary>
+    public static string Normalize(string? host) => ProductHosts.Tidy(host);
 }

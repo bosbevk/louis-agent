@@ -1,8 +1,11 @@
+using LouisAgent.Abstractions.Tenancy;
+using LouisAgent.Accounts.Config;
 using LouisAgent.Starter.Api;
 using LouisAgent.Testing.Containers;
 using LouisAgent.Testing.Secrets;
 using LouisAgent.Testing.Settings;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.Configuration;
 
 namespace LouisAgent.Starter.Tests;
 
@@ -65,6 +68,28 @@ public class StarterAppSettingsTests
     [Test]
     public void ALocalRun_KeepsTheAuditRecordOutsideTheWorkspace() =>
         Assert.That(AuditFolderSetting.IsOutsideTheWorkspace(Folder, "Development"), Is.True);
+
+    /// <summary>
+    /// The starter is one product for customers with no toolsets, reached on this machine, whose new accounts join the
+    /// tenant every account of its was in.
+    /// </summary>
+    [Test]
+    public void TheStartersProduct_IsForCustomers_WithNoToolsets()
+    {
+        var products = new ConfigurationBuilder().AddJsonFile(File).Build()
+            .GetSection(ProductOptions.Section).Get<Dictionary<string, ProductOptions>>();
+        var hosts = ProductHosts.Of(products);
+        var starter = products?.GetValueOrDefault("starter");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(hosts.ProductOf("127.0.0.1:5101"), Is.EqualTo("starter"));
+            Assert.That(hosts.ProductOf("localhost:5101"), Is.EqualTo("starter"));
+            Assert.That(starter?.Audience, Is.EqualTo(ProductAudience.Customers));
+            Assert.That(starter?.Toolsets, Is.Empty);
+            Assert.That(starter?.OpenTenant, Is.EqualTo(AccountsOptions.DefaultTenantId));
+        });
+    }
 
     /// <summary>A blank the file holds means none: the host reads it as if the key weren't there.</summary>
     [Test]
