@@ -67,6 +67,20 @@ yours to fill:
 | Your admin | `.Admin(typeof(AdminLayout))` is the frame and its home at `/admin`. Each part inside is an area you name after it, which brings its pages, its sidebar links and its card on the home: `.Overview(count => count.Tool("SendLead", "leads"))` and `.Packs()`. Drop one and its card and links go with it. An admin area without `.Admin(…)` stops the site at start-up, and says so |
 | A pack's screens | Nothing, for a described screen: the packs' menu and page list it. For a pack's own view, reference its project under `packs/web/`, add `XWebViews.AddTo(views)` in the packs' lambda, `.Packs(views => XWebViews.AddTo(views))`, and list its Sass |
 
+## Name your product when accounts are on
+
+Accounts are on once the site's program has `Accounts:SqlUrl`. The program then needs your product in its `Products`
+section, or it doesn't start. The entry you copied with the program is the other program's, so make it yours in
+`appsettings.json`. Give it your own id and list every address the site is reached at. At any other address the pages
+still load, but the chat and the sign-in get a 404. [Setup](../SETUP.md#products-the-products-a-host-serves) has each
+setting and an example.
+
+A proxy in front of the program has to pass the visitor's `Host` header through, since that is the address the
+product is found by. And a site has accounts or the open door for visitors (`Api:Door:Identities`), not both.
+
+With accounts off and no product named, there is nothing to set. Remove the copied entry then, because a named
+product limits the addresses even without accounts.
+
 ## Name your areas in one place
 
 Your site names its areas in one place, `WebsiteAreas.Name`. `Program.cs` hands it to `AddSiteAreas`, and your tests

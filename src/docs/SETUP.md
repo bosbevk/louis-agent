@@ -135,6 +135,32 @@ with its retention anchor. Where a tool's description tells the model a limit, i
 | `SiteAddress:Address` | A site's one address (`https://louis-agent.dev`): every page's canonical link is on it, and a page asked for on another host answers a 301 there. None, a page answers on whatever address it was asked at |
 | `Limits:…` | The API's own limits: how long an idle chat stays in memory, what a chat may send and keep, what its routes read |
 
+### `Products`: the products a host serves
+
+A host that serves a product names it here, one entry for each, under an id of your choosing. The address a request
+came in on then says which product it asks for. A host with accounts needs at least one.
+
+| Setting | Meaning |
+|---|---|
+| `{id}:Hosts` | The host names the product is reached at, such as `shop.example`, without scheme, port or path. None by default, and a named product needs one or more |
+| `{id}:Audience` | `customers` (the default) or `operator`, the one who runs the host |
+| `{id}:Tenant`, `:OpenTenant` | The operator's product names its `Tenant`, a customers' one may name an `OpenTenant`. Both empty by default |
+| `{id}:Identity`, `:Toolsets` | The product's own agent and toolsets. Both empty by default |
+
+```json
+"Products": {
+  "shop": {
+    "Hosts": [ "shop.example", "localhost" ],
+    "OpenTenant": "shop"
+  }
+}
+```
+
+Today the host acts on the addresses. It reads and checks `Identity`, `Toolsets` and the tenants, and nothing uses
+them yet. The coding demo's API names a product `coding` and the starter's a product `starter`, each at `localhost`
+and `127.0.0.1`. Every other program names none unless you add one. What is refused at an unlisted address, and what
+stops the start, is in [the API's doc](projects/LouisAgent.Api.md#configuration).
+
 ### The other sections
 
 | Section | What it holds |
@@ -143,7 +169,7 @@ with its retention anchor. Where a tool's description tells the model a limit, i
 | `McpServers` | Other MCP servers whose tools the agent uses, in a program that says `AddMcpServers()`: under `Servers`, each one's `Address`, `Tools`, `Hash`, `Trusted`, `ReadsLinks` and `Skill`; under `Limits`, how long connecting, listing and a call or a read may take, how often a server is asked, how large a reply may be, and how many of a server's links a chat keeps and for how long. A server with no `Hash` is off until a person has read its tools ([Use a server's tools](guides/use-a-servers-tools.md)) |
 | `Acp` | Rider's ACP server: `MountMappings`, `host-path=container-path` pairs such as `C:\Code=/repositories`, so Rider's paths resolve in a container; `Rider:Endpoint`, `Rider:AutoDiscover` and `Rider:ProjectPath`, for Rider's MCP tools, which it lists in its log; `Limits:AttachmentCharacters` |
 | `AuditMongo` | The MongoDB audit store, read when `Agent:AuditStore` is `mongo`: `Url`, its database's address signing in as the store's own user, a secret given only through the environment (`AuditMongo__Url`), missing or unreadable stopping the start; and `WriterLease`, how long a writer counts as alive after each renewal (30 seconds, from 5 seconds to 10 minutes). A nonzero `Limits:Host:AuditRetentionMonths` beside it stops the start too. The setup a person runs first is in [its doc](projects/LouisAgent.Core.Audit.Mongo.md#6-the-setup-a-person-runs) |
-| `Accounts` | Signing in: `SqlUrl`, the accounts' database, a secret; `DefaultTenant`, `CookieDomain`, and each provider's `ClientId` and `ClientSecret` under `Google`, `Microsoft` and `LinkedIn`. A provider with half its keys, or an address that can't be read, stops the start ([Register a sign-in provider](guides/register-a-sign-in-provider.md)) |
+| `Accounts` | Signing in: `SqlUrl`, the accounts' database, a secret; `DefaultTenant`, `CookieDomain`, and each provider's `ClientId` and `ClientSecret` under `Google`, `Microsoft` and `LinkedIn`. A provider with half its keys, or an address that can't be read, stops the start ([Register a sign-in provider](guides/register-a-sign-in-provider.md)). With accounts on, the host also needs a product in [`Products`](#products-the-products-a-host-serves) |
 | `Evals` | The evals: `DataFolder`, where their runs are kept, `JudgeProfile`, `JudgeModel` and `JudgeThinking`, the profile, model and effort every run is judged on (Anthropic's, Sonnet 5.5, thinking high), and `TurnTime`, how long the agent may take over one turn ([Run an eval](guides/run-an-eval.md)) |
 | `Now` | The `/now` page's `GitHubToken`, optional and read-only: the calls that list the repository's commits count against its own limit rather than the 60 an hour GitHub allows an address ([its doc](projects/LouisAgent.SiteNow.md#configuration)) |
 | `Site` | A site's own `DataFolder`, where its host keeps what an admin saved, such as the CV |
