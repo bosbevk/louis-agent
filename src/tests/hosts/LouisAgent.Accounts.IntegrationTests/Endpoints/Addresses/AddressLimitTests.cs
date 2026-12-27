@@ -1,6 +1,5 @@
 using System.Net;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Http;
+using LouisAgent.Accounts.IntegrationTests.Endpoints.Requests;
 using static LouisAgent.Accounts.IntegrationTests.ScriptedProvider;
 using static LouisAgent.Accounts.IntegrationTests.TestDatabase;
 
@@ -30,7 +29,7 @@ public class AddressLimitTests
             await db.Database.EnsureDeletedAsync();
         _host = await AccountsTestHost.StartAsync(Database, map: app =>
         {
-            app.Use(AnswerAsAServerDoes);
+            ServerAnswers.Map(app);
             ScriptedProvider.Map(app);
         });
         await _host.SignUpAsync(AddressRoute.SignedIn, AddressRoute.Password);
@@ -128,20 +127,5 @@ public class AddressLimitTests
         const string domain = "@example.com";
         string own = Guid.NewGuid().ToString("N")[..20];
         return own + new string(accented ? 'é' : 'a', length - own.Length - domain.Length) + domain;
-    }
-
-    /// <summary>A request whose handler throws is a 500, as on a server; the test server would throw it here.</summary>
-    private static async Task AnswerAsAServerDoes(HttpContext context, RequestDelegate next)
-    {
-        try
-        {
-            await next(context);
-        }
-        catch (Exception error) when (!context.Response.HasStarted)
-        {
-            context.Response.Clear();
-            context.Response.StatusCode = StatusCodes.Status500InternalServerError;
-            await context.Response.WriteAsync($"{error.GetType().Name}: {error.GetBaseException().Message}");
-        }
     }
 }

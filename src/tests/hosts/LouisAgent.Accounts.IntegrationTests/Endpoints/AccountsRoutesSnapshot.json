@@ -21,7 +21,6 @@
   "POST /account/passkeys/options (cookie)",
   "POST /account/passkeys/request-options (open)",
   "POST /account/password (cookie)",
-  "POST /account/refresh (open)",
   "POST /account/register (open)",
   "POST /account/resendConfirmationEmail (open)",
   "POST /account/resetPassword (open)",

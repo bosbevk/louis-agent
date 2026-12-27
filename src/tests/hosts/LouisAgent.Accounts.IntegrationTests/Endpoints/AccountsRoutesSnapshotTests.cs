@@ -8,9 +8,10 @@ using static LouisAgent.Accounts.IntegrationTests.TestDatabase;
 namespace LouisAgent.Accounts.IntegrationTests.Endpoints;
 
 /// <summary>
-/// The account routes are pinned: every route as "METHOD /pattern (cookie|open)", sorted, against a committed golden
-/// file, so a route that comes, goes or changes who may call it shows as a diff. Set <c>LOUIS_UPDATE_GOLDEN=1</c> to
-/// rewrite it, review the diff, commit it. Runs when <c>ACCOUNTS_SQL_TEST_URL</c> is set, since the host migrates.
+/// The account routes are pinned: every route a request can reach as "METHOD /pattern (cookie|open)", sorted, against
+/// a committed golden file, so a route that comes, goes or changes who may call it shows as a diff. Set
+/// <c>LOUIS_UPDATE_GOLDEN=1</c> to rewrite it, review the diff, commit it. Runs when <c>ACCOUNTS_SQL_TEST_URL</c> is
+/// set, since the host migrates.
 /// </summary>
 [Category("Integration")]
 public class AccountsRoutesSnapshotTests
@@ -32,6 +33,7 @@ public class AccountsRoutesSnapshotTests
         await using var host = await AccountsTestHost.StartAsync(Database);
         var routes = host.App.Services.GetRequiredService<EndpointDataSource>().Endpoints
             .OfType<RouteEndpoint>()
+            .Where(e => e.Metadata.GetMetadata<ISuppressMatchingMetadata>() is not { SuppressMatching: true })
             .Select(e => $"{Methods(e)} {e.RoutePattern.RawText} ({Access(e)})")
             .Order(StringComparer.Ordinal).ToList();
         string actual = JsonSerializer.Serialize(routes, new JsonSerializerOptions

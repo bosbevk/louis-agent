@@ -171,10 +171,25 @@ public static class ExternalLoginHandlers
     {
         var user = await users.GetUserAsync(principal);
         if (user is null) return TypedResults.Redirect(SignInPage.Failed);
-        var linked = await users.AddLoginAsync(user, info);
-        if (!linked.Succeeded) return TypedResults.Redirect($"/{AccountPages.Profile}?failed=link");
+        if (!await TryAddLoginAsync(user, info, users))
+            return TypedResults.Redirect($"/{AccountPages.Profile}?failed=link");
         await signIn.RefreshSignInAsync(user);
         return TypedResults.Redirect($"/{AccountPages.Profile}");
+    }
+
+    /// <summary>Keeps the provider's login with the account; false, and nothing kept, when it can't be.</summary>
+    private static async Task<bool> TryAddLoginAsync(AccountUser user, ExternalLoginInfo info,
+        UserManager<AccountUser> users)
+    {
+        try
+        {
+            return (await users.AddLoginAsync(user, info)).Succeeded;
+        }
+        catch (DbUpdateException)
+        {
+            // The database refused the row: the provider's key is longer than its column, or was linked just before.
+            return false;
+        }
     }
 
     /// <summary>

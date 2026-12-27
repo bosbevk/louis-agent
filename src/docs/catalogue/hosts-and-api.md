@@ -250,7 +250,7 @@ pushes, pulls or rebases.
 
 | Feature | What it does | Where it lives |
 | --- | --- | --- |
-| Identity's own routes | Register, sign in, confirm an email, resend it, forget and reset a password, under `/account` | `LouisAgent.Accounts/AccountsStartup.cs` |
+| Identity's own routes | Register, sign in, confirm an email, resend it, forget and reset a password, under `/account` | `LouisAgent.Accounts/Endpoints/AccountRoutes.cs` |
 | The person | `/account/me`, `PUT /account/profile`, `/account/password`, `/account/logout`, and `DELETE /account` to delete it | `LouisAgent.Accounts/Endpoints/AccountRoutes.cs` |
 | Sign in elsewhere | Google, Microsoft and LinkedIn (through OpenID Connect), linked and unlinked at `/account/external/{provider}` | `LouisAgent.Accounts/` |
 | Passkeys | Add, list and remove passkeys, and sign in with one, under `/account/passkeys` | `LouisAgent.Accounts/Endpoints/AccountRoutes.cs` |
@@ -259,16 +259,15 @@ pushes, pulls or rebases.
 | Migrations | The database is brought up to date as the host starts. One that holds accounts waits for your word, `Accounts:CopyTakenBefore`, that a copy was taken | `LouisAgent.Accounts/Store/AccountsMigrator.cs` |
 | Mail | A sender behind Identity's `IEmailSender`; the one shipped logs the mail instead of sending it | `LouisAgent.Accounts/Mail/LogEmailSender.cs` |
 
-These are the accounts' routes. The first ten are ASP.NET Core Identity's own, mapped by `MapIdentityApi` in
-`LouisAgent.Accounts/AccountsStartup.cs`, and the rest are ours, in `LouisAgent.Accounts/Endpoints/AccountRoutes.cs`.
+These are the accounts' routes. The first nine are ASP.NET Core Identity's own, mapped by `MapIdentityApi`, and the
+rest are ours. `LouisAgent.Accounts/Endpoints/AccountRoutes.cs` maps both.
 A route marked "signed in" needs the person's cookie. The others are open, since a person who registers, arrives from
 a provider or signs in with a passkey has no sign-in cookie of ours yet.
 
 | Route | Access | What it does |
 |---|---|---|
 | `POST /account/register` | open | Makes an account |
-| `POST /account/login` | open | Signs in with an email and a password |
-| `POST /account/refresh` | open | Swaps a refresh token for a new one |
+| `POST /account/login` | open | Signs in with an email and a password, and gives a cookie. Ask for it with `useCookies=true` or `useSessionCookies=true`; without either the answer is a 400 |
 | `GET /account/confirmEmail` | open | Confirms the email from the link sent to it |
 | `POST /account/resendConfirmationEmail` | open | Sends that link again |
 | `POST /account/forgotPassword` | open | Sends a code to reset the password |

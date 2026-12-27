@@ -9,7 +9,7 @@ namespace LouisAgent.Accounts.Endpoints.Confirmation;
 /// the link was bad. A client that asks for JSON or text, such as a test, gets Identity's own answer.
 /// </summary>
 /// <remarks>
-/// An endpoint filter on Identity's route group, which is the one seam Identity's routes leave open: the handler
+/// An endpoint filter on the account routes' group, which is the one seam Identity's routes leave open: the handler
 /// itself is Microsoft's and answers text. The filter reads the answer's type and swaps it for a redirect; nothing
 /// of Identity's is copied or changed.
 /// </remarks>

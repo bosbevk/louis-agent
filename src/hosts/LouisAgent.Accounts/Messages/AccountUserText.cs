@@ -16,6 +16,14 @@ public enum AccountUserText
     [Holes(typeof(EmailTooLongHoles))]
     EmailTooLong,
 
+    [Description("{Field} must be given.")]
+    [Holes(typeof(FieldMissingHoles))]
+    FieldMissing,
+
+    [Description("Signing in gives a cookie: ask for one with useCookies=true, or useSessionCookies=true for one that " +
+                 "ends with the browser.")]
+    CookieNotAskedFor,
+
     [Description("This is the last way into the account: set a password first.")]
     LastWayIn,
 

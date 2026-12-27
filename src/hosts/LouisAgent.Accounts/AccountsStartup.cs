@@ -4,7 +4,6 @@ using LouisAgent.Abstractions.Tenancy;
 using LouisAgent.Abstractions.Tools;
 using LouisAgent.Accounts.Config;
 using LouisAgent.Accounts.Endpoints;
-using LouisAgent.Accounts.Endpoints.Addresses;
 using LouisAgent.Accounts.Endpoints.Confirmation;
 using LouisAgent.Accounts.External;
 using LouisAgent.Accounts.Mail;
@@ -184,8 +183,9 @@ public static class AccountsStartup
         if (!((IApplicationBuilder)app).Properties.ContainsKey(Used))
             throw new InvalidOperationException(MessageText.Format(AccountErrorMessage.UseBeforeMap));
 
-        var account = app.MapGroup(Prefix);
-        account.MapIdentityApi<AccountUser>().WithConfirmationRedirect().WithAddressLimit();
+        // The redirect is the outer of the two, so a browser's link the guard refuses lands on the page too.
+        var account = app.MapGroup(Prefix).WithConfirmationRedirect().WithRequestGuard();
+        account.MapIdentityRoutes();
         account.MapAccountRoutes();
         return app;
     }

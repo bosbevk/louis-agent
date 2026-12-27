@@ -60,15 +60,35 @@ Identity's routes under `/account` are Microsoft's own: `register`, `login?useCo
 `resendConfirmationEmail`, `forgotPassword`, `resetPassword`, `manage/info` and `manage/2fa`. A person can't sign in
 until they've clicked the link in the confirmation mail.
 
-An email address is at most 256 characters. That is no setting but a fact of the database: Identity makes the columns
-that hold an address that wide, and `LouisAgent.Accounts.Tests` holds the number to the model's own. An address is kept
-as it was typed and once more in the upper-case form Identity looks people up by, and both have to fit.
+Signing in gives a cookie and nothing else. Microsoft's routes can also give a bearer token, for an app that can't keep
+a cookie, and Identity has a route that renews one, `refresh`. A host here has no tokens, so `AccountRoutes` leaves that
+route out: a request for it gets the answer of any address that isn't there. It does so with a mark on the route that
+tells ASP.NET Core to match no request to it, since `MapIdentityApi` maps its routes all together. The other place where
+Identity would give a token is a sign-in that asks for no cookie, and the filter below refuses that one.
 
-`Endpoints/Addresses/AddressLimit` asks this in one place, before a route does anything with the address: a filter on
-Identity's routes, and on our own for a passkey's options. A longer address gets the same answer on every one of them, a
-400 that says what the limit is. Only the address decides, and no account is looked at, so the answer says nothing about
-who has an account. A browser that follows a link with a longer address in it lands on the web's page, failed (part 6),
-and one that comes from a provider goes back to the sign-in page (part 7).
+Before any route under `/account` runs, one filter looks at what the request carries: `Endpoints/AccountRequestGuard`,
+on the whole group, Identity's routes and ours alike. Only the request decides, and no account is looked at, so its
+answer says nothing about who has an account. It is always a 400 that names the field and says what is wrong with it,
+in the same words on every route.
+
+The first thing it asks is whether what the route can't do without is there. Registering, signing in, a forgotten
+password, a reset and a confirmation sent again all need an email address, and one that is empty or only spaces is none.
+Registering and signing in need a password, a reset needs its code, and a passkey needs its credential. What a route can
+do without stays its own affair: `manage/info` with no new address says who the person is, and a passkey's options are
+given without an address too. An empty password, or a missing new one, is there for Identity's own password rules to
+answer. A body that leaves one of Identity's own required fields out altogether never gets this far: ASP.NET Core can't
+read it, and answers a 400 with nothing in it.
+
+The second is that a sign-in asks for its cookie: `useCookies=true` for one that outlasts the browser, or
+`useSessionCookies=true` for one that ends with it. Without either, the answer says so before the password is looked at,
+so no failed try is counted and no recovery code is used up.
+
+The third is that an email address is at most 256 characters. That is no setting but a fact of the database: Identity
+makes the columns that hold an address that wide, and `LouisAgent.Accounts.Tests` holds the number to the model's own.
+An address is kept as it was typed and once more in the upper-case form Identity looks people up by, and both have to
+fit. `Endpoints/Addresses/AddressLimit` knows this, and the provider's callback asks it as well, since the address there
+comes from the provider and not with the request. A browser that follows a link with a longer address in it lands on the
+web's page, failed (part 6), and one that comes from a provider goes back to the sign-in page (part 7).
 
 *Decided in:* [ADR 0087](../adr/0087-identity-is-the-identity-server.md).
 
@@ -227,7 +247,7 @@ still work for them, so they can see their tenants and choose.
 ### 6. Confirming an email
 
 When a browser follows the confirmation link, it lands on the web's own page: `/confirm-email?done=true`, or
-`?failed=true`. That's `Endpoints/Confirmation/ConfirmationRedirect`, a filter on Identity's routes. A client that
+`?failed=true`. That's `Endpoints/Confirmation/ConfirmationRedirect`, a filter on the account routes. A client that
 asks for JSON gets Identity's own text instead.
 
 ### 7. Signing in through a provider
@@ -257,7 +277,10 @@ With a proved email that has an account, nothing is joined: they sign in the way
 provider on their profile. With an email the provider doesn't prove, the person signs in or registers with their email
 first, and then adds the provider.
 
-Adding `?link=true` attaches the provider to the account that's already signed in, whatever email it carries.
+Adding `?link=true` attaches the provider to the account that's already signed in, whatever email it carries, and the
+person is back on their profile. When it can't be attached, they land on `/profile?failed=link` and nothing is kept: the
+login is someone else's already, or the database can't hold it, as with a provider's id for a person that is longer than
+the 128 characters its column takes.
 
 The sign-in page learns which of these it was from its own address. It names the provider at most, never the email or
 the account. The words are `LoginQuery` in the contracts, and `SignInPage` writes the address:
@@ -385,8 +408,8 @@ src/hosts/LouisAgent.Accounts/
 ├── Config/              # AccountsOptions (the settings), AccountCookies (the cookie's rules, and that it works at one product),
 │                        # SignInKeys (the folder the keys behind the cookie are kept in), SignInKeysGuard (that it is the app's alone),
 │                        # SignInKeysCheckTime (how long each of its checks may take, and the range)
-├── Endpoints/           # AccountHandlers (named static methods), AccountRoutes (the map), AccountProblems (a refusal in Identity's shape);
-│                        # Addresses/ (AddressLimit: the longest email address, on every route that takes one),
+├── Endpoints/           # AccountHandlers (named static methods), AccountRoutes (the map), AccountProblems (a refusal in Identity's shape),
+│                        # AccountRequestGuard (what a request must carry, asked before its route); Addresses/ (AddressLimit: the longest email address),
 │                        # Confirmation/ (the link's landing), External/ (ExternalLoginHandlers: the challenge, the callback, the second step's code, unlink, a first password; SignInPage; LocalPath),
 │                        # Passkeys/ (the options, add, list, remove, sign in), Tenants/ (TenantHandlers: a person's own tenants, and the choice)
 ├── External/            # IExternalProvider, ExternalProvider (the wire names), ProviderKeys, ExternalProviders, SaidEmail (the email a provider named, and its mark); Providers/ (Google, Microsoft, LinkedIn)
@@ -454,7 +477,10 @@ played by the test in the shape the provider documents.
 the table, the memberships, and the store. It has a test host that does what a program does: register, confirm from the
 mail, sign in with the cookie, read `/account/me`, change the name, sign out and delete. The route table is pinned
 there too. `AddressLimitTests` sends every route that takes an email address one at the limit and one over it, in plain
-letters and in accented ones. CI runs it all against a SQL Server service container.
+letters and in accented ones. `MissingFieldTests` sends them none, and leaves out the other fields a route needs, for an
+address with an account and for one without. `CookieOnlyTests` signs in with and without asking for a cookie, with a
+second step and with none, and asks for the route that isn't offered. `LinkedKeyTests` links a provider whose id just fits its column, and longer
+ones. CI runs it all against a SQL Server service container.
 
 The move to memberships is proved there on databases the earlier version made and used. `Store/Upgrade/Earlier` keeps
 that version's table as it was, with Identity's own routes on it, so a test can add people the old way, start the new
@@ -507,7 +533,8 @@ The sign-in keys aren't encrypted where they lie, and the start asks about their
 it. A folder that is already there keeps the owner and the mode it has.
 
 A few smaller limits: one Google account links to one account only. Identity's own validation messages, like a
-password that's too short, come in English whatever the site's language. And the cookie's `/account/refresh` route (for bearer tokens) is mapped but unused.
+password that's too short, come in English whatever the site's language. And an app that can't keep a cookie can't sign
+in, since there are no bearer tokens.
 
 ## Related docs
 
