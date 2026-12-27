@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using LouisAgent.Web.Docs;
 using LouisAgent.Web.Framework.Content.Build;
 using LouisAgent.Web.Framework.Pages.Build;
@@ -76,6 +77,22 @@ public class RunItPageTests
                 string expected = hasDoor ? $"pwsh {door} " : $"docker compose -f {stack.File} ";
                 Assert.That(stack.Command, Does.StartWith(expected), $"{stack.File}'s command");
             }
+        });
+    }
+
+    /// <summary>A merge releases both sites, and the one change that releases nothing is named once.</summary>
+    [Test]
+    public void InAzure_SaysAMergeReleases_AndTheExceptionIsSaidOnce()
+    {
+        using var ctx = Context();
+
+        var cut = ctx.Render<RunItPage>();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(cut.Markup, Does.Contain("Shipped by a merge."));
+            Assert.That(cut.Markup, Does.Not.Contain("every merge").IgnoreCase);
+            Assert.That(Regex.Matches(cut.Markup, "releases nothing").Count, Is.EqualTo(1));
         });
     }
 

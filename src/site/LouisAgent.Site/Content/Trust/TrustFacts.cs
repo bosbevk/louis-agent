@@ -119,8 +119,10 @@ public static class TrustFacts
         PartWords<ContinuityFact, TrustFact>.Of(fact => fact switch
         {
             ContinuityFact.TestedThenReleased => new(TileStatus.Done, "Tested, then released",
-                "A merge runs the tests, then releases the site as a new revision from an image with its own tag. " +
-                "Earlier images stay in the registry.", ".github/workflows/deploy-sites.yml"),
+                "The tests run on each pull request, before a merge can happen. A merge then releases the site as a new " +
+                "revision, from an image with its own tag. The versions just before this one stay in the registry, so " +
+                "the site can go back to one. An older one is built again from its commit.",
+                ".github/workflows/deploy-sites.yml"),
             ContinuityFact.RebuiltFromCode => new(TileStatus.Done, "Rebuilt from code",
                 "Everything the site stands on in Azure, its network, environment, registry, vault and storage, is " +
                 "described in one file of code. Rebuilding it from nothing is that file, then the script that " +
