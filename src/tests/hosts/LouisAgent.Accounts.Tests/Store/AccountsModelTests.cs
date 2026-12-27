@@ -53,6 +53,17 @@ public class AccountsModelTests
             Is.Not.Null);
     }
 
+    /// <summary>
+    /// The model the context builds is the one the last migration left, so a package's change to it is seen here.
+    /// </summary>
+    [Test]
+    public void TheModel_MatchesTheLastMigration()
+    {
+        using var context = new AccountsDbContext(AccountsDbContextFactory.Options("Server=nowhere;Encrypt=true"));
+
+        Assert.That(context.Database.HasPendingModelChanges(), Is.False);
+    }
+
     /// <summary>A user points at a tenant row, so an account can't name a tenant that doesn't exist.</summary>
     [Test]
     public void AUser_BelongsToATenantRow()

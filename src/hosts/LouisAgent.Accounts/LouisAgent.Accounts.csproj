@@ -18,15 +18,18 @@
 
   <ItemGroup>
     <!-- Identity's managers over EF Core, and SQL Server as the engine on the PC (Docker) and in Azure alike. -->
-    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="11.0.0" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="11.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="11.0.1" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="11.0.1" />
     <!-- The sign-in providers (F61.3), Microsoft's own handlers: Google and Microsoft accounts by OAuth, LinkedIn by
          OpenID Connect through the generic handler; no third-party package. -->
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.Google" Version="11.0.0" />
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.MicrosoftAccount" Version="11.0.0" />
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="11.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.Google" Version="11.0.1" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.MicrosoftAccount" Version="11.0.1" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="11.0.1" />
+    <!-- Named here only for its version: Microsoft.IdentityModel.Tokens, which comes in with the OpenID Connect
+         package, still asks for an older one with a known advisory. It can go once Tokens asks for a fixed one. -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
     <!-- What `dotnet ef migrations add` needs to write a migration; build time only, nothing of it ships. -->
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.0" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.1" PrivateAssets="all" />
   </ItemGroup>
 
   <ItemGroup>
