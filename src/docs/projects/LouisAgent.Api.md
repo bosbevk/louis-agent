@@ -718,6 +718,12 @@ A host runs the identities its catalogue holds. A session's request may carry `i
 that identity's default voice, unless it names a role. The replies say who answered, and `GET /v1/identities` lists
 them, the default first.
 
+That list says each one's voice and packs too, for every product on the host. So on a host with accounts the operator
+reads all of it, and another program, which brings the key alone, reads the names and which is the default: `voice` is
+null and `packs` is empty. That is all an agent on another server needs before it asks one of them, and nothing the key
+couldn't find out by opening a chat, which it can do as any of them. The handler goes by the gate's mark: only a person
+the gate let in reads the whole. On a host without accounts the key reads the whole.
+
 A host may name some identities as open, with a cap: `Api:Door:Identities` (a list) and `Api:Door:SessionsPerDay`
 (a whole number; one that isn't stops the start). With no identity named, or a cap of 0, the door stays shut. The key gate asks
 `OpenDoor` first. A visitor with no key and no sign-in may then open a session with one of

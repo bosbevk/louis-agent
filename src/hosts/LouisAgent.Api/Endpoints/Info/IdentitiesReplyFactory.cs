@@ -21,5 +21,12 @@ internal static class IdentitiesReplyFactory
             .. engines.Catalog.Identities.Select((identity, at) =>
                 new IdentityRow(identity.Name, identity.DefaultVoice, identity.Packs, at == 0))
         ]);
+
+        /// <summary>The same rows with no voice and no packs: whom a caller may ask for, and no more.</summary>
+        public static IdentitiesReply NamesOf(AgentEngineFactory engines) => new(
+        [
+            .. engines.Catalog.Identities.Select((identity, at) =>
+                new IdentityRow(identity.Name, Voice: null, Packs: [], at == 0))
+        ]);
     }
 }

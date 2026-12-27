@@ -3,6 +3,7 @@ using LouisAgent.Api.Config.Limits;
 using LouisAgent.Api.Contracts;
 using LouisAgent.Api.Contracts.Info;
 using LouisAgent.Api.Endpoints.Routing;
+using LouisAgent.Api.Endpoints.Routing.Doors;
 using LouisAgent.Api.Messages;
 using LouisAgent.Api.Messages.Holes.Feeds;
 using LouisAgent.Api.Sessions;
@@ -98,9 +99,16 @@ internal sealed class InfoHandlers(AgentHostContext host, ApiLimits limits)
     public JsonHttpResult<RolesReply> GetRoles(AgentEngineFactory engines) =>
         TypedResults.Json(RolesReply.Of(engines), InfoJson.SnakeCase);
 
-    /// <summary>The identities a session can open as.</summary>
-    public JsonHttpResult<IdentitiesReply> GetIdentities(AgentEngineFactory engines) =>
-        TypedResults.Json(IdentitiesReply.Of(engines), InfoJson.SnakeCase);
+    /// <summary>
+    /// The identities a session can open as. On a host with accounts only a person reads what each is, who here is the
+    /// operator, and another program reads their names.
+    /// </summary>
+    public JsonHttpResult<IdentitiesReply> GetIdentities(AgentEngineFactory engines, HttpContext context)
+    {
+        bool namesOnly = RouteDoors.HasAccounts(context.RequestServices) && !AgentKeyGate.IsSignedIn(context);
+        return TypedResults.Json(namesOnly ? IdentitiesReply.NamesOf(engines) : IdentitiesReply.Of(engines),
+            InfoJson.SnakeCase);
+    }
 
     /// <summary>The pairs a session can open on, the default marked.</summary>
     public JsonHttpResult<LlmProfilesReply> GetLlmProfiles(AgentEngineFactory engines) =>
