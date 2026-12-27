@@ -43,6 +43,33 @@ public class WorkspaceFileReadTests
         }
     }
 
+    /// <summary>
+    /// A secret file asked for by the short name Windows gives it beside its own is refused as the secret it is, while
+    /// an ordinary file's short name reads the file.
+    /// </summary>
+    [TestCase(".env", "ENV~1")]
+    [TestCase("credentials.json", "CREDEN~1.JSO")]
+    [Platform(Include = "Win", Reason = "Only Windows gives a file a short name.")]
+    public void ASecretsShortName_IsRefused(string name, string shortName)
+    {
+        string root = Directory.CreateTempSubdirectory().FullName;
+        try
+        {
+            File.WriteAllText(Path.Combine(root, name), "KEY=made-up");
+            File.WriteAllText(Path.Combine(root, "readme-first.txt"), "an ordinary file");
+            Outside.Tool(File.Exists(Path.Combine(root, shortName)), "This drive makes no short names");
+            var files = new WorkspaceFileTools(root);
+
+            Assert.That(files.ReadWorkspaceFile(shortName), Is.EqualTo(files.ReadWorkspaceFile(name)));
+            Assert.That(files.ReadWorkspaceFile(shortName), Does.Not.Contain("made-up"));
+            Assert.That(files.ReadWorkspaceFile("README~1.TXT"), Is.EqualTo("an ordinary file"));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
     /// <summary>A linked folder is refused for both the direct read and search.</summary>
     [Test]
     public void ALinkedFolder_IsRefused()

@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using LouisAgent.Abstractions.Messages.Holes.Errors;
 using LouisAgent.Abstractions.Messages.Holes.Files;
+using LouisAgent.Abstractions.Messages.Holes.Git;
 using LouisAgent.Abstractions.Messages.Holes.Processes;
 
 namespace LouisAgent.Abstractions.Messages;
@@ -46,6 +47,12 @@ public enum ToolMessage
         """)]
     [Holes(typeof(ProgramNotStoppedHoles))]
     ProgramNotStopped,
+
+    [Description("""
+        Not run: git's setting {Setting} names a secret file (a .env file, a key, a certificate or credentials). Point the setting at another file, or take it out.
+        """)]
+    [Holes(typeof(GitSettingNamesSecretHoles))]
+    GitSettingNamesSecret,
 
     [Description("Exit code: {ExitCode}")]
     [Holes(typeof(ProcessExitCodeHoles))]

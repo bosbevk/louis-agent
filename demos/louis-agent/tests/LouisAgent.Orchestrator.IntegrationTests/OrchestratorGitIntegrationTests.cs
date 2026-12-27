@@ -124,6 +124,68 @@ public class OrchestratorGitIntegrationTests
             .And.Contain("NOT VERIFIED"));
     }
 
+    /// <summary>
+    /// A setting that names a secret file stops both the verdict and the way back to main, and neither shows a line of
+    /// it.
+    /// </summary>
+    [Test]
+    public void ASettingThatNamesASecret_StopsGit_AndShowsNoneOfIt()
+    {
+        Outside.Tool(GitAvailable(), "git is not installed");
+        InitRepo();
+        string commit = Git("rev-parse", "HEAD");
+        File.WriteAllText(Path.Combine(_dir, ".env"), "* made-up@\n");
+        Git("config", "core.attributesFile", ".env");
+
+        string report = Checks().VerifyFixCommit(commit, "main");
+        string? back = Tools(FeedWith()).ReturnToMain();
+
+        Assert.That(report, Does.Contain("names a secret file").And.Not.Contain("made-up"));
+        Assert.That(back, Does.Contain("names a secret file").And.Not.Contain("made-up"));
+    }
+
+    /// <summary>
+    /// The list of settings is read from git's output alone: a line on its error output, as its trace writes, leaves a
+    /// setting that names a secret file refused.
+    /// </summary>
+    [Test]
+    public void ALineOnGitsErrorOutput_IsNoPartOfTheSettings()
+    {
+        Outside.Tool(GitAvailable(), "git is not installed");
+        InitRepo();
+        string commit = Git("rev-parse", "HEAD");
+        File.WriteAllText(Path.Combine(_dir, ".env"), "* made-up@\n");
+        Git("config", "core.attributesFile", ".env");
+        // The machine's own settings are left out, so that the repository's is the first git lists.
+        string none = Path.Combine(_dir, "none");
+        File.WriteAllText(none, "");
+        var variables = new Dictionary<string, string>
+        {
+            ["GIT_TRACE"] = "1",
+            ["GIT_CONFIG_SYSTEM"] = none,
+            ["GIT_CONFIG_GLOBAL"] = none,
+        };
+
+        string report = WithVariables(variables, () => Checks().VerifyFixCommit(commit, "main"));
+
+        Assert.That(report, Does.Contain("names a secret file").And.Not.Contain("made-up"));
+    }
+
+    /// <summary>What this gives while the variables are set, each put back after.</summary>
+    private static string WithVariables(Dictionary<string, string> variables, Func<string> run)
+    {
+        var before = variables.Keys.ToDictionary(name => name, Environment.GetEnvironmentVariable);
+        foreach (var (name, value) in variables) Environment.SetEnvironmentVariable(name, value);
+        try
+        {
+            return run();
+        }
+        finally
+        {
+            foreach (var (name, value) in before) Environment.SetEnvironmentVariable(name, value);
+        }
+    }
+
     /// <summary>Going back to main stashes what a fix left uncommitted, under a name that says where from.</summary>
     [Test]
     public void ReturnToMain_StashesLeftoversAndChecksOutMain()

@@ -74,7 +74,7 @@ public enum ApiGitText
     [Holes(typeof(BranchDeletedHoles))]
     BranchDeleted,
 
-    [Description("Binary files differ (secret file: diff not shown)\n")]
+    [Description("Binary files differ (not shown: a secret file, or a name that can't be read)\n")]
     SecretDiffBinary,
 
     [Description("""
@@ -91,7 +91,7 @@ public enum ApiGitText
     GitTimedOut,
 
     [Description("""
-                 Not read: git's configuration couldn't be listed, so this read couldn't be kept from the programs a repository can name. git said: {Output}
+                 Not run: git's configuration couldn't be listed, so git couldn't be kept from the programs and files it can name. git said: {Output}
                  """)]
     [Holes(typeof(GitConfigUnlistedHoles))]
     GitConfigUnlisted,

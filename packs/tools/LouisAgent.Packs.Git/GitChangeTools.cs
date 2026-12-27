@@ -90,9 +90,9 @@ public sealed class GitChangeTools(GitRunner git)
         [Description("Optional file path to show diff for a specific file")] [ReadableInAudit]
         string filePath = "")
     {
-        if (string.IsNullOrWhiteSpace(filePath)) return WithoutSecrets(git.Read(["diff", .. NoDrivers]));
+        if (string.IsNullOrWhiteSpace(filePath)) return git.ReadPatch(["diff", .. GitReads.DiffOptions]);
         return Refused(nameof(filePath), filePath) ?? RefusedSecret(nameof(filePath), filePath) ??
-            WithoutSecrets(git.Read(["diff", .. NoDrivers, "--", filePath]));
+            git.ReadPatch(["diff", .. GitReads.DiffOptions, "--", filePath]);
     }
 
     /// <summary>The changes staged for the next commit, for one file or all.</summary>
@@ -103,9 +103,10 @@ public sealed class GitChangeTools(GitRunner git)
         [Description("Optional file path to show diff for a specific file")] [ReadableInAudit]
         string filePath = "")
     {
-        if (string.IsNullOrWhiteSpace(filePath)) return WithoutSecrets(git.Read(["diff", "--cached", .. NoDrivers]));
+        if (string.IsNullOrWhiteSpace(filePath))
+            return git.ReadPatch(["diff", "--cached", .. GitReads.DiffOptions]);
         return Refused(nameof(filePath), filePath) ?? RefusedSecret(nameof(filePath), filePath) ??
-            WithoutSecrets(git.Read(["diff", "--cached", .. NoDrivers, "--", filePath]));
+            git.ReadPatch(["diff", "--cached", .. GitReads.DiffOptions, "--", filePath]);
     }
 
     /// <summary>Throws away the changes not staged, for good.</summary>

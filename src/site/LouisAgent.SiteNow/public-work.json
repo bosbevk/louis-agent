@@ -58,6 +58,14 @@
     "Detail": "This is a security fix in how you sign in with Google, LinkedIn or Microsoft. A product that uses our accounts should update LouisAgent.Accounts and LouisAgent.Web.Accounts together."
   },
   {
+    "Id": "FX449",
+    "Name": "FX449 · Your secret files stay out of what git shows",
+    "Status": "Done",
+    "Kind": "Fix",
+    "Completed": "2026-12-27",
+    "Detail": "This is a security fix in how our git tools show changes to files that hold passwords or keys. Such a file is listed, and its content is not shown. A product built on our packages should update all the LouisAgent packages it uses."
+  },
+  {
     "Id": "FX446",
     "Name": "FX446 · A chat has an end, and stopped answers count",
     "Status": "Done",
