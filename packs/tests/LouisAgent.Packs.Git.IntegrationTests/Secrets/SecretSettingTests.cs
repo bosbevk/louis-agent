@@ -10,6 +10,9 @@ namespace LouisAgent.Packs.Git.IntegrationTests.Secrets;
 [Category("Integration")]
 public class SecretSettingTests
 {
+    /// <summary>Stands in a test case for the address of the commits' author.</summary>
+    private const string Author = "<author>";
+
     private SecretRepository _repo = null!;
 
     /// <summary>A fresh repository, its ordinary file changed so that every tool has something to do.</summary>
@@ -28,8 +31,8 @@ public class SecretSettingTests
     [TestCase("blame.ignoreRevsFile", "config/.env", "KEY=made-up\n")]
     [TestCase("core.attributesFile", "config/.env", "* made-up@\n")]
     [TestCase("core.excludesFile", "config/.env", "!made-up\n")]
-    [TestCase("mailmap.file", "config/.env", "made-up <test@example.com>\n")]
-    [TestCase("mailmap.blob", "HEAD:config/.env", "made-up <test@example.com>\n")]
+    [TestCase("mailmap.file", "config/.env", $"made-up {Author}\n")]
+    [TestCase("mailmap.blob", "HEAD:config/.env", $"made-up {Author}\n")]
     [TestCase("diff.orderFile", "config/.env", "made-up\n")]
     [TestCase("commit.template", "config/.env", "made-up\n")]
     [TestCase("include.path", "../config/.env", "[core]\n\tabbrev = made-up\n")]
@@ -38,7 +41,7 @@ public class SecretSettingTests
     [TestCase("include.path", "../config/.env", "[client]\n\tpassword = made-up\n")]
     public void ASettingThatNamesASecret_ShowsNoneOfIt(string key, string file, string line)
     {
-        _repo.Write("config/.env", line);
+        _repo.Write("config/.env", line.Replace(Author, AuthorsAddress()));
         _repo.Commit("Line");
         _repo.Write("readme.md", "Hello\nWorld\nWorld\n");
         _repo.Git("config", key, file);
@@ -56,7 +59,7 @@ public class SecretSettingTests
     {
         _repo.Commit("World");
         _repo.Write(".git/revs", $"{_repo.Git("rev-parse", "HEAD").Output.Trim()}\n");
-        _repo.Write(".git/names", "Someone Else <test@example.com>\n");
+        _repo.Write(".git/names", $"Someone Else {AuthorsAddress()}\n");
         _repo.Write(".git/more", "[client]\n\tpassword = shown\n");
         _repo.Write(".git/attributes", "notes.txt -diff\n");
         _repo.Git("config", "blame.ignoreRevsFile", ".git/revs");
@@ -74,6 +77,12 @@ public class SecretSettingTests
             Assert.That(_repo.Changes.DiffUnstaged(), Does.Contain("Binary files a/notes.txt"));
         });
     }
+
+    /// <summary>
+    /// The author's address as a mail map writes it, asked of git, since the machine's own variables win over the
+    /// repository's settings.
+    /// </summary>
+    private string AuthorsAddress() => $"<{_repo.Git("log", "-1", "--format=%ae").Output.Trim()}>";
 
     /// <summary>What each tool that asks git for something answers.</summary>
     private IEnumerable<(string Tool, string Answer)> Answers()
