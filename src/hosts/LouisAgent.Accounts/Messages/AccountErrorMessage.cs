@@ -3,6 +3,7 @@ using LouisAgent.Abstractions.Messages;
 using LouisAgent.Accounts.Messages.Holes.Config;
 using LouisAgent.Accounts.Messages.Holes.SignInKeys;
 using LouisAgent.Accounts.Messages.Holes.Store;
+using LouisAgent.Accounts.Messages.Holes.Store.Locks;
 
 namespace LouisAgent.Accounts.Messages;
 
@@ -66,10 +67,22 @@ public enum AccountErrorMessage
     SignInKeysFolderShared,
 
     [Description("""
+                 It isn't certain that {Runner}, the user Agent:Scripts:RunAs names, can't put a folder of its own in the place of the sign-in keys' folder {Folder}: the way there goes through {Above}, which must be the app's own user's or root's, with nobody else writing in it. Change that, or name a folder that lies somewhere else in Accounts:SignInKeysDirectory, and start again.
+                 """)]
+    [Holes(typeof(SignInKeysFolderAboveSharedHoles))]
+    SignInKeysFolderAboveShared,
+
+    [Description("""
                  The sign-in keys can't be kept in {Folder}, the folder Accounts:SignInKeysDirectory names: {Reason}
                  """)]
     [Holes(typeof(SignInKeysFolderUnusableHoles))]
     SignInKeysFolderUnusable,
+
+    [Description("""
+                 This copy waited {Waited} for its turn to make the first sign-in key, and another copy still has it, so this one stopped, and made no key: two first keys would sign people out. Start it again. If it stops here again, stop the copy that holds the lock {Lock} in the accounts' database, and see that it can write in the folder Accounts:SignInKeysDirectory names.
+                 """)]
+    [Holes(typeof(FirstSignInKeyWaitHoles))]
+    FirstSignInKeyWaitOver,
 
     [Description("""
                  The sign-in keys' folder {Folder}{FolderLeadsTo}, from Accounts:SignInKeysDirectory, lies inside Agent:WorkspaceRoot {Workspace}{WorkspaceLeadsTo}, where the agent's file tools work: name a folder outside the workspace.

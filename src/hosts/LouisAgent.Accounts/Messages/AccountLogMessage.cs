@@ -3,6 +3,7 @@ using LouisAgent.Abstractions.Messages;
 using LouisAgent.Accounts.Messages.Holes.Endpoints;
 using LouisAgent.Accounts.Messages.Holes.Mail;
 using LouisAgent.Accounts.Messages.Holes.Store;
+using LouisAgent.Accounts.Messages.Holes.Store.Locks;
 
 namespace LouisAgent.Accounts.Messages;
 
@@ -34,6 +35,12 @@ public enum AccountLogMessage
                  Agent:Scripts:RunAs names no user, so whatever the agent starts runs as the app itself, and nothing keeps the sign-in keys from it. Name a user of its own there, which works on Linux, and start again.
                  """)]
     SignInKeysWithoutRunner,
+
+    [Description("""
+                 The sign-in keys' folder holds no key that can be used, and another copy has held the lock {Lock}, to make one, for {Waited}. This start stops.
+                 """)]
+    [Holes(typeof(FirstSignInKeyWaitHoles))]
+    FirstSignInKeyWaitOver,
 
     [Description("The accounts database is up to date: {Applied} migration(s) applied.")]
     [Holes(typeof(MigratedHoles))]

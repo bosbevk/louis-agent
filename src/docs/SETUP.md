@@ -196,15 +196,25 @@ folder that only the app's own user can reach, or it doesn't start. Name one tha
 Docker volume, since the start can't tell that for you. Development alone starts without one, and the log warns you.
 
 Two more things keep the folder away from the agent. When `Agent:Scripts:RunAs` names a user, the start asks that this
-user can't read the folder, write in it or go into it. Outside Development, name a user of its own there, which works
-on Linux; while it is empty the log warns you. And a program that takes the accounts with
-`.Accounts()` doesn't start while the folder is `Agent:WorkspaceRoot` or lies inside it, since the agent's file tools
-work there. It doesn't start either when no workspace is named or a path can't be followed.
+user doesn't own the folder and can't read it, write in it or go into it. It asks about each folder above it too: that
+user must not own one, or write in one. A sticky folder such as `/tmp` passes, but not where a link on the way lies in
+it. Outside Development, name a user of its own there, which works on Linux; while it is empty the log warns you. And a
+program that takes the accounts with `.Accounts()` doesn't start while the folder is `Agent:WorkspaceRoot` or lies
+inside it, since the agent's file tools work there. It doesn't start either when no workspace is named or a path can't
+be followed.
 
-The start asks about that user in three checks, one each for reading, writing and going in.
-`Accounts:SignInKeysCheckTimeout` is how long it waits for each one: `00:00:10` by default, from `00:00:01` to
-`00:01:00`. A value outside that stops the start, and the message gives the range. A later answer stops it too, and no
-value switches a check off.
+When the start refuses, its message names the folder. If it is the keys' folder, make the app's own user its owner,
+with mode 700. If it is a folder above, make that one the app's user's or root's, with nobody else writing in it. Or name
+a folder somewhere else, though not in `/tmp`, which a machine empties.
+
+`Accounts:SignInKeysCheckTimeout` is how long the start waits for each of those questions about the user: `00:00:10` by
+default, from `00:00:01` to `00:01:00`. A value outside that stops the start, and the message gives the range. A later
+answer stops it too, and no value switches a check off.
+
+Where the folder holds no key to use, one copy of the program at a time makes it, under a lock in the accounts'
+database. A copy waits a minute at most for its turn, then stops, and its message says what to do. On a new server with
+no database yet, start one copy first and the others after it, since two that make the database at the same moment lose
+one of them, which then has to be started again.
 
 The starter's stack and the coding demo's mount a volume of the API's own at `/sign-in-keys`, and their Docker settings
 name it. How the checks work is in [the accounts' doc](projects/LouisAgent.Accounts.md#3-the-cookie).
@@ -284,7 +294,7 @@ with that address, and name the tenant there.
 | `McpServers` | Other MCP servers whose tools the agent uses, in a program that says `AddMcpServers()`: under `Servers`, each one's `Address`, `Tools`, `Hash`, `Trusted`, `ReadsLinks` and `Skill`; under `Limits`, how long connecting, listing and a call or a read may take, how often a server is asked, how large a reply may be, and how many of a server's links a chat keeps and for how long. A server with no `Hash` is off until a person has read its tools ([Use a server's tools](guides/use-a-servers-tools.md)) |
 | `Acp` | Rider's ACP server: `MountMappings`, `host-path=container-path` pairs such as `C:\Code=/repositories`, so Rider's paths resolve in a container; `Rider:Endpoint`, `Rider:AutoDiscover` and `Rider:ProjectPath`, for Rider's MCP tools, which it lists in its log; `Limits:AttachmentCharacters` |
 | `AuditMongo` | The MongoDB audit store, read when `Agent:AuditStore` is `mongo`: `Url`, its database's address signing in as the store's own user, a secret given only through the environment (`AuditMongo__Url`), missing or unreadable stopping the start; and `WriterLease`, how long a writer counts as alive after each renewal (30 seconds, from 5 seconds to 10 minutes). A nonzero `Limits:Host:AuditRetentionMonths` beside it stops the start too. The setup a person runs first is in [its doc](projects/LouisAgent.Core.Audit.Mongo.md#6-the-setup-a-person-runs) |
-| `Accounts` | Signing in: `SqlUrl`, the accounts' database, a secret; `CopyTakenBefore`, empty by default, your word that a copy was taken before [an upgrade](#upgrading-an-accounts-database); `SignInKeysDirectory`, empty by default, [the folder the sign-in keys are kept in](#the-keys-behind-every-sign-in); `SignInKeysCheckTimeout`, how long each of the three checks of that folder may take, `00:00:10` by default, from `00:00:01` to `00:01:00`, anything else stopping the start with the range in the message; `MaxPasskeys`, the most passkeys an account can have, `10` by default, from `1` to `50`, anything else stopping the start with the range in the message, where an account that has more keeps them all and signs in with each, and one more is refused until one is taken off; and each provider's `ClientId` and `ClientSecret` under `Google`, `Microsoft` and `LinkedIn`. A provider with half its keys, or an address that can't be read, stops the start ([Register a sign-in provider](guides/register-a-sign-in-provider.md)). With accounts on, the host also needs a product in [`Products`](#products-the-products-a-host-serves) |
+| `Accounts` | Signing in: `SqlUrl`, the accounts' database, a secret; `CopyTakenBefore`, empty by default, your word that a copy was taken before [an upgrade](#upgrading-an-accounts-database); `SignInKeysDirectory`, empty by default, [the folder the sign-in keys are kept in](#the-keys-behind-every-sign-in); `SignInKeysCheckTimeout`, how long each check of that folder and of those above it may take, `00:00:10` by default, from `00:00:01` to `00:01:00`, anything else stopping the start with the range in the message; `MaxPasskeys`, the most passkeys an account can have, `10` by default, from `1` to `50`, anything else stopping the start with the range in the message, where an account that has more keeps them all and signs in with each, and one more is refused until one is taken off; and each provider's `ClientId` and `ClientSecret` under `Google`, `Microsoft` and `LinkedIn`. A provider with half its keys, or an address that can't be read, stops the start ([Register a sign-in provider](guides/register-a-sign-in-provider.md)). With accounts on, the host also needs a product in [`Products`](#products-the-products-a-host-serves) |
 | `Evals` | The evals: `DataFolder`, where their runs are kept, `JudgeProfile`, `JudgeModel` and `JudgeThinking`, the profile, model and effort every run is judged on (Anthropic's, Sonnet 5.5, thinking high), and `TurnTime`, how long the agent may take over one turn ([Run an eval](guides/run-an-eval.md)) |
 | `Now` | The `/now` page's `GitHubToken`, optional and read-only: the calls that list the repository's commits count against its own limit rather than the 60 an hour GitHub allows an address ([its doc](projects/LouisAgent.SiteNow.md#configuration)) |
 | `Site` | A site's own `DataFolder`, where its host keeps what an admin saved, such as the CV |

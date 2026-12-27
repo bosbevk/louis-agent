@@ -17,7 +17,7 @@ internal static class SignInKeysCheckTime
     /// <summary>The shortest a check may be given, still enough to start a program.</summary>
     private static readonly TimeSpan Shortest = TimeSpan.FromSeconds(1);
 
-    /// <summary>The longest, since the start may wait for three of them.</summary>
+    /// <summary>The longest, since the start asks several of them, one after the other.</summary>
     private static readonly TimeSpan Longest = TimeSpan.FromMinutes(1);
 
     /// <summary>Why this time can't be used, with the range it must be in; none when it can.</summary>

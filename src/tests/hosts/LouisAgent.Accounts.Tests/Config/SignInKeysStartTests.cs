@@ -30,11 +30,18 @@ public class SignInKeysStartTests
 
     private DirectoryInfo _parent = null!;
 
+    /// <summary>How often a start waited for its turn to make a key.</summary>
+    private int _turns;
+
     /// <summary>The keys' folder, which isn't there yet.</summary>
     private string Keys => Path.Combine(_parent.FullName, "keys");
 
     [SetUp]
-    public void MakeTheParent() => _parent = Directory.CreateTempSubdirectory("sign-in-keys-start-test-");
+    public void MakeTheParent()
+    {
+        _parent = Directory.CreateTempSubdirectory("sign-in-keys-start-test-");
+        _turns = 0;
+    }
 
     [TearDown]
     public void RemoveTheParent() => _parent.Delete(recursive: true);
@@ -59,7 +66,7 @@ public class SignInKeysStartTests
         var log = new KeptLog();
         using var app = Build(folder: null, Environments.Development, log);
 
-        SignInKeys.Prepare(app, ChildAccount.Host, NoCheck);
+        SignInKeys.Prepare(app, ChildAccount.Host, NoCheck, NotingTheTurn);
 
         Assert.That(log.LinesFrom(LogLevel.Warning),
             Has.One.Contains(Setting).And.One.Contains("sign everyone out"));
@@ -71,7 +78,7 @@ public class SignInKeysStartTests
     {
         using var app = Build(Keys);
 
-        SignInKeys.Prepare(app, ChildAccount.Host, NoCheck);
+        SignInKeys.Prepare(app, ChildAccount.Host, NoCheck, NotingTheTurn);
 
         Assert.That(Directory.Exists(Keys) ? Directory.GetFiles(Keys, "key-*.xml") : [], Has.Length.EqualTo(1));
     }
@@ -83,7 +90,7 @@ public class SignInKeysStartTests
     {
         using var app = Build(Keys);
 
-        SignInKeys.Prepare(app, ChildAccount.Host, NoCheck);
+        SignInKeys.Prepare(app, ChildAccount.Host, NoCheck, NotingTheTurn);
 
         Assert.That(new DirectoryInfo(Keys).UnixFileMode,
             Is.EqualTo(UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute));
@@ -110,7 +117,7 @@ public class SignInKeysStartTests
         File.WriteAllText(Path.Combine(Keys, $"key-{Guid.NewGuid()}.xml"), "not a key");
         using var app = Build(Keys);
 
-        Assert.That(() => app.UseLouisAgentAccounts(ChildAccount.Host),
+        Assert.That(() => SignInKeys.Prepare(app, ChildAccount.Host, NoCheck, NotingTheTurn),
             Throws.InvalidOperationException.With.Message.Contains(Keys));
     }
 
@@ -125,7 +132,7 @@ public class SignInKeysStartTests
         using var copy = Build(Keys, name: "the-program", contentRoot: _parent.CreateSubdirectory("copy").FullName);
         using var another = Build(Keys, name: "another-program");
         foreach (var app in (WebApplication[])[program, copy, another])
-            SignInKeys.Prepare(app, ChildAccount.Host, NoCheck);
+            SignInKeys.Prepare(app, ChildAccount.Host, NoCheck, NotingTheTurn);
 
         string kept = ProtectorOf(program).Protect("a sign-in");
 
@@ -155,7 +162,7 @@ public class SignInKeysStartTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(() => SignInKeys.Prepare(app, Runner, NotingTheTime(asked)),
+            Assert.That(() => SignInKeys.Prepare(app, Runner, NotingTheTime(asked), NotingTheTurn),
                 Throws.InvalidOperationException.With.Message.Contains($"Accounts:SignInKeysCheckTimeout is '{given}'")
                     .And.Message.Contains("from 00:00:01 to 00:01:00"));
             Assert.That(asked, Is.Empty);
@@ -163,7 +170,10 @@ public class SignInKeysStartTests
         });
     }
 
-    /// <summary>Each of the three checks gets the time the settings give, both ends of the range among them.</summary>
+    /// <summary>
+    /// Each check gets the time the settings give, both ends of the range among them: the four of the folder itself,
+    /// and those of the folders above it.
+    /// </summary>
     [TestCase(1)]
     [TestCase(25)]
     [TestCase(60)]
@@ -172,19 +182,78 @@ public class SignInKeysStartTests
         var asked = new List<TimeSpan>();
         using var app = Build(Keys, checkTimeout: TimeSpan.FromSeconds(seconds));
 
-        SignInKeys.Prepare(app, Runner, NotingTheTime(asked));
+        SignInKeys.Prepare(app, Runner, NotingTheTime(asked), NotingTheTurn);
 
-        Assert.That(asked, Is.EqualTo(Enumerable.Repeat(TimeSpan.FromSeconds(seconds), 3)));
+        Assert.That(asked, Has.Count.GreaterThan(4).And.All.EqualTo(TimeSpan.FromSeconds(seconds)));
     }
 
-    /// <summary>An answer that comes after its time stops the start, whatever it would have said.</summary>
+    /// <summary>
+    /// An answer that comes after its time stops the start, whatever it would have said, before a key is written.
+    /// </summary>
     [Test]
     public void ALateAnswer_StopsTheStart()
     {
         using var app = Build(Keys);
 
-        Assert.That(() => SignInKeys.Prepare(app, Runner, (_, _, _, _) => new(1, "", TimedOut: true)),
-            Throws.InvalidOperationException.With.Message.Contains(Keys));
+        Assert.Multiple(() =>
+        {
+            Assert.That(
+                () => SignInKeys.Prepare(app, Runner, (_, _, _, _) => new(1, "", TimedOut: true), NotingTheTurn),
+                Throws.InvalidOperationException.With.Message.Contains(Keys));
+            Assert.That((_turns, Directory.GetFiles(Keys)), Is.EqualTo((0, Array.Empty<string>())));
+        });
+    }
+
+    /// <summary>
+    /// A folder above the keys' that the runner writes in, or owns and so can always write in, stops the start before
+    /// a key is written, naming that folder and the setting.
+    /// </summary>
+    [TestCase("-w")]
+    [TestCase("-O")]
+    public void AFolderAboveTheRunnerReaches_StopsTheStart(string can)
+    {
+        string above = _parent.FullName;
+        using var app = Build(Keys);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(() => SignInKeys.Prepare(app, Runner,
+                    (check, folder, _, _) => new(check == can && folder == above ? 0 : 1, "", TimedOut: false),
+                    NotingTheTurn),
+                Throws.InvalidOperationException.With.Message.Contains($"goes through {above},")
+                    .And.Message.Contains(Setting));
+            Assert.That(Directory.GetFiles(Keys), Is.Empty);
+        });
+    }
+
+    /// <summary>
+    /// A start with a key it can use waits for nobody: a restart, and a copy that starts later, take no turn. Without
+    /// one it makes its key in its turn.
+    /// </summary>
+    [Test]
+    public void AKeyToUse_TakesNoTurn()
+    {
+        using var first = Build(Keys);
+        using var later = Build(Keys);
+
+        SignInKeys.Prepare(first, ChildAccount.Host, NoCheck, NotingTheTurn);
+        int afterTheFirst = _turns;
+        SignInKeys.Prepare(later, ChildAccount.Host, NoCheck, NotingTheTurn);
+
+        Assert.That((afterTheFirst, _turns), Is.EqualTo((1, 1)));
+    }
+
+    /// <summary>
+    /// Development without a folder takes no turn: its keys are wherever ASP.NET Core keeps them, for one copy.
+    /// </summary>
+    [Test]
+    public void InDevelopment_WithNoFolder_NoTurnIsTaken()
+    {
+        using var app = Build(folder: null, Environments.Development);
+
+        SignInKeys.Prepare(app, ChildAccount.Host, NoCheck, NotingTheTurn);
+
+        Assert.That(_turns, Is.Zero);
     }
 
     /// <summary>
@@ -197,7 +266,7 @@ public class SignInKeysStartTests
         var log = new KeptLog();
         using var app = Build(Keys, log: log);
 
-        SignInKeys.Prepare(app, ChildAccount.Host, NoCheck);
+        SignInKeys.Prepare(app, ChildAccount.Host, NoCheck, NotingTheTurn);
 
         Assert.That(log.LinesFrom(LogLevel.Warning).Where(line => line.Contains("Agent:Scripts:RunAs")).ToList(),
             Has.Count.EqualTo(1).And.One.Contains("nothing keeps the sign-in keys from it"));
@@ -210,7 +279,7 @@ public class SignInKeysStartTests
         var log = new KeptLog();
         using var app = Build(named ? Keys : null, Environments.Development, log);
 
-        SignInKeys.Prepare(app, ChildAccount.Host, NoCheck);
+        SignInKeys.Prepare(app, ChildAccount.Host, NoCheck, NotingTheTurn);
 
         Assert.That(log.LinesFrom(LogLevel.Warning), Has.None.Contains("Agent:Scripts:RunAs"));
     }
@@ -222,7 +291,7 @@ public class SignInKeysStartTests
         var log = new KeptLog();
         using var app = Build(Keys, log: log);
 
-        SignInKeys.Prepare(app, Runner, NotingTheTime([]));
+        SignInKeys.Prepare(app, Runner, NotingTheTime([]), NotingTheTurn);
 
         Assert.That(log.LinesFrom(LogLevel.Warning), Has.None.Contains("Agent:Scripts:RunAs"));
     }
@@ -237,6 +306,13 @@ public class SignInKeysStartTests
         Assert.That(() => bare.UseLouisAgentAccounts(ChildAccount.Host), Throws.Nothing);
         Assert.That(() => named.UseLouisAgentAccounts(ChildAccount.Host), Throws.Nothing);
         Assert.That(Directory.Exists(Keys), Is.False);
+    }
+
+    /// <summary>A turn that comes at once, counted.</summary>
+    private void NotingTheTurn(Action work)
+    {
+        _turns++;
+        work();
     }
 
     /// <summary>A check never asked where the program has no runner; asked all the same, it says "can".</summary>
